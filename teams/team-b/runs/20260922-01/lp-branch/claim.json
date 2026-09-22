@@ -16,7 +16,11 @@
     "teams/team-b/runs/20260922-01/lp-branch/discovery_capacity.py"
   ],
   "producer_commit": null,
-  "independent_audit": {"status": "pending", "commit": null, "report": null},
+  "independent_audit": {
+    "status": "pending",
+    "commit": null,
+    "report": null
+  },
   "replay": [
     "cd teams/team-b/runs/20260922-01/lp-branch && python check_sat_disjunction.py   # SAT-DISJUNCTION CHECK PASS (mismatches = 0)",
     "cd teams/team-b/runs/20260922-01/lp-branch && python check_obstruction.py       # O3 min robust capacity over the cover = 14 ; OBSTRUCTION CHECK PASS",
@@ -24,5 +28,18 @@
     "optional (discovery, regenerates the input JSON): python discovery_capacity.py 90 --emit"
   ],
   "coverage_gain": "No configurations removed from P(V). Proved obstruction: pair-supported LP/Farkas certificates on angle-only boxes need >=10 pairwise-coupled squares (>=45 pairs) everywhere, >=15 squares (>=105 pairs) on boxes meeting the common-tilt locus, and all 136 pairs near the axis; boxes containing E1's angle vector admit none. Also delivered: exact Farkas simplex, residual box-validity verifier with exact t=tan(theta/2) enclosures, a complete toy branch-covering certificate (two squares, [0,19/10]^2), and an exact rational admissible packing at L=V derived from E1 (negative control).",
-  "remaining_gap": "Route 'small pair-supported certificates on angle boxes' is blocked by proof. Full-support certificates are an 8-branch search over >=45 (typically >=105-136) pairs, i.e. a restatement of the problem on that box. Not proved: any lower bound on the number of leaves; universal capacity above 9; capacities for multi-cluster boxes without a common-tilt point. Reopen only with a proved branch-class reduction for >=3 normal classes, with positional domain restrictions supplied by another proved lemma (then Lemma 4 applies directly), or with an angle box of provably small hosting capacity plus a matching certificate."
+  "remaining_gap": "Route 'small pair-supported certificates on angle boxes' is blocked by proof. Full-support certificates are an 8-branch search over >=45 (typically >=105-136) pairs, i.e. a restatement of the problem on that box. Not proved: any lower bound on the number of leaves; universal capacity above 9; capacities for multi-cluster boxes without a common-tilt point. Reopen only with a proved branch-class reduction for >=3 normal classes, with positional domain restrictions supplied by another proved lemma (then Lemma 4 applies directly), or with an angle box of provably small hosting capacity plus a matching certificate.",
+  "internal_adversary": {
+    "worker": "team-b/lp-branch-adv",
+    "reviewed_commit": "532630f",
+    "verdict": "SOUND with one repair; items 1,3,4,5 SOUND, item 2 SOUND-WITH-REPAIR",
+    "report": "teams/team-b/runs/20260922-01/lp-branch-adv/AUDIT.md",
+    "repairs": [
+      "Theorem 5 proof: place every square outside G_S at (V/2,V/2) (P_1 does not host all angles in O2a/O2b/O3; exact counterexample t=2/5 in O2a)",
+      "'exact capacities m_k' -> 'capacities of the verified arrangements' (lower bounds on hosting capacity)",
+      "(c) requires fold tilt phi in [0,45 deg]",
+      "(ii),(iii) proved only for exclusions of the form L <= V; (i) holds for every L0 >= 17/4"
+    ]
+  },
+  "statement_as_repaired": "Exact obstruction (no packing domain excluded). (a) SAT disjunction: for unit squares Q_i,Q_j, int Q_i cap int Q_j is empty iff sigma*<n, a_j-a_i> >= tau_ij for some n in {e1(th_i),e2(th_i),e1(th_j),e2(th_j)}, sigma=+-1, with the common threshold tau_ij=(1+|cos(th_j-th_i)|+|sin(th_j-th_i)|)/2; the 8 signed branches are complete and, for non-parallel pairs, non-redundant. (b) Minimum support: if a branch-covering Farkas certificate (Theorem 6 of DERIVATION.tex, leaves verified by the residual box lemma) proves 'no packing with angles in box Theta and L<=V' using only the pairs in S, then chi(G_S)>=10 (so |S|>=45, >=10 squares) for every Theta, even a single angle vector; chi(G_S)>=15 (|S|>=105) if Theta contains a point whose squares of G_S all have representative tilts in one common interval J_k of the verified 90-interval cover of [0,45deg] (or all in -J_k); and S = all 136 pairs if Theta contains a point with all tilts of G_S's squares <= 2*atan(47/500) (~10.74deg) or with at most one of them > 2*atan(4529/100000) (~5.19deg). (c) For fold tilt phi in [0,45deg], a 5-chain leaf along e1(phi) at common tilt phi is feasible in [0,V]^2 iff (V-w)w>=4, w=cos(phi)+sin(phi), i.e. phi >= ~7.856deg. Scope: (b)'s >=105 and all-136 bounds are proved for exclusions of the form L<=V; the >=45 bound holds for any target L0>=17/4. Capacities are those of the verified arrangements."
 }

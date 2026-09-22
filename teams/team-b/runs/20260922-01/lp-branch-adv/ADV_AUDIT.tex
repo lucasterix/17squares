@@ -1,0 +1,90 @@
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=0.9in]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Int}{\operatorname{int}}
+\begin{document}
+\title{Adversarial audit of TEAM-B-R01-LPSUPPORT (independent proofs)}
+\author{Team B worker \texttt{lp-branch-adv}, round 20260922-01, base \texttt{c91f22d}}
+\date{22 September 2026}
+\maketitle
+
+\noindent Conventions of \texttt{PROBLEM.tex}: $Q=[-\frac12,\frac12]^2$, $K_i=R_{\theta_i}Q$, $Q_i=a_i+K_i$, closed squares,
+contact allowed, interiors disjoint; $V=11689/2500$. $h_i(u)=\max_{z\in K_i}\ip uz=\frac12(|\ip u{e_1(\theta_i)}|+|\ip u{e_2(\theta_i)}|)$,
+$d=a_j-a_i$, $\Delta=\theta_j-\theta_i$, $w(\varphi)=|\cos\varphi|+|\sin\varphi|$, $\tau_{ij}=\frac12(1+w(\Delta))$.
+Written independently of the producer's text and code; exact checkers in this directory.
+
+\section{SAT disjunction (verdict: sound)}
+Let $M=K_j-K_i=K_j+K_i$ (central symmetry), a centrally symmetric convex polygon with non-empty interior,
+$h_M=h_i+h_j$.
+\begin{lemma}\label{l:minkowski}
+$\Int Q_i\cap\Int Q_j=\varnothing\iff d\notin\Int M$.
+\end{lemma}
+\begin{proof}
+If $z\in\Int Q_i\cap\Int Q_j$, choose $r>0$ with $z+B_r\subseteq Q_i\cap Q_j$. For $|v|<r$,
+$(z+v-a_j)-(z-a_i)=v-d\in K_j-K_i=M$; hence $-d\in\Int M$, and $d\in\Int M$ by symmetry. Conversely, if the interiors
+are disjoint, they are disjoint non-empty convex sets, so there is $u\neq0$ with
+$\sup_{\Int Q_i}\ip u\cdot\le\inf_{\Int Q_j}\ip u\cdot$; since $Q_i=\overline{\Int Q_i}$ (convex body) this gives
+$\ip u{a_i}+h_i(u)\le\ip u{a_j}-h_j(u)$, i.e.\ $\ip ud\ge h_M(u)$. A point $x\in\Int M$ has $x+\varepsilon u\in M$ for small
+$\varepsilon>0$, so $\ip ux<h_M(u)$; thus $d\notin\Int M$.
+\end{proof}
+\begin{lemma}\label{l:normals}
+The outer edge normals of $M$ are exactly the vectors $\sigma e_k(\theta_o)$, $o\in\{i,j\}$, $k\in\{1,2\}$,
+$\sigma=\pm1$, and $h_M(\sigma e_k(\theta_o))=\tau_{ij}$ for each of them.
+\end{lemma}
+\begin{proof}
+The face of $M$ in direction $u$ is $F_{K_j}(u)+F_{K_i}(u)$; it has positive length iff one summand is an edge, i.e.\ iff
+$u$ is an outer edge normal $\pm e_k(\theta_i)$ or $\pm e_k(\theta_j)$. For $u=\pm e_k(\theta_i)$: $h_i(u)=\frac12(1+0)$ and
+$\{|\ip u{e_1(\theta_j)}|,|\ip u{e_2(\theta_j)}|\}=\{|\cos\Delta|,|\sin\Delta|\}$, so $h_j(u)=\frac12w(\Delta)$; symmetrically for
+$u=\pm e_k(\theta_j)$. Hence $h_M(u)=\tau_{ij}$.
+\end{proof}
+\begin{proposition}
+$\Int Q_i\cap\Int Q_j=\varnothing$ iff $\sigma\ip{e_k(\theta_o)}{d}\ge\tau_{ij}$ for some $(o,k,\sigma)$. Equality in a
+branch with no strict branch means $d\in\partial M$ (contact), which is admitted.
+\end{proposition}
+\begin{proof}
+A convex polygon with non-empty interior is the intersection of the closed half-planes of its edges, and its interior is the
+intersection of the corresponding open half-planes. So $d\notin\Int M$ iff $\ip ud\ge h_M(u)$ for some edge normal $u$; apply
+Lemmas~\ref{l:minkowski},~\ref{l:normals}. $Q_i\cap Q_j\neq\varnothing$ iff $d\in M$, giving the contact statement.
+\end{proof}
+\emph{Non-redundancy.} If $\Delta\not\equiv0\pmod{\pi/2}$ the eight vectors $\sigma e_k(\theta_o)$ are distinct, so $M$ is an
+octagon and each label is an edge. For $m$ the midpoint of the edge with normal $u$ and small $\varepsilon>0$, $d=(1+\varepsilon)m$
+satisfies $\ip ud>h_M(u)$ and, as $m$ lies in the relative interior of that edge, $\ip{u'}d<h_M(u')$ for the other seven.
+\emph{Parallel collapse.} If $\Delta\equiv0$, $\{\pm e_k(\theta_j)\}=\{\pm e_k(\theta_i)\}$, $M=2K_i$, $\tau=1$: four distinct
+constraints, each listed twice. \emph{Relabelling.} $e_1(\theta+\frac\pi2)=e_2(\theta)$, $e_2(\theta+\frac\pi2)=-e_1(\theta)$ and $w$
+is $\frac\pi2$-periodic, so the signed normal set and $\tau$ do not depend on representatives.
+
+\section{Hosting obstruction (verdict: sound with repair)}
+\emph{Gap.} The producer's proof places squares outside $G_S$ at $P_1$, but $P_1$ hosts only angles in $A_1$. Exact
+counterexample to that step: in O2a, $P_1=(V/8,V/8)$ and a square with $t=\tan(\theta/2)=\frac25$ ($w=\frac{41}{29}$) has
+$w/2=\frac{41}{58}>\frac V8$, so it is not contained; likewise at the first O3 centre of $J_1$.
+\emph{Repair.} Put every square outside $G_S$ at $(V/2,V/2)$: $w\le\sqrt2\le V$ gives containment, and these squares occur
+in no row of $S$. With this, the explicit $(a,V)$ satisfies all wall rows of all 17 squares and one branch of every pair of $S$,
+i.e.\ it is a model of ``$\theta^*\in\Theta$, $L=V$, all containments, non-overlap of every pair of $S$''. Hence no sound argument
+using only these facts excludes $\theta^*$ at $L\le V$; in particular no certificate of the producer's Theorem~6 exists
+(its leaves are verified by a residual lemma that is sound: the inequality follows from the wall rows,
+$a_i\in[\frac12,V-\frac12]^2$).
+\emph{Scope.} Corollary (i) (O1, hosting at $L=17/4$) holds for every target $L_0\ge 17/4$. Parts (ii), (iii) host exactly at
+$L=V$ and are proved only for exclusions of the form $L\le V$ (O2a still works for $L_0\ge 4w(47/500)\approx4.67534$).
+
+\section{Common-tilt arrangements}
+For $\varphi,\psi\in J_k$ and $u\in\{e_1(\varphi_L),e_2(\varphi_L)\}$, $h_\varphi(u)+h_\psi(u)=\frac12(w(\varphi-\varphi_L)+w(\psi-\varphi_L))$.
+Exact bound used by the adversary: $D=\varphi-\varphi_L$ runs monotonically over $[D_a,D_b]\ni0$, $|D_a|,|D_b|\le\pi/4$
+(checked: $\cos D\ge|\sin D|$ at both ends), and $w(D)=\cos|D|+\sin|D|$ is increasing in $|D|$ there, so
+$\sigma^{\rm ex}_k=\max(w(D_a),w(D_b))$, a rational number. $W_k=w(t_b)$ when $t_b^2+2t_b\le1$
+($dw/dt=-2(t^2+2t-1)/(1+t^2)^2$), else $14143/10000\ge\sqrt2$. Reflection $x\mapsto V-x$ maps $a+R_\varphi Q$ to
+$a'+R_{-\varphi}Q$ and preserves containment and disjointness.
+
+\section{Chain leaf (verdict: sound; state fold tilt)}
+Necessity: summing the four rows, $4\le\ip{e_1}{a_5-a_1}\le(V-w)(|\cos\varphi|+|\sin\varphi|)$; as a Farkas certificate:
+multipliers $1$ on the chain rows, $|\cos\varphi|$ on the two $x$-walls and $|\sin\varphi|$ on the two $y$-walls give
+$0\ge4-w(V-w)$. Sufficiency: $a_r=(\frac w2,\frac w2)+\frac{r-1}w(\operatorname{sgn}\cos\varphi,\operatorname{sgn}\sin\varphi)$
+(shifted to the matching corner). The iff holds for all $\varphi$; ``$\iff\varphi\ge\varphi^*$'' needs $\varphi\in[0,\pi/4]$.
+Exact bracket: $t^*\in[17166331/250000000,\,2746613/40000000]$, $\varphi^*\in(7.85613^\circ,7.85614^\circ)$.
+
+\section{E1 at $V$ (verdict: sound)}
+All 17 rotations exact ($c^2+s^2=1$), all vertices in $[0,V]^2$ (minimum slack $\approx7.48\cdot10^{-6}$), all 136 pairs
+strictly separated (best-branch margin $\ge1.49\cdot10^{-5}$), clipping area $0$ for every pair.
+\end{document}
