@@ -13,11 +13,31 @@
     "teams/team-b/runs/20260922-01/dtl-audit/dtl_exact.py"
   ],
   "producer_commit": null,
-  "independent_audit": {"status": "pending", "commit": null, "report": null},
+  "independent_audit": {
+    "status": "pending",
+    "commit": null,
+    "report": null
+  },
   "replay": [
     "cd teams/team-b/runs/20260922-01/dtl-audit && python -B cert_dtl_audit.py   # expect: ALL CERTIFICATES PASSED",
     "cd teams/team-b/runs/20260922-01/dtl-audit && python -B check_facts.py      # expect: ALL CHECKS PASSED"
   ],
   "coverage_gain": "Negligible in measure but genuinely new: near-common-tilt configurations with fold(theta0) in (7.4516 deg, 7.849 deg] and spread eps <= 0.1375 deg (shrinking to 0 as beta2 -> b* ~ 7.856 deg) are excluded at L <= V; FC1 gives only L >= 2 + 3/w(beta) (< V there), FF1/M1 need few tilted squares, RP4 (pending) requires >= 5 tilts > 4 deg to survive and does not exclude these. Main value: it documents the exact reach boundary of single-direction DTL at V.",
-  "remaining_gap": "Everything else. Float scans indicate single-direction DTL at V excludes nothing beyond near-common tilts with fold <= b* ~ 7.856 deg (not certified); universally it cannot certify any L >= 4.1 (certified no-go). G needs coupled multi-direction or non-lattice information."
+  "remaining_gap": "Everything else. Float scans indicate single-direction DTL at V excludes nothing beyond near-common tilts with fold <= b* ~ 7.856 deg (not certified); universally it cannot certify any L >= 4.1 (certified no-go). G needs coupled multi-direction or non-lattice information.",
+  "internal_adversary": {
+    "worker": "team-b/dtl-audit-adv",
+    "reviewed_commit": "532630f",
+    "verdict": "SOUND (all four certified instances; E1 control; non-vacuous). No FALSE item.",
+    "report": "teams/team-b/runs/20260922-01/dtl-audit-adv/AUDIT.md",
+    "repairs": [
+      "coverage_gain overstated: the excluded set is exactly {fold(theta0) <= beta2, spread <= eps} for each certified pair, i.e. reach F(fold theta0) < 5 lambda(eps,1); e.g. fold 7.8 deg with eps = 0.1 deg is NOT covered",
+      "tex should state the rho-periodicity reduction; hypothesis V/cos(beta2) < 5 is redundant"
+    ],
+    "strengthened_obstructions": [
+      "universal single-direction DTL: N >= 17 once L^2 - 2L >= 17/2, i.e. no certificate for L >= 1+sqrt(19/2) ~ 4.0822 (certified at 40823/10000)",
+      "17 spread angles: 4.091",
+      "aligned diagonal at V: exact min N(V) = 18"
+    ]
+  },
+  "coverage_gain_as_repaired": "Negligible but new: for each certified pair (beta2, eps) in {(7.495 deg, 0.1375 deg), (7.689 deg, 0.0573 deg), (7.792 deg, 0.0115 deg), (7.849 deg, 0)} (exact tangent half-angles in statement), packings with all signed angles within eps of theta0 and fold(theta0) <= beta2 are excluded at L <= V; the part beyond FC1 is fold(theta0) in (7.4516 deg - eps, beta2]. General reach condition F(fold theta0) < 5 lambda(eps,1)."
 }
