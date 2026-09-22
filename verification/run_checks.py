@@ -1,7 +1,8 @@
 """Offline integrity and exact arithmetic replay; not an analytic proof audit."""
 import hashlib
 import json
-from pathlib import Path
+import re
+from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,34 @@ def main():
             assert (ROOT/path).is_file(), path
     for team in ('A', 'B'):
         assert (ROOT/f'prompts/SPAWNER_TEAM_{team}.md').is_file()
+    task_ids = set()
+    queued_audits = set()
+    for team in ('team-a', 'team-b'):
+        queue = json.loads((ROOT/f'control/dispatch/{team}.json').read_text())
+        assert queue['schema_version'] == 1 and queue['team'] == team
+        assert isinstance(queue['queue_revision'], int) and queue['queue_revision'] > 0
+        for task in queue['tasks']:
+            assert task['id'] not in task_ids
+            task_ids.add(task['id'])
+            assert task['id'].startswith(team[-1].upper()+'-')
+            assert task['revision'] > 0 and task['priority'] > 0
+            assert task['trigger'] == 'next_run'
+            assert task['status'] in ('queued', 'closed', 'superseded', 'cancelled')
+            assert re.fullmatch('[0-9a-f]{40}', task['input_commit'])
+            assert task['action'] and task['deliverables'] and task['input_paths']
+            for path in task['input_paths']:
+                # Inputs may belong to a producer's team commit, not main.
+                relative = PurePosixPath(path)
+                assert path and not relative.is_absolute() and '..' not in relative.parts, path
+                assert '\\' not in path and ':' not in path, path
+            for claim_id in task.get('claim_ids', []):
+                assert claim_id in ids, claim_id
+                if task['status'] == 'queued' and task['kind'].endswith('audit'):
+                    queued_audits.add(claim_id)
+    for claim in registry['claims']:
+        if claim['status'] == 'master-proof-audit-pending':
+            assert claim['id'] in queued_audits, 'Pending master proof needs an audit dispatch: '+claim['id']
+    print(f'Next-run queues: {len(task_ids)} tasks validated; all pending master proofs have audit assignments.')
     rel = Path('research/master/reflected-probes-20260922')
     adjacent = Path('research/master/adjacent-chord-budgets-20260922')
     newer_manifest = json.loads((ROOT/adjacent/'MANIFEST.json').read_text())

@@ -12,6 +12,11 @@ current project**. The recorded bounds are `4.5625 <= s_17 <= U`, where
 3. **Spawner B:** use [SPAWNER_TEAM_B.md](prompts/SPAWNER_TEAM_B.md).
 4. Follow [the protocol](control/PROTOCOL.md) and [approach registry](control/APPROACHES.md).
 
+**Every new run starts with the [team inbox protocol](control/dispatch/README.md):**
+read the latest [A queue](control/dispatch/team-a.json) or
+[B queue](control/dispatch/team-b.json) from `origin/main` and commit a receipt.
+Master's next mathematical target is in [MASTER_PLAN.md](control/MASTER_PLAN.md).
+
 Both spawners dynamically launch workers. The master remains the mathematical
 integrator. Neither spawner is the other team's supervisor.
 
