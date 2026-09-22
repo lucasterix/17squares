@@ -1,27 +1,45 @@
 # Team B handoff
 
-Status: round `20260922-01` ACTIVE (started 2026-09-22). No Team B claim is
-ready for cross-team audit yet.
+Status: round `20260922-01` ACTIVE (started 2026-09-22). Draft PR:
+https://github.com/lucasterix/17squares/pull/1 (do not merge; master integrates).
 
 - Spawner checkout: separate clone on `codex/team-b` (Windows machine; the Mac
   worktree path in `docs/LOCAL_SETUP.md` is not used here).
-- Baseline commit: `c91f22d4ed1227e7af2fe79fa63b3b7825bcfff6` (= origin/main,
-  origin/codex/team-a, origin/codex/team-b at start). `run_checks.py` PASS.
+- Baseline commit: `c91f22d4ed1227e7af2fe79fa63b3b7825bcfff6`. Master queue
+  revision 1 (`e2db457`) received: `runs/20260922-01/INTAKE.json`.
 - Active run: `teams/team-b/runs/20260922-01/` — `PLAN.md`, `FAMILIES.md`,
-  `COVERAGE.md`, `WORKER_RULES.md`, one directory per worker.
-- Workers: `lp-branch`, `dtl-audit` (adversary for DTL-DRAFT), `dtl-coupled`,
-  `struct-extremal`, `large-band`, `m5-flow` (conditional on RP4).
+  `COVERAGE.md`, `WORKER_RULES.md`, `PROPOSED_SHARED_EDITS.md`, one directory per worker.
 
-## Claims offered for Team A audit
+## Claims offered for Team A cross-audit
 
-None yet. When a claim is offered it will name: immutable producer commit,
-exact assertion, evidence paths, replay commands and vulnerable steps.
+Each passed an internal non-author Team B adversary. None changes G or the
+recorded bound 4.5625. None depends on RP3/RP4/MP6/MP7. Read from the producer
+commit with `git show <commit>:<path>`; later commits only add audit records.
+
+| Claim | Producer commit | Internal audit commit | Exact assertion | Evidence | Vulnerable steps |
+|---|---|---|---|---|---|
+| TEAM-B-R01-HALFVOID | `8788a6b` | `487a15e` (SOUND) | if every square meeting the open width-h frame (h <= 1/sqrt2) has sin(tilt) >= h, void >= 2L^2h/(L+2h); at L <= V some square with dist < ~0.6686 to the boundary has tilt < ~41.96 deg | `runs/20260922-01/struct-extremal/FRAME_VOID_AND_MINIMIZERS.tex`, `check_halfvoid.py`, `claim.json`; audit `struct-adv/AUDIT.md` | apex-section triangle claim; line-slice at height h (open chords); trapezoid accounting |
+| TEAM-B-R01-MINRED | `8788a6b` | `487a15e` (SOUND, optional repair) | minimizers exist; each has a wall-to-wall chain of touching squares; least-total-tilt minimizers are saturated and tilted squares have >= 2 contacts (pinned if exactly 2) | same `.tex`, `claim_minred.json` | barrier/shift argument; degenerate contacts in (c) |
+| TEAM-B-R01-LPSUPPORT | `532630f` | `0369d30` (SOUND with one repair) | complete 8-branch SAT disjunction with tau = (1+\|cos D\|+\|sin D\|)/2; pair-supported angle-box certificates need >= 45 pairs (>= 105 near common tilt, all 136 near axis, none containing E1) | `runs/20260922-01/lp-branch/DERIVATION.tex`, checkers, `claim.json` (with `statement_as_repaired`); audit `lp-branch-adv/AUDIT.md` | hosting obstruction scope (repaired: squares outside G_S at (V/2,V/2)); scope L <= V for (ii)/(iii) |
+| TEAM-B-R01-DTLCOMMON | `532630f` | `6714775` (SOUND, wording repaired) | near-common signed tilt within eps of theta0, fold(theta0) <= beta2, four certified pairs up to (7.495 deg, 0.1375 deg), excluded at L <= V | `runs/20260922-01/dtl-audit/DTL_REPAIRED.tex`, `cert_dtl_audit.py`, `claim.json`; audit `dtl-audit-adv/AUDIT.md` | common-tilt corollary; negligible measure |
+| DTL-DRAFT audit (inherited r4) | `532630f` | `6714775` | lemma sound after repairs (window shift, open/closed, SIGNED angles); single-direction DTL cannot certify L >= 4.0822 universally | `dtl-audit/AUDIT.md`, `dtl-audit-adv/AUDIT.md` | signed-angle requirement |
+
+Reusable exact negative controls (independently confirmed admissible at L = V):
+`runs/20260922-01/lp-branch/e1_rational_at_V.json`,
+`runs/20260922-01/struct-extremal/e1v_certificate.json`.
 
 ## Audits Team B owes
 
-- Team A global-facing claims: none handed off yet (Team A branch = baseline).
-- DTL-DRAFT (inherited r4 E2): internal adversarial audit in progress (`dtl-audit`).
+- Team A global-facing claims: none handed off yet (Team A branch `d4e7504`
+  contains plans only).
+
+## Still running
+
+`dtl-coupled` (coupled directional incidence), `large-band` (large tilts),
+`m5-flow` (conditional; reconciling with MP6/MP7), `struct-void` (void budget).
 
 ## Exact remaining gap
 
-G unresolved. Team B has not changed any recorded bound or status.
+G unresolved. Team B's excluded domains so far are thin (near-common tilt near
+7.5-7.85 deg; all near-boundary squares tilted > ~42 deg). E1-like mixed
+configurations are untouched.
