@@ -1,0 +1,376 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\title{B-STRUCT (round 20260922-01): minimizer reductions,\\ a frame half-void theorem, and exact refutations}
+\author{Team B worker \texttt{struct-extremal}, base commit \texttt{c91f22d}}
+\date{22 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Everything below is a \emph{candidate} (not audited).
+Section~\ref{sec:min} is a reduction toolkit: it removes no configuration by
+itself. Section~\ref{sec:hv} proves a universal inequality and excludes one new,
+thin domain at $L\le V$. Section~\ref{sec:tests} records exact kills and
+survivals. Replay commands are in Section~\ref{sec:replay}.
+Nothing here changes the recorded bound $s_{17}\ge 4.5625$; obligation G stays open.
+
+\paragraph{Conventions.} $Q=[-\tfrac12,\tfrac12]^2$, $Q_i=a_i+R_{\theta_i}Q$
+(closed), $i=1,\dots,17$. A packing in $[0,L]^2$ is admissible if every
+$Q_i\subseteq[0,L]^2$ and $\intr Q_i\cap\intr Q_j=\varnothing$ for $i\ne j$.
+Boundary contact is allowed. The tilt is $t_i=\operatorname{dist}(\theta_i,\tfrac\pi2\ZZ)
+\in[0,\pi/4]$, $S_i=\sin t_i$, $C_i=\cos t_i$, $w_i=C_i+S_i$.
+$V=11689/2500$. Two closed sets \emph{touch} if they intersect.
+The four walls are $W_\ell=\{x=0\}$, $W_r=\{x=L\}$, $W_b=\{y=0\}$, $W_t=\{y=L\}$.
+A \emph{contact path from wall $W$ to wall $W'$} is a finite sequence of squares
+$Q_{i_1},\dots,Q_{i_m}$ ($m\ge1$) with $Q_{i_1}\cap W\ne\varnothing$,
+$Q_{i_m}\cap W'\ne\varnothing$ and $Q_{i_k}\cap Q_{i_{k+1}}\ne\varnothing$; walls
+occur only as endpoints (a path may not pass ``through'' a side wall).
+
+%=====================================================================
+\section{Minimizer reductions}\label{sec:min}
+
+\begin{theorem}[existence]\label{thm:exist}
+The infimum $s_{17}$ is attained: there is an admissible packing in
+$[0,s_{17}]^2$. Moreover the set $\mathcal M$ of admissible packings in
+$[0,s_{17}]^2$, viewed as tuples $(a_i,\theta_i \bmod \tfrac\pi2)$, is compact.
+\end{theorem}
+\begin{proof}
+$S=\{L:\text{an admissible packing exists}\}$ is nonempty ($L=5$: 17 cells of the
+$5\times5$ grid) and upward closed. Since $R_{\theta+\pi/2}Q=Q$, angles may be taken
+in the compact interval $[0,\pi/2]$. Take $L_n\downarrow s_{17}$ with packings
+$(a^n_i,\theta^n_i)$; all $a^n_i\in[0,L_1]^2$. Pass to a subsequence along which
+$a^n_i\to a_i$, $\theta^n_i\to\theta_i$ for every $i$.
+
+\emph{Containment.} For $p\in Q$, $a^n_i+R_{\theta^n_i}p\in[0,L_n]^2$ converges to
+$a_i+R_{\theta_i}p$, which lies in the closed set $[0,s_{17}]^2$.
+
+\emph{Interiors.} For compact convex $K,K'$ with nonempty interiors,
+$\intr K\cap\intr K'=\varnothing$ iff there is a unit $\nu$ with
+$h_K(\nu)\le -h_{K'}(-\nu)$, where $h_K(\nu)=\max_{x\in K}\langle\nu,x\rangle$.
+($\Rightarrow$: separate the disjoint open convex sets $\intr K,\intr K'$ by a line and
+use $K=\overline{\intr K}$. $\Leftarrow$: interior points of $K$ satisfy
+$\langle\nu,x\rangle<h_K(\nu)$, interior points of $K'$ satisfy
+$\langle\nu,x\rangle>-h_{K'}(-\nu)$.) For each of the 136 pairs choose such a
+$\nu^n_{ij}$ and pass to a further subsequence with $\nu^n_{ij}\to\nu_{ij}$. The support
+function $h_{a+R_\theta Q}(\nu)=\langle\nu,a\rangle+\tfrac12(|\langle\nu,R_\theta e_1\rangle|
++|\langle\nu,R_\theta e_2\rangle|)$ is continuous in $(a,\theta,\nu)$, so the weak
+inequality passes to the limit. Hence the limit is admissible in $[0,s_{17}]^2$.
+The same two arguments show that $\mathcal M$ is closed; it is bounded.
+\end{proof}
+
+\begin{theorem}[barrier dichotomy]\label{thm:barrier}
+Let $P$ be an admissible packing in $[0,L]^2$ with $L=s_{17}$ (a \emph{minimizer}).
+Then $P$ has a contact path from $W_\ell$ to $W_r$ or a contact path from $W_b$
+to $W_t$.
+\end{theorem}
+\begin{proof}
+Suppose neither path exists. Let $A$ be the set of squares $Q$ for which some contact
+path from $W_\ell$ ends at $Q$, and $B$ the remaining squares. No square of $A$ touches $W_r$ and
+no square of $B$ touches $W_\ell$ or a square of $A$. Let $\delta>0$ be the minimum
+of the (finitely many, positive) distances between: $Q_i$ and $Q_j$ for $i\in A$,
+$j\in B$; $Q_j$ and $W_\ell$ for $j\in B$; $Q_i$ and $W_r$ for $i\in A$
+(disjoint compact set and closed set; minimum over an empty family is $+\infty$).
+Fix $0<\varepsilon<\delta$ and translate every square of $B$ by $(-\varepsilon,0)$.
+Squares of $A$ stay put and lie in $[0,L-\varepsilon]\times[0,L]$; squares of $B$
+stay in $x\ge0$ and now lie in $x\le L-\varepsilon$; pairs inside $A$ or inside $B$
+keep their relative position; $A$--$B$ pairs remain at distance $\ge\delta-\varepsilon>0$.
+So we get an admissible packing $P'$ in $[0,L-\varepsilon]\times[0,L]$.
+Every square--square contact of $P'$ is a contact of $P$, and every contact of a
+square with $W_b$ or $W_t$ is unchanged. Hence $P'$ has no path from $W_b$ to $W_t$.
+The same construction in the vertical direction, applied to $P'$ in the container
+$[0,L-\varepsilon]\times[0,L]$, yields an admissible packing in
+$[0,L-\varepsilon]\times[0,L-\varepsilon']$, hence in $[0,L-\min(\varepsilon,\varepsilon')]^2$,
+contradicting $L=s_{17}=\inf S$.
+\end{proof}
+
+\begin{proposition}[projection budget along a barrier]\label{prop:budget}
+If $Q_{i_1},\dots,Q_{i_m}$ is a contact path from $W_\ell$ to $W_r$, then
+$\sum_{k=1}^m w_{i_k}\ge L$. In particular $m\ge 4$ whenever $L>3\sqrt2$.
+(This is weak: E1's shortest such paths have five squares and much slack.)
+\end{proposition}
+\begin{proof}
+$K=\bigcup_kQ_{i_k}$ is connected and meets $x=0$ and $x=L$, so its $x$-projection
+is $[0,L]$; it is covered by the $m$ projections, of lengths $w_{i_k}\le\sqrt2$.
+\end{proof}
+
+\begin{theorem}[global rotation condition]\label{thm:rot}
+Let $P$ be a minimizer, $K=\bigcup_iQ_i$, and $W(\varphi)=h_K(u_\varphi)+h_K(-u_\varphi)$
+the width of $K$ in direction $u_\varphi=(\cos\varphi,\sin\varphi)$. Then
+$\max(W(\varphi),W(\varphi+\tfrac\pi2))\ge s_{17}$ for every $\varphi$.
+If moreover $W(\tfrac\pi2)<s_{17}$ (no vertical tightness), then the contact sets
+$R=K\cap W_r$ and $\Lambda=K\cap W_\ell$ are nonempty and satisfy
+\[
+\max_{p\in R}p_y\ \ge\ \min_{p\in\Lambda}p_y,
+\qquad
+\min_{p\in R}p_y\ \le\ \max_{p\in\Lambda}p_y .
+\]
+\end{theorem}
+\begin{proof}
+Rotating the whole packing by $-\varphi$ gives unit squares whose union has an
+axis-parallel bounding box of sides $W(\varphi),W(\varphi+\pi/2)$; translating it into
+$[0,m]^2$, $m=\max(W(\varphi),W(\varphi+\pi/2))$, gives an admissible packing, so
+$m\ge s_{17}$. For the second part, $W(0)=s_{17}$ (else both widths $<s_{17}$), so
+$R,\Lambda\ne\varnothing$. Suppose $\max_R p_y<\min_\Lambda p_y$ and put
+$\eta=(\min_\Lambda p_y-\max_Rp_y)/3>0$.
+By compactness there is $\delta>0$ with $p_y\le\max_Rp_y+\eta$ for all $p\in K$ with
+$p_x\ge s_{17}-\delta$, and $p_y\ge\min_\Lambda p_y-\eta$ for all $p\in K$ with
+$p_x\le\delta$. For small $\varphi>0$ every $p\in K$ satisfies
+$\langle u_\varphi,p\rangle\le s_{17}\cos\varphi+(\max_Rp_y+\eta)\sin\varphi$
+(if $p_x\ge s_{17}-\delta$ directly; otherwise because
+$\delta\cos\varphi>(s_{17}-\max_Rp_y-\eta)\sin\varphi$ for small $\varphi$), and
+similarly $\langle u_\varphi,p\rangle\ge(\min_\Lambda p_y-\eta)\sin\varphi$ (if
+$p_x\le\delta$ directly; otherwise because $\delta\cos\varphi\ge
+(\min_\Lambda p_y-\eta)\sin\varphi$ for small $\varphi$). Hence
+$W(\varphi)\le s_{17}\cos\varphi+(\max_Rp_y-\min_\Lambda p_y+2\eta)\sin\varphi
+<s_{17}\cos\varphi\le s_{17}$, while
+$W(\varphi+\pi/2)<s_{17}$ by continuity of $W$: contradiction. The second inequality
+is the case $\varphi<0$.
+\end{proof}
+
+\begin{theorem}[tilt-normalized minimizers]\label{thm:norm}
+There is a minimizer $P^*\in\mathcal M$ minimizing $T(P)=\sum_i t_i$ over
+$\mathcal M$. For every such $P^*$:
+\begin{enumerate}
+\item[(a)] (saturation) for every $i$ and every unit square $H=b+R_\varphi Q\subseteq
+[0,s_{17}]^2$ with $\operatorname{dist}(\varphi,\tfrac\pi2\ZZ)<t_i$ there is $j\ne i$
+with $\intr H\cap\intr Q_j\ne\varnothing$. In particular every axis-parallel unit
+square in the container meets the interior of some $Q_j$, and if it meets exactly
+one, that one is axis-parallel.
+\item[(b)] every square with $t_i>0$ touches at least two objects (other squares or
+walls);
+\item[(c)] if a square with $t_i>0$ touches exactly two objects $X_1,X_2$, then for all
+unit $\nu_1,\nu_2$ such that the line $\{\langle\nu_k,\cdot\rangle=c_k\}$ weakly
+separates $X_k$ from $Q_i$ with $\nu_k$ pointing towards $Q_i$, one has $\nu_2=-\nu_1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+$T$ is continuous and $\mathcal M$ compact (Theorem~\ref{thm:exist}), so $P^*$ exists.
+(a) Otherwise replace $Q_i$ by $H$: the result is in $\mathcal M$ with smaller $T$.
+For the special case: $s_{17}\le U<5$ and at most $\lfloor L\rfloor^2=16$
+axis-parallel unit squares fit when $L<5$ (Theorem T1 of the archived structural
+report with $\delta=0$), so some square is tilted; apply (a) to it if $H$ meets no
+interior, or to the unique met square if that one is tilted.
+(b) If $Q_i$ touches no object, all objects are at distance $\ge\delta>0$; rotating
+$Q_i$ about its centre by a small angle towards the nearest multiple of $\pi/2$ moves
+every point by less than $\delta$, keeps admissibility and lowers $T$. If $Q_i$
+touches exactly one object $X$, take a weakly separating line with normal $\nu$
+pointing to $Q_i$ ($\nu$ = inward wall normal if $X$ is a wall). Translating by
+$\varepsilon\nu$ ($\varepsilon<\delta$, $\delta$ the distance to all other objects)
+puts $Q_i$ at distance $\ge\varepsilon$ from $X$ and $\ge\delta-\varepsilon$ from the
+rest; a further small rotation towards tilt $0$ keeps all distances positive and lowers
+$T$. Contradiction.
+(c) If $\nu_2\ne-\nu_1$ there is $d$ with $\langle d,\nu_1\rangle>0$,
+$\langle d,\nu_2\rangle>0$; translating by $\varepsilon d$ separates $Q_i$ strictly
+from both $X_k$ (distance $\ge\varepsilon\min_k\langle d,\nu_k\rangle$) and, for small
+$\varepsilon$, from everything else; then rotate slightly as in (b). Contradiction.
+\end{proof}
+
+\begin{remark}[use and limits]
+Theorems~\ref{thm:exist}--\ref{thm:norm} justify the following WLOG in any proof of
+G by contradiction: \emph{a counterexample may be taken to be a tilt-normalized
+minimizer at $L=s_{17}<U$ with a contact path from $W_\ell$ to $W_r$ (after a
+diagonal reflection).} They exclude nothing by themselves. The minimizer hypothesis
+is essential: the exact rational packing E1V of Section~\ref{sec:tests} is admissible
+at $L=V$ with no contacts at all.
+\end{remark}
+
+%=====================================================================
+\section{A frame half-void theorem}\label{sec:hv}
+
+\begin{lemma}[apex sections]\label{lem:apex}
+Let $Q'$ be a unit square with tilt $t\in(0,\pi/4]$, lowest point at height
+$b\ge0$. For $b\le y\le b+\sin t$ the horizontal section $Q'\cap\{y\}$ is a segment of
+length $(y-b)/(\sin t\cos t)$, and these segments are nested:
+$Q'\cap\{y\}\subseteq Q'\cap\{y'\}$ in $x$-projection for $b\le y\le y'\le b+\sin t$.
+\end{lemma}
+\begin{proof}
+Let $v$ be the lowest vertex. Its two edges have directions $(\cos\alpha,\sin\alpha)$
+and $(-\sin\alpha,\cos\alpha)$, $\alpha\in(0,\pi/2)$, $\min(\alpha,\pi/2-\alpha)=t$,
+and rise to heights $b+\sin\alpha$ and $b+\cos\alpha$, both $\ge b+\sin t$. For
+$\eta=y-b\le\sin t$ the section runs from $v_x-\eta\tan\alpha$ to $v_x+\eta\cot\alpha$,
+of length $\eta/(\sin\alpha\cos\alpha)=\eta/(\sin t\cos t)$; these are homotheties of
+ratio $\eta$ centred at $v_x$, hence nested.
+\end{proof}
+
+\begin{lemma}[slice at a height with no horizontal edge]\label{lem:slice}
+Let $\mathcal F$ be a subfamily of an admissible packing in $[0,L]^2$ none of whose
+members has a horizontal edge on the line $\{y=h\}$. Then
+$\sum_{Q\in\mathcal F}|Q\cap\{y=h\}|\le L$.
+\end{lemma}
+\begin{proof}
+If the line meets $\intr Q$, the relative interior of the chord lies in $\intr Q$;
+otherwise the chord is a vertex or an edge, and an edge is excluded. So the relative
+interiors are pairwise disjoint open subintervals of $[0,L]$.
+\end{proof}
+
+\begin{remark}[erratum to an archived lemma]
+Lemma~1 of the archived structural report
+(\texttt{responses/structural/REPORT.md} in the archive) asserts the slice
+inequality for \emph{every} horizontal line with closed chords. This is false on edge
+lines of axis-parallel squares: take 17 cells of the $5\times5$ unit grid in
+$[0,5]^2$ including the ten cells of the two lowest rows; the line $y=1$ meets those
+ten closed squares in unit chords, total $10>5$. In E1 the line $y=1$ meets the six
+axis squares 2, 6, 9, 11, 12, 16 in unit chords ($6>U$). The ``continuity in $h$'' step fails for tilt $0$. The uses in Theorem~W
+(line $y=\tfrac12$, floor-touching squares only) are covered by Lemma~\ref{lem:slice}.
+\end{remark}
+
+\begin{lemma}[per-wall half-void]\label{lem:wall}
+Let $0<h\le\min(1/\sqrt2,L/2)$ and suppose every square $Q_i$ meeting the open strip
+$\Sigma=[0,L]\times[0,h)$ satisfies $\sin t_i\ge h$. Put $F(y)=\sum_i|Q_i\cap\{y\}|$
+over these squares. Then $F(y)\le (y/h)\,L$ for $0\le y\le h$, the covered area of
+$\Sigma$ is at most $hL/2$, and the covered area of the trapezoid
+$T_b=\{0\le y\le h,\ y\le x\le L-y\}$ is at most
+$\int_0^h\min(yL/h,L-2y)\,dy$.
+\end{lemma}
+\begin{proof}
+A square meets $\Sigma$ iff its lowest height $b_i<h$; then $h-b_i\le h\le\sin t_i$,
+so by Lemma~\ref{lem:apex} its chord is $c_i(y)=(y-b_i)_+/(S_iC_i)$ on $[0,h]$.
+For $0\le b\le h$ and $0\le y\le h$, $(y-b)_+\le (y/h)(h-b)$; hence
+$c_i(y)\le (y/h)c_i(h)$ and $F(y)\le(y/h)F(h)\le (y/h)L$ by Lemma~\ref{lem:slice}
+(tilted squares have no horizontal edges). Squares not meeting $\Sigma$ meet
+$[0,L]\times[0,h]$ in a null set. Interiors are disjoint, so the covered area of
+$\Sigma$ is $\int_0^hF\le hL/2$, and that of $T_b$ is at most
+$\int_0^h\min(F(y),|[y,L-y]|)\,dy$.
+\end{proof}
+
+\begin{theorem}[frame half-void]\label{thm:hv}
+Let $P$ be an admissible packing of $n$ unit squares in $[0,L]^2$ and
+$0<h\le1/\sqrt2$. Suppose every square meeting the open frame
+$F_h=\{p\in[0,L]^2:\operatorname{dist}(p,\partial[0,L]^2)<h\}$ has $\sin t_i\ge h$.
+Then the uncovered area is at least $2L^2h/(L+2h)$, i.e.
+\[
+ L(L^2-n)\ \ge\ 2nh ,\qquad\text{for }n=17:\quad L(L^2-17)\ge 34h .
+\]
+\end{theorem}
+\begin{proof}
+If $L<2h$ the hypothesis fails for $n\ge1$: then $F_h$ is the whole container, and a
+square with $\sin t\ge h$ has width $w(t)\ge h+\sqrt{1-h^2}\ge 2h>L$ (as $w$ is
+increasing and $h\le1/\sqrt2$), so it does not fit. So assume $h\le L/2$. The four trapezoids
+$T_b,T_t,T_\ell,T_r$ (images of $T_b$ under the symmetries of the square) have
+pairwise disjoint interiors and lie in the container. Apply Lemma~\ref{lem:wall} to
+each wall (the hypothesis is symmetric). With $y_*=Lh/(L+2h)\in(0,h)$ one has
+$yL/h\le L-2y$ iff $y\le y_*$, and
+\[
+|T_b|-\int_0^h\min(\tfrac{yL}h,L-2y)\,dy
+ =(hL-h^2)-\tfrac{L}{2h}y_*^2-L(h-y_*)+(h^2-y_*^2)
+ =y_*\Bigl(L-y_*\tfrac{L+2h}{2h}\Bigr)=\frac{L^2h}{2(L+2h)} .
+\]
+So the uncovered area $L^2-n$ is at least $4\cdot L^2h/(2(L+2h))$. Clearing the
+denominator, $(L^2-n)(L+2h)-2L^2h=L^3-nL-2nh$.
+\end{proof}
+
+\begin{corollary}[new excluded domain at $L\le V$]\label{cor:hv}
+Let
+\[h_0=\frac{V(V^2-17)}{34}=\frac{355143625769}{531250000000}\approx0.6685056 .\]
+For every admissible
+17-packing with $L\le V$ and every $h\in(h_0,1/\sqrt2]$, some square meeting $F_h$ has
+$\sin t_i<h$. With $h=6686/10000$: some square within distance $0.6686$ of the
+boundary has tilt $<\arcsin(0.6686)\approx41.96^\circ$.
+\end{corollary}
+\begin{proof}
+$L(L^2-17)$ is increasing for $L\ge4$ ($3L^2-17>0$) and every packing has
+$L\ge\sqrt{17}>4$; so $L(L^2-17)\le V(V^2-17)=34h_0<34h$. Apply Theorem~\ref{thm:hv}.
+Exact values: \texttt{check\_halfvoid.py}, C3--C4.
+\end{proof}
+
+\begin{remark}[sharpness and slack]
+The per-wall constant $\tfrac12$ is sharp: a periodic row of squares of equal tilt $t$
+with lowest vertices on the wall at spacing $\sec t$ has chord total exactly $yL/h$ at
+every height $y\le h=\sin t$. The trapezoid bound is $2hL-4h^2+O(h^3)$. Equality
+in $F(h)=L$ forces, at each end of a wall, a square with $\sin t=h$ touching both walls
+(its bottom-apex and left-apex triangles are then both exact), so the corner loss is
+not obviously improvable by local corner analysis alone (heuristic remark, not
+claimed); a substantially smaller $h_0$ would need void from the interior, where the
+four wall rows (different sheared lattices) must mesh. I did not pursue this. The hypothesis can be weakened to
+$\sin t_i\ge h-b_i$ with $b_i$ the distance of $Q_i$ to the wall (same proof).
+\end{remark}
+
+%=====================================================================
+\section{Falsifiable lemmas and their tests}\label{sec:tests}
+
+Exact objects (built and certified by \texttt{exact\_e1v.py}, Fraction only):
+\textbf{E1V}: E1's centres scaled by $V/L_{E1}$ ($L_{E1}$ the 60-digit decimal of $U$),
+every rotation replaced by the Pythagorean rotation of a rational half-angle tangent
+($r=10^{-7}$ for E1's ten axis squares). Certified admissible at $L=V$ exactly, minimum
+wall margin $\approx7.38\cdot10^{-6}$, minimum pair gap $\approx1.495\cdot10^{-5}$ (all
+136 pairs strictly separated by an exact unit edge normal); tilts
+$\{\approx1.1\cdot10^{-5}{}^\circ\times10,\ 36.62^\circ,\ 39.80^\circ\times6\}$, none zero.
+\textbf{E1V-5}: square 5 (tilt $39.80^\circ$) translated right until it touches $x=V$;
+still admissible. \textbf{E1V-78}: square 7 ($36.62^\circ$) translated along the
+certified separating normal until it touches square 8 ($39.80^\circ$, opposite sign;
+relative angle $13.57^\circ$); still admissible, gap exactly $0$.
+
+\medskip
+\begin{tabular}{p{0.32\textwidth}p{0.58\textwidth}}
+\hline
+Lemma (exact quantifiers) & Verdict\\\hline
+L-A. Every admissible packing with $L\le V$ has a wall-to-wall contact path. &
+\textbf{Killed} exactly by E1V (no contacts). Chain statements need minimality.\\
+L-B. Every minimizer has a $W_\ell$--$W_r$ or $W_b$--$W_t$ contact path. &
+\textbf{Proved} (Thm.~\ref{thm:barrier}). E1 has both (discovery: 6-3-8-4-16 and
+12-16-4-8-0-14); E1 is not known to be a minimizer.\\
+L-C. At $L\le V$ no square of tilt $\ge 7.45^\circ$ touches $\partial[0,L]^2$
+(``near-axis frame''). & \textbf{Killed} exactly by E1V-5.\\
+L-D. At $L\le V$, touching squares are parallel or have relative angle $\ge 15^\circ$. &
+\textbf{Killed} exactly by E1V-78 ($13.57^\circ$). ``$\ge 13^\circ$'' survives E1 and is unproved.\\
+L-E. Every packing with $L\le V$ contains an exactly axis-parallel square. &
+\textbf{Killed} by E1V (all ten small tilts equal $2\arctan10^{-7}\neq0$).\\
+L-F. Tilt-normalized minimizers are saturated (Thm.~\ref{thm:norm}(a)); tilted squares
+have $\ge2$ contacts, antipodal if exactly two. & \textbf{Proved}. E1 consistent:
+float grid test (step $0.01$, $H$-tilts $0,5,\dots,35^\circ$) found no violating $H$;
+E1's two-contact tilted squares 4 and 13 are pinched between antipodal edge normals.\\
+L-G. Frame half-void (Thm.~\ref{thm:hv}). & \textbf{Proved}; exact certificate.
+E1, E1V, the FC1 20-box witness (tilts $0,7.5^\circ$) and PAIR-WITNESS (fifteen
+near-axis) all lie \emph{outside} its domain; for E1V the conclusion indeed fails in
+every trapezoid (exact clipping: voids $0.452,1.108,0.452,0.667<1.2154$).\\\hline
+\end{tabular}
+
+\medskip
+The relaxation witnesses (FC1 20-box, PAIR-WITNESS) are not packings; L-B and L-F
+constrain minimizers and do not transfer to box relaxations (inscribed boxes of
+touching squares need not touch), so they give no test there. Theorem~\ref{thm:hv} does
+not remove either witness: both contain small tilts near the walls.
+
+%=====================================================================
+\section{Coverage row and remaining gap}
+
+\textbf{Removed from $P(V)$ (candidate):} every packing with $L\le V$ for which some
+$h\in(h_0,1/\sqrt2]$ has all squares meeting $F_h$ with $\sin t_i\ge h$ (in words:
+every square within $0.6686$ of the boundary tilted by at least $41.96^\circ$).
+Disjoint from all inherited domains (FC1/FF1/M1/SC1 concern small tilts).
+\textbf{Complement:} all packings with some square of tilt $<\arcsin h$ meeting $F_h$
+for every $h>h_0$; in particular E1 and every configuration with a near-axis square
+near a wall. The domain is thin; the mechanism cannot reach mixed frames: a wall
+containing near-axis squares only yields void $\ge h(L-R-T/2)$ in its strip, where
+$R,T$ are the chord totals at height $h$ of the non-apex and apex squares (same proof,
+using $c_i(y)\le c_i(h)$ on $[b_i,h]$ for non-apex squares, valid since
+$h\le b_i+\cos t_i$); for E1's bottom wall ($R=4$, $T=0$) this is $h(L-4)\approx0.45$,
+far below the $\approx1.22$ per wall that Corollary~\ref{cor:hv} needs. \textbf{Adversary: attack Lemma~\ref{lem:wall}'s use of
+$h\le\sin t_i$ (apex regime), the trapezoid disjointness, and the claim that squares not
+meeting the open strip contribute a null set.}
+
+%=====================================================================
+\section{Replay}\label{sec:replay}
+Python 3.12 standard library, Fraction only; the scripts locate the archive
+relative to their own path, so any working directory works:
+\begin{verbatim}
+D=teams/team-b/runs/20260922-01/struct-extremal
+python $D/exact_e1v.py        # last line: VERDICT: PASS
+python $D/check_halfvoid.py   # last line: VERDICT: PASS
+\end{verbatim}
+\texttt{check\_halfvoid.py}: C1--C2 exact algebra, C3--C4 exact threshold,
+C5 negative control on E1V (exact polygon clipping), C6 exact unit tests,
+C7 a seeded randomized exact stress test of Lemma~\ref{lem:wall} on dense random
+floor rows (a test, not part of the proof).
+Discovery (floats, not evidence): \texttt{discovery/e1\_contacts\_float.py},
+\texttt{discovery/e1\_saturation\_float.py}, \texttt{discovery/e1\_pinch\_float.py}.
+\end{document}
