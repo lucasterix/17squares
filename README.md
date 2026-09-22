@@ -37,6 +37,9 @@ authorized GitHub identity; a branch or prompt does not grant account access.
 
 ## Evidence and verification
 
+- [New midpoint-probe theorem](research/master/adjacent-chord-budgets-20260922/ADJACENT_CHORD_THEOREM.tex):
+  six or seven larger tilts forced on explicit domains; **analytic audit pending**.
+  Teams should read the [master handoff](control/MASTER_HANDOFF.md).
 - [Master's reflected-probe theorem](research/master/reflected-probes-20260922/CHORD_CORE_THEOREM.tex):
   at most four large tilts excluded on thirteen domains; **analytic audit pending**.
 - [Claim registry](control/claims.json): exact scopes, inherited audits, fresh replay and gaps.
@@ -48,7 +51,7 @@ python3 verification/run_checks.py
 ```
 
 Requires Python 3.10+ and its standard library only. Checks metadata, snapshot
-integrity and twenty-five new rational certificates using two kernels. It does
+integrity and twenty-nine new rational certificates using two kernels. It does
 not install packages, fetch mathematical sources, compile Lean, or certify the
 analytic proof. Green CI is not a global optimality proof. The historical
 manuscript is retained as a working manuscript, not a final solution.

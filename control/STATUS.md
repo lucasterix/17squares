@@ -69,6 +69,21 @@ treat it as accepted until the audit and master review close.
 
 ## Remaining obligation
 
+### New midpoint-probe candidate after team startup
+
+The master supplied a second standalone proof in
+`research/master/adjacent-chord-budgets-20260922/ADJACENT_CHORD_THEOREM.tex`.
+It uses two-wall interval coverage and adds the chords of adjacent chain squares
+on adaptively positioned midpoint lines. It does not depend on RP4's reflection
+argument. Four parameter domains pass two arithmetic implementations; independent
+analytic audit is pending. The claimed conclusions at L <=4.6756 are:
+
+- all tilts <=8.17 degrees implies at least six tilts >4.8 degrees;
+- all tilts <=7.82 degrees implies at least seven tilts >5.25 degrees.
+
+Read `control/MASTER_HANDOFF.md` for audit routing and exact scope. These are
+additional restricted-domain results, not a new unrestricted lower bound.
+
 **G is unresolved:** prove every admissible packing has L >= U without an
 assumed contact pattern, angles, symmetry or neighbourhood. The fifteen-core
 branch F <= D and many other tilt domains remain. The final Lean objective is
