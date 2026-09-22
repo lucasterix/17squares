@@ -38,7 +38,8 @@ Reusable exact negative controls (independently confirmed admissible at L = V):
 ## Still running
 
 `dtl-offset` (offset two-line rules past R_perp), `struct-void2` (inner-corner and
-interface void), `wpoint` (weighted points), `m5-flow` (conditional; reconciling with MP6/MP7), `struct-void` (void budget).
+interface void), `wpoint` (weighted points), `m5-flow` (conditional; reconciling with MP6/MP7), and adversary
+`struct-void-adv` (VOIDBUDGET, producer commit `f01df2d`).
 
 ## Exact remaining gap
 
