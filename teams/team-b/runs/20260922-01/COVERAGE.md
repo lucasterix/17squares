@@ -36,4 +36,6 @@ Every packing in P(V) outside the union above. In particular all of:
 
 | Result | Status | Exact domain removed | Remaining complement | Evidence |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| DTL-DRAFT audit (`dtl-audit`) | lemma SOUND-WITH-REPAIR (internal); signed angles required | nothing new by itself; certified no-go: single-direction DTL <= 4.1 universally, aligned diagonal excludes nothing at V | unchanged | `dtl-audit/AUDIT.md`, `DTL_REPAIRED.tex` |
+| TEAM-B-R01-DTLCOMMON | candidate, adversary running | all 17 signed angles within eps of theta0, fold(theta0) <= beta2, certified pairs up to (7.495 deg, 0.1375 deg); new part fold(theta0) in (7.4516, 7.849] deg | everything except near-common tilts in that band | `dtl-audit/claim.json` |
+| TEAM-B-R01-LPSUPPORT | candidate (obstruction), adversary running | nothing; proves pair-supported angle-box certificates need >= 45 pairs everywhere, >= 105 near common tilt, all 136 near axis, none on boxes containing E1 | unchanged; B-LP route blocked | `lp-branch/DERIVATION.tex`, `claim.json` |

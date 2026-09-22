@@ -24,11 +24,12 @@ Checkout: `C:\Users\Lucas\Documents\Programmieren\17squares-team-b` (branch
    network. Certificates use `fractions.Fraction` or exact integers, or interval
    arithmetic with a written proof of the enclosure direction. Floats are for
    discovery only and must be labelled so. Never use `python -O`. Keep single
-   runs under about 20 minutes; checkpoint long searches. The spawner is
-   installing MiKTeX (`pdflatex`) and Lean (`elan`/`lean`) at the user's
-   request; if `pdflatex --version` works (may need a new shell or
-   `%LOCALAPPDATA%\Programs\MiKTeX\miktex\bin\x64`), compile your `.tex` proofs.
-   Never run `lake update`/Mathlib cache fetches or other dependency downloads.
+   runs under about 20 minutes; checkpoint long searches. Installed at the
+   user's request: MiKTeX 25.12 (`%LOCALAPPDATA%\Programs\MiKTeX\miktex\bin\x64\pdflatex.exe`,
+   auto-installs LaTeX packages; build in a temp dir such as `%TEMP%\tb_tex`,
+   never commit build products) and Lean 4.34.0 core without Mathlib
+   (`%USERPROFILE%\.elan\bin\lean.exe`, `lake.exe`). Compile your `.tex`
+   proofs. Never run `lake update`/Mathlib cache fetches or other dependency downloads.
 5. Mathematical discipline: every claim states quantifiers, domain, boundary
    conventions (boundary contact allowed, interiors disjoint), dependencies,
    proof, exact replay command and remaining gap. Distinguish actual packings
@@ -50,7 +51,13 @@ Checkout: `C:\Users\Lucas\Documents\Programmieren\17squares-team-b` (branch
 
 - Within your first few steps create `REPORT.md` (template sections) in your
   directory, and update it after every concrete result so work survives an
-  interruption.
+  interruption. The harness has blocked some workers from writing report-style
+  `.md` files; if that happens, keep proofs in `.tex`, and put the full
+  REPORT/AUDIT text in your final reply so the spawner can save it (do not try
+  to circumvent the block).
+- Negative-control resource: `lp-branch/e1_rational_at_V.json` is an exact
+  rational admissible packing at L = V derived from E1 (adversary check pending).
+- Do not commit-style add PDFs or build products; build in `%TEMP%`.
 - Proofs in `.md` or `.tex`; exact checkers in `.py` with the replay command and
   expected output documented in `REPORT.md`. A candidate claim gets
   `claim.json` (template schema, status `candidate`, id `TEAM-B-R01-<SHORT>`).
