@@ -62,3 +62,13 @@ Commit Team B paths only after inspecting diffs; run each claim's checker plus
 `python verification/run_checks.py`; push `codex/team-b`; open a draft PR to
 `main` for A/master review. Proposed shared-file edits (STATUS, APPROACHES,
 claims.json) go into `PROPOSED_SHARED_EDITS.md`, not into the files.
+
+## Intake of master queue (received mid-run)
+
+`control/dispatch/team-b.json` revision 1 at `origin/main` `e2db457` appeared
+after this run started. Receipt: `INTAKE.json` (manual; read via `git show`,
+no merge while workers write). B-20260922-001 (reconcile m5 with MP6/MP7):
+adopted by `m5-flow`, worker informed of MP6/MP7 at input commit `4973931`;
+decision recorded on delivery. B-20260922-002 (global routes must deliver a
+certificate or obstruction): already running/partly delivered — LP obstruction,
+HALFVOID/MINRED, DTL audit; adversaries assigned for each candidate.
