@@ -4,3 +4,4 @@
   the usage limit. Intake receipt recorded (`INTAKE.json`, queue revision 1 at
   `e2db457`). Nine worker briefs written; `launch_workflow.js` ready. NOT
   launched (user instruction after the usage limit).
+- 2026-09-23: branch pushed; draft PR opened: https://github.com/lucasterix/17squares/pull/2

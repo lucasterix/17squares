@@ -2,8 +2,7 @@
 
 Status: round `20260922-01` CLOSED at the session usage limit (2026-09-22,
 about 22:24 CEST); next run `20260923-01` is PREPARED on this branch, not
-launched. Draft PR to `main` opened from `codex/team-a` after this checkpoint
-(do not merge; master integrates).
+launched. Draft PR to `main`: https://github.com/lucasterix/17squares/pull/2 (do not merge; master integrates).
 
 - Spawner checkout: Git worktree `/Users/lucas/Documents/ChatGPT/maths/17squares-team-a`
   on `codex/team-a` (see `docs/LOCAL_SETUP.md`; Python `/opt/homebrew/bin/python3`).
