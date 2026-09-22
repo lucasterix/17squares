@@ -1,4 +1,4 @@
-# Team A run 20260923-01 — plan (PREPARED, NOT LAUNCHED)
+# Team A run 20260923-01 — plan (LAUNCHED 2026-09-23 by the takeover spawner)
 
 - Spawner: Team A (Claude Code, Mac worktree `17squares-team-a`, branch `codex/team-a`).
 - Planning boundary: round `20260922-01` closed at the usage limit; its
@@ -38,13 +38,34 @@ whose output must be a proof, repair or counterexample (or an explicit
 | `adversary-rp4o1` | non-author adversary of TEAM-A-R01-RP4O1 | `teams/team-a/runs/20260922-01/rp4-audit-adversary/O1_reflected_wall_count.md` @ `dc6dba0` | verdict on Steps 1-6 and the twelve row certificates with own kernel |
 | `core-plus-x` | A-CORE continuation | run-01 `core-row-geometry/` @ `70ac1e4`; STRUCT (conditional) | finished claim for the exact run-01 facts; `R_core+` (vertical positions) as a relaxation with proof of direction; theorem excluding an explicit sub-regime (interior rows `r in {1,2}` near-miss family, or wall rows `r in {0,3}`) with exact certificate, or an exact `R_core+` witness |
 | `joint-lp-decide` | A-JOINT continuation | run-01 `joint-budget-relaxation/` @ `70ac1e4` | `JOINT_BUDGET.md` documenting the exact LP relaxation and the direction of every inequality; a complete tiling of the tilt domain with exact Farkas certificates per box (rigorous exclusion of `R`) or a feasible point verified by `myR.py` (witness); unresolved boxes listed honestly |
+| `joint-x-decide` | new family A-JX (added at takeover, before launch) | `R` ∧ `TEAM-A-R01-STRUCT` (Lemma W, Theorem X, Corollary K, Prop G) @ `70ac1e4`; CONDITIONAL on STRUCT | formal `R ∧ X` with proofs of direction; own re-derivation of Prop G; complete tiling with exact Farkas certificates (Prop G lifts the gap-hiding margin from `eps` to `> iota`) or an exact `R ∧ X` witness; unresolved boxes listed |
 
 Deliberately not assigned: refining RP4/MP decimals; extending RP4 to `m >= 5`
 (Team B, conditional); refuted or blocked routes in `FAMILIES.md`.
 
+## Takeover amendment (2026-09-23, before launch)
+
+A new spawner session took over Team A and ran the launch checklist in
+`LAUNCH.md`. `origin/main` was still `e2db457` (queue revision 1, so this
+intake receipt stays valid). `origin/codex/team-b` was still `49d4f23`
+(`codex/team-b-wip` `736f467` is a WIP snapshot and not a claim, so it was not
+used). `verification/run_checks.py` passed (705 hashes, 15 claims, 29
+certificates), and the tree was clean.
+
+One research worker was added: `joint-x-decide` (family A-JX). Reason: the
+prompt asks to keep an independent structural alternative alive, and both
+continuations (`core-plus-x`, `joint-lp-decide`) face the `eps` barrier of the
+gap-hiding branch. Proposition G of the STRUCT candidate claims that this
+barrier rises to `> iota = 63/8000`. So a certified tiling of `R ∧ X` is the
+most direct test of whether the fifteen-core class closes (conditionally on
+STRUCT, which `adversary-struct` audits in parallel and independently). The
+new worker's stage-2 treatment is the same as for the other research workers:
+one non-author adversary for its PROVED / COMPUTED_RIGOROUS / CONDITIONAL
+statements.
+
 ## Adversarial schedule
 
-Stage 1: the nine workers above. Stage 2 (automatic in `launch_workflow.js`):
+Stage 1: the ten workers above. Stage 2 (automatic in `launch_workflow.js`):
 each FAILED/REPAIRABLE audit finding gets one objection-resolver agent (proof /
 repair / counterexample / unresolved); each new PROVED or COMPUTED_RIGOROUS
 statement from `core-plus-x` or `joint-lp-decide` gets one non-author

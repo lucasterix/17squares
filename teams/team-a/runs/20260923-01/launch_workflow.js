@@ -3,7 +3,7 @@ export const meta = {
   description: 'Team A run 20260923-01: MP6/MP7 audits, Team B cross-audits, adversaries for Team A candidates, fifteen-core continuations; proof-based objection resolution',
   phases: [
     { title: 'Audits and cross-audits', detail: 'MP6/MP7 (2), Team B claims (3), Team A candidates (2)' },
-    { title: 'Fifteen-core continuations', detail: 'core-plus-x, joint-lp-decide' },
+    { title: 'Fifteen-core continuations', detail: 'core-plus-x, joint-lp-decide, joint-x-decide' },
     { title: 'Resolve objections by proof', detail: 'one resolver per FAILED/REPAIRABLE finding' },
     { title: 'Adversaries for new statements', detail: 'one non-author adversary per continuation worker with candidates' },
   ],
@@ -26,6 +26,7 @@ const WORKERS = [
   { key: 'adversary-rp4o1', kind: 'audit', phase: 'Audits and cross-audits', effort: 'xhigh', task: 'Non-author adversarial audit of Team A candidate TEAM-A-R01-RP4O1 (reflected wall count, four T squares on all twelve C rows) at producer commit dc6dba0; all nine items of your BRIEF.md.' },
   { key: 'core-plus-x', kind: 'research', phase: 'Fifteen-core continuations', effort: 'high', task: 'Continue family A-CORE: finish the run-01 exact-facts claim, define and prove the relaxation R_core+ (vertical positions of the three exceptional-row cores), prove the interior-row near-miss family impossible for every vertical position with a Fraction certificate, attempt the wall rows, and exhibit exact witnesses where the relaxation stays feasible (tasks 1-5 of your BRIEF.md).' },
   { key: 'joint-lp-decide', kind: 'research', phase: 'Fifteen-core continuations', effort: 'high', task: 'Continue family A-JOINT: document the exact LP relaxation of R with proofs of direction, justify class coverage, run an adaptive tiling with exact Farkas certificates per box or extract and test feasible points, and report unresolved boxes honestly (tasks 1-5 of your BRIEF.md).' },
+  { key: 'joint-x-decide', kind: 'research', phase: 'Fifteen-core continuations', effort: 'xhigh', task: 'New family A-JX: formalise R AND X (family C relaxation R plus TEAM-A-R01-STRUCT Lemma W / Theorem X / Corollary K / Proposition G, CONDITIONAL on STRUCT) with proofs of direction, independently re-derive Proposition G, and decide it over the whole tilt domain in F <= D by an adaptive tiling with exact Farkas certificates (margin > iota instead of eps) or an exact R AND X witness; mandatory controls; honest unresolved boxes (tasks 1-6 of your BRIEF.md).' },
 ]
 
 const VERDICT_ENUM = ['SOUND', 'REPAIRABLE', 'FAILED', 'UNVERIFIED']

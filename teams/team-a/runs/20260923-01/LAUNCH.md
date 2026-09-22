@@ -1,4 +1,4 @@
-# Launching run 20260923-01 (prepared 2026-09-23; NOT launched because of the usage limit)
+# Launching run 20260923-01 (prepared 2026-09-23; LAUNCHED 2026-09-23 by the takeover spawner, ten workers)
 
 ## Before launching (spawner checklist)
 
