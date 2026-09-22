@@ -1,0 +1,48 @@
+"""Offline integrity and exact arithmetic replay; not an analytic proof audit."""
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def main():
+    if not __debug__:
+        raise RuntimeError('Do not disable assertions with python -O.')
+    manifest = json.loads((ROOT/'archive/SNAPSHOT_MANIFEST.json').read_text())
+    for row in manifest['files']:
+        p = ROOT / row['destination']
+        assert p.is_file(), str(p)
+        assert hashlib.sha256(p.read_bytes()).hexdigest() == row['sha256'], str(p)
+    registry = json.loads((ROOT/'control/claims.json').read_text())
+    ids = [c['id'] for c in registry['claims']]
+    assert len(ids) == len(set(ids))
+    for claim in registry['claims']:
+        assert claim['statement'] and claim['domain']
+        assert all(d in ids for d in claim['dependencies'])
+        for path in claim['evidence']:
+            assert (ROOT/path).is_file(), path
+    for team in ('A', 'B'):
+        assert (ROOT/f'prompts/SPAWNER_TEAM_{team}.md').is_file()
+    rel = Path('research/master/reflected-probes-20260922')
+    with tempfile.TemporaryDirectory(prefix='17squares-replay-') as tmp:
+        target = Path(tmp)
+        shutil.copytree(ROOT/rel, target/rel, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(ROOT/'verification/kernels', target/'verification/kernels', ignore=shutil.ignore_patterns('__pycache__'))
+        for script in ('certify_chord_core.py', 'certify_four_tilted.py', 'replay_with_independent_kernel.py'):
+            result = subprocess.run([sys.executable, str(target/rel/script)], cwd=target,
+                                    text=True, capture_output=True, timeout=180)
+            if result.returncode:
+                print(result.stdout); print(result.stderr, file=sys.stderr)
+                raise RuntimeError(script+' failed')
+            print(script+': PASS')
+        for name in ('chord_core_certificate.json', 'four_tilted_certificate.json', 'independent_replay.json'):
+            assert json.loads((target/rel/name).read_text()) == json.loads((ROOT/rel/name).read_text()), name
+    print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, 25 certificates and independent-kernel replay.')
+    print('Scope: integrity and arithmetic only. Independent analytic audit and G remain pending.')
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ww}{\mathsf w}
+\title{Independent proof and sharpening of the typed-cell exclusion}
+\author{Parallel master research}
+\date{22 September 2026}
+\begin{document}
+\maketitle
+This note proves exclusions for specified orientation domains. It does not
+give the unrestricted seventeen-square optimum. The type-dependent grid
+construction originated in the current coupled-LP worker's certificate
+files. The proof below is an independent reconstruction; the analytic
+mixed-band minimum and sharpened rational bounds are additional master work.
+
+Let $\ww(t)=|\cos t|+|\sin t|$. A unit square of orientation $t$ has
+horizontal and vertical width $\ww(t)$. Choose representatives
+$t\in[-\pi/4,\pi/4]$ modulo quarter-turns.
+
+\begin{lemma}\label{lem:pair}
+For two unit squares with disjoint interiors, orientations $t,t'$ and
+centres $z,z'$, one has
+\[
+ \|z-z'\|_\infty\ge p(t,t')
+ :=\frac{1+\ww(t-t')}{2\max(\ww(t),\ww(t'))}.
+\]
+\end{lemma}
+\begin{proof}
+The separating-axis theorem for convex polygons supplies a separating
+normal $n$ perpendicular to an edge of one of the squares. Their half-width
+sum in this normal direction is $(1+\ww(t-t'))/2$. Also
+\[
+ |n\cdot(z-z')|\le\|n\|_1\|z-z'\|_\infty,
+ \qquad \|n\|_1\le\max(\ww(t),\ww(t')).
+\]
+Combining the two inequalities proves the claim. The non-strict inequality
+correctly allows shared boundary points or edges.
+\end{proof}
+
+\begin{theorem}\label{thm:typed}
+Suppose all seventeen orientations lie in
+\[
+ D=[-\delta,\delta]\cup[a,b]\cup[-b,-a],
+ \quad 0\le\delta<a\le b,\quad b+\delta\le\pi/4,\quad 2b\le\pi/4,
+\]
+and $2\sin\delta<\cos b-\sin b$. Put
+\[
+ \alpha=\frac1{\ww(\delta)},\quad
+ \beta=\frac{1+\ww(b-\delta)}{2\ww(b)},\quad
+ q=\frac1{\ww(b)},\quad
+ \rho=\frac{1+\ww(2a)}{2\ww(b)},\quad
+ \epsilon=\frac{\ww(a)-1}{2}.
+\]
+If positive numbers $C_1,C_2$ satisfy
+\[
+ C_1\le\min(\alpha,\beta,q+\epsilon,\rho+\epsilon),
+ \qquad C_2\le\min(\alpha,\beta,q,\rho),
+\]
+then every admissible packing of these squares into $[0,L]^2$ satisfies
+$L\ge1+2C_1+2C_2$.
+\end{theorem}
+\begin{proof}
+Call the near-axis band type A and the other two bands type T.
+Lemma~\ref{lem:pair} gives lower bounds $\alpha$ for AA pairs, $q$ for
+same-sign TT pairs, and $\rho$ for opposite-sign TT pairs. These follow
+from $\ww(t-t')\ge1$, monotonicity of $\ww$ on $[0,\pi/4]$, and the
+opposite-sign difference lying in $[2a,2b]$.
+
+For an AT pair, reflect if necessary so its type T orientation is
+$t\in[a,b]$. The other orientation belongs to $[-\delta,\delta]$.
+The denominator in $p$ is $2\ww(t)$ and its numerator is at least
+$1+\ww(t-\delta)$. Direct differentiation gives
+\[
+ \frac{d}{dt}\frac{1+\ww(t-\delta)}{2\ww(t)}
+ =\frac{2\sin\delta-\cos t+\sin t}{2\ww(t)^2}<0.
+\]
+The inequality follows from the assumed bound at $b$. Thus $\beta$ is a
+valid uniform lower bound for AT pairs.
+
+Suppose, to obtain a contradiction, that $L<1+2C_1+2C_2$. Clearly $L>1$
+for a packing of seventeen squares. All centres belong to
+$[1/2,L-1/2]^2$. Set
+$\eta=(L-1)/(2C_1+2C_2)<1$ and partition each coordinate interval into
+four intervals of widths $\eta C_1,\eta C_2,\eta C_2,\eta C_1$.
+Assign boundary points consistently to one adjacent interval. Some one
+of the sixteen rectangular cells contains two centres.
+
+For an AA or AT pair in this cell, each coordinate difference is less
+than its relevant lower bound $\alpha$ or $\beta$, since both possible
+cell widths are strictly smaller than $C_1$ or $C_2$ respectively and
+both $C_1,C_2$ satisfy the required pair bound.
+
+For a TT pair, each centre is at least $1/2+\epsilon$ from the lower
+coordinate walls and at most $L-1/2-\epsilon$ from the upper ones.
+In a boundary coordinate interval their difference is therefore at most
+$\eta C_1-\epsilon<C_1-\epsilon\le\min(q,\rho)$; if this
+interval has width less than $\epsilon$, it contains no T centre at all.
+In an interior coordinate interval their difference is at most
+$\eta C_2<C_2\le\min(q,\rho)$. This covers mixed boundary/interior
+cells as well as the four corners and four interior cells.
+
+In every case the centre distance in the infinity norm is strictly
+smaller than the applicable lower bound from Lemma~\ref{lem:pair}.
+This contradiction proves the theorem.
+\end{proof}
+
+\section*{Exact numerical instances}
+The parameters in the next table are in degrees. All decimal entries are
+terminating rationals, not approximate equalities. Every square may choose
+any orientation in the displayed union $[-\delta,\delta]\cup\pm[a,b]$;
+the number of type T squares is unrestricted.
+\[
+\begin{array}{c|ccc|cc|c}
+ &\delta&a&b&C_1&C_2&1+2C_1+2C_2\\\hline
+ A&0.5&6&7&0.945237&0.897331&4.685136\\
+ B&1&5.35&7&0.941771&0.897331&4.678204\\
+ C&0.5&6&7.2&0.944044&0.894896&4.677880\\
+ D&2&5.35&6.5&0.937578&0.903525&4.682206
+\end{array}
+\]
+Here are rational lower bounds for the five quantities in the theorem:
+\[
+\begin{array}{c|ccccc}
+ &\alpha&\beta&q&\rho&\epsilon\\\hline
+ A&.991386380&.945237695&.897331385&.980809806&.049525179\\
+ B&.982994102&.941771883&.897331385&.972832584&.044441598\\
+ C&.991386380&.944044604&.894896279&.978148163&.049525179\\
+ D&.966846519&.937578233&.903525953&.979548361&.044441598
+\end{array}
+\]
+Each displayed $C_1,C_2$ satisfies the theorem's inequalities using only
+these rational lower bounds. In all four cases
+$2\sin\delta<\cos b-\sin b$; for example, all the relevant radian
+parameters have $\delta<.04$, $b<.13$, giving
+$2\sin\delta<.08<1-.13-.13^2/2\le\cos b-\sin b$.
+
+The transcendental bounds were verified with rational arithmetic as
+follows, and are independently replayable in
+\texttt{replay\_typed\_cells.py}. Use
+\[
+ \pi=16\arctan(1/5)-4\arctan(1/239)
+\]
+and bracket each arctangent by its alternating partial sums through
+indices $29$ and $30$. This identity follows from
+$\tan(4\arctan(1/5))=120/119$ and
+$\tan(4\arctan(1/5)-\arctan(1/239))=1$, with the angle in $(0,\pi/2)$.
+Convert degree parameters with these rational bounds for $\pi$.
+Bracket sine and cosine by their alternating partial sums through indices
+$19$ and $20$, using monotonicity on $[0,1]$ to account for uncertain
+arguments. Terms decrease in magnitude on this interval. Every intermediate
+interval endpoint is rounded outwards to denominator $10^{36}$, and the
+five final lower bounds are rounded down to denominator $10^9$.
+Thus neither floating-point evaluation nor a sampled-angle assertion is
+part of the certificates.
+
+All four bounds exceed $4.6756$, so these four orientation domains are
+excluded below the candidate endpoint. This does not exclude orientations
+outside their union. The type-dependent wall inset is essential: this
+construction is outside the older common-centre-domain cell cap. It is
+still a cell-counting proof, not a coupled multi-pair LP certificate.
+\end{document}

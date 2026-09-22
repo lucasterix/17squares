@@ -1,0 +1,86 @@
+==========================================================================
+1.  T1 / [TILT]:  delta_1(L) defined by w(delta_1) = 4/(L-1), at L = U
+==========================================================================
+        4/(U-1) = 1.088278397437155810871094   (must be in [1,sqrt2] for delta_1 to exist: True)
+  PASS  delta_1 (rad)
+        got  0.09270517724260166665124308
+        rept 0.0927051772426016666   (tol 1e-18)
+  PASS  delta_1 (deg)
+        got  5.311615395013321974410288
+        rept 5.3116153950133   (tol 1e-12)
+  PASS  sign change brackets delta_1 in [0.0927051772426016,0.0927051772426017]  f=-6.0195e-17,3.01184e-17
+        validity: need 1 <= 4/(L-1) <= sqrt2  <=>  1+2sqrt2 = 3.8284271247461900976 <= L <= 5.  Report writes STRICT '<' at the left end.
+        NOTE: report writes 'max_i t_i > delta_1'.  The argument (floor(B+1)^2>=17)
+        only yields >= : at B = 4 exactly, floor(B+1)^2 = 25 >= 17, no contradiction.
+
+==========================================================================
+2.  Theorem A'' threshold and the delta table
+==========================================================================
+  PASS  crossing L where (2L-4-sqrt2)/4 = L/5
+        got  4.511844635310912540668074
+        rept 4.51184463531091   (tol 1e-13)
+    L = U:  threshold = 0.98421165620900171362  (binding: (2L-4-sqrt2)/4)
+  PASS      delta_max(L=U) rad
+        got  0.01567005976715439718976786
+        rept 0.01567005977   (tol 1e-11)
+  PASS      delta_max(L=U) deg
+        got  0.8978282893757004338728775
+        rept 0.89782829   (tol 1e-8)
+    L = 4.6:  threshold = 0.9464466094067262378  (binding: (2L-4-sqrt2)/4)
+  PASS      delta_max(L=4.6) rad
+        got  0.05235068868269695900894637
+        rept 0.05235068868   (tol 1e-11)
+  PASS      delta_max(L=4.6) deg
+        got  2.999473516121818936165537
+        rept 2.99947352   (tol 1e-8)
+    L = 4.5625:  threshold = 0.9276966094067262378  (binding: (2L-4-sqrt2)/4)
+  PASS      delta_max(L=4.5625) rad
+        got  0.07024135920144652592603184
+        rept 0.07024135920   (tol 1e-11)
+  PASS      delta_max(L=4.5625) deg
+        got  4.024533429505296230394716
+        rept 4.02453343   (tol 1e-8)
+    L = 4.5:  threshold = 0.9  (binding: L/5)
+  PASS      delta_max(L=4.5) rad
+        got  0.09640010973030230110829352
+        rept 0.09640010973   (tol 1e-11)
+  PASS      delta_max(L=4.5) deg
+        got  5.523319432144342280693758
+        rept 5.52331943   (tol 1e-8)
+
+==========================================================================
+3.  Monotonicity / sign facts the proofs rest on (checked on a fine mesh + endpoints)
+==========================================================================
+  PASS  ell strictly decreasing on [0,pi/4] (mesh 2e5)
+        got  0.0
+        rept 0   (tol 0)
+  PASS  ell(0)
+        got  1.0
+        rept 1   (tol 1e-40)
+  PASS  ell(pi/4) = sqrt2 - 1
+        got  0.4142135623730950488016887
+        rept 0.41421356237309504880168872420969807856967187537694807317668   (tol 1e-40)
+  PASS  (0c): min_t (w - g sin2t) - (sqrt2-g) >= 0 for g in [1/2,0.99]
+        got  1.0
+        rept True   (tol 0)
+        worst slack = -1.5557538e-61
+
+==========================================================================
+4.  Range facts for Theorem A / A_k
+==========================================================================
+        4 + sqrt2/2 = 4.707106781186547524400844
+        U           = 4.675530093604550951634111     U < 4+sqrt2/2 : True
+        gamma at U  = 0.67553009360455095163   in [1/2, sqrt2/2) : True
+        Report restricts Thm A to L >= 4.5 so that (0c) applies (g>=1/2).
+        But for 0 <= g < 1/2, min_t (w - g sin2t) = min(1, sqrt2-g) > g still holds:
+  PASS     min_t(w-g sin2t) > g for all g in (0,0.5)  => Thm A really holds for L in [4,4.5) too
+        got  1.0
+        rept True   (tol 0)
+        worst (min_t(w-g sin2t) - g) = 0.41621356  => the hypothesis L>=4.5 is
+        NOT needed; the theorem's lower endpoint is not sharp (harmless, but 'SHARP'
+        in the headline refers only to the UPPER endpoint 4+sqrt2/2).
+
+==========================================================================
+COVERAGE: 17/17 checks passed; failures: none
+==========================================================================
+RESULT: all reported numbers reproduced

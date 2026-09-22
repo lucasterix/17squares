@@ -1,0 +1,62 @@
+==========================================================================
+(A) STEP-3 RIGIDITY:  'max_i n_i(alpha) <= 4 for all generic alpha in (gamma,1)'
+    <=>  'the 16 x_m lie in the 4 clusters [k,k+gamma], 4 in each'   (REPORT S10(2))
+==========================================================================
+    L = 4.6755   gamma = 0.6755   window (gamma,1) = (0.6755,1)
+  PASS  perfect grid {0,1,2,3}x4: in clusters: True
+  PASS  perfect grid: max_i n_i: 4
+  PASS  in-cluster spread incl. both endpoints: in clusters: True
+  PASS  in-cluster spread: max_i n_i: 4
+  PASS  one endpoint at 0.85 (forbidden window): in clusters: False
+  PASS  one endpoint at 0.85: max_i n_i (proof predicts 5): 5
+        witness alpha = 0.762750, i = 1
+  PASS  one endpoint inside window (1+gamma,2): max_i n_i = 5: 5
+  PASS  one endpoint inside window (2+gamma,3): max_i n_i = 5: 5
+  PASS  control: moving 0 -> 1 breaks 4-per-cluster, so max_i n_i = 5 (expected): 5
+  PASS  control: and in_clusters() correctly rejects it: False
+  PASS  boundary x = 0 (LEFT edge of cluster 0): in clusters: True
+  PASS  boundary x = 0 (LEFT edge of cluster 0): max_i n_i <= 4 (must stay allowed): True
+  PASS  boundary x = 0+gamma (RIGHT edge of cluster 0): in clusters: True
+  PASS  boundary x = 0+gamma (RIGHT edge of cluster 0): max_i n_i <= 4 (must stay allowed): True
+  PASS  boundary x = 1 (LEFT edge of cluster 1): in clusters: True
+  PASS  boundary x = 1 (LEFT edge of cluster 1): max_i n_i <= 4 (must stay allowed): True
+  PASS  boundary x = 1+gamma (RIGHT edge of cluster 1): in clusters: True
+  PASS  boundary x = 1+gamma (RIGHT edge of cluster 1): max_i n_i <= 4 (must stay allowed): True
+  PASS  boundary x = 2 (LEFT edge of cluster 2): in clusters: True
+  PASS  boundary x = 2 (LEFT edge of cluster 2): max_i n_i <= 4 (must stay allowed): True
+  PASS  boundary x = 2+gamma (RIGHT edge of cluster 2): in clusters: True
+  PASS  boundary x = 2+gamma (RIGHT edge of cluster 2): max_i n_i <= 4 (must stay allowed): True
+  PASS  boundary x = 3 (LEFT edge of cluster 3): in clusters: True
+  PASS  boundary x = 3 (LEFT edge of cluster 3): max_i n_i <= 4 (must stay allowed): True
+  PASS  boundary x = 3+gamma (RIGHT edge of cluster 3): in clusters: True
+  PASS  boundary x = 3+gamma (RIGHT edge of cluster 3): max_i n_i <= 4 (must stay allowed): True
+  PASS  all 16 at cluster RIGHT edges: in clusters: True
+  PASS  all 16 at cluster RIGHT edges: max_i n_i <= 4: True
+    randomized exact sweep: 40000/40000 instances decided exactly
+  PASS  counterexamples to the Step-3 equivalence found: 0
+    LABEL: COMPUTED_RIGOROUS per instance (exact rational breakpoint max, no sampling in alpha);
+           COMPUTED_HEURISTIC as a universal statement (finitely many instances).
+
+==========================================================================
+(B) COUNTEREXAMPLE TO THEOREM A'' STEP 1''  and to the S11 budget inequality
+==========================================================================
+    16 axis-parallel unit squares, columns x in [k,k+1], rows y in [j,j+1], L = 4.6
+  PASS  all 120 pairs interior-disjoint (exact SAT) -> a legal sub-packing: 0
+  PASS  all 16 inside [0,L]^2 with L=4.6: True
+    tilt 0 for all 16, so ALL of them are in the set A = {i : t_i <= delta}, any delta >= 0.
+    C_i = {x : vertical chord of Q_i at x has length >= 1} = [x_m, x_m+1]  (ell(0)=1).
+  PASS  number of indices i with x=1 in C_i  (Step 1'' claims <= 4): 8
+    The 8 closed chords at x=1 are  {1}x[j,j+1] for j=0..3, EACH TAKEN TWICE
+    (col0 contributes its RIGHT edge, col1 its LEFT edge).  They are NOT pairwise
+    interior-disjoint: chord(col0row0) = chord(col1row0) = {1}x[0,1] exactly.
+  PASS  Step 1'' inference 'k pairwise interior-disjoint chords' is FALSE here: True
+    S11 budget inequality 'N(x) + c_1(x) + c_2(x) <= L' at x=1:  N(1) = 8 > L = 4.6
+  PASS  S11 pointwise budget inequality VIOLATED at x=1: True
+    Root cause (same family as catalogue items 4 and 5): col0 and col1 are separated
+    by the X-branch, which is TIGHT (gap 0) at x=1; the argument nevertheless treats
+    their Y-chords on that line as if the pair also separated in Y.  OR used as AND.
+
+==========================================================================
+COVERAGE: 34/34 checks passed; failures: none
+==========================================================================
+RESULT: all expectations met

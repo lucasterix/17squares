@@ -1,0 +1,62 @@
+# Instructions for all agents
+
+The user's master agent leads this project. Two spawner teams follow
+`prompts/SPAWNER_TEAM_A.md` and `prompts/SPAWNER_TEAM_B.md`. The master does not
+launch a third spawner. Historical instructions in `archive/` are evidence of
+previous runs, not live assignments.
+
+## Objective and sources
+
+Solve all of `PROBLEM.tex`: exact construction, universal matching lower bound,
+standalone full-English LaTeX proof, and the stated Lean objective. Existence of
+an affirmative proof is a research premise, not a lemma. Never invent a proof
+or certify an unresolved claim. Use original reasoning, computation and the
+supplied project artifacts. Do not search the public web, connected mathematical
+sources, other projects or previous conversations. Access to this GitHub repo
+is authorized for collaboration, not external mathematical research.
+
+## Ownership
+
+- Master owns `control/`, `research/master/`, `verification/`, `manuscript/`,
+  prompts and integration into `main`.
+- Team A owns `teams/team-a/`; Team B owns `teams/team-b/`.
+- Teams may propose shared-file patches on their branches; master accepts them.
+- Separate clones/worktrees for spawners. Each worker gets a unique output
+  directory. Only the spawner performs Git mutations in its shared checkout.
+- Never force push, delete others' branches, auto-merge, or rewrite evidence.
+  Do not modify the original pre-GitHub source directory.
+
+## Mathematical discipline
+
+Every claim states its quantifiers, domain, boundary conventions, dependencies,
+actual proof, exact certificate/replay when applicable, and remaining gap.
+Use the templates. Distinguish actual packings from feasible relaxations and
+numerical discoveries from complete continuum certificates.
+
+Mark theorem-strength missing lemmas as blocked routes. Reopen only with a new
+mechanism. Maintain independent approaches; do not repeatedly assign the same
+unresolved assertion under different names. Follow the user's dynamic portfolio
+policy rather than fixed numbers of agents per family.
+
+Every candidate gets an adversary who did not author it. Audit quantifiers,
+geometry, disjunctions, boundary contacts, coverage, and enclosure directions.
+A second arithmetic kernel alone is not an independent analytic audit.
+Cross-team audits cite immutable producer commits. Master also inspects the
+argument before promoting it. Read `control/STATUS.md` corrections first.
+
+The unrestricted lower bound recorded is 4.5625. Restricted-angle theorems,
+fixed-parameter searches and candidate-local certificates do not close G.
+
+## Reproduction and delivery
+
+Use repository-relative paths, explicit inputs, deterministic outputs and exact
+proof arithmetic. Keep discovery code separate. Never hide network downloads
+in a replay. Do not use `python -O` with assertion-based certificates. Do not run
+legacy bootstrap/Lake commands that fetch dependencies. No credentials, caches,
+huge logs or external source collections in commits.
+
+Commit concrete checkpoints and submit draft PRs to `main`. Progress means
+proved coverage or exact useful obstructions, not agent counts or reports.
+Checkpointing does not assert completion. The final theorem requires the exact
+construction, unrestricted lower bound, complete case coverage and all required
+audits and deliverables. Preserve uncertainty rather than manufacture success.

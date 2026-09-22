@@ -1,0 +1,64 @@
+# Two-team collaboration protocol
+
+## Ownership and Git
+
+`main` is master-integrated. Inclusion in Git is not mathematical acceptance:
+provisional evidence remains explicitly provisional. Bootstrap branches are
+`codex/team-a` and `codex/team-b`. Later round branches may use
+`codex/team-a-<round>` and `codex/team-b-<round>`, based on current `origin/main`.
+
+Each spawner uses its own clone/worktree and serializes Git operations. Workers
+write unique paths such as `teams/team-a/runs/20260922-01/chord-audit/`. Workers
+do not commit or switch branches inside a shared spawner checkout. Give workers
+separate worktrees if they need Git isolation.
+
+Fetch before planning a round. Do not reset dirty files or merge/rebase while
+workers are writing. Checkpoint first, then merge `origin/main` on your branch.
+Do not force push. Report mathematical conflicts to master; preserve evidence.
+
+## Checkpoints
+
+Write a concrete `REPORT.md`, theorem/proof, exact checker and certificate where
+applicable, `claim.json`, family-registry update and remaining gap. Use templates.
+A refuted sublemma should include an exact counterexample. Do not confuse a
+relaxation witness with an actual packing.
+
+Only the spawner stages its assigned paths after inspecting the diff. Run the
+claim's checkers and `python3 verification/run_checks.py`, commit and push. Open
+a draft PR to `main`; use `.github/PULL_REQUEST_TEMPLATE.md`. CLI users may use
+`gh pr create --base main --head <branch> --draft --body-file <file>`.
+Do not merge your own PR. Keep unrelated claims separable in commits.
+
+## Cross-team audits
+
+Keep `teams/<team>/HANDOFF.md` and `registry.json` current. A handoff names the
+immutable producer commit, exact assertion, evidence paths and vulnerable steps.
+The other team fetches that commit and reads it via a detached review worktree
+or `git show`, without switching its active workers' checkout. It writes its
+audit on its own branch and PR. Disclose any imports from producer code.
+
+- Team B externally audits A's fifteen-core/global-facing claims.
+- Team A externally audits B's global/decomposition claims.
+- Team A first audits master's reflected-probe theorem.
+- Keep independent useful work running while reviews are pending.
+- Internal adversaries are additional to cross-team and master review.
+
+Master inspects actual proofs and replays, reconciles scopes, and updates the
+canonical claim registry/status/manuscript. Teams propose those edits. If a gap
+is found, retain evidence, mark it disputed/refuted, and do not promote dependent
+claims until repaired. A second kernel is arithmetic verification, not a full
+independent analytic audit.
+
+## Completion and access
+
+Complete means an exact construction, universal matching lower bound, exhaustive
+case coverage, independent acceptance, standalone English LaTeX file and the
+formal verification required in `PROBLEM.tex`. Neither finite sampling, local
+neighbourhoods, parameter-restricted exclusions nor equivalent unproved lemmas
+can replace universal coverage. Report checkpoints honestly and keep researching.
+
+The repository is private. Local worktrees use the existing owner account.
+Separate identities/machines require their own authorized credentials; never
+copy tokens into prompts. No collaborator accounts are inferred. CODEOWNERS is
+review routing; master-only merging is a protocol, not a claim of enforced
+server-side branch protection.

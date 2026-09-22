@@ -1,0 +1,459 @@
+{
+  "summary": "Audit the two-angle exclusion and the token/pinned/anisotropic chain and the gap-band certificates; run research families A-E; adversarially cross-audit every proved claim or witness",
+  "agentCount": 10,
+  "logs": [
+    "[audit:audit-typed-cell] failed: You've hit your session limit · resets 9pm (Europe/Berlin)",
+    "[res:family-E] failed: You've hit your session limit · resets 9pm (Europe/Berlin)",
+    "[res:family-C] failed: You've hit your session limit · resets 9pm (Europe/Berlin)",
+    "[audit:audit-tokens-pin-aniso] failed: You've hit your session limit · resets 9pm (Europe/Berlin)",
+    "[audit:audit-twoangle-B] failed: You've hit your session limit · resets 9pm (Europe/Berlin)",
+    "[res:family-A] failed: You've hit your session limit · resets 9pm (Europe/Berlin)",
+    "[res:family-B] failed: You've hit your session limit · resets 9pm (Europe/Berlin)",
+    "audits 4/4; research 5/5; cross-audits 1"
+  ],
+  "result": {
+    "audits": [
+      {
+        "key": "audit-twoangle-A",
+        "result": {
+          "verdict_summary": "All nine items SOUND under the phase-length/combinatorial/genericity lens; thm:twoparameter and cor:thirteen re-derived from PROBLEM.tex with no gap and no refutation. Every constant in check_tilt_exclusion.py replays exactly with independent Fraction code (d=3693/5000, gamma=1689/2500, D=34457/20000, (gamma+d)^2<2, ell_lower-s=451/196608000, f0=22411351/25000000, 2f0-D=437863/6250000, 1/W-(D-f0)=152221/3025000000). thm:tokens additionally confirmed by exhaustive enumeration for n=4/15 tokens on 2- and 3-element phase sets (104 and 240 instances, 0 violations). The result is correctly labelled CONDITIONAL (fifteen tilts <= 1/64 at L <= 11689/2500) and does not change the certified global bound 4.5625. Margin of the second alternative is razor-thin (~5.03e-5 in inf-norm centre distance) but exact. No tenth error-catalogue instance found.",
+          "items": [
+            {
+              "id": "1",
+              "object": "Every generic probe in A_i lies in the missing column; A_i in relative interior of projection; five-chord count uses relative interiors only",
+              "verdict": "SOUND",
+              "detail": "Generic = a in I=(d,s) with no endpoint of the 15 horizontal core intervals in a+sZ (<=30 phases excluded per direction); no further exclusion needed for Q_i since A_i is open. A_i=(x0-f/2,x0+f/2), f=w-gamma(w^2-1): for t>0 endpoints are gamma sin t cos t > 0 inside the projection, for t=0 A_i is the open projection; chord formula re-derived from the trapezoid profile and checked against direct half-plane clipping (2000 random cases, 0 mismatches, COMPUTED). Full column k != kappa(a): four disjoint open selected chords >=1 at abscissae strictly inside their projections plus Q_i's open chord > gamma, total > 4+gamma = V, contradiction. No closed edge chord counted (R4).",
+              "witness_or_repair": "none needed"
+            },
+            {
+              "id": "2",
+              "object": "A_i meets J via f_i >= sqrt2-gamma > d for every tilt",
+              "verdict": "SOUND",
+              "detail": "f concave in w on [1,sqrt2]; min(f(1),f(sqrt2)) = min(1, sqrt2-gamma) = sqrt2-gamma. t=0: f=1>d. t=pi/4: f=sqrt2-gamma>d iff 7071^2 < 2*5000^2 (49999041<50000000, exact). Strictness needed and present. A_i subset (0,V); complement of J in (0,V) is five intervals of length <= d; connected open A_i of length > d meets J.",
+              "witness_or_repair": "none needed"
+            },
+            {
+              "id": "3",
+              "object": "A_i meets exactly one band C_{k_i} (reversed-phase monotonicity)",
+              "verdict": "SOUND",
+              "detail": "Meeting C_k and C_{k+1} gives A_i containing ((k+1)s-e,(k+1)s+d+e); generic a in (s-e,s) forces kappa(a)=k, generic a in (d,d+e) forces kappa(a)=k+1, with d+e < s-e: kappa would decrease, contradicting nondecreasing kappa (direction verified: sum_i k_i(a)=24-kappa(a), k_i nonincreasing). Tangency: all bands and A_i open, so an endpoint of A_i at a band endpoint means that band is not met; gap-plus-band case meets one band only; A_i cannot lie in a gap alone (f_i>d). Generic phases dense (cofinite) so the two witnesses exist.",
+              "witness_or_repair": "none needed"
+            },
+            {
+              "id": "4",
+              "object": "A_i subset [k_i s,(k_i+1)s+d], both ends",
+              "verdict": "SOUND",
+              "detail": "Left: a point < k_i s together with a point of C_{k_i} forces meeting C_{k_i-1} (k_i>=1) or is impossible since A_i subset (0,V) (k_i=0). Right: symmetric with C_{k_i+1} (k_i<=2) or sup A_i <= V = 4s+d (k_i=3).",
+              "witness_or_repair": "none needed"
+            },
+            {
+              "id": "5",
+              "object": "|T_i| >= min(h, f_i-d), T_i subset I",
+              "verdict": "SOUND",
+              "detail": "Four-case computation with A_i=(alpha,beta): both gaps -> h; right gap only -> (k+1)s-alpha >= f_i-d; left gap only -> beta-ks-d >= f_i-d; neither -> f_i. Part of A_i outside the band has length <= d unless A_i contains the whole band (then length h), so the 'at most one adjacent gap' phrasing is correct as used. T_i nonempty (f_i>d, h>0). Rational grid replay 0/3240 violations.",
+              "witness_or_repair": "none needed (presentational nit only: the both-gaps case is the h case)"
+            },
+            {
+              "id": "6",
+              "object": "T_1,T_2 disjoint and ordered when k_1 != k_2; total <= h; strictness of min(h,f_1-d)+min(h,f_2-d) > h",
+              "verdict": "SOUND",
+              "detail": "Generic a in T_i has kappa(a)=k_i; open T_1 cap T_2 nonempty would contain a generic a with two values; kappa nondecreasing plus density gives sup T_1 <= inf T_2; two disjoint open subintervals of I have total <= h. Strictness: if some f_i-d >= h the sum is h + positive; else sum = f_1+f_2-2d > D-2d = h. Grid replay 0/1681. Centre bound |x_1-x_2| <= D-(f_1+f_2)/2 follows.",
+              "witness_or_repair": "none needed"
+            },
+            {
+              "id": "7",
+              "object": "Transposition to constant missing row; both horizontal fat intervals meet only C_r; vertical argument independent of lambda",
+              "verdict": "SOUND",
+              "detail": "thm:tokens on the product of generic phase sets gives kappa or lambda constant; diagonal reflection preserves tilts, f_i, p_12 and swaps kappa/lambda. Column argument (1)-(6) uses only kappa nondecreasing, generic counting, f_i>d; nothing assumes lambda non-constant. Row direction: A'_i has length f_i (square's 90-degree symmetry), every generic probe b+ls in A'_i has l=lambda(b)=r by the same five-chord count, A'_i meets J, any met band yields a generic b with l=r, so both A'_1,A'_2 meet only C_r and lie in [rs,(r+1)s+d] regardless of f_1+f_2. SAT bound ||z1-z2||_inf >= p_12 holds on every separating-axis branch (R3 respected).",
+              "witness_or_repair": "none needed"
+            },
+            {
+              "id": "8",
+              "object": "thm:tokens: sum identity, 'strictly decreasing token not in a full row', l_i = lambda => constant; n=4 with 15 tokens; constancy on generic phases",
+              "verdict": "SOUND",
+              "detail": "sum_i k_i(a) = n*n(n-1)/2 - kappa(a) (occupied = all cells but one, product missing cell); nonincreasing LHS => kappa nondecreasing. Strict drop of the sum forces a strictly decreasing token; full rows have fixed token sets (rows depend on b only), column permutations at both phases, nonincreasing summands with equal sums => all fixed; so the token sits in row lambda(b) for every b, l_i=lambda nonincreasing and nondecreasing => constant. lambda constant => all rows constant, full-row columns constant (same sum argument). Hypotheses supplied by the packing at generic (a,b) in A x B (product set): distinct cells (disjoint open cores), missing cell (kappa(a),lambda(b)) with 1-D-defined indices. What is proved is constancy on the generic phase set, which is exactly what every downstream use needs. Exhaustive enumeration (check_tokens.py): n=4, |A|=|B|=2: 104 instances mod relabelling, 0 violations; |A|=|B|=3: 240, 0; n=2,3 also 0.",
+              "witness_or_repair": "none needed"
+            },
+            {
+              "id": "9",
+              "object": "cor:packing: index j at every generic phase iff p in [js, js+d]",
+              "verdict": "SOUND",
+              "detail": "Index j at a iff a in (p-js, p-js+s); holding on the dense generic subset of (d,s) iff (d,s) subset [p-js, p-js+s] iff 0 <= p-js <= d. Necessity via a->d+ and a->s-; sufficiency immediate. Exact replay over 14768 (p,j) pairs, 0 mismatches (check_item9.py).",
+              "witness_or_repair": "none needed"
+            },
+            {
+              "id": "constants",
+              "object": "check_tilt_exclusion.py replay with own Fraction code",
+              "verdict": "SOUND",
+              "detail": "COMPUTED_RIGOROUS: every value matches exactly (see verdict_summary). Also 2d^2>1, 4s<V<5s, 4<V<5, f(1)=1>f0, d<f0<s<1. Tilt threshold 13.825995567 deg (float, eye only). Corollary margins: first alternative excluded by 437863/6250000, second by 152221/3025000000 (inf-distance), i.e. ~5.03e-5; eye-only search of 400000 same-cell configurations found best SAT margin -6.1e-5 (always overlapping), consistent.",
+              "witness_or_repair": "none needed; flag: margin ~5e-5 means any future change of s, gamma or W of order 1e-4 must be re-verified exactly"
+            }
+          ],
+          "report_path": "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/audit-twoangle-A/REPORT.md",
+          "tenth_error_instance": "NONE FOUND. Checked specifically: no closed edge chord counted (all five chords at abscissae strictly inside projections, R4); 'generic' defined in cor:packing and used consistently; SAT bound is a per-branch necessary condition (R3, no disjunction-as-conjunction); no endpoint-only sign test; no floating-point decision; master REPORT.md lines 216-224 state the scope honestly (no global-bound claim). Only a presentational nit: 'extends into at most one adjacent gap' is literally the non-full-band case; the case split in the proof is nevertheless complete.",
+          "dependency_chain": "lem:chord (RESEARCH_LEMMAS.tex, re-derived: trapezoid profile, superlevel interval w-g sin2t strictly inside projection, ell nonincreasing) -> thm:hole/cor:packing (generic definition, kappa/lambda nondecreasing via sum identity, product missing cell) -> thm:tokens (at least one of kappa, lambda constant on generic phase sets; full rows rigid) -> lem:gaps/cor:pin (full column/row chord of the remaining squares has length <= gamma; only the direct five-chord total-length count is needed by thm:twoparameter) -> cor:unique's reversed-phase argument (single band) -> thm:twoparameter (items 1-7) -> cor:thirteen (exact rational margins). thm:anisotropic, lem:overlap, cor:connected, thm:negative are NOT load-bearing for thm:twoparameter: 'A_i meets J' is proved directly from f_i > d. Result is CONDITIONAL on fifteen tilts <= 1/64 at L <= 11689/2500; certified global bound stays 4.5625."
+        }
+      },
+      {
+        "key": "audit-twoangle-B",
+        "result": null
+      },
+      {
+        "key": "audit-tokens-pin-aniso",
+        "result": null
+      },
+      {
+        "key": "audit-typed-cell",
+        "result": null
+      }
+    ],
+    "research": [
+      {
+        "key": "family-A",
+        "result": null
+      },
+      {
+        "key": "family-B",
+        "result": null
+      },
+      {
+        "key": "family-C",
+        "result": null
+      },
+      {
+        "key": "family-D",
+        "result": {
+          "headline": "PROVED five-chain bound: all 17 tilts in [-b,b] forces L >= 2 + 3/w(b); certified: every packing with L <= 11689/2500 has a tilt > 7.45 deg, superseding delta* = 5.3116 deg and strictly dominating all four gap-band certificates without a gap or a count bound; exact 20-box witness shows every single-frame l_inf mechanism dies at b = 7.46 deg and refutes the \"0.12 headroom\" heuristic.",
+          "statements": [
+            {
+              "id": "T1",
+              "statement": "Five-chain theorem: if N>=17 unit squares with disjoint interiors lie in [0,L]^2 and every 5-tuple of their tilts has cost = sum_k 1/w(t_k) + mu(t_first) + mu(t_last) > L (mu = (w-1/w)/2), no packing exists; hence all |t_i| <= b implies L >= 2 + 3/w(b). Mechanism: inscribed axis boxes of side 1/w(t) + interval-graph perfectness (cliques = y-chains, colour classes = x-chains) + AM-GM.",
+              "status": "PROVED",
+              "support": "FIVE_CHAIN.tex (Lemma box, chain inequality, sub-chains, Theorem main); certificate five_chain_certificate.py C1: 2+3/w(7.45deg) >= 4.675658465 > V=4.6756 (margin 5.85e-5), also > U."
+            },
+            {
+              "id": "T1a",
+              "statement": "Every admissible 17-packing with L <= 11689/2500 has a tilt of absolute value > 7.45 deg; the domain [-7.45,7.45] deg (mod 90) and every subdomain (e.g. [-3,3] u +-[6,7], [-2,2] u +-[5,7.4]) is excluded at L <= V. Supersedes (L2)'s delta* = 5.3116 deg since 2+3/w(d) > 1+4/w(d) for d>0.",
+              "status": "COMPUTED_RIGOROUS",
+              "support": "five_chain_certificate.py C1/C2, Fraction-only, Machin pi + alternating series enclosures; output five_chain_certificate.out."
+            },
+            {
+              "id": "T1b",
+              "statement": "On the four gap-band domains the five-chain bound is strictly larger than the certified gap-band values: A 4.691994>4.685136, B 4.691994>4.678204, C 4.684689>4.677880, D 4.710578>4.682206, needing neither the gap nor any bound on the number of tilted squares.",
+              "status": "COMPUTED_RIGOROUS",
+              "support": "five_chain_certificate.py C2 (4/4 comparisons PASS)."
+            },
+            {
+              "id": "T2",
+              "statement": "Count-restricted corollary: at most m squares with |t|>delta and all |t|<=b implies L >= 2 + min(m,3)/w(b) + (3-min(m,3))/w(delta). Instances: fifteen tilts <= 1/64 rad force one of the other two > 11.7 deg (4.676767 > V); at most two tilts > 3 deg forces a tilt > 10 deg; at most two tilts > 1 deg forces a tilt > 11.5 deg; control delta=1/64, b=12 deg correctly not excluded.",
+              "status": "PROVED",
+              "support": "FIVE_CHAIN.tex Cor. count; count_restricted_certificate.py 4/4 (incl. negative control). Independent of and consistent with pending TA1 (13.826 deg)."
+            },
+            {
+              "id": "T3",
+              "statement": "Rotated-frame variant: all tilts in [a,b] of the SAME sign with (L - w(a)) w((a+b)/2) < 4/w((b-a)/2) forces N <= 16. Certified: all-tilted same-sign band [7.3,7.6] deg excluded at L <= V (3.987775 < 3.989569); control [6,8] not excluded. Does not extend to +-[a,b].",
+              "status": "PROVED",
+              "support": "rotated_frame_certificate.py 3/3."
+            },
+            {
+              "id": "W1",
+              "statement": "Exact obstruction: for b >= 7.46 deg the typed l_inf/box relaxation (Lemma pair + containment, additive radii) is FEASIBLE at L = V: 20 boxes (8 A at 0 deg, 12 T at 7.5 deg) in A-T-T-T-A columns satisfy all 190 pair constraints and containment. Two T's at displacement (b_T,0) have intersecting interiors (|n.d|<=0.883663, |n_perp.d|<=0.116337 <1): the lost information is the part of a square outside its inscribed axis box (touching allowed at (+-b,+-b), not at (b,0)). Hence no single-frame l_inf argument (grid, chain, Hall, cell occupancy) can exclude any band reaching 7.46 deg; the five-chain bound is the exact threshold of that relaxation.",
+              "status": "COMPUTED_RIGOROUS",
+              "support": "box_relaxation_witnesses.py W1 + OVERLAP, Fraction-only, output .out."
+            },
+            {
+              "id": "W2",
+              "statement": "REFUTED heuristic: the typed relaxation on domain A is feasible at L = 4.692 (20 boxes, 190/190), and infeasible below 4.691994 by T1; the uniform-constant relaxation used by the grid theorem has threshold exactly 1+2beta+2q = 4.685238 (its own bound; binding chain A T T T A). The producer's 'infeasible until ~4.80 / 0.12 headroom' is false. Negative control: the same 20-box family at L=V, b=7 fails containment as required.",
+              "status": "REFUTED",
+              "support": "box_relaxation_witnesses.py W2, W2' control."
+            },
+            {
+              "id": "W3",
+              "statement": "The uniform five-constant relaxation (alpha,beta,q,rho,eps) is feasible at L=V for [-3,3] u +-[6,7] with 23 points (16 T grid + 7 A; 253/253 pairs), so no five-constant grid/cell argument can exclude delta = 3 deg, while the typed inscribed-box argument (T1) does: the inscribed box ties wall inset and pair bound to a single tilt.",
+              "status": "COMPUTED_RIGOROUS",
+              "support": "box_relaxation_witnesses.py W3."
+            },
+            {
+              "id": "B1",
+              "statement": "Bottleneck: exclusion of mixed domains with b >= 7.46 deg (and of all-tilted bands beyond ~7.85 deg where (5+sin 2b)/w(b) <= U) requires coupling two frames; mixed A/T pairs are separated along one of four directions so 'x-overlap => y-separated' fails; the rotated-frame chain count gives only N <= 17 for [6,8] (one 5-chain through opposite vertices of the rotated centre region, extent 3.9856 >= 3.932). Whether 17 squares of common tilt 8 deg fit in [0,U]^2 is open here (float search inconclusive, discovery only).",
+              "status": "CONJECTURED",
+              "support": "REPORT.md section 'PRECISE BOTTLENECK'; explore/ scripts are heuristic only, no claim."
+            },
+            {
+              "id": "E10",
+              "statement": "Tenth-instance hunt: candidate #10 is the heuristic '0.12 headroom' claim (exactly false, witness W2); no error found in TYPED_CELL_AUDIT.tex (its derivative 2 sin delta - cos t + sin t re-derived by hand, its four values reproduced by an independent Fraction kernel to 1e-6).",
+              "status": "COMPUTED",
+              "support": "REPORT.md; five_chain_certificate.py C2 reproduces the four gap-band values as comparison constants."
+            }
+          ],
+          "domain_removed": "All admissible 17-packings with L <= 11689/2500 whose 17 tilts (mod 90 deg, representatives in [-45,45]) all lie in [-7.45 deg, 7.45 deg] — no gap, no count restriction; this contains every previously certified gap-band domain (A: [-1/2,1/2]u+-[6,7]; B: [-1,1]u+-[5.35,7]; C: [-1/2,1/2]u+-[6,7.2]; D: [-2,2]u+-[5.35,6.5]) and the requested delta = 3 deg domain [-3,3]u+-[6,7]. Additionally: all-tilted same-sign band [7.3,7.6] deg; count-restricted: fifteen tilts <= 1/64 rad with both remaining tilts <= 11.7 deg; at most two tilts > 3 deg with all tilts <= 10 deg; at most two tilts > 1 deg with all tilts <= 11.5 deg. The certified global lower bound 4.5625 is NOT changed.",
+          "exact_failure": "The mechanism is exactly tight: for b with 2 + 3/w(b) <= L (b >= 7.46 deg at L = V) the 20-box witness W1 (8 axis boxes of side 1, 12 boxes of side 1/w(7.5 deg) = 0.891289 in A-T-T-T-A columns at x = 1/2, 1+b/2, 1+3b/2, 1+5b/2, 3/2+3b) satisfies every constraint of the inscribed-box relaxation at L = 11689/2500 (190/190 pairs, containment), so no single-frame l_inf argument (grid, chain/interval-graph, Hall/assignment, type-dependent occupancy) can exclude a band reaching 7.46 deg. The information lost is the displacement (b_T, 0): the boxes touch but the squares' interiors intersect (|n.d| <= 0.883663 < 1, |n_perp.d| <= 0.116337 < 1). Beyond ~7.85 deg even all-tilted 5-chains of boxes fit ((5 + sin 2b)/w(b) <= U). The rotated-frame count fails for [6,8] because the rotated centre region's axis extent (V - w(6))w(7) = 3.9856 exceeds 4/w(1 deg) = 3.9320, giving only N <= 17.",
+          "coverage_counts": "five_chain_certificate.py: C1 1/1 PASS (margin 5.846e-5 over V, also > U); C2 8/8 values + 4/4 domain comparisons PASS; C3 mesh sanity 1048576/1048576 checked, 0 violations (not a proof ingredient). box_relaxation_witnesses.py: W1 190/190 pairs + containment PASS, overlap PASS; W2 190/190 PASS, overlap PASS; W2' control FAILS as required; W3 253/253 PASS. count_restricted_certificate.py: 4/4 (3 positive, 1 negative control). rotated_frame_certificate.py: 3/3 (2 positive, 1 control). All scripts exit 0; outputs saved as .out files.",
+          "certificate_paths": [
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/five_chain_certificate.py",
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/five_chain_certificate.out",
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/box_relaxation_witnesses.py",
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/box_relaxation_witnesses.out",
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/count_restricted_certificate.py",
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/count_restricted_certificate.out",
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/rotated_frame_certificate.py",
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/rotated_frame_certificate.out",
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/exact_trig.py",
+            "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/FIVE_CHAIN.tex"
+          ],
+          "report_path": "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/REPORT.md",
+          "claims_proved_lemma_or_witness": true
+        },
+        "cross": {
+          "target": "family-D (r2_20260922): five-chain theorem T1 and corollaries T1a/T1b/T2/T3, witnesses W1/W2/W3, E10 — /Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/REPORT.md, FIVE_CHAIN.tex and the six certificate files",
+          "refuted": false,
+          "verdict": "SOUND",
+          "exact_objection": "Theorems T1 (five-chain bound), T2 (count-restricted) and T3 (rotated frame) re-derived from PROBLEM and found correct: box lemma disjunction used branch-correctly (R3), open projections / closed boxes / non-strict separation stated and consistent (R6), no chords (R4 n/a), no \"generic\", no sampled grid or solver in any proof step (C3 mesh declared non-proof, prints 1048576/1048576). Every numerical claim replayed with my own Fraction kernel (Machin AND Euler pi cross-check, Taylor tails by first omitted term, witnesses rebuilt from the description): DONE 33/33 PASS — C1 2+3/w(7.45deg) in [4.675658465,4.675658465] > V (margin 5.8465e-5) and > U_HI (1.2837e-4); C2 8/8; T1b 4/4; K1-K4 4/4 (K4 provably below V); R1-R3 3/3; W1 190/190 + containment; W2 190/190; W2' control fails as required; extra control b=7.45 L=V fails as T1 demands; OVERLAP 2/2; W3 253/253 with the TYPED_CELL_AUDIT constants (gap-band's own bound there 4.649734 < V). Real E1 packing (candidate_data.json) is consistent with T1: max |tilt| 39.80 deg > 7.4506 deg, min 5-tuple cost 4.130 <= U. Three exact repairs required, none affecting a certified value: D1 FIVE_CHAIN.tex defines w(t)=cos t+sin t and calls it even — false as written, and Lemma box is literally false for negative representatives (t=-7.5 deg: w=0.860919, box side 1.16155 > 1); the proof body and all code use |cos|+|sin| / abs(t); REPAIR: define w(t):=|cos t|+|sin t|. D2 (#7-pattern digit error, candidate tenth catalogue instance, impact nil): REPORT.md line 65 / statement W2 \"threshold exactly 1+2beta+2q = 4.685238\"; exact enclosure [4.685138162, 4.685138162] (beta=(1+w(6.5deg))/(2w(7deg)), q=1/w(7deg)); the printed value is off by 1.0e-4 and contradicts the same sentence's \"its own grid bound\" 4.685136; computed in no certificate. D3 (wording): W1's \"no single-frame l_inf argument can exclude ANY band reaching 7.46 deg\" is false as stated — family-D's own general T1 excludes all-tilted +-[a,b] with w(a)+1/w(a)+3/w(b) > V (e.g. +-[6,7.5]: 4.682793; +-[7.3,7.6]: 4.682940, which also dominates R1's same-sign-only exclusion); the W1 obstruction is exactly domains containing tilt 0 together with a tilt >= 7.46 deg (B1 states this correctly). E10's nominee (GB3 \"0.12 headroom / infeasible until 4.80\") is a registered COMPUTED_HEURISTIC that never entered a claim; W2 refutes its number but a wrong heuristic is not a catalogue-type error. Certified global bound unchanged at 4.5625; T1 is a domain-restricted exclusion (all |t| <= 7.45 deg at L <= V).",
+          "report_path": "/Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/xaudit-family-D/REPORT.md",
+          "witness": "D2 exact: 1+2beta+2q on domain A in [4.685138162, 4.685138162] by /Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/xaudit-family-D/check_threshold_digit.out; family-D prints 4.685238 (REPORT.md line 65). D1 exact: with the tex's literal w(t)=cos t+sin t, t=-7.5 deg gives 1/w = 1/0.860919 = 1.16155 > 1, so the \"inscribed box\" of Lemma box does not fit a unit square (repair: w := |cos|+|sin|). Replay: /Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/xaudit-family-D/replay_xaudit.out (33/33, exit 0)."
+        }
+      },
+      {
+        "key": "family-E",
+        "result": null
+      }
+    ]
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "Audit"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "Research"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 3,
+      "title": "Cross-audit"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "audit:audit-twoangle-A",
+      "phaseIndex": 1,
+      "phaseTitle": "Audit",
+      "agentId": "a499909393fcde127",
+      "model": "claude-fable-5-1",
+      "state": "done",
+      "startedAt": 1790086596871,
+      "queuedAt": 1790086596854,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "All nine items SOUND under the phase-length/combinatorial/g…",
+      "promptPreview": "You are an INDEPENDENT ADVERSARIAL AUDITOR. You did not write anything you are auditing.\n\nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an adm…",
+      "promptFramed": true,
+      "lastProgressAt": 1790087324579,
+      "tokens": 117207,
+      "toolCalls": 15,
+      "durationMs": 727706,
+      "resultPreview": "{\"verdict_summary\":\"All nine items SOUND under the phase-length/combinatorial/genericity lens; thm:twoparameter and cor:thirteen re-derived from PROBLEM.tex with no gap and no refutation. Every constant in check_tilt_exclusion.py replays exactly with independent Fraction code (d=3693/5000, gamma=1689/2500, D=34457/20000, (gamma+d)^2<2, ell_lower-s=451/196608000, f0=22411351/25000000, 2f0-D=437863/…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "audit:audit-twoangle-B",
+      "phaseIndex": 1,
+      "phaseTitle": "Audit",
+      "agentId": "a325549d5f2315944",
+      "model": "claude-fable-5-1",
+      "state": "error",
+      "startedAt": 1790086596872,
+      "queuedAt": 1790086596854,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "cd /Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc…",
+      "promptPreview": "You are an INDEPENDENT ADVERSARIAL AUDITOR. You did not write anything you are auditing.\n\nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an adm…",
+      "promptFramed": true,
+      "lastProgressAt": 1790087389451,
+      "error": "You've hit your session limit · resets 9pm (Europe/Berlin)",
+      "tokens": 136667,
+      "toolCalls": 31,
+      "durationMs": 791246
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "audit:audit-tokens-pin-aniso",
+      "phaseIndex": 1,
+      "phaseTitle": "Audit",
+      "agentId": "ada10742a9c1fdac2",
+      "model": "claude-fable-5-1",
+      "state": "error",
+      "startedAt": 1790086596872,
+      "queuedAt": 1790086596854,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "cd /Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc…",
+      "promptPreview": "You are an INDEPENDENT ADVERSARIAL AUDITOR.\n\nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an admissible packing exists}. Task: determine s_17…",
+      "promptFramed": true,
+      "lastProgressAt": 1790087335031,
+      "error": "You've hit your session limit · resets 9pm (Europe/Berlin)",
+      "tokens": 116001,
+      "toolCalls": 9,
+      "durationMs": 736826
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "audit:audit-typed-cell",
+      "phaseIndex": 1,
+      "phaseTitle": "Audit",
+      "agentId": "acc33319ff25acba0",
+      "model": "claude-fable-5-1",
+      "state": "error",
+      "startedAt": 1790086596872,
+      "queuedAt": 1790086596854,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "cd /Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc…",
+      "promptPreview": "You are an INDEPENDENT ADVERSARIAL AUDITOR.\n\nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an admissible packing exists}. Task: determine s_17…",
+      "promptFramed": true,
+      "lastProgressAt": 1790087314806,
+      "error": "You've hit your session limit · resets 9pm (Europe/Berlin)",
+      "tokens": 116960,
+      "toolCalls": 21,
+      "durationMs": 716601
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "res:family-A",
+      "phaseIndex": 2,
+      "phaseTitle": "Research",
+      "agentId": "a00197a306d684260",
+      "model": "claude-fable-5-1",
+      "state": "error",
+      "startedAt": 1790086596895,
+      "queuedAt": 1790086596885,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "cd /Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc…",
+      "promptPreview": "You are a research mathematician. \nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an admissible packing exists}. Task: determine s_17 exactly, …",
+      "promptFramed": true,
+      "lastProgressAt": 1790087391653,
+      "error": "You've hit your session limit · resets 9pm (Europe/Berlin)",
+      "tokens": 92341,
+      "toolCalls": 9,
+      "durationMs": 794757
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "res:family-B",
+      "phaseIndex": 2,
+      "phaseTitle": "Research",
+      "agentId": "a83abee2be2ec6dc4",
+      "model": "claude-fable-5-1",
+      "state": "error",
+      "startedAt": 1790086596895,
+      "queuedAt": 1790086596885,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "mkdir -p /Users/lucas/Documents/ChatGPT/maths/packing17_pro…",
+      "promptPreview": "You are a research mathematician. \nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an admissible packing exists}. Task: determine s_17 exactly, …",
+      "promptFramed": true,
+      "lastProgressAt": 1790087595862,
+      "error": "You've hit your session limit · resets 9pm (Europe/Berlin)",
+      "tokens": 102382,
+      "toolCalls": 6,
+      "durationMs": 997628
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "res:family-C",
+      "phaseIndex": 2,
+      "phaseTitle": "Research",
+      "agentId": "aea087d405d304818",
+      "model": "claude-fable-5-1",
+      "state": "error",
+      "startedAt": 1790086596896,
+      "queuedAt": 1790086596885,
+      "attempt": 1,
+      "lastToolName": "Bash",
+      "lastToolSummary": "cd /Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc…",
+      "promptPreview": "You are an ADVERSARIAL CONSTRUCTOR. \nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an admissible packing exists}. Task: determine s_17 exactly…",
+      "promptFramed": true,
+      "lastProgressAt": 1790087331321,
+      "error": "You've hit your session limit · resets 9pm (Europe/Berlin)",
+      "tokens": 45825,
+      "toolCalls": 3,
+      "durationMs": 733086
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "res:family-D",
+      "phaseIndex": 2,
+      "phaseTitle": "Research",
+      "agentId": "a86ba348d99a59109",
+      "model": "claude-fable-5-1",
+      "state": "done",
+      "startedAt": 1790086596896,
+      "queuedAt": 1790086596885,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "PROVED five-chain bound: all 17 tilts in [-b,b] forces L >=…",
+      "promptPreview": "You are a research mathematician. \nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an admissible packing exists}. Task: determine s_17 exactly, …",
+      "promptFramed": true,
+      "lastProgressAt": 1790091240243,
+      "tokens": 306995,
+      "toolCalls": 23,
+      "durationMs": 4642008,
+      "resultPreview": "{\"headline\":\"PROVED five-chain bound: all 17 tilts in [-b,b] forces L >= 2 + 3/w(b); certified: every packing with L <= 11689/2500 has a tilt > 7.45 deg, superseding delta* = 5.3116 deg and strictly dominating all four gap-band certificates without a gap or a count bound; exact 20-box witness shows every single-frame l_inf mechanism dies at b = 7.46 deg and refutes the \\\"0.12 headroom\\\" heuristic.…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 9,
+      "label": "res:family-E",
+      "phaseIndex": 2,
+      "phaseTitle": "Research",
+      "agentId": "a6f80e72636160adb",
+      "model": "claude-fable-5-1",
+      "state": "error",
+      "startedAt": 1790087314809,
+      "queuedAt": 1790086596886,
+      "attempt": 1,
+      "promptPreview": "You are an INDEPENDENT EXPLORER. \nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an admissible packing exists}. Task: determine s_17 exactly, c…",
+      "promptFramed": true,
+      "lastProgressAt": 1790087315210,
+      "error": "You've hit your session limit · resets 9pm (Europe/Berlin)",
+      "tokens": 0,
+      "toolCalls": 0,
+      "durationMs": 401
+    },
+    {
+      "type": "workflow_agent",
+      "index": 10,
+      "label": "xaudit:family-D",
+      "phaseIndex": 3,
+      "phaseTitle": "Cross-audit",
+      "agentId": "ab570c118b5d2a940",
+      "model": "claude-fable-5-1",
+      "state": "done",
+      "startedAt": 1790091240260,
+      "queuedAt": 1790091240247,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "family-D (r2_20260922): five-chain theorem T1 and corollari…",
+      "promptPreview": "You are an ADVERSARIAL AUDITOR, independent of the author. Default to refuting.\n\nPROBLEM (verbatim from PROBLEM.tex). Q=[-1/2,1/2]^2, R_theta the rotation matrix. An ADMISSIBLE PACKING of 17 unit squares in [0,L]^2 is Q_i = a_i + R_{theta_i} Q with Q_i contained in [0,L]^2 and int(Q_i) ∩ int(Q_j) = ∅ for i≠j. Rotations are unrestricted; boundary contact is permitted. s_17 = inf{L : an admissible p…",
+      "promptFramed": true,
+      "lastProgressAt": 1790091983925,
+      "tokens": 143322,
+      "toolCalls": 29,
+      "durationMs": 743664,
+      "resultPreview": "{\"target\":\"family-D (r2_20260922): five-chain theorem T1 and corollaries T1a/T1b/T2/T3, witnesses W1/W2/W3, E10 — /Users/lucas/Documents/ChatGPT/maths/packing17_proof_7pc6f5x7/responses/r2_20260922/family-D/REPORT.md, FIVE_CHAIN.tex and the six certificate files\",\"refuted\":false,\"verdict\":\"SOUND\",\"exact_objection\":\"Theorems T1 (five-chain bound), T2 (count-restricted) and T3 (rotated frame) re-der…"
+    }
+  ],
+  "totalTokens": 1177700,
+  "totalToolCalls": 146
+}
