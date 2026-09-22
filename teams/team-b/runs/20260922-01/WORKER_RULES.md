@@ -71,8 +71,7 @@ Checkout: `C:\Users\Lucas\Documents\Programmieren\17squares-team-b` (branch
 ## File identity and line endings
 
 Git stores LF (`core.autocrlf=input`); Python on Windows writes CRLF in text
-mode. Write text files with `open(path, 'w', encoding='utf-8', newline='
-')`.
+mode. Write text files with `open(path, 'w', encoding='utf-8', newline='\n')`.
 Identify inputs by Git commit + path (`git show <commit>:<path>`); if you quote
 a SHA-256, hash the committed bytes (`git show <commit>:<path> | sha256sum`).
 Hashes quoted in Team B reports before commit `f01df2d` were computed on
