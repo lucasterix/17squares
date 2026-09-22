@@ -83,3 +83,14 @@ Spawner inspects diffs, stages Team A paths only, runs each claim's checker and
 `verification/run_checks.py`, commits per separable claim, pushes
 `codex/team-a`, opens a draft PR to `main`. Proposed edits to shared files go
 into `PROPOSED_SHARED_EDITS.md` here, never into the shared files.
+
+## Correction (2026-09-23, queue task A-20260922-003)
+
+The sentence in "Adversarial schedule" saying that a majority of independent
+refuter votes decides whether an audit finding stands is withdrawn. A concrete
+load-bearing objection is resolved only by a valid proof, an explicit repair or
+a certified counterexample; votes may order review but never establish
+soundness, and an unresolved objection keeps the dependent claim pending
+regardless of reviewer counts. The single objection of this round was resolved
+by proof, recorded in `OBJECTION_LEDGER.md`. The corrected policy is binding in
+`../20260923-01/PLAN.md` and `WORKER_RULES.md`.
