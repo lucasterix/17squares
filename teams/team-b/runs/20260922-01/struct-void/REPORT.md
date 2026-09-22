@@ -6,7 +6,8 @@
   `c91f22d`. Transcribed by the spawner from the worker's final reply (report
   `.md` writes blocked for subagents); spawner replay of the checker: VERDICT:
   PASS (11 s). Proof `VOID_BUDGET.tex` (5 pages, compiles).
-- Status: candidate; adversary pending. G open; 4.5625 unchanged.
+- Status: candidate; internal adversary `struct-void-adv`: SOUND (cosmetic
+  repairs R1-R3 in `../struct-void-adv/AUDIT.md`). G open; 4.5625 unchanged.
 - Dependencies: the per-wall lemma of TEAM-B-R01-HALFVOID (internal adversary
   SOUND), re-proved in Remark 1 and used only for the k all-tilted walls. Input
   hashes (sha256) as quoted by the worker were of Windows CRLF working copies
