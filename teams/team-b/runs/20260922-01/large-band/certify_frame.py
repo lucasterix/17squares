@@ -8,7 +8,7 @@ Part A  (the theorem's numerical inequality)
   h = 49/80, V = 11689/2500.  With gamma(h) = (h/2)(1-h*sqrt2)(sqrt2-sqrt(1-h^2))
   checks   2hV - 2h^2 - 4*gamma(h) > V^2 - 17   using rational enclosures
   sqrt2 in [r1,r2], sqrt(1-h^2) = sqrt(3999)/80 >= r3/80, plus side conditions.
-Part B  (independent exact spot check of Lemma 4's closed form and of its
+Part B  (independent exact spot check of Lemma 6's closed form and of its
   maximiser) at Pythagorean angles (sin, cos rational) by exact polygon
   clipping in Fractions: the corner excess computed from polygons equals the
   closed form G(u,t) and never exceeds G(h,h) = g(theta) <= gamma(h).
@@ -120,7 +120,7 @@ def excess_poly(s, c, u, t):
 def G_closed(s, c, u, t):
     t1 = (c - u) * s / c
     if t1 >= t:
-        return None               # no straddle: Lemma 4 case (i)
+        return None               # no straddle: Lemma 6 case (i)
     return ((u * u - h * u) / (2 * s * c) + t * t / (2 * s * c)
             - (c / s) * (t - t1) ** 2 / 2 - (h / 2) * (c - u + (s / c) * t))
 
