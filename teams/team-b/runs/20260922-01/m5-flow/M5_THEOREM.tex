@@ -1,0 +1,464 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{Two reflected grids, a path matching and a tail squeeze:\\
+five large tilts (conditional on the reflected-probe framework)}
+\author{Team B worker \texttt{m5-flow}, round 20260922-01 (base \texttt{c91f22d})}
+\date{22 September 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Status.} Candidate, \emph{conditional}. The argument is built on the
+reflected-probe framework of
+\texttt{research/master/reflected-probes-20260922/CHORD\_CORE\_THEOREM.tex}
+(RP3/RP4, master-proof-audit-pending). It uses the following items of that file,
+which are re-derived in Section~\ref{sec:framework} but whose independent
+audit is \emph{not} claimed here:
+\begin{itemize}
+\item[(D1)] Lemma \texttt{lem:chain} (five-chain principle; identical in content to the
+  audited FC1 step);
+\item[(D2)] Lemma \texttt{lem:chord} (long-chord windows, chord formula and wall bound);
+\item[(D3)] the hypotheses of Theorem \texttt{thm:four} and the following steps of its
+  proof: the phase window, the covering of every window by the four probes of a grid,
+  the pinned chords, and the reflection of the \emph{same} packing with the
+  \emph{same} phase.
+\end{itemize}
+The new content is Sections~\ref{sec:new}--\ref{sec:proof}: an exact
+counting argument on the merged eight-line order of both grids (a
+$b$-matching on a path), which forces the two extra tilted squares onto opposite
+walls, and a wall-limited ``tail squeeze'' which then contradicts the chain.
+Nothing here changes the unrestricted lower bound $4.5625$.
+
+\paragraph{Conventions.} A packing is a family of seventeen closed unit squares
+with pairwise disjoint interiors in $[0,L]^2$; boundary contact is allowed.
+The unsigned tilt of a square is its angle modulo quarter turns and reflection,
+in $[0,\pi/4]$. Put $V=11689/2500$, $w(t)=\cos t+\sin t$ and, for $h>0$,
+\[
+ \ell_h(w)=w-h(w^2-1),\qquad e_h(w)=1-w+\tfrac h2(w^2-1).
+\]
+A \emph{chord} of a square on a line is the open segment in which the line meets
+the square's interior. Angles are in radians unless marked with a degree sign.
+
+\section{The framework, re-derived}\label{sec:framework}
+
+\begin{lemma}[chord profile; D2]\label{lem:profile}
+Let a square have tilt $t\in(0,\pi/4]$, $c=\cos t$, $s=\sin t$, $w=c+s$, and let a
+line perpendicular to a coordinate axis pass at distance $u\ge0$ from its centre.
+Its chord has length
+\[
+ \chi_t(u)=\min\Bigl(\frac1c,\ \frac{w/2-u}{cs}\Bigr)\ (0\le u<w/2),\qquad \chi_t(u)=0\ (u\ge w/2).
+\]
+$\chi_t$ is nonincreasing in $u$. For $1/2<h\le1$ the set of positions with chord
+$\ge h$ (respectively $>h$ when $h<1$) contains the open window $K_h$ of length
+$\ell_h(w)$ centred at the centre coordinate, and $\ell_h$ is decreasing on
+$[1,\sqrt2]$. At $t=0$ the chord is $1$ on the open projection. If the square lies in
+$[0,V]^2$ with centre coordinate $p$, then $w/2\le p\le V-w/2$, $K_h\subset[0,V]$, and
+the left end of $K_h$ is at most $V-1+e_h(w)$.
+\end{lemma}
+\begin{proof}
+The line meets two adjacent edges near a corner when $u\ge(c-s)/2$ and two
+opposite edges otherwise; intersecting gives the two expressions, which agree at
+$u=(c-s)/2$ because $(w/2-u)/(cs)\ge1/c\iff u\le(c-s)/2$. The threshold offset for
+length $h\le1\le1/c$ is $w/2-hcs$, and $2cs=w^2-1$ gives $\ell_h$. For $h<1$ the
+chord exceeds $h$ strictly inside the window. $\ell_h'(w)=1-2hw<0$ for
+$h>1/2$, $w\ge1$. The wall statements follow from $w/2\le p\le V-w/2$ and
+$0<\ell_h(w)\le w$: the left end is $p-\ell_h/2\le V-(w+\ell_h)/2=V-1+e_h(w)$.
+\end{proof}
+
+\begin{lemma}[five-chain and pins; D1]\label{lem:chain}
+There are five squares whose inscribed centred axis-parallel boxes (side
+$1/w(t_i)$) have pairwise disjoint open projections on one axis. In that order their
+centre coordinates satisfy $p_{i+1}-p_i\ge(1/w(t_i)+1/w(t_{i+1}))/2$, $p_1\ge w(t_1)/2$,
+$p_5\le L-w(t_5)/2$, and $(w+1/w)/2\ge1$.
+\end{lemma}
+\begin{proof}
+As in FC1: the box is inside the square; colour the interval graph of the open
+projections greedily by left endpoints; a clique of five gives a chain in the other
+axis, otherwise four colours and seventeen boxes give a colour class of five.
+\end{proof}
+
+\paragraph{Hypotheses (H) of the reflected-probe criterion (D3).}
+Fix $0\le\delta<\beta\le\pi/4$ and rationals $H,a,b,S,Z_H,Z_R>0$, $E\ge0$ with
+\begin{gather*}
+H\le1,\quad 5H>V,\quad R:=V-4H,\quad a\ge b,\quad a\le\tfrac1{w(\delta)},\quad b\le\tfrac1{w(\beta)},\quad 2+a+2b>V,\\
+0<S\le1,\quad S\le\ell_H(w(\delta)),\quad S\le\ell_R(w(\beta)),\quad
+Z_H\le\tfrac12\ell_H(w(\beta)),\quad Z_R\le\tfrac12\ell_R(w(\beta)),\\
+E\ge\max\bigl(0,e_H(w(\delta)),e_R(w(\beta))\bigr).
+\end{gather*}
+Put $P_k^-=1+\frac{2k-1}2b$, $P_k^+=V-1-\frac{7-2k}2b$ ($k=1,2,3$), $Z_1=Z_2=Z_H$,
+$Z_3=Z_R$, and
+\[
+ c_-=\max\bigl(V-1+E-3S,\ \max_k(P_k^+-Z_k-kS)\bigr),\qquad
+ c_+=\min\bigl(S,\ \min_k(P_k^-+Z_k-kS)\bigr),
+\]
+and assume $c_-<c_+$. Then $1/2<R<H$ (as $V>4$ and $5H>V$) and hence also $2R>H$.
+
+\paragraph{Consequences used (D3).} Let a packing with $L\le V$ have all tilts
+$\le\beta$; enlarge the container to $[0,V]^2$. Call a square \emph{A} if its tilt is
+$\le\delta$ and \emph{T} otherwise. By Lemma~\ref{lem:chain} and $2+a+2b>V$ the three
+interior chain members are T; call them $P_1,P_2,P_3$ with centres $p_2<p_3<p_4$ in the
+chain direction (taken as the first coordinate). Summing separations and using end
+contributions $\ge1$ gives $P_k^-\le p_{k+1}\le P_k^+$. Every other T square is an
+\emph{extra}; there are $m-3$ extras where $m$ is the number of T squares.
+\begin{enumerate}
+\item[(F1)] For every A square use $K_H$, for every T square $K_R$
+(Lemma~\ref{lem:profile}). Each has length $\ge S$, lies in $[0,V]$, and has left end
+$\le V-1+E$ (convexity of $e_H,e_R$ and the choice of $E$).
+\item[(F2)] Choose $c\in(c_-,c_+)$ such that no endpoint of any of these windows lies on
+$c+S\mathbb Z$ or on $V-c+S\mathbb Z$ (finitely many exclusions). Put
+$q_j=c+jS$ and $r_j=V-q_j$ ($j=0,\dots,3$): grid $G$ and reflected grid $G'$.
+Since $c-S<0$ and $c+3S>V-1+E$, every window contains some $q_j$; applying the same to
+the reflected packing, every window contains some $r_j$.
+\item[(F3)] By the choice of $(c_-,c_+)$: $P_1$ has a chord $\ge H$ on $q_1$, $P_2$ on
+$q_2$, and $P_3$ a chord $>R$ on $q_3$. In the reflected packing the chain is reversed
+and the pins are the same, so $P_3$ has a chord $\ge H$ on $r_1$, $P_2$ on $r_2$, and
+$P_1$ a chord $>R$ on $r_3$. In particular $r_3\in K_R(P_1)$ and $q_3\in K_R(P_3)$.
+\item[(F4)] (Capacity.) On any line the chords of distinct squares are disjoint open
+subsegments of a segment of length $V$, so their lengths sum to at most $V$.
+\end{enumerate}
+
+\section{New ingredients}\label{sec:new}
+
+\paragraph{New conditions (N).} With $d_\pm:=V-2c_\mp-3S$ assume
+\begin{itemize}
+\item[(N1)] $0<d_-$ and $d_+<S$;\quad (N2) $3S-d_+\ge1$;
+\item[(N3)] $\rho_3:=V-c_--3S\le1$, $P_1^->\rho_3$, $P_3^+<c_-+3S$, and
+$w(\beta)>\rho_3$;
+\item[(N4)] with $\kappa\ge\cos\beta\sin\beta$ and
+$Y_{\min}:=\min\bigl(1,\ (w(\beta)-\rho_3)/\kappa,\ R+d_-/\kappa\bigr)$ (or any smaller
+rational), $3H+1+Y_{\min}>V$;
+\item[(N5)] with $u_*:=w(\beta)/2-(V-3H-Y_{\min})\kappa$ (or any smaller rational),
+\[
+ 2c_++6S-V-2u_*<2b .
+\]
+\end{itemize}
+
+\begin{lemma}[interleaving]\label{lem:order}
+Under (N1), for every $c\in[c_-,c_+]$, with $d=V-2c-3S\in(0,S)$,
+\[
+ q_0<r_3<q_1<r_2<q_2<r_1<q_3<r_0,\qquad r_{3-j}-q_j=d,\quad q_{j+1}-r_{3-j}=S-d .
+\]
+Denote these eight lines $L_1<\dots<L_8$ (merged order). Two lines among them are at
+distance $\ge1$ whenever they are $q_0,r_0$ ($3S+d$), $q_0,q_3$ or $r_3,r_0$ ($3S$), or
+$r_3,q_3$ ($3S-d$), by (N2).
+\end{lemma}
+\begin{proof}
+$r_{3-j}=V-c-(3-j)S$ and $q_j=c+jS$; subtract.
+\end{proof}
+
+\begin{lemma}[tilt monotonicity]\label{lem:mono}
+Let $0<t\le\beta\le\pi/4$.
+(i) For $0\le u\le1/2$: $\chi_t(u)\ge\min\bigl(1,\psi_\beta(u)\bigr)$ where
+$\psi_t(u)=(w(t)/2-u)/(\cos t\sin t)$.
+(ii) For $0<\rho\le1$: $\min\bigl(1/\cos t,\ \varphi_t(\rho)\bigr)\ge\min\bigl(1,\varphi_\beta(\rho)\bigr)$,
+where $\varphi_t(\rho)=(w(t)-\rho)/(\cos t\sin t)$.
+\end{lemma}
+\begin{proof}
+Write $c,s,w$ for the values at $t$; then $\frac{d}{dt}w=c-s$,
+$\frac{d}{dt}(cs)=(c-s)w$, and $w^2-cs=1+cs$.
+(i) $\partial_t\psi_t(u)=(c-s)\bigl(uw-\frac{1+cs}2\bigr)/(cs)^2$. For $u\le1/2$,
+$uw-\frac{1+cs}2\le\frac{w-1-cs}2=-\frac{(w-1)^2}4\le0$, using $cs=(w^2-1)/2$. So
+$\psi_t(u)\ge\psi_\beta(u)$; since $u\le1/2<w/2$, $\chi_t(u)=\min(1/c,\psi_t(u))\ge\min(1,\psi_\beta(u))$.
+(ii) $\partial_t\varphi_t(\rho)=(c-s)\bigl(\rho w-1-cs\bigr)/(cs)^2$ and
+$\rho w-1-cs\le w-1-cs=-(w-1)^2/2\le0$ for $\rho\le1$. Also $1/c\ge1$.
+\end{proof}
+
+\begin{lemma}[wall-limited chord]\label{lem:wall}
+Assume (N1), (N3). Let $Y$ be a T square (tilt in $(\delta,\beta]$) with $q_0\in K_R(Y)$.
+Then its chord on the line $r_3$ is at least $Y_{\min}$. Symmetrically a T square $X$ with
+$r_0\in K_R(X)$ has chord at least $Y_{\min}$ on $q_3$.
+\end{lemma}
+\begin{proof}
+Let $y$ be the centre coordinate of $Y$, $t$ its tilt, $w=w(t)$. Since $Y\subset[0,V]^2$,
+$y\ge w/2$. If $y\le r_3$, the offset is $u=r_3-y\le r_3-w/2$ (and $r_3\le\rho_3\le1<w$,
+so $0\le u<w/2$); since $\chi_t$ is nonincreasing,
+$\chi_t(u)\ge\chi_t(r_3-w/2)=\min(1/c,\varphi_t(r_3))\ge\min(1,\varphi_\beta(r_3))
+\ge\min(1,(w(\beta)-\rho_3)/\kappa)$ by Lemma~\ref{lem:mono}(ii) and $r_3\le\rho_3$.
+If $y>r_3$: $q_0\in K_R(Y)$ gives $y<q_0+\ell_R(w)/2$, so
+$u=y-r_3<\ell_R(w)/2-d$ and
+$\chi_t(u)\ge\min\bigl(1/c,(w/2-\ell_R(w)/2+d)/(cs)\bigr)=\min(1/c,R+d/(cs))\ge\min(1,R+d_-/\kappa)$,
+using $w-\ell_R(w)=R(w^2-1)=2Rcs$ and $cs\le\cos\beta\sin\beta\le\kappa$. The statement
+for $X$ follows by reflecting $x\mapsto V-x$, which maps $q_3,r_0$ to $r_3,q_0$.
+\end{proof}
+
+\paragraph{The incidence data.} For each A square let $I(A)$ be the set of the eight
+lines lying in $K_H(A)$, and for each T square let $J(T)$ be the set lying in $K_R(T)$.
+These are sets of \emph{consecutive} lines in the merged order (windows are intervals),
+each contains at least one $q$-line and at least one $r$-line (F2), and a window of
+length $\le1$ cannot contain two lines at distance $\ge1$ (Lemma~\ref{lem:order}).
+By (F3), $J(P_1)\ni r_3,q_1$, $J(P_2)\ni r_2,q_2$, $J(P_3)\ni r_1,q_3$, with chords $\ge H$
+of $P_1$ on $q_1$, of $P_2$ on $q_2,r_2$, of $P_3$ on $r_1$ (``pinned $H$-chords'').
+For a line $L$ let $n(L)=\#\{A:L\in I(A)\}$.
+
+\begin{lemma}[line capacity]\label{lem:cap}
+If on $L$ there are $n_H$ pinned $H$-chords and $n_R$ further T squares with $L$ in their
+$J$, then $H(n(L)+n_H)+Rn_R<V$ when $n_R\ge1$, and $\le V$ when $n_R=0$. Consequently,
+with $\mathrm{cap}^*(L)$ computed from the mandatory pinned data of (F3) and the extras
+only, $n(L)\le\mathrm{cap}^*(L)$, and
+\[
+ \mathrm{cap}^*=4\ (q_0,r_0),\quad 3\ (q_1,q_2,q_3,r_1,r_2,r_3)
+\]
+when no extra meets $L$; an extra on $q_0$, $q_1$ or $q_2$ (resp. $r_0,r_1,r_2$) lowers
+that line's $\mathrm{cap}^*$ by one; one extra on $q_3$ (resp. $r_3$) does not lower it;
+two extras on $q_3$ lower it to $2$.
+\end{lemma}
+\begin{proof}
+(F4) with A chords $\ge H$, pinned chords $\ge H$, other T chords $>R$. Additional
+incidences of pinned squares only add chords, so the actual bound is $\le\mathrm{cap}^*$.
+Arithmetic: $5H>V$; $4H+R=V$ (strict inequality needed); $3H+H+R=V$;
+$3H+2R<V\iff R<H$; $3H+3R\ge V\iff 2R\ge H$.
+\end{proof}
+
+\section{Theorem and proof}\label{sec:proof}
+
+\begin{theorem}[M5, conditional on D1--D3]\label{thm:m5}
+Assume (H) and (N1)--(N5). Then no packing of seventeen unit squares in a square of
+side $L\le V$ has all tilts at most $\beta$ and at most \emph{five} tilts greater than
+$\delta$.
+\end{theorem}
+
+\begin{proof}
+Suppose such a packing exists; use the notation above, with $m\le5$ T squares and
+$N_A=17-m$ A squares. Since the chain has three T members, $m\ge3$.
+
+\emph{Step 1 (grid sums).} Each A has at least one $q$-line in $I(A)$, so
+$N_A\le\sum_{j}n(q_j)\le\sum_j\mathrm{cap}^*(q_j)\le13$, and likewise for the $r$-lines.
+If $m=3$ then $N_A=14>13$. If $m=4$, the single extra $Q$ must not lower any
+$\mathrm{cap}^*$ in either grid, so its only $q$-line is $q_3$ and its only $r$-line is
+$r_3$; but $q_3-r_3=3S-d\ge1$ (N2), impossible. (This recovers RP3/RP4.)
+
+\emph{Step 2 (five T: exact saturation).} Let $m=5$, $N_A=12$, extras $X_1,X_2$. Each
+extra has some $q$-line. If some extra meets $q_0,q_1$ or $q_2$, that line loses one unit;
+otherwise both meet only $q_3$, which then carries three chords $>R$ and has
+$\mathrm{cap}^*=2$ (as $2R>H$). Hence $\sum_j\mathrm{cap}^*(q_j)\le12$, and
+\[
+ 12=N_A\le\sum_j n(q_j)\le\sum_j\mathrm{cap}^*(q_j)\le12 .
+\]
+All are equalities: every A square has \emph{exactly one} $q$-line, $n(q_j)=\mathrm{cap}^*(q_j)$
+for every $j$, and the extras lower the $q$-capacities by exactly one in total. The same holds
+for the $r$-lines.
+
+\emph{Step 3 (path matching; the Hall condition at both ends).} $I(A)$ consists of
+consecutive lines and contains exactly one $q$-line and exactly one $r$-line; since
+$q$- and $r$-lines alternate (Lemma~\ref{lem:order}), $I(A)$ is an adjacent pair
+$\{L_k,L_{k+1}\}$. Let $a_k$ be the number of A squares with $I(A)=\{L_k,L_{k+1}\}$,
+$k=1,\dots,7$. Then $n(L_1)=a_1$, $n(L_2)=a_1+a_2$, \dots, $n(L_8)=a_7$. In particular
+\[
+ \mathrm{cap}^*(q_0)=n(q_0)=a_1\le a_1+a_2=n(r_3)\le\mathrm{cap}^*(r_3)\le3,
+\]
+because $P_1$ has a chord $>R$ on $r_3$. Hence $\mathrm{cap}^*(q_0)\le3$: some extra, call
+it $Y$, has $q_0\in J(Y)$. Symmetrically
+$\mathrm{cap}^*(r_0)=a_7\le a_6+a_7=n(q_3)\le3$, so some extra $X$ has $r_0\in J(X)$.
+As $r_0-q_0\ge1$, $X\ne Y$.
+
+\emph{Step 4 (identification).} In $G$, $Y$ on $q_0$ already uses the whole unit of
+reduction. So $X$ meets no $q_1,q_2$ (each would cost another unit) and not $q_0$
+($r_0-q_0\ge1$); $X$ has some $q$-line, hence $q_3$. $Y$ meets neither $q_1$ nor $q_2$, nor
+$q_3$ ($q_3-q_0\ge1$). Symmetrically in $G'$: $Y$'s only $r$-line is $r_3$ and $X$'s only
+$r$-line is $r_0$. Hence $J(Y)=\{q_0,r_3\}$ and $J(X)=\{q_3,r_0\}$, and by
+Lemma~\ref{lem:cap} $\mathrm{cap}^*(L)=3$ for all eight lines ($q_0$: one extra;
+$r_3$: $P_1$ and $Y$, $3H+2R<V$; $q_3$: $P_3$ and $X$; $r_0$: one extra). Since every A
+occupies two lines, $\sum_L n(L)=24=\sum_L\mathrm{cap}^*(L)$, so $n(L)=3$ for every line;
+in particular three A squares have chords $\ge H$ on $r_3$ and three on $q_3$.
+
+\emph{Step 5 (tail squeeze).} On the line $r_3$: three A chords $\ge H$, the chord of $Y$
+($\ge Y_{\min}$ by Lemma~\ref{lem:wall}), and the chord of $P_1$, at offset
+$u_1=p_2-r_3$. Here $p_2\ge P_1^->\rho_3\ge r_3$ (N3) and $u_1<\ell_R(w(t_{P_1}))/2<1/2$
+since $r_3\in K_R(P_1)$; by Lemma~\ref{lem:mono}(i) the chord is
+$\ge\min(1,\psi_\beta(u_1))$. By (F4),
+\[
+ 3H+\min(1,\psi_\beta(u_1))+Y_{\min}\le V .
+\]
+By (N4) the minimum is not $1$, so $\psi_\beta(u_1)\le V-3H-Y_{\min}$, i.e.
+$u_1\ge w(\beta)/2-(V-3H-Y_{\min})\cos\beta\sin\beta\ge u_*$. Thus $p_2\ge r_3+u_*$.
+Reflecting the same argument (line $q_3$, square $X$, square $P_3$, with
+$p_4\le P_3^+<q_3$ by (N3)) gives $p_4\le q_3-u_*$.
+
+\emph{Step 6 (chain).} By Lemma~\ref{lem:chain} and $1/w(t)\ge1/w(\beta)\ge b$ for the
+three T members, $p_4-p_2\ge2b$. But $q_3-r_3=2c+6S-V\le2c_++6S-V$, so
+\[
+ 2b\le p_4-p_2\le q_3-r_3-2u_*\le 2c_++6S-V-2u_*<2b
+\]
+by (N5), a contradiction.
+\end{proof}
+
+\begin{remark}[what is new]
+The unique-extra step of RP4 fails at $m=5$ because two extras can serve opposite tails.
+Here the two reflected grids are \emph{merged}: exact saturation of both grids makes
+the A squares a perfect $b$-matching on the eight-vertex path
+$q_0r_3q_1r_2q_2r_1q_3r_0$, whose end vertices $q_0,r_0$ must have capacity at most that of
+their neighbours; this forces one extra against each wall
+($J(Y)=\{q_0,r_3\}$, $J(X)=\{q_3,r_0\}$). The wall then forces a near-full chord of $Y$
+on $r_3$ (and of $X$ on $q_3$), which pushes the tips of $P_1,P_3$ inwards by $u_*$;
+the chain cannot absorb both pushes. The squeeze uses both grids, both walls and both
+extras simultaneously; no single-grid count sees it.
+\end{remark}
+
+\section{Exact instances}
+
+\texttt{certify\_m5.py} recomputes every constant with its own kernel ($\pi$ from Gauss'
+formula $\pi/4=12\arctan\frac1{18}+8\arctan\frac1{57}-5\arctan\frac1{239}$, certified by
+the Gaussian-integer identity
+$(18+i)^{12}(57+i)^8(239-i)^5\in\mathbb R_{>0}(1+i)$ and the enclosure of the sum in
+$(0,\pi/2)$; $\sin,\cos$ by alternating Taylor sums with outward rounding), checks (H) and
+(N1)--(N5) by Fraction comparisons, and cross-checks Steps 1--4 by exhaustive enumeration
+of the eight-line abstraction (all consecutive $J$-sets of 2--4 lines for every T square,
+including arbitrary extra incidences of pinned squares, exact capacity arithmetic, and an
+exact path-DP for the A squares). The only inputs are the free choices
+$(\delta,\beta,H,S)$ of the master's rows F1--F13; $a,b,E,Z_H,Z_R,c_\pm$ are recomputed
+(they coincide with the master's table). All 13 rows pass.
+\begin{center}\small
+\begin{tabular}{llllllll}
+\toprule
+row & $\delta$ & $\beta$ & $H$ & $S$ & $Y_{\min}\ge$ & $u_*\ge$ & (N5) margin $\ge$\\
+\midrule
+F1 & $1/64$ rad & $8.28^\circ$ & $1$ & $0.934615436$ & $0.93823$ & $0.46171$ & $0.01152$\\
+F2 & $0.5^\circ$ & $8.28^\circ$ & $1$ & $0.934574228$ & $0.93765$ & $0.46162$ & $0.01136$\\
+F3 & $2^\circ$ & $8.27^\circ$ & $1$ & $0.934755636$ & $0.94158$ & $0.46223$ & $0.01215$\\
+F4 & $3^\circ$ & $8.24^\circ$ & $1$ & $0.934829731$ & $0.94680$ & $0.46312$ & $0.01266$\\
+F5 & $3.5^\circ$ & $8.23^\circ$ & $1$ & $0.932909112$ & $0.95007$ & $0.46363$ & $0.01326$\\
+F6 & $4^\circ$ & $8.20^\circ$ & $0.9992$ & $0.928155047$ & $0.95356$ & $0.46393$ & $0.01379$\\
+F7 & $4.1^\circ$ & $8.16^\circ$ & $0.9967$ & $0.926672312$ & $0.95340$ & $0.46304$ & $0.01307$\\
+F8 & $4.2^\circ$ & $8.12^\circ$ & $0.9943$ & $0.925198659$ & $0.95325$ & $0.46221$ & $0.01247$\\
+F9 & $4.3^\circ$ & $8.08^\circ$ & $0.9918$ & $0.923727296$ & $0.95299$ & $0.46133$ & $0.01175$\\
+F10 & $4.4^\circ$ & $8.04^\circ$ & $0.9894$ & $0.92226479$ & $0.95274$ & $0.46050$ & $0.01116$\\
+F11 & $4.5^\circ$ & $8.01^\circ$ & $0.9869$ & $0.920937795$ & $0.95230$ & $0.45956$ & $0.01035$\\
+F12 & $4.6^\circ$ & $7.97^\circ$ & $0.9845$ & $0.919486435$ & $0.95196$ & $0.45874$ & $0.00975$\\
+F13 & $4.7^\circ$ & $7.76^\circ$ & $0.9759$ & $0.91918292$ & $0.94915$ & $0.45607$ & $0.01068$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Displayed decimals are rounded in the safe direction; the certificate stores exact
+rationals (\texttt{certificate\_m5.json}).
+
+\begin{corollary}[conditional on D1--D3]
+For seventeen unit squares packed in side $L\le11689/2500$:
+if at most five tilts exceed $1/64$ rad then some tilt exceeds $8.28^\circ$;
+if all tilts are $\le8.20^\circ$ then at least six exceed $4^\circ$.
+\end{corollary}
+
+\paragraph{Negative control (E1).} The exact-data candidate E1 at $U<V$ has $7$ tilts
+greater than $\delta$ and $7$ greater than $\beta$ in every row (checked from the 60-digit
+data with rational comparisons), so it lies outside every excluded domain.
+
+\paragraph{Limit of the counting abstraction ($m=6$).} With three extras the eight-line
+counting abstraction of Steps~1--4 has $552$ labelled feasible patterns in row F1
+(certificate field \texttt{m6\_control}); e.g.\ extras $\{q_0,r_3\},\{q_0,r_3\},\{q_3,r_0\}$
+with capacities $(3,2,3,3,3,3,3,3)$ and $11$ A squares. This is an exact obstruction to the
+counting abstraction, not a packing; Section~\ref{sec:refined} adds positions.
+
+\section{Six and seven tilted squares: a refined positional abstraction}\label{sec:refined}
+
+Keep (H) and (N1) and the notation of Sections~\ref{sec:framework}--\ref{sec:new}; let
+$m\ge6$. Every T square $T$ has a centre coordinate $x_T$ (first coordinate), a width
+$w_T\in(w(\delta),w(\beta)]$ and an incidence set $J(T)$ as before.
+
+\begin{lemma}[width-coupled chord bound]\label{lem:g}
+For $1<w\le\sqrt2$ and $0\le u<1/2$ the chord of a square of width $w$ at offset $u$ is
+at least $\min\bigl(1,(w-2u)/(w^2-1)\bigr)$, and $w\mapsto(w-2u)/(w^2-1)$ is nonincreasing on
+$(1,\sqrt2]$. Hence, with $g(W,u)=\min(1,\max(0,(W-2u)/(W^2-1)))$ for $u<1/2$ and $g=0$
+for $u\ge1/2$, the chord is $\ge g(W,u)$ for every $W\ge w$.
+\end{lemma}
+\begin{proof}
+$u<1/2<w/2$ and $2cs=w^2-1$ give $\chi_t(u)=\min(1/c,(w-2u)/(w^2-1))$ and $1/c\ge1$. The
+derivative in $w$ has the sign of $-(w^2+1-4uw)\le-(w-1)^2\le0$ for $u\le1/2$.
+\end{proof}
+
+\begin{lemma}[walls, radii, monotone wall pieces]\label{lem:radii}
+(i) $w_T\le W(x_T):=\min(w(\beta),2x_T,2(V-x_T))$ and $x_T>w(\delta)/2>1/2$.
+(ii) $L\in J(T)\Rightarrow|x_T-L|<\ell_R(w(\delta))/2$; $L\notin J(T)\Rightarrow
+|x_T-L|\ge\ell_R(w(\beta))/2$.
+(iii) Let $1/2<a\le e$. If $e\le L<1$ then $x\mapsto g(2x,L-x)$ is nonincreasing on $[a,e]$;
+if $a\ge L$ then $x\mapsto g(2x,x-L)$ is nonincreasing on $[a,e]$. The mirror statements hold
+for $x\mapsto g(2(V-x),\cdot)$ near the right wall.
+\end{lemma}
+\begin{proof}
+(i) $w_T/2\le x_T\le V-w_T/2$. (ii) $K_R(T)$ has half-length $\ell_R(w_T)/2$ and $\ell_R$ is
+decreasing. (iii) For $x>1/2$ and $L<1$ the cut-off $L-x\ge1/2$ does not occur and
+$\frac{d}{dx}\frac{4x-2L}{4x^2-1}=-4\frac{(2x-L)^2+1-L^2}{(4x^2-1)^2}<0$; and
+$2L/(4x^2-1)$ decreases, followed by the cut-off value $0$.
+\end{proof}
+
+\begin{lemma}[pair reduction and gap probes]\label{lem:gap}
+Every $I(A)$ contains an adjacent pair $\{L_k,L_{k+1}\}$ (one $q$- and one $r$-line). Choosing
+one such pair per A square gives $a_1,\dots,a_7\ge0$ with $\sum a_k=17-m$,
+$a_{k-1}+a_k\le n(L_k)\le\mathrm{cap}(L_k)$, and at every point $s$ strictly between $L_k$ and
+$L_{k+1}$ at least $a_k$ A squares have chords $\ge H$ on the line through $s$.
+\end{lemma}
+\begin{proof}
+$I(A)$ consists of consecutive, alternating lines and contains lines of both grids. $K_H(A)$
+is an interval containing $L_k$ and $L_{k+1}$, hence the segment between them.
+\end{proof}
+
+\paragraph{Refined system.} For a pattern (the sets $J(T)$ and the resulting capacities)
+and a pair vector $a$ as in Lemma~\ref{lem:gap}, the centres satisfy: Lemma~\ref{lem:radii}(i),(ii);
+pins $P_k^-\le p_{k+1}\le P_k^+$ and $p_3-p_2\ge b$, $p_4-p_3\ge b$; for each of the eight
+lines, $H\,n_a(L)+\sum_T\text{chord}_T(L)\le V$ with $\text{chord}_T(L)\ge g(W(x_T),|x_T-L|)$ and
+$>R$ if $L\in J(T)$; and, whenever the midpoint $\mu$ of two adjacent pinned centres lies
+strictly between $L_k$ and $L_{k+1}$, the gap budget
+$H a_k+2g\bigl(w(\beta),\tfrac{p_{i+1}-p_i}2\bigr)+\sum_{T\ne P_i,P_{i+1}}g(W(x_T),|x_T-\mu|)\le V$.
+Gap probes are the adaptive midpoint probes of MP6, but with A-counts inherited
+exactly from the two reflected grids.
+
+\begin{theorem}[M6, M7; conditional on D1--D3]\label{thm:m67}
+(M6) For each row F1--F13, no packing with $L\le V$ has all tilts $\le\beta$ and at most
+\emph{six} tilts $>\delta$. (M7) For row F1 ($\delta=1/64$ rad, $\beta=8.28^\circ$), no packing
+with $L\le V$ has all tilts $\le\beta$ and at most \emph{seven} tilts $>\delta$.
+\end{theorem}
+\begin{proof}
+$m\le5$ is Theorem~\ref{thm:m5}. For $m=6$ (resp.\ $7$) a packing yields a pattern that
+survives the exact capacity count and a pair vector $a$ (Lemma~\ref{lem:gap}), and its centres
+solve the refined system. \texttt{certify\_m6.py} (line budgets; all rows) and
+\texttt{certify\_refined.py} (line and gap budgets; F1, $m=7$) enumerate every such pattern
+(pinned $J$-sets filtered by the pin intervals in the latter, extras unordered) and every
+pair vector, and bisect the box of admissible centres; every leaf box violates a radius
+condition, the chain, a line budget or a gap budget, evaluated with the exact lower bounds of
+Lemmas~\ref{lem:g}--\ref{lem:radii} over the box and over all phases $c\in[c_-,c_+]$
+(Fractions only). No box survives, so the refined system is infeasible.
+\end{proof}
+
+\paragraph{Certificate data.} M6: $104$ patterns (extras unordered), $104$ cases per row,
+all refuted, $0.03$--$0.72$ million nodes per row. M7 (F1): $380$ patterns after the pin
+filter, all cases refuted in $12$ chunks, about $2.5$ million nodes.
+\texttt{test\_lb\_soundness.py} checks exactly, on $70{,}976$ random and wall-targeted
+instances with rational tilts, that every box lower bound used is below the actual chord.
+
+\paragraph{E1 control for M6/M7.} E1 has seven tilts above $\beta$, so it violates
+``all tilts $\le\beta$''; it lies outside every excluded domain (for M7 note that E1 has
+exactly seven tilts $>1/64$ rad, but its maximal tilt is about $39.8^\circ$).
+
+M8_PLACEHOLDER
+
+\section{Coverage relative to RP4, MP6 and MP7 (all conditional)}
+RP4 removes $m\le4$ in its rows. MP6 (master, commit \texttt{4973931}, audit pending,
+independent of RP4) states that all tilts $\le8.17^\circ$ force at least six tilts
+$>4.8^\circ$; MP7 that all tilts $\le7.82^\circ$ force at least seven tilts $>5.25^\circ$.
+Both are silent above $8.17^\circ$ and neither excludes six (MP6) or seven (MP7) tilted
+squares. The present results add (conditionally on RP4's framework):
+\begin{itemize}
+\item M5: exactly five T squares with maximal tilt in $(8.17^\circ,8.28^\circ]$ ($\delta=1/64$
+rad), $(8.17,8.27]$ ($2^\circ$), $(8.17,8.24]$ ($3^\circ$), $(8.17,8.23]$ ($3.5^\circ$),
+$(8.17,8.20]$ ($4^\circ$); elsewhere M5 is a second route to part of MP6;
+\item M6: exactly six T squares, all tilts $\le\beta_k$, for every row (e.g.\ $\le8.28^\circ$
+with $\delta=1/64$ rad; $\le8.20^\circ$ with $\delta=4^\circ$; $\le8.01^\circ$ with
+$\delta=4.5^\circ$), except where MP7 already applies ($\beta\le7.82^\circ$, $\delta\le5.25^\circ$,
+i.e.\ row F13);
+\item M7: exactly seven T squares (threshold $1/64$ rad) with all tilts $\le8.28^\circ$.
+\end{itemize}
+Corollary: \emph{if all tilts are at most $8.28^\circ$, at least eight exceed $1/64$ rad}
+(conditional).
+
+\paragraph{Remaining gap.} Eight or more tilted squares with all tilts $\le8.28^\circ$; M7 for
+rows with larger $\delta$ (not run); every configuration with a tilt above $8.28^\circ$; the
+large/mixed-angle regime of E1; $G$ is unchanged. The weakest points for an adversary: the
+framework D3 (RP4), Step~2 of Theorem~\ref{thm:m5}, Lemma~\ref{lem:wall} and
+Lemma~\ref{lem:radii}(iii), and the implementation of the box lower bounds in
+\texttt{certify\_m6.py} (functions \texttt{lb\_piece}, \texttt{lb\_chord}) and of the gap probe in
+\texttt{certify\_refined.py}.
+\end{document}

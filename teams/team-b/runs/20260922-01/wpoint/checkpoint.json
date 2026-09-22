@@ -1,0 +1,38 @@
+{
+  "worker": "wpoint",
+  "family": "B-WP weighted unavoidable points",
+  "status": "in-progress",
+  "updated": "2026-09-22 (checkpoint 1)",
+  "done": [
+    {
+      "result": "Independent exact-integer replay of L1 (s_17 >= 74752/2^14 = 4.5625): the archived 436-point certificate passes wp_verify.py (all tests exact integer comparisons; 78,924 nodes, 0 failures, ~3 s on 10 processes).",
+      "files": ["wp_verify.py", "archive/legacy_workspace/certificates/lower_bound_4.5625.txt"],
+      "status": "exact replay (new independent kernel, same mathematical method as myverify.c but no floating point)"
+    },
+    {
+      "result": "Exact depth checker nu_depth_check.py (vertex/sector method over the whole plane) written and tested on toy families (4x4 grid: depth 1, T=16; grid+tilted: depth 5/3 detected).",
+      "files": ["nu_depth_check.py"],
+      "status": "tool ready; no certified witness yet"
+    }
+  ],
+  "in_progress": [
+    "Discovery (floats, discovery/wpdisc.js + discover.js + lp.js): lattice-restricted robust cover LP value (delta=0.0005, lattice 1/256): ~16.56 at L=4.5625, ~16.864 at 4.59375, ~16.947 at 4.609375, ~17.04 at 4.625 (discovery numbers, not claims). Suggests a certificate near L'=4.59375 (1176/256) is plausible.",
+    "Frozen-point cutting-plane run at L=1176/256 to make the cover LP feasible for all placements (placement-oracle min weight reached 0.993 before LP stalling); LP solver being hardened (perturbation 1e-5 in b fixes stalling on the dumped instance).",
+    "Pack side (B): wpdisc.js with delta=-0.0001 (enlarged squares) and a vertex depth oracle at L=1184/256; to be exported as rational witness and checked by nu_depth_check.py."
+  ],
+  "next_steps": [
+    "Finish frozen run at 1176/256 (hmin down to 0.003), then discovery/make_cert.py (margin ~0.4%) -> certificate txt at scale 2^8 or 2^14 -> python wp_verify.py CERT.",
+    "If it verifies: try 1178/256, 1180/256.",
+    "Pack side: converge the enlarged-square pack LP at L0 ~ 4.63, export rational witness (Pythagorean tau = p/q, dyadic centres, masses rounded down), run nu_depth_check.py.",
+    "Compute masses of the witness on tilt>7.45deg (FC1 class) and FRAME class for Theorem ceiling-class."
+  ],
+  "open_questions": [
+    "Exact location of the pure-weight threshold L_c = inf{L: nu*(L) >= 17}; discovery suggests ~4.61-4.62.",
+    "Whether one-square branching (conditional weights) escapes the ceiling: idea only."
+  ],
+  "replay_commands": [
+    "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py archive/legacy_workspace/certificates/lower_bound_4.5625.txt --procs 10   # expected: VERIFIED ... s_17 >= 74752/2^14",
+    "python teams/team-b/runs/20260922-01/wpoint/nu_depth_check.py WITNESS.json --procs 10   # expected (once a witness exists): CERTIFIED: nu*(L0) >= T/D >= 17"
+  ],
+  "discovery_restart": "node discovery/wpdisc.js --L 1176/256 --delta 0.0005 --out OUT.json --resume discovery/states/A_1176_frozen_seed.json --freeze 1 --scan 0 --cells 0 --maxaddp 300 --hmin 0.003 --hmin0 0.01 --minutes 38"
+}
