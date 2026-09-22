@@ -5,7 +5,8 @@
   The worker's write of this file was blocked by the harness; the spawner
   transcribed it from the worker's final reply and replayed all checkers.
   Proofs: `COUPLED.tex` (compiles).
-- Status: candidate (exact OBSTRUCTION; removes nothing). Adversary pending.
+- Status: candidate (exact OBSTRUCTION; removes nothing). Internal adversary
+  `dtl-coupled-adv`: witnesses and theorems SOUND; scope repaired (see below).
 - Dependencies: none (no RP3/RP4/MP6/MP7; DTL facts re-proved, consistent with
   the `dtl-audit` repairs).
 
@@ -42,11 +43,15 @@ anchored at their certified points.
 - Neither witness is a packing: for each of the 128 sign choices of the tilted
   squares the checker exhibits an exact point inside two squares.
 
-Scope (the worker's reading; NOT audited): R_perp is implied by FC1's boxes and
-by the long-chord/budget ingredients of the chord-core method as written; by
-every DTL count in the four directions; and by every H/V or diagonal (k,l)-cell
-Hall/flow bound using the cross lemma. Hence none of these certificate types
-can prove L >= 4.65 (>= 4.66 with anchoring) on any domain containing theta*.
+Scope as originally paraphrased (direction reversed and partly OVERSTATED — see
+the internal audit `../dtl-coupled-adv/AUDIT.md` and `claim.json` field
+`scope_as_repaired` for the corrected statement): every constraint of FC1, of
+the complete RP3/RP4/MP6/MP7/M5 arguments as written, and of every DTL count in
+the four directions is implied by R_perp, so none of them can prove a bound
+L_* > 93/20 (> 233/50 with anchoring) on a domain containing theta*. NOT covered:
+non-concurrent sign-aware two-line cell rules (exact counterexample
+`../dtl-coupled-adv/offset_rule.py`), >= 3 concurrent sign-aware directions,
+other directions, actual chord positions, pairwise SAT, void or weighted points.
 In particular none can reach U or G in E1's class. Certificates using more than
 per-line count/length capacities, per-point uniqueness and anchoring (e.g.
 pairwise SAT) are outside the obstruction's scope.
@@ -77,7 +82,7 @@ anchoring — if so it is outside the obstruction's scope.
 ## Coverage gained and exact remaining gap
 
 Removes nothing. Blocks the certificate types listed above on any domain
-containing theta* at L >= 93/20 (>= 233/50 with anchoring). What is missing:
+containing theta*: no bound L_* > 93/20 (> 233/50 with anchoring). What is missing:
 R_perp loses exactly the four corner triangles Q \ O of each tilted square.
 Recovering them needs sign-aware probes with four concurrent directions
 (Thm 12) or tilt-matched frames; three concurrent directions recover only

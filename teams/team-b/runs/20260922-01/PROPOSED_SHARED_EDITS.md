@@ -27,3 +27,21 @@ cross-audit.
 Proposed state: blocked by proved obstruction TEAM-B-R01-LPSUPPORT (pending
 adversary and cross-audit), with reopening criteria listed in
 `lp-branch/REPORT.md`.
+
+## P4 — reach of the probe/chord family on E1-class tilts (information for master)
+
+Source: TEAM-B-R01-DTLC (`dtl-coupled`, producer commit `f01df2d`) with internal
+adversary `dtl-coupled-adv` (witnesses SOUND; scope repaired). Exact witnesses
+show the relaxation R_perp (containment; interior-chord budgets on every line in
+directions 0/45/90/135 deg; interior-disjoint octagon cores) is feasible at
+L = 93/20 (and with chord anchoring at 233/50) for a signed tilt vector within
+0.0187 deg of E1's. The adversary verified that every inference of FC1 and of
+the complete RP3, RP4, MP6/MP7 arguments as written is valid for all R_perp
+configurations. Consequence: those arguments, unchanged, cannot prove any bound
+above 93/20 on a tilt domain containing E1-class tilts. (They claim only
+small-tilt domains, so nothing they state is contradicted.) Extending them
+toward E1's class needs information outside R_perp: e.g. non-concurrent
+sign-aware two-line cell rules, >= 3 concurrent sign-aware directions, actual
+chord positions, pairwise SAT, or void/weight arguments. Proposed APPROACHES
+note for the "Actual chord windows" and "Adjacent chord sums" rows.
+
