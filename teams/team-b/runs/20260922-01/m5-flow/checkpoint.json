@@ -1,0 +1,33 @@
+{
+  "status": "in-progress (M5, M6, M7 exact certificates PASS; m=8 float discovery running; final docs pending)",
+  "done": [
+    {"result": "M5 (conditional on RP4 framework D1-D3): all tilts <= beta and <= 5 tilts > delta impossible at L <= 11689/2500, rows F1-F13 (e.g. F1: delta=1/64 rad, beta=8.28 deg). Human proof: two-grid path b-matching forces extras to both walls; tail squeeze contradicts the chain.",
+     "files": ["M5_THEOREM.tex (Sections 1-4)", "certify_m5.py", "certificate_m5.json", "certify_m5.out"]},
+    {"result": "M6 (conditional, computer-assisted exact B&B): <= 6 tilts > delta impossible, rows F1-F13.",
+     "files": ["M5_THEOREM.tex (Section 'refined')", "certify_m6.py", "certificate_m6_F1.json ... certificate_m6_F13.json", "certify_m6_F*.out"]},
+    {"result": "M7 (conditional, exact B&B with adaptive gap probes): <= 7 tilts > 1/64 rad with all tilts <= 8.28 deg impossible (row F1).",
+     "files": ["certify_refined.py", "refined_F1_m7_c0of12.json ... c11of12.json", "refined_F1_m7_c*.out"]},
+    {"result": "Soundness test of box lower bounds (exact, 70976 random + wall-targeted checks) PASS", "files": ["test_lb_soundness.py"]},
+    {"result": "E1 negative control: 7 tilts > delta and 7 > beta in every row -> outside all domains", "files": ["certificate_m5.json (E1_negative_control)"]},
+    {"result": "Counting-abstraction obstruction: 552 labelled m=6 patterns survive Steps 1-4 (row F1)", "files": ["certificate_m5.json (m6_control)"]}
+  ],
+  "in_progress": [
+    "discovery/refined_gap_m8.py 8 (float, row F1): 1616 combinatorial survivors; B&B running -> discovery/refined_gap_m8.log",
+    "REPORT.md final text; claim.json final (status candidate); compile M5_THEOREM.tex (pdflatex at C:/Users/Lucas/AppData/Local/Programs/MiKTeX/miktex/bin/x64/pdflatex.exe, output dir build/)"
+  ],
+  "next_steps": [
+    "If m=8 float finds a feasible box: realise it as an exact 1D configuration (rational Pythagorean tilts) = blocking witness for the refined abstraction at m=8; if all refuted: run exact certify_refined.py F1 8 in chunks.",
+    "Optionally run certify_refined.py for M7 on rows F3-F6 (larger delta, beta > 8.17).",
+    "Coverage-ledger row and final reply to spawner (<600 words)."
+  ],
+  "open_questions": [
+    "Independent audit of RP4 framework (D3) and of the B&B lower-bound code (lb_piece, lb_chord, gap probe).",
+    "Whether y-direction / 2D information is needed for m >= 8."
+  ],
+  "replay_commands": [
+    "cd teams/team-b/runs/20260922-01/m5-flow && python certify_m5.py   # ~5 min; 'M5 EXACT_PASS: 13 rows certified; E1 outside all domains; m=6 abstraction has 552 surviving patterns (not excluded).'",
+    "python certify_m6.py F1   # ~15 min per row; 'M6 EXACT_PASS: F1' (rows F1..F13 each separately)",
+    "for c in 0..11: python certify_refined.py F1 7 c 12   # each <= ~19 min; 'all refuted: True'",
+    "python test_lb_soundness.py   # 'LB SOUNDNESS OK: 70976 checks'"
+  ]
+}

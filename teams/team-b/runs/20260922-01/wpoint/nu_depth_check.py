@@ -234,14 +234,15 @@ def main():
     a = ap.parse_args()
     t0 = time.time()
     data = json.load(open(a.witness))
-    D = F(data["D"])
+    AUTO = (str(data.get("D", "auto")) == "auto")
+    D = None if AUTO else F(data["D"])
     L0, fam, ok, msgs = build_family(data)
     for mm in msgs[:5]:
         print("FAIL:", mm)
     N = len(fam)
     T = sum(f[4] for f in fam)
     print(f"L0 = {L0} = {float(L0):.10f}; representatives {len(data['reps'])}; expanded squares {N}")
-    print(f"total mass T = {T} = {float(T):.10f}; claimed depth bound D = {D} = {float(D):.10f}")
+    print(f"total mass T = {T} = {float(T):.10f}; claimed depth bound D = " + ("auto (= exact maximum)" if AUTO else f"{D} = {float(D):.10f}"))
     print(f"(1) cos^2+sin^2 = 1 and masses > 0: {'PASS' if ok else 'FAIL'}")
     # containment
     bad = 0
@@ -290,6 +291,8 @@ def main():
             if b > best:
                 best = b
     print(f"(4) vertices examined {nverts}; exact maximal depth = {best} = {float(best):.12f}")
+    if AUTO:
+        D = best
     if best > D:
         print("FAIL: maximal depth exceeds D"); ok = False
     ratio = T / D
@@ -297,7 +300,7 @@ def main():
     ok = ok and ratio >= 17
     print(f"time {time.time() - t0:.1f}s")
     if ok:
-        print(f"CERTIFIED: nu*({data['L0']}) >= T/D >= 17  (T/D = {ratio})")
+        print(f"CERTIFIED: nu*({data['L0']}) >= T/D >= 17  (T/D = {ratio} = {float(ratio):.10f})")
         return 0
     print("NOT CERTIFIED")
     return 1

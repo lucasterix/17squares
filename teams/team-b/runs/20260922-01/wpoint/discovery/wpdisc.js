@@ -119,6 +119,17 @@ function placementOracle(thr, hmin, maxRecord) {
         let w = inh; for (const p of cd) if (inSq(p[0], p[1], cx, cy, c, s, HIN)) w += p[2];
         if (w < best) { best = w; bestRec = [w, cx, cy, tm]; }
       }
+      { // corner evaluations (angle s0 and s1, wall-ward and far corners)
+        for (const tt of [s0, s1]) {
+          const ct = Math.cos(tt), st = Math.sin(tt), r2 = rOf(tt);
+          for (const [ex, ey] of [[a0, b0], [a1, b0], [a0, b1], [a1, b1]]) {
+            const cx2 = Math.max(ex, r2), cy2 = Math.max(ey, r2);
+            if (cx2 > half + 1e-12 || cy2 > half + 1e-12) continue;
+            let w = inh; for (const p of cd) if (inSq(p[0], p[1], cx2, cy2, ct, st, HIN)) w += p[2];
+            if (w < best) { best = w; bestRec = [w, cx2, cy2, tt]; }
+          }
+        }
+      }
       if (tot >= best) continue;
       const wmax = Math.max(a1 - a0, b1 - b0, 0.75 * (s1 - s0));
       if (wmax < hmin) continue;
@@ -309,6 +320,14 @@ function initState() {
 
 function main() {
   initState();
+  if (args.extra) {
+    for (const f of args.extra.split(',')) {
+      if (!fs.existsSync(f)) continue;
+      const ex = JSON.parse(fs.readFileSync(f));
+      for (const e of ex) { const th = 2 * Math.atan(e[2]); const r = rOf(th); placements.push(newPl(Math.max(e[0], r), Math.max(e[1], r), th)); }
+      log('added', ex.length, 'extra placements from', f);
+    }
+  }
   let hmin = parseFloat(args.hmin0 || '0.01');
   let prevBasis = null, prevM = -1, lpFails = 0;
   for (let round = 0; round < MAXROUNDS; round++) {
@@ -334,7 +353,7 @@ function main() {
       for (const e of prevBasis) { if (e >= 0) { if (pIndex.has(e)) hint.push(pIndex.get(e)); else { hint = null; break; } } else hint.push(e); }
     }
     if (args.dumplp) { fs.writeFileSync(args.dumplp, JSON.stringify({ m, cols: placements.map(p => [Array.from(p.col.idx), Array.from(p.col.val)]), c: cPert, b: orbits.map(o => o.n) })); log('dumped LP'); process.exit(0); }
-    const res = solveLP(m, placements.map(p => p.col), cPert, orbits.map(o => o.n), hint ? { basisHint: hint, bpert: BPERT } : { bpert: BPERT });
+    const res = solveLP(m, placements.map(p => p.col), cPert, orbits.map(o => o.n), hint ? { basisHint: hint, bpert: BPERT, devex: true } : { bpert: BPERT, devex: true });
     prevBasis = res.basis.map(j => j >= 0 ? placements[j].id : j); prevM = m;
     res.obj = res.x.reduce((s, v) => s + v, 0);
     if (res.status !== 'optimal') { log(`r${round}: LP status ${res.status} after ${res.iters} iterations -- discarding and retrying cold`); prevBasis = null; round--; if (++lpFails > 3) { log('too many LP failures'); break; } continue; }

@@ -1,0 +1,351 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\fold}{\operatorname{fold}}
+\title{Sign-aware offset line rules for seventeen squares:\\
+the certified sets of two- and three-line rules, and an exact\\
+obstruction below $U$ for the relaxation $R_{\mathrm{off}}$ in the E1 tilt class}
+\author{Team B worker \texttt{dtl-offset}, round 20260922-01 (inputs at commit \texttt{3979743})}
+\date{22 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Candidate, not independently audited. Nothing here changes the
+recorded bounds $4.5625\le s_{17}\le U\approx4.67553$; no configuration is excluded. RP3/RP4
+are not used. Labels: \textsc{proved} = complete written proof here; \textsc{exact} = verified
+in rational arithmetic by \texttt{check\_roff.py} (replay in Section~\ref{sec:replay});
+\textsc{numerical} = floating-point discovery only.
+
+\section*{Summary}
+\begin{enumerate}
+\item (\textsc{proved}, Theorem~\ref{thm:axis}) For a unit square $Q'=c'+R_\theta Q$ put
+$C=|\cos\theta|$, $S=|\sin\theta|$. The set of points certified for $Q'$ by \emph{valid two-line
+rules on one horizontal and one vertical probe line} (any positions, any chord thresholds,
+concurrent or not) is exactly $\intr Z(Q')$,
+\[
+Z(Q')=Q'\cap\bigl(c'+[-\rho,\rho]^2\bigr),\qquad \rho=\rho(\theta)=\tfrac{C+S}{2}-|C-S|\,C\,S .
+\]
+$Z$ is sign-aware ($Z$ of $-\theta$ is the mirror image), and misses only four small tips
+of $Q'$ near its vertices (area $4p^2\sin2a$, $p=\frac{\cos a-\sin a}2$, $a=\fold\theta$).
+The diagonal frame gives $D(Q')$ (Theorem~\ref{thm:diag}); oblique pairs certify nothing
+(Proposition~\ref{prop:oblique}).
+\item (\textsc{proved}, Theorem~\ref{thm:three}) If $\tan(\fold\theta)>\frac12$ then every interior
+point of $Q'$ is certified by a valid rule with at most three probe lines (two axis lines and one
+diagonal line); the threshold $\tan a=\frac12$ is exact for the construction used. Hence the
+point-uniqueness relaxation over three-line rules is the packing condition itself for all
+squares of fold $0$ or fold $>\arctan\frac12\approx26.57^\circ$ (in particular for E1's folds).
+Concurrent three-line rules: exact description (Proposition~\ref{prop:conc3}); that their union
+over the four direction triples is all of $\intr Q'$ is \textsc{numerical} only.
+\item (\textsc{exact}, Theorem~\ref{thm:witness}) The relaxation $R_{\mathrm{off}}$ (containment;
+chord sum $\le$ section on every line with normal $(1,0),(0,1),(1,1),(1,-1)$; pairwise
+interior-disjoint pieces $O,Z,D$) is feasible at $L=186837/40000=4.670925<U$ for the signed
+tilt vector $\theta^*$ of \texttt{dtl-coupled} (within $0.019^\circ$ of E1's signed tilts). The
+witness is not a packing. So no certificate whose constraints are consequences of
+$R_{\mathrm{off}}$ proves a bound $L_*>4.670925$ on a tilt domain containing $\theta^*$.
+\item Compared with $R_\perp$ (feasible at $93/20$, \texttt{dtl-coupled}), the offset rules
+raise the relaxation value in E1's class from $\le4.65$ to a value in
+$[\,?\,,4.670925]$ (lower end unknown; local search from E1 finds nothing below
+$\approx4.6709$, \textsc{numerical}), i.e.\ they close about $80\%$ of the gap to $U$ but not all.
+\end{enumerate}
+
+\section{Setting and conventions}\label{sec:setting}
+As in \texttt{dtl-coupled/COUPLED.tex} (audited by \texttt{dtl-coupled-adv}): $Q=[-\frac12,\frac12]^2$,
+$Q_\theta=R_\theta Q$, squares $Q_i=c_i+Q_{\theta_i}\subseteq B=[0,L]^2$ with pairwise disjoint
+interiors, boundary contact allowed. $\fold\theta\in[0,\pi/4]$, $w(a)=\cos a+\sin a$,
+$p(a)=\frac{\cos a-\sin a}{2}$ (plateau half-width). The four probe directions are
+$\Phi=\{0,\pi/4,\pi/2,3\pi/4\}$; $u_\varphi=(\cos\varphi,\sin\varphi)$, lines
+$\ell_\varphi(t)=\{v:\langle v,u_\varphi\rangle=t\}$. The \emph{interior chord}
+$\chi(Q',\ell)$ is the length of $\ell\cap\intr Q'$. We use from COUPLED (both audited SOUND):
+
+\emph{(W) Windows} (COUPLED Lemma 1, Corollary 7, Remark 1). For $\varphi\in\Phi$ and a square of
+signed tilt $\theta$ let $a=\fold(\theta-\varphi)$ (for $\varphi\in\Phi$ this depends only on
+$\fold\theta$: $a=\fold\theta$ for $\varphi\in\{0,\pi/2\}$ and $a=\pi/4-\fold\theta$ for the
+diagonals). Then $\{c':\chi(c'+Q_\theta,\ell_\varphi(t))\ge h\}=\{c':|\langle c',u_\varphi\rangle-t|\in W\}$
+where, for $a>0$, $W=[0,X]$ with $X=\frac{w(a)}2-h\sin a\cos a$ running bijectively over
+$[p(a),\frac{w(a)}2)$ as $h$ runs over $(0,1/\cos a]$ (and $W=\varnothing$ for $h>1/\cos a$);
+for $a=0$, $W=[0,\frac12)$ for $h\in(0,1]$ and $\varnothing$ for $h>1$.
+
+\section{Line rules and their certified sets}\label{sec:rules}
+\begin{definition}[line rules]\label{def:rule}
+A \emph{$k$-line rule of type $\theta$} is $\mathcal R=(\theta;(\varphi_j,t_j,h_j)_{j=1}^k;p)$
+with $\varphi_j\in\Phi$, $t_j\in\mathbb R$, $h_j>0$ and a point $p$. Its \emph{hypothesis} on a
+square $Q'=c'+Q_\theta$ is $\mathrm H(c')$: $\chi(Q',\ell_{\varphi_j}(t_j))\ge h_j$ for all $j$.
+$\mathcal R$ is \emph{valid} if $\mathrm H(c')\Rightarrow p\in\intr(c'+Q_\theta)$ for every
+$c'\in\mathbb R^2$, and it \emph{certifies} $Q'$ at $p$ if it is valid and $\mathrm H(c')$ holds.
+It is \emph{concurrent} if $p\in\ell_{\varphi_j}(t_j)$ for all $j$ (COUPLED's crossing probes);
+otherwise it is an \emph{offset} rule. $\mathrm{Cert}_k(Q')$ is the set of points at which some
+valid rule with at most $k$ lines certifies $Q'$; $\mathrm{Cert}_k^{\mathrm{conc}}$ likewise for
+concurrent rules.
+\end{definition}
+Soundness is immediate: a certified point lies in $\intr Q'$, so in every admissible packing
+each point is certified (by any rules) for at most one square. The hypothesis set
+$C=\{c':\mathrm H(c')\}$ is, by (W), an intersection of slabs
+$\{c':\langle c',u_{\varphi_j}\rangle-t_j\in\pm W_j\}$.
+
+\begin{lemma}[certified sets]\label{lem:cert}
+Let $\mathcal E_\theta$ be the family of sets $E=\bigcap_j\{v:\langle v,u_{\varphi_j}\rangle\in\tau_j+\pm W_j\}$
+over all offsets $\tau_j\in\mathbb R$ and all admissible windows $W_j$ of (W) for the given
+directions (and $\mathcal P_\theta\subseteq\mathcal E_\theta$ the subfamily with all $\tau_j=0$).
+Then $p$ is certified for $Q_i=c_i+Q_\theta$ by some valid rule with these directions iff
+$p-c_i\in E$ for some $E\in\mathcal E_\theta$ with $E\subseteq\intr Q_\theta$; for concurrent
+rules the same holds with $\mathcal P_\theta$.
+\end{lemma}
+\begin{proof}
+$\mathcal R$ is valid iff $p-c'\in\intr Q_\theta$ for all $c'\in C$, i.e.\ $E:=p-C\subseteq\intr Q_\theta$;
+and $Q_i$ satisfies $\mathrm H$ iff $c_i\in C$ iff $p-c_i\in E$. The family of sets $p-C$ is
+$\mathcal E_\theta$ because $\pm W_j$ is symmetric (so $v\mapsto p-v$ maps slabs with admissible
+windows to slabs with the same windows and offsets $\langle p,u_j\rangle-t_j$), and every
+$E\in\mathcal E_\theta$ arises (take $t_j=\langle p,u_j\rangle-\tau_j$ and $h_j$ from the window
+bijection). The rule is concurrent iff all $\tau_j=0$.
+\end{proof}
+
+\begin{theorem}[\textsc{proved}; axis two-line rules]\label{thm:axis}
+For every signed $\theta$ and centre $c_i$, the set of points certified for $Q_i=c_i+Q_\theta$ by
+valid rules using one vertical and one horizontal probe line is exactly $c_i+\intr Z_\theta$,
+$Z_\theta=Q_\theta\cap[-\rho,\rho]^2$, $\rho=\frac{C+S}2-|C-S|CS$ ($C=|\cos\theta|$, $S=|\sin\theta|$).
+Explicitly, for $a=\fold\theta\in(0,\pi/4)$ and $p$ with $p-c_i\in\intr Z_\theta$, pick
+$m\in T:=\{t:|\langle t,R_\theta e_k\rangle|<\sin^2a,\ k=1,2\}$ with $|p-c_i-m|_\infty\le p(a)$;
+the rule with probe lines $x=p_x-m_x$, $y=p_y-m_y$ and both thresholds $1/\cos a$ (plateau chord)
+is valid and certifies $Q_i$ at $p$.
+\end{theorem}
+\begin{proof}
+Write $a=\fold\theta$, $c=\cos a$, $s=\sin a$, $\pi_a=p(a)$; note $\{C,S\}=\{c,s\}$, so
+$C+S=c+s=w$ and $|C-S|=c-s$. For both axis directions the relative fold is $a$ (W).
+
+\emph{Case $a=0$.} Nonempty windows are $[0,\frac12)$, so $E\in\mathcal E_\theta$ are open unit
+boxes $\tau+(-\frac12,\frac12)^2$, and $E\subseteq\intr Q_\theta=(-\frac12,\frac12)^2$ iff $\tau=0$.
+By Lemma~\ref{lem:cert} the certified set is $c_i+\intr Q$; here $\rho=\frac12$ and $Z_\theta=Q$.
+
+\emph{Case $a=\pi/4$.} $\pi_a=0$, so single points $E=\{v\}$ are admissible and every
+$v\in\intr Q_\theta$ is certified; $\rho=\frac{w}{2}$ and $Z_\theta=Q_\theta$.
+
+\emph{Case $0<a<\pi/4$.} Admissible $E$ are closed boxes $\tau+[-X,X]\times[-Y,Y]$ with
+$X,Y\in[\pi_a,\frac w2)$. Put $B=[-\pi_a,\pi_a]^2$. Every admissible $E$ is a union of translates
+of $B$ contained in $E$, and $B$ itself is admissible; hence the union $U$ of all admissible
+$E\subseteq\intr Q_\theta$ equals $\bigcup\{t+B:t+B\subseteq\intr Q_\theta\}=T+B$, where
+$T=\{t:t+B\subseteq\intr Q_\theta\}$. With the unit normals $n_1=R_\theta e_1$, $n_2=R_\theta e_2$,
+$\intr Q_\theta=\{|\langle v,n_k\rangle|<\frac12\}$ and the support function of $B$ is
+$h_B(n)=\pi_a(|n_x|+|n_y|)$, so $h_B(n_k)=\pi_aw=\frac{c^2-s^2}2$ and
+$T=\{|\langle t,n_k\rangle|<\frac12-\frac{c^2-s^2}2=s^2\}$, a nonempty open square. $T+B$ is open
+and convex, hence equals the interior of its closure $\bar T+B$. The Minkowski sum of the convex
+polygons $\bar T$ (outer normals $\pm n_1,\pm n_2$) and $B$ (outer normals $\pm e_1,\pm e_2$) is
+the intersection of the half-planes $\{\langle v,n\rangle\le h_{\bar T}(n)+h_B(n)\}$ over these
+eight normals. For $n=\pm n_k$: $s^2+\pi_aw=\frac12$. For $n=\pm e_2$ (and likewise $\pm e_1$):
+$h_{\bar T}(e_2)=s^2(|\langle n_1,e_2\rangle|+|\langle n_2,e_2\rangle|)=s^2w$, so the value is
+$\pi_a+s^2w$, and
+$\pi_a+s^2w-\bigl(\frac w2-(c-s)cs\bigr)=\frac{c-s}2+s^2(c+s)-\frac{c+s}2+(c-s)cs
+=s(s^2+c^2-1)=0$. Hence $\bar T+B=Q_\theta\cap[-\rho,\rho]^2=Z_\theta$ and $U=\intr Z_\theta$; by
+Lemma~\ref{lem:cert} the certified set is $c_i+\intr Z_\theta$. The explicit rule is the one of
+Lemma~\ref{lem:cert} for $E=m+B$.
+\end{proof}
+
+\begin{remark}[shape of $Z$; relation to the octagon]\label{rem:Z}
+For $\theta=a\in(0,\pi/4)$ the eight edges of $Z_\theta=\bar T+B$ have normals, in
+counter-clockwise order, $e_1,n_1,e_2,n_2,-e_1,-n_1,-e_2,-n_2$, all of positive length. The top
+edge is $\bar T$'s top vertex $s^2(c-s,c+s)$ plus $B$'s top edge, i.e.\ the segment from
+$P_L=(-\pi_a\cos2a,\rho)$ (on the edge $\langle v,n_2\rangle=\frac12$ of $Q_\theta$) to
+$P_R=(\pi_a(2-\cos2a),\rho)$ (on $\langle v,n_1\rangle=\frac12$). Since the vertex
+$T_0=R_a(\frac12,\frac12)=(\pi_a,\frac w2)$ is the only vertex of $Q_\theta$ with $y>\pi_a$ and
+$\rho-\pi_a=s(s^2+cs)>0$, $Q_\theta\cap\{y\ge\rho\}=\mathrm{conv}\{T_0,P_L,P_R\}$, a tip of height
+$\frac w2-\rho=2\pi_a cs$ and base $2\pi_a$, area $\pi_a^2\sin2a$; by the rotation by $\pi/2$
+the four tips are congruent, so $|Q\setminus Z|=4\pi_a^2\sin2a$ (e.g.\ $0.0161$ at
+$a\approx39.81^\circ$, $0.0408$ at $a\approx36.61^\circ$). The octagon core
+$O_\theta=Q_\theta\cap Q_{-\theta}$ of $R_\perp$ and $Z_\theta$ are incomparable: $O$'s vertex
+$(0,\frac1{2c})$ has $\frac1{2c}-\rho=\pi_a s\cos2a/c>0$, and $P_R\notin O$. The adversary's
+rule in \texttt{dtl-coupled-adv/offset\_rule.py} is the instance of Theorem~\ref{thm:axis}
+with plateau thresholds; its certified point lies in $\intr Z\setminus O$.
+\end{remark}
+
+\begin{theorem}[\textsc{proved}; diagonal two-line rules]\label{thm:diag}
+The set certified for $Q_i$ by valid rules on one line of normal $(1,1)$ and one of normal
+$(1,-1)$ is $c_i+\intr D_\theta$, $D_\theta=Q_\theta\cap\{|v_x+v_y|\le r_d,\ |v_x-v_y|\le r_d\}$,
+$r_d=C_m-S_m(C_m^2-S_m^2)$, $C_m=\max(C,S)$, $S_m=\min(C,S)$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{thm:axis} in the frame rotated by $J=R_{\pi/4}$: the diagonal rule for
+$Q_\theta$ is an axis rule for $J^{-1}Q_\theta=Q_{\theta-\pi/4}$, of fold $\beta=\pi/4-a$ with
+$\cos\beta=\frac{c+s}{\sqrt2}$, $\sin\beta=\frac{c-s}{\sqrt2}$ ($c=C_m$, $s=S_m$). So the certified set
+is $c_i+J\intr Z_{\theta-\pi/4}$ with
+$\rho(\beta)=\frac{\cos\beta+\sin\beta}2-(\cos\beta-\sin\beta)\cos\beta\sin\beta=\frac{c}{\sqrt2}-\frac{s(c^2-s^2)}{\sqrt2}$,
+and $J[-\rho,\rho]^2=\{|v_x\pm v_y|\le\sqrt2\rho\}$.
+\end{proof}
+
+\begin{proposition}[\textsc{proved}; oblique and parallel pairs]\label{prop:oblique}
+If $0<\fold\theta<\pi/4$, no valid rule on one axis line and one diagonal line has a nonempty
+hypothesis set; two parallel lines certify nothing.
+\end{proposition}
+\begin{proof}
+Both relative folds are in $(0,\pi/4)$, so the windows are closed and $E=z+P$ with
+$P=\{v:|\langle v,u_1\rangle|\le X_1,|\langle v,u_2\rangle|\le X_2\}$ centred. If
+$E\subseteq\intr Q_\theta$ then $-E\subseteq\intr Q_\theta$ ($Q_\theta=-Q_\theta$) and
+$P=\frac12(E+(-E))\subseteq\intr Q_\theta$ by convexity, contradicting COUPLED Lemma 11
+(re-derived by the audit: the minimal centred oblique core contains a vertex of $Q_\theta$ or
+a point outside it). Parallel lines give an unbounded $E$.
+\end{proof}
+
+\begin{corollary}\label{cor:two}
+For $0<\fold\theta<\pi/4$, $\mathrm{Cert}_2(Q_i)=c_i+(\intr Z_\theta\cup\intr D_\theta)$; for fold $0$
+or $\pi/4$, $\mathrm{Cert}_2(Q_i)=\intr Q_i$. Sign-blind rules with any number of lines certify
+only points of $\intr O(Q_i)$ (COUPLED Thm.~10 and its audited extension).
+\end{corollary}
+
+\begin{proposition}[\textsc{proved}; concurrent three-line rules]\label{prop:conc3}
+For directions $\{\varphi_1,\varphi_2,\varphi_3\}\subseteq\Phi$ and $m\in\intr Q_\theta$ let
+$P(m)=\{v:|\langle v,u_j\rangle|\le\max(|\langle m,u_j\rangle|,\pi_j)\ \forall j\}$, $\pi_j$ the
+plateau half-width of direction $j$. Then $c_i+m$ is certified for $Q_i$ by a valid concurrent
+rule in these directions iff $P(m)\subseteq\intr Q_\theta$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:cert} with $\mathcal P_\theta$: $m$ must lie in a centred admissible $P$ inside
+$\intr Q_\theta$; the smallest admissible centred set containing $m$ is $P(m)$ (every window
+must contain $|\langle m,u_j\rangle|$ and be at least the plateau), and
+$|\langle m,u_j\rangle|<\frac{w_j}{2}$ for $m\in\intr Q_\theta$, so $P(m)$ is admissible.
+\end{proof}
+\textsc{Numerical} (\texttt{discovery/dcover.py}): for folds $5.73^\circ,17.19^\circ,36.61^\circ,39.81^\circ$,
+all of $20000$ random interior points were certified by one of the four concurrent triples;
+COUPLED's ``$85$--$96\%$'' refers to a single triple. Not proved here.
+
+\begin{theorem}[\textsc{proved}; three lines certify everything when $\tan(\fold\theta)>\frac12$]\label{thm:three}
+If $\tan(\fold\theta)>\frac12$ then $\mathrm{Cert}_3(Q_i)=\intr Q_i$: every interior point is
+certified by a valid rule with at most three lines from $\Phi$ (two axis lines and one diagonal
+line).
+\end{theorem}
+\begin{proof}
+If $\fold\theta=\pi/4$ use Theorem~\ref{thm:axis} ($Z=Q$). Let $a=\fold\theta\in(\arctan\frac12,\pi/4)$.
+The mirror in the $x$-axis maps $Q_\theta$ to $Q_{-\theta}$, maps $\Phi$-lines to $\Phi$-lines
+(swapping the two diagonal families) and preserves chords, validity and certification; so
+we may assume $\theta=a$ ($Q_\theta=Q_{\theta-\pi/2}$). By Theorem~\ref{thm:axis} it remains to
+treat $m\in\intr Q_a\setminus\intr Z_a$, i.e.\ $\max(|m_x|,|m_y|)\ge\rho$. The rotation by
+$\pi/2$ about the centre preserves $Q_a$, permutes the four regions
+$\{m_y\ge\rho\},\{m_x\le-\rho\},\{m_y\le-\rho\},\{m_x\ge\rho\}$ cyclically and maps $\Phi$-line
+families to $\Phi$-line families; so let $m_y\ge\rho$, i.e.\ $m\in\Delta:=\mathrm{conv}\{T_0,P_L,P_R\}$
+(Remark~\ref{rem:Z}). Put $\pi_a=\frac{c-s}2$, $v_1=(0,2\pi_a)$, $v_2=(2\pi_a,2\pi_a)$ and
+\[
+E(m)=\mathrm{conv}\{m,m-v_1,m-v_2\}=\{m_x-2\pi_a\le v_x\le m_x,\ m_y-2\pi_a\le v_y\le m_y,\
+\delta_m\le v_x-v_y\le\delta_m+2\Delta'\},
+\]
+$\delta_m=m_x-m_y$, $\Delta'=\max(s,\pi_a)$. This is an admissible set for the directions
+$(1,0),(0,1),(1,-1)$: axis windows of half-width $\pi_a$ (the plateau), and in $\delta=v_x-v_y$
+units the diagonal window half-width $\Delta'\in[s,c)$ (plateau $s$, support half-width $c$,
+COUPLED Lemma 11); the last upper bound is implied by the box because the box's $\delta$-range
+is $[\delta_m-2\pi_a,\delta_m+2\pi_a]$. It remains to show $E(m)\subseteq\intr Q_a$; as $m\in\intr Q_a$
+and $\intr Q_a$ is convex, it suffices that $\Delta-v_k\subseteq\intr Q_a$ ($k=1,2$), i.e.\ that the
+six points $T_0-v_k,P_L-v_k,P_R-v_k$ lie in $\intr Q_a=\{|f_1|,|f_2|<\frac12\}$,
+$f_1(v)=cv_x+sv_y$, $f_2(v)=-sv_x+cv_y$. We have $f_1(v_1)=s(c-s)$, $f_2(v_1)=c(c-s)$,
+$f_1(v_2)=c^2-s^2$, $f_2(v_2)=(c-s)^2$, all in $(0,1)$. $T_0$ has $f_1=f_2=\frac12$; $P_L$ has
+$f_2=\frac12$, $f_1=\lambda_L$; $P_R$ has $f_1=\frac12$, $f_2=\lambda_R$ (Remark~\ref{rem:Z}).
+Subtracting a vector with $f$-values in $(0,1)$ from a point with $f$-value in $[-\frac12,\frac12]$
+keeps that value $<\frac12$; the value stays $>-\frac12$ automatically when it was $\frac12$. So
+the only conditions are $g_L:=\lambda_L-(c^2-s^2)+\frac12>0$ and $g_R:=\lambda_R-c(c-s)+\frac12>0$
+(using $c^2-s^2>s(c-s)$ and $c(c-s)>(c-s)^2$). With $\rho=\pi_a+s^2(c+s)$,
+$\lambda_L=-c\pi_a\cos2a+s\rho$ and $\lambda_R=-s\pi_a(2-\cos2a)+c\rho$. In $t=\tan\frac a2$,
+$c=\frac{1-t^2}{1+t^2}$, $s=\frac{2t}{1+t^2}$, exact polynomial arithmetic gives
+\[
+(1+t^2)^4g_R=8t^2(1+t^2)^2,\quad\text{i.e. } g_R=2s^2>0,\qquad
+(1+t^2)^4g_L=(t^2+4t-1)\,k(t),
+\]
+$k(t)=1+2t+t^2+4t^3-t^4+2t^5-t^6\ge1-t^4-t^6>0$ for $0<t<1$. Since
+$t^2+4t-1=(1+t^2)(2s-c)$, $g_L>0$ iff $2s>c$ iff $\tan a>\frac12$.
+(Replay: \texttt{python rules\_check.py}, which re-derives both identities.)
+\end{proof}
+\begin{remark}
+At $\tan a\le\frac12$ this particular triangle leaves $Q_a$ at $P_L-v_2$; other shapes (the
+mirrored triangle, half-diamonds from $x,\sigma,\delta$) are needed and not treated. E1's folds
+$39.81^\circ$ and $36.61^\circ$ satisfy $\tan a>\frac12$, and axis squares have $Z=Q$.
+\end{remark}
+
+\section{The relaxation $R_{\mathrm{off}}$}\label{sec:roff}
+\begin{definition}\label{def:roff}
+A signed tilt vector and $L$ are \emph{$R_{\mathrm{off}}$-feasible} if there are centres with
+(R1) $Q_i\subseteq[0,L]^2$; (R2) $\sum_i\chi(Q_i,\ell)\le|\ell\cap\intr B|$ for every line $\ell$
+with normal in $\{(1,0),(0,1),(1,1),(1,-1)\}$; (R3) the octagons $O_i=Q_i\cap(c_i+Q_{-\theta_i})$
+have pairwise disjoint interiors; (R5) for $i\ne j$, every piece of $\{O_i,Z_i,D_i\}$ and every
+piece of $\{O_j,Z_j,D_j\}$ have disjoint interiors ($Z_i=c_i+Z_{\theta_i}$, $D_i=c_i+D_{\theta_i}$).
+\end{definition}
+\begin{proposition}[\textsc{proved}; soundness and scope]\label{prop:scope}
+(a) Every admissible packing satisfies (R1)--(R5) (all pieces lie in $Q_i$).
+(b) (R5) holds iff the sets $K_i=O_i\cup Z_i\cup D_i$ have pairwise disjoint interiors, and it
+implies: for every point $p$, at most one square is certified at $p$ by any valid rule with at
+most two lines from $\Phi$ (concurrent or offset) or by any sign-blind rule
+(Corollary~\ref{cor:two}). Hence every certificate all of whose inequalities are consequences
+of per-line capacities ($\sum\chi\le S$, $\lfloor S/h\rfloor$) on lines of the four directions
+and of point-uniqueness for such rules, and everything in the audited scope of $R_\perp$
+(FC1, RP3/RP4 and MP6/MP7 as written, M5, four-direction DTL), holds for every
+$R_{\mathrm{off}}$ configuration, because $R_{\mathrm{off}}\subseteq R_\perp$.
+(c) Not covered: rules with $\ge3$ sign-aware lines (for folds with $\tan a>\frac12$ these make
+point-uniqueness equivalent to the packing condition, Theorem~\ref{thm:three}); probe directions
+outside $\Phi$; chord positions (anchoring); pairwise SAT; area/void/weighted-point arguments.
+\end{proposition}
+\begin{proof}
+(b) If all nine piece pairs have disjoint interiors, $K_i\cap K_j$ is a finite union of convex
+sets with empty interior, hence has empty interior; the converse is clear. Certified points of
+two-line and sign-blind rules lie in $\intr Z_i\cup\intr D_i\cup\intr O_i\subseteq\intr K_i$.
+\end{proof}
+
+\section{Exact obstruction below $U$}\label{sec:witness}
+\begin{theorem}[\textsc{exact}]\label{thm:witness}
+Let $\theta^*$ be the signed tilt vector of \texttt{dtl-coupled} in E1's index order: tilt $0$ for
+ten squares, $\theta_B=2\arctan\frac{37}{79}$ ($\cos=\frac{2436}{3805}$, $\sin=\frac{2923}{3805}$) for
+squares $0,3,4,5,8,13$, and $\theta_C=2\arctan\frac{43}{130}$ ($\cos=\frac{15051}{18749}$,
+$\sin=\frac{11180}{18749}$) for square $7$; $\max|\theta^*-\theta_{E1}|<0.0187^\circ$ (audited in
+\texttt{dtl-coupled-adv}). The configuration \texttt{witness\_roff\_L4671.json} (rational centres,
+$L=\frac{186837}{40000}=4.670925$) satisfies (R1), (R2), (R3), (R5). The pairs $(3,6)$, $(5,16)$, $(7,8)$
+of its squares have exact common interior points, so it is not a packing.
+\end{theorem}
+\begin{corollary}
+No certificate covered by Proposition~\ref{prop:scope}(b) proves a lower bound $L_*>186837/40000$
+on any tilt domain containing $\theta^*$; in particular none reaches $U$ in E1's class.
+\end{corollary}
+\emph{How the certificate works} (own code, \texttt{roff\_exact.py}). (R1): vertex test. (R2):
+for each normal $n$, with lengths measured in the parameter $u=\langle v,(-n_2,n_1)\rangle$, the
+breakpoints are all vertex projections of the squares and of $B$; on each open interval between
+consecutive breakpoints every square is either active on the whole closed interval or has
+$\chi=0$, and $\sum\chi-S$ is affine (closed chords of convex polygons are affine between vertex
+projections); its one-sided limits at both ends are evaluated exactly. At a breakpoint the
+interior chord of a square is at most its one-sided limit (it is $0$ on supporting lines,
+Correction~9) and $S$ is continuous inside $B$'s support, so the sup over all real offsets is
+the max over these limits (argument of COUPLED Section 6 and the audit's Layer 1). (R3)/(R5): all
+pieces are rational convex polygons obtained by exact clipping; for each piece pair a weakly
+separating axis among the edge normals of the two pieces is exhibited (for convex polygons with
+nonempty interior, disjoint interiors iff $0\notin\intr(P-R)$ iff some edge normal of $P-R$, i.e.\
+of $P$ or $R$, weakly separates). Overlaps: an exact point strictly inside both squares.
+
+\section{Controls}\label{sec:controls}
+The exact packings \texttt{lp-branch/e1\_rational\_at\_V.json} and
+\texttt{struct-extremal/e1v\_certificate.json} (both at $L=V$) pass (R1)--(R5) with no overlapping
+pair (\textsc{exact}), as Proposition~\ref{prop:scope}(a) requires. The $R_\perp$ witnesses of
+\texttt{dtl-coupled} ($L=93/20$, $233/50$) fail (R5) (\textsc{exact}; e.g.\ $Z_0\cap Z_8$ and
+$Z_0\cap O_{14}$ have positive area), consistent with the adversary's offset counterexample.
+
+\section{Replay}\label{sec:replay}
+From \texttt{teams/team-b/runs/20260922-01/dtl-offset/} (Python 3.12 stdlib, never \texttt{-O}):
+\begin{verbatim}
+python check_roff.py witness_roff_L4671.json
+python check_roff.py ../lp-branch/e1_rational_at_V.json --expect-packing
+python check_roff.py ../struct-extremal/e1v_certificate.json --expect-packing
+python check_roff.py ../dtl-coupled/witness_E1class_L465.json
+python rules_check.py
+\end{verbatim}
+Expected: \texttt{VERDICT: R\_off WITNESS VALID (not a packing)}; \texttt{CONTROL VERDICT: PACKING
+SATISFIES R\_off (as it must)} twice; \texttt{VERDICT: NOT AN R\_off CONFIGURATION};
+\texttt{RULES: ALL CHECKS PASSED}. Discovery code (\texttt{discovery/}, floats) is not part of any
+certificate.
+
+\section{Remaining gap and reopening criteria}\label{sec:gap}
+Removes nothing. What $R_{\mathrm{off}}$ still loses is the four tips $Q_i\setminus(O_i\cup Z_i\cup D_i)$
+of each tilted square; for E1's folds these are recovered by three-line rules
+(Theorem~\ref{thm:three}), after which point-uniqueness is the packing condition itself, so no
+relaxation of this type can give a further obstruction: any stronger obstruction must come from
+the finiteness of the probe system (typed minima $m_\tau$), not from the rule class. The
+domain-certificate task (a nonzero tilt domain) is not reached: in E1's class $R_{\mathrm{off}}$ is
+feasible below $U$, and with three-line rules the method is exact point incidence, i.e.\ it
+reduces to the weighted-points family (L1) plus integer line capacities.
+\end{document}

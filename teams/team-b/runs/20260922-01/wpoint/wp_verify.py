@@ -252,6 +252,7 @@ def main():
     ap.add_argument('--tgrid', type=int, default=8)
     ap.add_argument('--minw', type=float, default=1e-7, help='give-up width (real units)')
     ap.add_argument('--maxfail', type=int, default=1)
+    ap.add_argument('--failout', default=None, help='(discovery aid) write failing boxes as JSON')
     a = ap.parse_args()
     K, Lint, W0, pts = read_cert(a.cert)
     t_start = time.time()
@@ -297,6 +298,10 @@ def main():
             x0, x1, y0, y1, t0, t1, tw = fb
             print("  FAIL box x[%.9f,%.9f] y[%.9f,%.9f] tau[%.9f,%.9f] weight %d/%d" % (
                 x0 / 2 ** S, x1 / 2 ** S, y0 / 2 ** S, y1 / 2 ** S, t0 / 2 ** T, t1 / 2 ** T, tw, W0))
+        if a.failout:
+            import json
+            json.dump([[(x0 + x1) / 2 / 2 ** S, (y0 + y1) / 2 / 2 ** S, (t0 + t1) / 2 / 2 ** T, tw / W0]
+                       for (x0, x1, y0, y1, t0, t1, tw) in fails], open(a.failout, 'w'))
         print("NOT VERIFIED")
         return 1
     print(f"VERIFIED: every closed unit square inside [0,{Lint}/2^{K}]^2 carries weight >= W0 "

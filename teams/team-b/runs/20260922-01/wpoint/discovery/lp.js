@@ -146,13 +146,23 @@ function solveLP(m, cols, c, b, opts = {}) {
   let primalIters = 0;
   let needY = true;
   let pricePos = 0;
+  const devex = !!opts.devex;
+  const dw = devex ? new Float64Array(n + m).fill(1) : null;
   while (true) {
     iters++;
     if (++primalIters > 50 * m + 5000) { status = 'iterlimit'; break; }
     if (iters % reinvEvery === 0 || needY) { if (!needY) { reinvert(); for (let i = 0; i < m; i++) if (xB[i] < 0 && xB[i] > -1e-9) xB[i] = 0; } computeY(); needY = false; }
     else if (primalIters % 40 === 0) computeY();
-    // partial pricing: scan blocks cyclically, take the best in the first block with a candidate
     let enter = -1, bestD = tol;
+    if (devex) {
+      let bestScore = 0;
+      for (let j = 0; j < n + m; j++) {
+        if (isBasic[j]) continue;
+        const d = redCost(j);
+        if (d > tol) { const sc = d * d / dw[j]; if (sc > bestScore) { bestScore = sc; enter = j; bestD = d; } }
+      }
+    } else {
+    // partial pricing: scan blocks cyclically, take the best in the first block with a candidate
     const NT = n + m, BLK = Math.max(256, Math.ceil(NT / 8));
     for (let scanned = 0; scanned < NT && enter < 0; ) {
       const end = Math.min(scanned + BLK, NT);
@@ -165,6 +175,7 @@ function solveLP(m, cols, c, b, opts = {}) {
       scanned = end;
       if (enter >= 0) pricePos = (pricePos + end) % NT;
     }
+    }
     if (enter < 0) break;
     colInBasis(enter);
     // Harris two-pass ratio test with pivot tolerance
@@ -173,6 +184,16 @@ function solveLP(m, cols, c, b, opts = {}) {
     for (let i = 0; i < m; i++) { const d = colDense[i]; if (d > 1e-9) { const r = (Math.max(0, xB[i]) + 1e-9) / d; if (r < theta) theta = r; } }
     for (let i = 0; i < m; i++) { const d = colDense[i]; if (d > 1e-9) { const r = Math.max(0, xB[i]) / d; if (r <= theta && d > bestPiv) { bestPiv = d; leave = i; } } }
     if (leave < 0) { status = 'unbounded'; break; }
+    if (devex) { // reference-framework weight update using the pivot row
+      const rl = Binv[leave]; const ap = colDense[leave]; const wq = dw[enter];
+      for (let j = 0; j < n + m; j++) {
+        if (isBasic[j] || j === enter) continue;
+        let a;
+        if (j >= n) a = rl[j - n]; else { const cl = cols[j]; a = 0; for (let t = 0; t < cl.idx.length; t++) a += rl[cl.idx[t]] * cl.val[t]; }
+        if (a !== 0) { const r = a / ap; const nw = r * r * wq; if (nw > dw[j]) dw[j] = nw; }
+      }
+      dw[basic[leave]] = Math.max(wq / (ap * ap), 1);
+    }
     { // incremental dual update: y += (d_q / alpha) * Binv_old[leave]
       const f = bestD / colDense[leave]; const rl = Binv[leave];
       for (let k = 0; k < m; k++) y[k] += f * rl[k];
