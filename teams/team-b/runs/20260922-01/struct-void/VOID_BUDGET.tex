@@ -1,0 +1,295 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\title{B-STRUCT void budget with interface triangles and mixed walls\\
+(TEAM-B-R01-VOIDBUDGET, candidate)}
+\author{Team B worker \texttt{struct-void}, round 20260922-01, base \texttt{c91f22d}}
+\date{22 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Candidate, not independently audited. Nothing here changes the
+recorded bound $s_{17}\ge4.5625$; obligation G stays open. The only candidate dependency is the
+per-wall half-void lemma of TEAM-B-R01-HALFVOID (internal adversary: SOUND); it is re-proved in
+Remark~\ref{rem:hv} so that this file is self-contained. Exact replay:
+\texttt{python teams/team-b/runs/20260922-01/struct-void/check\_void\_budget.py}
+(last line \texttt{VERDICT: PASS}).
+
+\paragraph{Conventions.} $Q=[-\tfrac12,\tfrac12]^2$; a square is $X=a+R_\theta Q$ (closed). A
+packing in $[0,L]^2$ is admissible if all squares lie in $[0,L]^2$ and have pairwise disjoint
+interiors; contact is allowed. The tilt is $t(X)=\operatorname{dist}(\theta,\frac\pi2\ZZ)\in[0,\frac\pi4]$,
+$S=\sin t$, $C=\cos t$. Fix $\tau\in(0,\pi/4)$; $X$ is \emph{near-axis} if $t(X)\le\tau$, \emph{tilted}
+otherwise. For a wall $w$ and $0<h\le L/2$, $\Sigma_w(h)$ is the open strip of points at distance
+$<h$ from $w$ and $T_w(h)$ the closed trapezoid cut from $\overline{\Sigma_w(h)}$ by the two corner
+diagonals (for the floor: $T_b(h)=\{0\le y\le h,\ y\le x\le L-y\}$). Trapezoids of different walls
+have disjoint interiors for \emph{any} heights, since each lies in one of the four triangles cut by
+the diagonals of $[0,L]^2$. $\operatorname{void}(R)=|R|-|R\cap\bigcup_iX_i|$. $V=11689/2500$.
+
+%=====================================================================
+\section{Interface triangles}
+
+Let $X$ be a square with $t(X)>0$ and $e=AB$ an edge of $X$. For an orthonormal frame $(u,v)$
+none of whose axes is parallel to $e$, let $\Delta_{(u,v)}(X,e)$ be the closed right triangle with
+hypotenuse $e$, legs parallel to $u$ and $v$, lying on the side of the line $AB$ opposite to $X$.
+For the standard frame it is one of the four corner triangles of the axis bounding box of $X$;
+we write $\Delta(X,e)$ for it. Its legs are $\cos\varphi,\sin\varphi$ with
+$\varphi\in\{t,\frac\pi2-t\}$ and $|\Delta(X,e)|=\frac14\sin2t$.
+
+\begin{lemma}[corner triangle]\label{lem:ct}
+Let $X$ be a unit square, $e=AB$ an edge, $(u,v)$ a frame with neither axis parallel to $e$, and
+$\Delta=\Delta_{(u,v)}(X,e)$ with right-angle vertex $O$. Let $K$ be a unit square with edges
+parallel to $u,v$ and $\intr K\cap\intr X=\varnothing$, and suppose $\intr K\cap\intr\Delta\ne\varnothing$.
+Then the vertex $k$ of $K$ farthest in the direction of $A+B-2O$ lies in $\Delta$,
+$K\cap\Delta$ is the rectangle with opposite corners $O,k$ and sides parallel to $u,v$, and
+$|K\cap\Delta|\le\frac12|\Delta|$, with equality iff $k$ is the midpoint of $e$. Moreover no two
+such squares with disjoint interiors both meet $\intr\Delta$.
+\end{lemma}
+\begin{proof}
+Use coordinates with origin $O$ and axes $u,v$ oriented so that $A=(a,0)$, $B=(0,b)$, $a,b>0$,
+$a^2+b^2=1$; since $e$ is not parallel to an axis, $a,b<1$. Put $O'=A+B=(a,b)$. The point $O'$ is the
+reflection of $O$ in the midpoint of $e$, so it lies at distance $ab\in(0,\frac12]$ from the line
+$AB$ on the side of $X$, and its projection to that line lies strictly inside $e$; as $X$ is the unit
+square erected on $e$ on that side, $O'\in\intr X$, and the open triangle $A B O'$, which is
+$G=\{0<x<a,\ 0<y<b,\ x/a+y/b>1\}$, lies in $\intr X$.
+Write $K=[x_0,x_1]\times[y_0,y_1]$ and pick $p\in\intr K\cap\intr\Delta$, so $0<p_y<b$. If
+$x_1>a(1-p_y/b)$, choose $x$ with $a(1-p_y/b)<x<\min(x_1,a)$; then $(x,p_y)\in\intr K\cap G$,
+contradicting $\intr K\cap\intr X=\varnothing$. So $x_1\le a(1-p_y/b)<a$, and likewise $y_1<b$; also
+$x_1>p_x>0$, $y_1>p_y>0$. If $x_1/a+y_1/b>1$, then $(x_1-\varepsilon,y_1-\varepsilon)\in\intr K\cap G$ for
+small $\varepsilon>0$; contradiction. Hence $k=(x_1,y_1)\in\Delta$. As $x_0=x_1-1<0$ and $y_0<0$,
+$K\cap\Delta=[0,x_1]\times[0,y_1]\cap\Delta=[0,x_1]\times[0,y_1]$ (this rectangle lies in $\Delta$).
+By AM--GM, $x_1y_1=ab\,(x_1/a)(y_1/b)\le ab\,\tfrac14(x_1/a+y_1/b)^2\le ab/4=|\Delta|/2$, with equality iff
+$x_1/a=y_1/b=\frac12$. If $K'$ is a second such square with corner $k'\in\Delta\subseteq[0,a]\times[0,b]$,
+then $|k_x-k'_x|\le a<1$ and $|k_y-k'_y|\le b<1$, so the open unit squares $k-(0,1)^2$ and $k'-(0,1)^2$
+intersect.
+\end{proof}
+
+For near-axis squares of \emph{different} small angles we use a slightly smaller common
+triangle. For $t(X)>\tau$ let $\Delta^-(X,e)$ be the triangle on base $e$, on the side away from $X$,
+whose base angles are those of $\Delta(X,e)$ reduced by $\tau$: $\varphi_A-\tau$ and $\varphi_B-\tau$
+($\varphi_A+\varphi_B=\frac\pi2$). By the sine rule
+\begin{equation}\label{eq:dm}
+|\Delta^-(X,e)|=\frac{\sin(t-\tau)\cos(t+\tau)}{2\cos2\tau}=\frac{\sin2t-\sin2\tau}{4\cos2\tau},
+\qquad
+\beta(t,\tau):=\tfrac18\sin\bigl(\min(2t+2\tau,\tfrac\pi2)\bigr).
+\end{equation}
+
+\begin{lemma}[robust corner triangle]\label{lem:rob}
+Let $X$ be a square with $\cos t(X)+4\sin\tau<1$ (in particular $t(X)>\tau$), $e$ an edge, and
+$\Delta^-=\Delta^-(X,e)$. Among the near-axis squares of an admissible packing containing $X$, at most
+one meets $\intr\Delta^-$, and any near-axis $K$ with $\intr K\cap\intr X=\varnothing$ satisfies
+$|K\cap\Delta^-|\le\beta(t(X),\tau)$.
+\end{lemma}
+\begin{proof}
+Let $K$ be near-axis with angle $\sigma\in[-\tau,\tau]$ modulo $\frac\pi2$ and $(u_\sigma,v_\sigma)$ the rotated
+frame. The triangle $\Delta_\sigma=\Delta_{(u_\sigma,v_\sigma)}(X,e)$ has base $e$ and base angles
+$\varphi_A\mp\sigma,\varphi_B\pm\sigma$, both in $(0,\frac\pi2)$; a triangle on base $e$ is the
+intersection of the two base-angle wedges, so $\Delta^-\subseteq\Delta_\sigma$. If $K$ meets
+$\intr\Delta^-$ it meets $\intr\Delta_\sigma$, and Lemma~\ref{lem:ct} in the frame
+$(u_\sigma,v_\sigma)$ gives $|K\cap\Delta^-|\le|K\cap\Delta_\sigma|\le\frac12|\Delta_\sigma|
+=\frac18\sin2\varphi'$ with $\varphi'\in[t-\tau,t+\tau]$ (or its complement), whence the bound $\beta$.
+
+Uniqueness. Let $K_1,K_2$ (angles $\sigma_1,\sigma_2$) both meet $\intr\Delta^-$, and $k_j\in\Delta_{\sigma_j}$
+be the vertices given by Lemma~\ref{lem:ct}. Work in the coordinates of $\Delta=\Delta(X,e)$:
+$O=(0,0)$, $A=(a,0)$, $B=(0,b)$, $\{a,b\}=\{\cos t,\sin t\}$. The right-angle vertex $O_\sigma$ of
+$\Delta_\sigma$ lies on the Thales circle of $e$ (radius $\frac12$) at central angle $2|\sigma|$ from $O$,
+so $|O_\sigma|=\sin|\sigma|\le s:=\sin\tau$, and $\Delta_\sigma=\operatorname{conv}(A,B,O_\sigma)
+\subseteq[-s,a]\times[-s,b]$ (as $a,b\ge\sin t>s$). Hence $|k_{1x}-k_{2x}|\le a+s$, $|k_{1y}-k_{2y}|\le b+s$.
+In these coordinates $K_j=\{k_j-\lambda u_j-\mu v_j:\lambda,\mu\in[0,1]\}$ with $u_j=(\cos\sigma',\sin\sigma')$,
+$v_j=(-\sin\sigma',\cos\sigma')$, $|\sigma'|\le\tau$. For $q\in(-1+2s,-s)^2$: $-q_x,-q_y\in(s,1-2s)$, so
+$\langle -q,u_j\rangle> s\cos\sigma'-(1-2s)s\ge0$ because $1-\cos\sigma'=2\sin^2(\sigma'/2)\le2s$, and
+$\langle-q,u_j\rangle<(1-2s)(1+s)\le1$; the same for $v_j$. So $\intr K_j\supseteq k_j+(-1+2s,-s)^2$. Two such
+open boxes meet when $|k_{1x}-k_{2x}|,|k_{1y}-k_{2y}|<1-3s$, which holds since $\max(a,b)+4s=\cos t+4s<1$.
+So $\intr K_1\cap\intr K_2\ne\varnothing$.
+\end{proof}
+
+%=====================================================================
+\section{Mixed walls}
+
+\begin{lemma}[mixed-wall void, MW]\label{lem:mw}
+Let $P$ be admissible in $[0,L]^2$, $0<h\le L/2$, $h<1$, and suppose every square $X_i$ meeting
+$\Sigma_b(h)$ satisfies $h\le b_i+C_i$ ($b_i$ its lowest height; automatic if $h\le1/\sqrt2$). Let
+$I_i(y)$ be the $x$-projection of $X_i\cap\{y\}$, $W(y)=[y,L-y]$,
+$g=|W(h)\setminus\bigcup_iI_i(h)|$ (union over the squares meeting $\Sigma_b(h)$),
+$d_i=h|I_i(h)|-|X_i\cap\Sigma_b(h)|$, $e_i=(h-b_i-S_i)_+$, $\kappa_i=\tan t_i$, and let $\mathcal D$ be any
+set of squares meeting $\Sigma_b(h)$ with $I_i(h)\subseteq W(h)$. Then
+\[
+\operatorname{void}(T_b(h))\ \ge\ h\,g+\sum_{i\in\mathcal D}d_i-2\sum_i\kappa_ie_i\bigl(h-\tfrac{e_i}2\bigr).
+\]
+\end{lemma}
+\begin{proof}
+\emph{Sections.} For $X_i$ with $t_i>0$ and lowest vertex at height $b_i$, on $[b_i,b_i+S_i]$ the sections
+are homothetic with centre the lowest vertex, hence nested increasing; on $[b_i+S_i,b_i+C_i]$ both ends
+move along two parallel edges at angle $t_i$ to the vertical, so $I_i(y)$ is a translate of $I_i(b_i+S_i)$
+by $(y-b_i-S_i)\kappa_i$ in a fixed direction. For $t_i=0$ the sections are constant. Since $0\le y\le
+h\le b_i+C_i$, this gives $I_i(y)\subseteq I_i(h)+[0,\delta_i(y)]\,\mathbf d_i$ for a unit
+$\mathbf d_i\in\{\pm1\}$ and $\delta_i(y)=\kappa_i\min(h-y,e_i)$; so $J_i(y):=I_i(y)\setminus I_i(h)$ has
+$|J_i(y)|\le\delta_i(y)$, and $J_i\equiv\varnothing$ if $e_i=0$.
+\emph{Chords at height $h$.} Every square meeting $\Sigma_b(h)$ has $b_i<h<b_i+C_i+S_i$ and no horizontal
+edge on $\{y=h\}$ (a near-axis one with $t_i=0$ has edges at $b_i<h$ and $b_i+1>h$), so
+$\{y=h\}$ crosses its interior and the $I_i(h)$ have pairwise disjoint interiors.
+\emph{Counting.} For a.e.\ $y\in(0,h)$ the covered length of $T_b\cap\{y\}$ is
+$\ell(y)=|W(y)\cap\bigcup_jI_j(y)|$ (squares not meeting $\Sigma_b$ meet $T_b$ in a null set). As
+$W(y)=W(h)\cup[y,h)\cup(L-h,L-y]$ and $\bigcup_jI_j(y)\subseteq\bigcup_jI_j(h)\cup\bigcup_jJ_j(y)$,
+\[
+\ell(y)\le2(h-y)+\bigl(L-2h-g\bigr)-\bigl|W(h)\cap\textstyle\bigcup_jI_j(h)\setminus\bigcup_jI_j(y)\bigr|
++\sum_j|J_j(y)|.
+\]
+For $i\in\mathcal D$ the sets $I_i(h)\subseteq W(h)$ are interior-disjoint, and for $j\ne i$,
+$|I_i(h)\cap I_j(y)|\le|I_i(h)\cap J_j(y)|$; hence the subtracted term is at least
+$\sum_{i\in\mathcal D}\bigl(|I_i(h)|-|I_i(y)|\bigr)-\sum_j|J_j(y)|$. So the uncovered length is
+$(L-2y)-\ell(y)\ge g+\sum_{\mathcal D}(|I_i(h)|-|I_i(y)|)-2\sum_j\delta_j(y)$. Integrate over
+$(0,h)$: $\int_0^h|I_i(y)|dy=|X_i\cap\Sigma_b(h)|$ and $\int_0^h\min(h-y,e)\,dy=e h-e^2/2$.
+\end{proof}
+
+\begin{remark}[all-apex walls; HALFVOID re-proved]\label{rem:hv}
+If every square meeting $\Sigma_b(h)$, $h\le\min(1/\sqrt2,L/2)$, has $S_i\ge h$ (an \emph{all-apex} wall),
+then each chord is $(y-b_i)_+/(S_iC_i)\le(y/h)|I_i(h)|$ on $[0,h]$, and the full-line slice at height $h$ gives
+$\sum_i|I_i(h)|\le L$; hence the covered part of $T_b$ is at most $\int_0^h\min(yL/h,L-2y)dy$ and
+$\operatorname{void}(T_b(h))\ge\psi(L,h):=L^2h/(2(L+2h))$ (TEAM-B-R01-HALFVOID, per-wall lemma and trapezoid
+computation). Lemma~\ref{lem:mw} is the mixed-wall analogue: on E1V it is exact to $10^{-5}$ on three walls
+(Table~\ref{tab:e1v}).
+\end{remark}
+
+%=====================================================================
+\section{The void-budget theorem}
+
+\begin{theorem}[void budget]\label{thm:vb}
+Let $P=\{X_1,\dots,X_n\}$ be admissible in $[0,L]^2$. Choose a set $\mathcal W_0$ of walls with heights
+$h_w\in(0,L/2]$, $h_w<1$, split as $\mathcal W_0=\mathcal W\cup\mathcal M$: walls $w\in\mathcal W$ are
+all-apex with $h_w\le1/\sqrt2$ (Remark~\ref{rem:hv}), walls $w\in\mathcal M$ satisfy the hypothesis of
+Lemma~\ref{lem:mw}. Put $T=\bigcup_{w\in\mathcal W_0}T_w(h_w)$. Let $\mathcal C$ be
+a finite set of pairs $(X,e)$, $e$ an edge of $X\in P$, with $\cos t(X)+4\sin\tau<1$, and
+$U=\bigcup_{\mathcal C}\Delta^-(X,e)$. Then
+\[
+L^2-n\ \ge\ \sum_{w\in\mathcal W}\psi(L,h_w)+\sum_{w\in\mathcal M}\mathrm{MW}_w
++|U\setminus T|-\sum_{(X,e)\in\mathcal C}\min\bigl(\beta(t(X),\tau),\,|\Delta^-(X,e)\setminus T|\bigr)
+-c_{\rm tilt},
+\]
+where $\mathrm{MW}_w$ is the right side of Lemma~\ref{lem:mw} for wall $w$ and $c_{\rm tilt}$ is the area of
+$U\setminus T$ covered by tilted squares. If every $\Delta^-\in\mathcal C$ is \emph{clean} (every square
+other than its owner $X$ meeting $\intr\Delta^-$ is near-axis) then $c_{\rm tilt}=0$; if moreover no
+square meets $\intr\Delta^-(X,e)$, its $\min(\cdot)$ term may be dropped.
+\end{theorem}
+\begin{proof}
+The regions $T_w(h_w)$ and $U\setminus T$ have pairwise disjoint interiors, so $L^2-n$, the total void, is
+at least the sum of their voids; the trapezoid terms are Remark~\ref{rem:hv} and Lemma~\ref{lem:mw}. For
+$U\setminus T$: the covered area is the sum over squares of $|X_i\cap(U\setminus T)|$. For near-axis $X_i$,
+$|X_i\cap(U\setminus T)|\le\sum_{\mathcal C}|X_i\cap(\Delta^-\setminus T)|$, and by Lemma~\ref{lem:rob}
+(applicable: the owner lies in the packing) each $\Delta^-$ has at most one near-axis square meeting its
+interior, which covers at most $\min(\beta,|\Delta^-\setminus T|)$ of $\Delta^-\setminus T$. Tilted squares
+contribute $c_{\rm tilt}$; in the clean case a tilted square meets no $\intr\Delta^-$ except possibly as the
+owner, and an owner does not meet the interior of its own triangle (which lies across $e$).
+\end{proof}
+
+No disjointness of the triangles is assumed; overlaps only reduce $|U\setminus T|$ (non-double-counting
+is built in). Same-square triangles are always disjoint.
+
+%=====================================================================
+\section{Excluded domains at $L\le V$}
+
+\begin{corollary}[mixed domains excluded]\label{cor:dom}
+Let $h_*=6686/10000$, $\tan\tau=1/64$, $\tan t_0=3/4$ ($t_0\approx36.87^\circ$),
+$\psi_*=\psi(V,h_*)$, and
+\[
+v_0=\tfrac14\bigl(\tfrac{24}{25}-\tfrac{128}{4097}\bigr)-\tfrac18=\tfrac{87831}{819400}\approx0.107189,
+\qquad v_e=\tfrac14\bigl(\tfrac{24}{25}-\tfrac{128}{4097}\bigr)\approx0.232189 .
+\]
+There is no admissible packing of $17$ unit squares in $[0,L]^2$, $L\le V$, having (i) $k$ walls at which
+every square within distance $<h_*$ of the wall has $\sin t\ge h_*$ (tilt $\ge41.96^\circ$), and (ii) $m_1+m_2$
+pairwise interior-disjoint triangles $\Delta^-(X,e)$ with owners of tilt $\ge t_0$, interior-disjoint from
+those $k$ trapezoids $T_w(h_*)$, all clean, $m_2$ of them met by no other square, such that
+\[
+k\,\psi_*+m_1v_0+m_2v_e\ >\ V^2-17 .
+\]
+With $m_2=0$ the thresholds are: $k=4$: $m_1\ge0$ (HALFVOID); $k=3$: $m_1\ge12$; $k=2$: $m_1\ge23$;
+$k=1$: $m_1\ge35$; $k=0$: $m_1\ge46$. The fourth wall(s), the interior, and all squares not owning a
+counted triangle are unrestricted; in particular near-axis squares may sit at the remaining walls and next
+to the counted tilted squares (they are the ones half-filling the clean triangles).
+\end{corollary}
+\begin{proof}
+For $t\in[t_0,\frac\pi4]$: $\cos t\le\frac45$ and $16\tan^2\tau/(1+\tan^2\tau)=16/4097<(1/5)^2$, so
+$\cos t+4\sin\tau<1$. With $\sin2\tau=128/4097$, $\cos2\tau=4095/4097$ and \eqref{eq:dm},
+$|\Delta^-|\ge(\sin2t_0-\sin2\tau)/4=v_e$ and $\beta\le\frac18$, so each clean triangle contributes
+$\ge v_0$, and each untouched one $\ge v_e$. Since the triangles are disjoint and avoid the $k$ trapezoids,
+$|U\setminus T|=\sum|\Delta^-|$, where $T$ is the union of those $k$ trapezoids. Theorem~\ref{thm:vb} with
+$\mathcal W_0=\mathcal W$ the $k$ walls, $h_w=h_*$ and $\mathcal M=\varnothing$ gives
+$L^2-17-k\psi(L,h_*)\ge m_1v_0+m_2v_e$. The left side is nondecreasing in $L$ (its derivative is
+$2L-\tfrac{kh}{2}\tfrac{L^2+4hL}{(L+2h)^2}\ge2L-2h>0$), so at $L\le V$ it is at most $V^2-17-k\psi_*$,
+a contradiction. The thresholds are exact (checker C1).
+\end{proof}
+
+\textbf{Negative control (exact, C7).} On E1V and on E1R (both exact rational admissible packings at $L=V$):
+$k=0$ at $h_*$ (thirteen squares of small tilt meet the frame), the clean triangles with owner tilt $\ge t_0$
+number $m=8$ ($0$TL, $0$TR, $3$BL, $4$BR, $13$BL, $13$BR half-filled; $5$BR, $5$TR untouched; square~7 has
+tilt $36.62^\circ<t_0$), so the left side is $6v_0+2v_e=1.1075<4.8612$: E1 lies outside every branch, short
+by $3$ all-apex walls for $k=3$ and by $38$ clean triangles for $k=0$. The conditions are invariant under the
+symmetries of the square, so rotated/reflected copies of E1 are outside too.
+
+%=====================================================================
+\section{Value on E1V and the exact obstruction}
+
+With heights $(h_b,h_t,h_\ell,h_r)=(\frac7{10},h_*,\frac34,h_*)$ (chosen by a float scan; any choice is
+valid), $\mathcal W=\varnothing$ and $\mathcal C$ the $11$ clean triangles, Theorem~\ref{thm:vb} certifies
+on E1V (checker C5, exact; E1R identical to $10^{-5}$):
+
+\begin{table}[h]\centering
+\begin{tabular}{lrrl}\hline
+region & theorem's bound & actual void & comment\\\hline
+$T_b(7/10)$ & 0.47273 & 0.47275 & MW exact up to shift error\\
+$T_t(h_*)$ & 1.10848 & 1.10849 & \\
+$T_\ell(3/4)$ & 0.50632 & 0.50634 & \\
+$T_r(h_*)$ & 0.63567 & 0.66668 & square 5 non-apex: shift loss 0.031\\
+11 clean $\Delta^-\setminus T$ & 0.81114 & 1.12919 & half-fill bound (Lemma 2)\\
+other 17 $\Delta^-\setminus T$ & -- & 0.35099 & same-tilt interfaces; square 7 ($13.57^\circ$)\\
+elsewhere & -- & 0.62679 & axis-frame pockets (see below)\\\hline
+total & \textbf{3.53435} & \textbf{4.86124} & $72.7\%$ certified\\\hline
+\end{tabular}
+\caption{E1V exact region voids (inclusion--exclusion over the 28 triangles, overlap depth 3).}\label{tab:e1v}
+\end{table}
+
+\paragraph{Obstruction (what cannot be forced, and why).}
+(a) \emph{Frame.} Lemma~\ref{lem:mw} is exact on E1V at three walls: E1V's wall void is exactly the chord
+gap $g$ at depth $h$ times $h$ plus apex deficits, so no wall lemma using only the strip can extract more
+there. Heuristically (not claimed), at count level a wall carrying four near-axis squares can only be forced to
+give about $h(L-4)$, which E1V attains at its bottom and left walls; this is why the count-level
+Corollary~\ref{cor:dom} needs all-apex walls or very many interface triangles.
+(b) \emph{Interfaces.} The constant $\frac12$ of Lemma~\ref{lem:ct} is sharp (exact example in C2: corner at the
+midpoint of $e$), and E1V nearly attains it (triangles $7$TR, $0$TL, $7$BL: void ratios $0.508,0.512,0.514$).
+A half-filled clean triangle is worth at most $\frac18$ and an untouched one at most $\frac14$; E1V has
+$11$ clean triangles, and the $4k$ triangles of $k$ tilted squares can never give more than $k$ (at most $k/2$
+if half-filled), against a budget of $4.86$.
+(c) \emph{Same-tilt interfaces} ($0.35$ in E1V, e.g.\ $4\to5$BL $0.047$): a flush edge contact makes this void $0$
+locally, so no local lemma forces it; it is determined by global rigidity.
+(d) \emph{Pockets} ($0.63$ in E1V; float location: $[1,2]\times[1,1.5]$ and $[3,4]\times[1,1.5]$ carry
+$\approx0.50$, the rest mainly in the top and left wall gaps): concave corners of the near-axis frame (at $(1,1)$ between squares
+6 and 9, and at $(L-1,1)$ between 12 and 16) whose right angle faces tilted squares $3,13,4$ outside their
+bounding boxes. \textbf{Extra information needed}: a concave-corner lemma (void forced in the quadrant at an
+inner corner formed by two flat near-axis edges when only tilted squares meet it, the analogue of the
+container-corner loss), and a relative-angle version of Lemma~\ref{lem:ct} for interfaces between tilted
+squares of different tilt (square 7 vs 3, 8). Even all of (b)--(d) at E1V's actual values total $4.86$,
+i.e.\ a void-budget exclusion of E1-like configurations must identify features E1 lacks.
+
+%=====================================================================
+\section{Replay}
+\begin{verbatim}
+python teams/team-b/runs/20260922-01/struct-void/check_void_budget.py   # VERDICT: PASS
+\end{verbatim}
+C1 exact algebra and thresholds; C2--C4 seeded randomized exact \emph{tests} of Lemmas 1--3 (not proofs);
+C5--C6 Theorem~\ref{thm:vb} on E1V/E1R with the exact decomposition; C7 negative control.
+\texttt{vb\_geom.py} is the exact kernel. \texttt{discovery/}: float exploration only, not evidence.
+
+\paragraph{Attack first.} (1) Lemma~\ref{lem:rob}'s uniqueness: the box inclusion $\intr K_j\supseteq
+k_j+(-1+2s,-s)^2$ and the containment $\Delta_\sigma\subseteq[-s,a]\times[-s,b]$; (2) Lemma~\ref{lem:mw}'s
+section-shift claim $I_i(y)\subseteq I_i(h)+[0,\delta_i]\mathbf d_i$ in the non-apex band and the
+$2\sum|J_j|$ bookkeeping; (3) the claim that the owner never meets its own $\intr\Delta^-$ and that triangles
+of the corollary must be disjoint from the $k$ trapezoids only.
+\end{document}
