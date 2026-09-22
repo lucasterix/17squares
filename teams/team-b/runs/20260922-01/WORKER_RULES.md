@@ -67,3 +67,14 @@ Checkout: `C:\Users\Lucas\Documents\Programmieren\17squares-team-b` (branch
   proved; what is certified and how to replay it; what failed, with the exact
   obstruction; the precise remaining gap; which step an adversary should attack
   first. The files are the deliverable, not the chat reply.
+
+## File identity and line endings
+
+Git stores LF (`core.autocrlf=input`); Python on Windows writes CRLF in text
+mode. Write text files with `open(path, 'w', encoding='utf-8', newline='
+')`.
+Identify inputs by Git commit + path (`git show <commit>:<path>`); if you quote
+a SHA-256, hash the committed bytes (`git show <commit>:<path> | sha256sum`).
+Hashes quoted in Team B reports before commit `f01df2d` were computed on
+Windows CRLF working copies and may not match committed bytes.
+

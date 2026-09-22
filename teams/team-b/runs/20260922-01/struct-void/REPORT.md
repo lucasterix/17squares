@@ -9,8 +9,10 @@
 - Status: candidate; adversary pending. G open; 4.5625 unchanged.
 - Dependencies: the per-wall lemma of TEAM-B-R01-HALFVOID (internal adversary
   SOUND), re-proved in Remark 1 and used only for the k all-tilted walls. Input
-  hashes (sha256): `struct-extremal/e1v_certificate.json` c0e039ef...,
-  `lp-branch/e1_rational_at_V.json` 7d50ae64....
+  hashes (sha256) as quoted by the worker were of Windows CRLF working copies
+  (c0e039ef..., 7d50ae64...); the committed LF bytes hash to
+  `struct-extremal/e1v_certificate.json` e6198777246fc43d... and
+  `lp-branch/e1_rational_at_V.json` 80517f416215e07a... (identical content).
 - Domain: closed unit squares, interiors disjoint, contact allowed, arbitrary
   angles; tilt = distance of theta to (pi/2)Z; corollary at n = 17, L <= V.
 
