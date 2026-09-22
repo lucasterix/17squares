@@ -10,6 +10,16 @@ committed files, and replays both using the separate Hutton/Lagrange kernel.
 The second replay also performs 350 exact edge-intersection/chord sanity checks.
 Temporary execution leaves committed evidence unchanged.
 
+The runner additionally verifies the midpoint-probe package manifest and
+regenerates/replays its four exact domains and three negative controls. This
+brings the total to twenty-nine positive parameter certificates. Its new
+geometric argument, like RP4, still requires independent analytic scrutiny.
+
+It also validates both next-run task queues: unique IDs, revisions, concrete
+inputs, immutable producer references, and audit assignments for all pending
+master proof claims. This checks dispatch completeness, not receipt or completion
+by a team. Only the team's committed intake records establish receipt.
+
 The kernel was authored by an earlier independent auditor and copied unchanged
 from the archived `r2_20260922/audit-typed-cell/my_kernel.py`. The new master
 executed it for this theorem: that is independence of arithmetic implementation,

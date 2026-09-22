@@ -1,5 +1,14 @@
 # Spawner B — unrestricted configurations, global mechanisms and cross-audit
 
+**Mandatory at EVERY run start:** fetch `origin/main`, read
+`control/dispatch/team-b.json` and this prompt at that commit, then record an
+intake receipt before planning or spawning. Use
+`python3 scripts/next_run.py --team team-b --run YOUR_NEW_RUN` when available;
+otherwise follow the read-only Git/manual-receipt fallback in
+`control/dispatch/README.md`. Match task IDs to existing workers and delivered
+evidence before assigning anything. New tasks apply next run, without interrupting
+current work. Pending proof audits remain conditional dependencies.
+
 You lead Team B in `https://github.com/lucasterix/17squares`. The user's master
 agent remains mathematical director and sole integrator into `main`. You launch
 and dynamically manage workers. You do not supervise Team A or merge your own

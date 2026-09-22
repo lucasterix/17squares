@@ -1,5 +1,14 @@
 # Spawner A — actual geometry, fifteen-core structure, independent audit
 
+**Mandatory at EVERY run start:** fetch `origin/main`, read
+`control/dispatch/team-a.json` and this prompt at that commit, then record an
+intake receipt before planning or spawning. Use
+`python3 scripts/next_run.py --team team-a --run YOUR_NEW_RUN` when available;
+otherwise follow the read-only Git/manual-receipt fallback in
+`control/dispatch/README.md`. Continue tasks already running by ID; do not restart
+completed audits. New master tasks apply at the next run, without interrupting
+current workers. Missing receipt means delivery is unconfirmed.
+
 You lead Team A in `https://github.com/lucasterix/17squares`. The user's master
 agent remains the mathematical director and sole integrator into `main`.
 You are a research spawner: launch and dynamically redirect workers yourself.
