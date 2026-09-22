@@ -19,6 +19,7 @@ commit with `git show <commit>:<path>`; later commits only add audit records.
 | Claim | Producer commit | Internal audit commit | Exact assertion | Evidence | Vulnerable steps |
 |---|---|---|---|---|---|
 | TEAM-B-R01-HALFVOID | `8788a6b` | `487a15e` (SOUND) | if every square meeting the open width-h frame (h <= 1/sqrt2) has sin(tilt) >= h, void >= 2L^2h/(L+2h); at L <= V some square with dist < ~0.6686 to the boundary has tilt < ~41.96 deg | `runs/20260922-01/struct-extremal/FRAME_VOID_AND_MINIMIZERS.tex`, `check_halfvoid.py`, `claim.json`; audit `struct-adv/AUDIT.md` | apex-section triangle claim; line-slice at height h (open chords); trapezoid accounting |
+| TEAM-B-R01-FRAME | `f20a049` | `e4fcf62` (SOUND, cosmetic repairs) | if every square not inside [h,L-h]^2 has sin(fold tilt) >= h (0<h<=1/sqrt2, L>2h+sqrt2) then L^2-N >= 2h(L-h)-4gamma(h); at L <= V some square meeting the width-49/80 frame has tilt < 37.8 deg (supersedes HALFVOID's domain) | `runs/20260922-01/large-band/FRAME_THEOREM.tex` (+`_part2.tex`), `certify_frame.py`, `claim.json`; audit `large-band-adv/AUDIT.md` | corner lemma (one exceptional square per corner, orientation-based assignment, convexity); margin only 0.0138 |
 | TEAM-B-R01-MINRED | `8788a6b` | `487a15e` (SOUND, optional repair) | minimizers exist; each has a wall-to-wall chain of touching squares; least-total-tilt minimizers are saturated and tilted squares have >= 2 contacts (pinned if exactly 2) | same `.tex`, `claim_minred.json` | barrier/shift argument; degenerate contacts in (c) |
 | TEAM-B-R01-LPSUPPORT | `532630f` | `0369d30` (SOUND with one repair) | complete 8-branch SAT disjunction with tau = (1+\|cos D\|+\|sin D\|)/2; pair-supported angle-box certificates need >= 45 pairs (>= 105 near common tilt, all 136 near axis, none containing E1) | `runs/20260922-01/lp-branch/DERIVATION.tex`, checkers, `claim.json` (with `statement_as_repaired`); audit `lp-branch-adv/AUDIT.md` | hosting obstruction scope (repaired: squares outside G_S at (V/2,V/2)); scope L <= V for (ii)/(iii) |
 | TEAM-B-R01-DTLCOMMON | `532630f` | `6714775` (SOUND, wording repaired) | near-common signed tilt within eps of theta0, fold(theta0) <= beta2, four certified pairs up to (7.495 deg, 0.1375 deg), excluded at L <= V | `runs/20260922-01/dtl-audit/DTL_REPAIRED.tex`, `cert_dtl_audit.py`, `claim.json`; audit `dtl-audit-adv/AUDIT.md` | common-tilt corollary; negligible measure |
@@ -35,11 +36,11 @@ Reusable exact negative controls (independently confirmed admissible at L = V):
 
 ## Still running
 
-`dtl-coupled` (coupled directional incidence), `large-band` (large tilts),
+`dtl-coupled` (coupled directional incidence),
 `m5-flow` (conditional; reconciling with MP6/MP7), `struct-void` (void budget).
 
 ## Exact remaining gap
 
 G unresolved. Team B's excluded domains so far are thin (near-common tilt near
-7.5-7.85 deg; all near-boundary squares tilted > ~42 deg). E1-like mixed
+7.5-7.85 deg; all frame squares tilted >= 37.8 deg). E1-like mixed
 configurations are untouched.
