@@ -1,0 +1,126 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\title{Frame waste of large-tilt squares (TEAM-B-R01-FRAME, candidate)}
+\author{Team B worker \texttt{large-band}, round 20260922-01, base \texttt{c91f22d}}
+\date{22 September 2026}
+\begin{document}
+\maketitle
+\noindent Status: \emph{candidate}, not independently audited. Uses no inherited
+lemma (not FC1, not RP3/RP4). Exact certificate:
+\texttt{python teams/team-b/runs/20260922-01/large-band/certify\_frame.py}
+(expected last line \texttt{ALL CHECKS PASS}). Nothing here changes the recorded
+global lower bound $s_{17}\ge 4.5625$.
+
+\section{Statement}
+Squares are $Q=c+R_\theta[-\tfrac12,\tfrac12]^2$ in $[0,L]^2$ with pairwise disjoint
+interiors; boundary contact is allowed. The \emph{folded tilt} of $Q$ is
+$a(Q)=\min(\theta \bmod \tfrac\pi2,\ \tfrac\pi2-(\theta\bmod\tfrac\pi2))\in[0,\tfrac\pi4]$.
+For $0<h<L/2$ the \emph{frame} is $F_h=[0,L]^2\setminus(h,L-h)^2$, of area
+$|F_h|=4h(L-h)$. Put
+\[
+\gamma(h)=\tfrac h2\,(1-h\sqrt2)\,\bigl(\sqrt2-\sqrt{1-h^2}\bigr),\qquad V=\tfrac{11689}{2500}.
+\]
+
+\begin{theorem}[frame theorem]\label{thm:main}
+Let $0<h\le 1/\sqrt2$, $N\ge1$, and let $Q_1,\dots,Q_N$ be an admissible packing in
+$[0,L]^2$ with $L>2h+\sqrt2$. If every $Q_i$ with $Q_i\not\subseteq[h,L-h]^2$ satisfies
+$\sin a(Q_i)\ge h$, then
+\[
+L^2-N\;\ge\;2h(L-h)-4\gamma(h).
+\]
+\end{theorem}
+
+\begin{corollary}[large-tilt exclusion at $L\le V$]\label{cor:V}
+Let $h=49/80$ ($\arcsin h\approx37.7705^\circ$). In every admissible packing of $17$ unit
+squares in $[0,L]^2$ with $L\le V$, some square $Q_i\not\subseteq[h,L-h]^2$ (i.e.\ meeting
+the frame $F_{49/80}$ in positive area) has $\sin a(Q_i)<49/80$, hence folded tilt
+$<37.8^\circ$. In particular there is no admissible packing with $L\le V$ in which every
+square has folded tilt $\ge 37.8^\circ$.
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:V} from Theorem~\ref{thm:main}]
+Area gives $L^2\ge17$, so $L\ge\sqrt{17}>2h+\sqrt2$ (checked exactly). If the conclusion
+failed, Theorem~\ref{thm:main} would give $\Phi(L):=L^2-17-2h(L-h)+4\gamma(h)\ge0$. $\Phi$ is
+increasing for $L\ge h$, and the certificate checks $\Phi(V)<0$ with rational
+enclosures of $\sqrt2$ and $\sqrt{1-h^2}=\sqrt{3999}/80$ (margin $0.0137$); hence
+$\Phi(L)<0$ for $h\le L\le V$, a contradiction. Finally $\sin 37.8^\circ\ge 0.61290>h$
+(certified by a Taylor lower bound), so tilt $\ge37.8^\circ$ implies $\sin a\ge h$.
+\end{proof}
+
+\noindent\textbf{Explicit form.} Solving the inequality of Theorem~\ref{thm:main} for
+$N=17$: if every square meeting $F_h$ has $\sin a\ge h$ then
+$L\ge h+\sqrt{17-h^2-4\gamma(h)}$; e.g.\ $L\ge4.769$ for $h=1/\sqrt2$ (all frame squares at
+exactly $45^\circ$) and $L\ge4.677>V$ for $h=49/80$ (floating-point evaluation of the
+closed form; the certified statement is Corollary~\ref{cor:V}).
+
+\noindent\textbf{Negative control.} E1 (archive data) has ten axis-parallel squares
+touching the walls; they meet $F_{49/80}$ and have $\sin a=0<h$. So E1 satisfies the
+conclusion and lies outside the excluded domain (checked by the certificate, Part C).
+The excluded domain is \emph{not} ``all tilts large'' only: the interior
+$[h,L-h]^2$ is unrestricted (it may contain axis-parallel squares).
+
+\section{Geometry of one square}
+Let $Q$ have $a(Q)>0$. Choose $\varphi\in(0,\tfrac\pi2)$ with $\varphi\equiv\theta$ mod
+$\tfrac\pi2$ and write $s=\sin\varphi$, $c=\cos\varphi$, $e=(c,s)$, $f=(-s,c)$. Then
+$Q=\{v+pe+qf:\ p,q\in[0,1]\}$ where $v=v_B$ is the unique lowest vertex; $v_L=v+f$ is the
+leftmost, $v+e$ the rightmost, $v+e+f$ the top vertex, and $\min(s,c)=\sin a(Q)$.
+
+\begin{lemma}[caps]\label{lem:cap}
+Let $0<\tau\le\sin a(Q)$ and $y_v$ the height of $v$. Then
+$Q\cap\{y\le y_v+\tau\}=\{v+pe+qf:\ p,q\ge0,\ ps+qc\le\tau\}$ is a triangle with apex $v$
+whose section at height $y_v+\tau'$ $(0\le\tau'\le\tau)$ is
+$[x_v-\tau'\tfrac sc,\ x_v+\tau'\tfrac cs]\times\{y_v+\tau'\}$, of length $\tau'/(sc)$.
+The sections increase (by inclusion) with $\tau'$, and the cap has area
+$\tau^2/(2sc)=\tfrac\tau2\cdot(\text{top section length})$. The same holds for the
+leftmost vertex with vertical sections (left cap), and for the top and right vertices.
+\end{lemma}
+\begin{proof}
+The height of $v+pe+qf$ is $y_v+ps+qc$. If $p,q\ge0$ and $ps+qc\le\tau\le\min(s,c)$ then
+$p\le\tau/s\le1$ and $q\le\tau/c\le1$, so the constraints $p,q\le1$ are inactive. The
+section $ps+qc=\tau'$, $p,q\ge0$, is the segment from $v+(\tau'/c)f$ to $v+(\tau'/s)e$,
+with abscissae $x_v-\tau's/c$ and $x_v+\tau'c/s$. Its length is
+$\tau'(s/c+c/s)=\tau'/(sc)$, and integrating gives the area. The other vertices follow by
+applying the symmetries of the square $[0,L]^2$ (rotations by $\tfrac\pi2$ and the
+reflection in the diagonal), which map packings to packings and preserve folded tilts.
+\end{proof}
+
+\begin{lemma}[disjoint chords]\label{lem:chord}
+Let $\ell$ be a line and $K$ a closed convex set with nonempty interior. If $\ell$ meets
+$\operatorname{int}K$, the relative interior of $K\cap\ell$ lies in $\operatorname{int}K$;
+otherwise $K\cap\ell\subseteq\partial K$. Consequently, if $\ell$ is horizontal or vertical
+and $Q_i,Q_j$ ($i\neq j$) have positive folded tilt, then $Q_i\cap Q_j\cap\ell$ has length $0$.
+\end{lemma}
+\begin{proof}
+If $z\in\ell\cap\operatorname{int}K$ with $B(z,\rho)\subseteq K$ and $p_1$ is an endpoint of
+the chord, every $p=(1-\mu)z+\mu p_1$ with $0\le\mu<1$ has
+$B(p,(1-\mu)\rho)\subseteq K$ by convexity; similarly towards the other endpoint. If $\ell$
+misses $\operatorname{int}K$, $K\cap\ell$ is a convex subset of $\partial K$; for a square
+with positive tilt it is a point, since no edge is horizontal or vertical. Overlapping
+chords of positive length would therefore contain a common interior point.
+\end{proof}
+
+\begin{lemma}[strip ratio]\label{lem:ratio}
+Let $Q\subseteq[0,L]^2$ with $\sin a(Q)\ge h$, and $R=[p,q]\times[0,h]$ with
+$0\le p<q\le L$, $\Lambda=[p,q]\times\{h\}$. If $(p,h)\notin\operatorname{int}Q$ and
+$(q,h)\notin\operatorname{int}Q$, then $\operatorname{area}(Q\cap R)\le\tfrac h2\,|Q\cap\Lambda|$.
+The same holds for the rotated images of $R$ along the other three sides.
+\end{lemma}
+\begin{proof}
+If $y_v\ge h$ the area is $0$. Otherwise $\tau=h-y_v\in(0,h]$ and by Lemma~\ref{lem:cap}
+$Q\cap\{y\le h\}$ is the cap $\Delta$ with top section $[\alpha_-,\alpha_+]\times\{h\}$;
+the line $y=h$ meets $\operatorname{int}Q$ (it lies strictly between the lowest and highest
+vertex heights, as $h\le\sin a<\sin a+\cos a$), so $(\alpha_-,\alpha_+)\times\{h\}\subseteq
+\operatorname{int}Q$ by Lemma~\ref{lem:chord}. Hence $p,q\notin(\alpha_-,\alpha_+)$, so
+either $[\alpha_-,\alpha_+]\subseteq[p,q]$ or $(\alpha_-,\alpha_+)\cap(p,q)=\varnothing$. By
+nesting, all sections of $\Delta$ lie in $[\alpha_-,\alpha_+]$. In the first case
+$Q\cap R=\Delta$ and $\operatorname{area}\Delta=\tfrac\tau2|Q\cap\Lambda|\le\tfrac h2|Q\cap\Lambda|$;
+in the second $\operatorname{area}(Q\cap R)=0$.
+\end{proof}
+
+\input{FRAME_THEOREM_part2.tex}
+\end{document}
