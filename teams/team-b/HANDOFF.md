@@ -36,6 +36,13 @@ Reusable exact negative controls (independently confirmed admissible at L = V):
 - Team A global-facing claims: none handed off yet (Team A branch `d4e7504`
   contains plans only).
 
+## Resume package
+
+If this session stops (usage limit), resume from `runs/20260922-01/RESUME.md`
+(state, running workers with verbatim prompts in `runs/20260922-01/prompts/`,
+next actions, environment quirks). Unreviewed worker files are backed up every
+10 minutes to branch `codex/team-b-wip` (not claims).
+
 ## Still running
 
 `dtl-offset` (offset two-line rules past R_perp), `struct-void2` (inner-corner and
