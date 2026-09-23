@@ -54,6 +54,18 @@ resume one: launch a general-purpose agent with the prompt file's text plus its
 RESUME NOTE. Workers were asked to keep `checkpoint.json` in their directory
 (status, done, in_progress, next_steps, open_questions, replay_commands).
 
+### Resumption log
+
+- 2026-09-23T00:04:11+00:00: resumed after the usage-limit stop; the four workers above were
+  relaunched from their prompt files with the RESUME NOTE; `origin/main` merged
+  at the clean boundary (`00ceca6`); two Team A cross-audits added:
+  `xaudit-a-struct` (`prompts/xaudit-a-struct.md`, review worktree
+  `../17squares-review-a-struct` @ `70ac1e45`) and `xaudit-a-rp4o1`
+  (`prompts/xaudit-a-rp4o1.md`, `../17squares-review-a-rp4o1` @ `dc6dba0d`).
+  When a cross-audit returns: replay, save AUDIT.md, record the verdict in
+  `../../HANDOFF.md` (audits Team B owes) and in a Team B PROPOSED edit for
+  master; do not edit Team A files.
+
 ## 3. Adversary prompt pattern (used for every candidate this round)
 
 "You are Team B adversarial worker `<worker>-adv` ... Your ONLY writable

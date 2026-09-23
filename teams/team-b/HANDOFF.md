@@ -33,8 +33,11 @@ Reusable exact negative controls (independently confirmed admissible at L = V):
 
 ## Audits Team B owes
 
-- Team A global-facing claims: none handed off yet (Team A branch `d4e7504`
-  contains plans only).
+- From Team A handoff at `479b329` (received 2026-09-23): TEAM-A-R01-STRUCT
+  (producer `70ac1e45`) -> Team B worker `xaudit-a-struct`; TEAM-A-R01-RP4O1 and
+  the RP4REPLAY record (producer `dc6dba0d`) -> Team B worker `xaudit-a-rp4o1`.
+  Both read the producer commits from detached read-only review worktrees;
+  results will be written under `runs/20260922-01/xaudit-*/`.
 
 ## Resume package
 
