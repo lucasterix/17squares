@@ -32,12 +32,15 @@ new count-only work inside the CM9 cube (queue rev 2).
 | HALFVOID | candidate; SOUND (internal + Team A) | none | contained in FRAME's domain |
 | VOIDBUDGET / VOID2 | candidates; VOIDBUDGET SOUND (internal + Team A); VOID2 SOUND-WITH-REPAIR (internal) | VOID2 uses VOIDBUDGET | k all-tilted walls and m clean triangles / corners / contacts above the thresholds in their tables |
 | Fifteen-core closure (TEAM-A-R02-FIFTEEN) | Team A candidate, three routes each adversary-audited SOUND; Team B cross-audit of Route I SOUND (`9bb200c`; X-mode needs only W1-W5 of STRUCT) | TKPG, TA1, SC1 (+ STRUCT for route JX) | every packing with >= 15 squares of tilt <= 1/64 rad (so, with M1, >= 3 tilts > 1/64 rad) |
-| CM9X (TEAM-B-R02-CM9X) | candidate; producer + spawner replay; adversary `cm9-evade-adv` running | CM9 lemmas (chain, chord profile, four-line mass, pinned profile) — conditional | for m = 1 wide square only: excludes packings with a five-chain of narrow squares where the single wide square has tilt <= 14 deg or lies > 0.04815 from both walls perpendicular to that chain. Obstruction (unconditional): the extended CM9 line system R4D (line capacities in the four directions 0/45/90/135 deg only) is feasible with m = 1 even at L = 233/50 < U, so no argument using only those four directions excludes any m >= 1 (internal adversary F1: the witnesses violate capacities in other directions); E1 (m = 7) evades CM9 through the chain step |
+| CM9X (TEAM-B-R02-CM9X) | candidate; internal adversary `cm9-evade-adv`: SOUND except F1 (a false scope sentence, withdrawn) | CM9 lemmas (chain, chord profile, four-line mass, pinned profile) — conditional | for m = 1 wide square only: excludes packings with a five-chain of narrow squares where the single wide square has tilt <= 14 deg or lies > 0.04815 from both walls perpendicular to that chain. Obstruction (unconditional): the extended CM9 line system R4D (line capacities in the four directions 0/45/90/135 deg only) is feasible with m = 1 even at L = 233/50 < U, so no argument using only those four directions excludes any m >= 1 (internal adversary F1: the witnesses violate capacities in other directions); E1 (m = 7) evades CM9 through the chain step |
+| H16-R3 / Corollary M (TEAM-B-R02-H16-R3) | candidate (producer `370fcae`); internal adversary `h16-adv` SOUND, R3 re-certified with a different enclosure (`15ace68`); master review pending | none (unconditional; CM9, RP3/RP4 not used) | every packing with L <= V that has at most one square of width > 5479/5000 (i.e. at least 16 squares of tilt <= 5.7912 deg; the 17th square arbitrary). Via Theorem R3: sixteen squares of width <= 5479/5000 leave no free open disk of radius 1/2 (H16 for tilts <= 5.79 deg). E1 (7 squares of width > W) is outside. Method limit: the tight sets T_k become empty at w ~ 1.0958768 |
 | M1+ (Team A fourteen-core family) | Team A candidate, in progress | Team A | at most 15 squares with tilt <= 1.28 deg (per Team A handoff; not audited by Team B) |
 
 ## 3. Conditional complement (what an arbitrary counterexample must look like)
 
-If CM9 and the fifteen-core closure are both accepted, any admissible packing
+Unconditionally (Corollary M of TEAM-B-R02-H16-R3, candidate, internal adversary
+SOUND), any admissible packing with L <= V has at least two squares of tilt
+> 5.7912 deg. If CM9 and the fifteen-core closure are both accepted, any admissible packing
 with L <= V has: at least one square of tilt > 9 deg (width > 2289/2000); at most
 14 squares of tilt <= 1/64 rad; some square of tilt < 37.8 deg meeting the
 width-49/80 frame; and fewer than the VOID thresholds of all-tilted walls and
@@ -49,7 +52,9 @@ R4D witnesses), but the witnesses violate capacities in other directions
 (adversary F1). Open next steps: line capacities in ALL directions plus box
 disjointness and the chain for m = 1; or actual pairwise non-overlap, e.g. the
 open lemma H16 (16 narrow squares
-leave no free open disk of radius 1/2 at L <= V).
+leave no free open disk of radius 1/2 at L <= V) — now PROVED for tilts <= 5.7912 deg
+(Theorem R3); open for tilts in (5.7912, 9.026] deg, where the grid-labelling
+mechanism fails (T_k empty); with CM9, H16 in full would give m >= 2.
 
 ## 4. Not conditional, not coverage
 
