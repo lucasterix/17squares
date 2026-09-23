@@ -147,4 +147,4 @@ resumable workflow (pipeline producer -> non-author check):
 Construction-track record: next experiment = these two formulations (class
 search by wide count with a calibration gate; exact LP contact-system walk);
 no blocker.
-
+Workflow run `wf_dd0101e0-3fb` (script `workflows/scripts/team-b-wave-4-*.js` in the session directory); resume with `resumeFromRunId` after an interruption.
