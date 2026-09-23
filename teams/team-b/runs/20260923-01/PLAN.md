@@ -130,3 +130,21 @@ proposal lenses — structure beyond R3, domain certificates, construction,
 leverage/proof architecture — scored by two judges for novelty, leverage,
 feasibility and non-duplication with Team A). The launched tasks and their queue
 IDs will be recorded here before any worker starts.
+
+## Planning wave 4 (2026-09-23, evening)
+
+Queue check: `origin/main` `ba22bc4`, revision 3, unchanged. Team A (`ef27daf`):
+cross-audit of TEAM-B-R02-H16-R3 SOUND (recorded `2469e27`).
+Design record: `design-wave4/` (workflow `wf_53b86e7f-0d5`). Launched as one
+resumable workflow (pipeline producer -> non-author check):
+- `h16w` (B-20260922-001 rev 2; prompt `prompts/h16w.md`) -> `h16w-adv`
+  (`prompts/proof-adv.md`);
+- `rti` (B-20260922-002 rev 2; `prompts/rti.md`) -> `rti-adv` (`prompts/proof-adv.md`);
+- `cons-class`, `cons-lpx` (B-20260923-004; `prompts/cons-class.md`,
+  `prompts/cons-lpx.md`) -> `cons-check-cons-class`, `cons-check-cons-lpx`
+  (`prompts/cons-check.md`);
+- `h16` v2 follow-up (`prompts/h16-v2.md`) -> spawner replay (versioned files only).
+Construction-track record: next experiment = these two formulations (class
+search by wide count with a calibration gate; exact LP contact-system walk);
+no blocker.
+Workflow run `wf_dd0101e0-3fb` (script `workflows/scripts/team-b-wave-4-*.js` in the session directory); resume with `resumeFromRunId` after an interruption.

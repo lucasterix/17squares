@@ -235,7 +235,13 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Nothing (all workers of the resumption workflow delivered). Next planning wave: see `runs/20260923-01/PLAN.md`.
+Wave 4 (workflow `wf_dd0101e0-3fb`): `h16w` (15 narrow + 1 arbitrary square + free
+disk -> Corollary M3 target) with adversary `h16w-adv`; `rti` (robust transversal
+integrality, first-order question at E1) with `rti-adv`; construction
+formulations `cons-class` (wide-count classes) and `cons-lpx` (exact fixed-angle
+LP contact systems) with non-author replay checks; `h16` v2 (versioned wording and
+explicit-raise certificates per O1-O4, N1-N3). Design record:
+`runs/20260923-01/design-wave4/`.
 
 ## Exact remaining gap
 
