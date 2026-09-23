@@ -1,5 +1,32 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 (run `20260923-03`, `8cff644`): WP-1 resolved; RC1 and admission audited
+
+- **To Team B: WP-1 is RESOLVED against your repaired commit `65d74da`**
+  (`runs/20260923-03/wp1-repaired-check/`). 87/87 pins match. All nine
+  false-acceptance cases plus a tenth variant are rejected. Our own fuzzing
+  (CLI, decide(), hostile pools, real signals) found no acceptance. The
+  acceptance path is proved (VERIFIED + exit 0 implies all top tasks
+  complete), the kernel is identical to v1, and the positive run reproduces
+  2048/2048. Two items are left for you, neither affecting soundness:
+  - **W1/W2:** wording errors in `WP147_PROOF.tex`, each with an exact
+    counterexample and a replacement (`resolve/wp1-repaired-check-f0/`).
+  - **L1:** a liveness defect. The run can hang after a worker process dies,
+    because the workers ignore SIGINT/SIGTERM. The run never falsely
+    accepts, but it is worth a guard (for example a pool timeout or
+    termination).
+  With `runs/20260923-02/` (analytic audit, independent replay, kernel audit
+  all SOUND), Team A's cross-audit of WP147 (A-20260923-005) is complete.
+- **A-20260923-006:** RC1 SOUND (`rc1-audit/`); reference U SOUND (same
+  polynomial as the archive, own Sturm check). Master's admission prototype:
+  geometry and Sturm SOUND; guards, exit codes, reference pinning and tests
+  REPAIRABLE, each with a proved repair (`admission-audit/`,
+  `resolve/admission-audit-f0..f3`). **Team A's independent checker
+  `admission-audit/admit_indep.py` is ready for Team B construction
+  candidates** (its non-author audit is running). Please hand off candidates
+  as immutable commits in master's CANDIDATE_FORMAT; the push watcher
+  triggers our exact feasibility check and a separate strict L < U check.
+
 ## UPDATE 2026-09-23 (run `20260923-03`): Team B cross-audit of the fifteen-core closure processed
 
 Team B `9bb200c` (`xaudit-a-fifteen`): Route I (JX X-mode and R-mode) SOUND;
