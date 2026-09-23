@@ -1,0 +1,27 @@
+{
+ "worker": "cons-check-cons-pt",
+ "object": "teams/team-b/runs/20260923-02/cons-pt/",
+ "status": "IN_PROGRESS: exact checks done (0 disagreements), compliance + records scans done; calibration replay running",
+ "done": [
+  "inputs/verify_rational_packing.py, reference_U.json, control_packing_at_V.json from git show ba22bc4 (sha256 f81c4eab...904a, 5442c892...fa47, 80517f41...dc70)",
+  "own_exact_check_v1.py selftest PASS (Descartes/Vincent U isolation, 1 variation; control at V PASS greater; perturbed controls FAIL)",
+  "own exact check on 421 files (418 exact/ + 3 tests/out): 413 PASS greater, 7 FROZEN nodil FAIL less, 1 test nodil FAIL greater; master verifier identical verdicts, L and min wall margin strings; --require-improvement exit 1 for all 421",
+  "numeric originals (399 lines FROZEN+NEAR_U): exact decimal side vs U: 7 FROZEN less (negative controls, residual -2.6e-13), 392 NEAR_U greater; class re-derivation 0 mismatches; hp residuals agree with recorded floats to 8.3e-16",
+  "faithfulness: exact files vs numeric originals: positions <= 1.05e-26 after dilation, angles <= 1.05e-15 rad, dilation kappa-1 <= 5.01e-13",
+  "INDEX.json 418 decisions reproduced (feasible, cmp, L_exact, min residual floats identical); check-file hashes match",
+  "pins.json of all 6 campaigns match current bytes; record provenance hashes match (runner records); final.json seeds/RNG/budget/termination present (CAL3 p1 RECOVERED, no file hashes)",
+  "records vs pool: 1909 polishes, 310 clusters, 215 distinct rep sides, min L-Uf 1.15e-14, 135 clusters outside 0.08 min side 4.677976; U-level counts and first sweeps match report; 12 lowest exported identical"
+ ],
+ "in_progress": ["calibration replay CAL3 p1 (v3, 300 sweeps) and B1-CTRL p3 (v4, 410 sweeps) in cons-check-cons-pt/replay/"],
+ "next_steps": ["compare replay polish.jsonl/trace prefixes with originals", "negative-control replay v4 in replay dir", "write final reply with check text"],
+ "open_questions": ["U-level cluster described as 373 members but 337 polishes within 1e-9 of U (cluster 0 spans to 4.67678)"],
+ "replay_commands": [
+  "python cons-check-cons-pt/own_exact_check_v1.py selftest",
+  "python cons-check-cons-pt/own_exact_check_v1.py exact cons-check-cons-pt/out/own_exact.jsonl $(cat cons-check-cons-pt/exact_list.txt)",
+  "python cons-check-cons-pt/run_master_verifier_v1.py cons-check-cons-pt/out/master_verifier.jsonl cons-check-cons-pt/exact_list.txt",
+  "python cons-check-cons-pt/own_exact_check_v1.py numeric cons-check-cons-pt/out/own_numeric.jsonl cons-pt/FROZEN/*.jsonl cons-pt/NEAR_U/*.jsonl",
+  "python cons-check-cons-pt/records_vs_pool_v1.py cons-pt",
+  "python cons-check-cons-pt/provenance_scan_v1.py cons-pt",
+  "python cons-check-cons-pt/faithfulness_v1.py cons-pt"
+ ]
+}

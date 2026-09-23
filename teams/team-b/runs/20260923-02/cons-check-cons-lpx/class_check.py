@@ -21,7 +21,7 @@ from fractions import Fraction as Q
 from pathlib import Path
 
 H = Path(__file__).resolve().parent
-ROOT = H.parents[3]
+ROOT = H.parents[4]
 P = ROOT / 'teams/team-b/runs/20260923-01/cons-lpx'
 
 

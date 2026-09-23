@@ -1,7 +1,7 @@
 {
  "worker": "cons-pt",
  "queue_task": "B-20260923-004 rev 2 (free route: parallel tempering over the side length)",
- "status": "calibrated (CAL1 v1, CAL3 v3 pass; CAL2 v2 weak); production B1-CTRL, B2-REJ08, B3-REJ20 (v4) running serially via campaigns/run_B123.sh",
+ "status": "COMPLETE: calibration passed (CAL1 v1, CAL3 v3); production B1-CTRL, B2-REJ08, B3-REJ20 done; pool + exact decisions done; nothing below U; REPORT.md write blocked by harness -> full report in final reply",
  "source_commit": "106a8fa (codex/team-b HEAD at start; worktree dirty with other workers' files)",
  "done": [
   "inputs copied from ba22bc4 (verify_rational_packing.py sha256 f81c4eab...904a; reference_U.json 5442c892...fa47; control_packing_at_V.json 80517f41...dc70)",
@@ -15,18 +15,23 @@
   "CAL3 (v3 log with per-replica floor): U reached in all 3 procs (first sweeps 297,1059,826); swap across U 0.10-0.34; p1 crashed twice on Windows EPERM rename (resumed from complete tmp state; final.json recovered by recover_final_v1.py, labelled)",
   "pt_runner_v4 (ptcore_v2 withinDist; penalty modes smooth/step/reject; EPERM-safe checkpoint); v4 with A=0 reproduces CAL3 p2 trajectory exactly (tests/v4equiv, 300 sweeps)",
   "negative controls v1-v4 in control_run/ (all pass)",
-  "pool_v1.js, exact_decide_v1.py written"
+  "pool_v1.js, exact_decide_v1.py written",
+  "B1-CTRL (unpenalised, seeds 4101-4103, 12000x3 sweeps): U reached in all procs (first 729,1625,407); best E at 4.66 = 1.6666e-4 in all 3 = state polishing to 4.6776482950 (F1/F2), not E1",
+  "B2-REJ08 (reject d0=0.08 around 135 refs): bottom polishes to 4.6801253113 (F5); U still reached via polish (53 U-level polishes)",
+  "B3-REJ20 (reject d0=0.20, 10000x3): all replicas trapped in degenerate 4+1/sqrt2 family (4.7071067812)",
+  "identify_v1 post-hoc SLP of final/best states for B1-B3; pool_v1: 1909 polish outputs, 310 clusters, 0 below U (min L-U_float 1.15e-14)",
+  "exact_decide_v1: 418 decisions (7 negative-control apparent improvements: undilated FAIL, dilated PASS greater; 392 NEAR_U + 12 pool: PASS greater); --require-improvement exit 1 in all; own vs verifier disagreements 0",
+  "replay checks: final v4 reproduces CAL3 p2 (300 sweeps) and B2-REJ08 p3 (300 sweeps) bit-identically (tests/*_RESULT.txt)",
+  "MANIFEST.json: sha256 of all 1508 files (18.5 MB; 8.6 MB regenerable/checkpoints)"
  ],
- "in_progress": [
-  "B1-CTRL/B2-REJ08/B3-REJ20 running (background; 12000 sweeps x 3 procs each)"
- ],
+ "in_progress": [],
  "next_steps": [
-  "after batches: finalize_campaign_v1.py for B1..B3",
-  "node pool_v1.js",
-  "python exact_decide_v1.py --pool 12",
-  "report text"
+  "spawner: save report text from final reply; commit (optionally exclude regenerable files per MANIFEST.json); non-author check cons-check-cons-pt",
+  "next experiment (new mechanism): tempering on the polished side L*(x) (SLP energy) instead of the overlap energy at fixed sides; or a structural exclusion of the 4+1/sqrt2 family together with the 0.08 rejection"
  ],
- "open_questions": [],
+ "open_questions": [
+  "whether a structure with side < U exists outside the reach of this search: not answered by a finite search (no lower-bound inference)"
+ ],
  "replay_commands": [
   "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json  # exit 0 PASS greater; --require-improvement exit 1",
   "node pt_runner_v4.js --negative-control   # U-1e-12 -> FROZEN, U+5e-7 -> NEAR_U, U+2e-6 not retained",

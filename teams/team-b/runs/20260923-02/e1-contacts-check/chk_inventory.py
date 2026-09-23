@@ -47,7 +47,7 @@ def enc(v):
     return v.enc()
 
 
-def inventory(L, sq, exact_zero=True):
+def inventory(L, sq):
     """full inventory for a configuration (Kel or Fraction entries)."""
     V = [G.verts(q) for q in sq]
     res = {'pairs': {}, 'walls': [], 'wall_min_nonzero': None, 'admissible': True}
@@ -270,11 +270,29 @@ def main():
         n_opts_distinct *= len(keys)
         n_opts_raw *= len(act)
         # tangential overlap: is each zero-margin vertex inside the owner's edge segment (closed)?
+        # closed intersection on the separating line: tangential coordinates of the zero-margin
+        # vertices, intersected with the owner's edge [-1/2, 1/2] (exact comparisons)
+        kinds = set()
+        for f in act:
+            o, F, q, ks = f
+            nx, ny = G.normals(sq[o])[F]
+            tx, ty = -ny, nx
+            ts = [tx * (V[q][k][0] - sq[o][0]) + ty * (V[q][k][1] - sq[o][1]) for k in ks]
+            if len(ts) == 1:
+                interior = G.sgn(Fr(1, 2) - ts[0]) > 0 and G.sgn(ts[0] + Fr(1, 2)) > 0
+                kinds.add('vertex-interior' if interior else 'vertex-at-edge-end')
+            else:
+                a_ = min(ts, key=lambda z: enc(z).mid())
+                b_ = max(ts, key=lambda z: enc(z).mid())
+                lo_ = a_ if G.sgn(a_ + Fr(1, 2)) > 0 else Fr(-1, 2)
+                hi_ = b_ if G.sgn(Fr(1, 2) - b_) > 0 else Fr(1, 2)
+                kinds.add({1: 'segment', 0: 'point', -1: 'empty'}[G.sgn(hi_ - lo_)])
         c4[p] = {'active': ['F%d(sq%d)<-sq%d v%s' % (f[1], f[0], f[2], f[3]) for f in act],
-                 'lines': len(lines_), 'options': len(keys)}
+                 'lines': len(lines_), 'options': len(keys), 'intersection': sorted(kinds)}
     print('[C4] active faces / lines / first-order options per contact pair:')
     for p in contacts:
-        print('   %s: %s | lines %d | options %d' % (p, '; '.join(c4[p]['active']), c4[p]['lines'], c4[p]['options']))
+        print('   %s: %s | lines %d | options %d | %s' % (p, '; '.join(c4[p]['active']), c4[p]['lines'],
+                                                      c4[p]['options'], '/'.join(c4[p]['intersection'])))
     print('[C4] raw selections %d, first-order-distinct selections %d' % (n_opts_raw, n_opts_distinct))
     # ---------------------------------------------------------------- compare with producer JSON
     PJ = json.load(open(os.path.join(PROD, 'E1_CONTACTS.json'), encoding='utf-8'))

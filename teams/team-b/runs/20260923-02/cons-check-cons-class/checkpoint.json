@@ -1,27 +1,34 @@
 {
  "worker": "cons-check-cons-class",
  "task": "non-author replay check of teams/team-b/runs/20260923-01/cons-class (prompt 20260923-02/prompts/cons-check-v2.md)",
- "status": "IN_PROGRESS",
+ "status": "COMPLETE: verdict CONSISTENT-WITH-NOTES; check text delivered in the final reply",
  "done": [
   "read WORKER_RULES, ADDENDUM, CONSTRUCTION_RULES_v2, prompt",
   "inputs/: verify_rational_packing.py, reference_U.json, control_packing_at_V.json, CANDIDATE_FORMAT.md from git show ba22bc4 (verifier sha256 of committed bytes f81c4eab...904a)",
   "own_check.py (Fractions; vertex + support-radius formulations must agree; own U comparator via Descartes/Moebius isolation, no Sturm) + selftest_own_check.py: SELFTEST PASS (selftest_result.json)",
   "check_all.py -> logs/exact_check_all.json: 47 candidates (10 exact/, 37 exact/retained/; FROZEN/ absent; NEAR_U/ holds float originals only): all feasible, all GREATER than U, own and master verifier agree on geometry, L, comparison, min wall margin, min pair gap, sha256; master exit 0 / --require-improvement exit 1 for all; producer meta/summary claims (L, wall, pair gap, wide counts, class, L<=V, sha, exits) all match",
-  "class table logs/class_table_exact.json reproduced exactly from own results (W and M, n=10..17)"
+  "class table logs/class_table_exact.json reproduced exactly from own results (W and M, n=10..17)",
+  "rules_check.py -> logs/rules_check.json: runner constants exact (U_LO<U<U_HI adjacent doubles; NEAR_HI>=U+1e-6; RES_HI>=U+1e-3); negcontrol records agree with exact rule; 81 NEAR_U files: kinds agree, none below U, no missing fields, min side-U 4.45e-15; v2 logs (M03-M05, replay_v2, scratch): 0 kind mismatches, 0 missing retained files, 0 below U; own v1 retro scan: 29 files, 0 below U, 16 near starts, 35 top-level near values = producer multiset",
+  "read runner v2 retention path (retentionKind/retain, stages covered) -- notes: residual clause restricted to L<=U+1e-3 (1674 literal-only values, all L>U+1e-3); rejected trial states inside continuation/bisection/SLP not passed to retain(); runner cites missing logs/u_bracket_v2.json",
+  "replay.sh + compare_replays.py -> logs/replay_compare.json: C04 gate (C04 snapshot) bit-identical for n11W s83 k5 and n10W s3001 k28 (also = C03 start 28); runner v2 identical except v1 lacks the L_bisect field; v2 retained numeric originals identical to producer V2REPLAY files; negcontrol v2 replay PASS, cases identical; M03 E1V_j1 start 6 ({5}) bit-identical incl. curve (81 s)",
+  "records_check.py -> logs/records_check.json: campaign best/starts/termination = logs = summary.json for all 11 campaigns; picks identical to log records and = export inputs; reply counts reproduced (122/1, 157, 148/0, 163, 55x3, 34, 1001); demotion curves file = logs (30/34 non-monotone, 28/34 W point above final)",
+  "cfg_check.py: 37 exact/retained reconstructions used exactly the retained numeric configurations",
+  "cmp_crosscheck.py: own Descartes comparator = master Sturm comparator on 11 values near U",
+  "producer retro count 8204 reproduced with the producer's field set; v2_replay_check has 24 identical starts (reply says 21)"
  ],
- "in_progress": [
-  "rules v2 compliance: runner v2 retention code, negcontrol, campaign records"
- ],
+ "in_progress": [],
  "next_steps": [
-  "read runner/class_search_v2.js retention path; U_LO/U_HI; negcontrol records",
-  "campaign records: hashes, RNG, budgets, stop reasons, wall-clock labels",
-  "own retro scan of v1 logs (exact compare to U)",
-  "NEAR_U float originals: exact compare float sides with U; check kinds",
-  "records vs pool vs exports; calibration replay <= 5 min"
+  "spawner: commit this directory (replay/ outputs ~small); master: decide notes N1 (residual clause L<=U+1e-3) and N2 (rejected trial states not retained)"
  ],
  "open_questions": [],
  "replay_commands": [
   "python selftest_own_check.py",
-  "python check_all.py"
+  "python check_all.py",
+  "python rules_check.py",
+  "bash replay.sh",
+  "python compare_replays.py",
+  "python records_check.py",
+  "python cfg_check.py",
+  "python cmp_crosscheck.py"
  ]
 }
