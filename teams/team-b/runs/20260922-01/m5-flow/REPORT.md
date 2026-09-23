@@ -100,8 +100,11 @@ Housekeeping: `build/` and `__pycache__/` are build products (not committed).
 
 ## Replay status (spawner)
 
-Representative replay by the spawner is recorded in the commit message of the
-checkpoint that adds this report; the full replay of the multi-hour certificates
+Spawner replay (2026-09-23, this machine): `certify_m5.py` M5 EXACT_PASS (13
+rows; 4 min); `certify_m6.py F1` M6 EXACT_PASS (9.5 min); `certify_m6.py F13` M6
+EXACT_PASS (1.1 min); `check_obstruction_m10.py` M10 OBSTRUCTION OK (min margin
+0.000400; dense probe exceeds V by 0.089666); `test_lb_soundness.py` LB SOUNDNESS
+OK (70976 checks). The full replay of the multi-hour certificates
 (`certify_dense2.py F1 12 c 28`, 384,724 cases) is delegated to the
 computational adversary `m5-flow-adv-comp`, which re-implements the box tests
 independently.
