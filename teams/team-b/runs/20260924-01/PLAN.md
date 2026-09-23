@@ -11,3 +11,5 @@ family A; `prompts/rti-flow.md`) -> `rti-flow-adv` (non-author adversary;
 new mechanism is identified.
 
 CPU: er6-audit <= 2, rti-flow <= 2, rti-flow-adv <= 2 processes (sequential).
+
+Launched as workflow run `wf_fbc796da-70a` (resume with `resumeFromRunId`).
