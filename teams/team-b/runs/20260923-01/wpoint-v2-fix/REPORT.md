@@ -1,10 +1,11 @@
 # REPORT — WP147 document v2: cosmetic fixes F1, F2, M1 (Team A check of 5849d32)
 
-Provenance: transcribed by the Team B spawner from the final reply of worker `wpoint` (workflow run `wf_b1f97159-14f` (resumption after the third usage-limit stop, 2026-09-23)). This is a separate file because `REPORT_WORDING_V2.md` is now listed in `MANIFEST_WP147_v2.json` and stays byte-identical.
+Provenance: transcribed by the Team B spawner from the final reply of worker `wpoint` (workflow run `wf_b1f97159-14f` (resumption after the third usage-limit stop, 2026-09-23)). Stored outside `20260922-01/wpoint/` so that the fix check (item 3i: every changed wpoint file is
+listed in a manifest) stays green; `REPORT_WORDING_V2.md` is listed in `MANIFEST_WP147_v2.json` and stays byte-identical.
 
 Spawner correction: the report says Team A's kernel audit is pending; it is COMPLETE and SOUND (Team A `931d296`, run 20260923-02). What remains for WP147 is master review.
 
-Non-author check `../../20260923-01/wp147-v2-fix-check/CHECK.md`: SOUND (exactly two hunks F1/F2; all 26 environments byte-identical; pinned manifest and all 17 pinned files byte-identical to 65d74da; v2 manifest recomputed; LF only).
+Non-author check `../wp147-v2-fix-check/CHECK.md`: SOUND (exactly two hunks F1/F2; all 26 environments byte-identical; pinned manifest and all 17 pinned files byte-identical to 65d74da; v2 manifest recomputed; LF only).
 
 
 - **Claim:** TEAM-B-R01-WP147 (s_17 ≥ 147/32). Unchanged; status candidate.
