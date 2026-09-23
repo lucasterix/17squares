@@ -150,6 +150,60 @@ def exact_ray(rows, NX, fix_zero=()):
     return True, x
 
 
+def _approx(x):
+    if isinstance(x, K):
+        if x.is_zero():
+            return Fr(0)
+        return x.approx(160).limit_denominator(10 ** 40)
+    return Fr(x)
+
+
+def approx_then_exact(rows, NX, eL, only_ray=False, fix_zero=()):
+    """discovery with 40-digit rational approximations (exact zeros kept), exact K re-solve of the
+    basis found.  Returns ('ray', x, None) or ('farkas', y_support_values, support) or None."""
+    m = len(rows)
+    fz = list(fix_zero)
+    # ray system
+    cols, tags = [], []
+    for k in range(NX):
+        cols.append([r[k] for r in rows] + [Fr(1) if k == 21 else Fr(0)] + [Fr(1) if k == j else Fr(0) for j in fz])
+        tags.append(('+', k))
+        cols.append([-r[k] for r in rows] + [Fr(-1) if k == 21 else Fr(0)] + [Fr(-1) if k == j else Fr(0) for j in fz])
+        tags.append(('-', k))
+    for i in range(m):
+        cols.append([Fr(-1) if i == j else Fr(0) for j in range(m)] + [Fr(0)] + [Fr(0)] * len(fz))
+        tags.append(('s', i))
+    b = [Fr(0)] * m + [Fr(-1)] + [Fr(0)] * len(fz)
+    acols = [[_approx(x) for x in c] for c in cols]
+    ok, y = feasible_nonneg(acols, b)
+    if ok:
+        supp = [j for j in range(len(cols)) if y[j] != 0]
+        ye = solve_exact([cols[j] for j in supp], b)
+        if ye is not None and all(sgn(v) >= 0 for v in ye):
+            x = [Fr(0)] * NX
+            for yj, j in zip(ye, supp):
+                kind, k = tags[j]
+                if kind == '+':
+                    x[k] = x[k] + yj
+                elif kind == '-':
+                    x[k] = x[k] - yj
+            vals = [kdot(r, x) for r in rows]
+            if all(sgn(v) >= 0 for v in vals) and sgn(x[21] + 1) == 0 and all(sgn(x[j]) == 0 for j in fz):
+                return ('ray', x, None)
+        return None
+    if only_ray:
+        return None
+    arows = [[_approx(x) for x in r] for r in rows]
+    okf, yf = feasible_nonneg(arows, [Fr(x) for x in eL])
+    if not okf:
+        return None
+    supp = [j for j in range(len(rows)) if yf[j] != 0]
+    ye = solve_exact([rows[j] for j in supp], eL)
+    if ye is None or not all(sgn(v) >= 0 for v in ye):
+        return None
+    return ('farkas', ye, supp)
+
+
 def eval_model(model, lv):
     tot = Fr(0)
     for term in model:
@@ -291,6 +345,25 @@ def main():
                 cols = [rows[j] for j in supp]
                 y = solve_exact(cols, eL)
                 good = y is not None and all(sgn(x) >= 0 for x in y)
+            if not good:
+                # (i) rational-approximation simplex (40 digits, exact zeros kept exact) to find a basis,
+                #     then exact re-solve in K; (ii) if that fails, exact phase-1 simplex in K.
+                res = approx_then_exact(rows, NX, eL)
+                if res is not None:
+                    kind, val, supp_a = res
+                    if kind == 'ray':
+                        okt = approx_then_exact(rows, NX, eL, only_ray=True,
+                                                fix_zero=tuple(k for k in range(21) if k % 3 == 2))
+                        out['branches'][str(br)] = {'result': 'exact descent ray (dL = -1) [approx basis, exact K]',
+                                                    'ray': {PNAMES[k]: float(val[k]) for k in range(NV) if sgn(val[k]) != 0},
+                                                    'translation_only_ray': (None if okt is None else
+                                                                             {PNAMES[k]: float(okt[1][k]) for k in range(NV) if sgn(okt[1][k]) != 0})}
+                        if okt is not None:
+                            RAYS[(hname, str(br))] = okt[1]
+                        continue
+                    supp, y = supp_a, val
+                    cols = [rows[j] for j in supp]
+                    good = True
             if not good:
                 # exact phase-1 simplex in K: ray system first, then the Farkas system
                 okr, yr = exact_ray(rows, NX)
