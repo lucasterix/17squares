@@ -42,7 +42,7 @@ def sym_group(A):
     res = []
     for name, ((m00, m01, m10, m11), eps) in zip(names, geom.SYMS):
         B = [(m00 * u + m01 * v, m10 * u + m11 * v, eps * t) for u, v, t in A]
-        if geom.distance(A, B) < 1e-6:
+        if geom.distance_fixed(A, B) < 1e-6:  # fixed g: distance() would minimise over g again (always 0)
             res.append(name)
     return res
 

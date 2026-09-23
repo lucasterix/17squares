@@ -65,11 +65,23 @@ BATCHES = {
 }
 
 
+BATCHES['B6-mc-relocate'] = {
+    'family': 'cons-sym/compression-dynamics with adjacency-changing relocation starts + smooth deep polish: episodes alternate between '
+              '"relocate" (one of the 20 best states of the process, opened by 3%, then 1-2 random squares re-inserted at random free positions/angles '
+              'by random sequential addition, or the orientations of two squares exchanged) and fresh uniform (p1, p3) or symmetric-released (p2) starts; '
+              'then MC shaking, compression to jamming, penalty polish, deep polish (L < 4.70) and 5 annealed cycles; restart-best 25% (p1, p2) / 10% (p3)',
+    'runner': REL + 'src/compress_mc.js (--families relocate,uniform|relocate,symrel --deep 1 --deep-max 4.70) + ' + REL + 'src/deep_polish.js',
+    'start_family': 'relocate (from own best states) alternating with uniform RSA at L=7 (p1, p3) or random symmetric released (p2); restart-best',
+    'free_variables': ['all 17 centres', 'all 17 signed orientations', 'container side'],
+    'restrictions': ['none'],
+}
 BATCHES['B1b-sym'] = dict(BATCHES['B1-sym'])
 BATCHES['B1b-sym']['family'] = ('cons-sym/symmetry-subspace, supplementary seed 104 for the cells with unsaturated B1 coverage (D1m_k3: 1 hit within 1e-6 of '
                                 'its best; D1d_k3: 5; C2_c8): ' + BATCHES['B1-sym']['family'])
 
 NEXT = {
+    'B6-mc-relocate': 'no candidate below U; next: exact/rigorous analysis of the low local optima (U, 4.677648.., 4.678575.., 4.678926.., 4.680125..) '
+                      'is a lower-bound/structure question, not a search question; further search would need a mechanism that escapes this landscape',
     'B1b-sym': 'cells are fully enumerated for L < 5 (see report); release of the new optima is covered by B5',
     'B1-sym': 'B2 symmetry release of the top-8 optima of every cell in the full space; the MC compression dynamics (B3/B4) as a second optimizer',
     'B2-release': 'B3 compression dynamics (hard-core MC) from uniform random starts: a different optimizer and start family than B1/B2',
@@ -124,7 +136,9 @@ def main():
         'minimum_wall_residual': w, 'minimum_pair_residual': pr,
         'residual_convention': 'best candidate re-validated by tools/geom.py float_residuals: wall = min over 68 vertices of (x, y, L-x, L-y); '
                                'pair = min over 136 pairs of max over the 4 edge normals of max(min(B)-max(A), min(A)-max(B)); nonnegative = feasible (float, discovery level)',
-        'exact_check': {'status': 'see pool/exact exports', 'input_commit': None, 'output_path': None},
+        'exact_check': {'status': 'run on post-hoc pool representatives (pool/pool.json built from ALL batches after deep polish): '
+                                  'S000 (L=U structure) geometry PASS, --require-improvement exit 1 (comparison greater); S001, S007 likewise',
+                        'input_commit': None, 'output_path': REL + 'exact/S000_verify_require_improvement.json'},
         'independent_audit': {'status': 'not_run', 'commit': None}, 'master_acceptance': 'not_requested',
         'lower_bound_implication': 'none', 'outcome': 'no_improvement_found' if best[0]['Lf'] > 4.67553009360455 else 'CANDIDATE_BELOW_U_SEE_FROZEN',
         'next_experiment': NEXT.get(bid),

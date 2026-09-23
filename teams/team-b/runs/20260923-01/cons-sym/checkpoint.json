@@ -1,6 +1,6 @@
 {
  "worker": "cons-sym",
- "status": "B1,B1b,B2,B3 complete+recorded; B4-mc-deep (2 procs) and B5-release-deep (1 proc) running, launched 16:43, 25 min",
+ "status": "B1,B1b,B2,B3,B4,B5 complete+recorded; pool+exact done; B6-mc-relocate (3 procs) running 17:12-17:37",
  "source_commit": "5757686a026d206e8026ec6cf4e79cd021ecd452",
  "done": [
   "control verifier: control_packing_at_V PASS geometry exit 0, --require-improvement exit 1 (exact/control_verify*.json)",
@@ -12,18 +12,24 @@
   "B3-mc complete (uniform, 6444 episodes): best 4.6756770167 (penalty polish, under-converged); campaigns/B3-mc.json",
   "src/deep_polish.js: smooth AL polish; smoke: all near-U MC states converge to 4.67553009360(5) = U (+~7e-13 after repair); another optimum 4.677648295",
   "exact export pipeline tested on a U-structure smoke state: rational L=4675530093605307/10^15, verifier geometry PASS, --require-improvement exit 1 (greater)",
-  "independence gate lifted (B1,B2 complete and recorded) -> E1 / cons-free comparisons allowed"
+  "independence gate lifted (B1,B2 complete and recorded) -> E1 / cons-free comparisons allowed",
+  "B4-mc-deep complete (2 procs, 8193 episodes): best 4.675530093604587 (= U structure, float); campaigns/B4-mc-deep.json",
+  "B5-release-deep complete (112819 trials): best 4.677648294966; campaigns/B5-release-deep.json",
+  "pool/deep_all.json (551 candidates deep-polished, none below U) -> pool/pool.json (109 clusters, 65 below 4.70, no post-hoc container symmetry in any leader)",
+  "pool/compare_refs.json: S000 = E1 structure (13/17 squares within 3e-13 of E1, 4 loose squares differ by <=0.081; E1 null_space_dim 8); the 6 lowest L classes equal cons-free F0-F6 L values; 50+ L classes in (4.6817,4.70) not among cons-free's 30 recorded clusters",
+  "exact/S000,S001,S007: rational exports, verifier geometry PASS, --require-improvement exit 1 (greater); S000 rational L = 9351060187209633/2*10^15 = U + 2.7e-13",
+  "tools/geom.py distance_fixed + pool_build sym_group fix (previous post-hoc symmetry test was vacuous)"
  ],
  "in_progress": [
-  "B4-mc-deep p1: node src/compress_mc.js --families symrel --seed 401 --minutes 25 --out runs/B4-mc-deep/p1 --deep 1 --deep-max 4.70",
-  "B4-mc-deep p2: node src/compress_mc.js --families uniform --seed 402 --minutes 25 --out runs/B4-mc-deep/p2 --deep 1 --deep-max 4.70",
-  "B5-release-deep: node src/release.js --in runs/B1-sym/p1/top.json,runs/B1-sym/p2/top.json,runs/B1-sym/p3/top.json,runs/B1b-sym/p1/top.json --seed 501 --minutes 25 --out runs/B5-release-deep/p1 --per-cell 8 --deep 1 --deep-max 4.70"
+  "B6-mc-relocate p1: node src/compress_mc.js --families relocate,uniform --seed 601 --minutes 25 --out runs/B6-mc-relocate/p1 --deep 1 --deep-max 4.70",
+  "B6-mc-relocate p2: node src/compress_mc.js --families relocate,symrel --seed 602 --minutes 25 --out runs/B6-mc-relocate/p2 --deep 1 --deep-max 4.70",
+  "B6-mc-relocate p3: node src/compress_mc.js --families relocate,uniform --seed 603 --minutes 25 --out runs/B6-mc-relocate/p3 --deep 1 --deep-max 4.70 --p-restart 0.1"
  ],
  "next_steps": [
-  "campaign records B4-mc-deep, B5-release-deep",
-  "node src/deep_collect.js over all top.json -> pool/deep_all.json; python tools/pool_build.py pool/pool.json --lwin 1e-6 ...",
-  "distances of pool leaders from E1 and from cons-free pool_all clusters",
-  "exact export + verifier for best pool entries; gzip large results.jsonl losslessly"
+  "campaign record B6; regenerate campaign records (exact_check field) for all batches",
+  "re-run deep_collect + pool_build + compare_refs including B6; exact export of any new best",
+  "gzip results.jsonl losslessly (verify round trip) to keep commits small",
+  "final report in reply"
  ],
  "open_questions": [
   "is any deep-polished local optimum below U? (so far: none; all near-U states converge to U)"
@@ -38,8 +44,15 @@
   "node src/release.js --in runs/B1-sym/p1/top.json,runs/B1-sym/p2/top.json,runs/B1-sym/p3/top.json --seed 201 --minutes 25 --out runs/B2-release/p1 --per-cell 8",
   "node src/compress_mc.js --families uniform --seed 301 --minutes 25 --out runs/B3-mc/p1",
   "python tools/make_campaign.py <BATCH_ID>",
-  "B4-mc-deep p1: node src/compress_mc.js --families symrel --seed 401 --minutes 25 --out runs/B4-mc-deep/p1 --deep 1 --deep-max 4.70",
-  "B4-mc-deep p2: node src/compress_mc.js --families uniform --seed 402 --minutes 25 --out runs/B4-mc-deep/p2 --deep 1 --deep-max 4.70",
-  "B5-release-deep: node src/release.js --in runs/B1-sym/p1/top.json,runs/B1-sym/p2/top.json,runs/B1-sym/p3/top.json,runs/B1b-sym/p1/top.json --seed 501 --minutes 25 --out runs/B5-release-deep/p1 --per-cell 8 --deep 1 --deep-max 4.70"
+  "node src/compress_mc.js --families symrel --seed 401 --minutes 25 --out runs/B4-mc-deep/p1 --deep 1 --deep-max 4.70",
+  "node src/compress_mc.js --families uniform --seed 402 --minutes 25 --out runs/B4-mc-deep/p2 --deep 1 --deep-max 4.70",
+  "node src/release.js --in runs/B1-sym/p1/top.json,runs/B1-sym/p2/top.json,runs/B1-sym/p3/top.json,runs/B1b-sym/p1/top.json --seed 501 --minutes 25 --out runs/B5-release-deep/p1 --per-cell 8 --deep 1 --deep-max 4.70",
+  "node src/deep_collect.js --out pool/deep_all.json --window 4.72 runs/*/p*/top.json",
+  "python tools/pool_build.py pool/pool.json --tau 0.3 --window 0.05 --max 400 --lwin 1e-7 pool/deep_all.json",
+  "python tools/compare_refs.py pool/pool.json pool/compare_refs.json",
+  "python tools/exact_export.py pool/pool.json S000 exact/S000",
+  "node src/compress_mc.js --families relocate,uniform --seed 601 --minutes 25 --out runs/B6-mc-relocate/p1 --deep 1 --deep-max 4.70",
+  "node src/compress_mc.js --families relocate,symrel --seed 602 --minutes 25 --out runs/B6-mc-relocate/p2 --deep 1 --deep-max 4.70",
+  "node src/compress_mc.js --families relocate,uniform --seed 603 --minutes 25 --out runs/B6-mc-relocate/p3 --deep 1 --deep-max 4.70 --p-restart 0.1"
  ]
 }

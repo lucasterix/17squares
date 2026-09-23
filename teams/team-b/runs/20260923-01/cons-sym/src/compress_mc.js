@@ -11,7 +11,8 @@
 // cycles (inflation eta_c = eta0*rho^c) restart from the episode's best state.
 // Episodes start from (a) uniform random sequential addition, (b) a random
 // symmetric configuration (random cell, stratified start, relaxed in the
-// symmetric subspace) that MC moves then release, or (c) global best states.
+// symmetric subspace) that MC moves then release, or (c) global best states, or
+// (d) 'relocate' (see startRelocate).
 // Usage: node compress_mc.js --families uniform,symrel --seed 301 --minutes 25 --out DIR [--p-restart 0.25] [--deep 1]
 // --deep 1 (added after batch B3; default 0 keeps B3 replay identical): after every
 // penalty polish, also run the smooth fixed-structure augmented-Lagrangian polish of
@@ -152,6 +153,43 @@ function startSymrel() {
   }
   return startUniform();
 }
+// (d) 'relocate' family (added for batch B6; unused by B3/B4 so their replay is unchanged):
+// take one of the 20 best states found so far in this process, open it by 3% (centres
+// and container), then either re-insert 1-2 randomly chosen squares at random free
+// positions/angles (random sequential addition, up to 20000 tries each) or exchange the
+// orientations of two squares with different folded angles (opening further by 2%
+// steps until overlap-free). This changes the adjacency/contact graph; the episode then
+// shakes, compresses and polishes as for every other family.
+function startRelocate() {
+  if (top.length < 3) return startUniform();
+  const k = Math.floor(R() * Math.min(20, top.length)); const st = top[k]._state;
+  X.set(st.X); Y.set(st.Y); for (let i = 0; i < N; i++) setAngle(i, st.T[i]);
+  const f0 = 1.03; for (let i = 0; i < N; i++) { X[i] *= f0; Y[i] *= f0; } L = st.L * f0;
+  if (!allOK(1, L)) { for (let i = 0; i < N; i++) { X[i] *= 1 + 1e-9; Y[i] *= 1 + 1e-9; } L *= 1 + 1e-8; }
+  let detail;
+  if (R() < 0.6) {
+    const m = R() < 0.7 ? 1 : 2; const moved = [];
+    for (let q = 0; q < m; q++) {
+      const i = Math.floor(R() * N); const h = L / 2;
+      for (let tries = 0; tries < 20000; tries++) {
+        const t = R() * C.HP, c = Math.cos(t), s = Math.sin(t), e = (Math.abs(c) + Math.abs(s)) / 2;
+        const x = (2 * R() - 1) * (h - e), y = (2 * R() - 1) * (h - e);
+        if (squareOK(i, x, y, c, s, e, h)) { X[i] = x; Y[i] = y; setAngle(i, t); moved.push(i); break; }
+      }
+    }
+    detail = `move [${moved.join(',')}] from top#${k} L=${top[k].Lf.toFixed(9)}`;
+  } else {
+    let i = 0, j = 0;
+    for (let tries = 0; tries < 100; tries++) { i = Math.floor(R() * N); j = Math.floor(R() * N); if (i !== j && Math.abs(C.fold(T[i] - T[j])) > 0.05) break; }
+    const Ti = T[i], Tj = T[j], X0 = Float64Array.from(X), Y0 = Float64Array.from(Y), L0 = L;
+    setAngle(i, Tj); setAngle(j, Ti);
+    let ok = allOK(1, L);
+    for (let r = 0; r < 12 && !ok; r++) { for (let q = 0; q < N; q++) { X[q] *= 1.02; Y[q] *= 1.02; } L *= 1.02; ok = allOK(1, L); }
+    if (!ok) { setAngle(i, Ti); setAngle(j, Tj); X.set(X0); Y.set(Y0); L = L0; }
+    detail = `swap-angles ${i},${j} ${ok ? 'done' : 'reverted'} from top#${k} L=${top[k].Lf.toFixed(9)}`;
+  }
+  return { family: 'relocate', detail };
+}
 function loadState(st, inflate) {
   X.set(st.X); Y.set(st.Y); for (let i = 0; i < N; i++) setAngle(i, st.T[i]);
   L = st.L * (1 + inflate);
@@ -212,7 +250,7 @@ while (Date.now() < deadline) {
     info = { family: 'restart-best', detail: `from top#${k} L=${top[k].Lf.toFixed(9)} (${top[k].family})` };
   } else {
     const f = families[episode % families.length];
-    info = f === 'symrel' ? startSymrel() : startUniform();
+    info = f === 'symrel' ? startSymrel() : f === 'relocate' ? startRelocate() : startUniform();
   }
   famStat(info.family).episodes++;
   aT = 0.2; aR = 0.3; dC = 1e-3;

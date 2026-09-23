@@ -107,6 +107,12 @@ def distance(A, B):
     return best
 
 
+def distance_fixed(A, B):
+    """As distance() but WITHOUT the minimum over container symmetries (relabellings only)."""
+    cost = [[math.hypot(a[0] - b[0], a[1] - b[1]) + abs(fold(a[2] - b[2])) for b in B] for a in A]
+    return _bottleneck(cost)
+
+
 # ------------------------------------------------------------------ exact part
 def rat_square(x, y, t, D):
     """Rational unit square from float data: half-angle t -> (c, s) exact norm 1."""
