@@ -1,4 +1,4 @@
-"""wall_table.py -- exact areas of the uncertified part of a square vs its wall gap (worker dtl-wall).
+r"""wall_table.py -- exact areas of the uncertified part of a square vs its wall gap (worker dtl-wall).
 
 Usage: python wall_table.py [--float]
 
@@ -68,5 +68,35 @@ def main():
             print('   %-7s  %.6f              %.6f' % (g, float(a1), float(a2)))
 
 
+def facing_tip(G_list):
+    """exact: for the right wall at gap G, every uncertified point of Q (relative, closure of the
+    uncovered region) satisfies x <= xmax(G); the facing tip is {v in Q : v_x >= rho}-type region beyond
+    the container-free cut.  By monotonicity (WALL.tex Cor. 4) the statement holds for all g <= G."""
+    for name, (C, S) in (('B', tilt(F(38167, 81487))), ('C', tilt(F(31041, 93794)))):
+        L = F(10)
+        w = C + S
+        sq0 = W.Sq(L / 2, L / 2, C, S)
+        _, reg0 = uncovered_area(sq0, [W.piece_O(sq0), W.piece_Z(sq0), W.piece_D(sq0)])
+        # container-free tips: the uncovered region splits by the sign pattern of the vertex it touches
+        xs0 = sorted(float(max(v[0] for v in R)) for R in reg0)
+        print('tilt %s: container-free uncovered pieces: %d, max x over them %.6f' % (name, len(reg0), xs0[-1]))
+        for G in G_list:
+            sq1 = W.Sq(L - w / 2 - G, L / 2, C, S)
+            p1 = [W.piece_O(sq1)] + [W.shift(P, (-sq1.cx, -sq1.cy)) for (_, P) in W.wall_pieces(sq1, L)]
+            a1, reg1 = uncovered_area(sq1, p1)
+            xmax = max(max(v[0] for v in R) for R in reg1) if reg1 else None
+            # facing vertex of Q: the vertex with the largest x; its tip starts at x = min x of the
+            # container-free uncovered piece containing that vertex
+            vmax = max(sq0.rel_vertices(), key=lambda v: v[0])
+            tip = [R for R in reg0 if any(v == vmax for v in R)]
+            tipx = min(min(v[0] for v in R) for R in tip)
+            print('  G = %-6s uncovered area %.6f; max x of uncovered points %s; facing tip lies in x >= %.6f: %s'
+                  % (G, float(a1), ('%.6f' % float(xmax)) if xmax is not None else '-', float(tipx),
+                     'FACING TIP FULLY CERTIFIED' if (xmax is None or xmax <= tipx) else 'partly uncertified'))
+
+
 if __name__ == '__main__':
-    main()
+    if '--tip' in sys.argv:
+        facing_tip([F(1), F(11, 10), F(115, 100), F(12, 10), F(13, 10)])
+    else:
+        main()

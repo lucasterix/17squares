@@ -473,6 +473,8 @@ def check_R2(L, squares):
         for k in range(len(T) - 1):
             t0, t1 = T[k], T[k + 1]
             act = [i for i, (a, b) in enumerate(sup) if a <= t0 and b >= t1]
+            if not act:
+                continue                      # no chord: sum chi - S = -S <= 0
             for te in (t0, t1):
                 G = sum(chord_extent(polys[i], n, te) for i in act) - chord_extent(Bp, n, te)
                 if worst is None or G > worst:

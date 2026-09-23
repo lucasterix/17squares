@@ -39,7 +39,7 @@ def tilts_sharp():
 
 
 class Model:
-    def __init__(self, tilts, L, margin=2e-5, lmargin=2e-5, wall=True, gap_round=1e-6):
+    def __init__(self, tilts, L, margin=5e-6, lmargin=5e-6, wall=True, gap_round=2e-4):
         self.tf = [(float(__import__('fractions').Fraction(c)), float(__import__('fractions').Fraction(s)))
                    if isinstance(c, str) else (c, s) for (c, s) in tilts]
         self.n = len(self.tf)
@@ -82,7 +82,8 @@ class Model:
             sq = W.Sq(0.0, 0.0, c, s)
             return [self.Opc[i], W.piece_Z(sq), W.piece_D(sq)]
         g = [cx - h, self.L - h - cx, cy - h, self.L - h - cy]
-        key = (i,) + tuple(round(max(x, 0.0) / self.gr) if x < 1.5 else -1 for x in g)
+        # gaps rounded DOWN to the grid: by monotonicity (WALL.tex Cor. 4) the cached pieces are a superset
+        key = (i,) + tuple(int(math.floor(max(x, 0.0) / self.gr)) if x < 1.5 else -1 for x in g)
         if key not in self.cache:
             if len(self.cache) > 20000:
                 self.cache.clear()

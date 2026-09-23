@@ -29,7 +29,9 @@ MAND = {0: {1, 2}, 1: {3, 4}, 2: {5, 6}}          # P1: r3,q1 ; P2: r2,q2 ; P3: 
 HLINES = {0: {2}, 1: {3, 4}, 2: {5}}              # P1: q1 ; P2: r2,q2 ; P3: r1
 
 
-def universe(K):
+def universe(K, mode='geo'):
+    """mode 'geo': exact span filter (default).  mode 'len4': every run of 2..4 lines (the
+    producer's universe C.INTS, justified in certify_m5 only by 'five lines span 2S >= 1')."""
     out = []
     for i in range(8):
         for j in range(i + 1, 8):
@@ -37,7 +39,8 @@ def universe(K):
             span = min((aj + sj * c) - (ai + si * c) for c in (K['c_lo'], K['c_hi']))
             has_q = any(AK.IS_Q[t] for t in range(i, j + 1))
             has_r = any(not AK.IS_Q[t] for t in range(i, j + 1))
-            if has_q and has_r and span < 2 * K['lRin']:
+            keep = span < 2 * K['lRin'] if mode == 'geo' else j - i + 1 <= 4
+            if has_q and has_r and keep:
                 out.append(tuple(range(i, j + 1)))
     return out
 
@@ -106,16 +109,15 @@ def base_nR(Js3):
     return nR
 
 
-def enumerate_cases(K, m, use_pin=True, keep=True):
+def enumerate_cases(K, m, use_pin=True, keep=True, mode='geo'):
     """returns (patterns dict key->caps, cases list of (key, a)) ; key = (J1,J2,J3,extras)."""
-    U = universe(K)
+    U = universe(K, mode)
     opts = pin_options(K, U, use_pin)
     nA = 17 - m
     memo = {}
     pats = {}
     ncases = 0
     cases = [] if keep else None
-    exvec = {J: [1 if L in J else 0 for L in range(8)] for J in U}
     for J1, J2, J3 in product(*opts):
         b0 = base_nR((J1, J2, J3))
         for ex in combinations_with_replacement(U, m - 3):
@@ -147,11 +149,12 @@ def fmt(J):
 
 if __name__ == '__main__':
     row, m = sys.argv[1], int(sys.argv[2])
-    use_pin = not (len(sys.argv) > 3 and sys.argv[3] == 'nopin')
+    use_pin = 'nopin' not in sys.argv[3:]
+    mode = 'len4' if 'len4' in sys.argv[3:] else 'geo'
     K = AK.row_constants(row)
     assert K['ok']
     t0 = time.time()
-    res = enumerate_cases(K, m, use_pin, keep=False)
-    print(row, 'm=%d' % m, 'pin' if use_pin else 'nopin', 'universe', [''.join(fmt(J)) for J in res['universe']])
+    res = enumerate_cases(K, m, use_pin, keep=False, mode=mode)
+    print(row, 'm=%d' % m, 'pin' if use_pin else 'nopin', mode, 'universe', [''.join(fmt(J)) for J in res['universe']])
     print('  pinned options', [[''.join(fmt(J)) for J in o] for o in res['pin_options']])
     print('  patterns', len(res['patterns']), 'cases', res['ncases'], 'secs', round(time.time() - t0, 1))
