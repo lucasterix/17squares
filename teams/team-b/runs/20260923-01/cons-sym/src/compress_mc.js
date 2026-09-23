@@ -12,7 +12,12 @@
 // Episodes start from (a) uniform random sequential addition, (b) a random
 // symmetric configuration (random cell, stratified start, relaxed in the
 // symmetric subspace) that MC moves then release, or (c) global best states.
-// Usage: node compress_mc.js --families uniform,symrel --seed 301 --minutes 25 --out DIR [--p-restart 0.25]
+// Usage: node compress_mc.js --families uniform,symrel --seed 301 --minutes 25 --out DIR [--p-restart 0.25] [--deep 1]
+// --deep 1 (added after batch B3; default 0 keeps B3 replay identical): after every
+// penalty polish, also run the smooth fixed-structure augmented-Lagrangian polish of
+// src/deep_polish.js (full space, no restriction) and keep it when it is float-feasible
+// and smaller; both sides are recorded (Lf_penalty, Lf). Only states with penalty-polished
+// L < --deep-max (default 4.72) are deep-polished.
 const fs = require('fs');
 const path = require('path');
 const C = require('./symcore.js');
@@ -29,6 +34,9 @@ const NCYC = parseInt(args.cycles || '5', 10);
 const ETA0 = parseFloat(args.eta0 || '0.04'), RHO = 0.6;
 const LINIT = parseFloat(args.Linit || '7.0');
 const U = 4.67553009360455;
+const DEEP = parseInt(args.deep || '0', 10) === 1;
+const DP = DEEP ? require('./deep_polish.js') : null;
+const DEEP_MAX = parseFloat(args['deep-max'] || '4.72'); // deep polish only states with penalty-polished L below this
 fs.mkdirSync(outDir, { recursive: true });
 const frozenDir = path.join(__dirname, '..', 'FROZEN');
 const R = C.rng(seed);
@@ -162,11 +170,18 @@ function insertTop(rec) {
 function polishAndRecord(info, cycle, eta, sweeps, ms0) {
   const Ljam = L;
   const pol = C.polishFull(X, Y, T, L, 500);
-  const rep = C.repair(pol.X, pol.Y, pol.T, pol.L);
+  let rep = C.repair(pol.X, pol.Y, pol.T, pol.L);
+  const Lpen_f = rep.L; let deepInfo = null;
+  if (DEEP && rep.L < DEEP_MAX) {
+    const d = DP.deepPolish(rep.X, rep.Y, rep.T, rep.L, { outer: 30 });
+    deepInfo = { L: d.L, pair: d.res.pair, wall: d.res.wall, restructures: d.restructures };
+    if (d.res.pair > -1e-12 && d.res.wall > -1e-12 && d.L < rep.L) rep = { X: d.X, Y: d.Y, T: d.T, L: d.L, res: d.res };
+  }
   const ms = Date.now() - ms0;
   const fs_ = famStat(info.family); fs_.polishes++; fs_.Ls.push(rep.L); fs_.sweeps += sweeps; fs_.ms += ms; totalSweeps += sweeps;
   if (rep.L < fs_.best) fs_.best = rep.L;
   const rec = { rec: records++, episode, family: info.family, detail: info.detail, cycle, eta, sweeps, L_jam: Ljam, Lpen: pol.L, Lf: rep.L, wall: rep.res.wall, pair: rep.res.pair, ms };
+  if (DEEP) { rec.Lf_penalty = Lpen_f; rec.deep = deepInfo; }
   resFile.write(JSON.stringify(rec) + '\n');
   const state = { X: rep.X, Y: rep.Y, T: rep.T, L: rep.L };
   insertTop({ Lf: rep.L, family: info.family, detail: info.detail, episode, cycle, seed, wall: rep.res.wall, pair: rep.res.pair, config: C.exportConfig(rep.X, rep.Y, rep.T, rep.L), _state: state });
@@ -183,7 +198,7 @@ function writeState(done) {
     per[f] = { episodes: s.episodes, polishes: s.polishes, mc_sweeps: s.sweeps, cpu_seconds: s.ms / 1000, best_L: isFinite(s.best) ? s.best : null, q05: q(0.05), median: q(0.5), within_1em6_of_best: Ls.filter((x) => x - Ls[0] < 1e-6).length };
   }
   fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify({ runner: 'src/compress_mc.js', seed, minutes, families, p_restart: pRestart, cycles: NCYC, eta0: ETA0, rho: RHO, L_init: LINIT,
-    status: done ? 'complete' : 'running', termination_reason: done ? 'wall-time budget exhausted (current episode finished)' : null, wall_seconds: (Date.now() - t0) / 1000,
+    deep_polish: DEEP, deep_max: DEEP ? DEEP_MAX : null, status: done ? 'complete' : 'running', termination_reason: done ? 'wall-time budget exhausted (current episode finished)' : null, wall_seconds: (Date.now() - t0) / 1000,
     episodes: episode, polishes: records, total_mc_sweeps: totalSweeps, frozen, per_family: per }, null, 1));
   fs.writeFileSync(path.join(outDir, 'top.json'), JSON.stringify({ mc: top.map(({ _state, ...r }) => r) }));
 }

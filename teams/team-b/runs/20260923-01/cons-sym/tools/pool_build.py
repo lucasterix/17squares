@@ -1,6 +1,8 @@
 """Build the cons-sym candidate pool from run outputs (post-hoc clustering).
 
-python tools/pool_build.py OUT.json [--tau 0.08] [--window 0.35] [--max 400] TOP1.json TOP2.json ...
+python tools/pool_build.py OUT.json [--tau 0.08] [--window 0.35] [--max 400] [--lwin 0.5] TOP1.json TOP2.json ...
+(--lwin: only candidates whose L differs from a cluster leader's L by less than lwin are compared; with
+deep-polished inputs (src/deep_collect.js) a small lwin such as 1e-6 is used: same local optimum => same L)
 
 Every candidate configuration found in the given top.json files is re-validated
 with the independent float validator in geom.py (68 vertices, 136 pairs, vertex
@@ -24,8 +26,11 @@ def collect(paths):
     for p in paths:
         d = json.loads(Path(p).read_text())
         for key, lst in d.items():
+            if not isinstance(lst, list):
+                continue
             for r in lst:
-                prov = {k: r[k] for k in ('seed', 'start_index', 'source', 'sigma', 'trial', 'family', 'detail', 'episode', 'cycle', 'disc', 'L_sym') if k in r}
+                prov = {k: r[k] for k in ('seed', 'start_index', 'source', 'sigma', 'trial', 'family', 'detail', 'episode', 'cycle', 'disc', 'L_sym',
+                                          'L_before_deep', 'deep_applied', 'src_file', 'src_list', 'src_rank') if k in r}
                 prov['file'] = p.replace('\\', '/')
                 prov['list'] = key
                 out.append({'Lf': r['Lf'], 'config': r['config'], 'prov': prov})
@@ -45,7 +50,7 @@ def sym_group(A):
 def main():
     argv = sys.argv[1:]
     out = argv.pop(0)
-    opts = {'--tau': 0.08, '--window': 0.35, '--max': 400}
+    opts = {'--tau': 0.08, '--window': 0.35, '--max': 400, '--lwin': 0.5}
     files = []
     while argv:
         a = argv.pop(0)
@@ -66,7 +71,7 @@ def main():
         A = geom.centred(L, sq)
         c['_A'] = A
         for cl in clusters:
-            if abs(cl['L'] - c['Lf']) < 0.5 and geom.distance(cl['_A'], A) < opts['--tau']:
+            if abs(cl['L'] - c['Lf']) < opts['--lwin'] and geom.distance(cl['_A'], A) < opts['--tau']:
                 cl['members'] += 1
                 cl['member_L_max'] = max(cl['member_L_max'], c['Lf'])
                 cl['sources'].add(c['prov']['file'].split('/runs/')[-1].split('/top.json')[0] + ':' + c['prov']['list'])
@@ -84,7 +89,7 @@ def main():
                         'posthoc_symmetry': sym_group(cl['_A']),
                         'distance_to_pool_best': round(geom.distance(clusters[0]['_A'], cl['_A']), 6),
                         'config': c['config']})
-    meta = {'builder': 'tools/pool_build.py', 'inputs': [f.replace('\\', '/') for f in files], 'tau': opts['--tau'], 'window': opts['--window'],
+    meta = {'builder': 'tools/pool_build.py', 'inputs': [f.replace('\\', '/') for f in files], 'tau': opts['--tau'], 'window': opts['--window'], 'lwin': opts['--lwin'],
             'candidates_considered': len(cands), 'clusters': len(clusters),
             'metric': 'min over 8 container symmetries and relabellings of max_i(|c_i-c_p(i)| + |fold(theta_i - eps*theta_p(i))|), centred coordinates',
             'clustering_note': 'post-hoc deduplication only; no clustering or symmetry constraint was imposed on the full-space runs'}

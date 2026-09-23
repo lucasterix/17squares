@@ -44,6 +44,40 @@ BATCHES = {
         'free_variables': ['all 17 centres', 'all 17 signed orientations', 'container side'],
         'restrictions': ['none'],
     },
+    'B4-mc-deep': {
+        'family': 'cons-sym/compression-dynamics + smooth deep polish: the B3 hard-core MC shaking/compression/annealed-restart dynamics, and every '
+                  'penalty-polished state with L < 4.70 is re-polished by the smooth fixed-structure augmented-Lagrangian method of src/deep_polish.js '
+                  '(vertex-in-container and vertex-beyond-separating-edge constraints, separating edges re-selected between outer iterations); kept only if float-feasible and smaller',
+        'runner': REL + 'src/compress_mc.js (--deep 1 --deep-max 4.70) + ' + REL + 'src/deep_polish.js',
+        'start_family': 'p1: random symmetric configurations (random B1 cell, stratified start relaxed in the subspace) released by symmetry-free MC moves; '
+                        'p2: uniform random sequential addition at L=7; both with restart-best episodes (25%)',
+        'free_variables': ['all 17 centres', 'all 17 signed orientations', 'container side'],
+        'restrictions': ['none'],
+    },
+    'B5-release-deep': {
+        'family': 'cons-sym/symmetry-release + smooth deep polish: as B2 (B1 symmetric optima, top-8 per cell, Gaussian perturbation of all centres and signed '
+                  'angles, full-space penalty polish), then the smooth augmented-Lagrangian deep polish for states with L < 4.70',
+        'runner': REL + 'src/release.js (--deep 1 --deep-max 4.70) + ' + REL + 'src/deep_polish.js',
+        'start_family': 'B1 symmetric optima (top-8 L-distinct per cell) + random symmetry-breaking perturbation',
+        'free_variables': ['all 17 centres', 'all 17 signed orientations', 'container side'],
+        'restrictions': ['none during polish (start point is a symmetric configuration)'],
+    },
+}
+
+
+BATCHES['B1b-sym'] = dict(BATCHES['B1-sym'])
+BATCHES['B1b-sym']['family'] = ('cons-sym/symmetry-subspace, supplementary seed 104 for the cells with unsaturated B1 coverage (D1m_k3: 1 hit within 1e-6 of '
+                                'its best; D1d_k3: 5; C2_c8): ' + BATCHES['B1-sym']['family'])
+
+NEXT = {
+    'B1b-sym': 'cells are fully enumerated for L < 5 (see report); release of the new optima is covered by B5',
+    'B1-sym': 'B2 symmetry release of the top-8 optima of every cell in the full space; the MC compression dynamics (B3/B4) as a second optimizer',
+    'B2-release': 'B3 compression dynamics (hard-core MC) from uniform random starts: a different optimizer and start family than B1/B2',
+    'B3-mc': 'B4: same MC dynamics with symmetric-released starts and the smooth deep polish (the B3 penalty polish is under-converged near U: '
+             'deep polish moves 4.6757.. states to 4.6755300936..); B5: release with deep polish',
+    'B4-mc-deep': 'enumerate further distinct deep-polished local optima below 4.70 (longer runs, other seeds, contact-graph relocation moves); '
+                  'no lower-bound inference from the failed search',
+    'B5-release-deep': 'as B4; symmetric cells are fully enumerated for L < 5, so further symmetric work would need new seeds only',
 }
 
 
@@ -93,7 +127,7 @@ def main():
         'exact_check': {'status': 'see pool/exact exports', 'input_commit': None, 'output_path': None},
         'independent_audit': {'status': 'not_run', 'commit': None}, 'master_acceptance': 'not_requested',
         'lower_bound_implication': 'none', 'outcome': 'no_improvement_found' if best[0]['Lf'] > 4.67553009360455 else 'CANDIDATE_BELOW_U_SEE_FROZEN',
-        'next_experiment': None,
+        'next_experiment': NEXT.get(bid),
     }
     out = ROOT / 'campaigns' / f'{bid}.json'
     out.write_text(json.dumps(rec, indent=1) + '\n', encoding='utf-8', newline='\n')

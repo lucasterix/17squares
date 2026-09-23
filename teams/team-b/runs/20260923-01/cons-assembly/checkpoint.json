@@ -22,21 +22,36 @@
   "All 9 campaigns: best SLP-polished config exported exactly (exact/TB-CA-*.best.exact.json): master verifier geometry PASS, comparison greater, --require-improvement exit 1, L=4675530094073/10^12 (campaign_exact.py wrote exact_check into each record)",
   "B4 COMPLETE (11:42-12:07 UTC): energy blocks s401 (3073 starts, 93 successes, 23 U-value), energy stagger s402 (4401, 5, 1), energy uniform s403 (3075, 93, 23); campaigns TB-CA-B4-*; exact checks PASS/greater; pool/polished_B4.json; pool/hit_statistics_B4.json. Ladder attempts below every local optimum reached (incl. U) failed.",
   "Bug found+fixed: slp.js could return -Infinity on a numerically broken LP step (2 starts of B4 blocks); guard added (runs/B5 snapshot sha 8a27b39a); documented in TB-CA-B4-energy-blocks-s401.json known_issue",
-  "Replay determinism: B4 blocks start 374 replayed with the snapshot runner reproduced the penalty-polished side 4.686053646521876 exactly"
+  "Replay determinism: B4 blocks start 374 replayed with the snapshot runner reproduced the penalty-polished side 4.686053646521876 exactly",
+  "B5 processes finished before the usage-limit stop: cap30-uniform s501 (847 starts, wall-time budget, best 4.7320508 = 3+sqrt3 attractor under the declared 30-deg cap), cap30-blocks s502 STOPPED by worker after 67 starts (same attractor; slot reassigned), energy-twoclusters s503 (2277 starts, 72 successes at Lt=4.69, best = U value 4.67553009360456); refine-distinct s504 (7 distinct basins, 6000-move refine, 577 s): CA-03, CA-04, R-s303-268, R-s303-1220 fell into the U basin; CA-02 and R-s303-1168 stayed at 4.6776483; R-s303-689 -> 4.67553027 after SLP (pool/refine_B5_slp.json)",
+  "RESUME 2026-09-23 14:14 UTC (after usage-limit stop): smoke tests re-run: control geometry exit 0, --require-improvement exit 1, node assembly.js --selftest grad rel err 1.56e-8; assembly.js/slp.js hashes equal to runs/B5 snapshots (53b3c020..., 8a27b39a...)",
+  "B5 records written (b5_records.py): campaigns/TB-CA-B5-cap30-uniform-s501 (COMPLETED, declared cap recorded), TB-CA-B5-cap30-blocks-s502 (STOPPED_BY_WORKER), TB-CA-B5-energy-twoclusters-s503 (COMPLETED), TB-CA-B5-refine-distinct-s504 (COMPLETED, per-input table). pool/polished_B5.json (s503 top12 all U value), pool/hit_statistics_B5.json (s503: 72 successes, 48 U-value, other values 4.675542, 4.675601, 4.675706, 4.677648 (20), 4.678575)",
+  "Exact: TB-CA-B5-energy-twoclusters-s503 best -> L=4675530094073/10^12 geometry PASS, greater, require-improvement exit 1; cap30 runner bests (b5_exact_cap30.py) -> PASS, greater (L 147876587751/31250000000 and 4732050808039/10^12). Uncapped SLP of cap30 tops falls to 4.7071068 etc (3+sqrt3 is an artefact of the cap)",
+  "Written (not yet all run): b6_records.py, final_pool.py, energy_probe.js, describe_pool.py, verify_all.py; runs/B6/replays/b5snap = B5 snapshots for replaying s503 idx 18, 717, 1791, 342. Diagnostics: R-s303-689 = U core up to 4 rattlers (trim4 dist 0.0; SLP endpoint 1.8e-7 above U = unconverged), R-s303-1168 = CA-02 core up to 4 rattlers (trim4 0.0024). Squeezed energies at Lt=4.674 (energy_probe preview): U basin 1.82e-6, CA-01 1.89e-6, CA-02 1.16e-5, CA-03 1.45e-5, CA-04 6.58e-5"
  ],
  "in_progress": [
-  "B5 running from 12:09 UTC: cap30-uniform s501, cap30-blocks s502 (declared tilt cap 30 deg, compress, no SLP), energy-twoclusters s503 (Te=1e-4, SLP-started ladder 0.0003 x5)"
+  "B6 launched 14:16 UTC (3 procs x 1500 s): DIRECT sub-U fixed-side energy search at Lt=4.674 (< U), log-Metropolis Te=0.3, 300 moves, patience 150; families gridholes s601, diagband s602, uniform control s603 (runs/B6/, options in runs/B6/command_options.txt). Any success = FREEZE event."
  ],
  "next_steps": [
-  "B5 campaigns/pool",
-  "final pool + E1 distances + exact exports of distinct basins",
+  "after B6 ends (~14:41 UTC): replay s503 idx 18, 717, 1791, 342 (near-U non-U values) with current assembly.js (hash = B5 snapshot), SLP them",
+  "B6 records + stats",
+  "final pool (catools pool over polished files + extras) + E1 distances + exact exports of new distinct basins",
   "final report text in reply"
  ],
  "open_questions": [],
  "replay_commands": [
   "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json",
   "node assembly.js --selftest",
-  "node assembly.js --family wallcluster --seed 101 --starts N --moves 150 --patience 60 --out DIR  (start i uses mixSeed(101,i))"
+  "node assembly.js --family wallcluster --seed 101 --starts N --moves 150 --patience 60 --out DIR  (start i uses mixSeed(101,i))",
+  "node assembly.js --family gridholes --seed 601 --mode energy --Lt 4.674 --Eacc log --Te 0.3 --moves 300 --patience 150 --stages 3 --ladder 0.0005 --slpBelow 4.70 --slpLadder --time 1500 --out runs/B6/subU-gridholes-s601",
+  "python b5_records.py",
+  "python b5_exact_cap30.py",
+  "python b6_records.py",
+  "python final_pool.py",
+  "python e1_distance.py pool/pool_final.json pool/e1_distance_final.json",
+  "node energy_probe.js pool/pool_final.json 4.674 pool/energy_probe_Lt4.674.json",
+  "python describe_pool.py pool/pool_final.json pool/describe_pool_final.json",
+  "python verify_all.py"
  ],
  "E1_data_opened": "after B1 and B2 were complete and recorded (11:20 UTC), only by e1_distance.py for distances"
 }

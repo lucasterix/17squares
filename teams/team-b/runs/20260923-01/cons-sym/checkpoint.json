@@ -1,24 +1,32 @@
 {
  "worker": "cons-sym",
- "status": "batch B1 (symmetric subspaces) launched",
+ "status": "resumed after usage-limit stop; B1 complete+recorded; B2-release and B3-mc(uniform) running (launched ~16:20, 25 min each)",
  "source_commit": "5757686a026d206e8026ec6cf4e79cd021ecd452",
  "done": [
   "control verifier: control_packing_at_V PASS geometry exit 0, --require-improvement exit 1 (exact/control_verify*.json)",
-  "src/symcore.js + src/selftest.js (gradient + orbit symmetry checks PASS)",
-  "src/sym_search.js smoke test"
+  "src/symcore.js + src/selftest.js (gradient + orbit symmetry checks PASS; re-run on resume PASS)",
+  "B1-sym complete (3 procs x 25 min, 186743 symmetric starts, 16 cells); best 4.6805307548 (D1m_k3); campaigns/B1-sym.json",
+  "smoke tests of release.js and compress_mc.js (runs/smoke/): MC restart-best chain reached 4.67574318 in 30 s (creeping down -> polish under-converged?)"
  ],
  "in_progress": [
-  "B1-sym: 3 processes x 25 min, seeds 101/102/103, cells split P1(C2_c8,D1m_k1,D1d_k1) P2(D1m_k3,D1d_k3,D1d_k5,C4_c4) P3(D2m_*,D2d_*,D4_*)"
+  "B2-release: node src/release.js --in runs/B1-sym/p1/top.json,runs/B1-sym/p2/top.json,runs/B1-sym/p3/top.json --seed 201 --minutes 25 --out runs/B2-release/p1 --per-cell 8",
+  "B3-mc: node src/compress_mc.js --families uniform --seed 301 --minutes 25 --out runs/B3-mc/p1",
+  "src/deep_polish.js: smooth fixed-structure augmented-Lagrangian polish to settle near-U local optima"
  ],
  "next_steps": [
-  "B2 symmetry release (full-space polish of perturbed top symmetric configs)",
-  "B3 compression MC (uniform random starts)",
-  "B4 compression MC from symmetric-released starts",
-  "pool clustering, exact export, verifier"
+  "campaign records B2-release, B3-mc",
+  "deep polish of best MC states (post-processing, recorded separately)",
+  "B4 compression MC from symmetric-released starts (symrel) + missing symmetry cells",
+  "pool clustering, exact export, verifier; E1 distance only after B2 recorded"
  ],
- "open_questions": [],
+ "open_questions": [
+  "does the near-U MC chain (4.67574..) converge to U, above U, or below U under a converged polish?"
+ ],
  "replay_commands": [
   "node src/selftest.js",
-  "node src/sym_search.js --cells C2_c8,D1m_k1,D1d_k1 --seed 101 --minutes 25 --out runs/B1-sym/p1"
+  "node src/sym_search.js --cells C2_c8,D1m_k1,D1d_k1 --seed 101 --minutes 25 --out runs/B1-sym/p1",
+  "node src/sym_search.js --cells D1m_k3,D1d_k3,D1d_k5,C4_c4 --seed 102 --minutes 25 --out runs/B1-sym/p2",
+  "node src/sym_search.js --cells D2m_00,D2m_11,D2d_00,D2d_11,D2d_20,D2d_22,D4_002,D4_021,D4_111 --seed 103 --minutes 25 --out runs/B1-sym/p3",
+  "python tools/make_campaign.py B1-sym"
  ]
 }
