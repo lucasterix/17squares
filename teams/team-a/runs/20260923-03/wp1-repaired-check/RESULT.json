@@ -1,0 +1,94 @@
+{
+ "summary": "wp1-repaired-check: WP-1 against Team B's pinned repaired producer 65d74da.\n\nThe harness refused the REPORT.md write, so REPORT.txt is the authoritative report; REPORT.md holds only interim checkpoints 1-2.\n\nHEADER\n- Claim: WP147 (s_17 >= 147/32). Queue A-20260923-005, deliverable 3; BRIEF items 1-5. Own candidate: TEAM-A-R02-WP1RES.\n- Producer: Team B 65d74da. v1 provenance is at 58f2fd1 and d1b700c. Auditor: Team A, non-author.\n- Scope: WP-1 only (the program and the article). The 147/32 certificate itself rests on Team A's own kernel replay from run 02, which is still being audited.\n- Premises:\n  - A1: CPython runs the pinned file as written, and the pool returns each future's value or raises.\n  - A2: the file is unchanged during a run.\n  - No mathematical dependency. RP3/RP4, MP6/MP7, CM9, R01-STRUCT, RP4O1 and the fifteen-core closure are not used.\n- Disclosure: v2 was run only as the object under attack, on a sha-checked copy. All harnesses are my own. Team B's guard review, read only after my own analysis, also reports W1 (its N7), W2 (its N4) and the stale log (its N2). It does not report L1.\n\nVERDICT: WP-1 RESOLVED against 65d74da.\n\nITEM 1: pins (SOUND)\n- pin_check.py: 87 checks, 0 failures.\n- All 18 manifest entries match their 65d74da blobs in sha256 and bytes, and are LF-only.\n- Every committed_at blob and the 3 master entries (at 04b96a7 and 00050cf) also match.\n- v2 = 67d20201...f068; certificate = b91dc884...588f.\n\nITEM 2: guards (SOUND)\n- The nine Team A cases and f1's tenth variant are all rejected with invalid-option, exit 2.\n- Own fuzzing, 108 rows, 0 nonconforming:\n  - Options: numeric forms, Unicode digits, abbreviations, repeats, procs, nsq, minw, node-budget and hook values. All rejected.\n  - Certificates: grammar, sign and range violations, exact-check violations, and false certificates under many option combinations. All rejected.\n  - Positive controls accept.\n  - `-h` exits 0 without a VERIFIED line, so the exit code alone is not an acceptance signal.\n- Line-by-line proof: VERIFIED plus exit 0 implies all of the following.\n  - The strict grammar and all exact checks passed.\n  - grid and tgrid are at least 1, and the N >= 1 top boxes tile the domain.\n  - Every id 0..N-1 returned exactly once, with its own box and status 'complete' (stack emptied, no failure).\n  - Every break in solve_task follows fails.append. traverse stops early only on the way to a rejection.\n- decide() fuzz: 29 targeted mutations are all rejected. 20,000 random mutations: every one of the 6,330 accepted cases satisfies property P.\n- Hostile pools are rejected. SIGINT, SIGTERM and process-group SIGINT on the real certificate give \"interrupted\", exit 3.\n\nNEW L1 (liveness only; never an acceptance)\n- After a worker dies, v2 can hang forever.\n- Mechanism: CPython's broken-pool cleanup ends the surviving workers with Process.terminate(), which sends SIGTERM. v2's worker_init ignores SIGTERM, so shutdown(wait=True) never returns.\n- Frequency: 4 of 10 repetitions hung, with 0 accepts. A SIGKILL of a worker on the real certificate hung past 300 s.\n- Causal control: a one-line mutant that does not ignore SIGTERM hung 0 times in 10.\n- Repair: ignore only SIGINT and SIGBREAK in the workers, or kill() the pool processes on error.\n\nITEM 3: v1 -> v2 diff (SOUND)\n- rlow, process_box and init_globals are source- and AST-identical, and the constants are identical.\n- The solve_task loop gains only an inert budget guard, a split counter and a comment.\n- The box lists are identical, and the default minw integers are equal.\n- Every other change is a guard, accounting or transport change.\n\nITEM 4: positive run (reproducibility only, not independence)\n- With --procs 2 on Python 3.14.6: 2048 of 2048 tasks complete; nodes 749,512 (closed 374,871, empty 909, split 373,732); 0 failures; VERIFIED; exit 0; 445 s.\n- These counters are identical to Team B's record.\n\nITEM 5: article (REPAIRABLE, wording only)\n- Structure checked only (no TeX engine): 40 checks, 0 failures. My own recomputation confirms the certificate identity, including orbits of 227 x 8 and 8 x 4.\n- R1-R5 are present. R6 is handled differently but soundly. There are no method-ceiling claims.\n- W1: the article says acceptance needs \"total < 17W0\", but the code checks nsq*W0. Exact counterexample: \"2 6 1 1 / 3 3 17\" with --nsq 18 prints VERIFIED about s_18, which is true.\n- W2: the article says \"no interrupt occurred\". An interrupt hook firing after all 2048 tasks still gives VERIFIED; this is sound.\n- The v2 hash and the interpreter version are given only by reference.\n\nNEGATIVE CONTROL\n147/32 < U < V. E1 is not excluded, and the false certificate at L' = 5 is rejected.\n\nGAP\nWP147 still needs Team A's independent kernel replay, its audit, and master review. W1, W2 and L1 are non-blocking fixes. G, OPT and the Lean objective remain open.\n\nREPLAY (worktree root)\n- pin_check.py: 87 checks, 0 failures.\n- diff_v1_v2.py: 18 checks, 0 failures.\n- tex_check.py: 40 checks, 0 failures.\n- v2_cli_attack.py: 108 rows, 0 nonconforming.\n- v2_decide_fuzz.py: 0 violations.\n- v2_signal_test.py: 0 violations.\n- die_repeat.py 10: 0 accepts.\n- stale_log_test.py: stale VERIFIED log survives an option error (information).\n- Item 4 command (in REPORT.txt).",
+ "verdicts": [
+  {
+   "item": "1 Manifest pins at 65d74da",
+   "verdict": "SOUND",
+   "detail": "pin_check.py (own, git blobs): 87 checks, 0 failures. 18 file entries match their blobs (sha256, bytes, LF-only). The committed_at blobs and the 3 master entries (04b96a7, 00050cf) match. v2 67d20201...f068, certificate b91dc884...588f. The 76 unpinned files are unused by the proof.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/pin_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/pin_check_out.txt"
+   ],
+   "repair_or_gap": "None"
+  },
+  {
+   "item": "2 Guards: nine false-acceptance cases, own fuzzing, acceptance-path proof",
+   "verdict": "SOUND",
+   "detail": "All 9 Team A cases plus the tenth are rejected with invalid-option, exit 2. Own fuzzing: 108 CLI rows with 0 nonconforming; 29 targeted and 20,000 random decide() mutations with 0 violations; 5 hostile pools and real SIGINT/SIGTERM/process-group SIGINT all rejected. A line-by-line proof (REPORT.txt 2c) shows that VERIFIED plus exit 0 implies all N >= 1 tasks returned exactly once and complete (stack emptied, no failure). New liveness defect L1: after a worker death the run hangs in 4 of 10 repetitions, with 0 accepts. Mechanism: the workers ignore SIGTERM, which CPython's broken-pool cleanup uses. Causal control: the mutant hangs 0 times in 10. Information: -h exits 0 with no VERIFIED line; a stale VERIFIED log survives an option error.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_cli_attack_out.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_decide_fuzz_out.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_signal_test_out.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/die_repeat_out.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/die_repeat_mutant_out.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/stale_log_test_out.txt"
+   ],
+   "repair_or_gap": "L1 (non-blocking): have the workers ignore only SIGINT and SIGBREAK, or kill() the pool processes on error before shutdown. Acceptance must be read as stdout VERIFIED plus exit 0, never from a log."
+  },
+  {
+   "item": "3 v1 -> v2 diff",
+   "verdict": "SOUND",
+   "detail": "diff_v1_v2.py: 18 checks, 0 failures. rlow, process_box and init_globals are source- and AST-identical, and the constants are identical. The solve_task loop adds only an inert budget guard (default None), a split counter and a comment. The top-level box lists are identical, and the default minw integers are equal. Every other change is a guard, accounting or transport change. The geometric decision path is unchanged.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/diff_v1_v2.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/diff_v1_v2_out.txt"
+   ],
+   "repair_or_gap": "None"
+  },
+  {
+   "item": "4 Positive default run (--procs 2)",
+   "verdict": "SOUND",
+   "detail": "Reproducibility check of the producer, not independence. 2048 of 2048 tasks complete, 0 missing; nodes 749,512 (closed 374,871, empty 909, split 373,732); 0 failures; both identities hold; VERIFIED; exit 0; 445.1 s on Python 3.14.6. Identical to Team B's record.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/positive_run/v2_default_procs2.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/positive_run/v2_default_procs2.json"
+   ],
+   "repair_or_gap": "Independence rests on Team A's own kernel replay (run 02), not on this run."
+  },
+  {
+   "item": "5 WP147_PROOF.tex vs repairs R1-R6",
+   "verdict": "REPAIRABLE",
+   "detail": "Structural check only (no TeX engine): 40 checks, 0 failures. R1-R5 are present; R6 is handled differently but soundly (L >= 3/2 is the hypothesis of lem:req). The article states 147/32, the certificate identity (confirmed by my own recomputation, including orbits of 227x8 and 8x4) and the repaired acceptance rule, with no method-ceiling claims. Two wording errors, each with an exact counterexample. W1: the article says 'total < 17W0' but the code checks nsq*W0; '2 6 1 1 / 3 3 17' with --nsq 18 prints VERIFIED about s_18, which is true. W2: 'no interrupt occurred'; an interrupt hook after all 2048 tasks still gives VERIFIED, which is sound. The article's control 'a worker that dies -> worker-failure' is unreliable on macOS/CPython 3.14 (L1). The v2 hash and the interpreter version are given only by reference.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/tex_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/tex_check_out.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_cli_attack_out.txt"
+   ],
+   "repair_or_gap": "Reword W1 to '< nsq*W_0'. Reword W2 to 'no interrupt observed while tasks were pending'. Qualify or fix the worker-death control (L1). Optionally state the v2 sha256 and the orbit structure in the article itself."
+  }
+ ],
+ "overall": "WP-1 is RESOLVED against Team B commit 65d74da.\n- Pins verified: 87 of 87.\n- All nine Team A false-acceptance cases and the tenth variant are rejected with a nonzero exit.\n- Extensive own fuzzing (CLI, decide(), hostile pools, real signals) produced no acceptance.\n- A line-by-line proof shows that VERIFIED plus exit 0 implies completion of every top-level task.\n- The geometric kernel is identical to v1.\n- The positive run reproduces 2048/2048, 749,512 nodes, 0 failures, VERIFIED.\n\nRemaining issues are non-blocking:\n- W1 and W2: wording repairs in WP147_PROOF.tex, each with an exact counterexample.\n- L1: a new liveness defect. The run can hang after a worker dies because the workers ignore SIGTERM. The mechanism is confirmed by a causal mutant, and the hang never produces an acceptance.\n\nWP147 still needs Team A's independent kernel replay and its audit, and master review. G, OPT and Lean remain open, and E1 is not excluded.",
+ "files_written": [
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/REPORT.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/REPORT.md",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/claim.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/pin_check.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/pin_check_out.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/diff_v1_v2.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/diff_v1_v2_out.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/tex_check.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/tex_check_out.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_cli_attack.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_cli_attack_out.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_cli_attack_out.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_decide_fuzz.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/fuzz_helpers.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_decide_fuzz_out.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_signal_test.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/v2_signal_test_out.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/die_repeat.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/die_repeat_out.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/die_repeat_mutant_out.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/mutant_no_sigterm_ignore/wp_verify_v2.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/stale_log_test.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/stale_log_test_out.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/positive_run/v2_default_procs2.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/positive_run/v2_default_procs2.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/object_under_attack/wp_verify_v2.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/controls/",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/pinned/",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/wp1-repaired-check/out_logs/"
+ ],
+ "adversary_should_attack": "Points to attack:\n- Step 5 of the acceptance proof: that status 'complete' implies the stack emptied with no failure, including every break path in solve_task.\n- Premise A1: the ProcessPoolExecutor transport, and whether a result could be misattributed to a task id.\n- Liveness L1 on other platforms and Python versions, and whether any hang or timeout path could ever reach line 602.\n- Whether wp_recheck_v2.py (not load-bearing, and only partly probed here) matters for any claim.\n- W1 and W2 rewording in the article.\n- Whether the independent kernel replay covers tau in [0, sqrt2-1] over all 2048 tasks. WP147 remains pending on that replay.",
+ "excluded_domains_if_sound": "None by itself. This audit removes the program-level WP-1 objection only. If WP147 is later accepted (after the independent kernel replay, its audit and master review), it excludes all admissible packings with L < 147/32 = 4.59375. That bound is below U, so E1 is not excluded."
+}

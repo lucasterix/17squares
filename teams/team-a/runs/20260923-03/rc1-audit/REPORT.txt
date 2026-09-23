@@ -1,0 +1,235 @@
+# rc1-audit: non-author analytic audit of master RC1 and the reference U (queue A-20260923-006, items 1-3 of BRIEF.md)
+
+(The harness refused a REPORT.md write, so this REPORT.txt is the authoritative report.)
+
+- Claim ID / approach family: RC1 (master RATIONAL_CERTIFICATE_LEMMA.tex) and the reference-U
+  identity (reference_U.json). This is an audit, not a new claim. One auxiliary candidate is
+  registered: TEAM-A-R02-RC1REPAIR (claim.json).
+- Producer and immutable base commit: master 00050cf ("Add outcome-open construction campaign
+  and exact packing admission prototype"), research/master/open-search-20260923/.
+- Auditor: Team A run 20260923-03, worker rc1-audit. I did not author RC1, reference_U.json,
+  the prototype, or E1.
+- Status: COMPLETE.
+  RC1: SOUND (every step re-derived, no load-bearing objection).
+  Reference U: SOUND (same polynomial, same root, bracket isolates exactly one simple root).
+  I also give a quantitative strengthening (RC1-Q) and an exact slack-repair lemma (RC1-A),
+  both PROVED and exercised on E1 as a control.
+- Labels: PROVED (analytic items), COMPUTED_RIGOROUS (exact Fraction/int computations with a
+  written proof that they imply the statements).
+
+## Inputs and sha256 (all at 00050cf; each equals its MANIFEST.json entry)
+
+| file (research/master/open-search-20260923/) | sha256 |
+|---|---|
+| RATIONAL_CERTIFICATE_LEMMA.tex | fe6aff387583397a2af5260d2dff2e814397b8e494ba40e77f5b563378df9d5f |
+| AUDIT_BRIEF_A.md | b708f14785a331c56d77142996df73db32ae29778bfe67fe2b99bad36d0bb7d8 |
+| PLAN.md | a94201803b648266169283df530821a4d9ba8764c5c6b336c25aaa6cb357f7df |
+| CANDIDATE_FORMAT.md | d734ea97e88bf831a71f718e6bded75a596bc5cd71e86ef8a6451a0ce6c34b5d |
+| reference_U.json | 5442c89227944035f707f2ef763840ab898d64401289fade4b9397d4d817fa47 |
+| MANIFEST.json (itself) | 07df0c5050ba898db93004733e350bf62cb669db4329b83235282a8c7e90f3b7 |
+
+Archive (the worktree files are byte-identical to the blobs at 00050cf, checked by the script):
+root_exact2.py 46f7e8c6...ed74f0c37; root_exact3.py e09308b6...3d688e6a (equals
+reference_U.json "source_sha256"); SOLUTION.tex abaf43c9...e25e17916;
+certificates/exact_certificate.txt aed253f9...49d13941; exact_certificate.txt f9944ade...31f9f5e6.
+
+I read the producer's verify_rational_packing.py (lines 1-104, the comparator) to compare its
+algorithm with mine. I did not run it or import it. All my evidence comes from my own code.
+
+## Item 1: RC1 re-derived from PROBLEM.tex
+
+Statement audited, with quantifiers: for every real U>0, every integer n>=1 and every real L<U,
+if an admissible packing of n unit squares in [0,L]^2 exists (PROBLEM.tex conventions: closed
+squares a_i+R_{theta_i}Q inside [0,L]^2, disjoint interiors, boundary contact allowed), then for
+every rational L' in (L,U) there are a_i' in Q^2 and c_i,s_i in Q with c_i^2+s_i^2=1 such that
+the closed squares a_i'+R_i'Q are pairwise disjoint and contained in the open square (0,L')^2.
+det R_i' = c^2+s^2 = 1, so R_i' = R_{theta'} with theta' = atan2(s,c). The certificate is
+therefore admissible in exactly the PROBLEM.tex sense. The full proof is in RC1_AUDIT.tex; the
+step verdicts are:
+
+- S1, choice of a rational L' in (L,U): Q is dense in R. SOUND.
+- S2, dilation x -> lambda x with lambda = L'/L > 1: this is a homeomorphism, so containment
+  and disjoint interiors are preserved. SOUND.
+- S3, the concentric unit squares S_i = lambda a_i + R_i Q are compact subsets of int(D_i),
+  D_i = lambda a_i + R_i(lambda Q), because Q is inside int(lambda Q). SOUND.
+- S4, a positive eta: pair distances are between disjoint compact sets. The wall distance is
+  between the compact S_i and the closed set R^2 \ (0,L')^2, which is disjoint from S_i, so it is
+  also positive. RC1's word "compactness" is enough because one of the two sets is compact.
+  SOUND. My explicit version: any eta in (0,(lambda-1)/2) works (RC1-Q (b),(c)).
+- S5, rational points on the unit circle, including signs and the quarter turn:
+  phi(t) = ((1-t^2)/(1+t^2), 2t/(1+t^2)) is a bijection from R onto S^1 \ {(-1,0)}. Its inverse
+  psi(c,s) = s/(1+c) is continuous: using s^2 = (1-c)(1+c), phi(psi(c,s)) = (c,s). phi maps
+  rationals to rational points, and |phi'| = 2/(1+t^2) <= 2.
+  - Every quadrant is reached: t in (0,1) gives (+,+), t>1 gives (-,+), t<-1 gives (-,-),
+    t in (-1,0) gives (+,-). The axis points come from t = 0, +1, -1, and (-1,0) is itself
+    rational. No sign of c or s is assumed.
+  - Quarter turn: R_{pi/2}Q = Q, so each angle only matters modulo pi/2. One may, but need not,
+    use the representative in [0,pi/2). Then t = tan(theta/2) is in [0,1) and the omitted point
+    is never needed.
+  SOUND.
+- S6, uniform displacement bound: the displacement is at most |a'-lambda a| + ||R'-R|| |q|.
+  ||R'-R|| is exactly |(dc,ds)| because R'-R is a scaled rotation, and |q| <= sqrt2/2. SOUND.
+- S7, conclusion: containment holds because eta/3 < eta. Pairs stay at distance
+  >= eta - 2eta/3 > 0. |(c,s)| = 1 gives congruent unit squares. SOUND.
+- A strict L < U survives the approximation: L' is fixed before anything is approximated and is
+  never perturbed afterwards. Only the squares move, and they move inside the slack. The only
+  comparison left is rational L' against the algebraic U, which must be done exactly (item 3).
+  SOUND.
+- Minor wording notes, not load-bearing:
+  - N1: the lemma's preamble defines a packing "in [0,L]^2" without stating containment
+    Q_i ⊆ [0,L]^2 explicitly. Suggest stating it as PROBLEM.tex does.
+  - N2: the theorem says "a rational L'", but the proof gives every rational L' in (L,U).
+    Suggest stating this stronger form, which is the one the Corollary below uses.
+
+What RC1 does NOT assert:
+- (i) No rational optimum. E1 at U is irrational (item 3, C6). At L = s_17 there is no slack,
+  since lambda-1 = (L'-L)/L.
+- (ii) It does not say that any improvement exists.
+- (iii) It gives no finite or complete search. The denominators the proof supplies are
+  O(1/(lambda-1)) for centres and O(1/(lambda-1)^2) for circle points, and no a priori bound
+  exists because L is unknown. Enumerating rational certificates halts iff s_17 < U, so the
+  property is certifiable when true, but a failed search gives no lower bound.
+- (iv) It says nothing about numerical candidates that are not actual packings; RC1-A below
+  covers exact rational data.
+- (v) Contacts and combinatorics are not preserved; the certificate has no contacts.
+- (vi) It does not cover the soundness of the admission checker (admission-audit worker) or the
+  identity of U (item 3).
+RC1's closing paragraph already states (ii) and (iii) and the fact that failure gives no lower
+bound; (i), (iv), (v) and (vi) are my additions.
+
+Corollary (PROVED; uses only the elementary soundness direction: vertex containment plus one
+weakly separating edge normal per pair implies admissibility):
+- s_17 < U iff an exactly verified rational certificate exists with rational side L' < U.
+- s_17 = inf{rational L' : a strict rational certificate exists at L'}.
+
+## Item 2: boundary contact, and where the strict slack comes from
+
+The original packing may touch walls and other squares. Only the dilate-and-keep-unit-squares
+step (S2-S3) creates slack. RC1-Q (RC1_AUDIT.tex, Lemma 1) makes it explicit. With
+r = (lambda-1)/2:
+- S_i + B(0,r) ⊆ int D_i;
+- dist(S_i,S_j) >= lambda-1 (midpoint argument);
+- dist(S_i, wall) >= (lambda-1)/2;
+- every rounding with delta_i = |a_i'-lambda a_i| + (sqrt2/2)|d(c,s)| < (lambda-1)/2 gives a
+  strict certificate.
+
+Along a fixed unit normal n, the directed gap transforms as
+  g' = lambda g + (lambda-1)(h_i(n)+h_j(n)), where h_i(n) = (|n.u_i|+|n.v_i|)/2 >= 1/2.
+So every contact (g = 0) opens to at least lambda-1. The minimum lambda-1 is reached exactly when
+n is an edge normal of both squares (parallel squares in edge contact). Vertex-on-edge contacts
+open to (lambda-1)(1+|cos phi|+|sin phi|)/2. Walls open to (lambda-1)/2, with equality for flush
+edges.
+
+Exact control on E1 (rc1_construct_control.py; E1 has 22 contact pairs and 29 wall zeros):
+
+| run | L' | result | min wall | min pair gap |
+|---|---|---|---|---|
+| A | V | strict certificate | 7.4758e-6 = (lambda-1)/2 | 1.4952e-5 = lambda-1, pair (3,13) (parallel edge contact) |
+| B | ceil(U*10^20)/10^20 | strict certificate | 6.2974e-22 | 1.2595e-21 = lambda-1 |
+| M1 (no dilation, lambda = 1) | as B | FAILS | exactly 0 | -8.79e-35, pair (0,14) |
+| M2 (L' = 4.67553009360455 < U) | 4.67553009360455 | FAILS | -1.43e-16 | -2.45e-16, pair (3,15) |
+
+- In runs A and B the predicted floors are attained, so the bounds are tight. Both sides are > U,
+  certified by the comparator, so these are controls only.
+- M1 shows that rounding alone, without dilation, turns contacts into overlaps: the slack really
+  is created by dilation.
+- M2 is not a proof that no packing exists at that side. It only shows that this configuration
+  is not a packing.
+- Run A reproduces the structure of Team B's rational V-packing: the same tightest pair (3,13),
+  with gap about lambda-1.
+
+RC1-A, exact penetration repair (Lemma 2, PROVED):
+- Hypothesis: exact rational data with c^2+s^2 = 1, every vertex coordinate in [-eps, L+eps],
+  and every pair with an edge normal whose directed gap is >= -eps, where 0 <= eps < 1/2.
+- Conclusion: scaling the centres by any mu > 1/(1-2eps) gives a strict admissible packing in
+  [0, mu L]^2.
+- Use: this is the exact form of PLAN.md's "add only enough container slack", for B's rational
+  reconstructions. The repaired side is about L(1+2eps).
+- Exercised on M1 and M2: both repairs are strict packings with sides > U (M1: +5.9e-21,
+  M2: +1.34e-15). This is consistent: an E1-derived configuration repaired from below lands
+  above U.
+
+## Item 3: reference U versus the archived definition (ref_U_sturm.py, own Fraction code)
+
+Result: SOUND. Checks C1 to C7 all pass:
+- C1: the P_L coefficient lists are identical in:
+  - reference_U.json,
+  - root_exact3.py PL_c,
+  - SOLUTION.tex eq:PL (parsed),
+  - Team A's run-01 e1_exact_verify.py PLd.
+  The P_t lists in root_exact2.py, root_exact3.py and SOLUTION.tex eq:Pt are identical (monic,
+  degree 18). The side formula is L = -(t+1)(t+5)/(t^2-2t-1) in both root_exact2.py and
+  SOLUTION.tex. The bracket (9351/2000, 11689/2500) equals root_exact3's [46755/10000,
+  46756/10000], and its upper end is V.
+- C2: P_t has exactly one root t0 in (3/8,1/2) (own Sturm chain), and P_t(3/8) < 0 < P_t(1/2).
+- C3: sum_k p_k N^k D^(18-k) == 0 mod P_t, with N = (t+1)(t+5) and D = 1+2t-t^2 > 0 on
+  [3/8,1/2]. Hence P_L(L(t0)) = 0. This is my own method: numerator and denominator powers,
+  with no field inverse.
+- C4: N and D are positive and increasing on the interval, which gives a monotone rational
+  enclosure of L(t0) of width < 4.4e-60, strictly inside the bracket.
+- C5: P_L has exactly one root in the open bracket (Sturm 10-9), with signs P_L(lo) < 0 <
+  P_L(hi). The chain ends in a nonzero constant, so P_L is squarefree and the root is simple.
+  P_L has 4 real roots, near -2.07, 4.6755, 4.872 and 5.668.
+- C6: rational-root test over the divisors of 4775: no rational number in the bracket is a root.
+  So "equal" can never happen for a rational side.
+- Conclusion: the unique root of P_L in the bracket is L(t0), the side of E1, i.e. U =
+  4.675530093604550951634111270483146648767143855... (45 certified decimals, truncated).
+  Dependency: E1's geometry (inherited-exact; audited SOUND by Team A run 20260923-01
+  e1-exact-at-U).
+- C7, comparator. Lemma (PROVED): for rational r, r < U iff r <= 9351/2000, or
+  (9351/2000 < r < 11689/2500 and P_L(r) < 0). Proof: intermediate value theorem plus the
+  unique simple root.
+  - My sign-based comparator and my own Sturm-count comparator agree on 16 test rationals,
+    covering below, inside and above the bracket, both endpoints, 2^-200 bounds around U, and
+    decimal strings.
+  - Zero handling: at the rational root z ≈ 0.3848 of the degree-1 chain element, one chain
+    entry vanishes. Its neighbours have opposite signs, and the Sturm count equals the count
+    from independent root isolation.
+  - The producer's algorithm (Sturm count on (lo, r], with zeros dropped, P(r) = 0 -> "equal"),
+    as read (not run), is correct by the same argument.
+- Decimals are not certificates:
+  - PROBLEM.tex's 4.67553009360455 < U;
+  - SOLUTION.tex's 60-digit string < U;
+  - candidate_data.json's 59-digit L > U.
+  Decimal forms of U fall on both sides, so only exact comparison is valid.
+- Provenance note, not load-bearing: the two archived exact_certificate.txt copies differ only
+  in line 2, the reported refined t0 interval ("[479/1024, 15/32] after 7 bisections" versus
+  "[239/512, 15/32]"). Neither contains P_L. The P_L link lives in root_exact3.py and
+  SOLUTION.tex.
+
+## Reproduction (from the worktree root; stdlib only; deterministic, each run < 1 s)
+
+    /opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/rc1-audit/ref_U_sturm.py
+      -> 46 PASS lines, 0 FAIL, "RESULT: ALL CHECKS PASS", exit 0 (ref_U_output.txt, ref_U_summary.json)
+    /opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/rc1-audit/rc1_construct_control.py
+      -> runs A, B OK (strict, > U); M1, M2 fail as expected; both RC1-A repairs strict and > U;
+         "RESULT: ALL AS EXPECTED", exit 0 (rc1_control_output.txt, rc1_control_summary.json,
+         certificates rc1_control_A.json, rc1_control_B.json)
+
+- float() appears only in printed or JSON display fields.
+- ref_U_sturm.py reads reference_U.json via git show 00050cf.
+- The E1 input is candidate_data.json. The exact check alone certifies runs A and B, so the
+  accuracy of the decimals is not load-bearing.
+- LaTeX: RC1 and RC1_AUDIT.tex were checked structurally only (environments, braces, $ parity,
+  refs). No TeX engine is available.
+
+## Adversarial checks and negative controls
+
+- Negative control: E1 (at U) and its RC1 images (at V, and just above U) are actual packings.
+  No exclusion is claimed here.
+- Mutations: M1 (slack step removed) and M2 (side below U) are rejected by the exact check.
+- Differential testing: two comparator algorithms of my own, plus analytic agreement with the
+  producer's algorithm.
+- Objections raised: none load-bearing. N1, N2 and the certificate-copy note are cosmetic.
+  Nothing is unresolved.
+
+## Coverage gained and exact remaining gap
+
+- No exclusion and no improvement. RC1 is sound as the completeness direction of the admission
+  format: s_17 < U iff a rational certificate exists.
+- RC1-Q and RC1-A make it constructive, with an explicit rounding budget (L'-L)/(2L) and an exact
+  slack repair.
+- Remaining:
+  - the admission prototype's code audit (admission-audit worker);
+  - master acceptance of RC1 and of TEAM-A-R02-RC1REPAIR;
+  - G, i.e. whether s_17 = U, remains open in both directions, as does the Lean objective.

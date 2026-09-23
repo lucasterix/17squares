@@ -1,0 +1,38 @@
+--- a/research/master/open-search-20260923/verify_rational_packing.py
++++ b/research/master/open-search-20260923/verify_rational_packing.py
+@@ -18,9 +18,23 @@
+ def rational(value):
+     if type(value) is int:
+         return F(value)
+-    if not isinstance(value, str) or not re.fullmatch(r'-?\d+(?:/[1-9]\d*)?', value):
++    if not isinstance(value, str) or not re.fullmatch(r'-?\d+(?:/[1-9]\d*)?', value, re.ASCII):
+         raise ValueError('Use integer or numerator/positive-denominator strings; floats are rejected.')
+     return F(value)
++
++
++def unique_pairs(pairs):
++    names = [name for name, _ in pairs]
++    if len(set(names)) != len(names):
++        raise ValueError('Repeated member names in one JSON object are rejected.')
++    return dict(pairs)
++
++
++def undocumented_members(data):
++    known = {'x', 'y', 'cos', 'sin'}
++    rows = {str(i): sorted(set(row) - known) for i, row in enumerate(data['squares'])}
++    return {'top_level': sorted(set(data) - {'L', 'squares'}),
++            'squares': {i: extra for i, extra in rows.items() if extra}}
+ 
+ 
+ def trim(p):
+@@ -165,7 +179,9 @@
+     args = parser.parse_args()
+     try:
+         raw = args.candidate.read_bytes()
+-        out = verify(json.loads(raw))
++        data = json.loads(raw, object_pairs_hook=unique_pairs)
++        out = verify(data)
++        out['undocumented_members'] = undocumented_members(data)
+         out['input_sha256'] = hashlib.sha256(raw).hexdigest()
+     except (ValueError, KeyError, TypeError, OSError, ZeroDivisionError) as exc:
+         print(json.dumps({'geometry':'INPUT_REJECTED', 'error':str(exc)}, indent=2))

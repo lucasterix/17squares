@@ -1,0 +1,42 @@
+P1 valid complete list: True verified
+  drop one                             -> reject (incomplete-traversal)
+  drop all                             -> reject (incomplete-traversal)
+  duplicate one                        -> reject (accounting-mismatch)
+  replace by duplicate                 -> reject (accounting-mismatch)
+  extra id N                           -> reject (accounting-mismatch)
+  id -1                                -> reject (accounting-mismatch)
+  id str                               -> reject (accounting-mismatch)
+  id float                             -> reject (accounting-mismatch)
+  id None                              -> reject (accounting-mismatch)
+  wrong box                            -> reject (accounting-mismatch)
+  box missing                          -> reject (accounting-mismatch)
+  status 'failed'                      -> reject (failing-box)
+  status 'budget-exhausted'            -> reject (incomplete-traversal)
+  status 'stack-not-empty'             -> reject (incomplete-traversal)
+  status None                          -> reject (incomplete-traversal)
+  status 'COMPLETE'                    -> reject (incomplete-traversal)
+  status 'complete '                   -> reject (incomplete-traversal)
+  status missing                       -> reject (incomplete-traversal)
+  complete but nfails 1                -> reject (failing-box)
+  complete but nfails -1               -> reject (accounting-mismatch)
+  nodes off by one                     -> reject (accounting-mismatch)
+  leaves != split+1                    -> reject (accounting-mismatch)
+  left_on_stack 1                      -> reject (accounting-mismatch)
+  counts missing                       -> reject (exception KeyError)
+  non-dict result                      -> reject (accounting-mismatch)
+  None result                          -> reject (accounting-mismatch)
+  error with complete list             -> reject (interrupted)
+  worker-failure with complete list    -> reject (worker-failure)
+  N = 0, no results                    -> reject (accounting-mismatch)
+  info: id True in place of 1 -> ACCEPT (True == 1; same task index)
+  info: negative counters satisfying identities -> ACCEPT (identities are consistency checks only; solve_task never yields negative counts)
+Part 2: 20000 random mutations, 6330 accepted, all accepted satisfy P: True
+  traverse: exception in task 3                  -> reject (worker-failure); returned 7
+  traverse: task 3 returns id 2                  -> reject (accounting-mismatch); returned 8
+  traverse: task 3 returns None                  -> reject (accounting-mismatch); returned 8
+  traverse: task 3 returns status budget         -> reject (incomplete-traversal); returned 8
+  traverse: slow tasks + interrupt hook after 2  -> reject (interrupted); returned 2
+  traverse: real solve_task tiny_true (sanity)      -> ACCEPT (verified)
+  info: interrupt hook after ALL 8 tasks returned -> ACCEPT (verified); all tasks complete: True
+  traverse: worker dies in task 3 (subprocess) -> reject (worker-failure); returned 3
+DECIDE FUZZ: 29 targeted, 20000 random, 5 hostile pools; violations 0

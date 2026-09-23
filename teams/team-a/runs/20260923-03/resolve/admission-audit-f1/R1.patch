@@ -1,0 +1,31 @@
+--- producer_copy/verify_rational_packing.py	2026-09-23 12:58:55
++++ patched_r1/verify_rational_packing.py	2026-09-23 12:58:59
+@@ -167,12 +167,23 @@
+         raw = args.candidate.read_bytes()
+         out = verify(json.loads(raw))
+         out['input_sha256'] = hashlib.sha256(raw).hexdigest()
+-    except (ValueError, KeyError, TypeError, OSError, ZeroDivisionError) as exc:
+-        print(json.dumps({'geometry':'INPUT_REJECTED', 'error':str(exc)}, indent=2))
++        text = json.dumps(out, indent=2)
++        code = 0 if (out['geometry'] == 'PASS' and
++                     (not args.require_improvement or out['strict_improvement_over_reference'])) else 1
++    except Exception as exc:
++        # R1: RecursionError (deep JSON nesting, candidate or reference), MemoryError,
++        # JSONDecodeError, UnicodeDecodeError, ...: no verdict was reached, so exit 2.
++        try:
++            print(json.dumps({'geometry':'INPUT_REJECTED', 'error_type':type(exc).__name__,
++                              'error':str(exc)[:1000]}, indent=2))
++        except Exception:
++            pass
+         return 2
+-    print(json.dumps(out, indent=2))
+-    return 0 if (out['geometry'] == 'PASS' and
+-                 (not args.require_improvement or out['strict_improvement_over_reference'])) else 1
++    try:
++        print(text)
++    except Exception:
++        return 2
++    return code
+ 
+ 
+ if __name__ == '__main__':

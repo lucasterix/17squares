@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{lemma}{Lemma}
+\title{Exact admission of rational unit-square packings: the lemmas behind \texttt{admit\_indep.py}}
+\author{Team A, run 20260923-03, worker admission-audit (candidate; non-author audit pending)}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Setting.} $Q=[-\tfrac12,\tfrac12]^2$. A datum is
+$q=(x,y,c,s)\in\mathbb Q^4$ with $c^2+s^2=1$ exactly. Put $a=(x,y)$,
+$u=(c,s)$, $v=(-s,c)$ and $S_q=a+RQ$, where $R$ has columns $u,v$. Since
+$c^2+s^2=1$, $R$ is orthogonal with determinant $1$, so $R=R_\theta$ for
+$\theta=\operatorname{atan2}(s,c)$ and $S_q$ is exactly a square of the
+problem. Equivalently $S_q=\{a+\alpha u+\beta v:\ |\alpha|,|\beta|\le\tfrac12\}$
+and, because $u,v$ is an orthonormal basis,
+$\operatorname{int}S_q=\{z:\ |(z-a)\cdot u|<\tfrac12,\ |(z-a)\cdot v|<\tfrac12\}$.
+For $n\in\mathbb R^2\setminus\{0\}$ let $h_q(n)=\tfrac12(|u\cdot n|+|v\cdot n|)$.
+
+\begin{lemma}[projection]\label{proj}
+$\{z\cdot n: z\in S_q\}=[a\cdot n-h_q(n),\,a\cdot n+h_q(n)]$, and every
+$z\in\operatorname{int}S_q$ satisfies $|z\cdot n-a\cdot n|<h_q(n)$.
+\end{lemma}
+\begin{proof}
+$z\cdot n-a\cdot n=\alpha(u\cdot n)+\beta(v\cdot n)$ with
+$|\alpha|,|\beta|\le\frac12$; its maximum $h_q(n)$ is attained at the vertex
+with $\alpha=\frac12\operatorname{sgn}(u\cdot n)$, $\beta=\frac12\operatorname{sgn}(v\cdot n)$,
+and the set of values is an interval by convexity. For interior points
+$|\alpha|,|\beta|<\frac12$, and $u\cdot n$, $v\cdot n$ are not both zero, so
+the bound is strict.
+\end{proof}
+
+\begin{lemma}[containment]\label{wall}
+$S_q\subseteq[0,L]^2$ iff $w/2\le x\le L-w/2$ and $w/2\le y\le L-w/2$ with
+$w=|c|+|s|$, iff all four vertices $a\pm\frac12u\pm\frac12v$ lie in $[0,L]^2$.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{proj} with $n=e_1,e_2$: $h_q(e_1)=h_q(e_2)=w/2$. The box is
+convex and $S_q$ is the convex hull of its vertices. The extreme coordinates
+are attained at vertices, which gives the equality of the two tests (the
+program checks this equality exactly for every square).
+\end{proof}
+
+\begin{lemma}[pairs]\label{sat}
+For data $q_i,q_j$ let $N=\{u_i,v_i,u_j,v_j\}$ and
+$g(n)=|(a_j-a_i)\cdot n|-h_{q_i}(n)-h_{q_j}(n)$. Then
+$\operatorname{int}S_{q_i}\cap\operatorname{int}S_{q_j}=\varnothing$ iff
+$\max_{n\in N}g(n)\ge0$. Moreover $g(n)=\max(\min B-\max A,\ \min A-\max B)$,
+where $A,B$ are the projections of the vertex sets of $S_{q_i},S_{q_j}$ on $n$
+(both orders).
+\end{lemma}
+\begin{proof}
+The last identity is Lemma~\ref{proj}. ($\Leftarrow$) If $z$ were interior to
+both squares, Lemma~\ref{proj} would give
+$|(a_j-a_i)\cdot n|\le|z\cdot n-a_i\cdot n|+|z\cdot n-a_j\cdot n|<h_{q_i}(n)+h_{q_j}(n)$
+for every $n$, i.e.\ $g(n)<0$ on $N$.
+($\Rightarrow$) Suppose $g(n)<0$ for all $n\in N$. Let
+$K=S_{q_i}+(-S_{q_j})$, a convex polygon with nonempty interior and support
+function $h_K(n)=(a_i-a_j)\cdot n+h_{q_i}(n)+h_{q_j}(n)$ (both squares are
+centrally symmetric). The face of a Minkowski sum in direction $n$ is the sum
+of the faces of the summands, so it is an edge only if $n$ is an outward edge
+normal of $S_{q_i}$ or of $-S_{q_j}$; hence every outward edge normal of $K$
+lies in $N\cup(-N)$. A convex polygon is the intersection of the closed
+half-planes of its edges, so the points satisfying all the corresponding
+strict inequalities are interior points. For $n\in N$, $g(n)<0$ gives both
+$h_K(n)>0$ and $h_K(-n)>0$; hence $0\in\operatorname{int}K$. Choose
+$\varepsilon\in(0,1)$ so small that $w=-\frac{\varepsilon}{1-\varepsilon}(a_i-a_j)\in K$,
+write $w=p_0-q_0$ with $p_0\in S_{q_i}$, $q_0\in S_{q_j}$, and set
+$p=(1-\varepsilon)p_0+\varepsilon a_i\in\operatorname{int}S_{q_i}$,
+$q=(1-\varepsilon)q_0+\varepsilon a_j\in\operatorname{int}S_{q_j}$. Then
+$p-q=(1-\varepsilon)w+\varepsilon(a_i-a_j)=0$, so the interiors meet.
+\end{proof}
+
+\noindent\textbf{Consequences for the checker.} A PASS verdict uses only
+Lemma~\ref{wall} and the elementary direction ($\Leftarrow$) of
+Lemma~\ref{sat}, evaluated in exact rational arithmetic on all $17$ squares
+and all $136$ unordered pairs. A FAIL verdict is accompanied by an explicit
+certificate that is re-checked directly: a vertex of a square outside the box,
+or a rational point $z$ with $|(z-a_k)\cdot u_k|<\frac12$ and
+$|(z-a_k)\cdot v_k|<\frac12$ for both squares of the pair (the vertex average of
+the exact clipped intersection polygon). Direction ($\Rightarrow$) guarantees
+that such a point exists whenever no axis of $N$ separates; if it could not be
+produced the program stops with exit code~2, never with a verdict.
+
+\medskip\noindent\textbf{Comparison with $U$.} $p$ denotes the archived
+degree-18 integer polynomial; $U$ is its unique real root in
+$(9351/2000,11689/2500)$. With the canonical Sturm chain
+$p_0=p$, $p_1=p'$, $p_{k+1}=-\operatorname{rem}(p_{k-1},p_k)$, each term
+rescaled by a positive rational (signs unchanged), Sturm's theorem gives the
+number of distinct roots in $(a,b)$ as $V(a)-V(b)$ when $p(a)p(b)\ne0$, where
+$V$ counts sign changes after deleting zeros. Deleting zeros is valid: if
+$p(x)\ne0$ and $p_k(x)=0$ with $0<k<m$, then $p_{k-1}(x)=-p_{k+1}(x)\ne0$. The
+checker verifies $V(\mathrm{lo})-V(\mathrm{hi})=1$, $p(\mathrm{lo})p(\mathrm{hi})<0$
+and that the last chain element is constant (so $p$ is square-free and $U$ is
+simple). For rational $L$: $L\le\mathrm{lo}\Rightarrow L<U$;
+$L\ge\mathrm{hi}\Rightarrow L>U$; otherwise $p(L)=0$ iff $L=U$, and else
+$L>U$ iff $V(\mathrm{lo})-V(L)=1$ iff $\operatorname{sgn}p(L)\ne\operatorname{sgn}p(\mathrm{lo})$;
+the two tests must agree. No rational number lies at $U$: by the rational-root
+theorem a rational root has denominator dividing $4775$, and the six such
+denominators give no root in the bracket (checked exactly). Finally
+$\operatorname{Res}_t\big(P_t(t),(L+1)t^2+(6-2L)t+(5-L)\big)=-65536\,p(L)$ and
+$L(t)=(t+1)(t+5)/(1+2t-t^2)$ is increasing on $[3/8,1/2]$, so $U=L(t_0)$ for
+the archived root $t_0$ of $P_t$; that $L(t_0)$ is the side of the admissible
+construction E1 is the separately archived, inherited result.
+
+\end{document}

@@ -1,0 +1,37 @@
+{
+  "id": "TEAM-A-R02-WP1RES",
+  "family": "cross-team-audit (WP147 weighted unavoidable points; objection WP-1)",
+  "status": "candidate",
+  "statement": "Against Team B commit 65d74da, objection WP-1 is RESOLVED. Assume (A1) CPython executes the pinned wp_verify_v2.py (sha256 67d20201...f068) as written, with the process pool returning each future's value or raising, and (A2) the file is unchanged during a run. If that program prints a line starting VERIFIED and exits 0, then: (i) the certificate passed the strict grammar and all exact checks, with W0>=1 and nsq>=1; (ii) grid, tgrid >= 1 and N = grid^2*tgrid >= 1 top boxes tile [0,L'/2]^2 x [0,TM]; (iii) every top-level task 0..N-1 returned exactly once, with its own box and status 'complete', meaning its depth-first stack emptied with no failure. The geometric kernel (rlow, process_box, init_globals) is source- and AST-identical to v1 58f2fd1. All nine Team A false-acceptance cases and the tenth variant are rejected with a nonzero exit.",
+  "domain": "Program-level statement about wp_verify_v2.py and WP147_PROOF.tex at 65d74da. The mathematical scope is WP147's: admissible 17-square packings in [0,L]^2 with unrestricted rotations, boundary contact allowed and interiors disjoint; the weight argument uses closed squares; L' = 147/32.",
+  "dependencies": [
+    "premises A1, A2 (execution model)",
+    "article lemmas d4, req, clip, surely, nodup, cover (re-derived in run 02 wp147-analytic and resolve/wp147-analytic-f1/-f2)"
+  ],
+  "evidence": [
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/REPORT.txt",
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/pin_check_out.txt",
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/diff_v1_v2_out.txt",
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/v2_cli_attack_out.json",
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/v2_decide_fuzz_out.txt",
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/v2_signal_test_out.txt",
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/die_repeat_out.txt",
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/die_repeat_mutant_out.txt",
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/positive_run/v2_default_procs2.txt",
+    "teams/team-a/runs/20260923-03/wp1-repaired-check/tex_check_out.txt"
+  ],
+  "producer_commit": "65d74da",
+  "independent_audit": {"status": "pending", "commit": null, "report": null},
+  "replay": [
+    "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/wp1-repaired-check/pin_check.py",
+    "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/wp1-repaired-check/diff_v1_v2.py",
+    "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/wp1-repaired-check/tex_check.py",
+    "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/wp1-repaired-check/v2_cli_attack.py",
+    "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/wp1-repaired-check/v2_decide_fuzz.py",
+    "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/wp1-repaired-check/v2_signal_test.py",
+    "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/wp1-repaired-check/die_repeat.py 10",
+    "cd teams/team-a/runs/20260923-03/wp1-repaired-check && /opt/homebrew/bin/python3 object_under_attack/wp_verify_v2.py positive_run/WP_L1176_256.txt --procs 2 --log positive_run/v2_default_procs2.json"
+  ],
+  "coverage_gain": "None geometric. WP-1 no longer blocks WP147 at 65d74da. The reproducibility run of the producer matches Team B's counters exactly; it is not independence.",
+  "remaining_gap": "WP147 (s_17 >= 147/32) still needs Team A's independent kernel replay and its audit (run 02, running) plus master review. Non-blocking issues: two wording repairs in WP147_PROOF.tex (W1: 'total < 17W0' should read 'nsq*W0'; W2: 'no interrupt occurred' should read 'none observed while tasks were pending'), and one liveness defect (L1: after a worker death the run can hang forever, because the workers ignore SIGTERM, which the pool's broken-pool cleanup uses; it never produces an acceptance). G, OPT and Lean remain open; E1 is not excluded."
+}

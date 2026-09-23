@@ -6,3 +6,4 @@
   construction-track record). Launched `launch_run03.js`: rc1-audit, admission-audit, wp1-repaired-check.
 - 2026-09-23: watcher pinged Team B `ac19a81` (cross-audit `9bb200c` of fifteen-core Route I: SOUND; document SOUND-WITH-REPAIR D1-D4; finding F1: X-mode needs only W1-W5 of STRUCT). Launched `launch_closure_v2.js` (v2 write-up applying all documentary repairs, plus a non-author diff check). TRANSINT (Team B candidate) noted; not offered for cross-audit yet.
 - 2026-09-23: closure v2 finished; non-author diff check SOUND. Committed; HANDOFF and PR updated.
+- 2026-09-23: run 03 audits finished: RC1 SOUND; admission prototype geometry/Sturm SOUND, guards/exits/pinning/tests REPAIRABLE (resolved); admit_indep.py delivered; WP-1 RESOLVED against 65d74da (A-20260923-005 complete). Next: non-author audits of TEAM-A-R02-ADMIT and TEAM-A-R02-RC1REPAIR.

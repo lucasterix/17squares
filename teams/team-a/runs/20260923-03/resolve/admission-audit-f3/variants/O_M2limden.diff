@@ -1,0 +1,11 @@
+--- base/verify_rational_packing.py
++++ O_M2limden/verify_rational_packing.py
+@@ -120,6 +120,8 @@
+         q = tuple(rational(row[key]) for key in ('x', 'y', 'cos', 'sin'))
+         if q[2]*q[2] + q[3]*q[3] != 1:
+             raise ValueError('Each cos/sin pair must have squared norm exactly one.')
++        if q[2]*q[3] != 0:  # MUTANT M2: bounded denominators for rotated squares
++            q = tuple(t.limit_denominator(10**12) for t in q)
+         qs.append(q)
+     polygons = [vertices(q) for q in qs]
+     wall_min = None

@@ -1,0 +1,234 @@
+# admission-audit (A-20260923-006, items 1-4 of BRIEF.md): non-author audit of the exact admission prototype, plus an independent exact checker
+
+(The harness refused a REPORT.md write, so per the run rules this file is REPORT.txt.)
+
+- Claim ID / family: audit of master `verify_rational_packing.py`; new candidate
+  TEAM-A-R02-ADMIT (the independent checker `admit_indep.py`; see `claim.json`).
+  Family: exact admission of packings (construction track).
+- Producer and immutable base: master `00050cf`, `research/master/open-search-20260923/`
+  (identical bytes at `ba22bc4`: `git diff 00050cf ba22bc4 -- research/master/open-search-20260923/` is empty).
+  The auditor did not author the prototype, its lemma or its tests.
+- Status: audit COMPLETE for items 1-4; TEAM-A-R02-ADMIT is a candidate awaiting non-author audit.
+- Domain: exact rational inputs in the CANDIDATE_FORMAT; unit squares a+R_theta[-1/2,1/2]^2 with
+  unrestricted rotations; closed container [0,L]^2; disjoint interiors, boundary contact allowed;
+  no tolerance, no sampling. Nothing here bears on lower bounds, on G, or on algebraic (non-rational) candidates.
+- Dependencies: none for the geometry. The comparator is self-contained; reading U as E1's side uses
+  E1 (inherited-exact). No use of RP3/RP4, MP6/MP7, CM9, WP147, RC1 or any candidate claim.
+
+## Verdicts (prototype `verify_rational_packing.py`, sha256 f81c4eab...c4904a)
+
+| # | Item | Verdict |
+|---|---|---|
+| A1 | Vertices a+(eps*u+del*v)/2, u=(c,s), v=(-s,c); arbitrary signs; quarter turns | SOUND |
+| A2 | Containment: four vertices against the closed walls, min margin < 0 fails | SOUND |
+| A3 | Pairs: all 136 unordered pairs, the four edge normals of both squares, both orders, gap >= 0 allowed; no contact list | SOUND |
+| A4 | Sturm chain (canonical, positive normalization), zero signs deleted in variations | SOUND |
+| A5 | reference(): lo<hi, p(lo),p(hi) != 0, V(lo)-V(hi)=1; compare_reference below/inside/above bracket, 'equal' branch | SOUND |
+| A6 | reference_U.json against the archived root definition | SOUND (and strengthened: U = L(t0) proved exactly, R4-R5) |
+| A7 | Input guards | REPAIRABLE (duplicate keys, ignored unknown keys, Unicode digits/leading zeros) |
+| A8 | Return codes | REPAIRABLE (deep JSON nesting: uncaught RecursionError gives exit 1, not 2) |
+| A9 | Reference pinning | REPAIRABLE (sibling reference_U.json is not hash-checked or reported) |
+| A10 | test_verifier.py | REPAIRABLE (passes; assert-based, so empty under python -O; misses A7-A9 cases and rotated contacts) |
+
+No FAILED item. On the parsed values, no false geometric PASS and no false improvement was found:
+75 control files x 2 modes x 2 checkers, 0 unexpected exit codes.
+
+### Findings with exact counterexamples and repairs
+
+- A7a duplicate keys. `controls/I30_duplicate_L_key.json` is the 5x5 grid with `"L": "4", "L": "5"`.
+  Python keeps the last value, so the prototype certifies PASS at L=5 (exit 0; exit 1 with
+  --require-improvement). A first-wins parser or a human reader sees L=4 < U. The program's own
+  output says L=5, so the program never claims an improvement; the defect is that the certified
+  file is ambiguous. `I31` does the same with a duplicated square `x`. Repair:
+  `json.loads(..., object_pairs_hook=<reject duplicates>)`.
+- A7b ignored keys. `I33`: a square entry carrying `"theta": "0.5"`, which contradicts its cos/sin, is
+  accepted silently. Repair: reject unknown per-square keys, or list them in the output.
+- A7c digit set. The pattern `-?\d+(?:/[1-9]\d*)?` uses Unicode `\d`. `I34` (`"١/2"`, Arabic-Indic
+  one) is parsed as 1/2 and accepted; `I35` (`"01/2"`) is accepted. The values are correct, so this is
+  a strictness issue only. Repair: `[0-9]` or `re.ASCII`.
+- A8 exit code. `I32` (200000 bytes of `[`) makes `json.loads` raise `RecursionError`, which `main`
+  does not catch. Python prints a traceback and exits 1, which the documented codes read as a
+  "geometric violation". The trigger depth depends on the platform: up to 100000 levels give a
+  ValueError and exit 2. It is never exit 0. Repair: catch `RecursionError` (and any other exception
+  during parsing) and return 2.
+- A9 pinning. `demo_unpinned_reference/` holds the verbatim program next to a swapped
+  `reference_U.json` (x^2-26 on (5,26/5)). There, `verify_rational_packing.py
+  controls/P03_grid5_exact_contacts.json --require-improvement` exits 0 and prints
+  `"strict_improvement_over_reference": true`, and nothing in the output identifies the reference
+  that was used. The committed state is correct (R1 below). The risk comes from copying the program
+  into another directory, which Team B's rules already do. Repair: embed the coefficients or check the
+  sha256 5442c892...fa47, and print the reference hash (`admit_indep.py` prints `reference_sha256`).
+- A10: I ran the producer's tests on the copy, for information only: `PASS`, exit 0. The `reflected`
+  test (x -> L-x, cos -> -cos) is correct, because R_{pi-theta}Q = R_{-theta}Q.
+
+## Independent checker `admit_indep.py` (item 1, item 4)
+
+Usage: `/opt/homebrew/bin/python3 admit_indep.py CANDIDATE.json [--require-improvement] [--witnesses] [--allow-extra-keys] [--quiet]`
+
+Exit codes:
+- 0: feasible. With `--require-improvement`, also L < U exactly.
+- 1: a violation (each one comes with an exact witness), or feasible with L >= U under the flag.
+- 2: invalid input or an internal inconsistency. Exit 2 is never a verdict.
+
+It uses Fraction and integer arithmetic only, imports nothing from the producer, and contains no
+`assert`, so its decisions survive `python -O`.
+
+Guards (strict reading of the format):
+- Exactly 17 squares, and L > 0.
+- Values are JSON integers or ASCII `-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?`, with at most 4000 digits per part.
+- Rejected: JSON floats, exponents, NaN/Infinity, booleans, null, and decimal or other strings.
+- The denominator is positive by the pattern, and c^2+s^2 = 1 exactly.
+- Rejected: duplicate keys at any level, missing keys, and unknown per-square keys (metadata keys
+  i/id/label/name/note are tolerated). Extra top-level keys are listed in the output.
+- Non-UTF-8 input, malformed JSON and JSON nested too deeply all give exit 2.
+
+Geometry follows `ADMISSION_LEMMA.tex`, which I derived myself; I checked it structurally only,
+since no TeX engine is available.
+- Containment uses the support function h(e1)=h(e2)=(|c|+|s|)/2. The same margins are recomputed
+  from the four vertices and must agree exactly.
+- For each of the 136 pairs, the gap g(n) = |(a_j-a_i).n| - h_i(n) - h_j(n) is computed on
+  n in {u_i, v_i, u_j, v_j}. It is recomputed from vertex projections in both orders, and the two
+  results must agree exactly.
+- PASS needs only the elementary direction of the SAT lemma. If a point z lies in both interiors,
+  then |(a_j-a_i).n| < h_i+h_j for every n.
+- Completeness (the "=>" direction) uses the Minkowski difference K = S_i - S_j. Its edge normals
+  lie among the +-u, +-v of the two squares. If all four gaps are negative, then 0 is in int K.
+  The eps-argument (p0-q0 = -eps/(1-eps)(a_i-a_j), then p = (1-eps)p0+eps*a_i equals
+  q = (1-eps)q0+eps*a_j) then gives a common interior point.
+- Every overlap is reported with an exact rational point strictly inside both squares. The point is
+  the vertex average of the exact Sutherland-Hodgman intersection, and it is re-checked with
+  |(z-a).u| < 1/2 and |(z-a).v| < 1/2.
+- Every wall violation is reported with a vertex outside the box.
+- For every separated pair, the clipping must return no interior point. If the redundant
+  computations ever disagree, the checker exits 2.
+
+Comparator: its own integer Sturm chain (primitive, positively rescaled, 19 terms), exact signs from
+b^n p(a/b). Before any comparison it verifies:
+- isolation, V(lo)-V(hi) = 1;
+- p(lo)p(hi) < 0;
+- a constant last term, so p is square-free and U is simple.
+
+For L strictly inside the bracket it decides with two proven tests that must agree: the Sturm count
+V(lo)-V(L), and the sign of p(L) against the sign of p(lo). L <= lo gives 'less'; L >= hi gives
+'greater'; p(L) = 0 gives 'equal', which is not an improvement.
+
+## Reference number U (item 4; `check_reference.py`, 10/10 PASS)
+
+- R1: The coefficients are identical in three places: my embedded list, `reference_U.json`, and
+  `PL_c` in `archive/legacy_workspace/root_exact3.py`, which I parsed with ast and did not execute.
+  The bracket (9351/2000, 11689/2500) equals the archive's [46755/10000, 46756/10000]. The archive
+  sha256 e09308b6... matches `source_sha256`.
+- R2: My Sturm chain gives exactly one root in the bracket. The polynomial is square-free, with
+  signs -1/+1 at lo/hi. It has 4 distinct real roots in total (information only).
+- R3: No rational number equals U. By the rational-root theorem a rational root's denominator
+  divides 4775. For each of 1, 5, 25, 191, 955 and 4775, no numerator gives a root inside the
+  bracket. So `'equal'` can never occur for a rational L.
+- R4: Res_t(P_t(t), (L+1)t^2+(6-2L)t+(5-L)) = -65536 * PL(L), exactly. I computed it as the
+  determinant of multiplication by g in Q[t]/(P_t) at L = 0..18, followed by exact interpolation.
+- R5: t0 is the unique root of P_t in [3/8,1/2]. L(t) = (t+1)(t+5)/(1+2t-t^2) is increasing there
+  (the numerator of L' is 4(2t^2+3t-1) > 0). The enclosure of L(t0) has width < 1e-60 and lies
+  inside the bracket, so U = L(t0), the archived parametrization of E1's side.
+- R6: The archived 60-digit L and t0 agree with U and t0 to within 1e-58. The producer's test
+  decimals 4.67553009360455 and 4.67553009360456 compare as less and greater respectively.
+
+Comparison only, not evidence (`compare_producer_sturm.py` imports the producer copy): each producer
+Sturm term is a positive multiple of my corresponding term, 19 terms in both. On a battery of 457
+rationals (150 bisection points of U, the bracket ends, and 300 random rationals inside the bracket)
+the two comparators disagree 0 times. The producer's variations handle p'(1)=0 on x^3-3x correctly.
+
+## Controls and mutations (item 3; `make_controls.py`, `run_controls.py`, `controls_results.json`)
+
+75 deterministic files. Both checkers ran on each, with and without `--require-improvement`, giving
+300 runs and 0 unexpected exit codes. The expected codes are fixed in `controls/EXPECTED.json`.
+
+- Feasible above U: exit 0, and exit 1 under the flag.
+  - P01 is the master V-control, byte-identical to Team B's exact E1 at V at 532630f and at
+    49d4f23 (P02), sha 80517f41... as in CONTROL_PROVENANCE. Both checkers give L = V, 'greater'.
+    Min wall margin 187/25000000. Tightest pair (3,13): gap 187271975535131/12530477884825000000
+    (about 1.49e-5) on axis v_3.
+  - Grid 5x5 with exact contacts, and three quarter-turn relabellings.
+  - P05: rational angles (4/5, +-3/5), with exact vertex-edge, edge-edge and wall contacts.
+  - All 7 container symmetries of P01 and of P05, and a quarter-turn relabelling of P01.
+  - P10: pair (3,13) of P01 moved to exact first contact, t* = 187271975535131/12530665156800535131.
+  - P09: my own rationalization of Team A's E1 data (archive `candidate_data.json`), independent of
+    Team B's. It sets tan(theta/2) and the centres scaled by L/U_dec to 1e-16, at L = 46755301/10^7
+    (U + 6.4e-9). It is FEASIBLE exactly, with min wall margin 6839277/10^16 and tightest gap
+    about 1.37e-9 on pair (0,5). This is an exact rational packing strictly between U and V. It is
+    not an improvement.
+- Violations: exit 1 in both checkers. Each case is flagged with the expected pair or wall.
+  - 1e-30 overlaps: grid; V-control pair (3,13) at t* + 1e-30; rotated edge-edge; rotated vertex
+    into an edge.
+  - 1e-30 wall pushes: left, top, a rotated vertex through x=L, and a V-control square pushed by its
+    margin + 1e-30.
+  - A duplicated square, and all 17 centres equal.
+  - L below U with an infeasible packing:
+    - V-control squares with L = 9351/2000: 7 wall violations;
+    - P09 squares with L = 4.67553: 7 wall violations;
+    - E1 scaled into 4.67553: 37 violations.
+    In each of these both checkers also compare L with U as 'less'.
+- Invalid inputs: exit 2 in both checkers.
+  - 16 or 18 squares; JSON float in x or L; decimal string; boolean; null.
+  - Non-unit rotations 999/1000 and (3/5, 4/5 + 1e-30).
+  - Denominator 0 or negative; '+1'; ' 1'; missing sin or L; L = 0 or L < 0.
+  - Top level a list; squares a dict; a square given as a list; L an object; '1/2/3'; '5e-1'.
+  - Truncated JSON, empty file, invalid UTF-8, JSON 5e0, NaN, Infinity; a 5000-digit numerator.
+  - Team A's E1 archive verbatim (I37: decimal data; the first item rejected is a JSON float in a metadata field, and the 60-digit decimal strings would also be rejected), and read as exact decimals (I38:
+    cos^2+sin^2 != 1).
+- Documented policy differences, where the producer is lenient: I30, I31, I33, I34 and I35 give
+  producer exit 0 and my exit 2; I32 gives producer exit 1 and my exit 2.
+
+Self-tests (`selftest_admit.py`, 1620 checks, 0 failures) cover:
+- toy references: sqrt2; x^3-3x, with a zero of p' at the query point and at the bracket end; a
+  rational root giving 'equal';
+- rejected references: two roots, a root at an endpoint, not square-free, an empty bracket;
+- 120 exact bisections of U, with both tests agreeing at every step;
+- the improvement path, exercised only through `run()` with toy references (the CLI never exposes a
+  reference override);
+- a seeded stress test of 400 random rational pairs, each placed at exact contact, at -1e-30 and at
+  +1e-30: 1200 decisions, each confirmed by the clipping witness.
+
+## Reproduction
+
+Run from `teams/team-a/runs/20260923-03/admission-audit/` with `sh replay.sh` (about 45 s). The
+script runs `check_reference.py` (10 PASS), `selftest_admit.py` (0 failures), `make_controls.py`
+(75 files, deterministic; the corpus hash is stable across reruns), `run_controls.py` (0 unexpected
+exit codes) and `compare_producer_sturm.py` (0 disagreements). It ends with `REPLAY OK`.
+
+The sha256 of every file is in `SHA256SUMS.txt`. Key hashes:
+- `admit_indep.py` 004215ae53fb1ee41023ba2277fece9e8053306c8a23d7dc8243692ed49f3848
+- `check_reference.py` 3e2ab97a0693fce8c1d9be599aa4a8a4be9156d45ff6975c6c0a40b76b15a57a
+- `selftest_admit.py` 3bda65da5d50bfdfb4ce748d0503ea3158cb87b5c10880ef51b5eae184c9efcf
+- `make_controls.py` bdb172b27ae36ab2f73e139ba7eeddbf70a5b526e8b380d1270993397eb407dc
+- `run_controls.py` 3436d79e489eed434553d7bf4256948d558bf67abb4c6e0eb2f0cc3b377f6952
+- `ADMISSION_LEMMA.tex` b0ccc52d538c6b02b25059f1fb17ba8767b1c3ec97eac55bbc4f8a4867e9341d
+
+Producer inputs (`git show 00050cf:`; all 11 match `MANIFEST.json`):
+- `verify_rational_packing.py` f81c4eab...
+- `test_verifier.py` cbed0ec5...
+- `CANDIDATE_FORMAT.md` d734ea97...
+- `control_packing_at_V.json` 80517f41...
+- `CONTROL_PROVENANCE.json` 44683afe...
+- `reference_U.json` 5442c892...
+- `AUDIT_BRIEF_A.md` b708f147...
+- `MANIFEST.json` itself 07df0c50...
+
+Code-import disclosure:
+- `admit_indep.py` imports only the standard library.
+- `make_controls.py`, `check_reference.py` and `selftest_admit.py` import only `admit_indep`.
+- `compare_producer_sturm.py` imports the producer copy, for comparison only.
+- `run_controls.py` runs the producer copy as a subprocess, for comparison only.
+
+## Construction track (standing item 6)
+
+No Team B candidate had been exported at `origin/codex/team-b` `ac19a81`: only `CONSTRUCTION_RULES.md`
+exists. For each immutable B export, run `admit_indep.py FILE` for feasibility and then
+`--require-improvement` for strict L < U. A feasible packing above U is control evidence only.
+
+## Remaining gap
+
+- TEAM-A-R02-ADMIT needs a non-author audit.
+- The producer repairs A7-A10 are proposals for master.
+- Algebraic or contact-exact candidates need a separate certificate format; this checker rejects
+  them with exit 2 and does not call them impossible.
+- Nothing here excludes any configuration or changes the bounds 4.5625 <= s_17 <= U. G remains
+  unresolved, and E1 was never excluded (P01, P02 and P09 pass).

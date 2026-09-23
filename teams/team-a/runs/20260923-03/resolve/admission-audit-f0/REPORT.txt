@@ -1,0 +1,206 @@
+# Objection resolution: admission-audit finding A7 (input guards of the exact admission prototype)
+
+(The harness refused a REPORT.md write; per the run rules this file is REPORT.txt.)
+
+- Claim ID / family: TEAM-A-R02-A7GUARD (candidate, see claim.json); exact admission of packings.
+- Object: master 00050cf, research/master/open-search-20260923/verify_rational_packing.py
+  (sha256 f81c4eabb5a64bf99849250db3e05117586bf17b873157c4ab4af9edc6c4904a; identical at ba22bc4),
+  read with git show. Auditor's evidence read read-only: admission-audit/controls/I30..I35.
+- RESOLUTION: REPAIR. Severity: statement. No geometric or comparator step is affected.
+- Domain: byte strings F given to P (the prototype) or P' (P with the repair); format of
+  CANDIDATE_FORMAT.md; CPython 3.14.6 semantics of json, re, int, Fraction, unicodedata.
+- Dependencies: admission-audit A1-A5 (geometry and Sturm comparator of P; Team-A-audited SOUND, not
+  master-accepted) only for what a PASS means geometrically. E1 only via the V-control. No use of
+  RP3/RP4, MP6/MP7, CM9, WP147, RC1, TEAM-A-R01-STRUCT, RP4O1 or the fifteen-core closure.
+
+## The disputed step and the two statements it can mean
+
+P reads bytes F, sets D = json.loads(F) (line 168), runs verify(D) (lines 111-157), and exits 0/1/2
+(lines 170-175). Its output binds the verdict to input_sha256 and prints L and pair witnesses, never the
+square coordinates. CANDIDATE_FORMAT.md says: a JSON object with L and exactly 17 entries in squares; each
+entry has x, y, cos, sin; values are integers or strings such as "-3/5"; denominators positive. It does not
+say what a repeated member name means, which digit characters are allowed, or whether other members may occur.
+
+- (S-parse) If P exits 0 on F, the tuple pi(F) produced by CPython's json and P's rational() is 17 exact
+  rational unit squares with L > 0, and this tuple is the one that passed the geometric checks.
+- (S-file) If P exits 0 on F, then F itself denotes an admissible packing: every reading of F consistent
+  with the format document gives the same tuple, and that tuple is admissible.
+
+## Step 1. S-parse holds as written (PROVED; the auditor's "no false PASS on parsed values")
+
+Exit 0 needs main to reach lines 173-175 with out['geometry'] == 'PASS'. The only PASS return is line 151,
+after all guards. So on an exit-0 path:
+- D is a dict (line 112).
+- D['L'] and D['squares'] exist; otherwise KeyError gives exit 2.
+- L = rational(D['L']) and L > 0 (line 116).
+- squares is a list of exactly 17 items (line 116).
+- Each row survives row[key] for x, y, cos, sin (line 120). A JSON value is a dict, list, str, int, float,
+  bool or None. list['x'] and str['x'] raise TypeError, the scalars are not subscriptable, and a missing key
+  raises KeyError, all giving exit 2. So each row is a dict containing the four keys.
+- rational() returns only for:
+  - type(v) is int, an exact JSON integer (bool is excluded, since type(True) is bool);
+  - a str fully matching -?\d+(/[1-9]\d*)?. Then Fraction(v) = +-N/D, where N and D are the base-10
+    readings of the digit strings, each digit taking its Unicode decimal value, and D >= 1 because its
+    first digit is ASCII 1-9.
+  No float is ever formed.
+- c^2 + s^2 = 1 exactly (line 121).
+
+ValueError, KeyError, TypeError, OSError and ZeroDivisionError give exit 2 (including the 4300-digit int
+limit). Any other exception, such as RecursionError (A8), escapes as a traceback with exit 1, never 0.
+Hence pi(F) is well defined and is exactly the tuple on which A1-A3 ran (and A4-A5 with the flag).
+
+Runtime facts used, checked in check_a7.py:
+- Part A, exhaustive over all 1114112 code points: re's \d matches exactly Unicode Nd (760 code points).
+  Each has one decimal value in 0..9, and int() and Fraction() use it. With re.ASCII, \d matches only 0-9.
+- Part B, all 960799 strings of length <= 7 over {-, /, 0, 1, 7, U+0663, U+FF11}: on the 160155 strings
+  of the prototype grammar, Fraction(s) equals my own digit-by-digit base-10 evaluator.
+- For general strings the step relies on the documented semantics of int() and Fraction(str). Every
+  Python checker, including the independent one, shares this trust assumption.
+
+## Step 2. S-file fails for P: certified counterexample (duplicate names)
+
+With a repeated name the document does not fix the value. CPython keeps the last occurrence: on all five
+files the default parse equals an explicit last-wins object_pairs_hook parse. A first-wins reader keeps
+the first occurrence, and the document excludes neither. P exits 0 (no flag) on all five files. For each,
+the last-wins reading is ADMISSIBLE, by my exact certificate: all vertices in [0,L]^2, and every pair
+weakly separated on an edge normal. The first-wins reading is NOT admissible, by the exact witness below.
+
+| File | Last-wins reading | First-wins reading and witness |
+|---|---|---|
+| I30 (auditor) | 5x5-grid prefix, L = 5 | L = 4; square 4 has vertex (5, 0) and 5 > 4 |
+| I31 (auditor) | same grid | square 0 = square 4 = centre (9/2, 1/2), which is strictly inside both |
+| D1 (mine) | the master V-control verbatim (sha 80517f41...), preceded by "L": "23/5" | L = 23/5 < U; square 1 vertex y = 116889813/25000000 > 23/5 |
+| D2 (mine) | the V-control, with square 0 first listing square 5's x, y, cos, sin | square 0 = square 5; the point (99284683/25000000, 270424259/100000000) is strictly inside both |
+| D3 (mine) | as I31, but the second name is written "x" | duplicate only after unescaping, so a byte-level scan misses it |
+
+For D1 and D2 the last-wins certificate is the V-control's: its tightest pair is (3,13), with best-axis gap
+187271975535131/12530477884825000000.
+
+On D2 the output of P equals its output on the V-control except input_sha256. I checked this on a copy,
+for information. So the certificate cannot tell which reading was checked. S-file is therefore false
+for P.
+
+No false improvement arises. Every last-wins L here is 5 or V, both above U. A false improvement would
+need a feasible last-wins reading with L < U, which would be a real improvement.
+
+Interior witness: int(a + R_theta Q) = {z : |(z-a).u| < 1/2, |(z-a).v| < 1/2}, with u = (c,s) and
+v = (-s,c) orthonormal. Containment follows from vertices by convexity. Separation: if every vertex of one
+square has n.z <= t and every vertex of the other has n.z >= t, then the interiors lie in the open half
+planes, so they are disjoint.
+
+No counterexample exists from the other two sub-findings (PROVED):
+- Unicode digits (I34) and leading zeros (I35). By Part A, every Nd character has exactly one decimal
+  value, so a reader either rejects the string or reads the same base-10 value. A leading zero does not
+  change a base-10 value. I34 and I35 parse to exactly the canonical grid tuple (Part E). The defect is
+  that the document leaves the digit alphabet unspecified. I34's file bytes are pure ASCII (the digit
+  arrives through the escape ١), so any repair must act on decoded strings.
+- Undocumented members (I33). A square is defined by x, y, cos, sin, so an extra member has no meaning
+  and all readers agree on the tuple. The ignored member can still contradict the checked data.
+  Honouring "theta": "0.5" would put square 0's lowest vertex at
+  y = 1/2 - (sin 1/2 + cos 1/2)/2 <= 1/2 - (23/48 + 7/8)/2 = -17/96 < 0.
+  This uses cos t >= 1 - t^2/2 for all real t and sin t >= t - t^3/6 for t >= 0. Hence the need to
+  report such members.
+- Encoding (remark). P also accepts the V-control as UTF-16 (D4) and with a UTF-8 BOM (D5). Every JSON
+  text starts with an ASCII character, so the zero-byte pattern of its first code unit fixes UTF-8, 16 or
+  32 and the byte order. A reader may reject such a file, but it cannot read a different text. This is
+  hygiene only.
+
+## Step 3. Repair (repair.patch, three textual changes; verify() is unchanged)
+
+- R1: json.loads(raw, object_pairs_hook=unique_pairs). unique_pairs raises ValueError (exit 2) when a
+  decoded member name repeats in any object, at any depth.
+- R2: rational() uses re.fullmatch(..., value, re.ASCII), so digits are 0-9 only. Leading zeros stay
+  admitted, since their value is unique.
+- R3: the output gains 'undocumented_members', which lists top-level members other than L and squares and
+  per-square members other than x, y, cos and sin. The master control's top-level "note" stays admitted.
+
+Theorem R (PROVED). Let P' = P with R1-R3.
+
+(a) Suppose P' exits 0 on F. Then:
+- (i) every JSON object in F has pairwise distinct decoded names;
+- (ii) L and all 68 square numerals are JSON integers or ASCII strings -?[0-9]+(/[1-9][0-9]*)?;
+- (iii) every reader that maps each object to its name->value map, reads JSON integers exactly and reads
+  such strings in base 10 obtains the same tuple [[F]], and [[F]] is the tuple P' checked (the decoded
+  text does not depend on the reader, by the encoding remark in Step 2);
+- (iv) [[F]] passed the unchanged checks A1-A3, so it is an admissible packing in [0,L]^2. With the flag
+  it also passed A4-A5, so L < U;
+- (v) every undocumented member is listed in the output.
+
+Proof of (a):
+- (i) Exit 0 needs json.loads to return. The CPython decoder calls object_pairs_hook on every object, at
+  every depth, with decoded names, and the hook raises on any repeat. D3, I31 (nested) and I30/D1 (top
+  level) exercise this.
+- (ii) Exit 0 needs the guards on lines 112-123, which call rational() on all 69 values. With re.ASCII,
+  \d matches exactly 0-9 (Part A). Part B shows the patched grammar is exactly the prototype grammar
+  restricted to ASCII strings (8505 strings in the enumeration).
+- (iii) With distinct names, first-wins, last-wins and every other selection policy coincide, since each
+  name occurs once, and dict(pairs) is that map. For these ASCII strings Fraction(s) = +-int(num)/int(den)
+  in base 10.
+- (iv) The geometric and comparator code is unchanged and runs on that tuple.
+- (v) undocumented_members runs after verify has returned, so the structure is already validated.
+
+(b) Conservativity. Suppose no object of F repeats a name and no numeral reaching rational() has a
+non-ASCII digit. Then P' has P's exit code and P's output plus the one new field. Otherwise P' never
+exits 0.
+
+Proof of (b):
+- With distinct names, dict(pairs) equals the default dict.
+- rational() agrees with the original on ASCII strings (Part B).
+- verify is unchanged, and the new field does not affect the exit code.
+- Otherwise the hook or rational() raises ValueError, giving exit 2, or an earlier exception on the same
+  path ends the run. Either way the exit code is never 0.
+
+Checks on copies (Part G, information only): 80 files in 2 modes, run through P and P'.
+- The two programs differ only on I30, I31, I34, D1, D2 and D3: 12 runs, where exit 0 or 1 becomes 2.
+- I33 keeps exit 0, with 'theta' reported.
+- I35, D4 and D5 keep exit 0.
+- Every P* and V* control keeps an identical output, apart from the added field.
+- I32 keeps exit 1. That is the A8 defect, outside A7 and resolved separately.
+
+Optional hardening, not needed for Theorem R, is implemented as a standalone module in strict_guard.py:
+- strict UTF-8 without a BOM;
+- no JSON floats or NaN anywhere, metadata included;
+- no leading zeros;
+- undocumented per-square members rejected rather than reported.
+
+strict_guard accepts all 37 P* and V* controls and rejects all 43 I* and D* files. On its 37 files its
+tuple equals the prototype-model tuple (Part F).
+
+## Verdict
+
+The auditor's REPAIRABLE verdict holds, and the mathematics supports it.
+- A7 is valid for S-parse (proved).
+- A7 fails for S-file: I30, I31, D1, D2 and D3 are certified counterexamples.
+- R1-R3 are proved sufficient and conservative.
+- Of the three sub-findings, only duplicate names is a value ambiguity. Unicode digits, leading zeros and
+  unknown members have a unique value; they are specification or visibility gaps.
+
+Until R1-R3 are applied, an exit-0 admission certificate must be read as a statement about CPython's
+last-wins parse, not about the file.
+
+## Reproduction
+
+`sh teams/team-a/runs/20260923-03/resolve/admission-audit-f0/replay.sh` takes about 45 s and uses at
+most two processes (the checker and one subprocess). It runs:
+- make_dup_files.py, which writes D1-D5 deterministically;
+- make_patched.py, which checks the input hashes and writes patched/ and repair.patch
+  (sha256 fb2f556e9496f8fb7d63c420c6c5d354028f78c695b3dc114ee27848e302efbd);
+- check_a7.py, parts A-G, which writes results_a7.json.
+
+The last line must read `RESULT: ALL CHECKS PASS`.
+
+- All geometric decisions use Fraction or integers, and the scripts contain no assert.
+- Imports: check_a7.py imports only the standard library and strict_guard.py (my own code).
+- The producer program is never imported. Part G runs the producer copy and the patched copy as
+  subprocesses, for information only. make_patched.py edits a copy of the producer text to express the
+  repair.
+
+The sha256 of every file is in SHA256SUMS.txt.
+
+## Coverage gained and exact remaining gap
+
+- No change to 4.5625 <= s_17 <= U. G is unresolved, and E1 is never excluded: the V-control and its
+  variants pass under both P and P'.
+- Master must apply R1-R3, or restate the certified statement as relative to CPython's parse.
+- A8 (exit 1 on RecursionError) is untouched.
+- This resolution needs a non-author audit.
