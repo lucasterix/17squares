@@ -1,0 +1,165 @@
+# mom-audit -- non-author audit of the master polynomial-moment family MOM (A-20260924-009 items 1-2, item-3 recommendation)
+(The harness refused a REPORT.md write; this REPORT.txt is the report.)
+
+RECOMMENDATION ON ITEM 3: DO NOT RUN the full-square continuation on the designated targets
+(recommend_continuation = false). Reason (PROVED + exact check): all five exact R14X+ survivor
+points of the si-20 cross pair (0101,0202) are realized by 16 pairwise interior-disjoint FULL unit
+squares in [0,V]^2 (near-axis tilts 0; for four of them every near-axis tilt vector in
+[-1/64,1/64]^14). By the exact-hierarchy theorem below, no moment certificate of any degree, and no
+common-angle cut valid for disjoint families, can exclude a domain containing them. First testable
+target if the route is ever reopened: an exact realizability test (are the modelled full squares
+pairwise disjoint for some admissible common tilts?) on a surviving point/box of orbit20-2's open
+(0101,0101) boxes; only a domain with NO disjoint realization can carry a moment certificate.
+
+- Family: MOM (master), package 1184c11:research/master/new-routes-20260924/ (NEW_ROUTES.tex sec. 1,
+  REPORT.md, TEAM_A_NEXT.md, w20_H2H2_pp_coupled_moment_cert.json, inputs/*.json; sha256 checked
+  against MANIFEST.json by my checker).
+- Auditor: Team A worker mom-audit, run 20260924-02. Non-author. I read moment_probe.py and
+  replay_moment.py only to learn formats; I did not run or import them.
+- Status: audit. Verdicts: item 1 SOUND; item 2 SOUND (strengthened, core-only continuation BLOCKED);
+  item-3 suggestion FAILED at the designated targets (proved no-go, not a global ceiling).
+- Conventions: closed squares, pairwise disjoint interiors, boundary contact allowed; container
+  [0,L]^2, L <= V = 11689/2500, reduced to C = [0,V]^2. s = 3937/4000, eps = 1/64.
+- Dependencies: S1 and the core lemma (C14-FOUND, master-accepted); elementary separating-axis
+  sufficiency. No candidate dependency is used for any verdict.
+
+## 1. Item 1: inequality, normalisation, integrals, rounding, radius, E1 (SOUND)
+
+Proofs are re-derived in MOM_AUDIT.tex (sec. 1).
+- (1)/(2): Cauchy-Schwarz on each piece plus null overlaps. Correct for arbitrary orientations.
+- Normalisation: the map (u,v) -> centre + (b/2)(u*frame1 + v*frame2) has Jacobian b^2/4, so
+  A^-1/2 int_R p = (b/4) int int p, which is (3). Container norm: int_C phi_kl phi_k'l' =
+  V^2 delta/((2k+1)(2l+1)). Correct.
+- Independent integration (own code, mom_lib.py): Legendre from Rodrigues' formula (exact
+  orthogonality self-test); every square integral by Green's theorem on the four boundary edges in
+  normalised coordinates, exact for all degrees (the producer integrates the interior).
+  * Container norm computed three ways (orthogonality formula; exact monomial integral of p^2;
+    Green integral of p^2 over the container polygon): all equal
+    7253894363539683159793021/6700443750000000000000000 ~ 1.082599 = certificate value.
+  * Exact sum of the 16 squared normalised moments ~ 1.172019; exact point gap >=
+    3576802903/40000000000 ~ 0.0894200 > 89/1000.
+  * Flooring my exact moments to 1e-8, as the producer does, reproduces the certificate's
+    sum_squared_integrals_lower EXACTLY. Floor rounding gives lower bounds, so the direction is safe;
+    the recorded positive_gap is <= the exact gap.
+- Radius 1/65536 (derivative bound re-derived; lemma in MOM_AUDIT.tex): a point of the square moves
+  by <= (1+b)rho per coordinate, so the normalised moment moves by <= b(1+b)(Bx+By)rho. The
+  hypothesis b <= 1 in NEW_ROUTES is unnecessary (cosmetic). Bounds on C: producer-type termwise
+  Legendre bound Bx ~ 252.41, By ~ 252.15; my combined-monomial bound Bx ~ 231.73, By ~ 233.22 (also
+  valid, sharper). Remaining gap at rho = 1/65536: >= 10892733043/500000000000 ~ 0.021785 (producer-
+  type; claim "> 21/1000" confirmed) and ~ 0.026853 (own). The largest dyadic radius is 2^-16 with
+  either bound.
+- E1 control: inputs/e1v.json is byte-identical to Team B's 49d4f23 e1_rational_at_V.json. My exact
+  check: unit frames, containment, all 136 pairs separated (min SAT slack ~ 1.5e-5), so it is an
+  admissible packing at V. It passes the certificate polynomial: sum - norm ~ -0.467265. It is not in
+  the certificate domain (that needs 14 squares of tilt <= 1/64; E1V has 10 axis-parallel squares
+  and 7 with tan(tilt) >= 1/10 > tan(1/64)).
+- NO NEW COVERAGE (exact). Domain N: packings at L <= V with 14 squares of tilt <= 1/64 whose
+  centres are within rho = 1/65536 of the witness core centres, plus two squares within rho of the
+  witness T data. Under such perturbations the S1 expression moves by <= 2rho(1+eps) = 65/2097152
+  ~ 3.1e-5. At the witness, S1 fails on 13 core pairs, including 12:21 by -0.01282 and 10:21 by
+  -0.73338. So S1 (accepted) already excludes all of N. Even plain core disjointness does: the
+  cores of cells (1,0) and (2,1) overlap in area 0.52324. The witness satisfies the exact T-core
+  (min SAT slack 0.000158) and T-T (0.330) separations; its only overlaps are core-core
+  (10:21 area 0.52324, 12:21 area 0.00016). The certificate essentially detects the 10:21 overlap:
+  those two cores carry |m| ~ 0.750 and 0.726, and these two pieces alone violate (1) with this
+  polynomial (point gap ~ 0.00593).
+- Degree hierarchy at the witness (exact PSD test of H - M^T M by rational LDL^T): positive definite
+  for total degrees 2,3,4,5,6,7. So no polynomial of degree <= 7 violates (1) at this point, although
+  two cores overlap in 54% of their area. The exact minimal certifying degree is 8.
+- Overlap ceiling (Lemma, MOM_AUDIT.tex): for pieces in C, every p has relative excess <=
+  max_i sum_{j!=i} |R_i cap R_j|/sqrt(A_i A_j). H2H2 witness: ceiling 0.5403 >= certificate excess
+  0.0826 (checked). H1H1 witness: overlaps 01:10 0.000197 and 12:21 0.00015, ceiling 2.03e-4. So
+  EVERY polynomial of EVERY degree has relative excess <= 2.03e-4 at H1H1. This explains the failed
+  float discovery through degree 10. H1H1 is also S1-dead (12:21 -0.0128). This is a pointwise
+  ceiling, not a global one.
+
+## 2. Item 2: core-only ceiling (SOUND; BLOCKED)
+
+- s(1+eps) = 51181/51200 < 1. If two open s-cores met, |dx| < s and |dy| < s, so both S1 expressions
+  would be < s(1+eps) < 1. Hence S1 implies disjoint cores (PROVED).
+- A satisfied coupled TC/TT option at a point tilt states |n.D| >= h1(n)+h2(n) for a unit n.
+  Interior points then project into disjoint open intervals, so the interiors are disjoint.
+- Theorem H (exact hierarchy; PROVED, MOM_AUDIT.tex sec. 2): for closed squares R_i, (1) holds for
+  ALL polynomials iff all R_i lie in C and the interiors are pairwise disjoint. For the converse,
+  if R_i leaves C use f = 1_{R_i \ C}. If int R_i meets int R_j, use f = A_i^-1/2 1_{R_i} +
+  A_j^-1/2 1_{R_j}, which gives excess 2g(1+g) > 0 with g = |R_i cap R_j|/sqrt(A_i A_j). Then use
+  L^2-density of rational polynomials.
+- Exact BLOCKED statement: let a core-only configuration (14 axis-parallel s-cores, <= 3 T squares
+  with exact frames) satisfy S1 on all 91 core pairs, one exact TC option for every T-core pair, one
+  exact TT option for every T-T pair, and containment. Then every moment test of every degree
+  passes. The set excluded by any core-only certificate of any degree is therefore disjoint from the
+  set already cut out by these exact pairwise rows. The union over all degrees excludes exactly the
+  configurations with two overlapping model pieces or a piece outside C. This is strictly weaker
+  than S1, because S1 is stronger than core disjointness. Raising the degree on the same model adds
+  no coverage.
+- Exact demonstration (check_item3.py): at the five survivor points below, S1 holds on all 91 pairs,
+  the cores are pairwise disjoint, the exact TC/TT separations and containment hold, and the degree-8
+  certificate polynomial passes. At survivor 1, H - M^T M at degree 8 is exactly positive definite
+  (min pivot ~ 0.214): no degree-8 core-only certificate exists there.
+- Identities (6) and degree <= 3 orientation-blindness: exact PASS (Green integrals on 5 rational
+  frames, centred and off-centre).
+
+## 3. Item 3: go/no-go (NO-GO at the designated targets)
+
+- Targets named by mom-fullsquare/BRIEF.md: the (0101,0202) points. Four are frozen at 00eafc0,
+  c14-rev5-lemmas/obstruction/exact_{pp_rplus,pp_rplus_m64,pm_rplus_m64,pp_8_8}.json. The fifth is
+  uncommitted: c14-orbit20-2/out/exact_0101-0202_pp_m1-128.json, sha256 5f3b4d24...ea81.
+- Exact result (COMPUTED_RIGOROUS + PROVED): replace each core by the unit square with the same
+  centre and tilt 0. With the two exact T squares, the 16 squares lie in [0,V]^2 with pairwise
+  disjoint interiors. Min SAT slack: 0.10959, 0.10959, 0.10959, 0.01518, 0.12594.
+  Rotating a unit square by |tau| <= 1/64 changes its support half-width in a fixed direction by at
+  most (sqrt2/2)|tau| < 1415/128000. The wall margins are >= 0.12. Hence for four points (all except
+  pp_8_8) the 16 squares stay disjoint for EVERY near-axis tilt vector in [-1/64,1/64]^14.
+  For pp_8_8 the crude bound is inconclusive; tau = 0 suffices for the no-go.
+- Consequence: no moment certificate of any degree on these full squares or their cores, with any
+  common-angle parametrisation admitting tau = 0, can exclude a domain containing these points. The
+  same holds for any necessary condition of disjoint families, such as consistent-angle interval
+  cuts (Theorem H). Both item-3 variants are dead there.
+- What is actually missing there (HEURISTIC, float grid scan): the largest empty disk among the 16
+  squares has radius 0.117, 0.110, 0.115, 0.294 and 0.091, all < 1/2. The seventeenth square does
+  not fit, consistent with orbit20-2's remark. The obstruction belongs to the triple jobs and an exact
+  empty-disk (L5-type) cover, which is C14 work, not moments.
+- Go/no-go criterion for any future target: a moment certificate on a domain Omega exists only if
+  Omega contains no admissible configuration of the modelled pieces. Its strength at each point is
+  <= that point's overlap ceiling, and the uniform radius is <= ceiling / Lipschitz loss (about
+  4400 per unit radius at the H2H2 certificate with the producer bound). A bounded attempt is
+  justified only after an exact test shows that a surviving box of orbit20-2's (0101,0101) pp/pm
+  jobs has no disjoint realization for any admissible common tilts.
+
+## Reproduction
+
+From the worktree root (Python 3.14 standard library, Fractions; about 2 and 4 minutes wall):
+- /opt/homebrew/bin/python3 teams/team-a/runs/20260924-02/mom-audit/check_items12.py
+  -> last line "ITEMS 1-2 AUDIT CHECK PASS"; writes items12_result.json (2.6 kB).
+- /opt/homebrew/bin/python3 teams/team-a/runs/20260924-02/mom-audit/check_item3.py
+  -> last line "ITEM 3 TARGET CHECK PASS"; writes item3_result.json (4.2 kB).
+Inputs are read with git show (1184c11, 49d4f23, 00eafc0) and hash-checked; the one uncommitted
+input is sha256-pinned. Every accepted comparison is exact. Floats are used only in printed
+approximations and the labelled HEURISTIC empty-disk scan. Proofs: MOM_AUDIT.tex (structurally
+checked, balanced environments; no TeX engine). Claim: claim.json (TEAM-A-R02-MOMCEIL, candidate).
+
+## Adversarial checks
+
+- Independence: own Rodrigues/Green integration and own derivative bound. My floor-rounded values
+  reproduce the certificate's lower sum exactly, and the norm matches three ways.
+- Negative control: E1V (actual packing, identical to Team B's rational E1 at V) passes. No
+  exclusion is claimed, so E1 cannot be excluded. PAIR-WITNESS/N1/s'/NCORE_r1 are not applicable,
+  because no relaxation is claimed infeasible.
+- Objections raised, all resolved by derivation. O1 (cosmetic): b <= 1 is unnecessary in (4).
+  O2 (scope): the certificate detects a 0.52-area overlap of non-chain cores 10:21 that the old
+  relaxation lacked (ORBIT20 L1). This strengthens "no coverage beyond S1". O3: the H1H1 non-
+  rejection has an exact all-degree pointwise ceiling of 2.03e-4. O4: the item-3 suggestion is
+  provably useless at the designated survivors. No load-bearing defect was found.
+- Attack points: Theorem H's density step; the Lipschitz and fixed-direction argument for tilt
+  robustness; the exact LDL^T PSD criterion (all pivots > 0); overlap-area clipping.
+
+## Coverage gained and exact remaining gap
+
+- Coverage gained: NONE. The MOM certificate's domain N is already excluded by S1 and by core
+  disjointness. The new statements are a ceiling (Theorem H, BLOCKED) and a no-go at five named
+  relaxation points.
+- Registry: A-MOM core-only degree escalation BLOCKED. The full-square/common-angle continuation is
+  NOT RECOMMENDED for the (0101,0202) targets (proved no-go). Reopen only on a domain with an exact
+  proof of no disjoint realization of the modelled pieces.
+- Remaining gap: G is unresolved (147/32 <= s_17 <= U). No global ceiling is inferred for moment
+  methods on other domains. orbit20-2's (0101,0101) open boxes were not tested.

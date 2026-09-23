@@ -1,0 +1,106 @@
+# mom-audit-f0 -- resolution of mom-audit item 3 (full-square common-angle continuation at the designated targets)
+(The harness refused a REPORT.md write; this REPORT.txt is the report.)
+
+RESOLUTION: counterexample (the objection FAILED is upheld; own exact certificate). Severity for item 3 at the
+(0101,0202) targets: fatal. Two statement-level corrections to the finding's wording (below); conclusion unchanged.
+
+- Object: mom-audit's verdict FAILED on item 3 (A-20260924-009): "the five exact (0101,0202) R14X+ survivors are
+  realized by 16 disjoint full unit squares in [0,V]^2 ... so no moment certificate or consistent-angle cut can
+  exclude them".
+- Resolver: Team A worker mom-audit-f0, run 20260924-02. Author of none of: MOM, the finding, the rev5 points,
+  the orbit20-2 point, the adversary-rks1 points. I read check_item3.py/item3_result.json only to learn formats;
+  I did not run or import them.
+- Conventions: closed unit squares, pairwise disjoint interiors, boundary contact allowed; C = [0,V]^2,
+  V = 11689/2500 (L <= V reduces to L = V). s = 3937/4000, eps = 1/64. T-square frame
+  u = (C(m), sg*S(m)), v = (-sg*S(m), C(m)), C = (1-m^2)/(1+m^2), S = 2m/(1+m^2), unsigned tilt 2 atan m
+  (the o20_verify convention). Near-axis square = unit square with rotation tau in [-1/64,1/64]; its s-core is
+  the centred axis-parallel square of side s (MASTER_LEMMAS, accepted).
+- Dependencies: (D1) Bessel/Cauchy-Schwarz (re-proved below); (D2) that P2, P3, P4 are points of R14X+
+  (R14 ^ X14 + W+ + S1 on all 91 pairs + S2 + coupled rows): COMPUTED_RIGOROUS by c14-rev5-lemmas (two
+  kernels) and by adversary-rks1 (own evaluator); NOT re-derived here, named explicitly; (D3) the pair rank
+  cut [1/128, r]^2, r = 54310919/2^30 (H16-R3, accepted, in the exactly-three class C14). The C14X rows are
+  candidates; nothing here is an exclusion, so no exclusion depends on them.
+
+## 1. The disputed logical step (PROVED)
+
+Lemma A (Bessel). Let R_1..R_n be measurable subsets of C of positive area with pairwise intersections of
+area zero. Then e_i = A_i^{-1/2} 1_{R_i} are orthonormal in L^2(C), so for every f in L^2(C) (in particular
+every polynomial p, or p = sum_j v_j phi_j) sum_i (int_{R_i} f)^2/A_i <= int_C f^2, i.e. (1) and (2) hold.
+The same holds for any subsets S_i of R_i of positive area (e.g. the s-cores).
+
+Lemma B (no-go). Let Omega be a set of model parameters (centres, T frames, near-axis tilt vector tau) and
+suppose Omega contains a parameter (P, tau*) at which the modelled pieces (full squares, or cores, or both) are
+pairwise interior-disjoint and contained in C. Boundaries are null, so Lemma A applies: no polynomial (family)
+violates (1)/(2) at (P, tau*). Hence no valid moment certificate of any degree, with any angle
+parametrisation that admits tau*, excludes Omega. Likewise every cut that is a necessary condition for
+"R14X+ rows hold and the modelled pieces are disjoint and contained for one consistent choice of all angles"
+holds at (P, tau*) whenever P is an R14X+ point (D2); so no consistent-angle interval cut excludes Omega.
+A certificate for a near-axis tilt box must cover every tau in [-1/64,1/64]^14, so one realizable tau*
+suffices. Scope: this concerns certificates whose pieces are the 16 modelled squares (or subsets of them).
+It says nothing about arguments that use the 17th square (third exceptional square).
+
+## 2. Exact realizations (COMPUTED_RIGOROUS, own Fraction code check_f0.py)
+
+At every point, the 14 near-axis squares are axis-parallel (tau = 0) at the core centres, and the two T squares
+are the exact rational frames. All 64 vertices lie in [0,V]^2 (E2). For all 120 pairs, some edge normal n gives
+|n.D| - h_a(n) - h_b(n) >= 0, where h(n) = (|n.u|+|n.v|)/2. The interiors then project into disjoint open
+intervals (E3). Minimum exact gaps:
+- P1 = 00eafc0 exact_pp_rplus (m = (r+2^-20, 1/128), ++): 0.109591 (548496984401061009843/5004934441507423024000)
+- P2 = exact_pp_rplus_m64 (r+2^-20, 1/64, ++): 0.109591
+- P3 = exact_pm_rplus_m64 (r+2^-20, 1/64, +-): 0.109591
+- P4 = exact_pp_8_8 (1/8, 1/8, ++; wide-wide box): 0.015184 (11493383376704081/756949737363435699)
+- P5 = orbit20-2 out/exact_0101-0202_pp_m1-128.json (1/128, 1/128, ++; sha256 5f3b4d24...ea81): 0.125937
+The four frozen inputs are sha256-checked against the bytes at 00eafc0.
+
+Tilt robustness (PROVED + exact): g(x) = |cos x| + |sin x| is sqrt2-Lipschitz (piecewise +-cos +- sin), and
+h(n) = g(phi - theta)/2. So rotating a square by Delta about its centre changes h in a fixed direction by at
+most (sqrt2/2)|Delta| < K = 1415/128000 for |Delta| <= 1/64 (1415^2 > 2*10^6). Separation along a fixed unit n
+suffices. For P1, P2, P3 and P5, every pair gap exceeds K times the number of A squares in the pair, and every
+A wall margin (0.121132) exceeds K. So these points are realized for EVERY tau in [-1/64,1/64]^14. Moreover,
+with rho = delta = 1/64, they stay packings when every centre moves by <= rho and every T angle by <= delta. For
+P1 this moves T2 into the exceptional range. For P4 the crude bound fails (pair A13:A23); tau = 0 suffices.
+
+Exact class and rank-cut status (E5, E6). tan(1/128) <= 256/32767 (tan x <= x/(1-x^2/2)), and
+tan(1/128) > 1/128.
+- P2, P3, P4: both T squares exceptional, outside the rank cut. These are genuine survivors of
+  R14 ^ X14 + S1 + rank cut inside the exactly-three class (given D2).
+- P1: T2 has m = 1/128 = MMIN, so tilt < 1/64. It lies in the closed relaxation box only, outside the cut.
+- P5: both m = 1/128. It lies in the closed rank cut [1/128, r]^2, and both T tilts are < 1/64.
+
+Supplement (own check, relaxation membership per adversary-rks1 only). The five pack16 points of adversary-rks1
+(mm_8_8_transpose; mp_rplus_m64_rot180; mp_wide_a_rot180; pm_wide_a; pm_wide_b; A tilts |mA| <= 1/128) are exact
+16-square packings (gaps 0.015184, 0.109591, 0.002035, 0.002035, 0.002000). So the no-go covers all four sign
+pairs, including the wide-wide box [r,M]^2.
+
+## 3. Verdict on the finding
+
+The disputed conclusion is correct. The item-3 continuation (full-square moments with common angles, or
+consistent-angle interval cuts) cannot exclude any domain containing P2, P3 or P4 (Lemma B + section 2).
+Certified counterexamples: the realizations above. The finding needs two statement corrections, neither
+load-bearing:
+- S-1: P5 lies in the rank cut and has both T tilts < 1/64, so it is not a survivor of the relaxation with
+  the rank cut. "Five survivors" should read: four rev5 survivors P1-P4, plus P5, a point of R14X+ without
+  the rank cut. P1 is a survivor only in the closed box (m2 = MMIN).
+- S-2: the "four points for all tilts" are P1, P2, P3 and P5, and the computation is correct. Of these,
+  only P2 and P3 are class-interior survivors of the previous relaxation (D2).
+- Scope: the mom-fullsquare brief also names orbit20-2's open (0101,0101) boxes. They were not tested, so the
+  FAILED verdict is proved for the (0101,0202) cross pair only. The route stays contingent on a domain with
+  no disjoint 16-piece realization (the finding's own reopening criterion).
+
+## Reproduction
+/opt/homebrew/bin/python3 teams/team-a/runs/20260924-02/resolve/mom-audit-f0/check_f0.py
+-> last line "F0 ITEM3 NO-GO CHECK PASS" (under 1 s); writes f0_result.json (7 kB).
+check_f0.py sha256 4b85d960...e039. All decisions are exact rational arithmetic; floats are printed only.
+
+## Adversarial checks and negative controls
+- No exclusion is claimed, so E1 (an actual packing at U < V) cannot be excluded by anything here. The 16-square
+  configurations are not 17-square packings and say nothing about s_17. PAIR-WITNESS/N1/s'/NCORE_r1 do not
+  apply: no relaxation is claimed infeasible.
+- Attack points: the frame/sign convention (taken from o20_verify.tilt: u = (c, sg*a)); core centre = square
+  centre; the sufficiency of an edge-normal separation; the Lipschitz constant; the D2 membership.
+
+## Coverage gained and remaining gap
+Coverage: none, since this is a no-go. Item 3 is dead at the (0101,0202) cross pair for every sign pair. The
+(0101,0101)/(0202,0202) boxes are untested. Only arguments that use the 17th square (triple jobs with E'_3,
+H16-type room arguments, or an exact empty-disk cover) can close (0101,0202). G is unresolved:
+147/32 <= s_17 <= U.

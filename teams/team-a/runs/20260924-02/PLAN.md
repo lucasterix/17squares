@@ -13,3 +13,13 @@
   runs 20260923-04 and 20260924-01), A-20260923-006 (admission release), and
   A-20260923-008 (waiting for B's WP-2 repair). C14 continuum work keeps
   priority.
+
+## Outcome (2026-09-24)
+
+- mom-audit: items 1-2 SOUND (the degree-8 certificate is exact; NO coverage
+  beyond S1; Theorem H; the core-only continuation BLOCKED). Item 3 at the named
+  (0101,0202) targets fails: all five survivors are realised by 16 disjoint full
+  squares (resolver: counterexample). So mom-fullsquare was NOT run, and the
+  full-square continuation is not recommended there.
+- registry-draft installed as `teams/team-a/registry.json` and
+  `teams/team-a/FAMILIES.md` (14 families; MOM core-only BLOCKED).
