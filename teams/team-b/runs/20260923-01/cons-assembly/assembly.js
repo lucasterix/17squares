@@ -19,6 +19,9 @@ const SLP = require('./slp.js');   // vertex-level SLP polish for configurations
 
 const N = Number(process.env.CA_N || 17), D = 3 * N;   // CA_N only for engine calibration on other n (uniform family); all campaigns use 17
 const FTOL = 1e-22;            // P < FTOL  =>  every violation < 1e-11
+// Optional DECLARED search restriction (B5 only): |fold(theta_i)| <= TCAP enforced by an extra penalty term.
+// It is a search choice, not a geometric claim; results are still validated as unrestricted actual packings.
+let TCAP = 0;
 const cs = new Float64Array(N), sn = new Float64Array(N);
 const QP = Math.PI / 2;
 
@@ -63,6 +66,7 @@ function penalty(z, L, g) {
     v = x + h - L; if (v > 0) { P += v * v; if (g) { g[3 * i] += 2 * v; g[3 * i + 2] += 2 * v * dh; } }
     v = h - y; if (v > 0) { P += v * v; if (g) { g[3 * i + 1] -= 2 * v; g[3 * i + 2] += 2 * v * dh; } }
     v = y + h - L; if (v > 0) { P += v * v; if (g) { g[3 * i + 1] += 2 * v; g[3 * i + 2] += 2 * v * dh; } }
+    if (TCAP > 0) { const r = fold(z[3 * i + 2]); v = Math.abs(r) - TCAP; if (v > 0) { P += v * v; if (g) g[3 * i + 2] += 2 * v * sgn(r); } }
   }
   for (let i = 0; i < N; i++) {
     const xi = z[3 * i], yi = z[3 * i + 1];
@@ -569,12 +573,14 @@ function runStartEnergy(family, seed, idx, opt) {
     return { idx, seed, family, params: init.params, mode: 'energy', success: false, stages, stats, Lt, E: st.best.E, minWall: r0.minWall, minPair: r0.minPair, ms: Date.now() - t0, evals: EVALS, z: Array.from(st.best.z) };
   }
   let cur = compress(st.best.z, Lt, { step0: 0.004 });
+  const slpCur = (c) => { if (opt.slpLadder && opt.slpBelow && c.L < opt.slpBelow) { const sp = SLP.slp(c.z, c.L, false); if (sp.L < c.L) return { z: sp.z, L: sp.L }; } return c; };
+  cur = slpCur(cur);   // B5 onward (--slpLadder): ladder starts from the SLP local optimum, not the penalty jam
   for (let s = 1; s < opt.stages; s++) {
     const Lt2 = cur.L - opt.ladder; const z2 = Float64Array.from(cur.z); scaleTo(z2, cur.L, Lt2);
     const st2 = energyStage(z2, Lt2, rng, opt, stats);
     stages.push({ Lt: Lt2, moves: st2.moves, bestE: st2.best.E });
     if (st2.best.E >= FTOL) break;
-    cur = compress(st2.best.z, Lt2, { step0: 0.004 });
+    cur = slpCur(compress(st2.best.z, Lt2, { step0: 0.004 }));
   }
   let pol = compress(cur.z, cur.L, { step0: 1e-4, minStep: 1e-9, maxIt: 20000, SR: 0.9999 });
   const Lpen = pol.L;
@@ -591,13 +597,15 @@ function exportConfig(z, L) {
 function parseArgs(argv) { const a = {}; for (let i = 2; i < argv.length; i++) { if (argv[i].startsWith('--')) { const k = argv[i].slice(2); const v = (i + 1 < argv.length && !argv[i + 1].startsWith('--')) ? argv[++i] : true; a[k] = v; } } return a; }
 function main() {
   const a = parseArgs(process.argv);
+  TCAP = Number(a.tiltCapDeg || 0) * Math.PI / 180;
   if (a.selftest) return selftest();
   if (a.refine) return refine(a);
   const family = a.family, seed = Number(a.seed || 1), out = a.out;
   if (!FAMILIES[family] || !out) { console.error('usage: node assembly.js --family F --seed S --out DIR [--time SEC] [--starts N] [--start-index I] [--moves M] [--patience P]'); process.exit(2); }
   const mode = a.mode || 'compress';
+  TCAP = Number(a.tiltCapDeg || 0) * Math.PI / 180;
   const opt = { maxMoves: Number(a.moves || 60), patience: Number(a.patience || 25), T0: Number(a.T0 || 0.004),
-    Lt: Number(a.Lt || 4.70), Te: Number(a.Te || 0.3), stages: Number(a.stages || 3), ladder: Number(a.ladder || 0.004), SRe: Number(a.SRe || 0.999), Eacc: a.Eacc || 'log', slpBelow: Number(a.slpBelow || 0) };
+    Lt: Number(a.Lt || 4.70), Te: Number(a.Te || 0.3), stages: Number(a.stages || 3), ladder: Number(a.ladder || 0.004), SRe: Number(a.SRe || 0.999), Eacc: a.Eacc || 'log', slpBelow: Number(a.slpBelow || 0), tiltCapDeg: Number(a.tiltCapDeg || 0), slpLadder: !!a.slpLadder };
   const tLimit = Number(a.time || 1e9) * 1000, nStarts = Number(a.starts || 1e9), i0 = Number(a['start-index'] || 0);
   fs.mkdirSync(out, { recursive: true });
   const resF = path.join(out, 'results.jsonl');

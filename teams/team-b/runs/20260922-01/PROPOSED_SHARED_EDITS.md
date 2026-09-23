@@ -115,3 +115,10 @@ checker), handed to Team A at immutable commit `65d74dafcc395030203337bbc73db583
 status after Team A's cross-audit: independently-audited candidate awaiting master
 review. Details: `teams/team-b/HANDOFF.md` (WP147 section).
 
+Update to P7 (2026-09-23, later): Team A's cross-audit of WP147 is complete and
+positive (WP-1 resolved against `65d74da`; analytic audit, independent replay and
+kernel audit SOUND). Proposed claims.json status for WP147: independently audited
+by both teams, awaiting master review; canonical unrestricted bound 147/32 upon
+master acceptance. Cosmetic wording repairs RW-1..RW-5 and an optional liveness fix
+are being delivered as new versioned files without changing the pinned evidence.
+

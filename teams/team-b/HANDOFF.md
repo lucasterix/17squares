@@ -2,6 +2,17 @@
 
 ## WP147 handed to Team A for cross-audit (queue B-20260923-003 / A-20260923-005) — 2026-09-23
 
+**Team A cross-audit COMPLETE (Team A `8cff644`/`8970130`):** WP-1 RESOLVED against
+`65d74da` (87/87 pins; all nine cases plus a tenth rejected; acceptance path proved;
+kernel identical to v1; positive run reproduced 2048/2048); with Team A run
+`20260923-02` (analytic audit, independent sharded replay 3200/3200, kernel audit —
+all SOUND) A-20260923-005 is complete. Remaining, non-soundness: wording repairs
+RW-1..RW-5 to `WP147_PROOF.tex` and liveness defect L1 (a run can hang after a
+worker dies). Team B producer `wpoint` is applying them as NEW versioned files
+(`WP147_PROOF_v2.tex`, optional `wp_verify_v2_1.py`, `MANIFEST_WP147_v2.json`);
+the pinned evidence at `65d74da` stays byte-identical. WP147 is ready for master
+review.
+
 - Claim: TEAM-B-R01-WP147, **s_17 >= 147/32 = 4.59375** (unrestricted), status
   candidate. Not master-accepted; the canonical bound stays 73/16 until review.
 - **Immutable repaired commit: `65d74dafcc395030203337bbc73db5837b8ab348`** (branch
