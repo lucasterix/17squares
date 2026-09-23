@@ -53,6 +53,13 @@ function vOracle(pts, L, thr, hfine, maxRecord, G = 16, TG = 8) {
       const tot = inh + sure;
       if (tot >= thr) continue;
       const wx = x1 - x0, wy = y1 - y0, wt = 1.5 * (t1 - t0);
+      if (Math.max(wx, wy, wt) < 1e-3) { // confirm a genuine violation at the box centre (full unit square)
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, tc = (t0 + t1) / 2;
+        const c = (1 - tc * tc) / (1 + tc * tc), s = 2 * tc / (1 + tc * tc);
+        let w = inh;
+        for (const p of cand) { const dx = p[0] - cx, dy = p[1] - cy; if (Math.abs(dx * c + dy * s) <= 0.5 && Math.abs(-dx * s + dy * c) <= 0.5) w += p[2]; }
+        if (w < thr) { const f = [w, cx, cy, tc]; fails.push(f); local.add(lkey(cx, cy, tc)); continue; }
+      }
       if (Math.max(wx, wy, wt) < hfine) { const f = [tot, (x0 + x1) / 2, (y0 + y1) / 2, (t0 + t1) / 2]; fails.push(f); local.add(lkey(f[1], f[2], f[3])); continue; }
       if (wx >= wy && wx >= wt) { const m = (x0 + x1) / 2; stack.push([x0, m, y0, y1, t0, t1, und, tot]); stack.push([m, x1, y0, y1, t0, t1, und, tot]); }
       else if (wy >= wt) { const m = (y0 + y1) / 2; stack.push([x0, x1, y0, m, t0, t1, und, tot]); stack.push([x0, x1, m, y1, t0, t1, und, tot]); }
