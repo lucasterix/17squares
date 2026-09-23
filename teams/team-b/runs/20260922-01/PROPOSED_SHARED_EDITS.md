@@ -122,3 +122,24 @@ by both teams, awaiting master review; canonical unrestricted bound 147/32 upon
 master acceptance. Cosmetic wording repairs RW-1..RW-5 and an optional liveness fix
 are being delivered as new versioned files without changing the pinned evidence.
 
+
+Update to P7 (2026-09-23, late): the RW-1..RW-5 wording repairs are delivered as
+`WP147_PROOF_v2.tex` (`5849d32`), Team A's cosmetic findings F1/F2/M1 on it are
+applied at `b0ac2b0` (non-author fix check SOUND); `wp_verify_v2_1.py` (liveness
+fix, not pinned evidence) is SOUND per Team A (`86881f7`). The pinned evidence at
+`65d74da` is unchanged. Only master review remains.
+
+## P8 — new candidate TEAM-B-R02-H16-R3 for control/claims.json (2026-09-23)
+
+Proposed entry (status: candidate, internally audited; Team A cross-audit
+requested): Theorem R3 — for every L <= V, sixteen closed unit squares with
+disjoint interiors in [0,L]^2, each of width <= 5479/5000 (tilt <= 5.7912 deg),
+leave no open disk of radius 1/2 in [0,L]^2 disjoint from their interiors;
+Corollary M — every admissible packing with L <= V has at least two squares of
+width > 5479/5000. Unconditional (no CM9/RP3/RP4 dependency). Producer commit
+`370fcae`; internal non-author adversary SOUND (`15ace68`, R3 re-certified by a
+different enclosure). Suggested APPROACHES note: this proves the conjecture H16
+of CM9X on tilts <= 5.79 deg; the remaining H16 range (5.79, 9.03] deg needs a
+structure lemma other than the chord-grid labelling (its tight sets are empty for
+widths >= 1.0958768). Not a closure of G; it does not touch E1-like
+configurations (seven wide squares).
