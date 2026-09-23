@@ -2,7 +2,7 @@
 // cons-e1local branch campaigns near E1 (LABELLED LOCAL SEARCH; discovery floats only).
 // Usage (from this directory):  node branches.js <campaign> [--limit N] [--out DIR]  (default DIR = campaigns/)
 // Campaigns: B0-smallkick, B1-release1, B2-release2, B3-flip, B4-permute, B5-kick, B6-rattler, C1-cluster-angle,
-//            C2-sq7-angle, C3-release-continuation
+//            C2-sq7-angle, C3-release-continuation, B7-basinhop (3 chains x 120 steps, T=0.004)
 // Output: campaigns/<campaign>/results.jsonl (append; resumable: finished branch ids are skipped),
 //         campaigns/<campaign>/meta.json, FROZEN/<campaign>__<branch>.json if L < U with residuals >= 0.
 const P = require('./pack.js');
@@ -120,6 +120,52 @@ function freezeIfBelow(campaign, id, o, extra) {
 }
 function exportCfgFull(o) { return { config: P.exportCfg(o.z, o.L), all_pair_residuals: P.allPairRes(o.z).filter(p => p[2] < 0.05) }; }
 
+// Basin-hopping chains near E1 (campaign B7-basinhop): deterministic per (chain seed, step).
+function runChains(campaign, resf, done, limit) {
+  const chains = [{ c: 1, seed: 7001 }, { c: 2, seed: 7002 }, { c: 3, seed: 7003 }];
+  const STEPS = 120, T = 0.004;
+  let n = 0, best = null;
+  const prev = fs.existsSync(resf) ? fs.readFileSync(resf, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l)) : [];
+  for (const ch of chains) {
+    let cur = { z: Float64Array.from(E1.z), L: E1.L }, start = 1;
+    const mine = prev.filter(r => r.chain === ch.c).sort((a, b) => a.step - b.step);
+    if (mine.length) { const last = mine[mine.length - 1]; const cz = last.current_config; cur = { z: Float64Array.from(cz.squares.flatMap(q => [parseFloat(q.x), parseFloat(q.y), parseFloat(q.theta)])), L: parseFloat(cz.L) }; start = last.step + 1; }
+    for (let step = start; step <= STEPS; step++) {
+      if (n >= limit) return { n, best, exhausted: false };
+      const r = rng(ch.seed * 100003 + step);
+      const u = r(); let mods, mdesc;
+      if (u < 0.7) { const sig = [0.05, 0.1, 0.15, 0.25][Math.floor(r() * 4)]; mods = [{ kick: [sig, Math.floor(r() * 1e9)] }]; mdesc = `kick sigma ${sig}`; }
+      else if (u < 0.85) {
+        const tilted = [], axis = []; for (let i = 0; i < 17; i++) (Math.abs(fold0(cur.z[3 * i + 2])) > 0.05 ? tilted : axis).push(i);
+        if (!tilted.length || !axis.length) { mods = [{ kick: [0.1, Math.floor(r() * 1e9)] }]; mdesc = 'kick sigma 0.1 (no swap possible)'; }
+        else { const a = axis[Math.floor(r() * axis.length)], t = tilted[Math.floor(r() * tilted.length)]; mods = [{ swap: [a, t] }, { kick: [0.02, Math.floor(r() * 1e9)] }]; mdesc = `swap ${a}<->${t} + kick 0.02`; }
+      } else { const i = Math.floor(r() * 17); mods = [{ flip: [i] }, { kick: [0.02, Math.floor(r() * 1e9)] }]; mdesc = `flip ${i} + kick 0.02`; }
+      const ts = Date.now();
+      const z0 = applyModsFrom(cur.z, mods, cur.L);
+      const o = P.optimize(z0, cur.L, { maxit: 600 });
+      const rec = { id: `chain ${ch.c} step ${step}`, family: 'basin-hopping-chain', chain: ch.c, step, move: mdesc, T };
+      if (!o) { rec.status = 'failed'; rec.accepted = false; }
+      else {
+        const sm = summarize(o); Object.assign(rec, { stages: [sm], final_L: o.L, final_L_minus_U: o.L - U, config: P.exportCfg(o.z, o.L) });
+        const acc = o.L < cur.L || r() < Math.exp(-(o.L - cur.L) / T);
+        rec.accepted = acc; if (acc) cur = { z: o.z, L: o.L };
+        if (!best || o.L < best.L) best = { L: o.L, id: rec.id };
+        if (freezeIfBelow(campaign, rec.id, o, { chain: ch.c, step })) rec.frozen = true;
+      }
+      rec.current_L = cur.L; rec.current_config = P.exportCfg(cur.z, cur.L); rec.ms = Date.now() - ts;
+      fs.appendFileSync(resf, JSON.stringify(rec) + '\n'); n++;
+      if (n % 10 === 0) console.log(rec.id, rec.move, rec.final_L_minus_U, 'acc', rec.accepted, 'cur', (cur.L - U).toExponential(3));
+    }
+  }
+  return { n, best, exhausted: true };
+}
+function fold0(a) { const q = Math.PI / 2; let r = ((a % q) + q) % q; return r > q / 2 ? r - q : r; }
+function applyModsFrom(z0, mods, L) { // like applyMods but clamps kicks to the current container
+  const z = applyMods(z0, mods.filter(m => !m.kick));
+  for (const m of mods) if (m.kick) { const g = gaussF(rng(m.kick[1])); for (let q = 0; q < 51; q++) z[q] += m.kick[0] * g(); for (let i = 0; i < 17; i++) { z[3 * i] = Math.min(Math.max(z[3 * i], 0.5), L - 0.5); z[3 * i + 1] = Math.min(Math.max(z[3 * i + 1], 0.5), L - 0.5); } }
+  return z;
+}
+
 function main() {
   const campaign = process.argv[2];
   const li = process.argv.indexOf('--limit'); const limit = li > 0 ? parseInt(process.argv[li + 1]) : Infinity;
@@ -135,6 +181,11 @@ function main() {
   meta.sessions.push(sess);
   fs.writeFileSync(metaf, JSON.stringify(meta, null, 1)); // record session start (interrupted sessions stay visible)
   const fams = contFamilies(campaign);
+  if (campaign === 'B7-basinhop') {
+    const out = runChains(campaign, resf, done, limit); n = out.n; best = out.best;
+    sess.exhausted = out.exhausted; sess.end = new Date().toISOString(); sess.branches_run = n; sess.wall_s = (Date.now() - t0) / 1000; sess.best_this_session = best;
+    fs.writeFileSync(metaf, JSON.stringify(meta, null, 1)); console.log('done', campaign, 'steps', n, 'best', best); return;
+  }
   if (fams.length) {
     for (const F of fams) {
       let z = Float64Array.from(E1.z), L = E1.L;

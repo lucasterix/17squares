@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { polishSLP, residuals: slpResiduals } = require('./slp_polish.js');
 
 const N = 17, NV = 3 * N;
 const HALF = 0.5;
@@ -318,6 +319,40 @@ function perturb(z, L, rng, stats, moveset) {
   return w;
 }
 
+// ---------------- tabu (runner v3): avoid re-entering already known basins ----------------
+// A configuration is "in a known basin" if, for some container symmetry g, a min-sum assignment
+// between its squares and a tabu representative (positions relative to the container centre,
+// rescaled to side 4.68) matches at least tabuK squares with cost |dp| + fold(dtheta) < tabuD.
+// This is a SEARCH-DIVERSIFICATION choice only (never a geometric claim); it is post-hoc checkable.
+let TABU = [];
+function foldA(a) { const q = Math.PI / 2; a = a % q; if (a < 0) a += q; return Math.min(a, q - a); }
+function hungarian(C) { // min-sum assignment, n x n, returns row->col
+  const n = C.length, INF = 1e18, u = new Float64Array(n + 1), v = new Float64Array(n + 1), p = new Int32Array(n + 1), way = new Int32Array(n + 1);
+  for (let i = 1; i <= n; i++) {
+    p[0] = i; let j0 = 0; const minv = new Float64Array(n + 1).fill(INF), used = new Uint8Array(n + 1);
+    do { used[j0] = 1; const i0 = p[j0]; let delta = INF, j1 = 0;
+      for (let j = 1; j <= n; j++) if (!used[j]) { const cur = C[i0 - 1][j - 1] - u[i0] - v[j]; if (cur < minv[j]) { minv[j] = cur; way[j] = j0; } if (minv[j] < delta) { delta = minv[j]; j1 = j; } }
+      for (let j = 0; j <= n; j++) if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+      j0 = j1; } while (p[j0] !== 0);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+  }
+  const ans = new Int32Array(n); for (let j = 1; j <= n; j++) ans[p[j] - 1] = j - 1; return ans;
+}
+function normCfg(z, L) { const a = []; for (let i = 0; i < N; i++) a.push([(z[3 * i] - L / 2) * 4.68 / L, (z[3 * i + 1] - L / 2) * 4.68 / L, z[3 * i + 2]]); return a; }
+function tabuMatchCount(A, B) {
+  let best = 0;
+  for (let s = 0; s < 8; s++) {
+    const sw = s & 4, fx = s & 2, fy = s & 1, refl = ((sw ? 1 : 0) + (fx ? 1 : 0) + (fy ? 1 : 0)) % 2 === 1;
+    const Bs = B.map(([x, y, t]) => { if (sw) { const q = x; x = y; y = q; } if (fx) x = -x; if (fy) y = -y; return [x, y, refl ? -t : t]; });
+    const C = A.map(p => Bs.map(q => Math.hypot(p[0] - q[0], p[1] - q[1]) + foldA(p[2] - q[2])));
+    const as = hungarian(C); let cnt = 0; for (let i = 0; i < N; i++) if (C[i][as[i]] < TABU_D) cnt++;
+    if (cnt > best) best = cnt;
+  }
+  return best;
+}
+let TABU_D = 0.15, TABU_K = 14;
+function tabuHit(z, L) { if (!TABU.length) return false; const A = normCfg(z, L); for (const B of TABU) if (tabuMatchCount(A, B) >= TABU_K) return true; return false; }
+
 // ---------------- one start: continuation in L + MBH ----------------
 function solveStart(z0, L0, rng, P) {
   const stats = { reinsert: 0, swap: 0, reangle: 0, jiggle: 0, minimizations: 0, accepted_moves: 0, feasible_levels: 0 };
@@ -330,7 +365,9 @@ function solveStart(z0, L0, rng, P) {
     let cur = new Float64Array(z), rc = r, stagn = 0; stats.fixed_hops = 0; stats.E_trace = [r.E];
     while (r.E > ETOL && stats.fixed_hops < P.hops) {
       const w = perturb(cur, L, rng, stats, P.moveset); const rw = lbfgs(w, L, P.mbhIter, ETOL); stats.minimizations++; stats.fixed_hops++;
-      if (rw.E < rc.E) { cur = w; rc = rw; stagn = 0; } else stagn++;
+      let isTabu = false;
+      if (TABU.length && rw.E < rc.E && rw.E < P.tabuE && tabuHit(w, L)) { isTabu = true; stats.tabu_rejects = (stats.tabu_rejects || 0) + 1; }
+      if (rw.E < rc.E && !isTabu) { cur = w; rc = rw; stagn = 0; } else stagn++;
       if (rc.E < r.E) { z = new Float64Array(cur); r = rc; }
       if (stagn >= P.stagn) { cur = perturb(perturb(z, L, rng, stats, P.moveset), L, rng, stats, P.moveset); rc = lbfgs(cur, L, P.mbhIter, ETOL); stats.minimizations++; stagn = 0; stats.kicks = (stats.kicks || 0) + 1; }
       if (stats.fixed_hops % 100 === 0) stats.E_trace.push(r.E);
@@ -411,7 +448,13 @@ function main() {
     mbhMoves: parseInt(A.mbh || '40'), mbhMovesFine: parseInt(A.mbhFine || '12'), mbhDeltaCut: 1e-3, maxMin: parseInt(A.maxMin || '1500'),
     polishBelow: parseFloat(A.polishBelow || '4.76'),
     mode: A.mode || 'cont', moveset: A.moveset || 'v1', hops: parseInt(A.hops || '2000'), mbhIter: parseInt(A.mbhIter || A.maxIter || '3000'),
-    stagn: parseInt(A.stagn || '150') };
+    stagn: parseInt(A.stagn || '150'), slpBelow: parseFloat(A.slpBelow || '0'), tabuE: parseFloat(A.tabuE || '1e-3') };
+  if (A.tabu) { // runner v3
+    const reps = JSON.parse(fs.readFileSync(A.tabu, 'utf8'));
+    TABU = reps.map(c => { const z = new Float64Array(NV); c.squares.forEach((s, i) => { z[3 * i] = +s.x; z[3 * i + 1] = +s.y; z[3 * i + 2] = +s.theta; }); return normCfg(z, +c.L); });
+    TABU_D = parseFloat(A.tabuD || '0.15'); TABU_K = parseInt(A.tabuK || '14');
+    P.tabu = { file: A.tabu, n: TABU.length, D: TABU_D, K: TABU_K, E: P.tabuE };
+  }
   const t0 = Date.now();
   if (out) fs.mkdirSync(out, { recursive: true });
   const logPath = out ? path.join(out, 'starts.jsonl') : null;
@@ -437,11 +480,23 @@ function main() {
       rec.L_numeric = LL; rec.res_numeric = { wall: rr.wall, pair: rr.pair };
       rec.L_repaired = rep.L; rec.dilation_k = rep.k; rec.res_repaired = { wall: rr2.wall, pair: rr2.pair };
       rec.config = exportConfig(rep.z, rep.L);
-      if (!best || rep.L < best.L_repaired) best = rec;
+      if (P.slpBelow > 0 && rep.L < P.slpBelow) { // precise local optimum of this basin (runner v2)
+        const sp = polishSLP(rep.z, rep.L, { iters: 300 });
+        const rs = slpResiduals(sp.z, sp.L);
+        rec.L_slp = sp.L; rec.res_slp = rs; rec.slp_accepted = sp.hist.length; rec.config_slp = exportConfig(sp.z, sp.L);
+      }
+      if (TABU.length) rec.final_in_tabu_basin = tabuHit(rep.z, rep.L);
+      const key = (r) => (r.L_slp !== undefined ? r.L_slp : r.L_repaired);
+      if (!best || key(rec) < key(best)) best = rec;
     } else if (res.z) { // near-feasible record (fixed mode): NOT a packing
       const rr = residuals(res.z, res.L);
       const rep = dilateRepair(res.z, res.L, 0);
       rec.near = { L_target: res.L, E: res.stats.fixed_E_final, res: { wall: rr.wall, pair: rr.pair }, L_after_dilation_repair: rep.L, config_infeasible_at_target: exportConfig(res.z, res.L) };
+      if (P.slpBelow > 0 && rep.L < P.slpBelow) { // runner v3: the dilation-repaired near point IS a (float) packing; polish it
+        const sp = polishSLP(rep.z, rep.L, { iters: 300 });
+        rec.near.L_slp_from_repaired = sp.L; rec.near.res_slp = slpResiduals(sp.z, sp.L); rec.near.config_slp_feasible = exportConfig(sp.z, sp.L);
+        if (TABU.length) rec.near.slp_in_tabu_basin = tabuHit(sp.z, sp.L);
+      }
     }
     rec.evals = EVALS; rec.ms = Date.now() - ts;
     results.push(rec); done++;
@@ -449,10 +504,10 @@ function main() {
     if (!A.quiet) console.log(`start ${k} ok=${res.ok} L=${rec.L_repaired ? rec.L_repaired.toFixed(7) : '-'} min=${res.stats.minimizations} ms=${rec.ms} best=${best ? best.L_repaired.toFixed(7) : '-'}`);
   }
   const summary = { seed, family, first, starts_requested: starts, starts_done: done, termination, wall_seconds: (Date.now() - t0) / 1000, params: P, L0,
-    best_L_repaired: best ? best.L_repaired : null, best_start: best ? best.start : null,
+    best_L_repaired: best ? best.L_repaired : null, best_L_slp: best && best.L_slp !== undefined ? best.L_slp : null, best_start: best ? best.start : null,
     sorted_L: results.filter(r => r.ok).map(r => r.L_repaired).sort((a, b) => a - b) };
   if (out) { fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(summary, null, 1) + '\n'); if (best) fs.writeFileSync(path.join(out, 'best.json'), JSON.stringify(best, null, 1) + '\n'); }
   console.log(JSON.stringify({ done, termination, best_L: summary.best_L_repaired, best_start: summary.best_start, secs: summary.wall_seconds }));
 }
 if (require.main === module) main();
-module.exports = { energy, residuals, lbfgs, makeRng };
+module.exports = { energy, residuals, lbfgs, makeRng, normCfg, tabuMatchCount };

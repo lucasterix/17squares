@@ -129,18 +129,36 @@ def angle_summary(sq):
 def main():
     out = sys.argv[1]
     recs = []
+    cutoff = float(os.environ.get('POOL_CUTOFF', '4.70'))
+    above = {}
     for d in sys.argv[2:]:
         for f in sorted(glob.glob(os.path.join(d, '**', 'starts.jsonl'), recursive=True)):
+            slp = {}
+            sf = os.path.join(os.path.dirname(f), 'slp.jsonl')
+            if os.path.exists(sf):
+                for line in open(sf, encoding='utf-8'):
+                    q = json.loads(line)
+                    slp[q['start']] = q['config']
             for ln, line in enumerate(open(f, encoding='utf-8')):
                 r = json.loads(line)
-                if r.get('ok'):
-                    recs.append((r['config'], f, ln, r, 'feasible'))
+                if not r.get('ok'):
+                    # runner v3: a near-feasible fixed-L result, dilation-repaired and SLP-polished, is a float packing
+                    cfg = (r.get('near') or {}).get('config_slp_feasible')
+                    if cfg and float(cfg['L']) < cutoff:
+                        recs.append((cfg, f, ln, r, 'near_repaired_slp'))
+                    continue
+                cfg = r.get('config_slp') or slp.get(r['start']) or r['config']
+                if float(cfg['L']) >= cutoff:
+                    key = '%.4f' % float(cfg['L'])
+                    above[key] = above.get(key, 0) + 1
+                    continue
+                recs.append((cfg, f, ln, r, 'feasible'))
     items = []
     for cfg, f, ln, r, kind in recs:
         L, sq = cfg_arrays(cfg)
         w, p, worst = float_residuals(L, sq)
         items.append({'L': L, 'L_str': cfg['L'], 'file': f.replace('\\', '/'), 'line': ln, 'start': r['start'], 'seed': r['seed'],
-                      'family': r['family'], 'wall': w, 'pair': p, 'worst_pair': worst, 'arr': (L, sq), 'cfg': cfg})
+                      'family': r['family'], 'kind': kind, 'wall': w, 'pair': p, 'worst_pair': worst, 'arr': (L, sq), 'cfg': cfg})
     items.sort(key=lambda it: it['L'])
     clusters = []
     TH = float(os.environ.get('POOL_TH', '0.05'))
@@ -161,7 +179,7 @@ def main():
     res = []
     for k, c in enumerate(clusters):
         it = c['rep']
-        res.append({'cluster': k, 'L_repaired_numeric': it['L_str'], 'family': it['family'], 'seed': it['seed'], 'start': it['start'],
+        res.append({'cluster': k, 'L_repaired_numeric': it['L_str'], 'family': it['family'], 'kind': it['kind'], 'seed': it['seed'], 'start': it['start'],
                     'source': it['file'], 'line': it['line'], 'float_min_wall_residual': it['wall'], 'float_min_pair_residual': it['pair'],
                     'worst_pair': it['worst_pair'], 'n_members': len(c['members']), 'angles': angle_summary(it['arr'][1]),
                     'config': it['cfg']})
@@ -169,7 +187,8 @@ def main():
     for it in items:
         if it['family'] not in best_by_family:
             best_by_family[it['family']] = {'L': it['L_str'], 'source': it['file'], 'line': it['line']}
-    summary = {'n_feasible_records': len(items), 'cluster_threshold_d': TH, 'n_clusters': len(res), 'best_by_family': best_by_family,
+    summary = {'n_feasible_records_below_cutoff': len(items), 'cutoff_L': cutoff, 'feasible_records_at_or_above_cutoff_by_L4': above, 'cluster_threshold_d': TH,
+               'side_used': 'SLP-polished side when available (config_slp or slp.jsonl), else the runner dilation-repaired side', 'n_clusters': len(res), 'best_by_family': best_by_family,
                'residual_convention': 'wall = min over 68 vertices of min(x,y,L-x,L-y); pair = min over 136 pairs of max over the 4 edge normals of max(minB-maxA, minA-maxB); nonnegative = feasible (floats, discovery only)',
                'clustering': 'post-hoc, modulo relabelling and 8 container symmetries; metric documented in pool.py',
                'clusters': res}

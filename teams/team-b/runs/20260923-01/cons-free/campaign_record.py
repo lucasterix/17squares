@@ -73,6 +73,9 @@ def main():
         r, sub = near_best
         rec['best_near_feasible_not_a_packing'] = {'sub_run': sub, 'start': r['start'], 'L_target': r['near']['L_target'], 'E': r['near']['E'],
                                                    'residuals_at_target': r['near']['res'], 'L_after_dilation_repair': r['near']['L_after_dilation_repair']}
+    for key in ('observations', 'extra'):
+        if key in spec:
+            rec[key] = spec[key]
     out = os.path.join(bdir, 'campaign.json')
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(rec, f, indent=1)

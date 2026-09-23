@@ -2,10 +2,53 @@
  "campaign_id": "TEAMB-CONSFREE-B1",
  "family": "B-CONS/cons-free: free-centre free-signed-angle SAT-penetration penalty, continuation in L with monotonic basin hopping (moveset v1)",
  "producer_commit": "uncommitted worktree on codex/team-b at 4ea6138 (runner snapshot + sha256 in campaign dir; spawner commits)",
- "start_family": {"uniform": "centres i.i.d. uniform in [0.5, L0-0.5]^2, signed angles i.i.d. uniform in [-pi/4, pi/4)", "grid": "stratified jittered grid: random dims from {4x5,5x4,5x5,4x6,6x4,5x6,6x5,6x6}, 17 random cells, jitter +-0.35 cell, i.i.d. uniform signed angles", "insert": "sequential largest-hole insertion (36x36 jittered sample grid) at L0 with i.i.d. uniform signed angles"},
- "imposed_restrictions": ["none on geometry; search-procedure choices only: initial side L0=4.90, continuation steps delta0=0.03 down to deltaMin=2e-5, 40 MBH hops per coarse level and 12 per fine level, max 1500 local minimizations per start, polish (bisection with local minimization, step down to 1e-10) when L < 4.76"],
+ "start_family": {
+  "uniform": "centres i.i.d. uniform in [0.5, L0-0.5]^2, signed angles i.i.d. uniform in [-pi/4, pi/4)",
+  "grid": "stratified jittered grid: random dims from {4x5,5x4,5x5,4x6,6x4,5x6,6x5,6x6}, 17 random cells, jitter +-0.35 cell, i.i.d. uniform signed angles",
+  "insert": "sequential largest-hole insertion (36x36 jittered sample grid) at L0 with i.i.d. uniform signed angles"
+ },
+ "imposed_restrictions": [
+  "none on geometry; search-procedure choices only: initial side L0=4.90, continuation steps delta0=0.03 down to deltaMin=2e-5, 40 MBH hops per coarse level and 12 per fine level, max 1500 local minimizations per start, polish (bisection with local minimization, step down to 1e-10) when L < 4.76"
+ ],
  "objective": "E(z;L) = sum over pairs of pen_ij^2 + sum over 68 vertices and 4 walls of viol^2, pen_ij = SAT penetration depth of the two actual unit squares on their 4 edge normals; E=0 iff admissible. L decreased by continuation while E<=1e-20 is reachable; final configuration dilation-repaired (centres and L scaled by k>=1) so float residuals are >= 0.",
  "replay_flags": "--mode cont --moveset v1 --L0 4.90 (use campaigns/B1/runner_snapshot.js)",
  "outcome": "no_improvement_found (search outcome only; excludes nothing)",
- "next_experiment": "B2: fixed-side deep basin hopping (mode fixed, moveset v2 with cluster-rotation and strip-shift moves) started directly at L0=4.69, below the 4+1/sqrt(2) attractor that captured most B1 starts, then SLP polishing of all distinct basins below 4.70 to resolve their local optima to ~1e-12."
+ "next_experiment": "B2: fixed-side deep basin hopping (mode fixed, moveset v2 with cluster-rotation and strip-shift moves) started directly at L0=4.69, below the 4+1/sqrt(2) attractor that captured most B1 starts, then SLP polishing of all distinct basins below 4.70 to resolve their local optima to ~1e-12.",
+ "candidate_paths": [
+  "teams/team-b/runs/20260923-01/cons-free/campaigns/B1/{uniform,grid,insert}/starts.jsonl (all 316 records, 17-digit configs)",
+  "teams/team-b/runs/20260923-01/cons-free/campaigns/B1/{uniform,grid,insert}/slp.jsonl (post-hoc SLP polish of the 30 records with L<4.70, tool campaigns/B1/slp_batch.js + slp_polish.js)",
+  "teams/team-b/runs/20260923-01/cons-free/pool/pool_B1.json",
+  "teams/team-b/runs/20260923-01/cons-free/exact/B1_insert46_{numeric,exact,exact.meta,verify,verify_require_improvement}.json",
+  "teams/team-b/runs/20260923-01/cons-free/exact/B1_uniform8_{numeric,exact,exact.meta,verify,verify_require_improvement}.json"
+ ],
+ "exact_check": {
+  "status": "run: geometry PASS for both exported candidates; both compare GREATER than U (no improvement)",
+  "input_commit": "uncommitted worktree; verifier copied from ba22bc4:research/master/open-search-20260923/verify_rational_packing.py",
+  "output_path": [
+   "teams/team-b/runs/20260923-01/cons-free/exact/B1_insert46_verify.json",
+   "teams/team-b/runs/20260923-01/cons-free/exact/B1_uniform8_verify.json"
+  ],
+  "B1_insert46": {
+   "L": "4675530093613907/1000000000000000",
+   "geometry": "PASS",
+   "comparison_to_reference_U": "greater",
+   "input_sha256": "5eb74a0bbf70993192ad8f62a7372d544e9dda0386ec7ad162b67dc209b80658"
+  },
+  "B1_uniform8": {
+   "L": "146176509217953/31250000000000",
+   "geometry": "PASS",
+   "comparison_to_reference_U": "greater",
+   "input_sha256": "c386180ba71a4cf115fe4a36de4c05f16e933b58ea9841a9a9f2ae6cfb4cfcac"
+  }
+ },
+ "observations": [
+  "275/316 feasible starts end in the 4+1/sqrt(2)=4.7071068 basin (15 aligned squares + one 45-degree square, others rattle)",
+  "24 starts reach a basin whose SLP-polished side equals U to ~1e-14 (16 of them converge fully under SLP; the rest stall 5e-8..3e-5 above U); 6 starts reach a distinct basin with local optimum 4.67764829496514 (7 squares at ~39.63 deg in the pilot representative)",
+  "6 starts (grid 1,28,65; uniform 36,82,86) got stuck at L=5.0000000005: the initial phase only became feasible after raising L to 5.0 and continuation could not decrease L even by 2e-5 (row-jammed state); 1 start ended at 4.76778",
+  "no numerical configuration with side below U (FREEZE rule not triggered)"
+ ],
+ "extra": {
+  "best_side_after_post_hoc_SLP": "4.6755300936045554 (insert start 46; grid start 55 equal to 1e-15); float residuals wall 2.9e-16, pair 4.4e-16",
+  "pilot_before_batch": "pilot/f470 (seed 9100, mode fixed L0=4.70, 2 starts) and smoke/ (seeds 9001-9003, cont mode, 4 starts each) were smoke tests of the same runner lineage; not part of B1 budgets"
+ }
 }

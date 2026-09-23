@@ -1,9 +1,25 @@
 {
-  "worker": "cons-free",
-  "status": "setup",
-  "done": ["read rules/policy", "copied verifier+control, control passes geometry and fails --require-improvement"],
-  "in_progress": ["writing Node.js runner cons_free_search.js"],
-  "next_steps": ["smoke test runner", "batch 1 (uniform + grid families)", "batch 2", "batch 3", "exact export + verifier"],
-  "open_questions": [],
-  "replay_commands": ["python inputs/verify_rational_packing.py inputs/control_packing_at_V.json"]
+ "worker": "cons-free",
+ "status": "B2 running (fixed-L 4.69, v2 moves, in-line SLP); B1 recorded",
+ "done": [
+  "control verified (PASS geometry, FAIL --require-improvement)",
+  "runner cons_free_search.js v1 (B1), v2 (+SLP, B2), v3 (+tabu) ; slp_polish.js; export_exact.py; pool.py; campaign_record.py",
+  "B1 (cont mode, 316 starts, 3x8 min): best SLP side 4.6755300936045554 = U to 1e-14 (independently rediscovered U-level structure: 9-10 aligned, 1 at 36.62 deg, 6 at 39.805 deg); second basin 4.67764829496514; 275/316 in 4+1/sqrt2 basin",
+  "exact export B1_insert46: L=4675530093613907/10^15 PASS geometry, comparison greater than U; B1_uniform8: L=146176509217953/31250000000000 PASS, greater"
+ ],
+ "in_progress": [
+  "B2 campaigns/B2 (seeds 2101-2103), ends ~13:00"
+ ],
+ "next_steps": [
+  "record B2 (campaign_record.py + spec)",
+  "B3: fixed L0=4.675 (<U) direct improvement search, v2 moves, 3 families",
+  "B4: tabu-diversified fixed 4.69 search with pool/tabu_reps_v1.json (K=15, D=0.15)",
+  "after B1+B2 recorded: may read E1 data only to report distances"
+ ],
+ "open_questions": [],
+ "replay_commands": [
+  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json",
+  "node campaigns/B1/runner_snapshot.js --seed 1101 --family uniform --mode cont --moveset v1 --L0 4.90 --first 55 --starts 1",
+  "python export_exact.py exact/B1_insert46_numeric.json exact/B1_insert46_exact && python inputs/verify_rational_packing.py exact/B1_insert46_exact.json"
+ ]
 }

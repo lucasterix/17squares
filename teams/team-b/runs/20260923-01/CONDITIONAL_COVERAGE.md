@@ -11,7 +11,7 @@ unsigned folded tilt in [0, 45 deg]; width w(t) = cos t + sin t. E1 (tilts
 
 | Result | Producer / status | Dependencies | Excluded domain | Contained in CM9? |
 |---|---|---|---|---|
-| CM9 | master `04b96a7`; independent audit pending (Team A, A-20260923-004) | its own lemmas (chain, chord profile, four-line mass, pinned profile) | every packing with ALL widths <= W = 2289/2000, i.e. all tilts <= t_W where w(t_W) = W; t_W > 9 deg (w(9 deg)^2 = (3+sqrt5)/4 < W^2) | — |
+| CM9 | master `04b96a7`; Team A audits SOUND (analytic + exact replay, `31385c8`/`aba2542`); independent second proof of the same conclusion: Team A TEAM-A-R03-RD-EXT (`061367e`); master review pending | its own lemmas (chain, chord profile, four-line mass, pinned profile) | every packing with ALL widths <= W = 2289/2000, i.e. all tilts <= t_W where w(t_W) = W; t_W > 9 deg (w(9 deg)^2 = (3+sqrt5)/4 < W^2) | — |
 | RP3 / RP4 | master `c91f22d`; Team A audits SOUND (`479b329`); master review pending | lem:chain, lem:chord, thm:main / thm:four | rows C1-C12 / F1-F13: all tilts <= beta_k (beta_k <= 8.28 deg) with <= 3 / <= 4 tilts > delta_k | yes (beta_k <= 8.28 < 9) |
 | MP6 / MP7 | master `4973931`; Team A audits SOUND; master pending | lem:chain, window lemma | all tilts <= 8.17 deg with < 6 tilts > 4.8 deg; all tilts <= 7.82 deg with < 7 tilts > 5.25 deg | yes |
 | O1 (TEAM-A-R01-RP4O1) | Team A `dc6dba0`; Team B cross-audit SOUND (`1bd5e87`) | lem:chain, lem:chord, thm:main hypothesis list | twelve C rows, e.g. all tilts <= 7.46 deg with <= 4 tilts > 5 deg | yes |
@@ -31,7 +31,8 @@ new count-only work inside the CM9 cube (queue rev 2).
 | FRAME (TEAM-B-R01-FRAME) | candidate; Team B internal SOUND; Team A SOUND | none | every square meeting the width-49/80 frame has tilt >= 37.8 deg (interior arbitrary) |
 | HALFVOID | candidate; SOUND (internal + Team A) | none | contained in FRAME's domain |
 | VOIDBUDGET / VOID2 | candidates; VOIDBUDGET SOUND (internal + Team A); VOID2 SOUND-WITH-REPAIR (internal) | VOID2 uses VOIDBUDGET | k all-tilted walls and m clean triangles / corners / contacts above the thresholds in their tables |
-| Fifteen-core closure (TEAM-A-R02-FIFTEEN) | Team A candidate, three routes each adversary-audited SOUND; Team B cross-audit running (`xaudit-a-fifteen`) | TKPG, TA1, SC1 (+ STRUCT for route JX) | every packing with >= 15 squares of tilt <= 1/64 rad (so, with M1, >= 3 tilts > 1/64 rad) |
+| Fifteen-core closure (TEAM-A-R02-FIFTEEN) | Team A candidate, three routes each adversary-audited SOUND; Team B cross-audit of Route I SOUND (`9bb200c`; X-mode needs only W1-W5 of STRUCT) | TKPG, TA1, SC1 (+ STRUCT for route JX) | every packing with >= 15 squares of tilt <= 1/64 rad (so, with M1, >= 3 tilts > 1/64 rad) |
+| CM9X (TEAM-B-R02-CM9X) | candidate; producer + spawner replay; adversary `cm9-evade-adv` running | CM9 lemmas (chain, chord profile, four-line mass, pinned profile) — conditional | for m = 1 wide square only: excludes packings with a five-chain of narrow squares where the single wide square has tilt <= 14 deg or lies > 0.04815 from both walls perpendicular to that chain. Obstruction (unconditional): the extended CM9 line system R4D is feasible with m = 1 even at L = 233/50 < U, so no line-capacity argument excludes any m >= 1; E1 (m = 7) evades CM9 through the chain step |
 | M1+ (Team A fourteen-core family) | Team A candidate, in progress | Team A | at most 15 squares with tilt <= 1.28 deg (per Team A handoff; not audited by Team B) |
 
 ## 3. Conditional complement (what an arbitrary counterexample must look like)
@@ -40,9 +41,12 @@ If CM9 and the fifteen-core closure are both accepted, any admissible packing
 with L <= V has: at least one square of tilt > 9 deg (width > 2289/2000); at most
 14 squares of tilt <= 1/64 rad; some square of tilt < 37.8 deg meeting the
 width-49/80 frame; and fewer than the VOID thresholds of all-tilted walls and
-clean corner features. E1 (at U < V) satisfies all of these. Which information
-CM9's four-line chord-mass mechanism loses once one square is wide is the
-subject of worker `cm9-evade` (this run).
+clean corner features. E1 (at U < V) satisfies all of these. What CM9's mechanism loses once one square is wide is answered by CM9X: the
+four-line mass lemma fails only from wall cells (deficit up to ~0.1507 at 45 deg)
+and the chain step fails once a pinned square has width >= ~1.2471; line
+capacities alone cannot exclude m >= 1 (exact R4D witnesses). Excluding m = 1
+needs actual pairwise non-overlap, e.g. the open lemma H16 (16 narrow squares
+leave no free open disk of radius 1/2 at L <= V).
 
 ## 4. Not conditional, not coverage
 
@@ -50,4 +54,16 @@ Obstructions (they exclude nothing): LPSUPPORT, DTL no-go (<= 4.0822), DTLC
 (R_perp feasible at 93/20), DTLOFF (R_off at 93417/20000; with anchoring
 46731/10000), DTLWALL (container-aware rules defeat every R_off witness; R_wall
 below U OPEN), M5's exact m = 10 positional obstruction. WP147 (s_17 >= 147/32)
-would change the UNRESTRICTED bound, not this ledger; it is under repair/audit.
+would change the UNRESTRICTED bound, not this ledger; repaired, two internal
+non-author audits positive, Team A analytic audit and independent replay positive,
+handed to Team A at `65d74da` for the WP-1 check; master review pending.
+
+## 5. Observations added during the run
+
+- TEAM-B-R02-TRANSINT (candidate): transversal integrality for same-orientation
+  families; excludes nothing of positive measure. On E1V the bound is tight up to
+  the V-inflation (slack 0.000386 after an exact flex), so the void route near E1
+  becomes a first-order capacity question under motions of the seven tilted
+  squares with L < U (open). The 'certified fraction of E1V's void' is not a
+  robustness measure (pure measurement already gives 99.35%).
+

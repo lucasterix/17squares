@@ -27,7 +27,8 @@ import json, itertools
 from fractions import Fraction as F
 from pathlib import Path
 from cm9x_core import (V, W, Q, BB, SIGMA, TT, Sq, contained, interiors_overlap, chain_ok,
-                       cm9_probes, polygon_chord, line_sum, cm9_constants_check)
+                       cm9_probes, polygon_chord, line_sum, cm9_constants_check, sup_line_sum,
+                       diag_sup_excess, boxes_disjoint)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
@@ -42,12 +43,25 @@ def main():
     assert len(sqs) == 17
     assert all(contained(s, V) for s in sqs)
     assert not any(interiors_overlap(a, b) for a, b in itertools.combinations(sqs, 2))
+    # positive control for the witness checker's kernels: an actual packing satisfies R4D
+    ctrl = {}
+    for axis in (0, 1):
+        mx, _, _ = sup_line_sum(sqs, axis, V)
+        assert mx <= V
+        ctrl['sup_line_sum_' + 'xy'[axis]] = float(mx)
+    for sg in (1, -1):
+        e, _, _ = diag_sup_excess(sqs, sg, V)
+        assert e <= 0
+        ctrl['diag_excess_' + ('x+y' if sg == 1 else 'x-y')] = float(e)
+    assert all(boxes_disjoint(a, b) for a, b in itertools.combinations(sqs, 2))
+    ctrl['boxes_disjoint'] = True
     wide = [i for i, s in enumerate(sqs) if s.w > W]
     narrow = [i for i in range(17) if i not in wide]
-    out = {'input': str(SRC.relative_to(ROOT)).replace('\\', '/'), 'admissible_at_V': True,
+    out = {'R4D_capacity_control': ctrl,'input': str(SRC.relative_to(ROOT)).replace('\\', '/'), 'admissible_at_V': True,
            'm_wide': len(wide), 'wide': wide}
     assert len(wide) == 7
     rows = []; n_all = 0; n_narrow_int = 0; th1_instances = 0; th1_min_margin = None
+    max_gap = F(0); narrow_below_one = 0; zero_mass = 0
     for axis in (0, 1):
         for comb in itertools.combinations(range(17), 5):
             order = chain_ok(sqs, comb, V, axis)
@@ -61,10 +75,15 @@ def main():
             u0 = [sqs[i].centre(axis) for i in pins]
             pr0 = cm9_probes(*u0)
             cells = [(F(0), pr0[0]), (pr0[0], pr0[1]), (pr0[1], pr0[2]), (pr0[2], pr0[3]), (pr0[3], V)]
+            max_gap = max(max_gap, pr0[1] - pr0[0], pr0[2] - pr0[1], pr0[3] - pr0[2])
             for s in sqs:
                 if s.ss == 0:
                     continue
                 Ms = sum((polygon_chord(s, axis, x) for x in pr0), F(0))
+                if Ms < 1 and s.w <= W:
+                    narrow_below_one += 1
+                if Ms == 0:
+                    zero_mass += 1
                 p = s.centre(axis)
                 if Ms < 1:
                     k = [j for j, (a, b) in enumerate(cells) if a < p < b]
@@ -104,6 +123,11 @@ def main():
                          'wide_masses_float': {str(z): float(M[z]) for z in wide}})
     out['theorem1_instances_on_E1V_squares'] = th1_instances
     out['theorem1_min_margin_when_mass_below_1'] = None if th1_min_margin is None else str(th1_min_margin)
+    out['max_probe_gap_over_all_chains'] = str(max_gap)
+    out['max_probe_gap_float'] = float(max_gap)
+    out['narrow_square_incidences_with_mass_below_1'] = narrow_below_one
+    out['zero_mass_incidences'] = zero_mass
+    assert max_gap > 1 and zero_mass > 0     # CM9's gap bounds fail once a pinned square is wide
     out['five_chains_total'] = n_all
     out['chains_with_narrow_interior'] = n_narrow_int
     out['theoremA_instances'] = rows
@@ -116,8 +140,11 @@ def main():
     out['status'] = 'PASS'
     with open(HERE/'e1v_control.json', 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(json.dumps(out, indent=1) + '\n')
+    print('R4D capacities on E1V (positive control):', ctrl)
     print('Theorem 1 instances on E1V squares:', th1_instances, '; min margin when mass < 1:',
           None if th1_min_margin is None else float(th1_min_margin))
+    print('max CM9-type probe gap over all chains:', float(max_gap), '; narrow incidences with mass<1:',
+          narrow_below_one, '; zero-mass incidences:', zero_mass)
     print('E1V: admissible at V, m =', len(wide), '; five-chains:', n_all,
           '; with narrow interior:', n_narrow_int, '; narrow five-chains:', nch)
     for r in rows[:12]:

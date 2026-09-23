@@ -53,6 +53,7 @@ function residuals(z, L) {
 
 function repair(z, L) {
   const r = residuals(z, L);
+  if (!(r.pair > -0.25) || !(r.wall > -0.1) || !(L > 0)) return null; // step far outside validity: reject
   const k = Math.max(1, 1 / (1 + Math.min(r.pair, 0)), 0.5 / (0.5 + Math.min(r.wall, 0))) * (1 + 4e-16);
   const w = Float64Array.from(z); for (let i = 0; i < N; i++) { w[3 * i] *= k; w[3 * i + 1] *= k; }
   return { z: w, L: L * k, k };
@@ -124,18 +125,23 @@ function slpStep(z, L, rho, cut) {
   const cvec = new Float64Array(2 * NVAR); cvec[3 * N] = 1; cvec[NVAR + 3 * N] = -1;
   const sol = simplex(A, b, cvec, 20000); if (!sol) return null;
   const d = new Float64Array(NVAR); for (let k = 0; k < NVAR; k++) d[k] = sol.x[k] - sol.x[NVAR + k];
+  // sanity check of the LP solution (guards against numerical breakdown of the dense tableau)
+  for (let k = 0; k < NVAR; k++) if (!(Math.abs(d[k]) <= rho * (1 + 1e-9) + 1e-15)) return null;
+  for (let r = 0; r < rows.length; r++) { let s = 0; for (let k = 0; k < NVAR; k++) s += rows[r][k] * d[k]; if (!(s <= rhs[r] + 1e-9)) return null; }
   return { d, nrows: rows.length, piv: sol.piv };
 }
 
 function polishSLP(z0, L0, opts) {
-  let z = Float64Array.from(z0), L = L0; const rep0 = repair(z, L); z = rep0.z; L = rep0.L;
+  let z = Float64Array.from(z0), L = L0; const rep0 = repair(z, L); if (!rep0) return { z, L, hist: [], failed: 'input far from feasible' }; z = rep0.z; L = rep0.L;
   let rho = opts.rho0 || 2e-3; const hist = [];
   for (let it = 0; it < (opts.iters || 200) && rho > 1e-13; it++) {
     const st = slpStep(z, L, rho, Math.max(0.02, 10 * rho)); if (!st) { rho /= 4; continue; }
     const zn = Float64Array.from(z); for (let k = 0; k < 3 * N; k++) zn[k] += st.d[k];
     const Ln = L + st.d[3 * N];
     const rp = repair(zn, Ln);
-    if (rp.L < L - 1e-15) { hist.push({ it, L: rp.L, rho, dL: st.d[3 * N], k: rp.k, rows: st.nrows, piv: st.piv }); z = rp.z; L = rp.L; rho = Math.min(rho * 2, 0.02); }
+    let good = false;
+    if (rp && rp.L < L - 1e-15 && rp.L > 0.9 * L) { const rr = residuals(rp.z, rp.L); good = rr.wall >= -1e-14 && rr.pair >= -1e-14; }
+    if (good) { hist.push({ it, L: rp.L, rho, dL: st.d[3 * N], k: rp.k, rows: st.nrows, piv: st.piv }); z = rp.z; L = rp.L; rho = Math.min(rho * 2, 0.02); }
     else rho /= 4;
   }
   return { z, L, hist };
