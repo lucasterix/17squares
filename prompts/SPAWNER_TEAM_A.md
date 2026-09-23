@@ -22,26 +22,27 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — review checkpoint, 23 September 2026
+## Current priorities — H16/C14 checkpoint, 24 September 2026
 
-Read queue revision 4 or later and the immutable Team A brief:
-`research/master/state-review-20260923/TEAM_A_NEXT.md`, input commit
-`4c5876187c84c440b88b5e8321f7c703b09ebde2`.
-The full assessment is REPORT.md in that package. Both teams received revision
-3; a fresh receipt is required for changed tasks, not a new assignment for
-already completed work.
+Read queue revision 5 or later and the immutable Team A brief:
+`research/master/h16-c14-review-20260923/TEAM_A_NEXT.md`, input commit
+`f2ed548d2a55c6e740cf6020b94dac0d3ddf08bb`. REPORT.md and MASTER_LEMMAS.tex give the proof scope.
+Both teams confirmed revision 4; changed tasks require a fresh receipt.
+Adopt running work and delivered audits instead of restarting them.
 
-Master accepted WP147 (147/32), CM9, F15 via I-X and the analytic RC1 lemma.
-The unrestricted interval is **147/32 <= s_17 <= U**. OPT and G remain unresolved.
-Your WP147/CM9/RC1 proof audits are complete; do not repeat them. RP/MP audits
-are also delivered. The historical fifteen-core F<=D gap is closed by F15;
-do not assign it again. Frozen source documents retain historical labels.
+Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The interval
+remains **147/32 <= s_17 <= U**. H16-R3 forces the second unsigned tilt
+above 5.79 degrees. The scoped C14 foundations and twelve orbit20 point
+certificates are accepted; the entire C14 continuum is not closed.
 
-Priorities are the actual C14 residual and its foundations/coupled-row checks,
-independent C13 and >9-degree mechanisms, consolidated admission repairs and
-candidate checks. After B delivers the new WP-2 resume patch, audit that bounded
-change. H16-R3's cross-audit is delivered and awaits master, not another worker.
-Adopt c14r2, c14-orbit20, c13-residual-2 and rd-zone-2 where already running.
+Adopt orbit20-2/c14r2 and their adversaries. Integrate the new exactly-three
+pair cut and the reduced two-branch diagonal S1 condition after independent
+scope/coverage checks. Complete si20 full-angle and multiset closure; keep
+si12 and moving cases explicit. Foundation workers should hand off existing
+results, not repeat proofs already checked by master. The old release's
+6814 files are accessible and hash-verified; round-2 needs its own bytes.
+Preserve C13/large-angle mechanisms, consolidated admission work and WP-2
+cross-review once B delivers. Update the stale PR #2 summary.
 
 ## Mathematical mission
 
@@ -50,9 +51,11 @@ mathematical sources, other projects or old conversations. Supplied repo
 artifacts and original reasoning/computation are permitted.
 
 At V=11689/2500 the accepted conditions include largest unsigned tilt >9
- degrees and third-largest >1/64 rad. C14 concerns exactly three tilts >1/64.
-Its merged candidate currently excludes 19/21 constant and 175/190 moving
-hole orbits, conditional on C14-TOK/C14X. si12, si20 and 15 moving orbits remain;
+degrees, second-largest >5.79 degrees, and third-largest >1/64 rad. C14
+concerns exactly three tilts >1/64. Its delivered merged exclusions cover
+19/21 constant and 175/190 moving hole orbits; their analytic foundations
+are now accepted, while final master coverage integration remains.
+si12, si20 and 15 moving orbits remain in that older merge;
 consult newer actual results before assigning. Do not count those fractions
 as fractions of the unrestricted problem. E1 has seven large tilts.
 
@@ -96,8 +99,9 @@ Independently derive the packing-to-certificate implication. Test branch and
 angle coverage, interval directions, degeneracies and numerical negative
 controls. A second arithmetic kernel is not an analytic audit.
 
-Make large proof evidence accessible as an immutable package or deterministically
-reconstructible before requesting master acceptance. A hash manifest without
+Make new large proof evidence accessible as an immutable package or deterministically
+reconstructible before requesting master acceptance. The old merged release is
+already accessible; do not republish identical evidence. A hash manifest without
 its certificate bytes does not enable replay. Preserve already completed exact
 work; do not rerun millions of leaves merely to update a report.
 

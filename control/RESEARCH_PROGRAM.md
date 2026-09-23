@@ -52,6 +52,7 @@ lower bound. A successful local-optimality proof still leaves its complement.
 
 Current accepted interval is `147/32 <= s_17 <= U`. Four construction
 formulations have completed; master replayed 49 rational exports, all feasible
-and above U. Both revision-3 receipts are confirmed. Revision-4 tasks require a
+and above U. Both revision-4 receipts are confirmed. Revision-5 tasks require a
 fresh receipt; publication alone does not establish receipt or current activity.
-See `research/master/state-review-20260923/REPORT.md` for the detailed review.
+See `research/master/h16-c14-review-20260923/REPORT.md` for the latest scoped
+H16/C14 decisions; the previous state-review retains construction details.

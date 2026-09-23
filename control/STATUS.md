@@ -1,4 +1,4 @@
-# Master status — 23 September 2026, evening review
+# Master status — 24 September 2026, H16/C14 review
 
 This file and claims.json are canonical. Historical frozen files keep the status
 text they had when captured. OPT determines the exact s_17; G is the separate
@@ -28,20 +28,35 @@ of proof completion. E1 remains an inherited exact upper construction.
 - **Inherited foundations:** FC1, M1, TKPG, TA1, SC1 and FF1 retain their exact
   scopes in claims.json. Historical claims are not silently broadened.
 
-Full evaluation and frozen provenance:
+Latest full evaluation and frozen provenance:
+`research/master/h16-c14-review-20260923/REPORT.md`.
+Previous comprehensive research/search review:
 `research/master/state-review-20260923/REPORT.md`.
 Master WP147 and F15 decisions: `research/master/wp-master-audit-20260923/REPORT.md`
 and `research/master/fifteen-review-20260923/REPORT.md`.
 
 ## Delivered, pending and ongoing
 
-- **H16-R3:** B internal and A cross-audits SOUND; proposed second-largest
-  tilt >5.79 degrees. Master read reports; full proof/code review remains.
-  It complements CM9, which constrains the largest tilt.
-- **C14:** conditional exclusions of 19/21 constant and 175/190 moving hole
-  orbits, only for exactly three tilts >1/64. C14-TOK/C14X dependencies,
-  two constant orbits and 15 moving orbits remain; coupled rows require their
-  own audit. Master has not rerun the 525 MB locally retained certificate set.
+- **H16-R3 accepted:** at L<=V at least two widths exceed 5479/5000, so
+  the second-largest unsigned tilt exceeds 5.79 degrees. Full master
+  proof/code review and three fresh exact covering replays passed.
+  Together with CM9 and F15 this constrains the first three ordered tilts.
+- **C14-FOUND accepted in scope:** required token facts, hand proof of no
+  double sliders, core/chain structure and the actual-packing implications
+  of W14/X14/coupled rows, S1 and W+ have been audited. This does not
+  promote every FOURTEEN statement or the complete merged computation.
+- **C14-O20-POINT accepted:** twelve fixed-tilt certificates, 28050 exact
+  leaves, all eight old coupled witnesses excluded by added geometry.
+  Full angle coverage and orbit closure are still missing.
+- **C14 merged coverage:** delivered 19/21 constant and 175/190 moving
+  exclusions await final master integration of enumeration/coverage code;
+  their analytic TOK prerequisite is now discharged. The old merge release
+  is accessible and all 6814 files match. No full 50-million-leaf replay
+  was performed in this review; round-2 evidence is separate.
+- **New C14 search cut:** every exceptional pair contains a width >5479/5000.
+  The low-low pair box with half-angles <=54310919/1073741824 is excluded.
+  Diagonal S1 can use two branches on proved ordered core boxes. Neither
+  fact closes an entire residual orbit.
 - **RP3/RP4/MP6/MP7:** independent audits delivered, separate master status
   unchanged. Published numerical domains are inside accepted CM9. Do not rerun
   those audits or make redundant count-only refinements.
@@ -66,12 +81,16 @@ reference pinning, recursion/error exits and tests need the delivered repairs.
 Master's 49-candidate replay pins reference/checker hashes and validates the
 input structure. A consolidated production release is requested.
 
+**Portability:** B objection P9 is resolved by a new POSIX-path/sort wrapper;
+the frozen 49-candidate replay remains unchanged and its output is reproduced.
+
 **Search:** remove any freeze trigger requiring L<U-1e-9; retain even tiny
 apparent improvements and uncertain near-threshold cases for exact checking.
 Version and hash each runner; wall-clock prefix replay is not full reproducibility.
 
-Both revision-3 queue receipts are confirmed. Revision 4 is published with
-this checkpoint; receipt is unconfirmed until the teams commit a fresh intake.
+Both revision-4 queue receipts are confirmed and frozen in the new review.
+Revision 5 is published with this checkpoint; its receipt is unconfirmed
+until each team commits a fresh intake.
 Useful current workers continue through the next planning boundary.
 
 ## Corrections that must survive migration

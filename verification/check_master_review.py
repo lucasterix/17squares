@@ -4,7 +4,7 @@ import json
 
 
 PACKAGES = ('wp-master-audit-20260923', 'fifteen-review-20260923',
-            'state-review-20260923')
+            'state-review-20260923', 'h16-c14-review-20260923')
 
 
 def verify_records(root):
@@ -73,7 +73,7 @@ def verify_records(root):
     assert registry['global_lower_bound'] == '147/32'
     assert registry['global_optimality_proved'] is False
     claims = {c['id']: c for c in registry['claims']}
-    for name in ('WP147', 'F15', 'CM9', 'RC1'):
+    for name in ('WP147', 'F15', 'CM9', 'RC1', 'H16-R3', 'C14-FOUND', 'C14-O20-POINT'):
         assert claims[name]['status'] == 'accepted-master-audited'
     assert claims['OPT']['status'] == claims['G']['status'] == 'unresolved'
-    print('Master review: three package manifests, fresh-run records and scoped claim consistency PASS.')
+    print('Master review: four package manifests, fresh-run records and scoped claim consistency PASS.')

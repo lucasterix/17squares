@@ -143,13 +143,23 @@ def main():
         assert controls['status'] == 'WP1_REPAIR_CONFIRMED_AND_WP2_REPRODUCED'
         print('WP-1 release guards PASS; separate historical WP-2 false-resume acceptance reproduced.')
         review = Path('research/master/state-review-20260923')
-        result = subprocess.run([sys.executable, str(target/review/'replay_candidates.py')],
+        result = subprocess.run([sys.executable, str(target/'research/master/h16-c14-review-20260923/replay_candidates_portable.py')],
                                 cwd=target, text=True, capture_output=True, timeout=120)
         if result.returncode:
             print(result.stdout); print(result.stderr, file=sys.stderr)
             raise RuntimeError('Frozen candidate replay failed')
         assert json.loads((target/review/'master_candidates_replay.json').read_text()) == json.loads((ROOT/review/'master_candidates_replay.json').read_text())
         print('49 exact construction exports: feasible, all strictly above pinned U.')
+        recent = Path('research/master/h16-c14-review-20260923')
+        for script in ('check_master_math.py', 'replay_scoped.py'):
+            result = subprocess.run([sys.executable, str(target/recent/script)], cwd=target,
+                                    text=True, capture_output=True, timeout=120)
+            if result.returncode:
+                print(result.stdout); print(result.stderr, file=sys.stderr)
+                raise RuntimeError('H16/C14 '+script+' failed')
+            print(result.stdout.strip())
+        for filename in ('master_constants.json', 'scoped_replay.json'):
+            assert json.loads((target/recent/'results'/filename).read_text()) == json.loads((ROOT/recent/'results'/filename).read_text()), filename
     print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, 30 certificates and independent-kernel replays.')
     print('Scope: integrity, arithmetic and admission controls. Full WP147/F15 traversals are recorded, not rerun here. OPT and G remain unresolved.')
 

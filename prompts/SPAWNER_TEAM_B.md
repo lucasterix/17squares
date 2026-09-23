@@ -21,24 +21,26 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — review checkpoint, 23 September 2026
+## Current priorities — H16/C14 checkpoint, 24 September 2026
 
-Read queue revision 4 or later and the immutable Team B brief:
-`research/master/state-review-20260923/TEAM_B_NEXT.md`, input commit
-`4c5876187c84c440b88b5e8321f7c703b09ebde2`.
-The full assessment is REPORT.md in that package. A new receipt is required for
-changed tasks; adopt relevant work already running or delivered.
+Read queue revision 5 or later and the immutable Team B brief:
+`research/master/h16-c14-review-20260923/TEAM_B_NEXT.md`, input commit
+`f2ed548d2a55c6e740cf6020b94dac0d3ddf08bb`. REPORT.md and MASTER_LEMMAS.tex give the proof scope.
+Both teams confirmed revision 4; changed tasks require a fresh receipt.
+Adopt running work and delivered audits instead of restarting them.
 
-Master accepted WP147=147/32, CM9, F15 via I-X and the analytic RC1 lemma.
-The current interval is **147/32 <= s_17 <= U**. The original WP147 repair and
-audit delivery is complete. A separate new WP-2 objection affects optional
-resume in wp_adv_check.py; the accepted fresh runs remain valid. H16-R3's
-cross-audit is delivered and awaits master's full review.
+Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The interval
+remains **147/32 <= s_17 <= U**. H16-R3 forces the second unsigned tilt
+above 5.79 degrees. The scoped C14 foundations and twelve orbit20 point
+certificates are accepted; the entire C14 continuum is not closed.
 
-Continue your materially new H16W and RTI mechanisms and their adversaries,
-and cons-class/cons-lpx construction work. Repair WP-2 in a bounded versioned
-patch. Correct the near-U candidate freeze and campaign provenance issues.
-The detailed actions, regression example and exact scopes are in the brief.
+H16-R3 and its robustness delivery are complete; no repeat audit or last-digit
+threshold project. Continue H16W only for a new mixed-width/count domain,
+and RTI/global geometry with explicit independent adversaries. Continue
+actual-packing searches and the bounded WP-2 repair. Master resolved P9 with
+a portable successor of the frozen candidate wrapper; preserve old evidence.
+Update the stale PR #1 summary. The detailed scope and next experiments are
+in the brief, with no fixed allocation of workers.
 
 ## Persistent outcome-open construction
 
@@ -64,8 +66,8 @@ A certified improvement refutes G, but still leaves OPT to be determined.
 
 ## Independent proof routes and their actual gaps
 
-- **Grid structure and free disks:** H16-R3 gives a candidate second-large-tilt
-  condition. H16W's WIP at width 1029/1000 is not the target at 5479/5000.
+- **Grid structure and free disks:** H16-R3 is accepted and forces a second
+  tilt >5.79 degrees. H16W's WIP at width 1029/1000 is not the target at 5479/5000.
   Supply the complete actual-packing implication, all boundary cases, exact
   tiling and non-author audit. Tight-grid failures at larger widths are a
   precise obstruction to that mechanism, not a global impossibility.

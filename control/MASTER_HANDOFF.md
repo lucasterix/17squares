@@ -1,57 +1,61 @@
-# Master handoff — 23 September 2026, comprehensive review
+# Master handoff — 24 September 2026, H16/C14
 
-Fresh evidence heads: A ef27daf3afa6ee52b64989992d8e0043e8d552b4;
-B f46032f36dea33642a9026a2b8c89e94507466d8; unreviewed B WIP
- dd44866e6aca242d69547fc96dd212f84a411356. Snapshot 21:03 UTC, heads
-reconfirmed at 21:09 UTC. No changes were made to either live team worktree.
+Freshly reviewed PR heads: A c38e2b8b7e2c759d9433b0379e2d8287c8c12162;
+B 106a8fadc0c95a17a17246b4b40c35a0c5fd706e. Both drafts have successful
+exact-replay checks. No wholesale merge and no edits to either live team.
+The PR summaries contain historical statuses; queues ask each owner to update.
 
-## Immutable master review and decisions
+## Immutable review and decisions
 
-Input package commit: **4c5876187c84c440b88b5e8321f7c703b09ebde2**.
+Input package commit: **f2ed548d2a55c6e740cf6020b94dac0d3ddf08bb**.
+`research/master/h16-c14-review-20260923/REPORT.md` contains the full audit;
+MASTER_LEMMAS.tex gives the checked token proof and new rank-cut derivation.
 
-- `research/master/state-review-20260923/REPORT.md`: comprehensive assessment,
-  imported reports/receipts, actual search evaluation and 49-candidate replay.
-- `research/master/wp-master-audit-20260923/REPORT.md`: WP147 accepted after
-  analytic/code review and two fresh complete replays. New exact WP-2 resume
-  objection is separate and does not invalidate the accepted bound.
-- `research/master/fifteen-review-20260923/REPORT.md`: F15 accepted via I-X;
-  W1-W5 dependency discharged, all 36 exact certificate files frozen, fresh
-  independent-kernel replay complete. Alternative closure routes not promoted.
-- CM9 and RC1 analytic lemma accepted after master reread and independent A
-  audits. Old pinned sources retain their historical pending labels.
+- H16-R3 accepted after full proof/code review and three fresh exact covers:
+  at L<=11689/2500, at least two widths >5479/5000 and two tilts >5.79 degrees.
+- C14-FOUND: required analytic token/chain/core/window/separation foundations
+  accepted in their exact scope. No-double-slider has a hand proof.
+- C14-O20-POINT: twelve point-tilt certificates, 28050 exact leaves, accepted;
+  eight old relaxation witnesses fail the added true geometric conditions.
+- New C14 mechanism: every exceptional pair has a width >5479/5000, so the
+  rational low-low pair box can be removed with a declared H16 dependency.
+  The diagonal S1 condition reduces from eight signed options to two.
+- Old C14 release downloaded; asset and all 6814 file hashes match. This is
+  availability/integrity, not a fresh full merged replay. Round-2 is separate.
+- P9 portable-path defect fixed in a new wrapper; old frozen evidence remains.
 
-Canonical interval: **147/32 <= s_17 <= U**. OPT and G remain unresolved.
-H16-R3 has a completed independent cross-audit but awaits full master review.
-C14 remains conditional/partial. No actual packing below U has been certified.
+Canonical interval remains **147/32 <= s_17 <= U**. No construction below U.
+WP147, CM9, F15 and RC1 retain their previous accepted scopes. OPT/G unresolved.
+C14 complete orbit closure and the >=4-large-tilt complement remain open tasks.
 
-## Next-wave dispatch (revision 4)
+## Next-wave dispatch (revision 5)
 
-A follows `research/master/state-review-20260923/TEAM_A_NEXT.md`:
-C14 residual/foundation and certificate-availability gates, retained C13/large
-angles, consolidated admission repairs, and bounded cross-review of B's WP-2
-patch once delivered. F15/CM9/WP147 audits are complete, not repeated.
+A follows the new TEAM_A_NEXT.md: adopt orbit20-2/c14r2, independently integrate
+rank cuts and two-branch diagonal separation, finish actual continuum and
+multiset coverage, deliver round-2 certificates and exact residuals. Keep
+si12/moving/C13 routes and standing admission/WP-2 work. Do not repeat the
+old dependency proofs or release a duplicate of the accessible merge.
 
-B follows `research/master/state-review-20260923/TEAM_B_NEXT.md`:
-WP-2 repair; construction freeze/provenance fixes while continuing cons-class
-and cons-lpx; H16W/RTI actual-geometry mechanisms and adversaries; reconcile
-exact contact inventories before sharing active sets. No fixed worker quotas.
+B follows the new TEAM_B_NEXT.md: preserve accepted H16-R3 and continue H16W
+only for a new quantified mixed domain; keep RTI/global mechanisms,
+construction and WP-2 repair. No more P9 patch to frozen master files.
 
-Read the actionable queues on freshly fetched origin/main at EVERY new run
-and planning wave. Preserve useful active workers and all earlier receipts.
-Adopt equivalent work already delivered instead of rerunning it. Commit a
-fresh revision-4 intake. Publication alone neither wakes a spawner nor confirms
-receipt. Both revision-3 receipts are frozen in the state-review inputs.
+Both revision-4 receipts are frozen in this package. Revision-5 publication
+is not receipt; read queues on freshly fetched origin/main at every new
+planning boundary and commit a fresh intake. Preserve current workers and
+old receipts; no interruption, duplicate audit or fixed agent allocation.
 
 ## Next master work
 
-1. Full proof/code review of H16-R3 using producer 370fcae and A cross-audit at
-   ef27daf; no duplicate team audit requested.
-2. C14-TOK/C14X dependency review and coupled-row certificate interface, with
-   accessible evidence before acceptance of the large merged computation.
-3. Integrate the consolidated admission release after non-author diff review;
-   retain exact candidate admission and new bound checks.
+1. Review incoming full C14 continuum/multiset closure, code enumeration and
+   round-2 accessible evidence. Analytic foundation review is complete;
+   the old 19/21 and 175/190 counts still need final coverage integration.
+2. Review the non-author integration audit of rank-cut boundary coverage and
+   any genuinely new H16W/RTI domain.
+3. Integrate the consolidated admission/WP-2 repairs after bounded diff review
+   and retain exact validation of every improved actual packing.
 
-Do not mistake large certificate counts for global coverage. CM9 constrains
-the largest tilt; F15 constrains the third. H16-R3, if accepted, constrains the
-second. C14 completion would still leave E1-like seven-large-tilt configurations.
-The dominant unsolved obligation is unrestricted mixed-angle geometry.
+The three accepted ordered-tilt conditions are complementary: CM9 controls
+the largest, H16-R3 the second, F15 the third. Even all of C14 would leave
+E1-like seven-large-tilt configurations. No proof-completion percentage is
+inferred from certificate counts or excluded orbit fractions.
