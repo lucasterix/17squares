@@ -52,7 +52,12 @@ lower bound. A successful local-optimality proof still leaves its complement.
 
 Current accepted interval is `147/32 <= s_17 <= U`. Four construction
 formulations have completed; master replayed 49 rational exports, all feasible
-and above U. Both revision-4 receipts are confirmed. Revision-5 tasks require a
+and above U. Both revision-5 receipts are confirmed. Revision-6 tasks require a
 fresh receipt; publication alone does not establish receipt or current activity.
 See `research/master/h16-c14-review-20260923/REPORT.md` for the latest scoped
 H16/C14 decisions; the previous state-review retains construction details.
+
+The new available-centre method can screen obstacle-first construction searches,
+but passing its capacity or flow test is not an actual packing. Keep unrestricted
+construction work alongside it. See `research/master/new-routes-20260924/REPORT.md`;
+ER6/MOM are scoped master candidates pending non-author audit, not new bounds.

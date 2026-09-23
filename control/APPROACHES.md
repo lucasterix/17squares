@@ -1,7 +1,8 @@
-# Approach-family registry — H16/C14 master review, 24 September
+# Approach-family registry — new master mechanisms, 24 September
 
 Group by mathematical information, not agent names. See the full frozen review
-at `research/master/h16-c14-review-20260923/REPORT.md` and queue revision 5.
+at `research/master/h16-c14-review-20260923/REPORT.md`, the new candidates at
+`research/master/new-routes-20260924/REPORT.md`, and queue revision 6.
 
 | Family | Current result and exact obstacle | Next mechanism / owner |
 |---|---|---|
@@ -12,8 +13,10 @@ at `research/master/h16-c14-review-20260923/REPORT.md` and queue revision 5.
 | Fourteen-core token and component geometry | C14 analytic foundations and 12 orbit20 point certificates accepted; merged 19/21 and 175/190 coverage still needs final integration, si12/si20/moving residuals remain | A: H16-derived pair rank cut, two-branch diagonal S1, full continuum closure and round-2 release; preserve C13 |
 | Adaptive four-line mass | CM9 accepted: some tilt >9 degrees at L<=V. Pinned-width premise essential | A area/zone route beyond 9; B actual geometry. Avoid redundant count-only decimals |
 | Reflected and midpoint probes | RP3/RP4/MP6/MP7 audits delivered; individual master review pending; their numerical domains contained in CM9 | Preserve historical proofs, no repeat audit or redundant count chasing |
-| Labelled grid / free-disk exclusion | H16-R3 accepted: second tilt >5.79 degrees; new exactly-three pair-domain corollary | B H16W for a new mixed-width/count domain with complete implication and adversary; A integrates pair cut |
+| Labelled grid / free-disk exclusion | H16-R3 accepted: second tilt >5.79 degrees; new exactly-three pair-domain corollary | B H16W for a new mixed-width/count domain with complete implication and adversary; pair cut forces two, not three, large widths, so do not discard C14 gains; A integrates pair cut |
 | Transversal integrality / coupled voids | RTI WIP first-order rays defeat H0-H4; container-free line relaxations have exact overlapping witnesses below U | B finer actual windows/positions or independent global contact/void invariant; no local-to-global inference |
+| Available-centre erosion and spatial capacities | ER6 candidate: five uniform six-obstacle neighbourhoods exclude eleven near-axis squares; stronger than the stated two individual line tests, audit pending | B independently audits exact projection/boundary logic; then tests proved two-direction strip/cell flow on surviving RTI configurations; no global E1 reduction |
+| Full-square polynomial moments | MOM candidate inequality and degree-eight uniform certificate; demonstration overlaps S1. Exact core-only continuation blocked when pieces already disjoint | A bounded non-author audit, then only full-square shared-angle or interval-consistency cuts with demonstrated extra coverage; no degree-only escalation |
 | Fixed-angle LP and SAT branches | Exact formulation; hosting obstructions block small pair-supported angle-only certificates | B adds genuine positional domains or proved branch reduction; cons-lpx is constructive search, not universal exclusion |
 | Single-frame boxes | FC1 inherited-audited; mixed-domain box witnesses defeat the relaxation | Reopen only with actual-square information |
 | Local stresses and critical cones | Numerical/local evidence only; exact contact inventory needs reconciliation; global complement remains | Secondary unless exact nonlinear closure and a proved global bridge emerge |

@@ -1,4 +1,4 @@
-# Master status — 24 September 2026, H16/C14 review
+# Master status — 24 September 2026, new mechanisms and pending audits
 
 This file and claims.json are canonical. Historical frozen files keep the status
 text they had when captured. OPT determines the exact s_17; G is the separate
@@ -28,7 +28,9 @@ of proof completion. E1 remains an inherited exact upper construction.
 - **Inherited foundations:** FC1, M1, TKPG, TA1, SC1 and FF1 retain their exact
   scopes in claims.json. Historical claims are not silently broadened.
 
-Latest full evaluation and frozen provenance:
+Latest new research: `research/master/new-routes-20260924/REPORT.md`
+(frozen producer 1184c11c29f81f3d4b6d0d6ca1845dc711fadf63).
+Latest full H16/C14 evaluation and frozen provenance:
 `research/master/h16-c14-review-20260923/REPORT.md`.
 Previous comprehensive research/search review:
 `research/master/state-review-20260923/REPORT.md`.
@@ -88,10 +90,31 @@ the frozen 49-candidate replay remains unchanged and its output is reproduced.
 apparent improvements and uncertain near-threshold cases for exact checking.
 Version and hash each runner; wall-clock prefix replay is not full reproducibility.
 
-Both revision-4 queue receipts are confirmed and frozen in the new review.
-Revision 5 is published with this checkpoint; its receipt is unconfirmed
-until each team commits a fresh intake.
+Both revision-5 receipts are confirmed: A at 5d08e58 and B at 0d124a8;
+the exact receipts are frozen in the new-routes package. Revision 6 is now
+published; its receipt remains unconfirmed until each team commits an intake.
 Useful current workers continue through the next planning boundary.
+
+## New master candidates: independent audit pending
+
+- **ER6:** five explicit six-obstacle neighbourhoods, with componentwise
+  centre/frame radius 1/128, exclude eleven additional tilts <=1/64.
+  Exact centre erosion and strip capacity give ten; both ordinary whole-container
+  directional capacities allow at least eleven. Two differently formulated
+  projection computations agree, but both are by master. Team B must independently
+  audit before acceptance. No global bound or exhaustive spatial cover follows.
+- **MOM:** a general disjoint-piece polynomial moment condition and an exact
+  degree-eight certificate, uniformly valid at radius 1/65536 around a specified
+  relaxation witness. This witness was already excluded by S1. Core-only degree
+  escalation adds no geometry when all common-point separation conditions hold.
+  Team A audits the result; further work must use full-square angles or interval
+  consistency and pass an explicit new-coverage test.
+- **Next coupling:** a proved strip/cell bipartite-flow upper bound preserves
+  square identity across two directions. Its numerical gain is not established;
+  B receives a bounded discriminating experiment on surviving RTI configurations.
+- **Intake correction:** B's revision-5 receipt overstates the accepted C14
+  pair-rank cut as requiring all three widths large. It requires at least two.
+  A valid H16W/M3 three-large-width theorem may therefore add C14 coverage too.
 
 ## Corrections that must survive migration
 

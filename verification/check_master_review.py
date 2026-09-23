@@ -1,10 +1,12 @@
 """Integrity and consistency of accepted review records, not a proof audit."""
 import hashlib
 import json
+from fractions import Fraction
 
 
 PACKAGES = ('wp-master-audit-20260923', 'fifteen-review-20260923',
-            'state-review-20260923', 'h16-c14-review-20260923')
+            'state-review-20260923', 'h16-c14-review-20260923',
+            'new-routes-20260924')
 
 
 def verify_records(root):
@@ -76,4 +78,32 @@ def verify_records(root):
     for name in ('WP147', 'F15', 'CM9', 'RC1', 'H16-R3', 'C14-FOUND', 'C14-O20-POINT'):
         assert claims[name]['status'] == 'accepted-master-audited'
     assert claims['OPT']['status'] == claims['G']['status'] == 'unresolved'
-    print('Master review: four package manifests, fresh-run records and scoped claim consistency PASS.')
+    new = 'research/master/new-routes-20260924/'
+    moment = read(new + 'moment_replay.json')
+    assert moment['status'] == 'MOMENT_EXACT_PASS'
+    assert moment['degree'] == 8 and moment['basis_size'] == 45
+    assert Fraction(moment['point_gap']) > Fraction(89, 1000)
+    assert Fraction(moment['neighbourhood_radius']) == Fraction(1, 65536)
+    assert Fraction(moment['neighbourhood_gap_lower']) > Fraction(21, 1000)
+    assert Fraction(moment['E1_upper_sum_gap']) > 0
+    assert moment['constant_duplicate_control'] == 'REJECTED'
+    assert moment['zero_polynomial_control'] == 'NO_EXCLUSION'
+    erosion = read(new + 'robust_erosion_result.json')
+    assert erosion['status'] == 'ROBUST_EROSION_PASS'
+    assert Fraction(erosion['L']) == Fraction(11689, 2500)
+    assert {c['omitted_index'] for c in erosion['cases']} == {0, 4, 5, 8, 13}
+    assert len(erosion['cases']) == 5
+    for c in erosion['cases']:
+        assert set(c['obstacle_indices']) == {0, 3, 4, 5, 7, 8, 13} - {c['omitted_index']}
+        assert Fraction(c['rho']) == Fraction(1, 128)
+        assert Fraction(c['inner_side']) == Fraction(15, 16)
+        assert Fraction(c['near_axis_core_side']) == Fraction(64, 65)
+        assert c['capacity'] == sum(s['capacity'] for s in c['strips']) == 10
+    lines = read(new + 'line_comparison.json')['cases']
+    assert len(lines) == 5
+    assert {c['omitted_index'] for c in lines} == {0, 4, 5, 8, 13}
+    for c in lines:
+        assert Fraction(c['vertical_capacity']) >= 11
+        assert Fraction(c['horizontal_capacity']) >= 11
+        assert c['erosion_strip_capacity'] == 10
+    print('Master review: five package manifests, exact records and scoped claim consistency PASS.')

@@ -21,13 +21,14 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — H16/C14 checkpoint, 24 September 2026
+## Current priorities — new mechanisms, 24 September 2026
 
-Read queue revision 5 or later and the immutable Team B brief:
-`research/master/h16-c14-review-20260923/TEAM_B_NEXT.md`, input commit
-`f2ed548d2a55c6e740cf6020b94dac0d3ddf08bb`. REPORT.md and MASTER_LEMMAS.tex give the proof scope.
-Both teams confirmed revision 4; changed tasks require a fresh receipt.
-Adopt running work and delivered audits instead of restarting them.
+Read queue revision 6 or later and the new immutable Team B brief:
+`research/master/new-routes-20260924/TEAM_B_NEXT.md`, input commit
+`1184c11c29f81f3d4b6d0d6ca1845dc711fadf63`. REPORT.md and NEW_ROUTES.tex give the exact scope.
+Both teams confirmed revision 5; new/changed tasks require a fresh receipt.
+Preserve the previous H16/C14 brief and its useful running assignments;
+unchanged tasks keep their own pinned inputs. Adopt work instead of restarting.
 
 Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The interval
 remains **147/32 <= s_17 <= U**. H16-R3 forces the second unsigned tilt
@@ -39,8 +40,20 @@ threshold project. Continue H16W only for a new mixed-width/count domain,
 and RTI/global geometry with explicit independent adversaries. Continue
 actual-packing searches and the bounded WP-2 repair. Master resolved P9 with
 a portable successor of the frozen candidate wrapper; preserve old evidence.
-Update the stale PR #1 summary. The detailed scope and next experiments are
+Keep the PR #1 summary current. The detailed scope and next experiments are
 in the brief, with no fixed allocation of workers.
+
+New task B-20260924-006 audits ER6: five six-obstacle neighbourhoods exclude
+eleven near-axis squares by available-centre strip capacity. Check every exact
+projection and boundary convention independently. Then test the proved
+bipartite strip/cell flow on configurations surviving finer RTI constraints;
+report an exact gain or survivor. Keep unrestricted constructions active.
+
+B-20260922-001 revision 5 also corrects your last intake: the C14 pair-rank
+condition forces at least TWO exceptional widths large, not all three. A new
+three-large-width M3 theorem may add C14 coverage too. Supply a separate proved
+stronger implication if you intended one; do not discard that domain by logic
+alone. No new claim is accepted before non-author audit and master review.
 
 ## Persistent outcome-open construction
 

@@ -160,6 +160,19 @@ def main():
             print(result.stdout.strip())
         for filename in ('master_constants.json', 'scoped_replay.json'):
             assert json.loads((target/recent/'results'/filename).read_text()) == json.loads((ROOT/recent/'results'/filename).read_text()), filename
+        new = Path('research/master/new-routes-20260924')
+        for script in ('replay_moment.py', 'replay_capacity.py',
+                       'robust_erosion.py', 'line_capacity.py'):
+            result = subprocess.run([sys.executable, str(target/new/script)], cwd=target,
+                                    text=True, capture_output=True, timeout=120)
+            if result.returncode:
+                print(result.stdout); print(result.stderr, file=sys.stderr)
+                raise RuntimeError('New routes '+script+' failed')
+            print('New routes '+script+': PASS')
+        for filename in ('moment_replay.json', 'capacity_replay.json',
+                         'robust_erosion_result.json', 'line_comparison.json'):
+            assert json.loads((target/new/filename).read_text()) == json.loads((ROOT/new/filename).read_text()), filename
+        print('MOM/ER6 exact arithmetic reproduced; non-author analytic audits remain pending.')
     print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, 30 certificates and independent-kernel replays.')
     print('Scope: integrity, arithmetic and admission controls. Full WP147/F15 traversals are recorded, not rerun here. OPT and G remain unresolved.')
 
