@@ -1,3 +1,6 @@
+# SUPERSEDED (kept for provenance): vertex-based contact detection over-constrains at vertex-vertex
+# contacts; use dlocal3.py (Minkowski-difference contacts) and dlocal4.py (tilts free).  dlocal.py still
+# provides simplex_phase1 and dist_poly used by dlocal3/dlocal4.
 # DISCOVERY ONLY (floats): robustness of the first-order R_wall lock of E1 (tilts fixed).
 import sys, io, contextlib
 import dlocal as DL, dwall as D

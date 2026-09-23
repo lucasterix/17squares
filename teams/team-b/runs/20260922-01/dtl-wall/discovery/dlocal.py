@@ -1,3 +1,6 @@
+# SUPERSEDED (kept for provenance): vertex-based contact detection over-constrains at vertex-vertex
+# contacts; use dlocal3.py (Minkowski-difference contacts) and dlocal4.py (tilts free).  dlocal.py still
+# provides simplex_phase1 and dist_poly used by dlocal3/dlocal4.
 # DISCOVERY ONLY (floats).  First-order (translation-only, tilts fixed) analysis of E1 at U for R_wall
 # and R_off:  E1 is first-order locked for a relaxation if there is a nonnegative "stress" on its
 # LOCKED contacts (contacts at which the relaxation still forbids interpenetration) balancing the

@@ -13,7 +13,7 @@ EXACT parts (Fractions):
   T4  soundness at explicit points: for every piece of several near-wall squares, rational points
       strictly inside it (centroid and 3 interior points) are certified by an explicit rule whose
       validity is re-checked from first principles (check_wall.certify_point).
-  T6  wall-side vertex (WALL.tex Prop. wallvertex): the lowest vertex on the wall side is in a closed
+  T6  wall-side vertex (WALL.tex Prop. 10): the lowest vertex on the wall side is in a closed
       oblique piece for gaps g < c - s; for the mirror class it is in no piece for g > 0.
   T5  monotonicity in the gap: pieces at gap g2 > g1 are covered by the pieces at g1 (exact test on
       the vertices of the intersection with Q's triangulation is not needed: we test that every
@@ -223,7 +223,7 @@ def T5():
 
 
 def T6():
-    """WALL.tex Proposition prop:wallvertex (wall-side vertex): exact check that the lowest vertex, when it lies on
+    """WALL.tex Proposition 10 (wall-side vertex): exact check that the lowest vertex, when it lies on
     the right-wall side, is in a closed {x, sigma} piece for right gaps g < c - s; for the mirror class
     it is in no piece for g > 0 (the certified region recedes)."""
     n = 0

@@ -1,36 +1,34 @@
 {
  "worker": "dtl-wall",
  "round": "20260922-01",
- "status": "theory, exact checker, controls, claim.json, WALL.tex done; waiting for last float runs (bigjit, solid3, wallfine) to fill the table",
+ "status": "complete (candidate, awaiting audit): TEAM-B-R01-DTLWALL; WALL.tex compiles (9 pp., build in %TEMP%); all exact replays pass; discovery finished",
  "done": [
-  "wall_core.py: exact certified sets of container-aware <=2-line threshold rules (Thm reduce: minimal windows; Thm repr: dual-pair combos + Fourier-Motzkin with strictness flags)",
-  "check_wall.py: exact R_wall checker (R1, R2 continuum, R3, RW) with explicit rule extraction and first-principles re-verification",
-  "selftest_wall.py: T1 no-wall = Z/D/empty; T2 gap 0 diagonal pair = whole square; T3 axis-pair closed form (one wall, corners); T4 4676 extracted rules re-verified; T5 monotonicity; float brute force 1080 points: ALL PASS",
-  "controls_wall.py: adversary rule (dtl-offset-adv) re-verified; all four dtl-offset witnesses violate RW at (3,6) [oblique y+sigma (or y+delta) rule, left gap 0.937] and (5,16) [axis pair, gap 3e-4]; (7,8) unaffected; e1_rational_at_V and E1V satisfy R_wall",
-  "wall_table.py: exact uncertified areas vs gap; --tip: facing tip fully certified for gap <= 23/20 (theta_B), <= 1 (theta_C)",
-  "discovery (floats): R_off control 4 runs reach 4.67081..4.67250; R_wall 4 runs stall at 4.675875..4.676813; R_wall AX+DG-only 2 runs 4.67569, 4.67625; repair of R_off optima into R_wall at 4.6745 failed (3 runs, F ~ 2e-3..4e-3)",
-  "local analysis (floats): at E1 R_wall pieces keep 21 of 22 contacts (only (7,8) relaxed; R_off relaxes (5,16),(7,8)); E1 first-order locked for packing, R_wall and R_off with tilts fixed and free (so local lock does not discriminate)",
-  "Proposition wallvertex (proved + exact test T6): for E1 sign class the wall-side lowest vertex of a square stays certified (oblique {x,sigma} rule) for right gaps < cos a - sin a; mirror class recedes",
-  "ablations (floats): R_off with square 5 solid: 4.67606, 4.67606, 4.67700 (3 runs); R_off with square 3 solid: 4.67606 (1 of 3 so far); bigjit R_wall: 4.6765, 4.67575 (2 of 3)",
-  "claim.json written (TEAM-B-R01-DTLWALL, candidate); violations_tight_L467085.json (explicit rules)"
+  "wall_core.py: exact certified sets of container-aware <=2-line threshold rules (WALL.tex Thm 3 reduction to minimal windows; Thm 7 dual-pair combos + Fourier-Motzkin with strictness flags)",
+  "check_wall.py: exact R_wall checker (R1, R2 continuum, R3, RW) with explicit rule extraction, first-principles re-verification and --dump of explicit rules",
+  "selftest_wall.py: T1 no-wall = Z/D/empty (56 reps); T2 gap 0 diagonal pair = whole square (48); T3 axis-pair closed form one wall (160) and corners (96); T4 4676 extracted rules re-verified; T5 monotonicity; T6 wall-side vertex (96); float brute force 1080 points: ALL PASS",
+  "controls_wall.py: dtl-offset-adv rule re-verified (REPRODUCED); all four dtl-offset witnesses violate RW at (3,6) and (5,16); (7,8) unaffected; e1_rational_at_V and E1V satisfy R_wall",
+  "wall_table.py: exact uncertified areas vs gap; --tip: facing tip fully certified at gap 23/20 (theta_B), 21/20 (theta_C); --folds: thresholds 1..5/4 for folds 35..42 deg",
+  "WALL.tex: Lemma 1 (windows, unnormalised), Thm 3 (reduction), Cor 4 (gaps, monotone, thresholds), Thm 5 (axis pair closed form), Thm 6 (diagonal pair pins wall-touching squares), Thm 7 (exact representation), Prop 8 (facing tips, exact), Prop 10 (wall-side vertex, proved), Remark 11 (arbitrary predicates), Def 12 (R_wall), Thm 13 (violations/controls, exact), Sec 5 (float discovery), Sec 6 (domain assessment)",
+  "discovery (floats): R_off control 4.67081..4.67250 (4 runs); R_wall 9 runs 4.67575..4.67681; AX+DG only 4.67569, 4.67625; R_off optima not repairable at 4.6745 (3 runs); R_off with square 5 solid 4.67606..4.67700 (3), square 3 solid 4.67569..4.67606 (3)",
+  "local (floats): at E1 R_wall keeps 21 of 22 contacts (only (7,8) relaxed); first-order locked for packing, R_wall, R_off with tilts fixed and free (not discriminating)",
+  "claim.json (TEAM-B-R01-DTLWALL, candidate)"
  ],
- "in_progress": [
-  "discovery: last bigjit/solid3/wallfine runs"
- ],
+ "in_progress": [],
  "next_steps": [
-  "fill BIGJIT-ROW / SOLID3-ROW / wallfine in WALL.tex table, recompile, final reply with REPORT text"
+  "spawner: assign a non-author adversary (attack Thm 3 quantifiers, Thm 7 completeness/strictness, certify_point re-verification, representativeness of the float search)",
+  "possible follow-up: search R_wall configurations below U far from E1's arrangement; interval version of Thm 7 over angle boxes"
  ],
  "open_questions": [
-  "is R_wall feasible below U with arrangements far from E1 (not explored)",
-  "arbitrary-predicate rules (Remark pred) pin every tilted square with a gap < cos(fold)"
+  "is R_wall feasible below U in E1's class (float: no, local to E1's arrangement)",
+  "arbitrary-predicate rules (Remark 11) pin every tilted square with a gap < cos(fold): even stronger relaxation"
  ],
  "replay_commands": [
   "python selftest_wall.py   (add --brute 60 for the float completeness cross-check)",
   "python controls_wall.py",
-  "python check_wall.py ../dtl-offset/witness_roff_tight_L467085.json",
   "python check_wall.py ../dtl-offset/witness_roff_tight_L467085.json --dump violations_tight_L467085.json",
   "python check_wall.py ../lp-branch/e1_rational_at_V.json --expect-packing",
   "python check_wall.py ../struct-extremal/e1v_certificate.json --expect-packing",
-  "python wall_table.py ; python wall_table.py --tip"
+  "python wall_table.py ; python wall_table.py --tip ; python wall_table.py --folds",
+  "discovery (floats, not certificates): cd discovery; python dmulti.py both 4 4 ; python dlocal3.py ; python dlocal4.py"
  ]
 }

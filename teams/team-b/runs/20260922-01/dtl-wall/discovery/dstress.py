@@ -1,3 +1,6 @@
+# SUPERSEDED (kept for provenance): vertex-based contact detection over-constrains at vertex-vertex
+# contacts; use dlocal3.py (Minkowski-difference contacts) and dlocal4.py (tilts free).  dlocal.py still
+# provides simplex_phase1 and dist_poly used by dlocal3/dlocal4.
 # DISCOVERY ONLY (floats): which contacts of E1's stress support could be relaxed in R_wall?
 # A contact (vertex v of square j on the boundary of square i) can open into an overlap without
 # violating R_wall to first order only if v is outside cl(Cert_i) or outside cl(Cert_j)

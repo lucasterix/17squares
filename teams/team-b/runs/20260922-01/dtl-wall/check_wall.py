@@ -7,7 +7,7 @@ CONFIG.json: {"L": "p/q", "squares": [{"x","y","cos","sin"}, ...]} (rationals as
 "half_angle_tangent" field, if present, must agree with cos/sin), or the E1V format
 {"V", "squares_E1V": [{"cx","cy","half_angle_tangent"}]}.
 
-R_wall (WALL.tex Definition 11):
+R_wall (WALL.tex Definition 12):
   (R1) every square inside [0,L]^2;
   (R2) sum of interior chords <= section on every line with normal (1,0),(0,1),(1,1),(1,-1)
        (continuum: exact one-sided limits at all vertex projections);
