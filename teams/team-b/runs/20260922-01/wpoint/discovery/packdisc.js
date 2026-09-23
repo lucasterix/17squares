@@ -37,6 +37,7 @@ const PEVERY = parseInt(args.pevery || '1');
 const MAXROWS = parseInt(args.maxrows || '1500');
 const COLD = (args.cold || '0') === '1';
 const NOCOLS = (args.nocols || '0') === '1';
+const NOROWS = (args.norows || '0') === '1';   // freeze the point set (cover-side use)
 const MAXROUNDS = parseInt(args.maxrounds || '100000');
 const TIMELIMIT = parseFloat(args.minutes || '30') * 60000;
 const T_START = Date.now();
@@ -254,7 +255,7 @@ function main() {
   if (args.extra) for (const f of args.extra.split(',')) { if (!fs.existsSync(f)) continue; const ex = JSON.parse(fs.readFileSync(f)); for (const e of ex) addPlacement(e[0], e[1], 2 * Math.atan(e[2])); log('added', ex.length, 'extra placements from', f); }
   log(`start: L=${args.L} NLAT=${NLAT} ML=${ML} h=${H} rows=${rows.length} placements=${placements.length}`);
   let prevBasis = null, prevN = 0, hmin = HMIN;
-  if (sameLat && st.basis && st.basisN <= placements.length && st.basis.length <= nRowsState && !args.extra) {
+  if (sameLat && st.basis && st.basisN <= placements.length && st.basis.length <= nRowsState) {
     prevBasis = st.basis; prevN = st.basisN; log(`warm basis from state (${st.basis.length} rows, ${st.basisN} cols)`);
   }
   let bestFeas = null;
@@ -288,7 +289,7 @@ function main() {
     if (res.status !== 'optimal') { log(`r${round}: LP ${res.status}; retry cold`); prevBasis = null; prevN = n; continue; }
     prevBasis = res.basis; prevN = n;
     rows.forEach((r, i) => { r.u = res.y[i]; });
-    const ro = rowOracle(res.x);
+    const ro = NOROWS ? { chosen: [], maxc: 0, ncand: 0 } : rowOracle(res.x);
     prevBasis = pruneRows(prevBasis, res.x);
     let msg = `r${round}: m=${m} n=${n} obj=${obj.toFixed(7)} it=${res.iters}${res.hintUsed ? ' warm' : ''}${res.dualFailed ? ' dualFailed=' + res.dualFailed : ''}${res.hintStats || ''} (${Date.now() - t0}ms) | maxcov=${ro.maxc.toFixed(7)} over=${ro.ncand} addq=${ro.chosen.length}`;
     const support = []; placements.forEach((p, j) => { if (res.x[j] > 1e-13) support.push([p.cx, p.cy, p.th, res.x[j]]); });

@@ -8,6 +8,7 @@ def run(args):
     types = args[5] if len(args) > 5 else None
     start = args[6] if len(args) > 6 else None
     solid = args[7] if len(args) > 7 else ()
+    gr = args[8] if len(args) > 8 else 2e-4
     rnd = random.Random(seed)
     tilts = D.tilts_sharp()
     if start:
@@ -16,7 +17,7 @@ def run(args):
     else:
         U, e1 = D.load_e1()
         X = D.scale_to([[q[0], q[1]] for q in e1], U, L0)
-    M = D.Model(tilts, L0, wall=wall, types=types, solid=solid)
+    M = D.Model(tilts, L0, wall=wall, types=types, solid=solid, gap_round=gr)
     Fv = None
     for attempt in range(10):
         Y = [[p[0] + rnd.gauss(0, jit), p[1] + rnd.gauss(0, jit)] for p in X]
@@ -27,7 +28,7 @@ def run(args):
         return (tag, seed, None, Fv)
     lines = []
     best = D.descend(tilts, Y, L0, 4.60, dL=0.003, iters=700, seed=seed, restarts=6, jit=0.005,
-                     dLmin=1.2e-4, log=lines.append, wall=wall, types=types, solid=solid)
+                     dLmin=1.2e-4, log=lines.append, wall=wall, types=types, solid=solid, gap_round=gr)
     out = os.path.join(D.HERE, 'runs', 'm_%s_%d.json' % (tag, seed))
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'L': best[0], 'X': best[1], 'wall': wall, 'log': lines}, f)
@@ -39,6 +40,8 @@ if __name__ == '__main__':
     n = int(sys.argv[2])
     jobs = []
     for s in range(n):
+        if which == 'wallfine':
+            jobs.append(('wallfine', 600 + s, 0.002 + 0.006 * (s % 4) / 3, 4.68, True, None, None, (), 1e-5))
         if which == 'solid5':
             jobs.append(('solid5', 400 + s, 0.002 + 0.006 * (s % 4) / 3, 4.68, False, None, None, (5,)))
         if which == 'solid3':

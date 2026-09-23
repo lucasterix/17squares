@@ -7,7 +7,7 @@ CONFIG.json: {"L": "p/q", "squares": [{"x","y","cos","sin"}, ...]} (rationals as
 "half_angle_tangent" field, if present, must agree with cos/sin), or the E1V format
 {"V", "squares_E1V": [{"cx","cy","half_angle_tangent"}]}.
 
-R_wall (WALL.tex Definition 8):
+R_wall (WALL.tex Definition 11):
   (R1) every square inside [0,L]^2;
   (R2) sum of interior chords <= section on every line with normal (1,0),(0,1),(1,1),(1,-1)
        (continuum: exact one-sided limits at all vertex projections);
@@ -156,6 +156,9 @@ def verify_par_rule(sq, L, u, p):
     return H
 
 
+RULES = []
+
+
 def certify_point(sq, L, label, p):
     """re-derive an explicit rule certifying square sq at point p (absolute) from a piece label."""
     m = (p[0] - sq.cx, p[1] - sq.cy)
@@ -176,6 +179,12 @@ def certify_point(sq, L, label, p):
     u, pu, v, pv = dirs
     T_abs = (u[0] * sq.cx + u[1] * sq.cy + t[0], v[0] * sq.cx + v[1] * sq.cy + t[1])
     H = verify_pair_rule(sq, L, T_abs, dirs, p)
+    RULES.append({'type': kind, 'line1': {'normal': list(u), 'offset': str(T_abs[0]), 'plateau_halfwidth': str(pu)},
+                  'line2': {'normal': list(v), 'offset': str(T_abs[1]), 'plateau_halfwidth': str(pv)},
+                  'threshold': 'maximal (plateau) chord of the tilt on each line',
+                  'point': [str(p[0]), str(p[1])], 'square_centre': [str(sq.cx), str(sq.cy)],
+                  'square_cos_sin': [str(sq.C), str(sq.S)],
+                  'hypothesis_polygon_in_Cont': [[str(a), str(b)] for (a, b) in H]})
     return 'type %s: lines <z,%s> = %s, <z,%s> = %s, plateau thresholds; |H vertices| = %d' % (
         kind, u, T_abs[0], v, T_abs[1], len(H))
 
@@ -223,6 +232,15 @@ def main():
         print('     square %d certified at p by: %s' % (j, certify_point(sq[j], L, lb, p)))
     ov = W.overlapping_pairs(sq)
     print('overlapping pairs of squares (exact common interior point):', [(i, j) for (i, j, _) in ov])
+    if '--dump' in sys.argv and RULES:
+        out = sys.argv[sys.argv.index('--dump') + 1]
+        with open(out, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump({'config': path, 'L': str(L), 'container_aware_rules': RULES,
+                       'note': 'each rule: two probe lines <z,normal> = offset with the maximal-chord threshold; valid '
+                               'for every square of this tilt inside [0,L]^2 (hypothesis polygon vertices all have the '
+                               'point in the open square); the listed square satisfies it. Verified by check_wall.py.'},
+                      f, indent=1)
+        print('explicit rules written to', out)
     allok = ok1 and ok2 and ok3 and okW
     if expect_packing:
         print('CONTROL VERDICT:', 'PACKING SATISFIES R_wall (as it must)' if (allok and not ov)

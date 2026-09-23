@@ -136,8 +136,9 @@ def lb_generic(p, q, l1, l2, V_, wb, hw, half, one, zero, nsub):
 
 
 class Case:
-    def __init__(self, row, Js, a, dense):
+    def __init__(self, row, Js, a, dense, mid=True):
         self.row = row
+        self.mid = mid          # midpoint gap probes (not used by certify_m6, i.e. M6)
         self.Js = [frozenset(J) for J in Js]
         self.m = len(Js)
         self.a = tuple(a)
@@ -239,7 +240,7 @@ class Case:
                 if s > V:
                     return 'budget%d' % t
         # midpoint gap probes of the pinned pairs
-        for i1, i2 in ((0, 1), (1, 2)):
+        for i1, i2 in (((0, 1), (1, 2)) if self.mid else ()):
             mlo = (box[i1][0] + box[i2][0]) / 2
             mhi = (box[i1][1] + box[i2][1]) / 2
             k = None

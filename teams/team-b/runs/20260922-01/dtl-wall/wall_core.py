@@ -13,7 +13,7 @@ Conventions (WALL.tex, Section 1)
   Container [0,L]^2: the square is contained iff c lies in Cont = [w/2, L-w/2]^2, w = ca + sa.
   Gaps: gL = cx - w/2, gR = L - w/2 - cx, gB = cy - w/2, gT = L - w/2 - cy.
 
-Certified sets (WALL.tex Theorem 3 / Proposition 5): for a rule type with non-parallel directions
+Certified sets (WALL.tex Theorem 3 / Theorem 7): for a rule type with non-parallel directions
 (u, v), with t = (t_u, t_v) in the box [-pu,pu] x [-pv,pv] and the plateau parallelogram
 P'_t = {z : |<z,u> - t_u| <= pu, |<z,v> - t_v| <= pv} (relative to c), K_t = P'_t cap (Cont - c),
 the certified set (relative to c) is  U_t Rect(K_t),  Rect(K) = {m : K subset of int(m + Q_theta)}

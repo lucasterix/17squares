@@ -2,7 +2,7 @@
   "worker": "wpoint",
   "family": "B-WP weighted unavoidable points",
   "status": "in-progress",
-  "updated": "2026-09-23 (checkpoint 5)",
+  "updated": "2026-09-23 (checkpoint 6)",
   "done": [
     {
       "result": "Independent exact-integer replay of L1 (s_17 >= 74752/2^14 = 4.5625): the archived 436-point certificate passes wp_verify.py (all tests exact integer comparisons; 78,924 nodes, 0 failures, ~3 s on 10 processes).",
@@ -57,11 +57,28 @@
         "discovery/export_witness.py"
       ],
       "status": "exact certificate (lattice domination lemma, WP_THEOREM.tex)"
+    },
+    {
+      "result": "NEW CERTIFICATE: s_17 >= 75392/2^14 = 1178/256 = 4.6015625. certs/WP_L1178_256.txt (K=14, W0=10^9, 4020 points, total 16983245188 = 17e9 - 16754812) VERIFIED by wp_verify.py (2048 top boxes, 1989516 nodes, 0 failures, 438 s on 6 processes under load). Found with wpdisc.js frozen 1/256-lattice points (from the 1180 lattice run), delta=1e-4, lp2.js, and the float verifier-mirror oracle discovery/vorcl.js (--voracle 0.004), margin 0.005.",
+      "files": [
+        "certs/WP_L1178_256.txt",
+        "discovery/vorcl.js",
+        "discovery/loop.sh"
+      ],
+      "sha256_LF": "965837c28eed2b37fc298e02daaa52aed8b483ee0c09c8072d0f683366e5c30f",
+      "status": "exact certificate"
+    },
+    {
+      "result": "Randomised exact self-test of the verifier's surely-in decision and clip: tests/test_surely.py (29156 surely-in points, 1.4M exact membership checks, ALL OK). Negative controls: tests/neg_W0_up.txt (W0 raised 0.5%) NOT VERIFIED; tests/neg_w1192_h.json and neg_w1192_mass.json NOT CERTIFIED.",
+      "status": "done"
+    },
+    {
+      "result": "Pack side at 1188/256 (h=0.50073, N=1024): LP value ~16.99-17.01 with maxcov 1.009 at the 35-min limit (runs/P1188_b.json); not certified; nu*_h(4.640625) appears to be within ~0.02 of 17.",
+      "status": "discovery only"
     }
   ],
   "in_progress": [
-    "Cover side 1178/256 verification loop (runs/loop_A1178G.txt).",
-    "Pack side at 1188/256 (4.640625): packdisc with lp2."
+    "Cover side 1180/256: VOR=0.004 NOROWS=1 bash discovery/loop2.sh 1180 runs/C1180_it1.json C1180V 6 0.005 0.4999 1024 20 runs/extra_C1180_m5.json (LP 16.881 with 1/1024 lattice points; margin 0.005 -> total 16.9655)."
   ],
   "next_steps": [
     "Pack side 1188/256 and 1184/256 for a lower cap.",
@@ -77,9 +94,11 @@
   "replay_commands": [
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py archive/legacy_workspace/certificates/lower_bound_4.5625.txt --procs 10   # expected: VERIFIED ... s_17 >= 74752/2^14",
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10   # expected: VERIFIED ... s_17 >= 75264/2^14 (nodes 749512, failures 0)",
+    "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1178_256.txt --procs 10   # expected: VERIFIED ... s_17 >= 75392/2^14 (nodes 1989516, failures 0)",
     "python teams/team-b/runs/20260922-01/wpoint/nu_depth_check.py WITNESS.json --procs 10   # expected (once a witness exists): CERTIFIED: nu*(L0) >= T/D >= 17",
     "python teams/team-b/runs/20260922-01/wpoint/tests/test_lattice_check.py   # expected: ALL OK",
-    "python teams/team-b/runs/20260922-01/wpoint/nu_lattice_check.py teams/team-b/runs/20260922-01/wpoint/witness/W1192_f3.json --procs 8   # expected: CERTIFIED: nu*(149/32) >= T/D = 17.0869162770 >= 17"
+    "python teams/team-b/runs/20260922-01/wpoint/nu_lattice_check.py teams/team-b/runs/20260922-01/wpoint/witness/W1192_f3.json --procs 8   # expected: CERTIFIED: nu*(149/32) >= T/D = 17.0869162770 >= 17",
+    "python teams/team-b/runs/20260922-01/wpoint/tests/test_surely.py   # expected: ALL OK"
   ],
   "discovery_restart": "bash discovery/loop.sh LNUM START_STATE TAG MAXIT [MARGIN] [DELTA]  (e.g. bash discovery/loop.sh 1176 state/A_1176_frozen_converged.json A1176 8)"
 }

@@ -1,7 +1,8 @@
 """Task 2 driver: re-certify cases of the producer's case lists with the independent box code
 (adv_box) and the independent enumeration (adv_patterns, producer universe 'len4').
 Usage:
-  python adv_run.py full ROW M [NPROC]        every case of (ROW, M)   (dense probes iff M >= 10)
+  python adv_run.py full ROW M [NPROC]        every case of (ROW, M)   (dense probes iff M >= 10;
+                                              M = 6: the certify_m6 system, no pin filter / midpoints)
   python adv_run.py sample M [NPROC]          the seeded sample samples/sample_F1_mM.json
 Writes results/ROW_mM_{full|sample}.json and prints a summary line.  Exit code 0 iff all refuted.
 """
@@ -27,7 +28,7 @@ def work(item):
     R = _row(row)
     Js = [tuple(J) for J in P] + [tuple(J) for J in X]
     t0 = time.time()
-    C = AB.Case(R, Js, a, dense=(m >= 10))
+    C = AB.Case(R, Js, a, dense=(m >= 10), mid=(m != 6))
     ok, nodes, reasons, box = C.refute(max_nodes=3000)
     out = {'i': idx, 'ok': ok, 'nodes': nodes, 'reasons': reasons, 'secs': round(time.time() - t0, 3)}
     if not ok:
@@ -41,8 +42,19 @@ def main():
     if mode == 'full':
         row, m = sys.argv[2], int(sys.argv[3]); nproc = int(sys.argv[4]) if len(sys.argv) > 4 else 8
         K = AK.row_constants(row)
-        res = AP.enumerate_cases(K, m, use_pin=True, keep=True, mode='len4')
-        cases = sorted(res['cases'])
+        if m == 6:
+            # M6 (certify_m6.py): no pin filter, cases = distinct line-count vectors, no midpoint probes
+            res = AP.enumerate_cases(K, m, use_pin=False, keep=True, mode='len4')
+            seen = {}
+            for key, a in res['cases']:
+                n = [0] * 8
+                for k, v in enumerate(a):
+                    n[k] += v; n[k + 1] += v
+                seen.setdefault((key, tuple(n)), a)
+            cases = sorted((key, a) for (key, n), a in seen.items())
+        else:
+            res = AP.enumerate_cases(K, m, use_pin=True, keep=True, mode='len4')
+            cases = sorted(res['cases'])
         items = [(row, m, i, key[:3], key[3], a) for i, (key, a) in enumerate(cases)]
         tag = '%s_m%d_full' % (row, m)
     else:

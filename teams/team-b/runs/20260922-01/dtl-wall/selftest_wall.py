@@ -13,6 +13,8 @@ EXACT parts (Fractions):
   T4  soundness at explicit points: for every piece of several near-wall squares, rational points
       strictly inside it (centroid and 3 interior points) are certified by an explicit rule whose
       validity is re-checked from first principles (check_wall.certify_point).
+  T6  wall-side vertex (WALL.tex Prop. wallvertex): the lowest vertex on the wall side is in a closed
+      oblique piece for gaps g < c - s; for the mirror class it is in no piece for g > 0.
   T5  monotonicity in the gap: pieces at gap g2 > g1 are covered by the pieces at g1 (exact test on
       the vertices of the intersection with Q's triangulation is not needed: we test that every
       piece at g2 is contained in some piece at g1, or report the fraction; see output).
@@ -220,6 +222,31 @@ def T5():
     print('T5b monotonicity at %d test points (vertices pushed inward, centroids): PASS' % n)
 
 
+def T6():
+    """WALL.tex Proposition prop:wallvertex (wall-side vertex): exact check that the lowest vertex, when it lies on
+    the right-wall side, is in a closed {x, sigma} piece for right gaps g < c - s; for the mirror class
+    it is in no piece for g > 0 (the certified region recedes)."""
+    n = 0
+    for (C0, S0) in (E1B, E1C, tilt(F(9, 64))):
+        for (C, S) in reps(C0, S0):
+            sq0 = W.Sq(F(0), F(0), C, S)
+            vb = min(sq0.rel_vertices(), key=lambda v: v[1])
+            pa2 = sq0.ca - sq0.sa
+            wall_side = vb[0] > 0
+            for g in (F(0), pa2 / 100, pa2 / 2, pa2 * F(99, 100)):
+                sq, L = place(C, S, {'R': g})
+                pcs = [P for (_, P) in rel(sq, L, ('OXs', 'OXd'))]
+                hit = any(W.is_inside([vb], P) for P in pcs)
+                if wall_side:
+                    assert hit, 'wall-side vertex not certified'
+                elif g > 0:
+                    allp = [P for (_, P) in rel(sq, L)] + [W.piece_O(sq)]
+                    assert not any(W.is_inside([vb], P) for P in allp), 'mirror class: vertex certified?'
+                n += 1
+    print('T6 wall-side lowest vertex in a closed {x,sigma}/{x,delta} piece for g < c - s (mirror class: in no'
+          ' piece for g > 0): %d cases PASS' % n)
+
+
 # ---------------------------------------------------------------- float brute force (discovery-level)
 
 def brute_certified(sq, L, m, N=30):
@@ -308,6 +335,7 @@ def main():
     T3()
     T4()
     T5()
+    T6()
     if '--brute' in sys.argv:
         brute(int(sys.argv[sys.argv.index('--brute') + 1]))
     print('SELFTEST: ALL CHECKS PASSED')

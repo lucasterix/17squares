@@ -1,6 +1,6 @@
 r"""wall_table.py -- exact areas of the uncertified part of a square vs its wall gap (worker dtl-wall).
 
-Usage: python wall_table.py [--float]
+Usage: python wall_table.py [--float | --tip | --folds]
 
 For the E1-class tilts theta_B = 2 atan(38167/81487), theta_C = 2 atan(31041/93794) (both signs give
 mirror-image numbers), and a single wall (right) at gap g, prints the exact area of
@@ -95,8 +95,36 @@ def facing_tip(G_list):
                      'FACING TIP FULLY CERTIFIED' if (xmax is None or xmax <= tipx) else 'partly uncertified'))
 
 
+def tip_threshold_scan():
+    """exact: for rational tilts near several folds, the largest gap on a grid at which the whole facing tip
+    is certified (single wall; monotonicity extends it to all smaller gaps)."""
+    import math
+    grid = (F(8, 10), F(9, 10), F(1), F(21, 20), F(11, 10), F(23, 20), F(6, 5), F(5, 4))
+    for deg in (35.0, 36.0, 36.61, 37.5, 39.0, 39.81, 40.5, 42.0):
+        t = F(math.tan(math.radians(deg) / 2)).limit_denominator(10 ** 6)
+        C, S = (1 - t * t) / (1 + t * t), 2 * t / (1 + t * t)
+        L = F(10)
+        w = C + S
+        sq0 = W.Sq(L / 2, L / 2, C, S)
+        _, reg0 = uncovered_area(sq0, [W.piece_O(sq0), W.piece_Z(sq0), W.piece_D(sq0)])
+        vmax = max(sq0.rel_vertices(), key=lambda v: v[0])
+        tipx = min(min(v[0] for v in R) for R in reg0 if any(v == vmax for v in R))
+        best = None
+        for G in grid:
+            sq1 = W.Sq(L - w / 2 - G, L / 2, C, S)
+            p1 = [W.piece_O(sq1)] + [W.shift(P, (-sq1.cx, -sq1.cy)) for (_, P) in W.wall_pieces(sq1, L)]
+            _, reg1 = uncovered_area(sq1, p1)
+            xmax = max(max(v[0] for v in R) for R in reg1) if reg1 else None
+            if xmax is None or xmax <= tipx:
+                best = G
+        print('fold ~%.2f deg (half-angle tangent %s): facing tip fully certified at gap %s (largest grid value)'
+              % (deg, t, best))
+
+
 if __name__ == '__main__':
-    if '--tip' in sys.argv:
-        facing_tip([F(1), F(11, 10), F(115, 100), F(12, 10), F(13, 10)])
+    if '--folds' in sys.argv:
+        tip_threshold_scan()
+    elif '--tip' in sys.argv:
+        facing_tip([F(1), F(21, 20), F(11, 10), F(115, 100), F(12, 10), F(13, 10)])
     else:
         main()
