@@ -209,7 +209,8 @@ For every type I re-derived the table entries, including walls and SW:
 
 - **cont, fat.** From the chord superlevel set
   `A_j = (x - f/2, x + f/2)`, `f = w - gamma(w^2 - 1)`, via
-  `{chord > z}` of length `w - z(w^2 - 1)` with `zc <= 1`.
+  `{chord > z}` of length `w - z(w^2 - 1)`, valid for `0 <= z < 1` since then
+  `z·K <= a` (i.e. `z·c <= 1`); here `z = gamma`.
 - **Side disjunction** `np | ∃m (pe ∧ pw_lo ∧ pw_hi)`:
   - A strict poke has `p <= (w - f)/2 = gamma·K < min(a, c)`, because
     `gamma·c < 1` and `gamma·a < 1`.
@@ -270,8 +271,8 @@ Result: **XA-CHECK PASS**.
 - 36/36 classes, 20,844 leaf pairs: 20,716 Farkas and 128 empty (32 in each SW `r`).
 - 755,924 Farkas leaves, all with exact positive slack.
 - Coverage is exact in every class; the maximum leaf depth is 3.
-- The committed `.gz` hashes equal the TeX appendix (checked for `C0_r0`; all 36
-  are recorded in `xa_X.json`).
+- The sha256 of all 36 committed `.gz` files (recorded in `xa_X.json`) equal the
+  per-file hashes in the TeX hash appendix: 36/36, 0 mismatches.
 - Runtime 46 s. Log: `logs/xa_X.log`.
 
 ### 4.2 R-mode, regenerated
@@ -286,7 +287,30 @@ I then verified the result with my kernel:
 
 `python xa_check.py regen_R --mode R --sc1 --procs 8 --out xa_R.json`
 
-RESULTS_R_PLACEHOLDER
+Result: **XA-CHECK PASS** (log `logs/xa_R.log`; the regeneration took 17 min 49 s).
+- 36/36 classes, 61,278 leaf pairs:
+  - 60,230 Farkas-certified;
+  - 128 empty boxes;
+  - 920 SC1 leaf pairs, 230 each in C1c `r = 1, 2` and C2c `r = 1, 2`, each with
+    `f_{1,lo} + f_{2,lo} > D` exactly.
+- 2,494,612 Farkas leaves, with exact positive slack; coverage is exact.
+- The per-class counts (Farkas leaves, infeasible, empty, sc1) equal, in all 36
+  classes, those recorded by Team A's adversary for Team A's local `certs_R`
+  (`xaudit-joint-x-decide/ax_verify_R.json`, `c6f8e6f`). So the regenerated set is
+  count-identical to the unpublished one.
+- The regenerated files are kept local; `.gitignore` excludes them (37 MB).
+- `regen_R_hashes.json` records per-file sha256 values:
+  - the `.gz` hashes contain the timing field `secs`, so they are not reproducible
+    byte for byte;
+  - the canonical digests use Team A's `jx_verify.py` convention. That convention
+    reproduces all 36 `sha256_canonical` values of the committed `certs/verify_X.json`.
+  - Team A can therefore compare its local `certs_R` directly.
+
+**Informational replay** of the committed `certs_alt/` (scale `s' = 12303/12500`,
+JX-SPRIME):
+- XA-CHECK PASS, with 756,004 Farkas leaves and 128 empty boxes (`logs/xa_alt.log`).
+- This used my component table with `iota'` and `delta0'`. The `s'` typing itself
+  (Prop G') was only spot-checked by hand.
 
 ### 4.3 Tamper and controls
 
@@ -365,8 +389,9 @@ RESULTS_R_PLACEHOLDER
   - That proof is: TKPG + TA1(a,b) + R1/R3 + T1/boundary + W1–W5, with the X-mode
     certificates, which are committed and replayed here by a fourth independent
     kernel.
-  - This removes the TeX's statement that "SC1 is the most load-bearing
-    non-shared dependency", provided master accepts W1–W5.
+  - If master accepts W1–W5, the TeX's robustness statement "if SC1 fails, only
+    I-X survives, and I-X is CONDITIONAL on STRUCT" can be sharpened to "... I-X,
+    which needs only W1–W5 of STRUCT".
 - **F2 (provenance).** The unconditional R-mode no longer depends on local-only
   files. Anyone can regenerate the certificates from committed scripts and verify
   them with a non-author kernel (§4.2).
@@ -380,10 +405,16 @@ RESULTS_R_PLACEHOLDER
   replayed in full by my kernel.
   - Team A labels it CONDITIONAL on STRUCT. I recommend narrowing that condition
     to W1–W5 (F1). Master decides.
-- **TEAM-A-R02-JX-R (Route I, R-mode): VERDICT_R_PLACEHOLDER**
-- **TEAM-A-R02-FIFTEEN, as supported by Route I: SOUND-WITH-REPAIR.**
-  - The mathematical statement is correct as stated on the Route I evidence.
-  - The repair is documentary only: D1 (compile fix), D2 (apply T1–T4) and D3.
+- **TEAM-A-R02-JX-R (Route I, R-mode): SOUND.** It rests on TKPG, TA1(a)(b), R1/R3, T1 and boundary columns, plus SC1
+  for 920 leaf pairs that lie wholly in `F > D`.
+  - The certificates were regenerated from committed scripts and verified in full
+    by my kernel.
+  - SC1 itself is inherited-audited and was not re-audited here (§9).
+- **TEAM-A-R02-FIFTEEN (the statement): SOUND on the Route I evidence.** No
+  change to the statement, domain, V, 1/64 or boundary conventions is needed.
+- **`FIFTEEN_CORE_CLOSURE.tex` (the document): SOUND-WITH-REPAIR.** The repairs
+  are documentary only: D1 (brace fix so the file compiles), D2 (apply Team A's
+  T1–T4) and D3/D4 (bookkeeping and wording).
   - Routes II and III were **not** audited by me. Their certificates were not
     replayed, and their lemmas (Theorem J; Theorem A, Lemma 6*/7, AH1, CF1, and
     the B0/B1 kill tests) were not re-derived. My verdict on the synthesis does
@@ -397,8 +428,8 @@ RESULTS_R_PLACEHOLDER
 - **Team A's own local `certs_R` files** (manifest hashes) were not compared byte
   for byte: they are not in Git. I replaced them by a fresh regeneration and
   compared counts.
-- **Routes II and III** were not audited, and `certs_alt` (scale `s'`) was not
-  replayed. See §8.
+- **Routes II and III** were not audited. See §8. `certs_alt` was replayed for
+  information only.
 - **The research obligation.** The fifteen-core class is only the count slice
   `k(1/64) <= 2`. G is unresolved, and the recorded bound stays 4.5625. Regimes
   R-B..R-E remain, and R-E contains E1.
@@ -410,7 +441,8 @@ RESULTS_R_PLACEHOLDER
 ```
 python xa_check.py <review>/teams/team-a/runs/20260923-01/joint-x-decide/certs --mode X --procs 8 --out xa_X.json   # XA-CHECK PASS, 755924 Farkas
 PYTHONDONTWRITEBYTECODE=1 python <review>/teams/team-a/runs/20260923-01/joint-x-decide/jx_tile.py --classes all --mode R --noF --N 8 --depth 6 --procs 8 --out <abs path>/regen_R
-python xa_check.py regen_R --mode R --sc1 --procs 8 --out xa_R.json
+python xa_check.py regen_R --mode R --sc1 --procs 8 --out xa_R.json                  # XA-CHECK PASS, 2494612 Farkas, 920 sc1
+python xa_check.py <review>/teams/team-a/runs/20260923-01/joint-x-decide/certs_alt --mode X --scale 12303/12500 --procs 8 --out xa_alt.json   # PASS, 756004
 python xa_tamper.py <review>/teams/team-a/runs/20260923-01/joint-x-decide/certs     # TAMPER PASS
 python xa_geom_test.py 400                                                         # GEOM PASS
 python xa_controls.py <review>                                                     # K1 True, K2 True

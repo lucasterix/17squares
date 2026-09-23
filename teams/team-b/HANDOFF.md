@@ -8,7 +8,16 @@ non-author audit `wp147-adv`, guard review after the repair; immutable repaired
 commit will be handed to Team A for cross-audit when both audits return.
 m5-flow is FINISHED (B-20260922-001 rev 2; CM9, if accepted, contains all its
 domains). Team B cross-audit of Team A's fifteen-core closure: `xaudit-a-fifteen`
-(review worktree at Team A `3952f75`).
+(review worktree at Team A `3952f75`) — DELIVERED: Route I (`joint-x-decide`,
+`c6f8e6f`) SOUND with an independent exact checker (X-mode: all 755,924
+committed Farkas leaves; R-mode: 2,494,612 leaves regenerated from committed
+scripts, 920 leaf pairs excluded by SC1); TEAM-A-R02-FIFTEEN statement SOUND on
+Route I evidence; `FIFTEEN_CORE_CLOSURE.tex` SOUND-WITH-REPAIR (D1: does not
+compile — `]` in `$E\subset[0,L]$` at line 184 ends the optional argument; D2:
+Team A's own text repairs T1-T4 not applied; D3: claim.json audit status/commit;
+D4: 'separate code' overstated). Audit: `runs/20260923-01/xaudit-a-fifteen/AUDIT.md`.
+Spawner replay: X-mode `XA-CHECK PASS` (20,844 pairs, 755,924 Farkas leaves, 0 errors,
+39 s on 6 processes); tamper, geometry and control tests PASS; review worktree clean.
 
 ### Completed Team B candidates and Team A cross-audit results (Team A commit `3952f75`)
 

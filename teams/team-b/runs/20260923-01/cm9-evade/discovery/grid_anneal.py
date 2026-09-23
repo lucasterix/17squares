@@ -66,6 +66,26 @@ def contain_pen(t, X, tw, xw, L):
     return pen
 
 
+def box_pen(t, X, tw, xw):
+    B = []
+    for i in range(4):
+        for j in range(4):
+            h = 0.5/w_of(t[min(i, j)][max(i, j)])
+            B.append((X[i][j], X[j][i], h))
+    B.append((xw, xw, 0.5/w_of(tw)))
+    pen = 0
+    for a in range(len(B)):
+        for b in range(a):
+            ox = B[a][2] + B[b][2] - abs(B[a][0] - B[b][0])
+            oy = B[a][2] + B[b][2] - abs(B[a][1] - B[b][1])
+            if ox > 0 and oy > 0:
+                pen += min(ox, oy)
+    return pen
+
+
+BOXW = 0.0
+
+
 def run(L, steps, seed, fixwide=None):
     rnd = random.Random(seed)
     t = [[0.0]*4 for _ in range(4)]
@@ -80,7 +100,7 @@ def run(L, steps, seed, fixwide=None):
     def obj(t, X, tw, xw):
         P, T = build(t, X, tw, xw)
         mx, tot = excess(P, T, L - 0.03)
-        return mx + 0.3*tot + 20*chainpen(t, X, tw, xw, L) + 20*contain_pen(t, X, tw, xw, L)
+        return mx + 0.3*tot + 20*chainpen(t, X, tw, xw, L) + 20*contain_pen(t, X, tw, xw, L) + BOXW*box_pen(t, X, tw, xw)
 
     cur = obj(t, X, tw, xw); best = (cur, [r[:] for r in t], [r[:] for r in X], tw, xw)
     temp = 0.03
@@ -108,12 +128,14 @@ def run(L, steps, seed, fixwide=None):
 
 if __name__ == '__main__':
     L = float(sys.argv[1]); steps = int(sys.argv[2]); seed = int(sys.argv[3])
+    if len(sys.argv) > 4:
+        BOXW = float(sys.argv[4])
     b = run(L, steps, seed)
     _, t, X, tw, xw = b
     P, T = build(t, X, tw, xw)
     mx = maxF(P, T, L)
     print('L', L, 'seed', seed, 'maxF', round(mx, 5), 'slack', round(L - mx, 5),
-          'chainpen', round(chainpen(t, X, tw, xw, L), 6), 'contain', round(contain_pen(t, X, tw, xw, L), 6))
+          'chainpen', round(chainpen(t, X, tw, xw, L), 6), 'contain', round(contain_pen(t, X, tw, xw, L), 6), 'boxpen', round(box_pen(t, X, tw, xw), 6))
     print('tw deg', round(math.degrees(tw), 3), 'xw', round(xw, 4))
     for i in range(4):
         print('col', i, [(round(X[i][j], 4), round(math.degrees(t[min(i, j)][max(i, j)]), 3)) for j in range(4)])

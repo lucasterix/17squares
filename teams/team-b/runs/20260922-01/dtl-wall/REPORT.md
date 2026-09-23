@@ -8,8 +8,14 @@ EXPECTED` (8 s).
 - Claim ID / family: TEAM-B-R01-DTLWALL / B-DTLC, container-aware line rules.
 - Producer and base: worker `dtl-wall`; inputs read at `fdc4270` (`dtl-offset`
   at `66e9704`, plus `dtl-offset-adv`).
-- Status: candidate; internal adversary pending. No configuration excluded; no
-  bound changed.
+- Status: candidate. Internal adversary `dtl-wall-adv`: SOUND-WITH-REPAIR (minor):
+  no unsound certification; Thm 3 strict-threshold direction needs a compactness
+  step (true, verified); float-run wording overstated (title; statement (7)
+  must say 'in these runs' and note that no float run reached U or V although
+  E1 at U is R_wall-feasible). See `../dtl-wall-adv/AUDIT.md` (spawner replay of all
+  six adversary checks: AGREE / NO RULE CERTIFIES OUTSIDE / ALL CONFIRMED / ALL
+  PASS / ALL PASS / ALL FOUR WITNESSES SATISFY R1-R3). No configuration
+  excluded; no bound changed.
 - Domain: single-square statements hold for any tilt with 0 < fold < pi/4, any
   L >= 2 sqrt2, any position in [0,L]^2. Probe lines have normals (1,0), (0,1),
   (1,1), (1,-1); hypotheses are thresholds chi >= h or chi > h, with at most two

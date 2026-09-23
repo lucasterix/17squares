@@ -1,0 +1,100 @@
+"""Exact checker for cm9-evade relaxation witnesses (stdlib, Fraction only).
+
+usage:  python teams/team-b/runs/20260923-01/cm9-evade/check_witness.py WITNESS.json [...]
+
+A witness is NOT a packing: squares may overlap (the checker counts overlapping
+pairs and requires at least one, so nothing here can be mistaken for a packing).
+Relaxations (all squares closed unit squares, container [0,L]^2, L <= V):
+  R3diag : containment; a five-chain along x (boxes of side 1/w with pairwise
+           disjoint open x-projections); for EVERY vertical line and EVERY horizontal
+           line the sum of interior chord lengths is <= L.
+  R4     : R3 conditions plus pairwise interior-disjoint inscribed boxes (the
+           hypothesis of CM9's chain lemma).
+Also reported: m = number of squares of width > W; CM9's adaptive probes for the
+given chain and every CM9 quantity, showing which CM9 hypothesis fails.
+"""
+import sys, json, itertools
+from fractions import Fraction as F
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cm9x_core import (V, W, W0, Q, BB, SIGMA, Sq, sup_line_sum, boxes_disjoint, contained,
+                       interiors_overlap, chain_ok, cm9_probes, four_line_mass, polygon_chord,
+                       line_sum, cm9_constants_check)
+
+
+def narrow_chains(sqs, L, axis):
+    """All five-subsets of NARROW squares whose boxes have pairwise disjoint open
+    projections on `axis` (containment already checked)."""
+    idx = [i for i, s in enumerate(sqs) if s.w <= W]
+    res = []
+    for comb in itertools.combinations(idx, 5):
+        if chain_ok(sqs, comb, L, axis) is not None:
+            res.append(comb)
+    return res
+
+
+def check(path):
+    d = json.loads(Path(path).read_text())
+    L = F(d['L']); rel = d['relaxation']
+    sqs = [Sq(F(r['tau']), F(r['cx']), F(r['cy'])) for r in d['squares']]
+    assert len(sqs) == 17
+    out = {'file': Path(path).name, 'name': d.get('name'), 'relaxation': rel, 'L': str(L)}
+    assert 0 < L <= V
+    out['L_le_V'] = True
+    out['L_float_for_reading'] = float(L)
+    wide = [i for i, s in enumerate(sqs) if s.w > W]
+    out['m_wide'] = len(wide); out['wide_indices'] = wide
+    out['wide_widths'] = [str(sqs[i].w) for i in wide]
+    assert all(contained(s, L) for s in sqs); out['containment'] = True
+    order = chain_ok(sqs, d['chain_x'], L, 0)
+    assert order is not None; out['chain_x_ordered'] = order
+    # line capacities (exact suprema)
+    for axis, nm in ((0, 'vertical'), (1, 'horizontal')):
+        mx, arg, npts = sup_line_sum(sqs, axis, L)
+        assert mx <= L, (nm, mx, L)
+        out['sup_' + nm + '_line_sum'] = str(mx)
+        out['slack_' + nm] = str(L - mx)
+        out['slack_' + nm + '_float'] = float(L - mx)
+        out['breakpoints_' + nm] = npts
+    boxes = all(boxes_disjoint(a, b) for a, b in itertools.combinations(sqs, 2))
+    out['boxes_pairwise_disjoint'] = boxes
+    if rel == 'R4':
+        assert boxes
+    ov = [(i, j) for (i, a), (j, b) in itertools.combinations(enumerate(sqs), 2) if interiors_overlap(a, b)]
+    assert len(ov) >= 1
+    out['overlapping_square_pairs'] = len(ov)
+    out['NOT_A_PACKING'] = True
+    # CM9 diagnostics for the declared chain
+    ends = (order[0], order[4]); pins = order[1:4]
+    u = [sqs[i].cx for i in pins]
+    probes = cm9_probes(*u)
+    out['cm9_probes'] = [str(x) for x in probes]
+    out['cm9_probe_line_sums'] = [str(line_sum(sqs, 0, x)) for x in probes]
+    assert all(line_sum(sqs, 0, x) <= L for x in probes)
+    pin_w = [sqs[i].w for i in pins]
+    out['pinned_widths'] = [str(w) for w in pin_w]
+    out['pinned_in_[w0,W]'] = [bool(W0 <= w <= W) for w in pin_w]
+    out['pinned_box_sides'] = [str(sqs[i].box) for i in pins]
+    masses = [four_line_mass(s, probes) for s in sqs]
+    pin_mass = sum((masses[i] for i in pins), F(0))
+    out['pinned_actual_four_line_mass'] = str(pin_mass)
+    out['CM9_B'] = str(BB)
+    out['pinned_mass_minus_B'] = str(pin_mass - BB)
+    unpinned_below_one = [(i, str(masses[i])) for i in range(17) if i not in pins and masses[i] < 1]
+    out['unpinned_squares_with_mass_below_1'] = unpinned_below_one
+    out['total_four_line_mass'] = str(sum(masses, F(0)))
+    out['four_V'] = str(4*V)
+    assert sum(masses, F(0)) <= 4*L
+    # classification for the dichotomy lemma (meaningful when boxes are disjoint)
+    cx = narrow_chains(sqs, L, 0); cy = narrow_chains(sqs, L, 1)
+    out['narrow_five_chains_x'] = len(cx); out['narrow_five_chains_y'] = len(cy)
+    return out
+
+
+if __name__ == '__main__':
+    assert cm9_constants_check()
+    files = sys.argv[1:] or sorted(str(p) for p in Path(__file__).resolve().parent.glob('witness_*.json'))
+    res = [check(f) for f in files]
+    for r in res:
+        print(json.dumps(r, indent=1))
+    print('ALL WITNESS CHECKS PASS (', len(res), 'files )')
