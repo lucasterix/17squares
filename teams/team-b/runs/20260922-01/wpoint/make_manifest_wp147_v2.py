@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """make_manifest_wp147_v2.py -- writes / checks MANIFEST_WP147_v2.json.
 
-Team B worker `wpoint`, 2026-09-23 (assignment prompts/wpoint-wp147-wording.md).
-The v2 manifest lists ONLY the files that are new in the wording/liveness assignment, with
+Team B worker `wpoint`, 2026-09-23 (assignment prompts/wpoint-wp147-wording.md; revised
+for prompts/wpoint-wp147-v2-fix.md after Team A's check 86881f7, findings F1, F2, M1).
+The v2 manifest lists the files that are new in the wording/liveness follow-ups, with
 sha256 of their LF bytes (= committed bytes, core.autocrlf=input), and refers to the pinned
-manifest MANIFEST_WP147.json (commit 65d74da) for everything else.  --check also verifies
+manifest MANIFEST_WP147.json (commit 65d74da) for every other WP147 evidence file.  Not listed:
+the manifest itself, checkpoint.json (working state) and report transcriptions added by the
+spawner after the manifest was written; none of these is evidence.  --check also verifies
 that every file pinned in MANIFEST_WP147.json is still byte-identical to its pinned hash.
 
 Usage (repository root):
@@ -25,7 +28,8 @@ NEW = [
     ('WP147_PROOF_v2.tex',
      'standalone English proof, document version 2: wording repairs RW-1..RW-5 (Team A '
      'resolve/wp1-repaired-check-f0, commit 8970130) plus two producer precisions; theorem, '
-     'lemmas, proofs and the pinned premise unchanged'),
+     'lemmas, proofs and the pinned premise unchanged; cosmetic fixes F1 (title status line '
+     'restored) and F2 (precision P2 completed) after Team A check 86881f7'),
     ('wp147_v2_facts.py', 'exact recomputation of the RW-5 inline facts (not used by the proof)'),
     ('wp_verify_v2_1.py',
      'OPTIONAL liveness fix L1 of wp_verify_v2.py; NOT part of the pinned WP147 evidence unless '
@@ -35,6 +39,9 @@ NEW = [
     ('tests/v2_1_liveness_output.txt', 'console output of the liveness tests'),
     ('certs/v2_1_replay_WP_L1176_256.json', 'positive replay record of wp_verify_v2_1.py'),
     ('certs/v2_1_replay_WP_L1176_256.txt', 'positive replay console output of wp_verify_v2_1.py'),
+    ('REPORT_WORDING_V2.md',
+     'report of the wording assignment, transcribed by the Team B spawner from the producer\'s '
+     'final reply; not evidence (listed after Team A check 86881f7, finding M1)'),
     ('make_manifest_wp147_v2.py', 'this script'),
 ]
 
@@ -63,9 +70,18 @@ def build():
         'claim': 'WP147: s_17 >= 147/32 (unchanged)',
         'worker': 'wpoint',
         'assignment': 'teams/team-b/runs/20260923-01/prompts/wpoint-wp147-wording.md',
+        'revision': {'assignment': 'teams/team-b/runs/20260923-01/prompts/wpoint-wp147-v2-fix.md',
+                     'review': {'branch': 'origin/codex/team-a', 'commit': '86881f7',
+                                'path': 'teams/team-a/runs/20260923-03/wp147-v2-check/',
+                                'findings': 'F1, F2, M1 (cosmetic only)'},
+                     'changes': 'WP147_PROOF_v2.tex: F1 title status line restored, F2 precision '
+                                'P2 completed; REPORT_WORDING_V2.md listed (M1); note reworded'},
         'note': ('sha256 of LF bytes = committed bytes (core.autocrlf=input). This manifest lists '
-                 'only NEW files; everything else, in particular WP147_PROOF.tex, wp_verify_v2.py '
-                 'and the certificate, is pinned by the manifest below and stays byte-identical.'),
+                 'the files that are new in the WP147 wording/liveness follow-ups. Not listed: '
+                 'this manifest itself, checkpoint.json (working state) and report transcriptions '
+                 'added by the spawner after this manifest was written; none of these is evidence. '
+                 'Every other WP147 evidence file, in particular WP147_PROOF.tex, wp_verify_v2.py and '
+                 'the certificate, is pinned by the manifest below and stays byte-identical.'),
         'pinned_manifest': {'path': REL + PINNED_MANIFEST, 'commit': '65d74da',
                             'sha256': PINNED_MANIFEST_SHA,
                             'evidence_premise': 'pinned wp_verify_v2.py (67d20201...f068) prints '
