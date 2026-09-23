@@ -45,7 +45,9 @@ exception prints no verdict line is restricted to exceptions raised before the v
 (RW-4) the control bullet on worker failures, now qualified for liveness.
 (RW-5) inline identity items: the verifier's SHA-256, the recorded Python version and the
 orbit structure of the certificate. These are recomputed exactly by
-\tv{wp147\_v2\_facts.py}, which is not used by the proof.
+\tv{wp147\_v2\_facts.py}, which is not used by the proof. In the abstract, ``Version~2''
+now reads ``Version~2 of the verifier'', so that it is not confused with this document's
+version.
 A separate liveness fix, \tv{wp\_verify\_v2\_1.py}, exists; it is \emph{not} part of the pinned
 WP147 evidence and is not used by this document.
 
@@ -58,7 +60,7 @@ an exact membership test), proved completely below, and a finite exact computati
 program \tv{wp\_verify\_v2.py} decides, over the full continuum of centres and angles,
 that every closed unit square in $[0,\frac{147}{32}]^2$ contains points of total weight at
 least $W_0$ of an explicit weighted point set of total weight $<17W_0$. The program uses only
-integer arithmetic. Version~2 repairs the command-line objection WP-1 of the master review
+integer arithmetic. Version~2 of the verifier repairs the command-line objection WP-1 of the master review
 (no traversal, or an incomplete one, was reported as success for non-positive options);
 acceptance now requires the completion of every top-level task. This document does not use
 any ceiling of the weight method.
@@ -93,7 +95,8 @@ infimum is $s_{17}$.)
 \tv{PROVENANCE.json}). It lists $K=14$, $L_{\rm int}=75264$, $W_0=10^9$, $n=1848$ and $1848$
 integer triples $(X_i,Y_i,w_i)$; the points are $p_i=(X_i,Y_i)/2^{14}$ with weights $w_i$;
 $L'=L_{\rm int}/2^K=147/32$. The total weight is $16\,973\,646\,912=17W_0-26\,353\,088$.
-The $1848$ points form $227$ orbits of size $8$ and $8$ orbits of size $4$ under $G$.
+The $1848$ points form $227$ orbits of size $8$ and $8$ orbits of size $4$ under the group $G$
+of the eight symmetries of $[0,L']^2$ (defined in Section~\ref{sec:reduction}).
 \item Verifier \tv{wp\_verify\_v2.py} (repaired; SHA-256 in \tv{MANIFEST\_WP147.json}).
 SHA-256 \texttt{\seqsplit{67d20201549a0e4d6aa48c2908c87d029b149b91eef8fc05caa2e73aba18f068}};
 the recorded run used Python~3.12.10. Its
@@ -151,7 +154,7 @@ touching its boundary, and a point on the boundary of $S$ belongs to $S$. The co
 $s_n\ge L'$; the method does not exclude a packing at $L=L'$ itself, and it is not needed.
 \end{remark}
 
-\section{Reduction of hypothesis (a) to a three-parameter box}
+\section{Reduction of hypothesis (a) to a three-parameter box}\label{sec:reduction}
 
 With $u_\theta=(\cos\theta,\sin\theta)$ and $v_\theta=(-\sin\theta,\cos\theta)$ we have
 $R_\theta^{-1}d=(d\cdot u_\theta,\,d\cdot v_\theta)$, hence
@@ -403,17 +406,32 @@ pushed box is popped and every split pushes two boxes, so
 \text{closed}+\text{empty}=\text{splits}+1 ;
 \]
 a traversal that stopped early (node budget, interruption, give-up) violates the status or
-these identities. The verifier prints \tv{VERIFIED} and exits with code $0$ only if: all
-options are positive integers (and the give-up width a positive exact decimal); the
-certificate parses strictly and passes all exact checks (plain decimal integers, $K\ge0$,
-$L_{\rm int}\ge1$, $W_0\ge1$, $n\ge0$, exactly $4+3n$ tokens, $w_i\ge1$, points in
-$[0,L_{\rm int}]^2$, distinct, invariant under all seven non-identity maps of $G$, total
-$<17W_0$, $\sqrt2-1<T_M<1$, $2L_{\rm int}\ge3\cdot2^K$); every identifier $0,\dots,N-1$ has
-returned exactly once, with its own box, status \tv{complete} and both identities; the number
-of failures is $0$; and no interrupt signal, worker exception or dead worker occurred. Any
-other outcome prints \tv{NOT VERIFIED: <reason>} and exits with a nonzero code. Early
-termination of the pool is used only after a failure, an interrupt or a worker error, i.e.\
-only on the way to a rejection.
+these identities. The verifier prints \tv{VERIFIED} and exits with code $0$ only if: every
+numeric option that is given is a positive integer (the give-up width a positive rational
+number, parsed exactly); the certificate parses strictly and passes all exact checks (plain
+decimal integers, $0\le K\le1024$, $L_{\rm int}\ge1$, $W_0\ge1$, $n\ge0$, exactly $4+3n$
+tokens, $w_i\ge1$, points in $[0,L_{\rm int}]^2$, distinct, invariant under all seven
+non-identity maps of $G$, total $<\text{nsq}\cdot W_0$ where $\text{nsq}\ge1$ is the value of
+\tv{--nsq} (default $17$), $\sqrt2-1<T_M<1$, $2L_{\rm int}\ge3\cdot2^K$); every identifier
+$0,\dots,N-1$ has returned exactly once, with its own box, status \tv{complete} and both
+identities; the number of failures is $0$; no collected task raised an exception or reported
+a broken pool; and the traversal loop found no recorded interrupt (it checks before each wait
+while tasks are outstanding, and once more if tasks remain outstanding when the loop ends).
+An interrupt recorded after the last of these checks, or the death of a worker after all $N$
+results have been received, does not cause a rejection (the latter may prevent termination,
+see the controls); acceptance then rests on the completion of all $N$ tasks, which is all
+that Proposition~\ref{prop:verifier} uses. Every rejection decided by the program (reasons
+\tv{invalid-option}, \tv{malformed-certificate}, \tv{exact-check-failed}, \tv{failing-box},
+\tv{incomplete-traversal}, \tv{interrupted}, \tv{worker-failure}, \tv{accounting-mismatch})
+prints \tv{NOT VERIFIED: <reason>} and exits with a nonzero code. Help output (\tv{-h}, exit
+code $0$), an uncaught exception raised before a verdict line is printed (for example an
+integer token longer than the interpreter's integer-conversion limit; traceback, exit
+code $1$) and a run that does not terminate print no verdict line. None of these outcomes
+prints \tv{VERIFIED}: that line is printed only after the traversal has returned and the
+acceptance rule has passed (an exception after it, for instance when the optional \tv{--log}
+file cannot be written, only makes the exit code nonzero). Early termination of the pool is
+used only after a failure, an interrupt or a worker error, i.e.\ only on the way to a
+rejection.
 
 \begin{proposition}[verifier soundness]\label{prop:verifier}
 Assume the Python~3.12 interpreter executes \tv{wp\_verify\_v2.py} as written (Python integers
@@ -483,8 +501,18 @@ empty task list;
 \tv{incomplete-traversal} (exit 3); interruption after $5$ tasks (test hook) and, where the
 console permits, a real \tv{CTRL\_BREAK}/\tv{SIGINT} $\to$ \tv{interrupted} (exit 3), with the
 JSON log never left in state \tv{VERIFIED};
-\item worker failures in a real process pool (an exception in one task; a worker that dies)
-$\to$ \tv{worker-failure};
+\item worker failures in a real process pool: an exception in one task $\to$
+\tv{worker-failure}; a worker that dies $\to$ \tv{worker-failure} in the recorded control run
+(\tv{tests/v2\_controls\_result.json}, which does not record the interpreter or platform; by
+the producer's statement it was made on Windows with CPython~3.12.10, where
+\tv{Process.terminate()} calls \tv{TerminateProcess}, which a worker cannot ignore).
+On POSIX platforms the pool's forced shutdown sends \tv{SIGTERM}, which the workers of
+\tv{wp\_verify\_v2.py} ignore, so the run can instead block in the shutdown and not terminate
+(observed by Team~A with CPython~3.14.6 on macOS). It never prints \tv{VERIFIED}, because
+\tv{VERIFIED} is printed only after the traversal has returned and the acceptance rule has
+passed. The separate program \tv{wp\_verify\_v2\_1.py} addresses this liveness defect (its
+workers do not ignore \tv{SIGTERM}, and its pool shutdown is bounded); it is not part of the
+pinned evidence, its own tests were run only on Windows, and it is not used here;
 \item synthetic accounting cases (missing task, duplicate, unknown id, wrong box, unfinished
 stack, violated tree identity, failing task) are rejected, and the complete synthetic case is
 accepted (sanity);

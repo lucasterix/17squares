@@ -31,3 +31,19 @@
 - Operational risk: session usage limits (two interruptions so far). Resumption:
   prompts and CONSTRUCTION_RULES are committed; each worker keeps checkpoint.json;
   the WIP snapshot loop backs up all run directories every 10 minutes.
+
+### Update 2026-09-23 (construction track)
+
+- `cons-e1local` (labelled E1-local) delivered, commit `bbbf6ce`: 3,621 recorded
+  runs near E1, every final L >= U within float noise; nothing frozen. Numerical
+  first-order local optimality of E1 in all 512 linearised contact cases (not a
+  certificate; second order open). Next-best local minima U+0.002118, +0.003045,
+  +0.003396, +0.004595. Five best groups exported exactly: all pass the master
+  verifier's geometry and all compare greater than U. Spawner replay:
+  `exact/cand_final_rank1.json` geometry exit 0, L = 46755300936046691/10^16.
+- Blocker for the local track: none; it is closed as uninformative near E1 (no
+  lower-bound implication).
+- Next experiment: the far-from-E1 formulations `cons-free` and `cons-assembly`
+  continue (independence rule: no E1 geometry before their first two batches);
+  any L < U triggers the FREEZE rule, `--require-improvement`, and an immutable
+  handoff to Team A's `admit_indep.py`.
