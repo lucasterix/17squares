@@ -8,7 +8,7 @@ LN=$1; ST=$2; TAG=$3; MAXIT=$4; MARGIN=${5:-0.004}; DELTA=${6:-0.0005}
 EXTRA=${7:-""}
 for i in $(seq 1 $MAXIT); do
   OUT=runs/${TAG}_it$i.json
-  node wpdisc.js --L $LN/256 --delta $DELTA --out $OUT --resume $ST ${EXTRA:+--extra $EXTRA} --freeze 1 --scan 0 --cells 0 --maxaddp 300 --hmin 0.003 --hmin0 0.003 --minutes 15 > runs/log_${TAG}_it$i.txt 2>&1
+  node wpdisc.js --L $LN/256 --delta $DELTA --out $OUT --resume $ST ${EXTRA:+--extra $EXTRA} --freeze 1 --scan 0 --cells 0 --maxaddp 300 --hmin 0.003 --hmin0 0.003 --minutes 15 ${VOR:+--voracle $VOR} ${LPS:+--lp $LPS} > runs/log_${TAG}_it$i.txt 2>&1
   tail -1 runs/log_${TAG}_it$i.txt | head -c 300; echo
   grep ' obj=' runs/log_${TAG}_it$i.txt | tail -1 | head -c 120; echo
   python make_cert.py $OUT ../certs/cert_${TAG}_it$i.txt --L $LN/256 --K 14 --margin $MARGIN

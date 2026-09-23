@@ -39,7 +39,7 @@ def tilts_sharp():
 
 
 class Model:
-    def __init__(self, tilts, L, margin=5e-6, lmargin=5e-6, wall=True, gap_round=2e-4):
+    def __init__(self, tilts, L, margin=5e-6, lmargin=5e-6, wall=True, gap_round=2e-4, types=None, solid=()):
         self.tf = [(float(__import__('fractions').Fraction(c)), float(__import__('fractions').Fraction(s)))
                    if isinstance(c, str) else (c, s) for (c, s) in tilts]
         self.n = len(self.tf)
@@ -49,6 +49,8 @@ class Model:
         self.wall = wall
         self.gr = gap_round
         self.cache = {}
+        self.types = types
+        self.solid = set(solid)
         self.w = [abs(c) + abs(s) for (c, s) in self.tf]
         self.prof = []
         for (c, s) in self.tf:
@@ -78,6 +80,8 @@ class Model:
         h = self.w[i] / 2
         if abs(s) < 1e-15 or abs(c) < 1e-15:
             return [self.Opc[i]]
+        if i in self.solid:
+            return [W.Sq(0.0, 0.0, c, s).rel_vertices()]
         if not self.wall:
             sq = W.Sq(0.0, 0.0, c, s)
             return [self.Opc[i], W.piece_Z(sq), W.piece_D(sq)]
@@ -91,7 +95,9 @@ class Model:
             sqv = W.Sq(0.0, 0.0, c, s)
             # only the four gaps enter wall_pieces (generators, segment_in_cont): pass them directly
             sqv.gaps = lambda L_, g0=gg: dict(L=g0[0], R=g0[1], B=g0[2], T=g0[3])
-            pcs = [P for (lab, P) in W.wall_pieces(sqv, 10.0, prune=True)]
+            pcs = [P for (lab, P) in W.wall_pieces(sqv, 10.0, types=self.types, prune=True)]
+            if self.types is not None:
+                pcs = [W.piece_Z(sqv), W.piece_D(sqv)] + pcs
             self.cache[key] = [self.Opc[i]] + pcs
         return self.cache[key]
 

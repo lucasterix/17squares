@@ -1,30 +1,33 @@
 {
  "worker": "dtl-wall",
  "round": "20260922-01",
- "status": "core + checker + selftests done; discovery for R_wall witnesses running",
+ "status": "theory + exact checker + controls done; WALL.tex drafted (compiles, 7 pp.); float discovery finishing (big-jitter and solid-square ablation runs)",
  "done": [
-  "read WORKER_RULES, STATUS corrections, OFFSET.tex, dtl-offset-adv AUDIT.md + adv_wall_rule.py, COUPLED.tex (window lemma)",
-  "REPORT.md write blocked by harness: report text goes into final reply; proofs in WALL.tex",
-  "wall_core.py: exact certified sets of container-aware <=2-line threshold rules (reduction to plateau windows; dual-pair combos + Fourier-Motzkin with strictness flags); R1, R2 continuum; O, Z, D pieces",
-  "check_wall.py: exact R_wall checker with explicit rule extraction and first-principles re-verification",
-  "selftest_wall.py: T1 no-wall = Z/D/empty (56 reps), T2 gap 0 diagonal pair = whole square (48 reps), T3 axis pair one wall = int Z u W_g (160 cases) and corner (96 cases), T4 4676 explicit rules re-verified, T5 monotonicity, float brute force 1080 points consistent: ALL PASS",
-  "controls: e1_rational_at_V and E1V satisfy R_wall (exact); all four dtl-offset witnesses violate R_wall at (3,6) [oblique rule y + (1,1) at left gap 0.937] and (5,16) [axis pair, gap 3e-4]; (7,8) not violated; dtl-coupled R_perp witness violates at 11 pairs"
+  "wall_core.py: exact certified sets of container-aware <=2-line threshold rules (Thm reduce: minimal windows; Thm repr: dual-pair combos + Fourier-Motzkin with strictness flags)",
+  "check_wall.py: exact R_wall checker (R1, R2 continuum, R3, RW) with explicit rule extraction and first-principles re-verification",
+  "selftest_wall.py: T1 no-wall = Z/D/empty; T2 gap 0 diagonal pair = whole square; T3 axis-pair closed form (one wall, corners); T4 4676 extracted rules re-verified; T5 monotonicity; float brute force 1080 points: ALL PASS",
+  "controls_wall.py: adversary rule (dtl-offset-adv) re-verified; all four dtl-offset witnesses violate RW at (3,6) [oblique y+sigma (or y+delta) rule, left gap 0.937] and (5,16) [axis pair, gap 3e-4]; (7,8) unaffected; e1_rational_at_V and E1V satisfy R_wall",
+  "wall_table.py: exact uncertified areas vs gap; --tip: facing tip fully certified for gap <= 23/20 (theta_B), <= 1 (theta_C)",
+  "discovery (floats): R_off control 4 runs reach 4.67081..4.67250; R_wall 4 runs stall at 4.675875..4.676813; R_wall AX+DG-only 2 runs 4.67569, 4.67625; repair of R_off optima into R_wall at 4.6745 failed (3 runs, F ~ 2e-3..4e-3)",
+  "local analysis (floats): at E1 R_wall pieces keep 21 of 22 contacts (only (7,8) relaxed; R_off relaxes (5,16),(7,8)); E1 first-order locked for packing, R_wall and R_off with tilts fixed and free (so local lock does not discriminate)"
  ],
  "in_progress": [
-  "discovery: dascend.py (from R_off tight witness, increasing L) and dwall.py (from E1 at 4.68 descending), float only"
+  "discovery: bigjit (3 runs, jitter 0.01-0.03 at L0 4.69), solid5 ablation (R_off with square 5 solid, 3 runs)"
  ],
  "next_steps": [
-  "if a float R_wall configuration below U is found: rationalise and certify with check_wall.py",
-  "WALL.tex: theorems (reduction, gaps/monotonicity, axis closed form, diagonal gap-0 pinning, arbitrary predicates remark), obstruction/feasibility result",
-  "claim.json, coverage row"
+  "fill RESULTS/DOMAIN placeholders in WALL.tex, compile",
+  "claim.json (TEAM-B-R01-DTLWALL, candidate), coverage row text in final reply"
  ],
  "open_questions": [
-  "rule class: threshold predicates (primary) vs arbitrary chord predicates (remark: pins every square with a gap < cos(fold))"
+  "is R_wall feasible below U with arrangements far from E1 (not explored)",
+  "arbitrary-predicate rules (Remark pred) pin every tilted square with a gap < cos(fold)"
  ],
  "replay_commands": [
-  "python selftest_wall.py            (exact parts, ~15 s; add --brute 60 for the float completeness cross-check, ~3 min)",
+  "python selftest_wall.py   (add --brute 60 for the float completeness cross-check)",
+  "python controls_wall.py",
+  "python check_wall.py ../dtl-offset/witness_roff_tight_L467085.json",
   "python check_wall.py ../lp-branch/e1_rational_at_V.json --expect-packing",
   "python check_wall.py ../struct-extremal/e1v_certificate.json --expect-packing",
-  "python check_wall.py ../dtl-offset/witness_roff_tight_L467085.json"
+  "python wall_table.py ; python wall_table.py --tip"
  ]
 }

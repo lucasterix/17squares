@@ -12,10 +12,12 @@
 // usage: node packdisc.js --L 1192/256 --nlat 1024 --h 0.50072 --resume STATE.json --out OUT.json
 //                         [--minutes 30] [--maxaddq 200] [--maxaddp 150] [--coarse 16]
 const fs = require('fs');
+const { vOracle } = require('./vorcl.js');
 const { solveLP } = require((process.argv.includes('--lp') ? './' + process.argv[process.argv.indexOf('--lp') + 1] : './lp') + '.js');
 
 function parseArgs() { const a = process.argv.slice(2); const o = {}; for (let i = 0; i < a.length; i += 2) o[a[i].replace(/^--/, '')] = a[i + 1]; return o; }
 const args = parseArgs();
+const VMARGIN = args.voracle ? parseFloat(args.voracle) : null;   // use the float verifier mirror as placement oracle
 const [LN, LD] = args.L.split('/').map(Number);
 const L = LN / LD;
 const NLAT = parseInt(args.nlat || '1024');
@@ -299,7 +301,7 @@ function main() {
     }
     // column generation every PEVERY rounds, and always when row-feasible
     if (!NOCOLS && (feas || round % PEVERY === 0)) {
-      const po = placementOracle(1 - TOLP, hmin, MAXADDP);
+      const po = VMARGIN !== null ? (() => { const r = vOracle(rows.filter(o => o.u > 1e-13).flatMap(o => o.pts.map(q => [q[0], q[1], o.u])), L, 1 / (1 + VMARGIN), 2e-5, MAXADDP); return { chosen: r.chosen, nviol: r.nfail, minw: r.minw }; })() : placementOracle(1 - TOLP, hmin, MAXADDP);
       for (const r of po.chosen) if (addPlacement(r[1], r[2], r[3]) >= 0) addp++;
       msg += ` | viol=${po.nviol} minw=${po.minw && po.minw.toFixed(5)} addp=${addp}`;
     }

@@ -20,10 +20,11 @@ x = (x_T) (all tests are necessary conditions for a packing, by the lemmas cited
   g(W,u) = min(1, (W-2u)/(W^2-1)) for u < 1/2, 0 for u >= 1/2 (nonincreasing in W on (1,sqrt2]
   and in u on [0,1/2); re-derived in the audit).
 
-Box lower bound (own design, not the producer's monotone wall pieces): split [p,q] at the wall
-breakpoints w_beta^+/2, V - w_beta^+/2 and into NSUB equal parts; on a part [s,e] use
-g(min(w_beta^+, 2e, 2(V-s)), max corner distance).  Sound since W(x) <= min(w_beta^+,2e,2(V-s))
-and |x-L| <= max corner distance on the part, and g is nonincreasing in both arguments.
+Box lower bound (lb_generic): split [p,q] at the wall breakpoints w_beta^+/2, V - w_beta^+/2.
+Middle piece: W = w_beta^+ constant, exact min g(w_beta^+, max corner distance).  Wall pieces:
+the exact endpoint minimum in the two monotone configurations (re-derived, see _wall_piece),
+otherwise NSUB equal parts with g(min(w_beta^+, 2e), max corner distance) on a part [s,e]
+(sound: W(x) = 2x <= 2e there, |x-L| <= max corner distance, g nonincreasing in both args).
 """
 from fractions import Fraction as F
 import adv_kernel as AK
@@ -42,7 +43,7 @@ def dyadic_cut(lo, hi, f):
 
 
 class Row:
-    def __init__(self, name, nsub=3):
+    def __init__(self, name, nsub=4):
         K = AK.row_constants(name)
         assert K['ok'], name
         self.K = K
@@ -73,57 +74,65 @@ class Row:
         self.f = dict(wb=float(self.wb), hw=float(self.hw), V=float(V), H=float(self.H), R=float(self.R))
 
     # ---------------------------------------------------------------- lower bounds
-    def pieces(self, p, q):
-        cuts = [p]
-        for bp in (self.hw, V - self.hw):
-            if p < bp < q:
-                cuts.append(bp)
-        cuts.append(q)
-        out = []
-        n = self.nsub
-        for s0, e0 in zip(cuts, cuts[1:]):
-            if s0 == e0:
-                out.append((s0, e0))
-                continue
-            st = (e0 - s0) / n
-            for t in range(n):
-                out.append((s0 + t * st, e0 if t == n - 1 else s0 + (t + 1) * st))
-        return out
-
     def lb_exact(self, p, q, l1, l2):
-        best = ONE
-        wb = self.wb
-        for s, e in self.pieces(p, q):
-            W = min(wb, 2 * e, 2 * (V - s))
-            u = max(abs(s - l1), abs(s - l2), abs(e - l1), abs(e - l2))
-            if u >= HALF:
-                return F(0)
-            v = (W - 2 * u) / (W * W - 1)
-            if v < best:
-                best = v
-        return best
+        return lb_generic(p, q, l1, l2, V, self.wb, self.hw, HALF, ONE, F(0), self.nsub)
 
     def lb_float(self, p, q, l1, l2):
-        best = 1.0
-        wb = self.f['wb']; Vf = self.f['V']; hw = self.f['hw']
-        cuts = [p]
-        for bp in (hw, Vf - hw):
-            if p < bp < q:
-                cuts.append(bp)
-        cuts.append(q)
-        n = self.nsub
-        for s0, e0 in zip(cuts, cuts[1:]):
-            st = (e0 - s0) / n
-            for t in range(n if e0 > s0 else 1):
-                s = s0 + t * st; e = e0 if t == n - 1 or e0 == s0 else s0 + (t + 1) * st
-                W = min(wb, 2 * e, 2 * (Vf - s))
-                u = max(abs(s - l1), abs(s - l2), abs(e - l1), abs(e - l2))
-                if u >= 0.5:
-                    return 0.0
-                v = (W - 2 * u) / (W * W - 1)
-                if v < best:
-                    best = v
-        return best
+        f = self.f
+        return lb_generic(p, q, l1, l2, f['V'], f['wb'], f['hw'], 0.5, 1.0, 0.0, self.nsub)
+
+
+def _G(W, u, half, one, zero):
+    if u >= half:
+        return zero
+    v = (W - 2 * u) / (W * W - 1)
+    return v if v < one else one
+
+
+def _wall_piece(a, e, L1, L2, wb, half, one, zero, nsub):
+    """min over x in [a,e] (a > 1/2, 2e <= wb, so W(x) = 2x) and L in [L1,L2] of g(2x, |x-L|).
+    Monotone cases (derived in AUDIT.md, sec. 2): for x <= L, f(x) = g(2x, L2-x) is 0 while
+    L2-x >= 1/2 and then min(1,(4x-2L2)/(4x^2-1)), whose x-derivative is
+    -4((2x-L2)^2 + 1 - L2^2)/(4x^2-1)^2 < 0 when L2 < 1; for x >= L, f(x) = g(2x, x-L1) =
+    min(1, 2L1/(4x^2-1)) then 0: nonincreasing.  Otherwise: subdivision with the decoupled bound."""
+    if e <= L1 and L2 < one:
+        return min(_G(2 * a, L2 - a, half, one, zero), _G(2 * e, L2 - e, half, one, zero))
+    if a >= L2:
+        return min(_G(2 * a, a - L1, half, one, zero), _G(2 * e, e - L1, half, one, zero))
+    best = one
+    st = (e - a) / nsub
+    for t in range(nsub):
+        s0 = a + t * st
+        e0 = e if t == nsub - 1 else a + (t + 1) * st
+        W = min(wb, 2 * e0)
+        u = max(abs(s0 - L1), abs(s0 - L2), abs(e0 - L1), abs(e0 - L2))
+        v = _G(W, u, half, one, zero)
+        if v < best:
+            best = v
+    return best
+
+
+def lb_generic(p, q, l1, l2, V_, wb, hw, half, one, zero, nsub):
+    """lower bound of min over x in [p,q], L in [l1,l2] of g(W(x), |x-L|), W(x) = min(wb,2x,2(V-x)).
+    Pieces: [p,q] cut at hw = wb/2 and V-hw.  Middle piece: W = wb constant, exact min
+    g(wb, max corner distance).  Wall pieces: _wall_piece (mirrored on the right)."""
+    cuts = [p]
+    for bp in (hw, V_ - hw):
+        if p < bp < q:
+            cuts.append(bp)
+    cuts.append(q)
+    best = one
+    for s0, e0 in zip(cuts, cuts[1:]):
+        if e0 <= hw:
+            v = _wall_piece(s0, e0, l1, l2, wb, half, one, zero, nsub)
+        elif s0 >= V_ - hw:
+            v = _wall_piece(V_ - e0, V_ - s0, V_ - l2, V_ - l1, wb, half, one, zero, nsub)
+        else:
+            u = max(abs(s0 - l1), abs(s0 - l2), abs(e0 - l1), abs(e0 - l2))
+            v = _G(wb, u, half, one, zero)
+        if v < best:
+            best = v
+    return best
 
 
 class Case:

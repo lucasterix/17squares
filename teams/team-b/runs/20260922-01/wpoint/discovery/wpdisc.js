@@ -7,10 +7,12 @@
 //   (delta > 0: robust cover side (A);  delta < 0: enlarged squares, pack side (B)).
 // Oracles: placement B&B (continuum), lattice scan of coverage, continuum cell oracle.
 const fs = require('fs');
-const { solveLP } = require('./lp.js');
+const { vOracle } = require('./vorcl.js');
+const { solveLP } = require((process.argv.includes('--lp') ? './' + process.argv[process.argv.indexOf('--lp') + 1] : './lp') + '.js');
 
 function parseArgs() { const a = process.argv.slice(2); const o = {}; for (let i = 0; i < a.length; i += 2) o[a[i].replace(/^--/, '')] = a[i + 1]; return o; }
 const args = parseArgs();
+const VMARGIN = args.voracle ? parseFloat(args.voracle) : null;   // use the float verifier mirror as placement oracle
 const L = args.L.includes('/') ? Number(args.L.split('/')[0]) / Number(args.L.split('/')[1]) : parseFloat(args.L);
 const DELTA = parseFloat(args.delta || '0.0005');
 const HIN = 0.5 - DELTA;
@@ -364,7 +366,7 @@ function main() {
     const support = []; placements.forEach((p, j) => { if (res.x[j] > 1e-12) support.push([p.cx, p.cy, p.th, res.x[j]]); });
     const covRow = new Float64Array(m);
     placements.forEach((pl, j) => { if (res.x[j] > 0) { const cl = pl.col; for (let t = 0; t < cl.idx.length; t++) covRow[cl.idx[t]] += res.x[j] * cl.val[t]; } });
-    const po = placementOracle(1 - TOLP, hmin, MAXADDP);
+    const po = VMARGIN !== null ? (() => { const r = vOracle(orbits.filter(o => o.u > 1e-13).flatMap(o => o.pts.map(q => [q[0], q[1], o.u])), L, 1 / (1 + VMARGIN), 2e-5, MAXADDP); return { chosen: r.chosen, nviol: r.nfail, minw: r.minw }; })() : placementOracle(1 - TOLP, hmin, MAXADDP);
     const qo = SCAN ? scanOracle(res.x, 1 + TOLQ, MAXADDQ) : { chosen: [], maxc: 0, ncand: 0 };
     const co = CELLS ? vertexOracle(res.x, 1 + TOLQ, MAXADDC, HIN) : { chosen: [], maxd: 0, nfound: 0 };
     log(`r${round}: m=${m} n=${placements.length} obj=${res.obj.toFixed(7)} it=${res.iters} ${res.status}${res.hintUsed ? ' warm' : ''} (${tlp}ms) | viol=${po.nviol} minw=${po.minw && po.minw.toFixed(5)} hmin=${hmin} | scan=${qo.maxc.toFixed(5)}/${qo.ncand} | cell=${co.maxd.toFixed(5)}/${co.nfound} | act u=${orbits.filter(o => o.u > 1e-12).length} x=${support.length}`);

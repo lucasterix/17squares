@@ -5,6 +5,361 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
-\theoroemstyleplaceholder
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\fold}{\operatorname{fold}}
+\newcommand{\Cert}{\operatorname{Cert}}
+\newcommand{\Cont}{\mathrm{Cont}}
+\title{Container-aware line rules for seventeen squares:\\
+wall-certified sets, the relaxation $R_{\mathrm{wall}}$,\\
+and why two-line rules plus walls leave no easy gap below $U$ in the E1 class}
+\author{Team B worker \texttt{dtl-wall}, round 20260922-01 (inputs read at commit \texttt{fdc4270};\\
+\texttt{dtl-offset} at \texttt{66e9704} and its internal audit \texttt{dtl-offset-adv})}
+\date{23 September 2026}
 \begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Candidate, not independently audited. Nothing here changes the recorded bounds
+$4.5625\le s_{17}\le U\approx4.67553$; \emph{no configuration is excluded}. RP3/RP4 are not used.
+Labels: \textsc{proved} = complete written proof here; \textsc{exact} = verified in rational arithmetic by
+the programs of Section~\ref{sec:replay}; \textsc{numerical} = floating-point discovery only.
+
+\section*{Summary}
+\begin{enumerate}
+\item (\textsc{proved}, Theorem~\ref{thm:reduce}) A point $p$ is certified for a tilted square
+$Q'=c+R_\theta Q\subseteq[0,L]^2$ by a valid \emph{container-aware} rule (validity required only for squares
+inside $[0,L]^2$) with at most two probe lines from $\{0,\frac\pi4,\frac\pi2,\frac{3\pi}4\}$ and threshold
+hypotheses iff some \emph{minimal} hypothesis set --- a plateau window parallelogram containing $c$ (two
+non-parallel lines) or the probe line through $c$ (two parallel lines) --- meets the admissible centre set
+$\Cont=[\frac w2,L-\frac w2]^2$ inside the open square $p+\intr R_\theta Q$. The certified set depends only on
+$\theta$ and the four wall gaps, is non-increasing in each gap, and equals the container-free set
+$\intr(Z\cup D)$ far from the walls (Corollary~\ref{cor:gaps}).
+\item (\textsc{proved}) Explicit sets: the axis pair adds, for a wall at gap $g<\cos a-\sin a$, the set
+$W(g)=\intr(Q\cap(Q+g\,n_{\rm wall}))\cap\{\text{slab}\}$ and a corner term (Theorem~\ref{thm:axis}); as
+$g\to0$, $W(g)\uparrow Q\cap\{|v\cdot n_{\rm wall}|<\rho\}$, i.e.\ the two tips \emph{parallel} to the wall
+become certified. The diagonal pair \emph{pins} a square touching a wall: \emph{every} interior point of a
+square with some gap $0$ is certified (Theorem~\ref{thm:diag}). Oblique pairs (axis + diagonal), which
+certify nothing container-free, certify tips \emph{facing} a wall up to gaps $\approx\cos a+\sin a$.
+The union is computed exactly for every gap vector by a finite dual-pair / Fourier--Motzkin representation
+(Theorem~\ref{thm:repr}); consequences: Proposition~\ref{prop:tip} (\textsc{exact}): for the E1 tilts, the whole
+tip facing a wall at gap $\le\frac{23}{20}$ ($\theta_B$) resp.\ $\le1$ ($\theta_C$) is certified.
+\item (\textsc{exact}, Theorem~\ref{thm:violate}) All four \texttt{dtl-offset} $R_{\mathrm{off}}$ witnesses
+($L=4.67085,\ 4.670925,\ 4.6731,\ 4.675163$) violate $R_{\mathrm{wall}}$ at the pairs $(5,16)$ (axis-pair
+wall rule, reproducing the adversary's counterexample, and independently re-derived) \emph{and} $(3,6)$
+(oblique wall rule at gap $0.937$, new); the pair $(7,8)$ is not affected. The exact packings at $L=V$
+(E1V, \texttt{e1\_rational\_at\_V}) satisfy $R_{\mathrm{wall}}$ (controls).
+\item (\textsc{numerical}, Section~\ref{sec:feas}) No $R_{\mathrm{wall}}$ configuration below $U$ was found in
+E1's signed tilt class $\theta^\sharp$: jittered multi-start continuation reaches only $L\approx4.6759$ (seven
+runs), while the identical optimiser with the container-free pieces (the $R_{\mathrm{off}}$ control) reaches
+$4.6708$--$4.6725$, reproducing \texttt{dtl-offset}. At E1 the relaxation keeps every packing contact except
+the tip contact $(7,8)$ (the $R_{\mathrm{off}}$ gaps $(3,6)$, $(5,16)$ are closed by container-aware rules).
+No exclusion is claimed; the best exact $R_{\mathrm{wall}}$ value found in the class is the trivial $L=V$ (a
+packing).
+\item (Section~\ref{sec:domain}) A certificate on a tilt \emph{domain} is not within reach with this
+machinery: the missing ingredient is a global (all centre configurations) treatment of the disjunctive
+non-overlap structure, which near E1 coincides with the packing problem itself; precise statement there.
+\end{enumerate}
+
+\section{Setting and conventions}\label{sec:setting}
+$Q=[-\frac12,\frac12]^2$, $Q_\theta=R_\theta Q$, $B=[0,L]^2$; squares $Q_i=c_i+Q_{\theta_i}\subseteq B$
+with pairwise disjoint interiors, boundary contact allowed. For a signed tilt $\theta$ put $a=\fold\theta\in
+[0,\frac\pi4]$, $c=\cos a$, $s=\sin a$, $w=c+s$; the edge normals of $Q_\theta$ are $n_1=(\cos\theta,\sin\theta)$,
+$n_2=(-\sin\theta,\cos\theta)$ and $\intr Q_\theta=\{|\langle v,n_k\rangle|<\frac12\}$. Since both axis projections
+of $Q_\theta$ are $[-\frac w2,\frac w2]$, $c'+Q_\theta\subseteq B$ iff $c'\in\Cont:=[\frac w2,L-\frac w2]^2$. The
+\emph{gaps} of $Q'=c+Q_\theta$ are $g_L=c_x-\frac w2$, $g_R=L-\frac w2-c_x$, $g_B$, $g_T$ (distances from $Q'$ to
+the four walls); $\Cont-c=[-g_L,g_R]\times[-g_B,g_T]$. We assume $L\ge2\sqrt2$ (so $L-w\ge\sqrt2$).
+
+\emph{Probe coordinates.} We use the \emph{unnormalised} coordinates $\xi_x=v_x$, $\xi_y=v_y$,
+$\xi_\sigma=v_x+v_y$, $\xi_\delta=v_x-v_y$ and lines $\ell_u(t)=\{\xi_u=t\}$ ($u\in\{x,y,\sigma,\delta\}$; these
+are the lines with normals $(1,0),(0,1),(1,1),(1,-1)$). The interior chord $\chi(Q',\ell)$ is the length of
+$\ell\cap\intr Q'$ (it vanishes on supporting lines; STATUS Correction~9).
+
+\begin{lemma}[windows; COUPLED (W) in unnormalised form]\label{lem:win}
+Let $0<a<\frac\pi4$. For $u\in\{x,y\}$ put $p_u=\frac{c-s}2$, $q_u=\frac w2$, $h_u^*=\frac1c$; for $u\in\{\sigma,\delta\}$
+put $p_u=s$, $q_u=c$, $h_u^*=\frac{\sqrt2}{w}$. For $h>0$ and $t\in\mathbb R$,
+$\{c':\chi(c'+Q_\theta,\ell_u(t))\ge h\}=\{c':|\xi_u(c')-t|\le X\}$, where $X=X_u(h)$ runs bijectively and
+decreasingly over $[p_u,q_u)$ as $h$ runs over $(0,h_u^*]$, and the set is empty for $h>h_u^*$; $X=p_u$ iff
+$h=h_u^*$ (the \emph{plateau} threshold, the maximal chord).
+\end{lemma}
+\begin{proof}
+COUPLED Lemma~1/Corollary~7 (internal audit SOUND) for the unit normal $u/|u|$: the relative fold is $a$ for
+$x,y$ and $\beta=\frac\pi4-a$ for $\sigma,\delta$, with $\cos\beta=\frac{w}{\sqrt2}$, $\sin\beta=\frac{c-s}{\sqrt2}$; the unit
+plateau half-width $\frac{\cos\beta-\sin\beta}2=\frac{s}{\sqrt2}$, the unit support half-width
+$\frac{\cos\beta+\sin\beta}2=\frac c{\sqrt2}$ and the maximal chord $\frac1{\cos\beta}$ become $s$, $c$ (multiply by
+$|u|=\sqrt2$) and $\frac{\sqrt2}w$. For $x,y$ nothing changes.
+\end{proof}
+
+\section{Container-aware rules and their certified sets}\label{sec:rules}
+\begin{definition}\label{def:rule}
+A \emph{rule of type $\theta$ with $k\in\{1,2\}$ probe lines} is $\mathcal R=(\theta;(u_j,t_j,h_j)_{j\le k};p)$ with
+$u_j\in\{x,y,\sigma,\delta\}$ (repetitions allowed), $h_j>0$. Its hypothesis on $c'$ is
+$\mathrm H(c')$: $\chi(c'+Q_\theta,\ell_{u_j}(t_j))\ge h_j$ for all $j$. It is \emph{container-aware valid} for $B$ if
+$\mathrm H(c')\Rightarrow p\in\intr(c'+Q_\theta)$ for every $c'\in\Cont$, and it \emph{certifies} $Q'=c+Q_\theta\subseteq B$
+at $p$ if it is valid and $\mathrm H(c)$ holds. $\Cert^B_2(Q')$ is the set of all such $p$.
+\end{definition}
+Rules valid for all $c'\in\mathbb R^2$ (OFFSET Definition~1) are container-aware valid, so
+$\Cert^B_2(Q')\supseteq c+\intr(Z_\theta\cup D_\theta)$ (OFFSET Theorems~3, 6). \emph{Soundness:} a certified point is
+interior to the certified square, so in an admissible packing in $B$ every point is certified for at most one
+square. Note $\{c':p\in\intr(c'+Q_\theta)\}=p-\intr Q_\theta=p+\intr Q_\theta$ ($Q_\theta=-Q_\theta$).
+
+For $u\neq v$ in $\{x,y,\sigma,\delta\}$ and $\tau\in\mathbb R^2$ let
+$P^{uv}_\tau=\{z:|\xi_u(z)-\tau_u|\le p_u,\ |\xi_v(z)-\tau_v|\le p_v\}$ (a \emph{plateau parallelogram}: an
+$L^\infty$-ball of radius $\frac{c-s}2$ for $\{x,y\}$, an $L^1$-ball of radius $s$ for $\{\sigma,\delta\}$), and for
+$u$ let $\Lambda_u(c)=\{z:\xi_u(z)=\xi_u(c)\}$.
+
+\begin{theorem}[\textsc{proved}; reduction to minimal windows]\label{thm:reduce}
+Let $0<\fold\theta<\frac\pi4$, $c\in\Cont$, $p\in\mathbb R^2$. Then $p\in\Cert^B_2(c+Q_\theta)$ iff
+\begin{itemize}
+\item[(A)] for some $u\ne v$ and some $\tau$ with $c\in P^{uv}_\tau$: $\ P^{uv}_\tau\cap\Cont\subseteq p+\intr Q_\theta$; or
+\item[(B)] for some $u$: $\ \Lambda_u(c)\cap\Cont\subseteq p+\intr Q_\theta$.
+\end{itemize}
+Case (B) never holds for $u\in\{x,y\}$. The same holds for hypotheses $\chi>h$ (strict).
+\end{theorem}
+\begin{proof}
+($\Leftarrow$, explicit rules.) (A): lines $\ell_u(\tau_u)$, $\ell_v(\tau_v)$ with plateau thresholds $h^*_u,h^*_v$.
+By Lemma~\ref{lem:win} the hypothesis set is $P^{uv}_\tau$, so validity is exactly
+$P^{uv}_\tau\cap\Cont\subseteq p+\intr Q_\theta$, and $\mathrm H(c)$ holds since $c\in P^{uv}_\tau$. (B): lines
+$\ell_u(\xi_u(c)-p_u)$ and $\ell_u(\xi_u(c)+p_u)$, both with threshold $h^*_u$: the windows
+$[\xi_u(c)-2p_u,\xi_u(c)]$ and $[\xi_u(c),\xi_u(c)+2p_u]$ meet in $\{\xi_u(c)\}$, so the hypothesis set is $\Lambda_u(c)$.
+
+($\Rightarrow$.) Let a valid rule certify $c+Q_\theta$ at $p$; by Lemma~\ref{lem:win} its hypothesis set $\mathcal H$ is
+an intersection of $k\le2$ closed slabs $\{|\xi_{u_j}-t_j|\le X_j\}$ with $X_j\ge p_{u_j}$ (if some $h_j>h^*$,
+$\mathcal H=\varnothing$ and nothing is certified), and $c\in\mathcal H$. If the directions are distinct, $u\ne v$: the
+interval $[t_u-X_u,t_u+X_u]$ has length $\ge2p_u$ and contains $\xi_u(c)$, so it contains an interval
+$[\tau_u-p_u,\tau_u+p_u]\ni\xi_u(c)$; likewise for $v$; hence $c\in P^{uv}_\tau\subseteq\mathcal H$ and validity gives
+$P^{uv}_\tau\cap\Cont\subseteq\mathcal H\cap\Cont\subseteq p+\intr Q_\theta$. If all lines have the same direction $u$ (one or two
+lines), $\mathcal H\supseteq\Lambda_u(c)$ and (B) follows. For $u=x$, $\Lambda_x(c)\cap\Cont$ is a vertical segment of length
+$L-w\ge\sqrt2$, which is not contained in an open square of diameter $\sqrt2$; likewise $u=y$. Strict hypotheses:
+$\{\chi>h\}$ is empty for $h\ge h^*$ and an open window of half-width $>p_u$ otherwise, which again contains a
+closed plateau window around $\xi_u(c)$; the argument is unchanged.
+\end{proof}
+
+\begin{corollary}[\textsc{proved}]\label{cor:gaps}
+Write $\Cert^B_2(c+Q_\theta)=c+C_\theta(g)$, $g=(g_L,g_R,g_B,g_T)$.
+(i) $C_\theta(g)$ depends only on $\theta$ and $g$ (translate by $-c$: $\Cont-c=[-g_L,g_R]\times[-g_B,g_T]$).
+(ii) $C_\theta$ is non-increasing in each gap: $g\le g'$ componentwise implies $C_\theta(g')\subseteq C_\theta(g)$ (the sets
+$P\cap(\Cont-c)$ shrink).
+(iii) Far from the walls: the contribution of a pair type $\{u,v\}$ equals its container-free value
+($\intr Z_\theta$ for $\{x,y\}$, $\intr D_\theta$ for $\{\sigma,\delta\}$, $\varnothing$ for oblique pairs, OFFSET Prop.~7) as soon as
+every gap $g_e\ge2h_{P_0}(n_e)$, $P_0=P^{uv}_0$, $n_e$ the outer wall normal (then $P^{uv}_\tau\subseteq c+2P_0\subseteq\Cont$
+whenever $c\in P^{uv}_\tau$): thresholds $c-s$ for $\{x,y\}$ (all walls), $2s$ for $\{\sigma,\delta\}$, and for $\{x,\sigma\}$,
+$\{x,\delta\}$: $c-s$ for the left/right walls and $w$ for the bottom/top walls (symmetrically for $\{y,\sigma\},\{y,\delta\}$).
+Case (B) for $u=\sigma$ holds for some $p$ iff $\min(g_R,g_B)+\min(g_L,g_T)<\frac1w$ ($\Lambda_\sigma(c)\cap\Cont$ is a
+segment of Euclidean length $\sqrt2(\min(g_R,g_B)+\min(g_L,g_T))$ and the longest chord of $Q_\theta$ in its direction
+is $\frac{\sqrt2}w$); for $u=\delta$ with $\min(g_R,g_T)+\min(g_L,g_B)$.
+(iv) $C_\theta(g)$ is equivariant under the symmetries of $B$ (they permute gaps and map $\Phi$-lines to $\Phi$-lines).
+\end{corollary}
+
+\section{Explicit certified sets}\label{sec:explicit}
+\begin{theorem}[\textsc{proved}; axis pair]\label{thm:axis}
+Let $0<a<\frac\pi4$, $\pi_a=\frac{c-s}2$, $\rho=\frac w2-(c-s)cs$ (so $Z_\theta=Q_\theta\cap[-\rho,\rho]^2$, OFFSET Thm.~3).
+For the right wall put
+\[
+W_R(g)=\intr\bigl(Q_\theta\cap(Q_\theta+g e_1)\bigr)\cap\{g-\rho<v_x<\rho\},
+\]
+and let $W_L(g)=-W_R(g)$, $W_T(g)=JW_R(g)$, $W_B(g)=-JW_R(g)$ ($J$ the rotation by $\frac\pi2$; these rotations map
+$Q_\theta$ to itself and the right wall to the left, top, bottom wall). For adjacent walls $e,f$ with outer normals
+$n_e,n_f$ let $C_{ef}(g_e,g_f)=\intr Q_\theta\cap(\intr Q_\theta+g_en_e)\cap(\intr Q_\theta+g_fn_f)\cap(\intr Q_\theta+g_en_e+g_fn_f)$.
+Then the points certified relative to $c$ by container-aware rules on one $x$-line and one $y$-line are exactly
+\[
+\intr Z_\theta\ \cup\ \bigcup_{e}W_e(g_e)\ \cup\bigcup_{e,f\ \mathrm{adjacent}}C_{ef}(g_e,g_f),
+\]
+where $W_e(g_e)\subseteq\intr Z_\theta$ if $g_e\ge c-s$, and $C_{ef}\subseteq W_f$ if $g_e\ge c-s$. In particular
+$W_R(0)=\intr Q_\theta\cap\{|v_x|<\rho\}$: a square touching a wall has its two tips \emph{along} the wall certified.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:reduce}(A) with $\{u,v\}=\{x,y\}$ the relevant sets are $K=P\cap(\Cont-c)$ with
+$P=\tau+[-\pi_a,\pi_a]^2\ni0$, i.e.\ boxes $K=[-x_1,x_2]\times[-y_1,y_2]\ni0$, and $m$ is certified iff
+$K\subseteq m+\intr Q_\theta$, i.e.\ (central symmetry) the box $m+[-x_2,x_1]\times[-y_2,y_1]$ lies in $\intr Q_\theta$. The
+$x$-extent is $[\tau_x-\pi_a,\tau_x+\pi_a]\cap[-g_L,g_R]$; as $g_L+g_R=L-w>2\pi_a$ at most one side is cut. Uncut:
+$x_1+x_2=2\pi_a$; cut on the right: $x_2=g_R<\tau_x+\pi_a\le2\pi_a$ and $x_1\ge0$, and every such extent contains
+$[0,g_R]$, which occurs ($\tau_x=\pi_a$) iff $g_R<2\pi_a$; symmetrically on the left. Since certification is
+monotone under shrinking $K$, the certified set is the union over the minimal extents: products of
+\{uncut $2\pi_a$-intervals\} $\cup$ \{$[0,g_R]$\} $\cup$ \{$[-g_L,0]$\} with the same for $y$. Uncut$\times$uncut gives a subset of
+$\intr Z_\theta$ (OFFSET Thm.~3), and all of $\intr Z_\theta$ is certified (container-free rules stay valid). A product
+$[0,g_R]\times J$ with $J$ a $2\pi_a$-interval containing $0$ is either admissible or has an admissible truncation
+$\subseteq[0,g_R]\times J$; so the union of these terms is $W'_R=\{m:\exists J\ni m_y,\ |J|=2\pi_a,\ [m_x-g_R,m_x]\times J
+\subseteq\intr Q_\theta\}$, and $[0,g_R]\times[0,g_T]$ gives $C_{RT}$ (the box $[m_x-g_R,m_x]\times[m_y-g_T,m_y]$ lies in the open
+convex set iff its four corners do). It remains to show $W'_R=W_R$. Work in the frame $\theta=a$, $n_1=(c,s)$,
+$n_2=(-s,c)$ (for $\theta\equiv-a$ apply the reflection $(x,y)\mapsto(x,-y)$, which fixes the right wall and the formula).
+With $B_g=[-g,0]\times[-\pi_a,\pi_a]$, $T_g=\{t:t+B_g\subseteq\intr Q_a\}$ and $S=\{0\}\times[-\pi_a,\pi_a]$ we have
+$W'_R=T_g+S$. $T_g$ is the open rectangle $\{\alpha_k<\langle t,n_k\rangle<\beta_k\}$ with $\beta_1=\frac12-\pi_as$,
+$\alpha_1=-\frac12+gc+\pi_as$, $\beta_2=\frac12-gs-\pi_ac$, $\alpha_2=-\frac12+\pi_ac$ (support function of $B_g$). The closure
+of $T_g+S$ is the polygon cut out by the normals of both summands with the summed support values:
+$\pm n_1,\pm n_2$ give $\langle v,n_1\rangle\le\frac12$, $\langle v,-n_1\rangle\le\frac12-gc$, $\langle v,n_2\rangle\le\frac12-gs$,
+$\langle v,-n_2\rangle\le\frac12$ --- exactly $Q_a\cap(Q_a+ge_1)$ --- and $\pm e_1$ give
+$v_x\le h_{T_g}(e_1)=c\beta_1-s\alpha_2=\frac w2-(c-s)cs=\rho$ and $-v_x\le-(c\alpha_1-s\beta_2)=\rho-g$ (using $c^2+s^2=1$).
+An open convex set is the interior of its closure, so $W'_R=W_R$. If $g\ge2\pi_a=c-s$, a box $[m_x-g,m_x]\times J$ contains
+the box $[m_x-2\pi_a,m_x]\times J$, so $W_R(g)\subseteq\intr Z_\theta$; similarly for $C$. The other walls follow by the
+rotations (Corollary~\ref{cor:gaps}(iv)).
+\end{proof}
+
+\begin{theorem}[\textsc{proved}; diagonal pair]\label{thm:diag}
+Let $0<a<\frac\pi4$. (a) If some gap of $Q'=c+Q_\theta$ is $0$, then \emph{every} point of $\intr Q'$ is certified by a
+container-aware rule on one $\sigma$-line and one $\delta$-line. For the right wall the rule is
+$\ell_\sigma(\xi_\sigma(c)+s)$, $\ell_\delta(\xi_\delta(c)+s)$ with plateau thresholds $\frac{\sqrt2}w$; its hypothesis set
+meets $\Cont$ in $\{c\}$ only.
+(b) For a right gap $g\ge0$ the same rule certifies $c+\bigl(\intr Q_\theta\cap(\intr Q_\theta+g(1,1))\cap(\intr Q_\theta+g(1,-1))\bigr)$.
+(c) If all gaps are $\ge2s$ the diagonal pair certifies exactly $c+\intr D_\theta$.
+Consequently every tilted square touching a wall has $\Cert_2^B=\intr Q'$; for folds $0$ and $\frac\pi4$ this holds
+container-free. So in any configuration satisfying point-uniqueness for container-aware two-line rules, a square
+touching a wall has interior disjoint from every other square's certified set.
+\end{theorem}
+\begin{proof}
+With $\tau=(\xi_\sigma(c)+s,\xi_\delta(c)+s)$, $P^{\sigma\delta}_\tau-c=\{z:0\le z_x+z_y\le2s,\ 0\le z_x-z_y\le2s\}\subseteq\{z_x\ge|z_y|\}$
+(add and subtract). (a) $\Cont-c\subseteq\{z_x\le0\}$, so $(P-c)\cap(\Cont-c)=\{0\}$ and validity is $c\in p+\intr Q_\theta$, i.e.\
+$p\in\intr Q'$. (b) $(P-c)\cap(\Cont-c)\subseteq\{0\le z_x\le g,\ |z_y|\le z_x\}=\mathrm{conv}\{0,(g,g),(g,-g)\}$, and the
+triangle lies in $m+\intr Q_\theta$ iff its vertices do, i.e.\ $m,m-(g,g),m-(g,-g)\in\intr Q_\theta$. (c) Corollary~\ref{cor:gaps}(iii)
+and OFFSET Theorem~6. Other walls by symmetry.
+\end{proof}
+
+\begin{theorem}[\textsc{proved}; exact finite representation]\label{thm:repr}
+Fix a pair type $\{u,v\}$, $0<a<\frac\pi4$ and the gap vector $g$. Let $\mathcal G$ consist of the four constraint
+normals of $P^{uv}_\tau-c$ ($\pm u,\pm v$ with right-hand sides $p_u\pm\tau'_u$, $p_v\pm\tau'_v$, $\tau'=\tau-\xi(c)$) and the
+outer normals of the walls with the constant right-hand sides $g_e$. For each $n\in N=\{\pm n_1,\pm n_2\}$ let $\mathcal B(n)$
+be the finite set of basic dual solutions ($n=\lambda_1\gamma_1+\lambda_2\gamma_2$, $\lambda\ge0$, $\gamma_1,\gamma_2\in\mathcal G$
+independent, or $n=\lambda\gamma$), each giving an affine function $\mathrm{val}_\beta(\tau')=\sum\lambda_k b_{\gamma_k}(\tau')$. Then
+\[
+C^{uv}_\theta(g)=\bigcup_{(\beta_n)\in\prod_n\mathcal B(n)}\Pi_\beta,\qquad
+\Pi_\beta=\{m:\exists\tau'\in[-p_u,p_u]\times[-p_v,p_v]:\ \mathrm{val}_{\beta_n}(\tau')<\langle m,n\rangle+\tfrac12\ \forall n\in N\},
+\]
+each $\Pi_\beta$ is convex, and Fourier--Motzkin elimination of $\tau'$ with strictness flags describes $\Pi_\beta$ exactly;
+if the final trivial constraints hold, $\Pi_\beta$ is open and non-empty iff the relaxed polygon has positive area, and then
+$\overline{\Pi_\beta}$ is that polygon. Walls with $g_e\ge2h_{P_0}(n_e)$ may be omitted, and dual values dominated on the
+$\tau'$-box may be pruned. With rational $(\cos\theta,\sin\theta)$ and rational gaps all polygons are rational.
+\end{theorem}
+\begin{proof}
+For fixed $\tau'$, $K=(P-c)\cap(\Cont-c)$ is a non-empty polytope ($0\in K$) and $m$ is certified by it iff
+$h_K(n)<\langle m,n\rangle+\frac12$ for the four $n$ ($K\subseteq m+\intr Q_\theta$). By LP duality in the plane,
+$h_K(n)=\min\{\sum_\gamma\lambda_\gamma b_\gamma(\tau'):\lambda\ge0,\ \sum\lambda_\gamma\gamma=n\}$, attained at a basic solution
+with at most two non-zero multipliers, and every basic solution is an upper bound (weak duality); $\mathcal B(n)$ does
+not depend on $\tau'$. Hence ``$h_K(n)<\beta$'' iff ``$\mathrm{val}_{\beta_n}(\tau')<\beta$ for some $\beta_n\in\mathcal B(n)$'',
+and taking the union over $\tau'$ and over the choices gives the formula. Fourier--Motzkin is exact for mixed
+strict/non-strict systems (a combination is strict iff one input is). If $U=\Pi_\beta$ has the final description
+$\{a_k\cdot m<b_k\ (\text{or}\le)\}$ with all $a_k\ne0$ and the relaxed polygon $R$ has positive area, then
+$\intr R\subseteq U\subseteq R$, so $\overline U=R$; if $R$ has zero area, $U$ (open, as a union of open rectangles over a
+compact parameter set) is empty. Omitted walls are redundant for every $\tau'$ ($P-c\subseteq2P_0$); a pruned value is
+$\ge$ a kept one on the whole box, so its $\Pi$ is a subset.
+\end{proof}
+Implementation: \texttt{wall\_core.py} (\texttt{wall\_pieces}); parallel pairs use the segment of
+Theorem~\ref{thm:reduce}(B) directly. Checks (\texttt{selftest\_wall.py}, all \textsc{exact} unless marked): without walls
+the axis pair gives exactly $Z$, the diagonal pair exactly $D$, oblique and parallel pairs nothing (56 tilt representations);
+gap $0$ gives the whole square (48); Theorem~\ref{thm:axis} for one wall (160 cases) and corners (96 cases);
+4676 interior points of computed pieces are re-certified by an explicit rule whose validity is re-checked from the
+definition (hypothesis polygon clipped from $\Cont$, vertices tested); monotonicity; and (\textsc{numerical}) a brute-force
+search over rule positions at 1080 random points finds no certified point outside the computed union.
+
+\begin{proposition}[\textsc{exact} with \textsc{proved} monotonicity; tips facing a wall]\label{prop:tip}
+Let $\theta_B=2\arctan\frac{38167}{81487}$, $\theta_C=2\arctan\frac{31041}{93794}$ (the E1-class Pythagorean tilts of
+\texttt{dtl-offset}; folds $\approx39.81^\circ$, $36.61^\circ$) and let $T_e$ be the component of
+$Q_\theta\setminus(O\cup Z\cup D)$ at the vertex facing the wall $e$. If $g_e\le\frac{23}{20}$ ($\theta_B$) resp.\ $g_e\le1$
+($\theta_C$), then every point of $\intr T_e$ is certified (by $O\cup C_\theta(g)$), whatever the other gaps. Container-free the
+four tips have total area $0.015644$ ($\theta_B$), $0.037633$ ($\theta_C$); with one wall at gap $g$ the uncertified area is
+$0$ at $g=0$ and exactly $\frac34$ of it for $g\in[0.6,1.1]$ ($\theta_B$); see the table printed by \texttt{wall\_table.py}.
+\end{proposition}
+\begin{proof}
+\texttt{wall\_table.py --tip} computes, in rational arithmetic, the closure of the uncertified region
+$Q\setminus(O\cup\bigcup C_\theta(g))$ for a single wall at $g=\frac{23}{20}$ (resp.\ $1$) by exact polygon subtraction and finds
+that it lies in $\{v:\langle v,n_e\rangle\le x_{\max}\}$ with $x_{\max}=0.1165\ldots$ $(0.1763\ldots)$, while $T_e$ lies in
+$\{\langle v,n_e\rangle\ge0.6412\ldots\}$ $(0.6009\ldots)$. By Corollary~\ref{cor:gaps}(ii) smaller gaps (in any coordinate)
+only enlarge the certified set; the mirror $\theta\mapsto-\theta$ and the rotations of $B$ give the other signs and walls.
+\end{proof}
+
+\begin{remark}[oblique pairs]\label{rem:oblique}
+Container-free, oblique pairs certify nothing (OFFSET Prop.~7). Near a wall they do: e.g.\ for $\{x,\sigma\}$ and the right
+wall at gap $g\to0$ the minimal sets are thin parallelograms $\{0\le z_x\le g,\ z_x+z_y\in[\sigma_0,\sigma_0+2s]\}\ni0$, which
+certify the vertical strip where the vertical chord of $Q_\theta$ exceeds $2s$ ($|v_x|<\frac w2-2s^2c$), including both
+vertices on the vertical chord, and this persists for small $g>0$. The pair $\{y,\sigma\}$ with the same wall gives triangles of
+size $g$, i.e.\ it pins like the diagonal pair. Oblique rules are what certifies the tips \emph{facing} a wall at moderate gaps
+(Proposition~\ref{prop:tip}; the $(3,6)$ certification of Theorem~\ref{thm:violate}).
+\end{remark}
+
+\begin{remark}[arbitrary chord predicates]\label{rem:pred}
+If hypotheses may be arbitrary predicates of the chord (e.g.\ $\chi=h$ or $h_1\le\chi\le h_2$), container awareness is much
+stronger: with $\chi(\ell_\sigma(t_1))=\chi_\sigma(r_1)$, $\chi(\ell_\delta(t_2))=\chi_\delta(r_2)$, $r_k\in(\max(s,g_R),c)$ and
+$t_1=\xi_\sigma(c)+r_1$, $t_2=\xi_\delta(c)+r_2$, the hypothesis set consists of the four centres $c$, $c+(r_1,r_1)$,
+$c+(r_2,-r_2)$, $c+(r_1+r_2,r_1-r_2)$ ($\chi$ is strictly decreasing on $(s,c)$), of which only $c$ is in $\Cont$. So
+\emph{every} tilted square with some gap $<\cos a$ is certified on its whole interior. The relaxation below uses threshold
+hypotheses only (OFFSET Definition~1, the class of the adversary's rule); the predicate version is strictly stronger.
+\end{remark}
+
+\section{The relaxation $R_{\mathrm{wall}}$ and the \texttt{dtl-offset} witnesses}\label{sec:rwall}
+\begin{definition}\label{def:rwall}
+A signed tilt vector and $L$ are \emph{$R_{\mathrm{wall}}$-feasible} if there are centres with (R1) $Q_i\subseteq B$;
+(R2) $\sum_i\chi(Q_i,\ell)\le|\ell\cap\intr B|$ for every line $\ell$ with normal $(1,0),(0,1),(1,1),(1,-1)$; (R3) the octagons
+$O_i=Q_i\cap(c_i+Q_{-\theta_i})$ have disjoint interiors; (RW) for $i\ne j$,
+$\bigl(\intr O_i\cup\Cert_2^B(Q_i)\bigr)\cap\bigl(\intr O_j\cup\Cert_2^B(Q_j)\bigr)=\varnothing$ (for folds $0,\frac\pi4$, $\Cert_2^B(Q_i)=\intr Q_i$).
+\end{definition}
+Every admissible packing in $B$ is $R_{\mathrm{wall}}$-feasible (all sets lie in the squares' interiors), and
+$R_{\mathrm{wall}}\subseteq R_{\mathrm{off}}$ since $\Cert_2^B\supseteq\intr(Z\cup D)$. \emph{Scope:} $R_{\mathrm{wall}}$ captures
+per-line capacities on the four directions and point-uniqueness among certifications by container-aware threshold rules
+with $\le2$ probe lines from $\Phi$ and container-free sign-blind rules. It does not capture arbitrary chord predicates
+(Remark~\ref{rem:pred}), rules with $\ge3$ lines (which give the packing condition, OFFSET Thm.~10), other directions,
+chord positions, pairwise SAT, area or weight arguments.
+
+\begin{theorem}[\textsc{exact}]\label{thm:violate}
+(a) Each of \texttt{witness\_roff\_tight\_L467085.json}, \texttt{witness\_roff\_L4671.json}, \texttt{witness\_roffA\_L46731.json},
+\texttt{witness\_roffA\_L4675163.json} satisfies (R1)--(R3) but violates (RW) at exactly the pairs $(3,6)$ and $(5,16)$. For the
+first: square $5$ (right gap $\frac{152749297827}{506053191125000}\approx3.0\cdot10^{-4}$) is certified by a container-aware axis-pair
+rule at a point of its bottom tip interior to the axis square $16$ (the adversary's rule of \texttt{dtl-offset-adv/AUDIT.md}
+is re-verified by this worker's code, and \texttt{check\_wall.py} finds its own); square $3$ (left gap $\approx0.937$) is
+certified by a container-aware rule on one $y$-line and one $\sigma$-line at a point of its left tip interior to the axis square
+$6$ (for the anchored witness a $\{y,\delta\}$ rule). All rules are printed with exact line positions and re-verified from the
+definition. The overlap $(7,8)$ of the witnesses is not certified for both squares.
+(b) The exact packings \texttt{lp-branch/e1\_rational\_at\_V.json} and \texttt{struct-extremal/e1v\_certificate.json} ($L=V$) satisfy
+$R_{\mathrm{wall}}$ (no overlapping piece pair; controls).
+\end{theorem}
+The (RW) test is exact: all pieces (Theorem~\ref{thm:repr}, closures) of different squares are intersected by rational
+clipping; a piece pair with positive-area intersection yields a point $p$ strictly inside both pieces, for which a rule
+position is recovered and re-verified. Disjointness of the open sets is equivalent to zero-area intersections of the closed
+pieces because each open piece is the interior of its closure.
+
+\section{Is $R_{\mathrm{wall}}$ feasible below $U$ in E1's class?}\label{sec:feas}
+\emph{Discovery method} (\textsc{numerical}, \texttt{discovery/}): fixed signed tilts $\theta^\sharp$ (E1 order and signs), penalty
+for containment, sampled line budgets and separating-axis overlaps of all pieces $O_i\cup C_{\theta_i}(g_i)$, with the pieces
+recomputed from the current gaps at every evaluation (gaps rounded \emph{down} to a $2\cdot10^{-4}$ grid, which by
+Corollary~\ref{cor:gaps}(ii) over-approximates the certified sets), L-BFGS, continuation in $L$ with jittered restarts (the same
+scheme with container-free pieces is the $R_{\mathrm{off}}$ control).
+
+\emph{Results.} RESULTS-PLACEHOLDER
+
+\emph{Local structure at E1} (\textsc{numerical}, \texttt{dlocal3.py}, \texttt{dlocal4.py}). E1 has 22 touching square pairs and
+15 wall contacts. At E1 the $R_{\mathrm{off}}$ pieces separate with slack along the contact normal at $(5,16)$ ($0.0525$) and
+$(7,8)$ ($0.0288$); the $R_{\mathrm{wall}}$ pieces only at $(7,8)$: container awareness restores the contact $(5,16)$ (square $5$
+touches the right wall and is pinned by Theorem~\ref{thm:diag}; as it leaves the wall its bottom vertex stays certified by the
+oblique $\{x,\sigma\}$ strip of Remark~\ref{rem:oblique}, so there is no first-order gain from leaving the wall), and the tip
+of square $3$ that the $R_{\mathrm{off}}$ witnesses push into square $6$ faces the left wall at gap $0.94<\frac{23}{20}$
+(Proposition~\ref{prop:tip}). With the 21 remaining contacts, E1 is first-order locked (a non-negative stress exists for every
+branch of the vertex-contact disjunctions) both with tilts fixed and with tilts free; but so is it for $R_{\mathrm{off}}$, whose
+witnesses are far from E1, so the local lock is not evidence of global infeasibility --- the multi-start contrast is.
+
+\section{Task 3: a certificate on a tilt domain?}\label{sec:domain}
+DOMAIN-PLACEHOLDER
+
+\section{Replay}\label{sec:replay}
+From \texttt{teams/team-b/runs/20260922-01/dtl-wall/} (Python 3.12 stdlib, never \texttt{-O}):
+\begin{verbatim}
+python selftest_wall.py                  # SELFTEST: ALL CHECKS PASSED (~15 s)
+python selftest_wall.py --brute 60       # + float brute force (~3 min)
+python controls_wall.py                  # CONTROLS: ALL AS EXPECTED
+python check_wall.py ../dtl-offset/witness_roff_tight_L467085.json
+python check_wall.py ../lp-branch/e1_rational_at_V.json --expect-packing
+python check_wall.py ../struct-extremal/e1v_certificate.json --expect-packing
+python wall_table.py ; python wall_table.py --tip
+\end{verbatim}
+Expected: \texttt{VERDICT: VIOLATES R\_wall} with violating pairs \texttt{[(3, 6), (5, 16)]} for each \texttt{dtl-offset} witness;
+\texttt{CONTROL VERDICT: PACKING SATISFIES R\_wall (as it must)} for both packings;
+\texttt{FACING TIP FULLY CERTIFIED} at $G=\frac{23}{20}$ ($\theta_B$) and $G=1$ ($\theta_C$). Discovery scripts
+(\texttt{discovery/}) are floats and not part of any certificate.
+
+\section{Remaining gap and what an adversary should attack}\label{sec:gap}
+Removes nothing. The container-aware two-line relaxation $R_{\mathrm{wall}}$ defeats every known $R_{\mathrm{off}}$ witness and, in
+the searches done, every attempt to go below $U$ in E1's class; this is \emph{not} a proof that it is infeasible there. Attack
+first: (1) Theorem~\ref{thm:reduce} (quantifiers of container-aware validity; that minimal windows suffice; the parallel-pair
+case); (2) Theorem~\ref{thm:repr} and its implementation (completeness of the dual-solution enumeration, strictness in
+Fourier--Motzkin, the omitted-wall criterion), since a certified $R_{\mathrm{wall}}$ witness would rely on the \emph{outer}
+direction of this representation; (3) the rule re-verification in \texttt{check\_wall.certify\_point} (independent of the
+representation); (4) whether the float search is representative (it is local to E1's arrangement).
 \end{document}

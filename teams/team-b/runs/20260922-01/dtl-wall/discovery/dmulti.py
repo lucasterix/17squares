@@ -4,12 +4,19 @@ import sys, os, json, random, multiprocessing as mp
 import dwall as D
 
 def run(args):
-    tag, seed, jit, L0, wall = args
+    tag, seed, jit, L0, wall = args[:5]
+    types = args[5] if len(args) > 5 else None
+    start = args[6] if len(args) > 6 else None
+    solid = args[7] if len(args) > 7 else ()
     rnd = random.Random(seed)
     tilts = D.tilts_sharp()
-    U, e1 = D.load_e1()
-    X = D.scale_to([[q[0], q[1]] for q in e1], U, L0)
-    M = D.Model(tilts, L0, wall=wall)
+    if start:
+        d = json.load(open(start))
+        X = D.scale_to(d['X'], d['L'], L0)
+    else:
+        U, e1 = D.load_e1()
+        X = D.scale_to([[q[0], q[1]] for q in e1], U, L0)
+    M = D.Model(tilts, L0, wall=wall, types=types, solid=solid)
     Fv = None
     for attempt in range(10):
         Y = [[p[0] + rnd.gauss(0, jit), p[1] + rnd.gauss(0, jit)] for p in X]
@@ -20,7 +27,7 @@ def run(args):
         return (tag, seed, None, Fv)
     lines = []
     best = D.descend(tilts, Y, L0, 4.60, dL=0.003, iters=700, seed=seed, restarts=6, jit=0.005,
-                     dLmin=1.2e-4, log=lines.append, wall=wall)
+                     dLmin=1.2e-4, log=lines.append, wall=wall, types=types, solid=solid)
     out = os.path.join(D.HERE, 'runs', 'm_%s_%d.json' % (tag, seed))
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'L': best[0], 'X': best[1], 'wall': wall, 'log': lines}, f)
@@ -32,6 +39,17 @@ if __name__ == '__main__':
     n = int(sys.argv[2])
     jobs = []
     for s in range(n):
+        if which == 'solid5':
+            jobs.append(('solid5', 400 + s, 0.002 + 0.006 * (s % 4) / 3, 4.68, False, None, None, (5,)))
+        if which == 'solid3':
+            jobs.append(('solid3', 500 + s, 0.002 + 0.006 * (s % 4) / 3, 4.68, False, None, None, (3,)))
+        if which == 'bigjit':
+            jobs.append(('bigjit', 100 + s, [0.01, 0.02, 0.03][s % 3], 4.69, True))
+        if which == 'axdg':
+            jobs.append(('axdg', 200 + s, 0.002 + 0.006 * (s % 4) / 3, 4.68, True, ('AX', 'DG')))
+        if which == 'fromroff':
+            f = os.path.join(D.HERE, 'runs', 'm_nowall_%d.json' % (s % 3))
+            jobs.append(('fromroff', 300 + s, 0.001 * (s // 3), 4.6745, True, None, f))
         if which in ('wall', 'both'):
             jobs.append(('wall', s, 0.002 + 0.006 * (s % 4) / 3, 4.68, True))
         if which in ('nowall', 'both'):
