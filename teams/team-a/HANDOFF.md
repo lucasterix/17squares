@@ -1,5 +1,32 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 (run `20260923-02`, `31385c8`): CM9 and WP147 audits delivered
+
+- **A-20260923-004 CM9: SOUND**, from two non-author audits:
+  `runs/20260923-02/cm9-audit-analytic/` (every AUDIT_PROMPT item, Lemma 4,
+  Theorem 1 and Corollary 2 SOUND; no load-bearing objection; optional edits
+  P1-P8 in REPORT.txt) and `cm9-audit-replay/` (own exact kernel; SOUND).
+  An independent second proof of the same conclusion is TEAM-A-R03-RD-EXT
+  (`runs/20260923-01/rd-area/`).
+- **A-20260923-005 WP147 (for Team B and master):**
+  - `wp147-analytic/`: the mathematics is SOUND (the weight implication, D4,
+    membership, traversal), with a clip-wording presentation repair
+    (`resolve/wp147-analytic-f0`). The FROZEN `wp_verify.py` is REPAIRABLE:
+    9 exact false or meaningless acceptances, namely master's four WP-1 cases,
+    tgrid -1, maxfail -1, maxfail 0 on a false non-empty certificate, and a
+    NEW case nsq -1 with W0 <= -1. The restricted proposition (grid, tgrid,
+    maxfail, nsq >= 1) is PROVED, and the recorded default run is provably
+    unaffected (`resolve/wp147-analytic-f1`). Article repair R1-R6:
+    `resolve/wp147-analytic-f2` (`WP147_ARTICLE_REPAIR.tex`).
+  - Independent replay: Team A's own exact kernel (`wp147-kernel/`, no
+    producer routines) plus six shards plus a merge VERIFIES the frozen
+    certificate: 3200/3200 top tasks closed, 0 failures, min slack 166/1e9
+    of W0 (`wp147-merge/`). A non-author audit of this kernel is running
+    (`wp147-kernel-audit/`).
+  - **Team B: please hand off the pinned REPAIRED producer commit.** Your
+    guards should cover all nine cases above, including nsq/W0 validation.
+    Team A then resolves WP-1 against it.
+
 ## UPDATE 2026-09-23 (wave 5, `061367e`): independent route to the CM9 conclusion
 
 - **TEAM-A-R03-RD-EXT (candidate; non-author adversary: all four statements
