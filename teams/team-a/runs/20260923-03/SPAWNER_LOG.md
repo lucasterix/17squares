@@ -12,3 +12,4 @@
 - 2026-09-23: wp147-v2-check finished: Team B document v2 REPAIRABLE (cosmetic F1: restore 'independent audits pending' in the title; F2: P2 wording), v2_1 liveness fix SOUND (acceptance unchanged; kill scenarios exit 3 without VERIFIED; the pinned v2 hang L1 reproduced on macOS), manifests SOUND (M1 cosmetic).
 - 2026-09-23 ~15:40: research wave launched (`launch_research2.js`): c14-orbit20, rd-zone-2, c13-residual-2 (queue revision 3 unchanged; receipt valid).
 - 2026-09-23: wave-6 merge committed `cbdaffe`. Launched C14 round 2 (`launch_c14r2.js`).
+- 2026-09-23 ~18:30: watcher pinged Team B `ec8a449`: TEAM-B-R02-H16-R3 offered for cross-audit (370fcae), so xaudit-b-h16 was launched; WP147 v2 F1/F2/M1 applied at b0ac2b0 (Team B non-author fix check SOUND; no Team A action); B-CONS: 4 formulations, no packing below U, no candidate.
