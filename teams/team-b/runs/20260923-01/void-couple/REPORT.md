@@ -8,8 +8,11 @@ Provenance: transcribed by the Team B spawner from the worker's final reply
 - Claim ID / family: TEAM-B-R02-TRANSINT, family B-STRUCT void budget (coupling
   across contacts).
 - Producer / base: Team B worker `void-couple`, run 20260923-01, base `4ea6138`.
-- Status: candidate, exact-replayed by the producer and the spawner; internal
-  adversary pending.
+- Status: candidate. Internal adversary `void-couple-adv`: Theorem 1 and
+  Corollary 2 SOUND, all E1V/E1R numbers reproduced independently; wording
+  repairs R1-R5; the claim that excluding E1's neighbourhood 'reduces to a
+  first-order question' is OVERSTATED (conjectural next step only: the fault-line
+  capacity is flat along the 13/4 flex at L = U). See `../void-couple-adv/AUDIT.md`.
 - Domain: Theorem 1 and Corollary 2 — every admissible packing of any number of
   unit squares in [0,L]^2 and any subfamily F with an exactly common orientation
   (mod pi/2); boundary contact allowed; interiors disjoint. The E1V/E1R
