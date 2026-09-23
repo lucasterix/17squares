@@ -2,22 +2,33 @@
  "worker": "h16",
  "run": "20260923-01",
  "task": "v2 wording/robustness revision (prompts/h16-v2.md)",
- "status": "in_progress (v2)",
+ "status": "done (v2 delivered; final reply with REPORT text returned to spawner)",
  "done": [
   "read prompt, WORKER_RULES, h16-adv AUDIT (O1-O5), Team A xaudit ef27daf (N1-N3)",
-  "verified pinned files byte-identical to 370fcae (H16.tex, r3/r2 certificates, h16_exact.py, controls/random_control.py)"
+  "verified pinned files byte-identical to 370fcae (H16.tex, r3/r2 certificates, h16_exact.py, controls/random_control.py)",
+  "r3_certificate_v2.py, r2_certificate_v2.py, h16_exact_v2.py (extra: selftest used assert), controls/random_control_v2.py generated (asserts -> explicit raises); all PASS (v2) with and without -O",
+  "tests/test_v2_raises.py -> V2 MUTATION TESTS PASS (M1-M5 fail loudly under -O; P1 tilt-0 control passes)",
+  "tests/check_v2_equivalence.py -> V2 EQUIVALENCE PASS (AST equal after assert->raise; stdout identical up to (v2)); sensitivity checked on 2 scratch mutations",
+  "H16_v2.tex written (O1-O4, N2, N3, version note with v1->v2 line numbers, generated from a diff); compiled cleanly in %TEMP%/tb_tex_h16v2 (6 pages, no overfull/undefined)",
+  "MANIFEST_H16_v2.json + make_manifest_h16_v2.py --check -> MANIFEST H16 V2 CHECK PASS (pinned files equal git show 370fcae)",
+  "full replay: v1 (no -O) 4 PASS; v2 5 PASS; V2 MUTATION TESTS PASS; V2 EQUIVALENCE PASS; manifest check PASS"
  ],
- "in_progress": [
-  "H16_v2.tex"
- ],
+ "in_progress": [],
  "next_steps": [
-  "H16_v2.tex (O1-O4, N2, N3, version note with line numbers); compile in %TEMP%",
-  "r3_certificate_v2.py, r2_certificate_v2.py, controls/random_control_v2.py (explicit raises)",
-  "tests/test_v2_raises.py (python -O on mutated constants -> nonzero exit)",
-  "MANIFEST_H16_v2.json + make_manifest_h16_v2.py --check"
+  "spawner: commit the v2 files; non-author check of H16_v2.tex wording and of the v2 equivalence/mutation scripts"
  ],
- "open_questions": [],
- "replay_commands": [],
+ "open_questions": [
+  "h16_exact_v2.py added beyond the prompt's list (its selftest also used assert); spawner may drop it (random_control_v2 imports it)"
+ ],
+ "replay_commands": [
+  "python teams/team-b/runs/20260923-01/h16/r3_certificate_v2.py -> R3 CERTIFICATE PASS (v2)",
+  "python teams/team-b/runs/20260923-01/h16/r2_certificate_v2.py -> R2 CERTIFICATE PASS (v2)",
+  "python teams/team-b/runs/20260923-01/h16/h16_exact_v2.py selftest -> H16 EXACT SELFTEST PASS (v2)",
+  "python teams/team-b/runs/20260923-01/h16/controls/random_control_v2.py -> RANDOM CONTROL PASS (v2)",
+  "python teams/team-b/runs/20260923-01/h16/tests/test_v2_raises.py -> V2 MUTATION TESTS PASS",
+  "python teams/team-b/runs/20260923-01/h16/tests/check_v2_equivalence.py -> V2 EQUIVALENCE PASS",
+  "python teams/team-b/runs/20260923-01/h16/make_manifest_h16_v2.py --check -> MANIFEST H16 V2 CHECK PASS"
+ ],
  "v1_checkpoint": {
   "worker": "h16",
   "run": "20260923-01",

@@ -381,10 +381,29 @@ function startSeed(seed, demote, rng, jitter) {
   for (let i = 0; i < N; i++) { const t = fold(seed.z[3 * i + 2]); if (Math.abs(t) <= TTAU - 1e-7 || demote.includes(i)) mask[i] = 1; }
   for (let i = 0; i < N; i++) {
     const t = fold(seed.z[3 * i + 2]);
-    if (mask[i]) { let r = t / TCAP; if (r > 1) r = 1; if (r < -1) r = -1; z[3 * i + 2] = Math.asin(r); } else z[3 * i + 2] = t;
+    if (mask[i]) setTheta(z, mask, i, t); else z[3 * i + 2] = t; // demoted squares enter at 0.995*TCAP (off the phi = +-pi/2 stationary point)
     if (jitter) { z[3 * i] += jitter * rng.normal(); z[3 * i + 1] += jitter * rng.normal(); }
   }
   return { z, mask, meta: { demoted: demote } };
+}
+
+// freeprefix:<base>: START GENERATOR (labelled; not a class stage). Runs the unconstrained dynamics (all 17
+// squares free; same continuation + MBH) from a <base> start (uniform|insert|ringfree) at L0 until the first
+// feasible level <= Lswitch, then PROJECTS into the class: the n squares with the smallest folded |theta| are
+// designated narrow and their angles are clamped into the cap (setTheta). All class stages that follow
+// (continuation, MBH, bisection polish, SLP, export) are in the class by parametrisation.
+function startFreePrefix(rng, L, n, base, Lswitch, P) {
+  const b = base === 'insert' ? startInsert(rng, L, 0) : (base === 'ringfree' ? startRingfree(rng, L, 0) : startUniform(rng, L, 0));
+  const free = new Uint8Array(N);
+  const r = solveStart(b.z, free, L, rng, Object.assign({}, P, { stopBelow: Lswitch, mode: 'cont', noswap: true }));
+  if (!r.ok) { const s = startUniform(rng, L, n); s.meta = { prefix_failed: true, base }; return s; }
+  const f = []; for (let i = 0; i < N; i++) f.push([Math.abs(fold(r.z[3 * i + 2])), i]);
+  f.sort((p, q) => p[0] - q[0]);
+  const mask = new Uint8Array(N); for (let a = 0; a < n; a++) mask[f[a][1]] = 1;
+  const z = Float64Array.from(r.z); const clamped = [];
+  for (let i = 0; i < N; i++) { const t = fold(r.z[3 * i + 2]); if (mask[i]) { if (Math.abs(t) > TCAP) clamped.push(i); setTheta(z, mask, i, t); } else z[3 * i + 2] = t; }
+  const wideBefore = f.filter(p => p[0] > TTAU).length;
+  return { z, mask, L0override: r.L, meta: { base, Lswitch, L_prefix: r.L, prefix_minimizations: r.stats.minimizations, wide_before_projection: wideBefore, clamped_at_projection: clamped } };
 }
 
 // ---------------- moves (class-preserving) ----------------
@@ -499,6 +518,7 @@ function solveStart(z0, mask0, L0, rng, P) {
   let bestZ = new Float64Array(z), bestM = Uint8Array.from(mask), bestL = L; stats.feasible_levels++;
   let delta = P.delta0;
   while (delta >= P.deltaMin && stats.minimizations < P.maxMin) {
+    if (P.stopBelow && bestL <= P.stopBelow) { stats.stopped_at_switch = true; break; } // free-prefix start generator only
     const Lt = bestL - delta;
     let w = new Float64Array(bestZ), wm = Uint8Array.from(bestM); for (let i = 0; i < N; i++) { w[3 * i] *= Lt / bestL; w[3 * i + 1] *= Lt / bestL; }
     let rw = lbfgs(w, wm, Lt, P.maxIter, ETOL); stats.minimizations++;
@@ -679,12 +699,13 @@ function search(A) {
     polishBelow: parseFloat(A.polishBelow || '4.76'), mode: A.mode || 'cont', moveset: A.moveset || 'v1', hops: parseInt(A.hops || '2000'),
     mbhIter: parseInt(A.mbhIter || A.maxIter || '3000'), stagn: parseInt(A.stagn || '150'), slpBelow: parseFloat(A.slpBelow || '4.72'),
     slpIters: parseInt(A.slpIters || '400'), noswap: !!A.noswap, pswap: parseFloat(A.pswap || '0.12') };
-  let seedCfg = null, demote = [];
+  let seedCfg = null, demote = [], demoteSets = null; const perSet = parseInt(A.perSet || '2');
+  if (A.demoteSets) demoteSets = String(A.demoteSets).split(';').map(t => t.split(',').filter(x => x !== '').map(Number));
   if (A.seedcfg) { seedCfg = loadSeed(A.seedcfg); demote = String(A.demote || '').split(',').filter(s => s !== '').map(Number); if (!A.L0) L0 = seedCfg.L; }
   const t0 = Date.now();
   if (out) fs.mkdirSync(out, { recursive: true });
   const logPath = out ? path.join(out, 'starts.jsonl') : null;
-  let best = null, done = 0, termination = 'starts_exhausted';
+  let best = null, done = 0, termination = 'starts_exhausted', rec0L0 = L0;
   for (let k = first; k < first + starts; k++) {
     if ((Date.now() - t0) / 60000 > minutes) { termination = 'wall_time_limit'; break; }
     const rng = makeRng(seed, k);
@@ -695,11 +716,16 @@ function search(A) {
     else if (family === 'framecore') st = startFramecore(rng, L0, n);
     else if (family === 'rowsband') st = startRowsband(rng, L0, n);
     else if (family === 'gapcross') st = startGapcross(rng, L0, n);
+    else if (family === 'seed' && demoteSets) { // demotion curves: set = demoteSets[floor(k/perSet)], first start of each set unjittered
+      const si = Math.floor(k / perSet); if (si >= demoteSets.length) break;
+      st = startSeed(seedCfg, demoteSets[si], rng, (k % perSet) === 0 ? 0 : parseFloat(A.jitter || '0.02')); st.meta.set_index = si; }
     else if (family === 'seed') st = startSeed(seedCfg, demote, rng, k === first && !A.jitter ? 0 : parseFloat(A.jitter || '0.02'));
+    else if (family.startsWith('freeprefix')) st = startFreePrefix(rng, L0, n, family.split(':')[1] || 'uniform', parseFloat(A.Lswitch || '4.80'), P);
     else throw new Error('unknown family ' + family);
+    if (st.L0override) { rec0L0 = st.L0override; } else rec0L0 = L0;
     if (family !== 'seed' && st.mask.reduce((a, b) => a + b, 0) !== n) throw new Error('start mask count mismatch');
     const ts = Date.now(); EVALS = 0;
-    const res = solveStart(st.z, st.mask, L0, rng, P);
+    const res = solveStart(st.z, st.mask, rec0L0, rng, P);
     const rec = { start: k, seed, family, n_class: st.mask.reduce((a, b) => a + b, 0), tau: TAU, meta: st.meta, ok: res.ok, stats: res.stats };
     if (res.ok) {
       let zz = res.z, LL = res.L, mm = res.mask; rec.L_mbh = LL;
@@ -721,7 +747,7 @@ function search(A) {
     if (!A.quiet) console.log(`start ${k} ok=${res.ok} L=${rec.L_best ? rec.L_best.toFixed(10) : '-'} wW=${rec.class_info ? (rec.class_info_slp || rec.class_info).wide_count_W : '-'} min=${res.stats.minimizations} ms=${rec.ms} best=${best ? best.L_best.toFixed(10) : '-'}`);
   }
   const summary = { seed, family, n, tau: TAU, TCAP, first, starts_requested: starts, starts_done: done, termination, wall_seconds: (Date.now() - t0) / 1000, params: P, L0,
-    seedcfg: A.seedcfg || null, demote, best_L: best ? best.L_best : null, best_start: best ? best.start : null };
+    seedcfg: A.seedcfg || null, demote, demoteSets, perSet, best_L: best ? best.L_best : null, best_start: best ? best.start : null };
   if (out) { fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(summary, null, 1) + '\n'); if (best) fs.writeFileSync(path.join(out, 'best.json'), JSON.stringify(best, null, 1) + '\n'); }
   console.log(JSON.stringify({ done, termination, best_L: summary.best_L, best_start: summary.best_start, secs: summary.wall_seconds }));
 }
