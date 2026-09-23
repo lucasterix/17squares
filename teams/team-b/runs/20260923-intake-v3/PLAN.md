@@ -46,7 +46,9 @@
 - Next experiment: the far-from-E1 formulations `cons-free` and `cons-assembly`
   continue (independence rule: no E1 geometry before their first two batches);
   any L < U triggers the FREEZE rule, `--require-improvement`, and an immutable
-  handoff to Team A's `admit_indep.py`.
+  handoff to Team A's candidate checker (now
+  `runs/20260923-03/resolve/adversary-admit-f0/repaired/admit_indep_R2.py`, sha256
+  `6549fc62…87ae`, per Team A `CANDIDATE_CHECK_TOOL.md` at `02f79d0`).
 - `cons-free` delivered (`1908b1a`): no L < U; E1's structure rediscovered from
   random starts; 11 structure families below 4.70. Next experiment: `cons-sym`
   (symmetry subspaces + release + compression dynamics), launched 2026-09-23.
