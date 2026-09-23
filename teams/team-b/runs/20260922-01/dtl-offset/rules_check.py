@@ -7,12 +7,12 @@ checked by exact polynomial cross-multiplication:
   A1  rho := (c+s)/2 - (c-s)cs  equals  pi_a + s^2 (c+s)      (Theorem 3: bar T + B = Z)
   A2  1/2 - pi_a (c+s) = s^2                                 (Theorem 3: T)
   A3  P_L = (-pi_a cos2a, rho) lies on f2 = 1/2,  P_R = (pi_a(2-cos2a), rho) on f1 = 1/2
-  A4  rho - pi_a = s(s^2 + cs),  (c+s)/2 - rho = 2 pi_a c s          (Remark 4)
+  A4  rho - pi_a = s(s^2 + cs),  (c+s)/2 - rho = 2 pi_a c s          (Remark 5)
   A5  (1+t^2)^4 g_R = 8 t^2 (1+t^2)^2,  (1+t^2)^4 g_L = (t^2+4t-1) k(t),
-      k = 1+2t+t^2+4t^3-t^4+2t^5-t^6,  t^2+4t-1 = (1+t^2)(2s-c)       (Theorem 9)
+      k = 1+2t+t^2+4t^3-t^4+2t^5-t^6,  t^2+4t-1 = (1+t^2)(2s-c)       (Theorem 12)
 Part B (exact instances).  For the E1-class tilts used in the witnesses (both signs, all four
 representations) and random rational points m of int Q_theta, construct the rule of Theorem 3
-(m in int Z), Theorem 5 (m in int D) or Theorem 9 (remaining m; requires tan a > 1/2) as an
+(m in int Z), Theorem 6 (m in int D) or Theorem 12 (remaining m; requires tan a > 1/2) as an
 admissible hypothesis polygon E (intersection of Phi-slabs with admissible windows), and verify
 exactly: m in E, all vertices of E in int Q_theta (validity, Lemma 2).
 Part C (independent simulation of the probe lines, does not use the window lemma): for each
@@ -120,7 +120,7 @@ def partA():
     kpoly = [1, 2, 1, 4, -1, 2, -1]
     assert pnorm(gL.lift(4)) == pnorm(pmul([-1, 4, 1], kpoly)), 'A5 g_L'
     assert pnorm((2 * s - c).lift(1)) == pnorm([F(-1), F(4), F(1)]), 'A5 2s-c'
-    # f-values of v1 = (0, 2 pa), v2 = (2 pa, 2 pa) used in Theorem 9
+    # f-values of v1 = (0, 2 pa), v2 = (2 pa, 2 pa) used in Theorem 12
     f1v1, f2v1 = s * 2 * pa, c * 2 * pa
     f1v2, f2v2 = (c + s) * 2 * pa, (c - s) * 2 * pa
     assert f1v1.eq(s * (c - s)) and f2v1.eq(c * (c - s)) and f1v2.eq(cos2) and f2v2.eq((c - s) * (c - s))
@@ -247,7 +247,7 @@ def build_rule(m, c, s):
             box = [((1, 0), t[0] - pa, t[0] + pa), ((0, 1), t[1] - pa, t[1] + pa)]
             if all(in_open_Q(v, ca, sa) for v in poly_from_slabs(box)) and in_slabs(mc, box):
                 slabs_c, kind = box, 'axis-2 (Thm 3)'
-    # Theorem 5: the same in the diagonal frame, B_d = {|sigma|,|delta| <= sa}, h_{B_d}(n_k) = sa ca
+    # Theorem 6: the same in the diagonal frame, B_d = {|sigma|,|delta| <= sa}, h_{B_d}(n_k) = sa ca
     if slabs_c is None:
         sg, dl = mc[0] + mc[1], mc[0] - mc[1]
         if max(abs(sg), abs(dl)) < rd:
@@ -256,8 +256,8 @@ def build_rule(m, c, s):
                 ts, td = t[0] + t[1], t[0] - t[1]
                 box = [((1, 1), ts - sa, ts + sa), ((1, -1), td - sa, td + sa)]
                 if all(in_open_Q(v, ca, sa) for v in poly_from_slabs(box)) and in_slabs(mc, box):
-                    slabs_c, kind = box, 'diag-2 (Thm 5)'
-    # Theorem 9: tip triangles (needs 2 sa > ca)
+                    slabs_c, kind = box, 'diag-2 (Thm 6)'
+    # Theorem 12: tip triangles (needs 2 sa > ca)
     if slabs_c is None:
         assert 2 * sa > ca, 'point outside Z and D at a fold with tan a <= 1/2'
         for j in range(4):
@@ -268,7 +268,7 @@ def build_rule(m, c, s):
                 tri = [((1, 0), mt[0] - 2 * pa, mt[0]), ((0, 1), mt[1] - 2 * pa, mt[1]), ((1, -1), dm, dm + 2 * dp)]
                 # back to the canonical frame: the rotation by -j pi/2 is undone by rot(., -j)
                 slabs_c = [slab_image(n, lo, hi, j, False) for (n, lo, hi) in tri]
-                kind = 'tip-3 (Thm 9)'
+                kind = 'tip-3 (Thm 12)'
                 break
         assert slabs_c is not None
     slabs = [slab_image(n, lo, hi, k, mir) for (n, lo, hi) in slabs_c]

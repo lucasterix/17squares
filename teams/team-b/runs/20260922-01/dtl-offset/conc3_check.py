@@ -2,7 +2,7 @@
 three-line rule (probe lines through the point, three of the four directions x, y, sigma = x+y,
 delta = x-y), for given rational tilts.  Worker dtl-offset; Python 3.12 stdlib; never run with -O.
 
-Mathematics (OFFSET.tex, Proposition 8 and the theorem 'concurrent three-line rules certify everything',
+Mathematics (OFFSET.tex, Proposition 9 and the theorem 'concurrent three-line rules certify everything',
 whose hand proof uses only the triples {x,y,sigma} (|m_x| >= |m_y|) and {x,y,delta}; this checker is an
 independent exact cell-by-cell verification that allows all four triples).  Canonical frame: Q_a, c = cos a > s = sin a > 0
 (every signed tilt reduces to this by a symmetry permuting the four line families).  For a triple tau and

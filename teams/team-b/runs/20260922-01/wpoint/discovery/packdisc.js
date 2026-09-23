@@ -31,6 +31,8 @@ const SEP = parseInt(args.sep || '3');
 const COARSE = parseInt(args.coarse || '16');
 const HMIN = parseFloat(args.hmin || '0.004');
 const BPERT = parseFloat(args.bpert || '1e-6');
+const PEVERY = parseInt(args.pevery || '1');
+const MAXROWS = parseInt(args.maxrows || '1500');
 const TIMELIMIT = parseFloat(args.minutes || '30') * 60000;
 const T_START = Date.now();
 const log = (...s) => console.log(new Date().toISOString().slice(11, 19), ...s);
@@ -38,9 +40,9 @@ const log = (...s) => console.log(new Date().toISOString().slice(11, 19), ...s);
 // ---------------- lattice point orbits (rows) ----------------
 const keyXY = (X, Y) => X * (ML + 1) + Y;
 function canonXY(X, Y) { let a = Math.min(X, ML - X), b = Math.min(Y, ML - Y); if (a > b) { const t = a; a = b; b = t; } return [a, b]; }
-const rows = []; const rowKey = new Map();
+let rows = []; let rowKey = new Map();
 const BK = 0.25; const NB = Math.ceil(L / BK) + 1;
-const buckets = Array.from({ length: NB * NB }, () => []);
+let buckets = Array.from({ length: NB * NB }, () => []);
 function addRow(X, Y) {
   const [a, b] = canonXY(X, Y); const k = keyXY(a, b);
   if (rowKey.has(k)) return -1;
@@ -204,6 +206,31 @@ function placementOracle(thr, hmin, maxRecord) {
 }
 
 // ---------------- main ----------------
+// remove rows whose slack is basic (non-binding) when there are too many rows; returns the new basis
+function pruneRows(basis, x) {
+  const m = rows.length;
+  if (m <= MAXROWS) return basis;
+  const slackBasic = new Set(); for (const e of basis) if (e < 0) slackBasic.add(-e - 1);
+  // coverage per row (orbit average) from x
+  const covRow = new Float64Array(m);
+  placements.forEach((pl, j) => { if (x[j] > 0) for (const [ri, v] of pl.col) covRow[ri] += x[j] * v; });
+  const cand = [];
+  for (let i = 0; i < m; i++) if (slackBasic.has(i) && covRow[i] / rows[i].n < 1 - 1e-3) cand.push([covRow[i] / rows[i].n, i]);
+  cand.sort((a, b) => a[0] - b[0]);
+  const nrem = Math.min(cand.length, m - Math.floor(MAXROWS * 0.7));
+  const rem = new Set(cand.slice(0, nrem).map(c => c[1]));
+  if (!rem.size) return basis;
+  const newIdx = new Int32Array(m).fill(-1); const kept = [];
+  for (let i = 0; i < m; i++) if (!rem.has(i)) { newIdx[i] = kept.length; kept.push(rows[i]); }
+  rows = kept; rowKey = new Map(); buckets = Array.from({ length: NB * NB }, () => []);
+  rows.forEach((r, ri) => { rowKey.set(keyXY(r.X, r.Y), ri); for (const [x_, y_] of r.pts) buckets[Math.min(NB - 1, Math.floor(x_ / BK)) * NB + Math.min(NB - 1, Math.floor(y_ / BK))].push([x_, y_, ri]); });
+  for (const pl of placements) { const nc = new Map(); for (const [ri, v] of pl.col) if (newIdx[ri] >= 0) nc.set(newIdx[ri], v); pl.col = nc; pl.mc = rows.length; }
+  const nb = [];
+  for (const e of basis) { if (e >= 0) nb.push(e); else { const i = -e - 1; if (newIdx[i] >= 0) nb.push(-(newIdx[i] + 1)); } }
+  log(`pruned ${rem.size} non-binding rows -> ${rows.length}`);
+  return nb;
+}
+
 function main() {
   const st = JSON.parse(fs.readFileSync(args.resume));
   const s = L / st.L;
@@ -216,6 +243,7 @@ function main() {
   const src = st.placements || st.support || [];
   for (const p of src) addPlacement(p[0] * s, p[1] * s, p[2]);
   if (st.support) for (const p of st.support) addPlacement(p[0] * s, p[1] * s, p[2]);
+  if (args.extra) for (const f of args.extra.split(',')) { if (!fs.existsSync(f)) continue; const ex = JSON.parse(fs.readFileSync(f)); for (const e of ex) addPlacement(e[0], e[1], 2 * Math.atan(e[2])); log('added', ex.length, 'extra placements from', f); }
   log(`start: L=${args.L} NLAT=${NLAT} ML=${ML} h=${H} rows=${rows.length} placements=${placements.length}`);
   let prevBasis = null, prevN = 0, hmin = HMIN;
   let bestFeas = null;
@@ -250,27 +278,29 @@ function main() {
     prevBasis = res.basis; prevN = n;
     rows.forEach((r, i) => { r.u = res.y[i]; });
     const ro = rowOracle(res.x);
+    prevBasis = pruneRows(prevBasis, res.x);
     let msg = `r${round}: m=${m} n=${n} obj=${obj.toFixed(7)} it=${res.iters}${res.hintUsed ? ' warm' : ''} (${Date.now() - t0}ms) | maxcov=${ro.maxc.toFixed(7)} over=${ro.ncand} addq=${ro.chosen.length}`;
     const support = []; placements.forEach((p, j) => { if (res.x[j] > 1e-13) support.push([p.cx, p.cy, p.th, res.x[j]]); });
     let addp = 0;
-    if (ro.chosen.length === 0) {
-      // lattice-feasible (float): record
-      if (!bestFeas || obj > bestFeas.obj) {
-        bestFeas = { obj, maxcov: ro.maxc, round };
-        fs.writeFileSync(OUT.replace(/\.json$/, '_feas.json'), JSON.stringify({ L, Lstr: args.L, nlat: NLAT, h: H, obj, maxcov: ro.maxc, round, support }));
-      }
+    const feas = ro.chosen.length === 0;
+    if (feas && (!bestFeas || obj > bestFeas.obj)) {
+      bestFeas = { obj, maxcov: ro.maxc, round };
+      fs.writeFileSync(OUT.replace(/\.json$/, '_feas.json'), JSON.stringify({ L, Lstr: args.L, nlat: NLAT, h: H, obj, maxcov: ro.maxc, round, support }));
+      msg += ' FEAS';
+    }
+    // column generation every PEVERY rounds, and always when row-feasible
+    if (feas || round % PEVERY === 0) {
       const po = placementOracle(1 - TOLP, hmin, MAXADDP);
       for (const r of po.chosen) if (addPlacement(r[1], r[2], r[3]) >= 0) addp++;
-      msg += ` | FEAS viol=${po.nviol} minw=${po.minw && po.minw.toFixed(5)} addp=${addp}`;
-      if (addp === 0) {
-        if (hmin > 0.0011) { hmin /= 2; msg += ` hmin->${hmin}`; }
-        else { log(msg); log('converged'); break; }
-      }
-    } else {
-      for (const [v, X, Y] of ro.chosen) addRow(X, Y);
+      msg += ` | viol=${po.nviol} minw=${po.minw && po.minw.toFixed(5)} addp=${addp}`;
+    }
+    for (const [v, X, Y] of ro.chosen) addRow(X, Y);
+    if (feas && addp === 0) {
+      if (hmin > 0.0011) { hmin /= 2; msg += ` hmin->${hmin}`; }
+      else { log(msg); log('converged'); break; }
     }
     log(msg);
-    fs.writeFileSync(OUT, JSON.stringify({ L, Lstr: args.L, nlat: NLAT, h: H, round, obj, maxcov: ro.maxc,
+    fs.writeFileSync(OUT, JSON.stringify({ L, Lstr: args.L, nlat: NLAT, h: H, fpts: true, round, obj, lpObj: obj, coverVal: rows.reduce((a, r) => a + r.n * r.u, 0), maxcov: ro.maxc,
       rowsXY: rows.map(r => [r.X, r.Y]), orbits: rows.map(r => [r.X / NLAT, r.Y / NLAT, r.n, r.u]),
       placements: placements.map(p => [p.cx, p.cy, p.th]), support }));
     if (Date.now() - T_START > TIMELIMIT) { log('time limit'); break; }

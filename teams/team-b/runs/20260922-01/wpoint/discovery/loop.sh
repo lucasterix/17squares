@@ -12,7 +12,7 @@ for i in $(seq 1 $MAXIT); do
   tail -1 runs/log_${TAG}_it$i.txt | head -c 300; echo
   grep ' obj=' runs/log_${TAG}_it$i.txt | tail -1 | head -c 120; echo
   python make_cert.py $OUT ../certs/cert_${TAG}_it$i.txt --L $LN/256 --K 14 --margin $MARGIN
-  if python ../wp_verify.py ../certs/cert_${TAG}_it$i.txt --procs 10 --minw 2e-5 --maxfail 100000 --failout ../certs/fail_${TAG}_it$i.json > ../certs/ver_${TAG}_it$i.txt; then
+  if python ../wp_verify.py ../certs/cert_${TAG}_it$i.txt --procs 6 --minw 2e-5 --maxfail 100000 --failout ../certs/fail_${TAG}_it$i.json > ../certs/ver_${TAG}_it$i.txt; then
      echo "VERIFIED at iteration $i: ../certs/cert_${TAG}_it$i.txt"; tail -2 ../certs/ver_${TAG}_it$i.txt; exit 0
   fi
   tail -3 ../certs/ver_${TAG}_it$i.txt

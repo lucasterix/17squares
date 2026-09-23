@@ -1,0 +1,37 @@
+% results for Subsection "An exact witness" (input by WP_THEOREM.tex)
+Two exact checkers are provided. \texttt{nu\_depth\_check.py} computes the exact supremum of
+the interior depth from the arrangement of all square boundaries (vertex/sector method, see
+its docstring); it is exact but slow for large families. The certificate below uses the
+simpler and much faster \emph{lattice domination} bound.
+
+\begin{lemma}[lattice domination]\label{lem:lattice}
+Let $L_0>0$, $N\in\mathbb Z_{>0}$ with $M=L_0N\in\mathbb Z$, and $h\in\mathbb Q$ with
+$h>\frac12$ and $2(h-\frac12)^2\ge N^{-2}$. Let $\{(Q_j,m_j)\}$ be finitely many unit squares
+$Q_j=S(c_j,\theta_j)\subseteq[0,L_0]^2$ with masses $m_j>0$, and for a point $p$ put
+$\mathrm{cov}_h(p)=\sum\{m_j:\ |\langle p-c_j,u_j\rangle|\le h,\ |\langle p-c_j,v_j\rangle|\le h\}$.
+If $\mathrm{cov}_h(X/N,Y/N)\le D$ for all integers $0\le X,Y\le M$, then
+$\sum_{j:\,z\in\intr Q_j}m_j\le D$ for every $z\in\RR^2$; consequently
+$\nu^*(L_0)\ge\sum_jm_j/D$.
+\end{lemma}
+\begin{proof}
+If $z\notin[0,L_0]^2$ then $z$ lies in no $Q_j$. Otherwise let $X\in\{0,\dots,M\}$ be an
+integer nearest to $Nz_x$ and $Y$ one nearest to $Nz_y$ (possible since
+$0\le Nz_x,Nz_y\le M$), and $p=(X/N,Y/N)$. Then $|z-p|_2\le\frac{\sqrt2}{2N}\le h-\frac12$.
+If $z\in\intr Q_j$ then $|\langle z-c_j,u_j\rangle|<\frac12$, so
+$|\langle p-c_j,u_j\rangle|\le|\langle z-c_j,u_j\rangle|+|z-p|_2<h$, and likewise for
+$v_j$. Hence every $j$ counted in the depth at $z$ is counted in $\mathrm{cov}_h(p)\le D$.
+The masses $m_j/D$ therefore satisfy Definition~\ref{def:nu}.
+\end{proof}
+
+\noindent\texttt{nu\_lattice\_check.py} checks the hypotheses of Lemma~\ref{lem:lattice}
+exactly: rational centres, Pythagorean directions
+$(\cos,\sin)=\bigl(\frac{q^2-p^2}{q^2+p^2},\frac{2pq}{q^2+p^2}\bigr)$ (so $u_j,v_j$ are exact),
+containment of all four vertices in $[0,L_0]^2$, $M\in\mathbb Z$, the inequality for $h$,
+and the exact maximum $D$ of $\mathrm{cov}_h$ over all $(M+1)^2$ lattice points (row sweep:
+on the row $y=Y/N$ the closed $h$-square is an $x$-interval with exact rational end points,
+turned into an integer $X$-range by exact floor/ceiling; masses are integers over a common
+denominator and are accumulated with difference arrays). The self-test
+\texttt{tests/test\_lattice\_check.py} compares the sweep with brute-force exact
+evaluation at every lattice point on random families.
+
+\input{wp_results_ceiling_witness.tex}

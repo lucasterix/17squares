@@ -17,6 +17,8 @@ ap.add_argument('--qbits', type=int, default=16)
 ap.add_argument('--cbits', type=int, default=30)
 ap.add_argument('--mden', type=int, default=10 ** 12)
 ap.add_argument('--D', default='auto')
+ap.add_argument('--nlat', type=int, default=None, help='lattice for nu_lattice_check.py')
+ap.add_argument('--h', default=None, help='rational h for nu_lattice_check.py, e.g. 5007/10000')
 a = ap.parse_args()
 st = json.load(open(a.state))
 L0 = F(a.L0)
@@ -55,6 +57,7 @@ for (cx, cy, th, x) in st['support']:
     reps.append([str(X), str(Y), p, q, str(m)])
     Ttot += m * k
 out = {"L0": str(L0), "D": a.D, "reps": reps,
+       **({"nlat": a.nlat, "h": a.h} if a.nlat else {}),
        "note": "exported by discovery/export_witness.py from %s (float discovery; exact check by nu_depth_check.py)" % a.state.split('/')[-1]}
-json.dump(out, open(a.out, 'w'), indent=0)
+json.dump(out, open(a.out, 'w', newline=chr(10)), indent=0)
 print(f"representatives {len(reps)}, total mass (per-image masses x orbit sizes) = {float(Ttot):.9f}")

@@ -2,7 +2,7 @@
   "worker": "wpoint",
   "family": "B-WP weighted unavoidable points",
   "status": "in-progress",
-  "updated": "2026-09-23 (checkpoint 2, after resume)",
+  "updated": "2026-09-23 (checkpoint 3)",
   "done": [
     {
       "result": "Independent exact-integer replay of L1 (s_17 >= 74752/2^14 = 4.5625): the archived 436-point certificate passes wp_verify.py (all tests exact integer comparisons; 78,924 nodes, 0 failures, ~3 s on 10 processes).",
@@ -33,16 +33,28 @@
     {
       "result": "Resume housekeeping: Node PIDs 16840 (discover.js M=1180) and 48460 (M=1184) stopped after copying their states (rounds 196/262, lattice LP obj 16.9413 / 17.0376, not converged) into discovery/state/. All %TEMP%/wpq states and logs used are copied to discovery/state and discovery/logs.",
       "status": "done"
+    },
+    {
+      "result": "Exact lattice-domination checker nu_lattice_check.py (nu*(L0) >= T/D via h-coverage of all lattice points, h >= 1/2 + 1/(N sqrt2)); self-test tests/test_lattice_check.py agrees with brute force (ALL OK).",
+      "files": [
+        "nu_lattice_check.py",
+        "tests/test_lattice_check.py"
+      ],
+      "status": "tool ready"
+    },
+    {
+      "result": "Negative discovery results: 1180/256 with frozen 1/256-lattice points and delta=1e-4: LP 16.979 and rising (not converged, 13 rounds); scaled 1176 points at 1180: 17.074. 1178 union seed: LP numerically broken (primal 16.89 vs dual 465) -> discarded.",
+      "status": "discovery only"
     }
   ],
   "in_progress": [
-    "Push the certificate to 1178/256 and 1180/256 (frozen loop with the exact verifier as complete oracle: discovery/loop.sh).",
-    "Pack side (B): certified nu* witness at L0 ~ 4.65 via nu_depth_check.py."
+    "Cover side 1178/256: bash discovery/loop.sh 1178 state/seed_A1178_from1180.json A1178F 6 0.0015 0.0001 (runs/loop_A1178F.txt)",
+    "Pack side 1192/256: node discovery/packdisc.js --L 1192/256 --nlat 1024 --h 0.50073 --resume state/P1192_a_r4.json --out runs/P1192_b.json --minutes 35 --sep 6 --maxaddq 300 (lattice-robust pack LP; feasible states in runs/P1192_b_feas.json)"
   ],
   "next_steps": [
-    "loop.sh at 1180/256 seeded from a non-frozen wpdisc run on state/A_1180_lattice_r196.json; reduce margin to 0.001-0.002.",
-    "Pack side: converge the enlarged-square pack LP (wpdisc delta<0) at 1188-1192/256, export witness, nu_depth_check.py.",
-    "WP_THEOREM.tex results sections (wp_results_lower.tex etc.) and claim.json."
+    "When P1192 has a row-feasible state with obj > 17.02: python discovery/export_witness.py runs/P1192_b_feas.json 1192/256 witness/W1192.json --qbits 18 --cbits 30 --nlat 1024 --h 5007/10000; python nu_lattice_check.py witness/W1192.json",
+    "Then smaller L0 (1188, 1184) for the cap; nlat 2048 to reduce the h-margin.",
+    "WP_THEOREM.tex results sections; claim.json; coverage row."
   ],
   "open_questions": [
     "Exact location of the pure-weight threshold L_c = inf{L: nu*(L) >= 17}; discovery suggests ~4.61-4.62.",
@@ -51,7 +63,8 @@
   "replay_commands": [
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py archive/legacy_workspace/certificates/lower_bound_4.5625.txt --procs 10   # expected: VERIFIED ... s_17 >= 74752/2^14",
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10   # expected: VERIFIED ... s_17 >= 75264/2^14 (nodes 749512, failures 0)",
-    "python teams/team-b/runs/20260922-01/wpoint/nu_depth_check.py WITNESS.json --procs 10   # expected (once a witness exists): CERTIFIED: nu*(L0) >= T/D >= 17"
+    "python teams/team-b/runs/20260922-01/wpoint/nu_depth_check.py WITNESS.json --procs 10   # expected (once a witness exists): CERTIFIED: nu*(L0) >= T/D >= 17",
+    "python teams/team-b/runs/20260922-01/wpoint/tests/test_lattice_check.py   # expected: ALL OK"
   ],
   "discovery_restart": "bash discovery/loop.sh LNUM START_STATE TAG MAXIT [MARGIN] [DELTA]  (e.g. bash discovery/loop.sh 1176 state/A_1176_frozen_converged.json A1176 8)"
 }

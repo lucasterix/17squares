@@ -21,6 +21,8 @@ ap.add_argument('--W0', type=int, default=10 ** 9)
 ap.add_argument('--umin', type=float, default=1e-9)
 a = ap.parse_args()
 st = json.load(open(a.state))
+if 'coverVal' in st and 'lpObj' in st and abs(st['coverVal'] - st['lpObj']) > 1e-4 * st['lpObj']:
+    print(f"WARNING: LP primal {st['lpObj']} and dual {st['coverVal']} disagree (numerically broken LP basis)")
 L = F(a.L)
 Lint = L * (1 << a.K)
 assert Lint.denominator == 1, "L must lie on the 2^-K grid"

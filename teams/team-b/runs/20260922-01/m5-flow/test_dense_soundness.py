@@ -1,5 +1,5 @@
 """End-to-end soundness test (exact, randomized; a TEST, not a certificate) for the box tests of
-certify_shave.py / certify_dense.py (row F1).
+certify_shave.py / certify_dense.py / certify_dense2.py (row F1).
 
 Each trial builds an actual one-dimensional configuration: m T squares with rational
 Pythagorean tilts in (delta, beta) (tan(t/2) in [0.008, 0.07238]), pinned centres P1<P2<P3
@@ -11,7 +11,8 @@ admissible, and a phase c in the window.  It then
   (2) chooses the largest pair vector a (greedily) for which the ACTUAL budgets hold
       (H*n_a(L) + actual T chords <= V on the eight lines, at every dense probe point and at the
       pinned midpoints), and
-  (3) asserts that NEITHER certify_shave.dead_box NOR certify_dense.dead_dense refutes the
+  (3) asserts that none of certify_shave.dead_box, certify_dense.dead_dense, certify_dense2.dead2
+      refutes the
       degenerate box {actual centres} (a sound test can never refute an actual solution).
 Replay: python test_dense_soundness.py   -> 'DENSE SOUNDNESS OK: N trials, M with a != 0, D3 facts OK'
 """
@@ -22,11 +23,14 @@ import certify_m6 as E
 import certify_refined as RR
 import certify_shave as SH
 import certify_dense as D
+import certify_dense2 as D2
 
 V = C.V
 rng = random.Random(20260923)
 K = E.row_constants('F1')
 PR = D.probes(K)
+K2, PIDX = D2.setup(K)
+assert [[K2['LINT'][i][0] for i in r] for r in PIDX] == PR
 S = K['S']
 m_lo, m_hi = F(8, 1000), F(7238, 100000)
 assert C.trig(C.ROWS[0][3], 'deg')[1][0] > 2 * m_hi / (1 + m_hi ** 2)
@@ -37,8 +41,8 @@ def rf(lo, hi, den=10 ** 6):
     return lo + (hi - lo) * F(rng.randrange(den + 1), den)
 
 
-def sq():
-    t = rf(m_lo, m_hi)
+def sq(lo=m_lo):
+    t = rf(lo, m_hi)
     c = (1 - t * t) / (1 + t * t); s = 2 * t / (1 + t * t)
     return c, s, c + s
 
@@ -54,7 +58,7 @@ def chord(T, u):
 trials = 0; nonzero = 0; skipped = 0
 while trials < 1500:
     m = rng.randrange(6, 13)
-    Ts = [sq() for _ in range(m)]
+    Ts = [sq(F(65, 1000)) for _ in range(3)] + [sq() for _ in range(m - 3)]   # pinned: near beta (chain fits)
     # pinned centres with true chain gaps inside the pin intervals
     xs = [rf(K['Pm'][0], K['Pp'][0])]
     for k in (1, 2):
@@ -117,5 +121,6 @@ while trials < 1500:
     bx = [(x, x) for x in xs]
     assert not SH.dead_box(K, bx, Js, a, nA), ('shave test refutes an actual point', m, a)
     assert not D.dead_dense(K, PR, bx, Js, a, nA), ('dense test refutes an actual point', m, a)
+    assert not D2.dead2(K, K2, PIDX, bx, Js, a, nA), ('dense2 test refutes an actual point', m, a)
     trials += 1
 print('DENSE SOUNDNESS OK: %d trials, %d with a != 0, D3 facts OK (skipped %d draws: chain or T-only budget)' % (trials, nonzero, skipped))

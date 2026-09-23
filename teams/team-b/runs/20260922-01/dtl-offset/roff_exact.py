@@ -9,7 +9,7 @@ C = |cos|, S = |sin|, Cm = max(C,S), Sm = min(C,S):
   Z_i = Q_i cap (c_i + [-rho, rho]^2),  rho = (C+S)/2 - |C-S| C S          axis offset rules
   D_i = Q_i cap {|(x-c_x)+(y-c_y)| <= rd, |(x-c_x)-(y-c_y)| <= rd},
         rd = Cm - Sm (Cm^2 - Sm^2)                                     diagonal offset rules
-(OFFSET.tex, Theorems 3 and 5: int Z_i and int D_i are exactly the sets of points certified
+(OFFSET.tex, Theorems 3 and 6 (axis and diagonal two-line rules): int Z_i and int D_i are exactly the sets of points certified
 for Q_i by valid two-line rules in the axis resp. diagonal frame.)
 """
 import json
