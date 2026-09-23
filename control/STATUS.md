@@ -1,68 +1,78 @@
-# Master status — 23 September 2026
+# Master status — 23 September 2026, evening review
 
-This file and `claims.json` are the live authority. Archived registries retain
-old wording, including later corrections. This is a per-file snapshot of live
-research, not an atomic snapshot of all workers. Later results require a dated
-import with provenance.
+This file and claims.json are canonical. Historical frozen files keep the status
+text they had when captured. OPT determines the exact s_17; G is the separate
+conjecture s_17=U. Equality with E1 is not assumed.
 
-## Established in the recorded research
+## Accepted interval and new decisions
 
-- **E1:** exact algebraic construction at U, approximately 4.67553009360455.
-  The degree-18 polynomial, coordinates and sign-checking programs are archived.
-- **L1:** recorded certified unrestricted lower bound 4.5625. Certificate and
-  verifier are archived; the fast CI does not rerun the old expensive verifier.
-- **FC1:** audited five-chain theorem: all unsigned tilts <= beta implies
-  `L >= 2 + 3/(cos(beta)+sin(beta))`. At L <= 4.6756 some tilt exceeds 7.45 degrees.
-- **M1/TK1/PG1/AH1/CF1/TA1:** audited structural results: two large tilts,
-  near-axis tokens, pinned gaps, anisotropic hitting, connected footprints and
-  a two-angle necessary condition, with their respective restricted scopes.
-- **SC1:** within the fifteen-near-axis class, F > D is excluded by analytic
-  lemmas and a 16,120-leaf continuum certificate with independent geometry
-  replay. F <= D survives. Both exceptional tilts exceed 2.40 degrees and at
-  least one exceeds 18.19 degrees. The whole class is not excluded.
-- **FF1:** audited exclusion with at most three tilts above 1/64 rad and all
-  tilts <= 8.03 degrees. The later manuscript SC1/FF1 write-up still needs its
-  own final adversarial check.
+**147/32 = 4.59375 <= s_17 <= U ≈ 4.67553009360455095.**
+WP147 improves the historical 73/16 lower bound by exactly 1/32. The remaining
+interval width is about 0.08178009360455. Its 27.65% reduction is not a measure
+of proof completion. E1 remains an inherited exact upper construction.
 
-These are inherited audit statuses, not fresh full audits during repository
-setup. See `claims.json` for evidence.
+- **WP147 accepted:** full master analytic/code review, released bytes pinned,
+  two fresh complete replays (749512 and 738338 nodes), independent team audits.
+  WP-1 is resolved. No method ceiling is assumed.
+- **F15 accepted on inherited TKPG/TA1 foundations:** at L<=V=11689/2500 at
+  least three unsigned tilts exceed 1/64 rad. The former entire fifteen-core
+  class, including F<=D, is closed by Route I-X. Master replay: 36 classes,
+  755924 Farkas leaves, no SC1 shortcuts, zero errors. W1-W5 are discharged
+  directly; this is not blanket acceptance of STRUCT or every closure route.
+- **CM9 accepted:** at L<=V some width >2289/2000 and some unsigned tilt >9
+  degrees. Two independent A audits plus master reread close the audit. This
+  removes the whole small-angle cube, not the mixed-angle complement.
+- **RC1 lemma accepted:** any strict improvement has a strict rational
+  certificate at some rational side still below U. No rational optimum or
+  complete finite search is implied. Production admission repairs are separate.
+- **Inherited foundations:** FC1, M1, TKPG, TA1, SC1 and FF1 retain their exact
+  scopes in claims.json. Historical claims are not silently broadened.
 
-## New results and reviews — 23 September 2026
+Full evaluation and frozen provenance:
+`research/master/state-review-20260923/REPORT.md`.
+Master WP147 and F15 decisions: `research/master/wp-master-audit-20260923/REPORT.md`
+and `research/master/fifteen-review-20260923/REPORT.md`.
 
-The recorded unrestricted interval remains `4.5625 <= s_17 <= U`, with
-U approximately 4.67553009360455. No candidate below has been silently promoted.
+## Delivered, pending and ongoing
 
-- **WP147 (Team B candidate):** proposed unrestricted lower bound 147/32 =
-  4.59375, using 1,848 weighted unavoidable points. Master reproduced the exact
-  default verifier run: 749,512 nodes and zero failures. Independent analytic
-  and code audits are pending. Master's exact objection WP-1 shows false
-  acceptance with invalid grid/failure options; it does not refute this default
-  positive run. Producer repair, a complete article, and independent continuum
-  replay are required. See `research/master/wp-review-20260923/REPORT.md`.
-- **CM9 (new master proof, independent audit pending):** at L<=11689/2500,
-  some square has width >2289/2000 and therefore unsigned tilt >9 degrees,
-  without a restriction on the number of tilted squares. Its standalone proof
-  uses four-line chord mass and the same three chain squares. Rational checks
-  and 3,200 direct geometric sanity checks pass. If accepted, its all-tilts<=9
-  exclusion contains all published numerical RP3/RP4/MP6/MP7 domains. This is
-  not a new unrestricted side-length lower bound.
-- **RP3/RP4:** Team A delivered three positive independent audits and exact
-  replays of all 25 rows. The one proof wording objection has a written
-  resolution. Status is now audit-delivered / master-review-pending.
-- **MP6/MP7:** Team A delivered an independent analytic audit and a separate
-  exact kernel/geometry audit, both SOUND. At maximum tilt 8.17 degrees there
-  must be at least six tilts >4.8 degrees; at maximum 7.82 at least seven
-  >5.25 degrees, conditional on final master acceptance. No audit restart.
-- **Structural and obstruction candidates:** Team A has delivered positive
-  cross-audit reports for Team B's frame/void, LP-support and DTL families,
-  with explicit repairs where needed. They remain candidates for master
-  integration. The fifteen-core actual-square conditions have useful audits
-  but do not close F<=D. See the immutable references in MASTER_HANDOFF.md.
+- **H16-R3:** B internal and A cross-audits SOUND; proposed second-largest
+  tilt >5.79 degrees. Master read reports; full proof/code review remains.
+  It complements CM9, which constrains the largest tilt.
+- **C14:** conditional exclusions of 19/21 constant and 175/190 moving hole
+  orbits, only for exactly three tilts >1/64. C14-TOK/C14X dependencies,
+  two constant orbits and 15 moving orbits remain; coupled rows require their
+  own audit. Master has not rerun the 525 MB locally retained certificate set.
+- **RP3/RP4/MP6/MP7:** independent audits delivered, separate master status
+  unchanged. Published numerical domains are inside accepted CM9. Do not rerun
+  those audits or make redundant count-only refinements.
+- **Construction:** four completed formulations, including independent free
+  searches away from E1. Master freshly replayed 49 exact exports: all feasible,
+  all strictly above U. No improved packing. Failed numerical searches give no
+  exclusion. New cons-class/cons-lpx runs are WIP, not completed evidence here.
+- **H16W and RTI:** new candidate constraints and exact first-order obstruction
+  reports in B WIP; no promotion. A continues C14 residual, C13 and >9-degree
+  area work. A branch checkpoint does not prove a process is currently alive.
 
-These statements distinguish observed reports from a fresh full master audit.
-The current queues (revision 2) assign CM9 to A, WP147 producer repair/internal
-non-author audit to B, and WP147 cross-audit to A. New-revision receipts have
-not yet been observed at publication. Prior revision-1 receipts are confirmed.
+## New verification findings
+
+**WP-2:** optional --resume in B's independent WP checker trusts unsupported
+DONE summaries. Master reproduced false acceptance of an empty point set with
+matching hashes and counters. Fresh runs reject it. The accepted WP147 fresh
+traversals use no resume and remain valid. Repair and independent review are
+queued; hashes are not proof of cached leaf inequalities.
+
+**Admission:** exact geometry and Sturm logic pass A's audit, but JSON guards,
+reference pinning, recursion/error exits and tests need the delivered repairs.
+Master's 49-candidate replay pins reference/checker hashes and validates the
+input structure. A consolidated production release is requested.
+
+**Search:** remove any freeze trigger requiring L<U-1e-9; retain even tiny
+apparent improvements and uncertain near-threshold cases for exact checking.
+Version and hash each runner; wall-clock prefix replay is not full reproducibility.
+
+Both revision-3 queue receipts are confirmed. Revision 4 is published with
+this checkpoint; receipt is unconfirmed until the teams commit a fresh intake.
+Useful current workers continue through the next planning boundary.
 
 ## Corrections that must survive migration
 
@@ -91,16 +101,12 @@ not yet been observed at publication. Prior revision-1 receipts are confirmed.
 
 ## Remaining obligation
 
-**G is unresolved:** prove every admissible packing has L >= U without an
-assumed contact pattern, angle list, symmetry or neighbourhood. The fifteen-core
-branch F<=D and unrestricted mixed-angle configurations remain. E1-like tilts
-near 36.6 and 39.8 degrees are outside the small-angle exclusions.
+OPT and G are unresolved. The full proof still needs an exact attaining
+construction and a universal matching lower bound, with exhaustive coverage,
+a standalone final English LaTeX article and the Lean objective.
 
-Team B supplied exact feasible overlapping relaxation configurations below U.
-These are obstructions to methods valid on those relaxations, not packing
-counterexamples and not universal ceilings for future geometric refinements.
-In particular the newer offset witness does not satisfy all anchored chord
-conditions. New positional information remains a meaningful research route.
-
-The final Lean objective and standalone proof of the exact optimum are
-unresolved. Historical SOLUTION.tex remains a partial working manuscript.
+The surviving domain includes mixed large angles and configurations with four
+or more tilts above 1/64. E1 itself has seven and is outside F15/C14. No theorem
+reduces every optimum to its contact pattern or neighbourhood. Overlapping
+relaxation witnesses below U obstruct only the corresponding relaxations;
+they are not packing counterexamples or universal method ceilings.

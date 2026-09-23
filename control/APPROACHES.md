@@ -1,24 +1,26 @@
-# Approach-family registry
+# Approach-family registry — evening master review
 
-Group by mathematical information used, not agent names or renamed lemmas.
-Master maintains this summary; each spawner maintains a live team registry.
+Group by mathematical information, not agent names. See the full frozen review
+at `research/master/state-review-20260923/REPORT.md` and queue revision 4.
 
-| Family | Result / exact obstacle | Lead and next mechanism |
+| Family | Current result and exact obstacle | Next mechanism / owner |
 |---|---|---|
-| Near-axis tokens, pinned gaps, actual cores | Inherited TKPG/TA1/SC1; F<=D survives. New actual-core necessary conditions have audits but do not close the class | A: couple actual core positions and full-square insets; foundation audits ongoing |
-| Actual chord windows and reflected probes | RP3/RP4 positive independent A audits delivered; master review pending | Preserve evidence; do not restart. Conditional m5/m6/m7 extensions from B await audit |
-| Adjacent chord sums on adaptive midpoint probes | MP6/MP7 positive analytic and independent replay reports delivered | Master review; no repeat audit or count-only duplication |
-| Adaptive four-line mass with labelled chain surplus | CM9 standalone proof: some tilt >9 degrees at L<=V, no count restriction; rational replay passes, independent audit pending | A audit; essential pinned-width lower bound and six-offset cancellation. Does not cover mixed large angles |
-| Single-frame boxes and interval chains | FC1 inherited-audited; mixed-domain box witnesses defeat the relaxation | Reopen only with additional actual-square geometry |
-| Directional transversal and incidence | DTL repairs and thin common-tilt exclusion have A/B audits; R_perp has exact overlapping witnesses below U | B: genuinely new anchored/positional constraints; R_off witness also overlaps and fails anchoring. Preserve exact scope |
-| Fixed-angle LP and separating branches | Complete SAT formulation; audited hosting obstruction for small pair-supported certificates | Reopen only with new positional information, branch-class reduction or a domain outside the proved obstruction |
-| Global decomposition / extremal voids | Frame and interface-void candidates have A/B audit reports; E1-like mixed complement survives | B: internal pockets / mixed interfaces with rigorous non-double-counting and forced applicability |
-| Weighted unavoidable points | Accepted L1=73/16; WP147=147/32 candidate, master default replay passes. WP-1 requires CLI repair; no certified global method ceiling | B repairs and non-author audits; A cross-audits continuum correctness. Prioritize dependable current bound over decimal search |
-| Local stress and critical cones | Candidate-local evidence; complement uncovered | Secondary unless a proved global-to-local bridge makes it useful |
-| Formalization | Universal theorem absent; no full Lean proof | Formalize stable lemmas without axiomatizing missing geometry |
+| Actual packing construction | Four completed formulations; 49 exact exports master-replayed, all above U. Failed searches exclude nothing | B continues cons-class/cons-lpx plus a free route; fix near-U freeze and code provenance; A audits improvements |
+| Rational admission | RC1 lemma accepted; exact geometry/Sturm audited; production guard/reference repairs delivered separately | A consolidates immutable repaired release; master integrates after non-author check |
+| Weighted unavoidable points | WP147=147/32 accepted, improving L1. WP-1 repaired. No audited numerical method ceiling | B fixes separate WP-2 optional-resume defect; A cross-reviews. Fresh proof stands |
+| Fifteen near-axis cores and joint actual chords | F15 accepted via I-X on TKPG/TA1 plus directly proved W1-W5; whole fifteen-core class closed | Preserve certificate; no repeat F<=D assignment |
+| Fourteen-core token and component geometry | C14 conditional candidate: 19/21 constant and 175/190 moving orbits; dependencies, si12/si20 and 15 moving cases remain | A: actual coupled rows, realizability/stronger constraints and accessible proof evidence; keep C13 route independent |
+| Adaptive four-line mass | CM9 accepted: some tilt >9 degrees at L<=V. Pinned-width premise essential | A area/zone route beyond 9; B actual geometry. Avoid redundant count-only decimals |
+| Reflected and midpoint probes | RP3/RP4/MP6/MP7 audits delivered; individual master review pending; their numerical domains contained in CM9 | Preserve historical proofs, no repeat audit or redundant count chasing |
+| Labelled grid / free-disk exclusion | H16-R3 cross-audited: proposed second tilt >5.79 degrees. Full master review pending | Master review; B H16W count extension with actual arbitrary square, complete rule implication and adversary |
+| Transversal integrality / coupled voids | RTI WIP first-order rays defeat H0-H4; container-free line relaxations have exact overlapping witnesses below U | B finer actual windows/positions or independent global contact/void invariant; no local-to-global inference |
+| Fixed-angle LP and SAT branches | Exact formulation; hosting obstructions block small pair-supported angle-only certificates | B adds genuine positional domains or proved branch reduction; cons-lpx is constructive search, not universal exclusion |
+| Single-frame boxes | FC1 inherited-audited; mixed-domain box witnesses defeat the relaxation | Reopen only with actual-square information |
+| Local stresses and critical cones | Numerical/local evidence only; exact contact inventory needs reconciliation; global complement remains | Secondary unless exact nonlinear closure and a proved global bridge emerge |
+| Formalization | Stable lemmas exist; no final optimum theorem | Formalize accepted scoped results without axiomatizing the missing global argument |
 
-Each live family row states: current lemma, exact domain, new mechanism,
-evidence and commit, status, adversarial owner, next falsifiable test, gap and
-reopening criterion. Preserve incompatible routes across rounds. If workers
-converge to one theorem-strength missing lemma, group them and redirect some.
-A reduction is not close to completion without a new way to prove its gap.
+Each team keeps its detailed family registry with precise domain, evidence,
+active/blocked state, adversarial owner and reopening mechanism. Keep incompatible
+routes alive and cross-pollinate after independent strengths/gaps emerge. An
+unproved theorem-strength lemma is a blocked route, not near-completion. Neither
+the old 4.64 cap nor the newly reported 4.65625 cap is canonically accepted.
