@@ -86,6 +86,19 @@ $L$ and raises unless $L\le V$, $w_1\ge1$, $\ell>0$, $\delta>0$, $4<L<5$, $A\le1
 $\ell>\delta$, $\mathrm{HM}^2+2\mathrm{HM}-1\ge0$ and $\mathrm{HM}<1$; a certificate that
 reports failed cells or a timeout is rejected.
 
+\paragraph{Subtree generation.}\label{sec:sub} For larger $w_1$ the generator is run on sub-cells:
+\texttt{discovery/cover\_search\_v2.js} (a copy of \texttt{cover\_search.js} with identical rule
+code plus an option \texttt{SUBPATH}, e.g.\ \texttt{a0,b1,c0,d0}, that starts the search in the
+sub-cell reached from $R_0$ by the listed midpoint bisections) and
+\texttt{discovery/merge\_subtrees.py}, which checks that the subpaths of its inputs form a complete
+binary prefix tree (every internal node split along one coordinate with both children present)
+and concatenates split letters, subtree codes and witnesses in pre-order. The merged file is an
+ordinary certificate: \texttt{h16w\_certificate.py} rebuilds every cell from $R_0$ and trusts
+nothing produced by the merge. Inputs that timed out or contain failed cells are never merged
+(the verifier would reject them anyway). The pipeline was validated by re-deriving the
+$w_1=\frac{207}{200}$ certificate from two subtrees (\texttt{cert/sub/w1035\_merged\_a.json.gz},
+PASS).
+
 \paragraph{Discovery versus proof.} The certificates are produced by
 \texttt{discovery/cover\_search.js} (Node, floating point, labelled \textsc{discovery}): floats
 only choose split directions and witnesses (with a safety margin $10^{-10}$ in the tests);

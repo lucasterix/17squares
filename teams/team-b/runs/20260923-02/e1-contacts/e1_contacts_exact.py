@@ -53,7 +53,8 @@ def rel(path):
 
 
 def ival(lo, hi, digits=22):
-    return [dec(lo, digits), dec(hi, digits)]
+    """outward-rounded decimal enclosure [lo, hi]."""
+    return [dec(lo, digits, 'down'), dec(hi, digits, 'up')]
 
 
 def fstr(q):
@@ -272,6 +273,42 @@ def main(write):
     rep['other_exact_versions'] = others
     # ------------------------------------------------------------------ stress (canonical selection sigma0)
     rep['stress'] = stress_section(sq, inv, walls_rows, options, write)
+    st0 = rep['stress']['row_status_sigma0']
+    allsum = None
+    SUMF = os.path.join(HERE, 'STRESS_ALL_SUMMARY.json')
+    if os.path.exists(SUMF):
+        allsum = json.load(open(SUMF, encoding='utf-8'))
+        ok(allsum['selections'] == 512 and allsum['all_certified'], 'all-512 summary present')
+    pat = re.compile(r'F(\d)\(sq(\d+)\)<-sq(\d+) v(\d)')
+    for ent in rep['E1']['C1_closed_contact_pairs']:
+        i, j = ent['pair']
+        mine = {}
+        for nm, s in st0.items():
+            m = pat.fullmatch(nm)
+            if m and {int(m.group(2)), int(m.group(3))} == {i, j}:
+                mine[nm] = s
+        ent['multiplier_sigma0'] = {'rows': mine,
+                                    'status': ('stressed (positive in some stress)' if 'P' in mine.values()
+                                               else 'zero in every stress')}
+        if allsum is not None:
+            ps = allsum['pair_status']['%d-%d' % (i, j)]
+            ent['multiplier_all_512_selections'] = {
+                'stressed_in': ps['stressed_in'], 'zero_in_every_stress_in': ps['zero_in'],
+                'rows': {nm: allsum['row_status'][nm] for nm in sorted(allsum['row_status'])
+                         if pat.fullmatch(nm) and {int(pat.fullmatch(nm).group(2)), int(pat.fullmatch(nm).group(3))} == {i, j}}}
+    for w in rep['E1']['C3_wall_contacts']:
+        nm = f"wall {w['wall']} sq{w['square']} v{w['vertex']}"
+        w['multiplier_sigma0'] = 'stressed' if st0[nm] == 'P' else 'zero in every stress'
+        if allsum is not None:
+            e = allsum['row_status'][nm]
+            w['multiplier_all_512_selections'] = {'stressed_in': e['P'], 'zero_in': e['Z']}
+    if allsum is not None:
+        rep['stress']['all_512_selections'] = {
+            'certified_by': 'stress_all.py --verify (exact motion + Krawczyk stress per selection; stored in stress_all.jsonl)',
+            'n_P_range': allsum['n_P_range'], 'rank_G_P_range': allsum['rank_G_P_range'],
+            'stress_unique_in_some_selection': allsum['stress_unique_in_some_selection'],
+            'min_certified_lower_bound_of_basis_multipliers': allsum['min_certified_lower_bound'],
+            'distinct_Z_sets': allsum['distinct_Z_sets']}
     # ------------------------------------------------------------------ reconciliation summary
     rep['reconciliation'] = {
         'cons-e1local_22': 'closed-contact pairs (gap = 0), decided on the 60-digit decimals with threshold 1e-40; '
@@ -350,7 +387,7 @@ def stress_section(sq, inv, walls_rows, options, write):
         per_pair.setdefault(n, 'P' if j in P else 'Z')
     lam_lo = {}
     for jb, x in cert['x'].items():
-        lam_lo[names[jb]] = [dec(x - cert['err'], 10), dec(x + cert['err'], 10)]
+        lam_lo[names[jb]] = [dec(x - cert['err'], 12, 'down'), dec(x + cert['err'], 12, 'up')]
     for j, v in cert['fixed'].items():
         lam_lo[names[j]] = [fstr(v), fstr(v)]
     return {

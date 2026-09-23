@@ -181,3 +181,49 @@ def num_rank(G, rows, tol=1e-9):
                     M[i][k] -= f * M[r][k]
         r += 1
     return r
+
+
+def lp_zero_set_restricted(G, squares, tol=1e-8):
+    """as lp_zero_set but the motion d is restricted to the coordinates of `squares` (others and L fixed):
+    only rows touching those coordinates enter.  Gives Z_small (a subset of Z); numerical."""
+    import lpfloat
+    cols = [3 * i + a for i in squares for a in range(3)]
+    rws = [j for j in range(len(G)) if any(G[j][c] != 0.0 for c in cols)]
+    m, nc = len(rws), len(cols)
+    c = [0.0] * nc + [1.0] * m
+    A, b = [], []
+    for k, j in enumerate(rws):
+        a = [-G[j][col] for col in cols] + [0.0] * m
+        a[nc + k] = 1.0
+        A.append(a); b.append(0.0)
+        a = [0.0] * (nc + m)
+        a[nc + k] = 1.0
+        A.append(a); b.append(1.0)
+    st, x, val = lpfloat.solve(c, A, b, free=range(nc))
+    assert st == 'optimal', st
+    d = [0.0] * NV
+    for k, col in enumerate(cols):
+        d[col] = x[k]
+    Z = [j for k, j in enumerate(rws) if x[nc + k] > tol]
+    return Z, d
+
+
+def lp_max_min_stress_reduced(G, P, drop_cols):
+    """max tau s.t. sum_{j in P} (mu_j + tau) G_j = e_L on the kept columns, mu >= 0, 0 <= tau <= 1.
+    Returns (status, lambda list aligned with P, tau).  Numerical."""
+    import lpfloat
+    keep = [c for c in range(NV) if c not in drop_cols]
+    p = len(P)
+    c = [0.0] * p + [1.0]
+    Aeq, beq = [], []
+    for col in keep:
+        row = [G[j][col] for j in P]
+        Aeq.append(row + [sum(row)])
+        beq.append(1.0 if col == IL else 0.0)
+    A = [[0.0] * p + [1.0]]
+    b = [1.0]
+    st, x, val = lpfloat.solve(c, A, b, Aeq, beq)
+    if st != 'optimal':
+        return st, None, None
+    tau = x[p]
+    return st, [x[k] + tau for k in range(p)], tau

@@ -1,7 +1,7 @@
 {
  "worker": "cons-pt",
  "queue_task": "B-20260923-004 rev 2 (free route: parallel tempering over the side length)",
- "status": "runner v1 calibrated (CAL1 pass), v2 linear (CAL2 running), v3 per-replica log floor written",
+ "status": "calibrated (CAL1 v1, CAL3 v3 pass; CAL2 v2 weak); production B1-CTRL, B2-REJ08, B3-REJ20 (v4) running serially via campaigns/run_B123.sh",
  "source_commit": "106a8fa (codex/team-b HEAD at start; worktree dirty with other workers' files)",
  "done": [
   "inputs copied from ba22bc4 (verify_rational_packing.py sha256 f81c4eab...904a; reference_U.json 5442c892...fa47; control_packing_at_V.json 80517f41...dc70)",
@@ -10,19 +10,30 @@
   "refs/refs_v1.json: 135 deduplicated reference structures (make_refs_v1.py + dedupe_refs_v1.js; sources hashed)",
   "negative controls: control_run/negative_control_pt_runner_v{1,2,3}.json (U-1e-12 -> FROZEN, U+5e-7 -> NEAR_U, U+2e-6 not retained)",
   "CAL1 (v1 log mode, seeds 1001-1003, 2500 sweeps): CALIBRATION PASS: U level reached in all 3 procs (first sweeps 493, 941, 179); 109 U-level polishes; weakness: feasible states above U frozen (swap 4.677<->4.685 0.01-0.17)",
-  "exact_export_v1.py (rational reconstruction, own exact check, own Sturm/bisection U comparison, master verifier) tested on E1 float: dilated PASS greater, exit 1 with --require-improvement"
+  "exact_export_v1.py (rational reconstruction, own exact check, own Sturm/bisection U comparison, master verifier) tested on E1 float: dilated PASS greater, exit 1 with --require-improvement",
+  "CAL2 (v2 linear): U reached in all 3 procs but bottom replicas greedy (best E at 4.66 ~1.6e-3)",
+  "CAL3 (v3 log with per-replica floor): U reached in all 3 procs (first sweeps 297,1059,826); swap across U 0.10-0.34; p1 crashed twice on Windows EPERM rename (resumed from complete tmp state; final.json recovered by recover_final_v1.py, labelled)",
+  "pt_runner_v4 (ptcore_v2 withinDist; penalty modes smooth/step/reject; EPERM-safe checkpoint); v4 with A=0 reproduces CAL3 p2 trajectory exactly (tests/v4equiv, 300 sweeps)",
+  "negative controls v1-v4 in control_run/ (all pass)",
+  "pool_v1.js, exact_decide_v1.py written"
  ],
  "in_progress": [
-  "CAL2 (v2 linear mode) running; CAL3 (v3) next"
+  "B1-CTRL/B2-REJ08/B3-REJ20 running (background; 12000 sweeps x 3 procs each)"
  ],
  "next_steps": [
-  "finalize CAL2",
-  "CAL3 v3 calibration",
-  "production: unpenalised control, penalised d0=0.06 and d0=0.25 ladders",
-  "pool + exact exports of NEAR_U and distinct structures"
+  "after batches: finalize_campaign_v1.py for B1..B3",
+  "node pool_v1.js",
+  "python exact_decide_v1.py --pool 12",
+  "report text"
  ],
  "open_questions": [],
  "replay_commands": [
-  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json  # exit 0 PASS greater; --require-improvement exit 1"
+  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json  # exit 0 PASS greater; --require-improvement exit 1",
+  "node pt_runner_v4.js --negative-control   # U-1e-12 -> FROZEN, U+5e-7 -> NEAR_U, U+2e-6 not retained",
+  "sh campaigns/<ID>/run.sh   # deterministic sweep budgets; per-process specs campaigns/<ID>/spec_p*.json",
+  "node pt_runner_v4.js --spec campaigns/CAL3/spec_p2.json --out tests/v4equiv --maxSweepsThisRun 300  # reproduces CAL3 p2 trace (v3 == v4 at A=0)",
+  "python finalize_campaign_v1.py <ID>",
+  "node pool_v1.js",
+  "python exact_decide_v1.py --pool 12"
  ]
 }

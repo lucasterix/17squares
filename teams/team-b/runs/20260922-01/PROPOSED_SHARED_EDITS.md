@@ -163,3 +163,7 @@ records are identical field by field (same sha256, L, margins, comparisons) and
 the other top-level keys are equal; only the record ORDER differs. Proposed fix
 (master-owned file): use `path.relative_to(HERE).as_posix()` and sort by that
 POSIX string. Every earlier check in `run_checks.py` passes on this machine.
+
+P9 RESOLVED (queue revision 5, master `eb7d432`): a new master-owned portable 49-candidate wrapper; the frozen files are unchanged; no further team patch.
+
+P8 RESOLVED: H16-R3 accepted by master at queue revision 5 (`eb7d432`).

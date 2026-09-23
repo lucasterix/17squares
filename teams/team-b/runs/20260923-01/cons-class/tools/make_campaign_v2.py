@@ -41,6 +41,10 @@ def main():
         wall = max(wall, summ.get('wall_seconds', 0))
         for r in rs:
             retained += r.get('retained', [])
+        # caphom phase retentions are listed only in summary.json (retained_files), not in the start records
+        for f in summ.get('retained_files', []):
+            if not any(x.endswith(f) for x in retained):
+                retained.append(f)
         hist = {}
         for r in ok:
             ci = r.get('class_info_slp') or r.get('class_info')
@@ -108,8 +112,8 @@ def main():
         'minimum_pair_residual': (best[1].get('res_slp') or best[1].get('res_repaired'))['pair'] if best else None,
         'residual_convention': 'nonnegative means feasible; wall = min over 68 vertices of min(x, y, L-x, L-y); pair = min over 136 pairs of max over the 4 edge normals of max(minB-maxA, minA-maxB); values of the best record after SLP (or dilation repair)',
         'retention': spec.get('retention', {'rule': 'CONSTRUCTION_RULES_v2 s.1 (runner v2 retention path at every stage)', 'retained_files': retained,
-                                             'apparent_improvements': sum(1 for x in retained if x.startswith('FROZEN')),
-                                             'near_threshold': sum(1 for x in retained if x.startswith('NEAR_U'))}),
+                                             'apparent_improvements': sum(1 for x in retained if 'FROZEN' in x.split('/')[0]),
+                                             'near_threshold': sum(1 for x in retained if 'NEAR_U' in x.split('/')[0])}),
         'exact_check': spec.get('exact_check', {'status': 'not_run', 'input_commit': None, 'output_path': None}),
         'independent_audit': {'status': 'not_run', 'commit': None},
         'master_acceptance': 'not_requested',

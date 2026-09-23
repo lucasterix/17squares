@@ -289,9 +289,19 @@ class K:
         return f'K~{float(self):.17g}'
 
 
-def dec(q, digits=25):
-    """decimal string of a Fraction (display only)."""
+def dec(q, digits=25, mode='trunc'):
+    """decimal string of a Fraction with `digits` decimals: mode 'down' (floor, a valid lower bound),
+    'up' (ceiling, a valid upper bound) or 'trunc' (display only)."""
     q = Fr(q)
+    if mode in ('down', 'up'):
+        sc = 10 ** digits
+        v = q * sc
+        k = v.numerator // v.denominator
+        if mode == 'up' and k * v.denominator != v.numerator:
+            k += 1
+        s = '-' if k < 0 else ''
+        k = abs(k)
+        return f'{s}{k // sc}.{str(k % sc).zfill(digits)}'
     s = '-' if q < 0 else ''
     q = abs(q)
     ip = q.numerator // q.denominator

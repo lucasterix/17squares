@@ -76,10 +76,18 @@ def main(argv):
         seg[2] = seg[2] + 0.3
         muts.append(('V2 segment endpoint moved outside its object', m))
     if 'H1' in base:
+        # rev-4 resume: raise w1 by 1/100 relative to the certificate's own w1 (a STRONGER claim;
+        # the earlier fixed value 1040/1000 would be weaker than a 1042/1000 certificate) and
+        # adjust h1 to a valid value for the raised width
+        from fractions import Fraction as Fr
+        w1n = Fr(base['w1'][0], base['w1'][1]) + Fr(1, 100)
+        h = Fr(base['H1'][0], base['H1'][1])
+        while (1 - h * h + 2 * h) / (1 + h * h) < w1n:
+            h += Fr(1, 10 ** 6)
         m = copy.deepcopy(base)
-        m['w1'] = [1040, 1000]
-        m['H1'] = [21000, 1000000]     # a valid h1 for w1 = 1.04 (width(0.021) > 1.04)
-        muts.append(('header w1 -> 1040/1000 (h1 adjusted)', m))
+        m['w1'] = [w1n.numerator, w1n.denominator]
+        m['H1'] = [h.numerator, h.denominator]
+        muts.append(('header w1 -> w1 + 1/100 (h1 adjusted)', m))
     i = first(base, 'E')
     if i is not None:
         m = copy.deepcopy(base)

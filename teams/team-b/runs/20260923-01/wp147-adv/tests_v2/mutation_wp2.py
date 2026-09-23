@@ -41,10 +41,8 @@ MUTANTS = {
                                  ("            elif tid in accepted:\n", "            elif False:\n")],
                                 ['var_duplicate_valid_record'], None),
     'MI_no_tree_identity': ([("    if leaves < 1 or nodes != 2 * leaves - 1:", "    if False:")], ['var_nodes_2'], None),
-    'MJ_fail_status_accepted': ([("    if rec['status'] != 'DONE':
-        raise CacheRecordError('status is not DONE')",
-                                  "    if False:
-        raise CacheRecordError('status is not DONE')")],
+    'MJ_fail_status_accepted': ([("    if rec['status'] != 'DONE':\n        raise CacheRecordError('status is not DONE')",
+                                  "    if False:\n        raise CacheRecordError('status is not DONE')")],
                                 ['var_status_FAIL'], None),
     'MK_no_type_check_on_id': ([("    if type(tid) is not int or tid not in task_vol:", "    if tid not in task_vol:")],
                                ['var_id_float', 'var_id_bool_false'], None),

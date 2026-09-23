@@ -66,24 +66,95 @@ def check_motion(rows, Z, d):
     return out
 
 
-def null_vectors(sq, rows, P):
-    """exact null vectors of G_P used to drop equations: returns list of (dropped column, vector dict)."""
+def k_rref(M):
+    """exact reduced row echelon form over K (entries K / Fraction / int); returns (rows, pivot columns)."""
+    from kexact import K
+    M = [[K.lift(x) for x in row] for row in M]
+    piv = []
+    r = 0
+    ncol = len(M[0]) if M else 0
+    for ci in range(ncol):
+        p = None
+        for i in range(r, len(M)):
+            if sgn(M[i][ci]) != 0:
+                p = i
+                break
+        if p is None:
+            continue
+        M[r], M[p] = M[p], M[r]
+        inv = M[r][ci].inv()
+        M[r] = [x * inv for x in M[r]]
+        for i in range(len(M)):
+            if i != r and sgn(M[i][ci]) != 0:
+                f = M[i][ci]
+                M[i] = [x - f * y for x, y in zip(M[i], M[r])]
+        piv.append(ci)
+        r += 1
+    return M[:r], piv
+
+
+def _num_null_basis(Gf, P, cols, tol=1e-9):
+    A = [[Gf[j][c] for c in cols] for j in P]
+    piv, r = [], 0
+    for ci in range(len(cols)):
+        p = max(range(r, len(A)), key=lambda i: abs(A[i][ci]), default=None)
+        if p is None or abs(A[p][ci]) < tol:
+            continue
+        A[r], A[p] = A[p], A[r]
+        pv = A[r][ci]
+        A[r] = [x / pv for x in A[r]]
+        for i in range(len(A)):
+            if i != r and A[i][ci] != 0.0:
+                f = A[i][ci]
+                A[i] = [x - f * y for x, y in zip(A[i], A[r])]
+        piv.append(ci)
+        r += 1
+    out = []
+    for fc in range(len(cols)):
+        if fc in piv:
+            continue
+        v = [0.0] * len(cols)
+        v[fc] = 1.0
+        for i, ci in enumerate(piv):
+            v[ci] = -A[i][fc]
+        out.append({cols[k]: x for k, x in enumerate(v) if abs(x) > tol})
+    return out
+
+
+def null_vectors(sq, rows, P, Gf):
+    """exact null vectors of G_P (motion columns 0..50, d_L = 0) used to drop equations.
+    (1) zero columns of G_P (exact);  (2) for every vector of a NUMERICAL null-space basis, the exact null
+    space of G_P restricted to the coordinates of the squares in its support (exact RREF over K; every
+    vector is re-checked exactly: all rows of P vanish on it).  The collected exact vectors are row-reduced
+    exactly; their pivot columns are the dropped equations (nonsingular restriction => the dropped
+    equations are exact consequences of the kept ones).  Returns list of (dropped column, vector dict)."""
+    from kexact import K
     used = set()
     for j in P:
         for c, v in rows[j][1].items():
             if sgn(v) != 0:
                 used.add(c)
-    out = []
-    for c in range(NV):
-        if c not in used:
-            out.append((c, {c: Fr(1)}))
-    for k in (13, 4):
-        c, s = sq[k][2], sq[k][3]
-        dvec = {3 * k: c, 3 * k + 1: s}
-        if 3 * k in used or 3 * k + 1 in used:
-            if all(sgn(row_dot(rows[j][1], dvec)) == 0 for j in P):
-                assert sgn(c) != 0
-                out.append((3 * k, dvec))
+    out = [(c, {c: Fr(1)}) for c in range(IL) if c not in used]
+    cols = [c for c in range(IL) if c in used]
+    cand = []
+    for v in _num_null_basis(Gf, P, cols):
+        S = sorted({c // 3 for c in v})
+        sc = [3 * i + a for i in S for a in range(3) if 3 * i + a in used]
+        eqs = [[rows[j][1].get(c, 0) for c in sc] for j in P if any(c in rows[j][1] and sgn(rows[j][1][c]) != 0 for c in sc)]
+        R, piv = k_rref(eqs) if eqs else ([], [])
+        free = [k for k in range(len(sc)) if k not in piv]
+        for fk in free:
+            vec = {sc[fk]: K.c(1)}
+            for i, pk in enumerate(piv):
+                vec[sc[pk]] = -R[i][fk]
+            cand.append(vec)
+    if cand:
+        R, piv = k_rref([[vec.get(c, 0) for c in cols] for vec in cand])
+        for i, pk in enumerate(piv):
+            vec = {cols[k]: R[i][k] for k in range(len(cols)) if sgn(R[i][k]) != 0}
+            for j in P:
+                assert sgn(row_dot(rows[j][1], vec)) == 0, 'null vector check failed'
+            out.append((cols[pk], vec))
     return out
 
 
@@ -175,7 +246,7 @@ def rigorous_solve(Aenc, benc, xf, Rf):
 def certify_stress(sq, rows, P, lam_guess, Gf, lam_fixed=None):
     """rigorous exact stress positive on P (see module doc).  lam_guess: dict j -> float (> 0 on P).
     Returns dict with basis, fixed values, lower bounds."""
-    nulls = null_vectors(sq, rows, P)
+    nulls = null_vectors(sq, rows, P, Gf)
     dropped = [c for c, _ in nulls]
     assert len(set(dropped)) == len(dropped) and IL not in dropped
     keep = [c for c in range(NV) if c not in dropped]
@@ -224,27 +295,7 @@ def exact_motion(sq, rows, P, Z, dfloat, tol=1e-9):
         r = rows[j][1]
         if any(c in r and sgn(r[c]) != 0 for c in cols):
             eqs.append([K.lift(r.get(c, 0)) for c in cols])
-    # exact RREF over K
-    M = [list(e) for e in eqs]
-    pivcols = []
-    rr = 0
-    for ci in range(len(cols)):
-        piv = None
-        for i in range(rr, len(M)):
-            if sgn(M[i][ci]) != 0:
-                piv = i
-                break
-        if piv is None:
-            continue
-        M[rr], M[piv] = M[piv], M[rr]
-        inv = M[rr][ci].inv()
-        M[rr] = [x * inv for x in M[rr]]
-        for i in range(len(M)):
-            if i != rr and sgn(M[i][ci]) != 0:
-                f = M[i][ci]
-                M[i] = [x - f * y for x, y in zip(M[i], M[rr])]
-        pivcols.append(ci)
-        rr += 1
+    M, pivcols = k_rref(eqs) if eqs else ([], [])
     free = [ci for ci in range(len(cols)) if ci not in pivcols]
     val = {}
     for ci in free:

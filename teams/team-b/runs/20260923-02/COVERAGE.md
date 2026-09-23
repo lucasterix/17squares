@@ -1,4 +1,4 @@
-# Team B coverage ledger — run 20260923-02 (queue revision 4)
+# Team B coverage ledger — run 20260923-02 (queue revisions 4-5)
 
 Supersedes `../20260923-01/CONDITIONAL_COVERAGE.md` for the status of CM9 and
 F15, which the master ACCEPTED at revision 4 (no longer conditional). Sorted
@@ -13,12 +13,13 @@ tilts only (separately chosen witnesses need not be different squares).
 | CM9 | every packing with all tilts <= 9 deg (width <= 2289/2000), no count restriction | tau1 > 9 deg |
 | F15 (route I-X) | every packing with >= 15 tilts <= 1/64 rad | tau3 > 1/64 rad |
 | FC1, FF1 | (older, inside CM9) | — |
+| H16-R3 / Corollary M (Team B; accepted at queue revision 5) | every packing with at most one square of width > 5479/5000 | tau2 > 5.79 deg |
+| C14 pair-rank corollary (master, sent to Team A) | inside C14 (tau3 > 1/64 >= tau4): every pair of the three exceptional squares has width > 5479/5000 | — |
 
 ## Team B candidates (not master-accepted)
 
 | Result | Status | Excluded at L <= V | Necessary condition |
 |---|---|---|---|
-| H16-R3 / Corollary M | audited SOUND by Team B (`15ace68`) and Team A (`ef27daf`); master review pending | every packing with at most one square of width > 5479/5000 | tau2 > 5.7912 deg |
 | FRAME / HALFVOID | both teams SOUND | frame-square conditions (some square meeting the width-49/80 frame has tilt < 37.8 deg) | — |
 | VOIDBUDGET, VOID2 | SOUND / SOUND-WITH-REPAIR | k all-tilted walls and m clean features above thresholds | — |
 | DTLCOMMON | both teams SOUND | near-common tilt <= 7.85 deg (inside CM9) | — |

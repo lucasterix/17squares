@@ -2,7 +2,7 @@
   "worker": "wp147-adv",
   "task": "B-20260923-005 rev 1: bounded WP-2 repair (resume/cache acceptance semantics of wp_adv_check.py)",
   "note": "checkpoint.json is PINNED (byte-identical, belongs to B-20260923-003); this file is the WP-2 checkpoint",
-  "status": "in_progress",
+  "status": "complete",
   "baseline_head": "106a8fa",
   "pinned_v1_sha256": "0759458b734b37614c759b45a91be683b3d9ce6c3c425d324e182c6ee5c5f3d2",
   "done": [
@@ -13,19 +13,27 @@
     "tests_v2/ast_identity_v2.py: KERNEL IDENTICAL (only main changed), exit 0",
     "task 4: positive control v2 (sha 7d59987e...) fresh on 147/32, --procs 4: VERIFIED exit 0, 864/864 tasks, 738338 nodes, closed 369148, empty 453, max depth 34, min excess 996, 120.2 s; counts identical to master_independent_replay.json; runs_v2/positive_147_32_v2.{json,log}  (DO NOT RESTART)",
     "tests_v2/test_wp2_resume.py FAST 43/43 and SLOW 2/2 pass (pre-final run); var_id_bool_false added (44 fast)",
-    "tests_v2/mutation_wp2.py, test_fresh_controls_v2.py written"
+    "tests_v2/mutation_wp2.py, test_fresh_controls_v2.py written",
+    "final test_wp2_resume.py: 46/46 pass (44 fast + 2 slow genuine-cache tests), 79 s -> tests_v2/results/test_wp2_resume.{json,stdout.txt}",
+    "test_fresh_controls_v2.py: 27/27 as expected (N1-N4 exact witnesses, D1-D3e, C1-C4, v1 mutants M1-M6 on v2), 194 s -> tests_v2/results/test_fresh_controls_v2.{json,stdout.txt}",
+    "mutation_wp2.py: 11/11 mutants killed as designed; MB and MD make the forged case VERIFIED exit 0 again and are detected; unmutated 44/44 -> tests_v2/results/mutation_wp2.{json,stdout.txt} (first attempt aborted on a non-unique MJ pattern; pattern fixed; full rerun)",
+    "AST identity script detects scratch kernel mutants (box_test, r_floor, builtin shadow): exit 1 each",
+    "check_master_controls.py rerun evidence saved: runs_v2/master_controls_rerun.{json,stdout.txt}",
+    "MANIFEST_WP2_v2.json written (44 pinned = git HEAD blobs verified, 20 new, 7 external); check_manifest_wp2_v2.py --check: OK",
+    "REPORT_WP2_v2.md write blocked by harness -> full report text in final reply"
   ],
-  "in_progress": [
-    "final runs: test_wp2_resume (full) -> mutation_wp2 -> test_fresh_controls_v2, sequential, results in tests_v2/results/"
-  ],
+  "in_progress": [],
   "next_steps": [
-    "MANIFEST_WP2_v2.json + check_manifest_wp2_v2.py --check",
-    "report text in final reply"
+    "spawner: save final-reply report as REPORT_WP2_v2.md if desired; non-author audit of the WP-2 repair; master review"
   ],
   "open_questions": [],
   "replay_commands": [
+    "python -B teams/team-b/runs/20260923-01/wp147-adv/check_manifest_wp2_v2.py --check",
     "python -B teams/team-b/runs/20260923-01/wp147-adv/tests_v2/repro_wp2_v1.py",
     "python -B teams/team-b/runs/20260923-01/wp147-adv/tests_v2/ast_identity_v2.py",
-    "python -B teams/team-b/runs/20260923-01/wp147-adv/wp_adv_check_v2.py research/master/wp-review-20260923/inputs/WP_L1176_256.txt --procs 4 --json <out>   # ~120 s, VERIFIED exit 0"
+    "python -B teams/team-b/runs/20260923-01/wp147-adv/tests_v2/test_wp2_resume.py",
+    "python -B teams/team-b/runs/20260923-01/wp147-adv/tests_v2/test_fresh_controls_v2.py",
+    "python -B teams/team-b/runs/20260923-01/wp147-adv/tests_v2/mutation_wp2.py",
+    "python -B teams/team-b/runs/20260923-01/wp147-adv/wp_adv_check_v2.py research/master/wp-review-20260923/inputs/WP_L1176_256.txt --procs 4 --json <out>"
   ]
 }
