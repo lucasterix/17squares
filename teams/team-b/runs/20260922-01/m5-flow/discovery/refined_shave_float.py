@@ -115,16 +115,33 @@ def patterns(m):
         return True
     pin_opts = {P: [I for I in C.INTS if C.PIN_R[P] <= set(I) and pin_ok(k, I)] for k, P in enumerate(['P1', 'P2', 'P3'])}
     pats = []
+    nH = [sum(1 for P in C.PIN_H if L in C.PIN_H[P]) for L in range(8)]
+    capmemo = {}
+    def caps_of(nR):
+        key = tuple(nR)
+        if key not in capmemo:
+            capmemo[key] = [C.line_cap(Hf, Rf, nH[L], nR[L]) for L in range(8)]
+        return capmemo[key]
+    def rec(start, ex, nR, J1, J2, J3):
+        caps = caps_of(nR)
+        if C.max_A(caps) < nAtot:        # adding extras only lowers capacities
+            return
+        if len(ex) == m - 3:
+            pats.append({'P1': J1, 'P2': J2, 'P3': J3, 'extras': tuple(ex), 'caps': caps})
+            return
+        for k in range(start, len(C.INTS)):
+            J = C.INTS[k]
+            n2 = list(nR)
+            for L in J:
+                n2[L] += 1
+            rec(k, ex + [J], n2, J1, J2, J3)
     for J1, J2, J3 in product(pin_opts['P1'], pin_opts['P2'], pin_opts['P3']):
-        for ex in combinations_with_replacement(C.INTS, m - 3):
-            caps = []
-            for L in range(8):
-                nH = sum(1 for P in C.PIN_H if L in C.PIN_H[P])
-                nR = sum(1 for P, J in (('P1', J1), ('P2', J2), ('P3', J3)) if L in J and L not in C.PIN_H[P])
-                nR += sum(1 for J in ex if L in J)
-                caps.append(C.line_cap(Hf, Rf, nH, nR))
-            if C.max_A(caps) >= nAtot:
-                pats.append({'P1': J1, 'P2': J2, 'P3': J3, 'extras': ex, 'caps': caps})
+        nR = [0] * 8
+        for P, J in (('P1', J1), ('P2', J2), ('P3', J3)):
+            for L in J:
+                if L not in C.PIN_H[P]:
+                    nR[L] += 1
+        rec(0, [], nR, J1, J2, J3)
     return pats
 
 

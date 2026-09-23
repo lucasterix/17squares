@@ -209,7 +209,7 @@ class AnchorModel(dopt.Model):
         return F, g
 
 
-def descend(tilts, X, L, Lmin, dL=0.002, iters=800, seed=0, restarts=4, jit=0.004, dLmin=6e-5, log=print):
+def descend(tilts, X, L, Lmin, dL=0.002, iters=800, seed=0, restarts=4, jit=0.004, dLmin=6e-5, log=print, on_success=None):
     random.seed(seed)
     best = (L, [p[:] for p in X])
     cur = L
@@ -230,6 +230,8 @@ def descend(tilts, X, L, Lmin, dL=0.002, iters=800, seed=0, restarts=4, jit=0.00
         if F <= 1e-18:
             cur = Lt
             best = (Lt, Y)
+            if on_success:
+                on_success(best)
         else:
             dL /= 2
     return best
@@ -263,10 +265,24 @@ if __name__ == '__main__':
     M = AnchorModel(tilts, L0)
     X, F = dopt.lbfgs(M, X, iters=2000)
     print('start', L0, 'F', F, M.pen(X, report=True)[2], flush=True)
-    if F > 1e-18:
+    if F > 1e-18 and mode != 'raise':
         sys.exit()
-    best = descend(tilts, X, L0, 4.64, seed=seed, log=lambda s: print(s, flush=True))
+    while F > 1e-18:           # mode 'raise': increase L until the anchored penalty vanishes
+        L1 = L0 + 2.5e-4
+        M = AnchorModel(tilts, L1)
+        X, F = dopt.lbfgs(M, dopt.scale_to(X, L0, L1), iters=1500)
+        L0 = L1
+        print('raise', L0, 'F', F, M.pen(X, report=True)[2], flush=True)
+        if L0 > 4.70:
+            sys.exit()
     out = os.path.join(G.HERE, 'runs', 'anchor_%s_%d.json' % (mode, seed))
+
+    def save(b):
+        with open(out, 'w', encoding='utf-8', newline='
+') as f:
+            json.dump({'L': b[0], 'X': b[1], 'keys': ['O', 'Z', 'D'], 'tilts': 'tight_tilts.py', 'anchoring': True}, f)
+    dL0 = float(os.environ.get('DANCHOR_DL', '0.002'))
+    best = descend(tilts, X, L0, 4.64, dL=dL0, seed=seed, log=lambda s: print(s, flush=True), on_success=save)
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'L': best[0], 'X': best[1], 'keys': ['O', 'Z', 'D'], 'tilts': 'tight_tilts.py', 'anchoring': True}, f)
     print('BEST', best[0], 'saved', out, flush=True)

@@ -470,6 +470,59 @@ def e1_rational_checks(J):
             "W1_ok": w1, "W2_pairs": pairs, "W2_ok": w2, "W2_min_sep": fs(minsep)}
 
 
+# ---------------------------------------------------------------- W2 stress test (exact, sample)
+def w2_min_dx(u1, u2, dy):
+    """exact minimal X >= 0 such that unit squares with frames u1,u2 and centre offset (X, dy) have
+    disjoint interiors (SAT over the four edge normals; the Minkowski-difference criterion)."""
+    def h(n, u):
+        v = (-u[1], u[0])
+        return (abs(n[0] * u[0] + n[1] * u[1]) + abs(n[0] * v[0] + n[1] * v[1])) / 2
+    best = None
+    for u in (u1, u2):
+        for n in (u, (-u[1], u[0])):
+            H = h(n, u1) + h(n, u2)
+            # need |n_x X + n_y dy| >= H with X >= 0
+            cands = []
+            if n[0] == 0:
+                if abs(n[1] * dy) >= H:
+                    cands.append(Fr(0))
+            else:
+                for target in (H, -H):
+                    X = (target - n[1] * dy) / n[0]
+                    # the admissible set for this sign is a half-line; take its least nonnegative point
+                    if n[0] > 0:
+                        lo = X if target > 0 else None   # n_x X + n_y dy >= H  <=> X >= X
+                        if target > 0:
+                            cands.append(max(Fr(0), X))
+                        else:                              # n_x X + n_y dy <= -H <=> X <= X
+                            if X >= 0:
+                                cands.append(Fr(0))
+                    else:
+                        if target > 0:                     # X <= X
+                            if X >= 0:
+                                cands.append(Fr(0))
+                        else:                              # X >= X
+                            cands.append(max(Fr(0), X))
+            for c in cands:
+                best = c if best is None else min(best, c)
+    return best
+
+
+def w2_stress(sc):
+    qs = [Fr(0), Fr(1, 128), -Fr(1, 128), Fr(1, 256), -Fr(1, 300), Fr(1, 1000)]
+    frames = [((1 - q * q) / (1 + q * q), 2 * q / (1 + q * q)) for q in qs]
+    dys = [Fr(0), sc.d / 3, sc.d / 2, sc.d, -sc.d, -sc.d / 2]
+    worst = None
+    for u1 in frames:
+        for u2 in frames:
+            for dy in dys:
+                X = w2_min_dx(u1, u2, dy)
+                assert X is not None and X >= sc.sig, (u1, u2, dy, X)
+                worst = X if worst is None else min(worst, X)
+    return {"cases": len(frames) ** 2 * len(dys), "min_dx": fs(worst), "sigma0": fs(sc.sig),
+            "slack": fs(worst - sc.sig)}
+
+
 # ---------------------------------------------------------------- main
 def main():
     res = {}
@@ -530,6 +583,8 @@ def main():
     res["grid"] = propG_and_K_grid(OFF)
     res["grid_alt"] = propG_and_K_grid(ALT)
     res["team_a_grid_165"] = team_a_grid_count(OFF)
+    res["W2_stress"] = w2_stress(OFF)
+    print("W2 stress:", res["W2_stress"])
     # 8. E1
     res["E1"] = e1_control()
     import subprocess

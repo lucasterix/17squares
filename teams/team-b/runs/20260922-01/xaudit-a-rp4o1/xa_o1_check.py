@@ -13,7 +13,7 @@ KERNEL (proved enclosure directions)
      both angles lie in (0, pi/4)).  arctan(1/n) = sum_k (-1)^k n^-(2k+1)/(2k+1)
      is alternating with strictly decreasing terms -> 0, so consecutive partial
      sums bracket it.  Bounds rounded outward (floor/ceil) to 10^-100.
- K2  For rational 0 <= x <= 3/2, Taylor polynomials of sin (degree 2N+1) and
+ K2  For rational 0 <= x <= 8/5, Taylor polynomials of sin (degree 2N+1) and
      cos (degree 2N) with Lagrange remainder |x|^(n+1)/(n+1)! (all derivatives
      of sin/cos are bounded by 1), rounded outward to 10^-100.
  K3  For an unsigned tilt t in [0, pi/4], w(t)^2 = 1 + sin(2t).  We enclose
@@ -70,12 +70,12 @@ assert PI_HI - PI_LO < Fr(1, 10 ** 95)
 # ----------------------------------------------------------- K2: sin/cos --
 NT = 70
 def sin_bounds(x):
-    x = Fr(x); assert 0 <= x <= Fr(3, 2)
+    x = Fr(x); assert 0 <= x <= Fr(8, 5)
     T = sum((-1) ** k * x ** (2 * k + 1) / factorial(2 * k + 1) for k in range(NT + 1))
     r = x ** (2 * NT + 2) / factorial(2 * NT + 2)
     return fl(T - r), ce(T + r)
 def cos_bounds(x):
-    x = Fr(x); assert 0 <= x <= Fr(3, 2)
+    x = Fr(x); assert 0 <= x <= Fr(8, 5)
     T = sum((-1) ** k * x ** (2 * k) / factorial(2 * k) for k in range(NT + 1))
     r = x ** (2 * NT + 1) / factorial(2 * NT + 1)
     return fl(T - r), ce(T + r)

@@ -45,3 +45,21 @@ sign-aware two-line cell rules, >= 3 concurrent sign-aware directions, actual
 chord positions, pairwise SAT, or void/weight arguments. Proposed APPROACHES
 note for the "Actual chord windows" and "Adjacent chord sums" rows.
 
+## P5 — Team B cross-audits of Team A claims (for master's claim registry)
+
+- TEAM-A-R01-STRUCT (producer `70ac1e45`): Team B cross-audit SOUND except
+  Theorem X(5) SOUND-WITH-REPAIR (strict inclusion: X_4 contains
+  {a + ks : a generic, k != kappa(a)} because jump points are non-generic).
+  Every known relaxation witness violates Theorem X, incl. PAIR-WITNESS for
+  every admissible kappa, the master grid/M+ witness and NCORE_r1. Evidence
+  `teams/team-b/runs/20260922-01/xaudit-a-struct/AUDIT.md`, replay
+  `xaudit_struct.py` (ALL ASSERTIONS PASSED). Documentation gaps in Team A's
+  REPORT.md/claim.json (producer_commit null).
+- TEAM-A-R01-RP4O1 and TEAM-A-R01-RP4REPLAY (producer `dc6dba0d`): Team B
+  cross-audit SOUND. O1 depends only on lem:chain, lem:chord and thm:main's
+  hypothesis list (not on the truth of thm:main/thm:four). All twelve C rows
+  certified with an independent kernel; numeric corollary C12 is exact (no
+  rounding). Suggest promoting O1 as a named theorem next to thm:four with the
+  hypothesis 2c + 3S < V. Evidence
+  `teams/team-b/runs/20260922-01/xaudit-a-rp4o1/AUDIT.md`.
+

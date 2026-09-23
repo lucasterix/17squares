@@ -9,7 +9,7 @@ C = |cos|, S = |sin|, Cm = max(C,S), Sm = min(C,S):
   Z_i = Q_i cap (c_i + [-rho, rho]^2),  rho = (C+S)/2 - |C-S| C S          axis offset rules
   D_i = Q_i cap {|(x-c_x)+(y-c_y)| <= rd, |(x-c_x)-(y-c_y)| <= rd},
         rd = Cm - Sm (Cm^2 - Sm^2)                                     diagonal offset rules
-(OFFSET.tex, Theorems 3 and 4: int Z_i and int D_i are exactly the sets of points certified
+(OFFSET.tex, Theorems 3 and 5: int Z_i and int D_i are exactly the sets of points certified
 for Q_i by valid two-line rules in the axis resp. diagonal frame.)
 """
 import json
@@ -204,6 +204,8 @@ def check_R2(L, sq):
             act = [i for i in range(len(SQ)) if sup[i][0] <= a and b <= sup[i][1]]
             if not (b0 <= a and b <= b1):
                 assert not act
+                continue
+            if not act:          # no square meets the open strip: sum chi - S = -S <= 0 there
                 continue
             for t in (a, b):
                 tot = F(0)

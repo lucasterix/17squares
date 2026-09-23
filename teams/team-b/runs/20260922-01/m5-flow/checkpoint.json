@@ -1,5 +1,5 @@
 {
- "status": "RESUMED 2026-09-23 after usage-limit interruption; M5/M6/M7 certificates being replayed (mirror tree in %TEMP%/m5r, no overwrite); m=8 float discovery finished: 1584/1616 refined-system patterns refuted, 32 undecided at 2M nodes; point search found no feasible point (closest penalty 1.4e-5); shaving B&B running",
+ "status": "RESUMED; M5/M6/M7 replays match; NEW: exact shaving certifier certify_shave.py (same box tests as certify_refined.py) refutes F1 m=7 (449 cases, 26 s), m=8 (2492 cases), m=9 (11961 cases): conditional M9 = all tilts <= 8.28 deg => >= 10 tilts > 1/64 rad. Refined system (no dense probes) is FEASIBLE at m=10 in floats; dense fixed gap probes (certify_dense.py) kill it; exact dense m=10 running; float dense m=11 running.",
  "done": [
   {
    "result": "M5 (conditional on RP4 framework D1-D3): all tilts <= beta and <= 5 tilts > delta impossible at L <= 11689/2500, rows F1-F13 (e.g. F1: delta=1/64 rad, beta=8.28 deg). Human proof: two-grid path b-matching forces extras to both walls; tail squeeze contradicts the chain.",
@@ -52,12 +52,32 @@
     "discovery/m8_point_search.py",
     "discovery/m8_point_c*.log"
    ]
+  },
+  {
+   "result": "EXACT (conditional D1-D3): certify_shave.py F1 m=7 (1 run), m=8 (3 chunks), m=9 (6 chunks): all cases refuted. Rows F1 only. => all tilts <= 8.28 deg forces >= 10 tilts > 1/64 rad.",
+   "files": [
+    "certify_shave.py",
+    "shave_F1_m7.json",
+    "shave_F1_m8_c*of3.json",
+    "shave_F1_m9_c*of6.json",
+    "shave_F1_m*.out"
+   ]
+  },
+  {
+   "result": "DISCOVERY: refined system without dense probes has a feasible box at m=10 (F1): P1..P3 at 1.4422/2.3370/3.2318, four extras J={q0,r3} at x~0.546-0.561, three extras J={q3,r0} at x~4.109, a=(0,0,3,0,3,0,1) (and mirror). Violates a fixed probe in gap (q0,r3) by ~0.146 -> dense probes.",
+   "files": [
+    "discovery/refined_shave_float.py",
+    "discovery/shave_m10_all_c*.log",
+    "discovery/refined_dense_float.py",
+    "discovery/dense_m10_c*.log"
+   ]
   }
  ],
  "in_progress": [
-  "Replay of certify_m5.py, certify_m6.py F1..F13, certify_refined.py F1 7 c 12 (c=0..11), test_lb_soundness.py in mirror tree %TEMP%/m5r (outputs compared with stored certificates)",
-  "discovery/refined_shave_float.py 8 logonly (B&B with 3B shaving on the 32 undecided m=8 patterns) -> discovery/shave_m8_log_c*.log",
-  "Final docs: M5_THEOREM.tex m=8 section, claim.json candidate, REPORT text in final reply"
+  "exact certify_dense.py F1 10 (6 chunks)",
+  "float dense m=11 (3 chunks), then m=12, 13",
+  "replay of certify_refined m=7 chunks (long)",
+  "docs"
  ],
  "next_steps": [
   "If shaving B&B refutes all 32 (and then all 1616) m=8 cases in floats: write exact certify_refined_shave.py (Fractions, same box tests + shaving) and run F1 m=8 in chunks.",
@@ -73,6 +93,7 @@
   "cd teams/team-b/runs/20260922-01/m5-flow && python certify_m5.py   # ~5 min; 'M5 EXACT_PASS: 13 rows certified; E1 outside all domains; m=6 abstraction has 552 surviving patterns (not excluded).'",
   "python certify_m6.py F1   # ~15 min per row; 'M6 EXACT_PASS: F1' (rows F1..F13 each separately)",
   "for c in 0..11: python certify_refined.py F1 7 c 12   # each <= ~19 min; 'all refuted: True'",
-  "python test_lb_soundness.py   # 'LB SOUNDNESS OK: 70976 checks'"
+  "python test_lb_soundness.py   # 'LB SOUNDNESS OK: 70976 checks'",
+  "python certify_shave.py F1 7 ; python certify_shave.py F1 8 c 3 (c=0..2) ; python certify_shave.py F1 9 c 6 (c=0..5)   # each prints all refuted: True"
  ]
 }

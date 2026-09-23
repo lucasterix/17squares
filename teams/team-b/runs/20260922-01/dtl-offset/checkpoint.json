@@ -1,7 +1,7 @@
 {
  "worker": "dtl-offset",
  "round": "20260922-01",
- "status": "in-progress (resumed 2026-09-23): replay re-run OK; exact R_off witness below U (L=186837/40000); rules_check.py written and passing; lower-L and E1-tight-tilt searches running",
+ "status": "in-progress (resumed): exact R_off witnesses below U: L=186837/40000 (theta*), and L=93417/20000=4.67085 at Pythagorean tilts within 1.92e-10 rad of E1; anchored (R4') search running",
  "done": [
   {
    "result": "Exact R_off witness (R1 containment, R2 continuum line budgets in 4 directions, R3 octagons, R5 offset pieces O/Z/D pairwise interior-disjoint) at L = 186837/40000 = 4.670925 < U, E1 signed tilt class (0 x10, 2atan(37/79) x6, 2atan(43/130) x1, E1 index order and signs); not a packing (squares (3,6),(5,16),(7,8) overlap)",
@@ -42,12 +42,28 @@
    "files": [
     "roff_exact.py"
    ]
+  },
+  {
+   "result": "Exact R_off witness at L = 93417/20000 = 4.67085 < U with Pythagorean tilts (half-angle tangents 38167/81487 x6, 31041/93794 x1) within 1.916e-10 rad of E1's signed tilts (bound in file); overlaps (3,6),(5,16),(7,8); R2 slack 1.0e-4",
+   "files": [
+    "witness_roff_tight_L467085.json",
+    "make_witness2.py",
+    "discovery/tight_tilts.py",
+    "discovery/dtight.py"
+   ],
+   "status": "exact-checked by producer (candidate)"
+  },
+  {
+   "result": "float: starts from the R_perp optimum (dmulti fromperp, 9 runs) never reached R_off feasibility at 4.66-4.68; big-jitter starts (6) best 4.673; free-L (dfree) not better. Best float R_off L at E1 tilts ~4.67085",
+   "files": [
+    "discovery/runs_perp.log",
+    "discovery/runs_big.log"
+   ]
   }
  ],
  "in_progress": [
-  "float search from R_perp start (dmulti fromperp) and big-jitter (dmulti big) running in background",
-  "witness with Pythagorean tilts within ~1e-9 deg of E1's exact tilts",
-  "OFFSET.tex fixes (k(t) bound, rules_check replay)"
+  "anchored R_off+R4' float search (discovery/danchor.py; 5 runs)",
+  "OFFSET.tex update (tight witness, anchoring, task-3 scope)"
  ],
  "next_steps": [
   "E1-tight tilt witness (tilts from E1 60-digit data via limit_denominator)",
@@ -62,6 +78,7 @@
  "replay_commands": [
   "cd teams/team-b/runs/20260922-01/dtl-offset",
   "python check_roff.py witness_roff_L4671.json            # expect: R1..R5 True, overlaps [(3,6),(5,16),(7,8)], VERDICT: R_off WITNESS VALID (not a packing)",
+  "python check_roff.py witness_roff_tight_L467085.json   # expect: R1..R5 True, overlaps [(3,6),(5,16),(7,8)], VERDICT: R_off WITNESS VALID (not a packing)",
   "python check_roff.py ../lp-branch/e1_rational_at_V.json --expect-packing   # expect CONTROL VERDICT: PACKING SATISFIES R_off (as it must)",
   "python check_roff.py ../struct-extremal/e1v_certificate.json --expect-packing",
   "python check_roff.py ../dtl-coupled/witness_E1class_L465.json   # expect R5 False, VERDICT: NOT AN R_off CONFIGURATION",

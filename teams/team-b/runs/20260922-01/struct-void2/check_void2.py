@@ -2,17 +2,20 @@
 
 Replay (from the repository root):
     python teams/team-b/runs/20260922-01/struct-void2/check_void2.py
-Expected last line: VERDICT: PASS   (runtime about 1-3 minutes)
+Expected last line: VERDICT: PASS   (runtime about 20 s)
 
 All decisions use fractions.Fraction (exact).  Floats appear only in printed summaries.
-C1  exact algebra of Lemma 3 (window), kappa, and the sharpness configurations of Remark 1
-C2  seeded randomized exact TESTS of Lemma 2 / Theorem 4 (inner corner)   -- tests, not proofs
-C3  seeded randomized exact TESTS of Lemma 5 (sealed pocket) for contact pockets -- tests, not proofs
+Numbering as in VOID2.tex: L1 inner corner, L2 window, T3 inner-corner void, L4 sealed pocket (SP),
+C5 interface pocket (TW), C6 vertex-edge contact (CT), T7 void budget II (charging), C8 excluded domain.
+C1  exact algebra of Lemma 2 (window), kappa, and the sharpness configurations of Remark 1
+C2  seeded exact SWEEP tests of Lemma 1 / Theorem 3 (inner corner): all translates along n -- tests, not proofs
+C3  seeded randomized exact TESTS of Lemma 4 (sealed pocket) for contact pockets -- tests, not proofs
 C4  Theorem 7 (charging) on E1V: every piece certified <= its exact actual void
 C5  the same on E1R (lp-branch/e1_rational_at_V.json)
-C6  sharpness and algebra of Corollary 6 (interface of two squares at relative angle delta)
-C7  thresholds of Corollary 8 and the negative control (E1V, E1R)
+C6  algebra and sharpness of Corollaries 5 (TW) and 6 (CT), explicit bound of CT on a grid
+C7  thresholds of Corollary 8 and the negative control (E1V, E1R), incl. qualifying contacts
 """
+import math
 import os
 import random
 import sys
@@ -168,7 +171,7 @@ def C2(n_iter=4000, seed=20260922):
     """For random windows, slits, rectangles, orientations phi in the window and offsets m', compute EXACTLY
     the set of all m for which the square {m <= n.u <= m+1, m' <= nperp.u <= m'+1} is interior-disjoint
     from R1 and R2 and meets the open box (alpha,q)x(beta,p), and assert that its infimum is >= sin cos."""
-    print('C2  exact sweep tests of Lemma 2 (all translates along n; tests, not proofs)')
+    print('C2  exact sweep tests of Lemma 1 (all translates along n; tests, not proofs)')
     rng = random.Random(seed)
     stats = dict(cases=0, feasible=0, tight=0, equal=0, viol=0, window_pts=0)
     for it in range(n_iter):
@@ -212,14 +215,14 @@ def C2(n_iter=4000, seed=20260922):
             stats['window_pts'] += 1
             if not (z[0] * c + z[1] * s < s * c):
                 stats['viol'] += 1
-    check(stats['viol'] == 0, 'Lemma 2 violated in an exact sweep test')
+    check(stats['viol'] == 0, 'Lemma 1 violated in an exact sweep test')
     check(stats['feasible'] >= 1000 and stats['equal'] + stats['tight'] >= 100, 'too few meaningful IC tests')
     print('    ', stats)
 
 
 # ============================================================================ C3
 def C3(n_iter=2500, seed=917):
-    print('C3  randomized exact tests of Lemma 5 on contact pockets (tests, not proofs)')
+    print('C3  randomized exact tests of Lemma 4 on contact pockets (tests, not proofs)')
     rng = random.Random(seed)
     stats = dict(configs=0, intruders=0, entering=0, near_equal=0, viol=0)
     for it in range(n_iter):
@@ -269,7 +272,7 @@ def C3(n_iter=2500, seed=917):
                     stats['near_equal'] += 1
             if A > bound:
                 stats['viol'] += 1
-    check(stats['viol'] == 0, 'Lemma 5 cap inequality violated')
+    check(stats['viol'] == 0, 'Lemma 4 cap inequality violated')
     check(stats['entering'] >= 100 and stats['near_equal'] >= 10, 'too few meaningful SP tests')
     print('    ', stats)
 
@@ -332,7 +335,6 @@ def account(sq, label):
         Pk, _ = minus_union_area(Pp, earlier)
         cov = piece_cover(Pp, earlier, sq)
         cert = Pk - min(W['cov'], Pk)
-        import math
         dl = math.degrees(math.acos(float(W['cosd'])))
         rows.append(('pocket', f"{W['name']} delta={dl:.2f} |Pi|={fl(W['area'])} c={fl(W['cov'])}",
                      cert, Pk - cov, Pk))
@@ -363,7 +365,7 @@ def account(sq, label):
 
 # ============================================================================ C6
 def C6():
-    print('C6  Corollary 6: algebra and sharpness')
+    print('C6  Corollaries 5 (TW) and 6 (CT): algebra and sharpness')
     cd, sd = F(4, 5), F(3, 5)
     a = F(1, 2)
     b = a * (sd + cd)
@@ -395,6 +397,45 @@ def C6():
         Fs = a * bs * (sd + cd) / 2 - (a * a + bs * bs) / 4
         check(Fs == a * a * 2 * sd * cd / 4 and Fv == Fs - (b - bs) ** 2 / 4, 'max over b')
         check(a * b * (cd + sd) / 2 - (a * a + b * b) / 4 == a * b * (sd + cd) / 2 - (a * a + b * b) / 4, 'symm')
+    # Corollary CT (vertex-edge contact): sharp midpoint configuration X, Y, Z+, Z-
+    cd, sd = F(4, 5), F(3, 5)
+    a = F(1, 2)
+    X = rect(F(-1, 2), F(1, 2), F(-1), F(0))
+    f, fp = (cd, sd), (-sd, cd)
+    Y = [(F(0), F(0)), f, (f[0] + fp[0], f[1] + fp[1]), fp]
+    kp = (a * cd * f[0], a * cd * f[1])                  # Z+ : k+ + [0,1] f + [0,1] (-fp)
+    Zp = [kp, (kp[0] + f[0], kp[1] + f[1]), (kp[0] + f[0] - fp[0], kp[1] + f[1] - fp[1]), (kp[0] - fp[0], kp[1] - fp[1])]
+    km = (a * sd * fp[0], a * sd * fp[1])                # Z- : k- + [0,1] fp + [0,1] (-f)
+    Zm = [km, (km[0] + fp[0], km[1] + fp[1]), (km[0] + fp[0] - f[0], km[1] + fp[1] - f[1]), (km[0] - f[0], km[1] - f[1])]
+    sqs = [X, Y, Zp, Zm]
+    check(all(interiors_disjoint(sqs[i], sqs[j]) for i in range(4) for j in range(i + 1, 4)), 'CT sharp config admissible')
+    bp, bm = a * (sd + cd), a * (cd + sd)
+    Pp = [(F(0), F(0)), (a, F(0)), (bp * f[0], bp * f[1])]
+    Pm = [(F(0), F(0)), (bm * fp[0], bm * fp[1]), (-a, F(0))]
+    vo = area(Pp) + area(Pm) - sum(inter_area(Z, Pp) + inter_area(Z, Pm) for Z in sqs)
+    check(vo == F(1, 8) * 2 * sd * cd == F(3, 25), 'CT: void of the two pockets = sin(2 delta)/8 = 3/25')
+    print('    Cor. CT midpoint contact, tan delta = 3/4: void(Pi+ u Pi-) =', vo, '= sin(2 delta)/8 (attained)')
+    # explicit bound of Cor. CT: hypotheses of Cor. TW and the value, on a grid of rational delta, a+, g
+    nt = 0
+    for rr in range(1, 100, 3):
+        cd, sd = pyth(F(rr, 100))
+        for ap in [F(k, 20) for k in range(0, 21)]:
+            for g in (F(0), F(1, 1000), F(1, 100)):
+                tot = F(0)
+                for (a0, s_, c_) in ((ap, sd, cd), (1 - ap, cd, sd)):
+                    ab = min(a0, F(7, 10))
+                    if ab == 0:
+                        continue
+                    bb = ab * (s_ + c_)
+                    M2 = ab * ab + bb * bb - 2 * ab * bb * c_ + 2 * g * bb * s_ + g * g
+                    Par = (ab * bb * s_ + ab * g + bb * g * c_) / 2
+                    check(bb < 1 and M2 < 1 and Par + (M2 + g * g) / 4 < 1, 'CT: hypotheses of Cor. TW')
+                    tot += Par - (M2 + g * g) / 4
+                    nt += 1
+                check(tot >= F(49, 400) * 2 * sd * cd - g, 'CT: explicit bound 49/400 sin 2delta - g')
+                if F(3, 10) <= ap <= F(7, 10):
+                    check(tot >= F(1, 8) * 2 * sd * cd - g, 'CT: bound sin(2delta)/8 - g in the middle range')
+    print(f'    Cor. CT explicit bound verified exactly on {nt} pocket instances (grid of delta, a+, g)')
 
 
 # ============================================================================ C7
@@ -403,6 +444,43 @@ def psi(L, h):
 
 
 TABLE_C = [0, 1, 2, 4, 6, 8, 10]
+
+
+def contacts(sq):
+    """qualifying vertex-edge contacts of Corollary CT: vertex v of Y at distance 0 <= g <= 1/1000 beyond
+    edge e of X, foot in e, both edges of Y at v leaving the line of e away from X, sin(2 delta) >= 24/25.
+    Returns (iY, kY, iX, eX, g, value) with value = sin(2delta)/4 (abar+^2 + abar-^2) - g."""
+    out = []
+    for Y in sq:
+        PY = verts(Y)
+        for X in sq:
+            if X is Y:
+                continue
+            PX = verts(X)
+            for e in range(4):
+                A, B = PX[e], PX[(e + 1) % 4]
+                d = (B[0] - A[0], B[1] - A[1])
+                nout = (d[1], -d[0])
+                for k in range(4):
+                    v = PY[k]
+                    w = (v[0] - A[0], v[1] - A[1])
+                    g = w[0] * nout[0] + w[1] * nout[1]
+                    t = w[0] * d[0] + w[1] * d[1]
+                    if not (0 <= g <= F(1, 1000) and 0 <= t <= 1):
+                        continue
+                    fs = [(PY[(k + 1) % 4][0] - v[0], PY[(k + 1) % 4][1] - v[1]),
+                          (PY[(k - 1) % 4][0] - v[0], PY[(k - 1) % 4][1] - v[1])]
+                    if not all(f[0] * nout[0] + f[1] * nout[1] > 0 for f in fs):
+                        continue
+                    fplus = max(fs, key=lambda f: f[0] * d[0] + f[1] * d[1])
+                    cdel = fplus[0] * d[0] + fplus[1] * d[1]
+                    sdel = fplus[0] * nout[0] + fplus[1] * nout[1]
+                    s2 = 2 * sdel * cdel
+                    if s2 < F(24, 25):
+                        continue
+                    ap, am = min(1 - t, F(7, 10)), min(t, F(7, 10))
+                    out.append((Y['i'], k, X['i'], e, g, s2 / 4 * (ap * ap + am * am) - g))
+    return out
 
 
 def C7(kappa, res_v, res_r):
@@ -451,14 +529,22 @@ def C7(kappa, res_v, res_r):
             bx = rect(min(p[0] for p in pts), max(p[0] for p in pts), min(p[1] for p in pts), max(p[1] for p in pts))
             meet = [q for q in sq if inter_area(verts(q), bx) > 0]
             ok = ok and all(tan_tilt(q) >= t0t for q in meet)
+            K0 = [(F(0), F(0)), (F(3, 5), F(0)), (F(12, 35), F(12, 35)), (F(0), F(3, 5))]
+            Kp = halfplane_clip(halfplane_clip(K0, F(-1), F(0), -e), F(0), F(-1), -e)
+            ok = ok and in_container([cs['glob'](z) for z in Kp], L) and area(Kp) == kappa
             if ok:
                 cc += 1
             print(f'    {label} corner {i1}/{i2}: clean (Cor. 8 definition) = {ok}; squares meeting the box:'
                   f' {[q["i"] for q in meet]}; slits {fl(cs["alpha_s"], 7)}, {fl(cs["beta_s"], 7)}')
         pockets = sum((tw_pocket(sq, *a)['area'] - tw_pocket(sq, *a)['cov']) for a in POCKETS)
-        lhs = kk * ps + m1 * v0 + m2 * ve + cc * kappa + pockets
-        print(f'    {label}: k={kk}, m1={m1}, m2={m2}, c={cc}, pockets {fl(pockets)}: '
-              f'LHS {fl(lhs)} < V^2-17 = {fl(B)}')
+        cons = contacts(sq)
+        cval = sum(c[-1] for c in cons)
+        check(all(c[-1] >= F(583, 5000) for c in cons), 'each qualifying contact worth >= pi_c')
+        lhs = kk * ps + m1 * v0 + m2 * ve + cc * kappa + cval + pockets
+        print(f'    {label}: qualifying contacts (Cor. CT, gap <= 1/1000, sin 2delta >= 24/25): {len(cons)}: '
+              f'{[(c[0], c[1], c[2], c[3]) for c in cons]}, total value {fl(cval)}')
+        print(f'    {label}: k={kk}, m1={m1}, m2={m2}, c={cc}, contacts {fl(cval)}, pockets {fl(pockets)}: '
+              f'sum of ALL feature values (overlaps included) {fl(lhs)} < V^2-17 = {fl(B)}')
         check(kk == 0 and lhs < B, f'{label} negative control')
     return table
 

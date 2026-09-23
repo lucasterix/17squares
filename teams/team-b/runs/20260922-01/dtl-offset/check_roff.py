@@ -1,12 +1,12 @@
 """Exact checker for the relaxation R_off (worker dtl-offset).  Stdlib only; never use python -O.
 
 Usage:
-    python check_roff.py CONFIG.json [--keys OZD] [--signs] [--expect-packing]
+    python check_roff.py CONFIG.json [--keys OZD] [--signs] [--expect-packing] [--anchor]
 
 CONFIG.json: {"L": "p/q", "squares": [{"x","y","cos","sin"} ...]} (rationals as strings),
 or the E1V format {"V", "squares_E1V": [{"cx","cy","half_angle_tangent"}]}.
 
-Checks (OFFSET.tex, Definition 7 and Section 6):
+Checks (OFFSET.tex, Definition of R_off and Section 'Exact obstruction below U'):
   (R1) every square inside [0,L]^2;
   (R2) for every real line with normal (1,0),(0,1),(1,1),(1,-1): sum of interior chords <= section
        (continuum, via exact one-sided limits at all vertex projections);
@@ -14,6 +14,8 @@ Checks (OFFSET.tex, Definition 7 and Section 6):
   (R5) all pieces {O,Z,D} of different squares pairwise interior-disjoint (weak separating axis
        among the edge normals, exact);
   overlaps: the list of pairs of squares with a common interior point (exact rational point).
+  --anchor: additionally (R4') anchoring on every line of the four directions (OFFSET.tex, Section on
+  anchoring): reports the minimal greedy placement slack (>= 0 iff R4' holds) and where.
 A configuration is an R_off WITNESS below U if R1, R2, R3, R5 hold, L < 4.6755 < U, and at least one
 pair of squares overlaps (so it is not a packing).
 """
@@ -75,6 +77,13 @@ def main():
                     break
             allbad = allbad and found is not None
         print('sign variants: %d, every variant has two overlapping squares: %s' % (2 ** len(tilted), allbad))
+    if '--anchor' in sys.argv:
+        ok4, w4, wh4 = X.check_R4(L, sq, keys)
+        if w4 is None:
+            print("R4' anchoring:", ok4, wh4)
+        else:
+            print("R4' anchoring (pieces %s):" % ''.join(keys), ok4, ' min slack =', w4, '~', float(w4),
+                  ' at n =', wh4[0], ' t =', wh4[1], '~', float(wh4[1]))
     relax = ok1 and ok2 and ok3 and ok5
     if '--expect-packing' in sys.argv:
         verdict = relax and not ov

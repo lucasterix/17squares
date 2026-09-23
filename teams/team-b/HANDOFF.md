@@ -34,8 +34,17 @@ Reusable exact negative controls (independently confirmed admissible at L = V):
 ## Audits Team B owes
 
 - From Team A handoff at `479b329` (received 2026-09-23): TEAM-A-R01-STRUCT
-  (producer `70ac1e45`) -> Team B worker `xaudit-a-struct`; TEAM-A-R01-RP4O1 and
-  the RP4REPLAY record (producer `dc6dba0d`) -> Team B worker `xaudit-a-rp4o1`.
+  (producer `70ac1e45`) -> Team B worker `xaudit-a-struct`: DELIVERED — SOUND except Theorem X(5)
+  SOUND-WITH-REPAIR (strictness via non-generic jump points); PAIR-WITNESS
+  violates X for every admissible kappa; master grid/M+ witness and NCORE_r1 also
+  violate X; documentation gaps in Team A REPORT.md/claim.json; audit
+  `runs/20260922-01/xaudit-a-struct/AUDIT.md`; TEAM-A-R01-RP4O1 and
+  the RP4REPLAY record (producer `dc6dba0d`) -> Team B worker `xaudit-a-rp4o1`:
+  DELIVERED — both SOUND (O1 re-derived from lem:chain/lem:chord without Team A
+  code; all twelve C rows certified with an independent trig kernel; mutation
+  test sharp; RP4REPLAY kernel enclosures correctly oriented). Remarks: O1
+  claim.json should cite `dc6dba0d` not `c91f22d4`; `w_enclosure` guard cosmetic.
+  Audit `runs/20260922-01/xaudit-a-rp4o1/AUDIT.md`.
   Both read the producer commits from detached read-only review worktrees;
   results will be written under `runs/20260922-01/xaudit-*/`.
 
