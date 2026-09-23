@@ -129,9 +129,12 @@ def pocket(fr, side, a, b):
     assert 0 < a <= amax and 0 < b <= 1
     p1 = (q0[0] + side * a * d[0], q0[1] + side * a * d[1])
     p2 = (v[0] + b * f[0], v[1] + b * f[1])
-    # counter-clockwise order q0, p1, p2, v for side +1 (reversed for side -1); check convex order
-    quad = [q0, p1, p2, v] if side == 1 else [v, p2, p1, q0]
-    conv = all(cross(quad[k], quad[(k + 1) % 4], quad[(k + 2) % 4]) >= 0 for k in range(4))
+    # the boundary of Pi must be q0 -> p1 -> p2 -> v -> q0 (edges on X, opening M, edge of Y, opening g):
+    # check that this cyclic order is convex (all turns of one sign), then orient counter-clockwise
+    quad = [q0, p1, p2, v]
+    turns = [cross(quad[k], quad[(k + 1) % 4], quad[(k + 2) % 4]) for k in range(4)]
+    conv = all(x >= 0 for x in turns) or all(x <= 0 for x in turns)
+    quad = ccw(quad)
     ar = area(quad)
     m2 = (p1[0] - p2[0]) ** 2 + (p1[1] - p2[1]) ** 2
     g2 = fr['g'] ** 2

@@ -300,7 +300,7 @@ the chain cannot absorb both pushes. The squeeze uses both grids, both walls and
 extras simultaneously; no single-grid count sees it.
 \end{remark}
 
-\section{Exact instances}
+\section{Exact instances}\label{sec:instances}
 
 \texttt{certify\_m5.py} recomputes every constant with its own kernel ($\pi$ from Gauss'
 formula $\pi/4=12\arctan\frac1{18}+8\arctan\frac1{57}-5\arctan\frac1{239}$, certified by
@@ -560,32 +560,87 @@ otherwise identical to \texttt{certify\_dense.py}. (Example: four extras in
 $[0.52,0.567]$ have, at a probe $s\approx0.984$ of the gap $(q_0,r_3)$, full chords $\ge1$; the
 decoupled bound only gives $\approx0.72$ each.)
 
-%M11PLACEHOLDER
+\begin{theorem}[M11, M12; conditional on D1--D3]\label{thm:m12}
+For row F1: no packing of seventeen unit squares with $L\le V$ has all tilts $\le8.28^\circ$ and at
+most \emph{twelve} tilts $>1/64$ rad. Equivalently: if all tilts are at most $8.28^\circ$, at least
+thirteen exceed $1/64$ rad.
+\end{theorem}
+\begin{proof}
+$m\le10$ is Theorem~\ref{thm:m10}. For $m=11$ (resp.\ $12$) \texttt{certify\_dense2.py F1 11}
+(12 chunks) refutes all $67597$ patterns, $156669$ cases, and \texttt{certify\_dense2.py F1 12}
+(28 chunks) all $159465$ patterns, $384724$ cases; tests: those of M7, Lemma~\ref{lem:shave},
+Lemma~\ref{lem:dense} with the wall-aware bound.
+\end{proof}
 
-\section{Coverage relative to RP4, MP6 and MP7 (all conditional)}
-RP4 removes $m\le4$ in its rows. MP6 (master, commit \texttt{4973931}, audit pending,
-independent of RP4) states that all tilts $\le8.17^\circ$ force at least six tilts
-$>4.8^\circ$; MP7 that all tilts $\le7.82^\circ$ force at least seven tilts $>5.25^\circ$.
-Both are silent above $8.17^\circ$ and neither excludes six (MP6) or seven (MP7) tilted
-squares. The present results add (conditionally on RP4's framework):
+\section{All rows: seven to nine tilted squares}\label{sec:rows}
+\texttt{certify\_shave.py ROW m} is row-generic (all constants are recomputed from the row's
+$(\delta,\beta,H,S)$ by \texttt{certify\_m5.certify}). For every row F1--F13 and $m=7,8,9$ it
+refutes every case (row F13 has slightly fewer patterns because its pin filter is sharper:
+$378$, $1484$, and see the certificate files for $m=9$).
+
+\begin{theorem}[M9 for all rows; conditional on D1--D3]\label{thm:rows}
+For each row F$k$ of the table in Section~ef{sec:instances}: no packing with $L\le V$ has all tilts $\le\beta_k$
+and at most nine tilts $>\delta_k$; i.e.\ all tilts $\le\beta_k$ force at least ten tilts
+$>\delta_k$. For F1 the number is thirteen (Theorem~\ref{thm:m12}).
+\end{theorem}
+
+\paragraph{Floating-point evidence beyond (discovery only, no claim).} The same dense system
+(\texttt{discovery/refined\_dense2\_float.py}) refutes all $877390$ cases of $m=13$ (row F1,
+$373542$ patterns, at most $21$ nodes per case). For $m=14,\dots,17$ pattern enumeration grows
+roughly $\times2.3$ per step ($\approx10^7$ patterns at $m=17$); a direct point search in the dense
+system (\texttt{discovery/point\_dense2\_float.py}, hill climbing on the minimum slack) found no
+feasible point for $m=10,13,15,17$ (best minimum slack $-0.068,-0.073,-0.059,-0.047$). A search
+over partial patterns with feasibility pruning (\texttt{discovery/tree\_dense2\_float.py}) was not
+faster than the leaf enumeration and was abandoned. So we have \emph{no} blocking witness for the
+dense system and \emph{no} certificate beyond $m=12$; the obstacle there is enumeration cost, not
+a known feasible configuration.
+
+\section{Coverage relative to FC1, RP4, MP6 and MP7 (all conditional)}\label{sec:coverage}
+Write $n_\theta$ for the number of squares with unsigned tilt $>\theta$ and $t_{\max}$ for the
+largest tilt. The excluded sets (at $L\le V$) are:
 \begin{itemize}
-\item M5: exactly five T squares with maximal tilt in $(8.17^\circ,8.28^\circ]$ ($\delta=1/64$
-rad), $(8.17,8.27]$ ($2^\circ$), $(8.17,8.24]$ ($3^\circ$), $(8.17,8.23]$ ($3.5^\circ$),
-$(8.17,8.20]$ ($4^\circ$); elsewhere M5 is a second route to part of MP6;
-\item M6: exactly six T squares, all tilts $\le\beta_k$, for every row (e.g.\ $\le8.28^\circ$
-with $\delta=1/64$ rad; $\le8.20^\circ$ with $\delta=4^\circ$; $\le8.01^\circ$ with
-$\delta=4.5^\circ$), except where MP7 already applies ($\beta\le7.82^\circ$, $\delta\le5.25^\circ$,
-i.e.\ row F13);
-\item M7: exactly seven T squares (threshold $1/64$ rad) with all tilts $\le8.28^\circ$.
+\item FC1 (inherited, audited): $t_{\max}\le7.4516^\circ$. So everything below is new only for
+$t_{\max}\in(7.45^\circ,\beta_k]$.
+\item RP4 (master, audit pending, conditional): $t_{\max}\le\beta_k$ and $n_{\delta_k}\le4$
+(rows F1--F13).
+\item MP6 (master commit \texttt{4973931}, audit pending, independent of RP4):
+$t_{\max}\le8.17^\circ$ and $n_{4.8^\circ}\le5$ (also with $1/64$ rad in place of $4.8^\circ$).
+MP7: $t_{\max}\le7.82^\circ$ and $n_{5.25^\circ}\le6$.
+\item This work (conditional on D1--D3): $\mathcal M=\bigcup_k\{t_{\max}\le\beta_k,\ n_{\delta_k}\le N_k\}$
+with $N_1=12$ and $N_k=9$ for $k=2,\dots,13$ (Theorems~\ref{thm:m5}, \ref{thm:m67}, \ref{thm:m9},
+\ref{thm:m10}, \ref{thm:m12}, \ref{thm:rows}).
 \end{itemize}
-Corollary: \emph{if all tilts are at most $8.28^\circ$, at least eight exceed $1/64$ rad}
-(conditional).
+\paragraph{Exact difference.} $\mathcal M\setminus(\mathrm{FC1}\cup\mathrm{RP4}\cup\mathrm{MP6}\cup\mathrm{MP7})$
+is the set of configurations such that for some row $k$: $t_{\max}\in(7.4516^\circ,\beta_k]$,
+$5\le n_{\delta_k}\le N_k$, and
+\[
+ \bigl(t_{\max}>8.17^\circ\ \text{or}\ n_{4.8^\circ}\ge6\bigr)\ \text{and}\
+ \bigl(t_{\max}>7.82^\circ\ \text{or}\ n_{5.25^\circ}\ge7\bigr),
+\]
+and which violate $n_{\delta_j}\le4$ for every row $j$ with $\beta_j\ge t_{\max}$. Examples:
+(i) $t_{\max}\in(8.17^\circ,8.28^\circ]$ with $5\le n_{1/64\,\mathrm{rad}}\le12$ (all of it is new;
+none of RP4 beyond four, MP6, MP7 applies above $8.17^\circ$);
+(ii) $t_{\max}\le8.16^\circ$ with $6\le n_{4.8^\circ}$ and $n_{4.1^\circ}\le9$ (row F7), e.g.\ eight
+tilts in $(5.25^\circ,8.16^\circ]$ and nine below $4.1^\circ$;
+(iii) $t_{\max}\in(7.45^\circ,7.76^\circ]$ with $7\le n_{5.25^\circ}$ and $n_{4.7^\circ}\le9$ (row F13).
+Conversely MP6/MP7 exclude configurations that $\mathcal M$ does not, e.g.\ $t_{\max}\le8.17^\circ$
+with five tilts $>4.8^\circ$ and more than twelve tilts in $(1/64\,\mathrm{rad},4.8^\circ]$ (for rows
+with $\delta_k<4.8^\circ$ and $n_{\delta_k}>N_k$).
 
-\paragraph{Remaining gap.} Eight or more tilted squares with all tilts $\le8.28^\circ$; M7 for
-rows with larger $\delta$ (not run); every configuration with a tilt above $8.28^\circ$; the
-large/mixed-angle regime of E1; $G$ is unchanged. The weakest points for an adversary: the
-framework D3 (RP4), Step~2 of Theorem~\ref{thm:m5}, Lemma~\ref{lem:wall} and
-Lemma~\ref{lem:radii}(iii), and the implementation of the box lower bounds in
-\texttt{certify\_m6.py} (functions \texttt{lb\_piece}, \texttt{lb\_chord}) and of the gap probe in
-\texttt{certify\_refined.py}.
+\paragraph{E1 negative control.} E1 has seven tilts $>\delta_k$ and seven $>\beta_k$ in every
+row (maximum tilt $\approx39.8^\circ$), so it violates $t_{\max}\le\beta_k$ and lies outside
+$\mathcal M$ (checked in \texttt{certify\_m5.py}; the exact rational packing
+\texttt{lp-branch/e1\_rational\_at\_V.json} has the same tilts). Team B's DTLC/DTLOFF obstructions
+concern domains containing E1-class tilts; every domain here has $t_{\max}\le8.28^\circ$.
+
+\paragraph{Remaining gap.} Row F1: thirteen or more tilts $>1/64$ rad with $t_{\max}\in(7.45^\circ,8.28^\circ]$
+(floating-point evidence only up to $m=13$); rows F2--F13: ten or more tilts $>\delta_k$; every
+configuration with $t_{\max}>8.28^\circ$ (in particular the large/mixed-angle regime of E1); $G$ is
+unchanged ($4.5625$). Everything is conditional on D1--D3 (RP4's framework). The weakest points
+for an adversary, in order: (1) the framework D3 (phase window, covering by both grids, pinned
+chords, reflection with the same phase); (2) Step~2 of Theorem~\ref{thm:m5} and
+Lemma~\ref{lem:wall}; (3) Lemma~\ref{lem:radii}(iii) and its implementation
+\texttt{lb\_piece}/\texttt{lb\_chord} in \texttt{certify\_m6.py}, which the wall-aware dense probes
+now also use at probe points; (4) the pair reduction (Lemma~\ref{lem:gap}) that feeds the gap and
+dense probes; (5) the monotone pruning of the pattern generator in \texttt{certify\_shave.py}.
 \end{document}

@@ -33,6 +33,8 @@ const HMIN = parseFloat(args.hmin || '0.004');
 const BPERT = parseFloat(args.bpert || '1e-6');
 const PEVERY = parseInt(args.pevery || '1');
 const MAXROWS = parseInt(args.maxrows || '1500');
+const COLD = (args.cold || '0') === '1';
+const NOCOLS = (args.nocols || '0') === '1';
 const TIMELIMIT = parseFloat(args.minutes || '30') * 60000;
 const T_START = Date.now();
 const log = (...s) => console.log(new Date().toISOString().slice(11, 19), ...s);
@@ -265,7 +267,7 @@ function main() {
     if (empty >= 0) { const pl = placements[empty]; addRow(Math.round(pl.cx * NLAT), Math.round(pl.cy * NLAT)); log('empty column -> added centre row'); continue; }
     const cPert = placements.map((p, j) => 1 + 1e-7 * ((j * 0.6180339887498949) % 1));
     let opts = { bpert: BPERT, devex: true };
-    if (prevBasis) {
+    if (prevBasis && !COLD) {
       const hint = prevBasis.slice();
       for (let ri = prevBasis.length; ri < m; ri++) hint.push(-(ri + 1));
       const newCols = new Set(); for (let j = prevN; j < n; j++) newCols.add(j);
@@ -279,7 +281,7 @@ function main() {
     rows.forEach((r, i) => { r.u = res.y[i]; });
     const ro = rowOracle(res.x);
     prevBasis = pruneRows(prevBasis, res.x);
-    let msg = `r${round}: m=${m} n=${n} obj=${obj.toFixed(7)} it=${res.iters}${res.hintUsed ? ' warm' : ''} (${Date.now() - t0}ms) | maxcov=${ro.maxc.toFixed(7)} over=${ro.ncand} addq=${ro.chosen.length}`;
+    let msg = `r${round}: m=${m} n=${n} obj=${obj.toFixed(7)} it=${res.iters}${res.hintUsed ? ' warm' : ''}${res.dualFailed ? ' dualFailed' : ''} (${Date.now() - t0}ms) | maxcov=${ro.maxc.toFixed(7)} over=${ro.ncand} addq=${ro.chosen.length}`;
     const support = []; placements.forEach((p, j) => { if (res.x[j] > 1e-13) support.push([p.cx, p.cy, p.th, res.x[j]]); });
     let addp = 0;
     const feas = ro.chosen.length === 0;
@@ -289,12 +291,13 @@ function main() {
       msg += ' FEAS';
     }
     // column generation every PEVERY rounds, and always when row-feasible
-    if (feas || round % PEVERY === 0) {
+    if (!NOCOLS && (feas || round % PEVERY === 0)) {
       const po = placementOracle(1 - TOLP, hmin, MAXADDP);
       for (const r of po.chosen) if (addPlacement(r[1], r[2], r[3]) >= 0) addp++;
       msg += ` | viol=${po.nviol} minw=${po.minw && po.minw.toFixed(5)} addp=${addp}`;
     }
     for (const [v, X, Y] of ro.chosen) addRow(X, Y);
+    if (feas && NOCOLS) { log(msg); log('row-feasible (no column generation)'); break; }
     if (feas && addp === 0) {
       if (hmin > 0.0011) { hmin /= 2; msg += ` hmin->${hmin}`; }
       else { log(msg); log('converged'); break; }
