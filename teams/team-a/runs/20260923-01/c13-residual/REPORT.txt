@@ -1,0 +1,93 @@
+# c13-residual — Family A-13 continuation (R-C residual, t1 > 11.18 deg)
+(REPORT.md was refused by the harness; this file carries the report, as the worker rules allow.)
+
+- Claim IDs / family: TEAM-A-R03-C13R-RS, -AREA, -T12, -WIT (family A-13, regime R-C).
+- Producer / base: Team A worker c13-residual, run 20260923-01 wave 5; inputs at 7bac6d4; no producer
+  commit yet (the spawner pins one).
+- Status: candidates; exact replays included; independent audit pending.
+- Domain: seventeen closed unit squares, disjoint interiors, in [0,L]^2 with L <= V = 11689/2500,
+  boundary contact allowed; R-C = exactly four unsigned tilts > 1/64 rad (T squares, labelled by tilt
+  rank); thirteen A squares with open cores of side s = 3937/4000; chords and bands open; hole
+  patterns as in C13-TOK: C (K, Lambda constant), X (Lambda constant), Y (K constant), XY (both vary).
+- Statements and proofs: C13_RESIDUAL.md (summary table at its top).
+- Dependencies: core lemma (TKPG, inherited-audited) with C13-TOK (e),(g) re-derived (Lemma TOK-eg) —
+  this is all that RS, RS-CONST, RS-CERT, BARRIER, C2D and C2D-B12 use.  NO-ORTH, AH-CONST, T12 and
+  T12-C also use candidates (adversary SOUND, not master-accepted, hence CONDITIONAL in the strict sense):
+  TEAM-A-R03-C14P-BGA/-PAT (BGA, BGA-CURVE, HOME, LINE lemmas) and TEAM-A-R03-C13-AREA-RC
+  (t1 > 11.18; t1 <= 12 => t2 > 8.7, t3 > 6.2).  NOT used: RP3/RP4 (Team-A-audited SOUND, not
+  master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-STRUCT, TEAM-A-R01-RP4O1 (candidates), NURP.
+
+## Results
+
+1. Lemma RS (PROVED): on every axis-parallel line the T chords sum to at most V - N(c) (A chords >= 1;
+   open chords disjoint).  It is the length-sum form of the line packing LP.  RS-CONST (PROVED): if
+   Lambda is constant (types C, X) every token is row-constant, so on band C_l the cap is gamma + m_l
+   (m = row profile); columns likewise for constant K.
+2. RS-CERT (COMPUTED_RIGOROUS): on B12 = [11.18,12] x [8.7,12] x [6.2,12] x [0.89,12] the relaxation
+   RS(m) is empty for the 8 non-hard profile classes 0003, 0012, 0021, 0030, 0102, 0201, 1002, 1011
+   (and reversals): 46 boxes, 5 621 760 exact leaves, coverage checked exactly.  The four hard profiles
+   0111, 1110, 0120, 0210 are NOT excluded: exact witnesses with slack > 0.1013 at tilt 11.42 deg.
+3. NO-ORTH (pattern-free; from BGA + HOME): if no T square meets two orthogonally adjacent band boxes,
+   then t1 > 28 deg.  BARRIER (PROVED): a T square in two horizontally adjacent boxes of row l forces at
+   most two row-constant tokens in row l (transposed for columns).  So t1 <= 28 forces a row or column
+   with at most two constant tokens.
+4. AH-CONST (area-Hall for constant patterns; from BGA-CURVE, HOME, LINE): of the 77 D4-orbits of
+   three-hole sets, H (40) needs t1 > 28; c (6) and d (23) are excluded on the orthants of
+   ah_tables.json (all tilts <= 12.5; (t2,t3,t4) <= (12,12,7) => t1 > 13.5; (10,7,7) => t1 > 18);
+   a (L-tromino, 6) and b (straight tromino, 2): uniform orthants not excluded.
+5. T12: every R-C packing with t1 <= 12 has (i) a hard row profile if Lambda is constant, (ii) a hard
+   column profile if K is constant, (iii) if constant, the central L-tromino as hole set.
+6. C2D and C2D-B12 (COMPUTED_RIGOROUS, core lemma only): the two-dimensional relaxation R2D of the
+   central L-tromino (RS rows + RS columns + exact inner bodies vs occupied band boxes and pairwise) is
+   empty on [11.18,12]^4, [12,12.25]^4, [12.25,12.5]^4 (485 x 485 leaves each, 0 unrefuted) and on all
+   of B12 (11400 x 11400 leaves, 22 365 624 checks, 5952 tuples refined by 62 762 nodes, PASS).
+7. T12-C (from 5 and 6): NO R-C PACKING WITH t1 <= 12 DEG HAS A CONSTANT HOLE PATTERN.  Corollary DIAG:
+   no R-C packing with a constant hole pattern has all four tilts in [11.18,12]^4, [12,12.25]^4 or
+   [12.25,12.5]^4.
+8. Witnesses (exact): W-RS (RS nonempty for the four hard profiles); W-H (HOME class, holes
+   (0,0),(1,1),(2,2): four exact squares with tilts 40.21, 13.91, 3.67, 1.72, disjoint, inside
+   [0,V]^2, avoiding all occupied band boxes, tilt profile passing every certified R-C criterion checked;
+   level A only: it violates the labels by 0.0199 and RS by 0.0326).
+9. Pattern-free one-dimensional forms PW and MRS (PROVED) give no exclusion: exact branch-and-bound
+   leaves unrefuted cells on the tested residual boxes, and no finite-phase certificate can tell a
+   varying Lambda from a constant one.
+
+Every statement maps actual packings into relaxations; witnesses are relaxation points, not packings.
+
+## Reproduction (this directory, /opt/homebrew/bin/python3, standard library, Fractions, no -O)
+
+  python3 c13r_kernel.py            -> tan enclosures; 'M[12,12.25] 20983/625000 ML 101559/2500000'
+  python3 selftest_c13r.py          -> SELFTEST_C13R PASS (15 s)
+  python3 controls_c13r.py          -> CONTROLS_C13R PASS (E1 at U and at V: RS min slack 0.0748; PW need 6 <= 16-N)
+  python3 hall_const.py             -> HALL_CONST_ENUM PASS (77 orbits; orthants 12, 12.5, 28)
+  python3 ah_tables.py              -> AH_TABLES PASS (~10 min)
+  python3 replay_rs.py rs_T12.json  -> REPLAY_RS PASS (coverage); add --rerun 3 to re-certify 46 boxes (~3 CPU h)
+  python3 rslp_cert.py 0,0,0,3 559/50:12,87/10:12,31/5:12,89/100:12 48 13 400000 -> 'RSLP 0003 ... PASS leaves=2660'
+  python3 rslp_cert.py m 12:49/4,12:49/4,12:49/4,12:49/4 48 13 400000 (and 49/4:25/2) -> PASS for the 8 non-hard m
+  python3 c2d_prod.py '[[1,1],[1,2],[2,2]]' 559/50:12 4 11 -> 'C2D_PROD ... PASS ... 4504002 ... 0' (3-5 min); also 12:49/4, 49/4:25/2
+  python3 c2d_gen.py '[[1,1],[1,2],[2,2]]' 559/50:12,87/10:12,31/5:12,89/100:12 4 11 OUT.json -> 'C2D_GEN ... PASS' (~40 min)
+  python3 rs_witness.py             -> RS_WITNESS PASS
+  python3 w2d_check.py witness_H_levelA.json -> W2D ... PASS
+Float discovery only (HEURISTIC, never evidence): flt_*.py, rationalize_w2d.py; pwrs_cert.py and
+mrs_cert.py are exact but only produced unrefuted cells (no claim).
+
+## Adversarial checks
+
+- Negative controls: E1 at U and Team B's rational E1 at V satisfy Lemma RS and the general PW exactly
+  (PW need 6 = 16 - N: tight); E1 has 10 near-axis squares, so it is outside R-C, and no claimed
+  exclusion contains it.  PAIR-WITNESS, N1, the s' witness and NCORE_r1 are two/three-T regimes, not R-C.
+- Self-tests: envelope = direct minimum; chord bound <= exact chord (800 exact cases); RS refutation
+  does not refute the exact witnesses; 1920 exact checks of inner body inside square; AH feasible on a
+  consistent configuration.  Hard profiles fail the RS certificates exactly where witnesses exist.
+- Vulnerable steps: C13_RESIDUAL.md Section 8.
+
+## Coverage gained and exact remaining gap
+
+- R-C with t1 <= 12 (all of it lies in 11.18 < t1 <= 12): constant patterns excluded; X / Y patterns
+  reduced to hard profiles in the constant direction.
+- Pattern-free: t1 <= 28 forces an orthogonal pair in some S(T) and a row or column with at most two
+  constant tokens.  Constant patterns: HOME class needs t1 > 28; types c, d need the AH tables' complement.
+- Remaining: XY patterns at every t1; X / Y with hard profiles; t1 > 12 except the pattern-specific and
+  diagonal statements; the HOME class with t1 > 28 at the two-dimensional level (eps-tight, float residual
+  1.7e-5).  Reopening: a two-direction relaxation for moving patterns (row/column-mover barriers inside
+  R2D), or anchored line packing with actual cores (float residual 0.027 for the central L-tromino).

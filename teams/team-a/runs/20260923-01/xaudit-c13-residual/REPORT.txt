@@ -1,0 +1,183 @@
+# xaudit-c13-residual -- non-author adversary of worker c13-residual (Team A, run 20260923-01)
+(The harness refused REPORT.md; this file carries the report, as the worker rules allow. No TeX, no Lean.)
+
+- Claims audited: TEAM-A-R03-C13R-RS, -AREA, -T12, -WIT; statements C13R-RS, RS-CONST, RS-CERT, NO-ORTH,
+  BARRIER, AH-CONST, T12, C2D-B12, T12-C, PW-MRS; witnesses W-RS, W-H.
+- Producer: c13-residual, wave 5. Its files are untracked (no producer commit; worktree HEAD 350180e).
+  SHA-256 prefixes of the audited inputs: C13_RESIDUAL.md f07ff619c8839c13, REPORT.txt 21ec9fcbde7e4c6f,
+  claim_c13r_{area,rs,t12,wit}.json b28019a0/ce2cafc5/bad46700/b35787c6, c13r_kernel.py 64cef69d,
+  rslp_cert.py a5985609, rs_T12.json dff394b2, hall_const.py 2d175955, ah_tables.json d4996cdb,
+  c2d_gen.py 5c682b56, c2d_prod.py 862fa8e1, c2d_cert.py e677edea, rs_witnesses.json 99a8f546,
+  witness_H_levelA.json f19af1aa.
+- Result: 10 of 10 statements SOUND; both witnesses SOUND. Four carry the CONDITIONAL label, correctly:
+  NO-ORTH, AH-CONST, T12 and T12-C. There is no GAP and nothing is REFUTED. I raise two non-load-bearing
+  notes (N1, N2). Nothing here proves G or changes 73/16.
+- Disclosure: I read the producer's files and imported none of its code. All checkers here are my own
+  (xk.py, xa_*.py). The certified step functions of BGA-CURVE, LINE and HOME
+  (../c14-hole-placement/*.json) and the producer's JSON witnesses and tables are read as DATA. Their tan
+  enclosures are re-checked exactly. I ran no producer script.
+- Dependencies named: core lemma (TKPG, inherited-audited). Candidates TEAM-A-R03-C13-AREA-RC and
+  TEAM-A-R03-C14P-BGA/-PAT (BGA, BGA-CURVE, HOME, LINE) are adversary SOUND but not master-accepted.
+  C13-TOK (a), (e) and (g) are re-derived here. No statement uses RP3/RP4 (Team-A-audited SOUND, not
+  master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-STRUCT or TEAM-A-R01-RP4O1 (candidates).
+
+## Re-derivations (own)
+
+RS. Take a line y = c with 0 < c < V. The open chords of the 17 open squares are pairwise disjoint and lie
+in (0, L), a subset of (0, V). Each near-axis square whose side-s core has an open projection containing c
+has a chord >= 1 (Lemma 0.1 with H = 1: offsets |u| <= ell(t)/2 give chord >= 1, and s < ell(1/64 rad)).
+So the T chords sum to at most V - N(c). E1 control: Team B's exact E1 at V (49d4f23) satisfies RS on
+EVERY horizontal and vertical line. The check is exact on the continuum: piecewise-linear sums are
+compared with the piecewise-constant V - N(c) at both ends of every piece. Min slack 0.032580.
+
+TOK-eg / RS-CONST.
+- (e): (p, p+s) contains a + ks for every a in (d, s) iff ks <= p <= ks + d. Otherwise p lies in some C_k
+  with k <= 2, and the index switches from k+1 to k at a = p - ks, a point inside I.
+- (g): sum_i k_i(a) = sum_k k n_k(a) = 24 - sum K(a). This is constant when K is constant, and the
+  summands are nonincreasing, so every summand is constant. By (e) the core then has p in a gap.
+- Transpose for Lambda. A row-constant core (q in [ls, ls+d]) contains C_l and misses C_{l+-1}; both
+  inclusions were checked with the band endpoints.
+- Row l holds exactly 4 - m_l tokens. Hence N(c) = 4 - m_l on the whole OPEN band, and the cap is
+  gamma + m_l.
+- Sorted monotonicity (C13-TOK (a), used by MRS): the number of holes in rows >= j equals
+  4(4 - j) - #{i : l_i(b) >= j}, which is nondecreasing in b.
+
+BARRIER. Choose P and P' in int T, one in each box. The segment PP' lies in int T and in the strip
+R x C_l, so it misses every row-l-constant core, whose core contains (p, p+s) x C_l.
+- The x-intervals of those cores are pairwise disjoint and miss [P_x, P'_x], with P_x < (k+1)s and
+  P'_x > (k+1)s + d.
+- Left of P_x there is room for at most k of them.
+- To the right, the remaining length V - P'_x is < (3-k)s, so at most 2-k fit. Total <= 2.
+
+NO-ORTH. S(T) is a king clique, since boxes two apart are s + d > sqrt2 apart. With no orthogonal pair it
+is empty, a single box or a diagonal pair.
+- HOME's hypothesis contains the empty set. I checked this in both certificate kernels
+  (in_diag_pair / in_one_or_diag return True for the empty set), so each such T with tilt <= 28 has a box
+  of area >= 603/10000.
+- BGA with N = 13 gives sum area(T n G) <= 3h^2 = 0.181032 < 4 x 0.0603.
+
+AH-CONST. For a constant pattern all tokens are fixed. Each fixed core contains its own band box and meets
+no other, so S(T) is a subset of H.
+- Demands: HOME (one box of Q, b <= 28), LINE (orthogonal pair), BGA-CURVE (triple).
+- The areas f(i,B) = area(T_i n B) give row sums >= the demand and column sums <= h^2, so Hall's
+  inequality is NECESSARY. That is all an exclusion needs.
+- Orthants: the demands are minima over [0.89, b_i], hence monotone. The lower end is valid because
+  0.89 deg < 1/64 rad = 0.8952 deg.
+
+T12. C13-AREA-RC gives B12. I checked this from c13_map.json / mu_cert with my own code:
+Mbar(12) + 3 Mbar(8.7) = 3.017 > 3, and 2 Mbar(12) + 2 Mbar(6.2) = 3.008 > 3.
+- The 20 row profiles form 10 reversal classes, and the 2 hard classes are {0111, 1110} and {0120, 0210}.
+- Types are exhaustive: 0, 1 or 2 orthogonal pairs, and 3 is impossible because the grid graph is
+  bipartite.
+- A straight tromino has a 3 in its profile. An L-tromino has hard profiles in both directions only
+  inside {1,2}^2, and those four sets form one D4 orbit.
+- D4 maps bands to bands (x -> V - x sends C_k to C_{3-k}). It preserves unsigned tilts and swaps the
+  row and column caps, and R2D contains both signs, so one representative suffices.
+
+## Independent computations (own code; exact integers/Fractions; floats only as guesses or to SKIP tests)
+
+- RS-CERT (xa_rs.py, xa_rs_batch.py). Joint branch-and-bound over (tilt cell, height cell), NL = 64 (63
+  interior lines per band; the producer uses 47).
+  - Lower bounds are rounded down to 2^-32. The four vectors are packed into one integer with 37-bit
+    fields, so a single addition and mask test the whole node without carries.
+  - Heights are clipped to the container of each tilt sub-cell.
+  - Result: B12 PASS for all 8 classes. Boxes and nodes: 0003 1 / 5,319; 0012 12 / 1.74M; 0021 12 / 3.10M;
+    0030 1 / 236k; 0102 1 / 379k; 0201 1 / 616k; 1002 1 / 17.7k; 1011 13 / 4.04M. Exact tiling of B12 is
+    checked for each profile. 111 s.
+  - The 8 reversed profiles were certified directly: PASS.
+  - The uniform boxes [12, 12.25]^4 and [12.25, 12.5]^4 (Corollary DIAG): PASS for all 8 classes.
+  - Negative control: 0120 FAILS on B12 (an unrefuted cell), as it must.
+  - I also checked the producer's rs_T12.json tiling with my code: every profile tiles B12, and there are
+    5,621,760 leaves in total.
+- AH-CONST (xa_hall.py). Own orbit enumeration: 77 orbits of 560 sets, of types H 40, d 23, c 6, a 6, b 2.
+  - Every bin's tan enclosure was re-verified with an exact atan bracket.
+  - On EVERY one of the 560 hole sets: {all <= 12} and {all <= 12.5} are excluded exactly for c, d and H,
+    and {all <= 28} exactly for H.
+  - All 402 rows of ah_tables.json are re-certified on every hole set of the type. The quoted rows hold:
+    (12,12,7) -> 13.5, (10,7,7) -> 18, (7,7,1) -> 20.5, (4,1,1) -> 26.
+  - For types a and b, the uniform orthants 11.18, 11.5, 12, 12.5 and 13 are Hall-feasible.
+  - (12,9,9,9) is excluded for a and b; (12,12,12,6) is excluded for b only.
+- C2D / C2D-B12 (xa_c2d.py). A different design from the producer's:
+  - Tries of RS-feasible 4-tuples of grid cells (width 1/16) are built by a partial-sum depth-first search.
+  - A joint search over (y-cell, x-cell, sign) follows.
+  - Inner bodies use an integer rational rotation 2 atan(k/2^24), with half-lengths rounded down. Overlap
+    uses the exact integer separating-axis test; box tests use Fractions.
+  - Refinement bisects both positions and tilt.
+  - Results:
+    - B12: PASS. 11,333 Y-tuples, 10,966 X-tuples, 20,386,750 checks, 28,838 complete tuples all refuted
+      by 125,974 refinement nodes (tilt depth <= 3), 164 s.
+    - [11.18,12]^4, [12,12.25]^4 and [12.25,12.5]^4: PASS with 0 complete tuples, about 70 s each.
+  - Controls:
+    - The integer separating-axis test equals the polygon test on 3000 random pairs, and that test equals
+      exact clipping area (xa_selftest T4).
+    - 500 inner bodies lie inside actual squares.
+    - W-H is never refuted by the box or pair tests at 10 resolutions.
+    - Full-pipeline negative control: on the nonempty level-A relaxation around W-H, the certifier FAILS,
+      as it must (xa_c2d_negctl.py).
+- Witnesses (xa_witness.py).
+  - W-RS: polygon chords at every vertex height and at both closed-band ends. Min slacks 0111 0.102081,
+    1110 0.103828, 0120 0.101361, 0210 0.101566. These equal the producer's rationals.
+    Also 11.18 < 2 atan(1/10) < 12 (exact), so the witnesses lie in RS(m; B12).
+  - W-H: exact pairwise disjointness, containment in [0,V]^2, and avoidance of all 13 occupied boxes.
+    Violations as stated: labels -0.01988, RS rows -0.03265 (columns -0.01785).
+- Self-tests (xa_selftest.py):
+  - the trapezoid chord formula equals the polygon chord on 400 cases;
+  - the integer lower bound is <= the exact chord on 300 cases;
+  - INNER containment on 300 cases;
+  - W-RS cells are not refuted by the RS test.
+
+## Verdicts
+
+| statement | claimed | verdict | basis |
+|---|---|---|---|
+| C13R-RS | PROVED | SOUND | re-derived; exact E1-at-V control on all lines |
+| C13R-RS-CONST | PROVED | SOUND | TOK-eg (e), (g) re-derived; N(c) = 4 - m_l on the open band |
+| C13R-RS-CERT | COMPUTED_RIGOROUS | SOUND | own independent certificate (B12, 8 classes + 8 reversals) |
+| C13R-NO-ORTH | CONDITIONAL (BGA, HOME) | SOUND | re-derived; empty-set case checked in both HOME kernels |
+| C13R-BARRIER | PROVED | SOUND | re-derived |
+| C13R-AH-CONST | CONDITIONAL (BGA-CURVE, HOME, LINE) | SOUND | own Hall replay on all 560 sets and 402 rows |
+| C13R-T12 | CONDITIONAL (C13-AREA-RC, C14P lemmas) | SOUND | logic re-derived; B12 re-checked from mu_cert |
+| C13R-C2D-B12 | COMPUTED_RIGOROUS | SOUND | own independent certificate on B12 and D1-D3 |
+| C13R-T12-C | CONDITIONAL | SOUND | T12 + C2D-B12; DIAG from own RS D2/D3 + Hall + C2D |
+| C13R-PW-MRS | PROVED (necessary conditions; no exclusion) | SOUND | re-derived; MRS dependency on C13-TOK (a) discharged above |
+| W-RS | exact witness | SOUND | own exact check |
+| W-H | exact level-A relaxation witness | SOUND | own exact check; not a packing |
+
+Notes (not load-bearing; no repair needed for soundness):
+- N1. C13_RESIDUAL Section 6 / controls: "E1 ... RS min slack 0.0748" is a minimum over sampled lines
+  only (band grid and vertex lines). The exact minimum over all lines is 0.032580 at V. RS holds for E1
+  in either case. Suggested wording: "RS holds (exact continuum check, min slack 0.0326 at V)".
+- N2. claim_c13r_area.json writes "(NO-ORTH, PROVED)" and "(AH-CONST, PROVED + COMPUTED_RIGOROUS)" in
+  the statement text. Its dependency list and C13_RESIDUAL.md correctly say that these statements are
+  CONDITIONAL on TEAM-A-R03-C14P-BGA/-PAT. The statement text should carry that label.
+
+## Replay (this directory, /opt/homebrew/bin/python3 -B, standard library, no -O)
+  python3 xk.py                          -> XK OK
+  python3 xa_selftest.py                 -> XA_SELFTEST PASS (about 20 s)
+  python3 xa_witness.py                  -> XA_WITNESS PASS (W-RS, W-H, E1 at V)
+  python3 xa_rs_batch.py OUT.json 559/50:12,87/10:12,31/5:12,89/100:12 0003,0012,0021,0030,0102,0201,1002,1011 6
+                                         -> XA_RS_BATCH PASS (about 2 min; log xa_rs_B12.log)
+  same with 3000,2100,1200,0300,2010,1020,2001,1101 (xa_rs_B12_rev.log); roots 12:49/4 x4 and 49/4:25/2 x4 (xa_rs_D2/D3.log)
+  python3 xa_hall.py                     -> XA_HALL PASS (about 8 CPU min; xa_hall.log)
+  python3 -u xa_c2d.py '[[1,1],[1,2],[2,2]]' 559/50:12,87/10:12,31/5:12,89/100:12 4 12 OUT.json -> PASS (about 3 min)
+  python3 -u xa_c2d.py '[[1,1],[1,2],[2,2]]' 559/50:12 4 12  (and 12:49/4, 49/4:25/2) -> PASS (about 70 s each)
+  python3 xa_c2d_control.py              -> XA_C2D_CONTROL PASS
+  python3 xa_c2d_negctl.py               -> XA_C2D_NEGCTL PASS (the certifier FAILS on a nonempty relaxation)
+Checker SHA-256 prefixes: xk 1f335139, xa_rs 09928f1d, xa_rs_batch fed7bec4, xa_hall 763cecab, xa_c2d d5684e45,
+xa_c2d_control a42d5e9a, xa_c2d_negctl 56341133, xa_witness 7ccc96fd, xa_selftest 68e9d581.
+
+## Coverage and remaining gap
+The audit confirms the producer's conclusion:
+- Within R-C with t1 <= 12, constant hole patterns are impossible. This is conditional on C13-AREA-RC
+  and on the C14P lemmas BGA-CURVE, HOME and LINE.
+- X and Y patterns are reduced to hard profiles in their constant direction.
+- The three diagonal boxes carry no constant pattern.
+
+Still open, as the producer states:
+- XY patterns at every t1;
+- X/Y patterns with a hard profile;
+- t1 > 12, apart from the pattern-specific AH tables and the diagonal boxes;
+- the HOME class with t1 > 28, which is eps-tight at level R2D.
+
+The relaxation results (RS-CERT, C2D-B12) are exact and unconditional as statements about relaxations.
+Their application to packings uses only the core lemma and TOK-eg.

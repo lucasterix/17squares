@@ -1,0 +1,83 @@
+# closeout/pin-route2 — hash-pinned non-author replay of Route II certificates
+
+(The harness refused a REPORT.md write; this REPORT.txt carries the report. The
+companion table is PINNED_REPLAY.txt + pinned_replay.json.)
+
+- Claim / family: CERT-PROVENANCE follow-up for Route II (joint-lp-decide, Theorem J =
+  JB-TILE-WEAK, candidate TEAM-A-R02-JOINT-TILE; JB-TILE-STRONG5; JB-COR).
+- Producer: joint-lp-decide (certificates uncommitted, pinned in LARGE_CERT_MANIFEST.json
+  @ 7bac6d4). Non-author verifier: xaudit-joint-lp-decide/xv_verify.py @ 7bac6d4.
+- Status: exact-replayed (provenance/reproducibility). No mathematical judgement is made
+  here; soundness of the verifier's rows and of Theorem J is the business of the audits.
+- Label: COMPUTED (byte hashes and replay outcomes). The verifier itself certifies each
+  Farkas leaf with Fraction arithmetic (b > 0 exact); the printed min_bound is a float
+  rendering only.
+
+## What was done
+1. Full sha256 + byte size of all 24 files in joint-lp-decide/{certs (12), certs_full (10),
+   certs_patch (2)}. Result: 24/24 MATCH LARGE_CERT_MANIFEST.json as committed at 7bac6d4
+   (read with git show) and the working-tree copy; no manifest entry missing; no extra file.
+2. Verifier: byte-identical copy of xv_verify.py (git show 7bac6d4:...; sha256
+   a68d9f23af3574f3a0efbfe2dab8d64e378fa7e5ff85b751473eda96c91b1153, equal to the
+   working-tree file) placed at adv/xv_verify.py. Its hard-coded PROD path
+   (<dir>/../joint-lp-decide) resolves through three read-only symlinks
+   joint-lp-decide/{certs,certs_full,certs_patch} -> ../../../joint-lp-decide/<dir> inside
+   this directory, so nothing was written outside pin-route2. The producer's
+   verify_certs.py was NOT run.
+3. One run per certificate stream (12 .jsonl.gz), NPROC=4, under
+   perl -e 'alarm shift; exec @ARGV' 1500; sha256 re-taken right after each run and all 24
+   files re-hashed at the end: unchanged.
+
+## Results (per file: exit, wall s, Farkas leaves, verdict)
+Relied on by Theorem J and JB-COR (certs/, weak run with F>D 'regime' pruning):
+- certs/switch0  8023fd95...9238532  exit 0, 1.7 s,   22,677 leaves, 1072/1072 records (328 regime), COMPLETE
+- certs/switch1  0e9a959a...32ee41   exit 0, 5.9 s,   85,042, 1837/1837 (328 regime), COMPLETE
+- certs/const00  1b342741...b09d7e4  exit 0, 5.0 s,   80,143, 684/684 (216 regime), COMPLETE
+- certs/const01  950c8a7d...a122d53  exit 0, 28.0 s, 570,641, 2019/2019 (265 regime), COMPLETE
+- certs/const10  a97a1480...1bc941ba  exit 0, 27.7 s, 554,151, 2019/2019 (265 regime), COMPLETE
+- certs/const11  181749fc...71101e   exit 0, 111.1 s, 1,773,973, 4017/4017 (340 regime), COMPLETE
+  Total 3,086,627 leaves; 0 uncovered; 0 failures.
+Not relied on by Theorem J (informational):
+- certs_full switch0/switch1/const00/const01/const10: all exit 0, COMPLETE; leaves 32,801 /
+  100,978 / 247,877 / 1,205,544 / 1,168,814 (total 2,756,014); 32 empty variable boxes in
+  each switch class; wall 2.7 / 6.5 / 20.2 / 82.5 / 87.7 s.
+- certs_patch/const11 9ff2a357...cb347767: exit 1 (= verifier's code for INCOMPLETE),
+  113.2 s, 2822/2822 records certified, 1,774,752 leaves, 230 uncovered boxes, 0 failures.
+  Its structure check also reads roots from certs/const11.jsonl.gz (pinned above).
+Full hashes: PINNED_REPLAY.txt / pinned_replay.json.
+All 12 summaries are identical on every field except secs to the adversary's committed
+xv_results at 7bac6d4 (compare_prior.json: ALL IDENTICAL).
+All six *.summary.json and the patch summary are hashed and match; xv_verify.py does not
+read them (they are producer metadata).
+
+## Replay
+cd teams/team-a/runs/20260923-01/closeout/pin-route2
+/opt/homebrew/bin/python3 pin_replay.py 4      # reuses logs/*.result.json checkpoints if hashes match;
+                                                # delete logs/*.result.json for a fresh replay (~8 min)
+/opt/homebrew/bin/python3 compare_prior.py      # expected last line: ALL IDENTICAL
+Single file: perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 adv/xv_verify.py certs const11 4
+Expected: exit 0 and "verdict": "COMPLETE" for the 11 non-patch streams; exit 1,
+"INCOMPLETE (uncovered boxes)", uncovered 230 for certs_patch const11.
+Prerequisite: the local, gitignored certificate directories must be present with the
+hashes above (they are not in Git).
+
+## Adversarial checks / caveats
+- The verifier is the adversary's own (non-producer) code; I did not modify it. Whether its
+  rows correctly encode R and whether R is a valid relaxation is NOT judged here (see
+  xaudit-joint-lp-decide RESULT and its tamper tests). A second execution of the same
+  kernel is reproducibility, not an independent analytic audit.
+- certs/switch0 was replayed in the initial test invocation of pin_replay.py
+  alone (exit 0, 1.7 s, COMPLETE); in the full run its checkpoint for certs/switch0 was reused
+  after verifying its pre-run hash equals the current one.
+- Spawner note: joint-lp-decide/ in this directory contains symlinks to gitignored
+  directories; do not commit them as if they were certificates (or drop them before
+  staging; the replay recreates nothing, so re-create with
+  ln -s ../../../joint-lp-decide/<dir> joint-lp-decide/<dir>).
+- E1 control is not applicable (provenance task; no exclusion claimed).
+
+## Coverage gained and remaining gap
+Closes the CERT-PROVENANCE provenance gap for Route II: every certificate stream that
+Theorem J and JB-COR rely on is now pinned by full sha256 and replayed COMPLETE by the
+non-author verifier. Mathematical status unchanged: Theorem J remains a candidate pending
+master review; JB-COR remains CONDITIONAL on TKPG, xaudit-C sec. 1 and SC1; const11 with
+F>D stays undecided by R alone (230 boxes); G stays open.

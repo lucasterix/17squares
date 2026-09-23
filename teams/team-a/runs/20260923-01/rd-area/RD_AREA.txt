@@ -1,0 +1,394 @@
+RD_AREA -- regime R-D: weighted band budgets, chord zones, and the exclusion of theta_max <= 8.28 deg
+Team A, run 20260923-01, wave 5, worker rd-area.  Immutable inputs: commit 7bac6d4.
+(Plain text: the harness refuses .md writes for this worker.  No TeX engine was used.)
+
+SCOPE.  Nothing here proves G, changes the recorded unrestricted lower bound 73/16, or touches E1
+(theta_max about 39.8 deg).  Everything is a restricted-domain statement at L <= V = 11689/2500.
+Labels: PROVED, COMPUTED_RIGOROUS (finite exact computation with a stated model and a written
+soundness proof), CONDITIONAL (names its dependency), HEURISTIC (floating point; never evidence).
+The main theorem (Corollary RD-EMPTY) depends ONLY on the lemmas proved in this file and on this
+worker's exact certificates.  It uses none of RP3, RP4, MP6, MP7, O1, STRUCT, RP4O1, FC1, BGA,
+BGA-CURVE or C13-AREA.  Section 6 (task 1) uses BGA and BGA-CURVE, which are Team-A audited SOUND
+(xaudit-c14-hole-placement) but NOT master-accepted; it says so where it uses them.  The new claims are
+candidates with no independent audit yet.
+
+======================================================================================================
+0. RESULTS AT A GLANCE
+======================================================================================================
+ RD-MAP   (task 1; PROVED from BGA + BGA-CURVE, not master-accepted).  Inside R-D every count rule of
+          levels L0-L2 (FF1, RP3, RP4, MP6, MP7, O1) is implied by the BGA budget.  The minimum
+          k = n(1/64 rad) is 10 / 9 / 8 / 7 for tau_1 in (beta_FC1,7.5] / (7.5,7.75] / (7.75,8.25] /
+          (8.25,8.28].  (Section 6; rd_map.py.)
+ Lemma Z  (PROVED).  Zone lemma: for EVERY s-periodic band weight W, a unit square of tilt t whose
+          centre is not in the "deficit zone" has W-integral >= 1.  The proof is a chord budget: the
+          square's vertical (or horizontal) chords have length >= s over a whole band column.
+ Thm ZC   (PROVED).  Zone count: if w(T) <= (1+sqrt(1-s^2))/s and m_W(t) >= theta for all
+          t in [0,T], then no packing with L <= V has all tilts <= T unless theta <= 8/9.  At most
+          9 squares can sit in deficit zones.
+ RD-EMPTY (COMPUTED_RIGOROUS + PROVED).  An explicit rational 8x8 D4-symmetric band weight W* has
+          m_W*(t) >= 9005/10000 > 8/9 for every unsigned tilt t in [0, 8.28] deg.  Hence
+             EVERY ADMISSIBLE PACKING OF 17 UNIT SQUARES IN [0,L]^2 WITH L <= V HAS A SQUARE OF
+             UNSIGNED TILT > 8.28 DEG.
+          Regime R-D is therefore EMPTY at every level of the coverage map.  This supersedes FC1's
+          numerical consequence (7.45 deg).  Every count rule with beta <= 8.28 (FC1-uniform, FF1, all
+          RP3/RP4/O1 rows, MP6a/b, MP7a/b) is now implied by a result that does not use them.
+ RD-EXT   (COMPUTED_RIGOROUS + PROVED).  With 10x10 D4 weights and theta = 8895/10000 > 8/9, the
+          same argument gives: NO PACKING WITH L <= V HAS ALL UNSIGNED TILTS <= 9 DEG (and <= 8.8,
+          certified separately).  So every packing at L <= V has a tilt > 9 deg.  (Section 8.)
+ ZC-UNIF  (PROVED from Thm ZC + BGA-CURVE; BGA-CURVE is Team-A audited, not master-accepted).  With the
+          UNIFORM weight and the audited BGA-CURVE bins, theta = 0.897093 > 8/9 on [0, 7.5] deg.  So
+          all tilts <= 7.5 deg is impossible.  This is an independent arithmetic route to a weaker
+          statement.
+
+======================================================================================================
+1. SETTING AND NOTATION
+======================================================================================================
+Packing: seventeen closed unit squares Q_i = c_i + R_{theta_i}[-1/2,1/2]^2 in [0,L]^2, L <= V, with
+pairwise disjoint interiors; boundary contact allowed.  Since only containment is used, all squares
+lie in [0,V]^2.  Unsigned tilt t in [0,45] deg (theta mod 90 deg, then |.|); w(t) = cos t + sin t
+(both coordinate projections of Q have length w); w is increasing on [0,45 deg].
+Constants (exact): s = 3937/4000, d = V - 4s = 3693/5000, h = s - d = 4913/20000, o = d + h/2.
+Phase cell Pi = [d,s]^2.  Band grid G_per = union over (i,j) in Z^2 of Pi + (is, js).  Inside
+[0,V]^2 the band grid consists of the 16 cells i,j in {0,1,2,3}; the cells with i or j in {-1,4}
+meet [0,V]^2 only in boundary lines (d - s < 0 and d + 4s = V).
+Chords are OPEN: the chord of Q on a line is the intersection of the line with int Q.
+
+Band weight: a measurable W >= 0 on R^2, s-periodic in x and in y, vanishing outside G_per, with
+integral 1 over one period cell [0,s)^2.  For a unit square Q put I_W(Q) = integral of W over Q, and
+    m_W(t) = inf { I_W(c + R_theta Q0) : c in R^2, theta with unsigned tilt t }.
+The uniform weight W = 1_{G_per}/h^2 gives I_W(Q) = area(Q n G_per)/h^2 (BGA).
+
+======================================================================================================
+2. THE WEIGHTED BAND BUDGET (Theorem WB) -- PROVED
+======================================================================================================
+Theorem WB.  For every band weight W and every packing (L <= V):  sum_{i=1}^{17} I_W(Q_i) <= 16.
+Proof.  The interiors are disjoint and contained in [0,V]^2, and W >= 0.  So the sum is at most
+the W-integral of [0,V]^2.  That integral is 16: the 16 cells inside have integral 1 each (one full
+period cell each, since W vanishes on the gaps), and the other cells contribute measure zero.  QED
+Remark (phase form; not needed below).  For p in Pi let Lambda_p = p + {0,s,2s,3s}^2.  These are the
+16 points of p + sZ^2 in (0,V)^2.  If W is the density of a probability measure nu on Pi, then
+I_W(Q) = E_nu #(Lambda_p n int Q).  So WB is the nu-average of the pointwise statement "each of the 16
+probe points lies in at most one open square".  The uniform nu gives BGA.  A product
+W = phi(x)phi(y) gives the C13-AREA weights.  The D4-symmetric weights of Section 5 are neither.
+Lemma WB-A (for comparison only).  A square of tilt <= 1/64 rad has I_W >= 1.  Its interior contains
+the open axis-parallel box of side 1/w(t) >= 1/w(1/64 rad) > s, and an axis box of side >= s
+contains a full period square.
+
+======================================================================================================
+3. CHORD PROFILE AND THE ZONE LEMMA -- PROVED
+======================================================================================================
+Lemma CH (chord profile).  Let Q have unsigned tilt t, width w, centre c.  The vertical line at
+horizontal offset u from c_x meets int Q in an open segment of length
+    1/cos t  for |u| <= (cos t - sin t)/2,
+    (w/2 - |u|)/(sin t cos t)  for (cos t - sin t)/2 <= |u| < w/2  (t > 0),  and nothing for |u| >= w/2.
+For 0 < H <= 1 the chord has length >= H exactly when |u| <= l_H(w)/2, where l_H(w) = w - H(w^2-1).
+(For t = 0 read |u| < 1/2.)  The same holds for horizontal lines.  l_H is decreasing in w on
+[1, sqrt2] when H > 1/2.
+Proof.  Intersect the line with the four edges.  Since H <= 1 <= 1/cos t, the threshold lies on the
+sloping part: w/2 - H sin t cos t = (w - H(w^2-1))/2, because 2 sin t cos t = w^2 - 1.  Finally,
+d l_H/dw = 1 - 2Hw < 0.  QED
+
+Lemma Z (zone lemma).  Let W be any band weight and Q a unit square of tilt t, width w <= w*, centre
+(c_x, c_y).  Put l = l_s(w) = w - s(w^2-1) and define the open DEFICIT ZONE (mod s)
+    Z(t) = { u in R : (u mod s) in (l/2 - h, s - l/2) }.
+If c_x is not in Z(t), then I_W(Q) >= 1.  The same holds if c_y is not in Z(t).
+Proof.  Write c_x = ks + u with 0 <= u < s.  The band column [k's + d, (k'+1)s] lies in
+[c_x - l/2, c_x + l/2] for k' = k if u in [s - l/2, d + l/2], and for k' = k-1 if u in [0, l/2 - h].
+Because d + l/2 >= s, these two sets together are exactly the complement of (l/2 - h, s - l/2) in
+[0,s).  Take such a band column B.  For almost every x in B, Lemma CH (H = s <= 1) says the vertical
+chord J_x of Q has length >= s.  It therefore contains an interval of length exactly s.  Since
+W >= 0 and W(x,.) is s-periodic,
+    integral over J_x of W(x,y) dy  >=  integral_0^s W(x,y) dy.
+Integrating over x in B gives I_W(Q) >= integral over B x [0,s] of W = integral over [0,s)^2 of W = 1,
+because B is one full x-period of the support of W.  The y-statement is symmetric.  QED
+Hypothesis used: l >= 2h (so that l/2 - h >= 0 and d + l/2 >= s).  It holds whenever w <= w*
+(Section 4): l_s is decreasing and l_s(w*) = 0.7729... > 2h = 0.4913.  (For l < 2h the same proof
+works if the zone is read cyclically mod s; this case is not needed.)
+
+Remarks.
+(a) This is a CHORD BUDGET: a square that is not centred in the deficit zone has chords >= s across a
+    full band column, and such chords collect a full period of any band weight.  Tilt enters only
+    through l_s(w).
+(b) Z(t) is increasing in t (l_s decreases in w, w increases in t).  Its cells have side
+    sigma(t) = s + h - l_s(w(t)).
+
+======================================================================================================
+4. CONTAINER LEMMA AND THE ZONE COUNT -- PROVED
+======================================================================================================
+Let g(w) = (w + l_s(w))/2 = w - s(w^2-1)/2 and w* = (1 + sqrt(1-s^2))/s = 1.19561...
+(unsigned tilt about 12.7 deg).  g is concave, g(1) = 1 > s, and g(w*) = s.  So g(w) >= s on [1,w*].
+Lemma C (walls).  If Q is in [0,V]^2 and w(t) <= w*, then c_x is not in the zone cell
+(ks + l/2 - h, ks + s - l/2) for any k outside {1,2,3}.  The same holds for c_y.
+Proof.  Containment gives w/2 <= c_x <= V - w/2.  For k <= 0 the cell lies below s - l/2 <= w/2,
+since g(w) >= s.  For k >= 4 it lies above 4s + l/2 - h >= 4s + d - w/2 = V - w/2, again since
+(w + l)/2 >= d + h = s.  The cells are open, so equality is harmless.  QED
+
+Theorem ZC (zone count).  Let 0 <= T <= 45 deg with w(T) <= w*, and put sigma_T = s + h - l_s(w(T)).
+Assume 2 sigma_T^2 < 1.  Let W be a band weight with m_W(t) >= theta for all t in [0,T], and theta < 1.
+If some packing with L <= V has all unsigned tilts <= T, then 17 - 9(1 - theta) <= 16, i.e.
+theta <= 8/9.
+Proof.  Let D be the set of squares with I_W(Q_i) < 1.  By Lemma Z, a square in D has both centre
+coordinates in its own zone Z(t_i), and Z(t_i) is contained in Z(T).  By Lemma C (w(t_i) <= w(T) <= w*)
+its centre lies in one of the nine open squares
+    C_kl = (ks + l_T/2 - h, ks + s - l_T/2) x (ls + l_T/2 - h, ls + s - l_T/2),   k,l in {1,2,3},
+with l_T = l_s(w(T)).  Each C_kl has diameter sigma_T sqrt2 < 1.  Two squares with disjoint interiors
+have centres at distance >= 1: their inscribed open discs of radius 1/2 are disjoint.  So each C_kl
+contains at most one centre, and |D| <= 9.  Theorem WB gives
+    16 >= sum_i I_W(Q_i) >= (17 - |D|) + |D| theta = 17 - |D|(1 - theta) >= 17 - 9(1 - theta).  QED
+Corollary.  If moreover theta > 8/9, then no packing with L <= V has all unsigned tilts <= T.
+Remarks.  (i) The argument does not use the numbers of near-axis or tilted squares.  (ii) Without
+the zone count, WB alone needs m_W > 16/17 to exclude "all tilts <= T".  The zone count lowers this
+to 8/9, because at most nine squares can have a deficit.  (iii) Lemma C is where the walls enter:
+the zone cells next to the walls are unreachable for centres.
+
+======================================================================================================
+5. THE CERTIFIED WEIGHT AND COROLLARY RD-EMPTY -- COMPUTED_RIGOROUS + PROVED
+======================================================================================================
+5.1 The weight W*.  Split Pi into 8 x 8 congruent sub-cells.  X[a][b] >= 0 is the relative density on
+sub-cell [d + a h/8, d + (a+1)h/8] x [d + b h/8, d + (b+1)h/8].  W* = X[a][b]/h^2 there and on all
+s-translates, and 0 elsewhere.  X is D4-symmetric, i.e. invariant under (a,b) -> (b,a),
+(7-a,b) and (a,7-b).  sum X = 64, so the period integral is 1.  The ten orbit values are in
+weights/W_T8.28.json (sha256 5d5fa46c6dd0dcb3eb929a45977d703eab3b1f96bb0064b575285aea3939e355).  They
+are normalised exactly by rd_kernel.weight_from_orbits.  Rounded to three decimals, X is:
+     3.327 1.005 0.594 1.971 1.971 0.594 1.005 3.327
+     1.005 0.935 0.212 0.878 0.878 0.212 0.935 1.005
+     0.594 0.212 0.183 0.403 0.403 0.183 0.212 0.594
+     1.971 0.878 0.403 1.429 1.429 0.403 0.878 1.971     (symmetric; rows 4-7 mirror rows 3-0)
+The numbers came from a floating-point max-min optimisation (flt_wopt.py, HEURISTIC).  That does not
+matter for validity: any nonnegative D4 weight gives a valid budget, and only the certificate below
+is evidence.
+
+5.2 Lemma IR (inner rectangle).  Let 0 <= m1 <= m2 <= 1.  Let u be rational,
+(c, sn) = ((1-u^2)/(1+u^2), 2u/(1+u^2)) with T0 = sn/c in [m1,m2],
+TD = max((T0-m1)/(1+m1 T0), (m2-T0)/(1+m2 T0)) and lam = 1/(1+TD).  Then for every t with tan t in
+[m1,m2], R_phi(lam Q0) is contained in R_t Q0, where phi = atan T0.  For a centre box
+B = z0 + [-r,r]^2 and a = lam/2 - r(c+sn) > 0, the square K = z0 + {x n1 + y n2 : |x|,|y| <= a}
+(n1 = (c,sn), n2 = (-sn,c)) is contained in z + R_t Q0 for every z in B and every such t.
+Proof.  tan(t - phi) = (tan t - T0)/(1 + T0 tan t) is increasing in tan t, so |tan(t - phi)| <= TD.
+A point lam v with v in Q0, rotated by delta = t - phi relative to the frame of R_t, has coordinates
+at most (lam/2)(|cos delta| + |sin delta|) <= (lam/2)(1 + TD) = 1/2 in absolute value.  For the box,
+k - z = x n1 + y n2 - e with |e|_inf <= r.  Its n1-coordinate is x - e.n1, and
+|x - e.n1| <= a + r(c + sn) = lam/2.  The same holds for n2.  QED
+Hence m_W(t) >= I_W(K) for all t in the tangent interval and all centres in B.  Here I_W(K) is an
+exact rational number: K is clipped against every sub-cell and lattice copy (Sutherland-Hodgman) and
+the areas are computed with the shoelace formula (rd_kernel.weighted_integral).
+
+5.3 Symmetry reduction.  W* is invariant under the s-translations, the reflection y -> 2o - y, and the
+rotation rho(x,y) = (2o - y, x) by 90 deg about (o,o).  Indeed, the reflection maps sub-cell (a,b) to
+(a,7-b) and Pi + (is,js) to Pi + (is,-js), and rho maps (a,b) to (7-b,a) and Pi + (is,js) to
+Pi + (-js,is).  The reflection maps orientation -t to +t.  rho maps Q_t(z) onto Q_{t+90}(rho z),
+which is the same set as Q_t(rho z).  So every (centre, orientation) is equivalent to orientation +t
+with centre in o + [0, s/2]^2: first reflect if needed, then translate the centre into
+o + [-s/2, s/2)^2, then apply a power of rho, which permutes the four quadrants about o.
+
+5.4 Tangent bounds.  For a degree interval [A,B], m1 = tan_lo(A) <= tan(A deg) and
+m2 = tan_hi(B) >= tan(B deg).  The bounds come from Machin's formula (alternating arctan series, 30
+terms, rounded outward to 1e-30), alternating Taylor series for sin and cos with 14 terms (x <= 1,
+decreasing terms), sin lower / cos upper at a lower radian bound (and the reverse), and outward
+rounding to 1e-15.
+
+5.5 Branch and bound (rd_cert.py).  The domain is [m1,m2] x (o + [0,s/2]^2), starting from an 8x8
+grid of boxes.  A leaf is accepted only if the EXACT I_W(K) >= theta.  Otherwise it is split: the
+tangent interval is halved if the tilt erosion (1-lam)/2 exceeds the box erosion r(c+sn), and
+otherwise the box is quartered.  Floats only pre-screen.  A leaf at the size limits (r <= 1e-6 and
+tangent width <= 1e-8) that is not accepted makes the bin FAIL.  The children of a split cover their
+parent, so the accepted leaves cover the domain.
+
+5.6 The certificate (COMPUTED_RIGOROUS).  theta = 9005/10000 = 1801/2000:
+    certs/T828_lo.json   [0, 6] deg        PASS   2,398 leaves   min leaf value 0.900639
+    certs/T828_mid.json  [6, 7.6] deg      PASS   3,140 leaves   min leaf value 0.900511
+    certs/T828_hi.json   [7.6, 8.28] deg   PASS   9,628 leaves   min leaf value 0.900502
+Every leaf that passed the float pre-screen also passed the exact test (exact calls = leaves).
+Each JSON records the weight sha256, the bin, theta, the outward tangent bounds, a SHA-256 of the
+accepted leaf sequence (deterministic), and the wall time.  Float cross-checks (information only):
+the float minimum of I_W* is about 0.9094 at t = 8.28 deg (flt_check_weight.py), and 4,000 random
+samples give minimum 0.9123 (rd_controls.py C7).
+
+5.7 Corollary RD-EMPTY (PROVED from Theorem ZC + the certificate).  Take T = 8.28 deg.  Then
+w(T) <= w_hi(8.28) = 1.133586901155 <= w*, l_s(w(T)) >= 0.853056692, sigma_T <= 0.376843308 and
+2 sigma_T^2 <= 0.2841 < 1.  Also g(w_hi(T)) = 0.993322 >= s, and theta = 0.9005 > 8/9.  Hence NO
+packing with L <= V has all unsigned tilts <= 8.28 deg.  The zone cells are (mod s) inside
+(0.180878, 0.557722)^2.  The checker is rd_zone.py (ZONE THEOREM CHECK PASS).
+Consequences for the coverage map (COVERAGE_A.md):
+ - R-D = { k >= 5, beta_FC1 < theta_max <= 8.28, ... } is EMPTY, at levels L0, L1 and L2 alike.
+ - R-B and R-C at level L0 (theta_max > 8.03 and > beta_FC1 respectively) now need theta_max > 8.28
+   without RP3/RP4.  R-E is unchanged (theta_max > 8.28 already).
+ - Every count rule with beta <= 8.28 is implied: FC1-uniform (7.45), FF1 (8.03) and its evidence
+   instances (8.14, 8.28), RP3 C1-C12, RP4 F1-F13, O1 C1-C12, MP6a/b, MP7a/b.  Their audit status
+   no longer matters for coverage in the band theta_max <= 8.28.  (They remain the only statements
+   of their exact form.)
+ - The FC1 20-box witness (12 boxes at 7.5 deg) is a relaxation.  Its squares overlap, so it is not
+   a counterexample (Section 9).
+
+======================================================================================================
+6. TASK 1 -- WHAT REMAINED OF R-D BEFORE THIS RESULT (rd_map.py; PROVED from BGA + BGA-CURVE)
+======================================================================================================
+Inputs (hash-pinned DATA, no code imported): ../c14-hole-placement/bga_bins.txt (BGA-CURVE, 94 bins,
+Team-A audited SOUND, not master-accepted) and ../coverage-map/coverage.json (transcribed rules).
+BGA: sum over the k squares of tilt > 1/64 rad of D_i >= 1, where D_i = 1 - area(Q_i n G)/h^2 is at
+most Dbar(t_i), the certified deficit bound of the BGA-CURVE bin containing t_i.
+ (1) Minimum k in R-D: tau_1 in (beta_FC1,7.5]: k >= 10; (7.5,7.75]: 9; (7.75,8.25]: 8;
+     (8.25,8.28]: 7.  (This agrees with BGA-COUNT; C13's by-products 7/7/8 are weaker.)
+ (2) Every count rule (m, delta, beta) of L0-L2, restricted to R-D, is implied by BGA: the worst case
+     m*Dbar(min(beta,8.28)) + (17-m)*Dbar(delta) is < 1 for all 45 rules (M1 included).  The tightest case is MP7b,
+     at 0.914.  So R-D's description never depended on the RP/MP/O1 audit status.
+ (3) FC1 companion (inherited-audited): tau_1 <= 8.28 forces tau_2 > 7.049 and tau_3 > 5.890.
+ (4) Corollary ZC-UNIF: the BGA-CURVE bins give theta = 0.897093 > 8/9 on [0, 7.5], so Theorem ZC
+     with the uniform weight excludes all tilts <= 7.5 deg.  On [0, 7.75] the bins give only 0.884527.
+So before Section 5 the tilt profiles of R-D survivors were: k >= 7-10 (by band), the BGA deficit
+inequality, the FC1 five-tuple condition, the C13-AREA weighted inequality, and outside DTLCOMMON.
+Section 5 removes all of them.
+
+======================================================================================================
+7. TASK 2 -- THE JOINT CERTIFICATE (AREA + CHORD + PACKING GEOMETRY), AND WHAT DID NOT WORK
+======================================================================================================
+The certificate that closes R-D combines three ingredients in one inequality:
+ (area)   Theorem WB with an optimised band weight;
+ (chord)  Lemma Z: a square whose centre is outside the deficit zone has chords >= s across a band
+          column, so it pays a full unit;
+ (packing geometry) disjointness (centre distance >= 1) and walls (Lemma C) cap the number of deficit
+          squares at 9.
+Before Lemma Z, area and chord budgets both penalised FEW or SMALL tilts.  Area needs
+sum D_i >= 1, and chord probes need enough tilted squares.  So no joint LP of those budgets could
+exclude profiles such as "all 17 tilts = 8.28 deg" (float mu(8.28) = 0.8648 gives
+17 x 0.135 >= 1, and every count rule is satisfied).  Lemma Z changes the accounting: only squares
+centred in zones can have a deficit, and only nine zones exist.
+Negative findings (HEURISTIC, recorded to avoid duplication):
+ - FC1 chain pins + area: the three interior chain squares are pinned in x to intervals of width
+   <= 0.029.  With the uniform weight the pinned band-area minima are 0.883/0.868/0.883 against
+   0.865 unpinned.  With optimised weights they are 0.9089/0.9096 against 0.9084 (flt_pin.py).
+   Joint optimisation of the weight with the pins (flt_wopt_pin.py) did not buy k >= 12 at 8.28.
+ - MP/RP probe capacities: inside R-D they are dominated by BGA (Section 6 (2)), and with k >= 8
+   their A-square capacities (10-13) are not binding.
+ - Before the zone count, the optimised weights alone (HEURISTIC float values) would give only
+   k >= 11 at tau_1 <= 8.28, 12 at <= 8.0, 13 at <= 7.65 and 14 at <= 7.55.  One such bin was
+   certified (certs/T765_hi.json).  This staircase is superseded by RD-EMPTY.
+
+======================================================================================================
+8. TASK 3 -- WEIGHT OPTIMISATION (only where it buys a named sub-domain)
+======================================================================================================
+The named sub-domain is theta_max <= 8.28 (all of R-D).  The uniform weight gives the zone count
+only up to 7.5 deg (Section 6 (4)).  The optimised D4 weight W* gives 8.28 deg with margin
+0.9005 - 0.8889 = 0.0116.
+Float discovery (flt_wopt.py, HEURISTIC) of the best D4 weight, as min over t <= T of m_W(t):
+  8x8 weights:   0.9296 at T = 7.4517, 0.9084 at 8.28, 0.901 at 8.6, 0.894 at 8.8, 0.8855 at 9.0,
+                 0.8564 at 9.5;
+  10x10 weights: 0.9008 at 8.8, about 0.896-0.899 at 9.0, 0.887 at 9.3, 0.870 at 9.6.
+So the plain zone count (theta > 8/9) stops at about T = 9.1-9.2 deg with such weights.
+EXTENSION (TEAM-A-R03-RD-EXT; COMPUTED_RIGOROUS + PROVED from Theorem ZC).  The same method with 10x10
+D4 weights, theta = 8895/10000 = 1779/2000 > 8/9, gives:
+  T = 8.8 deg: weights/W10_T8.8.json, certs/T88_a/b/c/d.json ([0,6], [6,7.6], [7.6,8.3], [8.3,8.8];
+               1,944 + 1,698 + 2,153 + 7,967 leaves, all PASS; rd_zone.py 8.8 -> CHECK PASS);
+  T = 9.0 deg: weights/W10_T9.0.json (sha256 6dec5ac83752d3eb...), certs/T90_a/b/c/d.json ([0,6],
+               [6,7.6], [7.6,8.4], [8.4,9]; 2,143 + 1,552 + 2,417 + 13,208 leaves, all PASS;
+               rd_zone.py 9 -> CHECK PASS).  Float minimum of this weight at 9 deg: about 0.8963.
+Hence NO PACKING WITH L <= V HAS ALL UNSIGNED TILTS <= 9 DEG.  Exact zone constants at T = 9:
+w_hi(9) = 1.144122805635, l_s >= 0.839972829, zone cell side <= 0.389927171, 2 sigma^2 = 0.304086 < 1,
+g(w_hi(9)) = 0.992047817 >= s; the zone (mod s) lies in (0.174336, 0.564264).
+No decimal polishing was done beyond this.  The extension removes the slice theta_max in
+(8.28, T] of R-E (and of R-B/R-C at level L0); it does not approach E1.
+
+======================================================================================================
+9. TASK 4 -- CONTROLS (rd_controls.py, rd_negctl.py)
+======================================================================================================
+ C1 An independent area routine (exact integration of vertical chords) equals the clipping routine
+    EXACTLY on 24 random rational rectangles, for both the uniform weight and W*.
+ C2 E1 at L = V (Team B exact rational packing, git show 49d4f23): rotations are exactly unit, all
+    squares are contained, interiors are pairwise disjoint (exact separating axes), and
+    sum I_W = 15.058456 (uniform) and 15.064372 (W*), both <= 16.  E1 has theta_max about 39.8 deg,
+    so RD-EMPTY says nothing about it.
+ C3 E1 at L = U (60-digit data, information only): 15.058401 (uniform), 15.064291 (W*).
+ C4 The 4x4 axis grid in [0,V]^2: each square has I_W* = 1 and the total is exactly 16, the equality
+    case of WB.
+ C5 An ACTUAL 16-square packing with every tilt equal to a rational angle phi = 8.27900 deg <= 8.28
+    (a tilted 4x4 block centred in [0,V]^2, (cos, sin) = (5816099, 846300)/5877349): contained and
+    disjoint (exact); every square has I_W* = 1 EXACTLY and the total is exactly 16; no centre is in
+    a zone.  So 16 squares at tilt <= 8.28 fit, and the budget is saturated; RD-EMPTY is about the
+    seventeenth square.
+ C6 The FC1 typed-box witness W1 (12 boxes at 7.5 deg, 8 at 0; a RELAXATION): 31 pairs of its actual
+    squares overlap, 9 tilted centres lie in the 7.5-deg zones, and every 17 of its 20 squares have
+    budget sum >= 16.29 > 16.  WB alone therefore shows that no 17 of them form a packing.  This is
+    consistent with FC1's remark that the box relaxation loses exactly the non-box geometry.
+ C7 Float Monte Carlo of I_W* on [0,8.28] deg: minimum 0.91231 >= 0.9005 (information only).
+ C8 Determinism: all three RD-EMPTY bins were re-run from scratch.  Each gives PASS with the
+    identical accepted-leaf hash: [0,6] f54b8799..., [6,7.6] cbd3a200..., [7.6,8.28] 614eb4d2....
+ C9 Second exact kernel (rd_second_kernel.py): the branch and bound for certs/T828_mid.json is re-run
+    with the independent chord-integration area routine as the exact evaluator.  Outcome: PASS,
+    3,140 leaves, and the leaf hash is IDENTICAL to the stored one (SECOND KERNEL AGREES).  So the two
+    exact area routines make identical accept decisions on every leaf of that bin.  The extension bins
+    T90_c and T90_d were also re-run from scratch, and their leaf hashes are identical.
+ C10 Float test of Lemma Z (flt_zone_test.py, information only): squares with centres outside the
+    zone give I_W >= 1 up to rounding for the uniform weight, for W*, for W_T7.55, and for 40 random
+    NON-symmetric weights (2,400 squares, tilts up to 12.7 deg).  The minimum is 1 - 5e-13.  Inside the
+    zone, values down to 0.66 occur.
+ NEG Negative control (rd_negctl.py): on the tilt bin [8.27, 8.28] and the centre strip
+    x in [s + 0.37, s + 0.39] (y over one period; this contains the float minimiser), theta = 0.912
+    (above the float minimum of about 0.9094) must FAIL and theta = 0.9005 must PASS.  Outcome:
+    theta = 0.912 FAILS (21 unresolved leaves at the size limit, e.g. centre (1.372690, 1.369173),
+    r = 1/1638400, float bound 0.9119999...; 25,071 leaves had been accepted); theta = 0.9005 PASSES
+    (1,433 leaves).  NEGATIVE CONTROL BEHAVED (rd_negctl.json).
+Actual packings near the boundary: the only known actual 17-packings at L <= V are E1, E1R and E1V
+(theta_max about 39.8, region R-E).  They satisfy every ingredient inequality (C2, C3).  No actual
+packing with theta_max <= 8.28 at L <= V can exist by RD-EMPTY.  C5 shows that 16 squares at tilt
+8.279 deg fit, so the statement is about the 17th square and is not vacuous.
+
+======================================================================================================
+10. VULNERABLE STEPS (for the adversary)
+======================================================================================================
+ 1. Lemma Z: the mod-s bookkeeping (which band column lies within l/2 of the centre), and the use
+    of the y-periodicity of W on chords of length >= s.  Also that W vanishes on gaps, so a band
+    column times a full y-period has integral exactly 1.
+ 2. Lemma C: g(w) >= s on [1, w(T)] (concavity plus both endpoints), and the open/closed boundary
+    conventions.
+ 3. Theorem ZC: nestedness Z(t) in Z(T); the claim that a deficit square's centre lies in one of the
+    nine cells C_kl; one centre per cell (diameter < 1, inscribed discs).
+ 4. Theorem WB: the total 16 (cells with index -1 or 4 meet [0,V]^2 only on lines).
+ 5. Certificate: Lemma IR (rotation erosion and box erosion); the D4/rotation reduction to
+    o + [0,s/2]^2 with orientation +t; the tangent bounds; exact clipping; bin coverage [0,8.28].
+ 6. The claim that no count rule or RP/MP result is used (grep: rd_zone.py imports only rd_kernel).
+
+======================================================================================================
+11. REPRODUCTION (from this directory; Python 3.14 standard library; never python -O)
+======================================================================================================
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_map.py        # RD_MAP: ALL CHECKS PASS (< 1 s)
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_zone.py 8.28 weights/W_T8.28.json \
+        certs/T828_lo.json certs/T828_mid.json certs/T828_hi.json      # ZONE THEOREM CHECK PASS
+  To re-certify from scratch, move certs/T828_*.json away, then
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_run.py jobs_rdempty.txt 3
+        # about 6 min of CPU in total (208 s + 66 s + 49 s wall on a loaded machine); each bin
+        # prints PASS, and the leaf hashes must equal those stored.
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_controls.py   # RD_CONTROLS: ALL PASS (about 10 s)
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_negctl.py     # negative control (slow)
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_second_kernel.py certs/T828_mid.json weights/W_T8.28.json
+        # second exact kernel; SECOND KERNEL AGREES
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_zone.py 8.8 weights/W10_T8.8.json \
+        certs/T88_a.json certs/T88_b.json certs/T88_c.json certs/T88_d.json   # extension, CHECK PASS
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_zone.py 9 weights/W10_T9.0.json \
+        certs/T90_a.json certs/T90_b.json certs/T90_c.json certs/T90_d.json   # RD-EXT, CHECK PASS
+  (re-certification of the extensions: rd_run.py jobs_ext88.txt 3 and rd_run.py jobs_t90.txt 2 after
+   moving the corresponding certs away; T90_d took 389 s wall)
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_coverage_update.py  # writes rd_coverage_update.json
+Files: rd_kernel.py (exact kernel), rd_cert.py (branch and bound), rd_run.py (parallel runner),
+rd_zone.py (theorem checker), rd_map.py (task 1), rd_controls.py, rd_negctl.py, rd_second_kernel.py,
+rd_coverage_update.py, weights/*.json, certs/*.json, jobs_*.txt.  certs/T755_hi, T765_hi, T765_mid,
+T800_hi, T800_mid are auxiliary PASS bins of the superseded k-staircase (Section 7); nothing depends
+on them.  flt_*.py are HEURISTIC discovery tools and are never evidence.
+
+======================================================================================================
+12. REMAINING GAP
+======================================================================================================
+ - G is unresolved.  RD-EMPTY removes the band theta_max <= 8.28 (all k).  The regimes R-A (k = 2,
+   F <= D), R-B (k = 3, theta_max > 8.28 now even at L0; > 11.18 by the C13-AREA by-product, a Team-A candidate, not
+   master-accepted), R-C (k = 4, > 11.18 by C13-AREA-W, likewise) and R-E
+   (k >= 5, theta_max > 9 by RD-EXT) remain.  E1 is in R-E at U < V, so R-E cannot be excluded at V near E1.
+ - RD-EXT pushes the bound to theta_max > 9 deg.  Theorem ZC itself applies up to about 12.7 deg
+   (w <= w*), but the plain count with 10x10 D4 weights stops near 9.1-9.2 deg (HEURISTIC; 0.887 at
+   9.3 < 8/9).  A refined count might go further, for example using the pairwise disjointness of
+   squares in adjacent zone cells.  The optimised weights make the deficit landscape flat, so the
+   gain is uncertain.  Reopening criterion: an exact joint certificate over pairs of adjacent cells.
+ - A companion bound in the style of FC1 also follows from the same accounting and was NOT certified.
+   If tau_2 <= 8.28 and tau_1 <= 12.7, the largest-tilt square must sit in a zone cell with
+   I_W <= 8(1 - theta).  This would bound tau_1 from below; certifying it needs lower bounds for the
+   weight at tilts up to 12.7 deg.  It is a PROPOSAL, not a claim.
+ - These candidates need a non-author adversary (all of Sections 3-5) and master review before any
+   promotion.

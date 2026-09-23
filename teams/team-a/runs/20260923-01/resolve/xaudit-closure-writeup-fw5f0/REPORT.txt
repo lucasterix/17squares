@@ -1,0 +1,139 @@
+Resolver report: objection CONSTANTS (xaudit-closure-writeup) -- worker resolve/xaudit-closure-writeup-fw5f0
+(The harness refused a REPORT.md write; this REPORT.txt is the report and equals the structured output.)
+
+RESOLUTION: repair.  SEVERITY: cosmetic (an evidence-coverage overclaim; no stated inequality is false,
+no theorem statement or proof step changes).
+
+# Claim or experiment
+- Object: FIFTEEN_CORE_CLOSURE.tex (candidate TEAM-A-R02-FIFTEEN, untracked; bytes sha256 c3809c47c0e61327...,
+  equal to the auditor's pin in xaudit-closure-writeup/out/xc_pins.json), lines 80-85: "closure_constants.py
+  re-checks exactly, in 52 checks, every constant of this setting and every elementary inequality used in the
+  proof sketches below", and replay item 2 (lines 975-976).
+- Objection (auditor, verdict GAP): the 52 checks miss the X-mode component-end orderings, the G_{k+-1} end
+  identities and the chord >= 1 threshold identity; the "Taylor bound" check evaluates only the polynomial.
+- Domain: the constants V=11689/2500, s=3937/4000, gamma=V-4, d=V-4s, D=s+d, h=s-d, iota=(1-s)/2,
+  sigma0=1-d/64, delta0=sigma0-s, and the alternative scale s'=12303/12500. Tilts t in [0,pi/4], a=sin t,
+  c=cos t, w=a+c, K=ac. Chords are open (empty on supporting lines); probes at generic phases; closed squares,
+  disjoint interiors.
+- Dependencies: only the definitions in the TeX and calculus of sin/cos. The component-table orderings are
+  used inside Route I X-mode, which is CONDITIONAL on TEAM-A-R01-STRUCT (candidate); I check their
+  arithmetic and re-derive the W3/W4(iii)/W5 chain identities from W1, W2. I do not re-audit W1-W5. Not
+  used: RP3/RP4 (Team-A-audited, not master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-RP4O1 (candidate), M1.
+
+# Proof or certified construction
+
+S0. The objection is factually correct. I read closure_constants.py. It contains no E_L/E_R, no P^+-_k and
+no chord threshold. Its check 'Taylor bound l(1/64) >= 1548095/1572864' only evaluates
+1 - x - x^2/2 - x^3/6 at x=1/64. The cited source TOKEN_STRUCTURE.tex (lines 405-411) also only says
+"elementary Taylor inequalities". The script also misses these facts that the sketches use: l nonincreasing;
+the super-level length f_z; w*l <= 1; (w-f)/2 = gamma*K; the poke chord p/K; the concavity identity for
+(w+f)/2; the unimodality of w(m); the W3/W4 chain identities; h < s (C3: at most 30 phases). So the sentence
+is false as a statement about the script. Below I show that every missing fact is true.
+
+P1 (series bounds, all x, y >= 0). (i) sin y <= y: y - sin y vanishes at 0 and has derivative 1 - cos y >= 0.
+(ii) cos x >= 1 - x^2/2: the difference vanishes at 0 and has derivative x - sin x >= 0 by (i).
+(iii) sin x >= x - x^3/6: derivative of the difference is cos x - 1 + x^2/2 >= 0 by (ii).
+Hence l(1/64) = cos x + sin x - sin 2x >= (1 - x^2/2) + (x - x^3/6) - 2x = 1548095/1572864
+= s + 451/196608000, with x = 1/64.
+Continuing the same induction (each bound's derivative is the previous bound) gives
+cos x <= 1-x^2/2+x^4/24, sin y <= y-y^3/6+y^5/120, cos x >= 1-x^2/2+x^4/24-x^6/720 and
+sin x >= x-x^3/6+x^5/120-x^7/5040. So l(1/64) - s lies in the exact interval
+[4090991309863/554153860399104000, 31960869721/4329327034368000], a subset of (7.3824e-6, 7.3825e-6).
+The TeX's 451/196608000 (about 2.29e-6) is a valid weaker bound, and the auditor's "> 7.38e-6" is correct.
+W2 also uses (i): |sin theta| <= sin(1/64) <= 1/64.
+
+P2 (l nonincreasing on [0,pi/4]). l = c + a - 2ac, so
+l' = (c - a) - 2(c^2 - a^2) = (c - a)(1 - 2w) <= 0, because c >= a and w >= 1.
+Also l = w - (w^2 - 1), since 2ac = w^2 - 1, and 1 - w*l = (w-1)^2 (w+1) >= 0. So s <= l <= 1/w, and the
+open core lies in int Q: |p.u| <= c|p_x| + a|p_y| < ws/2 <= 1/2.
+
+P3 (chord profile and the chord >= 1 threshold). Take t > 0. The vertical line at offset e meets the slabs
+|ce + ay| <= 1/2 (length 1/a) and |-ae + cy| <= 1/2 (length 1/c). The second slab lies inside the first iff
+|e| <= (c-a)/2, because c(-1/2-ce) - a(-1/2+ae) = (a-c)/2 - e on a^2+c^2=1. So the chord length is:
+- 1/c on |e| <= (c-a)/2;
+- (1/2-ce)/a - (ae-1/2)/c = (w/2-|e|)/K on (c-a)/2 <= |e| < w/2;
+- 0 on |e| >= w/2.
+Threshold identity: w/2 - K = l/2, and l/2 - (c-a)/2 = a(1-c) >= 0. So for t > 0 the set {chord >= 1} is
+exactly [-l/2, l/2], and the chord equals 1 at the ends, since K > 0 gives l/2 < w/2. At t = 0 the set is the
+open interval (-1/2, 1/2); the auditor's D2 wording "exactly on |e| <= l/2" holds only for t > 0. This is
+harmless: the core is open, so |e| < s/2 <= l(t)/2, and the chord is >= 1 for every t (for t = 0,
+|e| < 1/2). Super-level sets: w/2 - zK - (c-a)/2 = a(1 - zc) > 0 for 0 <= z < 1, so {chord > z} is open,
+centred, of length 2(w/2 - zK) = w - z(w^2-1) = f_z.
+
+P4 (X-mode ends; the objection's orderings and G identities). Define
+- E_L(k) = ks + iota + (k-1)delta0;
+- E_R(k) = (k+1)s + d - iota - (2-k)delta0;
+- P^-_k = ks + iota + k*delta0;
+- P^+_k = ks + d - iota - (3-k)delta0.
+Chain identities: iota + k*sigma0 = P^-_k and V - s - iota - (3-k)sigma0 = P^+_k (W3); the same with index
+i-1 for W4(iii).
+End identities: P^-_{k-1} + s = E_L(k), and this is also the W4(iii)/W5 lower bound + s. P^+_{k+1} = E_R(k),
+and this is also the W4(iii)/W5 upper bound.
+Orderings, exact, with minimum margins at s:
+- E_L(k) - ((k-1)s+d) = h + iota + (k-1)delta0 >= 10141/40000;
+- ks+d - E_L(k) = d - iota - (k-1)delta0 >= 115569/160000 (k = 1,2,3);
+- E_R(k) - (k+1)s = d - iota - (2-k)delta0 >= 115569/160000;
+- (k+2)s - E_R(k) = h + iota + (2-k)delta0 >= 10141/40000 (k = 0,1,2);
+- P^+_{k-1} <= (k-1)s+d, and P^-_{k+1} + s >= (k+2)s;
+- Pin rows (k = 1,2): P^+_k < ks+d < ks+b and P^-_k + s > (k+1)s;
+- Prop G': P^+_{k-1} < ks and P^-_k + s > ks+d, with covered lengths iota+(k-1)delta0 > 0 and
+  iota+(3-k)delta0 > 0.
+Why these suffice: A_j is an interval containing a point ks+a, a in T_j. That point lies strictly between the
+two ends by the orderings. Each adjacent part of X_4 is nonempty (the orderings) and lies in X_4 (the
+identities, W3, W4 and Pin). A_j avoids X_4, so A_j lies between the ends.
+The same checks pass at s' (margins 6337/25000 and 288929/400000) and in R-mode (iota = delta0 = 0, where
+the adjacent full pieces C_{k-1} and C_{k+1} are nonempty since h > 0). The margins are large, not thin.
+
+P5 (other facts in the sketches).
+- Poke: (w-f)/2 = gamma*K < min(a,c), because gamma < 1. At depth p <= min(a,c) the chord is
+  p(a/c + c/a) = p/K.
+- Boundary columns: (w+f)/2 = w - gamma(w^2-1)/2 is concave, with value 1 at w = 1 and
+  sqrt2 - gamma/2 > 1 at w = sqrt2 (since (1+gamma/2)^2 < 2).
+- f' = 1 - 2*gamma*w < 0.
+- w(m) = (1+2m-m^2)/(1+m^2) has dw/dm numerator -2(m^2+2m-1), so its maximum is at m = sqrt2-1 < MMAX.
+- 64(1-d) > 16 > V.
+- h < d < sqrt2 - gamma, D - 2d = h, h < s, and 2*7071^2 < 10^8.
+- Lemma 6: 2+gamma-2s = 2s+d-2 = (gamma+d)/2, and sqrt2(gamma+d)/2 < 1.
+- s' facts: (gamma+d')^2 > 2, and d' - iota' < sqrt2 - gamma.
+
+Sufficiency of the repair. With P1-P5, every elementary fact used in the sketches falls in one of two groups:
+- checked exactly by rs_constants.py (228 checks, PASS). Each identity is checked at more points than its
+  stated degree bound, so these checks are proofs, not samples;
+- the analytic parts (P1, derivative rules), proved above.
+All hold. No conclusion of the TeX changes.
+
+Replacement text for lines 80-85: "closure_constants.py re-checks exactly, in 52 checks, the constants of this
+setting and the numerical inequalities between them. The remaining elementary facts are proved in
+RUN/resolve/xaudit-closure-writeup-fw5f0/REPORT.txt (P1-P5) and checked exactly by rs_constants.py there
+(228 checks). These are: the series bounds cos x >= 1-x^2/2, sin x >= x-x^3/6 and sin y <= y (x,y >= 0);
+the monotonicity of l; the chord profile and the threshold w/2-K = l/2; the poke identities; the G_{k+-1}
+end identities; and the X-mode component-end orderings."
+Replay item 2 should add rs_constants.py (expected: RS-CONSTANTS PASS (228 checks)).
+
+# Reproduction
+/opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/resolve/xaudit-closure-writeup-fw5f0/rs_constants.py
+Expected output:
+- a groups line;
+- "TeX sha256: c3809c47c0e61327 ...";
+- "checks: 228";
+- last line "RS-CONSTANTS PASS (228 checks)".
+It writes out/rs_constants.json (small). It uses Fraction only and imports nothing from the author or the
+auditor.
+Disclosure: for information only, I ran unmodified copies (info_copies/) of the author's closure_constants.py
+(52 checks, ALL PASS) and of the auditor's xc_constants.py (53 checks, PASS; run with the auditor's directory
+as working directory, for its relative E1 path). Neither is used as evidence.
+
+# Adversarial checks
+- The auditor's repair is correct for the three families it lists. It is incomplete in three ways:
+  - it states the series bounds without proof (P1 supplies the proof);
+  - two of its three chord-threshold sample points have c < a, outside the tilt range, so its (c-a)/2 <= l/2
+    test is vacuous there (P3 proves it algebraically);
+  - it omits l-monotonicity, f_z, the poke identities, w(m) unimodality and h < s.
+  None of these is false.
+- E1 negative control: L_E1 is in (4.67553009, 4.67553010), and V - L_E1 is in (6.99e-5, 7.00e-5). E1 is an
+  actual packing at U < V. This resolution excludes nothing.
+
+# Coverage gained and exact remaining gap
+No new exclusion. The objection is closed by the repair, once the closure-writeup owner applies the text
+change (I cannot edit that file). TEAM-A-R02-FIFTEEN stays a candidate pending master review. Route I X-mode
+stays CONDITIONAL on STRUCT. G is unresolved, the recorded bound is 73/16 = 4.5625, and Lean is untouched.

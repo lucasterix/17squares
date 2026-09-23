@@ -1,0 +1,128 @@
+Claim or experiment -- xaudit-rd-area: non-author adversary of worker rd-area (Team A, run 20260923-01)
+(Plain text. The harness refuses .md report writes for this worker.)
+
+- Claims audited: TEAM-A-R03-RD-ZONE, TEAM-A-R03-RD-EMPTY, TEAM-A-R03-RD-EXT, TEAM-A-R03-RD-MAP.
+- Producer input: working-tree files in ../rd-area/ (no producer commit exists yet). The spawner must pin
+  the commit that contains them. Weight files: W_T8.28.json sha256 5d5fa46c...e355, W10_T9.0.json 6dec5ac8...a197.
+- Status: audit complete. Verdicts: RD-ZONE SOUND; RD-EMPTY SOUND; RD-EXT SOUND; RD-MAP SOUND as a
+  CONDITIONAL statement. There is no load-bearing gap. I raise two non-load-bearing objections, and each
+  has an exact repair (see "Objections").
+- Domain as claimed: all admissible packings of 17 closed unit squares in [0,L]^2 with L <= V = 11689/2500.
+  Interiors are disjoint and boundary contact is allowed. Unsigned tilts lie in [0,45] deg and chords are open.
+  Constants: s = 3937/4000, d = V-4s = 3693/5000, h = s-d = 4913/20000, o = d+h/2.
+- Dependencies: RD-ZONE, RD-EMPTY and RD-EXT use nothing outside rd-area. rd_kernel, rd_cert, rd_run and
+  rd_zone import only each other and the standard library. They read only their own weights/ and certs/ (checked by grep).
+  RD-MAP uses BGA and BGA-CURVE. Both are Team-A audited SOUND (xaudit-c14-hole-placement) but NOT
+  master-accepted. The input hashes match those pinned in rd_map.py (bga_bins.txt e5e87f20..., coverage.json 282a3eec...).
+  The RD-MAP statement does not use RP3/RP4 (Team-A audited, not master-accepted), MP6/MP7 (unaudited),
+  STRUCT or RP4O1 (candidates). It only shows that their count rules are implied.
+
+VERDICTS
+ RD-ZONE  PROVED              -> SOUND (own re-derivation below; exact tests T1-T4)
+ RD-EMPTY COMPUTED_RIGOROUS   -> SOUND (independent re-certification with my own kernel and branch and bound)
+ RD-EXT   COMPUTED_RIGOROUS   -> SOUND (independent re-certification at T = 9 deg; this implies the 8.8 statement)
+ RD-MAP   CONDITIONAL         -> SOUND as conditional on BGA/BGA-CURVE. My own certificate makes ZC-UNIF
+                                 independent of BGA-CURVE.
+
+RE-DERIVATION (my own)
+ WB. The squares lie in [0,V]^2 and their interiors are disjoint, so sum_i 1_{Q_i} <= 1 a.e. Since W >= 0,
+   sum I_W(Q_i) <= integral of W over [0,V]^2. Band cells [d+is,(i+1)s] for i = 0..3 lie inside [0,V]
+   (4s = 3.937 < V). The cells i = -1 and i = 4 meet [0,V] only at 0 and at V = d+4s. Each full cell
+   carries the period integral 1, because W = 0 off the band grid. So the total is 16.
+ CH. Take tilt t and offset u. The vertical chord has length 1/cos t for |u| <= (cos t - sin t)/2 and
+   (w/2-|u|)/(sin t cos t) after that. Since 2 sin t cos t = w^2-1, the chord is >= H iff |u| <= l_H/2 with
+   l_H = w - H(w^2-1), for H <= 1 <= 1/cos t.
+ Z. Write c_x = ks+u with 0 <= u < s. A band column lies in [c_x-l/2, c_x+l/2] exactly when
+   u in [s-l/2, d+l/2] (column k) or u in [0, l/2-h] (column k-1). Column k+1 would need u >= 2s-l/2 > s.
+   When l >= 2h we have d+l/2 >= s, so the good set is the complement of (l/2-h, s-l/2). Every x in that
+   column has an open chord of length >= s, and y-periodicity with W >= 0 gives
+   integral over the chord >= integral over [0,s). Fubini then gives I_W >= integral over [column] x [0,s) = 1.
+   Hypothesis: exactly, g(1.1957) < s, so w* < 1.1957, and l_s(1.1957) = 0.7728 > 2h. So l >= 2h
+   holds for all w <= w*.
+ C. Containment gives w/2 <= c_x <= V-w/2. Cells with k <= 0 end at or below s-l/2 <= w/2, and cells with
+   k >= 4 start at or above 4s+l/2-h >= V-w/2. Both inequalities are g(w) = (w+l)/2 >= s. Here g is concave
+   with g(1) = 1 and g(w*) = s. The cells are open, so equality at a wall is harmless.
+ ZC. A deficit square (I_W < 1) has both centre coordinates in its OWN zone (Lemma Z). Lemma C, applied
+   with its own w(t_i), puts each coordinate in an own cell with index in {1,2,3}. That cell lies inside
+   the corresponding Z(T) cell (l decreasing in t). So the centre lies in one of nine open cells of side
+   sigma_T, with 2 sigma_T^2 < 1. Inscribed open discs force centre distances >= 1, so each cell holds at most
+   one centre and |D| <= 9. Hence 16 >= 17 - |D|(1-theta) >= 17 - 9(1-theta), which gives theta <= 8/9.
+ Certificate soundness (producer's, read only). Lemma IR: tan(t-phi) is increasing in tan t, so
+   |tan delta| <= TD, and the half-extent is (lam/2)(|cos d|+|sin d|) <= (lam/2)(1+TD) = 1/2. The box
+   erosion r(c+sn) is correct. The D4 reduction holds: reflect y -> 2o-y maps -t to +t, and the 90-deg
+   rotation about o maps (a,b) to (7-b,a). The stored m1/m2 of all 16 certificate files are outward:
+   exact check against my own pi/sin/cos brackets (xa_tanbounds.py). Bin coverage and exact
+   Sutherland-Hodgman clipping are also correct.
+
+REPRODUCTION (from teams/team-a/runs/20260923-01/xaudit-rd-area; PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3)
+ xa_bb.py xa_jobs.txt 7 out        -> 26 jobs PASS (about 10 min wall at load ~34)
+ xa_zone.py                        -> (W*) True; T=207/25 and T=9: OWN REPLAY PASS; XA_ZONE: ALL PASS
+ xa_bb.py xa_jobs_unif.txt 3 out   -> U75_00..02 PASS;   xa_map.py -> XA_MAP: ALL OK
+ xa_exact_tests.py                 -> XA_EXACT_TESTS: ALL OK
+ xa_controls.py                    -> XA_CONTROLS: ALL OK
+ xa_negctl.py; xa_bb.py xa_jobs_neg.txt 2 out_neg -> XA_NEGCTL N1: ALL OK; NEG828 FAIL, NEG90 FAIL (required)
+ xa_tanbounds.py                   -> XA_TANBOUNDS: ALL OK
+ xa_bb.py xa_jobs.txt 6 out_replay; xa_determinism.py -> identical status, leaves and leaf hashes (26 jobs)
+ flt_pack_search.py 9 6 60000 17 / ... 16  (HEURISTIC)
+Own kernel (xa_kernel.py). It imports nothing from the producer. The exact integral uses Green's theorem:
+the sum over edges of the integral of P_row(x) dy, where P is a continuous piecewise-linear
+x-antiderivative of each sub-row and the trapezoid rule is exact on each piece. It equals an independent
+brute-force clipping exactly (T1). The inner square differs from the producer's. It takes the midpoint
+tangent T0 (not Pythagorean), K = z0 + b*[[1,-T0],[T0,1]][-1,1]^2 with b = qlo(lam/2 - r(1+T0)qhi), and
+rational qlo <= 1/sqrt(1+T0^2) <= qhi. Proof: K = z0 + R_phi[-beta,beta]^2 with
+beta + r(cos phi + sin phi) <= lam/2, and the rest follows Lemma IR. The tilt cut points are my own
+(tangent space). The top ends are tan_upper(T) (own Machin and series bounds, 7e-13 to 1.5e-12 above
+tan T). The subdivision and the float pre-screen are also my own.
+ Own certificates: W_T8.28 at theta 9005/10000 on tan t in [0, tan_upper(8.28)] has 11 jobs, 16,034 exact
+ leaves and worst leaf 0.9005002. W10_T9.0 at theta 8895/10000 on [0, tan_upper(9)] has 15 jobs,
+ 22,389 leaves and worst leaf 0.8895011. The uniform weight at 8895/10000 on [0, tan_upper(7.5)] has
+ 8,092 leaves. Zone constants (exact): at 8.28, w <= 1.133586901, sigma <= 0.37684, 2sigma^2 = 0.2840,
+ g = 0.99332 >= s. At 9, w <= 1.144122806, sigma <= 0.38993, 2sigma^2 = 0.3041, g = 0.99205 >= s.
+
+ADVERSARIAL CHECKS
+ T2 Lemma Z counterexample search, exact: 360 unit squares with exact rational rotations, both signs,
+   tilt <= 12.67 deg. Weights were non-symmetric of sizes 1-10: random, single hot sub-cell, single
+   column, single row. Centres were placed outside the zone, including both zone endpoints exactly, residue 0
+   and residue d. Every I_W >= 1 (minimum exactly 1). No counterexample. T3: inside the zone, 78 of 360
+   squares have a deficit, so the lemma is not vacuous.
+ T4 Symmetry reduction, exact: I_W(square) equals I_W(reduced representative) for 25 random squares per
+   certified weight. A non-D4 weight changes the value in 16 of 25 cases (the test is able to detect asymmetry).
+ E1 at V (Team B exact rational packing, git show 49d4f23): unit rotations, containment and disjointness
+   hold exactly. theta_max = 39.805 deg > 9, so E1 lies outside every exclusion. The budgets 15.058456
+   (uniform), 15.064372 (W_T8.28) and 15.072006 (W10_T9.0) are all <= 16. Lemma Z holds on its 10 axis
+   squares. E1 at U (information): 15.058401 / 15.064291 / 15.071833.
+ C5 rebuilt: 16 squares at the exact rotation (5816099, 846300)/5877349 (8.27900 deg) in [0,V]^2 are
+   contained and disjoint. Each has I_W == 1 exactly for all three weights, and no centre lies in its own
+   zone. So RD-EMPTY is a statement about the 17th square and is not vacuous. The axis grid also gives
+   I_W == 1 exactly.
+ Sharpness: exact squares give I_W(W_T8.28) = 0.908392 at 8.28 deg and I_W(W10_T9.0) = 0.896322 at 9 deg.
+   The certified values 0.9005 and 0.8895 lie below them, and 0.912 and 0.9 are false. The own B&B
+   negative controls at 0.912 and at 0.9 FAIL, as they must.
+ Construction attempt (HEURISTIC): with 17 squares, all tilts <= 9 deg and L = V, the minimum overlap
+   penalty is 1.97e-2 over 6 restarts. The positive control (16 squares, random starts) reaches 0.
+   No packing was found; this proves nothing either way.
+ Disclosure: I ran the producer's rd_zone.py and rd_run.py only on a scratch COPY, for information
+   (CHECK PASS at 8.28, 8.8 and 9; the rerun of T828_lo reproduces its stored hash f54b8799...).
+   None of the producer's code is used as evidence here.
+
+OBJECTIONS (non-load-bearing; each with an exact repair)
+ O1 (RD_AREA Thm ZC wording). "By Lemma C ... its centre lies in one of the nine open squares C_kl" is
+   true only when Lemma C is applied with the square's OWN width and nesting comes afterwards. Applied to
+   Z(T) cells directly, the wall exclusion is false. Exact example: a tilt-0 square at c_x = 13/25 is
+   contained, since c_x >= 1/2. Yet 13/25 lies in the k=0 cell (0.18088, 0.55772) of Z(8.28). That square
+   is not a deficit square, because 13/25 is outside its own zone (0.2544, 0.4843). Repair: state the order
+   explicitly (Lemma Z and Lemma C for t_i, then Z(t_i)-cell inside Z(T)-cell). The rest is unchanged.
+ O2 (rd_map.json, cosmetic). The merged row (7.75, 8.25] reports Dbar = 0.128565, which is Dbar(8), not the
+   slice supremum Dbar(8.25) = 0.142199. k_min = 8 is unaffected (1/0.142199 = 7.03). Repair: report Dbar(hi).
+ Not an objection: the stored certificates contain only a hash of the accepted leaves, so checking them
+   requires re-running them (deterministic). The producer's "second kernel" re-uses its own B&B and inner
+   rectangles, so it is an arithmetic cross-check and not an analytic audit. My re-certification is
+   independent of both.
+
+COVERAGE AND REMAINING GAP
+ If master accepts, every admissible packing at L <= V has a tilt > 9 deg. Regime R-D is empty, and every
+ count rule with beta <= 9 (FC1-uniform, FF1, RP3, RP4, O1, MP6, MP7) is implied without its own audit
+ status. G is still unresolved. R-A, R-B, R-C and R-E remain with theta_max > 9, and E1 (39.8 deg, at
+ U < V) lies in R-E. The plain zone count stops near 9.1-9.2 deg (producer's float estimate; not checked
+ here). These are candidates and still need master review. RD-MAP's rule-implication part stays conditional
+ on BGA and BGA-CURVE until master accepts them.
