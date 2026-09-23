@@ -1,5 +1,18 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 (run `20260923-03`): Team B cross-audit of the fifteen-core closure processed
+
+Team B `9bb200c` (`xaudit-a-fifteen`): Route I (JX X-mode and R-mode) SOUND;
+the write-up SOUND-WITH-REPAIR (D1-D4, documentary). Finding F1: X-mode needs
+only W1-W5 of STRUCT. The repaired write-up is
+`runs/20260923-03/closure-v2/FIFTEEN_CORE_CLOSURE_v2.tex` and `claim_v2.json`.
+It applies D1 (compile brace), T1-T4, CONSTANTS, CERT-PROVENANCE, D3, D4, F1
+(as a remark for master) and an audit record; the original at `7bac6d4` is
+kept as pinned evidence. A non-author diff check (`runs/20260923-03/closure-v2-check/`)
+finds it SOUND, with no mathematical change. New provenance fact: Team A's
+local certs_R match Team B's regeneration record for record (36/36 canonical
+digests). Status: candidate; master review pending.
+
 ## UPDATE 2026-09-23 (run `20260923-02`, `31385c8`): CM9 and WP147 audits delivered
 
 - **A-20260923-004 CM9: SOUND**, from two non-author audits:

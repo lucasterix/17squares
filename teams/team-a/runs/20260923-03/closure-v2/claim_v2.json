@@ -1,0 +1,290 @@
+{
+ "id": "TEAM-A-R02-FIFTEEN",
+ "family": "fifteen-core closure (synthesis of A-JX, A-JOINT, A-CORE)",
+ "status": "candidate",
+ "label": "COMPUTED_RIGOROUS relative to the audited inputs listed below (Routes I-R, II, III); Route I-X alone is CONDITIONAL on TEAM-A-R01-STRUCT. Not master-accepted.",
+ "statement": "For every L <= V = 11689/2500 there is no admissible packing of seventeen unit squares in [0,L]^2 in which at least fifteen squares have unsigned tilt <= 1/64 rad. Equivalently, every admissible packing with L <= V has at least three squares of unsigned tilt > 1/64 rad.",
+ "domain": "All admissible packings of seventeen closed unit squares in [0,L]^2 with L <= V (container enlarged to [0,V]^2, which preserves admissibility and tilts); rotations unrestricted; interiors pairwise disjoint, boundary contact allowed. Unsigned tilt = distance of the orientation from (pi/2)Z, in [0, pi/4]. Chords are open interior chords (a supporting line has an empty chord); bands C_k open, windows H_m closed, kappa-pieces open; a phase is generic if no probe equals a core endpoint (finitely many exceptions). Official scale s = 3937/4000 <= l(1/64) (margin 451/196608000), gamma + d < sqrt2 (margin eps ~ 1.36e-5). Not a statement for L > V; not a lower bound for s_17.",
+ "dependencies": [
+  "TKPG (TOKEN_STRUCTURE.tex cor:packing, thm:tokens, lem:gaps with repair E subset [0,L], cor:pin, chord profile, core lemma) - inherited-audited; fresh non-author audit SOUND (chain-audit-tkpg-ta1 @ f505750). SHARED by all routes.",
+  "TA1 proof steps (A_j meets one band, kappa = k_j on T_j, A_j subset [k_j s,(k_j+1)s+d], A'_j subset [rs,(r+1)s+d], F > D => k_1 = k_2) - inherited-audited; fresh audit SOUND (chain-audit-tkpg-ta1 @ f505750). SHARED (directly in Route I, through SC1 in Routes II and III).",
+  "SC1 (SAME_CELL.tex thm:samecell: F <= D) - inherited-audited; fresh audit SOUND with own exact verifier, 16,120/16,120 leaves (sc1-audit @ f505750). Used by Routes I-R (920 leaves), II, III; NOT by Route I-X.",
+  "TEAM-A-R01-STRUCT (W1-W5, X-lines, Prop G') - CANDIDATE, not master-accepted; adversary-struct @ 8a8f82d SOUND except X(5) textual gap; repaired by resolve/adversary-struct-f0 @ 8a8f82d; repair verified SOUND by verify-x5-repair @ f505750. Used ONLY by Route I-X.",
+  "Family C relaxation R and packing => R (archive r3 family-C/REPORT.md section 1; xaudit-family-C/REPORT.md section 1 PROVED @ c317736; not a separate registry entry; re-derived by xaudit-joint-x-decide and xaudit-joint-lp-decide @ c6f8e6f; fresh dedicated audit audit-shared-deps PENDING). Used by Routes I-X, I-R, II; NOT by Route III.",
+  "Family C type reduction T1 and the boundary-column lemma (xaudit-family-C C-T PROVED; master r2 boundary lemma, identity re-checked by chain-audit Task 5). Used by Routes I-X, I-R; Route II proves its own Lemmas 3.1-3.4 from R; NOT used by Route III.",
+  "AH1 thm:anisotropic and CF1 lem:overlap (inherited-audited per control/STATUS.md; courtesy check SOUND in chain-audit-tkpg-ta1). Used ONLY by Route III.",
+  "Route I (A-JX): joint-x-decide @ c6f8e6f, JX.md sections 1-4, certificates certs/ (X-mode), certs_R/ (R-mode), certs_alt/ (s'); non-author adversary xaudit-joint-x-decide @ c6f8e6f: all five statements SOUND.",
+  "Route II (A-JOINT): joint-lp-decide @ c6f8e6f, JOINT_BUDGET.md sections 2-5 (Theorem J), certificates certs/ (+ certs_full/, certs_patch/ information only); non-author adversary xaudit-joint-lp-decide @ c6f8e6f: JB-COVER, Theorem J, JB-TILE-STRONG5, JB-COR SOUND; wording GAP on the C2 near-miss (not load-bearing; wave-4 resolver).",
+  "Route III (A-CORE): core-plus-x @ c6f8e6f, CORE_PLUS.md sections 2-3, 5-7, 9 (Proposition 1', Lemma 6/6*, Theorem A, Lemma 7, Theorems B0/B1), certificates cert2/r1_jb, cert2/r0_jb; non-author adversary xaudit-core-plus-x @ c6f8e6f: all SOUND; objection O1 (child-link check) repaired in xverify.py and passing.",
+  "NOT used: M1, RP3, RP4 (Team-A-audited, not master-accepted), MP6, MP7 (unaudited), TEAM-A-R01-RP4O1 (candidate), Corollary K, STRUCT X(5), SC1U."
+ ],
+ "routes": {
+  "I-X": {
+   "proof": "36 typed classes x whole tilt domain, interval-Farkas tiling of R AND X; no F filter",
+   "certificate": "20,844 leaf box pairs (128 empty variable boxes), 755,924 Farkas leaves",
+   "verifiers": [
+    "joint-x-decide/jx_verify.py (producer-independent of jx_lp.py)",
+    "xaudit-joint-x-decide/ax_verify.py (non-author)"
+   ],
+   "uses": [
+    "TKPG",
+    "TA1",
+    "R",
+    "T1",
+    "STRUCT"
+   ]
+  },
+  "I-R": {
+   "proof": "same with family C components (iota = delta0 = 0)",
+   "certificate": "60,358 infeasible leaf pairs (128 empty), 2,494,612 Farkas leaves, 920 leaf pairs with f1_lo + f2_lo > D covered by SC1",
+   "verifiers": [
+    "jx_verify.py --mode R --sc1",
+    "ax_verify.py --mode R --sc1"
+   ],
+   "uses": [
+    "TKPG",
+    "TA1",
+    "R",
+    "T1",
+    "SC1"
+   ]
+  },
+  "II": {
+   "proof": "Theorem J: R has no configuration with F <= D (six LP classes after symmetries), plus SC1",
+   "certificate": "weak tiling: 9,906 LP-infeasible boxes, 1,742 regime boxes (F > D), 3,086,627 Farkas leaves",
+   "verifiers": [
+    "joint-lp-decide/verify_certs.py",
+    "xaudit-joint-lp-decide/xv_verify.py (non-author)"
+   ],
+   "uses": [
+    "TKPG",
+    "TA1 via SC1",
+    "R",
+    "SC1"
+   ]
+  },
+  "III": {
+   "proof": "Proposition 1' (packing => R_cert), Theorem A, core cuts, exact box branch-and-bound for r = 1 and r = 0 (reflections give r = 2, 3), plus SC1",
+   "certificate": "r=1: 1,236 tasks, 3,206,184 exact leaves; r=0: 7,267 tasks, 16,750,399 exact leaves",
+   "verifiers": [
+    "core-plus-x/bb2_verify.py (producer; objection O1)",
+    "xaudit-core-plus-x/xverify.py + xk.py (non-author, O1 repaired)"
+   ],
+   "uses": [
+    "TKPG",
+    "TA1 via SC1",
+    "SC1",
+    "AH1",
+    "CF1"
+   ]
+  }
+ },
+ "dependency_robustness": {
+  "TKPG": "shared by all routes - no survivor",
+  "TA1 steps": "shared (directly in I, via SC1 in II and III) - no survivor",
+  "SC1": "survivor I-X (CONDITIONAL on STRUCT)",
+  "STRUCT": "survivors I-R, II, III",
+  "R (packing => R)": "survivor III",
+  "T1 / boundary columns": "survivors II, III",
+  "AH1": "survivors I-X, I-R, II",
+  "CF1": "survivors I-X, I-R, II",
+  "double failures breaking every route": "exactly eight pairs: {SC1, STRUCT}, {SC1, R}, {SC1, T1}, {SC1, a step of Route I's analysis}, {SC1, the X-mode certificates}, {R, AH1}, {R, CF1}, {R, a step of Route III's own lemmas or certificates}; SC1 and R are the single-survivor dependencies (SC1 failing leaves I-X, CONDITIONAL on STRUCT; R failing leaves III)",
+  "Route I's own analysis (shared by I-X and I-R)": "survivors II, III",
+  "Route I certificate set of one mode": "the other mode, II, III",
+  "Route II's own lemmas or certificates": "survivors I-X, I-R, III",
+  "Route III's own lemmas or certificates": "survivors I-X, I-R, II"
+ },
+ "certificate_set_digests": {
+  "rule": "sha256 of the concatenation over files sorted by name of '<sha256hex>  <name>\\n' (closure_hashes.py)",
+  "joint-x-decide/certs": "808b0906c09cb89cf67009147f57c0cd7802006d3a22365be542dcb461afd4cc",
+  "joint-x-decide/certs_alt": "b0f77c5eb61329a90ed28770cbee717f0336f3b2219c5089f98f4fbb384481fc",
+  "joint-x-decide/certs_R (local)": "65c84195e9773caa7a48f093c65e1b2ec4af166612cd53c0f9f16026a31a0339",
+  "joint-lp-decide/certs (local)": "3aae74bd4694997c798e71ee3b53b79860630a149b9d156acd22a340ee0d6ad7",
+  "joint-lp-decide/certs_full (local)": "c5d21125d96709950c4139bb21f3baf51cc1b2f4a815153f73b54f7fcfa211a3",
+  "joint-lp-decide/certs_patch (local)": "6facb496178d7f9a8153724e0c85d01128d7763402f6c4ecf598dcc10e368826",
+  "core-plus-x/cert2/r1_jb": "33f64e1e54946a0ab61f349b2cbd60b6da2c394adfd13ed919d930589276a4cc",
+  "core-plus-x/cert2/r0_jb": "a83ed4d4a5a7a5b114d3143dd76ebd00d7093ec2b5024b9577ccfa7ef4d761f9",
+  "SC1 family-B cert_k*r*.jsonl": "7c88550499d014b89cd507d6eff6a4c599d2ae3708100a5b727443e7ddf0cb3f",
+  "per-file hashes": "teams/team-a/runs/20260923-01/closure-writeup/CERT_HASHES.json and Appendix A of FIFTEEN_CORE_CLOSURE.tex"
+ },
+ "evidence": [
+  "teams/team-a/runs/20260923-03/closure-v2/FIFTEEN_CORE_CLOSURE_v2.tex",
+  "teams/team-a/runs/20260923-03/closure-v2/CHANGES.md",
+  "teams/team-a/runs/20260923-03/closure-v2/REPORT.txt",
+  "teams/team-a/runs/20260923-01/closure-writeup/FIFTEEN_CORE_CLOSURE.tex",
+  "teams/team-a/runs/20260923-01/closure-writeup/REPORT.txt",
+  "teams/team-a/runs/20260923-01/closure-writeup/CERT_HASHES.json",
+  "teams/team-a/runs/20260923-01/closure-writeup/closure_hashes.py",
+  "teams/team-a/runs/20260923-01/closure-writeup/closure_constants.py",
+  "teams/team-a/runs/20260923-01/closure-writeup/cert2_consistency.py",
+  "teams/team-a/runs/20260923-01/joint-x-decide/JX.md",
+  "teams/team-a/runs/20260923-01/xaudit-joint-x-decide/RESULT.md",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/JOINT_BUDGET.md",
+  "teams/team-a/runs/20260923-01/xaudit-joint-lp-decide/RESULT.md",
+  "teams/team-a/runs/20260923-01/core-plus-x/CORE_PLUS.md",
+  "teams/team-a/runs/20260923-01/xaudit-core-plus-x/RESULT.md",
+  "teams/team-a/runs/20260923-01/chain-audit-tkpg-ta1/RESULT.md",
+  "teams/team-a/runs/20260923-01/sc1-audit/RESULT.md",
+  "teams/team-a/runs/20260923-01/adversary-struct/RESULT.md",
+  "teams/team-a/runs/20260923-01/resolve/adversary-struct-f0/RESULT.md",
+  "teams/team-a/runs/20260923-01/verify-x5-repair/RESULT.md",
+  "teams/team-a/runs/20260923-01/coverage-map/COVERAGE_A.md",
+  "teams/team-a/runs/20260923-01/LARGE_CERT_MANIFEST.json",
+  "archive/packing17_proof_7pc6f5x7/responses/master-parallel-20260922/TOKEN_STRUCTURE.tex",
+  "archive/packing17_proof_7pc6f5x7/responses/r3_20260922/family-C/REPORT.md",
+  "archive/packing17_proof_7pc6f5x7/responses/r3_20260922/xaudit-family-C/REPORT.md",
+  "archive/packing17_proof_7pc6f5x7/responses/r3_20260922/family-B/SAME_CELL.tex",
+  "teams/team-a/runs/20260922-01/structural-alternative/STRUCT.md",
+  "teams/team-a/runs/20260923-01/xaudit-closure-writeup/RESULT.md",
+  "teams/team-a/runs/20260923-01/audit-shared-deps/RESULT.md",
+  "teams/team-a/runs/20260923-01/resolve/xaudit-closure-writeup-fw5f0/RESOLUTION.md",
+  "teams/team-a/runs/20260923-01/resolve/xaudit-joint-lp-decide-f0/RESOLUTION.md",
+  "teams/team-a/runs/20260923-01/closeout/pin-route2/REPORT.txt",
+  "teams/team-a/runs/20260923-01/closeout/pin-route3/REPORT.txt",
+  "teams/team-b/runs/20260923-01/xaudit-a-fifteen/AUDIT.md @ 9bb200c"
+ ],
+ "producer_commit": "7bac6d4",
+ "input_commit": "c6f8e6f",
+ "independent_audit": [
+  {
+   "auditor": "teams/team-a/runs/20260923-01/xaudit-joint-x-decide/",
+   "team": "A",
+   "commit": "c6f8e6f",
+   "object": "Route I (JX, JX-R, JX-PROPG, JX-SPRIME, JX-CONTROLS)",
+   "verdict": "SOUND (all five; notes N1-N3 not load-bearing)",
+   "report": "teams/team-a/runs/20260923-01/xaudit-joint-x-decide/RESULT.md"
+  },
+  {
+   "auditor": "teams/team-a/runs/20260923-01/xaudit-joint-lp-decide/",
+   "team": "A",
+   "commit": "c6f8e6f",
+   "object": "Route II (JB-COVER, Theorem J, JB-TILE-STRONG5, JB-COR, RUN01-W-BUG)",
+   "verdict": "SOUND; one non-load-bearing wording GAP (C2 near-miss), repaired by resolve/xaudit-joint-lp-decide-f0 (7bac6d4); Theorem J unaffected",
+   "report": "teams/team-a/runs/20260923-01/xaudit-joint-lp-decide/RESULT.md"
+  },
+  {
+   "auditor": "teams/team-a/runs/20260923-01/xaudit-core-plus-x/",
+   "team": "A",
+   "commit": "c6f8e6f",
+   "object": "Route III (CORE-FACTS, CORE-CORNER, Lemma 6*/7, B1, B0, Corollary B)",
+   "verdict": "SOUND; objection O1 repaired in the adversary's xverify.py",
+   "report": "teams/team-a/runs/20260923-01/xaudit-core-plus-x/RESULT.md"
+  },
+  {
+   "auditor": "teams/team-a/runs/20260923-01/xaudit-closure-writeup/",
+   "team": "A",
+   "commit": "7bac6d4",
+   "object": "this synthesis, version 1 (pinned sha256 c3809c47...)",
+   "verdict": "TEAM-A-R02-FIFTEEN SOUND relative to its named inputs; Route I-X SOUND, CONDITIONAL on STRUCT; E1 and s' controls SOUND; CERT-PROVENANCE GAP (closed by closeout/pin-route2 and pin-route3); CONSTANTS GAP (resolved); text repairs T1-T4 (applied in v2)",
+   "report": "teams/team-a/runs/20260923-01/xaudit-closure-writeup/RESULT.md"
+  },
+  {
+   "auditor": "teams/team-a/runs/20260923-01/audit-shared-deps/",
+   "team": "A",
+   "commit": "7bac6d4",
+   "object": "common-mode inputs shared by the routes",
+   "verdict": "SOUND on every shared input (E0, TKPG, K1/K2, packing => R, typing, T1, T2, component lemma, class lists, window-limit rows, SAT, AH1, CF1, SC1 interface, artifact versions); no unresolved objection",
+   "report": "teams/team-a/runs/20260923-01/audit-shared-deps/RESULT.md"
+  },
+  {
+   "auditor": "teams/team-a/runs/20260923-01/resolve/xaudit-closure-writeup-fw5f0/",
+   "team": "A",
+   "commit": "061367e",
+   "object": "objection CONSTANTS",
+   "verdict": "repair (cosmetic): overclaim about closure_constants.py; every inequality proved or checked, rs_constants.py 228 checks PASS",
+   "report": "teams/team-a/runs/20260923-01/resolve/xaudit-closure-writeup-fw5f0/RESOLUTION.md"
+  },
+  {
+   "auditor": "teams/team-a/runs/20260923-01/resolve/xaudit-joint-lp-decide-f0/",
+   "team": "A",
+   "commit": "7bac6d4",
+   "object": "C2 near-miss wording GAP (Route II)",
+   "verdict": "repair (wording of a witness description); Theorem J unaffected",
+   "report": "teams/team-a/runs/20260923-01/resolve/xaudit-joint-lp-decide-f0/RESOLUTION.md"
+  },
+  {
+   "auditor": "teams/team-a/runs/20260923-01/closeout/pin-route2/",
+   "team": "A",
+   "commit": "061367e",
+   "object": "CERT-PROVENANCE, Route II certificates (24 files)",
+   "verdict": "exact-replayed on full-SHA-256-pinned bytes with the adversary's unmodified xv_verify.py: certs/ 6/6 COMPLETE (3,086,627 leaves), certs_full 5/5 COMPLETE (2,756,014), certs_patch INCOMPLETE (230 boxes) as stated; reproducibility, not an analytic audit",
+   "report": "teams/team-a/runs/20260923-01/closeout/pin-route2/REPORT.txt"
+  },
+  {
+   "auditor": "teams/team-a/runs/20260923-01/closeout/pin-route3/",
+   "team": "A",
+   "commit": "061367e",
+   "object": "CERT-PROVENANCE, Route III cert2 (41 files)",
+   "verdict": "exact-replayed on pinned bytes with the adversary's kernel: B1 VALID (1,236 tasks, 3,206,184 leaves), B0 VALID (7,267 tasks, 16,750,399 leaves), 0 repairs, 0 failures; negative control fails as expected; reproducibility, not an analytic audit",
+   "report": "teams/team-a/runs/20260923-01/closeout/pin-route3/REPORT.txt"
+  },
+  {
+   "auditor": "teams/team-b/runs/20260923-01/xaudit-a-fifteen/",
+   "team": "B",
+   "commit": "9bb200c",
+   "commit_note": "AUDIT.md unchanged at ac19a81; reviewed Team A commit 3952f75",
+   "object": "Route I (both modes), the statement, and the document (version 1)",
+   "verdict": "TEAM-A-R02-JX SOUND (finding F1: condition could be narrowed to W1-W5 of STRUCT, for master decision); TEAM-A-R02-JX-R SOUND; statement SOUND on Route I evidence; document SOUND-WITH-REPAIR (documentary D1-D4, applied in v2); E1 control SOUND; Routes II and III NOT audited by Team B; SC1 not re-audited by Team B",
+   "report": "git show 9bb200c:teams/team-b/runs/20260923-01/xaudit-a-fifteen/AUDIT.md"
+  },
+  {
+   "auditor": "teams/team-a/runs/20260923-03/closure-v2/",
+   "team": "A",
+   "commit": null,
+   "object": "version 2 of the write-up",
+   "verdict": "pending (non-author check of version 2 not yet done); author-side structural check only (check_v2.py ALL PASS, no TeX engine)",
+   "report": null
+  }
+ ],
+ "route_audits": {
+  "I": {
+   "status": "SOUND",
+   "commit": "c6f8e6f",
+   "report": "teams/team-a/runs/20260923-01/xaudit-joint-x-decide/RESULT.md"
+  },
+  "II": {
+   "status": "SOUND (one non-load-bearing wording GAP on the C2 near-miss)",
+   "commit": "c6f8e6f",
+   "report": "teams/team-a/runs/20260923-01/xaudit-joint-lp-decide/RESULT.md"
+  },
+  "III": {
+   "status": "SOUND (objection O1 repaired by the adversary's xverify.py)",
+   "commit": "c6f8e6f",
+   "report": "teams/team-a/runs/20260923-01/xaudit-core-plus-x/RESULT.md"
+  }
+ },
+ "replay": [
+  "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/closure-writeup/closure_hashes.py   # CLOSURE HASHES: ALL PASS",
+  "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/closure-writeup/closure_constants.py   # CLOSURE CONSTANTS: ALL PASS (52 checks)",
+  "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/closure-writeup/cert2_consistency.py   # CERT2 CONSISTENCY: ALL PASS (committed cert2 task files = the adversary-replayed ones, per-task K counts)",
+  "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/closure-writeup/check_tex.py   # CHECK TEX: ALL PASS (structure only; no TeX engine)",
+  "cd teams/team-a/runs/20260923-01/xaudit-joint-x-decide && /opt/homebrew/bin/python3 ax_verify.py ../joint-x-decide/certs --mode X   # AX-VERIFY PASS",
+  "cd teams/team-a/runs/20260923-01/xaudit-joint-x-decide && /opt/homebrew/bin/python3 ax_verify.py ../joint-x-decide/certs_R --mode R --sc1 --procs 4   # AX-VERIFY PASS (needs local certs_R)",
+  "cd teams/team-a/runs/20260923-01/joint-x-decide && /opt/homebrew/bin/python3 jx_verify.py certs --mode X   # VERIFY PASS",
+  "cd teams/team-a/runs/20260923-01/xaudit-joint-lp-decide && /opt/homebrew/bin/python3 xv_verify.py certs CLASS 4   # COMPLETE for CLASS in switch0 switch1 const00 const01 const10 const11 (needs local certs)",
+  "cd teams/team-a/runs/20260923-01/joint-lp-decide && /opt/homebrew/bin/python3 verify_certs.py switch0 switch1 const00 const01 const10 const11",
+  "cd teams/team-a/runs/20260923-01/xaudit-core-plus-x && /opt/homebrew/bin/python3 xverify.py ../core-plus-x/cert2/r1_jb out/NEW1.jsonl --procs 6 --alarm 1100   # re-run while PAUSED; XREPLAY VALID ... r=1",
+  "cd teams/team-a/runs/20260923-01/xaudit-core-plus-x && /opt/homebrew/bin/python3 xverify.py ../core-plus-x/cert2/r0_jb out/NEW0.jsonl --procs 6 --alarm 1100   # re-run while PAUSED; XREPLAY VALID ... r=0",
+  "cd teams/team-a/runs/20260923-01/chain-audit-tkpg-ta1 && ./run_all.sh   # TKPG/TA1 exact checks",
+  "cd teams/team-a/runs/20260923-01/sc1-audit && /opt/homebrew/bin/python3 coverage_check.py; leaf_replay.py own <cells>; aggregate.py own   # SC1 16,120 leaves",
+  "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/resolve/xaudit-closure-writeup-fw5f0/rs_constants.py   # RS-CONSTANTS PASS (228 checks)",
+  "cd teams/team-a/runs/20260923-01/closeout/pin-route2 && /opt/homebrew/bin/python3 pin_replay.py 4 && /opt/homebrew/bin/python3 compare_prior.py   # ALL IDENTICAL",
+  "cd teams/team-a/runs/20260923-01/closeout/pin-route3 && PROCS=5 bash run_all.sh r1_jb r0_jb ctl_r0_nojb && /opt/homebrew/bin/python3 pin_aggregate.py   # PINNED REPLAY ALL OK",
+  "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/closure-v2/canonical_compare.py   # CANONICAL COMPARE: PASS",
+  "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/closure-v2/make_v2.py   # MAKE V2: OK (25 replacements)",
+  "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/closure-v2/check_v2.py   # CHECK V2: ALL PASS (structure only; no TeX engine)",
+  "/opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/closure-v2/e1_control.py   # E1 CONTROL: near=10 far=7 unclear=0 L<V True -> outside the class"
+ ],
+ "coverage_gain": "Removes the whole count slice k = n(1/64 rad) = 2 at every L <= V (coverage-map regime R-A: fifteen-core with F <= D; SC1 had already removed F > D; k in {0,1} was already excluded by M1). M1 is upgraded from 'at least two' to 'at least three' tilts > 1/64 rad at L <= V. Three routes with separate producers and non-author verifiers and separate non-author adversaries; the conclusion survives the failure of any single non-shared dependency (STRUCT, SC1, R, T1, AH1, CF1, any one route's own analysis or certificate).",
+ "remaining_gap": "Not master-accepted. Shared (common-mode) inputs: TKPG and the TA1 steps (freshly audited SOUND, not master re-accepted); SC1 is the most load-bearing non-shared input (its failure leaves only Route I-X, which is CONDITIONAL on candidate STRUCT). The items pending at version 1 (audit-shared-deps, fifteen-core-sanity, the C2 wording resolver, the non-author adversary of the synthesis) have reported; see independent_audit. Master review and a non-author check of version 2 are pending. Coverage-map regimes R-B (k = 3), R-C (k = 4), R-D, R-E remain for L in [4.5625, U); R-E contains E1 (actual packing at U < V, ten near-axis squares, seven larger tilts), so no exclusion at V can finish it. G is unresolved, the recorded lower bound stays 73/16 = 4.5625, and the Lean objective is untouched. No TeX engine: FIFTEEN_CORE_CLOSURE.tex was checked structurally only.",
+ "version": 2,
+ "version_note": "Documentary revision (run 20260923-03, worker closure-v2). The statement, domain, label, dependencies and certificates are those of version 1; only bookkeeping and wording repairs (Team B D3, D4; Team A T2) and the audit record were changed. No status upgraded.",
+ "supersedes": {
+  "claim": "teams/team-a/runs/20260923-01/closure-writeup/claim.json",
+  "sha256": "9288aa382753771dbbf7148c1d464f299f1483f023d5b8a5eec88215c16b1b20",
+  "commit": "7bac6d4",
+  "tex": "teams/team-a/runs/20260923-01/closure-writeup/FIFTEEN_CORE_CLOSURE.tex",
+  "tex_sha256": "c3809c47c0e6132703a7ef85ad97545e11f6d33435f47eea7eb64e686ef89b68"
+ },
+ "cross_team_findings_F1": "Team B (9bb200c, sec. 3.5 and 7): Route I-X depends on STRUCT only through W1-W5, Pin and the X-lines, re-derived from TKPG and SAT. Recorded for the master's decision; not adopted; Route I-X remains CONDITIONAL on TEAM-A-R01-STRUCT."
+}
