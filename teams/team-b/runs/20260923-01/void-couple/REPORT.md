@@ -31,7 +31,9 @@ with equality iff every component is saturated. Corollary 2 (capacity form):
 #{X in F : X not in H} <= cap_d = int sum_sigma floor|sigma| dw, and the slack
 cap_d - #F equals void minus certificate, which is >= 0 on every packing. A domain
 is excluded exactly when the slack is negative on all of it. The bound depends only
-on L and the squares outside F, so it is invariant under any motion of F. With
+on L and the squares outside F, so it is invariant under any motion of F that
+keeps each square's orientation fixed (repair R2: rotating F changes d and the
+certificate). With
 F = all squares it reduces to Fact 3 of the blocked B-DTL family; the new part is
 cutting each line at the other squares.
 
@@ -81,10 +83,12 @@ truncation appears true; not certified either way).
    reaches 99.35%, and every valid certificate is <= L^2 - 17 on every actual
    packing. An exclusion needs a bound computed on a whole DOMAIN that exceeds
    L^2 - 17.
-2. E1 is TI-tight (slack 0 up to inflation after the flex or with the fault line):
-   excluding E1's neighbourhood below U reduces to a first-order question about how
-   the capacity varies when the seven tilted squares move with L < U — OPEN (four
-   motions probed).
+2. E1 is TI-tight (slack 0 up to inflation after the flex or with the fault line;
+   at L = U only numerical 60-digit evidence, repair R3). A natural next step
+   (CONJECTURAL, not a proved reduction — repair R5) is to study how the capacity
+   varies when the seven tilted squares move with L < U; the fault-line capacity is
+   flat along the 13/4 flex at L = U, so first-order variation alone does not
+   settle a neighbourhood.
 3. TI needs an exactly common orientation; a robust version for nearly common
    orientations is missing.
 4. Globally TI yields no count-level feature (frac|sigma| has no lower bound); for
@@ -114,7 +118,7 @@ incl. cut crossings with obstacle edges, and the constant-structure assertion;
 ## Coverage row
 
 TEAM-B-R02-TRANSINT | candidate, not audited | excludes no domain of positive
-measure (C6 probe: finitely many configurations) | obstruction: the
+measure (C6 probe: finitely many configurations) | observation: the
 configuration-level "certified fraction of E1V" metric (pure-measurement baseline
 99.35%); E1 is TI-tight after the flex (slack 0.000386) or with a fault line
 (0.000332) | `void-couple/TI.tex`, `check_ti.py`.
