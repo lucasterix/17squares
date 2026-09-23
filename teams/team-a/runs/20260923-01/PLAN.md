@@ -78,3 +78,12 @@ Inspect diffs; stage Team A paths only; run each claim's checker and
 update the draft PR to `main`. Proposed shared-file edits go into
 `PROPOSED_SHARED_EDITS.md` of this run. Record objections in
 `OBJECTION_LEDGER.md` with their resolutions.
+
+## Wave 2 amendment (2026-09-23, during the run)
+
+At the user's request for more parallel capacity, a second concurrent workflow
+(`launch_wave2.js`) adds twelve workers. See `WAVE2.md` for the table and the
+reasons: adversaries for O1R and for the X(5) repair, fresh audits of
+TKPG/TA1, SC1, FF1 (with the manuscript write-up) and E1, a coverage map, the
+new family A-14 (`fourteen-core`), and four parallel close-out replays of the
+wave-1 checkers at `8a8f82d`. The audit policy above applies unchanged.

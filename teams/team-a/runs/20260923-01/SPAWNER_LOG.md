@@ -11,3 +11,7 @@
   `736f467` is WIP, not claims); `run_checks.py` PASS; tree clean. Added the tenth worker
   `joint-x-decide` (family A-JX; see the `PLAN.md` takeover amendment) and launched all
   ten via `launch_workflow.js` (eight concurrent, two queued).
+- 2026-09-23: all seven wave-1 audits and five resolvers finished. Their outputs were saved from
+  structured output (the harness refused some report writes) and committed at `8a8f82d`. At the
+  user's request, launched wave 2 (`launch_wave2.js`, twelve workers, see `WAVE2.md`) while wave 1's
+  three research workers continue.
