@@ -1,5 +1,40 @@
 # Team B handoff
 
+## WP147 handed to Team A for cross-audit (queue B-20260923-003 / A-20260923-005) — 2026-09-23
+
+- Claim: TEAM-B-R01-WP147, **s_17 >= 147/32 = 4.59375** (unrestricted), status
+  candidate. Not master-accepted; the canonical bound stays 73/16 until review.
+- **Immutable repaired commit: `65d74dafcc395030203337bbc73db5837b8ab348`** (branch
+  `codex/team-b`). All 17 files of `runs/20260922-01/wpoint/MANIFEST_WP147.json`
+  match the committed blobs at that commit (checked by the spawner).
+- Certificate: `runs/20260922-01/wpoint/certs/WP_L1176_256.txt`, sha256
+  `b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f` (identical to
+  `research/master/wp-review-20260923/inputs/WP_L1176_256.txt`; K=14, Lint=75264,
+  W0=10^9, 1848 points, total 16,973,646,912 < 17 W0).
+- Repaired verifier: `runs/20260922-01/wpoint/wp_verify_v2.py` (sha256 `67d20201...f068`);
+  same-author second checker `wp_recheck_v2.py` (`f36ca933...fb8a`); frozen v1 files kept
+  byte-identical for provenance. Standalone proof: `runs/20260922-01/wpoint/WP147_PROOF.tex`
+  (8 pages, no method ceiling; supersedes the draft `WP_THEOREM.tex`, which is NOT evidence).
+- Internal non-author audits: `runs/20260923-01/wp147-guard-review/AUDIT.md` (WP-1 repair
+  SOUND; minor N1-N7, none affecting soundness); `runs/20260923-01/wp147-adv/AUDIT.md` +
+  `WP147_AUDIT.tex` (implication SOUND; continuum algorithm SOUND; frozen v1 NOT sound
+  unconditionally — six malformed-option false acceptances — but sound for positive
+  options, so the recorded default run is unaffected; certificate VALID with an
+  independent exact checker on two grids).
+- Replay (repo root, Python 3.12, never -O): `python -B teams/team-b/runs/20260922-01/wpoint/wp_verify_v2.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 4`
+  -> 2048/2048 complete, nodes 749512, failures 0, VERIFIED;
+  `python -B teams/team-b/runs/20260922-01/wpoint/tests/test_v2_controls.py` -> ALL CONTROLS OK (72/72;
+  rewrites `tests/v2_controls_result.json` timing fields — restore it before
+  `make_manifest_wp147.py --check`); `python -B teams/team-b/runs/20260923-01/wp147-adv/wp_adv_check.py research/master/wp-review-20260923/inputs/WP_L1176_256.txt --procs 4 --json <tmp>`
+  -> 864/864 DONE, VERIFIED.
+- Vulnerable steps to attack first: Lemma 9 (clip inside the TM overshoot and at boxes
+  straddling sqrt2 - 1); Lemma 11 (sure weight passed to children after clipping);
+  `decide()` acceptance (only all N tasks complete); in the independent checker the 16
+  coefficient triples of `box_test`, `r_floor`, per-task volume accounting.
+- Remaining gaps: trust in Python 3.12 integer execution; no Lean formalization; Team A
+  cross-audit and master review pending. The 1178/256 certificate and the nu*(149/32)
+  ceiling witness in the same directory are separate, unreviewed, and NOT part of WP147.
+
 ## UPDATE 2026-09-23 — run `20260923-01` (queue revision 2)
 
 Intake `runs/20260923-01/INTAKE.json`; plan `runs/20260923-01/PLAN.md`. Priority:

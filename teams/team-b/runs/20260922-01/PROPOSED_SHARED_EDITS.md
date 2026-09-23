@@ -107,3 +107,11 @@ that uses neither SC1 nor those parts; the dependency can be narrowed from
 regenerates from committed scripts (~18 min on 8 processes) and verifies.
 Routes II and III were not audited by Team B.
 
+## P7 — WP147 status for master (2026-09-23)
+
+TEAM-B-R01-WP147 (s_17 >= 147/32): WP-1 repaired, complete standalone proof, two
+internal non-author audits positive (certificate VALID by an independent exact
+checker), handed to Team A at immutable commit `65d74dafcc395030203337bbc73db5837b8ab348`. Proposed claims.json
+status after Team A's cross-audit: independently-audited candidate awaiting master
+review. Details: `teams/team-b/HANDOFF.md` (WP147 section).
+
