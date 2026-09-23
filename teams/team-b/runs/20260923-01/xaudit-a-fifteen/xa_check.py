@@ -100,7 +100,7 @@ class Tilt:
 
     def __init__(self, sigma, m0, m1):
         m0, m1 = F(m0), F(m1)
-        assert sigma in (1, -1) and 0 <= m0 < m1 <= MMAX
+        assert sigma in (1, -1) and 0 <= m0 <= m1 <= MMAX
         self.sigma = sigma
         self.c = I(cfun(m1), cfun(m0))
         self.a = I(afun(m0), afun(m1))
@@ -369,9 +369,12 @@ def check_record(args):
     rec, ct, r, s, mode, sc1 = args
     sc = Scale(F(s), mode)
     model = Model(ct, r, sc)
+    out = {"farkas": 0, "minslack": None, "kind": None, "err": None}
+    if not (F(rec["a1"]) < F(rec["b1"]) and F(rec["a2"]) < F(rec["b2"])):
+        out["err"] = "degenerate tilt box"
+        return out
     T = [Tilt(rec["s1"], F(rec["a1"]), F(rec["b1"])), Tilt(rec["s2"], F(rec["a2"]), F(rec["b2"]))]
     box, zc, rows, disj = build(model, T)
-    out = {"farkas": 0, "minslack": None, "kind": None, "err": None}
     try:
         if any(lo > hi for lo, hi in box):
             out["kind"] = "empty"          # fat rows alone contradictory (exact)
@@ -445,8 +448,9 @@ def main():
     with Pool(a.procs) as pool:
         for ct, r in classes:
             fn = os.path.join(a.certdir, f"{ct}_r{r}{suffix}.jsonl.gz")
-            raw = gzip.open(fn, "rb").read()
-            sha = hashlib.sha256(raw).hexdigest()
+            gzbytes = open(fn, "rb").read()
+            sha = hashlib.sha256(gzbytes).hexdigest()              # hash of the .gz file bytes
+            raw = gzip.decompress(gzbytes)
             recs = [json.loads(l) for l in raw.decode().splitlines() if l.strip()]
             model = Model(ct, r, Scale(F(a.scale), a.mode))
             cov = True if a.nocover else coverage(recs, model.same)

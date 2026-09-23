@@ -108,7 +108,8 @@ def main():
         record(f'WP-1 v2 {" ".join(args)}', 'nonpositive option rejected before traversal',
                run(VV, [empty, '--procs', '1', *args], timeout=60), 'invalid-option', 2)
     for args in (['--procs', '0'], ['--procs', '-3'], ['--procs', '62'], ['--nsq', '0'],
-                 ['--minw', '0'], ['--minw', '-1e-7'], ['--minw', 'nan'], ['--minw', 'inf'],
+                 ['--minw', '0'], ['--minw', '-1e-7'], ['--minw=-1e-7'], ['--minw', 'nan'],
+                 ['--minw', 'inf'], ['--grid=-2'], ['--nsq', '-17'],
                  ['--node-budget', '0'], ['--grid', 'abc'], ['--grid', '1.5'], ['--tgrid', '-5'],
                  ['--maxfail', '-1'], ['--test-interrupt-after', '0']):
         record(f'guard v2 {" ".join(args)}', 'invalid option rejected before traversal',

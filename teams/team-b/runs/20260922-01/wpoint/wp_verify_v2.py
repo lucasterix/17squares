@@ -4,7 +4,7 @@
 Team B worker `wpoint`; run 20260923-01, queue task B-20260923-003 (repair of objection WP-1).
 Python 3.12 standard library only.  Every decision is an exact comparison of Python integers.
 Floats appear only in printed summaries.  The frozen v1 program wp_verify.py (sha256
-30cd14c9...6f8ec) is kept unchanged as provenance; this file is its repaired successor.
+30cd14c9...b3f6836) is kept unchanged as provenance; this file is its repaired successor.
 
 MATHEMATICS: identical to wp_verify.py v1 (process_box is copied verbatim; the traversal
 visits exactly the same boxes).  See WP147_PROOF.tex for the complete proof.
