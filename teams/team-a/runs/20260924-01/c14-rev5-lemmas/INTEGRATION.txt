@@ -1,0 +1,78 @@
+INTEGRATION PLAN -- pair rank cut (RK) and reduced S1 (AD) in the C14 certificate pipeline
+Worker c14-rev5-lemmas, Team A run 20260924-01 (queue A-20260923-007 rev 2).  Module:
+c14_rankcut_s1red.py (this directory).  Nothing here runs a large tiling.
+
+0. What a certificate that uses the devices depends on (copy into every job header / closure record)
+   RK (rank cut): H16-R3 (master-ACCEPTED, f2ed548) + the definition of the exactly-three class C14
+       (three unsigned tilts > 1/64, fourteen <= 1/64) + the exact threshold check (rank_cut_check.py).
+   AD (reduced S1): S1 and the Fix core ranges -- both inside the scoped C14 foundations
+       (master-ACCEPTED).  AD adds NO dependency; it is an equivalent 2-branch form of S1.
+   Base relaxation (unchanged): scoped C14 foundations (accepted) + C14X rows W14/X14/typing/poke/
+       TT/TC (candidate).  Any C14 exclusion stays CONDITIONAL on C14X until master accepts it.
+   Header fields: "rank_cut": {"tag": "H16R3-pair-rank-cut-v1", "r": "54310919/1073741824",
+       "class": "C14-exactly-three", "depends": [...]}; "s1_reduced": "S1-D-v1".
+   The verifier refuses 'rk'/'rkclip' records without a valid rank_cut header, refuses the cut
+   for single jobs (N = 1) and for any class other than C14-exactly-three, and refuses 'ad'
+   branches without "aa" in strong and without the s1_reduced tag.
+
+1. Tiler hook (o20_tile.py rec(), c14x_tile.tile): before the point test of a box
+       st = rank_cut_status(box)            # 'cut' | 'straddle' | 'clear'
+       'cut'      -> write {"box": box, "rk": RANK_CUT_TAG}; no LP work; return
+       'straddle' -> optional: pieces = rank_cut_kept_pieces(box); certify each piece with bnb2;
+                     if all certify write {"box": box, "rkclip": [{"box": piece, "tree": t}, ...]}
+                     (pieces in the module's order); otherwise bisect as usual
+       'clear'    -> unchanged
+   The record "box" stays the dyadic box, so the existing dyadic coverage functions
+   (o20_verify.covered, c14x_verify.covers) need no change: 'rk' boxes are ordinary leaves there.
+   For triples use the same calls: the cut is E'_3 = {at least two coordinates <= r}.
+
+2. F-domain jobs (c14x_run --fdomain, c14x_verify.verify_job).  Initial boxes = product of the
+   singles' SIGN-SPECIFIC open leaves.  Replace the tiler's product by
+   fdomain_expected(open_lists, mode) and, in verify_job, the line
+       expect = set(tuple(p) for p in itertools.product(*fls))
+   by
+       expect = fdomain_expected(fls, js["rank_cut_mode"]) if header_rank_cut(js) else <old line>
+   and accept records {"box", "rk"} in the record loop after rank_cut_contains(box).
+   mode 'drop' removes initial boxes inside the cut; mode 'clip' also replaces straddling initial
+   boxes by their kept pieces (non-dyadic roots are fine: covers() bisects from each root; test K4).
+   si 20 fact (test P5): with the c14-merge singles (init 8) NO initial box of (0101,0202) lies
+   inside the cut, so 'drop' changes nothing there; 'clip' replaces the corner box by 2 pieces.
+
+3. Verification (both kernels, with the devices installed by subclassing; files never modified):
+       python3 c14_rankcut_s1red.py verify-tile o20 BASE [...]
+       python3 c14_rankcut_s1red.py verify-tile kc  BASE [...]
+       python3 c14_rankcut_s1red.py verify-point {o20|kc} CERT.json [...]
+   Completeness is decided by exact_cover (non-dyadic, exact) of the job domain by the verified
+   leaves, their sym01 images and, if declared, the cut region.  Never run under python -O (the
+   host kernels use assert; the loaders refuse -O explicitly).
+
+4. Branching with AD in the B&B (o20_bnb / o20_strong): when the node's core-centre boxes give
+   sx*(X_b - X_a) >= 0 and sy*(Y_b - Y_a) >= 0, branch on "ad:a:b" with the two options
+   x{sx}{sy}, y{sy}{sx} (rows 'aa:a:b:<opt>') instead of the 8 options of "aa:a:b".  For 12:21:
+   x+- (A + B/64 >= 1) and y-+ (B + A/64 >= 1).  All 11 diagonal pairs of si 20 are
+   sign-determined on the Fix boxes (72 of the 120 cell pairs in general; same-row / same-column
+   pairs are refused).  Measured on the real certificates (build_demo_tiles.py, both kernels):
+   H1H1_pm 72528 -> 40457 exact leaves, H1H1_pp 181688 -> 101598 (44% fewer); the 8 orbit-20
+   point certificates lose one leaf per dropped option (90 of 2746 in pt_0101_mm_aa).
+
+5. Closure rules with RK (proved in REPORT.txt section 1.3)
+   Rule 1: a triple multiset is excluded if, for each sign vector, some sub-pair job is complete on
+           [MMIN,MMAX]^2 minus the cut (cut = rk leaves or declared cut region), or a single closes.
+   Rule 2: a triple multiset with signs (s1,s2,s3) is excluded if EACH of its three sub-pairs (with
+           the corresponding signs) is complete on the wide-wide box [r, MMAX]^2.  (At most one of
+           the three widths is <= W0, so some pair has both m > r.)
+   Obstruction for si 20 (COMPUTED_RIGOROUS, relaxation only): R14X+ with wl + aa(ALL 91 pairs)
+   + ta has exact points for the cross pair (0101,0202) at m = (r + 2^-20, 1/128) (+,+),
+   (r + 2^-20, 1/64) (+,+) and (+,-), and (1/8, 1/8) (+,+) (obstruction/, exact_point_check.py,
+   both kernels).  So no pair certificate closes (0101,0202), not even on the wide-wide box; Rule 2
+   cannot use it, and si-20 triples containing (0101,0202) need the same-cell pairs
+   (0101,0101) / (0202,0202) (Rule 1) or genuine triple jobs (where E'_3 applies).
+
+6. What the si-20 closure workers should do next (c14-orbit20-3)
+   a. Adopt the header fields and the tiler hook of section 1 for every pair and triple job; set
+      the hook to 'rk' + 'rkclip'.  Keep sym01 / checked renamings as before.
+   b. Switch the B&B to 'ad' branching for all sign-determined aa pairs (section 4).
+   c. Finish (0101,0101) pp/pm/mm and (0202,0202) over [MMIN,MMAX]^2 minus the cut; the corner
+      [MMIN,r]^2 is free (it is already certified in H1H1_pp/pm, so the gain there is small).
+   d. For triples with the cross pair, run triple jobs with the E'_3 cut (at most one narrow).
+   e. Verify with BOTH kernels; report complete / partial domains separately; declare dependencies.

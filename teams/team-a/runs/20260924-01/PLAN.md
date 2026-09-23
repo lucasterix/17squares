@@ -16,3 +16,8 @@
   full-angle same/cross-cell and triple closure. At the round-2 merge: a new
   byte release, an exact residual manifest and a non-author coverage audit.
 - Construction: B leads; no candidate below U exported. The A checker is ready.
+
+- c14-rev5-lemmas delivered: master's rank cut SOUND, reduced 12:21 S1 SOUND,
+  and the integration module accepted by both kernels. New own statements:
+  generalised reduced S1 (72 pairs), Rule 2/triple cut, and an exact
+  (0101,0202) relaxation obstruction. Launched `adversary-rks1` (non-author).
