@@ -1,0 +1,128 @@
+Resolver verify-manuscript-repairs-f2: item M5 (pair witness, SOLUTION.tex lines 1481-1488)
+(REPORT.txt: the harness refused the REPORT.md write; this is the full report.)
+
+RESOLUTION: REPAIR (the defect is real; f1's paragraph is a sufficient repair, re-derived
+here from the definitions and replayed exactly; final text in REPAIR_M5.tex).
+SEVERITY: proof-gap, in a remark only. No theorem, corollary or registry claim depends on it.
+Label: PROVED (the logical step) + COMPUTED_RIGOROUS (the witness facts, Fraction).
+
+Claim ID / family: none new. This is an objection resolution for M5 in
+ff1-manuscript-audit/PROPOSED_MANUSCRIPT_EDITS.md, as approved-with-change in
+verify-manuscript-repairs/APPROVED_EDITS.md.
+Producer / base: HEAD f7a2bc1 (f1 files at f505750). The auditor's files are uncommitted.
+Input sha256 prefixes:
+- SOLUTION.tex: abaf43c9a5badce7
+- phase_witness_certificate.json: 27c85ddd0bc2e8f7
+- f1 REPLACEMENT_sec_complement.tex: c901ad1abeda44d0
+- APPROVED_EDITS.md: 68143b420f9fc8a9
+- PROPOSED_MANUSCRIPT_EDITS.md: 4f9d61996f081fcd
+
+Conventions (manuscript):
+- Squares are closed. Interiors are disjoint. Boundary contact is allowed.
+- A chord at a level interior to a projection has its relative interior (an open segment)
+  inside the interior of the square.
+- Generic phases exclude all core endpoints; all but finitely many phases are generic.
+- L0 = 11689/2500, s = 3937/4000, d = 3693/5000, gamma = L0-4, D = s+d, I = (d,s).
+- C_k = (ks+d,(k+1)s), and B = union over j of (j+gamma, j+1).
+- A_j and A_j' are the centred open x- and y-intervals of length f_j = w_j - gamma(w_j^2-1),
+  on which the chords of Q_j exceed gamma (lem:chord).
+
+1. THE DEFECT IS REAL (missing step, not a false statement)
+The ff1 M5 text says "the pinned-gap conditions ... for the missing row r=3. It is not a
+packing witness: row 2 is full, and the chords at y=59/20 in C_2 sum to 511433/400000 > gamma".
+The current lines 1483-1488 argue the same way ("which no full row permits").
+
+Row 2 is full only if the missing row lambda of the hypothetical packing is not 2. Neither
+text derives this. If lambda were identically 2, the row-2 budget would say nothing. So the
+conclusion rests on an unproved step. The master checker also hard-codes 'row': 2.
+
+2. PROOF OF THE REPAIRED STEP
+Suppose Q_1, Q_2 are the two remaining squares of a packing satisfying hyp:fifteen.
+
+(P1) Token hypotheses. Let m_i(a) be the unique m with a+ms in the core x-interval
+(x_i - s/2, x_i + s/2). It is nonincreasing in a; the same holds for m_i'(b). For generic
+(a,b):
+- core K_i is an open box inside int Q_i, so it contains exactly (a+m_i s, b+m_i' s);
+- disjoint cores contain distinct points;
+- column k carries n_k points, and n_k <= 4 by the chord budget; the n_k sum to 15;
+- so the unused point is (kappa(a), lambda(b)).
+Hence thm:tokens applies with n = 4 on (x-generic) x (y-generic) phases (lem:cores,
+lem:hole).
+
+(P2) Forced column (proof of thm:twoangle). Take x-generic a and k != kappa(a). Four
+selected squares then have chords of length >= 1 at x = a+ks, with relative interiors in
+their interiors. If a+ks lay in A_j, the open chord of Q_j would add length > gamma, disjoint
+from those four. The total would exceed 4 + gamma = L0 inside {x} x [0,L0], which is
+impossible. So a+ks in A_j implies kappa(a) = k. The forced row is the same argument.
+
+(P3) Exactly, T_1 = (A_1 cap C_1) - s and T_2 = (A_2 cap C_2) - 2s are nonempty open
+subintervals of I (about (0.73860,0.73980) and (0.98305,0.98425)). Their generic points give
+kappa = 1 and kappa = 2 respectively, so kappa is not constant.
+
+(P4) thm:tokens (proof re-checked). If kappa(a1) < kappa(a2), the column sum drops, so some
+token changes column. Full rows keep a fixed token set with constant column sum, so that
+token lies in row lambda(b) for every b. Then l_i = lambda, which is both nonincreasing and
+nondecreasing, hence constant.
+
+(P5) (A_1' cap C_3) - 3s is a nonempty open subinterval of I. At a y-generic b in it,
+b+3s is in A_1', so the forced row gives lambda(b) = 3. Hence lambda is identically 3, and
+row 2 is full at every y-generic b.
+
+(P6) Chord budget on row 2.
+- J = [29/10, 3s] lies in the closure of C_2, contains 59/20 in its interior, and lies inside
+  both OPEN y-projections.
+- Each chord length is concave in y, by convexity.
+- The sum of the two chords exceeds gamma at both ends of J (exact excesses 3383053/8400000
+  and 5157563/8400000), so it exceeds gamma on all of J. At 59/20 it is exactly
+  511433/400000.
+Take a y-generic b with b+2s in (29/10, 3s); all but finitely many b in (29/10-2s, s) are
+generic. On that line, the four full-row chords and the two open chords of Q_1, Q_2 are
+pairwise disjoint and total more than 4 + gamma = L0. Contradiction. QED
+
+Counterexample attempt. The conclusion could fail only if lambda were not constant (excluded
+by P3 and P4) or if lambda were identically 2 (excluded by P5). There is no counterexample.
+
+I also tried the stronger claim "sum > gamma on all of C_2". It is FALSE: at y = 2s+d the sum
+is gamma - 0.36977. So the neighbourhood wording must stay.
+
+3. WITNESS FACTS
+Checked with my own Fraction code; nothing imported. 32 checks, 0 FAIL.
+- The centres match the certificate.
+- Frames (21/29, +-20/29): proper rotations, and not quarter turns of each other. This is why
+  "frames +-" is correct and the current "the frame" is imprecise.
+- Both squares lie in [0,L0]^2; separation gap 4648201/8410000.
+- w = 41/29 and f_j = 77687/105125.
+- lem:chord replayed: the chord equals gamma at the ends of A_j and A_j' and exceeds it at the
+  centre.
+- A_1 meets only C_1, A_2 only C_2, and A_1', A_2' only C_3. The one-band boxes hold.
+- T_1 < T_2, with gap 4091397/16820000.
+- Each square avoids its 24 open rectangles (SAT gap >= 0).
+- D - 2f = 4118497/16820000 >= 0.
+- 59/20 lies in C_2 and inside both projections, with chord sum 511433/400000.
+
+4. VERDICT ON f1's TEXT
+It is sufficient as written. Three optional precision insertions are in REPAIR_M5.tex:
+- cite the forced-column/forced-row implications;
+- "(at generic points of T_1 and of T_2)";
+- the explicit contradiction clause.
+The derivation also supplies the missing reason behind PAIR-WITNESS's "fail joint chord
+budgets".
+
+DEPENDENCIES
+- Manuscript: lem:chord, lem:cores (s <= l(1/64), cor:onesixtyfour), lem:hole, thm:tokens,
+  and the forced column/row in thm:twoangle. These are TKPG/TA1, with inherited audits; I
+  re-derived the steps used.
+- Not used: RP3/RP4, MP6/MP7, TEAM-A-R01-STRUCT, RP4O1.
+
+NEGATIVE CONTROL
+The paragraph excludes no packing. E1 has 10 tilts <= 1/64 and 7 above (exact comparison on
+the stored decimals), so hyp:fifteen does not apply to it. E1 is untouched.
+
+REPLAY (from the worktree root):
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/resolve/verify-manuscript-repairs-f2/check_m5_witness.py
+  -> last line "M5-WITNESS: 32 checks, 0 FAIL" (output saved in check_m5_witness.out)
+
+REMAINING GAP
+- M5 itself: none.
+- The LaTeX is not compiled (no TeX engine; checked structurally only).
+- No domain is excluded. G is unresolved.

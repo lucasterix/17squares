@@ -1,0 +1,252 @@
+ADVERSARY REPORT: adversary-sc1u (non-author adversary of TEAM-A-R02-SC1U)
+(The harness refused an overwrite of REPORT.md. This file is the full final
+report; REPORT.md holds the early progress log.)
+
+HEADER
+- Claim and family: TEAM-A-R02-SC1U, same-cell geometry (SC1).
+- Producer: worker sc1-audit, immutable commit f505750. I read its claim.json,
+  RESULT.md, out/aggregate_own.json and out/replay_own_k0r1.json.
+- Auditor: adversary-sc1u. I authored none of SC1, SC1U or the sc1-audit code.
+- Status after this audit: SC1U is independently re-certified (COMPUTED_RIGOROUS,
+  16120/16120 leaves, own verifier). It needs four bookkeeping or wording repairs;
+  none is mathematical.
+- New candidate from this audit: TEAM-A-R02-SC1UB (claim.json). It brackets the
+  sharp constant and shows that the retracted 0.0115 figure is false. It needs its
+  own non-author adversary.
+- Domain: the fifteen-near-axis class at L <= V = 11689/2500, with s = 3937/4000
+  and delta = 1/64. The inequality itself is about the relaxation sets
+  R_j(theta_j) at these fixed constants.
+- Boundary conventions: the removed rectangles, octagons and quadrants are open;
+  boxes and leaves are closed; the regime {F > D} is open. Orientations are taken
+  mod pi/2, with u = tan(theta/2) in [-41422/100000, 41422/100000].
+- Dependencies:
+  - The relaxation inequality depends on nothing.
+  - The application to packings ("the regime F > D is empty") depends on SC1:
+    TKPG, the TA1 steps (k1 = k2, eq:box, rows) and SAME_CELL Lemmas 1-2.
+  - TKPG, TA1 and SC1 are inherited-audited in control/claims.json. Fresh Team-A
+    audits (chain-audit-tkpg-ta1 and sc1-audit) found them SOUND at f505750. That
+    is not a new master acceptance.
+  - SC1U does not depend on RP3/RP4 (Team-A-audited, not master-accepted),
+    MP6/MP7 (unaudited), TEAM-A-R01-STRUCT or RP4O1 (candidates).
+
+VERDICTS
+1. Definition: SOUND, with wording repairs W1 and W2.
+   - The margin equals the Euclidean SAT penetration depth (Lemma P, own proof).
+   - The bound holds for every admissible position and orientation of each leaf,
+     not only at leaf centres.
+2. Own verifier: SOUND, COMPUTED_RIGOROUS.
+   - 16120/16120 leaves; none below 47/10000.
+   - Exact minimum of my certified bounds: 0.009403595408 (floored), in cell (0,1).
+3. Coverage: SOUND.
+   - Own recursive query-box method: 16/16 cells covered.
+   - All 2784 F<=D labels re-certified; boundaries handled (closed leaves, open regime).
+4. Scope: SOUND, with bookkeeping repairs B1 and B2 and scope sentence S1.
+   - No exclusion beyond F > D is claimed.
+   - E1 and Team B's packing at V lie outside the class.
+   - PAIR-WITNESS, N1, s' and NCORE_r1 all have F <= D.
+
+1. DEFINITION (Task 1). Own re-derivation from SAME_CELL.tex; see PROOFS.md sections 0-1.
+- The individual-condition set R(theta) is the intersection of:
+  - the container box [w/2, V - w/2]^2;
+  - the eq:box of cell (k,r);
+  - the complements of the 24 open octagons R (+) int Q_theta;
+  - for k, r in {1,2}, the complements of the four open Lemma-2 quadrants.
+  It is closed.
+- For centres z1, z2 define the SAT slack
+  s = min over the 8 branches of (c - sigma n.(z1 - z2)), where c = 1/2 + W(theta1 - theta2)/2.
+- Lemma P.
+  - s <= 0 if and only if the interiors of the two squares are disjoint.
+  - If s > 0, then s equals the minimal length of a separating translation.
+  - Proof idea: the facet normals of Q1 (+) Q2 lie among the edge normals of the
+    two squares, and int A + int B = int(A + B).
+- So "c - sigma n.dz >= 47/10000 on every branch" is exactly "penetration depth >= 47/10000".
+- The claim quantifies over all z_j in R_j(theta_j) and all theta with F > D. A
+  per-leaf lower bound must therefore hold on the whole closed leaf and the whole
+  admissible set. Mine does (E1-E5 below), so the bound is uniform, not a sample.
+- Wording repairs (presentational; the mathematical claim is unaffected):
+  - W1. coverage_gain says "exact minimum over OK leaves 0.0047427..., attained on
+    the leaf ...". That number is the minimum of sc1-audit's per-leaf LOWER BOUNDS,
+    not of the overlap depth. My bound on the same leaf is 0.01028. Replace it with
+    "minimum of the per-leaf certified lower bounds of sc1_exact.py".
+  - W2. "Sampled exact true margins (at 912 exact orientation pairs) are >= 0.0106,
+    so 47/10000 is not sharp" is an invalid inference: samples cannot bound an
+    infimum from below. The sentence also misleads if read as a bound on the
+    infimum, because an exact admissible relaxation pair has depth
+    0.0105822569 < 0.0106 (section 5). The conclusion "not sharp" is still true,
+    by my certified 0.0094.
+
+2. OWN FULL-LEAF VERIFIER (Task 2)
+adv_verify.py was written from SAME_CELL.tex only. It imports and copies no code
+from the producer or from sc1-audit, and I did not read their verifier code. It
+uses exact Fractions throughout. Its enclosures differ from both earlier verifiers
+(proofs in PROOFS.md section 2):
+- E0: exact wmin and wmax.
+  - Uses concavity of w and an exact test for +-pi/4 in the interval.
+  - fmin = f(wmax) and fmax = f(wmin), since f is decreasing.
+- E1: outer region.
+  - Kernel K = c_K (Q_theta_a cap Q_theta_b), with c_K = (1 + cos Delta)/2 <= cos(Delta/2).
+  - Kernel lemma: K is contained in Q_theta for every theta in the leaf.
+  - The octagons are R (+) int K; the Lemma-2 quadrants use wmin.
+  - Each piece removes a subset of the true forbidden set, so the outer region is
+    a superset of the true one.
+- E2: exact support.
+  - Candidate lemma: every extreme point of conv(R_out) is a corner, a polygon
+    vertex, or an intersection of two non-parallel boundary segments.
+  - Candidates are filtered by exact membership (closed X, open removed sets).
+  - A runtime assertion checks that the hull contains every kept point.
+- E3: normals.
+  - n_e(theta) = cos(phi) m + sin(phi) perp(m), with (cos phi, sin phi) in an
+    exact rational box, so four corner functionals suffice.
+  - There is no Lipschitz term. This is the main reason my bounds are about 2x
+    tighter than sc1-audit's: on their minimal leaf their bound is 0.0047 and
+    mine is 0.0103.
+- E4: exact Wmin over the difference interval (W is concave between multiples of pi/2).
+- E5: regime filter fmax1 + fmax2 <= D.
+
+Result (every leaf; 16 per-cell shards of at most 21 s each):
+- corner cells (0,0), (0,3), (3,0), (3,3): 866 leaves each; 714 with margin >= 47/10000,
+  152 F<=D, 0 below; minimum of my bound 0.011054336790.
+- boundary cells (8): 1484 leaves each; 1264 with margin >= 47/10000, 220 F<=D,
+  0 below; minimum 0.009403595408.
+- interior cells (1,1), (1,2), (2,1), (2,2): 196 leaves each; 92 with margin >= 47/10000,
+  104 F<=D, 0 below; minimum 0.164398074742.
+- Total: 16120 leaves = 13336 certified >= 47/10000 + 2784 certified F<=D;
+  0 empty, 0 below, 0 mismatches with the file labels.
+- All 16 file hashes equal the archived SHA256SUMS.txt.
+- Replayed fraction: 16120/16120 = 100% (not a sample).
+- Exact minimum (out/cell_k0r1.json):
+  4183773634817386805664942497778078472503135789113516836624081131146714813/444912127008719353023557213500061228935259877869000470003103259479716900000
+  = 0.0094035954087...
+- Minimal leaf: cell (0,1), u1 in [-39461/100000, -313727/800000], u2 in [0, 1/256].
+  Its transpose and its symmetric images in the other boundary cells give the same value.
+
+Validation of my verifier (validate.py, all 16 cells):
+- Leaves tested: 1284 (the 40 lowest-bound leaves per cell plus a stride sample).
+- Orientation pairs: 11556 exact pairs (corners, centre and edge midpoints of each leaf).
+- Method: the TRUE sets R_j(theta_j) are computed by a different algorithm
+  (convex-piece clipping, facets from support functions).
+- Checks, all with 0 failures:
+  - all 495471 true vertices lie inside my outer hulls;
+  - the true slack is never below my leaf bound;
+  - the kernel lies inside Q_theta at every sample.
+- The smallest true-minus-bound gap is 3.6e-5, so the bounds are tight, not vacuous.
+
+Mutation controls (mutations.py):
+- Rectangles off:
+  - (0,1): 590 of 1264 below 47/10000, 133 of them negative;
+  - (0,0): 134 of 714 below 47/10000;
+  - (1,1): 10 of 92 below 47/10000.
+- Lemma-2 quadrants off: (1,1) 16 of 92 negative.
+- Both off: 68 of 92.
+- So the rectangles and Lemma 2 are load-bearing, and my verifier can fail.
+
+3. COVERAGE (Task 3)
+coverage_adv.py uses a fourth method: recursive query-box refinement.
+- A box succeeds if one closed leaf contains it.
+- Otherwise it is split at a leaf edge strictly inside it, and it succeeds if both
+  halves do.
+- It fails if no leaf meets its interior.
+- Success on [-U, U]^2 proves that the leaves cover the domain, without assuming
+  disjointness.
+
+Results:
+- 16/16 cells covered.
+- Every leaf is a proper box in [-U, U]^2.
+- (U + 1)^2 >= 2 holds exactly, so every orientation class mod pi/2 is represented.
+- All 2784 F<=D labels re-certified exactly.
+- For information: exact area equality and 0 interior overlaps (an exact tiling).
+
+Boundaries:
+- Leaves and enclosures are closed; the regime F > D is open; the F<=D leaves
+  satisfy F <= D on the whole closed box.
+- Hence {F > D} lies inside the union of the leaves that carry a margin certificate.
+- The transposition (making the constant missing index a row) and the labelling
+  of Q1 versus Q2 are covered, because all 16 cells and the full u-square are certified.
+
+4. SCOPE (Task 4)
+- No exclusion beyond F > D is claimed ("No new excluded configurations beyond SC1").
+  F <= D and classes with fewer than 15 near-axis tilts are left open.
+- The dependencies are named and marked "needed only for the application to packings".
+  - The relaxation inequality itself needs nothing: it concerns explicitly defined sets.
+  - The sentence "in particular ... empty (SC1)" is CONDITIONAL on TKPG, TA1 and
+    SAME_CELL Lemmas 1-2, as the claim says.
+- Negative controls (controls_adv.py, exact):
+  - E1 at U < V has 10 tilts <= 1/64 and 7 above; so does Team B's rational packing
+    at V (49d4f23). Both are outside the class, so neither is affected.
+  - Exact F for the relaxation witnesses: PAIR-WITNESS 1.477993, N1 1.509881,
+    s' 1.509880 (D(s') = 1.72288), NCORE_r1 1.720381. All have F <= D, so all lie
+    outside SC1U's hypothesis.
+- Bookkeeping repairs:
+  - B1: set producer_commit to f505750 (it currently says "uncommitted at report time").
+  - B2: change the TKPG/TA1 dependency from "re-audit ... pending" to
+    "chain-audit-tkpg-ta1: SOUND at f505750 (Team-A internal; not master acceptance)".
+- Scope sentence to add (S1):
+  - The overlap depth is a property of the relaxation at the fixed constants.
+  - It does NOT extend SC1 to L > V, to delta > 1/64 or to another s.
+  - Reason: deriving the individual conditions from packings uses the thin margins
+    gamma + d < sqrt2 (about 1.36e-5) and s <= ell(1/64) (about 2.3e-6).
+  - Qualify "adds robustness" accordingly.
+
+5. ADVERSARIAL RESULT: BRACKETING THE SHARP CONSTANT
+My counterexample attempt against SC1U failed, as the certificate predicts. It did
+produce an exact upper bound.
+
+Method (witness.py):
+- An exact grid scan of the true slack.
+- Explicit centres, re-verified by a third method directly from the definitions:
+  - the square's vertices lie in [0,V]^2;
+  - eq:box holds;
+  - 24 exact separating-axis tests pass for the square against the open rectangles.
+
+The witness (cell (0,1)):
+- orientations u1 = -789/2000 (about -43.05 deg) and u2 = 0; F - D is about 0.0165 > 0;
+- z2 = (1/2, 5937/4000);
+- z1 = (57217598122641/42735400790882, 499453689081532311/213677003954410000);
+- exact penetration depth 0.0105822569..., rounded up to 10582256923/10^12.
+
+Consequences:
+- 0.009403595408 <= m* <= 0.010582256923, where m* is the sharp SC1U constant.
+- The retracted sampled 0.0115 (STATUS Correction 5) is FALSE as a uniform bound,
+  not merely unproved.
+- The witness is a relaxation pair, not a packing. It is recorded as candidate
+  TEAM-A-R02-SC1UB (claim.json).
+
+OBJECTIONS
+No load-bearing objection is open.
+- W1 and W2: wording. W2's conclusion is repaired by my certified bound.
+- B1 and B2: bookkeeping.
+- S1: a scope sentence.
+Each has an explicit repair above.
+
+REPRODUCTION
+Run from the repository root /Users/lucas/Documents/ChatGPT/maths/17squares-team-a
+with /opt/homebrew/bin/python3 (standard library and Fractions only).
+Set P=teams/team-a/runs/20260923-01/adversary-sc1u.
+  for k in 0 1 2 3; do for r in 0 1 2 3; do /opt/homebrew/bin/python3 $P/adv_verify.py $k $r $P/out; done; done
+     -> each line "cell (k,r): ... BELOW 0, mism 0, min ..."; about 70 s CPU total
+  /opt/homebrew/bin/python3 $P/aggregate_adv.py   -> AGGREGATE: PASS; global_min_floor12 587724713/62500000000
+  /opt/homebrew/bin/python3 $P/coverage_adv.py    -> COVERAGE (adversary method): PASS
+  /opt/homebrew/bin/python3 $P/validate.py <k> <r> 40 20   -> VALIDATE (k,r): PASS (all 16 cells)
+  /opt/homebrew/bin/python3 $P/mutations.py 0 1   (also 0 0 and 1 1) -> nonzero failures, as intended
+  /opt/homebrew/bin/python3 $P/controls_adv.py    -> SCOPE CONTROLS: PASS
+  /opt/homebrew/bin/python3 $P/witness.py 0 1 -399/1000 -39/100 -1/250 1/250 24
+     -> u1 -789/2000, u2 0, both admissible, penetration_depth_ceil12 10582256923/1000000000000
+sha256 prefixes: adv_verify e464aa74, aggregate_adv 1ada889f, controls_adv 66ef6398,
+coverage_adv b7e5d831, mutations ff165b4f, validate bf16db89, witness 06318810.
+
+DISCLOSURE AND RESIDUAL RISK
+- I read sc1-audit's claim.json, RESULT.md and output JSONs.
+- I grepped the path lines of its controls_e1_witnesses.py to locate the witness files.
+- I read chain-audit-tkpg-ta1/RESULT.json.
+- I ran and imported no producer or sc1-audit code.
+- Residual risk: validate.py shares the exact clip primitive with the verifier.
+  In the verifier, clip is used only for the kernel, where an error could only
+  shrink K (the safe direction). The witness is re-verified without clip.
+
+COVERAGE GAINED AND REMAINING GAP
+- No new configurations are excluded.
+- SC1U's uniform 47/10000 is confirmed independently and sharpened to 0.0094035.
+- The sharp constant is bracketed within 1.18e-3.
+- Correction 5 can be restated as "0.0115 is false as a uniform bound".
+- Still open: the exact sharp constant; F <= D in the fifteen-core class; every
+  class with fewer than 15 near-axis tilts (E1 has 10); G; Lean.

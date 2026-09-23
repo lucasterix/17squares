@@ -1,0 +1,180 @@
+REPORT -- xaudit-closure-writeup (Team A run 20260923-01, wave 4, stage 2). The harness refused a REPORT.md
+write from this subagent; this REPORT.txt is the report and equals the structured output's summary.
+
+# Claim or experiment
+
+- Claim ID / family: non-author adversary audit of the synthesis TEAM-A-R02-FIFTEEN (closure-writeup:
+  FIFTEEN_CORE_CLOSURE.tex, claim.json, CERT_HASHES.json, closure_hashes.py, closure_constants.py,
+  cert2_consistency.py, check_tex.py, make_hash_appendix.py, replay_copies/, replay_out/), of Route I-X
+  (TEAM-A-R02-JX), of CERT-PROVENANCE and of CONSTANTS. No new mathematical claim.
+- Producer / commits: closure-writeup files are untracked; the audited bytes are pinned in out/xc_pins.json
+  (FIFTEEN_CORE_CLOSURE.tex sha256 c3809c47c0e61327..., claim.json 9288aa382753771d...). Routes and route
+  adversaries at c6f8e6f; archive inputs at c317736; STRUCT at 70ac1e4.
+- Status: audit complete. TEAM-A-R02-FIFTEEN SOUND (relative to its named inputs); Route I-X SOUND as
+  CONDITIONAL on TEAM-A-R01-STRUCT; CERT-PROVENANCE GAP (scope of the wording; exact repair below; not
+  load-bearing); CONSTANTS GAP (evidence coverage; repaired here). E1 and s'-witness controls SOUND.
+  The TeX needs four text repairs (T1-T4), none load-bearing.
+- Domain audited: admissible packings of 17 closed unit squares in [0,L]^2, L <= V = 11689/2500 (container
+  enlarged to [0,V]^2), interiors pairwise disjoint, contact allowed, rotations unrestricted; open interior
+  chords (empty on supporting lines); open bands C_k, closed windows H_m, open kappa-pieces; generic phases =
+  no probe at a core endpoint. Nothing about L > V; not a lower bound for s_17.
+- Dependencies of the verdicts: TKPG and the TA1 steps (inherited-audited, fresh SOUND at f505750; I re-derived
+  the parts used); SC1 (inherited-audited, fresh SOUND at f505750; its 16,120-leaf certificate was NOT re-verified
+  by me); family C's packing => R and T1/boundary columns (re-derived here); STRUCT W1-W5 (CANDIDATE; re-derived
+  here, used only by Route I-X); AH1/CF1 (Route III only). Not used: M1, RP3/RP4 (Team-A-audited, not
+  master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-RP4O1 (candidate), Corollary K.
+
+# Proof or certified construction (own derivations)
+
+D1 Reduction. [0,L]^2 in [0,V]^2 for L <= V keeps interiors and tilts; fifteen squares of tilt <= 1/64 are
+   selected, the other two (Q_1,Q_2) are arbitrary, possibly near-axis (tilt 0 included). Every route's tilt
+   domain contains tilt 0: Routes I/II use sign x m = tan(t/2) in [0, MMAX], (1+MMAX)^2 > 2, so all of
+   [-pi/4, pi/4]; Route III uses the normal parameter t in [0,1] for both squares, centres in [1/2, V-1/2]^2
+   (x_1 <= V/2 by the mirror x -> V-x, which fixes r and maps C_k->C_{3-k}, B_i->B_{3-i}). With 16 or 17
+   near-axis squares any 15 may be selected; no route uses the remaining tilts. Transposition is an isometry of
+   the container preserving tilts. So item 5 of the author's list holds for every route.
+D2 Core lemma and profile: l(t) = w - sin2t, w*l = 1-(w-1)^2(w+1) <= 1 (core inside the square); the chord is
+   >= 1 exactly on |e| <= w/2 - K = l/2, so s <= l(1/64) suffices (Taylor: l(1/64) >= 1548095/1572864 =
+   s + 451/196608000; with more terms l(1/64) - s > 7.38e-6). {chord > gam} has length f = w - gam(w^2-1),
+   decreasing (2gam > 1), f >= sqrt2 - gam > d since (gam+d)^2 = 49999041/25000000 < 2.
+D3 One band (item 3). A generic probe in A_j forces kappa = its column (four chords >= 1 plus one > gam exceed
+   V); A_j (open, length > d) cannot sit in a closed gap of length d; meeting C_k and C_{k+1} forces kappa = k
+   near s and k+1 near d, contradicting monotonicity. Only f > d is used: AH1 / cor:unique are NOT needed by
+   Route I (TeX footnote e is correct). SC1 uses TA1(c) and eq:box only, and neither AH1 nor CF1 (checked in
+   SAME_CELL.tex), so TA1 reaches Routes II/III only through SC1; Route II's R-derivation uses cor:pin/cor:packing,
+   not TA1.
+D4 Types. An interior {kappa=k} traps A_j in [ks+a_k, ks+a_{k+1}] of length < h < d < f; k_j in {0,3} forces
+   kappa const since sup A_j >= (w+f)/2 = w - gam(w^2-1)/2 >= 1 > s (concave, ends 1 and sqrt2 - gam/2 > 1);
+   k_1 < k_2 forces SW. 9 types x 4 rows = 36 classes. Route II proves the same from R's atoms (Lemmas 3.1-3.4)
+   with the same argument, without citing T1.
+D5 Component table (X-mode, under W1-W5) re-derived row by row, including Pin with skipped kappa values:
+   left end E_L(k) when kappa >= k (core k has index k-1 everywhere, G_{k-1} right end = E_L(k)); right end
+   E_R(k) when kappa <= k (core k+1 index k+1, G_{k+1} left end = E_R(k)); Cki right end ks+b (Pin: core k+1 =
+   (ks+b,(k+1)s+b)); Ckf left end ks+b (Pin: core k = ((k-1)s+b, ks+b)). Rows by W5. The TeX table matches.
+   All needed orderings (E_L(k) in ((k-1)s+d, ks+d), E_R(k) in ((k+1)s,(k+2)s), P+_k < ks+d) hold exactly.
+D6 Rows (each implied by every packing of the class with tilts in the box): cont; fat; np | pe & pw_lo & pw_hi
+   (strict poke p <= gam K < min(a,c) since gam < 1, chord at the end = p/K between the two edges at the extreme
+   vertex; limit of chords lying in closed separated windows lies in one H_m, m = 0..4); psum
+   p_0K_1 + p_1K_0 <= gam K_0K_1 at shared ends; 8 SAT options with half-width (|cos phi|+|sin phi|)/2 >= 1/2.
+   Extreme-vertex normal table derived from the vertices z +- u/2 +- v/2 (docstring of ext_normals).
+D7 SC1 interface: a leaf with f1_lo + f2_lo > D contains only configurations with F > D, excluded by SC1
+   for every packing of the class (F is invariant under transposition, reflections and relabelling).
+
+# Reproduction (from teams/team-a/runs/20260923-01/xaudit-closure-writeup, /opt/homebrew/bin/python3, no -O)
+
+- xc_jx_verify.py ../joint-x-decide/certs --mode X --procs 3 --out out/xc_jx_X.json
+    -> 36 OK; TOTALS inf 20716, empty 128, sc1 0, farkas 755924; XC-JX-VERIFY PASS (min normalised slack 2.74e-6)
+- xc_jx_verify.py ../joint-x-decide/certs_R --mode R --sc1 --procs 3 --out out/xc_jx_R.json
+    -> 36 OK; inf 60230, empty 128, sc1 920 (230 each in C1c:1, C1c:2, C2c:1, C2c:2), farkas 2494612; PASS
+       (min slack 1.79e-9, exact and positive). Needs the local certs_R (LARGE_CERT_MANIFEST.json).
+- xc_jx_verify.py ../joint-x-decide/certs_alt --mode X --scale 12303/12500 --procs 3 --out out/xc_jx_alt.json
+    -> 36 OK; inf 20716, empty 128, farkas 756004; PASS
+- xc_jx_tamper.py -> XC-JX-TAMPER PASS (240 records; each of 6 mutations rejected: R geometry 112, reversed
+  children 204, halved pw multipliers 31, swapped normals 31, wrong type 114, dropped SAT rows 180)
+- xc_rowtest.py -> XC-ROWTEST PASS (72,000 exact chord/window equivalences, all sides, both signs)
+- xc_controls.py -> XC-CONTROLS PASS
+- xc_constants.py -> XC-CONSTANTS PASS (53 checks)
+- xc_provenance.py -> XC-PROVENANCE DONE (n mismatches = 0)
+- xc_cert2_structure.py -> XC-CERT2 STRUCTURE PASS
+- xc_robustness.py -> XC-ROBUSTNESS DONE (lists the missing breaking pairs)
+- xc_tex_structure.py -> XC-TEX STRUCTURE PASS (structure only; no TeX engine)
+xc_jx_verify.py is a fourth kernel for Route I: it imports nothing from jx_*.py or ax_*.py (read as text
+only); own enclosures (Pell bound 3880899/2744210 for sqrt2), own rows, own coverage by merging exact integer
+intervals per fine-grid row with mirror images for the 32 symmetric classes. CPU time (sum over classes) about 3, 10 and 3
+minutes; run on 3 processes. Disclosure: I ran the author's closure_constants.py once for information (52 checks PASS, it
+writes nothing); I did not run closure_hashes.py (it writes into closure-writeup/). No producer or adversary
+code was imported.
+
+# Adversarial checks
+
+Controls (exact, own code):
+- E1 legacy decimals: 10 near-axis, 7 far (36.62 deg and six at 39.80 deg; float labels), 0 unclear with
+  tan(1/64) in [1/64, (1/64)/(1-1/8192)]; V - L_E1 in (6.99e-5, 7.00e-5). Team B's rational packing at L = V
+  (git show 49d4f23:...e1_rational_at_V.json): c^2+s^2 = 1 exactly, containment exact, all 136 pairs separated
+  (SAT with >=), 10 near / 7 far. An actual packing at L = V outside the class; nothing here excludes it.
+- s'-witness: |A_x(Q2) cap X_4| = 5179048971/659181620000 exactly (X_4 end interval (3s'+d'-iota', 3s'+d')
+  from Prop G'(b), kappa == 1 <= 2); A_x(Q2) is Q2's fat interval and lies in the gap [3s', 3s'+d']; my own
+  R-mode rows, evaluated exactly in the witness's untyped gap geometry, hold (every always-row, one option per
+  disjunction). At s' (gam+d')^2 > 2 but (gam+d'-iota')^2 < 2: R cannot type it, X can.
+- PAIR-WITNESS (SW, r = 3, b = (s+d)/2): my R-mode rows fail only psum:B (excess 3734787/24389000); my X-mode
+  rows fail fat:0:L, fat:0:B, fat:1:R, fat:1:B (and psum:B).
+- Route I C1c r1 R-mode open boxes = Route II certs_patch const11 unresolved boxes, 230 = 230, box for box up
+  to Q1<->Q2 (own comparison).
+
+Findings on the TeX (objections with derivation and repair; none changes a conclusion):
+- T1 (convention C2 and the proof sketch of Prop. packing => R): "Chord lengths of a fixed square vary
+  continuously along parallel lines" is false. Counterexample (exact): Q = [0,1]^2 inside [0,V]^2; its
+  vertical open chord has length 1 for x in (0,1) and is empty at x = 1. Q_1, Q_2 may be axis-parallel.
+  Repair: chord length is lower semicontinuous (int Q open: a compact subsegment of the chord at x0 stays in
+  int Q for nearby x), so {x : l_1(x)+l_2(x) > gam} is open and the sum budgets extend from generic probes
+  to every point of an open full piece; continuity is only needed at strictly poking ends, where K > 0 and
+  the chord endpoints are affine. (Same point as audit-shared-deps O1 on xaudit-C; derived here
+  independently.) Route I's rows use only generic probes and strict-poke limits.
+- T2 (Section 10, reading item 2): "The pairs of failures that break every route are therefore {SC1,STRUCT},
+  {SC1,R}, {SC1,T1}, {SC1, Route I analysis}, {SC1, X-mode certificates}" is incomplete. From the table's own
+  marks (which I confirm mark by mark), R's failure leaves only Route III, so {R, AH1}, {R, CF1} and
+  {R, a step of Route III's own lemmas or certificates} also break every route (xc_robustness.py enumerates
+  all 8 breaking pairs). Repair: list all eight, and state that R, like SC1, is a single-survivor dependency
+  (R failing leaves III; SC1 failing leaves I-X, which is CONDITIONAL). The single-failure claim ("survives
+  any single non-shared failure") is correct.
+- T3 (Route I rows, psum bullet): "On that line there are four near-axis chords" should read "on lines just
+  outside the end (in the adjacent part of X_4, resp. the adjacent full piece) ...; letting the line tend to
+  the end, the chords of strictly poking squares tend to p_j/K_j". JX.md states it correctly.
+- T4 (Route III, Lemma 7): "a box of square parameters contains, and is contained in, explicit concentric
+  squares" is reversed: every square of the box contains the inner square (half side 1/2 - m) and is
+  contained in the outer square (half side 1/2 + m).
+- Robustness notes (not errors): "T1 not used by II" holds at the level of citations, but Route II's Lemmas
+  3.1-3.3 prove the same fact by the same length argument, so they give no independence against a flaw in
+  that argument (it is elementary and re-derived in D4). "R not used by III" is correct: Proposition 1'
+  re-derives (C4), (C5), (JB rows) from TKPG and AH1, and SC1 does not use R.
+- Checked and correct: component table; the v2 kill-test list against bb2.py node_kill (S1, S2, S3, S6/S7,
+  S4, S5; P1, PM, P4, P2, P3; P5 not called); Route II table (LP-inf + regime = records; roots + 3 x splits =
+  records; column sums 9,906 / 1,742 / 2,496 / 3,086,627; strong form 2,756,014); Route III counts (1,236 /
+  3,206,184; 7,267 / 16,750,399; Theorem A kills 22,374 + 35,326 = 57,700); SC1 16,120 = 13,336 + 2,784;
+  chain-audit 38/38, 15/15, 14/14, 19/19, 8/8; the "about 2.57M" discrepancy is real.
+
+Provenance (own hashing, xc_provenance.py): 0 mismatches. Reference coverage per set:
+  JX certs, certs_alt: 36 files git(c6f8e6f)+adversary full SHA-256 pin+TeX, 2 summaries git+TeX;
+  JX certs_R: 36 manifest+adversary full pin+TeX, 2 manifest+TeX;
+  Route II certs/ (Theorem J): 11 manifest+TeX only, 1 (const11) manifest + 5-hex adversary prefix + TeX;
+  certs_full: 10 manifest+TeX only; certs_patch: 1 with an 8-hex prefix;
+  Route III cert2 r1_jb 14, r0_jb 18, ctl 9: git(c6f8e6f)+TeX only (no adversary pin);
+  SC1 16 files: SHA256SUMS + git(c317736) + TeX. Manifest = its c6f8e6f blob. TeX set digests recomputed.
+  cert2 structure (own): complete binary preorder traces, one tree per r (no orphans, U count = child ids),
+  per-task K counts = adversary's re-proved kills (3,206,184 and 16,750,399), all adversary records clean.
+  The manifest's note "Adversaries pinned the same hashes" is false for Route II.
+
+# Verdicts
+
+1. TEAM-A-R02-FIFTEEN: SOUND. For every L <= V no admissible packing has >= 15 tilts <= 1/64; label
+   COMPUTED_RIGOROUS relative to TKPG, the TA1 steps, SC1 and the archived packing => R / T1 derivations
+   (all inherited-audited or freshly audited, none master-accepted). Basis: my own derivation D1-D7 and my
+   own exact replay of Route I-R (60,358 leaf pairs, 2,494,612 Farkas leaves) plus SC1 on 920 leaves, and of
+   Route I-X. Routes II and III were checked against their sources and adversary reports and for provenance,
+   but NOT replayed with my own code. The TeX needs T1-T4.
+2. Route I-X (TEAM-A-R02-JX): SOUND as CONDITIONAL on TEAM-A-R01-STRUCT: own replay 36/36, 20,716 + 128,
+   755,924 Farkas leaves, no F filter, no SC1; own derivation of W1-W5, Prop G', component table; s' version
+   also replays (756,004).
+3. CERT-PROVENANCE: GAP (wording/scope). Every file equals every reference that exists for it (0 mismatches),
+   and the Route III K counts match. But "byte-identical ... to the adversary pins" applies only to Route I
+   (108 full pins) and two Route II files (5- and 8-hex prefixes). Five of the six Theorem-J certificate
+   files, all of certs_full and all 41 cert2 files are tied to the adversaries' replays only by the
+   spawner's manifest / c6f8e6f commit (made after the audits), count consistency, and the author's
+   information-only replays of current bytes (Route II certs/ all six classes; Route III r=1 only).
+   Exact repair: state the per-set reference table above; correct the manifest note; replay Route III r=0
+   (and ideally all Route II certs/) on the pinned bytes with a non-author kernel and record full hashes
+   next to the results. Not load-bearing: Route I is fully pinned and replayed here by a fourth kernel.
+4. CONSTANTS: GAP (evidence coverage; nothing false). The 52 checks pass, but they do not contain every
+   inequality used in the sketches: the X-mode component-end orderings, the G_{k+-1} end identities and the
+   chord >= 1 threshold identity are missing, and the check labelled "Taylor bound" verifies only the
+   polynomial value (the series inequalities are cited). Repair supplied: xc_constants.py, 53 exact checks,
+   all PASS, with the series bounds stated.
+5. Witness E1 negative control: SOUND (see controls). 6. Witness s' R-witness: SOUND (see controls).
+
+# Coverage gained and exact remaining gap
+
+No new exclusion. The audit supports removing the k = n(1/64) = 2 slice at L <= V (coverage-map R-A) as a
+candidate, subject to master review of TKPG, TA1, SC1 and the R derivation. Remaining: an own-kernel replay of
+Routes II and III (not done here), the provenance repair in verdict 3, text repairs T1-T4, and master
+acceptance. R-B to R-E remain on [4.5625, U); R-E contains E1. G is unresolved, the recorded bound stays
+73/16 = 4.5625, and the Lean objective is untouched.

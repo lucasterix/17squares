@@ -1,0 +1,170 @@
+# Objection resolution: xaudit-fourteen-core finding 0 (C14-FOOT, Theorem demand(ii))
+
+(The harness refused REPORT.md, so this REPORT.txt carries the same content.)
+
+- Claim ID / approach family: TEAM-A-R02-C14-FOOT (family A-14), second half of item (4).
+  This is FOURTEEN.tex Theorem thm:demand (ii) and (iii), specifically the LLR/LRR step
+  of the proof.
+- Producer and immutable commit: worker fourteen-core. The file is
+  teams/team-a/runs/20260923-01/fourteen-core/FOURTEEN.tex at f505750, with sha256 fa3bc7d4…,
+  and it is unchanged in the working tree.
+- Auditor: xaudit-fourteen-core, REPORT.txt Objection O1, at f505750.
+- RESOLUTION: **REPAIR**. severity_if_defect: **proof-gap**. The theorem's statement is
+  unchanged. The written LLR/LRR step is a non sequitur. The repaired proof below is
+  complete.
+- Domain: the class C14. These are admissible packings of 17 closed unit squares in
+  [0,L]^2 with L <= V = 11689/2500. Interiors are pairwise disjoint and boundary contact
+  is allowed. Exactly three tilts are > 1/64 rad, and the largest tilt is > 8.03 deg.
+  Chords are open segments. A phase a in I=(d,s) is generic if no probe a+ks is an
+  endpoint of a core projection, as in lem:probes. Constants: s=3937/4000, d=3693/5000,
+  gamma=1689/2500, h=s-d=4913/20000 and D=s+d=34457/20000.
+- Dependencies of the repaired proof:
+  - lem:chord and lem:core, including ell(1/64) > s, which I re-checked;
+  - the counting in lem:counts;
+  - lem:budget / prop:labels, of which only "each demanded label lies in K(a), and
+    |K(a)| = 2 as a multiset" is used.
+  - All of these are re-derived below or in check E. The proof uses none of RP3, RP4,
+    MP6, MP7, TEAM-A-R01-STRUCT, TEAM-A-R01-RP4O1 or any other CONDITIONAL item.
+
+## 1. The disputed step, re-derived from the definitions
+
+Setting. A_i is the open interval of x where the vertical chord of T_i exceeds gamma.
+Its length is f_i = f(w_i), with sqrt2 - gamma <= f_i <= 1 and f_i > d. For a generic
+phase a:
+- The fourteen A-square cores (p_j, p_j+s) contain exactly one probe each.
+- So sum_k n_k(a) = 14, and K(a) is a multiset of size 2.
+- If a+ks lies in A_i, the line x = a+ks carries n_k(a) disjoint chords of length >= 1
+  (lem:core) and one chord > gamma. Their total is <= L <= V = 4+gamma. Hence
+  n_k(a) <= 3, so k lies in K(a).
+- Consequently, at most TWO distinct labels are demanded at any generic phase (P).
+
+Phase sets under hypothesis (ii): three single-band footprints on pairwise distinct
+bands. So the labels are pairwise distinct.
+- W on band k: P = I.
+- L on band k: P = (d, beta) with beta - d >= f - d. Proof: the right end lies in C_k
+  and the left end u >= ks. For k >= 1, u < ks would make A meet C_{k-1}. For k = 0,
+  u >= 0 by containment.
+- R on band k: P = (alpha, s) with s - alpha >= f - d. The right end is
+  <= (k+1)s + d, since otherwise A meets C_{k+1}; for k = 3, the bound is V = 4s+d.
+- I re-checked exhaustiveness. If A meets only C_k and does not contain it, exactly one
+  endpoint lies in the open band, because |A| > d > h.
+
+The LLR case, as written: "LLR forces the R-interval to be disjoint from both
+L-intervals, giving f_R + max f_L <= D".
+- Premise (P) forbids only a phase in all three sets. The triple intersection is
+  (alpha_R, beta_*) with beta_* = min(beta_1, beta_2).
+- So (P) is equivalent to alpha_R >= beta_*. It does not give alpha_R >= max beta.
+- The inference is invalid as written: the premises the proof invokes hold while its
+  claimed intermediate conclusion fails. Section 3 certifies this exactly.
+- The written proof uses no further hypothesis that could close this gap: labels,
+  wall lemma and monotone K are all satisfied by the counter-configuration.
+
+## 2. Repair (PROVED): replacement proof of thm:demand (ii)
+
+Let P_i be the phase set of T_i. Each P_i is a nonempty open subinterval of I.
+- If P_1 ∩ P_2 ∩ P_3 were nonempty, it would be open. So it would contain a generic
+  phase with three distinct demanded labels, which contradicts (P). Hence the triple
+  intersection is empty.
+- Two W's: the triple intersection equals the third P_i, which is nonempty. Impossible.
+- One W: LL gives (d, min beta), which is nonempty, and RR gives (max alpha, s), which is
+  nonempty. Both are impossible. So the other two are L and R with P_L ∩ P_R empty.
+- No W: LLL and RRR give nonempty triple intersections.
+  - LLR: the triple intersection is (alpha_R, beta_*), so emptiness means
+    alpha_R >= beta_*. Then P_R is disjoint from P_{L*}, where L* is the L with the
+    smaller beta.
+  - LRR: symmetrically, beta_L <= alpha^* = max alpha. Then P_L is disjoint from
+    P_{R*}, where R* is the R with the larger alpha.
+- In every surviving case, two non-W demands T_i and T_j have disjoint phase intervals
+  inside I. So (f_i - d) + (f_j - d) <= |P_i| + |P_j| <= h, that is,
+  f_i + f_j <= h + 2d = D.
+
+(iii): the same proof applies to the A'_i with rows and Lambda.
+
+Consequences:
+- The stated conclusion "some i != j with f_i + f_j <= D" holds.
+- The claim JSON statement (4) is unchanged.
+- The intermediate "f_R + max f_L <= D" is dropped. Since f_{L*} >= min f_L, one also gets
+  f_R + min f_L <= D.
+- A cosmetic point, also repaired above: the one-W case's parenthetical should also
+  exclude RR ("three labels near s").
+- A text replacement for lines 289-292 of FOURTEEN.tex is the paragraph above. This is a
+  proposal only; I have not edited the producer's file.
+
+## 3. Certified counter-configuration to the written step
+
+- A. The auditor's configuration, made exact (demand level):
+  - L on band 1 with phases (d, d+1/20);
+  - L on band 3 with phases (d, d+1/5);
+  - R on band 2 with phases (s-3/20, s);
+  - f = d+1/20, d+1/5 and d+3/20. Each lies in [sqrt2-gamma, 1] exactly.
+  - Interval footprints: A_L1 = (s, s+f), A_L3 = (3s, 3s+f), and A_R ending at 3s+d.
+    Checked exactly: types, bands and phase sets.
+  - Labels per phase: {1,3}, {3}, {2,3}, {2}, so at most 2.
+  - K = {1,3} then {2,3} after d+1/20, which is monotone.
+  - The wall bounds hold.
+  - The written step fails: f_R + max f_L - D = 2087/20000 > 0.
+  - The repaired step holds: f_R + f_L* - D = -913/20000.
+- B. A realisation by three actual unit squares. The rotations are rational
+  (tan(t/2) = 1/4, 3/40 and 1/8), the squares are stacked in y, and each lies inside
+  [0,V]^2. Checked exactly:
+  - interiors disjoint (separating axis);
+  - tilts: tan t >= 1/48 gives t > 1/64, because tan x <= 4x/pi on [0, pi/4];
+  - largest tilt: tan t = 8/15 > 8.03/45 >= tan 8.03 deg;
+  - each A_i is certified exactly: the chord equals gamma at both ends and exceeds gamma
+    at the centre, and the chord is concave.
+  - Types: L on band 1, L on band 3, R on band 2.
+  - Phases: beta_1 = 28607/36125, beta_3 = 303767099/323610125 and
+    alpha_R = 70121017/84500000.
+  - At most 2 labels per phase.
+  - f_R + max f_L - D = 23811590312023/218760444500000, about 0.1088 > 0.
+  - f_R + f_L* - D = -926641913/24420500000 < 0.
+  - This is NOT a C14 packing. The fourteen A squares are absent. It shows that the
+    geometry of the T squares together with the label premise does not give the written
+    step. No actual C14 packing is claimed, and C14 may be empty.
+- C. Complete enumeration (COMPUTED_RIGOROUS) over all weak orders of the phase
+  endpoints, for types in {W,L,R}^3 with distinct labels:
+  - 3375 patterns, of which 1020 satisfy (P).
+  - Feasible type multisets: only LLR (285), LRR (285) and LRW (450).
+  - The repaired conclusion holds on all 1020 patterns.
+  - The written "disjoint from both" fails on 120 LLR and 120 LRR patterns.
+  - Feasibility and the conclusions depend only on the weak order. Every intersection
+    has the form (max alpha, min beta). A grid of 5 interior points realises every weak
+    order of <= 3 endpoints. So the enumeration is a proof of the combinatorial core.
+- D. Random exact sample (sanity only, not proof): 4000 premise-satisfying LLR
+  configurations. The repaired inequality holds in all of them, and
+  "f_R + max f_L <= D" fails in 191.
+- E. Dependency check: ell(1/64) >= 1 - t - t^2/2 - t^3/6 exceeds s by 451/196608000,
+  and 4 + gamma = V.
+
+## Reproduction
+
+    PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 \
+      teams/team-a/runs/20260923-01/resolve/xaudit-fourteen-core-f0/check_demand_ii.py
+
+- Expected last line: DEMAND_II RESOLUTION CHECKS: ALL PASS.
+- The run writes check_demand_ii.json (about 1.8 KB).
+- Checker sha256: 23e326bf…
+- It uses Fraction only. Floats appear only in the labelled discovery fields.
+- No producer or auditor code is imported or run.
+
+## Adversarial checks
+
+- E1 control: not applicable. No exclusion is claimed. thm:demand is a necessary condition
+  inside C14, and E1 (10 near-axis squares) lies outside C14.
+- I tried to rescue the written step through every other stated premise, and none of them
+  forbids the configuration:
+  - the wall lemma;
+  - monotone kappa;
+  - "three demands on one label force K={k,k}" (not applicable, because the labels are
+    distinct);
+  - the E-exclusivity statement (it concerns shared labels);
+  - T14-TOK (a moving column hole {1,3} -> {2,3} is allowed).
+
+## Coverage gained and exact remaining gap
+
+- No new coverage. The objection is closed by the repair above, and C14-FOOT (4) stays
+  PROVED with the replacement proof.
+- Remaining gap: none for (ii) and (iii).
+- Whether "f_R + max f_L <= D" holds for actual C14 packings is open. It would need the
+  A squares, and nothing depends on it.
+- The other C14-FOOT/LABELWIT objections are separate items.

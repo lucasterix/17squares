@@ -1,0 +1,97 @@
+# Objection resolver f4: M9 (lem:corner proof, SOLUTION.tex lines 1367-1378)
+
+- Claim ID / approach family: manuscript item M9 (SC1 write-up, Lemma lem:corner "no double poke");
+  same-cell geometry (SC1).
+- Producer and base: target archive/legacy_workspace/SOLUTION.tex (read-only, NOT edited). Finding:
+  verify-manuscript-repairs/APPROVED_EDITS.md, section M9 (APPROVE-WITH-CHANGE). Original proposal:
+  ff1-manuscript-audit/PROPOSED_MANUSCRIPT_EDITS.md, M9.
+- Status: RESOLVED. Resolution = REPAIR (the proof as written has real gaps, the lemma is true, and
+  the supplied replacement is proved sufficient). Severity: proof-gap (not statement, not fatal).
+- Domain and quantifiers: Hypothesis hyp:fifteen at L0 = V = 11689/2500, s = 3937/4000,
+  d = 3693/5000, gamma = 1689/2500. Standing assumption of sec:samecell: lambda == r is constant,
+  f1+f2 > D, and A_j is in [ks,(k+1)s+d], A'_j is in [rs,(r+1)s+d], with k,r in {1,2}. Q is either remaining
+  square, a closed unit square. Interiors are disjoint and boundary contact is allowed. Chords are open;
+  C_k and B are open sets, and the windows [m,m+gamma] are closed.
+- Dependencies (manuscript-internal): lem:chord, lem:gaps, cor:pin (row statement),
+  lem:pinnedcols (its own M10 gap is handled separately), and the standing assumption (from
+  thm:twoangle's proof, N1). These are the inherited SC1/TKPG/TA1 statuses. The resolution uses no RP3/RP4/MP6/MP7
+  and no TEAM-A-R01-STRUCT/RP4O1.
+
+## Gaps as written (all real)
+(i) Line 1373: "the chord at u=X contains all the others, so it lies in one window". The chord at
+u=X has abscissa x_R-X=(k+1)s+d, which is the excluded left endpoint of the open band C_{k+1}. So
+lem:pinnedcols does not apply to it, and "contains the others" does not imply that it avoids B. [EXACT check]
+(ii) Line 1377: "(chords at small u contain it)". The standing bound only gives
+X <= gamma*sigma*c <= gamma/2 = 0.3378, while s-d = 0.24565. At (c,sigma)=(4/5,3/5),
+X = gamma*12/25 = 0.3243 > s-d. For u < X-(s-d) the abscissa x_R-u > (k+2)s lies right of
+C_{k+1}, so nothing constrains those chords. [EXACT check]
+(iii) Line 1367 takes t in (0,pi/4] with no reason given. The case t=0 needs: w=f=1, so X <= (w-f)/2 = 0.
+(iv) X,Y <= gamma*sigma*c uses x <= (k+1)s+d-f/2 and y <= (r+1)s+d-f/2 (the standing assumption),
+which the proof does not cite.
+The failures are in the stated justifications. The lemma is not false (proof below).
+
+## Proof that the repair is sufficient (own derivation)
+Suppose that X = x+w/2-(k+1)s-d > 0 and Y = y+w/2-(r+1)s-d > 0. The standing assumption gives X,Y <= (w-f)/2 =
+(gamma/2)(w^2-1) = gamma*sigma*c. If the tilt is 0, then X <= 0, so the orientation is +-t with t in (0,pi/4].
+Orientation +t: R = (x+w/2, y-(c-sigma)/2) and T = (x+(c-sigma)/2, y+w/2). The edges from R have
+directions (-sigma,c) and (-c,-sigma), with horizontal extents sigma and c. So for u in (0,X], where X < sigma
+because gamma*c < 1, the vertical chord at x_R-u is [y_R-u tan t, y_R+u cot t]. Its ends lie in the relative
+interiors of two different edges, so the open chord lies in int Q. [EXACT: vertex and chord formulas
+at 27 Pythagorean angles, both orientations, k,r in {1,2}; 3456 chord cases.]
+For u in (max(0,X-(s-d)),X), the abscissa (k+1)s+d+(X-u) lies in C_{k+1}. lem:pinnedcols with
+k'=k+1 != k then gives J_u = (y_R-u tan t, y_R+u cot t) disjoint from B. The J_u are nested
+increasing and contain y_R. So their union J = (y_R-X tan t, y_R+X cot t) is a connected subset of
+(0,L0)\B. The components of [0,L0]\B are [m,m+gamma] for m=0..4, so J lies in one window.
+We have y_R = Y+(r+1)s+d-c, lying in ((r+1)s+d-c, (r+1)s+d-c(1-gamma*sigma)], which is inside (r+gamma, r+2),
+because (r+1)s+d-1-(r+gamma) = (3-r)(1-s) > 0 and (r+1)s+d < r+2 [EXACT]. The only window meeting
+(r+gamma, r+2) is [r+1, r+1+gamma] [EXACT]. So y_R-X tan t >= r+1.
+The row statement of cor:pin (B x C_{r+1} avoided, as r+1 != r) and horizontal chords
+[x_T - v cot t, x_T + v tan t] give, symmetrically, x_T-Y cot t >= k+1, with
+x_T = X+(k+1)s+d-sigma in (k+gamma, k+2).
+Put a1 = (r+1)(1-s)+c-d and a2 = (k+1)(1-s)+sigma-d. Then
+c*(Y - X tan t - a1) + sigma*(X - Y cot t - a2) = -(a1 c + a2 sigma),
+and a1 c + a2 sigma = 1 - d w + (1-s)[(r+1)c + (k+1)sigma].
+[EXACT: the rational-function identity is verified on a full 4^8 tensor grid; after clearing c*sigma the
+degree in each variable is <= 3, so this is a proof.]
+Hence d w >= 1 + 2(1-s)w, i.e. w(d-2+2s) >= 1. But d-2+2s = 7071/10000 and
+2*(7071/10000)^2 = 0.99998082 < 1 with w <= sqrt2. Contradiction.
+Orientation -t: this is the mirror of +t in x=y, which maps orientation -t to +t (S R_theta S = R_{-theta}) and
+swaps (k, lem:pinnedcols, x-bound) with (r, cor:pin rows, y-bound). The direct computation
+(R=(x+w/2,y+(c-sigma)/2), y_R=Y+(r+1)s+d-sigma, x_T=X+(k+1)s+d-c, weights sigma and c) gives the same
+inequality with c and sigma exchanged [EXACT identity checked].
+The other corners follow from x -> L0-x and y -> L0-y. These map C_k to C_{3-k} and B to B [EXACT],
+preserve {1,2}, and turn x >= ks+f/2 into x' <= (k'+1)s+d-f/2.
+Alternative for (i)+(ii): int Q and B are open, so int Q, which avoids C_{k+1} x B, also avoids
+{(k+1)s+d} x B. So the open chord at u=X avoids B directly.
+
+## Verdict on the auditor's replacement text
+The APPROVED_EDITS.md M9 text is CORRECT AND SUFFICIENT. Every sentence was re-derived above.
+REPLACEMENT_M9.tex gives the same proof as one complete proof environment. It makes four implicit steps
+explicit (the relative-interior argument, c <= 1 and gamma*sigma < 1, the weights c and sigma, and the -t mirror),
+and it states the "B -> B, C_k -> C_{3-k}" property of the reflections. Either text may be used.
+Optional statement edit: "Let k,r in {1,2}" -> "Let the band k and row r of the standing assumption lie in {1,2}".
+Outside M9 (note only): line 1388 says "approx 1.4e-5". The exact value sqrt2-(gamma+d) lies in (1.35e-5, 1.36e-5) [EXACT],
+which is a 2-digit round-up. It is a descriptive remark, not a certified bound.
+
+## Reproduction
+cd teams/team-a/runs/20260923-01/resolve/verify-manuscript-repairs-f4 &&
+/opt/homebrew/bin/python3 check_m9.py      (never with -O; about 8 s)
+Expected output (check_m9.out): "angles=27 chord-checks=3456 grid-identity-points=65536 sample-points=31104",
+"E1 tilts>1/64: 7", "checks=24275 FAIL=0"; exit 0. check_m9.py sha256 prefix 10bbe16be16726e5.
+Scope: the constants, identities, gap witnesses and reflection maps are exact proofs. Vertex and chord formulas are exact
+at sample angles (the continuum statement is the analytic derivation above). The "never both" grid (31104
+points) is a SAMPLE corroboration only. No producer, auditor or resolver code was imported or run.
+
+## Adversarial checks and negative control
+E1 (archive/legacy_workspace/candidate_data.json, 60-digit decimals as exact rationals) has 7 tilts
+> 1/64 rad (tan(1/64) < 1/64 + 64^-3 was used for the classification). So Hypothesis hyp:fifteen fails, and the lemma is vacuous on E1. U < V.
+Vulnerable steps probed: chord-endpoint location (the ends are never vertices, since X < sigma), the band
+membership criterion (checked to be equivalent to u in (max(0,X-(s-d)),X) in all cases), the window
+uniqueness, the orientation and reflection reductions, and the t=0 and t=pi/4 edge cases (at pi/4, R=(x+w/2,y) and
+T=(x,y+w/2); the formulas still hold, with tan = cot = 1).
+
+## Coverage gained and remaining gap
+No new coverage. The objection is closed by repair. lem:corner is proved under its standing assumptions once
+the replacement text is applied. The dependent SC1 manuscript theorem (thm:samecell) still depends on
+lem:pinnedcols (M10, handled separately), on N1, and on the 16120-leaf certificate. G remains unresolved.
+Files: REPORT.txt (REPORT.md write refused by harness), REPLACEMENT_M9.tex, check_m9.py, check_m9.out.

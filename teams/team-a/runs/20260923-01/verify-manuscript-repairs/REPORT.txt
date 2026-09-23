@@ -1,0 +1,125 @@
+verify-manuscript-repairs: non-author check of the SC1/FF1 manuscript edits
+(REPORT.txt: the harness refused the REPORT.md write; this is the full report. REPORT.md on disk is the
+early stub.)
+
+Claim ID: audit only, no new claim. Objects: ff1-manuscript-audit edits M1-M15, and resolutions f0 (T2) and
+f1 (T3), at f505750. I am a non-author of all of them.
+
+Target: archive/legacy_workspace/SOLUTION.tex, lines 708-1491, read-only.
+- sha256 abaf43c9...e25e17916.
+- git diff against f505750 is empty.
+
+Conventions follow the manuscript:
+- L <= L0 = 11689/2500;
+- squares are closed, interiors disjoint, boundary contact allowed;
+- chords at interior abscissae are open segments;
+- generic phases exclude all core endpoints.
+
+Dependencies:
+- FC1, M1, TKPG/TA1 and SC1: inherited audits. I counted SC1's certificate leaves but did not re-run the
+  certificate.
+- FF1: audited fresh this run.
+- Not used: RP3/RP4, MP6/MP7, STRUCT, RP4O1.
+
+DELIVERABLE: APPROVED_EDITS.md.
+- APPROVE: M1 (+ optional sentence O1), M2, M6, M8 (+ optional 8.03), M11, M13, M14 (optional), M15.
+- APPROVE-WITH-CHANGE, with exact text in APPROVED_EDITS.md: M3, M4, M5, M7, M9, M10, M12, and N1 (new,
+  line 1336).
+- REJECT: none.
+
+KEY DERIVATIONS
+
+M1 is false. I built the counterexample exactly with my own code:
+- Cell (0,1), theta1 = 0, frame2 = (21107271/28892729, 19730000/28892729), a1 = (1/2, 22071/10000).
+- f1 + f2 - D = 0.016495 > 0.
+- Both centres satisfy every condition of R_j: containment, the band box, and the 24 rectangles (exact SAT).
+- SAT deficit g = 6115003153/577854580000 = 0.0105822.
+- A shift of g*n* (sup-norm 0.00773) separates the squares.
+- Leaf files: 13336 OK + 2784 F<=D = 16120; minimum width 2^-9; smallest float eye-margin 1.33e-5.
+
+M2: the exact intersection area is 0.000112239 < 1.6e-4, so the universal reading is false. The figure of
+19607 pairs is a sample, taken from the SC1 cross-audit record.
+
+M3: only f1 + f2 > D is excluded. The case f1 + f2 <= D in a common band is unproved and not refuted.
+The auditor's "Hence" sentence was reordered.
+
+M4/M5:
+- (i)-(iv) are equivalent to (i) plus one of:
+  - (a) N = 2 and f1 + f2 <= D;
+  - (b) N = 3 with the stated maxima;
+  - (c) N >= 4.
+- Own rigorous kernel, (C3) window lower bound for each (delta, b):
+  - (1/64 rad, 8.031°): 2.41e-5
+  - (1/64 rad, 8.03°): 5.81e-5
+  - (1/64 rad, 8°): 1.08e-3
+  - (1/64 rad, 8.0317°): 2.7e-7
+  - (1/2°, 8.141°): 2.24e-5
+  - (1/2°, 8.1416°): 2.4e-6
+  - (0, 8.289°): 9.2e-6
+  - (0, 8.2892°): 2.7e-6
+  - (1°, 7.8°): 6.98e-3
+- FC1TWO: 2 + 2/w(0.924°) + 1/sqrt2 >= 4.6756182 > L0 (margin 1.83e-5). I re-derived the logic myself.
+- Pair witness, replayed in full:
+  - frames (21/29, ±20/29);
+  - containment, interiors disjoint, bands, T1 < T2, and the 24 rectangles all check;
+  - f1 + f2 <= D;
+  - chord sum = 511433/400000 > gamma.
+- f1's derivation that r = 3 is forced also re-derives: kappa is not constant, so thm:tokens makes lambda
+  constant, and A1' ∩ C3 gives lambda = 3.
+- Changes I made to f1's text:
+  - thresholds 8.031/8.141/8.289, to match cor:threetilted;
+  - the interval written (pi/360, 1/64];
+  - "some packings in class (c)";
+  - the "instances for L < L0" sentence corrected.
+
+M6/M7/M15: re-derived.
+- M15: z' = (cos t - sin t)(1/2 - rho w) <= 0. rho = 0.7367, 0.7101, 0.6756.
+
+M8: two independent valid reasons. The historical bracket end is 8.03171°.
+
+M9: all three gaps are real.
+- X > s - d is possible (X <= 0.338 while s - d = 0.246).
+- The replacement uses the union of nested open chords for u in (max(0, X-(s-d)), X), plus the standing
+  assumption, plus t = 0.
+- I re-derived everything down to w(d - 2 + 2s) >= 1 against 2*7071^2 < 10^8.
+
+M10: the displayed "<" must also become "<=", otherwise it fails at a = inf T when k - k' = 1.
+
+M11: |n - n^c| <= eps_owner, and sqrt2/2 < 3/4.
+
+M12:
+- 1/64 rad = 0.89524655°.
+- c0 lies in (0.9842466094, 0.9842466095).
+- 0.8958548 < delta* < 0.8958549. So line 1082 rounds the wrong way; f0's addition is confirmed.
+
+N1: line 1336 cites "that theorem", but the facts come from the proof of thm:twoangle.
+
+Resolutions:
+- f0 (REPAIR): SOUND.
+- f1 (REPAIR): SOUND WITH CHANGES.
+
+REPRODUCTION (from the worktree root, Python 3.14 stdlib):
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/verify-manuscript-repairs/verify_geometry.py
+    -> "GEOMETRY: 22 checks, 0 FAIL" (Fractions; the E1 section is FLOAT, eye only)
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/verify-manuscript-repairs/verify_constants.py
+    -> "CONSTANTS: 27 checks, 0 FAIL"
+
+How verify_constants.py encloses its numbers:
+- pi by Machin brackets; sin and cos by alternating Taylor brackets; outward rounding to 1e-40.
+- z is taken as a lower bound, which is the safe direction.
+- The "EMPTY" lines are informational only.
+
+ADVERSARIAL / CONTROLS:
+- E1 lies in class (c): N = 7, and its cheapest actual five-chain costs 4.13007 <= L.
+- No approved text excludes E1.
+- Nothing was imported from producer, auditor or resolver code.
+- I read the eps lines of exact_core.py for information only.
+- Not re-verified: the SC1 certificate itself. No TeX engine was available, so nothing was compiled.
+
+REMAINING GAP:
+- No new domain is excluded.
+- The LaTeX still needs compiling.
+- f0's remark extending lem:pinnedcols/lem:corner to k1 = k2 with f1 + f2 <= D: the sketch checks out, but it
+  is not an edit or a claim.
+- FC1TWO still needs its formal candidate handling.
+- G is unresolved.

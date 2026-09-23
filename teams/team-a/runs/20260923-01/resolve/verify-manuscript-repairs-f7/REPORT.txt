@@ -1,0 +1,146 @@
+# Resolution of objection N1 (verify-manuscript-repairs): SOLUTION.tex line 1336, "by that theorem"
+
+(The harness refused a REPORT.md write; this REPORT.txt carries the same content.)
+
+- Object: archive/legacy_workspace/SOLUTION.tex lines 1333-1337 (Section sec:samecell), read-only;
+  sha256 abaf43c9a5badce728197292a5e6ec76ea0d947bddab52151f58e6de25e17916; worktree HEAD f7a2bc1.
+- Resolution: REPAIR. Severity: cosmetic (citation defect). The facts are true. The proof of thm:twoangle
+  proves them in full, under exactly the section's standing assumptions.
+- Label: PROVED (analytic re-derivation below), plus exact checks in check_n1.py (34 checks, 0 FAIL).
+- Dependencies: lem:cores, lem:hole, lem:chord and thm:tokens (the latter via the transposition), all as written in
+  SOLUTION.tex. There is no dependency on RP3, RP4, MP6, MP7, TEAM-A-R01-STRUCT or TEAM-A-R01-RP4O1. No producer,
+  auditor or resolver code was imported or run.
+
+## Setting
+
+Lines 1333-1337 assume three things:
+- Hypothesis hyp:fifteen;
+- lambda == r at all y-generic phases;
+- f1+f2 > D.
+
+Under these assumptions they assert:
+- (F1) A_1 and A_2 each meet exactly one band, and it is the same band C_k.
+- (F2) A_j is contained in [ks, (k+1)s+d].
+- (F3) A_j' is contained in [rs, (r+1)s+d].
+
+## 1. The step is not valid as written
+
+The statement of thm:twoangle (lines 1208-1214) is: hyp:fifteen implies f1+f2 <= D or f1+f2+2p12 <= 2D.
+- f_j depends only on tau_j, and p12 depends only on the orientations.
+- So under f1+f2 > D, the statement gives only f1+f2+2p12 <= 2D. This inequality contains no information about
+  positions. Check E2 confirms that the statement mentions no C_k, A_j or A_j'.
+
+Exact illustration (checks C1-C10). Take two unit squares:
+- frame (24/25, 7/25), so w = 31/25;
+- centres (1,1) and (29/10, 29/10);
+- both lie inside [0,L0]^2, and their interiors are disjoint.
+
+This pair satisfies both inequalities in play:
+- f1+f2-D = 384311/12500000 > 0;
+- 2D-f1-f2-2p12 = 15345367/193750000 >= 0, so the second alternative holds.
+
+Yet the intervals sit in different bands:
+- A_1 meets only C_0, and A_2 meets only C_2;
+- A_1' meets only C_0, and A_2' meets only C_2.
+
+This pair is NOT a packing that satisfies hyp:fifteen, and it refutes nothing in the manuscript. It shows only that
+F1-F3 do not follow from the displayed conclusion of the theorem. They need the Hypothesis, and they come from the
+steps of the proof.
+
+## 2. Re-derivation: the proof steps suffice under the section's assumptions
+
+Exact constants (checks A1-A9):
+- d = L0-4s = 3693/5000, and d < s;
+- 4 + gamma = L0;
+- D - 2d = h = s - d;
+- (gamma+d)^2 < 2. By lem:chord, f_j >= min(1, sqrt2 - gamma) > d.
+
+(a) Forced column.
+- Let a be x-generic and k != kappa(a). Then column k is full: lem:hole gives n_k = 4, and lem:cores gives four
+  chords of length >= 1 whose relative interiors lie in the interiors of four selected squares.
+- Suppose a+ks lies in A_j. By lem:chord, the chord of Q_j there has length > gamma, and its relative interior lies
+  in int Q_j, so it is disjoint from the other four.
+- The five chords then total more than 4 + gamma = L0 inside a segment of length L0, a contradiction.
+- Hence a+ks in A_j implies k = kappa(a).
+
+(b) One band.
+- A_j = (x_j - f_j/2, x_j + f_j/2) lies in (0, L0), because f_j <= w_j and the x-projection of Q_j lies in [0, L0].
+- The complement of J = union of the C_k in (0, L0) consists of five closed pieces, each of length d:
+  (0,d], [s,s+d], [2s,2s+d], [3s,3s+d] and [4s,L0). The nonempty open bands separate them (checks B1-B3).
+- A_j is connected and has length f_j > d, so it meets J.
+- Suppose A_j meets two bands. By connectedness it meets two consecutive bands C_k and C_{k+1}. It then contains
+  [(k+1)s, (k+1)s+d] and, being open, points of C_k just below (k+1)s and points of C_{k+1} just above (k+1)s+d.
+  - Generic a just below s give a+ks in A_j, so kappa(a) = k by (a).
+  - Generic a just above d give a+(k+1)s in A_j, so kappa(a) = k+1.
+  - Since d < s, this contradicts the monotonicity of kappa.
+- Hence A_j meets exactly one band, C_{k_j}.
+- Left end: if A_j contained a point below k_j s, then connectedness and openness would put k_j s and points just
+  left of it in A_j. Those points lie in C_{k_j - 1} when k_j >= 1, and outside (0, L0) when k_j = 0. Either case is
+  impossible.
+- Right end: the same argument works with (k_j+1)s + d, which equals L0 when k_j = 3.
+- So A_j lies in [k_j s, (k_j+1)s + d]. This step uses neither lambda nor f1+f2 > D.
+
+(c) Phase intervals and Distinct columns.
+- Put T_j = (A_j cap C_{k_j}) - k_j s. It is a nonempty open subinterval of I = (d, s), and kappa = k_j at its
+  generic points.
+- |T_j| >= min(h, f_j - d). If A_j does not contain C_{k_j}, it leaves C_{k_j} on at most one side, into one gap of
+  length d.
+- Suppose k_1 < k_2. Monotonicity of kappa and density of generic phases give sup T_1 <= inf T_2, so
+  |T_1| + |T_2| <= h.
+- But min(h, f_1-d) + min(h, f_2-d) > h:
+  - if one term equals h, the other term is positive;
+  - otherwise the sum is f_1+f_2-2d > D-2d = h.
+- Hence k_1 = k_2 =: k. This gives F1, and together with (b) it gives F2.
+
+(d) Centre box, vertical part.
+- For l != lambda(b) = r, row l is full by lem:hole. The forced-row version of (a) then gives: if b is y-generic
+  and b+ls lies in A_j', then l = r.
+- Suppose A_j' met C_l. The set of phases b in I with b+ls in A_j' cap C_l is open and nonempty, so it contains a
+  y-generic b. Hence l = r.
+- A_j' meets J, by the argument of (b). So A_j' meets only C_r.
+- The containment argument of (b) then gives F3.
+
+Scope of (a)-(d). They use only the following:
+- hyp:fifteen;
+- lem:cores, lem:hole and lem:chord;
+- lambda == r, used only in (d);
+- f1+f2 > D, used only in (c).
+
+These are exactly the standing assumptions of the section. The section's explicit assumption lambda == r replaces
+the proof's transposition. So citing these steps is sufficient.
+
+## 3. Repair text
+
+Endorsed (auditor's text): replace "by that theorem" with
+  by the proof of that theorem (steps \emph{One band}, \emph{Distinct columns} and \emph{Centre box})
+- All six step names are verified present in the proof (check E3).
+- Those steps refer internally to \emph{Forced column} and \emph{Phase intervals}, which belong to the same proof.
+
+Optional, more explicit: append
+  , which use only Hypothesis~\ref{hyp:fifteen}, $\lambda\equiv r$ and $f_1+f_2>D$
+
+Optional polish, in the same sentence at line 1335: write
+  (after the transposition step in the proof of Theorem~\ref{thm:twoangle})
+This WLOG is legitimate, for four reasons:
+- reflection in the line x = y maps hyp:fifteen packings to hyp:fifteen packings;
+- it preserves tilts and f_j;
+- it exchanges kappa and lambda, and thm:tokens makes one of them constant;
+- the conclusion f1+f2 <= D of thm:samecell is invariant under the reflection.
+
+## 4. Controls and scope
+
+- E1 has 7 of its 17 tilts > 1/64. This is an exact sufficient test, via sin(tilt) > 1/64. So E1 lies outside
+  hyp:fifteen.
+- This resolution proves no exclusion and adds no new claim.
+- The grid sample D1/D2 is labelled COMPUTED. It covers 668619 intervals and is consistent with (b), but it is not
+  a proof.
+
+## Replay
+
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/resolve/verify-manuscript-repairs-f7/check_n1.py
+Expected last line: "SUMMARY: 34 checks, 0 FAIL". The saved output is check_n1.out.
+
+## Remaining gap
+
+None for N1. Everything else is out of scope here, including SC1's leaf certificate, the other M-items, and the
+status of the F <= D branch.

@@ -1,0 +1,98 @@
+Resolver report: verify-manuscript-repairs, finding M12. RESOLUTION: REPAIR
+
+Claim or experiment
+- Item: edit M12 in archive/legacy_workspace/SOLUTION.tex (sha256 abaf43c9...e25e17916, read-only).
+  - Line 1065, statement of cor:onesixtyfour: "tilt greater than $1/64$ radian $=0.89525^\circ$".
+  - Lines 1082-1083, remark: "at $L_0$ the second hypothesis forces $\ell(\delta)>0.98424661\ldots$,
+    i.e. $\delta<0.8958548^\circ$, so the theorem cannot be pushed above $0.896^\circ$".
+- Objection: verify-manuscript-repairs, APPROVE-WITH-CHANGE. Line 1082's "delta < 0.8958548 deg" rounds the
+  wrong way; proposed repair "delta < delta*, 0.8958548 deg < delta* < 0.8958549 deg" (f0's text).
+- I did not write the manuscript, M12, f0's addition, or the audit. No producer, auditor or resolver code was
+  imported or run.
+- Status: PROVED / COMPUTED_RIGOROUS (exact Fraction enclosures). Objection upheld; repair supplied and proved
+  sufficient. Severity: statement (a false printed equality inside a corollary statement, and a false forced
+  consequence in a remark). Nothing is load-bearing: no proof or threshold uses either decimal (grep: the
+  decimals occur only at 1065, 1082, 1083; downstream text uses 1/64 exactly or 0.895 deg, which is safe).
+- Domain: thm:twotilts at L = L0 = 11689/2500, delta in [0, pi/4). Definitions from the manuscript:
+  w(t) = cos t + sin t, ell(t) = w(t) - sin 2t = 1 + w - w^2, c0 := (2 L0 - 4 - sqrt2)/4.
+  Hypothesis H(delta): ell(delta) > max(L0/5, c0). Tilts are unsigned, in [0, pi/4].
+- Dependencies: Lemma chord (formula for ell'), thm:twotilts statement. No use of RP3/RP4, MP6/MP7,
+  TEAM-A-R01-STRUCT or TEAM-A-R01-RP4O1.
+
+Proof
+
+1. Binding term. L0/5 = 11689/12500 = 0.93512 < c0 (check T3). So H(delta) is ell(delta) > c0. Also
+   9/2 <= L0 < 4 + 1/sqrt2 (T1, T2), so thm:twotilts applies at L0.
+
+2. delta* exists, is unique, and H(delta) <=> delta < delta*.
+   ell'(t) = -sin t + cos t - 2 cos 2t = (cos t - sin t) - 2 (cos t - sin t)(cos t + sin t)
+           = (cos t - sin t)(1 - 2 w(t)).
+   For 0 <= t < pi/4: cos t - sin t = sqrt2 cos(t + pi/4) > 0, and w(t) = sqrt2 sin(t + pi/4) >= 1, so
+   1 - 2w <= -1. Hence ell' < 0 on [0, pi/4), and ell is strictly decreasing on [0, pi/4].
+   ell(0) = 1 > c0 (U1) and ell(pi/4) = sqrt2 - 1 < c0 (U2; exactly: 5 sqrt2 < 2 L0 = 9.3512).
+   By continuity there is a unique delta* in (0, pi/4) with ell(delta*) = c0, and for delta in [0, pi/4):
+   ell(delta) > c0 iff delta < delta*.
+
+3. Enclosure of delta*.
+   - D1: ell(0.8958548 deg) > c0, margin >= 2.77e-10. By step 2, delta* > 0.8958548 deg.
+   - D2: ell(0.8958549 deg) < c0, margin >= 1.49e-9. So delta* < 0.8958549 deg.
+   - B1 (certified bisection): delta* = 0.8958548156883... deg.
+   - D3: ell(0.896 deg) < c0, margin >= 2.57e-6. So H fails for every delta >= 0.896 deg: the ceiling
+     sentence "cannot be pushed above 0.896 deg" is true, at L = L0 as the remark states.
+   - C1: c0 in (0.9842466094, 0.9842466095), c0 = 0.98424660940672..., so "0.9842466094..." is a
+     correct truncation. C2: c0 < 0.98424661, so the printed "0.98424661..." is not a truncation of c0.
+
+4. The step as written is false (certified counterexamples).
+   - delta0 := 0.8958548 deg (= 0.8958548 * pi/180 rad) lies in [0, pi/4) (X1) and satisfies H(delta0)
+     at L = L0 (X2 = D1 with T3). But "delta0 < 0.8958548 deg" is false (X3). So "the hypothesis forces
+     delta < 0.8958548 deg" fails. Only the converse (delta < 0.8958548 deg => H) is true.
+   - delta1 := 0.8958548156883 deg (bisection lower end) satisfies c0 < ell(delta1) < 0.98424661 (X4).
+     So "forces ell(delta) > 0.98424661" is also false if the printed decimal is read as a number.
+   - Line 1065: 1/64 rad = 45/(16 pi) deg = 0.895246554891... deg (R1, R3), and 1/64 rad < 0.89525 deg
+     (R2). So "1/64 radian = 0.89525 deg" is a false equality. Read as the decimal, it overclaims the
+     corollary for tilts in (0.8952466 deg, 0.89525 deg].
+
+5. The repair is sufficient. REPLACEMENT_M12.tex, lines 1081-1083: "forces ell(delta) > c0 :=
+   (2L0-4-sqrt2)/4 = 0.9842466094..., i.e. delta < delta*, where delta* is the unique solution of
+   ell(delta*) = c0 in [0, pi/4] (...), and 0.8958548 deg < delta* < 0.8958549 deg". Every clause is
+   proved above: value of c0 (C1), the equivalence and uniqueness (step 2), the enclosure (D1, D2), and the
+   ceiling (D3, or delta* < 0.8958549 < 0.896). The last sentence of the paragraph ("two tilts above
+   0.895 deg") is safe: 1/64 rad > 0.895 deg (R5).
+   Two amendments to the auditor's text:
+   (a) Uniqueness clause. The auditor's text is true as written, because ell is strictly decreasing, but
+       it does not say why delta* is well defined or why "i.e." is an equivalence (Lemma chord states only
+       ell' <= 0). The added parenthesis supplies this in one line. Optional but recommended.
+   (b) Line 1065. The auditor's "approx 0.8952466 deg" is not false, but it rounds a lower bound upward
+       (R4: 1/64 rad < 0.8952466 deg). Correction 8 requires lower bounds to be rounded down, so use
+       "$1/64$ radian $=0.8952465\ldots^\circ$" (a correct truncation, R3).
+   Consistency: the corollary's chain ell(1/64) >= 1548095/1572864 > 3937/4000 > c0 is confirmed (K1, K2,
+   K4), and 1/64 rad < delta* (K3), as "essentially the limit" says.
+
+Reproduction
+- Command: /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/resolve/verify-manuscript-repairs-f6/check_m12.py
+- Expected: 26 PASS lines, last line "SUMMARY: 26 checks, 0 FAIL" (output in check_m12.out). Runtime < 1 s.
+  Checker sha256 7ddaf46e...c6cd5f4a.
+- Enclosures (directions stated in the checker docstring):
+  - pi by Machin with alternating atan series, rounded outward to a 1e-55 grid (width < 1e-40);
+  - sin and cos by alternating Taylor series with x <= 1/30, so consecutive partial sums bracket the value;
+  - sqrt2 by isqrt, lo^2 < 2 < hi^2 checked exactly;
+  - ell on an angle interval [a, b] from monotone term bounds: cos_lo(b) + sin_lo(a) - sin_hi(2b) and
+    cos_hi(a) + sin_hi(b) - sin_lo(2a);
+  - degrees to radians rounded outward.
+- Floats: one labelled discovery cross-check (not in the files) gave delta* = 0.8958548156883734 deg and
+  c0 = 0.9842466094067264, consistent with the certified bracket.
+
+Adversarial checks
+- Negative control: E1 (U < V) has 7 tilts > 1/64 rad on its 60-digit data (N1), so it is consistent with
+  cor:onesixtyfour. This is information only: no exclusion is claimed here.
+- The auditor's enclosures were each re-derived with my own kernel (T3, C1, D1, D2, D3, R1). All agree.
+- Notation: c_0 and delta^* are not used elsewhere in SOLUTION.tex (grep), so there is no clash.
+- LaTeX was checked structurally only (no TeX engine).
+
+Coverage gained and exact remaining gap
+- None mathematically. This is a manuscript correctness fix in a non-load-bearing remark and in a decimal
+  gloss of a corollary statement; cor:onesixtyfour (with 1/64 rad exact) is unaffected.
+- Remaining: master applies REPLACEMENT_M12.tex. G remains unresolved.
+
+Files: check_m12.py, check_m12.out, REPLACEMENT_M12.tex, RESULT.json, REPORT.txt (the harness refused
+REPORT.md).

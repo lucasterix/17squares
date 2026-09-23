@@ -1,0 +1,314 @@
+# xaudit-thirteen-core: non-author adversary of worker thirteen-core (family A-13, regime R-C)
+
+(The harness refused REPORT.md for this worker, so this file carries the report, per WORKER_RULES.
+Plain text; no TeX engine and no Lean.)
+
+- Claims audited: TEAM-A-R03-C13-TOK, -C13-AREA, -C13-AREA-RC, -C13-T15NU, -C13-NUFF1, -C13-NURP,
+  -C13-FOOT, the budget by-products outside R-C, and the witnesses W13-DIAG, W13-SWEEP, W13-XK,
+  the demand-level assignment (Prop 4.3) and the E1 controls.
+- Producer: Team A run 20260923-01 wave 3, worker thirteen-core. I read its files in the
+  worktree codex/team-a (read-only). The claims carry producer_commit null, so no immutable
+  commit exists yet. The spawner should pin one when it commits.
+- Auditor: xaudit-thirteen-core. I wrote my own code with my own kernel. I imported no producer
+  code and ran none of the producer's scripts; I only read them. The producer's JSON tables
+  (area_cert.json, area_cert_w.json, c13_tables.json, c13_map.json) were read as DATA, since
+  they are the claimed rows under audit.
+- Status: audit complete. Every statement is SOUND at its stated label. I raise no load-bearing
+  objection. There are three non-load-bearing notes (N1-N3) with exact repairs, plus one small
+  new candidate (a by-product; see the end).
+
+## Verdicts (one per statement)
+
+| Statement | Producer label | Verdict |
+|---|---|---|
+| C13-TOK (a,b,d,e,f,g,h) | PROVED | SOUND (re-derived; enumeration without violations) |
+| C13-TOK (c) at most one both mover | PROVED | SOUND (hand proof re-derived; own DFS: 18389 patterns, max 1) |
+| C13-AREA budget (Thm 3.2, 3.6, Lemma 3.1, Cor 3.3, cell-resolved form) | PROVED | SOUND |
+| C13-AREA certificates (Thm 3.4 uniform, 177 intervals; Thm 3.6 edge weight, 99 intervals) | COMPUTED_RIGOROUS | SOUND (independent replay, different algorithm, all intervals pass at the claimed values) |
+| C13-AREA-RC (t1 > 11.18; implications; 460 orthant rows; pointwise sum M <= 3) | COMPUTED_RIGOROUS | SOUND (own Mbar, all rows re-verified) |
+| C13-T15NU (Thm 2.2) | PROVED | SOUND (note N1: 53 of the 86 tabulated rows are exclusions) |
+| C13-NUFF1 (Thm 2.3) | PROVED | SOUND (499 R-C rows + 94 R-B rows re-certified; FF1 8.03/8.04 control) |
+| C13-NURP (Thm 2.4) | CONDITIONAL | SOUND as a conditional statement (192 rows; note N3: 64 rows are pure FC1, unconditional) |
+| C13-FOOT | PROVED | SOUND (note N2: cite the W1/W2 re-derivation, not STRUCT) |
+| By-products outside R-C (R-A t1 > 12.6; R-B t_max > 11.18; k >= 7, 7, 8) | COMPUTED_RIGOROUS (not claimed) | SOUND |
+| W13-DIAG, W13-SWEEP, W13-XK | exact witnesses | SOUND (own exact replay) |
+| Demand-level assignment (Prop 4.3) | PROVED | SOUND |
+| E1 and E1-at-V controls | control | SOUND (own exact computation: 15.0584 / 15.0585 h^2 uniform, 15.0772 h^2 edge; k = 7) |
+
+## 1. Token structure (Theorem 1.1): my own derivations
+
+Setting. There are 13 pairwise disjoint open cores (p_i, p_i+s) x (q_i, q_i+s) inside [0,V]^2,
+so 0 <= p_i and p_i + s <= V. Generic a lies in I = (d, s). The probes a + ks for k = 0..3 lie
+in (0,V), because a + 3s < 4s < V and a + 4s > V. An open core interval contains exactly one
+probe, and that probe has k in 0..3. A column holds at most 4 cores, since 5s > V.
+- (a) n_k >= 1 follows from sum n_k = 13 with each n_k <= 4. The count N_{>=j}(a) = 4(4-j) - mu_j(a)
+  is nonincreasing, so mu_j is nondecreasing, and hence the sorted kappa's are nondecreasing.
+  The sum of all indices is sum_k k(4 - mult_k) = 24 - sum kappa. SOUND.
+- (e) Suppose (p, p+s) contains a + ks for every a in (d,s). Letting a -> d+ and a -> s- shows
+  this happens iff ks <= p <= ks + d. Otherwise p lies in some C_{k'}. The case p in C_3 is
+  impossible, because p <= V - s = 3s + d. The index is k'+1 for a < p - k's and k' after that.
+  SOUND, including both closed endpoints.
+- (b) The tokens of row l at b do not depend on a. At every generic a they occupy four distinct
+  cells, so their columns are {0,1,2,3} with sum 6. Each summand is nonincreasing, hence
+  constant. (d), (f) and (g) follow as the producer states: some column is full because
+  |supp K| <= 3; at most 9 column movers, because a full row at a fixed b holds 4 fixed columns;
+  and the sum 24 - sum kappa is constant when K is constant. SOUND.
+- (c) RUN FACT. If cells (0,r)..(k-1,r) were all occupied at (a1,b), then at (a2,b) those k
+  tokens plus token i would occupy k+1 distinct cells among k columns. The mirror statement and
+  the transposed statement follow the same way. HOLE MOTION. At fixed a the tokens of column c
+  are fixed, and their rows are nonincreasing in b. So #holes in rows >= m is nondecreasing, and
+  the hole count of the column is constant in b. I rechecked all three cases:
+  * Case l = l'. Three holes force K(a1) = {x, k, k'} with x < k < k'. At (a1,b2) the hole in
+    row l-1 has x2 < k, and multiset equality gives x2 = x. Column x then has a single hole at
+    row l (b1) and at row l-1 (b2). This contradicts HOLE MOTION.
+  * Case l < l' with k < k'. The four holes (x,l), (k,y), (x',l') and (k',y') are pairwise
+    distinct.
+  * Case l < l' with k > k'. At (a1,b2) the holes (x,l-1), (k,y>=l), (x',l'-1) and (k',y'>=l')
+    are pairwise distinct. I checked every pair.
+  So at most one both mover. SOUND.
+  Independent check: I wrote my own DFS over the 16 cells, with drops (dx,dy) and injectivity at
+  the four phase pairs (xa_tok.py). It finds 18389 patterns, a maximum of 9 column movers, 9 row
+  movers and 1 both mover, and 517 patterns that contain a both mover. These match the producer
+  exactly. On every pattern, (a), (b), (f) and (h) show no violation. The model is a valid
+  relaxation: indices are nonincreasing and drop by at most one, since a2 - a1 < h < s. It
+  therefore proves (c) independently: choose a1 < both switch phases < a2, and likewise for b.
+- (h) A row mover lies in a non-full column (transposed (d)). So disjoint supports make it a
+  column mover, and by (c) it is the unique both mover. Disjoint supports plus sorted
+  monotonicity force kappa_j(a2) >= kappa_j(a1) + 1. So sum k_i drops by >= 3, which needs >= 3
+  column movers. Contradiction. SOUND.
+- Witnesses (own exact code, built from their verbal descriptions): the 13 squares have
+  disjoint interiors and lie in [0,4]^2.
+  * W13-DIAG: K = {0,0,1} -> {0,1,1}, one both mover.
+  * W13-SWEEP: K runs {0,0,0} -> {1,1,1} -> {2,2,2} -> {3,3,3}, Lambda = {1,2,3}, 9 column
+    movers, no column always full.
+  * W13-XK: K = {0,0,2} -> {1,1,2} -> {1,2,2} -> {1,3,3}, Lambda = {0,0,1} -> {0,1,1}.
+  All three are as claimed. They are 13-square configurations, not 17-packings, and are
+  correctly labelled so.
+
+## 2. Band-area budget (Lemma 3.1, Theorems 3.2 and 3.6, Cor 3.3): SOUND
+
+- J_per coincides with J on [0,V]. The k = -1 band is (d-s, 0) and the k = 4 band is (V, 5s);
+  both miss [0,V]. Any interval of length s meets J_per in exactly h (one period). So every
+  open core of side s meets J_per^2 in exactly h^2, at every position.
+- Squares with ell(t) >= s contain their core (TKPG cor:packing: w*ell <= 1). For t <= 1/64 rad
+  my kernel gives ell >= s + 7.38e-6.
+- m(t) = inf over all centres is a relaxation in the right direction: it is at most the actual
+  band area. |Q_i n J^2| = |Q_i n J_per^2| because Q_i lies in [0,L]^2, a subset of [0,V]^2.
+  Interiors are disjoint and |J^2| = 16 h^2. In R-C the 13 disjoint A cores take exactly 13 h^2,
+  and the T interiors avoid them. That gives sum over T of m(t_i) <= 3 h^2.
+- Unsigned tilt. The mirror x -> 2d + h - x maps band k onto band -k with reversed orientation,
+  so J_per is invariant. It maps Q_theta to Q_-theta. With the pi/2 periodicity of the square,
+  m depends only on the unsigned tilt. The edge weight is symmetric within each band, so the
+  same holds for m_W.
+- Weight version. phi >= 0 is s-periodic with integral h per period. Every core therefore gets
+  (integral of phi over (p, p+s)) x (the same over (q, q+s)) = h^2. The integral over [0,V]^2 is
+  (4h)^2. The edge weight is (13/10 + 2/5 + 13/10)(h/3) = h.
+- Cell-resolved form. The translation (a,b) -> (a+ks, b+ls) maps I^2 onto C_k x C_l. A point of
+  an open A core marks an occupied cell, and T interiors avoid cores. So the T squares cover the
+  translated probe point only when (k,l) is a hole.
+- Counterexample attempts. The 4x4 axis grid attains equality: 16 h^2 exactly, for both weights,
+  in exact arithmetic. At tilt <= 1/64 rad, 300 random exact samples give band area >= h^2
+  (min ratio 1.0000). No violation is possible, since the proof is additivity of area.
+
+## 3. Area certificates (Theorems 3.4 and 3.6): independent replay, SOUND
+
+My method differs from the producer's in four ways:
+1. Area routine. I compute the exact weighted area of a convex polygon as a horizontal-slice
+   integral, the integral over y of phi(y)[Phi(x_r(y)) - Phi(x_l(y))] dy. Here Phi' = phi, and
+   the justification is Fubini plus the fundamental theorem of calculus in x. All breakpoints are
+   collected: vertex heights, jumps of phi and kink crossings of x_l and x_r. On each piece the
+   integrand is linear, so the midpoint rule is exact. The producer instead clips polygons
+   (Sutherland-Hodgman). Self-test (xa_area_selftest.py):
+   * exact area (2r)^2 with phi = 1;
+   * exact agreement with a second clipping routine of my own on 300 random rational squares,
+     covering both weights;
+   * a labelled float Monte Carlo sanity check.
+2. Containment. I use my own, tighter derivation. With |t - t_r| <= eps, write
+   z - c = x'u + y'v with |x'|, |y'| <= (1-eps)/2. Then |u_t.(z-c)| <= (1-eps)/2 (cos e + |sin e|)
+   <= (1-eps)(1+eps)/2 < 1/2. Hence r = (1-eps)/2 - eta(C+S) is valid, rounded down to 2^-64.
+   The producer's rho = eps*sqrt2/2 is also valid: I checked its argument, |R_e y - y| <= |e||y|.
+3. Centre domain. I cover the full period [0,s)^2 and use no point reflection. I did check the
+   producer's half-domain reduction: the torus modulo c -> 2(x*,x*) - c has fundamental domain
+   [x*, x*+s/2] x [0,s), so the reduction is correct.
+4. Enclosures. pi comes from Machin's formula. atan(tau) comes from the alternating series, with
+   tau = k/2^24 and angle t_r = 2 atan(tau). Degree endpoints are rounded outward, and the lower
+   end is exactly 1/64 rad for the first interval.
+
+Result:
+- Uniform weight: all 177 intervals of area_cert.json are certified at the producer's claimed
+  mu_cert. That took 798048 box evaluations, maximum depth 6 below s/16, about 520 s CPU. The
+  intervals are contiguous from 1/64 rad to 20 deg.
+- Edge weight: all 99 intervals are certified at 7501/10000, contiguous from 1/64 rad to
+  11.18 deg, with 104716 evaluations.
+- The quoted values check out: 0.97 on [1/64 rad, 5.2], 0.903 on [7.0, 7.1], 0.841 on [8.2, 8.3],
+  0.756 on [9.75, 9.80], 0.279 on [14.9, 15.0] and 0.051 on [19.9, 20.0].
+
+I also checked the producer's code by reading it:
+- floor_div is correct for negative numerators;
+- the band loops run from kx0 - 1 to kx1 + 1, which covers every band;
+- the tau > 0 choice gives cr, sr >= 0, as the translation erosion requires;
+- eps = max(B - t_r_lo, t_r_hi - A) points in the correct direction.
+
+## 4. C13-AREA-RC and the by-products (own Mbar; xa_map.py): SOUND
+
+Mbar(b) is the minimum of mu_I over the certified intervals with lo < b. It is valid because
+every t in (1/64 rad, b] lies in a closed interval with lo < t. If t equals a left end, the
+previous interval, being contiguous, also contains t. I recomputed the following from MY
+certificates:
+- theta_star: 9.80 (uniform, 4 Mbar(9.80) > 3 and 4 Mbar(9.81) <= 3) and 11.18 (edge,
+  4 x 0.7501 > 3).
+- All 460 AB orthant rows, including grid maximality.
+- The 10 AB implications.
+- The claim list: t1 <= 11.5 gives t2 > 9.0 and t3 > 7.3; t1 <= 12 gives 8.7 and 6.2; t1 <= 13
+  gives t2 > 8.2; t1 <= 14 gives 7.6; t1 <= 18 gives 5.6; t2, t3, t4 <= 7 gives t1 > 14.9;
+  t2 <= 5 gives t1 > 18.6.
+- By-products: R-A t1 > 12.6, since 2 Mbar(12.6) > 1 and 2 Mbar(12.61) <= 1. R-B t_max > 11.18
+  (edge weight; 10.8 uniform). For all tilts <= 8.28, 8.17 and 7.82: k >= 7, 7 and 8, since
+  (17-k) + k Mbar > 16 for smaller k.
+- Remaining-set sanity: 4 Mbar(12) = 563/250 <= 3, so four tilts of 12 deg are not excluded by
+  the budget.
+
+## 5. T15NU, NUFF1, NURP (Theorems 2.2-2.4): SOUND; own replay of every row (xa_tables.py)
+
+- Thm 2.2. TKPG thm:tokens is an abstract token theorem, so it applies at scale s'. I re-derived
+  it: kappa and lambda cannot both vary, otherwise a column mover would sit on the hole. Then:
+  * A_i meets C'_k only where kappa = k, because a full column leaves <= gamma.
+  * A_i meets one band only. Two consecutive bands would contradict monotone kappa, and two
+    non-consecutive bands would need length > D'.
+  * |T_i| >= min(h', f_i - d'). If k1 != k2, the disjoint T_i give min + min <= h', which is
+    impossible because f1 + f2 > D' = h' + 2d'.
+  * |dx|, |dy| <= D' - (f1+f2)/2, using the constant lambda for the y part.
+  * Separating edge normal: ||dz||_inf >= 1/max(w) >= 1/W1.
+  The direction of each inequality is correct. SOUND.
+- Thm 2.3. I checked:
+  * (C1) excludes an A square from the chain interior: the two other interior boxes are >= beta1
+    + beta2.
+  * Pinning P_k^- <= p_{k+1} <= P_k^+ follows from the five-chain lemma (read in
+    CHORD_CORE_THEOREM.tex lem:chain).
+  * Every A box contains some q_j. Its left end is >= 0 > c - S and <= V - 1 < q_3, and its
+    length is >= sigma >= S. That last point is exactly why the free spacing S <= sigma is
+    harmless.
+  * Capacities are 4,3,3,3 < 14, using the chord > room from the window |q_k - p_{k+1}| < z and
+    ell_room decreasing because room > 1/2.
+  SOUND.
+- Thm 2.4. I checked:
+  * Pruning: the chain inequality V >= 2 + sum of interior box sides, with box sides >= beta of
+    their rank, excludes inadmissible triples.
+  * Counting: 17 - m <= 13 forces m = 4 and n = (4,3,3,3).
+  * Q* cannot sit on q_0, q_1 or q_2 by capacity, since 4H + R = V. So Q* reaches beyond
+    V - 1 + E.
+  * Reflection: x -> V - x gives an admissible packing in [0,V]^2 with the reversed chain. The
+    reversed slot assignment is another certified case, with its own parameters. The same Q*
+    then reaches below 1, but its width <= sqrt2 < V - 2.
+  * Orthant monotonicity: beta and Z are lower bounds at the corner, and ell_H decreases for
+    H > 1/2. E >= max(0, e(w(b))) by convexity with e(1) = 0. Inadmissible stays inadmissible
+    for smaller tilts.
+  SOUND as stated. I agree with the CONDITIONAL label (lem:chain and lem:chord as written in
+  CHORD_CORE_THEOREM.tex; RP4 is Team-A-audited, not master-accepted).
+- Own replay of the rows. I decide the window by Fourier-Motzkin elimination of c: an exact
+  interval of admissible S, then a re-check at its midpoint. The producer instead maximises over
+  breakpoints. Rows re-certified:
+  * FC1: 9 rows, plus 4 rows with no exclusion;
+  * T16 / M1+: 8 rows, 1.28 passes and 1.29 fails;
+  * T15NU: 53 rows;
+  * NUFF1: 499 rows;
+  * NUFF1_RB: 94 rows;
+  * NURP: 192 rows.
+  Each passes at the claimed corner and fails 0.01 higher. Controls: NURP 8.28^4 passes with
+  width 0.00018271047 and 8.29^4 fails; FF1 8.03 passes and 8.04 fails.
+- Examples confirmed: tau = 2 with t2 <= 6 gives t1 > 11.71; tau = 1.5 with t2 = t3 <= 7 gives
+  9.70; R-B 7/7 gives 10.16 and 7.5/7.5 gives 9.09; NURP 7/7 gives 10.85, (8.28, 7) gives 9.42
+  and (4, 1) gives 24.34.
+
+## 6. C13-FOOT: SOUND
+
+I checked each numerical fact exactly (xa_foot.py):
+- 3 gamma > 1 + gamma and 4 gamma > 2 + gamma.
+- sqrt2 - gamma - d >= 1.356e-5 > 0.
+- 1 < h + 2d.
+- 2 - gamma - gamma sqrt2 > 0, the wall lemma factor.
+- Capacity >= 4 for all 20 missing multisets.
+- Chain margins: 9.755e-4 > 9.68e-4 and 1.1673e-3 > 1.16e-3.
+- delta_0 = 1347/320000.
+
+The demand-level assignment K = {1,1,2} satisfies Lemmas 4.1-4.2: label 1 has capacity 3 with
+demand 2, and label 2 has capacity 2 with demand 2. Lemma 1.2 (wall-chain insets) re-derived:
+- Rows l..3 always full implies their token sets are constant and fixed, since tokens only move
+  down.
+- W1 gives q + s <= V - iota. W2 (separating axis; if n is near-horizontal, d + V/64 < 1) gives
+  |dy| >= 1 - d/64.
+- Hence q_{k,l} <= ls + d - iota - (3-l) delta_0, and a line in the stated interval crosses four
+  cores.
+
+## Notes (non-load-bearing; exact repairs)
+
+- N1 (C13-T15NU wording). "86 certified rows" is a miscount. c13_tables.json has 86 rows, and 33
+  of them record no exclusion (t1_excluded_up_to = null). Repair: "86 tabulated rows, 53 of which
+  certify an exclusion." All 53 re-certify.
+- N2 (C13-FOOT citation). THIRTEEN.txt Lemma 1.2 cites "STRUCT.md W3/W5". STRUCT is a candidate,
+  TEAM-A-R01-STRUCT. The proof uses only W1 and W2, which are class-free and elementary. They are
+  re-derived above and in fourteen-core FOURTEEN.tex lem:wallinset/thm:inset. Repair: cite that
+  re-derivation. With it, C13-FOOT does not depend on STRUCT.
+- N3 (C13-NURP scope). 64 of the 192 NURP rows are certified purely by pruning: every interior
+  triple is inadmissible. These include the quoted example t2 <= 4, t3 <= 1 -> t1 > 24.34. Such
+  rows are consequences of the five-chain lemma alone, i.e. unconditional FC1 (I checked each
+  with the FC1 three-largest criterion). Only the other 128 rows need the conditional label.
+- No objection is raised against any statement. E1 is never excluded:
+  * E1 (legacy, 60-digit rationals) has k = 7 tilts > 1/64 rad, so it is not in R-C. Its band
+    area is 15.0584 h^2 (uniform) and 15.0772 h^2 (edge), both <= 16 h^2. Its tilt-0 squares
+    have >= h^2. Its pointwise sum of M is 10 <= 16 (tilts 36.6 and 39.8 deg, where M = 0).
+  * E1 at V (git show 49d4f23) has exact unit rotations, all vertices in [0,V]^2, k = 7, and
+    15.0585 / 15.0772 h^2.
+  The relaxation witnesses (PAIR-WITNESS, N1, s', NCORE_r1) are not contradicted, because no
+  relaxation is claimed infeasible.
+
+## By-product (new candidate, auditor-produced; needs its own adversary)
+
+The tighter erosion certifies the edge weight further, at mu_W >= 7501/10000 on [11.18, 11.20] and
+[11.20, 11.22]. The next ten 0.02-degree intervals fail at depth 9, with lower bounds
+0.75003-0.75010. So every R-C packing has t1 > 11.22, a marginal gain of 0.04 deg, which shows
+this weight is exhausted. See xa_claim_c13_area_ext.json (TEAM-A-R03-C13-AREA-EXT-XA,
+COMPUTED_RIGOROUS, candidate).
+
+## Reproduction
+
+Run these from teams/team-a/runs/20260923-01/xaudit-thirteen-core with /opt/homebrew/bin/python3
+(standard library, Fractions; never -O; PYTHONDONTWRITEBYTECODE=1 recommended). Only floats pick
+tau and the random samples.
+
+| Command | Expected last line | Time |
+|---|---|---|
+| xa_kernel.py | XA_KERNEL PASS | <1 s |
+| xa_area_selftest.py | XA_AREA_SELFTEST PASS (300 exact agreements) | 2 s |
+| xa_area_run.py uniform | XA_AREA_RUN uniform PASS (177 intervals, 798048 evals) | ~9 min CPU, 6 procs |
+| xa_area_run.py edge | XA_AREA_RUN edge PASS (99 intervals, 104716 evals) | ~2.5 min CPU |
+| xa_map.py | XA_MAP PASS (theta 9.80 / 11.18, 460 rows, 10 implications) | <1 s; needs both runs |
+| xa_tables.py | XA_TABLES PASS | 3 s |
+| xa_tok.py | XA_TOK PASS (18389 patterns; max 9/9/1) | 1 s |
+| xa_controls.py | XA_CONTROLS PASS | 1 s; reads git show 49d4f23 |
+| xa_foot.py | XA_FOOT PASS | 1 s |
+| xa_edge_extend.py | XA_EDGE_EXTEND PASS (certified up to 561/50) | ~4 min CPU |
+
+Output hashes (sha256, first 16 hex characters):
+- xa_area_uniform.json 6992157d215daf38
+- xa_area_edge.json e81f8b0041b839fa
+- xa_map.json 6fac2ce777480739
+- xa_tables.json fd61e5b14fab2b74
+- xa_tok.json 1c1743b9d223fd78
+- xa_controls.json c7c66b58738cdceb
+- xa_edge_extend.json e31c03bafddc9d81
+
+The *_partial.json files, the *.log files and __pycache__/ are run artefacts, not evidence. The
+spawner may leave them out of the commit.
+
+## Coverage and remaining gap
+
+The audit confirms at L0 (unconditional apart from inherited FC1 and TKPG) that R-C with
+t1 <= 11.18 is empty, together with the uniform-weight orthant tables. The by-product extends
+this to t1 <= 11.22, pending its own adversary. At L1 the NURP rows hold, conditional on the
+RP4 argument, except that 64 of them are unconditional.
+
+What remains of R-C is the producer's stated set: t1 > 11.18 (11.22), sum M(t_i) <= 3, FC1, and
+t2 > 1.28 (C14-M1PLUS candidate), outside the T16, T15NU and NUFF1 orthants. It is nonempty as a
+set of tilt profiles (four tilts of 12 deg). Nothing here touches G or the recorded bound 73/16.
+The budget is a fractional (weighted-area) argument, so it constrains tilt profiles only.

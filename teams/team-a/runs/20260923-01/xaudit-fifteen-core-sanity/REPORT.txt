@@ -1,0 +1,218 @@
+# xaudit-fifteen-core-sanity: non-author adversary of fifteen-core-sanity
+
+(The harness refused a REPORT.md write, so this report is REPORT.txt.)
+
+- Claim ID / approach family: audit of TEAM-A-R02-FCUB and FCS-EXACT-RATIONAL (family A-SANITY),
+  with the witnesses P_h and exact_out/best_forced.json, and the author's stated weakest step.
+- Producer: worker fifteen-core-sanity, run 20260923-01, wave 4. Its files are uncommitted
+  working-tree files on codex/team-a (HEAD 911ada5), so the audit pins them by sha256:
+  exact_q2.py 10a750d4..., exact.py c56970b5..., replay.py c8ef2459..., exact_out/best_relax.json
+  4623dd2f..., exact_out/best_forced.json 4da7bfbc..., controls/e1_rational_at_V.json 80517f41...
+  (identical to `git show 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json`).
+- Auditor: xaudit-fifteen-core-sanity (Team A, non-author). No code imported from the producer.
+  For information only, the producer's exact_q2.py and replay.py were run on a copy (producer_copy/).
+  They reproduce the producer's printed outputs. They are not used as evidence.
+- Status: audit complete. TEAM-A-R02-FCUB is SOUND. FCS-EXACT-RATIONAL is SOUND. Four non-load-bearing
+  remarks are repaired or rescoped (O1-O4). The independent float search (HEURISTIC) found no class
+  packing below 4 + 1/sqrt2, and none at L <= V.
+- Domain and conventions audited: actual admissible packings as in PROBLEM.tex. The squares are
+  closed, interiors are pairwise disjoint and boundary contact is allowed. "Class" means at least
+  fifteen squares with unsigned tilt tau = dist(theta, (pi/2)Z) <= 1/64 rad, as in the closure under
+  test (c6f8e6f) and TOKEN_STRUCTURE cor:packing ("fifteen selected squares have tilt at most delta").
+  No relaxation is involved, so there is no relaxation-direction issue.
+
+## Verdicts
+
+| label | producer status | verdict | basis |
+|---|---|---|---|
+| TEAM-A-R02-FCUB | PROVED | SOUND | own proof (below) + own exact Q(sqrt2) replay with two independent interior tests + L1 test |
+| FCS-EXACT-RATIONAL | COMPUTED_RIGOROUS | SOUND | own Fraction replay: containment, SAT, exact clip area, certified tilt enclosures, exact F <= D, L > V |
+| witness P_h | - | confirmed | as FCUB |
+| witness best_forced.json | - | confirmed | as FCS-EXACT-RATIONAL; exceptional tilts in [44.8733, 44.8941] deg |
+
+## TEAM-A-R02-FCUB: own derivation
+
+Statement (quantifiers): for every real L >= 4 + h, with h = 1/sqrt2, there exist 17 closed unit
+squares in [0,L]^2 with pairwise disjoint interiors, sixteen of tilt 0 and one of tilt pi/4.
+Consequently inf{L : a class packing exists} <= 4 + h < 4.7071068. Dependencies: none.
+
+Proof. Take L = 4 + h. Monotonicity is trivial: a packing in [0,L]^2 is also a packing in
+[0,L']^2 for every L' >= L.
+(a) The unit square rotated by pi/4 about c has vertices c +- (h,0) and c +- (0,h), because
+    R_{pi/4}(1/2,1/2) = (0,h). It is therefore the closed L1 ball D = {p : |p-c|_1 <= h}, and its
+    interior is {|p-c|_1 < h}. Here c = (1+h/2, 3+h/2).
+(b) Axis squares: B_ij = [i,i+1]x[j,j+1] (i = 0..3, j = 0,1) and A_xy = [x,x+1]x[y,y+1] with
+    x in {0, 1+h, 2+h, 3+h} and y in {2, 3+h}. All lie in [0,4+h]^2, since 3+h+1 = 4+h.
+    Within the B family, the squares are distinct cells of the unit grid. B and A are separated by
+    the line y = 2. Within the A family, consecutive x values differ by 1+h, 1 and 1, and the two
+    y values differ by 1+h. So all axis interiors are disjoint.
+(c) D lies in [1-h/2, 1+3h/2] x [3-h/2, 3+3h/2], which is inside [0,4+h]^2 because h/2 < 1.
+(d) D against the B squares: every B point has y <= 2 < 3-h/2, the minimum y on D.
+    D against A_xy with x >= 2+h: |p_x - c_x| >= 2+h-(1+h/2) = 1+h/2 > h.
+    D against the four squares A_{0,2}, A_{1+h,2}, A_{0,3+h} and A_{1+h,3+h}: on each of them,
+    |p_x - c_x| >= h/2 and |p_y - c_y| >= h/2 (for example, on A_{0,2} we have p_x <= 1 = c_x - h/2
+    and p_y <= 3 = c_y - h/2). So |p-c|_1 >= h, which misses the open ball.
+    Equality holds only at the corners (1,3), (1+h,3), (1,3+h) and (1+h,3+h).
+(e) There are 8 + 8 + 1 = 17 squares. Sixteen have tilt 0 <= 1/64, so the packing is in the class.
+    4 + h = 4.70710678... < 4.7071068, which rounds the upper bound upward, the safe direction. QED
+
+The proof agrees with the producer's REPORT.txt proof in every step. Exact replay (own code, xcheck.py [1]):
+containment; weak SAT and the exact area of the intersection polygon (Sutherland-Hodgman in Q(sqrt2))
+agree on all 136 pairs; the L1 test gives equality for exactly the 4 corner squares; the vertex
+bounding box is exactly [0,4+h]^2. Four mutations are rejected: the diamond moved up or down by
+1/1000, L reduced by 1e-12, and the column 1+h moved left by 1/1000.
+
+## FCS-EXACT-RATIONAL: own replay (xcheck.py [2])
+
+For both files, the checks are exact rational arithmetic: c^2 + s^2 = 1 for every square; every
+vertex in [0,L]^2; for every pair, weak SAT and a zero clip area, with no disagreement between the
+two tests; each tilt enclosed by alternating arctan series, with pi from Machin's formula (width
+< 1e-41). Every tilt is decided (none undecided).
+- best_relax.json: L = 227338505053592882403876648787376841713/48296826616030175668266160296927000000
+  = 4.707110611241...; 16 tilts certified <= 1/64; one tilt in [44.98947, 44.98947] deg; L > V and
+  L > 4 + h exactly.
+- best_forced.json: L = 449394205122733/95471118200000 exactly (4.707122044819); 15 tilts certified
+  <= 1/64; the two others certified in [44.873328, 44.873328] and [44.894048, 44.894048] deg (so >= 44.87);
+  F = f_1 + f_2 = 1.477232 <= D = 34457/20000 by exact rational comparison, with gamma = V-4 and
+  D = s+d at s = 3937/4000 (the SAME_CELL/SC1 notation); L > V exactly.
+- Mutations are rejected for both files: centres contracted by 1% (overlap), and a translation by
+  -1e-9 (containment).
+Also: the producer's claimed lower bounds (44.9893; 44.8939, 44.8732) are below my enclosures, as
+lower bounds should be.
+
+## Negative control (E1)
+
+My own `git show 49d4f23:...e1_rational_at_V.json` copy (sha256 80517f41..., equal to the producer's copy) is
+admissible at L = V exactly under my checker. It has 10 tilts certified <= 1/64 and 7 certified
+> 1/64, so E1 is certified NOT in the class. Neither audited statement excludes anything, so neither
+can exclude E1. The control validates that my checker accepts a known admissible packing at L = V and
+classifies it correctly.
+
+## Objections (all non-load-bearing; each with derivation and repair)
+
+O1 (rounding slip in a side remark in the "Exact rationalisation pipeline" section of the producer's REPORT.txt). The remark says "for tilt >= 38 deg,
+   w = cos + sin >= 1.4037 and f <= 0.748". But w(38 deg) = sqrt2 cos 7 deg = 1.403672... < 1.4037
+   (certified in xcheck.py [4]), and then f(w(38 deg)) = 0.74814 > 0.748. Both roundings are in the
+   unsafe direction. Repair (certified in [4]): w(38 deg) >= 1.4036; f is decreasing on [1,sqrt2]
+   because 2 gamma > 1; so f <= f(1.4036) <= 0.7483 and F <= 1.4966 < D. Also, the claim itself does not
+   need the remark, since F <= D is verified exactly from the rational tilts. Resolved by repair.
+O2 (scope of "lies in the F <= D regime"). The dichotomy F > D / F <= D and its constants
+   (gamma = V-4, s = 3937/4000, D = s+d) belong to SC1/SAME_CELL, which are theorems about packings at
+   L <= V. For best_forced (L = 4.7071 > V), "F <= D" is only an arithmetic fact about its two
+   exceptional tilts. It is no evidence that SC1's F <= D branch is realisable or empty at L <= V.
+   The producer does not claim otherwise. Proposed wording: "its exceptional tilts satisfy
+   f_1 + f_2 <= D (SC1 constants at L = V)". Resolved by rescoping.
+O3 (conditional remark "if the closure is accepted, the class threshold lies in (V, 4+h]").
+   The strict endpoint needs attainment. Own proof: the class condition for a fixed 15-subset is
+   closed, and the admissible configurations with L in [V,5] form a compact set (centres in
+   [0,5]^2, angles mod 2pi, closed constraints). So if class packings existed at L_n -> V+, a
+   subsequence with a fixed subset would converge to a class packing at L = V, which contradicts
+   the closure. So the threshold is > V. This is CONDITIONAL on the closure c6f8e6f, a candidate that
+   is not master-accepted and depends on TKPG, TA1, SC1, family C's R and (JX route)
+   TEAM-A-R01-STRUCT. Resolved by the added proof; the label stays conditional.
+O4 (informal sentences). "A 45 deg unit square needs a gap of width h ... which is why L = 4 + h"
+   and "900 class records" are not load-bearing. The first is not a lower bound for the class: the
+   class threshold is not proved to equal 4 + h, and under the closure it only lies in (V, 4+h].
+   The second: my own parse of the producer's runs/*.jsonl gives 898 class records (relax 84,
+   e1proj 21, grid 160, random 240, forced 240, hop 120, mbh 12, homotopy 21) and 166 control
+   records. The "900" appears to include the 2 profile_m14 records, which are 14-core runs outside
+   the class. None of these records has L <= V (confirmed by my parse; the only L_pen <= V record is
+   the E = 0.15 infeasible control the producer describes).
+Pipeline note (no objection to any claim): exact.py rationalize clips core |tan(theta/2)| to 1/128, so
+|s|/c = (1/64)/(1-1/16384) > 1/64. A clipped core would then fail the sufficient class test (a false
+negative, which is the safe direction). Neither JSON is affected, since all counts are certified.
+
+## Adversary on the author's weakest step (search coverage)
+
+(a) "Core squares far from the 4x4 grid". xcheck.py [4] certifies ell(1/64) >= 1 - d - d^2/2 - d^3/6
+    >= s = 3937/4000 and 5s = 4.92125 > 4 + h. So TOKEN_STRUCTURE cor:packing (TKPG, inherited-audited)
+    applies to every class packing with 4 < L < 4.92125. The fifteen cores then form three full rows
+    of four and one row of three, with pinned windows. Topologies with cores far from the grid do not
+    exist in the relevant L-range. This is not a coverage gap, and the structured grid starts
+    parametrise the correct combinatorics. The genuine freedom is the missing cell, the slack
+    distribution and the two exceptional squares.
+(b) Independent float search (own engine xsearch.py, HEURISTIC, proves nothing). The engine uses the
+    SAT-depth penalty, a variable-L penalty stage with the soft cap L <= 4.76, then a fixed-L
+    feasibility continuation. It was written without the producer's optimiser. Controls
+    (xcontrol.py): from E1 scaled to 4.72 without the class constraint, the continuation returns to
+    L - U = 2.5e-6 (sigma 0), 6.9e-5 (sigma 0.01) and 8.0e-5 (sigma 0.03). From P_h scaled to 4.80
+    with the class constraint, it returns to 4 + h + 1.9e-6.
+    Start families: 'ch' = the author's suggestion (A in the missing cell, B at a wide-channel
+    crossing, with tilt ranges A/B of 18-45/5-30, 5-30/5-30, 30-45/30-45 and 18-45/2.4-45);
+    sep/same/rowmix/noisy/both45/rand; fixed exceptional tilt pairs (30,10), (20,20), (25,5),
+    (18.19,2.4), (35,15) and (10,10) deg.
+
+    Results (runs/summary.txt, from `xsumm.py runs/*.jsonl`):
+
+    family                     starts feasible       best L   L-(4+1/r2)   L<=V  L<4+h  exc tilts at best (deg)
+    both45                         10        1    4.7087257    +1.62e-03      0      0  [44.864, 0.0]
+    ch_18_45_2_4_45                15        6    4.7071476    +4.08e-05      0      0  [44.997, 6.843]
+    ch_18_45_5_30                  40       11    4.7071135    +6.72e-06      0      0  [44.999, 0.002]
+    ch_30_45_30_45                 10        2    4.7075297    +4.23e-04      0      0  [44.965, 0.0]
+    ch_5_30_5_30                   15        4    4.7071679    +6.11e-05      0      0  [44.994, 0.0]
+    fix_10_10                       5        0            -            -      0      0  -
+    fix_18_19_2_4                   5        0            -            -      0      0  -
+    fix_20_20                       5        0            -            -      0      0  -
+    fix_25_5                        5        0            -            -      0      0  -
+    fix_30_10                       5        1    4.7439008    +3.68e-02      0      0  [30.0, 10.0]
+    fix_35_15                       5        0            -            -      0      0  -
+    noisy                          10        0            -            -      0      0  -
+    rand                            6        0            -            -      0      0  -
+    rowmix                         15        2    4.7080084    +9.02e-04      0      0  [44.995, 0.0]
+    same                           12        0            -            -      0      0  -
+    sep                            12        2    4.7071537    +4.69e-05      0      0  [44.989, 0.001]
+    TOTAL {'starts': 175, 'feasible': 29, 'leV': 0, 'below4h': 0} best ('ch:18:45:5:30', 10028, '4.70711350', [44.999, 0.002])
+
+    Reading. Of 175 starts, 29 reached a feasible configuration under the cap (a weak rate: most
+    random, noisy and fixed-tilt starts jam above 4.76). No record has L <= V, and none has
+    L < 4 + 1/sqrt2. The best is 4 + h + 6.7e-6, a P_h-type optimum (one square at 45 deg, the other
+    relaxed to about 0 deg). The author's suggested topology, with A in the missing cell and B at a
+    separate channel crossing at intermediate tilts, always relaxed B to about 0 deg or to 45 deg.
+    The one exception is ch:18:45:2.4:45, which ended at 4 + h + 4.1e-5 with B at 6.84 deg. That
+    suggests two-exceptional configurations near 4 + h with an intermediate second tilt. It was not
+    made exact, and it would not improve best_forced. Fixed intermediate tilt pairs were feasible
+    under the cap only for (30,10) deg, at L = 4.7439. This agrees with the producer's R1/R3, but it
+    is weak, independent, HEURISTIC evidence and excludes nothing.
+    xexact.py (exact rationaliser + own exact checker) was ready for any record with L <= 4.7071.
+    No record qualified.
+
+## Reproduction (from teams/team-a/runs/20260923-01/xaudit-fifteen-core-sanity)
+
+  /opt/homebrew/bin/python3 xcheck.py     # EXACT, about 1 s; 41 "ok" lines, last line "XCHECK ALL PASS"
+  /opt/homebrew/bin/python3 xcontrol.py   # float engine controls, about 3 min (E1 -> L-U <= 8e-5; P_h -> 4+h+1.9e-6)
+  sh run_search.sh                        # float search part 2, about 20 min on 4 cores (part 1: ch:18:45:5:30,
+                                          #   seeds 10000-10039, via xsearch.py with L0=4.76)
+  /opt/homebrew/bin/python3 xsumm.py runs/*.jsonl
+  /opt/homebrew/bin/python3 xexact.py runs/<family>.jsonl   # exact decision of stored records (none stored)
+  /opt/homebrew/bin/python3 xexact.py xexact_selftest.jsonl # pipeline self-test on the float P_h: exact admissible,
+                                          #   L = 4.707110488, 16 certified <= 1/64
+Inputs: ../fifteen-core-sanity/exact_out/*.json (read-only; sha256 above), e1_rational_at_V.json (own
+git-show copy of 49d4f23), archive/legacy_workspace/candidate_data.json (float control only).
+Floats are discovery only. Every decision in xcheck.py is exact: Fraction, Q(sqrt2), and pi from
+Machin's formula (the identity is checked by Gaussian integers). The arctan enclosures use
+consecutive partial sums of an alternating series with decreasing terms. Degree bounds divide by
+the upper (lower) enclosure of pi, which is the safe direction. producer_copy/ holds the
+producer's replay scripts, run for information only; it is not evidence.
+
+## Coverage gained and exact remaining gap
+
+- Confirmed (SOUND): the fifteen-core class (at least fifteen tilts <= 1/64) contains an admissible
+  packing at every L >= 4 + 1/sqrt2, so its threshold is <= 4 + 1/sqrt2 < 4.7071068. The subclass with
+  exactly fifteen near-axis squares and two tilts > 1/64 has threshold <= 449394205122733/95471118200000
+  (best_forced, exact; this adds scope, it is not new mathematics). By M1 the two classes coincide
+  at L <= V.
+- Both are upper bounds on a restricted class. They give no lower bound and no coverage of any
+  L <= V domain. They are consistent with the closure c6f8e6f but give it no support.
+- Conditional (O3): if the closure is accepted, the class threshold lies in (V, 4 + 1/sqrt2].
+  The closure is candidate-only and not master-accepted. Its routes depend on TKPG, TA1, SC1,
+  family C's R and T1, and on the JX route TEAM-A-R01-STRUCT. RP3/RP4 are Team-A-audited but not
+  master-accepted, and MP6/MP7 are unaudited. None of these is used by the two audited statements.
+- Remaining gap: the exact class threshold in (V, 4+h] (conditional) is undetermined. The search
+  evidence on both sides (producer and auditor) is heuristic and weak for random starts. G is
+  unresolved; the recorded unrestricted bound is 4.5625.
+
+File hashes (sha256 prefixes): xcheck.py c13754a2, xsearch.py 02fb8b11, xcontrol.py 91d2aca9, xexact.py 1ddc017b,
+xsumm.py 888c5cd1, run_search.sh 9dcba4c2, e1_rational_at_V.json 80517f41, verdicts.json dcb3c6a8.
+runs/aborted_v1/ holds 20 records from a first engine version (fixed-L continuation only, before the
+variable-L stage). It was stopped because its stall rule ended most continuations near L = 5. The
+records are kept for transparency and are not used. All other runs/ records come from the final xsearch.py.

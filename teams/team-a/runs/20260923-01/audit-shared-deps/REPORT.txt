@@ -1,0 +1,217 @@
+REPORT (audit-shared-deps). The harness refused a REPORT.md write from this subagent. As the spawner
+instructed, this REPORT.txt holds the full report, and the structured output carries the same text.
+REPORT.md in this directory is only the early skeleton.
+
+# Common-mode audit of the shared inputs of the three fifteen-core closure routes
+
+- Claim ID / approach family: audit only. Worker audit-shared-deps, wave 4 of run 20260923-01. No new claim.
+- Producer and immutable base commit: the routes at c6f8e6f are joint-x-decide (TEAM-A-R02-JX, CONDITIONAL on
+  STRUCT; TEAM-A-R02-JX-R), joint-lp-decide (TEAM-A-R02-JOINT-TILE and its corollary) and core-plus-x
+  (TEAM-A-R02-CORE-INTERIOR/-WALL, Corollary B). The archive inputs are byte-identical at c317736, 8a8f82d,
+  c6f8e6f and in the worktree.
+- Status: audit complete. Every shared input is SOUND. There are five wording or presentation items, all
+  resolved by proof or not load-bearing. No FAILED or REPAIRABLE item, and no unresolved objection.
+- Domain: the fifteen-near-axis class, i.e. at least fifteen unsigned tilts <= 1/64 rad. Admissible packings
+  in [0,L]^2 with L <= V = 11689/2500, enlarged to [0,V]^2. Closed squares, interiors disjoint, boundary contact
+  allowed, open interior chords (empty on supporting lines). Scale s = 3937/4000.
+- Dependencies of this audit:
+  - TOKEN_STRUCTURE.tex (sha256 4fd26bc29bda...), read and re-derived.
+  - Earlier fresh audits in this run, cited for what they cover and not re-done here: chain-audit-tkpg-ta1
+    (TKPG, TA1), sc1-audit (SC1), adversary-struct (STRUCT).
+  - I did not import or run any producer checker. Producer files were read as text only; the version check
+    reads constants and hashes from them.
+
+## Task 1: shared external inputs and which routes use them
+
+Legend: U = load-bearing; R = re-derived inside the route; - = not used.
+
+| id | input (source) | JX(X) | JX-R | joint-lp | core-plus-x | fresh audit this run |
+|---|---|---|---|---|---|---|
+| E0 | container enlargement L<=V -> [0,V]^2; transposition | U | U | U | U | this audit |
+| P1-P6 | TKPG: chord profile, core lemma, probes/thm:tokens, pinned positions, lem:gaps, cor:pin | U | U | U (via R) | U | chain-audit; re-derived here |
+| K1 | gamma+d < sqrt2 (margin 1.356e-5) | U | U | U | U (Lemma 6, AN, SC1) | exact here |
+| K2 | s <= ell(1/64) (margin 2.29e-6) | U | U | U | U | exact here |
+| R | packing => family C's R (xaudit-C s.1) | U (A4) | U | U | partly (own Prop 1') | this audit |
+| TY | typing: A_j meets one band; A_j in [ks,(k+1)s+d]; A'_j in [rs,(r+1)s+d] | U (A3) | U | R (Lemmas 3.1, 3.2) | via SC1 | chain-audit; A'_j part proved here |
+| T1 | segment lemma | U (A5) | U | R (Lemma 3.1) | - | this audit |
+| T2 | boundary-column lemma (master r2 review) | R (s.3.2) | R | R (Lemma 3.3) | - | this audit (earlier: identity only) |
+| T3/F3 | domination | - | - | - (stated as not used) | - | this audit; not load-bearing |
+| CL | component lemma, R-mode component ends | - (own table s.3.4) | U | U | - | this audit |
+| WL | window-limit poke rows and poke sums | U | U | U | - | this audit |
+| SAT | separating-axis theorem | U | U | U | U | this audit |
+| SC1 | F <= D (SAME_CELL.tex) | - | U (920 leaves) | U (F>D boxes) | U (atom SC; kills S1/P1) | sc1-audit SOUND; interface checked here |
+| AH1 | thm:anisotropic | - | - | - | U (AN) | this audit (earlier: courtesy check) |
+| CF1 | lem:overlap / cor:connected | - | - | - | U (Theorem A) | this audit (earlier: courtesy check) |
+| S | TEAM-A-R01-STRUCT W1-W5 | U (CONDITIONAL) | - | - | - | adversary-struct SOUND |
+| M1 | at least two tilts > 1/64 | - | - | reformulation only | reformulation only | not needed |
+| P1c | run-01 Prop 1 / Lemmas 1, 3 | - | - | - | U | xaudit-core-plus-x re-derived |
+
+What the three routes share:
+
+- **All three:** E0, TKPG (P1-P6), K1, K2 and SAT.
+- **JX (both modes) and joint-lp:** R, TY, T1, T2, CL and WL.
+- **JX-R, joint-lp and core-plus-x:** SC1.
+- **One route only:** STRUCT (JX X-mode); AH1, CF1 and the run-01 lemmas (core-plus-x).
+- **No route:** T3/F3 and M1.
+
+## Task 2: fresh audits (proofs in DERIVATIONS.md; exact checks listed below)
+
+| input | verdict | own derivation | exact checks |
+|---|---|---|---|
+| E0 enlargement / transposition | SOUND | [0,L]^2 ⊂ [0,V]^2; the transposition is an isometry of the container | domain check (MMAX > sqrt2-1) |
+| R packing => R | SOUND | See the bullets below this table. | G1-G4, K1, K2 |
+| TY | SOUND | See the bullets below this table. | kappa grid, Part B |
+| T1 | SOUND | an interior {kappa=k} gives a component of length <= h = 0.24565 < d < f | kappa grid (816 kappa) |
+| T2 | SOUND | x_j >= w_j/2 gives sup A_j >= (w+f)/2 = 1 + (w-1)(1-gamma(w+1)/2) >= 1 > s, since gamma(sqrt2+1) < 2. So A_j contains (s-eta, s), kappa = 0 there, and kappa == 0 by monotonicity. Mirror case: V-1 < 3s+d. The master's, JX's and joint-lp's versions are the same argument. | identity (exact), sign; grid; 1500 wall-biased exact squares |
+| T3/F3 | SOUND, not load-bearing | For the other columns, missing lines lie beyond the squares' reach, because gamma/2 < s. No route uses T3/F3. | F3 distances on 284 hosting cases |
+| CL | SOUND | Every non-wall end of K_k is the end of an adjacent open full piece: kappa(s^-) >= k because a_k < s; kappa(d^+) <= k because a_{k+1} > d. Nonempty missing pieces are separated. Other components have length <= d. | grid, plus 5 mutation controls all detected |
+| Class lists (JX 36, joint-lp 6) | SOUND | See the bullets below this table. | 284 hosting pairs, all classified |
+| WL | SOUND | See the bullets below this table. | G4a-c on 1500 squares |
+| SAT | SOUND | standard | G5: 1200 pairs (702 overlapping, 498 disjoint) against the exact area |
+| AH1 | SOUND | f_d <= gamma and f_gamma <= d give gamma+d >= 2/w >= sqrt2, contradicting K1 | G6 on 804 squares; control at s' (a square avoiding B x J' exists there) |
+| CF1 | SOUND | The rectangle of segment midpoints has vertical half-extent (w-h)/2. core-plus-x uses it inside one band of height h < 1. | G7 |
+| Constants, SC1 interface | exact PASS | D = 34457/20000 = s+d in SC1 and in all routes; the F>D tests point in the safe direction and are strict | check_constants, 40 checks |
+
+Details for the rows marked "see below":
+
+- **R (packing => R).**
+  - R1, R2 and R4 hold at every point of the band. The four (or three) cores whose intervals contain the band
+    give chords of length >= 1 (P2). lem:gaps then gives the window condition, and summing lengths gives
+    V-4 = gamma, respectively V-3 = gamma+1.
+  - R3 holds at generic phases because kappa's breakpoints are non-generic, so the count there is 4.
+  - R3 extends to the whole open piece in two ways. The window condition extends because it is an
+    open-set condition. The sum bound extends by LOWER SEMICONTINUITY of the open-chord length.
+  - The kappa model (three breakpoints) is complete.
+- **TY (typing).**
+  - A_j misses the full set, and its length is f > d (K1).
+  - Meeting two bands would force a_{k+1} = s and a_{k+1} = d at once, which is impossible.
+  - A'_j lies in [rs,(r+1)s+d], because every row l != r is full at all of its points.
+- **Class lists.**
+  - JX: k1 < k2 forces SW; k1 = k2 gives const/i/f, and T2 leaves only const at columns 0 and 3. That is
+    9 types x 4 rows = 36. Relabelling is used only for the same-component classes.
+  - joint-lp: the reflection x -> V-x gives kappa~(phi) = 3 - kappa(s+d-phi) and H_m -> H_{4-m}; the
+    reflection y -> V-y gives r -> 3-r. The const rows use the ends ks and (k+1)s+d, which are valid for
+    every nondecreasing kappa.
+- **WL (window-limit and poke sums).**
+  - p <= (w-f)/2 = gamma*K < min(a,c), so the chord at X is bounded by the two edges at the extreme vertex
+    and has length p/K.
+  - Along a subsequence of generic probes with a constant window, the endpoints (affine near X) give a limit
+    chord inside H_M, M = 0..4.
+  - Poke sums follow by the same limit, using p/K <= chord when p <= 0.
+
+Objections raised and resolved. Each is resolved by proof or is not load-bearing; none is unresolved.
+
+- **O1 (wording).** xaudit-C s.1(iii) extends the sum budgets "by continuity of open-chord lengths".
+  - Continuity fails at supporting lines. An axis-parallel Q_j has chord 1 on (x_j-1/2, x_j+1/2) and 0 at
+    x_j +- 1/2.
+  - Repair: lower semicontinuity holds and suffices.
+  - Moreover, no route needs non-generic probes. Every limit can be taken along generic probes, and the
+    X-lines and JB rows hold on their open sets directly.
+- **O2 (presentation).** TA1's text leaves A'_j ⊂ [rs,(r+1)s+d] implicit, yet JX A3, SC1 eq:box and
+  core-plus-x use it. The proof is DERIVATIONS TY.4; chain-audit's repair 1 made the same point.
+- **O3 (citation).** JX A4 says R is derivable from A1-A3. It needs only A1 and A2, which is harmless.
+- **O4.** Family C's T1 wording ("kappa takes at most two values") is imprecise, as xaudit-C F3 already
+  noted. No route uses it.
+- **O5.** "With M1" in JOINT_BUDGET s.7 and CORE_PLUS Corollary B is superfluous; the adversaries noted this
+  too.
+
+## Task 3: per-route version matching
+
+Scale and constants:
+
+- Every route verifier (jx_verify, jx_lp, verify_certs, jlp, bb2) and SC1's exact_core use V = 11689/2500 and
+  s = 3937/4000, and all the sqrt2 enclosures are valid. check_constants reads the constants from the files
+  at c6f8e6f.
+- JX-SPRIME at s' is correctly labelled STRUCT-conditional: gamma + d' > sqrt2, so TA1 typing fails at s'.
+  The exact check confirms this, and the other routes claim only s.
+
+Conventions and regime:
+
+- All three routes use closed squares, open chords, open bands and closed windows, the same as lem:gaps and
+  cor:pin.
+- The SC1 regimes match:
+  - JX X-mode uses no F filter.
+  - JX-R cites SC1 only on leaves with f1_lo + f2_lo > D.
+  - joint-lp's weak form prunes F > D boxes by the same exact test. The corollary needs SC1 for every F > D
+    box in the weak form, and only for const11 in the strong form.
+  - core-plus-x's S1/P1 kills are strict.
+
+Statement versions:
+
+- Each route cites a statement that its source actually proves:
+  - cor:packing, cor:pin, and lem:gaps with the E ⊂ [0,L] repair (present at c6f8e6f);
+  - the TA1 proof steps, with A'_j proved here;
+  - T1 and the boundary-column lemma (re-derived in both routes and here).
+- JX's 36-class reduction and joint-lp's six classes are each justified; see Task 2, "Class lists".
+
+Artifacts (check_versions):
+
+- The shared archive inputs are unchanged at c317736 = 8a8f82d = c6f8e6f = worktree: TOKEN_STRUCTURE.tex, the
+  family-C and xaudit-C reports, xaudit-C myR.py, the master r2 review, SAME_CELL.tex, SC1's kernel/checker and
+  its 16 certificates.
+- The 107 route documents, verifiers and claims at c6f8e6f equal the worktree copies.
+- JX certs, certs_alt and certs_R (36 files each) equal the adversary-pinned SHA-256 values.
+- The 62 large certificates equal LARGE_CERT_MANIFEST.json (sha256 and bytes). This includes the prefixes
+  quoted by the joint-lp adversary: 18174... and 9ff2a357....
+- The 41 core-plus-x cert2 files equal their c6f8e6f blobs.
+
+## Task 4: common-mode risk verdict
+
+Which single defects would break two or three routes:
+
+1. **TKPG (thm:tokens, cor:packing, core lemma, lem:gaps, cor:pin).** This would break ALL routes, including
+   SC1 and STRUCT, so it is the root single point of failure. It is excluded:
+   - chain-audit (wave 2) found it SOUND;
+   - I re-derived every consequence the routes use;
+   - the margins K1 and K2 are exact.
+2. **The constants K1 (1.36e-5) and K2 (2.29e-6).** These would break all routes. They are excluded by exact
+   rational checks, and all route kernels use the same V and s.
+3. **Packing => R, typing (TY, T1, T2), CL, WL.** A defect here would break JX (both modes) and joint-lp;
+   core-plus-x would survive, but it depends on SC1. Now excluded (this audit: SOUND).
+4. **SC1.** This would break JX-R, joint-lp and core-plus-x; only JX X-mode (CONDITIONAL on STRUCT) would
+   survive. SC1 was excluded by sc1-audit (wave 2). I checked only the interface and that the certificates are
+   unchanged.
+5. **SAT and E0.** These are standard or trivial, and verified.
+
+Is it now excluded? Yes: no shared input remains un-audited or carries an unresolved objection.
+
+Residual risks, stated honestly:
+
+- (a) TKPG remains a single point of failure for everything.
+- (b) Defects in items 3 and 4 would be independent of each other, and it would take both to break all four
+  conclusions. Items 3 and 4 are now each audited SOUND.
+- (c) Every producer and auditor of the three routes belongs to the same team and run. Independent exact
+  kernels exclude arithmetic common mode, but a shared analytic misconception cannot be excluded by us;
+  master review is still required.
+- (d) The numerical falsification test (fifteen-core-sanity) is a parallel worker, not part of this audit.
+
+Controls:
+
+- E1, both the legacy file and Team B's rational packing at L = V, has exactly 10 near-axis and 7 other
+  squares. It lies outside the class, and nothing here excludes it.
+- U < V by 6.99e-5.
+
+## Reproduction
+
+`sh teams/team-a/runs/20260923-01/audit-shared-deps/run_all.sh` takes about 40 s, uses Fraction arithmetic
+only, and needs no -O. Expected output:
+
+- `CONSTANTS: ALL PASS` (40 checks)
+- `KAPPA TYPES: ALL PASS` (816 kappa, 284 hosting pairs, 916 exact square/kappa pairs, 5/5 mutations detected)
+- `GEOMETRY: ALL PASS` (G1-G8 plus the s' control)
+- `VERSIONS: ALL PASS`
+
+Files: asd_kernel.py, check_constants.py, check_kappa_types.py, check_geometry.py, check_versions.py,
+run_all.sh, DERIVATIONS.md, audit_verdicts.json and out_*.json. The grid and random samples are consistency
+tests; the proofs are in DERIVATIONS.md.
+
+## Coverage gained and remaining gap
+
+This audit excludes nothing new. It removes the un-audited shared inputs from the common-mode risk of the
+fifteen-core closure, which stays a CANDIDATE:
+
+- JX is still CONDITIONAL on STRUCT.
+- All routes still need master review, and so do RP3/RP4 and SC1.
+
+Packings with at least three tilts > 1/64 (E1 has seven), G and the Lean objective remain open. The lower bound
+on record stays 4.5625.

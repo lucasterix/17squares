@@ -1,0 +1,151 @@
+# c14-hole-placement — family A-14: where can the two missing cells be? (report)
+
+(The harness refused REPORT.md; per the task instructions the same content is kept in REPORT.txt.
+The proof document is PLACEMENT.txt for the same reason; no TeX engine, nothing compiled.)
+
+- Claim ID / approach family: A-14 continuation by combinatorial/extremal placement. Candidates:
+  TEAM-A-R03-C14P-BGA (claim_c14p_bga.json), TEAM-A-R03-C14P-PAT (claim_c14p_pat.json),
+  TEAM-A-R03-C14P-WIT (claim_c14p_wit.json).
+- Producer and immutable base commit: worker c14-hole-placement, Team A run 20260923-01 wave 3,
+  worktree codex/team-a; inputs read at f505750 (fourteen-core/, xaudit-fourteen-core/; the working
+  tree is identical to f505750 in those directories). No producer code imported or run.
+- Status: candidates (PROVED / COMPUTED_RIGOROUS statements below); no independent audit yet.
+  Nothing here proves G, changes 73/16, or excludes the whole class C14.
+- Exact domain: C14 = admissible packings of 17 unit squares in [0,L]^2, L <= V = 11689/2500, exactly
+  three unsigned tilts > 1/64 rad (T squares), t_max > 8.03 deg (t_mid > 1.28 deg is forced by M1+).
+  Closed squares, disjoint interiors, boundary contact allowed, open chords; generic phases exclude
+  the finitely many core-endpoint phases (and slide breakpoints). Theorem BGA and its count corollary
+  hold for all packings at L <= V.
+- Dependencies: core and probe lemmas (TKPG, inherited-audited; re-derived). C14-TOK (a)-(e),(g)
+  (candidate; xaudit verdict SOUND) only for the classification and hole locality. C14-FOOT's pending
+  LLR repair is quoted only in the per-pattern budget table as CONDITIONAL; no exclusion uses it.
+  RP3/RP4, MP6/MP7, STRUCT, RP4O1 are NOT used (comparison only).
+
+## Results (proofs in PLACEMENT.txt)
+
+1. NEW MECHANISM — Theorem BGA (PROVED). With N squares of tilt <= 1/64 rad at L <= V, the other
+   17-N squares satisfy  sum_i area(T_i cap G) <= (16-N) h^2,  G = union of the 16 band boxes
+   C_k x C_l, h = s-d = 4913/20000. Proof: area(G) = 16h^2; every side-s axis core inside [0,V]^2
+   meets G in exactly h^2 (an interval of length s meets the s-periodic band set in exactly h); the
+   cores are disjoint and the T interiors avoid them. (Probe view: at generic phases each core holds
+   exactly one probe grid point.) Exact sanity test: bga_identity_test.py (192 random configurations).
+
+2. Lemma BGA-CURVE (COMPUTED_RIGOROUS; bga_cert.py; 94 tilt bins, 662,657 exact-Fraction leaves, all
+   PASS). Certified lower bounds M(t) <= min over positions of area(T cap G): h^2-10^-4 on [0,5] deg;
+   402293/10^7 > 2h^2/3 on [0, 11.05] deg; 0.25-deg bins to 27.25 deg (M > 0 there). Soundness: inner
+   rectangle contained in every square of a (tilt interval x centre box) cell, exact clipping, p4
+   symmetry of the periodic band grid, mirror for unsigned tilts. Negative controls fail as they must.
+
+3. Corollary BGA-C14 (any hole pattern): t_max <= 221/20 = 11.05 deg is impossible; t_mid <= 5 deg
+   forces t_max >= 25.75 deg; t_min <= 5 & t_mid <= 8 forces t_max >= 18; t_min,t_mid <= 8 forces
+   t_max >= 15.5; t_min,t_mid <= 10 forces t_max >= 12.75; full table in bga_consequences.json.
+   Corollary BGA-COUNT (for the coverage map): exactly n tilts > 1/64 and all tilts <= tau_n is
+   impossible, tau_n = 12.75, 11.05, 9.75, 9.0, 8.5, 8.25 deg (n = 2..7), ..., 6.5 (n = 17). So "at most
+   seven tilts > 1/64 rad" forces a tilt > 8.25 deg and regime R-C (four) forces a tilt > 9.75 deg,
+   unconditionally (compare RP3/RP4's conditional 8.28 deg for at most four).
+
+4. Task 1 — Theorem HP-CLASS (PROVED from C14-TOK): holes are constant (C), move right along their
+   rows (X) / up along columns (Y), or one moves along a row l* and the other along a column k* (XY).
+   D4 orbits (holes_classify.py): C 21 = 13 HOME-far + 4 HOME-diagonal + 4 LINE-orthogonal;
+   X/Y 154 = 74 LINE-far + 25 LINE-near + 55 GLOBAL; XY 42 = 12 LINE-far + 6 LINE-near + 24 GLOBAL.
+   Budgets per pattern (PLACEMENT.txt Sec. 1): B1 windows/sums (R14), B2 line packing (NEW, PROVED,
+   stronger), B3 wall lemma, B4 demand budget (CONDITIONAL on the pending C14-FOOT repair), B5 same-cell
+   pair bound, B6 area budgets (below). S-type footprints only for K containing {k,k+1}.
+
+5. Task 2 — Lemmas HOME and LINE (COMPUTED_RIGOROUS; 7 + 46 bins PASS) and Theorem PAT (PROVED).
+   - HOME: for tilts <= 28 deg, a square whose band boxes lie in one box or a diagonal pair has a box
+     with area >= 603/10000 > h^2/2. Hence for every constant pattern whose holes are NOT orthogonally
+     adjacent (17 of 21 orbits: all far pairs, all non-adjacent pairs in one row or column, all
+     diagonal pairs) at most two T squares have tilt <= 28 deg: t_max > 28 deg, and T_min, T_mid (if
+     <= 28 deg) each cover >= 603/10000 of their own hole box. This answers the brief's example
+     (non-adjacent holes in different rows and columns): impossible unless t_max > 28 deg.
+   - LINE-near (orthogonally adjacent constant holes; moving patterns whose possible box sets are
+     lines): sum ML(t_i) <= 2h^2: all tilts <= 12.5 deg impossible; t_mid <= 5 forces t_max >= 26.
+   - LINE-far: in addition two T squares share one hole region: all tilts <= 15 deg impossible.
+   - GLOBAL: Corollary BGA-C14 only.
+
+6. Task 3 — counter-configurations (exact; witness_check.py; relaxation witnesses, NOT packings).
+   Level A+L = container, disjoint interiors, C14 tilt conditions, R3 (zero area in every occupied band
+   box) and footprint labels; every exclusion of items 3 and 5 is a consequence of level A.
+   - Hand witnesses: witness_home_0033.json (holes (0,0),(3,3); tilts 18.92, 18.92, 44.96 deg) and
+     witness_home_diag_1122.json (holes (1,1),(2,2); tilts 18.92, 18.92, 36.87 deg) pass A+L exactly;
+     both fail the R14 windows (exact failing band and interval printed) and line packing.
+   - All constant orbits (witness_summary.py re-checks every file exactly): 19 witness files cover 17
+     of the 21 D4 orbits at level A+L — 12 from blocks (witness_all_constant.py: COVER = tilt 5.45 deg
+     centred on a hole box, HIDE = tilt 36.87 deg shifted 13/2000 off a gap-intersection centre), 5
+     rationalised float designs (witness_c_*.json), 2 hand witnesses. Each has t_mid > 3.1 deg and
+     t_max > 28 deg (checked exactly), so it lies outside C14-MAP and outside every exclusion above.
+     Covered: all 4 diagonal orbits, 10 of 13 far/same-line orbits, 3 of 4 orthogonal orbits.
+     EVERY witness fails the R14 windows and LP: no R14-level configuration is known for any pattern.
+   - No witness for the 4 orbits with both holes in one column: (2,0),(2,3); (3,0),(3,3); (3,1),(3,3);
+     (3,2),(3,3). Float design with 2e-4 margins stays at residual 0.006-0.029 (HEURISTIC); a hand
+     analysis of (2,0),(2,3) finds the natural cover+hide configuration short by about 5e-5, so no
+     exclusion is claimed (OPEN). Moving patterns: no exact witness produced (OPEN).
+   - Lemma TIP-45 (PROVED): a 45-degree square hiding in a gap column next to a full band column and
+     touching a single-hole band violates the R14 windows: the two tip half-chords sum to
+     gamma + eps (eps = sqrt2-gamma-d = 1.36e-5 > 0). A float optimisation of the hiding square's
+     position and tilt (band-end lines included) converges to 45 deg with residual exactly 2 eps
+     (HEURISTIC), i.e. the natural "two squares cover the holes, one square hides" family misses R14
+     by the eps margin.
+   - Information lacking: level A sees only which band boxes are free; R14 adds windows (whose eps
+     margin decides hiding), and still lacks the joint line packing (B2), the fourteen A-square
+     positions (insets) and the five-chain constraint.
+
+## Reproduction (run from this directory; /opt/homebrew/bin/python3, standard library;
+## certificates use fractions.Fraction; floats only in files named flt_*)
+
+| command | expected last line / output | scope |
+|---|---|---|
+| python3 bga_cert.py bga_bins.txt bga_curve.json | every bin line "... PASS ..."; 94 bins | Lemma BGA-CURVE (6-20 min depending on load) |
+| python3 bga_consequences.py | BGA_CONSEQUENCES PASS | Corollaries BGA-C14, BGA-COUNT |
+| python3 bga_controls.py | BGA_CONTROLS PASS | E1 (U) and Team B E1 (V): N=10, 0.30138 <= 6h^2 |
+| python3 bga_local_cert.py home home_bins.txt home_cert.json | 7 lines PASS | Lemma HOME |
+| python3 bga_local_cert.py line line_bins.txt line_cert.json | 46 lines PASS | Lemma LINE |
+| python3 holes_classify.py | HOLES_CLASSIFY PASS | Theorem HP-CLASS enumeration |
+| python3 pattern_consequences.py | PATTERN_CONSEQUENCES PASS | Theorem PAT numbers |
+| python3 witness_check.py witness_home_0033.json | ... LAB True R1 False LP False LEVEL_A+L True | W-HOME-FAR |
+| python3 witness_check.py witness_home_diag_1122.json | same pattern | W-HOME-DIAG |
+| python3 witness_all_constant.py | WITNESS_ALL_CONSTANT 12 of 21 ... (rewrites witnesses_constant.json) | block witnesses |
+| python3 witness_summary.py | WITNESS_SUMMARY 17 of 21 (19 lines: MAPclear True tmax>28 True A+L True R1 False LP False) | all witnesses |
+| python3 rationalize_design.py DESIGN.txt OUT.json 2000 | prints the exact check of OUT.json | how witness_c_*.json were made (inputs: float designs, not shipped) |
+| python3 bga_identity_test.py | configurations tested: 192 BGA_IDENTITY PASS | exact sanity test of the BGA identity |
+Note: bga_cert.py/bga_local_cert.py skip bins already marked PASS in the output file; for a fresh
+replay delete (or rename) the output JSON first. Enclosures: pi by Machin with alternating series;
+sin/cos by alternating Taylor sums (partial sums bracket); tan bounds rounded outward to 10^-12;
+thresholds are exact rationals chosen below the float profile; each accepted leaf is exact.
+Discovery files (HEURISTIC, never evidence): flt_mu_scan.py, flt_mu_periodic.py, flt_mu_local.py,
+flt_mu_pair.py, flt_bga_sanity.py, flt_witness_search.py, flt_design_lab.py, flt_design_all.py.
+
+## Adversarial checks
+
+- Negative controls: E1 at U (archive, 60-digit decimals as rationals) and Team B's exact rational E1
+  at V satisfy BGA with N = 10 (0.30138 <= 0.36206); no statement excludes E1 (E1 is not in C14 and
+  BGA-COUNT's n = 7 bound 8.25 deg is far below E1's ~37-40 deg tilts). Certifier negative controls
+  (theta above the true minimum) FAIL as required, for BGA, HOME and LINE modes. Float Monte Carlo
+  (60,000 samples) never goes below the certified M.
+- Relaxation witnesses PAIR-WITNESS, NCORE_r1, N1 are fifteen-core objects; BGA's n = 2 case is weaker
+  than TA1/SC1's F <= D there, so no claim about them is made.
+- Replay: bga_cert.py, and bga_local_cert.py in both modes, were re-run from fresh copies in the
+  session scratchpad (clean output files): 94 + 7 + 46 bins PASS with identical leaf counts and
+  identical minimal certified leaf areas (deterministic; 833 s under load average ~30). This is a
+  second run of the same kernel, not an independent audit.
+- Vulnerable steps: PLACEMENT.txt Sec. 7 (V1-V6): the core lemma and the identity "an s-interval in
+  [0,V] meets the bands in exactly h" behind BGA; inner
+  rectangle containment for a tilt interval; symmetry reduction; hypothesis monotonicity S(K) in S(T)
+  for HOME/LINE; TOK(g) for constant patterns; the XY pairing argument in HP-CLASS; window/LP logic of
+  witness_check.py.
+
+## Coverage gained and exact remaining gap
+
+- Unconditional new exclusions inside C14: t_max <= 11.05 deg; t_mid <= 5 & t_max < 25.75 deg; the
+  BGA triple table; per pattern: t_max <= 28 deg for 17/21 constant patterns, the LINE tables.
+  Outside the brief: R-C (four tilted) all tilts <= 9.75 deg; at most seven tilted => a tilt > 8.25.
+- Remaining in C14: HOME patterns with t_max > 28 deg (level A+L witnesses for 17 of 21 constant
+  orbits; R14 status open: no R14-level configuration known, every witness fails the windows); the 4
+  same-column orbits (no witness, no exclusion); LINE/GLOBAL (moving) patterns inside their budgets
+  (no exact witnesses produced); in particular every triple with t_max >= 28.22 deg, where the
+  band-grid area bound is void (mu = 0).
+- Most promising next steps: (i) prove the eps-level window obstruction for hiding squares of every
+  tilt (TIP-45 generalised) together with line packing, which would exclude the far/diagonal HOME
+  survivors at level B/C; (ii) combine BGA with the A-square insets (c14-struct-decide) to shrink the
+  free band-box area below 2h^2; (iii) BGA with a larger core threshold or other probe spacings.
