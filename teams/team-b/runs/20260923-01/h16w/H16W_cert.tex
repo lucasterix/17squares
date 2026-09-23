@@ -1,0 +1,93 @@
+% Covering certificate section of H16W.tex (included by H16W.tex).  Team B worker h16w,
+% run 20260923-01, written at the rev-4 resume.
+\section{The exact covering certificate}\label{sec:cert}
+\paragraph{Cells and tiling.} A certificate for $(w_1,L)$ with $L=V$ is a pre-order code string
+over the alphabet \texttt{a,b,c,d,e,l} and a list of witnesses. The root cell is the closed box
+$R_0=[\frac12,\frac L2]^2\times[\frac12,L-\frac12]^2\times[-\mathrm{HM},\mathrm{HM}]$ in the
+coordinates $(p_x,p_y,c_x,c_y,h)$; it contains $\mathcal R$. A letter \texttt{a}--\texttt{e}
+bisects the current closed cell at the exact midpoint of coordinate $p_x,p_y,c_x,c_y,h$ into two
+closed cells whose union is the cell; \texttt{l} marks a leaf and consumes the next witness. The
+verifier \texttt{h16w\_certificate.py} rebuilds every cell in exact rational arithmetic
+(\texttt{fractions.Fraction}) and rejects trailing or missing codes/witnesses and every leaf
+without a valid witness (explicit \texttt{raise CertificateError}; no \texttt{assert}). Since
+every split replaces a closed cell by two closed cells with the same union, the leaves cover
+$R_0$; every parameter of $\mathcal R$ lies in at least one leaf (points on common faces lie in
+several, each of which is excluded).
+
+\paragraph{Sample grids.} The verifier uses the exact sample offsets
+$s_i=a_1+\frac{2i+1}{2N_S}\delta\in\Omega_T$, $r_j=(L-4)+\frac{2j+1}{2N_S}(5-L)\in\Omega_A$
+($0\le i,j<N_S=16$) for grid points and $\xi_i=a_1+\frac{2i+1}{2N_L}\delta$ ($N_L=64$) for tight
+lines ($\xi_i+(k-1)\ell\in\T_k$). All lie in the open offset ranges.
+
+\paragraph{Membership tests (enclosure directions).} For a cell with $p$-box
+$P=[p_{x0},p_{x1}]\times[p_{y0},p_{y1}]$, $c$-box $C$ and $h$-interval $[h_0,h_1]$ and a rational
+point $q$:
+\begin{itemize}
+\item $q\in_D$: $\max(|q_x-p_{x0}|,|q_x-p_{x1}|)^2+\max(|q_y-p_{y0}|,|q_y-p_{y1}|)^2<\frac14$. This
+ is the exact maximum of $|q-p|^2$ over $p\in P$ (each term is convex in one coordinate), so
+ $q\in D$ for every $p\in P$.
+\item $q\in_{Zd}$: the same with $C$; then $q$ lies in the inscribed open disk of $Z$, hence in
+ $\operatorname{int}Z$, for every $c\in C$ and every $h$.
+\item $q\in_{Zs}$: with $\cos\theta_Z=\frac{1-h^2}{1+h^2}\in\mathbf C$ and
+ $\sin\theta_Z=\frac{2h}{1+h^2}\in\mathbf S$, where $\mathbf C,\mathbf S$ are the exact ranges over
+ $[h_0,h_1]$ ($\cos$ is even and decreasing in $|h|$; $\sin$ is increasing on $[-1,1]$, derivative
+ $2(1-h^2)/(1+h^2)^2$), and $X=q_x-c_x\in[q_x-c_{x1},q_x-c_{x0}]$, $Y\in[q_y-c_{y1},q_y-c_{y0}]$,
+ exact interval products and sums give $(q-c)\cdot u_Z\in X\mathbf C+Y\mathbf S$ and
+ $(q-c)\cdot u'_Z\in Y\mathbf C-X\mathbf S$; both enclosures strictly inside $(-\frac12,\frac12)$
+ imply $q\in\operatorname{int}Z$ for every parameter of the cell. (An interval product contains
+ every product of members, so these are outward enclosures.)
+\item Convexity: $D$ and $\operatorname{int}Z$ are convex; for a fixed parameter, if the four
+ corners of an axis-parallel box (or the endpoints of a segment) pass the tests, the whole box
+ (segment) lies in the object. Mixed tests $Zd/Zs$ at different corners are allowed for this
+ reason (each is sufficient, parameter by parameter).
+\end{itemize}
+
+\paragraph{Witnesses.} Each leaf witness shows that \emph{every} parameter of its cell violates a
+rule of Proposition~\ref{prop:RSp} or lies outside $\mathcal R$.
+\begin{itemize}
+\item \texttt{S}: $p_{x0}>p_{y1}$, so $p_x>p_y$ on the whole cell: outside $\Phi$.
+\item \texttt{O}: $\max_{p\in P,c\in C}|p-c|^2<1$ (exact coordinatewise maxima): violates (O).
+ \texttt{OQ}: an explicit rational $q$ with $q\in_D$ and $q\in_{Zs}$: violates (O).
+\item \texttt{K}: with $t_{\min},t_{\max}$ the extreme values of $|h|$ on $[h_0,h_1]$ (and
+ $t_{\max}<1$ checked), $w_{\min}=\min(w(t_{\min}),w(t_{\max}))$ is a lower bound for $w_Z$ on the
+ cell ($w(t)$ increases on $[0,\sqrt2-1]$ and decreases on $[\sqrt2-1,1]$, so its minimum over an
+ interval is at an endpoint); the witness requires $c_{x1}<\frac{w_{\min}}2$ or
+ $c_{x0}>L-\frac{w_{\min}}2$ or the same for $c_y$: violates (K).
+\item \texttt{G}: two sample grid points of one family with distinct labels whose sample offsets
+ satisfy $\operatorname{ord}$ in both coordinates (checked exactly), each passing the test of its
+ object ($D$, $Zd$ or $Zs$): violates (G) (Lemma~\ref{lem:G}).
+\item \texttt{V1}: a tight line $\xi_i+(k-1)\ell$ (vertical, or horizontal for \texttt{ori}$=1$) and
+ at most one rational segment on it per body ($D$ or $Z$) with both endpoints passing the tests;
+ total length $>L-3$: violates (V1)/(H1), since each segment lies in the chord of its body.
+\item \texttt{V2}: two tight lines $\xi_{i_1}+(k_1-1)\ell$, $\xi_{i_2}+(k_2-1)\ell$ with $k_1<k_2$
+ and $i_1>i_2$ (so $\operatorname{ord}$ holds: compatible), each \emph{forced} by a reason:
+ \texttt{pt} (a point of the line with the other coordinate in some $\Aa_m$, passing a test) or
+ \texttt{len} (segments as in \texttt{V1} of total length $>L-4$): violates (V2)/(H2).
+\item \texttt{E}: a list of rectangle sources and, for each of the $N_T=4$ equal subintervals
+ $H_\nu$ of $[-h_1,h_1]$ (with $0$ an endpoint), a pair of rectangle corners. Source \texttt{C}:
+ family, object, label $\lambda$, sample box $B=[s_{i_0},s_{i_1}]\times[r_{j_0},r_{j_1}]$ (TL; LT
+ with the roles exchanged) whose four image corners pass the object test (so $\Pi_\lambda(B)$ lies
+ in the object for every parameter, by convexity), and a label $\mu\ne\lambda$: the verifier
+ builds $\overline{R_\mu(B)}$ exactly (Lemma~\ref{lem:CL}). Source \texttt{F}: a tight line with a
+ forcing reason (checked as for \texttt{V2}), a $k\ne k_0$ and an $m$: the verifier builds
+ $\overline I\times\overline{\Aa_m}$ (or its transpose) exactly (Lemma~\ref{lem:FLL}). The verifier
+ checks that each open rectangle meets an earlier one (strict inequalities), and for every
+ $H_\nu$ it encloses $q$ of Lemma~\ref{lem:EN}: on $H_\nu$ (which lies on one side of $0$),
+ $s^2=\sin^2\theta$ is monotone and $sc=\frac12\sin2\theta$ is increasing ($|\theta|<\frac\pi4$), so
+ $s^2\in S_2$, $sc\in S_c$ with exact endpoint values, and the formula of Lemma~\ref{lem:EN} gives
+ a rational box by exact interval arithmetic; all four box corners must pass the target test
+ ($D$, or $Zd$/$Zs$ for $Z$). By convexity the box, hence $q$, lies in the target for every
+ parameter of the cell and every $h_N\in H_\nu$: violates (E). The setup checks
+ $h_1^2+2h_1-1<0$ (i.e.\ $h_1<\sqrt2-1$) and $w(h_1)\ge w_1$ exactly.
+\end{itemize}
+
+\paragraph{Header checks.} The verifier recomputes $A,\ell,\T_k,\Aa_k,\delta$ from $w_1$ and
+$L$ and raises unless $L\le V$, $w_1\ge1$, $\ell>0$, $\delta>0$, $4<L<5$, $A\le1$, $\ell\le1$,
+$\ell>\delta$, $\mathrm{HM}^2+2\mathrm{HM}-1\ge0$ and $\mathrm{HM}<1$; a certificate that
+reports failed cells or a timeout is rejected.
+
+\paragraph{Discovery versus proof.} The certificates are produced by
+\texttt{discovery/cover\_search.js} (Node, floating point, labelled \textsc{discovery}): floats
+only choose split directions and witnesses (with a safety margin $10^{-10}$ in the tests);
+every choice is re-checked exactly by the Python verifier, which imports no producer code of
+H16/R3 and no code of the generator.

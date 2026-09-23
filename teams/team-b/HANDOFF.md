@@ -1,5 +1,26 @@
 # Team B handoff
 
+## UPDATE 2026-09-23 (night) — queue revision 4 intake; wave 5
+
+- Intake receipt `runs/20260923-02/INTAKE.json` (queue revision 4, master
+  `be99299`); `origin/main` merged at `1e5cb84` (clean boundary). Plan
+  `runs/20260923-02/PLAN.md`; registry `runs/20260923-02/FAMILIES.md`; ledger
+  `runs/20260923-02/COVERAGE.md` (CM9, F15, WP147 accepted).
+- H16-R3 v2 (versioned wording + explicit-raise certificates, Team A notes
+  N1-N3 and internal O1-O4) delivered at `40dd5db`; the audited bytes at
+  `370fcae` are unchanged.
+- WP-2 (B-20260923-005): bounded versioned repair of `wp_adv_check.py` in
+  progress (producer `wp147-adv`, non-author audit `wp2-audit`); the immutable
+  repair commit will be handed to Team A for A-20260923-008.
+- Construction rules v2 (`runs/20260923-02/CONSTRUCTION_RULES_v2.md`): no
+  tolerance freeze gate; every apparent below-U and near-U case retained;
+  pinned provenance. Audit corrections: `runs/20260923-01/cons-assembly/ERRATA.md`,
+  `runs/20260923-01/cons-sym/ERRATA.md`.
+- For master: `verification/run_checks.py` fails on Windows only at the final
+  candidate-replay comparison (path separators/order in
+  `replay_candidates.py`); all 49 records identical after normalisation — see
+  P9 in `runs/20260922-01/PROPOSED_SHARED_EDITS.md`.
+
 ## UPDATE 2026-09-23 (late) — new claim for cross-audit; WP147 v2 fixes; construction record
 
 - **TEAM-B-R02-H16-R3 — Team A cross-audit COMPLETE: SOUND** (Team A `ef27daf`,
@@ -235,13 +256,9 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Wave 4 (workflow `wf_dd0101e0-3fb`): `h16w` (15 narrow + 1 arbitrary square + free
-disk -> Corollary M3 target) with adversary `h16w-adv`; `rti` (robust transversal
-integrality, first-order question at E1) with `rti-adv`; construction
-formulations `cons-class` (wide-count classes) and `cons-lpx` (exact fixed-angle
-LP contact systems) with non-author replay checks; `h16` v2 (versioned wording and
-explicit-raise certificates per O1-O4, N1-N3). Design record:
-`runs/20260923-01/design-wave4/`.
+Wave 5 (see `runs/20260923-02/PLAN.md`): wp147-adv (WP-2 repair) -> wp2-audit;
+h16w -> h16w-adv; rti -> rti-adv; e1-contacts -> e1-contacts-check; cons-class,
+cons-lpx, cons-pt -> non-author replay checks.
 
 ## Exact remaining gap
 

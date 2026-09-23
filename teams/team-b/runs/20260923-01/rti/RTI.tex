@@ -192,7 +192,26 @@ verbatim; asserted to occur verbatim in \texttt{root\_exact2.py}), with exact ar
 and signs decided by a rigorous enclosure of $N(t_0)$ on a bisected bracket of the root
 $t_0\approx0.46838$ (zero is declared only for the zero representative; irreducibility of $P_t$ is not
 used). It re-verifies admissibility of E1 at $L=U$ exactly (136 pairs separated, 29 exact wall zeros,
-24 pairs with a zero margin) and agrees with the 60-digit data to $4.9\cdot10^{-60}$.
+24 pairs whose first separating edge line has a zero vertex margin) and agrees with the 60-digit data
+to $4.9\cdot10^{-60}$.
+
+\textbf{Contact inventory (documentation only; rev.~4 notes).} The ``24'' printed by
+\texttt{kfield.py} is the count ZM of pairs whose \emph{first} separating edge line (fixed enumeration)
+has an exact zero vertex margin. It is \emph{not} a count of contacts. \texttt{contacts\_inventory.py}
+decides exactly, in $K$, which closed squares intersect (CI; for a separating edge line of $a$ the
+two squares can meet only on that line, and they meet iff the tangential interval of $b$'s zero-margin
+vertices meets $a$'s edge segment). Indices are the $0$-based positions in
+\texttt{candidate\_data.json}. Result: E1 has exactly $22$ CI pairs,
+$(0,5)^s,(0,8)^s,(0,10),(0,14),(1,7),(2,6)^s,(2,9)^s,(3,6),(3,8)^s,(3,13)^s,(3,15),(4,8)^s,(4,16),
+(5,16),(6,9),(7,8),(7,10),(7,15),(11,12)^s,(11,16)^s,(12,13),(12,16)$ (superscript $s$: a common
+segment of positive length; otherwise a single common point). The two ZM pairs without a common point
+are $(1,9)$ and $(12,14)$ (a vertex on the extension of an edge line of collinear axis squares).
+E1p adds $(9,13)$ ($23$ CI pairs) and E1pp adds $(4,13)^s$ ($24$). The 29 wall zeros are listed in
+\texttt{logs/contacts\_inventory.log}. So the exact CI count of E1 is $22$, the same number as the
+local numerical report; this worker's earlier ``24 contact pairs'' was the ZM count. No statement
+about \emph{stressed} constraints is made here: the multipliers of the only first-order certificates
+of this note are in Section~\ref{sec:fo}. This inventory is not offered as an active set for other
+proofs before the neutral reconciliation (\texttt{e1-contacts}).
 Two exact flexes: E1p (square 13 slid by $-\sigma u$, $\sigma=0.0240519264565\ldots\in K$, until its
 lower-left edge passes through the corner $(2,1)$ of square 9) and E1pp (then square 4 slid by
 $-0.0480519264565\ldots$ onto 13). Both are admissible at $L=U$ (exact).
@@ -202,9 +221,9 @@ Let the ten axis squares be the family and the seven tilted squares $\{0,3,4,5,7
 $L=U$, fault line $y=1$ (the common top of the bottom row, unshifted). Then
 \begin{center}\small
 \begin{tabular}{lcccc}\hline
- & vertical & horizontal & band$(1)$ & above$(1)$\\hline
-E1 & $10.037570791824\ldots$ & $10.634780546854\ldots$ & $4$ exactly & $6$ exactly\
-E1p, E1pp & $10$ exactly & $10.603472233783\ldots$ & $4$ exactly & $6$ exactly\\hline
+ & vertical & horizontal & band$(1)$ & above$(1)$\\ \hline
+E1 & $10.037570791824\ldots$ & $10.634780546854\ldots$ & $4$ exactly & $6$ exactly\\
+E1p, E1pp & $10$ exactly & $10.603472233783\ldots$ & $4$ exactly & $6$ exactly\\ \hline
 \end{tabular}
 \end{center}
 Moreover (exact one-sided derivatives in $h$ at $h=1$): at E1,
@@ -240,15 +259,91 @@ the coefficients used in Section~\ref{sec:b2}.
 
 
 %=====================================================================
-\section{(B2): an exact family below $U$ that TI/RTI cannot exclude}\label{sec:b2}
-SECTION-B2
+\section{(B2): exact families below $U$ that TI/RTI cannot exclude}\label{sec:b2}
 
-%=====================================================================
-\section{(C): first-order record for the frame version}\label{sec:fo}
-SECTION-FO
+\textbf{Relaxation levels.} For a configuration $C=(L;\,X_i,\ i\in T)$ of the seven tilted squares, the
+\emph{level-H$k$ inequalities} are the TI inequalities with $\cF$ the ten axis squares (not placed),
+obstacles $X_i$ ($i\in T$), vertical and horizontal lines, and the fault lines of E1's pattern at their
+unshifted positions (Section~\ref{sec:fo}): vert $\ge10$, horiz $\ge10$ and the capacities of level H$k$
+$\ge$ their requirements (band$(1)\ge4$, above$(1)\ge6$, $R_L^v\ge3$, $R_R^v\ge1$, $R_T^v\ge2$,
+above$(y_{15}^{\rm bot})\ge4$, above$(L-1)\ge3$, $x{<}1$ band $\ge4$, $x{>}L-1$ band $\ge3$, $R_L^h\ge3$;
+exact definitions in \texttt{fo\_hier.caps}). Each is a necessary condition for completing $C$ by ten
+exactly axis-parallel unit squares having that fault pattern (TI.tex Corollary~2; Theorem~\ref{thm:rti}
+with $\varepsilon=0$). With near-axis squares (RTI) the left sides only decrease
+($\ell(w_X)\le1$), so the RTI inequalities are implied by the TI ones. For a split fault line the unshifted
+height is the extreme admissible one (e.g.\ four unit squares in $\{y\le h\}$ force $h\ge1$; three in
+$\{x\ge h\}$ force $h\le L-1$), and it is the height at which E1 itself has the line.
 
-%=====================================================================
-\section{Negative control, scope and remaining gap}\label{sec:gap}
-SECTION-GAP
+\begin{theorem}[exact (B2) families; \texttt{b2\_family.py}]\label{thm:b2}
+Let $C(\tau)=\mathrm{BASE}+\tau v$, $L(\tau)=U-\tau$, be the translation families (no rotation;
+$v\in K^{21}$) listed below. For every $\tau\in(0,\tau_0]$:
+(a) the seven squares of $C(\tau)$ are closed unit squares in $[0,L(\tau)]^2$ with pairwise disjoint
+interiors; (b) vert $\ge10$ and horiz $\ge10$; (c) every inequality of the stated level holds.
+\begin{center}\small
+\begin{tabular}{lllll}\hline
+family & base & level certified & $\tau_0$ & max.\ centre displacement\\ \hline
+A ($m=10$) & E1 and E1p & H1, and above$(h)\ge6$, band$(h)\ge4$ for all $h\in[1,1+\tau/4]$ & $2^{-10}$ & $10\,\tau\le0.00977$\\
+ray H1 & E1 & H1 & $2^{-12}$ & $7.874\,\tau\le0.00193$\\
+ray H2 & E1 & H2 (frame) & $2^{-12}$ & $3.235\,\tau\le0.00079$\\
+ray H3 & E1 & H3 & $2^{-13}$ & $27.57\,\tau\le0.00337$\\
+ray H4 & E1 & H4 (all ten tight TI capacities) & $2^{-13}$ & $36.55\,\tau\le0.00447$\\ \hline
+\end{tabular}
+\end{center}
+Family A: 13 and 3 slide along their common edge by $s(-s,c)$, 7 moves by $(0,-10)$, 8 and 4 by
+$10c(s,-c)$, 0 by $s(-s,c)$, 5 by $(-1,0)$ per unit decrease of $L$ ($(c,s)$ the edge direction of the
+$50.195^\circ$ family); every tilted--tilted contact of E1 is kept by sliding. Rays H1--H4: the exact
+translation-only first-order rays of Section~\ref{sec:fo} (\texttt{logs/fo\_rays.json}, entries in $K$).
+\end{theorem}
 
-\end{document}
+\begin{proof}
+Under a translation family every vertex coordinate is affine in $\tau$ with coefficients in $K$, and so
+is every separation margin, every breakpoint level and every component end point on a fixed line.
+The capacity integrand $\sum_\sigma\lfloor|\sigma|\rfloor$ is integer-valued, so on any $\tau$-interval on
+which the combinatorial structure (order of all breakpoints, which obstacles meet which lines, the floor
+of every component length) is constant, the capacity is a sum of integers times affine lengths: exactly
+affine, $p+q\tau$. The kernel (\texttt{cap\_kernel.py}, mode \texttt{lin}) decides every comparison and
+every floor through the affine jet, and asserts that its sign (floor) at $\tau\to0^+$ equals that at
+$\tau=\tau_0$; otherwise it raises \texttt{StructureBreak} and $\tau_0$ is halved. An affine function
+with the same sign at $0^+$ and at $\tau_0$ has that sign on $(0,\tau_0]$; hence the structure is constant
+there and the printed $p+q\tau$ is the capacity on the whole interval. The same argument applies to (a):
+for each pair one edge line of one square separates the pair (all four vertex margins $\ge0$) on the whole
+interval, and every vertex coordinate lies in $[0,L(\tau)]$. For (c) the certificate checks
+$\mathrm{sign}(p-\mathrm{req}+q\tau)\ge0$ at $0^+$ and at $\tau_0$. The height interval of family A
+follows from Corollary~\ref{cor:rti}(iii): band is non-decreasing, above non-increasing in $h$, and
+band$(1)\ge4$, above$(1+\tau/4)\ge6$ are checked.
+\end{proof}
+
+\textbf{Exact values} (\texttt{logs/b2\_family.log}; $p$ in $K$, printed as decimals; ``$=$'' means
+$p$ equals the requirement exactly). Family A at E1: vert $10.03757+1.0311\tau$, horiz
+$10.63478-3.1531\tau$, band$(1)=4+0\tau$, above$(1)=6+1.0311\tau$, above$(1+\tau/4)=6+0.01446\tau$;
+at E1p the vertical capacity is $10+1.0311\tau$ ($=10$ at $\tau=0$). Ray H4: band1 $4+0\tau$,
+above1 $6+2.2\tau$, $R_L^v$ $3+0\tau$, $R_R^v$ $1+2.2\tau$, $R_T^v$ $2+0\tau$, above$(y_{15}^{\rm bot})$
+$4+35.54\tau$, above$(L-1)$ $3+0\tau$, $x{<}1$ band $4+0\tau$, $x{>}L-1$ band $3+0\tau$, $R_L^h$
+$3+30.63\tau$, vert $10.03757+1.2\tau$, horiz $10.63478-17.84\tau$; the slack capacities band$(2)$,
+band$(y_{15}^{\rm top})$, $R_T^h$ stay above $6$, $7$, $2$ on the interval.
+
+\begin{corollary}[TI/RTI levels H0--H4 cannot exclude any neighbourhood of E1 below $U$]\label{cor:b2}
+For $k\le4$ and every neighbourhood $N$ of (E1's seven tilted squares, $L=U$) in configuration space,
+$N$ contains configurations with $L<U$ that satisfy every level-H$k$ inequality (take $C_k(\tau)$ with
+$\tau$ small; H0 is implied by H1). Hence no exclusion argument that uses only these inequalities (TI, or
+RTI with any near-axis family) can exclude a neighbourhood of E1 below $U$. This upgrades the first-order
+rays of Section~\ref{sec:fo} at levels H1--H4 to exact nonlinear statements. It is a statement about
+relaxations only: the ten axis squares are \emph{not} placed, and nothing here is a packing of
+seventeen squares with $L<U$.
+\end{corollary}
+
+\textbf{Radius.} Each family covers exactly $L\in[U-\tau_0,U)$, with every tilted centre within the
+stated displacement of E1 (E1p for family A at base E1p). A single $\tau$ is one witness; the family is
+what meets every neighbourhood.
+
+\textbf{Missing datum (identified exactly).} The level inequalities integrate each strip across several
+cells. Along ray H4, the cells of 14 (top-right corner, vertical lines, $x>L-1$, $y>L-1$) and of 16
+($x>L-1$, $1<y<2$) \emph{fail}: $c_{14}=1-2.2\tau$, $c_{16}=1-33.34\tau$, while the strips containing
+them stay feasible ($R_R^v=1+2.2\tau$: the right strip gains room higher up because 5 moves left, the gain
+$G_5$). Family A and ray H1 fail the frame capacities $x{<}1$ band $4-4.40\tau$, $x{>}L-1$ band $3-11.53\tau$
+and $R_L^v$, $R_R^v$. So the datum the TI levels miss is the \emph{two-dimensional consistency of the
+axis family}: which cell each axis square occupies. Level H5 adds the seven finest cells as further
+positional hypotheses; it is still not first-order rigid, but its rays need rotations, and no exact H5
+family is claimed. Level H6 (actual windows, a stratum) is first-order rigid (Section~\ref{sec:fo}).
+
+%==========================================================

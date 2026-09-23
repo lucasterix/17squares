@@ -1,45 +1,40 @@
-# Master's next mathematical work — 23 September 2026
+# Master's research plan — evening, 23 September 2026
 
-The planned saturation study yielded a stronger mechanism: actual line mass
-from every square plus a surplus from three labelled chain squares. CM9 now
-has a standalone nine-degree proof awaiting independent audit. Do not continue
-count-only saturation work as though this new result had not been delivered.
+OPT determines s_17; G tests U-optimality. The accepted interval is
+147/32 <= s_17 <= U. Preserve construction search, universal bounds and
+exhaustive closure as independent persistent tracks.
 
-## Integration and bounded audits
+## Next actions
 
-1. Publish CM9 and its A audit assignment together. Preserve its pending status.
-2. Review WP147: the producer default replay passes, but WP-1 exposes malformed
-   option false acceptance. B must repair the checker and complete the proof;
-   A supplies an independent cross-audit. The next numerical search is secondary
-   to making the current claimed unrestricted improvement dependable.
-3. Master reviews delivered RP3/RP4 and MP6/MP7 proofs and independent reports,
-   resolves exact objections and imports evidence before changing acceptance.
-   Do not repeat completed audits or substitute reviewer counts for proof.
+1. Master reviews H16-R3's complete proof and independent covering code;
+   positive A/B audits are already delivered. Then review C14-TOK/C14X and
+   the new coupled-row checker. Acceptance follows evidence, not vote counts.
+2. A adopts existing C14 residual workers and resolves actual geometry in
+   si12/si20 and remaining moving cases; provide accessible immutable evidence
+   for the local large certificates. Continue C13 and >9-degree mechanisms.
+3. B fixes exact objection WP-2 to optional resume, with a non-author audit.
+   Fresh WP147 is accepted and does not need another original audit.
+4. B continues cons-class/cons-lpx, fixes suppression of improvements smaller
+   than 1e-9, and pins campaign code/budgets. A consolidates the proved admission
+   repairs and independently checks candidates. No E1-optimality assumption.
+5. Retain distinct H16W, RTI, actual-position and global-geometry mechanisms.
+   Exact rays or relaxation witnesses mark the precise blocked formulation;
+   reopen only with added necessary information. Local rigidity alone does
+   not cover the global complement.
 
-## Next research mechanism
+Read the two frozen next-wave briefs at research/master/state-review-20260923/.
+Revision-4 queues cite immutable input commit 4c5876187c84c440b88b5e8321f7c703b09ebde2.
+Both revision-3 receipts are confirmed; revision-4 receipt is not assumed.
+No fixed allocation by agent count. Do not interrupt current useful workers.
 
-Study identity-preserving anchored chord constraints in mixed-angle domains.
-Team B's R_off witness below U satisfies several line and core relaxations but
-reportedly violates an anchored chord inequality. The useful question is whether
-that missing information yields an exclusion on a nonzero region, with all
-hypotheses forced for actual packings. A violation at one witness is not enough.
+## Acceptance and stopping discipline
 
-A bounded output is either a complete analytic anchored compatibility lemma
-plus a certified region where it adds an exclusion, or an exact witness that
-satisfies the stronger proposed relaxation and identifies the next lost datum.
-Read the actual witness/checker first. Retain labels, orientation signs, chord
-positions and all separating branches. Do not assume the E1 contact graph.
+Require quantified scope, all boundary cases, independently justified geometry,
+complete continuum coverage and exact replay where needed. State both the
+excluded set and remaining complement. Sampling and failed search prove no
+exclusion. Arithmetic kernels do not replace analytic audits. Cached success
+summaries and file hashes do not prove computations.
 
-Keep actual-core geometry, void/interface decomposition and unrestricted
-weighted-point work independent. A uniform width bound is a conditional
-orientation exclusion, not a global reduction to the candidate neighbourhood.
-
-## Coordination
-
-Revision-2 queues are the durable assignments. Read receipts before reporting
-new instructions as received. Teams' revision-1 receipts are confirmed. Leave
-running workers undisturbed and merge only at safe boundaries. Every substantive
-master change gets an actionable next-run queue update in the same publication.
-
-The recorded unrestricted lower bound is 73/16; WP147 is a candidate. G and
-full Lean formalization remain unresolved.
+An improved packing refutes G only after exact feasibility and exact L<U.
+It does not alone solve OPT. A complete proof must match an exact construction,
+cover every remaining configuration, and meet the English LaTeX/Lean objective.

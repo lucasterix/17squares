@@ -1,4 +1,5 @@
 """Offline integrity and exact arithmetic replay; not an analytic proof audit."""
+import ast
 import hashlib
 import json
 import re
@@ -7,18 +8,22 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from check_master_review import PACKAGES, verify_records
 
 ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     if not __debug__:
         raise RuntimeError('Do not disable assertions with python -O.')
+    verify_records(ROOT)
     manifest = json.loads((ROOT/'archive/SNAPSHOT_MANIFEST.json').read_text())
     for row in manifest['files']:
         p = ROOT / row['destination']
         assert p.is_file(), str(p)
         assert hashlib.sha256(p.read_bytes()).hexdigest() == row['sha256'], str(p)
     registry = json.loads((ROOT/'control/claims.json').read_text())
+    assert registry['primary_objective'] == 'OPT' and registry['outcome_open'] is True
+    assert registry['global_upper_bound']['optimality_assumed'] is False
     ids = [c['id'] for c in registry['claims']]
     assert len(ids) == len(set(ids))
     for claim in registry['claims']:
@@ -60,16 +65,33 @@ def main():
     adjacent = Path('research/master/adjacent-chord-budgets-20260922')
     mass = Path('research/master/chain-chord-mass-20260922')
     wp_review = Path('research/master/wp-review-20260923')
-    for package in (adjacent, mass, wp_review):
+    admission = Path('research/master/open-search-20260923')
+    for package in (adjacent, mass, wp_review, admission):
         newer_manifest = json.loads((ROOT/package/'MANIFEST.json').read_text())
         for row in newer_manifest['files']:
             assert hashlib.sha256((ROOT/row['path']).read_bytes()).hexdigest() == row['sha256'], row['path']
+    # Match the comparison polynomial to archived literal data without executing
+    # the old program. Root isolation itself is replayed by admission controls.
+    reference = json.loads((ROOT/admission/'reference_U.json').read_text())
+    source = (ROOT/reference['source_path']).read_bytes()
+    assert hashlib.sha256(source).hexdigest() == reference['source_sha256']
+    definitions = [ast.literal_eval(node.value) for node in ast.parse(source).body
+                   if isinstance(node, ast.Assign)
+                   and any(isinstance(name, ast.Name) and name.id == 'PL_c'
+                           for name in node.targets)]
+    assert definitions == [reference['coefficients_descending']]
+    provenance = json.loads((ROOT/admission/'CONTROL_PROVENANCE.json').read_text())
+    assert hashlib.sha256((ROOT/admission/'control_packing_at_V.json').read_bytes()).hexdigest() == provenance['sha256']
     with tempfile.TemporaryDirectory(prefix='17squares-replay-') as tmp:
         target = Path(tmp)
         shutil.copytree(ROOT/rel, target/rel, ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copytree(ROOT/adjacent, target/adjacent, ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copytree(ROOT/mass, target/mass, ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copytree(ROOT/wp_review, target/wp_review, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(ROOT/admission, target/admission, ignore=shutil.ignore_patterns('__pycache__'))
+        for name in PACKAGES:
+            package = Path('research/master') / name
+            shutil.copytree(ROOT/package, target/package, ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copytree(ROOT/'verification/kernels', target/'verification/kernels', ignore=shutil.ignore_patterns('__pycache__'))
         for script in ('certify_chord_core.py', 'certify_four_tilted.py', 'replay_with_independent_kernel.py'):
             result = subprocess.run([sys.executable, str(target/rel/script)], cwd=target,
@@ -104,9 +126,32 @@ def main():
             print(result.stdout); print(result.stderr, file=sys.stderr)
             raise RuntimeError('Frozen WP-1 counterexample replay failed')
         assert json.loads((target/wp_review/'cli_objection.json').read_text()) == json.loads((ROOT/wp_review/'cli_objection.json').read_text())
-        print('Frozen WP-1 counterexamples: reproduced (producer repair required; no bound promoted).')
+        print('Historical frozen WP-1 counterexamples: reproduced (release repair is separately accepted).')
+        result = subprocess.run([sys.executable, str(target/admission/'test_verifier.py')],
+                                cwd=target, text=True, capture_output=True, timeout=120)
+        if result.returncode:
+            print(result.stdout); print(result.stderr, file=sys.stderr)
+            raise RuntimeError('Exact packing admission controls failed')
+        print('Original admission controls: PASS (production hardening remains queued).')
+        wp_master = Path('research/master/wp-master-audit-20260923')
+        result = subprocess.run([sys.executable, str(target/wp_master/'check_master_controls.py')],
+                                cwd=target, text=True, capture_output=True, timeout=120)
+        if result.returncode:
+            print(result.stdout); print(result.stderr, file=sys.stderr)
+            raise RuntimeError('WP repair and checkpoint objection controls failed')
+        controls = json.loads((target/wp_master/'master_controls.json').read_text())
+        assert controls['status'] == 'WP1_REPAIR_CONFIRMED_AND_WP2_REPRODUCED'
+        print('WP-1 release guards PASS; separate historical WP-2 false-resume acceptance reproduced.')
+        review = Path('research/master/state-review-20260923')
+        result = subprocess.run([sys.executable, str(target/review/'replay_candidates.py')],
+                                cwd=target, text=True, capture_output=True, timeout=120)
+        if result.returncode:
+            print(result.stdout); print(result.stderr, file=sys.stderr)
+            raise RuntimeError('Frozen candidate replay failed')
+        assert json.loads((target/review/'master_candidates_replay.json').read_text()) == json.loads((ROOT/review/'master_candidates_replay.json').read_text())
+        print('49 exact construction exports: feasible, all strictly above pinned U.')
     print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, 30 certificates and independent-kernel replays.')
-    print('Scope: integrity and arithmetic only. Independent analytic audit and G remain pending.')
+    print('Scope: integrity, arithmetic and admission controls. Full WP147/F15 traversals are recorded, not rerun here. OPT and G remain unresolved.')
 
 if __name__ == '__main__':
     main()

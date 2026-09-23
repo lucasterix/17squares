@@ -9,7 +9,7 @@ the generator (discovery/cover_search.js, TARGET mode: descend towards the confi
 parameter point and try every rule on every cell containing it) must NEVER certify a cell
 containing such a configuration.  Output: counts; any certified target is a soundness failure.
 usage (repository root; needs node):
-  python teams/team-b/runs/20260923-01/h16w/controls/soundness_targets.py
+  python teams/team-b/runs/20260923-01/h16w/controls/soundness_targets.py [w1num/w1den ...]
 expected last line: SOUNDNESS TARGET CONTROL PASS
 """
 import glob
@@ -93,12 +93,16 @@ def configs():
     return res
 
 
-def main():
+def main(argv=None):
+    # optional arguments (added at the rev-4 resume): width bounds as num/den; default = the
+    # original three (1, 127/125, 1029/1000), whose run gave the 48-descent PASS recorded earlier
+    argv = sys.argv[1:] if argv is None else argv
+    w1list = tuple(tuple(int(v) for v in a.split('/')) for a in argv) or ((1, 1), (127, 125), (1029, 1000))
     total = 0
     for name, L, fl, p, ws in configs():
         if not L > V:
             raise SystemExit('control configuration with L <= V: ' + name)
-        for w1 in ((1, 1), (127, 125), (1029, 1000)):
+        for w1 in w1list:
             wf = F(*w1)
             zs = [i for i in range(len(fl)) if all(ws[j] <= wf for j in range(len(fl)) if j != i)]
             for i in zs[:4]:
