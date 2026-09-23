@@ -1,0 +1,128 @@
+# Shard const-0 (wave 6, run 20260923-01) — C14 constant-hole structures si 3 and 20
+
+STATUS: IN PROGRESS (started 2026-09-23 ~10:15 local). This file is updated after each result.
+
+- Structures: si 3 = holes {(0,0),(1,1)} (orbit size 4); si 20 = holes {(1,1),(2,2)} (orbit size 2).
+- Immutable input: c14-struct-decide at 08b11ad (all 15 copied files byte-identical to
+  `git show 08b11ad:...`; sha256 in COPIED_SHA256.txt).
+- At input: both structures have all 165 triple multisets open (9 labelled cells each, no
+  verified pair job).
+- Everything here is CONDITIONAL on C14-TOK (candidate; audited SOUND, not master-accepted)
+  and on the proofs of c14-struct-decide/C14X.md (audited SOUND by xaudit-c14-struct-decide).
+
+## Setup
+- Code: byte-identical copies of c14x_*.py, flt_*.py, w14_* (COPIED_SHA256.txt).
+- certs/: hard links (ln) to the producer's 204 constant `singles_*.jsonl.gz` and
+  `singles_summary.json` (205 files; sha256 of all 205 match LARGE_CERT_MANIFEST.json).
+- NOT linked, on purpose: pairs_summary.json, cpairs_summary.json, verify.json. The driver
+  rewrites `<level>_summary.json` with open(...,"w") and the verifier writes verify.json;
+  on a hard link that would modify the producer's inode. Those files are therefore fresh
+  files of this shard containing only this shard's jobs.
+
+## Work log
+- Run 1 (`run_pairs_easy.log`): decoupled pairs, all labelled pair multisets of si 3, 20
+  except the three known-hard same-hole multisets, C14X_JOB_SECONDS=1800, --procs 2.
+- Run 1 result (same-cell part): 60 jobs, 52 complete. Incomplete: si 20 cells (0,1,0,2) and
+  (0,2,0,1), all four signs (LP-feasible 'F', the decoupled weakness known from the producer).
+  Then the first cross pairs, pairs_03_0000-0001 pp/mp, ran the full 1800 s and stayed
+  incomplete (6 and 7 of 8 initial boxes timed out, 0 feasible boxes, ~400k leaves each).
+  Run 1 was stopped at 11:12 (kill of its process group); those two partial jobs were moved
+  to partial/ (not evidence, not in any summary).
+- Discovery (floats, `disc_cross.py`, NOT evidence): LP-feasibility of every cross pair at
+  point tilts, to decide which cross pairs can close and which cannot.
+
+## Symmetry transfer (new helper c14x_symm.py; not producer code)
+Motivation: the decisive same-hole pairs cost 25-60+ min each; si 3 is invariant under the
+diagonal reflection D:(x,y)->(y,x); si 20 under D, the half-turn H:(x,y)->(V-x,V-y) and DH.
+A certificate of a job J is renamed into a certificate of its image job; the result has the
+producer's certificate format and is checked by the byte-identical verifier like any other
+job (the helper is not trusted). Renaming rules, derived:
+- D maps a square of tilt t and sign s to tilt t and sign -s; its frame u=(c,sa), v=(-sa,c)
+  maps to (sa,c)=v', (c,-sa)=u' of the image, so u<->v. Coordinates X<->Y. Sides L<->B,
+  R<->T; window points (E,m)<->(m,E), so m and lo/hi are kept. Core (k,l) -> (l,k); T-core
+  options xr<->yu, xl<->yd, u+-<->v+-. T-T options keep g.
+- H keeps the sign; the image frame equals the original numbers, while the geometric normal
+  is -n, so every normal option flips its sign (u+<->u-, v+<->v-, tt g->-g). z -> V-z: z-split
+  value c -> V-c with lo<->hi; sides L<->R, B<->T; window [m,m+gamma] -> [V-m-gamma,V-m] =
+  [4-m,4-m+gamma] (V-gamma=4), so m -> 4-m and lo<->hi; core (k,l) -> (3-k,3-l); band j -> 3-j.
+- Permuting the T squares (pi): tt:i:j with pi(i)>pi(j) is re-sorted, g -> -g, owner o -> pi(o).
+- The image job's initial boxes must equal the product of its own singles' open leaves (the
+  helper asserts this before writing); the Farkas multipliers are copied unchanged.
+Tests (symm_test.py, verifier's verify_job on scratch output): D on pairs_03_0000-0000_pp
+(280 boxes, 2240 leaves) -> _mm OK complete; perm on pairs_03_0000-0000_pm -> _mp OK;
+D+perm OK; D on pairs_03_0001-0001_mm -> 0100-0100_pp OK; H on pairs_20_0B01-0B01_pp OK;
+DH+perm on pairs_20_0B01-0B01_mp OK.
+
+## Discovery results (floats, point tilts, decoupled relaxation; NOT evidence)
+Files disc_cross_03.jsonl, disc_cross_20.jsonl (disc_show.py prints them).
+- si 3: of the 36 cross pairs, only (H0,H1) = (0000,0101) has LP-feasible points (25/25, as
+  expected: one T square in each hole). All other cross pairs: no feasible point found.
+- si 20: nearly every cross pair is LP-feasible at many point tilts in the DECOUPLED mode;
+  the exceptions are the 8 pairs containing cell (B,B) = 0B0B (0 feasible points).
+  So si 20 cannot close with decoupled pairs; coupled pairs (cpairs) or triples are needed.
+
+## Split-weight change (c14x_tile.py, disclosed; certificate format unchanged)
+Diff vs the producer (sha256 2d837ce3...): a module constant SPLIT_W read from the env var
+C14X_SPLIT_WEIGHTS and, in tile(), the split dimension chosen as argmax weight*width instead
+of argmax width when SPLIT_W is set (default: identical behaviour). The verifier's covers()
+accepts any bisection sequence. Timing on init box 0 of pairs_03_0000-0001_pp (H0 x cell
+(0,1)): widest-side 1220 boxes / 290 s; weights 1,8: 236 / 50 s; 1,16: 249 / 55 s;
+1,32: 358 / 67 s; 1,64: 641 / 117 s. Box 5: 1,4: 304 / 96 s; 1,16: 76 / 25 s. Weights 1,16
+are used for (hole, non-hole) pairs: the non-hole cell's tilt near 45 deg needs refinement,
+the hole square's tilt does not.
+
+## Production (batch subcommand of the driver; summaries merged by merge_summ.py)
+- Batch A (run_A.log, weights 1,16, depth 14, 7200 s/job): si 3 (H0,X) for X in
+  0001, 000B, 010B (4 signs each) and 0B0B (pp, pm). The D-images (H0,0100), (H0,0B00),
+  (H0,0B01) and 0B0B mp/mm are then derived by c14x_symm.py.
+- Batch B (run_B.log, default split, depth 12, 7200 s/job): si 3 (H1,H1) pp, mp; then
+  mm = D(pp), pm = D(mp).
+- Timing scan of the 21 non-hole cross pairs of si 3 (nn_scan.py, pp, 20 s cap, results
+  discarded; nn_scan_pp.log): 17 close in < 1 s; 4 are hard: (0001,0100), (0001,010B),
+  (0100,0B01), (010B,0B01). These 4 form the 4-cycle 01-10-B1-1B-01 (triangle-free), so the
+  easy 17 already hit every triple of three distinct non-hole cells.
+- Batch T (run_T.log): the 17 easy non-hole cross pairs x 4 signs = 68 jobs, all complete
+  (17 s total).
+- Batch C (run_C.log, queued after B): the hard non-hole pairs (0001,0100) pp/pm/mp,
+  (010B,0B01) pp/pm/mp, (0001,010B) x4. Derived by D: (0001,0100)_mm, (010B,0B01)_mm,
+  (0100,0B01) x4. (D maps the unordered pair {01,10} to itself with pm->pm, mp->mp.)
+- Closure plan for si 3 (producer-side view, closure_view.py): same-cell pairs (all), every
+  (H0,X), all 21 non-hole pairs, (H1,H1). (H0,H1) is LP-feasible and is not needed.
+
+## si 20: coupled discovery (floats, NOT evidence; disc_coupled_20.jsonl)
+One representative per orbit of {id,D,H,DH} on (pair, signs), tested in COUPLED mode at the
+points where the decoupled LP was feasible (<= 4 points each). No coupled-feasible point
+was found for the orbits of (0102,010B) and (010B,0B02) (and the (X,0B0B) pairs are already
+decoupled-infeasible). Coupled-feasible points WERE found for the orbits of (0101,0102),
+(0101,010B), (0101,0202), (0101,020B) [pp,pm only], (0102,0201), (0102,020B), (010B,020B),
+(010B,0B01). Among the 8 cells other than 0B0B these feasible orbits give 22 of the 28
+pairs, with many triangles (e.g. {0101,0202,0102}). So si 20 cannot be closed by pairs, even
+coupled; triples (ctriples) are needed for dozens of triples. A first coupled triple
+LP-feasibility probe (0101-0102-0202, ppp) was too slow (> 10 min for a few point tests) and
+was stopped without result.
+
+## Progress 12:15
+- Batch A: 10 of 14 done, all complete (e.g. (H0,0001) pp 787 boxes/246 s, mm 2042/465 s;
+  (H0,000B) 170-300 boxes/20-40 s; (H0,010B) pp 2413/624 s).
+- Batch B: pairs_03_0101-0101_pp complete (3573 boxes, 941,690 leaves, 1815 s; identical
+  box count to the producer's unverified run).
+- Derived so far (D): (H0,0100) x4, (H0,0B00) x4, (H0,0B01) mm/mp, (H1,H1) mm.
+  Early checks with the verifier's verify_job (preverify.py): pairs_03_0000-0100_pp (derived,
+  2042 boxes, 121,077 leaves) OK complete; pairs_03_0000-0B00_pm (derived) OK complete.
+- Queues (chain.sh): after A -> C (hard non-hole pairs of si 3) -> F1 (si 20 (H1,H1) pp);
+  after B -> E (si 20 coupled (0102,0102),(0201,0201) x4) -> D2 (si 20 (0102,BB) pp/pm,
+  (010B,BB) x4) -> D1 (si 20 (H1,BB) pp/pm, weights 1,16) -> F2 (si 20 (H1,H1) mp).
+
+## Progress 13:20
+- si 3: every job needed by the closure is complete (producer-side view, closure_view.py:
+  0 open multisets). Batch B: (H1,H1) mp 4755 boxes, 1,294,709 leaves, 2347 s. Batch C/C2:
+  (0001,0100) pp 677 boxes/157 s, pm 545/140 s, mp done; (010B,0B01) pp 1064/333 s, pm
+  2270/770 s, mp 485/124 s; (0001,010B) pp 958/250 s, pm, mm, mp done. All D-images derived.
+  Awaiting the verifier (it needs both process slots).
+- si 20: E (coupled (0102,0102),(0201,0201) x4) complete, 20-38 s each; D2 and D1 complete
+  ((0102,BB) 18 boxes; (010B,BB) 4 boxes; (H1,BB) pp 1403 boxes/401 s, pm 1169/314 s);
+  all 32 (X,BB) jobs present after derivation by D, H, DH (pre-verified samples OK).
+  Producer-side open multisets: 120 -> 72. F1/F2 = si 20 (H1,H1) pp/mp, 3000 s limit,
+  running since 13:00/13:11.
+- Summaries merged (merge_summ.py): pairs_summary.json 208 jobs (200 complete, 46 derived,
+  7,831,366 leaves in complete jobs); cpairs_summary.json 8 jobs (8 complete).

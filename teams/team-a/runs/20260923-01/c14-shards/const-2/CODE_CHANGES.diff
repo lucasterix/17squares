@@ -1,0 +1,11 @@
+--- ../../c14-struct-decide/c14x_run.py	2026-09-23 07:42:37
++++ c14x_run.py	2026-09-23 10:19:07
+@@ -94,6 +94,8 @@
+     TT.ABORT_FEASIBLE = len(regions) >= 2        # an LP-feasible centre makes a pair/triple job incomplete
+     TT.COUPLED = ("cpairs" in level) or ("ctriples" in level)   # shared core-centre variables
+     TT.DEADLINE = time.time() + float(os.environ.get("C14X_JOB_SECONDS", "1200"))   # per-job time limit
++    # const-2 shard change: optional depth of spatial (z) case splits per tilt box; default = producer's 1
++    TT.ZDEPTH = int(os.environ.get("C14X_ZDEPTH", str(TT.ZDEPTH)))
+     t0 = time.time()
+     certs, opens = TT.tile(st, [tuple(r) for r in regions], list(signs), init=init, depth=depth,
+                            max_nodes=max_nodes, init_boxes=init_boxes)

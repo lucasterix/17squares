@@ -1,0 +1,81 @@
+# C14 shard const-1 (structures si 12..19 of c14-struct-decide) -- IN PROGRESS
+
+Run 20260923-01, wave 6. Immutable input: commit 08b11ad (producer code and summaries);
+large certificate files listed in LARGE_CERT_MANIFEST.json (hashes match, see
+HARDLINKS_SHA256.txt).
+
+Status: setup done; jobs being launched. This file is updated after every result.
+
+## Scope
+Structures (orbit representatives, hole sets H):
+  12 {(0,1),(1,2)}  13 {(0,1),(1,3)}  14 {(0,1),(2,1)}  15 {(0,1),(2,2)}
+  16 {(0,1),(2,3)}  17 {(0,1),(3,1)}  18 {(0,1),(3,2)}  19 {(1,1),(1,2)}
+Producer verified closure at 08b11ad: 14, 16, 17 closed; open multisets
+12:165, 13:20, 15:56, 18:56, 19:10.
+
+## Setup (done)
+- Producer code copied byte-identically (sha256 in COPIED_SHA256.txt; equal to
+  git show 08b11ad:... for the files checked).
+- certs/: HARD LINKS to the 76 singles certificates of si 12..19 and the 24 complete
+  pair certificates of si 14,16,17 (sha256 = manifest, HARDLINKS_SHA256.txt).
+- certs/*_summary.json are NEW files (not links): the producer summaries filtered to
+  si 12..19, pair levels restricted to complete jobs (the incomplete ones are rerun).
+
+## Float screen (DISCOVERY ONLY, not evidence) -- 10:40
+shard_screen.py tests the LP relaxation at the centre tilt of every F-domain initial box
+with the producer's own c14x_tile.center_feasible (the test the driver uses to abort a job).
+Decoupled pairs (logs/screen_pairs.log): feasible centres exactly for
+- 13: 000*-001*, 000*-011*, 000*-0B1* (a T square in hole (0,1) plus one elsewhere);
+- 15, 18: every pair across the two x-components (one T near each hole);
+- 19: 0*01-0*02 (one T in each hole);
+- 12: 14 region pairs, among them 0102-0102 (mm,mp,pm): TWO T squares in hole cell (1,2)
+  are LP-feasible in the DECOUPLED relaxation (the producer's 1200 s jobs timed out
+  before reaching that box).
+Consequence (pigeonhole over the closure): 13, 15, 18, 19 need no triple jobs if all
+their non-feasible pair sign-jobs complete; 12 needs triple (or coupled) jobs.
+Coupled screen of the feasible sign-jobs: in progress (logs/screen_cpairs_part*.log).
+
+## Production (exact certificates)
+shard_sched.py runs the producer's jobs through `c14x_run.py batch` (unchanged producer
+entry point) with per-sign job lists and F-domain initial boxes computed as in the driver;
+it merges summaries as c14x_run.main does.  logs/run_pairs_A.log: 276 decoupled pair
+sign-jobs (19,13,15,18, then 12), depth 12, C14X_JOB_SECONDS=1800.
+
+## Update 11:45
+- 19: all 20 decoupled pair sign-jobs of the 5 non-feasible region pairs COMPLETE
+  (producer-side; verification pending), 150-430 s each.
+- 13: 001*-011*_pm is incomplete at depth 12 (140 open boxes, depth-exhausted, same as
+  the producer); queued cpairs 001*-011*_pm and cpairs 000*-001*, 000*-0B1* (mp,pp)
+  as alternatives (coupled screen found no feasible centre there).
+- 12: decoupled TRIPLE jobs cannot close 0001-0002-0102 with signs (p,m,p):
+  EXACT decoupled witness wit_12_0001-0002-0102_pmp.json (see below). Coupled search
+  running.
+- The scheduler was restarted once (to add a run-time queue); two running 13 jobs were
+  killed and are rerun from scratch (their partial files are overwritten).
+- 12 coupled: no LP-feasible centre among the 128 F-domain initial boxes of
+  ctriples_12_0001-0002-0102_pmp (float screen, 3000 nodes/box; logs/witness_coupled_12a.log).
+  So coupled triples are the plausible route for 12; not run (cost, see below).
+
+## Update 12:22
+- 13: pairs 13 complete except 001*-011*_pm (depth 12 exhausted, decoupled and coupled:
+  140/144 open boxes, all with t(001*) in [42.2,45.0] deg and t(011*) in [0.895,1.532] deg:
+  a ~45 deg square in cell (0,3)-band next to a near-minimal-tilt square in hole (1,3)).
+  cpairs 000*-001* and 000*-0B1* (mp,pp) abort: LP-feasible centre in coupled mode.
+  Rerun of pairs_13_001*-011*_pm at depth 16 queued first.
+- 15: pairs_15_0*01-0*02_mm hit the 1800 s limit with 7 unexamined boxes (T).
+  Plan: close the triples {0*01,0*02,1*x} and {1*01,1*02,0*x} by coupled cross pairs
+  (coupled screen: no feasible centre) instead of the two expensive same-component pairs.
+- Scheduler restarted (queue jobs_C.json, C14X_JOB_SECONDS=3000); the running
+  15_0*01-0*02_pm and the 13 depth-16 job were killed and are rerun.
+- Exact decoupled witness for the pair: wit_12_0102-0102_mm.json (two T squares at
+  m=497689/1280000, t=42.49 deg, sign -, both in hole cell (1,2) of structure 12).
+- 12:51 pairs_13_001*-011*_pm at depth 16: COMPLETE (1143 boxes, 213 s). With it every
+  needed pair sign-job of 13 is complete (producer view; verification pending).
+- 13:47 producer view (verifier's closure_of on producer summaries, shard_pview.py):
+  13, 15, 19 closed (plus 14, 16, 17 from the producer); 18: 24 open; 12: 165 open.
+  15 closed by all same-component pairs incl. 0*01-0*02 (mm 1343 s, pm 2049 s, mp 475 s,
+  pp 526 s; C14X_JOB_SECONDS=3000) and 1*01-1*02 (218-315 s).
+- Exact COUPLED witness wit_15_c_0x02-1x02_pp.json: cpairs_15_0*02-1*02_pp cannot be
+  complete (T0 in cell (0,2) at m=160398421/409600000, t=42.77 deg; T1 in hole (2,2) at
+  m=3362563/409600000, t=0.94 deg; margin 7.0e-6; all 36 verifier-acceptable chain rows).
+- 18 jobs running until about 14:15, then the final verification.
