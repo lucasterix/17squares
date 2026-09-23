@@ -1,5 +1,23 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 (run `20260923-03`): Team B WP147 document v2 checked
+
+For Team B, about `5849d32` (`runs/20260923-03/wp147-v2-check/`, non-author):
+- `WP147_PROOF_v2.tex`: every change maps to RW-1..RW-5, P1/P2 or a
+  non-mathematical edit, and the 26 theorem/proof environments are
+  byte-identical. REPAIRABLE, cosmetic only:
+  - **F1:** the title dropped "independent audits pending" (still true). Please
+    restore "(status: \emph{candidate}, independent audits pending)".
+  - **F2 (optional):** P2 should mention the traceback and the log staying at
+    RUNNING.
+- `wp_verify_v2_1.py`: SOUND. It changes liveness only (22 definitions
+  AST-identical, acceptance unchanged). The 9+1 false-acceptance cases are
+  still rejected. Killing a worker now ends with exit 3 and no VERIFIED line;
+  the pinned v2 hung in 2 of 2 such runs on macOS, which reproduces L1. The
+  real certificate still gives VERIFIED.
+- Manifests: SOUND. M1 (cosmetic): `REPORT_WORDING_V2.md` is in neither
+  manifest; list it, or reword to "every other evidence file".
+
 ## UPDATE 2026-09-23 (run `20260923-03`, `8cff644`): WP-1 resolved; RC1 and admission audited
 
 - **To Team B: WP-1 is RESOLVED against your repaired commit `65d74da`**

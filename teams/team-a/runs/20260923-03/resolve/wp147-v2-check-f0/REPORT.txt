@@ -1,0 +1,171 @@
+wp147-v2-check-f0: resolution of wp147-v2-check item 1 (findings F1, F2)
+=========================================================================
+(REPORT.txt: the harness refused the final REPORT.md write; REPORT.md on disk is the interim
+checkpoint only. Sections follow templates/REPORT.md.)
+
+- Claim ID / approach family: no new claim and no claim.json. This resolves the objection of
+  worker wp147-v2-check (item 1: WP147_PROOF.tex at 65d74da against WP147_PROOF_v2.tex at
+  5849d32; verdict REPAIRABLE, findings F1 and F2). The object is TEAM-B-R01-WP147
+  (s_17 >= 147/32), document version 2. Family: weighted unavoidable points.
+- Producer and immutable commits (read with git show; I authored none of this):
+  - Team B 5849d32: WP147_PROOF_v2.tex (03de5608...1bcb), wp_verify_v2_1.py (1d76cf4f...6f3d),
+    REPORT_WORDING_V2.md.
+  - Team B 65d74da: WP147_PROOF.tex (6dec42b0...31aa1) and the pinned wp_verify_v2.py
+    (67d20201...f068).
+  - The auditor's files in ../../wp147-v2-check/ were read but not run and not used as evidence.
+- Status: RESOLVED by REPAIR, severity COSMETIC.
+  - Both findings are real.
+  - Neither touches the theorem, the lemmas, the proofs, the certificate or the pinned premise.
+  - The auditor's F1 fix is sufficient.
+  - For F2 I supply a more precise wording, because the auditor's fix has two small imprecisions
+    of its own, one of which is exhibited by an exact counterexample (S5).
+- Domain and scope:
+  - This is a text and program audit only; there is no geometric claim.
+  - 147/32 = 4.59375 < U, so nothing at L >= 147/32 is excluded. E1 (an actual packing at U) is
+    untouched.
+  - WP147 stays a candidate.
+- Dependencies: none. WP147, v2, v2_1, RC1 and the admission prototype are objects, never
+  dependencies. RP3/RP4, MP6/MP7 and CM9 are not used.
+- Disclosure: the pinned wp_verify_v2.py ran only as an object under attack, in f2_dynamic.py,
+  on a sha256-checked copy (blobs/). Its runs illustrate the static derivation; they are not
+  evidence for any mathematical statement.
+
+F1: the title's status line (unlisted edit). Valid finding; repair confirmed
+----------------------------------------------------------------------------
+Derivation (f_static_check.py, git blobs):
+- v1 has "(status: \emph{candidate}, independent audits pending)".
+- v2 has "(status: \emph{candidate})\\", then the version line. The phrase "audits pending"
+  occurs nowhere in v2.
+- v2's paragraph "About this version" says "Version 2 changes wording only" and "The changed places
+  are:", then lists RW-1..3, RW-4, RW-5 and the abstract. It does not list the status phrase.
+  Team B's REPORT_WORDING_V2.md says "every change listed" and describes the title change only as
+  adding the version line.
+- The list is therefore literally incomplete by exactly this edit. The other edits it omits
+  describe themselves (the version line, the paragraph itself) or serve RW-5
+  (\label{sec:reduction}, the target of RW-5's forward reference).
+- Is the dropped phrase true?
+  - At 5849d32, Team B's own report lists "WP147 awaits master review" and asks for an
+    adversary attack on the RW-3 sentence. That is a pending independent check of v2, and this
+    resolution belongs to it.
+  - The unchanged "Trusted base" paragraph (identical in v1 and v2) says acceptance requires the
+    independent audits and master review.
+  - So the phrase was true at 5849d32 and is still true.
+  - Correction to the auditor's supporting reason: the Team A kernel audit was NOT running at
+    5849d32. It finished at 931d296 (13:06:39), before 5849d32 (14:08:45). The phrase is true
+    for the other reasons above.
+- It is not load-bearing. No environment or inference refers to the title, and all 26
+  environments are byte-identical.
+
+Repair: restore "(status: \emph{candidate}, independent audits pending)\\", as the auditor
+proposed.
+- Why it suffices: the status text then equals v1's (checked; only the title's closing brace
+  becomes \\).
+- The title change then reduces to the version line, which the paragraph announces itself.
+- Every other change is listed, or it is the \label that RW-5 needs.
+
+F2: the P2 parenthesis. Valid finding; repair supplied and proved
+-----------------------------------------------------------------
+The v2 text is: "(an exception after it, for instance when the optional --log file cannot be
+written, only makes the exit code nonzero)".
+
+Facts, from the AST of the pinned wp_verify_v2.py (the same facts hold for v2_1):
+- (i) The VERIFIED print is a top-level statement of main(). The only statement after it is
+  "return finish(True,'verified',detail,EXIT_OK,stats)". No try statement encloses either one.
+- (ii) finish() runs rec.update({...elapsed...}), then [rec['stats']=stats], then
+  write_log(a.log, rec), then "return exit_code".
+- (iii) write_log() does the following:
+  - it returns if no path is given;
+  - otherwise it writes <log>.tmp;
+  - its last statement is os.replace(<log>.tmp, <log>).
+- (iv) write_log is called exactly twice: once for the initial RUNNING record, before any
+  verdict, and once in finish. Every call of finish is "return finish(...)", so finish runs at
+  most once.
+- (v) The module ends with sys.exit(main()). There is no excepthook override. The handlers for
+  SIGINT, SIGTERM and SIGBREAK only record the signal, and they are installed before the
+  VERIFIED print.
+
+Consequence. Let E be an uncaught exception raised after the VERIFIED print, other than the final
+SystemExit(0).
+- By (i) and (ii), E is raised inside finish.
+- Apart from failures of the interpreter itself (MemoryError), nothing in finish can raise
+  except write_log. With --log absent, write_log returns at once.
+- So E arises while the final record is written to <log>.tmp or renamed. By (v), E is not a
+  KeyboardInterrupt.
+- E leaves main() before sys.exit is called. CPython then prints the traceback and exits with
+  status 1.
+- The final os.replace is the only statement that touches <log>, and it is the last one. A
+  rename that reports failure has not happened. So <log> is unchanged. By (iv) it still holds
+  the RUNNING record written by the program. A truncated or complete <log>.tmp may be left.
+- If the initial record cannot be written, the exception comes at the initial write, before any
+  verdict line.
+
+Judgement of the v2 wording:
+- "makes the exit code nonzero": TRUE (the code is 1).
+- "only": inaccurate. It leaves out the traceback and the RUNNING log. The auditor's F2 stands.
+- The example "--log file cannot be written" is imprecise in two ways:
+  - Timing: a log that is unwritable from the start fails before any verdict (S2, S4).
+  - Mechanism: the program never writes <log> in place. On POSIX, a read-only <log> in a
+    writable directory is simply replaced. S3 (read-only before the run) and S5 (made read-only
+    while the RUNNING record was in place, then resumed) both give VERIFIED, exit 0 and no
+    exception.
+- None of this affects acceptance. Proposition prop:verifier needs "VERIFIED and exit 0", and a
+  run that raises E exits 1. The proposition and all proofs are byte-identical to v1 and never
+  use the parenthesis.
+
+The auditor's F2 fix is right in substance, with two imprecisions:
+- (a) "leaves the log record at RUNNING" presupposes that --log was given.
+- (b) "the --log file ... can no longer be written at the end", read as a file-permission change,
+  is not an instance on POSIX. S5 is an exact counterexample to that reading.
+
+Supplied repair (repair.diff; WP147_PROOF_v2_repaired.tex is a proposal for Team B):
+  (an uncaught exception after it can arise, apart from failures of the interpreter itself such
+  as memory exhaustion, only while the final record of the optional \tv{--log} file is written to
+  \tv{<log>.tmp} and renamed onto the log file, for instance when the disk has become full, or on
+  POSIX systems the directory of the log file read-only, after the initial \tv{RUNNING} record was
+  written; it prints a traceback, ends the run with exit code $1$ and, if \tv{--log} was given,
+  leaves that \tv{RUNNING} record in place)
+
+Why it suffices:
+- Every clause is one of the consequences derived above.
+- The example is realized on this machine by S6 (the directory made read-only mid-run: VERIFIED,
+  a PermissionError traceback, exit 1, log RUNNING).
+- S1 is the same code path as a full disk: a file-size limit gives errno 27 with the same
+  outcome.
+- Scope: an error during interpreter shutdown (for example a failing flush of a closed stdout
+  pipe, which gives CPython exit status 120) is not an uncaught exception of the program, so it
+  is outside the sentence. It can never produce VERIFIED together with exit 0.
+
+P1 (rechecked; not disputed): TRUE as the necessary condition it states.
+- positive_decimal is Fraction(s.strip()) with v > 0: 1/3, 0.25 and 1e-7 are accepted; 0,
+  -1/3, 1/0, nan and inf are rejected.
+- Remark: the converse is not claimed. A literal such as 1/33...3 (5000 digits) is rejected by
+  the interpreter's limit on digits in integer conversion. That is harmless.
+
+Reproduction (worktree root; /opt/homebrew/bin/python3 3.14.6; git read-only)
+------------------------------------------------------------------------------
+  python3 teams/team-a/runs/20260923-03/resolve/wp147-v2-check-f0/f_static_check.py  # F STATIC CHECK OK (52 checks)
+  python3 teams/team-a/runs/20260923-03/resolve/wp147-v2-check-f0/make_repair.py     # REPAIR STRUCTURE OK (14 checks)
+  python3 teams/team-a/runs/20260923-03/resolve/wp147-v2-check-f0/f2_dynamic.py      # F2 DYNAMIC CHECK OK (informational, ~15 s)
+- Outputs: *_out.txt, f2_dynamic_out.json, repair.diff and WP147_PROOF_v2_repaired.tex.
+- The structural check of the repaired text (no TeX engine here) covers the following:
+  - the diff from v2 has exactly 2 hunks;
+  - all 26 environments are byte-identical to v1;
+  - braces balance, and \begin/\end nest correctly;
+  - the 15 labels are unique and every reference is defined;
+  - the inline $ count is even in every paragraph;
+  - the new text uses only the control words \emph and \tv.
+- The certificate for f2_dynamic is "2 6 1 1 / 3 3 1". It is true: every unit square in
+  [0,3/2]^2 has its centre within sqrt2/4 < 1/2 of (3/4,3/4), so it contains that point.
+
+Adversarial checks and remaining gap
+------------------------------------
+- Negative and positive controls: S0 (VERIFIED, exit 0), S2 and S4 (exception before the
+  verdict), S3 and S5 (no exception).
+- Every mid-run scenario was stopped while the log still held RUNNING (checked), so there was
+  no timing race.
+- Remaining:
+  - Team B should apply both wording repairs, or reject them with a reason.
+  - REPORT_WORDING_V2.md repeats "only makes the exit code nonzero". It is a report, not the
+    proof; the same fix is optional there.
+  - WP147 stays a candidate until the master review.
+  - G and OPT remain open.

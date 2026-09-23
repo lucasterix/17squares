@@ -28,3 +28,5 @@ Pinned wp_verify_v2.py copy (sha256 67d20201...f068), tiny true certificate 2 6 
   permission, is NOT an instance of an exception after VERIFIED on POSIX.
 - S6 (same protocol, chmod 555 on the log DIRECTORY): VERIFIED printed, PermissionError
   traceback, exit 1, log RUNNING. This is the instance used in the repair below.
+
+## FINAL: see REPORT.txt (the harness refused the final .md write). Resolution: REPAIR, cosmetic.
