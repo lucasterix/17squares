@@ -19,3 +19,5 @@ Waves 5 and 6 continue (h16w copy A; rti-flow and its adversary).
 Actual work: four completed formulations + cons-class, cons-lpx, cons-pt
 (wave 5, checks done or finishing). Next experiment: cons-infl benchmark on
 identical budgets. No blocker.
+
+Launched as workflow run `wf_0ed1b643-78f` (resume with `resumeFromRunId`).
