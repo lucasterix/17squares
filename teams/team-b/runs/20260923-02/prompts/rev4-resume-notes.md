@@ -28,6 +28,17 @@ certificate uses), and the coverage difference against the ACCEPTED CM9 and F15
 w1 would give tau3 > t(w1)). Tight-grid failures at larger widths are a precise
 obstruction to the mechanism, not a global impossibility: state them as such.
 
+Revision 5/6 correction (spawner, 2026-09-24; applies to h16w AND h16w-adv): H16-R3
+is master-ACCEPTED (queue rev 5). The accepted C14 pair-rank corollary (master
+MASTER_LEMMAS.tex, rev 5) says: in C14 (tau3 > 1/64 rad >= tau4) every PAIR among
+the three exceptional squares contains a width > 5479/5000, i.e. at least TWO
+large widths, not all three (abstract triple (6/5, 6/5, 33/32) passes every pair
+condition). A valid M3 (>= 3 widths > w1) may therefore ALSO add coverage inside
+C14; the coverage difference must be computed against CM9, F15, H16-R3 and the
+pair-rank corollary without discarding the C14 part (research/master/
+new-routes-20260924/TEAM_B_NEXT.md). An earlier spawner message to h16w that said
+"all three" was wrong and is withdrawn.
+
 ## rti (at most 2 processes)
 
 The master: exact first-order feasible rays at levels H0-H4 obstruct those

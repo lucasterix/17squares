@@ -1,5 +1,5 @@
 {
- "status": "in_progress (resumed 2026-09-23 ~21:40 UTC under rev-4 notes; CONSTRUCTION_RULES_v2 adopted)",
+ "status": "complete for this session (resumed rev-4 run); no exact packing below U found; nothing frozen as an improvement",
  "done": [
   "read rules/prompt/master docs; copied master verifier inputs (ba22bc4)",
   "control passes geometry and fails --require-improvement (logs/control_verify*.json)",
@@ -22,20 +22,19 @@
   "retain_exact_v2.py: 185 exact reconstructions (FROZEN/RETRO_EXACT.json): all Sturm-greater than U, own check admissible, master geometry PASS, --require-improvement exit 1; min exact L float 4.675530093604551",
   "v2 runner: retain_v2.js, walkcore_v2.js, scan_v2.js (v1 files untouched); negative control controls/negctrl_v2 all_ok (U-1e-12 apparent, U+5e-7 near, U_float near, U-ulp apparent, U+2e-6 not retained)",
   "positive integration control controls/smoke_v2b: 219 distinct apparent + 259 near states of the E1 system at E1V angles retained; exact: 479 reconstructions all greater, PASS, reqimp exit 1 (SMOKE-V2 first attempt used a seed in the wrong square order; kept)",
-  "V2-S971 p0,p1 aborted after 1 start each (runs/v2_s971/ABORTED.json); V2a-S971 p0..p2 completed (deterministic, 5 cold + 1 seeded per point; best grid 4.677871413, refined 4.677648295 and 4.678574827)"
+  "V2-S971 p0,p1 aborted after 1 start each (runs/v2_s971/ABORTED.json); V2a-S971 p0..p2 completed (deterministic, 5 cold + 1 seeded per point; best grid 4.677871413, refined 4.677648295 and 4.678574827)",
+  "V2a-S881 p1,p2 completed (deterministic; 34 starts; best grid 4.681409274, refined 4.677648295); p0 block (39.8 row) not run",
+  "exports: exact/V2a-S971_index.json, V2a-S881_index.json, S2_index.json, S971P_index.json: all Sturm-greater, master PASS",
+  "catalogue: analysis/catalogue_A.json (480 records < 4.70, all exact-admissible, min exact 4.675530093604667) + catalogue_B.json (27, V2a-S881)",
+  "E1-stratum contact systems: analysis/e1s_systems_cold.json (cold: E1S-COLD + gate b) and e1s_systems_map_seeded.json; cold L* < U+0.005: U (E1 value), 4.6776482950, 4.6789754171; seeded adds 4.6776565812",
+  "gate (b) 4.685158142 record SLP-refines to 4.6776482950 (the 4.6776483 family)",
+  "campaign records (campaign_record_v2.py): GB-e1v-cold.rev4, E1S-MAP.rev4, E1S-COLD, FAM, SA5-8, S2-S971-S881, S971-POWER, V2a-S971, V2a-S881, V2-S971-ABORTED; campaigns/ERRATA_rev4.json",
+  "PINNED_HASHES.json; analysis/summary_final.json; controls/retro_negctrl_result.json all_ok",
+  "freeze_scan.py (first attempt, never run) used threshold 4.67553009360455 (one ulp below U_float) and would have missed float sides equal to 4.67553009360455; superseded by retain_scan_v2.py"
  ],
- "in_progress": [
-  "V2a-S881 p1,p2 running (p0 block 39.8 row not run: process budget)",
-  "exports V2a-S971, S971P, S2 running"
- ],
+ "in_progress": [],
  "next_steps": [
-  "export V2a-S881; retain_exact_batch_v2 if any retention",
-  "e1s_systems.js (E1S-COLD+gate b cold; E1S-MAP seeded)",
-  "catalogue.py over all batches",
-  "campaign_record_v2.py for all batches",
-  "pin_manifest_v2.py",
-  "final_summary_v2.py",
-  "final report in reply"
+  "(next session) same-sign (9;7;1)/(8;8;1) strata; S881 39.8 row; SA strata with deterministic budgets (v1 SA was 1 time-truncated start per point at most angles); pool-seeded mode from cons-*/pool"
  ],
  "open_questions": [
   "E1S-MAP ran with scan.js before the bestState fix (points without records < 4.70 have no exported state); no effect on records"
@@ -47,6 +46,13 @@
   "node walk.js configs/gate_b_s101.json (s102, s103)",
   "python export_gate_b.py",
   "node scan.js configs/E1S-MAP-p{0,1,2}.json ; node scan.js configs/E1S-COLD-p{0,1,2}.json ; node scan.js configs/FAM-p{0,1,2}.json ; sh run_sa.sh {0,1,2}",
-  "python export_scan.py PREFIX CONFIGS... [--no-points|--no-refined]"
+  "python export_scan.py PREFIX CONFIGS... [--no-points|--no-refined]",
+  "python retain_scan_v2.py --no-exact (refuses to overwrite FROZEN/retro_apparent.jsonl) ; python retain_exact_v2.py",
+  "node scan_v2.js --negative-control controls/negctrl_v2 ; python controls/retro_negctrl.py",
+  "node scan_v2.js controls/smoke_v2b.json ; python retain_exact_batch_v2.py controls/smoke_v2b SMOKE-V2b controls/smoke_v2b.json",
+  "node scan_v2.js configs/V2a-S971-p{0,1,2}.json ; node scan_v2.js configs/V2a-S881-p{1,2}.json (logs refuse to be appended: use a fresh out_dir to replay)",
+  "python export_scan.py V2a-S971 configs/V2a-S971-p*.json ; python export_scan.py V2a-S881 configs/V2a-S881-p1.json configs/V2a-S881-p2.json",
+  "node e1s_systems.js analysis/e1s_systems_cold.json runs/e1s_cold/E1S-COLD-p0.jsonl:configs/E1S-COLD-p0.json ... runs/gate_b/GB-e1v-cold-s103.jsonl:configs/gate_b_s103.json",
+  "python catalogue.py analysis/catalogue_A.json 4.70 <all v1 + V2a-S971 configs> ; python final_summary_v2.py analysis/summary_final.json E1S-MAP-PTS E1S-MAP-REF E1S-COLD FAM SA S2 S971P V2a-S971 V2a-S881"
  ]
 }

@@ -49,7 +49,7 @@ def main(argv):
             info.append({'file': p, 'subpath': ','.join(prefix), 'n_fail': d['n_fail'], 'timeout': d['timeout'],
                          'leaves': len(d['witnesses']), 'seconds': d.get('seconds')})
             return
-        kids = {t for q in subs for t in [q[len(prefix)]] if len(q) > len(prefix) and q[:len(prefix)] == prefix}
+        kids = {q[len(prefix)] for q in subs if len(q) > len(prefix) and q[:len(prefix)] == prefix}
         dims = {t[0] for t in kids}
         if len(dims) != 1 or kids != {dims.copy().pop() + '0', dims.copy().pop() + '1'}:
             raise SystemExit('incomplete or inconsistent prefix tree at ' + str(prefix) + ': ' + str(kids))

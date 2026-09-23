@@ -78,7 +78,7 @@ def fifteen_core_width_upper():
 def main():
     L = V
     print('L = V = %s' % L)
-    for w1 in (F(1), F(1016, 1000), F(1029, 1000), F(10295, 10000), F(207, 200)):
+    for w1 in (F(1), F(1016, 1000), F(1029, 1000), F(10295, 10000), F(207, 200), F(521, 500), F(21, 20)):
         A, l, T, delta, gaps = check_H(w1)
         print('  w1 = %s: A = %s (%.6f), ell = %.6f, delta = %.6f, T-gaps = %s, all < 1: %s, Lemma DC: %s'
               % (w1, A, float(A), float(l), float(delta), [round(float(g), 6) for g in gaps],
@@ -99,7 +99,7 @@ def main():
     need(F(1029, 1000) > ub, 'fifteen-core comparison')
     print('  cos(1/64)+sin(1/64) <= %.8f < 1029/1000' % float(ub))
     # added at the rev-4 resume: the certified width 207/200 (Theorem H16W) and 127/125
-    for w1 in (F(127, 125), F(207, 200)):
+    for w1 in (F(127, 125), F(207, 200), F(521, 500), F(21, 20)):
         A, l, T, delta, gaps = check_H(w1)
         need(w1 > ub, 'fifteen-core comparison at %s' % w1)
         need(all(g < 1 for g in gaps), 'T-gaps at %s' % w1)
@@ -107,6 +107,18 @@ def main():
     need(not dc_holds(F(207, 200)), 'Lemma DC unexpectedly holds at 207/200')
     print('  207/200: (H) holds, delta = 429/2000, T-gaps < 1, Lemma DC FAILS (w1 > w*): the certificate')
     print('           does not rely on Lemma DC; 127/125 and 207/200 exceed cos(1/64)+sin(1/64)')
+    # the finally certified width 21/20 (Theorem H16W) and 521/500
+    need(check_H(F(521, 500))[3] == F(11959, 62500), 'delta(521/500)')
+    need(check_H(F(21, 20))[3] == F(411, 2500), 'delta(21/20)')
+    need(check_H(F(21, 20))[0] == F(799, 800) and check_H(F(21, 20))[1] == F(379, 400), 'A, ell at 21/20')
+    need(not dc_holds(F(21, 20)) and not dc_holds(F(521, 500)), 'Lemma DC unexpectedly holds')
+    h1 = F(25677, 1000000)                       # H1 of cert/cert_w1050.json.gz
+    need(h1 * h1 + 2 * h1 - 1 < 0 and (1 - h1 * h1 + 2 * h1) / (1 + h1 * h1) >= F(21, 20), 'h1 at 21/20')
+    r4 = F(110276394, 2 ** 32)                   # half-angle bracket of t(21/20) (coverage statement)
+    wf = lambda m: (1 - m * m + 2 * m) / (1 + m * m)
+    need(wf(r4) < F(21, 20) <= wf(r4 + F(1, 2 ** 32)), 'r(21/20) bracket')
+    print('  521/500, 21/20: (H) holds, delta = 11959/62500, 411/2500; Lemma DC fails (not used);')
+    print('           h1 = 25677/1000000 valid at 21/20; w(r4) < 21/20 <= w(r4 + 2^-32), r4 = 110276394/2^32')
     print('H16W LEMMA CONSTANTS PASS')
     return 0
 

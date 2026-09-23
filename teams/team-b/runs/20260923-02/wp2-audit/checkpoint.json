@@ -1,5 +1,5 @@
 {
- "status": "in_progress",
+ "status": "complete",
  "worker": "wp2-audit",
  "task": "B-20260923-005 audit of WP-2 repair (wp_adv_check_v2.py)",
  "baseline_head": "0d124a8",
@@ -8,18 +8,27 @@
   "fresh positive replay v2 on 147/32 (--procs 3): VERIFIED exit 0, 864/864, 738338 nodes, 369148 closed, 453 empty, depth 34, min excess 996 == producer == master (runs/pos147_v2_fresh.*; genuine progress runs/pos147_progress.jsonl)",
   "own kernel identity check kernel_identity.py: KERNEL IDENTICAL (27 statements AST-identical in order, no rebinding/shadowing, runtime code objects equal) -> runs/kernel_identity.json",
   "static enumeration of exit-0 paths: only argparse --help and line 677 finish('VERIFIED') behind `if a.resume: return 4` and require_fresh_provenance",
-  "consumer check: verification/check_master_review.py requires JSON verdict VERIFIED, exit 0, resumed 0"
+  "consumer check: verification/check_master_review.py requires JSON verdict VERIFIED, exit 0, resumed 0",
+  "kernel_identity_mutants.py: K1-K7 detected (exit 1), K8 main-only change accepted (exit 0)",
+  "audit_wp2.py S0-S8 ALL PASS (runs/audit_wp2.json): WP-2 reproduced on v1 (also on real-data mixes S2c/S3b/S6h: v1 VERIFIED exit 0 for FALSE certs N2, FL); v2 never exit 0 in resume mode; exit 4 at best",
+  "manifest_audit.py: 71 entries raw sha OK, LF-only, 44 pinned == HEAD == 106a8fa (47 also == f46032f), MANIFEST OK",
+  "producer_ast_blindspots.py: producer ast_identity_v2.py passes 4 kernel-rebinding mutants P1-P4 (blind spots); own kernel_identity.py rejects them; actual v2 bytes pass both",
+  "producer check_manifest --check OK; producer test_wp2_resume --fast 44/44 (runs/producer_test_wp2_resume_fast.json)",
+  "deep-nesting cache line probe: rejected cleanly (no crash)",
+  "clean full rerun audit_wp2.py: S0-S8 ALL PASS (runs/audit_wp2.stdout.txt, runs/audit_wp2.json)"
  ],
- "in_progress": [
-  "audit_wp2.py forged-cache scenarios"
- ],
+ "in_progress": [],
  "next_steps": [
-  "kernel_identity mutant sensitivity",
-  "audit_wp2.py scenarios S0-S7",
-  "fresh negative controls v1 vs v2 procs 1",
-  "manifest/LF/pinned check",
-  "write AUDIT text"
+  "spawner: save the audit text from the final reply as AUDIT.md (report .md writes not attempted by worker)"
  ],
  "open_questions": [],
- "replay_commands": []
+ "replay_commands": [
+  "python -B teams/team-b/runs/20260923-01/wp147-adv/wp_adv_check_v2.py research/master/wp-review-20260923/inputs/WP_L1176_256.txt --procs 3 --progress teams/team-b/runs/20260923-02/wp2-audit/runs/pos147_progress.jsonl --json teams/team-b/runs/20260923-02/wp2-audit/runs/pos147_v2_fresh.json",
+  "python -B teams/team-b/runs/20260923-02/wp2-audit/kernel_identity.py teams/team-b/runs/20260923-01/wp147-adv/wp_adv_check.py teams/team-b/runs/20260923-01/wp147-adv/wp_adv_check_v2.py",
+  "python -B teams/team-b/runs/20260923-02/wp2-audit/kernel_identity_mutants.py",
+  "python -B teams/team-b/runs/20260923-02/wp2-audit/producer_ast_blindspots.py",
+  "python -B teams/team-b/runs/20260923-02/wp2-audit/audit_wp2.py --procs 2   (needs runs/pos147_progress.jsonl from the first command)",
+  "python -B teams/team-b/runs/20260923-02/wp2-audit/manifest_audit.py"
+ ],
+ "verdict": "SOUND (wp_adv_check_v2.py 7d59987e acceptance path); non-blocking: producer ast_identity_v2.py blind spots (P1-P4), hygiene items F2-F4"
 }

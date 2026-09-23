@@ -1,7 +1,8 @@
 """cons-class: SEPARATE exact reconstructions of retained near-threshold (NEAR_U/) and apparent-improvement
 (FROZEN/) cases (CONSTRUCTION_RULES_v2 s.1). The numeric originals in NEAR_U/ and FROZEN/ are only read.
 
-Usage (from the cons-class directory):  python tools/nearu_exact.py [--stage slp] [--all]
+Usage (from the cons-class directory):  python tools/nearu_exact.py [--caphom] [--all]
+(--caphom adds the cap-homotopy phase retentions; existing reconstructions are never redone or overwritten)
 For every retained file (default: the lowest-side file of each distinct (source record) among stages
 'slp' / 'L_slp' -- the feasible polished stage; --all: every file), extracts the configuration verbatim
 into exact/retained/inputs/<tag>.cfg.json, then runs
@@ -33,7 +34,8 @@ def main():
     for f in files:
         d = json.loads(f.read_text(encoding='utf-8'))
         stage = d.get('stage', '')
-        if not allf and stage not in ('slp', 'L_slp') and d.get('retention_kind') != 'FROZEN':
+        want_caphom = '--caphom' in sys.argv and stage.startswith('caphom')
+        if not allf and not want_caphom and stage not in ('slp', 'L_slp') and d.get('retention_kind') != 'FROZEN':
             continue
         key = f.as_posix() if allf else (d.get('source', '') + '#' + str(d.get('line', '')) if 'source' in d else d.get('batch', '') + '#' + str(d.get('start')))
         L = float(d.get('L_float') or d.get('side_float'))
@@ -45,8 +47,24 @@ def main():
         tag = f.stem
         inp = OUT / 'inputs' / (tag + '.cfg.json')
         if not inp.exists():
-            inp.write_text(json.dumps({'source_retained_file': f.relative_to(HERE).as_posix(), 'config': cfg_of(d)}, indent=1) + '\n', encoding='utf-8', newline='\n')
+            cfg = cfg_of(d)
+            note = 'configuration copied verbatim from the retained file'
+            if str(d.get('stage', '')).startswith('caphom'):
+                # intermediate cap-homotopy phases are actual packings but NOT class-tau packings (caps above TCAP):
+                # reconstruct as an unrestricted packing (every square free: nearest-fraction half-angle rounding)
+                cfg = json.loads(json.dumps(cfg))
+                for q in cfg['squares']:
+                    q['narrow'] = False
+                note += '; narrow flags cleared (caphom intermediate phase: exact check as an unrestricted packing, no class claim)'
+            inp.write_text(json.dumps({'source_retained_file': f.relative_to(HERE).as_posix(), 'note': note, 'config': cfg}, indent=1) + '\n', encoding='utf-8', newline='\n')
         stem = (OUT / tag).relative_to(HERE).as_posix()
+        if (HERE / (stem + '.summary.json')).exists():  # never redo/overwrite an earlier exact reconstruction
+            s = json.loads((HERE / (stem + '.summary.json')).read_text(encoding='utf-8'))
+            index.append({'retained_file': f.relative_to(HERE).as_posix(), 'kind': d.get('retention_kind'), 'float_side': repr(L),
+                          'exact_candidate': stem + '.json', 'exact_L_float': s['L_float'], 'geometry': s['geometry'],
+                          'comparison_to_reference_U': s['comparison_to_reference_U'], 'require_improvement_exit': s['verifier_require_improvement_exit'],
+                          'independent_exact_recheck': 'runner/exact_class.py strict feasibility assert passed (earlier run)'})
+            continue
         p = subprocess.run([sys.executable, 'runner/certify.py', inp.relative_to(HERE).as_posix(), stem], cwd=HERE, capture_output=True, text=True)
         s = json.loads((HERE / (stem + '.summary.json')).read_text(encoding='utf-8')) if p.returncode == 0 else None
         index.append({'retained_file': f.relative_to(HERE).as_posix(), 'kind': d.get('retention_kind'), 'float_side': repr(L),
