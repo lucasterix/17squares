@@ -22,17 +22,20 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — new mechanisms, 24 September 2026
+## Current priorities — literature-guided research, 24 September 2026
 
-Read queue revision 6 or later and the new immutable Team A brief:
-`research/master/new-routes-20260924/TEAM_A_NEXT.md`, input commit
-`1184c11c29f81f3d4b6d0d6ca1845dc711fadf63`. REPORT.md and NEW_ROUTES.tex give the exact scope.
-Both teams confirmed revision 5; new/changed tasks require a fresh receipt.
-Preserve the previous H16/C14 brief and its useful running assignments;
-unchanged tasks keep their own pinned inputs. Adopt work instead of restarting.
+Read queue revision 7 or later and the immutable Team A literature brief:
+`research/master/literature-review-20260924/TEAM_A_NEXT.md`, input commit
+`ed0775df6199635d901321b25428612cf996c55c`. Read REPORT.md, METHODS.md and SOURCES.json.
+Public primary research is now authorized; see `control/SOURCE_POLICY.md`.
+The old no-web paragraphs in frozen briefs are superseded. New tasks require a
+fresh receipt. Keep the previous ER6/MOM and H16/C14 assignments; unchanged
+tasks retain their own pinned inputs. Adopt useful workers instead of restarting.
 
-Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The interval
-remains **147/32 <= s_17 <= U**. H16-R3 forces the second unsigned tilt
+Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The internally accepted interval
+remains **147/32 <= s_17 <= U**. EXT461 separately records the stronger public
+bound **s_17>461300/99853**, pending our own complete audit. WP147 is not the
+strongest externally reported bound found in the source review. H16-R3 forces the second unsigned tilt
 above 5.79 degrees. The scoped C14 foundations and twelve orbit20 point
 certificates are accepted; the entire C14 continuum is not closed.
 
@@ -52,11 +55,18 @@ blocked once all common-point pieces are disjoint. Only full-square shared
 angles or interval-consistency cuts with demonstrable extra coverage warrant
 further rounds. Preserve the higher-priority C14 continuum work.
 
+New task A-20260924-010 independently audits the stronger external n17 bound:
+review the counting/geometry/coverage chain and pinned checker, then perform a
+fresh complete centre sweep. The master's containment/budget triage does not
+prove the universal charge premise. Preserve productive C14 work. MOM is Bessel's
+inequality; audit its specific certificate without claiming a new inequality.
+
 ## Mathematical mission
 
-Determine s_17 without assuming E1 optimal. No public research, connected
-mathematical sources, other projects or old conversations. Supplied repo
-artifacts and original reasoning/computation are permitted.
+Determine s_17 without assuming E1 optimal. Public primary mathematical research
+is authorized alongside original reasoning and supplied evidence. Cite and pin
+sources; verify transferred hypotheses. Unrelated private sources and previous
+conversations remain outside scope.
 
 At V=11689/2500 the accepted conditions include largest unsigned tilt >9
 degrees, second-largest >5.79 degrees, and third-largest >1/64 rad. C14

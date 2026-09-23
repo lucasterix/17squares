@@ -1,71 +1,79 @@
-# Master handoff — 24 September 2026, new research mechanisms
+# Master handoff — 24 September 2026, authorized literature research
 
-The master developed two additional families without launching a third team.
-Frozen package: **1184c11c29f81f3d4b6d0d6ca1845dc711fadf63**,
-`research/master/new-routes-20260924/REPORT.md`; full English research note in
-NEW_ROUTES.tex. No TeX engine was available; compilation is not claimed.
-Both candidates are `master-proof-audit-pending`. Two arithmetic formulations
-by the same author are not a non-author audit.
+The user explicitly lifted the source restriction. Public primary papers and
+public proof/code repositories are allowed; SOURCE_POLICY.md supersedes no-web
+text in older frozen instructions. No unrelated private project or prior-chat
+access is implied. Root continues as master; two existing teams own spawning.
 
-## Concrete results and limits
+## Frozen research and what was actually checked
 
-- ER6: for each of five stated six-obstacle frame/centre neighbourhoods with
-  componentwise radius 1/128, eleven other tilts <=1/64 are impossible at L<=V.
-  Guaranteed inner obstacles have side 15/16; guaranteed axis cores side 64/65.
-  Exact centre erosion and strip projection give capacity ten, while both
-  ordinary whole-container line capacities are >=eleven on the same geometry.
-  Alternative rational projection computations agree on all intervals,
-  including isolated boundary components. These domains do not cover all
-  six-obstacle placements, let alone all packings. No new scalar bound.
-- MOM: disjoint-piece polynomial moment inequality; a rational degree-eight
-  certificate and uniform 1/65536 perturbation exclusion. The example overlaps
-  S1's known exclusion. Core-only degree escalation is blocked once exact
-  common-point S1/TC/TT already imply disjoint pieces. Full-square common-angle
-  or interval-consistency cuts need an actual additional certificate.
-- A finite bipartite-flow bound coupling the two strip directions is proved.
-  Its computational gain has not yet been demonstrated. This is B's next
-  discriminating experiment, not a new claim of global closure.
-- B's revision-5 receipt misreads pair-rank as all three exceptional widths
-  large. The actual implication is at least two. A future three-large-width
-  H16W/M3 theorem can add C14 coverage too; do not discard that domain.
+New package: **ed0775df6199635d901321b25428612cf996c55c**,
+`research/master/literature-review-20260924/`. REPORT.md gives the German analysis,
+SOURCES.json records 21 sources and reading depth, METHODS.md derives the exact
+transfer statements, and separate Team A/B briefs give actionable next work.
 
-## Accepted baseline remains unchanged
+The strongest directly relevant external certificate found asserts
+**s_17>461300/99853 ≈4.619791092906573**. Kleddamag v1.0.0 is pinned at
+a499e2c739ce7853fa04c8bcdc85caf1c2b01b37; certificate SHA256
+0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec.
+A separate jlevy review reports complete replay. The master independently
+checked exact budgets, D4 symmetries, 7,853 angle intervals and 31,412 rational
+strict core-containment conditions. The source minimum charge across all centres
+was NOT reverified. No external source checker was run. The limited checker
+and report explicitly preserve this gap. EXT461 is external-proof-review-pending.
 
-**147/32 <= s_17 <= U**, no exact improvement below U. WP147, CM9, F15,
-RC1, H16-R3, C14-FOUND and C14-O20-POINT retain their accepted scopes.
-Previous master audit package: **f2ed548d2a55c6e740cf6020b94dac0d3ddf08bb**,
-`research/master/h16-c14-review-20260923/REPORT.md`. H16 forces second tilt
->5.79 degrees; C14 point certificates do not close the continuum. The old
-19/21 and 175/190 merged counts still need final coverage integration.
-E1 has seven large tilts and no global classification into its pattern exists.
+The internal accepted interval remains **147/32 <= s_17 <= U**. Do not call
+147/32 the strongest known external bound found in this review. The new external
+bound still does not match U. No improved construction or OPT/G resolution.
 
-## Durable next-wave dispatch: revision 6
+## Mathematical decisions
 
-A-20260924-009: bounded independent MOM analytic/arithmetic audit; further
-research only for a genuinely stronger full-square/interval continuation.
-Keep priority C14 rank-cut/diagonal-S1 continuum work, C13, admission release
-and the waiting WP-2 cross-audit.
+- Mixed k-out-of-m threshold charging is the most immediate new method. Each
+  feature capacity is floor(m/k); 2-out-of-5 costs two weights. Strict cores
+  remove boundary double-counting. Full charge coverage remains essential.
+  The public n11 certificate >31/8 demonstrates application to another n;
+  it has not been replayed here. Attribute Levy/Guzhou/Mira/Kleddamag lineage.
+- ER6's forbidden centre regions use established no-fit/Minkowski geometry.
+  Test robust cores plus coupled spatial capacities on concrete survivors.
+- A safe outer graph must cover every pose, prove each cell is internally
+  conflicting, and prove every asserted cross-cell conflict universally.
+  Sampled centre graphs cannot exclude continuum packings.
+- Compact topological packing-graph hierarchies apply globally in principle.
+  Their exactness does not promise a small SDP or polynomial degree.
+- MOM is Bessel's inequality. Its existing exact degree-eight example remains
+  a scoped audit candidate already overlapping S1; core-only degree escalation
+  remains blocked. New shared-angle/interval geometry is required for new gain.
+- Circle-packing interval papers may set one angle to zero by global rotation;
+  our square container cannot. Preserve D4-only justified symmetry reductions.
+- Keep free construction search active; the inflation/perturbation literature
+  gives a bounded comparator, never proof from failed search.
 
-B-20260924-006: independent ER6 audit, then strip/cell flow experiment against
-named survivors of finer RTI geometry. Preserve WP-2 repair, unrestricted
-construction and useful H16W/global work. B-20260922-001 revision 5 corrects
-the logical coverage comparison; no repeat accepted H16-R3 audit.
+## Durable next-wave dispatch: revision 7
 
-Revision-5 receipts are frozen from A 5d08e5871c235069b8105df7442c23d8e3dbabdf
-and B 0d124a8847d8056a6bd8d0b0d76253ec1a10158a. Both PR summaries have been
-updated by their owners. Receipt does not prove a process is currently running.
-Revision-6 receipt is unconfirmed until committed by each team. Fetch/read
-queues at every new planning wave, link existing workers, preserve receipts;
-no interruption, duplicate audits or fixed worker counts.
+**A-20260924-010**, priority 6: independent external n17 analytic/code admission
+and fresh complete exact centre sweep, pinned provenance and objection ledger.
+Preserve useful C14/C13 work, MOM audit, admission consolidation and WP-2 review.
 
-## Next master actions
+**B-20260924-007**, priority 6: threshold-feature pilot against point-only baseline;
+keep a distinct safe graph/flow experiment and unrestricted construction search.
+Preserve ER6 audit, H16W new-domain work and WP-2 repair. Do not invent fixed
+worker quotas or duplicate workers. Every new candidate has a non-author adversary.
 
-1. Assess non-author ER6/MOM objections and any genuinely new flow/full-square
-   certificates. Do not promote candidates merely because exact replays pass.
-2. Continue reviewing incoming C14 continuum/multiset closures and accessible
-   round-2 evidence; separately review H16W's actual new domain and rank-cut audit.
-3. Integrate consolidated admission and WP-2 repairs after bounded diff review.
-   Keep exact feasibility and algebraic L<U checks on every apparent improvement.
+Previous tasks retain their pinned inputs. New briefs override only the obsolete
+source restriction and add concrete priorities. Teams fetch/read at each new
+planning wave, preserve old receipts and link continued workers. Receipt of
+revision 7 is unconfirmed until committed; a push does not wake a process.
 
-OPT and G remain unresolved. The final objective still requires matching
-unrestricted bounds, exhaustive coverage, standalone English LaTeX and Lean.
+## Retained evidence and next master review
+
+Previous new-route package: 1184c11c29f81f3d4b6d0d6ca1845dc711fadf63.
+ER6 and MOM remain master-proof-audit-pending. Previous H16/C14 audit package:
+f2ed548d2a55c6e740cf6020b94dac0d3ddf08bb. Accepted WP147, CM9, F15, RC1,
+H16-R3, C14-FOUND and C14-O20-POINT keep their exact scopes. The merged C14
+coverage and remaining continuum still require integration/closure; E1's seven
+large tilts lie outside the small-exceptional-count results.
+
+Next master decisions concern EXT461 admission, non-author ER6/MOM objections,
+new threshold/graph coverage, and incoming C14/H16W results. Reconcile new team
+receipts before claiming uptake. The exact optimum still requires matching
+unrestricted bounds, full coverage, standalone English LaTeX and Lean.

@@ -1,15 +1,31 @@
-# Master status — 24 September 2026, new mechanisms and pending audits
+# Master status — 24 September 2026, public literature and pending audits
 
 This file and claims.json are canonical. Historical frozen files keep the status
 text they had when captured. OPT determines the exact s_17; G is the separate
 conjecture s_17=U. Equality with E1 is not assumed.
 
-## Accepted interval and new decisions
+## Internally accepted interval and new decisions
 
 **147/32 = 4.59375 <= s_17 <= U ≈ 4.67553009360455095.**
 WP147 improves the historical 73/16 lower bound by exactly 1/32. The remaining
 interval width is about 0.08178009360455. Its 27.65% reduction is not a measure
 of proof completion. E1 remains an inherited exact upper construction.
+
+**New external result, not yet internally admitted:** public Kleddamag release
+v1.0.0 asserts **s_17>461300/99853 ≈4.619791092906573**, with a separate public
+jlevy replay/review. Master has read the argument and independently checked
+weights, symmetry, the 7,853-angle cover and 31,412 strict containment conditions.
+The full universal centre-charge sweep and checker audit remain pending here.
+Claim EXT461 and A-20260924-010 record that exact distinction. WP147 is not the
+strongest externally reported bound found. No upper-bound change or OPT closure.
+
+The user authorized public research. See SOURCE_POLICY.md and the frozen
+literature review at ed0775df6199635d901321b25428612cf996c55c,
+research/master/literature-review-20260924/REPORT.md. Threshold charging is the
+highest new short-term method priority; MOM is Bessel's inequality, and ER6
+uses established no-fit geometry. These identifications qualify novelty, not
+the correctness of the existing scoped arithmetic. Every new theorem still
+needs its own audit and demonstrated coverage.
 
 - **WP147 accepted:** full master analytic/code review, released bytes pinned,
   two fresh complete replays (749512 and 738338 nodes), independent team audits.
@@ -28,7 +44,7 @@ of proof completion. E1 remains an inherited exact upper construction.
 - **Inherited foundations:** FC1, M1, TKPG, TA1, SC1 and FF1 retain their exact
   scopes in claims.json. Historical claims are not silently broadened.
 
-Latest new research: `research/master/new-routes-20260924/REPORT.md`
+Previous new research: `research/master/new-routes-20260924/REPORT.md`
 (frozen producer 1184c11c29f81f3d4b6d0d6ca1845dc711fadf63).
 Latest full H16/C14 evaluation and frozen provenance:
 `research/master/h16-c14-review-20260923/REPORT.md`.
@@ -91,7 +107,7 @@ apparent improvements and uncertain near-threshold cases for exact checking.
 Version and hash each runner; wall-clock prefix replay is not full reproducibility.
 
 Both revision-5 receipts are confirmed: A at 5d08e58 and B at 0d124a8;
-the exact receipts are frozen in the new-routes package. Revision 6 is now
+the exact receipts are frozen in the new-routes package. Revision 7 is now
 published; its receipt remains unconfirmed until each team commits an intake.
 Useful current workers continue through the next planning boundary.
 

@@ -6,7 +6,7 @@ from fractions import Fraction
 
 PACKAGES = ('wp-master-audit-20260923', 'fifteen-review-20260923',
             'state-review-20260923', 'h16-c14-review-20260923',
-            'new-routes-20260924')
+            'new-routes-20260924', 'literature-review-20260924')
 
 
 def verify_records(root):
@@ -106,4 +106,22 @@ def verify_records(root):
         assert Fraction(c['vertical_capacity']) >= 11
         assert Fraction(c['horizontal_capacity']) >= 11
         assert c['erosion_strip_capacity'] == 10
-    print('Master review: five package manifests, exact records and scoped claim consistency PASS.')
+    literature = 'research/master/literature-review-20260924/'
+    triage = read(literature + 'EXTERNAL_TRIAGE.json')
+    assert triage['status'] == 'LIMITED_PREMISE_TRIAGE_PASS_NOT_FULL_VERIFICATION'
+    assert triage['certificate_sha256'] == '0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec'
+    assert triage['point_sites'] == 8988 and triage['triple_instances'] == 2008
+    assert triage['angle_intervals'] == 7853
+    assert triage['signed_quadratic_containment_checks'] == 31412
+    assert triage['source_minimum_charge_reverified'] is False
+    assert triage['all_centre_coverage_replayed'] is False
+    assert triage['full_external_bound_accepted_in_this_repository'] is False
+    assert claims['EXT461']['status'] == 'external-proof-review-pending'
+    external = registry['external_lower_bound_candidate']
+    assert external['value'] == '461300/99853' and external['strict'] is True
+    assert external['internally_accepted'] is False
+    sources = read(literature + 'SOURCES.json')['sources']
+    assert len(sources) == 21 and all(s['reading_depth'] for s in sources)
+    assert all(s['url'].startswith('https://') for s in sources)
+    print('Master review: six package manifests, exact records and scoped claim consistency PASS.')
+    print('External-bound records: partial premise checks only; no full replay or promotion claimed.')

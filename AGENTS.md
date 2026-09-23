@@ -22,10 +22,15 @@ not a premise. The user's outcome-open direction requires a persistent,
 independent search for better actual packings alongside lower-bound proofs and
 exhaustive coverage. See `control/RESEARCH_PROGRAM.md`. A certified L<U refutes
 U-optimality but does not alone determine s_17. Never invent a proof or certify
-an unresolved claim. Use original reasoning, computation and the
-supplied project artifacts. Do not search the public web, connected mathematical
-sources, other projects or previous conversations. Access to this GitHub repo
-is authorized for collaboration, not external mathematical research.
+an unresolved claim. On 24 September 2026 the user explicitly lifted the
+source restriction and requested extensive public research. Public primary
+papers, author pages and public mathematical proof/code repositories are now
+authorized. This supersedes no-web wording in older prompts and frozen briefs.
+Use original reasoning alongside these sources, cite authors and exact theorem
+scope, and pin source/data revisions for reproduction. Public availability,
+author-reported verification, our partial checks and master acceptance are
+separate evidence levels. No access to unrelated private projects or previous
+conversations is implied. See `control/SOURCE_POLICY.md`.
 
 ## Ownership
 
@@ -60,7 +65,10 @@ load-bearing objection requires a proof, explicit repair or certified
 counterexample; otherwise the dependent claim remains pending. Votes may guide
 triage but cannot dispose of a mathematical objection.
 
-The accepted unrestricted lower bound is 147/32 = 4.59375 (WP147). Restricted-angle theorems,
+The internally accepted unrestricted lower bound is 147/32 = 4.59375 (WP147).
+A stronger external certificate, s_17>461300/99853, is separately recorded as
+EXT461 pending our complete review; do not call WP147 the literature frontier.
+Restricted-angle theorems,
 fixed-parameter searches and candidate-local certificates do not close OPT.
 G is the separate, falsifiable conjecture that the E1 upper bound is optimal.
 

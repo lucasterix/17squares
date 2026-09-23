@@ -21,17 +21,20 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — new mechanisms, 24 September 2026
+## Current priorities — literature-guided research, 24 September 2026
 
-Read queue revision 6 or later and the new immutable Team B brief:
-`research/master/new-routes-20260924/TEAM_B_NEXT.md`, input commit
-`1184c11c29f81f3d4b6d0d6ca1845dc711fadf63`. REPORT.md and NEW_ROUTES.tex give the exact scope.
-Both teams confirmed revision 5; new/changed tasks require a fresh receipt.
-Preserve the previous H16/C14 brief and its useful running assignments;
-unchanged tasks keep their own pinned inputs. Adopt work instead of restarting.
+Read queue revision 7 or later and the immutable Team B literature brief:
+`research/master/literature-review-20260924/TEAM_B_NEXT.md`, input commit
+`ed0775df6199635d901321b25428612cf996c55c`. Read REPORT.md, METHODS.md and SOURCES.json.
+Public primary research is now authorized; see `control/SOURCE_POLICY.md`.
+The old no-web paragraphs in frozen briefs are superseded. New tasks require a
+fresh receipt. Keep the previous ER6/MOM and H16/C14 assignments; unchanged
+tasks retain their own pinned inputs. Adopt useful workers instead of restarting.
 
-Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The interval
-remains **147/32 <= s_17 <= U**. H16-R3 forces the second unsigned tilt
+Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The internally accepted interval
+remains **147/32 <= s_17 <= U**. EXT461 separately records the stronger public
+bound **s_17>461300/99853**, pending our own complete audit. WP147 is not the
+strongest externally reported bound found in the source review. H16-R3 forces the second unsigned tilt
 above 5.79 degrees. The scoped C14 foundations and twelve orbit20 point
 certificates are accepted; the entire C14 continuum is not closed.
 
@@ -54,6 +57,12 @@ condition forces at least TWO exceptional widths large, not all three. A new
 three-large-width M3 theorem may add C14 coverage too. Supply a separate proved
 stronger implication if you intended one; do not discard that domain by logic
 alone. No new claim is accepted before non-author audit and master review.
+
+New task B-20260924-007 adds threshold charging (k-out-of-m point features) and a
+bounded safe conflict-graph pilot. Compare against existing methods on identical
+continuous domains. ER6 uses established no-fit/Minkowski geometry; seek additional
+coverage from robust cores and coupling. Keep construction search active, with a
+reproducible inflation/perturbation comparator. A owns external-bound admission.
 
 ## Persistent outcome-open construction
 
@@ -108,8 +117,9 @@ includes E1's seven large tilts near 37-40 degrees and remains essential.
 
 ## Audit discipline and delivery
 
-No public/connected mathematical research, other projects or old conversations.
-Use original reasoning and supplied repo evidence. Every candidate has a
+Public primary mathematical research is authorized. Pin versions and distinguish
+source claims from independently accepted proofs. Unrelated private projects
+and old conversations remain outside scope. Every candidate has a
 non-author adversary. Independently derive geometric necessity, complete
 separating disjunctions, closed angle coverage and enclosure directions.
 Sampling, floating zero objectives and hashes of success summaries are not
