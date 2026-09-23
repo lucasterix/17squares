@@ -20,7 +20,7 @@ from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from adv_kernel import (Sq, W, V, K, family_check, contained, proj_disjoint, boxes_disjoint,
+from adv_kernel import (load_witness, Sq, W, V, K, family_check, contained, proj_disjoint, boxes_disjoint,
                         max_disjoint, sat_overlap, sat_depth, overlap_point, four_probe_mass,
                         cm9_probes, phi, ffmt)
 
@@ -31,7 +31,7 @@ REQ = {'R4D': ['V', 'H', 'D+', 'D-'], 'R4': ['V', 'H'], 'R3diag': ['V', 'H']}
 
 
 def check(name, sgn):
-    d = json.load(open(os.path.join(WDIR, 'witness_' + name + '.json'), encoding='utf-8'))
+    d = load_witness(name)
     L = F(d['L'])
     sqs = [Sq(s['tau'], s['cx'], s['cy'], sgn, i) for i, s in enumerate(d['squares'])]
     rel = d['relaxation']

@@ -40,7 +40,20 @@ linear extrapolation from the interior points a+(b-a)/3 and a+2(b-a)/3 (the
 midpoint is used as an affinity sanity check).  Values AT breakpoints are also
 evaluated directly.  The infimum over all s is the minimum of all these numbers.
 """
+import json
+import subprocess
 from fractions import Fraction as F
+
+PRODUCER_COMMIT = '49883be'
+WPATH = 'teams/team-b/runs/20260923-01/cm9-evade/witness_{}.json'
+
+
+def load_witness(name):
+    """Witness JSON exactly as committed by the producer (git show, local repository only)."""
+    raw = subprocess.run(['git', 'show', PRODUCER_COMMIT + ':' + WPATH.format(name)],
+                         capture_output=True, check=True).stdout
+    return json.loads(raw.decode('utf-8'))
+
 
 HALF = F(1, 2)
 W = F(2289, 2000)

@@ -62,8 +62,10 @@ handed to Team A at `65d74da` for the WP-1 check; master review pending.
 
 - TEAM-B-R02-TRANSINT (candidate): transversal integrality for same-orientation
   families; excludes nothing of positive measure. On E1V the bound is tight up to
-  the V-inflation (slack 0.000386 after an exact flex), so the void route near E1
-  becomes a first-order capacity question under motions of the seven tilted
-  squares with L < U (open). The 'certified fraction of E1V's void' is not a
+  the V-inflation (slack 0.000386 after an exact flex), so a natural next step (conjectural,
+  not proved — internal adversary) is to study how TI capacities vary under
+  motions of the seven tilted squares with L < U; at L = U the fault-line capacity
+  is flat along the two-parameter flex of squares 13 and 4, so first-order
+  variation alone does not settle a neighbourhood. The 'certified fraction of E1V's void' is not a
   robustness measure (pure measurement already gives 99.35%).
 

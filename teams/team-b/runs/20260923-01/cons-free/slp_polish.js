@@ -65,12 +65,19 @@ function simplex(A, b, c, maxPiv) {
   const T = []; for (let r = 0; r < m; r++) { const row = new Float64Array(W); for (let j = 0; j < n; j++) row[j] = A[r][j]; row[n + r] = 1; row[W - 1] = Math.max(0, b[r]); T.push(row); }
   const obj = new Float64Array(W); for (let j = 0; j < n; j++) obj[j] = c[j];
   const basis = []; for (let r = 0; r < m; r++) basis.push(n + r);
-  const EPS = 1e-12; let piv = 0;
+  // Dantzig entering rule with a pivot-size tolerance and largest-pivot tie-breaking (stable);
+  // after 60 consecutive degenerate pivots switch permanently to Bland's rule (anti-cycling).
+  const EPS = 1e-10, PTOL = 1e-9; let piv = 0, degen = 0, bland = false;
   while (piv < maxPiv) {
-    let e = -1; for (let j = 0; j < W - 1; j++) if (obj[j] < -EPS) { e = j; break; } // Bland: first improving
+    let e = -1;
+    if (bland) { for (let j = 0; j < W - 1; j++) if (obj[j] < -EPS) { e = j; break; } }
+    else { let mn = -EPS; for (let j = 0; j < W - 1; j++) if (obj[j] < mn) { mn = obj[j]; e = j; } }
     if (e < 0) break;
     let lr = -1, best = Infinity;
-    for (let r = 0; r < m; r++) { const a = T[r][e]; if (a > EPS) { const q = T[r][W - 1] / a; if (q < best - 1e-15 || (Math.abs(q - best) <= 1e-15 && basis[r] < basis[lr])) { best = q; lr = r; } } }
+    for (let r = 0; r < m; r++) { const a = T[r][e]; if (a > PTOL) { const q = T[r][W - 1] / a;
+      if (q < best - 1e-13) { best = q; lr = r; }
+      else if (Math.abs(q - best) <= 1e-13) { if (bland ? basis[r] < basis[lr] : a > T[lr][e]) { best = q; lr = r; } } } }
+    if (best <= 1e-13) { if (++degen > 60) bland = true; } else degen = 0;
     if (lr < 0) return null; // unbounded (cannot happen with trust region)
     const pr = T[lr], pv = pr[e]; for (let j = 0; j < W; j++) pr[j] /= pv;
     for (let r = 0; r < m; r++) if (r !== lr) { const f = T[r][e]; if (f !== 0) { const row = T[r]; for (let j = 0; j < W; j++) row[j] -= f * pr[j]; } }
@@ -118,17 +125,23 @@ function slpStep(z, L, rho, cut) {
       }
     }
   }
-  // split delta = p - q, p,q in [0, rho]; objective min dL = p_L - q_L
-  const A = [], b = [];
-  for (let r = 0; r < rows.length; r++) { const row = new Float64Array(2 * NVAR); for (let k = 0; k < NVAR; k++) { row[k] = rows[r][k]; row[NVAR + k] = -rows[r][k]; } A.push(row); b.push(rhs[r]); }
-  for (let k = 0; k < 2 * NVAR; k++) { const row = new Float64Array(2 * NVAR); row[k] = 1; A.push(row); b.push(rho); }
+  // scaled split delta = rho*(u - v), u,v in [0,1]; objective min dL/rho = u_L - v_L.
+  // Rows that cannot bind inside the box (rhs >= rho*sum|a|) are dropped; the rest are divided by rho.
+  const A = [], b = [], kept = [];
+  for (let r = 0; r < rows.length; r++) {
+    let s1 = 0; for (let k = 0; k < NVAR; k++) s1 += Math.abs(rows[r][k]);
+    if (rhs[r] >= rho * s1) continue;
+    const row = new Float64Array(2 * NVAR); for (let k = 0; k < NVAR; k++) { row[k] = rows[r][k]; row[NVAR + k] = -rows[r][k]; }
+    A.push(row); b.push(rhs[r] / rho); kept.push(r);
+  }
+  for (let k = 0; k < 2 * NVAR; k++) { const row = new Float64Array(2 * NVAR); row[k] = 1; A.push(row); b.push(1); }
   const cvec = new Float64Array(2 * NVAR); cvec[3 * N] = 1; cvec[NVAR + 3 * N] = -1;
   const sol = simplex(A, b, cvec, 20000); if (!sol) return null;
-  const d = new Float64Array(NVAR); for (let k = 0; k < NVAR; k++) d[k] = sol.x[k] - sol.x[NVAR + k];
+  const d = new Float64Array(NVAR); for (let k = 0; k < NVAR; k++) d[k] = rho * (sol.x[k] - sol.x[NVAR + k]);
   // sanity check of the LP solution (guards against numerical breakdown of the dense tableau)
-  for (let k = 0; k < NVAR; k++) if (!(Math.abs(d[k]) <= rho * (1 + 1e-9) + 1e-15)) return null;
-  for (let r = 0; r < rows.length; r++) { let s = 0; for (let k = 0; k < NVAR; k++) s += rows[r][k] * d[k]; if (!(s <= rhs[r] + 1e-9)) return null; }
-  return { d, nrows: rows.length, piv: sol.piv };
+  for (let k = 0; k < NVAR; k++) if (!(Math.abs(d[k]) <= rho * (1 + 1e-9))) return null;
+  for (let r = 0; r < rows.length; r++) { let s = 0; for (let k = 0; k < NVAR; k++) s += rows[r][k] * d[k]; if (!(s <= rhs[r] + 1e-9 * rho)) return null; }
+  return { d, nrows: kept.length, piv: sol.piv };
 }
 
 function polishSLP(z0, L0, opts) {

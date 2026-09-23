@@ -228,6 +228,18 @@ ok(cos_up + sin_up < wl, f'cos14+sin14 < {ffmt(cos_up + sin_up, 6)} < w_A')
 # f(w) = (1-sigma)(w^2-1)/2 - w + q increasing on [w_A, sqrt2]: derivative (1-sigma) w - 1 > 0
 ok((1 - sigma) * wl - 1 > 0, "f'(w) > 0 on [w_A, sqrt2]")
 
+# ---- sanity test of the CM9 pinned-profile lemma (dependency; not an audit of CM9) ----
+npp = badpp = 0
+for _ in range(2000):
+    tau = rand_frac(F(400, 10000), F(790, 10000))
+    zz = Sq(tau, 2, 2)
+    if not (w0 <= zz.w <= W):
+        continue
+    d = rand_frac(b / 2, D)
+    npp += 1
+    badpp += not (chord_axis(zz, 0, 2 + d) >= (W - 2 * d) / T)
+ok(badpp == 0 and npp > 500, f'CM9 pinned profile chord >= (W-2d)/T at {npp} random (w in [w0,W], d in [b/2,D])')
+
 # ---- Lemma AX sharpness: cross packing ----
 L = 4 + F(985, 1393)
 for sgn in (1, -1):

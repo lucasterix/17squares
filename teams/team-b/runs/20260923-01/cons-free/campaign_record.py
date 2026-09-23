@@ -33,7 +33,8 @@ def main():
             nmin += r['stats']['minimizations']
             if r.get('ok'):
                 nok += 1
-                if best is None or r['L_repaired'] < best[0]['L_repaired']:
+                key = r.get('L_slp', r['L_repaired'])
+                if best is None or key < best[0].get('L_slp', best[0]['L_repaired']):
                     best = (r, sub)
             elif r.get('near'):
                 if near_best is None or r['near']['L_after_dilation_repair'] < near_best[0]['near']['L_after_dilation_repair']:
@@ -63,9 +64,11 @@ def main():
            'lower_bound_implication': 'none', 'outcome': spec.get('outcome'), 'next_experiment': spec['next_experiment']}
     if best:
         r, sub = best
-        L, sq = cfg_arrays(r['config'])
+        cfgb = r.get('config_slp') or r['config']
+        L, sq = cfg_arrays(cfgb)
         w, p, worst = float_residuals(L, sq)
-        rec['best_numerical_side'] = r['config']['L']
+        rec['best_numerical_side'] = cfgb['L']
+        rec['best_numerical_side_source'] = 'in-line SLP polished configuration (config_slp)' if r.get('config_slp') else 'runner dilation-repaired configuration (config)'
         rec['best_record'] = {'sub_run': sub, 'start': r['start'], 'seed': r['seed'], 'replay': 'node cons_free_search.js --seed %d --family %s --first %d --starts 1 %s' % (r['seed'], r['family'], r['start'], spec.get('replay_flags', ''))}
         rec['minimum_wall_residual'] = w
         rec['minimum_pair_residual'] = p

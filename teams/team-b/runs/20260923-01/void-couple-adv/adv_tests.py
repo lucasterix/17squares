@@ -235,7 +235,23 @@ def negative_controls():
     ok(not good, 'N3: chord crossing an obstacle detected')
 
 
+def prop6_wording():
+    """T7: Prop. 6 read literally ('keeps their common orientation') vs. a common rotation of F.
+    F = P = {X}, L = 2.  X axis-parallel at the corner, d = (1,0): certificate 0.  X rotated to (4/5,3/5)
+    about (1,1) (still admissible, F still has 'a common orientation'), d = (4/5,3/5): certificate > 0."""
+    print('T7 Prop. 6 wording: a common rotation of F changes d and the certificate')
+    L = Fr(2)
+    X0 = [sq(Fr(1, 2), Fr(1, 2))]
+    X1 = [sq(1, 1, Fr(4, 5), Fr(3, 5))]
+    ok(admissible(X0, L) and admissible(X1, L), 'T7 both admissible')
+    c0 = ti(X0, L, [0], (Fr(1), Fr(0)))['cert']
+    c1 = ti(X1, L, [0], (Fr(4, 5), Fr(3, 5)))['cert']
+    print(f'    certificate before {c0}, after common rotation {float(c1):.6f} (exact {c1})')
+    ok(c0 == 0 and c1 > 0, 'T7 certificate changes under a common rotation (Prop. 6 needs fixed orientation)')
+
+
 def main():
+    prop6_wording()
     hand_built()
     randomized()
     negative_controls()

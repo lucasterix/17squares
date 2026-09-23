@@ -247,6 +247,14 @@ function startGrid(rng, L) {
   }
   return { z, dims: [r, c] };
 }
+function startTilted(rng, L) { // runner v4: uniform centres; k in 4..12 squares get |angle| in [20,45] deg with random sign, the rest angle 0
+  const z = new Float64Array(NV); const k = 4 + rng.int(9); const idx = [];
+  for (let i = 0; i < N; i++) idx.push(i);
+  for (let a = N - 1; a > 0; a--) { const m = rng.int(a + 1); const t = idx[a]; idx[a] = idx[m]; idx[m] = t; }
+  for (let i = 0; i < N; i++) { z[3 * i] = rng.range(0.5, L - 0.5); z[3 * i + 1] = rng.range(0.5, L - 0.5); z[3 * i + 2] = 0; }
+  for (let a = 0; a < k; a++) { const i = idx[a]; z[3 * i + 2] = (rng.u() < 0.5 ? -1 : 1) * rng.range(20, 45) * Math.PI / 180; }
+  return { z, k };
+}
 function sqDist(px, py, z, i) { // signed distance from point to square i
   const c = Math.cos(z[3 * i + 2]), s = Math.sin(z[3 * i + 2]);
   const dx = px - z[3 * i], dy = py - z[3 * i + 1];
@@ -467,6 +475,7 @@ function main() {
     if (family === 'uniform') z = startUniform(rng, L0);
     else if (family === 'grid') { const g = startGrid(rng, L0); z = g.z; meta.dims = g.dims; }
     else if (family === 'insert') z = startInsert(rng, L0);
+    else if (family === 'tilted') { const t = startTilted(rng, L0); z = t.z; meta.n_tilted_start = t.k; }
     else throw new Error('unknown family');
     const ts = Date.now(); EVALS = 0;
     const res = solveStart(z, L0, rng, P);
