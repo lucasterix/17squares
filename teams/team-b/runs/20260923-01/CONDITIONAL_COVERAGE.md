@@ -51,3 +51,13 @@ Obstructions (they exclude nothing): LPSUPPORT, DTL no-go (<= 4.0822), DTLC
 46731/10000), DTLWALL (container-aware rules defeat every R_off witness; R_wall
 below U OPEN), M5's exact m = 10 positional obstruction. WP147 (s_17 >= 147/32)
 would change the UNRESTRICTED bound, not this ledger; it is under repair/audit.
+
+## 5. Observations added during the run
+
+- TEAM-B-R02-TRANSINT (candidate): transversal integrality for same-orientation
+  families; excludes nothing of positive measure. On E1V the bound is tight up to
+  the V-inflation (slack 0.000386 after an exact flex), so the void route near E1
+  becomes a first-order capacity question under motions of the seven tilted
+  squares with L < U (open). The 'certified fraction of E1V's void' is not a
+  robustness measure (pure measurement already gives 99.35%).
+
