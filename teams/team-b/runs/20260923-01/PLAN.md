@@ -113,4 +113,7 @@ Relaunched as ONE resumable workflow (pipeline, no barrier):
   diff check and Team A notice.
 If the limit stops the workflow again, resume it with `resumeFromRunId`
 (completed agents are cached) or relaunch the agents from the prompt files.
+Workflow run `wf_b1f97159-14f` (script saved by the harness under the session's
+`workflows/scripts/team-b-resume-wave-3-*.js`). Watcher for `origin/main` and
+Team A's HANDOFF restarted (5-minute polling).
 
