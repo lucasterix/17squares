@@ -9,8 +9,11 @@ compiles).
   crossing at the point — and concurrent) plus three-line rules. Worker
   `dtl-offset` (launched mid-run, interrupted by the usage limit, resumed from
   `checkpoint.json`). Inputs at commit 3979743, unchanged at 1bd5e87.
-- Status: candidate. Producer replayed everything exactly; no independent audit
-  yet. Removes no configurations; changes no bound.
+- Status: candidate. Internal adversary `dtl-offset-adv`: witnesses and theorems
+  SOUND; scope OVERSTATED — the blocking holds only for container-FREE rules;
+  container-aware two-line rules defeat all four witnesses (exact counterexample
+  `../dtl-offset-adv/adv_wall_rule.py`). Corrected scope in `claim.json`
+  (`scope_as_repaired`). Removes no configurations; changes no bound.
 - Conventions: interior chords (vanish on supporting lines, STATUS correction
   9); hypotheses of the form chord >= h; certified points are interior points;
   boundary contact allowed.

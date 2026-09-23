@@ -66,6 +66,13 @@ RESUME NOTE. Workers were asked to keep `checkpoint.json` in their directory
   `../../HANDOFF.md` (audits Team B owes) and in a Team B PROPOSED edit for
   master; do not edit Team A files.
 
+- 2026-09-23 (later): delivered and audited since resumption: struct-void2 (VOID2,
+  SOUND-WITH-REPAIR), dtl-offset (DTLOFF, witnesses/theorems SOUND, scope limited
+  to container-free rules), cross-audits xaudit-a-struct and xaudit-a-rp4o1.
+  New worker `dtl-wall` (`prompts/dtl-wall.md`): container-aware two-line rules.
+  Still running: `m5-flow`, `wpoint`, `dtl-wall`. All adversary prompts of this
+  phase are saved in `prompts/*-adv.md`.
+
 ## 3. Adversary prompt pattern (used for every candidate this round)
 
 "You are Team B adversarial worker `<worker>-adv` ... Your ONLY writable

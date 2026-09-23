@@ -45,6 +45,17 @@ sign-aware two-line cell rules, >= 3 concurrent sign-aware directions, actual
 chord positions, pairwise SAT, or void/weight arguments. Proposed APPROACHES
 note for the "Actual chord windows" and "Adjacent chord sums" rows.
 
+Caveat added 2026-09-23 (from the TEAM-B-R01-DTLOFF adversary): point-uniqueness
+statements in these obstructions are proved for certification rules valid for
+every centre in R^2 (container-free). Container-aware rules, whose validity uses
+containment in [0,L]^2 (as wall-limited chords do), are outside that scope: an
+exact container-aware two-line rule defeats every current R_off witness. Whether
+the P4 conclusion survives for methods that use container-aware certification
+is open (worker `dtl-wall`). The DTLC adversary's verification that the
+RP3/RP4/MP6/MP7 inference steps hold for all R_perp configurations is unaffected
+for per-line capacity steps; any container-aware point-certification step would
+need re-checking.
+
 ## P5 — Team B cross-audits of Team A claims (for master's claim registry)
 
 - TEAM-A-R01-STRUCT (producer `70ac1e45`): Team B cross-audit SOUND except
