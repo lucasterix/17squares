@@ -84,6 +84,11 @@ RESUME NOTE. Workers were asked to keep `checkpoint.json` in their directory
   worker from its prompt file plus the RESUME NOTE; planning-wave records are in
   `../20260923-01/PLAN.md` and `../20260923-intake-v3/INTAKE.json`.
 
+- 2026-09-23T14:13:36Z: third usage-limit stop; `h16`, `cons-assembly`, `cons-sym` relaunched in
+  one resumable workflow together with `h16-adv`, the construction replay checks
+  and the WP147 v2 cosmetic fix (details and prompts: `../20260923-01/PLAN.md`,
+  section "Resumption after the third usage-limit stop").
+
 ## 3. Adversary prompt pattern (used for every candidate this round)
 
 "You are Team B adversarial worker `<worker>-adv` ... Your ONLY writable

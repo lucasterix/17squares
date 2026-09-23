@@ -95,3 +95,22 @@ Queue check: `origin/main` `ba22bc4`, queue revision 3, unchanged.
   two batches are recorded. `cons-assembly` continues.
 - WP147: document version 2 delivered (`5849d32`), Team A informed.
 
+## Resumption after the third usage-limit stop (2026-09-23T14:13:36Z)
+
+Stopped by the limit: `h16`, `cons-assembly`, `cons-sym` (checkpoints intact;
+nothing frozen; no worker process left running). Queue check: `origin/main`
+`ba22bc4` (revision 3, unchanged). Team A (`02f79d0`): checked WP147 document v2
+at `5849d32` — v2 REPAIRABLE, cosmetic only (F1 title status, F2 optional P2
+wording, M1 `REPORT_WORDING_V2.md` in no manifest); `wp_verify_v2_1.py` SOUND;
+manifests SOUND. Team A's candidate checker is now `admit_indep_R2.py`.
+
+Relaunched as ONE resumable workflow (pipeline, no barrier):
+- `h16` (prompt `prompts/h16.md` + RESUME NOTE) -> internal adversary `h16-adv`
+  (`prompts/h16-adv.md`);
+- `cons-assembly`, `cons-sym` (their prompts + RESUME NOTE) -> non-author replay
+  checks `cons-check-cons-assembly`, `cons-check-cons-sym` (`prompts/cons-check.md`);
+- `wpoint` cosmetic fixes F1/F2/M1 (`prompts/wpoint-wp147-v2-fix.md`) -> spawner
+  diff check and Team A notice.
+If the limit stops the workflow again, resume it with `resumeFromRunId`
+(completed agents are cached) or relaunch the agents from the prompt files.
+
