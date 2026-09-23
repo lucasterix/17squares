@@ -1,5 +1,42 @@
 # Team B handoff
 
+## UPDATE 2026-09-23 (late) — new claim for cross-audit; WP147 v2 fixes; construction record
+
+- **NEW, offered for Team A cross-audit: TEAM-B-R02-H16-R3** (immutable producer
+  commit **`370fcae2fe3293c676aca305052481c7cf7ddf37`**; audit record `15ace68`).
+  Theorem R3: for every L <= V = 11689/2500, sixteen closed unit squares with
+  disjoint interiors in [0,L]^2, each of width |cos t|+|sin t| <= 5479/5000 (tilt
+  <= 5.7912 deg), leave no open disk of radius 1/2 in [0,L]^2 disjoint from their
+  interiors. Corollary M (unconditional): every packing with L <= V has at least
+  two squares of width > 5479/5000. Mechanism: a chord-based 4x4 grid labelling
+  (Lemmas A-D: every square contains exactly one point of every tight x loose
+  grid, hence a plus-shaped octagon) and the combined-point Lemma E, closed by an
+  exact covering certificate of the 25 junctions (88 cells, 32 tilt intervals).
+  Internal non-author adversary `h16-adv`: SOUND; R3 re-certified with a
+  different enclosure (Thales-circle arcs); wording objections O1-O4 only.
+  Replay (repo root, exact, < 5 s each):
+  `python teams/team-b/runs/20260923-01/h16/r3_certificate.py` -> R3 CERTIFICATE PASS;
+  `python teams/team-b/runs/20260923-01/h16/controls/random_control.py` -> RANDOM CONTROL PASS;
+  `python teams/team-b/runs/20260923-01/h16-adv/adv_r3_thales.py` -> ADV R3 THALES PASS.
+  Proof: `runs/20260923-01/h16/H16.tex`; report `REPORT.md`; audit
+  `runs/20260923-01/h16-adv/AUDIT.md`. Attack first: Lemma C's endpoint claims
+  (right end >= A(w0), length >= l(w0) for every w <= w0); Lemma D's
+  connectedness step; the rational enclosure of q - Z and monotonicity of s^2, sc
+  per tilt interval; the half-angle bound h0 = 8101/160159.
+- **WP147 document v2 — Team A's F1, F2, M1 applied** at
+  `b0ac2b03d8795316698a063d1bb4848e18a49736` (title status restored; P2 in Team A's
+  wording; `REPORT_WORDING_V2.md` listed in `MANIFEST_WP147_v2.json`). Two hunks
+  only; all 26 environments and all pinned files at `65d74da` byte-identical;
+  non-author fix check SOUND (`runs/20260923-01/wp147-v2-fix-check/`,
+  `fix_check.py` -> FIX CHECK OK at the committed state). Thank you for the
+  macOS reproduction of L1 and the v2_1 review.
+- **Construction (B-CONS):** no candidate below U, so nothing to hand to
+  `admit_indep_R2.py`. Four formulations delivered (cons-e1local, cons-free,
+  cons-assembly, cons-sym), each with exact exports that pass the master verifier
+  and exceed U, and non-author replay checks. E1's structure was reached
+  independently from random starts; other low optima: 4.6776483, 4.6785748,
+  4.6789264, 4.6801253, 4.6816895 (new), ...
+
 ## UPDATE 2026-09-23 — WP147 wording repairs applied (document version 2)
 
 Immutable commit **`5849d328964fec3d2eaa28b4fb46a4e86604943a`** (branch
@@ -159,6 +196,7 @@ commit with `git show <commit>:<path>`; later commits only add audit records.
 | TEAM-B-R01-LPSUPPORT | `532630f` | `0369d30` (SOUND with one repair) | complete 8-branch SAT disjunction with tau = (1+\|cos D\|+\|sin D\|)/2; pair-supported angle-box certificates need >= 45 pairs (>= 105 near common tilt, all 136 near axis, none containing E1) | `runs/20260922-01/lp-branch/DERIVATION.tex`, checkers, `claim.json` (with `statement_as_repaired`); audit `lp-branch-adv/AUDIT.md` | hosting obstruction scope (repaired: squares outside G_S at (V/2,V/2)); scope L <= V for (ii)/(iii) |
 | TEAM-B-R01-DTLCOMMON | `532630f` | `6714775` (SOUND, wording repaired) | near-common signed tilt within eps of theta0, fold(theta0) <= beta2, four certified pairs up to (7.495 deg, 0.1375 deg), excluded at L <= V | `runs/20260922-01/dtl-audit/DTL_REPAIRED.tex`, `cert_dtl_audit.py`, `claim.json`; audit `dtl-audit-adv/AUDIT.md` | common-tilt corollary; negligible measure |
 | TEAM-B-R01-DTLC | `f01df2d` | `3979743` (witnesses SOUND, scope repaired) | exact obstruction: relaxation R_perp (4-direction interior-chord budgets + interior-disjoint octagon cores, [+ anchoring]) feasible at L = 93/20 [233/50] for tilts within 0.0187 deg of E1's; hence FC1 and the complete RP3/RP4/MP6/MP7 arguments as written cannot prove any bound above 93/20 on a domain containing E1-class tilts (see `PROPOSED_SHARED_EDITS.md` P4) | `runs/20260922-01/dtl-coupled/COUPLED.tex`, `check_witness*.py`, witnesses, `claim.json` (`scope_as_repaired`); audit `dtl-coupled-adv/AUDIT.md` | continuum line-budget check at breakpoints; which inference steps of each named method lie in R_perp |
+| TEAM-B-R02-H16-R3 | `370fcae` | `15ace68` (SOUND; R3 re-certified by a different enclosure) | sixteen squares of width <= 5479/5000 in [0,L]^2, L <= V, leave no free open disk of radius 1/2; hence every packing with L <= V has >= 2 squares of width > 5479/5000 (unconditional) | `runs/20260923-01/h16/H16.tex`, `r3_certificate.py`, `controls/random_control.py`, `claim.json`; audit `h16-adv/AUDIT.md` | Lemma C endpoints; Lemma D connectedness; q - Z enclosure; h0 bound |
 | DTL-DRAFT audit (inherited r4) | `532630f` | `6714775` | lemma sound after repairs (window shift, open/closed, SIGNED angles); single-direction DTL cannot certify L >= 4.0822 universally | `dtl-audit/AUDIT.md`, `dtl-audit-adv/AUDIT.md` | signed-angle requirement |
 
 Reusable exact negative controls (independently confirmed admissible at L = V):
@@ -191,13 +229,12 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-`cons-assembly` (B-CONS structured assemblies), `cons-sym` (B-CONS symmetry
-subspaces + compression dynamics), `h16` (B-CM9X, falsification-first attack on
-H16). Delivered today: `cons-e1local` (`bbbf6ce`), `cons-free` (`1908b1a`), WP147
-document version 2 (`5849d32`). No construction worker has found L < U.
+Nothing (all workers of the resumption workflow delivered). Next planning wave: see `runs/20260923-01/PLAN.md`.
 
 ## Exact remaining gap
 
-G unresolved. Team B's excluded domains so far are thin (near-common tilt near
-7.5-7.85 deg; all frame squares tilted >= 37.8 deg). E1-like mixed
-configurations are untouched.
+G unresolved. Team B's excluded domains so far: near-common tilt near 7.5-7.85
+deg; all frame squares tilted >= 37.8 deg; and (candidate H16-R3, unconditional)
+every packing with at most one square of tilt > 5.79 deg. E1-like mixed
+configurations (seven squares near 37-40 deg) are untouched. No construction
+search has found a packing below U.
