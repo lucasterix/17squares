@@ -1,8 +1,8 @@
 {
   "worker": "wpoint",
   "family": "B-WP weighted unavoidable points",
-  "status": "delivered (B-20260923-003 repair assignment complete; WP147 candidate, audits pending)",
-  "updated": "2026-09-23 (checkpoint 11: final)",
+  "status": "delivered (WP147 wording assignment complete: WP147_PROOF_v2.tex, optional L1 fix wp_verify_v2_1.py, MANIFEST_WP147_v2.json); pinned files untouched",
+  "updated": "2026-09-23 (checkpoint 14: final for prompts/wpoint-wp147-wording.md)",
   "done": [
     {
       "result": "Independent exact-integer replay of L1 (s_17 >= 74752/2^14 = 4.5625): the archived 436-point certificate passes wp_verify.py (all tests exact integer comparisons; 78,924 nodes, 0 failures, ~3 s on 10 processes).",
@@ -113,12 +113,42 @@
     {
       "result": "Standalone proof WP147_PROOF.tex (no \\input), compiles cleanly with pdflatex in %TEMP%/tb_tex_wp147 (8 pages). claim.json rewritten for WP147 (old record kept as claim_previous_TEAM-B-R01-WP.json). make_manifest_wp147.py -> MANIFEST_WP147.json.",
       "status": "done"
+    },
+    {
+      "result": "WP147 wording repair: WP147_PROOF_v2.tex = pinned WP147_PROOF.tex (65d74da, 6dec42b0...31aa1, unchanged) with Team A RW-1..RW-5 (origin/codex/team-a 8970130, resolve/wp1-repaired-check-f0/wording_repair.tex) plus two producer precisions (--minw is a positive rational, e.g. 1/3 accepted; uncaught exception prints no verdict only if raised before the verdict line) and one clarification (abstract: Version 2 of the verifier). Version note at the top: wording only; theorem, lemmas, proofs and pinned premise unchanged. pdflatex (MiKTeX) in %TEMP%/tb_tex_wp147v2: 9 pages, no warnings. wp147_v2_facts.py recomputes RW-5 facts exactly (orbits 227x8 + 8x4; v2 sha; Python 3.12.10): WP147 v2 FACTS OK.",
+      "files": [
+        "WP147_PROOF_v2.tex",
+        "wp147_v2_facts.py"
+      ],
+      "sha256_LF": {
+        "WP147_PROOF_v2.tex": "03de560814764116007c4243835fc2e7283943284273e4859782d921dd721bcb"
+      },
+      "status": "wording only; no mathematical change"
+    },
+    {
+      "result": "OPTIONAL liveness fix L1: wp_verify_v2_1.py (NOT pinned WP147 evidence unless separately reviewed). Workers ignore only SIGINT/SIGBREAK, SIGTERM reset to default; bounded_shutdown() replaces shutdown(wait=True): immediate kill on the way to a rejection, 30 s grace then kill after a complete traversal, bounded thread join, os._exit fallback; verdict logic untouched. Positive replay: VERIFIED, 2048/2048 complete, nodes 749512, closed 374871, empty 909, split 373732, failures 0, 60.9 s, 10 procs (certs/v2_1_replay_WP_L1176_256.{json,txt}). tests/test_v2_1_liveness.py: 19/19 OK on Windows 11, CPython 3.12.10, spawn (external kill of a real worker mid-run -> worker-failure rc 3 in 0.1 s, no worker left; stubborn SIGTERM-ignoring survivors -> terminates in 2.2 s; exception + busy worker -> 0.7 s vs pinned v2 60.4 s; kernel AST identical v1/v2/v2_1, all other unchanged definitions source-identical).",
+      "files": [
+        "wp_verify_v2_1.py",
+        "tests/test_v2_1_liveness.py",
+        "tests/v2_1_liveness_result.json",
+        "tests/v2_1_liveness_output.txt",
+        "certs/v2_1_replay_WP_L1176_256.json",
+        "certs/v2_1_replay_WP_L1176_256.txt"
+      ],
+      "sha256_LF": {
+        "wp_verify_v2_1.py": "1d76cf4fc1f27f166097ad06d6bf7df23026f93c9388550220549837b99f6f3d"
+      },
+      "status": "liveness only; POSIX hang itself not reproducible on this Windows machine"
+    },
+    {
+      "result": "MANIFEST_WP147_v2.json (make_manifest_wp147_v2.py; --check -> MANIFEST V2 OK, also re-verifies every file pinned in MANIFEST_WP147.json); make_manifest_wp147.py --check -> MANIFEST OK",
+      "status": "done"
     }
   ],
   "in_progress": [],
   "next_steps": [
-    "Spawner: commit the files listed in MANIFEST_WP147.json (do NOT commit certs/fail_C1180X_it1.json, 104 MB discovery dump); hand the immutable commit to wp147-adv / Team A cross-audit.",
-    "Optional later (not this assignment): v2 replay of certs/WP_L1178_256.txt as a separate claim."
+    "Spawner: commit the files listed in MANIFEST_WP147_v2.json (plus checkpoint.json); do not touch files pinned in MANIFEST_WP147.json.",
+    "Master/Team A: review WP147_PROOF_v2.tex wording (diff against 65d74da); separately decide whether wp_verify_v2_1.py gets its own review (POSIX run of tests/test_v2_1_liveness.py T4 would exercise the exact L1 scenario)."
   ],
   "open_questions": [
     "Exact location of the pure-weight threshold L_c = inf{L: nu*(L) >= 17}; discovery suggests ~4.61-4.62.",
@@ -126,6 +156,12 @@
     "LP engineering: dense revised simplex (lp.js) too slow/unstable beyond m~1500; lp2.js adds dual steepest edge + repair loop."
   ],
   "replay_commands": [
+    "python teams/team-b/runs/20260922-01/wpoint/wp147_v2_facts.py   # WP147 v2 FACTS OK",
+    "python teams/team-b/runs/20260922-01/wpoint/wp_verify_v2_1.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10   # VERIFIED; 2048/2048; nodes 749512; exit 0 (NOT pinned evidence)",
+    "python teams/team-b/runs/20260922-01/wpoint/tests/test_v2_1_liveness.py   # ALL LIVENESS TESTS OK (19/19)",
+    "python teams/team-b/runs/20260922-01/wpoint/make_manifest_wp147_v2.py --check   # MANIFEST V2 OK",
+    "python teams/team-b/runs/20260922-01/wpoint/make_manifest_wp147.py --check   # MANIFEST OK (pinned files unchanged)",
+    "pdflatex WP147_PROOF_v2.tex (twice, in %TEMP%)   # 9 pages, no warnings",
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify_v2.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10   # VERIFIED; 2048/2048 complete; nodes 749512 closed 374871 empty 909 split 373732 failures 0; exit 0",
     "python teams/team-b/runs/20260922-01/wpoint/wp_recheck_v2.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10   # VERIFIED (independent recheck); 512/512 complete; nodes 521940; exit 0",
     "python teams/team-b/runs/20260922-01/wpoint/tests/test_v2_controls.py   # ALL CONTROLS OK",
@@ -140,5 +176,5 @@
     "python teams/team-b/runs/20260922-01/wpoint/wp_recheck.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1178_256.txt --procs 10   # expected: VERIFIED (independent recheck), 1336814 nodes"
   ],
   "discovery_restart": "bash discovery/loop.sh LNUM START_STATE TAG MAXIT [MARGIN] [DELTA]  (e.g. bash discovery/loop.sh 1176 state/A_1176_frozen_converged.json A1176 8)",
-  "assignment": "teams/team-b/runs/20260923-01/prompts/wpoint-wp147-repair.md (queue B-20260923-003 rev 1): repair WP-1, regression controls, v2 re-run of certs/WP_L1176_256.txt, standalone proof of s_17 >= 147/32, claim.json + manifest. Do NOT pursue L >= 1180/256."
+  "assignment": "teams/team-b/runs/20260923-01/prompts/wpoint-wp147-wording.md (WP147 wording RW-1..RW-5, optional L1)"
 }
