@@ -11,7 +11,7 @@ const recs = [];
 for (const d of dirs) {
   const s = JSON.parse(fs.readFileSync(path.join(d, 'summary.json'), 'utf8'));
   for (const r of s.top) {
-    if (r.L_best >= Number(thr)) continue;
+    if (!Number.isFinite(r.L_best) || r.L_best >= Number(thr)) continue;   // null = non-finite (SLP bug of run B4, see campaign record)
     const z = new Float64Array(D); r.config.squares.forEach((q, i) => { z[3 * i] = Number(q.x); z[3 * i + 1] = Number(q.y); z[3 * i + 2] = Number(q.theta); });
     const t0 = Date.now();
     const res = slp(z, Number(r.config.L), false);

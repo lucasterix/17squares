@@ -32,7 +32,9 @@ def main():
         per = {k: {'starts': len(v), 'best_L': min(v), 'n_below_4.7071': sum(x < 4.70710 for x in v)} for k, v in sorted(per.items())}
     moves = sum(r.get('moves', 0) for r in rows)
     evals = sum(r.get('evals', 0) for r in rows)
-    best = s['top'][0] if s['top'] else None
+    fin = [t for t in s['top'] if isinstance(t.get('L_best'), (int, float))]
+    n_nonfinite_top = len(s['top']) - len(fin)
+    best = min(fin, key=lambda t: t['L_best']) if fin else None
     val = catools.validate(best['config']) if best else None
     snap = rd.parent / 'runner_snapshot.js'
     rec = {
@@ -74,6 +76,7 @@ def main():
         'lower_bound_implication': 'none',
         'outcome': 'no_improvement_found' if (best is None or best['L_best'] > 4.6755300936) else 'CANDIDATE_BELOW_U_SEE_FROZEN',
         'next_experiment': nxt,
+        'nonfinite_entries_in_retained_top': n_nonfinite_top,
     }
     out = HERE / 'campaigns' / f'{cid}.json'
     out.write_text(json.dumps(rec, indent=1) + '\n', encoding='utf-8', newline='\n')

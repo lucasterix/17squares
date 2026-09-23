@@ -127,17 +127,21 @@ function slp(z0, L0, log) {
     const lp = buildLP(z, L, r);
     const x = simplex(lp.A, lp.b, lp.c);
     if (!x) { r *= 0.5; continue; }
-    const d = new Float64Array(D + 1); for (let q = 0; q <= D; q++) d[q] = x[q] - x[D + 1 + q];
+    const d = new Float64Array(D + 1); let okd = true;
+    for (let q = 0; q <= D; q++) { d[q] = x[q] - x[D + 1 + q]; if (!Number.isFinite(d[q]) || Math.abs(d[q]) > r * (1 + 1e-6) + 1e-15) okd = false; }
+    if (!okd) { r *= 0.5; continue; }   // numerically broken LP solution (guard added after run B4)
     const z1 = Float64Array.from(z); for (let q = 0; q < D; q++) z1[q] += d[q];
     const L1 = L + d[D];
     const nx = inflate(z1, L1);
-    if (nx.L < L - 1e-15) {
+    if (Number.isFinite(nx.L) && nx.L > 0 && nx.L < L - 1e-15) {
       hist.push([it, nx.L, r, lp.ncons]);
       z = nx.z; L = nx.L;
       if (Math.abs(d[D]) > 0.5 * r) r = Math.min(r * 2, 0.05);
     } else r *= 0.3;
     if (log) console.error(it, L.toPrecision(15), r.toExponential(2), lp.ncons);
   }
+  const mres = minResidual(z, L);
+  if (!Number.isFinite(L) || !(mres >= 0)) return { z: Float64Array.from(z0), L: L0, hist, failed: true };
   return { z, L, hist };
 }
 

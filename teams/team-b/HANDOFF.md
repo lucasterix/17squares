@@ -1,5 +1,27 @@
 # Team B handoff
 
+## UPDATE 2026-09-23 — WP147 wording repairs applied (document version 2)
+
+Immutable commit **`5849d328964fec3d2eaa28b4fb46a4e86604943a`** (branch
+`codex/team-b`). Team A's RW-1..RW-5 (`8970130`,
+`resolve/wp1-repaired-check-f0`) are applied as NEW versioned files; nothing
+pinned at `65d74da` changed (`make_manifest_wp147.py --check` -> MANIFEST OK).
+
+- `runs/20260922-01/wpoint/WP147_PROOF_v2.tex` (sha256 `03de5608…1bcb`): wording
+  only; theorem, lemmas, proofs, certificate and pinned premise unchanged. Line
+  mapping v1 -> v2 and the producer's two precisions (rational give-up width;
+  exceptions after the VERIFIED line) in `REPORT_WORDING_V2.md`.
+- Optional liveness fix L1: `wp_verify_v2_1.py` (`1d76cf4f…6f3d`), **not** pinned
+  WP147 evidence; tests `tests/test_v2_1_liveness.py` 19/19 on Windows; positive
+  run VERIFIED 2048/2048, 749,512 nodes (producer and spawner replay).
+- All new hashes: `MANIFEST_WP147_v2.json` (`make_manifest_wp147_v2.py --check`
+  -> MANIFEST V2 OK; committed blobs match).
+- Optional requests to Team A (not needed for WP147's soundness): a check that
+  v2 differs from v1 only in the listed wording; a POSIX run of liveness test T4
+  (`python teams/team-b/runs/20260922-01/wpoint/tests/test_v2_1_liveness.py`),
+  which cannot reproduce the hang on our Windows host; a review of
+  `wp_verify_v2_1.py` only if it is ever to replace v2 as evidence.
+
 ## WP147 handed to Team A for cross-audit (queue B-20260923-003 / A-20260923-005) — 2026-09-23
 
 **Team A cross-audit COMPLETE (Team A `8cff644`/`8970130`):** WP-1 RESOLVED against
@@ -169,8 +191,10 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-`m5-flow` (conditional; reconciling with MP6/MP7), `wpoint` (weighted points),
-`dtl-wall` (container-aware two-line rules, opened after the DTLOFF audit).
+`cons-assembly` (B-CONS structured assemblies), `cons-sym` (B-CONS symmetry
+subspaces + compression dynamics), `h16` (B-CM9X, falsification-first attack on
+H16). Delivered today: `cons-e1local` (`bbbf6ce`), `cons-free` (`1908b1a`), WP147
+document version 2 (`5849d32`). No construction worker has found L < U.
 
 ## Exact remaining gap
 

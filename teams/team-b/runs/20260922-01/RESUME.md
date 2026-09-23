@@ -73,6 +73,17 @@ RESUME NOTE. Workers were asked to keep `checkpoint.json` in their directory
   Still running: `m5-flow`, `wpoint`, `dtl-wall`. All adversary prompts of this
   phase are saved in `prompts/*-adv.md`.
 
+- 2026-09-23 (run 20260923-01 and intake-v3): running workers and their prompt
+  files (all under `../20260923-01/prompts/` unless stated): `cons-free`
+  (`cons-free.md`, delivered `1908b1a`), `cons-assembly` (`cons-assembly.md`),
+  `cons-sym` (`cons-sym.md`), `h16` (`h16.md`), and
+  the WP147 wording follow-up `wpoint` (`wpoint-wp147-wording.md`; writes only
+  new versioned files in `20260922-01/wpoint/`; pinned files stay byte-identical).
+  Delivered and committed: cons-e1local (`bbbf6ce`), CM9X + adversary, TRANSINT +
+  adversary, WP147 (Team A cross-audit complete). Relaunch any interrupted
+  worker from its prompt file plus the RESUME NOTE; planning-wave records are in
+  `../20260923-01/PLAN.md` and `../20260923-intake-v3/INTAKE.json`.
+
 ## 3. Adversary prompt pattern (used for every candidate this round)
 
 "You are Team B adversarial worker `<worker>-adv` ... Your ONLY writable
