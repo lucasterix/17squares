@@ -150,7 +150,7 @@ function runPT(o) {
         tries++;
         if (phase === 'seeded') {
           const sd = o.seeds[(startIdx * R + r) % o.seeds.length];
-          st = evalBeta(Int8Array.from(sd.beta), Float64Array.from(sd.x), Float64Array.from(sd.y));
+          st = sd.beta ? evalBeta(Int8Array.from(sd.beta), Float64Array.from(sd.x), Float64Array.from(sd.y)) : evalPositions(Float64Array.from(sd.x), Float64Array.from(sd.y));
         } else {
           const x = new Float64Array(N), y = new Float64Array(N), Lr = o.randomBox || 4.7;
           for (let i = 0; i < N; i++) { x[i] = 0.55 + rng() * (Lr - 1.1); y[i] = 0.55 + rng() * (Lr - 1.1); }

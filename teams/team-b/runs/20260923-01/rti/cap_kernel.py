@@ -74,6 +74,11 @@ class Jet:
     __slots__ = ('p', 'q', 'mode', 'tau0')
 
     def __init__(self, p, q=0, mode='lin', tau0=None):
+        if isinstance(p, int):
+            p = Fr(p)
+        if isinstance(q, int):
+            q = Fr(q)
+        assert not isinstance(p, float) and not isinstance(q, float), 'float in Jet'
         self.p, self.q, self.mode, self.tau0 = p, q, mode, tau0
 
     def _mk(self, p, q):
@@ -183,6 +188,15 @@ def dot(a, b):
     return a[0] * b[0] + a[1] * b[1]
 
 
+def dv(a, b):
+    """exact division (ints are promoted to Fraction; never a float)."""
+    if isinstance(a, int):
+        a = Fr(a)
+    if isinstance(b, int):
+        b = Fr(b)
+    return a / b
+
+
 # ----------------------------------------------------------------------------- squares
 def verts(q):
     """q = (cx, cy, c, s): closed unit square centre (cx, cy), edge directions (c, s), (-s, c)."""
@@ -272,10 +286,15 @@ def _sorted_unique(vals):
     return out
 
 
-def _edge_fns(poly, d, n, wm):
+BOX_DIRS = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+
+
+def _edge_fns(poly, d, n, wm, dirs=None):
     """the two affine end-point functions t = alpha + beta*w of the chord of a convex polygon on
     l_w, valid on the open slab containing wm (wm strictly inside the polygon's w-range and not a
-    vertex level).  Returns (lo_fn, hi_fn) with lo_fn(wm) < hi_fn(wm)."""
+    vertex level).  Returns (lo_fn, hi_fn) with lo_fn(wm) < hi_fn(wm).
+    dirs: optional tau-free edge direction vectors (used for the container, whose edge vectors
+    (L, 0), ... depend on tau; the slope only depends on the direction)."""
     m = len(poly)
     fns = []
     for k in range(m):
@@ -285,7 +304,11 @@ def _edge_fns(poly, d, n, wm):
             continue
         lo_w, hi_w = (wP, wQ) if lt(wP, wQ) else (wQ, wP)
         if lt(lo_w, wm) and lt(wm, hi_w):
-            beta = dot(d, (Q[0] - P[0], Q[1] - P[1])) / (wQ - wP)
+            if dirs is None:
+                e = (Q[0] - P[0], Q[1] - P[1])
+            else:
+                e = dirs[k]
+            beta = dv(dot(d, e), dot(n, e))
             alpha = dot(d, P) - wP * beta
             fns.append((alpha, beta))
     assert len(fns) == 2, f'convex polygon chord: {len(fns)} crossing edges'
@@ -328,9 +351,9 @@ def capacity(L, obstacles, d, n, w_range=None, cut_lo=None, cut_hi=None, want_de
     pieces = []
     for i in range(len(levels) - 1):
         a, b = levels[i], levels[i + 1]
-        wm = (a + b) / 2
+        wm = dv(a + b, 2)
         # container chord
-        c_lo, c_hi = _edge_fns(box, d, n, wm)
+        c_lo, c_hi = _edge_fns(box, d, n, wm, BOX_DIRS)
         los = [c_lo]          # functions bounding the free set from below (max)
         his = [c_hi]          # from above (min)
         if cut_lo is not None:
@@ -350,13 +373,13 @@ def capacity(L, obstacles, d, n, w_range=None, cut_lo=None, cut_hi=None, want_de
                 db = b1 - b2
                 if is_zero(db):
                     continue
-                wc = (a2 - a1) / db
+                wc = dv(a2 - a1, db)
                 if lt(a, wc) and lt(wc, b):
                     brk.append(wc)
         brk = _sorted_unique(brk)
         for j in range(len(brk) - 1):
             u0, u1 = brk[j], brk[j + 1]
-            um = (u0 + u1) / 2
+            um = dv(u0 + u1, 2)
 
             def ev(f, u=um):
                 return f[0] + f[1] * u
@@ -407,7 +430,7 @@ def capacity(L, obstacles, d, n, w_range=None, cut_lo=None, cut_hi=None, want_de
                         if not le(k, alpha):
                             break
                     else:
-                        uk = (k - alpha) / beta
+                        uk = dv(k - alpha, beta)
                         if sgn(beta) > 0:
                             if le(uk, u0):
                                 m = u1 - u0
@@ -427,7 +450,7 @@ def capacity(L, obstacles, d, n, w_range=None, cut_lo=None, cut_hi=None, want_de
                     assert k < 20
                 total = total + piece
                 if want_detail:
-                    ln = (g0 + g1) / 2 * (u1 - u0)
+                    ln = dv(g0 + g1, 2) * (u1 - u0)
                     total_len = total_len + ln
                     pieces.append((u0, u1, fl, fh, piece))
     if want_detail:
@@ -453,14 +476,14 @@ def chord_ge1_measure(poly, d, n, w_range=None):
         a, b = levels[i], levels[i + 1]
         if w_range is not None and not (le(w_range[0], a) and le(b, w_range[1])):
             continue
-        wm = (a + b) / 2
+        wm = dv(a + b, 2)
         (a1, b1), (a2, b2) = _edge_fns(poly, d, n, wm)
         alpha, beta = a2 - a1, b2 - b1
         if is_zero(beta):
             if le(1, alpha):
                 tot = tot + (b - a)
             continue
-        u1 = (1 - alpha) / beta
+        u1 = dv(1 - alpha, beta)
         if sgn(beta) > 0:
             if le(u1, a):
                 tot = tot + (b - a)
