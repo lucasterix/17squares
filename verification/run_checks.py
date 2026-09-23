@@ -58,13 +58,18 @@ def main():
     print(f'Next-run queues: {len(task_ids)} tasks validated; all pending master proofs have audit assignments.')
     rel = Path('research/master/reflected-probes-20260922')
     adjacent = Path('research/master/adjacent-chord-budgets-20260922')
-    newer_manifest = json.loads((ROOT/adjacent/'MANIFEST.json').read_text())
-    for row in newer_manifest['files']:
-        assert hashlib.sha256((ROOT/row['path']).read_bytes()).hexdigest() == row['sha256'], row['path']
+    mass = Path('research/master/chain-chord-mass-20260922')
+    wp_review = Path('research/master/wp-review-20260923')
+    for package in (adjacent, mass, wp_review):
+        newer_manifest = json.loads((ROOT/package/'MANIFEST.json').read_text())
+        for row in newer_manifest['files']:
+            assert hashlib.sha256((ROOT/row['path']).read_bytes()).hexdigest() == row['sha256'], row['path']
     with tempfile.TemporaryDirectory(prefix='17squares-replay-') as tmp:
         target = Path(tmp)
         shutil.copytree(ROOT/rel, target/rel, ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copytree(ROOT/adjacent, target/adjacent, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(ROOT/mass, target/mass, ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copytree(ROOT/wp_review, target/wp_review, ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copytree(ROOT/'verification/kernels', target/'verification/kernels', ignore=shutil.ignore_patterns('__pycache__'))
         for script in ('certify_chord_core.py', 'certify_four_tilted.py', 'replay_with_independent_kernel.py'):
             result = subprocess.run([sys.executable, str(target/rel/script)], cwd=target,
@@ -84,7 +89,23 @@ def main():
             print('Adjacent-chord '+script+': PASS')
         for name in ('certificate.json', 'replay.json'):
             assert json.loads((target/adjacent/name).read_text()) == json.loads((ROOT/adjacent/name).read_text()), name
-    print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, 29 certificates and independent-kernel replays.')
+        for script in ('certify.py', 'replay.py'):
+            result = subprocess.run([sys.executable, str(target/mass/script)], cwd=target,
+                                    text=True, capture_output=True, timeout=180)
+            if result.returncode:
+                print(result.stdout); print(result.stderr, file=sys.stderr)
+                raise RuntimeError('Chain-chord mass '+script+' failed')
+            print('Chain-chord mass '+script+': PASS')
+        for name in ('certificate.json', 'replay.json'):
+            assert json.loads((target/mass/name).read_text()) == json.loads((ROOT/mass/name).read_text()), name
+        result = subprocess.run([sys.executable, str(target/wp_review/'check_cli_objection.py')],
+                                cwd=target, text=True, capture_output=True, timeout=120)
+        if result.returncode:
+            print(result.stdout); print(result.stderr, file=sys.stderr)
+            raise RuntimeError('Frozen WP-1 counterexample replay failed')
+        assert json.loads((target/wp_review/'cli_objection.json').read_text()) == json.loads((ROOT/wp_review/'cli_objection.json').read_text())
+        print('Frozen WP-1 counterexamples: reproduced (producer repair required; no bound promoted).')
+    print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, 30 certificates and independent-kernel replays.')
     print('Scope: integrity and arithmetic only. Independent analytic audit and G remain pending.')
 
 if __name__ == '__main__':

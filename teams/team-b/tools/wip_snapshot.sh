@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Team B work-in-progress backup: snapshot the current run directory (all worker
+# Team B work-in-progress backup: snapshot all Team B run directories (all worker
 # files, tracked or not) to the separate branch origin/codex/team-b-wip.
 #
 # Safety properties:
@@ -13,7 +13,7 @@
 # Usage: bash teams/team-b/tools/wip_snapshot.sh [run-dir]   (from repo root)
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
-RUN="${1:-teams/team-b/runs/20260922-01}"
+RUN="${1:-teams/team-b/runs}"
 REF=refs/heads/codex/team-b-wip
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 

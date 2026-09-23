@@ -12,8 +12,19 @@ Temporary execution leaves committed evidence unchanged.
 
 The runner additionally verifies the midpoint-probe package manifest and
 regenerates/replays its four exact domains and three negative controls. This
-brings the total to twenty-nine positive parameter certificates. Its new
-geometric argument, like RP4, still requires independent analytic scrutiny.
+gives twenty-nine positive parameter certificates. Independent Team A analytic
+and replay reports have since been delivered; master acceptance remains pending.
+
+The CM9 package adds one rational width certificate (thirty total), its exact
+nine-degree comparison, four negative parameter controls and 3,200 finite
+geometry checks. Its independent analytic audit is still pending.
+
+The WP147 review manifest freezes the producer inputs and master default-run
+record. Fast CI reproduces the four exact WP-1 counterexamples against the
+frozen buggy CLI; PASS here means the defect was reproduced, not repaired.
+It does not run or independently certify the full WP147 positive computation.
+The documented default run completed 749,512 nodes; promotion requires producer
+repair, complete proof and independent continuum/code audits.
 
 It also validates both next-run task queues: unique IDs, revisions, concrete
 inputs, immutable producer references, and audit assignments for all pending

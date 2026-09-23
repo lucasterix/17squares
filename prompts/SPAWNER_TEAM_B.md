@@ -19,6 +19,24 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
+## Current priorities — 23 September 2026
+
+Follow revision 2 (or later) of the queue. WP147, your proposed unrestricted
+147/32 bound, is now the priority bounded audit delivery. Master reproduced
+749,512 default-run nodes with zero failures and found exact malformed-option
+false acceptances (WP-1). Repair the CLI and coverage accounting, finish the
+article, assign a non-author analytic/code audit, and hand immutable repaired
+inputs to A for cross-audit. Do not replace that work by searching for the next
+larger decimal. No method ceiling is assumed or needed for WP147.
+
+Master CM9 now claims exclusion of the entire maximum-tilt<=9-degree cube,
+with independent audit pending. Reconcile m5/m6/m7 conditionally; preserve
+completed useful lemmas and avoid redundant new count-only refinements. Keep
+mixed-angle, actual-position and void/interface work independent. Your earlier
+LP/DTL/structural deliveries now have Team A cross-audit reports: resolve their
+specific repairs instead of relaunching those finished studies. The route
+sections below are background, subordinate to current queues and handoffs.
+
 ## Mission and independence
 
 Attack the configurations not reached by the fifteen-near-axis route: many
@@ -35,8 +53,8 @@ to the candidate may be assumed without a proved reduction. Do not search
 public/connected mathematical sources, other projects or old conversations.
 Original reasoning, computation and supplied repository evidence are permitted.
 
-Team A owns the fifteen-core investigation and the first independent audit of
-master's new reflected-probe proof. Do not duplicate that entire program.
+Team A owns the fifteen-core investigation, the CM9 audit and the external
+WP147 audit. Its reflected-probe and midpoint audits have been delivered. Do not duplicate that entire program.
 Preserve independent routes before cross-pollinating. In particular, do not tell
 every exploratory worker to extend the reflected-probe theorem.
 
@@ -76,10 +94,10 @@ is not a unit-square packing. A useful refinement must recover lost geometric
 information, for example simultaneous directions, SAT constraints, chord
 budgets with shared identities, or boundary-aware conflict constraints.
 
-Read the captured r4 `family-E2/lemma.md` as an **unaudited draft**. Verify the
-directional transversal lemma from scratch, especially open supporting edges,
-strict lattice spacing and container sections. Do not promote the planned
-numeric certificates if files have not been delivered. For multiple directions,
+For DTL, use the repaired Team B delivery and Team A cross-audit named in
+MASTER_HANDOFF.md. The captured r4 draft is historical and has known repairs
+concerning signed angles, shifted windows and boundary chords. Do not restart
+its completed audit or use the unrepaired archived wording. For multiple directions,
 prove how identities couple; adding unrelated one-direction upper bounds may
 lose exactly the contradiction sought.
 
@@ -99,11 +117,10 @@ missing step; a renamed version of G is still G.
 
 ## Conditional extension of the master's new result
 
-Do not assume RP4 is accepted. Team A is auditing
-`research/master/reflected-probes-20260922/CHORD_CORE_THEOREM.tex`. Arithmetic
-replay is complete; analytic independence is pending. After its audit, or with
-an explicitly conditional dependency while awaiting it, consider the m>=5
-bottleneck as one route among several.
+RP4 has positive independent Team A audits; master acceptance remains pending.
+The m>=5 extensions are already in progress or delivered. Use the new CM9
+conditional coverage when deciding their next step, and do not duplicate the
+existing proof or optimize counts without a use in the surviving mixed domain.
 
 For four T-squares, three are pinned by one five-chain. The unique extra T is
 forced onto opposite tail probes by saturation in reflected grids. At five

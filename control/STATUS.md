@@ -1,4 +1,4 @@
-# Master status — migration baseline, 22 September 2026
+# Master status — 23 September 2026
 
 This file and `claims.json` are the live authority. Archived registries retain
 old wording, including later corrections. This is a per-file snapshot of live
@@ -27,20 +27,42 @@ import with provenance.
 These are inherited audit statuses, not fresh full audits during repository
 setup. See `claims.json` for evidence.
 
-## New master theorem: analytic audit pending
+## New results and reviews — 23 September 2026
 
-`research/master/reflected-probes-20260922/CHORD_CORE_THEOREM.tex` uses actual
-chord cores and reflected probes. Twenty-five parameter certificates pass
-rational arithmetic and a separate Hutton/Lagrange kernel; 350 direct rational
-chord checks also pass. Master executed both kernels. This is not an independent
-analytic audit. Subject to acceptance of the written proof, at L <= 4.6756:
+The recorded unrestricted interval remains `4.5625 <= s_17 <= U`, with
+U approximately 4.67553009360455. No candidate below has been silently promoted.
 
-- At most four tilts above 1/64 rad implies some tilt > 8.28 degrees.
-- All tilts <= 8.20 degrees implies at least five tilts > 4 degrees.
-- All tilts <= 8.01 degrees implies at least five tilts > 4.5 degrees.
+- **WP147 (Team B candidate):** proposed unrestricted lower bound 147/32 =
+  4.59375, using 1,848 weighted unavoidable points. Master reproduced the exact
+  default verifier run: 749,512 nodes and zero failures. Independent analytic
+  and code audits are pending. Master's exact objection WP-1 shows false
+  acceptance with invalid grid/failure options; it does not refute this default
+  positive run. Producer repair, a complete article, and independent continuum
+  replay are required. See `research/master/wp-review-20260923/REPORT.md`.
+- **CM9 (new master proof, independent audit pending):** at L<=11689/2500,
+  some square has width >2289/2000 and therefore unsigned tilt >9 degrees,
+  without a restriction on the number of tilted squares. Its standalone proof
+  uses four-line chord mass and the same three chain squares. Rational checks
+  and 3,200 direct geometric sanity checks pass. If accepted, its all-tilts<=9
+  exclusion contains all published numerical RP3/RP4/MP6/MP7 domains. This is
+  not a new unrestricted side-length lower bound.
+- **RP3/RP4:** Team A delivered three positive independent audits and exact
+  replays of all 25 rows. The one proof wording objection has a written
+  resolution. Status is now audit-delivered / master-review-pending.
+- **MP6/MP7:** Team A delivered an independent analytic audit and a separate
+  exact kernel/geometry audit, both SOUND. At maximum tilt 8.17 degrees there
+  must be at least six tilts >4.8 degrees; at maximum 7.82 at least seven
+  >5.25 degrees, conditional on final master acceptance. No audit restart.
+- **Structural and obstruction candidates:** Team A has delivered positive
+  cross-audit reports for Team B's frame/void, LP-support and DTL families,
+  with explicit repairs where needed. They remain candidates for master
+  integration. The fifteen-core actual-square conditions have useful audits
+  but do not close F<=D. See the immutable references in MASTER_HANDOFF.md.
 
-Team A audits this. Team B may explore extensions conditionally but cannot
-treat it as accepted until the audit and master review close.
+These statements distinguish observed reports from a fresh full master audit.
+The current queues (revision 2) assign CM9 to A, WP147 producer repair/internal
+non-author audit to B, and WP147 cross-audit to A. New-revision receipts have
+not yet been observed at publication. Prior revision-1 receipts are confirmed.
 
 ## Corrections that must survive migration
 
@@ -69,25 +91,16 @@ treat it as accepted until the audit and master review close.
 
 ## Remaining obligation
 
-### New midpoint-probe candidate after team startup
-
-The master supplied a second standalone proof in
-`research/master/adjacent-chord-budgets-20260922/ADJACENT_CHORD_THEOREM.tex`.
-It uses two-wall interval coverage and adds the chords of adjacent chain squares
-on adaptively positioned midpoint lines. It does not depend on RP4's reflection
-argument. Four parameter domains pass two arithmetic implementations; independent
-analytic audit is pending. The claimed conclusions at L <=4.6756 are:
-
-- all tilts <=8.17 degrees implies at least six tilts >4.8 degrees;
-- all tilts <=7.82 degrees implies at least seven tilts >5.25 degrees.
-
-Read `control/MASTER_HANDOFF.md` for audit routing and exact scope. These are
-additional restricted-domain results, not a new unrestricted lower bound.
-
 **G is unresolved:** prove every admissible packing has L >= U without an
-assumed contact pattern, angles, symmetry or neighbourhood. The fifteen-core
-branch F <= D and many other tilt domains remain. The final Lean objective is
-unresolved. Historical `SOLUTION.tex` is a partial working manuscript.
+assumed contact pattern, angle list, symmetry or neighbourhood. The fifteen-core
+branch F<=D and unrestricted mixed-angle configurations remain. E1-like tilts
+near 36.6 and 39.8 degrees are outside the small-angle exclusions.
 
-The captured r4 DTL draft is in progress, with no independently reviewed numerical result; an initial
-certificate program was captured. F2's captured report had no new result. Neither is promoted from a plan.
+Team B supplied exact feasible overlapping relaxation configurations below U.
+These are obstructions to methods valid on those relaxations, not packing
+counterexamples and not universal ceilings for future geometric refinements.
+In particular the newer offset witness does not satisfy all anchored chord
+conditions. New positional information remains a meaningful research route.
+
+The final Lean objective and standalone proof of the exact optimum are
+unresolved. Historical SOLUTION.tex remains a partial working manuscript.
