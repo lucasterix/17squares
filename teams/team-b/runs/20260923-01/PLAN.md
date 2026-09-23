@@ -1,0 +1,45 @@
+# Team B round 20260923-01 — plan
+
+- Spawner: Team B (Windows clone `17squares-team-b`, branch `codex/team-b`).
+- Start: 2026-09-23, after the second usage-limit interruption of round
+  20260922-01 (all workers stopped; files intact; WIP backup current).
+- Base: `origin/main` `a9e5d06` merged at the clean boundary (`6c33521`);
+  `verification/run_checks.py` PASS (705 hashes, 17 claims, 30 certificates;
+  frozen WP-1 counterexamples reproduced).
+- Intake: `INTAKE.json` written by `scripts/next_run.py` (queue revision 2).
+- Team A state read: `origin/codex/team-a` `3952f75` (run 20260923-01: fifteen-core
+  closure candidates via three routes; cross-audits of Team B claims delivered;
+  CM9 audit and external WP147 audit assigned to Team A).
+- Worker rules: `WORKER_RULES.md` (this run). Prompts (verbatim) in `prompts/`.
+
+## Decisions on queue items (revision 2)
+
+| Task | Decision | Worker(s) / directory |
+|---|---|---|
+| B-20260923-003 (P5) WP147 repair + audit | ADOPT, highest priority. Producer `wpoint` (continued) repairs WP-1 (option guards, integer validation, complete-task accounting, regression controls), completes the standalone proof without an assumed ceiling, re-runs the frozen 147/32 certificate. Independent non-author `wp147-adv` writes its own exact checker from the frozen inputs in `research/master/wp-review-20260923/inputs/` (continuum; four separate verdicts). After the repair, non-author `wp147-guard-review` reviews the guards and the completed proof. Then immutable handoff to Team A. No larger-L chasing in this assignment (the 1178/256 certificate and the nu* ceiling witness already in `wpoint/` are preserved, reported as separate unreviewed items). | `runs/20260922-01/wpoint/` (continued); `runs/20260923-01/wp147-adv/`; `runs/20260923-01/wp147-guard-review/` |
+| B-20260922-001 rev 2 (P15) reconcile m5 with CM9 | FINISH (no redirect, no new count-only work inside the 9-degree cube). m5-flow is complete (M5..M12, conditional on D1-D3); analytic adversary SOUND-WITH-REPAIR (coverage example repaired). The interrupted computational adversary `m5-flow-adv-comp` is resumed only to FINISH its bounded audit. A separate CONDITIONAL coverage ledger records that CM9, if accepted, contains every M5..M12 domain (all have max tilt <= 8.28 deg < 9 deg). Reusable items for the > 9 deg domain: the exact m = 10 obstruction (positional system feasible without dense probes) and the dense/wall-aware gap-probe constraint. | `runs/20260922-01/m5-flow/` (done), `runs/20260922-01/m5-flow-adv-comp/` (resumed) |
+| B-20260922-002 rev 2 (P20) global routes | Deliverables: (i) immutable handoff linking completed candidates and Team A cross-audit repairs (spawner, from Team A `xaudit-b-*` / `resolve/xaudit-b-*` at `3952f75`); (ii) R_off anchored failure: already answered by a certified STRONGER relaxation witness (R_off + R4' at 46731/10000 = 4.6731, `dtl-offset/witness_roffA_L46731.json`, internally audited SOUND), and by DTLWALL (container-aware rules defeat all R_off witnesses; positive-domain exclusion open); the interrupted adversary `dtl-wall-adv` is resumed to finish; (iii) family registry with precise blocked scopes (spawner). | `runs/20260922-01/dtl-wall-adv/` (resumed) |
+
+## Protocol duty (not a queue item)
+
+Team A invites a Team B cross-audit of one route of its fifteen-core closure
+(TEAM-A-R02-FIFTEEN): worker `xaudit-a-fifteen`, read-only detached review
+worktree `../17squares-review-a-fifteen` at `3952f75`.
+
+## Not assigned this round (and why)
+
+- New count-only or decimal refinements inside the <= 9 deg cube (queue rev 2).
+- Larger-L weighted-point certificates (WP147 has priority; bounded audit first).
+- Relaunching finished LP/DTL/structural studies (resolve Team A's repairs instead).
+- New mixed-angle research worker: deferred until the WP147 audit and the
+  cross-audit have delivered (two usage-limit interruptions so far; keep the
+  wave bounded). Candidate next mechanisms recorded in run 01 `FAMILIES.md`:
+  container-aware R_wall domain certificate near E1; void coupling/rigidity.
+
+## Orchestration
+
+WP147 runs as one Workflow (pipeline: `wpoint` repair -> `wp147-guard-review`,
+in parallel with `wp147-adv`), so a further interruption can be resumed with
+cached completed stages. The three other workers run as individual agents.
+`teams/team-b/tools/wip_snapshot.sh` now snapshots all of `teams/team-b/runs/`
+to `codex/team-b-wip` every 10 minutes.
