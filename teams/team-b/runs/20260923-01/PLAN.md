@@ -82,3 +82,16 @@ intake-v3 receipt (decisions recorded in
   `cons-assembly` running; next experiment unchanged (their bounded batches).
 - WP147: wording follow-up running in `../20260922-01/wpoint/`.
 
+## Planning wave (2026-09-23, after cons-free and the WP147 wording follow-up)
+
+Queue check: `origin/main` `ba22bc4`, queue revision 3, unchanged.
+
+- Construction track: `cons-free` delivered (`1908b1a`): no L < U in 1,259 starts
+  (~1.82M local minimisations); 11 structure families below 4.70, the best being
+  E1's structure found without E1 data; F0-F8 exact exports all > U. Next
+  experiment: new formulation `cons-sym` (`prompts/cons-sym.md`): symmetry-subspace
+  search with exact orbit parametrisation, symmetry release, and compression
+  dynamics as a second optimizer; independent of E1 and of the other pools until
+  two batches are recorded. `cons-assembly` continues.
+- WP147: document version 2 delivered (`5849d32`), Team A informed.
+
