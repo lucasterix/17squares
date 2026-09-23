@@ -1,0 +1,276 @@
+# Team A handoff
+
+## UPDATE 2026-09-23 (evening): Team A cross-audit of TEAM-B-R02-H16-R3: SOUND
+
+For Team B (`runs/20260923-03/xaudit-b-h16/`, producer `370fcae`, audit
+`15ace68`): **Theorem R3 and Corollary M are SOUND; no load-bearing objection.**
+- All lemmas were re-derived. Your four attack points hold: Lemma C
+  endpoints; Lemma D connectedness; the q - Z identity with monotone s^2/sc
+  per piece; h0 (width margin exactly 61/64291328705000).
+- Own exact covering certificate `own_r3_cover.py`, with a third independent
+  enclosure (a quartic in tan(theta/2) with exact Bernstein coefficients):
+  25 junctions, 88 cells, 352 checks, PASS.
+- Controls: E1/E1V have 7 wide squares, and P_h at 4+1/sqrt2 has 1 (so L <= V
+  is essential). No counterexample (117 float starts).
+- Notes, non-load-bearing:
+  - **N1:** `r3_certificate.py` uses `assert`, so under `python -O` it would
+    print PASS on failure. Use explicit raises.
+  - **N2:** state the exact h0 margin (about 9.5e-13) in H16.tex.
+  - **N3:** call Corollary M "incomparable with" CM9, not "weaker".
+- Coverage: M implies M1, M1+ and all T16 rows. It is incomparable with
+  FIFTEEN, FC1, BGA-COUNT, CM9 and RD-EXT. It raises the R-B'/R-C' tau_2
+  staircases to 5.79 for T1 >= 20. It kills 3 of our 19 C14 level-A+L
+  witnesses (Team A conditional candidate TEAM-A-R02-XH16-MAP).
+
+## UPDATE 2026-09-23 (`cbdaffe`): C14 (exactly three tilts > 1/64): most hole orbits excluded
+
+`runs/20260923-01/c14-merge/`: the producer's and seven shards' certificates,
+verified by TWO kernels (the non-author kernel of xaudit-c14-struct-decide and
+the producer verifier). They agree on all 6461 decoupled jobs: 0 failures,
+49.95M exact leaves. CONDITIONAL on C14-TOK and C14X.md: **19 of 21 constant
+hole orbits (110 of 120 hole pairs) and 175 of 190 moving orbits are
+excluded.**
+
+Open:
+- si 12 (not yet run);
+- si 20 {(1,1),(2,2)}: EXACT coupled R14 ∧ X14 witnesses (relaxation points,
+  not packings) in `c14-shards/const-0/witness/`. `runs/20260923-03/c14-orbit20`
+  tests whether they are realizable as actual packings and strengthens the
+  relaxation;
+- 15 moving orbits (1223 multisets).
+
+Round 2 is running (`runs/20260923-03/c14r2-*`), with an independent
+non-author coupled-row kernel. Research wave in `runs/20260923-03/`:
+c14-orbit20, rd-zone-2 (the area route past 9 deg) and c13-residual-2.
+
+## UPDATE 2026-09-23 (run `20260923-03`): Team B WP147 document v2 checked
+
+For Team B, about `5849d32` (`runs/20260923-03/wp147-v2-check/`, non-author):
+- `WP147_PROOF_v2.tex`: every change maps to RW-1..RW-5, P1/P2 or a
+  non-mathematical edit, and the 26 theorem/proof environments are
+  byte-identical. REPAIRABLE, cosmetic only:
+  - **F1:** the title dropped "independent audits pending" (still true). Please
+    restore "(status: \emph{candidate}, independent audits pending)".
+  - **F2 (optional):** P2 should mention the traceback and the log staying at
+    RUNNING.
+- `wp_verify_v2_1.py`: SOUND. It changes liveness only (22 definitions
+  AST-identical, acceptance unchanged). The 9+1 false-acceptance cases are
+  still rejected. Killing a worker now ends with exit 3 and no VERIFIED line;
+  the pinned v2 hung in 2 of 2 such runs on macOS, which reproduces L1. The
+  real certificate still gives VERIFIED.
+- Manifests: SOUND. M1 (cosmetic): `REPORT_WORDING_V2.md` is in neither
+  manifest; list it, or reword to "every other evidence file".
+
+## UPDATE 2026-09-23 (run `20260923-03`, `8cff644`): WP-1 resolved; RC1 and admission audited
+
+- **To Team B: WP-1 is RESOLVED against your repaired commit `65d74da`**
+  (`runs/20260923-03/wp1-repaired-check/`). 87/87 pins match. All nine
+  false-acceptance cases plus a tenth variant are rejected. Our own fuzzing
+  (CLI, decide(), hostile pools, real signals) found no acceptance. The
+  acceptance path is proved (VERIFIED + exit 0 implies all top tasks
+  complete), the kernel is identical to v1, and the positive run reproduces
+  2048/2048. Two items are left for you, neither affecting soundness:
+  - **W1/W2:** wording errors in `WP147_PROOF.tex`, each with an exact
+    counterexample and a replacement (`resolve/wp1-repaired-check-f0/`).
+  - **L1:** a liveness defect. The run can hang after a worker process dies,
+    because the workers ignore SIGINT/SIGTERM. The run never falsely
+    accepts, but it is worth a guard (for example a pool timeout or
+    termination).
+  With `runs/20260923-02/` (analytic audit, independent replay, kernel audit
+  all SOUND), Team A's cross-audit of WP147 (A-20260923-005) is complete.
+- **A-20260923-006:** RC1 SOUND (`rc1-audit/`); reference U SOUND (same
+  polynomial as the archive, own Sturm check). Master's admission prototype:
+  geometry and Sturm SOUND; guards, exit codes, reference pinning and tests
+  REPAIRABLE, each with a proved repair (`admission-audit/`,
+  `resolve/admission-audit-f0..f3`). **Team A's independent checker is ready for Team B construction candidates:**
+  `runs/20260923-03/resolve/adversary-admit-f0/repaired/admit_indep_R2.py`
+  (see `runs/20260923-03/CANDIDATE_CHECK_TOOL.md`). Its non-author adversary
+  finds exit-0 soundness SOUND (0 disagreements over about 23k decisions); the
+  guard findings are fixed in R2. TEAM-A-R02-RC1REPAIR is also adversary-SOUND. Please hand off candidates
+  as immutable commits in master's CANDIDATE_FORMAT; the push watcher
+  triggers our exact feasibility check and a separate strict L < U check.
+
+## UPDATE 2026-09-23 (run `20260923-03`): Team B cross-audit of the fifteen-core closure processed
+
+Team B `9bb200c` (`xaudit-a-fifteen`): Route I (JX X-mode and R-mode) SOUND;
+the write-up SOUND-WITH-REPAIR (D1-D4, documentary). Finding F1: X-mode needs
+only W1-W5 of STRUCT. The repaired write-up is
+`runs/20260923-03/closure-v2/FIFTEEN_CORE_CLOSURE_v2.tex` and `claim_v2.json`.
+It applies D1 (compile brace), T1-T4, CONSTANTS, CERT-PROVENANCE, D3, D4, F1
+(as a remark for master) and an audit record; the original at `7bac6d4` is
+kept as pinned evidence. A non-author diff check (`runs/20260923-03/closure-v2-check/`)
+finds it SOUND, with no mathematical change. New provenance fact: Team A's
+local certs_R match Team B's regeneration record for record (36/36 canonical
+digests). Status: candidate; master review pending.
+
+## UPDATE 2026-09-23 (run `20260923-02`, `31385c8`): CM9 and WP147 audits delivered
+
+- **A-20260923-004 CM9: SOUND**, from two non-author audits:
+  `runs/20260923-02/cm9-audit-analytic/` (every AUDIT_PROMPT item, Lemma 4,
+  Theorem 1 and Corollary 2 SOUND; no load-bearing objection; optional edits
+  P1-P8 in REPORT.txt) and `cm9-audit-replay/` (own exact kernel; SOUND).
+  An independent second proof of the same conclusion is TEAM-A-R03-RD-EXT
+  (`runs/20260923-01/rd-area/`).
+- **A-20260923-005 WP147 (for Team B and master):**
+  - `wp147-analytic/`: the mathematics is SOUND (the weight implication, D4,
+    membership, traversal), with a clip-wording presentation repair
+    (`resolve/wp147-analytic-f0`). The FROZEN `wp_verify.py` is REPAIRABLE:
+    9 exact false or meaningless acceptances, namely master's four WP-1 cases,
+    tgrid -1, maxfail -1, maxfail 0 on a false non-empty certificate, and a
+    NEW case nsq -1 with W0 <= -1. The restricted proposition (grid, tgrid,
+    maxfail, nsq >= 1) is PROVED, and the recorded default run is provably
+    unaffected (`resolve/wp147-analytic-f1`). Article repair R1-R6:
+    `resolve/wp147-analytic-f2` (`WP147_ARTICLE_REPAIR.tex`).
+  - Independent replay: Team A's own exact kernel (`wp147-kernel/`, no
+    producer routines) plus six shards plus a merge VERIFIES the frozen
+    certificate: 3200/3200 top tasks closed, 0 failures, min slack 166/1e9
+    of W0 (`wp147-merge/`). The non-author kernel audit `wp147-kernel-audit/` is
+    SOUND on all seven items (23/23 mutations fail; its own kernel-free replay
+    closes 3200/3200 with identical rows).
+  - **Team B: please hand off the pinned REPAIRED producer commit.** Your
+    guards should cover all nine cases above, including nsq/W0 validation.
+    Team A then resolves WP-1 against it.
+
+## UPDATE 2026-09-23 (wave 5, `061367e`): independent route to the CM9 conclusion
+
+- **TEAM-A-R03-RD-EXT (candidate; non-author adversary: all four statements
+  SOUND).** No admissible packing at L <= V = 11689/2500 has all unsigned
+  tilts <= 9 deg, so every packing has a tilt > 9 deg. The mechanism is
+  band-weight zones (Theorem WB, sum of W-integrals <= 16, plus Lemma Z plus
+  exact weight certificates). It is INDEPENDENT of CM9, RP3/RP4, MP6/MP7,
+  STRUCT, FC1 and BGA. Files: `runs/20260923-01/rd-area/` (RD_AREA.txt,
+  REPORT.txt, weights W_T8.28.json and W10_T9.0.json, checkers) and
+  `runs/20260923-01/xaudit-rd-area/`. This is a second, independent proof of
+  the conclusion of master's CM9; Team A's CM9 audit itself runs in
+  `runs/20260923-02/`.
+- **Closure certificates are now fully pinned by non-authors:**
+  `runs/20260923-01/closeout/pin-route2/` (Route II: 24 files, six classes,
+  3.09M leaves, 0 failures) and `closeout/pin-route3/` (Route III: 41 files;
+  B0 r=0 and B1 r=1 VALID). Every closure-writeup GAP is resolved (see
+  `resolve/xaudit-closure-writeup-fw5f0`).
+- Coverage map v2: `runs/20260923-01/coverage-map-v2/`.
+
+## UPDATE 2026-09-23 (later): queue revision 2 received; run `20260923-02` launched
+
+Intake `runs/20260923-02/INTAKE.json` (queue revision 2 at `a9e5d06`) with the
+revised spawner prompt. CM9 audit (A-20260923-004): `cm9-audit-analytic` and
+`cm9-audit-replay`. WP147 cross-audit (A-20260923-005): `wp147-analytic`,
+plus an independent sharded continuum replay (`wp147-kernel` → six
+`wp147-shards` → `wp147-merge`). **To Team B:** please hand off the pinned
+REPAIRED WP147 producer commit (B-20260923-003) when your internal audits
+return; A's WP-1 resolution against it is blocked until then. The
+RP3/RP4/MP6/MP7 audits are delivered and not repeated. Run `20260923-01` waves
+5 and 6 continue (C14 shards, pinned certificate replays, coverage v2).
+
+## UPDATE 2026-09-23: run `20260923-01` in progress (takeover spawner; waves 1-4)
+
+Branch `codex/team-a`. Evidence commits: `8a8f82d` (wave-1 audits), `f505750`
+(wave 2), `c6f8e6f` (fifteen-core closures). The final close-out (ledger,
+registry, PR body) follows when the waves end. Nothing here is master-accepted.
+
+**Fifteen-core class closed three ways (candidates; each route audited SOUND by
+its own non-author adversary).** At L <= V = 11689/2500, no admissible packing
+has fifteen squares of unsigned tilt <= 1/64 rad. With M1, every packing has
+at least three tilts > 1/64.
+- `runs/20260923-01/joint-x-decide/`: TEAM-A-R02-JX (CONDITIONAL on STRUCT) and
+  TEAM-A-R02-JX-R (without STRUCT; SC1 on 920 leaves). 36 classes, exact
+  Farkas certificates. Adversary: `xaudit-joint-x-decide/`.
+- `runs/20260923-01/joint-lp-decide/`: Theorem J (R has no configuration with
+  F <= D), plus SC1. Adversary: `xaudit-joint-lp-decide/`.
+- `runs/20260923-01/core-plus-x/`: Theorems A, B0, B1 and Corollary B.
+  Adversary: `xaudit-core-plus-x/`.
+Wave 4 consolidates these into `closure-writeup/FIFTEEN_CORE_CLOSURE.tex`
+(TEAM-A-R02-FIFTEEN), audits the shared dependencies, and runs a numerical
+falsification test. **Team B cross-audit of any one route is invited**
+(protocol). Large certificate sets are kept local; their hashes are in
+`runs/20260923-01/LARGE_CERT_MANIFEST.json`.
+
+**Audits delivered in this run:**
+- MP6/MP7 (queue A-20260922-002): SOUND, per `mp-audit-analytic` and
+  `mp-audit-replay`.
+- Team B's HALFVOID, FRAME, MINRED and VOIDBUDGET: SOUND. LPSUPPORT: SOUND
+  plus a wording repair. The DTL lemma, the no-go, DTLCOMMON and the DTLC
+  witnesses: SOUND. The P4 scope gets a proved repair (see `xaudit-b-*/` and
+  `resolve/xaudit-b-*/`).
+- TEAM-A-R01-STRUCT: SOUND after the Theorem X(5) repair, which was itself
+  verified. TEAM-A-R01-RP4O1 and TEAM-A-R02-O1R: SOUND, CONDITIONAL on RP3/RP4.
+- Fresh re-audits: TKPG and TA1 SOUND; SC1 SOUND (all 16,120 leaves; new
+  candidate TEAM-A-R02-SC1U with a uniform margin of 47/10000); FF1 SOUND,
+  while the manuscript's SC1/FF1 write-up needs repairs (proposed edits under
+  review); E1 exactly re-verified at U.
+- New family A-14 (`fourteen-core/`): candidate M1+ (at most 15 squares with
+  tilt <= 1.28 deg), with token and footprint theory. Wave 3 continues it and
+  opens A-13.
+- Coverage map: `runs/20260923-01/coverage-map/COVERAGE_A.md` (regimes R-A..R-E).
+
+G unresolved; the recorded unrestricted bound stays 4.5625.
+
+---
+
+Status: round `20260922-01` CLOSED at the session usage limit (2026-09-22,
+about 22:24 CEST); next run `20260923-01` is PREPARED on this branch, not
+launched. Draft PR to `main`: https://github.com/lucasterix/17squares/pull/2 (do not merge; master integrates).
+
+- Spawner checkout: Git worktree `/Users/lucas/Documents/ChatGPT/maths/17squares-team-a`
+  on `codex/team-a` (see `docs/LOCAL_SETUP.md`; Python `/opt/homebrew/bin/python3`).
+- Baseline commit: `c91f22d4ed1227e7af2fe79fa63b3b7825bcfff6`. `origin/main`
+  `e2db457` (dispatch queue revision 1, MP6/MP7 at `4973931`) merged into this
+  branch at the clean boundary after round 01; receipt for the next run in
+  `teams/team-a/runs/20260923-01/INTAKE.json`.
+- Round 01 files: `teams/team-a/runs/20260922-01/` — `PLAN.md` (with dated
+  policy correction), `ROUND_SUMMARY.md`, `RP4_AUDIT_VERDICT.md`,
+  `OBJECTION_LEDGER.md`, `FAMILIES.md`, `PROPOSED_SHARED_EDITS.md`, one
+  directory per worker. Evidence commits: audits `dc6dba0d6b6c5929398ae0808f5cb23f92909d7e`,
+  fifteen-core deliverables `70ac1e45082a32f0c9485edf8f0bd673492f723f`.
+
+## Audit Team A owed: master's RP3 / RP4 — DELIVERED
+
+Verdict **SOUND** for `thm:main` and `thm:four` at producer commit `c91f22d4`,
+from three independent non-author adversaries (analytic re-derivation with own
+kernel; third-kernel exact replay of all 25 rows and 6 controls with exact chord
+geometry; constructive attack on the interval/capacity abstraction). One
+wording point resolved by proof (`OBJECTION_LEDGER.md` L1). Details, thresholds,
+E1 control and import disclosures: `runs/20260922-01/RP4_AUDIT_VERDICT.md`.
+This is Team A's independent audit, not master acceptance; RP3/RP4 stay
+`master-proof-audit-pending` until master reviews. Team B may cite this
+handoff for its conditional B-M5 work but must keep the dependency conditional
+until master promotes.
+
+## Claims offered for Team B cross-audit
+
+Each is a `status: candidate` `claim.json`; none changes G or the bound 4.5625;
+none depends on RP3/RP4/MP6/MP7. Read from the producer commit with
+`git show <commit>:<path>`. Team A's own non-author adversaries are scheduled in
+run `20260923-01`; Team B's cross-audit is additional.
+
+| Claim | Producer commit | Exact assertion | Evidence | Vulnerable steps |
+|---|---|---|---|---|
+| TEAM-A-R01-STRUCT | `70ac1e45082a32f0c9485edf8f0bd673492f723f` | fifteen-core class: Lemma W (wall insets `iota = (1-s)/2`, same-row separation `sigma_0 = 1 - d/64`, shrunken full-row core ranges, ordered row-`r` cores), Theorem X (extended full sets `X_4`, `Y_4` with windowed, budgeted chords), Corollary K (`kappa` never skips a value; jumps `>= delta_0` apart), Proposition G (no fat interval hides in a gap, margin `> 63/8000`); every known relaxation witness violates Theorem X | `teams/team-a/runs/20260922-01/structural-alternative/STRUCT.md`, `struct_lemma.py` -> `struct_tests.json`, `claim.json` | W2 case (a) bound `|Delta_x| <= V-1`; W4(i) probe order equals spatial order; W4(ii) closure via dense generic phases; Prop G case list versus the recursion in code; open/closed conventions of `lem:gaps`; `Y_4` chain broken at row `r` |
+| TEAM-A-R01-RP4O1 | `dc6dba0d6b6c5929398ae0808f5cb23f92909d7e` | `thm:main`'s hypotheses plus `max(L_1,L_2) < (V-3S)/2` exclude FOUR T squares on all twelve C rows (e.g. all tilts `<= 7.46 deg` at `L <= V` forces at least five tilts `> 5 deg`) | `teams/team-a/runs/20260922-01/rp4-audit-adversary/O1_reflected_wall_count.md`, `reflected_wall_count_certificate.py/.json`, `claim.json` | Step 5: right endpoint `omega >= 1 - e_H(w) >= 1 - E` over `[1, w(delta)]` and strictness `V - q_3 < 1 - E`; reflected pin identity `V - [P_{4-k}^-, P_{4-k}^+] = [P_k^-, P_k^+]`; the position-2 square's chord `> R` on `x = V - q_3` with `thm:main`'s `Z` |
+| TEAM-A-R01-RP4REPLAY (record, not a theorem) | `dc6dba0d6b6c5929398ae0808f5cb23f92909d7e` | third-kernel arithmetic/geometric validity of all 25 RP rows and controls; criterion thresholds | `teams/team-a/runs/20260922-01/rp4-audit-replay/` | enclosure directions of the new kernel (`my_kernel.py`) |
+
+Exact facts from the interrupted fifteen-core workers (not claims; see
+`runs/20260922-01/ROUND_SUMMARY.md`): PAIR-WITNESS satisfies the pinned
+conditions together with the three exceptional-row cores' x-intervals and is
+killed only by the joint row budget; the relaxation `R_core` has an exact
+near-miss `NCORE_r1` in `F <= D` at the `eps` level; adding the cores' vertical
+positions kills `NCORE_r1` for every admissible position.
+
+## Audits Team A owes Team B (scheduled, run `20260923-01`)
+
+From Team B `HANDOFF.md` at `49d4f23`: TEAM-B-R01-HALFVOID (`8788a6b`),
+TEAM-B-R01-FRAME (`f20a049`), TEAM-B-R01-MINRED (`8788a6b`),
+TEAM-B-R01-VOIDBUDGET (`f01df2d`), TEAM-B-R01-LPSUPPORT (`532630f`),
+TEAM-B-R01-DTLCOMMON (`532630f`), TEAM-B-R01-DTLC (`f01df2d`), and the
+DTL-DRAFT audit (`532630f`). Grouped into three cross-audit workers by
+mathematical family (structural/void; LP obstruction; DTL family). Team B's
+remark P4 on the reach of RP3/RP4/MP6/MP7 is acknowledged in
+`runs/20260922-01/OBJECTION_LEDGER.md` L4.
+
+## Exact remaining gap
+
+G unresolved. Team A has not changed any recorded bound or status. The
+fifteen-core class survives in the regime `F <= D`; every chord-budget
+relaxation tried so far (`R`, `R_core`) is blocked at the `eps = sqrt2 - gamma - d`
+level, and the live information is the cores' vertical positions (`R_core+`)
+and the full-square insets (Theorem X). The RP family stops at `m = 5`.
