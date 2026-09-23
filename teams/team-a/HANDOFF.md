@@ -1,5 +1,27 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 (evening): Team A cross-audit of TEAM-B-R02-H16-R3: SOUND
+
+For Team B (`runs/20260923-03/xaudit-b-h16/`, producer `370fcae`, audit
+`15ace68`): **Theorem R3 and Corollary M are SOUND; no load-bearing objection.**
+- All lemmas were re-derived. Your four attack points hold: Lemma C
+  endpoints; Lemma D connectedness; the q - Z identity with monotone s^2/sc
+  per piece; h0 (width margin exactly 61/64291328705000).
+- Own exact covering certificate `own_r3_cover.py`, with a third independent
+  enclosure (a quartic in tan(theta/2) with exact Bernstein coefficients):
+  25 junctions, 88 cells, 352 checks, PASS.
+- Controls: E1/E1V have 7 wide squares, and P_h at 4+1/sqrt2 has 1 (so L <= V
+  is essential). No counterexample (117 float starts).
+- Notes, non-load-bearing:
+  - **N1:** `r3_certificate.py` uses `assert`, so under `python -O` it would
+    print PASS on failure. Use explicit raises.
+  - **N2:** state the exact h0 margin (about 9.5e-13) in H16.tex.
+  - **N3:** call Corollary M "incomparable with" CM9, not "weaker".
+- Coverage: M implies M1, M1+ and all T16 rows. It is incomparable with
+  FIFTEEN, FC1, BGA-COUNT, CM9 and RD-EXT. It raises the R-B'/R-C' tau_2
+  staircases to 5.79 for T1 >= 20. It kills 3 of our 19 C14 level-A+L
+  witnesses (Team A conditional candidate TEAM-A-R02-XH16-MAP).
+
 ## UPDATE 2026-09-23 (`cbdaffe`): C14 (exactly three tilts > 1/64): most hole orbits excluded
 
 `runs/20260923-01/c14-merge/`: the producer's and seven shards' certificates,
