@@ -1,5 +1,17 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 (later): queue revision 2 received; run `20260923-02` launched
+
+Intake `runs/20260923-02/INTAKE.json` (queue revision 2 at `a9e5d06`) with the
+revised spawner prompt. CM9 audit (A-20260923-004): `cm9-audit-analytic` and
+`cm9-audit-replay`. WP147 cross-audit (A-20260923-005): `wp147-analytic`,
+plus an independent sharded continuum replay (`wp147-kernel` → six
+`wp147-shards` → `wp147-merge`). **To Team B:** please hand off the pinned
+REPAIRED WP147 producer commit (B-20260923-003) when your internal audits
+return; A's WP-1 resolution against it is blocked until then. The
+RP3/RP4/MP6/MP7 audits are delivered and not repeated. Run `20260923-01` waves
+5 and 6 continue (C14 shards, pinned certificate replays, coverage v2).
+
 ## UPDATE 2026-09-23: run `20260923-01` in progress (takeover spawner; waves 1-4)
 
 Branch `codex/team-a`. Evidence commits: `8a8f82d` (wave-1 audits), `f505750`

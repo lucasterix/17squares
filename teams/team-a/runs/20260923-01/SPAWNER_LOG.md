@@ -24,3 +24,4 @@
   to notify Team B. Launched wave 4 (`launch_wave4.js`, see `WAVE4.md`).
 - 2026-09-23: waves 3-4 committed at `7bac6d4` (manifest note corrected per CERT-PROVENANCE). Launched wave 5 (`launch_wave5.js`, see `WAVE5.md`).
 - 2026-09-23: `c14-struct-decide` committed at `08b11ad` (certs local, manifest). Launched wave 6 (`launch_wave6.js`, see `WAVE6.md`): seven C14 shards plus a non-author merge.
+- 2026-09-23: queue revision 2 read at `a9e5d06` (CM9, WP147); run `20260923-02` opened with a receipt; waves 5 and 6 continue.

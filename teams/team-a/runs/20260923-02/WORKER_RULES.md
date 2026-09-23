@@ -1,0 +1,92 @@
+# Team A worker rules: run 20260923-02 (inherits run 20260923-01's rules; amendments below)
+
+Checkout: `/Users/lucas/Documents/ChatGPT/maths/17squares-team-a` (Git worktree
+on branch `codex/team-a`; baseline `c91f22d4`, `origin/main` `e2db457` merged).
+All paths are relative to that directory. Work there; do not `cd` elsewhere.
+
+## Read first
+
+`AGENTS.md`, `PROBLEM.tex`, `control/STATUS.md` (all Corrections),
+`control/PROTOCOL.md`, `control/APPROACHES.md`, `control/claims.json`,
+`control/dispatch/team-a.json`, `prompts/SPAWNER_TEAM_A.md`,
+`templates/REPORT.md`, `templates/claim.example.json`, this run's `PLAN.md`,
+`FAMILIES.md`, `../20260922-01/OBJECTION_LEDGER.md`, and your own `BRIEF.md`.
+
+## Hard rules
+
+1. Sources: original reasoning, computation and files inside this worktree only
+   (including remote-tracking refs read with `git show`). No web search or
+   fetch, no connected or external mathematical sources, no other projects, no
+   previous conversations, no MCP tools. Do not read or write anything under
+   `/Users/lucas/Documents/ChatGPT/maths/` outside this worktree.
+2. Files: create or modify files only inside your assigned directory
+   `teams/team-a/runs/20260923-02/<worker>/`. Never edit shared files, other
+   workers' directories, Team B paths, `research/`, `control/`, `scripts/`,
+   or `archive/`.
+3. Git: read-only only (`git show`, `git log`, `git ls-tree`, `git diff`) with
+   `/Library/Developer/CommandLineTools/usr/bin/git`. Never fetch, add, commit,
+   checkout, switch, stash, reset, merge or push. Read Team B inputs from the
+   immutable producer commits named in your brief:
+   `git ls-tree -r --name-only <commit> teams/team-b/runs/20260922-01/<dir>/`
+   and `git show <commit>:<path>`. Never check out `codex/team-b`.
+4. Tools: Python 3.14 standard library only, invoked as
+   `/opt/homebrew/bin/python3`. No pip, no network. Certificates use
+   `fractions.Fraction` or exact integers, or interval arithmetic with a written
+   proof of the enclosure direction. Floats are for labelled discovery only.
+   Never `python -O`. There is no `timeout` binary (use
+   `perl -e 'alarm shift; exec @ARGV' SECONDS cmd`). Keep single runs under
+   about 20 minutes and checkpoint long searches to files. No TeX engine, no
+   Lean: check LaTeX structurally and say so.
+5. Mathematical discipline: every claim states quantifiers, domain, boundary
+   conventions (interiors disjoint, boundary contact allowed, open chords,
+   generic phases defined), dependencies, proof, exact replay command and
+   remaining gap. Distinguish actual packings from relaxations and continuum
+   certificates from samples. Conditional dependencies must be named
+   explicitly: RP3/RP4 are Team-A-audited SOUND but NOT master-accepted;
+   MP6/MP7 are unaudited; TEAM-A-R01-STRUCT and TEAM-A-R01-RP4O1 are
+   candidates. Do not reassign refuted or blocked routes (`FAMILIES.md`).
+6. Objections and audits: an objection you raise must name the exact step,
+   give your own derivation, and come with either a proposed repair or a
+   counterexample attempt; an objection you resolve must be resolved by a
+   proof, an explicit repair or a certified counterexample, never by agreeing
+   or disagreeing with other reviewers. If you cannot resolve it, say
+   "unresolved" and the dependent claim stays pending. Do not import the
+   producer's checkers as evidence; you may read and run them on a copy for
+   information, and you must disclose that.
+7. Mandatory negative control: `V = 11689/2500 > U`, and E1
+   (`archive/legacy_workspace/candidate_data.json`, 60-digit decimals as exact
+   rationals; also Team B's exact rational packings at `L = V`,
+   `git show 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json`)
+   is an actual admissible packing. Any claimed exclusion at `L <= V` must not
+   contain it. Check known relaxation witnesses (PAIR-WITNESS, N1, the `s'`
+   witness, run-01 `NCORE_r1`) when you claim a relaxation is infeasible.
+8. Honesty: an exact counterexample to your own lemma is a result. Never call
+   partial work a proof, never convert a failed search or a zero floating
+   objective into a theorem, round certified thresholds in the safe direction.
+
+## Labels
+
+PROVED · COMPUTED_RIGOROUS · COMPUTED · HEURISTIC · CONDITIONAL (names its
+unproved dependency) · CONJECTURED · REFUTED (with the exact counterexample).
+
+## Deliverables and reporting
+
+- Create `REPORT.md` (template sections) early and update it after every
+  concrete result. Proofs in `.md` or `.tex`; exact checkers in `.py` with the
+  replay command and expected output in `REPORT.md`; a candidate claim gets
+  `claim.json` (id `TEAM-A-R02-<SHORT>`, status `candidate`).
+- Keep tool outputs and file writes moderate; never print large JSON.
+- Final reply: the structured object requested by the spawner, under about
+  600 words of prose fields. The files are the deliverable.
+
+## Amendments for run 20260923-02
+
+- Master inputs for CM9 and WP147 are read with
+  `/Library/Developer/CommandLineTools/usr/bin/git show 04b96a7:<path>` (`git ls-tree -r --name-only 04b96a7 research/master/`).
+  `origin/main` is NOT merged into this checkout.
+- CM9 is unaudited; use it only as the object of audit. WP147 is a Team B
+  candidate; the frozen producer inputs are pinned by sha256 in
+  `research/master/wp-review-20260923/PROVENANCE.json` at `04b96a7`.
+- Use at most two processes (CPUs are shared).
+- If the harness refuses a `.md` write, write `.txt`; your structured output
+  must contain the full report text in any case.
