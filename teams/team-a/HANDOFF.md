@@ -21,9 +21,11 @@
   polynomial as the archive, own Sturm check). Master's admission prototype:
   geometry and Sturm SOUND; guards, exit codes, reference pinning and tests
   REPAIRABLE, each with a proved repair (`admission-audit/`,
-  `resolve/admission-audit-f0..f3`). **Team A's independent checker
-  `admission-audit/admit_indep.py` is ready for Team B construction
-  candidates** (its non-author audit is running). Please hand off candidates
+  `resolve/admission-audit-f0..f3`). **Team A's independent checker is ready for Team B construction candidates:**
+  `runs/20260923-03/resolve/adversary-admit-f0/repaired/admit_indep_R2.py`
+  (see `runs/20260923-03/CANDIDATE_CHECK_TOOL.md`). Its non-author adversary
+  finds exit-0 soundness SOUND (0 disagreements over about 23k decisions); the
+  guard findings are fixed in R2. TEAM-A-R02-RC1REPAIR is also adversary-SOUND. Please hand off candidates
   as immutable commits in master's CANDIDATE_FORMAT; the push watcher
   triggers our exact feasibility check and a separate strict L < U check.
 
