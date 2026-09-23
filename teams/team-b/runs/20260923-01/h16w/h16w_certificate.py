@@ -34,6 +34,7 @@ usage (repository root):
   python teams/team-b/runs/20260923-01/h16w/h16w_certificate.py <cert.json> [more.json ...]
   expected last line: H16W CERTIFICATE PASS
 """
+import gzip
 import json
 import sys
 from fractions import Fraction as F
@@ -283,7 +284,11 @@ def split(cell, d):
 
 
 def verify(path, quiet=False, partial=False):
-    d = json.load(open(path, encoding='utf-8'))
+    if path.endswith('.gz'):
+        with gzip.open(path, 'rt', encoding='utf-8') as fh:
+            d = json.load(fh)
+    else:
+        d = json.load(open(path, encoding='utf-8'))
     w1 = F(d['w1'][0], d['w1'][1])
     L = F(d['L'][0], d['L'][1])
     HM = F(d['HM'][0], d['HM'][1])

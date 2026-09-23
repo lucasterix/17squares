@@ -737,7 +737,9 @@ function search(A) {
       const si = Math.floor(k / perSet); if (si >= demoteSets.length) break;
       st = startSeed(seedCfg, demoteSets[si], rng, (k % perSet) === 0 ? 0 : parseFloat(A.jitter || '0.02')); st.meta.set_index = si; }
     else if (family === 'seed') st = startSeed(seedCfg, demote, rng, k === first && !A.jitter ? 0 : parseFloat(A.jitter || '0.02'));
-    else if (family.startsWith('freeprefix')) st = startFreePrefix(rng, L0, n, family.split(':')[1] || 'uniform', parseFloat(A.Lswitch || '4.80'), P);
+    else if (family.startsWith('freeprefix')) { // --Lswitch may be a comma list: start k uses entry k mod len
+      const Ls = String(A.Lswitch || '4.80').split(',').map(Number);
+      st = startFreePrefix(rng, L0, n, family.split(':')[1] || 'uniform', Ls[k % Ls.length], P); }
     else throw new Error('unknown family ' + family);
     if (st.L0override) { rec0L0 = st.L0override; } else rec0L0 = L0;
     if ((family !== 'seed' || A.demoteRandom) && st.mask.reduce((a, b) => a + b, 0) !== n) throw new Error('start mask count mismatch');

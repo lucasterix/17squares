@@ -38,6 +38,7 @@ from cap_kernel import Jet, verts, capacity, sgn, DUAL_TIES  # noqa: E402
 from kfield import K  # noqa: E402
 
 NV = 22   # 21 motion parameters + dL (h fixed)
+RESULT = {}
 
 
 def edge_y_at_x(sq, i, which, x):
@@ -167,7 +168,7 @@ def kdot(g, v):
 
 
 # ----------------------------------------------------------------------------- simplex (floats; discovery)
-def nnls_support(A, b, iters=5000):
+def nnls_support(A, b, iters=5000, want_basis=False):
     """find y >= 0 with A y = b (A: list of columns as float lists) by phase-1 simplex (Bland).
     Returns the support (list of column indices) or None if infeasible."""
     m = len(b)
@@ -215,7 +216,38 @@ def nnls_support(A, b, iters=5000):
     art = sum(rows[i][-1] for i in range(m) if basis[i] >= n)
     if art > 1e-9:
         return None
+    if want_basis:
+        return [basis[i] for i in range(m) if basis[i] < n]
     return sorted(basis[i] for i in range(m) if basis[i] < n and rows[i][-1] > 1e-13)
+
+
+def descent_ray(rows, NX, fix_zero=()):
+    """exact x (K) with rows.x >= 0 and x[21] = -1 (and x[k] = 0 for k in fix_zero), via a float
+    phase-1 basis on the split system [R, -R, -I] (x+, x-, s) and an exact re-solve of that basis."""
+    m = len(rows)
+    cols = []
+    for k in range(NX):
+        cols.append(([r[k] for r in rows] + [Fr(1) if k == 21 else Fr(0)] + [Fr(1) if k == j else Fr(0) for j in fix_zero], ('+', k)))
+        cols.append(([-r[k] for r in rows] + [Fr(-1) if k == 21 else Fr(0)] + [Fr(-1) if k == j else Fr(0) for j in fix_zero], ('-', k)))
+    for i in range(m):
+        cols.append(([Fr(-1) if i == j else Fr(0) for j in range(m)] + [Fr(0)] + [Fr(0)] * len(fix_zero), ('s', i)))
+    b = [Fr(0)] * m + [Fr(-1)] + [Fr(0)] * len(fix_zero)
+    A = [[float(x) for x in c[0]] for c in cols]
+    basis = nnls_support(A, [float(x) for x in b], want_basis=True)
+    if basis is None:
+        return None
+    sel = [cols[j][0] for j in basis]
+    y = solve_exact(sel, b)
+    if y is None or not all(sgn(v) >= 0 for v in y):
+        return None
+    x = [Fr(0)] * NX
+    for yj, j in zip(y, basis):
+        kind, k = cols[j][1]
+        if kind == '+':
+            x[k] = x[k] + yj
+        elif kind == '-':
+            x[k] = x[k] - yj
+    return x
 
 
 def solve_exact(cols, target):
@@ -355,8 +387,36 @@ def main():
               'gains': list(Gb), 'contacts': list(C), 'strips_at_E1': {k: float(x) for k, x in st.items()},
               'rows': labels}
     if supp is None:
-        print('float phase-1 finds NO Farkas certificate: first-order descent may exist (see ray search)')
-        record['status'] = 'no Farkas certificate (float phase-1)'
+        print('float phase-1 finds NO Farkas certificate; searching an exact descent ray')
+        ray = descent_ray(rows, NX)
+        if ray is None:
+            record['status'] = 'undecided (no certificate, no ray found)'
+        else:
+            vals = [kdot(r, ray) for r in rows]
+            assert all(sgn(x) >= 0 for x in vals) and sgn(ray[21] + 1) == 0
+            print('EXACT first-order descent ray (dL = -1), entries in K:')
+            for k in range(NX):
+                if sgn(ray[k]) != 0:
+                    nm = PNAMES[k] if k < NV else f'z{k - NV}'
+                    print(f'   {nm:6s} {float(ray[k]):+.10f}')
+            rot = [PNAMES[k] for k in range(NV) if k % 3 == 2 and k < 21 and sgn(ray[k]) != 0]
+            print(f'   rotation components used: {rot or "none"}')
+            record['status'] = 'first-order descent ray exists (exact, K): frame-TI is NOT first-order rigid at E1'
+            record['ray'] = {(PNAMES[k] if k < NV else f'z{k - NV}'): float(ray[k]) for k in range(NX)}
+            ray_t = descent_ray(rows, NX, fix_zero=tuple(k for k in range(21) if k % 3 == 2))
+            if ray_t is None:
+                print('no translation-only descent ray (rotations fixed at 0)')
+                record['translation_only_ray'] = None
+            else:
+                vals = [kdot(r, ray_t) for r in rows]
+                assert all(sgn(x) >= 0 for x in vals) and sgn(ray_t[21] + 1) == 0
+                print('EXACT translation-only descent ray (dL = -1):')
+                for k in range(NX):
+                    if sgn(ray_t[k]) != 0:
+                        nm = PNAMES[k] if k < NV else f'z{k - NV}'
+                        print(f'   {nm:6s} {float(ray_t[k]):+.10f}')
+                record['translation_only_ray'] = {(PNAMES[k] if k < NV else f'z{k - NV}'): float(ray_t[k]) for k in range(NX)}
+                RESULT['ray_t'] = ray_t
     else:
         cols = [rows[j] for j in supp]
         y = solve_exact(cols, eL)

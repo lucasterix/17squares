@@ -209,8 +209,9 @@ function lineRule(cell, ori) {
       const { d, z, zo } = objChords(cell, ori, t);
       const segs = [];
       let len = 0;
-      if (d) { segs.push(['D', d[0], d[1]]); len += d[1] - d[0]; }
-      if (z) { segs.push([zo, z[0], z[1]]); len += z[1] - z[0]; }
+      const rin = (a, b) => { const lo = Math.ceil(a * 1e7) / 1e7, hi = Math.floor(b * 1e7) / 1e7; return hi > lo ? [lo, hi] : [a, b]; };
+      if (d) { const [lo, hi] = rin(d[0], d[1]); segs.push(['D', lo, hi]); len += hi - lo; }
+      if (z) { const [lo, hi] = rin(z[0], z[1]); segs.push([zo, lo, hi]); len += hi - lo; }
       if (len > L - 3 + 1e-8) return ['V1', ori, k, i, segs];
       let reason = null;
       if (len > L - 4 + 1e-8) reason = ['len', segs];
@@ -218,7 +219,7 @@ function lineRule(cell, ori) {
         for (const [o, lo, hi] of segs) {
           for (const [a, b] of A0) {
             const u = Math.max(lo, a), v = Math.min(hi, b);
-            if (v - u > 1e-8) { reason = ['pt', o, (u + v) / 2]; break; }
+            if (v - u > 1e-8) { let y = Math.round((u + v) / 2 * 1e7) / 1e7; if (!(y > u && y < v)) y = (u + v) / 2; reason = ['pt', o, y]; break; }
           }
           if (reason) break;
         }
@@ -247,7 +248,7 @@ function overlapRule(cell) {
     const dd = Math.hypot(cx - px, cy - py);
     if (dd < 1e-12) return null;
     for (const r of [0.45, 0.4, 0.3, 0.2, 0.1, 0.0]) {
-      const q = [px + (cx - px) * r / dd, py + (cy - py) * r / dd];
+      const q = [Math.round((px + (cx - px) * r / dd) * 1e7) / 1e7, Math.round((py + (cy - py) * r / dd) * 1e7) / 1e7];
       if (inD(cell, q) && inZs(cell, q)) return ['OQ', q[0], q[1]];
     }
   }
@@ -369,7 +370,7 @@ if (process.env.TARGET) {
   }
   const res = { target: t, L, w1, zdisk: ZDISK, depth, final_cell: cell, certified };
   fs.writeFileSync(OUT, JSON.stringify(res, null, 1));
-  console.log(certified ? 'TARGET CELL CERTIFIED (method would exclude a valid configuration!) ' + JSON.stringify(certified)
+  console.log(certified ? 'TARGET CELL CERTIFIED (excluded by witness; must never happen for a valid configuration) ' + JSON.stringify(certified)
     : 'TARGET NOT CERTIFIED down to depth ' + depth + ' (as required for a valid configuration)');
   process.exit(0);
 }
@@ -383,5 +384,6 @@ const out = {
   stats, seconds: (Date.now() - t0) / 1000,
   fails: fails.slice(0, 2000).map(f => ({ p: f.cell.p, c: f.cell.c, h: f.cell.h, why: f.why }))
 };
-fs.writeFileSync(OUT, JSON.stringify(out));
+if (OUT.endsWith('.gz')) fs.writeFileSync(OUT, require('zlib').gzipSync(JSON.stringify(out), { level: 9 }));
+else fs.writeFileSync(OUT, JSON.stringify(out));
 console.log(JSON.stringify({ w1, vol: stats.vol, leaves: stats.leaves, fails: fails.length, timeout, byType: stats.byType, seconds: out.seconds, codes: codes.length }));
