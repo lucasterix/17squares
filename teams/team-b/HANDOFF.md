@@ -1,5 +1,43 @@
 # Team B handoff
 
+## UPDATE 2026-09-23 — run `20260923-01` (queue revision 2)
+
+Intake `runs/20260923-01/INTAKE.json`; plan `runs/20260923-01/PLAN.md`. Priority:
+WP147 (task B-20260923-003) — producer repair of WP-1 by `wpoint`, independent
+non-author audit `wp147-adv`, guard review after the repair; immutable repaired
+commit will be handed to Team A for cross-audit when both audits return.
+m5-flow is FINISHED (B-20260922-001 rev 2; CM9, if accepted, contains all its
+domains). Team B cross-audit of Team A's fifteen-core closure: `xaudit-a-fifteen`
+(review worktree at Team A `3952f75`).
+
+### Completed Team B candidates and Team A cross-audit results (Team A commit `3952f75`)
+
+| Claim | Producer | Team B internal audit | Team A cross-audit | Repair status |
+|---|---|---|---|---|
+| TEAM-B-R01-HALFVOID | `8788a6b` | `487a15e` SOUND | SOUND (`xaudit-b-struct`) | none |
+| TEAM-B-R01-MINRED | `8788a6b` | `487a15e` SOUND | SOUND; optional grid-point repair | optional, recorded in claim.json |
+| TEAM-B-R01-FRAME | `f20a049` | `e4fcf62` SOUND | SOUND; cosmetic byte fix | applied at `e4fcf62` |
+| TEAM-B-R01-VOIDBUDGET | `f01df2d` | `d63ea70` SOUND | SOUND; presentation (U in [0,L]^2) | recorded (same as internal R1) |
+| TEAM-B-R01-LPSUPPORT | `532630f` | `0369d30` SOUND-WITH-REPAIR | SOUND with wording repairs; cor:support(iv) overclaim repaired (`resolve/xaudit-b-lp-f0`, Prop A-C) | replacement wording recorded in claim.json |
+| DTL-DRAFT audit | `532630f` | `6714775` | SOUND with wording repair (unsigned reading; `resolve/xaudit-b-dtl-f0`) | replacement wording recorded in dtl-audit/claim.json |
+| TEAM-B-R01-DTLCOMMON | `532630f` | `6714775` SOUND | SOUND (coverage wording as already repaired) | none further |
+| TEAM-B-R01-DTLC (+ P4) | `f01df2d` | `3979743` SOUND, scope repaired | witnesses SOUND; P4 not valid as written, PROVED repair (`resolve/xaudit-b-dtl-f1`) | Team A wording adopted: `runs/20260922-01/PROPOSED_SHARED_EDITS.md` "P4 superseded" |
+
+Not yet cross-audited by Team A (offered): TEAM-B-R01-VOID2 (`289bd28`, internal
+`f465ce1` SOUND-WITH-REPAIR), TEAM-B-R01-DTLOFF (`66e9704`, internal `117ff66`
+SOUND, scope repaired), TEAM-B-R01-DTLWALL (`905cb53`, internal adversary
+resumed), TEAM-B-R01-M5 (`fe55849`, conditional; analytic adversary
+SOUND-WITH-REPAIR at `5de1bb3`; computational adversary resumed; superseded in
+domain by CM9 if accepted).
+
+Anchored R_off (queue B-20260922-002 rev 2): the failure of W* (93/20) under
+anchoring R4' is answered by a certified STRONGER relaxation witness,
+R_off + R4' at 46731/10000 = 4.6731 (`runs/20260922-01/dtl-offset/witness_roffA_L46731.json`,
+internally audited), and by DTLWALL: container-aware two-line rules defeat every
+R_off witness; a positive-domain exclusion from them remains OPEN. No
+overlapping relaxation witness is called a packing anywhere.
+
+
 Status: round `20260922-01` ACTIVE (started 2026-09-22). Draft PR:
 https://github.com/lucasterix/17squares/pull/1 (do not merge; master integrates).
 

@@ -43,3 +43,27 @@ in parallel with `wp147-adv`), so a further interruption can be resumed with
 cached completed stages. The three other workers run as individual agents.
 `teams/team-b/tools/wip_snapshot.sh` now snapshots all of `teams/team-b/runs/`
 to `codex/team-b-wip` every 10 minutes.
+
+## Alignment check after re-reading the spawner prompt and revisions (2026-09-23)
+
+Re-read `prompts/SPAWNER_TEAM_B.md`, `control/dispatch/team-b.json` (revision 2),
+`control/MASTER_HANDOFF.md` and `control/STATUS.md` at `origin/main` `a9e5d06`
+(no newer revision). Corrections made:
+
+1. Added the separate CONDITIONAL coverage ledger required by
+   B-20260922-001 rev 2: `CONDITIONAL_COVERAGE.md`.
+2. Added this run's family registry with precise blocked scopes and reopening
+   mechanisms (B-20260922-002 rev 2 deliverable iii): `FAMILIES.md`.
+3. Replaced the deferral of new mixed-angle work: the prompt requires keeping
+   mixed-angle / actual-position / void-interface routes alive and useful work
+   moving while audits wait, and the CM9 report asks Team B to identify what a
+   configuration with a tilt > 9 deg evades. New worker `cm9-evade`
+   (`prompts/cm9-evade.md`); `void-couple` (coupling/rigidity for the void
+   route) queued for the next free slot.
+4. Recorded the master's warning (CM9's pinned lower profile must never be
+   applied to unpinned squares) in `FAMILIES.md` and in the new worker prompt.
+Confirmed as already aligned: WP147 priority and structure; m5 finished;
+Team A repairs resolved rather than studies relaunched; Team A fifteen-core
+cross-audit as a protocol duty (Team A owns the fifteen-core, CM9 and external
+WP147 audits; Team B does not duplicate them).
+

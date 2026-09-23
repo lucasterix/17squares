@@ -1,8 +1,8 @@
 {
   "worker": "wpoint",
   "family": "B-WP weighted unavoidable points",
-  "status": "in-progress",
-  "updated": "2026-09-23 (checkpoint 8)",
+  "status": "in-progress (run 20260923-01 repair assignment B-20260923-003, WP147)",
+  "updated": "2026-09-23 (checkpoint 9: repair assignment started)",
   "done": [
     {
       "result": "Independent exact-integer replay of L1 (s_17 >= 74752/2^14 = 4.5625): the archived 436-point certificate passes wp_verify.py (all tests exact integer comparisons; 78,924 nodes, 0 failures, ~3 s on 10 processes).",
@@ -91,13 +91,16 @@
     }
   ],
   "in_progress": [
-    "Cover 1180/256: VOR=0.004 NOROWS=1 MAXADDP=400 bash discovery/loop2.sh 1180 runs/C1180W_it1.json C1180X 6 0.005 0.4999 1024 30 (LP 16.882 on 1/1024 lattice points; margin 0.005 -> total ~16.966).",
-    "Pack 1188/256 with N=2048, h_LP=0.50038 (h_chk would be 0.50035 >= 1/2 + 1/(2048 sqrt2)): runs/P1188_c.json, obj ~17.02 with maxcov ~1.016 (not yet feasible)."
+    "Discovery runs for 1180/1188 are STOPPED (not pursued in this assignment; no processes running).",
+    "Writing wp_verify_v2.py (option guards, strict certificate parse, complete-task accounting)."
   ],
   "next_steps": [
-    "If P1188_c reaches maxcov <= 1.002 with obj > 17.02: normalize.js -> export_witness.py --nlat 2048 --h 10007/20000 (=0.50035) -> nu_lattice_check.py.",
-    "If 1180 verifies: update wp_results_lower.tex, claim.json.",
-    "Final report text in reply."
+    "wp_verify_v2.py + wp_recheck_v2.py",
+    "tests/test_v2_controls.py (WP-1 four cases, empty grid, early stop, interrupt, worker failure, math negatives)",
+    "v2 positive re-run of certs/WP_L1176_256.txt -> certs/v2_replay_WP_L1176_256.json",
+    "WP147_PROOF.tex standalone, compile in %TEMP%",
+    "claim_WP147.json + MANIFEST_WP147.json",
+    "final reply with REPORT text"
   ],
   "open_questions": [
     "Exact location of the pure-weight threshold L_c = inf{L: nu*(L) >= 17}; discovery suggests ~4.61-4.62.",
@@ -114,5 +117,6 @@
     "python teams/team-b/runs/20260922-01/wpoint/tests/test_surely.py   # expected: ALL OK",
     "python teams/team-b/runs/20260922-01/wpoint/wp_recheck.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1178_256.txt --procs 10   # expected: VERIFIED (independent recheck), 1336814 nodes"
   ],
-  "discovery_restart": "bash discovery/loop.sh LNUM START_STATE TAG MAXIT [MARGIN] [DELTA]  (e.g. bash discovery/loop.sh 1176 state/A_1176_frozen_converged.json A1176 8)"
+  "discovery_restart": "bash discovery/loop.sh LNUM START_STATE TAG MAXIT [MARGIN] [DELTA]  (e.g. bash discovery/loop.sh 1176 state/A_1176_frozen_converged.json A1176 8)",
+  "assignment": "teams/team-b/runs/20260923-01/prompts/wpoint-wp147-repair.md (queue B-20260923-003 rev 1): repair WP-1, regression controls, v2 re-run of certs/WP_L1176_256.txt, standalone proof of s_17 >= 147/32, claim.json + manifest. Do NOT pursue L >= 1180/256."
 }

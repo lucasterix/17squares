@@ -74,3 +74,21 @@ need re-checking.
   hypothesis 2c + 3S < V. Evidence
   `teams/team-b/runs/20260922-01/xaudit-a-rp4o1/AUDIT.md`.
 
+## P4 superseded (2026-09-23)
+
+Team A's cross-audit (`teams/team-a/runs/20260923-01/resolve/xaudit-b-dtl-f1/`, at `3952f75`) found
+P4 not valid as written and PROVED a repaired, stronger statement, which Team B
+adopts and proposes instead of P4:
+
+> Let U be the tilt vectors whose folds are within 4e-6 rad of E1's folds
+> (after relabelling), plus the fold class of theta*. No argument whose
+> inferences all hold on R1-R3 can prove L >= L* > 93/20, or L > 93/20, on any
+> domain D meeting U. In particular this covers any D containing E1's tilt
+> vector. This class includes all arguments built from FC1/RP3/RP4/MP6/MP7
+> inference types, with any parameters. The written theorems' hypotheses are
+> unsatisfiable on such D. The anchored 233/50 (R4) statement stays certified
+> for theta* only.
+
+The container-aware caveat added to P4 above still applies to certification
+rules outside R1-R3 (see TEAM-B-R01-DTLOFF/DTLWALL).
+
