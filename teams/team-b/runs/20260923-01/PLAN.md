@@ -67,3 +67,18 @@ Team A repairs resolved rather than studies relaunched; Team A fifteen-core
 cross-audit as a protocol duty (Team A owns the fifteen-core, CM9 and external
 WP147 audits; Team B does not duplicate them).
 
+## Planning wave (2026-09-23, after cons-e1local)
+
+Queue check: `origin/main` `ba22bc4`, queue revision 3, unchanged since the
+intake-v3 receipt (decisions recorded in
+`../20260923-intake-v3/INTAKE.json`, `planning_waves`).
+
+- New worker `h16` (`prompts/h16.md`), task B-20260922-001 rev 2, deliverable 3:
+  falsification-first attack on the open conjecture H16 of CM9X (sixteen narrow
+  squares leave no free open disk of radius 1/2 for L <= V). Mechanism: actual
+  pairwise non-overlap, which CM9X and its adversary identified as the missing
+  information. First assignment of H16. Internal adversary on delivery.
+- Construction track: `cons-e1local` closed (`bbbf6ce`); `cons-free`,
+  `cons-assembly` running; next experiment unchanged (their bounded batches).
+- WP147: wording follow-up running in `../20260922-01/wpoint/`.
+
