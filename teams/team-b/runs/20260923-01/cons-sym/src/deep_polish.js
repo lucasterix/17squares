@@ -159,7 +159,7 @@ function loadCfg(cfg) {
   return { X, Y, T, L };
 }
 
-module.exports = { deepPolish, loadCfg, chooseStructure };
+module.exports = { deepPolish, loadCfg, chooseStructure, buildConstraints, evalCons };
 
 if (require.main === module) {
   const args = {};

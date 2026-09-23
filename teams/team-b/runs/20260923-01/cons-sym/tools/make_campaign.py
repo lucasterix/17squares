@@ -131,7 +131,9 @@ def main():
         'runner_path': spec['runner'], 'seed': seeds, 'start_family': spec['start_family'], 'uses_E1_geometry': False,
         'free_variables': spec['free_variables'], 'imposed_restrictions': spec['restrictions'], 'actual_budget': budget,
         'termination_reason': 'wall-time budget exhausted in every process (bounded batch)',
-        'candidate_paths': [f'{REL}runs/{bid}/{p.name}/top.json' for p in procs] + [f'{REL}runs/{bid}/{p.name}/results.jsonl' for p in procs],
+        'candidate_paths': [f'{REL}runs/{bid}/{p.name}/top.json' for p in procs]
+                           + [f'{REL}runs/{bid}/{p.name}/' + ('results.jsonl.gz' if (p / 'results.jsonl.gz').exists() else 'results.jsonl') for p in procs]
+                           + [f'{REL}pool/pool.json (post-hoc pool over all batches, deep-polished)', f'{REL}exact/'],
         'best_numerical_side': f"{best[0]['Lf']:.17g}", 'best_candidate_source': {'file': best[1], 'list': best[2]},
         'minimum_wall_residual': w, 'minimum_pair_residual': pr,
         'residual_convention': 'best candidate re-validated by tools/geom.py float_residuals: wall = min over 68 vertices of (x, y, L-x, L-y); '

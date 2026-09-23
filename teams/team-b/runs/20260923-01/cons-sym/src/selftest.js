@@ -67,5 +67,26 @@ for (const name of Object.keys(C.CELLS)) {
   // two diamonds side by side along x: separating axis is their own edge normal (1,1)/sqrt2: |p| = 1.2/sqrt2 = 0.8485 -> gap = -0.1515
   check('diamond pair gap', Math.abs(r2.pair - (1.2 / Math.SQRT2 - 1)) < 1e-12, `pair=${r2.pair}`);
 }
+// 4. deep polish: finite-difference check of every smooth constraint gradient
+{
+  const DP = require('./deep_polish.js');
+  const z = new Float64Array(3 * C.N + 1);
+  for (let i = 0; i < C.N; i++) { z[i] = (i % 4) * 1.1 - 1.6 + 0.05 * (R() - 0.5); z[C.N + i] = Math.floor(i / 4) * 1.1 - 2.2 + 0.05 * (R() - 0.5); z[2 * C.N + i] = (R() - 0.5) * 1.5; }
+  z[3 * C.N] = 4.8;
+  const pairs = DP.chooseStructure(z.subarray(0, C.N), z.subarray(C.N, 2 * C.N), z.subarray(2 * C.N, 3 * C.N), 2.2);
+  const cons = DP.buildConstraints(pairs);
+  const nc = cons.length, g0 = new Float64Array(nc), W = new Float64Array(nc);
+  let maxerr = 0;
+  for (let q = 0; q < nc; q += 7) {
+    W.fill(0); W[q] = 1; const G = new Float64Array(z.length); DP.evalCons(z, cons, g0, W, G);
+    for (let k = 0; k < z.length; k++) {
+      const hs = 1e-6, zp = Float64Array.from(z), zm = Float64Array.from(z); zp[k] += hs; zm[k] -= hs;
+      const gp = new Float64Array(nc), gm = new Float64Array(nc);
+      DP.evalCons(zp, cons, gp, W, null); DP.evalCons(zm, cons, gm, W, null);
+      maxerr = Math.max(maxerr, Math.abs((gp[q] - gm[q]) / (2 * hs) - G[k]));
+    }
+  }
+  check(`deep-polish constraint gradients (${nc} constraints, every 7th checked)`, maxerr < 1e-7, `maxerr=${maxerr.toExponential(2)}`);
+}
 console.log(fails === 0 ? 'SELFTEST PASS' : `SELFTEST FAIL (${fails})`);
 process.exit(fails === 0 ? 0 : 1);
