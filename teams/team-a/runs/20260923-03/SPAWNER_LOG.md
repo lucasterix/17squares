@@ -11,3 +11,4 @@
 - 2026-09-23: adversaries finished: ADMIT exit-0 SOUND (claim REPAIRABLE, resolved by R2); RC1REPAIR SOUND. R2 designated the candidate-check tool (CANDIDATE_CHECK_TOOL.md).
 - 2026-09-23: wp147-v2-check finished: Team B document v2 REPAIRABLE (cosmetic F1: restore 'independent audits pending' in the title; F2: P2 wording), v2_1 liveness fix SOUND (acceptance unchanged; kill scenarios exit 3 without VERIFIED; the pinned v2 hang L1 reproduced on macOS), manifests SOUND (M1 cosmetic).
 - 2026-09-23 ~15:40: research wave launched (`launch_research2.js`): c14-orbit20, rd-zone-2, c13-residual-2 (queue revision 3 unchanged; receipt valid).
+- 2026-09-23: wave-6 merge committed `cbdaffe`. Launched C14 round 2 (`launch_c14r2.js`).

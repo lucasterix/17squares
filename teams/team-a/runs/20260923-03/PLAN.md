@@ -58,3 +58,10 @@ Construction track: unchanged (B leads; A's candidate tool is ready in
 actual-packing search is class-restricted control evidence, not an
 improvement search. After the wave-6 merge: a second C14 shard round for the
 time-limited open orbits.
+
+## C14 round 2 (after the wave-6 merge `cbdaffe`: 19/21 constant, 175/190 moving excluded)
+
+Six shards (si 12; moving {30,138}, {166,168}, {182,185}, {4,136}; coupled
+mode for {8,111,112,120,123,155,186}); a non-author coupled-row kernel
+extension (`c14r2-kernelA-coupled`); and a two-kernel merge. si 20 is left to
+`c14-orbit20`, which runs in parallel.
