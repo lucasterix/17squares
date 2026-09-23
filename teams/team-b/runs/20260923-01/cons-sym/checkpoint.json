@@ -1,0 +1,45 @@
+{
+ "worker": "cons-sym",
+ "status": "B1,B1b,B2,B3 complete+recorded; B4-mc-deep (2 procs) and B5-release-deep (1 proc) running, launched 16:43, 25 min",
+ "source_commit": "5757686a026d206e8026ec6cf4e79cd021ecd452",
+ "done": [
+  "control verifier: control_packing_at_V PASS geometry exit 0, --require-improvement exit 1 (exact/control_verify*.json)",
+  "src/symcore.js + src/selftest.js (gradient + orbit symmetry checks PASS; re-run on resume PASS)",
+  "B1-sym complete (3 procs x 25 min, 186743 symmetric starts, 16 cells); best 4.6805307548 (D1m_k3); campaigns/B1-sym.json",
+  "smoke tests of release.js and compress_mc.js (runs/smoke/): MC restart-best chain reached 4.67574318 in 30 s (creeping down -> polish under-converged?)",
+  "B1b-sym (seed 104, 18 min; D1m_k3 undersampled: new best 4.6803913058) campaigns/B1b-sym.json",
+  "B2-release complete (107895 trials): best 4.6780053357 (from D1m_k3); campaigns/B2-release.json",
+  "B3-mc complete (uniform, 6444 episodes): best 4.6756770167 (penalty polish, under-converged); campaigns/B3-mc.json",
+  "src/deep_polish.js: smooth AL polish; smoke: all near-U MC states converge to 4.67553009360(5) = U (+~7e-13 after repair); another optimum 4.677648295",
+  "exact export pipeline tested on a U-structure smoke state: rational L=4675530093605307/10^15, verifier geometry PASS, --require-improvement exit 1 (greater)",
+  "independence gate lifted (B1,B2 complete and recorded) -> E1 / cons-free comparisons allowed"
+ ],
+ "in_progress": [
+  "B4-mc-deep p1: node src/compress_mc.js --families symrel --seed 401 --minutes 25 --out runs/B4-mc-deep/p1 --deep 1 --deep-max 4.70",
+  "B4-mc-deep p2: node src/compress_mc.js --families uniform --seed 402 --minutes 25 --out runs/B4-mc-deep/p2 --deep 1 --deep-max 4.70",
+  "B5-release-deep: node src/release.js --in runs/B1-sym/p1/top.json,runs/B1-sym/p2/top.json,runs/B1-sym/p3/top.json,runs/B1b-sym/p1/top.json --seed 501 --minutes 25 --out runs/B5-release-deep/p1 --per-cell 8 --deep 1 --deep-max 4.70"
+ ],
+ "next_steps": [
+  "campaign records B4-mc-deep, B5-release-deep",
+  "node src/deep_collect.js over all top.json -> pool/deep_all.json; python tools/pool_build.py pool/pool.json --lwin 1e-6 ...",
+  "distances of pool leaders from E1 and from cons-free pool_all clusters",
+  "exact export + verifier for best pool entries; gzip large results.jsonl losslessly"
+ ],
+ "open_questions": [
+  "is any deep-polished local optimum below U? (so far: none; all near-U states converge to U)"
+ ],
+ "replay_commands": [
+  "node src/selftest.js",
+  "node src/sym_search.js --cells C2_c8,D1m_k1,D1d_k1 --seed 101 --minutes 25 --out runs/B1-sym/p1",
+  "node src/sym_search.js --cells D1m_k3,D1d_k3,D1d_k5,C4_c4 --seed 102 --minutes 25 --out runs/B1-sym/p2",
+  "node src/sym_search.js --cells D2m_00,D2m_11,D2d_00,D2d_11,D2d_20,D2d_22,D4_002,D4_021,D4_111 --seed 103 --minutes 25 --out runs/B1-sym/p3",
+  "python tools/make_campaign.py B1-sym",
+  "node src/sym_search.js --cells D1m_k3,D1d_k3,C2_c8 --seed 104 --minutes 18 --out runs/B1b-sym/p1",
+  "node src/release.js --in runs/B1-sym/p1/top.json,runs/B1-sym/p2/top.json,runs/B1-sym/p3/top.json --seed 201 --minutes 25 --out runs/B2-release/p1 --per-cell 8",
+  "node src/compress_mc.js --families uniform --seed 301 --minutes 25 --out runs/B3-mc/p1",
+  "python tools/make_campaign.py <BATCH_ID>",
+  "B4-mc-deep p1: node src/compress_mc.js --families symrel --seed 401 --minutes 25 --out runs/B4-mc-deep/p1 --deep 1 --deep-max 4.70",
+  "B4-mc-deep p2: node src/compress_mc.js --families uniform --seed 402 --minutes 25 --out runs/B4-mc-deep/p2 --deep 1 --deep-max 4.70",
+  "B5-release-deep: node src/release.js --in runs/B1-sym/p1/top.json,runs/B1-sym/p2/top.json,runs/B1-sym/p3/top.json,runs/B1b-sym/p1/top.json --seed 501 --minutes 25 --out runs/B5-release-deep/p1 --per-cell 8 --deep 1 --deep-max 4.70"
+ ]
+}
