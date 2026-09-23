@@ -42,3 +42,5 @@ No operational blocker (the access error was transient; a test agent ran).
 
 CPU budget (16 cores): cons-class 3, cons-lpx 3, cons-pt 3, h16w 2, rti 2,
 wp147-adv up to 4 during its positive control, e1-contacts 1.
+
+Wave 5 launched as workflow run `wf_eb7965eb-8f4` (resume with `resumeFromRunId` after an interruption; prompts listed above).
