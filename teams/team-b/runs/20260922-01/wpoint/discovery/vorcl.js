@@ -26,13 +26,12 @@ function vOracle(pts, L, thr, hfine, maxRecord, G = 16, TG = 8) {
     const T0 = TM * it / TG, T1 = TM * (it + 1) / TG;
     const cand0 = near((X0 + X1) / 2, (Y0 + Y1) / 2, Math.SQRT1_2 + Math.hypot(X1 - X0, Y1 - Y0) / 2 + 1e-9);
     const stack = [[X0, X1, Y0, Y1, T0, T1, cand0, 0]];
-    const local = [];
+    const local = new Set();
+    const lkey = (a, b, c) => Math.floor(a / SKIP) + ',' + Math.floor(b / SKIP) + ',' + Math.floor(c / SKIP);
     while (stack.length) {
       let [x0, x1, y0, y1, t0, t1, cand, inh] = stack.pop();
       nodes++;
-      { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, mt = (t0 + t1) / 2; let skip = false;
-        for (const f of local) if (Math.abs(f[1] - mx) < SKIP && Math.abs(f[2] - my) < SKIP && Math.abs(f[3] - mt) < SKIP) { skip = true; break; }
-        if (skip) continue; }
+      if (local.size && local.has(lkey((x0 + x1) / 2, (y0 + y1) / 2, (t0 + t1) / 2))) continue;
       const r = (1 - t0 * t0 + 2 * t0) / (2 * (1 + t0 * t0));
       if (x0 < r) x0 = r; if (y0 < r) y0 = r;
       if (x0 > x1 || y0 > y1) continue;
@@ -54,7 +53,7 @@ function vOracle(pts, L, thr, hfine, maxRecord, G = 16, TG = 8) {
       const tot = inh + sure;
       if (tot >= thr) continue;
       const wx = x1 - x0, wy = y1 - y0, wt = 1.5 * (t1 - t0);
-      if (Math.max(wx, wy, wt) < hfine) { const f = [tot, (x0 + x1) / 2, (y0 + y1) / 2, (t0 + t1) / 2]; fails.push(f); local.push(f); continue; }
+      if (Math.max(wx, wy, wt) < hfine) { const f = [tot, (x0 + x1) / 2, (y0 + y1) / 2, (t0 + t1) / 2]; fails.push(f); local.add(lkey(f[1], f[2], f[3])); continue; }
       if (wx >= wy && wx >= wt) { const m = (x0 + x1) / 2; stack.push([x0, m, y0, y1, t0, t1, und, tot]); stack.push([m, x1, y0, y1, t0, t1, und, tot]); }
       else if (wy >= wt) { const m = (y0 + y1) / 2; stack.push([x0, x1, y0, m, t0, t1, und, tot]); stack.push([x0, x1, m, y1, t0, t1, und, tot]); }
       else { const m = (t0 + t1) / 2; stack.push([x0, x1, y0, y1, t0, m, und, tot]); stack.push([x0, x1, y0, y1, m, t1, und, tot]); }
