@@ -2,7 +2,7 @@
   "worker": "wpoint",
   "family": "B-WP weighted unavoidable points",
   "status": "in-progress",
-  "updated": "2026-09-23 (checkpoint 7)",
+  "updated": "2026-09-23 (checkpoint 8)",
   "done": [
     {
       "result": "Independent exact-integer replay of L1 (s_17 >= 74752/2^14 = 4.5625): the archived 436-point certificate passes wp_verify.py (all tests exact integer comparisons; 78,924 nodes, 0 failures, ~3 s on 10 processes).",
@@ -79,6 +79,15 @@
     {
       "result": "Official replay of certs/WP_L1178_256.txt with --procs 10: VERIFIED, 1989516 nodes, 0 failures, 384.9 s (loaded machine); output certs/replay_WP_L1178_256.txt.",
       "status": "done"
+    },
+    {
+      "result": "Second, independently written exact checker wp_recheck.py (convexity/all-corners argument, 16 quadratic tests, own grid and scales): VERIFIED L1 (57840 nodes), WP_L1176_256 (521940 nodes, 70 s), WP_L1178_256 (1336814 nodes, 599 s on 6 procs); negative control tests/neg_W0_up.txt NOT VERIFIED. Outputs certs/recheck_*.txt.",
+      "files": [
+        "wp_recheck.py",
+        "certs/recheck_WP_L1176_256.txt",
+        "certs/recheck_WP_L1178_256.txt"
+      ],
+      "status": "done"
     }
   ],
   "in_progress": [
@@ -102,7 +111,8 @@
     "python teams/team-b/runs/20260922-01/wpoint/nu_depth_check.py WITNESS.json --procs 10   # expected (once a witness exists): CERTIFIED: nu*(L0) >= T/D >= 17",
     "python teams/team-b/runs/20260922-01/wpoint/tests/test_lattice_check.py   # expected: ALL OK",
     "python teams/team-b/runs/20260922-01/wpoint/nu_lattice_check.py teams/team-b/runs/20260922-01/wpoint/witness/W1192_f3.json --procs 8   # expected: CERTIFIED: nu*(149/32) >= T/D = 17.0869162770 >= 17",
-    "python teams/team-b/runs/20260922-01/wpoint/tests/test_surely.py   # expected: ALL OK"
+    "python teams/team-b/runs/20260922-01/wpoint/tests/test_surely.py   # expected: ALL OK",
+    "python teams/team-b/runs/20260922-01/wpoint/wp_recheck.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1178_256.txt --procs 10   # expected: VERIFIED (independent recheck), 1336814 nodes"
   ],
   "discovery_restart": "bash discovery/loop.sh LNUM START_STATE TAG MAXIT [MARGIN] [DELTA]  (e.g. bash discovery/loop.sh 1176 state/A_1176_frozen_converged.json A1176 8)"
 }

@@ -169,9 +169,23 @@ def excluded_on(L, q, Yabs):
     return all(type_excluded_on(T, g, Y, ty) for ty in types)
 
 
+def _round_cut(x, lo, hi):
+    """a simple rational strictly between lo and hi, close to x (keeps denominators small)."""
+    k = 1
+    while True:
+        a = F(round(x * 10 ** k), 10 ** k)
+        if lo < a < hi:
+            return a
+        k += 1
+
+
 def split(P):
-    """split a convex polygon into 4 pieces by the vertical and horizontal lines through its centroid."""
-    cen = centroid(P)
+    """split a convex polygon into 4 pieces by a vertical and a horizontal line with simple rational
+    positions near its centroid (any cut lines give a cover; simple ones keep the arithmetic small)."""
+    c0 = centroid(P)
+    xs = [v[0] for v in P]
+    ys = [v[1] for v in P]
+    cen = (_round_cut(c0[0], min(xs), max(xs)), _round_cut(c0[1], min(ys), max(ys)))
     out = []
     for (a, b, c) in ((1, 0, cen[0]), (-1, 0, -cen[0])):
         A = clip(P, a, b, c)
