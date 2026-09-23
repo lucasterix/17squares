@@ -1,0 +1,291 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\RR}{\mathbb R}
+\title{Independent non-author audit of WP147: $s_{17}\ge 147/32$\\
+\normalsize Team B adversarial worker \texttt{wp147-adv}, run 20260923-01, queue task B-20260923-003}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Object.} The proposed unrestricted lower bound $s_{17}\ge L':=147/32=4.59375$
+(WP147), given by the frozen certificate
+\texttt{research/master/wp-review-20260923/inputs/WP\_L1176\_256.txt}
+(sha256 \texttt{b91dc884\ldots d588f}), the producer's draft proof \texttt{WP\_THEOREM.tex}
+(\texttt{2c37e05a\ldots 60b0}) and verifier \texttt{wp\_verify.py} (\texttt{30cd14c9\ldots 6836});
+hashes of the committed bytes at \texttt{HEAD 86ce301} equal those in \texttt{PROVENANCE.json}.
+The author of this audit wrote neither the certificate nor the producer verifier and imports no
+producer code. Admissibility is that of \texttt{PROBLEM.tex}: $Q=[-\frac12,\frac12]^2$,
+$S(c,\theta)=c+R_\theta Q$ (closed), $Q_i\subseteq[0,L]^2$, pairwise disjoint interiors,
+boundary contact allowed.
+
+\section{The weight implication}
+
+\begin{theorem}[weight principle]\label{thm:w}
+Let $L'>0$, let $P\subset\RR^2$ be finite, $w:P\to\RR_{\ge0}$ and $W_0>0$. Assume
+(a) every closed unit square $S=S(c,\theta)$ with $S\subseteq[0,L']^2$ ($c\in\RR^2$,
+$\theta\in\RR$ arbitrary) satisfies $w(P\cap S):=\sum_{p\in P\cap S}w(p)\ge W_0$, and
+(b) $w(P)<17W_0$. Then $s_{17}\ge L'$.
+\end{theorem}
+\begin{proof}
+Suppose $s_{17}<L'$. By definition of the infimum there is $L<L'$ in the defining set, i.e.\
+an admissible packing $Q_i=a_i+R_{\theta_i}Q\subseteq[0,L]^2$, $i=1,\dots,17$, with
+$\intr Q_i\cap\intr Q_j=\varnothing$ for $i\ne j$. Put $\lambda=L'/L>1$ and let
+$D(z)=\lambda z$. Then $D(Q_i)=\lambda a_i+R_{\theta_i}(\lambda Q)\subseteq[0,L']^2$, and since
+$D$ is a homeomorphism of $\RR^2$, $\intr D(Q_i)=D(\intr Q_i)$; hence the sets $\intr D(Q_i)$
+are pairwise disjoint. Let $Q_i'=\lambda a_i+R_{\theta_i}Q$, a closed unit square. Because
+$\lambda>1$, $Q=[-\frac12,\frac12]^2\subseteq(-\frac\lambda2,\frac\lambda2)^2=\intr(\lambda Q)$,
+so $Q_i'\subseteq\lambda a_i+R_{\theta_i}\intr(\lambda Q)=\intr D(Q_i)$. Consequently the
+closed squares $Q_i'$ are pairwise \emph{disjoint} (not merely interior-disjoint) and
+$Q_i'\subseteq D(Q_i)\subseteq[0,L']^2$. By (a) each has $w(P\cap Q_i')\ge W_0$. A point of $P$
+lies in at most one $Q_i'$ and $w\ge0$, so
+$w(P)\ge\sum_{i=1}^{17}w(P\cap Q_i')\ge17W_0$, contradicting (b).
+\end{proof}
+
+\begin{remark}
+Boundary contact is handled exactly: squares touching each other or the container are
+separated by the shrinking step, and a certificate point on the boundary of a closed square
+counts as inside it (so every membership test must use non-strict inequalities; both
+verifiers do). The conclusion is $s_{17}\ge L'$; nothing is claimed about packings at $L'$
+itself. Neither $P\subseteq[0,L']^2$ nor integrality is needed. For WP147: $L'=75264/2^{14}=147/32$,
+$W_0=10^9$, $w(P)=16\,973\,646\,912<17\cdot10^9$, $|P|=1848$, all weights $\ge15$.
+Consistency with the mandatory negative control: the claim excludes only $L<4.59375$, and the
+known admissible packing E1 at $U\approx4.67553>4.59375$ (and the rational packing at
+$V=4.6756$) is not excluded.
+\end{remark}
+
+\section{Single-square symmetry reduction}
+
+Let $\sigma_1(x,y)=(L'-x,y)$, $\sigma_2(x,y)=(y,x)$ and $G=\langle\sigma_1,\sigma_2\rangle$.
+Every $g\in G$ has the form $g(z)=Az+b$ with $A$ a signed permutation matrix and
+$g([0,L']^2)=[0,L']^2$; $G$ contains $\rho=\sigma_2\sigma_1\sigma_2:(x,y)\mapsto(x,L'-y)$.
+
+\begin{lemma}\label{lem:d4}
+Assume $\sigma_k(P)\subseteq P$ and $w\circ\sigma_k=w$ on $P$ ($k=1,2$). If every closed unit
+square $S(c,2\arctan t)\subseteq[0,L']^2$ with $c\in[0,L'/2]^2$ and $0\le t\le\sqrt2-1$ satisfies
+$w(P\cap S)\ge W_0$, then (a) of Theorem~\ref{thm:w} holds.
+\end{lemma}
+\begin{proof}
+(i) Each $\sigma_k$ is injective and $P$ finite, so $\sigma_k(P)=P$; hence $g(P)=P$ and
+$w\circ g=w$ for all $g\in G$, and for every set $S$,
+$w(P\cap gS)=\sum_{q\in P\cap S}w(gq)=w(P\cap S)$.
+(ii) For $g(z)=Az+b$: $AQ=Q$ (a signed permutation maps $Q$ onto itself), and
+$AR_\theta=R_{\det(A)\theta}A$ (if $\det A=1$, $A$ is a rotation by a multiple of $\pi/2$ and
+commutes with $R_\theta$; if $\det A=-1$, $A$ is a reflection and $AR_\theta A^{-1}=R_{-\theta}$).
+So $gS(c,\theta)=g(c)+AR_\theta Q=g(c)+R_{\det(A)\theta}AQ=S(g(c),\det(A)\theta)$, and
+$gS\subseteq[0,L']^2\iff S\subseteq[0,L']^2$.
+(iii) Let $S=S(c,\theta)\subseteq[0,L']^2$. Since $R_{\pi/2}Q=Q$, $S=S(c,\theta')$ for the
+unique $\theta'\in[-\pi/4,\pi/4)$ with $\theta'\equiv\theta\pmod{\pi/2}$. If $c_x>L'/2$ replace
+$S$ by $\sigma_1S$; if then the centre has $c_y>L'/2$ replace by $\rho(\cdot)$. Each step keeps
+containment and weight, maps the centre coordinate $c_x$ (resp.\ $c_y$) to $L'-c_x<L'/2$
+without changing the other, and negates the angle. The centre is now in $[0,L'/2]^2$ and the
+angle $\varphi\in[-\pi/4,\pi/4]$. If $\varphi<0$ apply $\sigma_2$: the centre $(c_y,c_x)$ stays in
+$[0,L'/2]^2$ and the angle becomes $-\varphi\in(0,\pi/4]$. The final square is
+$S(c^*,\varphi^*)$ with $c^*\in[0,L'/2]^2$, $\varphi^*\in[0,\pi/4]$, contained, of the same weight;
+with $t=\tan(\varphi^*/2)\in[0,\tan(\pi/8)]=[0,\sqrt2-1]$ we have $\varphi^*=2\arctan t$.
+\end{proof}
+No symmetry of any packing is assumed: the group acts on one square and on the weighted
+point set, whose invariance is an exact integer check ($(X,Y,w)\in P\Rightarrow
+(L_{\rm int}-X,Y,w),(Y,X,w)\in P$, points distinct). The independent checker performs it
+(\texttt{data\_checks}); it passes for WP147.
+
+\section{Containment and clipping}
+
+For $t\in\RR$ put $\theta=2\arctan t$, $\cos\theta=\frac{1-t^2}{1+t^2}$,
+$\sin\theta=\frac{2t}{1+t^2}$, $u=(\cos\theta,\sin\theta)$, $v=(-\sin\theta,\cos\theta)$.
+
+\begin{lemma}\label{lem:clip}
+(i) For $0\le t\le1$: $S(c,\theta)\subseteq[0,L']^2$ iff $r(t)\le c_x\le L'-r(t)$ and
+$r(t)\le c_y\le L'-r(t)$, where $r(t)=\frac{\cos\theta+\sin\theta}2=\frac{1-t^2+2t}{2(1+t^2)}$.
+(ii) $r'(t)=\frac{1-2t-t^2}{(1+t^2)^2}\ge0$ on $[0,\sqrt2-1]$.
+(iii) Let $B=[x_0,x_1]\times[y_0,y_1]\times[t_0,t_1]$ with $t_0\le\sqrt2-1$, let
+$R\le r(t_0)$ (e.g.\ $R=\lfloor2^Sr(t_0)\rfloor/2^S$). Every \emph{required} placement
+$(c,t)\in B$ (contained, $c\in[0,L'/2]^2$, $0\le t\le\sqrt2-1$) lies in the clipped box
+$B'=[\max(x_0,R),x_1]\times[\max(y_0,R),y_1]\times[t_0,t_1]$. If $t_0>\sqrt2-1$, $B$ contains
+no required placement.
+\end{lemma}
+\begin{proof}
+(i) $S$ is the convex hull of $c+\frac{\epsilon_1u+\epsilon_2v}2$, $\epsilon_i=\pm1$, whose
+$x$-offsets $\frac{\epsilon_1\cos\theta-\epsilon_2\sin\theta}2$ and $y$-offsets
+$\frac{\epsilon_1\sin\theta+\epsilon_2\cos\theta}2$ range exactly over
+$[-r,r]$ with extremes $\pm r$ attained, because $\cos\theta,\sin\theta\ge0$. The container is
+convex, so containment is equivalent to containment of the four vertices.
+(ii) Direct differentiation; $1-2t-t^2=2-(1+t)^2\ge0$ iff $t\le\sqrt2-1$.
+(iii) For a required $(c,t)\in B$: $t_0\le t\le\sqrt2-1$, so $c_x\ge r(t)\ge r(t_0)\ge R$ by (i),(ii);
+likewise $c_y$. The last sentence is the definition of required.
+\end{proof}
+Thus: the dyadic floor is in the safe direction (it enlarges $B'$); a clipped box with
+$\max(x_0,R)>x_1$ or $\max(y_0,R)>y_1$ contains no required placement and may be discarded; a
+box straddling $\sqrt2-1$ ($t_0\le\sqrt2-1<t_1$) keeps all required placements because only
+$t\in[t_0,\sqrt2-1]$ matter and $r$ is nondecreasing there; boxes with $t_0>\sqrt2-1$ (possible
+only through the overshoot of the $t$-range cut-off $T_M$) contain no required placement, and
+clipping them with the (then too large) value $r(t_0)$ or discarding them is harmless. The
+upper constraint $c\le L'-r$ is never used; ignoring it only enlarges the set of placements
+tested, which is conservative. (Hence the producer's extra check $2L_{\rm int}\ge3\cdot2^K$ is
+not needed for soundness.) The traversed $t$-range $[0,T_M]$ only has to satisfy
+$T_M\ge\sqrt2-1$; producer: $T_M=1697/2^{12}$, $(1697+4096)^2=33\,558\,849>2\cdot4096^2$;
+independent checker: $T_M=27146/2^{16}$, $92682^2=8\,589\,953\,124\ge2^{33}$.
+
+\begin{remark}[draft wording]
+The proof of the draft's Proposition \texttt{prop:verifier} must track only $t\le\sqrt2-1$:
+the draft's sentence ``such a placement [$\tau\in[0,T_M]$] lies in \dots\ a clipped leaf box''
+is false for $\tau\in(\sqrt2-1,T_M]$ (such placements may be clipped away), although the
+draft's own Remark~\texttt{rem:tm} gives the correct argument. Presentation repair; not
+load-bearing.
+\end{remark}
+
+\section{Exact membership over a box of placements}
+
+\begin{lemma}[exact characterisation]\label{lem:box}
+Let $p\in\RR^2$, $R=[x_0,x_1]\times[y_0,y_1]$ and $I=[t_0,t_1]$. Then $p\in S(c,2\arctan t)$ for
+all $(c,t)\in R\times I$ iff for each of the four corners $k$ of $R$, with $d=k-p$, the four
+quadratics
+\[
+\begin{aligned}
+g_1^+&=(-d_x-\tfrac12)t^2+2d_yt+(d_x-\tfrac12), &
+g_1^-&=(d_x-\tfrac12)t^2-2d_yt+(-d_x-\tfrac12),\\
+g_2^+&=(-d_y-\tfrac12)t^2-2d_xt+(d_y-\tfrac12), &
+g_2^-&=(d_y-\tfrac12)t^2+2d_xt+(-d_y-\tfrac12)
+\end{aligned}
+\]
+satisfy $\max_Ig\le0$ (16 conditions).
+\end{lemma}
+\begin{proof}
+Fix $\theta$. $p\in S(c,\theta)\iff p-c\in R_\theta Q\iff c\in p-R_\theta Q=p+R_\theta Q=S(p,\theta)$
+(as $Q=-Q$). Hence $p\in S(c,\theta)$ for all $c\in R$ iff $R\subseteq S(p,\theta)$, iff (convexity of
+$S(p,\theta)$, $R$ the convex hull of its corners) every corner $k\in S(p,\theta)$, iff
+$|d\cdot u|\le\frac12$ and $|d\cdot v|\le\frac12$ for $d=k-p$. Multiplying by $1+t^2>0$:
+$\pm\big(d_x(1-t^2)+2d_yt\big)\le\frac{1+t^2}2$ and $\pm\big(-2d_xt+d_y(1-t^2)\big)\le\frac{1+t^2}2$,
+which expand to $g_1^\pm\le0$, $g_2^\pm\le0$. Quantify over $t\in I$.
+\end{proof}
+No sign argument and no restriction $t<1$ is used. \emph{Relation to the producer.} For
+$0\le t<1$ the producer's $F_i$ (with $D=p-\xi$) are affine in the centre with coefficients of
+fixed sign ($\partial F_1/\partial c=(-(1-t^2),-2t)$, $\partial F_2/\partial c=((1-t^2),2t)$,
+$\partial F_3/\partial c=(2t,-(1-t^2))$, $\partial F_4/\partial c=(-2t,1-t^2)$), so their maxima
+over $R$ are at $(x_0,y_0),(x_1,y_1),(x_1,y_0),(x_0,y_1)$. Substituting $d=-D$ one checks
+$q_1=g_1^-$, $q_2=g_1^+$, $q_3=g_2^-$, $q_4=g_2^+$ at those corners; the other twelve of the
+sixteen conditions are implied. So the producer's four tests are also exact on $[0,1)$, and
+both implementations decide the same predicate by different derivations.
+
+\begin{lemma}[quadratic maximum]\label{lem:q}
+For real $A,B,C$ and $t_0\le t_1$, $\max_{[t_0,t_1]}(At^2+Bt+C)\le0$ iff $q(t_0)\le0$,
+$q(t_1)\le0$ and not [$A<0$, $t_0<-\frac B{2A}<t_1$ and $B^2>4AC$].
+\end{lemma}
+\begin{proof}
+A continuous function on a compact interval attains its maximum at an endpoint or at an
+interior critical point. An interior critical point exists only for $A\ne0$ at
+$t^*=-B/(2A)$; for $A>0$ it is a minimum; for $A<0$,
+$q(t^*)=C-\frac{B^2}{4A}=\frac{4AC-B^2}{4A}>0\iff B^2>4AC$. For $A=0$, $q$ is affine.
+\end{proof}
+\noindent\emph{Integer form.} With $x=X/2^S$, $t=\tau/2^T$ and $A',B',C'$ the coefficients at
+scale $2^S$ ($\frac12\mapsto2^{S-1}$), $2^S4^Tq(t)=A'\tau^2+B'2^T\tau+C'4^T$ (positive factor,
+signs preserved); for $A'<0$, $t_0<t^*<t_1\iff-2A'\tau_0<B'2^T<-2A'\tau_1$; and
+$B'^2>4A'C'\iff B^2>4AC$. The two shortcuts are exact: if all four corners are within
+distance $\frac12$ of $p$ (per-axis farthest distance $\max(|x_0-p_x|,|x_1-p_x|)$), then
+$|c-p|\le\frac12$ on $R$ (a convex function attains its maximum over $R$ at a corner) and the
+closed disc of radius $\frac12$ about $c$ lies in $S(c,\theta)$ ($|(q-c)\cdot u|\le|q-c|$); a point
+at distance $>\frac{\sqrt2}2$ from $R$ lies in no $S(c,\theta)$, $c\in R$ (circumradius), and in any
+case dropping a point is conservative because a dropped point is never counted below.
+
+\section{Traversal coverage and no double counting}
+
+\begin{theorem}\label{thm:trav}
+Suppose the independent checker \texttt{wp\_adv\_check.py} prints \texttt{VERIFIED} (exit 0).
+Then the weighted set satisfies the hypotheses of Lemma~\ref{lem:d4}, hence of
+Theorem~\ref{thm:w}, and $s_{17}\ge L_{\rm int}/2^K$.
+\end{theorem}
+\begin{proof}
+\texttt{VERIFIED} requires: the strict parse and exact data checks (distinct points, $w\ge1$,
+$\sigma_1,\sigma_2$-invariance, $w(P)<17W_0$, $T_M\ge\sqrt2-1$); a nonempty top grid whose
+breakpoints $b_i=\lfloor iH/g\rfloor$ ($H=2^SL'/2$) and $\lfloor iT_M2^T/g_t\rfloor$ are
+nondecreasing from $0$ to the full length (so the closed top boxes cover
+$[0,L'/2]^2\times[0,T_M]$; exact total-volume check as well); a \texttt{DONE} record for every
+task id $0,\dots,N-1$ (no missing, duplicated, failed or crashed task, no truncation option);
+and in every task an exhausted stack and an exact volume balance.
+Let $(c,t)$ be a required placement. It lies in some top box. Inductively, if it lies in the
+box $B$ of a processed node, then $t\le\sqrt2-1$, so the node is not ``irrelevant''; by
+Lemma~\ref{lem:clip}(iii) it lies in the clipped box $B'$, so the node is not ``empty''; if the
+node is not closed, it is split at an integer $m$ with $a\le m\le b$ into closed boxes
+$[a,m]$, $[m,b]$ in one coordinate, which cover $B'$, and both children are pushed and later
+processed (the stack is exhausted). The tree of a \texttt{DONE} task is finite, so the descent
+ends at a closed node $N_k$ with path $N_0,\dots,N_k$. Let $\Sigma_i$ be the set of points
+counted (``sure'') at $N_i$ and $C_i$ its candidate list: $C_0=P$, $\Sigma_i\subseteq C_i$ and
+$C_{i+1}=C_i\setminus(\Sigma_i\cup\text{dropped}_i)$, so the $\Sigma_i$ are pairwise disjoint.
+By Lemmas~\ref{lem:box}, \ref{lem:q} every $p\in\Sigma_i$ lies in $S(c',2\arctan t')$ for all
+$(c',t')\in B_i'\ni(c,t)$. Hence $w(P\cap S(c,2\arctan t))\ge\sum_iw(\Sigma_i)\ge W_0$, which is
+the closing condition.
+\end{proof}
+
+\noindent The same argument proves the producer's Proposition for runs with
+$\texttt{grid}\ge1$, $\texttt{tgrid}\ge1$, $\texttt{maxfail}\ge1$ (Section~\ref{sec:impl}).
+
+\section{Implementation audit of the frozen producer}\label{sec:impl}
+
+\textbf{WP-1 (resolved as stated, extended).} With the unchanged \texttt{check\_cli\_objection.py}
+(run in a scratch \texttt{git archive} copy so that nothing is written into
+\texttt{research/master}) the four false acceptances \texttt{--grid 0}, \texttt{--grid -1},
+\texttt{--tgrid 0}, \texttt{--maxfail 0} were reproduced; the regenerated JSON is byte-identical
+to the committed \texttt{cli\_objection.json} after CRLF normalisation. Two further instances of
+the same defect: \texttt{--tgrid -3} and \texttt{--maxfail -1}. Exact counterexample: for the
+certificate \texttt{1 10 1 0} the contained square $[0,1]^2$ has weight $0<W_0=1$.
+Root causes: $g\le0$ or $g_t\le0$ gives an empty task list; $\texttt{maxfail}\le0$ makes the main
+loop stop after the first result (\texttt{len(fails) >= maxfail} with no failure).
+\emph{Positive-option soundness.} If $g,g_t,\texttt{maxfail}\ge1$: the only \texttt{break}
+statements in \texttt{solve\_task} follow \texttt{fails.append}, and the main loop breaks only when
+\texttt{len(fails)} $\ge\texttt{maxfail}\ge1$; so \texttt{VERIFIED} (empty \texttt{fails}) implies
+that all $g^2g_t\ge1$ tasks returned with exhausted stacks. \texttt{--procs} $\le0$,
+\texttt{--minw nan/inf} and malformed certificates (header $n$ too large, trailing token,
+negative $K$, non-integer token) crash with a traceback and nonzero exit: no acceptance. The
+trailing-data guard is an \texttt{assert} and would be skipped under \texttt{python -O}
+(then extra lines are silently ignored; the conclusion is still about the parsed data).
+\texttt{int()} accepts \texttt{1\_0}; \texttt{--nsq} changes the printed conclusion to $s_{\rm nsq}$.
+Floats occur only in the give-up width, which can only cause \texttt{NOT VERIFIED}.
+All arithmetic formulas of \texttt{process\_box} and \texttt{rlow} were checked against
+Lemmas~\ref{lem:clip}--\ref{lem:q} (scales $S=K+34$, $T=46$; floor direction; vertex test).
+\emph{Scope.} WP-1 refutes the unconditional verifier proposition only; it does not affect the
+recorded default run ($g=16$, $g_t=8$, \texttt{maxfail}=1, \texttt{procs}=4). The default run was
+reproduced here with the frozen producer and \texttt{--procs 8}: 2048 top boxes, 749\,512
+nodes, 374\,871 closed, 909 empty, 0 failures (identical to \texttt{default\_replay.json}).
+
+\section{Independent replay and controls}
+
+The independent checker (12$\times$12$\times$6 grid, $S=K+30$, $T=44$, 16-condition test, own
+splitting rule) verifies WP147 over the full continuum: 864/864 tasks, 738\,338 nodes, 369\,148
+closed, 453 empty, maximal depth 34; with a 7$\times$7$\times$5 grid: 245/245 tasks, 601\,259
+nodes. The minimal excess $\sum_iw(\Sigma_i)-W_0$ over all closed leaves is $996$, so every
+contained closed unit square has weight $\ge W_0+996$; the corner square
+$c=(r(t),r(t))$, $t=2861299580761/2^{45}$ has exact weight $1\,004\,000\,017$, so the true
+minimum lies in $[W_0+996,\,W_0+4\,000\,017]$. Positive control: the legacy $4.5625$
+certificate verifies. Negative controls fail for the right reasons: raising $W_0$ by $0.5\%$,
+halving or moving one $D_4$ orbit, and enlarging to $L'=4.625$ each fail in the traversal and
+yield an exact contained corner square of weight $<W_0$; single-point edits fail the exact
+invariance check; malformed files and nonpositive or out-of-range options are rejected; a
+truncated run, a crashing task and an empty task list are not verified; source mutants with
+a gap between children, a dropped child, a truncated task loop or a dropped task are caught
+by the accounting, and a double-counting mutant falsely accepts the raised-$W_0$ control,
+showing that the mathematical controls detect errors no accounting can see.
+
+\section{Verdicts}
+\begin{enumerate}
+\item Mathematical implication: \textbf{SOUND} (Theorem~\ref{thm:w}; no gap).
+\item Continuum algorithm: \textbf{SOUND} (Lemmas~\ref{lem:d4}--\ref{lem:q},
+Theorem~\ref{thm:trav}), with the presentation repair of the tracked $t$-range and the
+explicit hypotheses $g,g_t,\texttt{maxfail}\ge1$.
+\item Producer implementation: \textbf{NOT SOUND unconditionally} (WP-1, six reproduced false
+acceptances); \textbf{sound under} $g,g_t,\texttt{maxfail}\ge1$ (proved above); repair required
+as specified by master; the recorded default run is unaffected.
+\item The 147/32 certificate: \textbf{VALID} (independent exact continuum replay, two grids;
+no load-bearing objection found). Hence $s_{17}\ge147/32$, pending master's own inspection
+and the required cross-team audit.
+\end{enumerate}
+Remaining gaps: this checker has not itself been audited by a third party (attack first:
+the sixteen coefficient triples in \texttt{box\_test}, \texttt{r\_floor}, the traversal
+accounting); both implementations share the Python integer platform; the Lean objective and
+G are untouched.
+\end{document}

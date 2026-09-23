@@ -1,0 +1,46 @@
+% witness results (input by wp_results_ceiling.tex)
+\begin{theorem}[certified ceiling, candidate]\label{thm:cap}
+$\nu^*\!\left(\frac{149}{32}\right)\ge\frac{T}{D}=17.0869\ldots>17$, where $\frac{149}{32}=
+\frac{1192}{256}=4.65625$. Consequently (Theorem~\ref{thm:ceiling}) no weighted point set
+$(P,w,W_0)$ satisfying (a) and (b) of Theorem~\ref{thm:weights} exists for any
+$L'>4.65625$: the pure point-weight method cannot prove $s_{17}>4.65625$.
+\end{theorem}
+\begin{proof}
+The witness \texttt{witness/W1192\_f3.json} lists $403$ representatives
+$(c_x,c_y,p,q,m)$ with $q=2^{18}$, dyadic centres (denominator $2^{30}$) and masses in
+$10^{-12}\mathbb Z$; their $D_4$-images form $3220$ unit squares.
+\texttt{python nu\_lattice\_check.py witness/W1192\_f3.json --procs 8} verifies exactly
+(Lemma~\ref{lem:lattice} with $N=1024$, $M=4768$, $h=\frac{5007}{10000}$, where
+$2(h-\frac12)^2N^2=2\cdot 0.0007^2\cdot1024^2=1.0276\ldots\ge1$): $\cos^2+\sin^2=1$, all
+masses positive, all squares inside $[0,\frac{149}{32}]^2$; the exact maximum of
+$\mathrm{cov}_h$ over all $4769^2$ lattice points is
+$D=\frac{249\,999\,999\,977}{250\,000\,000\,000}<1$; the total mass is
+$T=\frac{4\,271\,729\,068\,863}{250\,000\,000\,000}=17.08691627\ldots$; so $T/D>17$. By
+Lemma~\ref{lem:lattice}, $\nu^*(\frac{149}{32})\ge T/D$.
+\end{proof}
+
+\paragraph{How the witness was found (discovery only).} \texttt{discovery/packdisc.js}: the
+pack LP $\max\sum_Sx_S$ subject to $\mathrm{cov}_{h'}(p)\le1$ on generated lattice points
+($N=1024$, $h'=0.50073$, i.e.\ a margin $3\cdot10^{-5}$ over the $h$ of the exact check,
+which absorbs the rational rounding of angles, $q=2^{18}$, and centres), with lattice row
+generation from the exact float coverage of the symmetrised family and float placement
+column generation; LP solver \texttt{discovery/lp2.js} (dense revised simplex with dual
+steepest edge). The LP iterate with value $17.10627$ and float maximal coverage $1.00176$
+was made exactly feasible by local normalisation (\texttt{discovery/normalize.js}:
+$x_S\leftarrow x_S/\max_{p\in S^{h'}}\mathrm{cov}(p)$, which keeps every lattice coverage
+$\le1$), rationalised by \texttt{discovery/export\_witness.py} (masses rounded down), and
+then decided by the exact checker.
+
+\paragraph{Negative controls.} (i) $4.65625<U$, and $\nu^*(U)\ge17$ holds trivially by
+E1; the witness is a genuinely fractional family (masses are not $0/1$). (ii) Consistency
+with the lower-bound certificates: Theorem~\ref{thm:ceiling} forbids certificates only for
+$L'>4.65625$, while L1 and Theorem~\ref{thm:new} are at $4.5625$ and $4.6015625$; a witness at
+$L_0<4.6015625$ would contradict Theorem~\ref{thm:new} (and was never obtained).
+(iii) The lattice checker agrees with brute-force exact evaluation on random families
+(\texttt{tests/test\_lattice\_check.py}); a witness whose $h$ violates
+$2(h-\frac12)^2N^2\ge1$ is rejected at step (2).
+
+\paragraph{Gap.} The pure-weight threshold $L_c=\inf\{L:\nu^*(L)\ge17\}$ therefore lies in
+$[4.6015625,\,4.65625]$ (the lower end by Theorem~\ref{thm:new} and
+Theorem~\ref{thm:ceiling}: if $\nu^*(L_0)\ge17$ for some $L_0<4.6015625$ the certificate of
+Theorem~\ref{thm:new} could not exist).
