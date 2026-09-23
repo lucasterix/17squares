@@ -19,3 +19,6 @@
   `f505750`. Launched wave 3 (`launch_wave3.js`, see `WAVE3.md`: three resolvers, two adversaries,
   three research workers). Wave 1's `core-plus-x`, `joint-lp-decide` and `joint-x-decide` are still
   running.
+- 2026-09-23: wave 1 finished (18 agents). Three independent fifteen-core closures, each adversary-SOUND,
+  committed at `c6f8e6f`; large certificate sets kept local (`LARGE_CERT_MANIFEST.json`). HANDOFF.md updated
+  to notify Team B. Launched wave 4 (`launch_wave4.js`, see `WAVE4.md`).

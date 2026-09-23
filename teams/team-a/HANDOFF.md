@@ -1,5 +1,50 @@
 # Team A handoff
 
+## UPDATE 2026-09-23: run `20260923-01` in progress (takeover spawner; waves 1-4)
+
+Branch `codex/team-a`. Evidence commits: `8a8f82d` (wave-1 audits), `f505750`
+(wave 2), `c6f8e6f` (fifteen-core closures). The final close-out (ledger,
+registry, PR body) follows when the waves end. Nothing here is master-accepted.
+
+**Fifteen-core class closed three ways (candidates; each route audited SOUND by
+its own non-author adversary).** At L <= V = 11689/2500, no admissible packing
+has fifteen squares of unsigned tilt <= 1/64 rad. With M1, every packing has
+at least three tilts > 1/64.
+- `runs/20260923-01/joint-x-decide/`: TEAM-A-R02-JX (CONDITIONAL on STRUCT) and
+  TEAM-A-R02-JX-R (without STRUCT; SC1 on 920 leaves). 36 classes, exact
+  Farkas certificates. Adversary: `xaudit-joint-x-decide/`.
+- `runs/20260923-01/joint-lp-decide/`: Theorem J (R has no configuration with
+  F <= D), plus SC1. Adversary: `xaudit-joint-lp-decide/`.
+- `runs/20260923-01/core-plus-x/`: Theorems A, B0, B1 and Corollary B.
+  Adversary: `xaudit-core-plus-x/`.
+Wave 4 consolidates these into `closure-writeup/FIFTEEN_CORE_CLOSURE.tex`
+(TEAM-A-R02-FIFTEEN), audits the shared dependencies, and runs a numerical
+falsification test. **Team B cross-audit of any one route is invited**
+(protocol). Large certificate sets are kept local; their hashes are in
+`runs/20260923-01/LARGE_CERT_MANIFEST.json`.
+
+**Audits delivered in this run:**
+- MP6/MP7 (queue A-20260922-002): SOUND, per `mp-audit-analytic` and
+  `mp-audit-replay`.
+- Team B's HALFVOID, FRAME, MINRED and VOIDBUDGET: SOUND. LPSUPPORT: SOUND
+  plus a wording repair. The DTL lemma, the no-go, DTLCOMMON and the DTLC
+  witnesses: SOUND. The P4 scope gets a proved repair (see `xaudit-b-*/` and
+  `resolve/xaudit-b-*/`).
+- TEAM-A-R01-STRUCT: SOUND after the Theorem X(5) repair, which was itself
+  verified. TEAM-A-R01-RP4O1 and TEAM-A-R02-O1R: SOUND, CONDITIONAL on RP3/RP4.
+- Fresh re-audits: TKPG and TA1 SOUND; SC1 SOUND (all 16,120 leaves; new
+  candidate TEAM-A-R02-SC1U with a uniform margin of 47/10000); FF1 SOUND,
+  while the manuscript's SC1/FF1 write-up needs repairs (proposed edits under
+  review); E1 exactly re-verified at U.
+- New family A-14 (`fourteen-core/`): candidate M1+ (at most 15 squares with
+  tilt <= 1.28 deg), with token and footprint theory. Wave 3 continues it and
+  opens A-13.
+- Coverage map: `runs/20260923-01/coverage-map/COVERAGE_A.md` (regimes R-A..R-E).
+
+G unresolved; the recorded unrestricted bound stays 4.5625.
+
+---
+
 Status: round `20260922-01` CLOSED at the session usage limit (2026-09-22,
 about 22:24 CEST); next run `20260923-01` is PREPARED on this branch, not
 launched. Draft PR to `main`: https://github.com/lucasterix/17squares/pull/2 (do not merge; master integrates).
