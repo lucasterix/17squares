@@ -1,0 +1,48 @@
+{
+  "id": "TEAM-B-R01-M5",
+  "family": "B-M5 reflected probes, m >= 5 tilted squares (conditional on RP4 framework D1-D3)",
+  "status": "candidate",
+  "statement": "Conditional on D1-D3: at L <= V = 11689/2500 no admissible 17-packing has all unsigned tilts <= beta_k and at most N_k unsigned tilts > delta_k, where (delta_k, beta_k) are the master's rows F1-F13 and N_1 = 12, N_k = 9 (k = 2..13). Components: M5 (human proof: two-grid path b-matching + tail squeeze, exact certificate; all rows), M6 (exact B&B; all rows), M7-M9 (exact B&B with shaving, same tests as M7; all rows), M10 (dense fixed gap probes; F1), M11-M12 (dense probes with wall-aware bounds; F1). Corollary (F1): if all tilts are <= 8.28 deg then at least THIRTEEN tilts exceed 1/64 rad. Exact obstruction (not a packing): the M6-M9 positional system is feasible at m = 10 (row F1); dense probes are needed and suffice there.",
+  "domain": "L <= V = 11689/2500; closed unit squares, interiors pairwise disjoint, boundary contact allowed; unsigned tilt = angle mod quarter turns and reflection in [0, pi/4]; whole continuum angle intervals (no sampling). Rows (delta, beta): F1 (1/64 rad, 8.28 deg), F2 (0.5, 8.28), F3 (2, 8.27), F4 (3, 8.24), F5 (3.5, 8.23), F6 (4, 8.20), F7 (4.1, 8.16), F8 (4.2, 8.12), F9 (4.3, 8.08), F10 (4.4, 8.04), F11 (4.5, 8.01), F12 (4.6, 7.97), F13 (4.7, 7.76) degrees unless marked; H, S as in the master's table.",
+  "dependencies": [
+    "CONDITIONAL D1: research/master/reflected-probes-20260922/CHORD_CORE_THEOREM.tex Lemma lem:chain (five-chain; same content as audited FC1 step) @ c91f22d",
+    "CONDITIONAL D2: same file, Lemma lem:chord (chord formula, windows K_h, wall endpoint bound) @ c91f22d",
+    "CONDITIONAL D3: same file, Theorem thm:four (RP4, master-proof-audit-pending): its hypotheses, phase window, covering of all windows by each grid, pinned chords, reflection of the same packing with the same phase @ c91f22d",
+    "All three are re-derived in M5_THEOREM.tex Section 1 and exercised numerically (exactly) by test_dense_soundness.py on 1500 actual 1D configurations; independent audit is NOT claimed. MP6/MP7 are NOT used (only compared)."
+  ],
+  "evidence": [
+    "teams/team-b/runs/20260922-01/m5-flow/M5_THEOREM.tex",
+    "teams/team-b/runs/20260922-01/m5-flow/certify_m5.py + certificate_m5.json",
+    "teams/team-b/runs/20260922-01/m5-flow/certify_m6.py + certificate_m6_F1.json .. certificate_m6_F13.json",
+    "teams/team-b/runs/20260922-01/m5-flow/certify_refined.py + refined_F1_m7_c0of12.json .. c11of12.json",
+    "teams/team-b/runs/20260922-01/m5-flow/certify_shave.py + shave_Fk_m7.json, shave_Fk_m8.json, shave_F1_m8_c*of3.json, shave_F1_m9_c*of6.json, shave_Fk_m9_c*of2.json",
+    "teams/team-b/runs/20260922-01/m5-flow/certify_dense.py + dense_F1_m10_c*of6.json",
+    "teams/team-b/runs/20260922-01/m5-flow/certify_dense2.py + dense2_F1_m11_c*of12.json, dense2_F1_m12_c*of28.json",
+    "teams/team-b/runs/20260922-01/m5-flow/check_obstruction_m10.py",
+    "teams/team-b/runs/20260922-01/m5-flow/test_lb_soundness.py, test_dense_soundness.py"
+  ],
+  "producer_commit": null,
+  "independent_audit": {
+    "status": "pending",
+    "commit": null,
+    "report": null
+  },
+  "replay": [
+    "cd teams/team-b/runs/20260922-01/m5-flow",
+    "python certify_m5.py  (~5 min) -> 'M5 EXACT_PASS: 13 rows certified; E1 outside all domains; m=6 abstraction has 552 surviving patterns (not excluded).'",
+    "python certify_m6.py Fk  (k=1..13; <= ~15 min each) -> 'M6 EXACT_PASS: Fk'",
+    "python certify_refined.py F1 7 c 12  (c=0..11; <= ~19 min each) -> 'all refuted: True'",
+    "python certify_shave.py Fk 7 ; python certify_shave.py Fk 8 (F1: 8 c 3, c=0..2) ; python certify_shave.py Fk 9 c 2 (F1: 9 c 6)  -> 'all refuted: True'",
+    "python certify_dense.py F1 10 c 6  (c=0..5; ~9 min each) -> 'all refuted: True'",
+    "python certify_dense2.py F1 11 c 12 (c=0..11; ~15 min each) ; python certify_dense2.py F1 12 c 28 (c=0..27; ~15-20 min each) -> 'all refuted: True'",
+    "python check_obstruction_m10.py -> 'M10 OBSTRUCTION OK: refined system (no dense probes) feasible at m=10, min margin 0.000400; dense probe in gap (q0,r3) at s=0.983742 exceeds V by 0.089666'",
+    "python test_lb_soundness.py -> 'LB SOUNDNESS OK: 70976 checks' ; python test_dense_soundness.py -> 'DENSE SOUNDNESS OK: 1500 trials, 1498 with a != 0, D3 facts OK ...'"
+  ],
+  "negative_controls": {
+    "E1": "E1 has 7 tilts > delta_k and 7 tilts > beta_k in every row (rational comparison on the 60-digit data; max tilt ~39.8 deg): outside every excluded domain. Domains all have max tilt <= 8.28 deg, so the DTLC/DTLOFF E1-class obstructions do not apply.",
+    "abstraction_limits": "Counting abstraction admits 552 labelled m=6 patterns (F1); the M6-M9 positional system is feasible at m=10 (check_obstruction_m10.py)."
+  },
+  "coverage_gain": "Beyond FC1 (all tilts <= 7.4516 deg), RP4 (<= 4 T) and MP6/MP7 (commit 4973931: all <= 8.17 => >= 6 tilts > 4.8 deg; all <= 7.82 => >= 7 tilts > 5.25 deg): exactly M \\ (FC1 u RP4 u MP6 u MP7) with M = U_k {t_max <= beta_k, n_{delta_k} <= N_k}; e.g. every configuration with t_max in (8.17, 8.28] deg and 5..12 tilts > 1/64 rad; t_max in (7.45, 8.16] with >= 6 tilts > 4.8 deg, >= 7 tilts > 5.25 deg and <= 9 tilts > 4.1 deg (F7); t_max in (7.45, 7.76] with >= 7 tilts > 5.25 and <= 9 > 4.7 deg (F13). All conditional on D1-D3.",
+  "coverage_ledger_row": "| TEAM-B-R01-M5 (M5..M12) | candidate, conditional on RP4 framework D1-D3 (audit pending) | at L <= V: all tilts <= beta_k and <= N_k tilts > delta_k, rows F1-F13, N_1 = 12 (all <= 8.28 deg => >= 13 tilts > 1/64 rad), N_k = 9 otherwise; new part = that set minus FC1, RP4, MP6, MP7 (e.g. t_max in (8.17, 8.28] with 5..12 tilted) | F1: >= 13 tilts > 1/64 rad with t_max in (7.45, 8.28] (float evidence only for 13); rows F2-F13: >= 10 tilts > delta_k; any tilt > 8.28 deg (E1 regime); G unchanged. Exact obstruction: the M6-M9 system is feasible at m = 10 | m5-flow/M5_THEOREM.tex, certify_*.py, check_obstruction_m10.py |",
+  "remaining_gap": "Row F1: 13 or more tilts > 1/64 rad with max tilt in (7.45, 8.28] deg (floating-point enumeration refutes m = 13; no certificate; enumeration grows ~x2.3 per step, ~1e7 patterns at m = 17); rows F2-F13: >= 10 tilts > delta_k; every configuration with a tilt > 8.28 deg (large/mixed-angle regime of E1); G unchanged (4.5625). Unconditional only if RP4's framework (D3) survives audit."
+}
