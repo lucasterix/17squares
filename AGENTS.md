@@ -60,7 +60,7 @@ load-bearing objection requires a proof, explicit repair or certified
 counterexample; otherwise the dependent claim remains pending. Votes may guide
 triage but cannot dispose of a mathematical objection.
 
-The unrestricted lower bound recorded is 4.5625. Restricted-angle theorems,
+The accepted unrestricted lower bound is 147/32 = 4.59375 (WP147). Restricted-angle theorems,
 fixed-parameter searches and candidate-local certificates do not close OPT.
 G is the separate, falsifiable conjecture that the E1 upper bound is optimal.
 

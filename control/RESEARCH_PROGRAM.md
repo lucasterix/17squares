@@ -22,7 +22,7 @@ The construction track cannot be indefinitely deferred behind proof routes.
 At every planning boundary record its actual work, next experiment and resources,
 or a concrete operational blocker and resumption action. This prescribes no
 fixed number of agents and preserves the independence of mathematical families.
-Continue already assigned WP147/CM9 audits and useful structural work.
+WP147/CM9 audits are completed and accepted; preserve useful structural work.
 
 The executable first-stage infrastructure and full campaign requirements are in
 [the plan](../research/master/open-search-20260923/PLAN.md). It includes separate
@@ -35,11 +35,12 @@ Immutable producer: `00050cfb2c501071290a4d37526d1005927efcbd`.
 Numerical search may suggest a packing. Exact geometry must verify 17 unit
 squares, all wall constraints and all 136 pairs, with boundary contact allowed.
 Compare against the algebraic U, not its rounded decimal. The rational checker
-is a prototype pending independent audit; alternative exact algebraic or
+has audited exact geometry and comparison logic; its production guards and
+reference pinning need the delivered repairs. Alternative exact algebraic or
 rigorous existence certificates remain valid routes.
 
 RC1 shows why rational certificates suffice in principle for a strict
-improvement. It is independently audit-pending and does not assert rationality
+improvement. The analytic lemma is master-accepted and does not assert rationality
 of the optimum, search completeness, or existence of a better packing.
 
 Every claimed improvement requires a non-author audit and master review.
@@ -49,6 +50,8 @@ their scope; any apparent contradiction triggers an evidence-based audit.
 A failed search batch proves no excluded region and does not strengthen a
 lower bound. A successful local-optimality proof still leaves its complement.
 
-Current accepted interval remains `73/16 <= s_17 <= U`. No better packing is
-claimed in this checkpoint. Revision-3 assignments require fresh receipts;
-publication alone does not establish that either team has begun the new work.
+Current accepted interval is `147/32 <= s_17 <= U`. Four construction
+formulations have completed; master replayed 49 rational exports, all feasible
+and above U. Both revision-3 receipts are confirmed. Revision-4 tasks require a
+fresh receipt; publication alone does not establish receipt or current activity.
+See `research/master/state-review-20260923/REPORT.md` for the detailed review.

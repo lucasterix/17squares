@@ -1,51 +1,40 @@
-# Master's research plan — 23 September 2026
+# Master's research plan — evening, 23 September 2026
 
-The governing objective is OPT: determine s_17. Equality with the known
-construction value U is the separate conjecture G. Follow
-`control/RESEARCH_PROGRAM.md` and the outcome-open campaign plan. Three tracks
-remain active: construction, universal lower bounds and exhaustive closure.
+OPT determines s_17; G tests U-optimality. The accepted interval is
+147/32 <= s_17 <= U. Preserve construction search, universal bounds and
+exhaustive closure as independent persistent tracks.
 
-## Immediate dispatch and work
+## Next actions
 
-1. B receives B-20260923-004: maintain an independent constructive search family,
-   execute bounded batches away from E1 with freely varying positions/angles and
-   changing adjacency, preserve actual-square data, and exactly certify any
-   apparent improvement. A method proposal or a relaxed witness is insufficient.
-2. A receives A-20260923-006: independently audit RC1 and the rational packing
-   admission prototype, including all-pair geometry and the Sturm comparison
-   with U. Supply non-author checks on actual candidates as they arrive.
-3. Continue CM9/WP147 work already running. B repairs WP-1 and completes the
-   lower-bound proof; A independently audits continuum correctness. Do not trade
-   this bounded verification for another unsupported decimal lower bound.
-4. Master reviews delivered RP/MP and structural evidence, reconciles the
-   fifteen-core closure candidates and the independent nine-degree route with
-   actual cross-audits, and records their precise contribution to coverage.
-   Do not promote reports merely because multiple auditors agree.
+1. Master reviews H16-R3's complete proof and independent covering code;
+   positive A/B audits are already delivered. Then review C14-TOK/C14X and
+   the new coupled-row checker. Acceptance follows evidence, not vote counts.
+2. A adopts existing C14 residual workers and resolves actual geometry in
+   si12/si20 and remaining moving cases; provide accessible immutable evidence
+   for the local large certificates. Continue C13 and >9-degree mechanisms.
+3. B fixes exact objection WP-2 to optional resume, with a non-author audit.
+   Fresh WP147 is accepted and does not need another original audit.
+4. B continues cons-class/cons-lpx, fixes suppression of improvements smaller
+   than 1e-9, and pins campaign code/budgets. A consolidates the proved admission
+   repairs and independently checks candidates. No E1-optimality assumption.
+5. Retain distinct H16W, RTI, actual-position and global-geometry mechanisms.
+   Exact rays or relaxation witnesses mark the precise blocked formulation;
+   reopen only with added necessary information. Local rigidity alone does
+   not cover the global complement.
 
-## Surviving mathematical routes
+Read the two frozen next-wave briefs at research/master/state-review-20260923/.
+Revision-4 queues cite immutable input commit 4c5876187c84c440b88b5e8321f7c703b09ebde2.
+Both revision-3 receipts are confirmed; revision-4 receipt is not assumed.
+No fixed allocation by agent count. Do not interrupt current useful workers.
 
-Keep actual-core geometry, anchored mixed-angle chords, void/interface
-constraints and weighted-point work independent. A new constraint must exclude
-an actual nonzero domain or expose an exact limitation of a proposed relaxation.
-The stronger R_off witnesses still overlap. DTLWALL reportedly defeats those
-witnesses, but that alone is not a positive-domain packing exclusion.
+## Acceptance and stopping discipline
 
-B's construction work is independent of those relaxation witnesses. Preserve
-multiple genuinely different search formulations, plus a labelled E1-local
-control if useful. Never impose E1's contacts or pending angle exclusions as
-universal facts. A candidate apparently violating a lemma warrants exact
-checking of both the candidate and the lemma.
+Require quantified scope, all boundary cases, independently justified geometry,
+complete continuum coverage and exact replay where needed. State both the
+excluded set and remaining complement. Sampling and failed search prove no
+exclusion. Arithmetic kernels do not replace analytic audits. Cached success
+summaries and file hashes do not prove computations.
 
-## Master review and next checkpoint
-
-First audit incoming admission findings and any actual improvement; resolve
-explicit objections and keep upper/lower bounds and provisional values separate.
-Then integrate completed proof audits and update the unresolved complement.
-At the next planning boundary each team fetches the revision-3 queue, records a
-fresh receipt and maps assignments to existing or new worker directories.
-A planning wave inside a long run also passes this gate. No live worker is
-interrupted, no active checkout is switched, and delivered work is not repeated.
-
-Revision-2 receipts are confirmed for both teams; revision 3 is newly queued.
-The recorded unrestricted interval remains 73/16 <= s_17 <= U. No new improved
-packing, final optimality proof or complete Lean formalization is claimed.
+An improved packing refutes G only after exact feasibility and exact L<U.
+It does not alone solve OPT. A complete proof must match an exact construction,
+cover every remaining configuration, and meet the English LaTeX/Lean objective.

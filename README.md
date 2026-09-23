@@ -2,7 +2,7 @@
 
 Two research teams, one master responsible for mathematical scope, adversarial
 review, and integration. The exact unrestricted optimum is **not proved by the
-current project**. The recorded bounds are `4.5625 <= s_17 <= U`, where
+current project**. The recorded bounds are `147/32 = 4.59375 <= s_17 <= U`, where
 `U ≈ 4.67553009360455` has an exact algebraic construction.
 
 The objective is to determine `s_17`; equality with U is a testable conjecture.
@@ -47,17 +47,20 @@ authorized GitHub identity; a branch or prompt does not grant account access.
 
 ## Evidence and verification
 
-- [Construction campaign and exact admission](research/master/open-search-20260923/PLAN.md):
-  runnable rational geometry checker and a rational-certificate lemma;
-  **independent audit pending**. This is search infrastructure, not a new packing.
+- [Comprehensive evening review](research/master/state-review-20260923/REPORT.md):
+  accepted results, actual searches, remaining cases and next-team briefs.
+- [WP147 acceptance](research/master/wp-master-audit-20260923/REPORT.md):
+  improved unrestricted lower bound **147/32**, two fresh complete replays;
+  separate optional-resume defect WP-2 documented and repair queued.
+- [Fifteen-core exclusion F15](research/master/fifteen-review-20260923/REPORT.md):
+  **accepted** via Route I-X; at L<=4.6756 at least three tilts exceed 1/64 rad.
 - [Nine-degree theorem CM9](research/master/chain-chord-mass-20260922/NINE_DEGREE_THEOREM.tex):
-  excludes all maximum tilts <=9 degrees at L<=4.6756; **independent audit pending**.
-- [Unrestricted 4.59375 candidate WP147](research/master/wp-review-20260923/REPORT.md):
-  default exact verifier reproduced; **independent audit and WP-1 repair pending**.
-- [Midpoint probes MP6/MP7](research/master/adjacent-chord-budgets-20260922/ADJACENT_CHORD_THEOREM.tex)
-  and [reflected probes RP3/RP4](research/master/reflected-probes-20260922/CHORD_CORE_THEOREM.tex):
-  positive independent audits delivered; **master review pending**.
-  Teams should read the updated [handoff](control/MASTER_HANDOFF.md).
+  **accepted** after independent audits and master review; mixed angles remain.
+- [Construction campaign](research/master/open-search-20260923/PLAN.md):
+  RC1 analytic lemma accepted; admission hardening queued. Four formulations
+  ran; all 49 frozen exact exports pass master replay and lie strictly above U.
+- [Current handoff](control/MASTER_HANDOFF.md): H16-R3 cross-audit delivered,
+  C14 conditional/partial; RP/MP audits delivered without repeat assignments.
 - [Claim registry](control/claims.json): exact scopes, inherited audits, fresh replay and gaps.
 - [Evidence archive](archive/README.md): prior proofs, certificates, reports and retractions.
 - [Verification scope](verification/README.md): what the fast checks do and do not prove.
@@ -68,7 +71,7 @@ python3 verification/run_checks.py
 
 Requires Python 3.10+ and its standard library only. Checks metadata, snapshot
 integrity, thirty rational parameter certificates using two kernels, and exact
-packing-admission controls. It does
+packing-admission controls, new audit-package integrity and 49 exact exports. It does
 not install packages, fetch mathematical sources, compile Lean, or certify the
 analytic proof. Green CI is not a global optimality proof. The historical
 manuscript is retained as a working manuscript, not a final solution.
