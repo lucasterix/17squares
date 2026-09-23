@@ -117,3 +117,16 @@ Workflow run `wf_b1f97159-14f` (script saved by the harness under the session's
 `workflows/scripts/team-b-resume-wave-3-*.js`). Watcher for `origin/main` and
 Team A's HANDOFF restarted (5-minute polling).
 
+
+## Wave results and next-wave design (2026-09-23, late)
+
+Resumption workflow `wf_b1f97159-14f` delivered everything: TEAM-B-R02-H16-R3
+(`370fcae`, internal adversary SOUND `15ace68`, offered to Team A), cons-assembly
+and cons-sym (`34de7f8`, no L < U, non-author checks CONSISTENT-WITH-NOTES), WP147
+v2 fixes (`b0ac2b0`, fix check SOUND). No worker is running.
+Queue check: `origin/main` `ba22bc4`, revision 3, unchanged (watcher running).
+Next wave: a read-only design workflow (`wf_53b86e7f-0d5`: four independent
+proposal lenses — structure beyond R3, domain certificates, construction,
+leverage/proof architecture — scored by two judges for novelty, leverage,
+feasibility and non-duplication with Team A). The launched tasks and their queue
+IDs will be recorded here before any worker starts.
