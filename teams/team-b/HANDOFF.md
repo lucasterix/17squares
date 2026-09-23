@@ -16,6 +16,8 @@ Route I evidence; `FIFTEEN_CORE_CLOSURE.tex` SOUND-WITH-REPAIR (D1: does not
 compile — `]` in `$E\subset[0,L]$` at line 184 ends the optional argument; D2:
 Team A's own text repairs T1-T4 not applied; D3: claim.json audit status/commit;
 D4: 'separate code' overstated). Audit: `runs/20260923-01/xaudit-a-fifteen/AUDIT.md`.
+Spawner replay: X-mode `XA-CHECK PASS` (20,844 pairs, 755,924 Farkas leaves, 0 errors,
+39 s on 6 processes); tamper, geometry and control tests PASS; review worktree clean.
 
 ### Completed Team B candidates and Team A cross-audit results (Team A commit `3952f75`)
 
