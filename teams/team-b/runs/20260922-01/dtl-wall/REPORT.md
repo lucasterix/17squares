@@ -12,7 +12,9 @@ EXPECTED` (8 s).
   no unsound certification; Thm 3 strict-threshold direction needs a compactness
   step (true, verified); float-run wording overstated (title; statement (7)
   must say 'in these runs' and note that no float run reached U or V although
-  E1 at U is R_wall-feasible). See `../dtl-wall-adv/AUDIT.md`. No configuration
+  E1 at U is R_wall-feasible). See `../dtl-wall-adv/AUDIT.md` (spawner replay of all
+  six adversary checks: AGREE / NO RULE CERTIFIES OUTSIDE / ALL CONFIRMED / ALL
+  PASS / ALL PASS / ALL FOUR WITNESSES SATISFY R1-R3). No configuration
   excluded; no bound changed.
 - Domain: single-square statements hold for any tilt with 0 < fold < pi/4, any
   L >= 2 sqrt2, any position in [0,L]^2. Probe lines have normals (1,0), (0,1),
