@@ -16,6 +16,8 @@ INFO = {
     'B4-permute': ('exchange of centres between axis and tilted squares (single and seeded double swaps)', 'rng seed 20260923 for double swaps', 'none'),
     'B5-kick': ('large Gaussian kicks of all centres and angles of E1', 'seeds 1000*s+round(100*sigma), s=1..40', 'none'),
     'B6-rattler': ('relocation of rattler square 9 to seeded random positions/angles; slides of squares 4, 13, 2', 'rng seed 777', 'none'),
+    'B7-basinhop': ('basin-hopping chains from E1 (moves: kick sigma in {0.05,0.1,0.15,0.25} / axis-tilted swap + kick 0.02 / flip + kick 0.02; Metropolis T=0.004 on L). DEFECT (recorded, not hidden): xorshift32 seeded with nearby integers made the move-type draw nearly constant per chain, so chain 1 used only swaps+kicks, chain 2 only kicks, chain 3 only flips; corrected in B8', 'rng(seed*100003+step), seeds 7001..7003', 'none'),
+    'B8-basinhop-mixed': ('basin-hopping chains from E1, same moves and T as B7, with hashed seeds (rngMix) so move types are mixed', 'rngMix(seed*100003+step), seeds 8001..8003, 100 steps each', 'none'),
     'C1-cluster-angle': ('continuation: common angle of the six equally tilted squares fixed at theta0+delta, delta in [-15,15] deg, step 0.5, warm start', 'deterministic', 'six angles fixed at each step'),
     'C2-sq7-angle': ('continuation: angle of square 7 fixed at theta7+delta, delta in [-15,15] deg, step 0.5, warm start', 'deterministic', 'one angle fixed at each step'),
     'C3-release-continuation': ('continuation: one E1 contact forced open to margin delta in [0,0.4] step 0.02, warm start', 'deterministic', 'one extra margin constraint per step'),

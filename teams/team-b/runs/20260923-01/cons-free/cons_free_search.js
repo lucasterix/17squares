@@ -286,7 +286,21 @@ function startInsert(rng, L) { // sequential largest-hole insertion with random 
 // ---------------- moves ----------------
 function perturb(z, L, rng, stats, moveset) {
   const w = new Float64Array(z);
-  if (moveset === 'v2' && rng.u() < 0.3) { // additional adjacency-changing moves (v2 only)
+  if (moveset === 'v3' && rng.u() < 0.2) { // runner v5: remove k=2..4 squares (worst-first, some random) and reinsert them one by one into the largest holes
+    energy(w, L, null);
+    const order = []; for (let i = 0; i < N; i++) order.push(i);
+    order.sort((a, b) => SQV[b] - SQV[a]);
+    const k = 2 + rng.int(3), chosen = [];
+    for (let t = 0; chosen.length < k && t < N; t++) { const i = rng.u() < 0.35 ? rng.int(N) : order[t]; if (!chosen.includes(i)) chosen.push(i); }
+    for (const i of chosen) { w[3 * i] = -100 - 10 * i; w[3 * i + 1] = -100; } // park far outside: no influence on the hole search
+    for (const i of chosen) {
+      const [x, y] = largestHole(w, L, -1, rng);
+      w[3 * i] = x; w[3 * i + 1] = y; w[3 * i + 2] = rng.u() < 0.5 ? 0 : rng.range(-Math.PI / 4, Math.PI / 4);
+    }
+    stats.multi = (stats.multi || 0) + 1;
+    return w;
+  }
+  if ((moveset === 'v2' || moveset === 'v3') && rng.u() < 0.3) { // additional adjacency-changing moves (v2 only)
     if (rng.u() < 0.5) { // rotate a local cluster (square + neighbours within radius rho) rigidly about its centroid
       const c = rng.int(N), rho = rng.range(1.2, 2.2); const mem = [];
       for (let i = 0; i < N; i++) { const dx = w[3 * i] - w[3 * c], dy = w[3 * i + 1] - w[3 * c + 1]; if (dx * dx + dy * dy <= rho * rho) mem.push(i); }
@@ -367,24 +381,28 @@ function solveStart(z0, L0, rng, P) {
   const ETOL = P.etol;
   let z = new Float64Array(z0), L = L0;
   let r = lbfgs(z, L, P.maxIter, ETOL); stats.minimizations++;
+  // runner v5: tabu test applied to EVERY state that could be accepted (initial point, hops, kicks,
+  // final re-minimization, continuation levels and their hops). A tabu state gets effective E = +inf.
+  const isT = (zc, Lc, E) => { if (!TABU.length || !(E < P.tabuE)) return false; const h = tabuHit(zc, Lc); if (h) stats.tabu_rejects = (stats.tabu_rejects || 0) + 1; return h; };
+  if (isT(z, L, r.E)) r = { E: Infinity, iter: r.iter };
   if (P.mode === 'fixed') {
     // deep monotonic basin hopping at the fixed target side L0 (no raising of L);
     // after `stagn` non-improving hops, restart the chain from a big kick of the best point
     let cur = new Float64Array(z), rc = r, stagn = 0; stats.fixed_hops = 0; stats.E_trace = [r.E];
     while (r.E > ETOL && stats.fixed_hops < P.hops) {
       const w = perturb(cur, L, rng, stats, P.moveset); const rw = lbfgs(w, L, P.mbhIter, ETOL); stats.minimizations++; stats.fixed_hops++;
-      let isTabu = false;
-      if (TABU.length && rw.E < rc.E && rw.E < P.tabuE && tabuHit(w, L)) { isTabu = true; stats.tabu_rejects = (stats.tabu_rejects || 0) + 1; }
-      if (rw.E < rc.E && !isTabu) { cur = w; rc = rw; stagn = 0; } else stagn++;
+      if (rw.E < rc.E && !isT(w, L, rw.E)) { cur = w; rc = rw; stagn = 0; } else stagn++;
       if (rc.E < r.E) { z = new Float64Array(cur); r = rc; }
-      if (stagn >= P.stagn) { cur = perturb(perturb(z, L, rng, stats, P.moveset), L, rng, stats, P.moveset); rc = lbfgs(cur, L, P.mbhIter, ETOL); stats.minimizations++; stagn = 0; stats.kicks = (stats.kicks || 0) + 1; }
+      if (stagn >= P.stagn) { cur = perturb(perturb(z, L, rng, stats, P.moveset), L, rng, stats, P.moveset); rc = lbfgs(cur, L, P.mbhIter, ETOL); stats.minimizations++; stagn = 0; stats.kicks = (stats.kicks || 0) + 1;
+        if (isT(cur, L, rc.E)) rc = { E: Infinity, iter: rc.iter }; }
       if (stats.fixed_hops % 100 === 0) stats.E_trace.push(r.E);
     }
     if (r.E > ETOL) { // final full-accuracy minimization of the best point before giving up
-      const rr = lbfgs(z, L, P.maxIter, ETOL); r = rr;
+      const zf = new Float64Array(z); const rr = lbfgs(zf, L, P.maxIter, ETOL);
+      if (!isT(zf, L, rr.E) && rr.E < r.E) { z = zf; r = rr; } else if (r.E === Infinity) { r = { E: rr.E, iter: rr.iter }; stats.final_point_tabu = true; }
     }
     stats.fixed_E_final = r.E;
-    if (r.E > ETOL) return { ok: false, stats, z, L };
+    if (r.E > ETOL || stats.final_point_tabu) return { ok: false, stats, z, L };
   } else {
     // if not feasible at L0, basin hop at L0, and if still failing raise L
     let tries = 0;
@@ -401,11 +419,12 @@ function solveStart(z0, L0, rng, P) {
     const Lt = bestL - delta;
     let w = new Float64Array(bestZ); for (let i = 0; i < N; i++) { w[3 * i] *= Lt / bestL; w[3 * i + 1] *= Lt / bestL; }
     let rw = lbfgs(w, Lt, P.maxIter, ETOL); stats.minimizations++;
+    if (isT(w, Lt, rw.E)) rw = { E: Infinity, iter: rw.iter };
     let k = 0;
     const K = delta > P.mbhDeltaCut ? P.mbhMoves : P.mbhMovesFine;
     while (rw.E > ETOL && k < K && stats.minimizations < P.maxMin) {
       const w2 = perturb(w, Lt, rng, stats, P.moveset); const r2 = lbfgs(w2, Lt, P.maxIter, ETOL); stats.minimizations++;
-      if (r2.E < rw.E) { w = w2; rw = r2; stats.accepted_moves++; }
+      if (r2.E < rw.E && !isT(w2, Lt, r2.E)) { w = w2; rw = r2; stats.accepted_moves++; }
       k++;
     }
     if (rw.E <= ETOL) { bestZ = w; bestL = Lt; stats.feasible_levels++; delta = Math.min(delta * 1.5, P.delta0); }

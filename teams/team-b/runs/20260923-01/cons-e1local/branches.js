@@ -2,7 +2,8 @@
 // cons-e1local branch campaigns near E1 (LABELLED LOCAL SEARCH; discovery floats only).
 // Usage (from this directory):  node branches.js <campaign> [--limit N] [--out DIR]  (default DIR = campaigns/)
 // Campaigns: B0-smallkick, B1-release1, B2-release2, B3-flip, B4-permute, B5-kick, B6-rattler, C1-cluster-angle,
-//            C2-sq7-angle, C3-release-continuation, B7-basinhop (3 chains x 120 steps, T=0.004)
+//            C2-sq7-angle, C3-release-continuation, B7-basinhop (3 chains x 120 steps, T=0.004),
+//            B8-basinhop-mixed (same moves, hashed seeds, 3 chains x 100 steps)
 // Output: campaigns/<campaign>/results.jsonl (append; resumable: finished branch ids are skipped),
 //         campaigns/<campaign>/meta.json, FROZEN/<campaign>__<branch>.json if L < U with residuals >= 0.
 const P = require('./pack.js');
@@ -16,6 +17,10 @@ const U = E1.L; // float of the 60-digit E1 side; exact comparison is done only 
 const WALLS = ['x>=0', 'y>=0', 'x<=L', 'y<=L'];
 
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+// rngMix: seed passed through a splitmix-style integer hash first (used by B8 only; the older
+// campaigns keep rng() unchanged for replay).  Reason: xorshift32 with nearby small seeds gives
+// strongly correlated FIRST outputs (found in B7: move type constant within each chain).
+function rngMix(seed) { let h = (seed >>> 0) + 0x9e3779b9; h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0; h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0; h = (h ^ (h >>> 16)) >>> 0; const r = rng(h || 1); for (let k = 0; k < 8; k++) r(); return r; }
 function gaussF(r) { return () => Math.sqrt(-2 * Math.log(r() + 1e-300)) * Math.cos(2 * Math.PI * r()); }
 
 // contacts of E1 (tol 1e-9): pairs and (square, wall) groups
@@ -122,8 +127,10 @@ function exportCfgFull(o) { return { config: P.exportCfg(o.z, o.L), all_pair_res
 
 // Basin-hopping chains near E1 (campaign B7-basinhop): deterministic per (chain seed, step).
 function runChains(campaign, resf, done, limit) {
-  const chains = [{ c: 1, seed: 7001 }, { c: 2, seed: 7002 }, { c: 3, seed: 7003 }];
-  const STEPS = 120, T = 0.004;
+  const B8 = campaign === 'B8-basinhop-mixed';
+  const chains = B8 ? [{ c: 1, seed: 8001 }, { c: 2, seed: 8002 }, { c: 3, seed: 8003 }] : [{ c: 1, seed: 7001 }, { c: 2, seed: 7002 }, { c: 3, seed: 7003 }];
+  const STEPS = B8 ? 100 : 120, T = 0.004;
+  const RNG = B8 ? rngMix : rng;
   let n = 0, best = null;
   const prev = fs.existsSync(resf) ? fs.readFileSync(resf, 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l)) : [];
   for (const ch of chains) {
@@ -132,7 +139,7 @@ function runChains(campaign, resf, done, limit) {
     if (mine.length) { const last = mine[mine.length - 1]; const cz = last.current_config; cur = { z: Float64Array.from(cz.squares.flatMap(q => [parseFloat(q.x), parseFloat(q.y), parseFloat(q.theta)])), L: parseFloat(cz.L) }; start = last.step + 1; }
     for (let step = start; step <= STEPS; step++) {
       if (n >= limit) return { n, best, exhausted: false };
-      const r = rng(ch.seed * 100003 + step);
+      const r = RNG(ch.seed * 100003 + step);
       const u = r(); let mods, mdesc;
       if (u < 0.7) { const sig = [0.05, 0.1, 0.15, 0.25][Math.floor(r() * 4)]; mods = [{ kick: [sig, Math.floor(r() * 1e9)] }]; mdesc = `kick sigma ${sig}`; }
       else if (u < 0.85) {
@@ -181,7 +188,7 @@ function main() {
   meta.sessions.push(sess);
   fs.writeFileSync(metaf, JSON.stringify(meta, null, 1)); // record session start (interrupted sessions stay visible)
   const fams = contFamilies(campaign);
-  if (campaign === 'B7-basinhop') {
+  if (campaign === 'B7-basinhop' || campaign === 'B8-basinhop-mixed') {
     const out = runChains(campaign, resf, done, limit); n = out.n; best = out.best;
     sess.exhausted = out.exhausted; sess.end = new Date().toISOString(); sess.branches_run = n; sess.wall_s = (Date.now() - t0) / 1000; sess.best_this_session = best;
     fs.writeFileSync(metaf, JSON.stringify(meta, null, 1)); console.log('done', campaign, 'steps', n, 'best', best); return;

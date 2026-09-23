@@ -2,10 +2,21 @@
  "campaign_id": "TEAMB-CONSFREE-B4",
  "family": "B-CONS/cons-free: tabu-diversified deep basin hopping at FIXED side L0=4.69 (moveset v2); hops whose local minimum (E<1e-3) matches one of the four structure families already found (F0 = the U-level structure, F1/F2 = 4.67764829, F3 = 4.67857483; pool/tabu_reps_v2.json) in >= 15 of 17 squares within 0.15 are rejected; then continuation, in-line SLP (stable-LP version) (runner v4)",
  "producer_commit": "uncommitted worktree on codex/team-b at 4ea6138 (runner snapshot + sha256 in campaign dir; spawner commits)",
- "start_family": {"uniform": "as B1 at L0=4.69", "insert": "as B1 sequential largest-hole insertion at L0=4.69", "tilted": "NEW: i.i.d. uniform centres; k ~ uniform{4..12} randomly chosen squares get signed angles with |angle| uniform in [20,45] deg (sign +-1 equiprobable), the others angle 0"},
- "imposed_restrictions": ["tabu on four previously found structure families (search diversification only; not a geometric claim)", "procedure: fixed target 4.69, up to 1500 hops per start (L-BFGS cap 600), kick after 150 non-improving hops"],
+ "start_family": {
+  "uniform": "as B1 at L0=4.69",
+  "insert": "as B1 sequential largest-hole insertion at L0=4.69",
+  "tilted": "NEW: i.i.d. uniform centres; k ~ uniform{4..12} randomly chosen squares get signed angles with |angle| uniform in [20,45] deg (sign +-1 equiprobable), the others angle 0"
+ },
+ "imposed_restrictions": [
+  "tabu on four previously found structure families (search diversification only; not a geometric claim)",
+  "procedure: fixed target 4.69, up to 1500 hops per start (L-BFGS cap 600), kick after 150 non-improving hops"
+ ],
  "objective": "same penalty E(z;L) as B1; tabu test = min-sum assignment match count (see runner tabuMatchCount)",
- "replay_flags": "--mode fixed --L0 4.69 --moveset v2 --hops 1500 --mbhIter 600 --stagn 150 --slpBelow 4.70 --tabu ../../pool/tabu_reps_v2.json --tabuK 15 --tabuD 0.15 (run inside campaigns/B4 with its runner_snapshot.js and slp_polish.js)",
- "outcome": "no_improvement_found (search outcome only; excludes nothing)",
- "next_experiment": "TBD after results"
+ "replay_flags": "--mode fixed --L0 4.69 --moveset v2 --hops 1500 --mbhIter 600 --stagn 150 --slpBelow 4.70 --tabu tabu_reps_v2.json --tabuK 15 --tabuD 0.15 (run inside campaigns/B4 with its runner_snapshot.js, slp_polish.js, tabu_reps_v2.json)",
+ "outcome": "terminated early by the worker after ~110 s: tabu leak (restart kicks, the first minimization and the post-feasibility continuation hops were not tabu-checked); no improvement found; excludes nothing",
+ "next_experiment": "B5: same design with the tabu check applied to every accepted state (initial point, kicks, continuation levels and their hops) and moveset v3 (adds removal/reinsertion of 2-4 squares).",
+ "observations": [
+  "25 complete starts before termination; 6 feasible at 4.69, 6 of them ended in a tabu family (all in the U-level basin) after continuation; 20 tabu rejections were recorded during the fixed-side phase",
+  "kept as an honest record of a defective diversification mechanism; superseded by B5 (runner v5 with full tabu coverage)"
+ ]
 }
