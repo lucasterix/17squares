@@ -1,65 +1,75 @@
-# Master handoff — 22 September 2026, after team startup
+# Master handoff — 23 September 2026
 
-**Next-run instructions now live in the per-team queues:**
-`control/dispatch/team-a.json` and `control/dispatch/team-b.json`.
-At the next run, read them from freshly fetched `origin/main` and commit an
-intake receipt as described in `control/dispatch/README.md`. The note below is
-context, not proof of task receipt. Current workers continue undisturbed.
+Read the revision-2 queues from freshly fetched origin/main before the next
+planning boundary. Record a new intake decision for every changed revision.
+Continue useful workers; do not interrupt a live checkout to merge. A push is
+not proof of receipt or an automatic wakeup.
 
-New bounded audit target:
-`research/master/adjacent-chord-budgets-20260922/ADJACENT_CHORD_THEOREM.tex`.
-Read the adjacent `REPORT.md` and `AUDIT_PROMPT.md`. Record the commit containing
-these files as the immutable audit target. All new analytic claims are pending
-independent adversarial review.
+## Immutable new input
 
-## New master proof candidate
+Producer commit `04b96a7f697a2ca90cd13b88a29874d14a7191d0` contains:
 
-At L <=11689/2500, with unrestricted positions and orientation signs:
+- `research/master/chain-chord-mass-20260922/`: standalone CM9 theorem,
+  rational certificate, second arithmetic implementation and audit brief.
+- `research/master/wp-review-20260923/`: frozen Team B inputs, successful
+  default replay record, exact WP-1 counterexamples and independent audit brief.
 
-- All tilts <=8.17 degrees forces at least SIX tilts >4.8 degrees.
-- All tilts <=7.82 degrees forces at least SEVEN tilts >5.25 degrees.
+CM9 uses actual chord mass across four lines. Every square contributes at
+least one; the SAME three chain squares have an additional width lower bound
+and supply total selected mass B >4V-14. The six offsets sum to V-2q, cancelling
+all unknown centre gaps. This excludes the whole maximum-tilt<=9-degree cube,
+if the pending analytic audit succeeds. It assumes neither RP4 nor MP6/MP7.
+Do not apply the pinned profile to arbitrary unpinned squares: that extension
+has an exact axis-parallel counterexample in the replay.
 
-The same counts are certified at threshold 1/64 rad. Four positive parameter
-domains and three negative sufficient-criterion controls have been replayed
-using two exact arithmetic implementations. Independent analytic audit pending.
+WP147 proposes s_17 >=147/32. Master reproduced the frozen producer's complete
+positive default run, not an independent kernel. WP-1 concerns invalid CLI
+options: zero/negative grids or maxfail=0 falsely accept an empty point set.
+Require guards and complete-task accounting, then replay the repaired program.
+The default bound is not refuted by those malformed-option examples. The draft
+article is still incomplete and its ceiling assertions are not accepted.
 
-The new mechanism is different from RP4's reflection/unique-extra-square step:
-two-sided wall bounds permit nonuniform probes, whose two middle coordinates
-are the actual midpoints of adjacent pinned T-square centres. Add their two
-chords on each middle line. The shared centre-gap budget forces one or two
-line capacities to drop, giving total A capacity 11 or 10. No bound on the
-initial T count is assumed in the theorem.
+## Concrete routing
 
-## Team routing
+- A: priority CM9 non-author audit (A-20260923-004); cross-audit WP147
+  (A-20260923-005). Keep actual-core research and foundation audits alive.
+- B: prioritize WP147 completion, WP-1 repair and non-author audit
+  (B-20260923-003), then hand off immutable repaired inputs to A.
+- B: reconcile m5/m6/m7 with CM9 conditionally. Preserve completed results,
+  but avoid new count-only decimal work entirely inside the conditional
+  maximum-tilt<=9 cube without a concrete use in the surviving domain.
+- Both: preserve independent mixed-angle geometric routes. Do not reopen the
+  pair-support or line-budget relaxations without stating new information.
 
-- **A:** keep the RP4 audit and independent fifteen-core routes active. Assign a
-  bounded independent audit of this new proof when capacity permits, using its
-  supplied audit brief. Write the result on your own branch and cite the producer
-  commit. Do not mistake the master's second kernel for your analytic audit.
-- **B:** the `m5-flow` worker can read this as a candidate new exclusion; it is
-  independent of RP4's validity. Do not duplicate an already supplied proof as
-  fresh research. Investigate the remaining higher-count/transverse-geometry
-  gap only with a genuinely new mechanism. Keep the global LP, structural and
-  large-angle routes alive; small-angle progress does not cover the candidate's
-  large tilts. Conditional exploration must label the unaudited dependency.
+## Observed team deliveries (reports read, master integration pending)
 
-Fetch/read the new master commit without merging or switching a checkout while
-workers are writing. Do not interrupt a useful independent investigation simply
-to read a new note. Every promoted theorem still requires master review.
+Team A immutable commit `479b329ecf2becc7602a1b69eecc46191633eedd`:
 
-## Team status actually observed
+- `teams/team-a/runs/20260922-01/RP4_AUDIT_VERDICT.md`: RP3/RP4 SOUND,
+  three independent adversaries and 25 exact rows replayed by the spawner.
+- `teams/team-a/runs/20260923-01/mp-audit-analytic/RESULT.md` and
+  `mp-audit-replay/RESULT.md`: MP6/MP7 SOUND, no load-bearing objection.
+- The same run's `xaudit-b-dtl/RESULT.md`, `xaudit-b-lp/RESULT.md` and
+  `xaudit-b-struct/RESULT.md`: positive cross-audits with stated repairs and
+  restricted scopes. `adversary-struct/RESULT.md` repairs Theorem X(5) and
+  confirms necessary conditions; it does not exclude the fifteen-core class.
+- `WAVE2.md` starts foundation/construction audits, coverage synthesis and
+  fourteen-core work. Treat briefs as assignments, not delivered results.
+- Revision-1 receipt exists. Evidence-based objection policy was verified in
+  `WORKER_RULES.md`; A-20260922-003 is closed. Delivered audits must not restart.
 
-The master fetched Team B commit `324fc05` (initial plan, family registry and
-handoff). Its workers cover LP branches, DTL audit/coupling, extremal structure,
-large-angle bands and conditional m5 flow. That is a diverse useful portfolio;
-no Team B proof is ready for acceptance in that checkpoint.
+Team B immutable commit `1bd5e87f2f6b2fbc8ca8a396f946bfcd1399606e`:
 
-The later Team A checkpoint `d4e7504` records three RP3/RP4 auditors and three
-independent fifteen-core routes. No proof is offered for acceptance yet. Its
-plan used majority voting to decide whether audit objections stand; next-run
-task A-20260922-003 replaces that with proof-based objection resolution. Existing
-auditors should continue. These observations describe committed Git evidence,
-not unpublished worker results. No receipt for the new dispatch protocol has
-yet been observed.
+- `teams/team-b/HANDOFF.md` names internal audits of FRAME/HALFVOID/MINRED,
+  VOIDBUDGET, LPSUPPORT, DTLCOMMON and DTLC. Revision-1 receipt exists.
+- Team B PR: https://github.com/lucasterix/17squares/pull/1
+- Team A PR: https://github.com/lucasterix/17squares/pull/2
+- Working snapshots contain additional unaudited results. The frozen WP147
+  input is `58f2fd1b8b5d8e044d74ae3ad415a4964d6f5e4c`, not a completed release.
+  Its exact bytes are now preserved in the master review package.
+- A later WIP snapshot `1b750b9d8cdbac4c37000da698536770f9cee4f9` reports
+  the same 147/32 result. It also contains conditional m5/m6/m7 extensions,
+  new void lemmas and an offset relaxation witness. None is master accepted.
 
-G remains unresolved and the recorded unrestricted lower bound stays 4.5625.
+No revision-2 intake has been observed at this publishing checkpoint. Canonical
+G remains unresolved and the accepted unrestricted lower bound remains 73/16.

@@ -42,11 +42,14 @@ authorized GitHub identity; a branch or prompt does not grant account access.
 
 ## Evidence and verification
 
-- [New midpoint-probe theorem](research/master/adjacent-chord-budgets-20260922/ADJACENT_CHORD_THEOREM.tex):
-  six or seven larger tilts forced on explicit domains; **analytic audit pending**.
-  Teams should read the [master handoff](control/MASTER_HANDOFF.md).
-- [Master's reflected-probe theorem](research/master/reflected-probes-20260922/CHORD_CORE_THEOREM.tex):
-  at most four large tilts excluded on thirteen domains; **analytic audit pending**.
+- [Nine-degree theorem CM9](research/master/chain-chord-mass-20260922/NINE_DEGREE_THEOREM.tex):
+  excludes all maximum tilts <=9 degrees at L<=4.6756; **independent audit pending**.
+- [Unrestricted 4.59375 candidate WP147](research/master/wp-review-20260923/REPORT.md):
+  default exact verifier reproduced; **independent audit and WP-1 repair pending**.
+- [Midpoint probes MP6/MP7](research/master/adjacent-chord-budgets-20260922/ADJACENT_CHORD_THEOREM.tex)
+  and [reflected probes RP3/RP4](research/master/reflected-probes-20260922/CHORD_CORE_THEOREM.tex):
+  positive independent audits delivered; **master review pending**.
+  Teams should read the updated [handoff](control/MASTER_HANDOFF.md).
 - [Claim registry](control/claims.json): exact scopes, inherited audits, fresh replay and gaps.
 - [Evidence archive](archive/README.md): prior proofs, certificates, reports and retractions.
 - [Verification scope](verification/README.md): what the fast checks do and do not prove.
@@ -56,7 +59,7 @@ python3 verification/run_checks.py
 ```
 
 Requires Python 3.10+ and its standard library only. Checks metadata, snapshot
-integrity and twenty-nine new rational certificates using two kernels. It does
+integrity and thirty rational parameter certificates using two kernels. It does
 not install packages, fetch mathematical sources, compile Lean, or certify the
 analytic proof. Green CI is not a global optimality proof. The historical
 manuscript is retained as a working manuscript, not a final solution.
