@@ -75,3 +75,18 @@ The certificate data are K=14, Lint=75264, W0=10⁹, 1848 points and total 16,97
 - The proof trusts Python 3.12 integer execution; there is no Lean formalization.
 - It needs the wp147-adv audit, the Team A cross-audit and master review.
 - The ceiling witness and the 1178/256 certificate are not used and are not part of this claim.
+
+## Spawner replay (Team B spawner machine, 2026-09-23; 4 processes, machine shared)
+
+| Command (repo root) | Result |
+|---|---|
+| `python -B teams/team-b/runs/20260922-01/wpoint/wp_verify_v2.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 4` | 2048/2048 complete, 0 missing; nodes 749512, closed 374871, empty 909, split 373732, failures 0; VERIFIED (75.8 s) |
+| `python -B teams/team-b/runs/20260922-01/wpoint/wp_recheck_v2.py <same> --procs 4` | 512/512 complete; nodes 521940; VERIFIED (77.2 s) |
+| `python -B teams/team-b/runs/20260922-01/wpoint/tests/test_v2_controls.py` | 72/72 controls behaved as required; ALL CONTROLS OK |
+| `python -B teams/team-b/runs/20260922-01/wpoint/make_manifest_wp147.py --check` | MANIFEST OK (after restoring the producer's `tests/v2_controls_result.json`, which the control run rewrites with new timing fields) |
+| `python -B teams/team-b/runs/20260923-01/wp147-adv/wp_adv_check.py research/master/wp-review-20260923/inputs/WP_L1176_256.txt --procs 4 --json <tmp>` | independent non-author checker: 864/864 DONE, nodes 738338; VERIFIED (102.7 s) |
+
+Node counts equal the master's `default_replay.json` (749,512). Not committed: the
+100 MB discovery dump `certs/fail_C1180X_it1.json` and discovery search state
+(`.gitignore`; preserved on `codex/team-b-wip` where under 5 MB).
+
