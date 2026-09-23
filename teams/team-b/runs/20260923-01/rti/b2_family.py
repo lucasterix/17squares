@@ -184,6 +184,61 @@ def direction(m):
     return v
 
 
+def load_rays():
+    """exact translation-only first-order rays written by fo_hier.py (logs/fo_rays.json)."""
+    path = os.path.join(HERE, 'logs', 'fo_rays.json')
+    if not os.path.exists(path):
+        return {}
+    raw = json.load(open(path, encoding='utf-8'))
+    out = {}
+    for key, lst in raw.items():
+        v = {}
+        for k, x in enumerate(lst):
+            if 'q' in x:
+                val = Fr(x['q'])
+                if val != 0:
+                    v[k] = val
+            else:
+                val = K([int(a) for a in x['n']], int(x['d']))
+                if not val.is_zero():
+                    v[k] = val
+        out[key] = v
+    return out
+
+
+def certify_family(base, v, names, start, label):
+    """exact affine certificate on (0, TAU0] for the listed fo_hier capacities (+ vert, horiz)."""
+    import fo_hier
+    tau0 = start
+    while True:
+        try:
+            L, sq, h = moved(base, v, 'lin', tau0)
+            allc = fo_hier.caps(L, sq)
+            break
+        except StructureBreak as e:
+            ts = e.tau_star
+            ts = ts.approx(100) if isinstance(ts, K) else Fr(ts)
+            new = min(tau0 / 2, Fr(ts) * Fr(9, 10))
+            k = 1
+            while Fr(1, 2 ** k) > new:
+                k += 1
+            tau0 = Fr(1, 2 ** k)
+    print(f'== family {label}: base {base}, TAU0 = {tau0} ({float(tau0):.3g}); L(tau) = U - tau')
+    L, sq, h = moved(base, v, 'lin', tau0)
+    ok(v.get(21) == -1, 'dL = -1')
+    ok(cluster_ok(L, sq), f'{label}: seven-square cluster admissible on (0, TAU0]')
+    out = {}
+    need = list(names) + ['vert', 'horiz']
+    for k, (x, rq) in allc.items():
+        good = sgn(x - rq) >= 0
+        if k in need:
+            ok(good, f'{label}: {k} >= {rq} on (0, TAU0]')
+        out[k] = {'p': float(x.p), 'q': float(x.q), 'req': rq, 'holds': bool(good), 'required': k in need}
+        print(f'   {"*" if k in need else " "} {k:11s} {float(x.p):.9f} {float(x.q):+10.4f}*tau  '
+              f'{"holds" if good else "FAILS"}')
+    return {'tau0': str(tau0), 'caps': out}
+
+
 def main():
     t0 = time.time()
     records = {}
@@ -195,6 +250,14 @@ def main():
         records[base] = {'m': str(m), 'a_h': str(a_h), 'tau0': str(tau0),
                          'caps': certify(base, v, tau0, a_h)}
         records[base]['extra_fault_lines_report'] = report_extra(base, v, tau0)
+    import fo_hier
+    rays = load_rays()
+    for key, v in sorted(rays.items()):
+        hname = key.split(' | ')[0]
+        names = [n for n in fo_hier.HYP.get(hname, []) if n in fo_hier.MODELS]
+        if not names:
+            continue
+        records['ray: ' + key] = certify_family('E1', v, names, Fr(1, 2 ** 12), key)
     path = os.path.join(HERE, 'logs', 'b2_family.json')
     with open(path, 'w', encoding='utf-8', newline=chr(10)) as f:
         json.dump(records, f, indent=1)

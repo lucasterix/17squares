@@ -10,7 +10,7 @@
 // (then exported exactly and checked by h16w_exact.py).
 //
 // usage: W1=<w1> node h16w_search.js <family> <seed> <nstarts> <hops> <seconds> <out.json>
-//   families: wA, wAz2, wB, wBz2, gridm1, cross, random
+//   families: wA, wAz2, wB, wBz2, gridm1, cross, random, djunc
 'use strict';
 const fs = require('fs');
 const W1 = parseFloat(process.env.W1 || '1.0958');
@@ -439,6 +439,19 @@ function makeStart(family) {
       }
     }
     setDisk(z, L0 / 2 + jit(0.02), L0 / 2 + jit(0.02));
+  } else if (family === 'djunc') {
+    // D at a random slot of a 4x4 grid, Z (near 45 deg) at a random junction, narrow squares elsewhere
+    L0 = 4.9;
+    const g = (L0 - 4) / 3;
+    const xs = [0, 1, 2, 3].map(i => 0.5 + i * (1 + g)), ys = xs;
+    const di = Math.floor(rnd() * 4), dj = Math.floor(rnd() * 4);
+    const ji = Math.floor(rnd() * 3), jj = Math.floor(rnd() * 3);
+    let k = 0;
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      if (i === di && j === dj) { setDisk(z, xs[i] + jit(0.01), ys[j] + jit(0.01)); continue; }
+      if (k < 15) setSq(z, k++, xs[i] + jit(0.01), ys[j] + jit(0.01), randTh(0.5 * tW));
+    }
+    setSq(z, ZI, (xs[ji] + xs[ji + 1]) / 2 + jit(0.02), (ys[jj] + ys[jj + 1]) / 2 + jit(0.02), Math.PI / 4 + (rnd() - 0.5) * 0.3);
   } else if (family === 'random') {
     L0 = 6.0;
     for (let i = 0; i < 15; i++) setSq(z, i, 0.6 + rnd() * (L0 - 1.2), 0.6 + rnd() * (L0 - 1.2), randTh(tW));

@@ -227,11 +227,195 @@ function lineRule(cell, ori) {
       forced[k].push(reason);
     }
   }
+  if (!cell.forced) cell.forced = [null, null];
+  cell.forced[ori] = forced;
   for (let k1 = 0; k1 < 4; k1++) for (let k2 = k1 + 1; k2 < 4; k2++) {
     // need i1 > i2 with forced[k1][i1] and forced[k2][i2]
     let i1 = -1; for (let i = NL - 1; i >= 0; i--) if (forced[k1][i]) { i1 = i; break; }
     let i2 = -1; for (let i = 0; i < NL; i++) if (forced[k2][i]) { i2 = i; break; }
     if (i1 >= 0 && i2 >= 0 && i1 > i2) return ['V2', ori, k1, i1, forced[k1][i1], k2, i2, forced[k2][i2]];
+  }
+  return null;
+}
+
+// ------------------------------------------------------------------ rule E
+// Catch-derived labelled narrow squares (Lemma CL of H16W.tex) plus Lemma E (combined point).
+// If an object O in {D, int Z} contains the image of a closed offset box B at label lambda of a
+// family, then for every other label mu the closed rectangle Rbar_mu(B) lies in one narrow square;
+// overlapping rectangles lie in the same narrow square; Lemma-E points of a narrow square (tilt
+// |theta| <= t1) must avoid D and int Z.
+const USE_E = process.env.NOE !== '1';
+const NT = parseInt(process.env.NT || '4');
+const t1 = Math.asin(w1 / Math.SQRT2) - Math.PI / 4;
+let H1N = Math.ceil(Math.tan(t1 / 2) * 1e6) + 1, H1D = 1e6;
+while (true) { const h = H1N / H1D; if ((1 - h * h + 2 * h) / (1 + h * h) >= w1 + 1e-12) break; H1N++; }
+const H1 = H1N / H1D;
+const TINT = [];   // narrow tilt subintervals of [-H1, H1] with enclosures of s^2 and s*c
+for (let i = 0; i < NT; i++) {
+  const ha = -H1 + 2 * H1 * i / NT, hb = -H1 + 2 * H1 * (i + 1) / NT;
+  const sv = h => 2 * h / (1 + h * h), cv = h => (1 - h * h) / (1 + h * h);
+  const s2a = sv(ha) ** 2, s2b = sv(hb) ** 2;
+  TINT.push({ S2: [Math.min(s2a, s2b), Math.max(s2a, s2b)], SC: [sv(ha) * cv(ha), sv(hb) * cv(hb)], mid: Math.atan((ha + hb) / 2) * 2 });
+}
+function offVal(fam, coord, idx) { return (fam === 0) === (coord === 0) ? sT(idx) : sA(idx); }
+function offRange(fam, coord) { return (fam === 0) === (coord === 0) ? [T[0][0], T[0][1]] : [L - 4, 1]; }
+function toPlane(fam, k, m, o1, o2) { return fam === 0 ? [o1 + k * ell, o2 + m] : [o1 + k, o2 + m * ell]; }
+function catchMatrices(cell) {
+  if (cell.cat) return cell.cat;
+  const out = [];
+  for (let fam = 0; fam < 2; fam++) {
+    for (const obj of ['D', 'Z']) {
+      const box = obj === 'D' ? cell.p : cell.c, rad = obj === 'D' ? 0.5 : 0.7072;
+      for (const [k, m] of labelsNear(box, rad, fam)) {
+        const M = new Uint8Array(NS * NS);
+        let any = false;
+        for (let i = 0; i < NS; i++) for (let j = 0; j < NS; j++) {
+          const q = gpoint(fam, k, m, i, j);
+          const ok = obj === 'D' ? inD(cell, q) : !!inZ(cell, q);
+          if (ok) { M[i * NS + j] = 1; any = true; }
+        }
+        if (any) out.push({ fam, obj, k, m, M });
+      }
+    }
+  }
+  cell.cat = out;
+  return out;
+}
+function boxMode(cell, fam, obj, k, m, i0, i1, j0, j1) {
+  const pts = [[i0, j0], [i0, j1], [i1, j0], [i1, j1]].map(([i, j]) => gpoint(fam, k, m, i, j));
+  if (obj === 'D') return pts.every(q => inD(cell, q)) ? 'D' : null;
+  if (pts.every(q => inZd(cell, q))) return 'Zd';
+  if (sqMode(cell) && pts.every(q => inZs(cell, q))) return 'Zs';
+  return null;
+}
+function catchBoxes(cell) {
+  const boxes = [];
+  for (const C of catchMatrices(cell)) {
+    const { fam, obj, k, m, M } = C;
+    let imin = NS, imax = -1, jmin = NS, jmax = -1;
+    for (let i = 0; i < NS; i++) for (let j = 0; j < NS; j++) if (M[i * NS + j]) {
+      imin = Math.min(imin, i); imax = Math.max(imax, i); jmin = Math.min(jmin, j); jmax = Math.max(jmax, j);
+    }
+    const cand = [];
+    if (imin < imax && jmin < jmax) cand.push([imin, imax, jmin, jmax]);
+    for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      let best = null, bv = -Infinity;
+      for (let i = 0; i + 1 < NS; i++) for (let j = 0; j + 1 < NS; j++) {
+        if (!(M[i * NS + j] && M[(i + 1) * NS + j] && M[i * NS + j + 1] && M[(i + 1) * NS + j + 1])) continue;
+        const v = sx * i + sy * j;
+        if (v > bv) { bv = v; best = [i, i + 1, j, j + 1]; }
+      }
+      if (best) cand.push(best);
+    }
+    const seen = new Set();
+    for (const b of cand) {
+      const key = b.join(',');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const mode = boxMode(cell, fam, obj, k, m, ...b);
+      if (mode) boxes.push({ fam, obj: mode, k, m, b });
+    }
+  }
+  return boxes;
+}
+function rectOf(B, k2, m2) {
+  const { fam, k, m, b } = B;
+  const [i0, i1, j0, j1] = b;
+  const r1 = offRange(fam, 0), r2 = offRange(fam, 1);
+  const I1 = k2 === k ? [offVal(fam, 0, i0), offVal(fam, 0, i1)] : (k2 > k ? [r1[0], offVal(fam, 0, i1)] : [offVal(fam, 0, i0), r1[1]]);
+  const I2 = m2 === m ? [offVal(fam, 1, j0), offVal(fam, 1, j1)] : (m2 > m ? [r2[0], offVal(fam, 1, j1)] : [offVal(fam, 1, j0), r2[1]]);
+  const lo = toPlane(fam, k2, m2, I1[0], I2[0]), hi = toPlane(fam, k2, m2, I1[1], I2[1]);
+  return [lo[0], hi[0], lo[1], hi[1]];
+}
+function rectDist(r, q) {
+  const dx = Math.max(r[0] - q[0], 0, q[0] - r[1]), dy = Math.max(r[2] - q[1], 0, q[1] - r[3]);
+  return Math.hypot(dx, dy);
+}
+function inTarget(cell, tgt, q) { return tgt === 'D' ? inD(cell, q) : !!inZ(cell, q); }
+function lemmaEBox(P, Q, I) {
+  // enclosure of q = (P.u)u + (Q.u')u' over the tilt interval I (identity with the origin as reference)
+  const X = [P[0], P[0]], Y = [Q[1], Q[1]];
+  const add = (A, c, S) => { const a = c * S[0], b = c * S[1]; A[0] += Math.min(a, b); A[1] += Math.max(a, b); };
+  add(X, Q[0] - P[0], I.S2); add(X, P[1] - Q[1], I.SC);
+  add(Y, P[1] - Q[1], I.S2); add(Y, P[0] - Q[0], I.SC);
+  return [X[0], X[1], Y[0], Y[1]];
+}
+function eRule(cell) {
+  if (!USE_E) return null;
+  const boxes = catchBoxes(cell);
+  const pc = [(cell.p[0] + cell.p[1]) / 2, (cell.p[2] + cell.p[3]) / 2];
+  const cc = [(cell.c[0] + cell.c[1]) / 2, (cell.c[2] + cell.c[3]) / 2];
+  const rects = [];
+  for (let bi = 0; bi < boxes.length; bi++) {
+    const B = boxes[bi];
+    for (let k2 = 0; k2 < 4; k2++) for (let m2 = 0; m2 < 4; m2++) {
+      if (k2 === B.k && m2 === B.m) continue;
+      const r = rectOf(B, k2, m2);
+      if (!(r[1] > r[0] && r[3] > r[2])) continue;
+      if (rectDist(r, pc) > 0.9 && rectDist(r, cc) > 1.1) continue;
+      rects.push({ r, src: ['C', B.fam, B.obj, B.k, B.m, ...B.b, k2, m2] });
+    }
+  }
+  // F rectangles: a forced tight line xi0 in T_k0 makes every compatible tight line full (Lemma W(iv));
+  // on an interval I of full lines in T_k the m-th long chord comes from one narrow square
+  // containing closure(I) x closure(A0_m) (Lemma FLL).  Horizontal lines: transposed.
+  for (let ori = 0; ori < 2; ori++) {
+    if (!cell.forced || !cell.forced[ori]) { if (lineRule(cell, ori)) continue; }
+    const fo = cell.forced[ori];
+    for (let k0 = 0; k0 < 4; k0++) {
+      let imax = -1, imin = -1;
+      for (let i = 0; i < NL; i++) if (fo[k0][i]) { if (imin < 0) imin = i; imax = i; }
+      if (imax < 0) continue;
+      for (let k = 0; k < 4; k++) {
+        if (k === k0) continue;
+        const i0 = k > k0 ? imax : imin;
+        const off = k > k0 ? [T[0][0], sL(i0)] : [sL(i0), T[0][1]];
+        const I = [off[0] + k * ell, off[1] + k * ell];
+        for (let m = 0; m < 4; m++) {
+          const r = ori === 0 ? [I[0], I[1], A0[m][0], A0[m][1]] : [A0[m][0], A0[m][1], I[0], I[1]];
+          if (rectDist(r, pc) > 0.9 && rectDist(r, cc) > 1.1) continue;
+          rects.push({ r, src: ['F', ori, k0, i0, fo[k0][i0], k, m] });
+        }
+      }
+    }
+  }
+  const n = rects.length;
+  if (!n) return null;
+  const par = rects.map((_, i) => i);
+  const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+  const ov = (a, b) => a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (ov(rects[i].r, rects[j].r)) par[find(i)] = find(j);
+  const comps = new Map();
+  for (let i = 0; i < n; i++) { const f = find(i); if (!comps.has(f)) comps.set(f, []); comps.get(f).push(i); }
+  for (const idx of comps.values()) {
+    const order = [idx[0]], used = new Set([idx[0]]);
+    for (let a = 0; a < order.length; a++) for (const j of idx) if (!used.has(j) && ov(rects[order[a]].r, rects[j].r)) { used.add(j); order.push(j); }
+    const corners = [];
+    order.forEach((ri, pos) => { const r = rects[ri].r; [[r[0], r[2]], [r[0], r[3]], [r[1], r[2]], [r[1], r[3]]].forEach((P, ci) => corners.push({ P, pos, ci })); });
+    for (const tgt of ['D', 'Z']) {
+      const tc = tgt === 'D' ? pc : cc;
+      if (order.every(ri => rectDist(rects[ri].r, tc) > (tgt === 'D' ? 0.8 : 1.05))) continue;
+      const choices = [];
+      let ok = true;
+      for (const I of TINT) {
+        const u = [Math.cos(I.mid), Math.sin(I.mid)], v = [-Math.sin(I.mid), Math.cos(I.mid)];
+        let found = null;
+        for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          let A = null, Bc = null, av = -Infinity, bv = -Infinity;
+          for (const C of corners) {
+            const x = sx * (C.P[0] * u[0] + C.P[1] * u[1]), y = sy * (C.P[0] * v[0] + C.P[1] * v[1]);
+            if (x > av) { av = x; A = C; }
+            if (y > bv) { bv = y; Bc = C; }
+          }
+          const bx = lemmaEBox(A.P, Bc.P, I);
+          const qs = [[bx[0], bx[2]], [bx[0], bx[3]], [bx[1], bx[2]], [bx[1], bx[3]]];
+          if (qs.every(q => inTarget(cell, tgt, q))) { found = [A.pos, A.ci, Bc.pos, Bc.ci]; break; }
+        }
+        if (!found) { ok = false; break; }
+        choices.push(found);
+      }
+      if (ok) return ['E', tgt, order.map(ri => rects[ri].src), choices];
+    }
   }
   return null;
 }
@@ -267,7 +451,7 @@ function contRule(cell) {
 
 function certifyCell(cell) {
   if (cell.p[0] > cell.p[3] + TOL) return ['S'];
-  return overlapRule(cell) || contRule(cell) || gRule(cell) || lineRule(cell, 0) || lineRule(cell, 1);
+  return overlapRule(cell) || contRule(cell) || gRule(cell) || lineRule(cell, 0) || lineRule(cell, 1) || eRule(cell);
 }
 
 // ------------------------------------------------------------------ tree search
@@ -365,7 +549,7 @@ if (process.env.DEBUGCELL) {
   // debug: DEBUGCELL="px0,px1,py0,py1,cx0,cx1,cy0,cy1,h0,h1"
   const v = process.env.DEBUGCELL.split(',').map(Number);
   const cell = { p: v.slice(0, 4), c: v.slice(4, 8), h: v.slice(8, 10) };
-  console.log(JSON.stringify({ overlap: overlapRule(cell), cont: contRule(cell), G: gRule(cell), V: lineRule(cell, 0), H: lineRule(cell, 1) }));
+  console.log(JSON.stringify({ overlap: overlapRule(cell), cont: contRule(cell), G: gRule(cell), V: lineRule(cell, 0), H: lineRule(cell, 1), E: eRule(cell) }));
   process.exit(0);
 }
 const root = { p: [0.5, L / 2, 0.5, L / 2], c: [0.5, L - 0.5, 0.5, L - 0.5], h: [-HM, HM] };
@@ -396,7 +580,7 @@ rec(root, 0);
 const out = {
   zdisk_control: ZDISK,
   note: 'Generated by discovery/cover_search.js (floats choose witnesses); verify with h16w_certificate.py',
-  w1: [W1N, W1D], L: [LN, LD], NS, NL, HM: [HMN, HMD],
+  w1: [W1N, W1D], L: [LN, LD], NS, NL, HM: [HMN, HMD], H1: [H1N, H1D], NT, useE: USE_E,
   root: 'p in [1/2,L/2]^2 (cells with px > py discarded by symmetry), c in [1/2,L-1/2]^2, h in [-HM,HM]',
   codes: codes.join(''), witnesses: wits, n_fail: fails.length, timeout,
   stats, seconds: (Date.now() - t0) / 1000,

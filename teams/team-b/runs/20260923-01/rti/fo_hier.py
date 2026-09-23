@@ -337,6 +337,14 @@ def main():
                 print('      ' + ', '.join(f'{k}: {v:.4f}' for k, v in b['certificate'].items()))
     with open(os.path.join(HERE, 'logs', 'fo_hier.json'), 'w', encoding='utf-8', newline=chr(10)) as f:
         json.dump(rec, f, indent=1)
+    # exact translation-only rays (K elements as integer numerator lists + denominator)
+    def kser(x):
+        if isinstance(x, K):
+            return {'n': [str(a) for a in x.n], 'd': str(x.d)}
+        x = Fr(x)
+        return {'q': str(x)}
+    with open(os.path.join(HERE, 'logs', 'fo_rays.json'), 'w', encoding='utf-8', newline=chr(10)) as f:
+        json.dump({f'{h} | {b}': [kser(x) for x in ray[:NV]] for (h, b), ray in RAYS.items()}, f)
     print(f'dual ties {DUAL_TIES[0]}; time {time.time() - t0:.0f} s')
     print('FO HIERARCHY: DONE')
 

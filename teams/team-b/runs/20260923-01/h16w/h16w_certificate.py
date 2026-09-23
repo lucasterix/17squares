@@ -26,6 +26,14 @@ Witness types (all checks exact; 'obj_in' means: for EVERY parameter of the cell
   V2  two compatible tight abscissae (k1 < k2, offset(k1) > offset(k2)), both forced non-full
       ('pt': a point of the line in obj_in with coordinate in some loose set A0_m; 'len':
       chord segments of D and Z of total length > L - 4)  (Lemma W(ii) + Lemma FL)
+  E   (Lemmas CL, FLL + Lemma E) closed rectangles known to lie in narrow squares: 'C' from closed
+      offset boxes B at labels lambda inside objects (checked at the four corners; objects are
+      convex), the derived rectangles Rbar_mu(B); 'F' from a forced tight line (reason checked as
+      in V2) and the interval I of compatible, hence full, lines of another T_k: closure(I) x
+      closure(A0_m) (vertical) or its transpose (horizontal).  Each rectangle
+      overlapping an earlier one (so all lie in ONE narrow square N, tilt |tan(theta/2)| <= h1),
+      and for each of the NT narrow tilt intervals a pair of rectangle corners P, P' whose
+      Lemma-E point (P.u)u + (P'.u')u' has an exact enclosure box inside the target (D or int Z)
 Z_in membership: 'Zd' = inside the inscribed open disk of Z for every centre of the c-box
 (any angle); 'Zs' = |(q-c).u| < 1/2 and |(q-c).u'| < 1/2 by exact interval arithmetic over
 the c-box and the enclosures of cos, sin on the h-interval.
@@ -71,6 +79,35 @@ class Setup:
         need(self.l > self.delta, 'ell <= delta (compatibility order would fail)')
         # HM >= tan(pi/8)  <=>  HM^2 + 2 HM - 1 >= 0 ; HM < 1
         need(HM * HM + 2 * HM - 1 >= 0 and HM < 1, 'HM does not cover |theta| <= pi/4')
+        self.tint = None
+
+    def set_narrow_tilts(self, h1, NT):
+        """narrow squares: width <= w1 implies |tan(theta/2)| <= h1 (width is increasing in |h| on
+        [0, sqrt2 - 1]; checked: width(h1) >= w1 and h1 < sqrt2 - 1).  [-h1, h1] is split into NT
+        equal intervals (NT even, so 0 is an endpoint); on each, s^2 is monotone and s*c increasing."""
+        need(h1 > 0 and h1 * h1 + 2 * h1 - 1 < 0, 'h1 out of range')
+        need((1 - h1 * h1 + 2 * h1) / (1 + h1 * h1) >= self.w1, 'width(h1) < w1')
+        need(NT >= 2 and NT % 2 == 0, 'NT must be even')
+        self.tint = []
+        for i in range(NT):
+            ha = -h1 + 2 * h1 * F(i, NT)
+            hb = -h1 + 2 * h1 * F(i + 1, NT)
+            need(ha >= 0 or hb <= 0, 'tilt interval straddles 0')
+            sa, sb = sinv(ha), sinv(hb)
+            ca, cb = cosv(ha), cosv(hb)
+            S2 = (min(sa * sa, sb * sb), max(sa * sa, sb * sb))
+            SC = (sa * ca, sb * cb)
+            need(SC[0] <= SC[1], 'sc not increasing')
+            self.tint.append((S2, SC))
+
+    def offval(self, fam, coord, idx):
+        return self.sT(idx) if (fam == 0) == (coord == 0) else self.sA(idx)
+
+    def offrange(self, fam, coord):
+        return self.T[0] if (fam == 0) == (coord == 0) else (self.L - 4, F(1))
+
+    def toplane(self, fam, k, m, o1, o2):
+        return (o1 + k * self.l, o2 + m) if fam == 0 else (o1 + k, o2 + m * self.l)
 
     def sT(self, i):
         return self.T[0][0] + F(2 * i + 1, 2 * self.NS) * self.delta
@@ -258,8 +295,76 @@ def check_witness(S, cell, w):
         need(S.sL(i1) > S.sL(i2), 'V2: offsets')
         check_reason(S, cell, ori, S.sL(i1) + k1 * S.l, r1)
         check_reason(S, cell, ori, S.sL(i2) + k2 * S.l, r2)
+    elif t == 'E':
+        check_E(S, cell, w)
     else:
         raise CertificateError('unknown witness type %r' % (t,))
+
+
+def in_target(cell, tgt, q):
+    if tgt == 'D':
+        return in_D(cell, q)
+    if tgt == 'Z':
+        return in_Zd(cell, q) or in_Zs(cell, q)
+    raise CertificateError('bad target')
+
+
+def check_E(S, cell, w):
+    """Lemma CL + Lemma E: catch boxes -> rectangles in one narrow square -> Lemma-E points in target"""
+    _, tgt, rects, choices = w
+    need(S.tint is not None, 'E witness without narrow tilt data')
+    need(len(choices) == len(S.tint), 'E: one choice per narrow tilt interval required')
+    R = []
+    for src in rects:
+        if src[0] == 'F':
+            # Lemma FLL: forced tight line xi0 (non-full) -> compatible lines of T_k are full ->
+            # one narrow square contains closure(I) x closure(A0_m)  (vertical; horizontal transposed)
+            _, ori, k0, i0, reason, k, m = src
+            need(ori in (0, 1) and 0 <= k0 < 4 and 0 <= k < 4 and k != k0 and 0 <= m < 4
+                 and 0 <= i0 < S.NL, 'E/F: bad data')
+            check_reason(S, cell, ori, S.sL(i0) + k0 * S.l, reason)
+            off = (S.T[0][0], S.sL(i0)) if k > k0 else (S.sL(i0), S.T[0][1])
+            need(off[0] < off[1], 'E/F: empty interval')
+            I = (off[0] + k * S.l, off[1] + k * S.l)
+            a0 = S.A0[m]
+            R.append((I[0], I[1], a0[0], a0[1]) if ori == 0 else (a0[0], a0[1], I[0], I[1]))
+            continue
+        need(src[0] == 'C', 'E: unknown rectangle source')
+        _, fam, o, k, m, i0, i1, j0, j1, k2, m2 = src
+        need(fam in (0, 1) and all(0 <= v < 4 for v in (k, m, k2, m2)) and (k, m) != (k2, m2), 'E: bad labels')
+        need(0 <= i0 < i1 < S.NS and 0 <= j0 < j1 < S.NS, 'E: bad box')
+        for (i, j) in ((i0, j0), (i0, j1), (i1, j0), (i1, j1)):
+            need(in_obj(cell, o, S.gpoint(fam, k, m, i, j)), 'E: catch box corner not in object')
+        r1, r2 = S.offrange(fam, 0), S.offrange(fam, 1)
+        a0, a1 = S.offval(fam, 0, i0), S.offval(fam, 0, i1)
+        b0, b1 = S.offval(fam, 1, j0), S.offval(fam, 1, j1)
+        I1 = (a0, a1) if k2 == k else ((r1[0], a1) if k2 > k else (a0, r1[1]))
+        I2 = (b0, b1) if m2 == m else ((r2[0], b1) if m2 > m else (b0, r2[1]))
+        need(I1[0] < I1[1] and I2[0] < I2[1], 'E: empty rectangle')
+        lo = S.toplane(fam, k2, m2, I1[0], I2[0])
+        hi = S.toplane(fam, k2, m2, I1[1], I2[1])
+        R.append((lo[0], hi[0], lo[1], hi[1]))
+    need(len(R) >= 1, 'E: no rectangle')
+    for t_ in range(1, len(R)):
+        a = R[t_]
+        need(any(a[0] < b[1] and b[0] < a[1] and a[2] < b[3] and b[2] < a[3] for b in R[:t_]),
+             'E: rectangle %d does not overlap an earlier one' % t_)
+
+    def corner(ri, ci):
+        need(0 <= ri < len(R) and 0 <= ci < 4, 'E: bad corner')
+        r = R[ri]
+        return (r[0] if ci < 2 else r[1], r[2] if ci % 2 == 0 else r[3])
+    for (S2, SC), (pa, ca, pb, cb) in zip(S.tint, choices):
+        P, Q = corner(pa, ca), corner(pb, cb)
+        # q = (P.u)u + (Q.u')u' = (P1 + (Q1-P1) s^2 + (P2-Q2) sc,  Q2 + (P2-Q2) s^2 + (P1-Q1) sc)
+        X = iadd2((P[0], P[0]), imul((Q[0] - P[0], Q[0] - P[0]), S2), imul((P[1] - Q[1], P[1] - Q[1]), SC))
+        Y = iadd2((Q[1], Q[1]), imul((P[1] - Q[1], P[1] - Q[1]), S2), imul((P[0] - Q[0], P[0] - Q[0]), SC))
+        for q in ((X[0], Y[0]), (X[0], Y[1]), (X[1], Y[0]), (X[1], Y[1])):
+            need(in_target(cell, tgt, q), 'E: Lemma-E enclosure corner not in target')
+
+
+def iadd2(*Is):
+    return (sum(I[0] for I in Is), sum(I[1] for I in Is))
 
 
 def split(cell, d):
@@ -293,6 +398,8 @@ def verify(path, quiet=False, partial=False):
     L = F(d['L'][0], d['L'][1])
     HM = F(d['HM'][0], d['HM'][1])
     S = Setup(w1, L, int(d['NS']), int(d['NL']), HM)
+    if 'H1' in d:
+        S.set_narrow_tilts(F(d['H1'][0], d['H1'][1]), int(d['NT']))
     if not partial:
         need(d.get('n_fail', 0) == 0 and not d.get('timeout'), 'certificate reports FAIL cells / timeout')
     nfail = 0
