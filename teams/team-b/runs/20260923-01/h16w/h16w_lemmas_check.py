@@ -78,7 +78,7 @@ def fifteen_core_width_upper():
 def main():
     L = V
     print('L = V = %s' % L)
-    for w1 in (F(1), F(1016, 1000), F(1029, 1000), F(10295, 10000)):
+    for w1 in (F(1), F(1016, 1000), F(1029, 1000), F(10295, 10000), F(207, 200)):
         A, l, T, delta, gaps = check_H(w1)
         print('  w1 = %s: A = %s (%.6f), ell = %.6f, delta = %.6f, T-gaps = %s, all < 1: %s, Lemma DC: %s'
               % (w1, A, float(A), float(l), float(delta), [round(float(g), 6) for g in gaps],
@@ -98,6 +98,15 @@ def main():
     ub = fifteen_core_width_upper()
     need(F(1029, 1000) > ub, 'fifteen-core comparison')
     print('  cos(1/64)+sin(1/64) <= %.8f < 1029/1000' % float(ub))
+    # added at the rev-4 resume: the certified width 207/200 (Theorem H16W) and 127/125
+    for w1 in (F(127, 125), F(207, 200)):
+        A, l, T, delta, gaps = check_H(w1)
+        need(w1 > ub, 'fifteen-core comparison at %s' % w1)
+        need(all(g < 1 for g in gaps), 'T-gaps at %s' % w1)
+    need(check_H(F(207, 200))[3] == F(429, 2000), 'delta(207/200) = 429/2000')
+    need(not dc_holds(F(207, 200)), 'Lemma DC unexpectedly holds at 207/200')
+    print('  207/200: (H) holds, delta = 429/2000, T-gaps < 1, Lemma DC FAILS (w1 > w*): the certificate')
+    print('           does not rely on Lemma DC; 127/125 and 207/200 exceed cos(1/64)+sin(1/64)')
     print('H16W LEMMA CONSTANTS PASS')
     return 0
 

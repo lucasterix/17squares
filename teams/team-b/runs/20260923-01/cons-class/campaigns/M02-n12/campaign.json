@@ -1,0 +1,431 @@
+{
+ "schema_version": 1,
+ "status": "EXECUTED",
+ "campaign_id": "TEAMB-CONSCLASS-M02-n12",
+ "family": "B-CONS/cons-class: wide-count class search N(n,tau) -- LABELLED RESTRICTED EXPERIMENT (designated-narrow classes; not exhaustive)",
+ "restricted_experiment_label": "cons-class formulation: n DESIGNATED squares restricted to width <= tau (class N(n,tau)); a labelled restricted experiment, not an accepted constraint; nothing here is exhaustive",
+ "producer_commit": "uncommitted worktree on codex/team-b (spawner commits); runner snapshot + sha256 in campaign dir",
+ "runner_path": "teams/team-b/runs/20260923-01/cons-class/campaigns/M02-n12/runner_snapshot.js",
+ "runner_sha256": "2e92c8589fe6de20c20795d3ea7898071cea624eb0f2f3936fcb1cb825028f32",
+ "runner_version_source": "runner/class_search.js (v1) at sha256 2e92c858...; snapshot in campaigns/M02-n12/runner_snapshot.js",
+ "algorithm_version": "cons-class class_search v1 (no v2 retention path; retroactive retention scan logs/retro_scan_v2.json)",
+ "pinned_executables_sha256": {
+  "runner_snapshot.js": "2e92c8589fe6de20c20795d3ea7898071cea624eb0f2f3936fcb1cb825028f32",
+  "runner/exact_class.py (exporter)": "abebcfbdaf389795e86355509540977898ec163482339e2bc01685e6465a0042",
+  "runner/certify.py (export + verifier wrapper)": "85682184ff6b981d807cf27f1746a90dd5e8459fc173a86611e12c9f4058a7ae",
+  "inputs/verify_rational_packing.py (master verifier, from ba22bc4)": "f81c4eabb5a64bf99849250db3e05117586bf17b873157c4ab4af9edc6c4904a",
+  "inputs/reference_U.json": "5442c89227944035f707f2ef763840ab898d64401289fade4b9397d4d817fa47",
+  "tools/launch_v2.sh": "5817ace917cd6cc3799644f70b9ac22dc5e82e25141635f0b6edda30cc970f2e",
+  "tools/make_campaign_v2.py": "4b854e3c94f4eeaff5eba75529414da6f1c0c64400e775a51659f22f58c2deb3"
+ },
+ "seed": {
+  "M_fp_uniform_Lsmix": 5202,
+  "W_E1V_demrand": 5203,
+  "W_fp_uniform_Lslow": 5201
+ },
+ "rng": "per start k: makeRng(seed, k) = xoshiro128** seeded by splitmix32 (seedA = seed, seedB = k); v2 records log the initial state words (rng_init)",
+ "start_family": {
+  "W_fp_uniform_Lslow (N(12,W))": "freeprefix:<base> START GENERATOR (not a class stage): <base> start with ALL 17 squares free, same continuation + MBH down to the first feasible level <= Lswitch, then projection into the class (n smallest folded |theta| designated narrow; clamped to 0.995*TCAP if wider); all later stages in class -- Lswitch alternating 4.70 / 4.74",
+  "M_fp_uniform_Lsmix (N(12,M))": "freeprefix:<base> START GENERATOR (not a class stage): <base> start with ALL 17 squares free, same continuation + MBH down to the first feasible level <= Lswitch, then projection into the class (n smallest folded |theta| designated narrow; clamped to 0.995*TCAP if wider); all later stages in class -- Lswitch cycling 4.70, 4.74, 4.80, 4.85",
+  "W_E1V_demrand (N(12,W))": "seed family --demoteRandom: E1V, designated = its 10 axis squares + 2 random wide squares (clamped to 0.995*TCAP), centre jitter 0.02, local mode (dilation repair then continuation), moveset v1 with label swaps p = 0.12"
+ },
+ "uses_E1_geometry": true,
+ "independence_note": "This worker is NOT an independent-of-E1 formulation (it may seed from E1/E1V and pools). Sub-batch W_E1V_demrand starts from E1V (E1 dilated to V) with random demotions; the two freeprefix sub-batches use random starts only.",
+ "free_variables": [
+  "all centre coordinates",
+  "signed angles of the 17-n free squares (unrestricted)",
+  "phi of the n designated-narrow squares (theta = TCAP sin phi)",
+  "designation (label swaps, where enabled)",
+  "container side"
+ ],
+ "imposed_restrictions": [
+  "class N(12,2289/2000) (sub-batches W_*) and N(12,5479/5000) (M_*): designated squares theta = TCAP*sin(phi), TCAP = t_tau - 1e-9; enforced in all class stages by parametrisation and hard LP rows in SLP; label swaps p = 0.12",
+  "LABELLED RESTRICTED EXPERIMENT (not an accepted constraint; not exhaustive)",
+  "cont mode from 4.90 (freeprefix) / local mode (demotion), delta0 0.03 -> 2e-5, 40/12 MBH hops, <= 1500 local minimisations per class stage, bisection polish < 4.76, SLP (400 it.) < 4.72"
+ ],
+ "actual_budget": {
+  "wall_seconds_max_process": 1206.107,
+  "processes": 3,
+  "starts": 495,
+  "local_minimizations_incl_prefix": 249864
+ },
+ "termination_reason": {
+  "M_fp_uniform_Lsmix": "wall_time_limit",
+  "W_E1V_demrand": "wall_time_limit",
+  "W_fp_uniform_Lslow": "wall_time_limit"
+ },
+ "budget_labels": {
+  "M_fp_uniform_Lsmix": "wall-clock experiment; prefix-reproducible only",
+  "W_E1V_demrand": "wall-clock experiment; prefix-reproducible only",
+  "W_fp_uniform_Lslow": "wall-clock experiment; prefix-reproducible only"
+ },
+ "commands": [
+  "W_fp_uniform_Lslow: node runner_snapshot.js search --n 12 --tau W --family freeprefix:uniform --Lswitch 4.70,4.74 --seed 5201 --starts 100000 --minutes 20 --out campaigns/M02-n12/W_fp_uniform_Lslow --quiet",
+  "M_fp_uniform_Lsmix: node runner_snapshot.js search --n 12 --tau M --family freeprefix:uniform --Lswitch 4.70,4.74,4.80,4.85 --seed 5202 --starts 100000 --minutes 20 --out campaigns/M02-n12/M_fp_uniform_Lsmix --quiet",
+  "W_E1V_demrand: node runner_snapshot.js search --n 12 --tau W --family seed --seedcfg seeds/E1V_float.json --demoteRandom --mode local --moveset v1 --seed 5203 --starts 100000 --minutes 20 --out campaigns/M02-n12/W_E1V_demrand --quiet"
+ ],
+ "per_sub_batch": {
+  "M_fp_uniform_Lsmix": {
+   "seed": 5202,
+   "family": "freeprefix:uniform",
+   "n": 12,
+   "tau": 1.0958,
+   "starts_requested": 100000,
+   "first": 0,
+   "starts_done": 154,
+   "feasible_starts": 154,
+   "termination": "wall_time_limit",
+   "budget_label": "wall-clock experiment; prefix-reproducible only",
+   "wall_seconds": 1200.794,
+   "params": {
+    "etol": 1e-20,
+    "etolPolish": 1e-24,
+    "maxIter": 3000,
+    "delta0": 0.03,
+    "deltaMin": 2e-05,
+    "mbhMoves": 40,
+    "mbhMovesFine": 12,
+    "mbhDeltaCut": 0.001,
+    "maxMin": 1500,
+    "polishBelow": 4.76,
+    "mode": "cont",
+    "moveset": "v1",
+    "hops": 2000,
+    "mbhIter": 3000,
+    "stagn": 150,
+    "slpBelow": 4.72,
+    "slpIters": 400,
+    "noswap": false,
+    "pswap": 0.12
+   },
+   "runner_sha256_reported_by_runner": null,
+   "algo_version": null,
+   "best_L": 4.70710678118655,
+   "best_start": 24,
+   "best_class_info": {
+    "wide_count_W": 1,
+    "wide_count_M": 1,
+    "cap_active": [],
+    "n_designated": 12,
+    "max_designated_width": 1.0000000000000009,
+    "tilts_deg_folded": [
+     0,
+     0,
+     0,
+     0,
+     -0.5613,
+     0,
+     0,
+     0,
+     45,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0.9937,
+     0
+    ]
+   },
+   "best_residuals": {
+    "wall": 0,
+    "pair": 0
+   },
+   "lowest_10_levels": [
+    [
+     "4.7071068|wW=1|wM=1",
+     69
+    ],
+    [
+     "4.7071068|wW=1|wM=2",
+     4
+    ],
+    [
+     "4.7071068|wW=2|wM=2",
+     27
+    ],
+    [
+     "4.7071068|wW=2|wM=3",
+     1
+    ],
+    [
+     "4.7071068|wW=3|wM=3",
+     28
+    ],
+    [
+     "4.7071068|wW=3|wM=4",
+     1
+    ],
+    [
+     "4.7071068|wW=4|wM=4",
+     9
+    ],
+    [
+     "4.7071068|wW=5|wM=5",
+     15
+    ]
+   ],
+   "free_prefix_min_L (all squares free; not a class packing)": 4.689999999999999,
+   "demote": [],
+   "demoteSets": null,
+   "seedcfg": null
+  },
+  "W_E1V_demrand": {
+   "seed": 5203,
+   "family": "seed",
+   "n": 12,
+   "tau": 1.1445,
+   "starts_requested": 100000,
+   "first": 0,
+   "starts_done": 178,
+   "feasible_starts": 178,
+   "termination": "wall_time_limit",
+   "budget_label": "wall-clock experiment; prefix-reproducible only",
+   "wall_seconds": 1206.107,
+   "params": {
+    "etol": 1e-20,
+    "etolPolish": 1e-24,
+    "maxIter": 3000,
+    "delta0": 0.03,
+    "deltaMin": 2e-05,
+    "mbhMoves": 40,
+    "mbhMovesFine": 12,
+    "mbhDeltaCut": 0.001,
+    "maxMin": 1500,
+    "polishBelow": 4.76,
+    "mode": "local",
+    "moveset": "v1",
+    "hops": 2000,
+    "mbhIter": 3000,
+    "stagn": 150,
+    "slpBelow": 4.72,
+    "slpIters": 400,
+    "noswap": false,
+    "pswap": 0.12
+   },
+   "runner_sha256_reported_by_runner": null,
+   "algo_version": null,
+   "best_L": 4.70710678118655,
+   "best_start": 9,
+   "best_class_info": {
+    "wide_count_W": 5,
+    "wide_count_M": 5,
+    "cap_active": [],
+    "n_designated": 12,
+    "max_designated_width": 1.0529978672593154,
+    "tilts_deg_folded": [
+     1.5892,
+     -0.2394,
+     0,
+     -30.3892,
+     44.2504,
+     0,
+     0,
+     -45,
+     -36.2573,
+     -0.1097,
+     0,
+     2.2595,
+     0,
+     -41.749,
+     0,
+     0,
+     -3.1232
+    ]
+   },
+   "best_residuals": {
+    "wall": 0,
+    "pair": 0
+   },
+   "lowest_10_levels": [
+    [
+     "4.7071068|wW=1|wM=1",
+     9
+    ],
+    [
+     "4.7071068|wW=1|wM=2",
+     3
+    ],
+    [
+     "4.7071068|wW=2|wM=2",
+     13
+    ],
+    [
+     "4.7071068|wW=2|wM=3",
+     4
+    ],
+    [
+     "4.7071068|wW=3|wM=3",
+     65
+    ],
+    [
+     "4.7071068|wW=3|wM=4",
+     3
+    ],
+    [
+     "4.7071068|wW=5|wM=5",
+     40
+    ],
+    [
+     "4.7071068|wW=5|wM=6",
+     37
+    ],
+    [
+     "4.7071068|wW=5|wM=7",
+     2
+    ],
+    [
+     "4.7071068|wW=5|wM=8",
+     1
+    ]
+   ],
+   "free_prefix_min_L (all squares free; not a class packing)": null,
+   "demote": [],
+   "demoteSets": null,
+   "seedcfg": "seeds/E1V_float.json"
+  },
+  "W_fp_uniform_Lslow": {
+   "seed": 5201,
+   "family": "freeprefix:uniform",
+   "n": 12,
+   "tau": 1.1445,
+   "starts_requested": 100000,
+   "first": 0,
+   "starts_done": 163,
+   "feasible_starts": 163,
+   "termination": "wall_time_limit",
+   "budget_label": "wall-clock experiment; prefix-reproducible only",
+   "wall_seconds": 1200.392,
+   "params": {
+    "etol": 1e-20,
+    "etolPolish": 1e-24,
+    "maxIter": 3000,
+    "delta0": 0.03,
+    "deltaMin": 2e-05,
+    "mbhMoves": 40,
+    "mbhMovesFine": 12,
+    "mbhDeltaCut": 0.001,
+    "maxMin": 1500,
+    "polishBelow": 4.76,
+    "mode": "cont",
+    "moveset": "v1",
+    "hops": 2000,
+    "mbhIter": 3000,
+    "stagn": 150,
+    "slpBelow": 4.72,
+    "slpIters": 400,
+    "noswap": false,
+    "pswap": 0.12
+   },
+   "runner_sha256_reported_by_runner": null,
+   "algo_version": null,
+   "best_L": 4.70710678118655,
+   "best_start": 10,
+   "best_class_info": {
+    "wide_count_W": 1,
+    "wide_count_M": 1,
+    "cap_active": [],
+    "n_designated": 12,
+    "max_designated_width": 1.0000000000000007,
+    "tilts_deg_folded": [
+     -0.7613,
+     0,
+     0,
+     45,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "best_residuals": {
+    "wall": 0,
+    "pair": 0
+   },
+   "lowest_10_levels": [
+    [
+     "4.7071068|wW=1|wM=1",
+     60
+    ],
+    [
+     "4.7071068|wW=1|wM=2",
+     9
+    ],
+    [
+     "4.7071068|wW=2|wM=2",
+     28
+    ],
+    [
+     "4.7071068|wW=2|wM=3",
+     2
+    ],
+    [
+     "4.7071068|wW=3|wM=3",
+     21
+    ],
+    [
+     "4.7071068|wW=3|wM=4",
+     1
+    ],
+    [
+     "4.7071068|wW=4|wM=4",
+     15
+    ],
+    [
+     "4.7071068|wW=4|wM=5",
+     1
+    ],
+    [
+     "4.7071068|wW=5|wM=5",
+     16
+    ],
+    [
+     "4.7071068|wW=5|wM=6",
+     7
+    ]
+   ],
+   "free_prefix_min_L (all squares free; not a class packing)": 4.682070312499998,
+   "demote": [],
+   "demoteSets": null,
+   "seedcfg": null
+  }
+ },
+ "candidate_paths": [
+  "teams/team-b/runs/20260923-01/cons-class/campaigns/M02-n12/M_fp_uniform_Lsmix/starts.jsonl",
+  "teams/team-b/runs/20260923-01/cons-class/campaigns/M02-n12/W_E1V_demrand/starts.jsonl",
+  "teams/team-b/runs/20260923-01/cons-class/campaigns/M02-n12/W_fp_uniform_Lslow/starts.jsonl"
+ ],
+ "best_numerical_side": 4.70710678118655,
+ "best_sub_batch": "M_fp_uniform_Lsmix",
+ "best_start": 24,
+ "minimum_wall_residual": 0,
+ "minimum_pair_residual": 0,
+ "residual_convention": "nonnegative means feasible; wall = min over 68 vertices of min(x, y, L-x, L-y); pair = min over 136 pairs of max over the 4 edge normals of max(minB-maxA, minA-maxB); values of the best record after SLP (or dilation repair)",
+ "retention": {
+  "rule": "v1 batch: retroactive scan (tools/retro_scan_v2.py, logs/retro_scan_v2.json) of every recorded side (L_mbh, L_repaired, L_slp, L_best, free-prefix L_prefix) and residual: no value below U, none within [U, U+1e-6], no residual-window case",
+  "retained_files": [],
+  "apparent_improvements": 0,
+  "near_threshold": 0
+ },
+ "exact_check": {
+  "status": "not run for this campaign: best = cross level, exactly exported already (exact/D01_E1V_j3_best: 1 square wider than W or M, hence in N(16,W) and N(16,M) and every N(n,tau) with n <= 16)"
+ },
+ "independent_audit": {
+  "status": "not_run",
+  "commit": null
+ },
+ "master_acceptance": "not_requested",
+ "lower_bound_implication": "none",
+ "outcome": "N(12,W) and N(12,M): 495 starts (163 freeprefix Ls 4.70/4.74 at W; 154 freeprefix Ls-portfolio at M; 178 class runs from random 2-square demotions of E1V at W); 494 end at the cross level 4.7071067812 (4 + 1/sqrt2, one wide square), one at 4.720219; nothing below the cross level. Free-prefix (all squares free) configurations reached 4.68207 before projection; the projection into the class then climbs back to the cross level. Not informative below 4 + 1/sqrt2; no new row. Wall-clock experiment (20-min cap hit in all sub-batches): prefix-reproducible only (bit-identical v2 replays of start 0 of two sub-batches: logs/v2_replay_check.json).",
+ "next_experiment": "v2 runner: cap-homotopy demotion curves (M03) and deterministic main strata (M04+)"
+}

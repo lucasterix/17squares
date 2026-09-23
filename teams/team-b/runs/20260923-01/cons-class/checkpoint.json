@@ -1,7 +1,7 @@
 {
  "worker": "cons-class",
  "task": "B-20260923-004 rev 1 (prompt cons-class.md)",
- "status": "calibration PASS (repaired runner); D01 done; D02 running",
+ "status": "RESUMED (rev-4 notes, CONSTRUCTION_RULES_v2): runner v2 + retention + negative controls PASS; retro scan done; M03-caphom running",
  "done": [
   "inputs/ copied from ba22bc4 (verify_rational_packing.py, reference_U.json, control_packing_at_V.json)",
   "control: geometry PASS exit 0; --require-improvement exit 1 (logs/control_geom.json, logs/control_improve.json)",
@@ -15,23 +15,33 @@
   "C04-calib-replay: bit-identical replays; N(11,W) 4.677648294965138 (diag seed 83 start 5) and N(10,W) U; GATE PASS; exact CAL_n10W (L=4.675530093613909 <= V, PASS, greater), CAL_n11W (4.677648294974494, PASS, greater)",
   "diag/X00_diagnostics_record.json: pure in-class starts fail (~200 starts), n=0 parity 14/151 U hits",
   "D01-E1V-demotion: 140 local runs; j1 best {5} 4.677648295; j2 best 4.707106781; j3 best 4.707106781; exact D01_E1V_j{1,2,3}_best PASS greater, > V; demotion_curves.json",
-  "runner: mix:<families> and seed --demoteRandom (class search from demotion starts) added after D01 (D01/D02 snapshots differ)"
+  "runner: mix:<families> and seed --demoteRandom (class search from demotion starts) added after D01 (D01/D02 snapshots differ)",
+  "D02 finished (records + exact D02_* exports were already written before the interruption); M01 record written; M02 ran 18:17-18:37Z (all 495 starts at the cross level or above)",
+  "RESUME 2026-09-23 21:45Z: smoke of runner/class_search.js PASS (unchanged v1 file, frozen)",
+  "runner/class_search_v2.js (sha 2b14ba1b...): retention path at every stage (FROZEN iff L <= U_LO=4.67553009360455; NEAR_U iff U_HI<=L<=U+1e-6 or residual in (-1e-9,0) with L<=U+1e-3), per-square caps, caphom family, negcontrol; smoke PASS",
+  "controls/negcontrol_v2.json: negative controls PASS (U-1e-12 FROZEN, U+5e-7 NEAR_U, U+2e-6 not, residual window cases correct)",
+  "logs/retro_scan_v2.json: 8204 recorded sides of all v1 batches, exact comparison with U: 0 below U, 35 values/16 starts in [U,U+1e-6] -> NEAR_U/retro/",
+  "logs/v2_replay_check.json: v2 bit-identical to v1 on 21 replayed starts (C04, D02, M01 mix, M02, 14 diag); stage configs retained NEAR_U/V2REPLAY_*",
+  "exact/retained/INDEX.json: 31 exact reconstructions of retained cases, all PASS and GREATER than U",
+  "campaigns/M02-n12/campaign.json (make_campaign_v2), campaigns/specs/PROVENANCE_ADDENDUM_v2.json (labels, hashes, M02 launcher correction)",
+  "tools: retro_scan_v2.py, v2_replay_check.py, nearu_exact.py, make_campaign_v2.py, launch_v2.sh (pins runner v2 hash)"
  ],
  "in_progress": [
-  "D02-S001-F1-demotion (S001 j1,j2; F1 j1+j2), 25 min"
+  "M03-caphom (runner v2, cap-homotopy demotion curves at tau=M incl. W point): E1V j1 (14), S001 j1 (12), E1V j2 (8 sets)"
  ],
  "next_steps": [
-  "D02 record + exact bests",
-  "M01 N(12,W): freeprefix uniform Ls4.80, freeprefix insert Ls4.85, mix controls",
-  "M02 N(12,M)",
-  "M03 demotion-start class runs n=12 (E1V j=2, S001 j=1) W and M",
-  "M04 N(11,M)+N(11,W)",
-  "M05 N(15,M)",
-  "M06 N(13/14,W/M) reduced",
-  "status table T(k,tau), final report"
+  "M03 record + curve table + exact export of any class point below 4+1/sqrt2",
+  "M04 main strata with v2 (deterministic start counts): N(11,M), N(15,M), N(13,W)",
+  "M05 reduced: N(14,W/M), N(13,M) (+ N(12,M) demotion)",
+  "exact class bests per (n,tau) (re-designation by exact wide counts), status table T(k,tau), final report"
  ],
  "open_questions": [],
  "replay_commands": [
-  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json"
+  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json",
+  "node runner/class_search_v2.js smoke",
+  "node runner/class_search_v2.js negcontrol --cfg campaigns/C03-calib/n10W_fp_uniform/best.json --retainRoot controls/negcontrol_v2_replay --out controls/negcontrol_v2_replay.json",
+  "python tools/retro_scan_v2.py",
+  "python tools/v2_replay_check.py",
+  "python tools/nearu_exact.py"
  ]
 }

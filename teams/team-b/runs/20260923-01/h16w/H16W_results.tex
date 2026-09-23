@@ -1,0 +1,128 @@
+% Results, controls, limits, gap and replay of H16W.tex (included by H16W.tex).
+% Team B worker h16w, run 20260923-01, written at the rev-4 resume.
+\section{Results}\label{sec:results}
+\begin{theorem}[H16W at the certified widths]\label{thm:H16W}
+Let $w_1=\frac{207}{200}$ (tilt $t(w_1)=\arcsin\frac{w_1}{\sqrt2}-\frac\pi4\approx2.0422^\circ
+\approx0.035643$\,rad). For every $L\le V=\frac{11689}{2500}$, every family of fifteen closed unit
+squares of width $\le w_1$ and one closed unit square $Z$ of arbitrary orientation, all with
+pairwise disjoint interiors in $[0,L]^2$ (boundary contact allowed), and every open disk $D$ of
+radius $\frac12$ with $D\subseteq[0,L]^2$: $D$ meets the interior of at least one of the sixteen
+squares. The same holds for every $w_1'\le\frac{207}{200}$ (a square of width $\le w_1'$ has width
+$\le w_1$).
+\end{theorem}
+\begin{proof}
+At $w_1=\frac{207}{200}$, $L=V$: $A=\frac{79951}{80000}$, $\ell=\frac{38551}{40000}$,
+$\delta=2A+3\ell-V=\frac{429}{2000}=0.2145$; (H) holds ($4<V<5$, $\delta>0$, $\ell>\delta$,
+$A,\ell\le1$; checked exactly by the verifier and by \texttt{h16w\_lemmas\_check.py}). Suppose a
+configuration as in the statement exists. By Theorem~\ref{thm:PR}(a) there is an H16W
+configuration at $L=V$ whose parameter $(p,c,h)$ lies in $\mathcal R\subseteq R_0$ and satisfies
+every rule of Proposition~\ref{prop:RSp} (with $h_1=\frac{17825}{1000000}$, $w(h_1)\ge w_1$ checked
+exactly). The parameter lies in some leaf of the certificate \texttt{cert/probe\_1035.json.gz}
+(Section~\ref{sec:cert}); its witness shows that every parameter of the leaf violates a rule or
+has $p\notin\Phi$. Contradiction.
+\end{proof}
+Certificates (all verified by \texttt{h16w\_certificate.py}, exact): $w_1=\frac{207}{200}$:
+\texttt{cert/probe\_1035.json.gz}, 68\,793 leaves (\texttt{E} 18\,071, \texttt{V2} 26\,880,
+\texttt{G} 13\,232, \texttt{O} 6\,842, \texttt{S} 1\,636, \texttt{K} 1\,105, \texttt{OQ} 997,
+\texttt{V1} 30), verification 39\,s. Also independently certified (method validation):
+$w_1=\frac{1029}{1000}$ (\texttt{cert/cert\_w1029.json.gz}, 66\,230 leaves), $w_1=\frac{127}{125}$
+(\texttt{cert/cert\_w1016.json.gz}, 64\,626 leaves), $w_1=1$ (\texttt{cert/test\_w1\_look.json.gz},
+70\,099 leaves, no \texttt{E} witnesses; and \texttt{cert/cert\_w1\_full.json}, generated before
+rule~E). $w_1=1$ is method validation only: it lies inside the accepted fifteen-core domain.
+
+\begin{corollary}[M3]\label{cor:M3}
+Every admissible packing of seventeen closed unit squares in $[0,L]^2$ with $L\le V$ has at least
+three squares of width $>\frac{207}{200}$, i.e.\ of unsigned tilt $>t(\frac{207}{200})\approx
+2.0422^\circ$. In sorted-tilt language ($\tau_1\ge\dots\ge\tau_{17}$ the unsigned tilts in
+$[0,45^\circ]$): $\tau_3>t(\frac{207}{200})$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:PR}(b) and Theorem~\ref{thm:H16W}. Width $>w_1$ iff tilt $>t(w_1)$ because
+$\cos t+\sin t$ is strictly increasing on $[0,\frac\pi4]$.
+\end{proof}
+\begin{corollary}[H16-1]\label{cor:H161}
+H16 holds whenever at most one of its sixteen squares has width $>\frac{207}{200}$: sixteen closed
+unit squares with pairwise disjoint interiors in $[0,L]^2$, $L\le V$, at most one of width
+$>\frac{207}{200}$, leave no free open disk of radius $\frac12$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:PR}(c) and Theorem~\ref{thm:H16W}.
+\end{proof}
+
+\paragraph{Coverage against the accepted results (sorted tilts).} Accepted at queue revision~4:
+CM9 ($\tau_1>9^\circ$) and F15 ($\tau_3>\frac1{64}$\,rad $\approx0.8952^\circ$; every packing with
+$\ge15$ tilts $\le\frac1{64}$ rad is excluded). Corollary~M3 gives $\tau_3>t(\frac{207}{200})
+\approx2.0422^\circ$. Since $\frac{207}{200}>\cos\frac1{64}+\sin\frac1{64}$ ($\le1.0155030$, exact
+Taylor bound in \texttt{h16w\_lemmas\_check.py}), M3 \emph{contains} the F15 conclusion (a packing
+with $\ge15$ tilts $\le\frac1{64}$ has $\ge15$ squares of width $\le\frac{207}{200}$) and does not
+use it. The set newly excluded relative to CM9+F15 is exactly the set of packings with
+$L\le V$, $\tau_1>9^\circ$ and $\frac1{64}<\tau_3\le t(\frac{207}{200})$ (the conditions combine
+only through sorted tilts). M3 removes from Team~A's C14 domain only those packings whose third
+tilted square has tilt $\le t(\frac{207}{200})$, i.e.\ width $\le\frac{207}{200}$. If H16-R3
+(Corollary~M, $\tau_2>t_0\approx5.791^\circ$; audited by both teams, master review pending) is
+accepted, the combined necessary conditions are $\tau_1>9^\circ$, $\tau_2>5.791^\circ$,
+$\tau_3>2.0422^\circ$. M3 does not use CM9, F15, RP, MP, TKPG, TA1 or SC1. E1 has seven squares
+of width $>\frac{2289}{2000}$, so M3 is consistent with it (control~C4).
+
+\section{Exact method-limit records (relaxations, not packings)}\label{sec:witness}
+Verified by the own exact checker \texttt{h16w\_exact.py} (separating axes, exact point--square
+distances, exact containment; \texttt{controls/witness\_*.json}):
+\begin{itemize}
+\item[(A)] $L=\frac{467}{100}<U<V$: fifteen axis squares in the columns/rows
+ $[0,1],[1,2],[2+g,3+g],[3+g,4+g]$, $g=\frac{67}{100}$, with the cell $[1,2]^2$ removed, and two
+ disjoint free open disks of radius $\frac12$ centred at $(\frac32,\frac32)$ and
+ $(2+\frac{259}{1250},2+\frac{259}{1250})$.
+\item[(B)] $L=\frac{467}{100}$: lower-left corners at $x\in\{0,1,2,L-1\}$, $y\in\{0,1,2\}$ plus a top
+ row at $x\in\{0,1,2\}$, $y=L-1$; disks at $(\frac{69}{20},\frac{69}{20})$ and
+ $(L-\frac12,L-\frac12)$.
+\item[(C)] $L=\frac{23}5$: fourteen axis squares and three disjoint free disks (centres
+ $(\frac72,\frac52)$, $(\frac{41}{10},\frac{33}{10})$, $(\frac72,\frac{41}{10})$).
+\end{itemize}
+Consequence: the statement ``fifteen narrow squares leave no two disjoint free unit disks'' is
+false for every $w_1\ge1$ at $L\le V$, so the inscribed-disk version of Corollary~M3 is out of
+reach, and any proof of H16W must use $Z$'s actual shape (we do: rules (O), (K) and the $Zs$
+tests); three disks against fourteen squares already fit at $L=\frac{23}5$. These are
+relaxation witnesses (disks are not squares); they exclude nothing and are not packings.
+
+\section{Float falsification campaign (discovery only)}\label{sec:campaign}
+\texttt{discovery/h16w\_search.js} (derived from \texttt{h16search.js} of H16, labelled
+\textsc{discovery}): fifteen narrow squares with $\theta_i=t_{w_1}\sin\varphi_i$ (width $\le w_1$ by
+construction), a free square $Z$ and a free disk; exact separating-axis penetration penalties,
+L-BFGS at fixed $L$, continuation in $L$, basin hopping. Start families: witness patterns A and B
+with one disk replaced by $Z$ (\texttt{wA}, \texttt{wB}, and variants \texttt{wAz2}, \texttt{wBz2}
+with the other disk replaced), grid minus one cell (\texttt{gridm1}), cross, random. Twelve
+campaigns (\texttt{campaign/CAMPAIGNS.json}, per-start records in \texttt{campaign/*.json},
+\texttt{*.log}): eight at $w_1=1.0958$ (just below the tight-set limit), four at $w_1=1.029$;
+227 starts, 3248\,s, time-budget stops. Best $L=4.7071068$ ($\approx4+\frac1{\sqrt2}$) in every
+family; nothing at or below $V$, so no configuration had to be exported and H16W is not
+refuted at either width. The float optima are all of grid-with-one-gap type with $Z$ axis-parallel
+or at $45^\circ$. This is evidence only.
+
+\section{Controls}\label{sec:controls}
+\begin{itemize}
+\item[C1] \emph{Cross (actual configuration, $L_c=4+\frac{985}{1393}>V$).} Sixteen axis squares in
+ four corner $2\times2$ blocks with the disk at the centre, $Z$ = each of four cross squares
+ ($h=0$), the other fifteen of width $1\le w_1$: the generator (TARGET mode, every rule including
+ \texttt{E} tried on every cell containing the parameter, down to the minimum cell size) never
+ certifies it, at every tested $w_1$. As required: the certificate fails at the cross.
+ (\texttt{controls/soundness\_targets.py}.)
+\item[C2] \emph{Disk-only (method limit).} With $Z$ replaced by its inscribed disk
+ (\texttt{ZDISK=1}), the exact witnesses A and B (both disk assignments, at $L=\frac{467}{100}$ and
+ at $L=V$) are never certified (\texttt{controls/zdisk\_control.py}).
+\item[C3] \emph{Float and exact actual configurations above $V$.} The four exact 16+disk exports of
+ H16 and the float optima of this campaign, for every choice of $Z$ leaving fifteen squares of
+ width $\le w_1$: never certified (\texttt{controls/soundness\_targets.py}).
+\item[C4] \emph{E1, E1V.} The exact E1-derived packings at $L=V$ (\texttt{e1\_rational\_at\_V.json},
+ \texttt{e1v\_certificate.json}) and E1 at $U$ are re-verified with the own checker; each has at
+ least three (in fact seven) squares of width $>\frac{5479}{5000}>\frac{207}{200}$, so H16W and
+ M3 are vacuous for them (\texttt{controls/e1\_control.py}).
+\item[C5] \emph{Seeded random exact 15+$Z$ configurations at $L=V$} (rational half-angle tangents,
+ widths $\le w_1$): Lemmas P, G, A, W, FL and the chord rules hold exactly; a mutation (loose sets
+ enlarged by $\frac3{100}$) is detected (\texttt{controls/random\_control.py}).
+\item[C6] \emph{Mutation tests of the verifier} (\texttt{controls/mutation\_test.py}): larger $w_1$
+ in the header, $L>V$, an incompatible or relabelled \texttt{G} witness, a chord endpoint moved out
+ of its object, a changed Lemma-E corner choice, a broken rectangle chain, a changed split code,
+ a removed leaf, an \texttt{O} witness on a far cell: every mutation is rejected.
+\end{itemize}
+
+\input{H16W_limits}
