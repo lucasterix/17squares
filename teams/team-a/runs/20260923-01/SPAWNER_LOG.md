@@ -22,3 +22,4 @@
 - 2026-09-23: wave 1 finished (18 agents). Three independent fifteen-core closures, each adversary-SOUND,
   committed at `c6f8e6f`; large certificate sets kept local (`LARGE_CERT_MANIFEST.json`). HANDOFF.md updated
   to notify Team B. Launched wave 4 (`launch_wave4.js`, see `WAVE4.md`).
+- 2026-09-23: waves 3-4 committed at `7bac6d4` (manifest note corrected per CERT-PROVENANCE). Launched wave 5 (`launch_wave5.js`, see `WAVE5.md`).
