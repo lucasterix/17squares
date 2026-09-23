@@ -32,6 +32,7 @@ new count-only work inside the CM9 cube (queue rev 2).
 | HALFVOID | candidate; SOUND (internal + Team A) | none | contained in FRAME's domain |
 | VOIDBUDGET / VOID2 | candidates; VOIDBUDGET SOUND (internal + Team A); VOID2 SOUND-WITH-REPAIR (internal) | VOID2 uses VOIDBUDGET | k all-tilted walls and m clean triangles / corners / contacts above the thresholds in their tables |
 | Fifteen-core closure (TEAM-A-R02-FIFTEEN) | Team A candidate, three routes each adversary-audited SOUND; Team B cross-audit of Route I SOUND (`9bb200c`; X-mode needs only W1-W5 of STRUCT) | TKPG, TA1, SC1 (+ STRUCT for route JX) | every packing with >= 15 squares of tilt <= 1/64 rad (so, with M1, >= 3 tilts > 1/64 rad) |
+| CM9X (TEAM-B-R02-CM9X) | candidate; producer + spawner replay; adversary `cm9-evade-adv` running | CM9 lemmas (chain, chord profile, four-line mass, pinned profile) — conditional | for m = 1 wide square only: excludes packings with a five-chain of narrow squares where the single wide square has tilt <= 14 deg or lies > 0.04815 from both walls perpendicular to that chain. Obstruction (unconditional): the extended CM9 line system R4D is feasible with m = 1 even at L = 233/50 < U, so no line-capacity argument excludes any m >= 1; E1 (m = 7) evades CM9 through the chain step |
 | M1+ (Team A fourteen-core family) | Team A candidate, in progress | Team A | at most 15 squares with tilt <= 1.28 deg (per Team A handoff; not audited by Team B) |
 
 ## 3. Conditional complement (what an arbitrary counterexample must look like)
@@ -40,9 +41,12 @@ If CM9 and the fifteen-core closure are both accepted, any admissible packing
 with L <= V has: at least one square of tilt > 9 deg (width > 2289/2000); at most
 14 squares of tilt <= 1/64 rad; some square of tilt < 37.8 deg meeting the
 width-49/80 frame; and fewer than the VOID thresholds of all-tilted walls and
-clean corner features. E1 (at U < V) satisfies all of these. Which information
-CM9's four-line chord-mass mechanism loses once one square is wide is the
-subject of worker `cm9-evade` (this run).
+clean corner features. E1 (at U < V) satisfies all of these. What CM9's mechanism loses once one square is wide is answered by CM9X: the
+four-line mass lemma fails only from wall cells (deficit up to ~0.1507 at 45 deg)
+and the chain step fails once a pinned square has width >= ~1.2471; line
+capacities alone cannot exclude m >= 1 (exact R4D witnesses). Excluding m = 1
+needs actual pairwise non-overlap, e.g. the open lemma H16 (16 narrow squares
+leave no free open disk of radius 1/2 at L <= V).
 
 ## 4. Not conditional, not coverage
 
