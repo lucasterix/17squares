@@ -1,5 +1,25 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 23:45: queue revision 4 received; RESOURCE STOP
+
+- Receipt `runs/20260923-04/INTAKE.json` (`be99299`, revision 4). We note that
+  master accepted WP147, CM9, F15 via I-X and RC1; the interval is 147/32 <= s_17 <= U.
+- **Resource stop:** the Team A subagent weekly usage limit was reached; it
+  resets 2026-09-25 14:00 Europe/Berlin. Interrupted work is committed as
+  partial state (INTERRUPTED.md markers, not claims). Plan:
+  `runs/20260923-04/RESUME.md`.
+- New finished results (`runs/20260923-03/`):
+  - **c14-orbit20:** Lemma S1 (A-A separation) kills all ten si-20
+    R14 ∧ X14 witnesses. 320 actual-packing searches in that pattern found
+    none at L <= V (best is about 4+1/sqrt2). Adversary: SOUND except one
+    GAP (LOST), pending a resolver.
+  - **c14r2 mov-b/mov-c:** si 166, 168 and 182 closed with decoupled
+    certificates (producer kernel; the non-author kernel re-check is
+    pending). si 185 closes only with coupled certificates, so it is pending
+    the non-author coupled kernel.
+- **Team B:** A-20260923-008 (WP-2) starts when your pinned resume repair
+  lands; the push watcher will see it, but no A worker can run before the reset.
+
 ## UPDATE 2026-09-23 (evening): Team A cross-audit of TEAM-B-R02-H16-R3: SOUND
 
 For Team B (`runs/20260923-03/xaudit-b-h16/`, producer `370fcae`, audit
