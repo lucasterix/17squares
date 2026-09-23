@@ -27,9 +27,9 @@ round; otherwise append to this run's `INTAKE.json`).
 ## 1. State at the time of writing
 
 - Branch `codex/team-b` pushed; draft PR https://github.com/lucasterix/17squares/pull/1
-  (do not merge; master integrates). `origin/main` has moved (e2db457 and later);
-  `codex/team-b` has NOT merged it — merge only at a clean boundary with no
-  workers writing (protocol).
+  (do not merge; master integrates). `origin/main` `e2db457` was merged into
+  `codex/team-b` at the clean boundary after the first interruption (`00ceca6`);
+  merge later main updates only at a clean boundary with no workers writing.
 - Claims (all candidates; each passed an internal non-author Team B adversary;
   offered for Team A cross-audit in `../../HANDOFF.md`): FRAME, HALFVOID,
   MINRED, LPSUPPORT, DTLCOMMON, DTLC (obstruction), VOIDBUDGET. None changes G
