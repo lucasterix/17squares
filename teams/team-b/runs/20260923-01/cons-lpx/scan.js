@@ -51,11 +51,11 @@ for (const pt of cfg.points) {
   const best = ents[0] || null;
   const coldBest = rc ? rc.starts.reduce((m, s) => Math.min(m, s.bestL), Infinity) : null;
   const seededBest = rs ? rs.starts.reduce((m, s) => Math.min(m, s.bestL), Infinity) : null;
-  const ps = { type: 'point', id: pt.id, deg: pt.stratum.classes.map(c => c.deg_exact_float), bestL: best ? best.L : (rc && rc.best ? rc.best.L : null),
+  const ps = { type: 'point', id: pt.id, deg: pt.stratum.classes.map(c => c.deg_exact_float), bestL: best ? best.L : Math.min(rs && rs.best ? rs.best.L : Infinity, rc && rc.best ? rc.best.L : Infinity),
     bestKey: best ? best.key : null, coldBest, seededBest, coldStarts: rc ? rc.starts.length : 0, seededStarts: rs ? rs.starts.length : 0,
     n_catalogue: ents.length, catalogue: ents.slice(0, 40).map(e => [e.key, e.hits, e.sig, e.first.phase, e.cold ? 1 : 0]),
     moves: (rs ? rs.totalMoves : 0) + (rc ? rc.totalMoves : 0), elapsed_s: (Date.now() - t0) / 1000,
-    bestState: best ? best.state : (rc && rc.best ? X.stateToJSON(rc.best, { cls: Array.from(S.cls) }) : null) };
+    bestState: best ? best.state : (() => { const bb = [rs && rs.best, rc && rc.best].filter(Boolean).sort((a, b) => a.L - b.L)[0]; return bb ? X.stateToJSON(bb, { cls: Array.from(S.cls) }) : null; })() };
   log(ps); summary.push({ id: pt.id, bestL: ps.bestL, coldBest, seededBest, refined: refined.map(r => r.L_refined) });
   // update pool with distinct best states (positions transfer between neighbouring grid points)
   for (const e of ents.slice(0, POOL)) pool.push({ L: e.L, state: e.state });

@@ -197,6 +197,27 @@ def dv(a, b):
     return a / b
 
 
+def safe_div(a, b):
+    """a / b, except for a dual jet b = 0 + q*eps (q != 0), i.e. a quantity that vanishes at the
+    base point but not along the motion (e.g. slopes of two edges that are parallel at the base and
+    rotate relative to each other).  Then:
+      * if a does not vanish at the base, the quotient is of order 1/eps: None ('at infinity');
+      * if a = 0 + q'*eps, the quotient is q'/q + O(eps); its first-order term needs second-order
+        data.  We return the finite base value q'/q (as a tau-free jet) and count the event in
+        DUAL_TIES.  Such points only separate a component of length O(eps) (floor 0) from its
+        complement, so the first-order capacity does not depend on their O(eps) position."""
+    if isinstance(b, Jet) and b.mode == 'dual' and is_zero_base(b.p):
+        if isinstance(a, Jet):
+            ap, aq = a.p, a.q
+        else:
+            ap, aq = a, 0
+        if not is_zero_base(ap):
+            return None
+        DUAL_TIES[0] += 1
+        return Jet(dv(aq, b.q), 0, 'dual')
+    return dv(a, b)
+
+
 # ----------------------------------------------------------------------------- squares
 def verts(q):
     """q = (cx, cy, c, s): closed unit square centre (cx, cy), edge directions (c, s), (-s, c)."""
@@ -373,7 +394,9 @@ def capacity(L, obstacles, d, n, w_range=None, cut_lo=None, cut_hi=None, want_de
                 db = b1 - b2
                 if is_zero(db):
                     continue
-                wc = dv(a2 - a1, db)
+                wc = safe_div(a2 - a1, db)
+                if wc is None:
+                    continue
                 if lt(a, wc) and lt(wc, b):
                     brk.append(wc)
         brk = _sorted_unique(brk)
@@ -430,8 +453,14 @@ def capacity(L, obstacles, d, n, w_range=None, cut_lo=None, cut_hi=None, want_de
                         if not le(k, alpha):
                             break
                     else:
-                        uk = dv(k - alpha, beta)
-                        if sgn(beta) > 0:
+                        uk = safe_div(k - alpha, beta)
+                        if uk is None:
+                            # beta infinitesimal and alpha - k not: constant sign on the sub-slab
+                            if sgn(alpha - k) >= 0:
+                                m = u1 - u0
+                            else:
+                                break
+                        elif sgn(beta) > 0:
                             if le(uk, u0):
                                 m = u1 - u0
                             elif lt(uk, u1):

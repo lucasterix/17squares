@@ -387,6 +387,15 @@ function startSeed(seed, demote, rng, jitter) {
   return { z, mask, meta: { demoted: demote } };
 }
 
+function runFamily(fam, rng, L0, n, k) {
+  if (fam === 'uniform') return startUniform(rng, L0, n);
+  if (fam === 'ringfree') return startRingfree(rng, L0, n);
+  if (fam === 'insert') return startInsert(rng, L0, n);
+  if (fam === 'framecore') return startFramecore(rng, L0, n);
+  if (fam === 'rowsband') return startRowsband(rng, L0, n);
+  if (fam === 'gapcross') return startGapcross(rng, L0, n);
+  throw new Error('mix: unsupported family ' + fam);
+}
 // freeprefix:<base>: START GENERATOR (labelled; not a class stage). Runs the unconstrained dynamics (all 17
 // squares free; same continuation + MBH) from a <base> start (uniform|insert|ringfree) at L0 until the first
 // feasible level <= Lswitch, then PROJECTS into the class: the n squares with the smallest folded |theta| are
@@ -710,12 +719,20 @@ function search(A) {
     if ((Date.now() - t0) / 60000 > minutes) { termination = 'wall_time_limit'; break; }
     const rng = makeRng(seed, k);
     let st;
-    if (family === 'uniform') st = startUniform(rng, L0, n);
+    // mix:<f1>,<f2>,...: start k uses family f[k mod len] (lets one process cover several start families)
+    const fam = family.startsWith('mix:') ? family.slice(4).split(',')[k % family.slice(4).split(',').length] : family;
+    if (fam !== family) { const r = runFamily(fam, rng, L0, n, k); st = r; }
+    else if (family === 'uniform') st = startUniform(rng, L0, n);
     else if (family === 'ringfree') st = startRingfree(rng, L0, n);
     else if (family === 'insert') st = startInsert(rng, L0, n);
     else if (family === 'framecore') st = startFramecore(rng, L0, n);
     else if (family === 'rowsband') st = startRowsband(rng, L0, n);
     else if (family === 'gapcross') st = startGapcross(rng, L0, n);
+    else if (family === 'seed' && A.demoteRandom) { // class search from a demotion start: j = n - (#narrow in seed) random wide squares demoted
+      const wideIdx = []; for (let i = 0; i < N; i++) if (Math.abs(fold(seedCfg.z[3 * i + 2])) > TTAU - 1e-7) wideIdx.push(i);
+      const j = n - (N - wideIdx.length); if (j < 0 || j > wideIdx.length) throw new Error('demoteRandom: n incompatible with seed');
+      const dem = rng.shuffle(wideIdx.slice()).slice(0, j).sort((a, b) => a - b);
+      st = startSeed(seedCfg, dem, rng, parseFloat(A.jitter || '0.02')); if (A.scaleTo) { const f = parseFloat(A.scaleTo) / seedCfg.L; for (let i = 0; i < N; i++) { st.z[3 * i] *= f; st.z[3 * i + 1] *= f; } st.L0override = parseFloat(A.scaleTo); } }
     else if (family === 'seed' && demoteSets) { // demotion curves: set = demoteSets[floor(k/perSet)], first start of each set unjittered
       const si = Math.floor(k / perSet); if (si >= demoteSets.length) break;
       st = startSeed(seedCfg, demoteSets[si], rng, (k % perSet) === 0 ? 0 : parseFloat(A.jitter || '0.02')); st.meta.set_index = si; }
@@ -723,10 +740,10 @@ function search(A) {
     else if (family.startsWith('freeprefix')) st = startFreePrefix(rng, L0, n, family.split(':')[1] || 'uniform', parseFloat(A.Lswitch || '4.80'), P);
     else throw new Error('unknown family ' + family);
     if (st.L0override) { rec0L0 = st.L0override; } else rec0L0 = L0;
-    if (family !== 'seed' && st.mask.reduce((a, b) => a + b, 0) !== n) throw new Error('start mask count mismatch');
+    if ((family !== 'seed' || A.demoteRandom) && st.mask.reduce((a, b) => a + b, 0) !== n) throw new Error('start mask count mismatch');
     const ts = Date.now(); EVALS = 0;
     const res = solveStart(st.z, st.mask, rec0L0, rng, P);
-    const rec = { start: k, seed, family, n_class: st.mask.reduce((a, b) => a + b, 0), tau: TAU, meta: st.meta, ok: res.ok, stats: res.stats };
+    const rec = { start: k, seed, family: fam, n_class: st.mask.reduce((a, b) => a + b, 0), tau: TAU, meta: st.meta, ok: res.ok, stats: res.stats };
     if (res.ok) {
       let zz = res.z, LL = res.L, mm = res.mask; rec.L_mbh = LL;
       if (LL < P.polishBelow) { const p = polishBisect(zz, mm, LL, P); zz = p.z; LL = p.L; rec.polished = true; }

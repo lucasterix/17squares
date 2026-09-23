@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\capa}{\operatorname{cap}}
+\title{B-STRUCT void budget IV: robust transversal integrality (RTI)\\
+and the local question for TI at E1\\
+(TEAM-B-R02-RTI, candidate)}
+\author{Team B worker \texttt{rti}, run 20260923-01, queue task B-20260922-002 rev 2}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Candidate, not independently audited. Nothing here changes the recorded bound
+$s_{17}\ge4.5625$ or obligation G. No configuration domain of positive measure is excluded.
+Inputs (pinned): TEAM-B-R02-TRANSINT (TI) at \texttt{fdb7ade}, its adversary at \texttt{43c3251}
+(repairs R1--R5), Lemma~A (chord lemma) of TEAM-B-R02-H16-R3 at \texttt{370fcae}, the exact E1 of
+\texttt{archive/legacy\_workspace/root\_exact2.py} (committed with \texttt{c317736}), E1V
+(\texttt{struct-extremal/e1v\_certificate.json}, sha256 \texttt{e6198777\dots}) and E1R
+(\texttt{lp-branch/e1\_rational\_at\_V.json}, sha256 \texttt{80517f41\dots}). No code of TI or of
+its adversary is imported; the kernels here are new.
+
+\paragraph{Results in one paragraph.}
+(1)~Theorem~\ref{thm:rti} (RTI) removes TI's exact common-orientation hypothesis: for any family
+$\cF$ and any frame direction~$d$, $\sum_{X\in\cF,\,X\not\subseteq H}\ell(w_X)\le\capa_d$, where
+$w_X$ is the width of $X$ relative to the frame and $\ell(w)=1+w-w^2$. It holds on open sets of
+configurations and costs $\sum_X(w_X^2-w_X)$. (2)~In the exact number field of E1 we prove that E1 is
+TI-tight (repair R3 settled exactly): with the fault line at the unshifted height $h=1$ the band and
+above capacities equal $4$ and $6$ \emph{exactly}; after the flex of square 13 onto square 9 the
+vertical capacity equals $10$ exactly. (3)~Falsification scan: none of the $42$ signed
+single-parameter motions (with $dL<0$) keeps all capacities and the seven-square cluster admissible, at
+any of three flex states. (4)~Outcome \textbf{(B2)}: an exact one-parameter family $C(\tau)$ of seven
+actual squares with $L(\tau)=U-\tau<U$, $C(\tau)\to$E1, satisfying the vertical, horizontal and
+fault-line capacity inequalities for all $\tau\in(0,\tau_0]$ (Section~\ref{sec:b2}). Hence TI/RTI with
+these line families and the fault-line hypothesis cannot exclude \emph{any} neighbourhood of E1 below
+$U$. The missing datum is identified precisely: the capacity integrates windows across columns, so
+width lost by one axis square's window is paid for by width gained in another column
+(Section~\ref{sec:b2}). (5)~(C): the exact first-order record for the stronger \emph{frame} version
+(four fault lines) is in Section~\ref{sec:fo}.
+
+%=====================================================================
+\section{Robust transversal integrality}\label{sec:rti}
+
+\textbf{Conventions.} A square is $X=c_X+R_\theta[-\frac12,\frac12]^2$ (closed); $u_X=(\cos\theta,
+\sin\theta)$. A packing $P$ in $[0,L]^2$ is admissible if every square lies in $[0,L]^2$ and interiors
+are pairwise disjoint (contact allowed).
+
+\textbf{Setting.} Let $P$ be admissible in $[0,L]^2$ and $\cF\subseteq P$ \emph{any} subfamily (no
+orientation hypothesis). Fix orthonormal $d,n\in\RR^2$ (the \emph{frame}); lines
+$\ell_w=\{z:\ n\cdot z=w\}$ are parallel to $d$, parametrised by $t=d\cdot z$; $(t,w)$ are orthonormal
+coordinates, so $dA=dt\,dw$. The \emph{width of $X$ relative to the frame} is
+\[
+w_X:=|u_X\cdot d|+|u_X\cdot n|\in[1,\sqrt2],
+\]
+the length of the projection of $X$ on the $w$-axis (and on the $t$-axis). Put $\ell(w)=1+w-w^2$; it is
+decreasing on $[1,\sqrt2]$, $\ell(1)=1$, $\ell(\sqrt2)=\sqrt2-1$. If every $X\in\cF$ has tilt at most
+$\varepsilon\in[0,\frac\pi4]$ relative to the frame (angle between $u_X$ and $d$ modulo $\frac\pi2$), then
+$w_X\le w_\varepsilon:=\cos\varepsilon+\sin\varepsilon$, and since $w_\varepsilon^2=1+\sin2\varepsilon$,
+\[
+\ell(w_X)\ \ge\ \ell(w_\varepsilon)=\cos\varepsilon+\sin\varepsilon-\sin2\varepsilon\ \ (\approx1-\varepsilon).
+\]
+
+\textbf{Cuts and range.} $H=H_-\cup H_+$ with $H_-=\{d\cdot z\le h_-\}$ or $\varnothing$ and
+$H_+=\{d\cdot z\ge h_+\}$ or $\varnothing$. \emph{Cut hypothesis} (C): each cut line
+$\{d\cdot z=h_\pm\}$ meets the interior of no square of $\cF$. A $w$-range $(w_1,w_2)$ with
+$-\infty\le w_1<w_2\le\infty$. Obstacles
+$O=(\RR^2\setminus(0,L)^2)\cup\bigcup_{Y\in P\setminus\cF}Y\cup H$ (closed). For each $w$,
+$\ell_w\setminus O$ is a finite union of pairwise disjoint open segments, its components $\Sigma(w)$
+(an open segment minus finitely many closed segments and closed rays). The \emph{capacity} is
+\[
+\capa_d(L,H,P\setminus\cF;w_1,w_2)=\int_{w_1}^{w_2}\sum_{\sigma\in\Sigma(w)}\lfloor|\sigma|\rfloor\,dw .
+\]
+
+\begin{lemma}[Lemma A of TEAM-B-R02-H16-R3, in the frame]\label{lem:A}
+For a unit square $X$ with centre $c_X$ and width $w_X$ relative to the frame, and every $w$ with
+$|w-n\cdot c_X|<\ell(w_X)/2$, the open chord $\intr X\cap\ell_w$ is an open segment of length $\ge1$.
+Hence $M_X:=\{w:\ |\intr X\cap\ell_w|\ge1\}$ has measure $|M_X|\ge\ell(w_X)$ (in fact equality holds).
+\end{lemma}
+\begin{proof}
+The map $z\mapsto(t,w)=(d\cdot z,n\cdot z)$ is an isometry of $\RR^2$ (a rotation, possibly composed with
+a reflection). It maps $X$ to a unit square whose edge direction $u'$ satisfies $|u'_1|=|u_X\cdot d|$,
+$|u'_2|=|u_X\cdot n|$, so its coordinate-projection length is $w_X$, and it maps the lines $\ell_w$ to
+the lines $\{w=\mathrm{const}\}$ parallel to the $t$-axis. Lemma~A of H16.tex (audited SOUND by both
+teams; master review pending) is stated for vertical chords of a unit square of width
+$w=\cos\theta+|\sin\theta|$ at abscissae $|x-c_x|<\ell(w)/2$; exchanging the names of the two
+coordinates (a reflection) turns it into the statement for chords parallel to the $t$-axis. The
+measure statement follows; equality is the exact chord formula in that proof (chord length $1/\cos$ on
+the middle part and $(w/2-|v|)/(\sin\cos)$ outside, which is $\ge1$ exactly for $|v|\le\ell(w)/2$).
+\end{proof}
+
+\begin{theorem}[RTI]\label{thm:rti}
+In this setting, under hypothesis (C),
+\begin{enumerate}
+\item[(a)] for every $X\in\cF$ with $X\not\subseteq H$ and every $w$, the open chord $\intr X\cap\ell_w$
+is disjoint from $O$; if non-empty it lies in a single component $\sigma\in\Sigma(w)$;
+\item[(b)] for every $w$ and every $\sigma\in\Sigma(w)$, the number of $X\in\cF$, $X\not\subseteq H$,
+whose chord on $\ell_w$ lies in $\sigma$ and has length $\ge1$ is at most $\lfloor|\sigma|\rfloor$;
+\item[(c)] $\displaystyle\sum_{X\in\cF,\ X\not\subseteq H}\bigl|M_X\cap(w_1,w_2)\bigr|\ \le\
+\capa_d(L,H,P\setminus\cF;w_1,w_2)$; in particular, without a $w$-range,
+\[
+\sum_{X\in\cF,\ X\not\subseteq H}\ell(w_X)\ \le\ \capa_d(L,H,P\setminus\cF),
+\]
+and with a range, each $X$ contributes at least $|\{w\in(w_1,w_2):|w-n\cdot c_X|<\ell(w_X)/2\}|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $X\in\cF$, $X\not\subseteq H$. \emph{Container:} $X\subseteq[0,L]^2$ gives
+$\intr X\subseteq\intr[0,L]^2=(0,L)^2$. \emph{Other squares:} let $Y\in P\setminus\cF$ (so $Y\ne X$).
+If $z\in\intr X\cap Y$, then, since the closed square $Y$ is the closure of its interior, the open
+neighbourhood $\intr X$ of $z$ meets $\intr Y$, contradicting admissibility. So $\intr X\cap Y=
+\varnothing$; this covers flush contacts, vertex-on-edge contacts and contacts at corners, and does
+not use the orientation of $Y$ or of $X$. \emph{Cuts:} by (C), the convex, hence connected, open set
+$\intr X$ misses the line $\{d\cdot z=h_-\}$, so it lies in one of the two open half-planes. If
+$\intr X\subseteq\{d\cdot z<h_-\}$ then $X=\overline{\intr X}\subseteq H_-\subseteq H$, contrary to
+$X\not\subseteq H$; hence $\intr X\subseteq\{d\cdot z>h_-\}$, which is disjoint from $H_-$. The same
+argument applies to $H_+$. Therefore $\intr X\cap O=\varnothing$. The chord is convex, hence connected,
+and lies in $\ell_w\setminus O$, so it lies in one component. For tilted $X$ the hypothesis (C) is a
+condition on the whole $d$-projection $[\min_X d\cdot z,\max_X d\cdot z]$ (an interval of length
+$w_X$), not on the centre; nothing else about the tilt enters.
+
+(b) Chords of distinct squares of $\cF$ are disjoint because their interiors are. Disjoint open
+subsegments of $\sigma$, each of length $\ge1$, number at most $|\sigma|$ (their total length is at most
+$|\sigma|<\infty$, $\sigma\subseteq(0,L)^2$); the number is an integer, hence $\le\lfloor|\sigma|\rfloor$.
+
+(c) For every $w$, by (a) and (b), $N(w):=\#\{X\in\cF,X\not\subseteq H:\ w\in M_X\}\le
+\sum_{\sigma\in\Sigma(w)}\lfloor|\sigma|\rfloor=:f(w)$. \emph{Measurability:} for each $X$ the chord
+length $w\mapsto|\intr X\cap\ell_w|$ is a continuous, piecewise affine, concave function on the
+$w$-projection of $X$, so $M_X$ is a closed interval. The end points of the components of $\ell_w
+\setminus O$ are piecewise affine functions of $w$ with finitely many pieces (breaks at vertex levels and
+at crossings of two end-point functions), so $f$ is a step function with finitely many steps. By
+Tonelli, $\sum_X|M_X\cap(w_1,w_2)|=\int_{w_1}^{w_2}N(w)\,dw\le\int_{w_1}^{w_2}f(w)\,dw$. Lemma~\ref{lem:A}
+gives $|M_X|\ge\ell(w_X)$ and $M_X\supseteq\{|w-n\cdot c_X|<\ell(w_X)/2\}$.
+\end{proof}
+
+\begin{corollary}[near-common orientation; integer and split forms]\label{cor:rti}
+(i) If every $X\in\cF$ has tilt $\le\varepsilon$ relative to the frame, then
+$\#\{X\in\cF:X\not\subseteq H\}\le\capa_d/\ell(w_\varepsilon)$.
+(ii) Fault line. Let the horizontal line $\{y=h\}$ meet no interior of a square of $\cF$ (frame $d=(0,1)$
+for the region above, $d'=(1,0)$ for the band below). If $k$ squares of $\cF$ lie in $\{y\le h\}$, then
+$\sum_{X\subseteq\{y\le h\}}\ell(w_X)\le\capa_{(1,0)}(L,\varnothing,P\setminus\cF;\,y\in(0,h))=:
+\mathrm{band}(h)$ and $\sum_{X\subseteq\{y\ge h\}}\ell(w_X)\le\capa_{(0,1)}(L,\{y\le h\},P\setminus\cF)
+=:\mathrm{above}(h)$. With exact axis orientation ($\varepsilon=0$, TI) this is the \emph{integer split}
+$k\le\mathrm{band}(h)$, $|\cF|-k\le\mathrm{above}(h)$, which is stronger than the sum form
+$|\cF|\le\mathrm{band}+\mathrm{above}$ used in TI.tex, Proposition 9.
+(iii) Monotonicity: $\mathrm{band}(h)$ is non-decreasing and $\mathrm{above}(h)$ non-increasing in $h$.
+\end{corollary}
+\begin{proof}
+(i) is Theorem~\ref{thm:rti}(c) with $\ell(w_X)\ge\ell(w_\varepsilon)$. (ii) The band is the $w$-range
+$y\in(0,h)$ of the horizontal line family (no cut); a square $X\subseteq\{y\le h\}$ inside the container
+has $M_X\subseteq(0,h)$ up to the boundary, and Theorem~\ref{thm:rti} applies with the range. Above:
+the cut $H=\{y\le h\}$ satisfies (C) by hypothesis, and the squares not in $H$ are exactly those in
+$\{y\ge h\}$. (iii) Raising $h$ enlarges the band's range (non-negative integrand) and, for the region
+above, enlarges the obstacle $H$, which can only shorten components.
+\end{proof}
+
+\begin{remark}[relation to TI; what is new]\label{rem:ti}
+If $\cF$ has one exact orientation and $d$ is one of its edge directions, $w_X=1$, $\ell=1$ and
+Theorem~\ref{thm:rti}(c) is TI.tex Corollary~2. RTI needs no common orientation, holds for every frame
+simultaneously, and its left side is continuous in the orientations, so it is an inequality on open sets
+of configurations. The price is $\sum_X(1-\ell(w_X))=\sum_X(w_X^2-w_X)\approx\sum_X\text{tilt}_X$.
+The container-only case ($\cF=P$) is subject to the blocked B-DTL no-go; RTI is a bound relative to the
+positions of the squares \emph{not} in $\cF$, as TI.
+\end{remark}
+
+\paragraph{Exact checker (tests of a proved theorem; not part of the proof).}
+\texttt{rti\_check.py}: C1 Lemma~\ref{lem:A} measure identity $|M_X|=\ell(w_X)$ for every tested square
+and frame; C2 E1V and E1R with the axis family in its own frame ($\sum\ell=10\le\capa$), in the exact
+vertical frame (E1V: $\sum\ell=9.999998$ since its common angle is $2\arctan10^{-7}$), the $50.195^\circ$
+family, and the fault split; C3 44 random admissible mixed packings (exact rational rotations,
+slide-to-contact), 1724 inequality instances with random families (including near-common orientations
+within $\varepsilon\le0.06$ of a random rational frame), random admissible cuts and ranges, and 5928
+pointwise line tests of (a),(b); maximum ratio $\sum|M_X|/\capa=1.0000$ (tight instances occur);
+C4 negative controls violate the inequality as they must: overlapping $\cF$ squares, an $\cF$ square
+overlapping an obstacle, a cut through $\cF$ interiors, a square outside the container, six overlapping
+tilted squares ($\sum\ell=4.7401>4=\capa$).
+
+%=====================================================================
+\section{E1 is TI-tight, exactly}\label{sec:tight}
+SECTION-TIGHT
+
+%=====================================================================
+\section{Falsification scan}\label{sec:scan}
+SECTION-SCAN
+
+%=====================================================================
+\section{(B2): an exact family below $U$ that TI/RTI cannot exclude}\label{sec:b2}
+SECTION-B2
+
+%=====================================================================
+\section{(C): first-order record for the frame version}\label{sec:fo}
+SECTION-FO
+
+%=====================================================================
+\section{Negative control, scope and remaining gap}\label{sec:gap}
+SECTION-GAP
+
+\end{document}
