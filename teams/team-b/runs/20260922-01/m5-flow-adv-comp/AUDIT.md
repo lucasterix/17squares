@@ -3,6 +3,7 @@
 Worker: Team B adversary `m5-flow-adv-comp` (did not author the candidate), round 20260922-01.
 Status: FINAL (bounded by queue revision 2, B-20260922-001: the master's CM9, audit pending,
 claims to exclude every packing with maximum tilt <= 9 deg, which contains all M5..M12 domains).
+Additional compute after the resume: 11:20-12:54 on 2026-09-23, at most 8 processes.
 
 Audited objects: `teams/team-b/runs/20260922-01/m5-flow/` at producer commit **`cca7218`**.
 Every producer `.py`, `.tex` and certificate `.json` is byte-identical at `cca7218` and at the
@@ -19,7 +20,7 @@ for cross-reference only; every verdict below rests on my own code and runs.
 |---|---|---|
 | 1 | case enumeration (patterns, pair vectors, monotone pruning) | **SOUND** |
 | 2 | box tests (walls, J-radii, pins/chain, line budgets, midpoint gap, shaving, dense probes incl. wall-aware) | **SOUND** (every case of every level independently re-refuted) |
-| 3 | replay of the producer's scripts | **SOUND** — REPLAY_REST_SUMMARY |
+| 3 | replay of the producer's scripts | **SOUND** — all 130 certificate JSONs replayed, all identical |
 | 4 | m = 10 obstruction witness | **SOUND** |
 | 5 | `test_lb_soundness.py`, `test_dense_soundness.py` | **SOUND-WITH-REPAIR** (meaningful, but blind to two unsafe mutations; see 5) |
 
@@ -41,9 +42,11 @@ analytic adversary's object. The result is a relaxation refutation, conditional 
 - `adv_box.py` — box refuter (Task 2): exact Fractions for every discard; floats only choose
   which exact inequality to try. `adv_run.py` — driver.
 - `adv_obs10.py`, `adv_obs10_box.py` — m = 10 witness (Task 4).
-- `adv_replay.py`, `adv_replay_rest.py` — replays of the producer's scripts (Task 3).
-- `adv_probe_producer.py`, `adv_mutants.py`, `adv_selftest.py`, `adv_selftest_mutants.py` —
-  soundness harnesses and negative controls (Task 5).
+- `adv_replay.py`, `adv_replay_rest.py`, `adv_replay_short.py`, `adv_replay_summary.py` —
+  replays of the producer's scripts and the merged coverage list (Task 3).
+- `adv_probe_producer.py`, `adv_mutants.py` (producer's code), `adv_selftest.py`,
+  `adv_selftest_mutants.py`, `adv_selftest_tight.py` (my code) — soundness harnesses and
+  negative controls (Tasks 2 and 5).
 - `adv_m5_abstraction.py`, `adv_m5_constants.py`, `adv_e1.py` — M5 combinatorics, (N1)-(N5)
   margins, E1 control.
 
@@ -128,8 +131,10 @@ line counts).
 Controls of my own code:
 - `adv_selftest.py` (actual 1D configurations: rational Pythagorean tilts, true chain gaps, real
   phase, actual J-sets, a grown greedily under the ACTUAL budgets): F1 2,000 lower-bound checks
-  and 150 end-to-end instances; F13 1,000 and 60; `dead()` never kills the point box or random
-  boxes containing it, `shave()` keeps the point, `refute()` never succeeds.
+  and 150 end-to-end instances (seed 777; reproduced line for line by the unmutated control of
+  `adv_selftest_mutants.py`); F13 1,000 and 60 (`logs/selftest.log`; that run's seed was not
+  recorded); `dead()` never kills the point box or random boxes containing it, `shave()` keeps
+  the point, `refute()` never succeeds.
 - `adv_selftest_mutants.py` (six unsafe mutations of `adv_box`, same draws; unmutated
   control passes; `selftest_mutants_F1.json`): the spread-tilt self-test catches 4 of 6
   (`mid_min_corner`, `lRout_large`, `chain_b_plus`, `dense_raise_either`) but MISSES
@@ -145,7 +150,7 @@ Controls of my own code:
   without dense probes (point box alive, point kept by shaving, bisection reaches a box of
   width < 1e-9 after 75 nodes: `refute() -> False`), and refutes it with dense probes (1 node).
 
-## Item 3 — replay of the producer's scripts: REPLAY_VERDICT
+## Item 3 — replay of the producer's scripts: SOUND (complete replay)
 
 Temporary copies; JSON compared byte for byte with the committed bytes.
 - `replay_small.json` (13 jobs, 46.6 min, 1-5 processes): `certify_m5.py` (379 s),
@@ -159,8 +164,27 @@ Temporary copies; JSON compared byte for byte with the committed bytes.
 - `replay_dense2m12.json`: `certify_dense2.py F1 12 k 28` for **all 28 chunks k = 0..27**,
   5 processes, 66.1 min wall (18,485 s summed), every chunk exit 0 and "all refuted: True",
   every JSON raw byte-identical.
-- `replay_rest.json` (`adv_replay_rest.py`, fresh directory containing only the `.py` files
-  from `cca7218`, compared with `git show cca7218:`): REPLAY_REST_DETAIL
+- The remaining 92 certificate files, in FRESH directories containing only the producer's
+  `.py` files from `cca7218` (so a script that fails to write cannot leave a stale committed
+  JSON behind), compared with `git show cca7218:` bytes:
+  `adv_replay_rest.py` (5 processes, longest first, start deadline 70 min; 73 jobs run, 21,837 s
+  summed job wall; certify_m6 F2-F12, certify_shave m = 9 all chunks of all rows except F7 chunk 0 (in the
+  small set), certify_dense
+  F1 10 chunks 0,1,2,4,5, certify_dense2 F1 11 chunks 0-4,6-11, certify_shave m = 8 rows F2-F12,
+  certify_refined F1 7 chunks 0-5; 18 short jobs not started before the deadline; I stopped its
+  last job, a duplicate of refined chunk 6, at 12:54 for the time budget) and
+  `adv_replay_short.py` (3 processes, 41.7 min, all 36 short jobs: certify_refined F1 7 chunks
+  0-7, 9-11, certify_shave m = 7 rows F2-F13, m = 8 rows F2-F12 and F1 chunks 0, 2).
+  Every run exit 0 (the scripts assert that every case is refuted; never run with `-O`).
+- **Merged result** (`adv_replay_summary.py` -> `replay_summary.json`): of the **130**
+  certificate JSONs committed at `cca7218`, **130 replayed, exit 0, identical**: 104 raw
+  byte-identical, 26 identical after CRLF->LF only (`certificate_m5.json`, the 13
+  `certificate_m6_*.json`, the 12 `refined_F1_m7_c*of12.json`). Failed/mismatch: none. Not
+  replayed: none.
+- Runtimes (loaded 16-core machine, other workers active): certify_m6 F2 1,097 s, F3 504 s;
+  certify_refined F1 7 chunks 134-1,135 s (chunk 8: 25 s); certify_shave m = 9 chunk ~250-300 s;
+  certify_dense F1 10 chunk ~310-435 s; certify_dense2 F1 11 chunk 508-747 s, F1 12 chunk
+  544-751 s.
 
 ## Item 4 — m = 10 obstruction: SOUND
 
@@ -225,7 +249,11 @@ outside every excluded domain (all tilts <= beta_k). No conflict.
 
 ## What was not done / not replayed
 
-NOT_REPLAYED_LIST
+- Producer scripts: nothing (130/130 certificate JSONs replayed identically, plus
+  `check_obstruction_m10.py` and both producer tests).
+- My own full re-certification covers every case of every level (Item 2); nothing omitted.
+- Self-test mutant runs were done for row F1 only (`adv_selftest_mutants.py`); the tight
+  self-test covers F1 and F13; the producer-mutant table covers F1 (T3) and F13 (T4).
 - Lemma-level independence: not in scope (analytic lens); see the common-mode remark above.
 
 ## Replay commands (from this directory; Python 3.12 stdlib)
@@ -238,9 +266,11 @@ python adv_run.py full ROW M 8             # results/ROW_mM_full.json, exit 0 if
 python adv_run.py sample M 8               # seeded samples F1 m = 9..12
 python adv_obs10.py ; python adv_obs10_box.py
 python adv_m5_abstraction.py ; python adv_m5_constants.py ; python adv_e1.py
-python adv_selftest.py F1 2000 150 777 ; python adv_selftest.py F13 1000 60 777
-python adv_selftest_mutants.py F1 2000 150 777 7
+python adv_selftest.py F1 2000 150 777 ; python adv_selftest.py F13 1000 60 SEED
+python adv_selftest_mutants.py F1 2000 150 777 7   # control OK; 4 of 6 mutants caught (~20 min)
+python adv_selftest_tight.py 4000 4242            # TIGHT SELFTEST OK (seconds)
 python adv_replay.py REPLAY_COPY 5 105 small|dense2m12
-python adv_replay_rest.py FRESH_TEMP_DIR 5 70
+python adv_replay_rest.py FRESH_TEMP_DIR 5 70 ; python adv_replay_short.py FRESH_TEMP_DIR2 3
+python adv_replay_summary.py               # 130 certificates, 130 replayed identical, none missing
 python adv_mutants.py REPLAY_COPY WORK_DIR 4
 ```

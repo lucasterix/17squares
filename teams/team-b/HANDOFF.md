@@ -86,9 +86,10 @@ Spawner replay: X-mode `XA-CHECK PASS` (20,844 pairs, 755,924 Farkas leaves, 0 e
 Not yet cross-audited by Team A (offered): TEAM-B-R01-VOID2 (`289bd28`, internal
 `f465ce1` SOUND-WITH-REPAIR), TEAM-B-R01-DTLOFF (`66e9704`, internal `117ff66`
 SOUND, scope repaired), TEAM-B-R01-DTLWALL (`905cb53`, internal adversary
-resumed), TEAM-B-R01-M5 (`fe55849`, conditional; analytic adversary
-SOUND-WITH-REPAIR at `5de1bb3`; computational adversary resumed; superseded in
-domain by CM9 if accepted).
+resumed), TEAM-B-R01-M5 (`fe55849`, conditional on D1-D3; analytic adversary
+SOUND-WITH-REPAIR at `5de1bb3`; computational adversary SOUND — all 780,999 cases
+re-refuted independently, all 130 certificates replayed; superseded in domain by
+CM9 if accepted, so offered as an independently checked fallback only).
 
 Anchored R_off (queue B-20260922-002 rev 2): the failure of W* (93/20) under
 anchoring R4' is answered by a certified STRONGER relaxation witness,

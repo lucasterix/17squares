@@ -19,7 +19,7 @@ REL = 'teams/team-b/runs/20260923-01/cons-assembly/'
 def main():
     run_dir, cid, fam_desc, nxt = sys.argv[1:5]
     pkey = sys.argv[5] if len(sys.argv) > 5 else None
-    rd = Path(run_dir)
+    rd = Path(run_dir).resolve()
     s = json.loads((rd / 'summary.json').read_text(encoding='utf-8'))
     rows = [json.loads(l) for l in (rd / 'results.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
     ok = [r for r in rows if r.get('L_best') is not None]

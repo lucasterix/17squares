@@ -242,8 +242,10 @@ def pool(outpath, dirs, keep=40, thresh=0.05):
         it['min_pair_residual_float'] = v['min_pair_residual_float']
         it['angles_deg_folded'] = v['angles_deg_folded']
         for r in reps:
-            if abs(r['L'] - it['L']) < 0.02 and dist(r['config'], it['config']) < thresh:
-                r['cluster_members'].append({'family': it['family'], 'campaign_dir': it['campaign_dir'], 'start_idx': it['start_idx'], 'L': it['L']})
+            same_value = ('polish' in r and 'polish' in it and abs(r['L'] - it['L']) < 1e-7)
+            if same_value or (abs(r['L'] - it['L']) < 0.02 and dist(r['config'], it['config']) < thresh):
+                r['cluster_members'].append({'family': it['family'], 'campaign_dir': it['campaign_dir'], 'start_idx': it['start_idx'], 'L': it['L'],
+                                             'params': it['params'], 'dist_to_representative': round(dist(r['config'], it['config']), 4)})
                 break
         else:
             it['cluster_members'] = []
@@ -252,7 +254,9 @@ def pool(outpath, dirs, keep=40, thresh=0.05):
             break
     for k, r in enumerate(reps):
         r['id'] = f'CA-{k:02d}'
-    out = {'clustering': f'POST-HOC greedy clustering, representative = lowest L; join if dist < {thresh} (catools.dist) and |dL|<0.02. Not imposed during search.',
+    out = {'clustering': (f'POST-HOC greedy clustering, representative = lowest L; join if (both SLP-polished and |dL| < 1e-7: same local-optimum value) '
+                          f'or (dist < {thresh} (catools.dist) and |dL| < 0.02). Not imposed during search. dist is dominated by rattlers, so equal-value '
+                          'members may differ in rattler positions (reported as dist_to_representative).'),
            'n_input_configs': len(items), 'candidates': reps}
     Path(outpath).write_text(json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
     for r in reps[:25]:
