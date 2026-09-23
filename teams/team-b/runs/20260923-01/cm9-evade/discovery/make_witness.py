@@ -11,7 +11,7 @@ from fractions import Fraction as F
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from cm9x_core import W, Sq
 
-DEN = 10**6
+DEN = int(os.environ.get('DEN', 10**6))
 
 
 def rat(x, den=DEN):

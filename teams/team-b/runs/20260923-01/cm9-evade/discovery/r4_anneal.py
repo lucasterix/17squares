@@ -64,7 +64,9 @@ def anneal(X, Y, T, L, chain, nnarrow, steps, rnd, temp0=0.01, sig=0.02, fixT=Fa
         temp = temp0*(1 - k/steps) + 1e-6
         i = rnd.randrange(n); X2, Y2, T2 = X[:], Y[:], T[:]
         u = rnd.random()
-        if u < 0.35:
+        if u < 0.08:
+            j = rnd.randrange(n); Y2[i], Y2[j] = Y2[j], Y2[i]
+        elif u < 0.35:
             X2[i] += rnd.gauss(0, sig)
         elif u < 0.8 or fixT:
             Y2[i] += rnd.gauss(0, sig)

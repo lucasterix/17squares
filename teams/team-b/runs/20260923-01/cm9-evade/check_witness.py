@@ -83,6 +83,12 @@ def check(path):
     unpinned_below_one = [(i, str(masses[i])) for i in range(17) if i not in pins and masses[i] < 1]
     out['unpinned_squares_with_mass_below_1'] = unpinned_below_one
     out['total_four_line_mass'] = str(sum(masses, F(0)))
+    out['floats_for_reading'] = {'probe_line_sums': [float(line_sum(sqs, 0, x)) for x in probes],
+                                 'pinned_mass': float(pin_mass), 'B': float(BB),
+                                 'total_four_line_mass': float(sum(masses, F(0))), 'fourV': float(4*V),
+                                 'pinned_widths': [float(w) for w in pin_w],
+                                 'wide_widths': [float(sqs[i].w) for i in wide],
+                                 'wide_four_line_masses': [float(masses[i]) for i in wide]}
     out['four_V'] = str(4*V)
     assert sum(masses, F(0)) <= 4*L
     # classification for the dichotomy lemma (meaningful when boxes are disjoint)
