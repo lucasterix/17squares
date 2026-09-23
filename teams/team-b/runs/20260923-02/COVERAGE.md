@@ -14,7 +14,7 @@ tilts only (separately chosen witnesses need not be different squares).
 | F15 (route I-X) | every packing with >= 15 tilts <= 1/64 rad | tau3 > 1/64 rad |
 | FC1, FF1 | (older, inside CM9) | — |
 | H16-R3 / Corollary M (Team B; accepted at queue revision 5) | every packing with at most one square of width > 5479/5000 | tau2 > 5.79 deg |
-| C14 pair-rank corollary (master, sent to Team A) | inside C14 (tau3 > 1/64 >= tau4): every pair of the three exceptional squares has width > 5479/5000 | — |
+| C14 pair-rank corollary (master, sent to Team A) | inside C14 (tau3 > 1/64 >= tau4): every pair among the three exceptional squares contains a width > 5479/5000, i.e. at least TWO of them are large (not necessarily all three) | — |
 
 ## Team B candidates (not master-accepted)
 
