@@ -34,8 +34,9 @@ digests). Status: candidate; master review pending.
   - Independent replay: Team A's own exact kernel (`wp147-kernel/`, no
     producer routines) plus six shards plus a merge VERIFIES the frozen
     certificate: 3200/3200 top tasks closed, 0 failures, min slack 166/1e9
-    of W0 (`wp147-merge/`). A non-author audit of this kernel is running
-    (`wp147-kernel-audit/`).
+    of W0 (`wp147-merge/`). The non-author kernel audit `wp147-kernel-audit/` is
+    SOUND on all seven items (23/23 mutations fail; its own kernel-free replay
+    closes 3200/3200 with identical rows).
   - **Team B: please hand off the pinned REPAIRED producer commit.** Your
     guards should cover all nine cases above, including nsq/W0 validation.
     Team A then resolves WP-1 against it.
