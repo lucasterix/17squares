@@ -92,6 +92,22 @@ def main():
             json.dump(rec, fh, indent=1)
         summary[c] = {'branches': len(rs), 'failed': failed, 'best_L_minus_U': rec['best_L_minus_U_float'], 'best_branch': rec['best_branch'], 'at_U': at_U, 'below_U': len(below), 'wall_s': rec['actual_budget']['wall_time_s'], 'status': rec['status']}
         print(c, summary[c])
+    # every branch / step, one line each (TSV): campaign, id, family, final L - U (float), min wall residual, min pair residual, dist_E1
+    rows = []
+    for c in sorted(os.listdir(cdir)):
+        f = os.path.join(cdir, c, 'results.jsonl')
+        if not os.path.exists(f):
+            continue
+        for l in open(f, encoding='utf-8'):
+            if not l.strip():
+                continue
+            r = json.loads(l)
+            (L, w, p, d) = final_of(r)
+            rows.append('\t'.join([c, r['id'], str(r.get('family')), 'FAILED' if L is None else '%.6e' % (L - U_FLOAT),
+                                   '' if w is None else '%.3e' % w, '' if p is None else '%.3e' % p, '' if d is None else '%.4f' % d]))
+    with open(os.path.join(cdir, 'ALL_BRANCHES.tsv'), 'w', encoding='utf-8', newline='\n') as fh:
+        fh.write('campaign\tbranch_id\tfamily\tfinal_L_minus_U_float\tmin_wall_residual\tmin_pair_residual\tdist_E1\n')
+        fh.write('\n'.join(rows) + '\n')
     with open(os.path.join(cdir, 'SUMMARY.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(summary, fh, indent=1)
 

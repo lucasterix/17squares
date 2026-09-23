@@ -172,7 +172,7 @@ function main() {
   const oi = process.argv.indexOf('--out'); const outRoot = oi > 0 ? process.argv[oi + 1] : path.join(HERE, 'campaigns');
   const dir = path.join(outRoot, campaign); fs.mkdirSync(dir, { recursive: true });
   const resf = path.join(dir, 'results.jsonl');
-  const done = new Set(); if (fs.existsSync(resf)) for (const line of fs.readFileSync(resf, 'utf8').split('\n')) if (line.trim()) done.add(JSON.parse(line).id);
+  const done = new Set(), doneRecs = {}; if (fs.existsSync(resf)) for (const line of fs.readFileSync(resf, 'utf8').split('\n')) if (line.trim()) { let r; try { r = JSON.parse(line); } catch (e) { continue; } done.add(r.id); doneRecs[r.id] = r; }
   const t0 = Date.now(); let n = 0, best = null;
   const metaf = path.join(dir, 'meta.json');
   const meta = fs.existsSync(metaf) ? JSON.parse(fs.readFileSync(metaf, 'utf8')) : { campaign, sessions: [] };
@@ -190,7 +190,12 @@ function main() {
     for (const F of fams) {
       let z = Float64Array.from(E1.z), L = E1.L;
       for (const sd of (F.stepsDeg || F.steps)) {
-        const id = F.contact ? `${F.name} delta=${sd}` : `${F.name} delta=${sd}deg`; if (done.has(id)) { continue; }
+        const id = F.contact ? `${F.name} delta=${sd}` : `${F.name} delta=${sd}deg`;
+        if (done.has(id)) { // resume: warm start from the recorded result of this completed step
+          const rr = doneRecs[id]; if (rr && rr.config) { z = Float64Array.from(rr.config.squares.flatMap(q => [parseFloat(q.x), parseFloat(q.y), parseFloat(q.theta)])); L = parseFloat(rr.config.L); }
+          continue;
+        }
+        if (n >= limit) break;
         let fixed = [], extras = [], desc;
         if (F.contact) { extras = [releaseExtra(F.contact, sd)]; desc = `contact ${F.contact.name} forced open to margin ${sd} (extra constraint); all 51 variables free; warm start from previous step`; }
         else { const th = F.base + sd * Math.PI / 180; for (const i of F.squares) z[3 * i + 2] = th; fixed = F.squares.map(i => 3 * i + 2); desc = `angles of squares ${F.squares.join(',')} fixed at E1 value + ${sd} deg; all other variables free; warm start from previous step`; }
