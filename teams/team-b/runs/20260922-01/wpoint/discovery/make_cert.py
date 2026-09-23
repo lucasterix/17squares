@@ -45,7 +45,7 @@ for o in st['orbits']:
         pts[q] = pts.get(q, 0) + w
 tot = sum(pts.values())
 print(f"L = {a.L} = {float(L)}, orbits used {nor}, points {len(pts)}, total/W0 = {tot / a.W0:.6f} (need < 17)")
-with open(a.out, 'w') as f:
+with open(a.out, 'w', newline=chr(10)) as f:
     f.write(f"{a.K} {Lint} {a.W0} {len(pts)}\n")
     for (x, y) in sorted(pts):
         f.write(f"{x} {y} {pts[(x, y)]}\n")

@@ -83,7 +83,10 @@ def cross(o, a, b):
 
 
 def clip(subj, clipper):
-    """Sutherland-Hodgman: convex polygon subj intersected with convex polygon clipper (exact)."""
+    """Sutherland-Hodgman: convex polygon subj intersected with convex polygon clipper (exact).
+    A degenerate clipper (fewer than 3 vertices or zero area) gives the empty polygon."""
+    if len(clipper) < 3 or sarea(clipper) == 0 or len(subj) < 3:
+        return []
     C = ccw(clipper)
     out = list(subj)
     for k in range(len(C)):
