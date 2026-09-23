@@ -15,3 +15,7 @@
   structured output (the harness refused some report writes) and committed at `8a8f82d`. At the
   user's request, launched wave 2 (`launch_wave2.js`, twelve workers, see `WAVE2.md`) while wave 1's
   three research workers continue.
+- 2026-09-23: wave 2 finished (19 agents, 0 errors). Its outputs were saved and committed at
+  `f505750`. Launched wave 3 (`launch_wave3.js`, see `WAVE3.md`: three resolvers, two adversaries,
+  three research workers). Wave 1's `core-plus-x`, `joint-lp-decide` and `joint-x-decide` are still
+  running.
