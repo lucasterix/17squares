@@ -44,3 +44,16 @@ CPU budget (16 cores): cons-class 3, cons-lpx 3, cons-pt 3, h16w 2, rti 2,
 wp147-adv up to 4 during its positive control, e1-contacts 1.
 
 Wave 5 launched as workflow run `wf_eb7965eb-8f4` (resume with `resumeFromRunId` after an interruption; prompts listed above).
+
+## Incident (2026-09-24, ~22:21Z): two execution copies of h16w
+
+A spawner message to the running h16w agent (queue revision 5 note) started a
+second execution copy of the same agent (same id, shared transcript) while the
+workflow's copy kept running. Both worked in `20260923-01/h16w/`; they detected
+this themselves and divided the work (`h16w/cert/sub/COORDINATION.txt`). Copy B
+finished at ~22:58Z reporting H16W proved at narrow width w1 = 521/500 (M3:
+tau3 > 2.4600 deg; 69,211-leaf exact certificate) with the 21/20 attempt still
+open; copy A continues (21/20 merge; claim/tex updated only if it verifies
+exactly). The spawner will commit the final state after copy A returns and the
+non-author adversary h16w-adv will audit the committed state. Lesson recorded:
+do not message agents that run inside a workflow.
