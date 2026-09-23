@@ -1,0 +1,129 @@
+# Resolver adversary-o1r-f0: item 7 of adversary-o1r (conditional dependencies of TEAM-A-R02-O1R; E1 outside the domain)
+
+The harness refused a REPORT.md write in this subagent, so this REPORT.txt holds the same content.
+
+- Claim ID / family: TEAM-A-R02-O1R (Lemma R), family A-RP-O1. Object: item 7 of the audit by
+  adversary-o1r (auditor verdict REPAIRABLE, with metadata repairs R1 and R2).
+- Producer and immutable base commit: adversary-rp4o1 @ 8a8f82d. Upstream: c91f22d4
+  (CHORD_CORE_THEOREM.tex) and dc6dba0 (Theorem O1).
+- Status: RESOLVED, resolution REPAIR, severity cosmetic. The mathematics of item 7 is valid. The claim
+  record needs four wording/metadata repairs: R1 and R2 come from the auditor, R3 and R4 are new.
+  None of them changes a hypothesis, the conclusion, the domain or the proof.
+
+## (A) Dependency closure (own derivation)
+
+The consequence of TEAM-A-R02-O1R follows in three steps:
+1. By Lemma R (i), the E'-tuple satisfies (eq:bounds1)-(eq:zonecond).
+2. By Lemma R (iii), the E'-tuple satisfies (O1-extra).
+3. Theorem O1 (dc6dba0) is then applied verbatim to the E'-tuple.
+
+Lemma R (i)-(iii) are unconditional inequalities between real numbers (audit items 1-4). So the
+conditional part of the result is exactly the proof of O1.
+
+I read O1 at dc6dba0; the file is byte-identical at 8a8f82d. Its steps use the following:
+- Step 1 uses lem:chain and the pin bounds (eq:pins), citing "as in thm:four's proof". The same
+  derivation appears in thm:main's proof. It uses only (w+1/w)/2 >= 1 and h_i >= b, whatever the types
+  of the chain's end members.
+- Step 2 uses thm:main's step (eq:phase3) => (eq:pinnear3). That step holds because
+  P_k^+ - Z - kS and P_k^- + Z - kS have slope b - S <= 0 in k. Step 2 also uses lem:chord, with
+  ell_R decreasing.
+- Step 3 uses thm:main's lattice covering argument and its capacity counts (5H > V; 4H + R = V).
+- Steps 4-6 are O1's own: the reflection x -> V - x of the same chain, and the containment
+  alpha < q0 < V - q3 < 1 - E' <= alpha + l.
+
+All of these thm:main steps lie in CHORD_CORE_THEOREM.tex @ c91f22d4, lines 131-217. An exact text
+check covers the block that runs from lem:chain to the end of thm:main's proof:
+- It references only its own labels: lem:chain, lem:chord, eq:pins, eq:phase3, eq:pinnear3,
+  eq:bounds3, eq:covercond and eq:zonecond.
+- It never cites FC1.
+- Nothing in it depends on thm:four (RP4).
+
+The consequence is therefore CONDITIONAL on exactly two things:
+- Theorem O1 (a candidate);
+- RP3's analytic proof: lem:chain, lem:chord, and the thm:main proof steps listed above.
+
+claim.json @ 8a8f82d (sha256 b420c405...06e1, unchanged at HEAD) has status candidate and names both
+O1 ("candidate ... pending master") and "lem:chain and lem:chord ... (RP3/RP4 file: Team-A-audited
+SOUND, NOT master-accepted)". So no dependency is missing and the conditional labelling is correct.
+The sub-list omits thm:main's proof steps, however, and R3 fixes that.
+
+## (B) E1 lies outside every domain (PROVED plus COMPUTED_RIGOROUS)
+
+Claim: every real tuple that satisfies thm:main has w(beta) < 5000/4189.
+
+Proof:
+1. w(t) = sqrt2 sin(t + pi/4) is >= 1 and strictly increasing on [0, pi/4].
+2. (eq:chaincond) gives 2 + a + 2b > V, and (eq:bounds1) gives a <= 1/w(delta) <= 1. Together they
+   give b > (V-3)/2 = 4189/5000.
+3. (eq:bounds1) also gives b <= 1/w(beta). Hence w(beta) <= 1/b < 5000/4189.
+
+Exact check: the t0 with w(t0) = 5000/4189 lies in (12.5, 12.6) deg, so beta < 12.6 deg.
+
+Consequence: let D(delta, beta) be the set of packings with L <= V, all tilts <= beta and at most four
+tilts > delta. A packing that contains a square with w(tilt) >= 5000/4189 has a tilt > beta, so it
+lies outside D(delta, beta) for every admissible tuple.
+
+E1 check. I use w^2 = 1 + sin 2t = 1 + |sin 2 theta|, with t the unsigned tilt.
+
+| Source | Sha256 | Method |
+|---|---|---|
+| Archive E1 at L = U | 3928c7e5... | 60-digit decimals read as exact rationals. Route A: theta exact, Taylor-Lagrange enclosures. Route B: the listed cos/sin, normalised. |
+| Team B's exact packing at L = V @ 49d4f23 | 80517f41... | c^2 + s^2 = 1 holds exactly. |
+
+Results:
+- Routes A and B agree square by square, and no classification is ambiguous.
+- Each source has exactly seven squares with w >= 5000/4189. Six have an unsigned tilt in
+  (39.7, 39.9) deg and one has an unsigned tilt in (36.5, 36.7) deg.
+- The other ten squares have w < 5000/4189.
+
+So for every admissible tuple, E1 violates "all tilts <= beta". It also violates "at most four tilts
+> delta", because seven tilts exceed 36.5 deg > beta > delta. E1 is never excluded.
+
+Informational: PAIR-WITNESS (single and reflected), NCORE_r1, the s' witness and N1 each have an
+exceptional direction with w >= 5000/4189. These are relaxation witnesses, not packings.
+
+Correction: the claim's remaining_gap, the brief and O1 describe E1 as having "seven tilts about 39.8
+deg". In fact one of the seven tilts is about 36.62 deg. This is not load-bearing, and R4 fixes it.
+
+## (C) Repairs, each shown sufficient
+
+The full proposed texts are in claim_patch_proposed.json.
+
+- R1: change producer_commit from null to "8a8f82d". This is sufficient because:
+  - 8a8f82d is the only commit that touches claim.json;
+  - the dependencies already pin c91f22d4 and dc6dba0;
+  - the tex is identical at c91f22d4 and 8a8f82d;
+  - O1 is identical at dc6dba0 and 8a8f82d.
+- R2: in the statement, separate Lemma R (PROVED, unconditional) from its consequence. Replace
+  "thm:main's hypotheses ALONE imply" with "Consequence (CONDITIONAL on Theorem O1 @ dc6dba0 and on
+  the RP3 analytic proof @ c91f22d4): thm:main's hypotheses, without (O1-extra), imply". This is
+  sufficient by (A).
+- R3: set dependency 2 to "RP3 analytic proof: lem:chain, lem:chord, and the thm:main proof steps
+  reused by O1 ((eq:pins), (eq:phase3) => (eq:pinnear3), covering, capacities); FC1 and thm:four are
+  not used". This is sufficient by (A).
+- R4: change the E1 phrase to "seven tilted squares: six in (39.7, 39.9) deg and one in
+  (36.5, 36.7) deg, all with w >= 5000/4189". This is sufficient by (B).
+
+Item 7 is resolved. TEAM-A-R02-O1R stays a candidate, CONDITIONAL on master acceptance of O1 and of
+RP3's analytic proof.
+
+## Reproduction
+
+    PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/resolve/adversary-o1r-f0/check_item7.py
+
+- Expected output: 58 checks, "failures: []", and as the last line "ITEM 7 RESOLUTION CHECKS: ALL PASS".
+  The run writes check_item7.json (about 3 KB) and takes about 2 seconds.
+- Checker sha256: 4b18a2ae4317018dacc0d786684b00c85848f89956d3563c0afa62f3c0e270aa.
+- The checker uses the standard library only and exact Fractions. pi comes from Machin's formula with
+  brackets. Git is read-only (show and log).
+
+## Disclosure
+
+I read the auditor's lemma_r_audit.py only to find where the witness data files are. I did not
+import or run any producer or auditor code. Floats were used only to list the tilts during discovery.
+
+## Remaining gap
+
+- Master acceptance of O1 and of RP3's analytic proof.
+- G is unresolved, and the unrestricted bound 4.5625 is unchanged. This result is restricted-angle
+  only.

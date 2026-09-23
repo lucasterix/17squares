@@ -1,0 +1,243 @@
+# fourteen-core — family A-14: report
+
+(REPORT.md write was refused by the harness; per the task instructions the
+same content is kept in REPORT.txt. The proof document is FOURTEEN.tex for the
+same reason; it was checked structurally only, no TeX engine is available.)
+
+- Claim ID / approach family: A-14 (new family). Candidates:
+  TEAM-A-R02-C14-TOK, TEAM-A-R02-C14-FOOT, TEAM-A-R02-C14-M1PLUS,
+  TEAM-A-R02-C14-RED15 (files `claim_c14_*.json`).
+- Producer and immutable base commit: worker `fourteen-core`, Team A run
+  20260923-01 wave 2, worktree `codex/team-a`, wave-2 input `8a8f82d`
+  (HEAD at start `479b329`). Team B inputs read-only at `49d4f23`.
+- Status: candidates (PROVED / COMPUTED_RIGOROUS statements listed below),
+  no independent audit yet. Nothing here proves G, changes 73/16, or excludes
+  the whole class C14.
+- Exact domain: C14 = admissible 17-packings in [0,L]^2 with L <= V = 11689/2500,
+  EXACTLY three unsigned tilts > 1/64 rad (T squares, tilts t_max >= t_mid >= t_min),
+  t_max > 8.03 deg; fourteen A squares with tilt <= 1/64. Closed squares,
+  disjoint interiors, boundary contact allowed; chords are open; generic phases
+  exclude the finitely many phases at which a probe is a core endpoint.
+  Constants s = 3937/4000, d = 3693/5000, gamma = 1689/2500, h = s-d = 4913/20000,
+  D = s+d = 34457/20000, iota = 63/8000; bands C_k = (ks+d,(k+1)s), gaps [ks,ks+d].
+- Dependencies: FC1 (inherited-audited; chain lemma only). All other proofs are
+  re-derived in FOURTEEN.tex (they follow TOKEN_STRUCTURE.tex = TKPG and TA1's
+  thm:twoparameter, inherited-audited, now at general scale s'). CONDITIONAL
+  inputs appear only in the coverage map: RP3/RP4 + TEAM-A-R01-RP4O1 /
+  TEAM-A-R02-O1R (Team-A-audited or candidate, NOT master-accepted), MP6/MP7
+  (audit pending). TEAM-A-R01-STRUCT is not used (only compared).
+
+## Results (proof in FOURTEEN.tex; section numbers refer to it)
+
+### 1. Token structure for fourteen cores (Task 1) — TEAM-A-R02-C14-TOK
+
+Theorem 2.2 (T14-TOK). Fourteen cores of side s in [0,V]^2 (any packing with at
+least fourteen tilts <= 1/64):
+(a) PROVED: column counts n_k(a) <= 4, sum 14; the missing multiset K(a) has two
+    elements; sorted kappa1 <= kappa2 are both NONDECREASING; same for Lambda;
+    sum_i k_i(a) = 24 - kappa1 - kappa2.
+(b) PROVED: a token lying in a full row at some generic b has a constant column
+    index (column sum 6 with nonincreasing summands); symmetric.
+(c) COMPUTED_RIGOROUS (tok14_enum.py, exhaustive): no token changes both its
+    column and its row index. Model: any two generic phases in each direction,
+    monotone indices, distinct cells at the four phase pairs; 3932 patterns
+    (1560 with the additional, also valid, spatial-order constraint); zero
+    patterns with a token changing both indices in either model.
+(d) PROVED from (b),(c): a column-sliding token has constant row l* with
+    l* in Lambda(b) for ALL generic b (never-full row); all other tokens are
+    fixed: p in [ks,ks+d], q in [ls,ls+d].
+(e) PROVED: constant column k <=> p in [ks,ks+d]; sliding <=> p in C_k, index
+    k+1 for a < p-ks and k after.
+(f) NEGATIVE, exact witness (tok14_witness.py): fourteen axis-parallel unit
+    squares (X,Y) = (4/5,0),(2,0),(3,0),(0,1),(1,1),(2,1),(3,1),(0,2),(1,2),
+    (2,2),(0,3),(1,3),(2,3),(3,14/5) give K = {0,3} -> {1,3} at a = 6463/8000 and
+    Lambda = {0,2} -> {0,3} at b = 1343/1600: BOTH missing multisets change; one
+    hole moves along row 0, the other along column 3. TKPG's "one missing index is
+    constant" does NOT survive for fourteen cores.
+(g) PROVED: if Lambda is constant, every row index is constant; if both K and
+    Lambda are constant, every token is fixed.
+(h) COMPUTED_RIGOROUS: when K and Lambda both change between two phase pairs,
+    K(a1) meets K(a2) and Lambda(b1) meets Lambda(b2); at most six tokens slide.
+
+What survives of TKPG: counting, monotonicity (two sorted indices), full-row
+constancy per phase, pinning of all non-sliding tokens, gap lemma in the form
+"n chords >= 1 => windows [j, j+V-n], total <= V-n". What fails: a global constant
+missing row/column (exact witness) and hence TA1's unique exceptional cell.
+
+### 2. Footprints of three exceptional squares (Task 2) — TEAM-A-R02-C14-FOOT
+
+All PROVED (FOURTEEN.tex section 3), f = w - gamma(w^2-1), A_i = interval of
+vertical chords > gamma (length f_i), E_i = chords > (1+gamma)/2:
+- budgets on a probe line with n cores: T chords in windows [j,j+V-n], total
+  <= V-n; a probe in A_i is in a non-full column; a probe in three A_i forces a
+  doubly missing column; on a 3-core column at most one T chord > (1+gamma)/2;
+- band types W/L/R/S (one band or two consecutive bands);
+- WALL LEMMA (new): sup A_i >= (w_i+f_i)/2 >= 1 > s and inf A_i <= V-1; so a T
+  square using column 0 demands label 0 at all phases near s (type L on band 0 and
+  type R on band 3 are impossible);
+- label consistency: demanded labels lie in K(a) (at most two per phase), monotone;
+- demand budget: disjoint demands => sum_i min(h, f_i - d) <= 2h; three single-band
+  footprints on distinct bands => some pair f_i + f_j <= D (exact case analysis);
+- same-cell TA1 analogue: f_i + f_j + 2 p_ij <= 2D;
+- hole certificates: a probe grid point inside some T is an empty cell; <= 2
+  certified cells per generic (a,b), compatible with K(a), Lambda(b);
+- chain lemma (from FC1): every five-chain has >= 2 T squares among its three
+  interior members; exact margin 2 + 2 sigma + 7071/10000 - V > 9.68e-4
+  (controls14.py). Corollary: if all tilts <= 11.7 deg, every five-chain is
+  A T T T A (margin > 1.16e-3; negative at 11.8), i.e. FF1's Step 1 persists to
+  11.7 deg and FF1 fails above 8.03 only through its line window (C5).
+- WALL-CHAIN INSETS (new, PROVED): if rows l..3 are full at every generic b, then
+  A'_i misses (ls+d-iota-(3-l)delta0, ls+d] (symmetric for rows 0..l-1 and for
+  columns); gap hiding next to a never-missing wall row/column then fails by more
+  than iota = 63/8000 instead of eps = 1.36e-5. It does not reach the central gap
+  G_2 when both wall rows are missing (e.g. holes (0,0),(3,3)).
+- LIMIT (exact label-level witness, Prop. prop:labelwit): K = {1,2}, demands
+  L (label 1, (d, d+3h/5)), S (label 1 on (s-2h/5, s), label 2 on (d, d+h/5)),
+  R (label 2 on (s-3h/5, s)), e_i - d = 3h/5: all demand-level conditions hold,
+  including exclusivity of E-demands, and no pair has e_i + e_j <= D. So TA1's
+  dichotomy has NO analogue at the demand level with two missing cells.
+
+### 3. Exact exclusions (Task 3) — TEAM-A-R02-C14-M1PLUS, TEAM-A-R02-C14-RED15
+
+Theorem 5.1 (PROVED): sixteen squares with ell(t) >= s' (V/5 < s' <= s) force the
+seventeenth to have f(w) <= V - 4s'.
+
+Theorem 5.2 (PROVED, full-square insets re-derived for sixteen fixed tokens):
+sixteen tilts <= tau, s' <= ell(tau), (H1) (1-d')/tau_hi > s'+d', (H2) sigma' =
+1 - d' tau_hi > 0, (H3) V - 2s' - 2 iota' < 3 sigma'  =>  f(w17) <= g =
+max(V - s' - iota' - 3 sigma', V - 2s' - 2 iota' - 2 sigma').
+
+Corollary M1+ (COMPUTED_RIGOROUS, sixteen_inset_cert.py): at L <= V AT MOST
+FIFTEEN SQUARES HAVE TILT <= 1.28 deg (tau = 32/25 deg, s' = 977423/1000000,
+g = 0.73822015 < 1.4142135 - gamma). Sharpens M1 (1/64 rad = 0.895 deg). E1 has
+seven tilts > 1.28 deg (control).
+
+Theorem 5.4 (PROVED; TA1 at scale s', own re-derivation of thm:tokens,
+cor:packing, thm:twoparameter): fifteen squares with ell(t) >= s' and the other
+two of width <= W with f(W) > d', 2f(W) > D', f(W) + 1/W > D' is impossible.
+
+Corollary (COMPUTED_RIGOROUS, c14_map.py): no C14 packing has
+(i) t_mid <= 1.28 deg; (ii) t_mid <= tau and t_max <= T16(tau);
+(iii) t_min <= tau and t_max <= T15(tau). Rows (degrees):
+
+  tau   : 0.90  1.00  1.25  1.30  1.40  1.50  1.75  2.00  2.25  2.50  2.75  2.80  3.00  3.10
+  T16   : all   all   all   43.13 39.40 37.25 33.40 30.37 27.71 25.27 22.94 22.49 20.69 19.80
+  T15   : 13.81 13.50 12.72 12.57 12.26 11.95 11.20 10.46  9.73  9.01  8.30  8.16  7.60  7.33
+
+("all" = every t_max; full 0.05-deg table in c14_map.json. T15 < 8.03 rows add
+nothing to C14.) The theorems hold for all packings at L <= V, not only C14.
+
+Placement of the most tilted square: OPEN whether the two missing cells must be
+adjacent, in one row, or at a wall — no proof and no exact counter-configuration
+(the R14 search found none). Proved: for t_max <= 11.7 deg the three T squares are
+the interior of every five-chain; a T square using column 0 (3) demands it at
+phases near s (d); T_max must be large when the other two tilts are small (tables).
+
+### 4. Relaxation R14 and witnesses (Task 4)
+
+R14(K,Lambda) (constant missing multisets; FOURTEEN.tex section 6; direction
+PROVED): three squares with budgets/windows on every band line (n from K,
+Lambda), hole certificates, disjointness, container, tilts > 1/64, max > 8.03 deg.
+Exact checker r14_check.py (continuum check of windows and budgets on every
+linear piece; exact convex clipping for hole certificates).
+
+Discovery (HEURISTIC, floats; flt_r14_search.py, flt_r14_driver.py,
+flt_r14_nm.py, flt_r14_local.py, flt_r14_moving.py; short runs on a machine with
+load average > 100): constant holes (K|Lambda) in {(03|03), (12|12), (01|01),
+(00|01), (00|12), (00|03), (11|12)} and moving holes (01->12|12), (02->12|02->12),
+(03->13|02->03): NO configuration with zero penalty. Best residuals (margin 0):
+(01|01) 0.011 with t_min pushed to the imposed floor 1.0 deg and a 44.6 deg square
+hiding in the y-gap G_3; (12|12) 0.022 and (11|12) 0.020 with a ~44.7 deg square
+hiding in G_3 x G_3; (03|03) ~0.05 with a ~43 deg square hiding in the central
+G_2 x G_2; wall dominoes (00|.) >= 0.36; moving holes: (02->12|02->12) 0.016
+(its breakpoints fell outside I, so effectively (12|12), again with ~44 deg squares
+hiding in G_3 and G_1), the others >= 0.19. Interpretation (NOT
+a theorem): every near-miss uses eps-level gap hiding (excluded exactly because
+f > d) and/or degenerates a T square towards tilt 0 (towards the fifteen-core
+class). The wall-chain inset lemma removes the G_3 hiding places with margin
+> iota; the central hiding for corner-diagonal holes is untouched. No exact R14
+configuration is known and no infeasibility of R14 is claimed. r14_check.py is
+validated by r14_selftest.py (positive and negative instances) and rejects the
+rationalised near-misses (window violations on full bands).
+
+Exact witnesses delivered: (a) the fourteen-core token witness (TKPG step
+fails); (b) the label-level witness (TA1 dichotomy fails at demand level).
+Lost information in R14: positions of the fourteen A squares within their pinned
+ranges (full-square insets), the five-chain constraint, the T-A joint geometry off
+the probe lines, and the coupling of x- and y-demands through actual empty cells.
+
+### 5. Coverage map of C14 (Task 5), for coverage-map and Team B
+
+C14 = {exactly three tilts > 1/64, t_max > 8.03 deg} at L <= V.
+- Excluded, unconditional (this work): t_mid <= 1.28 deg; the T16 and T15 corners
+  above. Earlier inherited results exclude nothing of C14 (FF1 stops at 8.03 deg by
+  definition; FC1 at 7.45; SC1/TA1/TKPG concern fifteen near-axis squares).
+- Excluded CONDITIONALLY: t_max <= 8.28 deg on RP3/RP4 + O1R (Team-A-audited,
+  not master-accepted); t_max <= 8.17 deg on MP6 (audit pending); MP7's domain
+  (all <= 7.82) lies below 8.03.
+- Team B at 49d4f23 covers NOTHING of C14: FRAME (every square meeting the
+  width-49/80 frame tilted >= 37.8 deg) and HALFVOID (width > 0.6685, tilt >=
+  41.96 deg) fail since the inner square has area < 12 < 14, so at least three A
+  squares meet the frame; VOIDBUDGET: k >= 3 all-apex walls is impossible by area
+  (the A squares would lie in a region of area 3.338 x 4.007 < 14), and k = 2, 1, 0
+  need >= 23, 35, 46 clean triangles, while three tilted owners have at most
+  4 x 3 = 12 (one triangle per owner edge); DTLCOMMON needs all 17 angles within 0.1375 deg
+  of a common one (C14 has spread > 7 deg); LPSUPPORT, DTLC, MINRED are
+  obstructions/reductions.
+- Remaining (unconditional): every C14 packing with t_mid > 1.28 deg that avoids
+  both tables — in particular all with t_min > 2.80 deg and t_max > T16(t_mid)
+  (or t_mid > 3.10), and all with t_mid > 1.28 and t_max > 43.13 deg. This is
+  the genuinely two-hole regime; for it only the structural necessary conditions
+  of sections 1-2 are proved.
+
+## Reproduction
+
+All scripts: /opt/homebrew/bin/python3, standard library, Fraction only in
+certificates (floats only in files named flt_*). Run from this directory.
+
+| command | expected last line | scope |
+|---|---|---|
+| python3 tok14_witness.py | TOK14_WITNESS PASS | exact 14-square witness, all generic phase intervals |
+| python3 tok14_enum.py | TOK14_ENUM PASS | exhaustive 2-phase enumeration, both models |
+| python3 sixteen_inset_cert.py | SIXTEEN_INSET_CERT PASS | tau* = 32/25 deg; rows 1.5-3.0 |
+| python3 reductions_cert.py | REDUCTIONS_CERT PASS | plain sixteen-core + fifteen-core rows (slow, ~40 s) |
+| python3 c14_map.py | C14_MAP PASS | T16/T15 table on 0.05 deg grid (each row one exact check) |
+| python3 controls14.py | CONTROLS14 PASS | E1 and Team B E1-at-V controls, chain margin |
+| python3 r14_check.py W.json | R14_CHECK PASS or first failing condition | exact R14 checker |
+| python3 r14_selftest.py | R14_SELFTEST PASS | checker validation (chords vs float scan, window cover, +/- instances) |
+
+Enclosure directions: pi in [314159265358979, 314159265358980]/10^14; sin/cos by
+alternating Taylor partial sums (lower = ends with a negative term); ell is
+decreasing so ell(tau) >= ell(tau_hi) >= lower Taylor value; w increasing and f
+decreasing, so f(w(T)) >= f(w_hi(T)); sqrt2 > 14142135/10^7; 1/sqrt2 > 7071/10000;
+all thresholds rounded in the safe direction (s' rounded down to 1e-6; T on a
+0.01 deg grid, the reported value itself is checked).
+
+## Adversarial checks
+
+- Negative controls: E1 (L = U) and Team B's exact E1 at L = V: 10 tilts <= 1/64,
+  7 > 1/64 (NOT in C14), seven tilts > 1.28 deg (M1+ consistent), fifteenth and
+  sixteenth smallest tilts > 3.5 deg (hypotheses of both reductions fail, as they
+  must). The fifteen-core relaxation witnesses inspected (master-parallel witness,
+  frame (4/5,3/5) = 36.87 deg; N1, frame (697/985,696/985) ~ 45 deg) have no
+  exceptional square with tilt <= 3.1 deg, so they satisfy the hypotheses of
+  neither reduction (and TA1(s') is consistent with them).
+- Vulnerable steps for the adversary: (1) T14-TOK (c) rests on the enumeration
+  model (read tok14_enum.py); (2) Theorem 5.2's separation step (both normal
+  families; |Delta c_x| <= s'+d' for consecutive cores) and the chaining/wall
+  steps; (3) Theorem 5.4's transposition and single-band step at scale s' need
+  f > d' (not sqrt2 - gamma > d); (4) Taylor/pi enclosure directions; (5) the use
+  of "tilt <= tau => ell >= s'" (ell decreasing); (6) the wall lemma w + f >= 2.
+- The float discovery code is never used as evidence.
+
+## Coverage gained and exact remaining gap
+
+New: a correct token theory for two missing cells (with an exact counterexample to
+the TKPG constancy step), the wall lemma and demand budget, M1+ (at L <= V, at least
+two tilts > 1.28 deg, for ALL packings), and two exact exclusion families for C14
+near its small-tilt corner. Remaining: the two-hole regime of C14 with t_mid > 1.28
+deg outside the tables. Most promising next mechanism: the R14 relaxation combined
+with full-square insets for the fixed tokens (Theorem 2.2(g): constant K, Lambda
+=> all tokens fixed, so STRUCT-type chains apply to every full row and column), then
+a tiled certificate as in A-JX; reopen criterion for any "C14 closed" claim: an exact
+tiling or an exact R14 witness.

@@ -1,0 +1,134 @@
+# Objection resolution: e1-exact-at-U, finding f0 (certificate wording and provenance)
+
+(The harness refused a .md write; this REPORT.txt is the report.)
+
+- Claim ID / approach family: E1 (inherited-exact, algebraic-construction). Objection f0:
+  "Producer certificate wording and provenance (exact_certificate.txt, sympy dependency)".
+  Auditor verdict REPAIRABLE, cosmetic.
+- Inputs (read-only, worktree HEAD 479b329; both certificate copies entered in c317736):
+  archive/legacy_workspace/certificates/exact_certificate.txt  sha256 aed253f9...9d13941 (cited by claims.json)
+  archive/legacy_workspace/exact_certificate.txt               sha256 f9944ade...1f9f5e6
+  archive/legacy_workspace/SOLUTION.tex (sec:constr, tab:squares)  sha256 abaf43c9...e17916
+  archive/legacy_workspace/candidate_data.json                 sha256 3928c7e5...96f53
+- Resolver: Team A run 20260923-01, resolve/e1-exact-at-U-f0. Not an author of E1 or of the
+  e1-exact-at-U audit. Nothing imported or executed from the archive or from that worker.
+- Status: RESOLVED. RESOLUTION: repair (proved true). SEVERITY: cosmetic.
+- Labels: PROVED (items 1, 2, 5); COMPUTED_RIGOROUS (items 3, 4).
+- Dependencies: only PROBLEM.tex definitions and the E1 data (SOLUTION.tex, tab:squares).
+  None of RP3, RP4, MP6, MP7, TEAM-A-R01-STRUCT or RP4O1.
+
+## Conventions
+
+A pair (i,j) is IN CONTACT if the closed squares meet, Q_i cap Q_j nonempty. Admissibility
+needs only disjoint interiors, with boundary contact allowed. The archived generator
+root_exact2.py (lines 179-212, read as data) finds the FIRST weakly separating edge line in
+the order owner i then j, axes u+, v+, u-, v-. It counts a pair as "contact" when some
+vertex of the other square has margin 0 on that line. That is a property of the chosen
+line, not of the pair.
+
+## Resolution
+
+1. The sentence "separation: 136 pairs, 24 with a contact" (both copies) is FALSE with
+   "contact" read as above. PROVED, rational only. By tab:squares, squares 1, 9, 12 and 14
+   are axis-parallel with centres (1/2, L-1/2), (3/2, 1/2), (L-3/2, 1/2) and (L-1/2, L-1/2):
+     Q1 = [0,1]x[L-1,L]     Q9  = [1,2]x[0,1]
+     Q12 = [L-2,L-1]x[0,1]  Q14 = [L-1,L]x[L-1,L]
+   - Pair (1,9). The certificate uses line u+ of sq1, x = 1. Q9's vertex margins x-1 are
+     [1,0,0,1], as printed. But Q1 cap Q9 lies in {1} x ([L-1,L] cap [0,1]), which is
+     empty when L > 2.
+   - Pair (12,14). The certificate uses x = L-1, with margins [1,0,0,1]. Here
+     Q12 cap Q14 lies in {L-1} x ([0,1] cap [L-1,L]), which is also empty.
+   - L > 2 holds on all of [3/8,1/2]. Write L = (t+1)(t+5)/(1+2t-t^2). The numerator is
+     at least 473/64, and the denominator is increasing with 0 < 103/64 <= den <= 7/4. So
+     L >= 473/112 > 2. The exact vertical gap of both pairs is the K-element L - 2, with
+     sign +1.
+   - Strictly separating edge lines exist for both pairs: v- of sq1 (y = L-1) and v+ of
+     sq12 (y = 1), each with margins >= L-2.
+   - So at most 22 of the 24 flagged pairs are contacts.
+
+2. Exactly 22 contacts. PROVED lemma, COMPUTED_RIGOROUS count.
+   - Lemma. Let Q_o lie in {n.z <= h} and Q_p in {n.z >= h}, where ell = {n.z = h} is an
+     edge line of Q_o. Then Q_o cap Q_p = (Q_o cap ell) cap (Q_p cap ell). Here
+     Q_o cap ell is the edge, tau in [-1/2,1/2] in the coordinate tau = m.(z - a_o) with
+     m perpendicular to n; this uses c^2+s^2 = 1 exactly.
+   - Proof: Q_o cap Q_p lies in the intersection of the two half-planes, which is ell. For
+     Q_p cap ell, write a point as sum of lam_k v_k with every n.v_k - h >= 0. Then
+     sum of lam_k (n.v_k - h) = 0 forces lam_k = 0 whenever the margin is positive. So
+     Q_p cap ell = conv{zero-margin vertices} = [tau_min, tau_max], and the pair touches
+     iff tau_min <= 1/2 and tau_max >= -1/2.
+   - All-positive lines put Q_p in the open half-plane, so those pairs are not contacts.
+   - My checker recomputes all 136 x 4 printed signs exactly in K = Q[t]/(P_t); all equal
+     the printed lists.
+   - Result: 112 pairs are strict. 24 have a zero margin, of which 22 touch: 9 edge-edge,
+     11 vertex-edge and 2 corner-corner (6-9, 12-16). The other two are (1,9) and (12,14).
+   - Independent cross-check, using no chosen line: closed convex polygons are disjoint iff
+     one of the 8 edge normals of the two squares strictly separates them (0 is not in the
+     Minkowski difference, whose edges are parallel to theirs). This gives the same 22
+     pairs.
+
+3. Validity is unaffected. The certificate's weak separation (all signs >= 0) plus
+   convexity gives disjoint interiors; containment is 243 strict and 29 zero, recomputed.
+   The contact count is used nowhere. SOLUTION.tex (V4) states no count. E1 stays an
+   actual admissible packing at U < V; nothing is excluded here.
+
+4. The two copies differ ONLY in line 2; the 136 pair lines and the other header lines are
+   identical (parsed).
+   - [239/512,15/32] has width (1/8)/2^6 and [479/1024,15/32] has width (1/8)/2^7. Both are
+     dyadic bisection cells of [3/8,1/2] and the second is nested in the first.
+   - For each: P_t(a) < 0 < P_t(b), and the Sturm count is 1. The Sturm count is also 1 on
+     (3/8,1/2]. So both isolate t0.
+   - Provenance: root_exact2.py always writes "... after {n} bisections". The claims.json
+     copy (certificates/) lacks that suffix, so it is not verbatim output of the archived
+     script. Its origin (another version or a hand edit) is undocumented.
+   - The copy matching the script is archive/legacy_workspace/exact_certificate.txt.
+
+5. sympy dependency: confirmed.
+   - root_exact2.py (writes the certificate) and root_exact3.py (P_L link) import sympy.
+   - root_verify.py imports mpmath, flint and sympy. Only exactsign.py is stdlib.
+   - The archived zero test ("N(t0)=0 iff N=0") also needs irreducibility, which was
+     checked by sympy.
+   - This concerns replayability, not validity.
+
+## Repair (supplied; proved sufficient by 1-4)
+
+Master should record an erratum. Archived evidence must not be rewritten (AGENTS.md), so it
+is an annotation, not an in-place edit:
+
+"exact_certificate.txt, line 'separation: 136 pairs, 24 with a contact': read '136 pairs
+weakly separated; on the listed edge line, 24 pairs have a vertex of the other square on
+the line; exactly 22 pairs are in contact (9 edge-edge, 11 vertex-edge, 2 corner-corner).
+(1,9) and (12,14) are at vertical distance L-2 > 0.' Both copies' isolating intervals are
+valid; the certificates/ copy is not verbatim output of the archived root_exact2.py."
+
+The same misstatement appears in:
+- archive/packing17_proof_7pc6f5x7/notes/ROUND_REPORT_20260920_1813.md line 18
+- root_exact2.py print strings, lines 206 and 212
+
+Stdlib replay:
+- f0_check.py (own) replays every statement of the certificate file. That covers both
+  intervals, the containment counts and all 136 lines. It also replays L in
+  (4.6755,4.6756), P_L(L) = 0 and the P_L Sturm count 1. It needs no irreducibility: every
+  zero is an identity mod P_t, and every other sign comes from a two-sided enclosure.
+- e1_exact_verify.py imports only fractions, math, json, os, sys and time (grep). I did
+  not run it and do not vouch for it beyond that. Which script to adopt is master's choice.
+
+## Reproduction
+
+    /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/resolve/e1-exact-at-U-f0/f0_check.py
+
+- Run time is about 30 s. The last line is F0 CHECK: ALL ASSERTIONS PASS. Log:
+  f0_check_output.txt. Summary: f0_check_summary.json.
+- f0_check.py sha256 d12bccc1ac20cf03...a1c365e448.
+- Enclosure: interval Horner in exact Q on a dyadic isolating interval [a,b] with a > 0.
+  The bilinear map is extremal at the corners, so the enclosure is a true enclosure.
+- Controls, all passing:
+  - Transcription agrees with candidate_data.json to 1e-55.
+  - Synthetic classifier tests: P, E, V, strict, and zero-margin non-contacts at gaps 1e-30
+    and 1.
+  - Mutations FAIL as required (mutation_output.txt). Moving square 9 by +1e-30 in x fails
+    as "pair (1,9): recomputed [1,1,1,1] != printed [1,0,0,1]". Moving square 14 by -1e-30
+    in y fails the containment count.
+
+## Remaining gap
+
+None for f0. G and the Lean formalisation are untouched.

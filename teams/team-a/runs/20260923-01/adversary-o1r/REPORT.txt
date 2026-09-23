@@ -1,0 +1,197 @@
+# adversary-o1r: non-author adversarial audit of TEAM-A-R02-O1R (Lemma R)
+
+The harness refused a REPORT.md write in this subagent ("Subagents should return findings as
+text"), so this REPORT.txt holds the same content. The spawner may transcribe it to REPORT.md.
+
+- Claim ID / family: TEAM-A-R02-O1R (Lemma R: hypothesis (O1-extra) is redundant). Family A-RP-O1.
+- Producer and immutable base commit: worker `adversary-rp4o1`, files at `8a8f82d`
+  (`teams/team-a/runs/20260923-01/adversary-rp4o1/claim.json`, `o1_audit_certificate.py`, where the
+  proof is the docstring of `lemma_R()`, `o1_audit_certificate.json`, `o1_kernel.py`, `RESULT.md`).
+  Upstream: `research/master/reflected-probes-20260922/CHORD_CORE_THEOREM.tex` @ `c91f22d4`
+  (sha256 0bb38b66...6c02), and Theorem O1 `teams/team-a/runs/20260922-01/rp4-audit-adversary/O1_reflected_wall_count.md` @ `dc6dba0`.
+- Auditor: `adversary-o1r`. I did not write any of these files.
+- Audit status: all seven items are SOUND. Lemma R is PROVED, CONDITIONAL on Theorem O1
+  (TEAM-A-R01-RP4O1, a candidate) and on lem:chain/lem:chord (RP3/RP4, which Team A audited as SOUND
+  but the master has not accepted). Two wording/metadata repairs are recorded below. They do not
+  bear on the proof. No counterexample exists: the lemma is proved below, and an exact-rational
+  stress search found no violation.
+
+## Exact statement audited (own formulation)
+
+Let V = 11689/2500, w(t) = cos t + sin t, l_H(w) = w - H(w^2-1), e_H(w) = 1 - w + (H/2)(w^2-1),
+R = V - 4H, L1 = V-1+E-3S, L2 = V-1-5b/2-Z-S, U1 = S, U2 = 1+5b/2+Z-3S, U3 = (V-3S)/2.
+The inputs are REAL numbers delta, beta, H, a, b, S, Z, E with 0 <= delta < beta <= pi/4,
+H, a, b, S, Z > 0 and E >= 0, and they satisfy thm:main's hypotheses:
+(eq:bounds1) H<=1, 5H>V, a>=b, a<=1/w(delta), b<=1/w(beta);
+(eq:bounds2) S<=l_H(w(delta)), E>=max(0,e_H(w(delta)));
+(eq:bounds3) 2Z<=l_R(w(beta));
+(eq:chaincond) 2+a+2b>V, 1/2<S<=1, S>=b;
+(eq:covercond) 4S>V-1+E;
+(eq:zonecond) 2+5b/2+Z>V+E.
+Put E' = max(0, e_H(w(delta))). Then:
+(i) the same tuple, with E replaced by E', again satisfies all of these hypotheses;
+(ii) w(delta) < 109/100 and E' < 81/20000 <= 811/12500 = (5-V)/5;
+(iii) max(L1(E'), L2) < min(U1, U2, U3), which is (O1-extra) together with the nonemptiness of W'.
+Consequence (CONDITIONAL on Theorem O1, lem:chain and lem:chord): no packing of seventeen closed
+unit squares with pairwise disjoint interiors in [0,L]^2, L <= V, has all unsigned tilts
+(mod quarter turns, in [0,pi/4]) <= beta and at most four tilts > delta.
+Conventions are those of O1: boundary contact is allowed, chords are open interior chords, and the
+phase c is generic only with respect to the endpoints of type-A intervals.
+
+## Own derivation of Lemma R
+
+(i) E occurs only in (eq:bounds2), (eq:covercond) and (eq:zonecond). E' >= 0, and E' meets
+(eq:bounds2) with equality. The hypothesis E >= max(0, e_H(w(delta))) = E' gives E' <= E. Then
+4S > V-1+E >= V-1+E' and 2+5b/2+Z > V+E >= V+E'. The remaining hypotheses do not involve E.
+No step uses rationality.
+
+(ii) Write w = w(delta), which lies in [1, sqrt2]. From S <= l_H(w) and 4S > V-1+E' >= V-1+e_H(w):
+  4w - 4H(w^2-1) > V - w + (H/2)(w^2-1),  i.e.  5w - V > (9/2) H (w^2-1) >= (9V/10)(w^2-1).
+The last step uses H > V/5 and w^2-1 >= 0. So g(w) := (9V/10)(w^2-1) - 5w + V < 0.
+Now g'(w) = (9V/5)w - 5 >= 9V/5 - 5 > 0 on [1, oo), and g(109/100) = 4283081/250000000 > 0 exactly.
+Hence w < 109/100. For H <= 1 we have e_H(w) = (w-1)(H(w+1)/2 - 1) <= (w-1)^2/2 because w-1 >= 0,
+and (w-1)^2/2 < (9/100)^2/2 = 81/20000. So E' < 81/20000, because 0 < 81/20000 as well.
+Finally 81/20000 <= 811/12500 = (5-V)/5.
+
+(iii) L1' < U3 holds iff 3S > V-2+2E'. By (eq:covercond), 3S > 3(V-1+E')/4, and
+3(V-1+E')/4 >= V-2+2E' holds iff 5E' <= 5-V, which is (ii).
+Quantitatively, U3-L1' > ((5-V)-5E')/8 > (811/2500 - 81/4000)/8 > 0.038.
+L2 < U3 holds iff S < 2+5b+2Z-V. From 2+a+2b > V and a <= 1/w(delta) <= 1 we get b > (V-3)/2 = 4189/5000.
+Then 2+5b+2Z-V > (3V-11)/2 = 7567/5000 > 1 >= S. Also U3-L2 > 2567/10000.
+For max(L1',L2) < min(U1,U2):
+- L1' < U1 is (eq:covercond).
+- L1' < U2 is (eq:zonecond).
+- L2 < U1: with C = 2+5b/2+Z > V+E', L2 = V+1-C-S < 1-E'-S < S, using S > 1/2 and E' >= 0.
+- L2 < U2: L2-U2 = V+2+2S-2C < 2+2S-V <= 4-V < 0.
+QED. The producer's docstring proof does the same thing and is correct step by step.
+
+## Verdicts on the seven brief items
+
+1. E-reduction E' = max(0, e_H(w(delta))): SOUND. Each of (eq:bounds1)-(eq:zonecond) stays true
+   (see (i)). The monotonicity direction is right in every place E occurs: bounds2 bounds E from
+   below, and in covercond and zonecond E sits on the side that lowering E relaxes. L1 increases
+   in E. The argument works for real parameters: E' can be irrational, and O1's proof uses only
+   real inequalities. Its genericity excludes finitely many phases, at most 34 endpoints times a
+   finite lattice slice of a bounded window. O1 can use E' in its own Steps 3 and 5 because e_H is
+   convex (second derivative H > 0) with e_H(1) = 0. So max over [1, w(delta)] of e_H equals E'.
+2. w(delta) < 109/100: SOUND. My exact Fraction code confirms g(109/100) = 4283081/250000000 > 0,
+   g(1) = V-5 < 0, and 9V/5 - 5 > 0. The bound is valid but not tight. The root of g is
+   w* = 1.08587786875..., bracketed exactly. The true supremum under covercond alone, approached as
+   H -> V/5+, is about 1.085363 (exact bisection). Every exact check agrees that delta < 5.2 deg
+   (w(5.2 deg) > w*).
+3. E' < 81/20000 <= 811/12500 = (5-V)/5, and the implication to max(L1',L2) < min(U1,U2,(V-3S)/2):
+   SOUND. All identities hold exactly: (5-V)/5 = 811/12500, (9/100)^2/2 = 81/20000,
+   (3V-11)/2 = 7567/5000 > 1. The derivation is in (iii) above. The margins are uniform and
+   comfortable (> 0.038 and > 0.2567).
+4. b > (V-3)/2 using a <= 1/w(delta) <= 1: SOUND. w(delta) >= 1 on [0, pi/4], and chaincond is
+   strict. By-product: every tuple satisfying thm:main has w(beta) <= 1/b < 5000/4189 = 2/(V-3),
+   so beta < 12.6 deg (certified exactly: w(12.6 deg) > 5000/4189).
+5. Edges: SOUND.
+   - delta = 0: e_H(1) = 0, so E' = 0. The proof goes through, and K_H = (p-1/2, p+1/2) with right
+     end >= 1 = 1-E'.
+   - beta = pi/4: the hypothesis set is EMPTY. It would need b <= 1/sqrt2 and b > 4189/5000, but
+     2(4189/5000)^2 > 1. The lemma is vacuous there, and it is vacuous for every beta >= 12.6 deg.
+   - E = 0: then E' = 0 = E and the reduction does nothing.
+   - The author's example with W' empty and W nonempty (delta = 0, beta = 1 deg, H = a = S = 1,
+     b = 49/50, Z = 49/100, E = 1/5), replayed with my own kernel: thm:main holds,
+     W = (2189/2500, 47/50), and W' is empty. With E' = 0, thm:main still holds and
+     W' = (1689/2500, 4189/5000) is nonempty. So Lemma R covers the edge.
+   - Additional observation: in that example W' is a PROPER subinterval of W even at E = E'.
+     Hence "W' = W" is a property of the C rows, not a general fact. Lemma R claims only that W' is
+     nonempty, which is correct.
+   - Consistency: at beta = 1 deg, FC1 alone already forces L >= 2 + 3/w(1 deg) > V. So that edge
+     has no packings either way, and nothing contradicts the lemma.
+6. Coverage claim (the twelve C rows): SOUND. I replayed it with my own kernel: pi from Euler
+   arctan(1/2)+arctan(1/3) (width < 1e-50), and sin/cos from alternating Taylor brackets. I parsed
+   the table myself from the tex at c91f22d4. Every hypothesis holds on every row with outward
+   enclosures:
+   - S is tested against l_H at w_hi(delta), since l_H is decreasing because H > 1/2.
+   - E is tested against e_H at both enclosure ends, since e_H is convex.
+   - 2Z is tested against l_R at w_hi(beta), since 1/2 < R < 1.
+   Results:
+   - W is nonempty on every row, and its width equals the displayed width exactly.
+   - W' = W on all twelve rows: U3 - min(U1,U2) ranges over [0.0389 (C7), 0.1488 (C2)].
+   - The lower end of W is always L1. The upper end is U2 on C1-C7 and U1 on C8-C12.
+   - The table's E is <= 811/12500 on every row. Also w(delta) < 109/100, E' <= E,
+     b > (V-3)/2 and w(beta) < 5000/4189 on every row.
+   So (O1-extra) never binds and Lemma R adds no new (delta,beta) row. The claim says exactly this.
+7. Dependencies and E1: SOUND, with metadata repairs.
+   - claim.json (sha256 b420c405...06e1) names TEAM-A-R01-RP4O1 (candidate) and lem:chain/lem:chord
+     "NOT master-accepted". Its status is `candidate`, and its remaining_gap places E1 outside
+     every domain.
+   - E1 control, exact: both E1 sources have seven tilts with w >= 5000/4189. These are the
+     archive `candidate_data.json` at L = U (sha256 3928c7e5...6f53) and Team B
+     `e1_rational_at_V.json` @ 49d4f23 at L = V (sha256 80517f41...dc70). The largest w is about
+     1.40840, a tilt of about 39.8 deg. So E1 lies outside EVERY Lemma R domain, for any admissible
+     parameter tuple and not only the C rows, because such domains need beta < 12.6 deg.
+   - The relaxation witnesses are also outside every domain: PAIR-WITNESS (single and reflected),
+     NCORE_r1, the s' witness and N1 each have an exceptional tilt with w >= 5000/4189. None of
+     them is an actual packing.
+   - Repairs:
+     (R1) claim.json has `producer_commit: null`. It should read 8a8f82d, with upstream c91f22d4
+          and dc6dba0 listed as dependencies.
+     (R2) The word "ALONE" in the statement should read "thm:main's hypotheses, without
+          (O1-extra), imply (via Theorem O1, lem:chain, lem:chord)". This keeps the result from
+          being read as unconditional. The dependency list already says so, so R2 is wording only.
+
+## Dependency check (informational, not an assigned item)
+
+I re-derived Theorem O1 Steps 1-6 myself and found no objection.
+- Step 1: an interior chain member of type A costs >= 2+a+2b > V, so all three interior members
+  are type T. Pins follow from the chain separations and end contributions >= 1.
+- Step 2: pinnear3 uses S >= b, so P_k^+ - kS and P_k^- - kS are nonincreasing in k.
+- Step 3: coverage uses c < S, c+3S > V-1+E' and genericity. Capacity: 4H+R = V, with the pinned
+  chord > R because 2Z <= l_R(w(beta)) <= l_R(w).
+- Step 4: V - P_1^+- = P_3^-+, so |(V-q3) - p2| < Z follows directly from pinnear3 at k=3.
+  No reflection is needed.
+- Step 5: the right end of K_H is >= (w + l_H(w))/2 = 1 - e_H(w) >= 1 - E', and
+  c < V-q3 < 1-E' holds on W'.
+- Step 6: 13 <= 12.
+This agrees with the SOUND verdict of adversary-rp4o1 on O1. O1 itself is still a candidate
+pending master review, and lem:chain/lem:chord are still pending master acceptance.
+
+## Reproduction
+
+    PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/adversary-o1r/lemma_r_audit.py
+
+- Run it from the worktree root. It takes about 1 minute and uses the standard library only.
+  git is used read-only, through `git show` of c91f22d4, 8a8f82d and 49d4f23.
+- Expected output: twelve lines `C1 ok ... C12 ok`, `checks: 327 failures: []`, and as the last line
+  `LEMMA R AUDIT: ALL CHECKS PASS`. It writes `lemma_r_audit.json`, about 9 KB.
+- Checker sha256 at delivery: a0681c8f28bf7e2340ec10db561e66da5a7e068e2bcfc7a5a5a3156730ca7d54.
+- Scope: every decision is an exact Fraction comparison.
+  - The C-row checks are continuum statements about fixed rational parameters. The angles enter
+    only through outward w-enclosures, and the enclosure directions are stated in the code.
+  - The general Lemma R is proved analytically above. The checker certifies only its constants.
+  - The stress test is COMPUTED sampling and not a proof: 100,000 draws, 3,139 exact tuples
+    satisfying thm:main with w(delta), w(beta) treated as free rationals in [1, sqrt2], 0 violations.
+    Sampling was biased toward w(delta) near the supremum and toward boundaries. The largest
+    w(delta) seen was 1.08387 and the largest E' was 0.002775.
+- Disclosure: I read the producer's `o1_audit_certificate.py` to get the proof docstring. I did
+  not run it, import it or copy it, and no producer checker is used as evidence.
+
+## Adversarial checks and negative controls
+
+- Counterexample attempts: an exact extremal probe of w(delta) and the random exact stress search
+  above. Neither found anything, which is consistent with the proof.
+- Negative controls: E1 at U and at V, PAIR-WITNESS, NCORE_r1, the s' witness and N1 all lie
+  outside every Lemma R domain. No actual packing is excluded wrongly.
+- Weak points I checked and cleared:
+  - An irrational E'.
+  - E' used inside O1 Step 5 through the convexity of e_H.
+  - Strictness at W' endpoints: the phase is chosen in the open window.
+  - An empty hypothesis set at beta = pi/4.
+  - W' being a proper subset of W in general.
+
+## Coverage gained and remaining gap
+
+Lemma R adds no new (delta, beta) domain. All twelve C rows already satisfy (O1-extra), and I
+confirmed this independently. Its value is structural: every tuple satisfying thm:main now
+automatically excludes up to FOUR type-T squares, conditionally on O1, lem:chain and lem:chord.
+
+By-product (PROVED): thm:main's hypotheses can only be satisfied when w(delta) < 109/100 and
+w(beta) < 5000/4189. That means delta < 5.2 deg and beta < 12.6 deg. So this template cannot reach
+larger tilts under any parameter choice. That is useful routing information for later rounds.
+
+Open: five or more T squares, larger maximum tilts, the fifteen-core branch F <= D, and G. The
+unrestricted lower bound 4.5625 is unchanged. This is a restricted-angle result only.

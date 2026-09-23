@@ -1,0 +1,607 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\title{Family A-14: fourteen near-axis cores and three exceptional squares}
+\author{Team A, run 20260923-01, worker \texttt{fourteen-core}}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Scope.} Nothing here is a proof of the global obligation G, changes the
+certified unrestricted bound $73/16$, or excludes the whole class $\mathcal C_{14}$
+defined below. Every statement is either a necessary condition for an actual packing
+(direction: actual packing $\Rightarrow$ statement), an exclusion of an explicitly
+described sub-domain, or an explicit exact witness. Labels: PROVED, COMPUTED\_RIGOROUS
+(finite exact computation with a stated model), CONDITIONAL (names its dependency),
+HEURISTIC (floating-point discovery only). No TeX engine was available; this file was
+checked structurally only.
+
+\medskip\noindent\textbf{Dependencies.} Inherited-audited results used:
+FC1 (five-chain inequality and existence of a five-chain, Section~4 only) and, for
+comparison only, TKPG/TA1/SC1/FF1. All proofs of Sections 1--3 and 5 are re-derived
+here in the generality needed (they follow the arguments of
+\texttt{TOKEN\_STRUCTURE.tex}, which is part of TKPG). RP3/RP4, TEAM-A-R01-RP4O1,
+TEAM-A-R02-O1R (Team-A-audited or candidate, not master-accepted) and MP6/MP7 (audit
+pending) are used only in the coverage map, always marked CONDITIONAL.
+
+\section{Setting and preliminaries}
+
+Constants: $V=11689/2500$, $s=3937/4000$, $d=V-4s=3693/5000$, $\gamma=V-4=1689/2500$,
+$h=s-d=4913/20000$, $D=s+d=34457/20000$, $\iota=(1-s)/2=63/8000$. Phases
+$I=(d,s)$; bands $C_k=(ks+d,(k+1)s)$, $k=0,\dots,3$, each of length $h$; gaps
+$G_k=[ks,ks+d]$, $k=0,\dots,4$ (so $G_0=[0,d]$ and $G_4=[4s,V]$), each of length $d$.
+The bands and gaps tile $[0,V]$.
+
+A packing in $[0,L]^2$ with $L\le V$ is a packing in $[0,V]^2$ (only containment is
+used), so all statements are made in $[0,V]^2$. Squares are closed unit squares with
+pairwise disjoint interiors; boundary contact is allowed. The (unsigned) tilt of a
+square is $t\in[0,\pi/4]$, its width is $w=\cos t+\sin t\in[1,\sqrt2]$, and its
+horizontal and vertical projections have length $w$. A \emph{chord} of a square on a
+line is the open segment of the line inside the square's interior; chords of two
+squares with disjoint interiors are disjoint.
+
+\begin{definition}
+$\mathcal C_{14}$ is the set of admissible packings of seventeen unit squares in
+$[0,L]^2$, $L\le V$, in which exactly three squares have tilt $>1/64$ and the largest
+tilt exceeds $8.03^\circ$. The fourteen squares of tilt $\le1/64$ are the
+\emph{A squares}; the three others are $T_1,T_2,T_3$ with tilts
+$t_{\max}\ge t_{\rm mid}\ge t_{\min}>1/64$, $t_{\max}>8.03^\circ$.
+\end{definition}
+
+\begin{lemma}[chord profile; TOKEN\_STRUCTURE §2, re-derived]\label{lem:chord}
+For a unit square of tilt $t$ and width $w$, the length of its vertical chord at
+horizontal distance $e$ from its centre is $1/\cos t$ for $|e|\le(\cos t-\sin t)/2$,
+$(w/2-|e|)/(\sin t\cos t)$ for $(\cos t-\sin t)/2\le|e|\le w/2$ (if $t>0$), and $0$ for
+$|e|\ge w/2$. Consequently, for $0\le z<1$ the set $\{e:\text{chord}>z\}$ is the open
+interval of length $f_z(w)=w-z(w^2-1)$ centred at $0$, and $\{e:\text{chord}\ge1\}$ is
+an interval of length $\ell(t)=w-(w^2-1)=w-\sin2t$ centred at $0$ (closed if $t>0$, open
+if $t=0$). The same holds for horizontal
+chords. We write $f=f_\gamma$.
+\end{lemma}
+\begin{proof}
+From an extreme vertex the two edges have slopes of absolute values $\tan t$ and
+$\cot t$, so at horizontal distance $p$ from it the chord has length
+$p(\tan t+\cot t)=p/(\sin t\cos t)$ until the nearer neighbouring vertex, after which it is
+constant $1/\cos t$. Since $\sin2t=w^2-1$, the superlevel set at $z<1\le1/\cos t$ has
+half-length $w/2-z\sin t\cos t$. For $t=0$ the chord is $1$ on the open projection.
+\end{proof}
+
+\begin{lemma}[cores]\label{lem:core}
+If $0<s'\le\ell(t)$, the open axis-parallel square of side $s'$ centred at the centre
+of a square $Q$ of tilt $t$ lies in $\intr Q$, and every horizontal or vertical line
+meeting it meets $Q$ in a chord of length $\ge1$. The function $\ell$ is decreasing on
+$[0,\pi/4]$ and $\ell(1/64)\ge1548095/1572864>s$.
+\end{lemma}
+\begin{proof}
+Lines through the core are at distance $<s'/2\le\ell/2$ from the centre, where
+Lemma~\ref{lem:chord} gives chord $\ge1$. The core's closure lies in $Q$ since each
+corner satisfies $|u\cdot z|\le s'w/2\le\ell w/2\le1/2$ for each unit edge normal $u$, and
+$w\ell=1-(w-1)^2(w+1)\le1$. $\ell'(t)=(\cos t-\sin t)(1-2w)\le0$. The Taylor bound is
+the one of TOKEN\_STRUCTURE (Cor.~thirteen).
+\end{proof}
+
+\begin{lemma}[properties of $f$]\label{lem:f}
+$f(w)=w-\gamma(w^2-1)$ is decreasing on $[1,\sqrt2]$ ($f'=1-2\gamma w<0$), $f\le1$,
+$f\ge\sqrt2-\gamma>d$ (since $(\gamma+d)^2=(7071/5000)^2<2$; the margin
+$\varepsilon=\sqrt2-\gamma-d$ is about $1.36\cdot10^{-5}$), and $w+f\ge2$ (concave in $w$,
+equal to $2$ at $w=1$ and to $2\sqrt2-\gamma>2$ at $w=\sqrt2$).
+\end{lemma}
+
+\begin{lemma}[probes]\label{lem:probes}
+For $a\in I$ the points of $a+s\mathbb Z$ in $(0,V)$ are exactly $a+ks$, $k=0,1,2,3$.
+A phase $a$ is \emph{generic} if no probe $a+ks$ is an endpoint of the $x$-projection of
+any of the finitely many cores considered; generic phases are cofinite in $I$.
+\end{lemma}
+\begin{proof}
+$a>0$, $a+3s<4s<V$, $a+4s>d+4s=V$, $a-s<0$.
+\end{proof}
+
+\begin{lemma}[gap lemma with $m$ chords; generalises \texttt{lem:gaps}]\label{lem:gapm}
+Let a segment of length $V$ (a full line of the container) carry $m\le4$ pairwise
+disjoint open chords of length $\ge1$. Every open interval $E$ of the segment disjoint
+from them lies in a closed window $[j,j+V-m]$ for some $j\in\{0,\dots,m\}$
+(coordinates along the segment), and all such pairwise disjoint intervals have total
+length $\le V-m$.
+\end{lemma}
+\begin{proof}
+If $j$ of the chords lie to the left of $E$ and $m-j$ to its right, they use at least
+$j$ and $m-j$ units of length; so $E\subset[j,V-(m-j)]$. The total-length bound is
+additivity of length.
+\end{proof}
+
+\section{Token structure for fourteen cores (Task 1)}
+
+Let the fourteen A squares carry their open cores of side $s$ (Lemma~\ref{lem:core}),
+$(p_i,p_i+s)\times(q_i,q_i+s)$. For generic $a$, core $i$ contains exactly one probe
+$a+k_i(a)s$ (an open interval of length $s$ contains at most one point of $a+s\mathbb Z$,
+and exactly one when no endpoint is a probe); define $l_i(b)$ likewise.
+
+\begin{lemma}[counts]\label{lem:counts}
+For generic $a$: $n_k(a):=\#\{i:k_i(a)=k\}\le4$ and $\sum_kn_k(a)=14$. For generic
+$(a,b)$ the fourteen cells $(k_i(a),l_i(b))$ are distinct. Each $k_i$ is
+nonincreasing, and $k_i(a')\in\{k_i(a),k_i(a)-1\}$ for any generic $a<a'$.
+\end{lemma}
+\begin{proof}
+Five cores on the line $x=a+ks$ would give five disjoint chords of length $\ge1$ in a
+segment of length $V<5$. Two tokens in one cell would give two cores containing the point
+$(a+ks,b+ls)$, contradicting disjoint interiors. If $a<a'$ are generic and
+$a+ks\in(p,p+s)$ then $a'+ks>p$, and $a'-a<h<s$ gives $a'+(k-1)s<p+s$; so the index at
+$a'$ is $k$ or $k-1$.
+\end{proof}
+
+The \emph{missing multiset} $K(a)$ has multiplicity $4-n_k(a)$ at $k$ (size two); write
+$\kappa_1(a)\le\kappa_2(a)$ for its sorted elements. $\Lambda(b)$, $\lambda_1\le\lambda_2$
+are defined with rows. A column (row) with four tokens is \emph{full}.
+
+\begin{theorem}[T14-TOK]\label{thm:tok}
+With fourteen cores as above:
+\begin{enumerate}
+\item[(a)] (PROVED) $\kappa_1,\kappa_2,\lambda_1,\lambda_2$ are nondecreasing on generic
+phases, and $\sum_ik_i(a)=24-\kappa_1(a)-\kappa_2(a)$.
+\item[(b)] (PROVED) If at some generic $b$ a row $l$ is full, each of its four tokens
+has a constant column index. Symmetrically for full columns and row indices.
+\item[(c)] (COMPUTED\_RIGOROUS, exhaustive enumeration, Proposition~\ref{prop:enum}) No
+token has both its column index and its row index non-constant.
+\item[(d)] (PROVED from (b),(c)) If token $i$ has a non-constant column index, its row
+index is a constant $l^*$ and $l^*\in\Lambda(b)$ for every generic $b$; symmetrically.
+Every other token is \emph{fixed}: $p_i\in[ks,ks+d]$, $q_i\in[ls,ls+d]$ for constant
+$(k,l)$.
+\item[(e)] (PROVED) A core has constant column index $k$ iff $p\in[ks,ks+d]$; its column
+index is non-constant iff $p\in C_k$ for some $k\in\{0,1,2\}$, and then it equals
+$k+1$ for $a<p-ks$ and $k$ for $a>p-ks$.
+\item[(f)] (Exact witness, Proposition~\ref{prop:witness}) Both $K$ and $\Lambda$ can be
+non-constant. Hence the TKPG statement ``one missing index is constant'' does not
+survive for fourteen cores.
+\item[(g)] (PROVED) If $\Lambda$ is constant on generic phases, every token has a constant
+row index; if $K$ is constant, every token has a constant column index; if both are
+constant, every token is fixed.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) $N_{\ge j}(a)=\#\{i:k_i(a)\ge j\}$ is nonincreasing and equals
+$4(4-j)-\mu_j(a)$, where $\mu_j(a)$ counts the elements $\ge j$ of $K(a)$ with
+multiplicity. So $\mu_j$ is nondecreasing for every $j$. Since $\kappa_2(a)\ge j$ iff
+$\mu_j(a)\ge1$ and $\kappa_1(a)\ge j$ iff $\mu_j(a)=2$, both are nondecreasing. The sum
+identity is the column sum over the occupied cells.
+(b) The set of tokens in row $l$ at $b$ does not depend on $a$. At every generic $a$
+they occupy four distinct cells of row $l$, so their columns are $\{0,1,2,3\}$ with sum
+$6$; each summand is nonincreasing, hence constant.
+(d) By (c) the row index is constant; if row $l^*$ were full at some $b$, (b) would make
+the column constant. Fixed tokens: by (e) and its row analogue.
+(e) The core $(p,p+s)$ contains $a+ks$ for all $a\in I$ iff $p\le d+ks$ and
+$p+s\ge s+ks$ (let $a\to d^+$ and $a\to s^-$; sufficiency from $d<a<s$). If $p\in C_k$,
+it contains $a+(k+1)s$ for $a<p-ks$ and $a+ks$ for $a>p-ks$. $p\in C_3$ is impossible
+since $p+s\le V$ gives $p\le 3s+d$.
+(g) $\sum_il_i(b)=24-\lambda_1(b)-\lambda_2(b)$ is then constant while every summand is
+nonincreasing, so every summand is constant; symmetrically for columns.
+\end{proof}
+
+\begin{proposition}[COMPUTED\_RIGOROUS; \texttt{tok14\_enum.py}]\label{prop:enum}
+Consider any generic $a_1<a_2$, $b_1<b_2$. The data
+$(k_i(a_x),l_i(b_y))_{i\le14}$ satisfy: $k_i(a_1)\ge k_i(a_2)$, $l_i(b_1)\ge l_i(b_2)$,
+and at each of the four phase pairs the fourteen cells are distinct (Lemma
+\ref{lem:counts}). An exhaustive exact enumeration of all such two-phase patterns
+(all $\binom{16}{2}$ hole pairs at $(a_1,b_1)$, all index decreases; $3932$ patterns in
+this model, $1560$ if in addition tokens sharing a row or a column keep their spatial
+order, which is also a valid necessary condition) finds:
+(i) no token changes both indices; (ii) whenever $K(a_1)\ne K(a_2)$ and
+$\Lambda(b_1)\ne\Lambda(b_2)$, both $K(a_1)\cap K(a_2)$ and $\Lambda(b_1)\cap\Lambda(b_2)$
+are nonempty; (iii) at most six tokens change column; (iv) parts (a),(b) of
+Theorem~\ref{thm:tok} hold on every pattern (a check of the proof).
+\end{proposition}
+\noindent A token changing both indices would, restricted to two phases at which each
+index changes, give a forbidden pattern; this proves Theorem~\ref{thm:tok}(c) from (i).
+The weaker model (distinctness and monotonicity only) already gives (i), so (c) does not
+depend on the order constraint.
+
+\begin{proposition}[exact witness; \texttt{tok14\_witness.py}]\label{prop:witness}
+The fourteen axis-parallel unit squares $[X,X+1]\times[Y,Y+1]$ with
+$(X,Y)=(4/5,0),(2,0),(3,0)$; $(0,1),(1,1),(2,1),(3,1)$; $(0,2),(1,2),(2,2)$;
+$(0,3),(1,3),(2,3)$; $(3,14/5)$ have disjoint interiors in $[0,4]^2\subset[0,V]^2$ (tilt
+$0$). Their cores give $K(a)=\{0,3\}$ for $a<6463/8000$ and $\{1,3\}$ after, and
+$\Lambda(b)=\{0,2\}$ for $b<1343/1600$ and $\{0,3\}$ after. The holes are
+$(\kappa_1(a),0)$ and $(3,\lambda_2(b))$: one hole moves along row $0$, the other along
+column $3$.
+\end{proposition}
+This is a configuration of fourteen squares, not a packing of seventeen; it shows that
+the token-level constancy step of TKPG fails, and that the failure is realised by actual
+cores.
+
+\begin{remark}[what survives of TKPG]
+Survives: the counting bound, monotonicity (now of two sorted indices), constancy of
+columns in full rows (per generic $b$), the pinning of every non-sliding token to
+$[ks,ks+d]\times[ls,ls+d]$, and the gap lemma (in the form of Lemma~\ref{lem:gapm} with
+$m=n_k(a)$). Fails: a globally constant missing row or column (witness above), and
+hence the uniqueness of the exceptional cell used by TA1. New: sliding tokens live only
+in never-full rows (columns), and no token slides in both directions.
+\end{remark}
+
+\section{Footprints of the three exceptional squares (Task 2)}
+
+Let $A_i=(x_i-f_i/2,x_i+f_i/2)$ be the open interval of vertical chords of $T_i$
+longer than $\gamma$ ($f_i=f(w_i)$), $A_i'$ its horizontal analogue, and
+$E_i$ the interval of vertical chords longer than $(1+\gamma)/2$, of length
+$e_i=w_i-\frac{1+\gamma}2(w_i^2-1)$ (Lemma~\ref{lem:chord}).
+
+\begin{lemma}[budgets, PROVED]\label{lem:budget}
+Let $a$ be generic and $k\in\{0,\dots,3\}$, $n=n_k(a)$. On the line $x=a+ks$ the chords
+of the T squares lie in windows $[j,j+V-n]$ and have total length $\le V-n$. In
+particular: if $a+ks\in A_i$ then $n\le3$, i.e.\ $k\in K(a)$; if $a+ks$ lies in three
+of the $A_i$ then $n=2$, $K(a)=\{k,k\}$; if $n=3$, at most one T square has chord
+$>(1+\gamma)/2$ on the line.
+\end{lemma}
+\begin{proof}
+The $n$ cores containing the probe give $n$ disjoint chords $\ge1$
+(Lemma~\ref{lem:core}); apply Lemma~\ref{lem:gapm}. Three chords $>\gamma$ exceed
+$1+\gamma$ since $3\gamma>1+\gamma$.
+\end{proof}
+
+\begin{lemma}[band types and wall lemma, PROVED]\label{lem:types}
+Each $A_i$ meets one band or two consecutive bands. If it meets only $C_k$, then
+$A_i\subset[ks,(k+1)s+d]$; if it meets $C_k$ and $C_{k+1}$ then
+$A_i\supset G_{k+1}=[(k+1)s,(k+1)s+d]$. Moreover $\sup A_i\ge1>s$ and
+$\inf A_i\le V-1<3s+d$.
+\end{lemma}
+\begin{proof}
+$|A_i|=f_i>d$, and the complement of the bands consists of the five gaps of length
+$d$, so $A_i$ meets a band. Meeting $C_{k-1}$ and $C_{k+1}$ would require length
+$>h+2d=D>1\ge f_i$. Wall: $x_i\ge w_i/2$ (containment), so
+$\sup A_i=x_i+f_i/2\ge(w_i+f_i)/2\ge1$ by Lemma~\ref{lem:f}; mirror for the right wall.
+\end{proof}
+
+Types: \emph{W} ($A_i\supset C_k$, one band), \emph{L} (one band, left end in $G_k$,
+right end in $C_k$), \emph{R} (one band, left end in $C_k$, right end in $G_{k+1}$),
+\emph{S} (two bands $C_k,C_{k+1}$). The \emph{demand} of $T_i$ is
+$\Pi_i=\{(a,k):a\in I\text{ generic},\,a+ks\in A_i\}$; by type it is $I\times\{k\}$ (W),
+$(d,\beta_i)\times\{k\}$ with $\beta_i-d\ge f_i-d$ (L), $(\alpha_i,s)\times\{k\}$ with
+$s-\alpha_i\ge f_i-d$ (R), or $(\alpha_i,s)\times\{k\}\cup(d,\beta_i)\times\{k+1\}$ with
+$(s-\alpha_i)+(\beta_i-d)=f_i-d$ (S). By the wall lemma, type L never occurs with
+$k=0$ and type R never with $k=3$: a T square whose footprint meets $C_0$ demands label
+$0$ at all phases close to $s$, and one meeting $C_3$ demands label $3$ close to $d$.
+
+\begin{proposition}[label consistency, PROVED]\label{prop:labels}
+For every generic $a$: every label demanded at $a$ lies in $K(a)$ (at most two distinct
+labels); a label demanded by three squares forces $K(a)=\{k,k\}$; $\kappa_1\le\kappa_2$
+are nondecreasing. The same holds for $A_i'$ with rows and $\Lambda$.
+\end{proposition}
+
+\begin{theorem}[demand budget, PROVED]\label{thm:demand}
+(i) If no pair $(a,k)$ is demanded by two different T squares, then
+$\sum_i\min(h,f_i-d)\le2h$.
+(ii) If the three footprints are of single-band types with pairwise distinct bands, then
+some $i\ne j$ satisfy $f_i+f_j\le D$.
+(iii) The same statements hold in the vertical direction.
+\end{theorem}
+\begin{proof}
+(i) Each demand has phase measure $\ge\min(h,f_i-d)$ (for W it is $h$; for L and R it is
+$\ge f_i-d$ or everything; for S exactly $f_i-d$). With no shared pairs, the number of
+pairs $(i,k)$ active at a generic phase is at most the number of distinct labels, $\le2$;
+integrate over $I$.
+(ii) Two W's leave no label for the third. With one W, the other two must be L and R
+(two L's give three labels near $d$), their phase sets disjoint, so
+$(f_L-d)+(f_R-d)\le h$, i.e.\ $f_L+f_R\le D$. With no W: LLL and RRR are impossible
+(three labels near $d$ or $s$); LLR forces the R-interval to be disjoint from both
+L-intervals, giving $f_R+\max f_L\le D$; LRR symmetrically.
+\end{proof}
+
+\begin{proposition}[same-cell analogue of TA1, PROVED]\label{prop:samecell}
+If $T_i,T_j$ have single-band horizontal types on the same band $C_k$ and single-band
+vertical types on the same band $C_l$, then $f_i+f_j+2p_{ij}\le2D$, with
+$p_{ij}=(1+|\cos\Delta\theta|+|\sin\Delta\theta|)/(2\max(w_i,w_j))$.
+\end{proposition}
+\begin{proof}
+$A_i,A_j\subset[ks,(k+1)s+d]$ and $A_i',A_j'\subset[ls,(l+1)s+d]$ give
+$\|z_i-z_j\|_\infty\le D-(f_i+f_j)/2$; disjoint interiors give $\|z_i-z_j\|_\infty\ge
+p_{ij}$ (separating edge normal $n$ of one square: $|n\cdot\Delta z|\ge$ sum of the two
+half-widths $\ge(1+|\cos\Delta\theta|+|\sin\Delta\theta|)/2$, and $|n\cdot\Delta z|\le
+w\|\Delta z\|_\infty$).
+\end{proof}
+
+\begin{lemma}[hole certificates, PROVED]\label{lem:holes}
+If $(a,b)$ is generic and $(a+ks,b+ls)\in\intr T_i$ for some $i$, then the cell $(k,l)$ is
+empty at $(a,b)$. Hence at every generic $(a,b)$ the certified cells are at most two,
+their columns form a sub-multiset of $K(a)$ and their rows a sub-multiset of
+$\Lambda(b)$.
+\end{lemma}
+\begin{proof}
+An occupied cell $(k,l)$ has a token $i'$ whose core contains $(a+ks,b+ls)$; the core lies
+in $\intr$ of an A square, disjoint from $\intr T_i$.
+\end{proof}
+
+\begin{remark}[what Lemma W of TEAM-A-R01-STRUCT adds in $\mathcal C_{14}$]
+W1 (walls: $p\ge\iota$, $p+s\le V-\iota$) and W2 (two near-axis squares with
+$|\Delta c_y|\le d$ have $|\Delta c_x|\ge\sigma_0=1-d/64$) are class-free and hold
+verbatim (W2 re-derived in the proof of Theorem~\ref{thm:inset}). Two tokens in the same
+row at a common generic $b$ have $|\Delta q|<s$, and the same separating-axis argument
+gives $|\Delta c_x|\ge\min\{(1-s)/\sin(1/64),\,1-s\sin(1/64)\}\ge1-s/64$. Hence every row
+that is full at some $b$ satisfies the W3 chain with $\sigma_0$ when its tokens are fixed
+and with $1-s/64$ in general. By Theorem~\ref{thm:tok}(g), when $K$ and $\Lambda$ are
+constant all tokens are fixed and the W3 chains hold in every full row and column; in a
+3-token row the chain runs only from each wall to the hole. The resulting insets
+(Theorem~\ref{thm:inset} is the sixteen-token instance) enlarge the full-column coverage
+beyond the bands, but not next to a hole: e.g.\ for holes $(0,0),(3,3)$ the central gap
+$G_2$ receives no inset from either side (the row-0 core of column 1 may have $p=s$ and
+the row-3 core of column 2 may have $p=2s+d$).
+\end{remark}
+
+\begin{lemma}[wall-chain insets, PROVED]\label{lem:wallinset}
+In $\mathcal C_{14}$ suppose rows $l,l+1,\dots,3$ are full at every generic $b$ (i.e.\
+$\Lambda(b)\cap\{l,\dots,3\}=\varnothing$ for all $b$). Then every T square satisfies
+$A_i'\cap\bigl(ls+d-\iota-(3-l)\delta_0,\ ls+d\bigr]=\varnothing$, where
+$\delta_0=\sigma_0-s=1347/320000$; so inside the gap $G_l$ the footprint $A_i'$ can use at
+most a piece of length $d-\iota-(3-l)\delta_0$, and in particular $A_i'\not\subset G_l$
+with margin $f_i-(d-\iota-(3-l)\delta_0)\ge\varepsilon+\iota+(3-l)\delta_0>\iota$ instead of
+$\varepsilon$. Symmetrically, if rows $0,\dots,l-1$ are always full, $A_i'$ misses
+$[ls,ls+\iota+(l-1)\delta_0)$; and the same for columns.
+\end{lemma}
+\begin{proof}
+Rows $m\ge l$ are full at every $b$, hence (no token can enter row $3$ from above, and a
+full row keeps its four tokens) each of them has a constant set of four tokens with
+constant row index; by Theorem~\ref{thm:tok}(b) their columns are constant; so they are
+fixed, $q_{k,m}\in[ms,ms+d]$. W1 gives $q_{k,3}\le V-s-\iota$; for $m\ge l$ the cores of
+column $k$ in rows $m$ and $m+1$ have $|\Delta p|\le d$, so W2 (transposed) gives
+$q_{k,m+1}-q_{k,m}\ge\sigma_0$. Hence $q_{k,l}\le V-s-\iota-(3-l)\sigma_0
+=ls+d-\iota-(3-l)\delta_0$ while $q_{k,l}+s\ge(l+1)s$. For $y$ in the displayed interval
+(and in $C_l$) the horizontal line meets the four row-$l$ cores, so every T chord on it is
+$\le\gamma$ (Lemma~\ref{lem:gapm}) and $y\notin A_i'$. The induction on $m$ from row $3$
+downwards uses only rows that are full at every $b$: row $m$ keeps a constant token set
+because its members cannot move up and no token can enter from row $m+1$ without row
+$m+1$ losing one.
+\end{proof}
+\noindent In the discovery runs of Section 6 every near-miss hid a $\approx45^\circ$ square
+in a gap, exploiting $\varepsilon$; Lemma~\ref{lem:wallinset} removes the hiding places
+$G_3$ and $G_1$ next to a never-missing wall row or column (with margin $>\iota$), but not
+the central gap $G_2$ when both wall rows are missing (e.g.\ holes $(0,0),(3,3)$).
+
+\begin{remark}[what the budget does not give]
+With two labels per phase the TA1 dichotomy (``different cells $\Rightarrow f_1+f_2\le
+D$'') has no analogue: two T squares may share a demanded pair $(a,k)$ on a 3-core
+column (their chords then satisfy $c_i+c_j\le1+\gamma$ and at most one exceeds
+$(1+\gamma)/2$). Even the exclusive $E$-demands (chord $>(1+\gamma)/2$, pairwise
+disjoint on 3-core columns) admit the pattern (L, R, S) with
+$e_L+e_R+e_S\le2s+d$ and no pair $e_i+e_j\le D$; it is consistent with the monotone
+labels (e.g.\ labels $k_L\le k<k+1\le k_R$), and it is attained by tilts near $9^\circ$.
+So Theorem~\ref{thm:demand} alone excludes no part of $\mathcal C_{14}$ above
+$8.03^\circ$.
+\end{remark}
+
+\section{Five-chains and the most tilted square (Task 3, structural part)}
+
+\begin{proposition}[chain lemma, PROVED from FC1]\label{prop:chain}
+In every admissible packing with $L\le V$ and at most three tilts $>1/64$, every
+five-chain of inscribed axis boxes (FC1, Step 0) has at least two T squares among its
+three interior members; if exactly two ($T_a,T_b$), then
+$1/w_a+1/w_b\le V-2-\sigma$ with $\sigma=1/w(1/64)$. A five-chain exists (FC1).
+\end{proposition}
+\begin{proof}
+FC1: the chain inequality gives end costs $\ge1$ each plus the interior box sides
+$1/w\le L\le V$. The box side of an A square is $\ge\sigma$ and of any square $\ge1/\sqrt2$.
+With at most one interior T square the cost is $\ge2+2\sigma+1/\sqrt2$, and
+$2+2\sigma+7071/10000-V>9.68\cdot10^{-4}$ exactly (\texttt{controls14.py}, with
+$\sigma\ge1/w_{\rm hi}(1/64)$ and $1/\sqrt2>7071/10000$). The second statement is the
+chain inequality with one A square inside.
+\end{proof}
+
+\begin{corollary}[PROVED + exact check]\label{cor:attta}
+If moreover every tilt is $\le11.7^\circ$, every five-chain has all three T squares as its
+interior members (type A\,T\,T\,T\,A): with exactly two interior T squares the cost is
+$\ge2+\sigma+2/w(11.7^\circ)$, and $2+\sigma+2/w_{\rm hi}(11.7^\circ)-V>1.16\cdot10^{-3}$
+(\texttt{controls14.py}; the same quantity is negative at $11.8^\circ$). So in
+$\mathcal C_{14}$ with $t_{\max}\le11.7^\circ$ the three T squares are pinned in the chain
+direction exactly as in Step~2 of FF1; FF1's contradiction fails there only through its
+line-window condition (C5).
+\end{corollary}
+
+\begin{remark}[placement of the most tilted square]
+The hypothesis $t_{\max}>8.03^\circ$ \emph{shrinks} the footprint of $T_{\max}$
+($f<f(w(8.03^\circ))\approx0.943$) and enlarges its tips. We could not prove that the two
+missing cells must be adjacent, in one row, or at a wall, and we have no exact
+configuration showing the contrary (Section 6: no exact $R_{14}$ configuration was found;
+this question is OPEN). What is proved: for $t_{\max}\le11.7^\circ$ the three T squares form
+the interior of every five-chain (Corollary~\ref{cor:attta}); a T square using column
+$0$ ($3$) demands that column at phases near $s$ ($d$) (wall lemma); and
+(Section 5) if the other two squares are nearly axis-parallel, $t_{\max}$ must be large.
+\end{remark}
+
+\section{Exact exclusions: small-tilt reductions}
+
+\begin{theorem}[sixteen cores, PROVED]\label{thm:sixteen}
+Let $s'\in\mathbb Q$, $V/5<s'\le s$, $d'=V-4s'$. In an admissible packing with $L\le V$,
+if sixteen squares satisfy $\ell(t)\ge s'$, the seventeenth has $f(w)\le d'$.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:probes} and Lemma~\ref{lem:counts} with spacing $s'$ (valid since
+$4s'<V<5s'$) to the sixteen cores of side $s'$: every probe column contains exactly four
+cores for every generic phase. By Lemma~\ref{lem:gapm} the seventeenth square has chord
+$\le\gamma$ on every probe line, so its open interval of chords $>\gamma$ (length $f(w)$)
+avoids all bands $(ks'+d',(k+1)s')$ and lies in one of the five closed gaps of length
+$d'$.
+\end{proof}
+
+\begin{theorem}[sixteen cores with full-square insets, PROVED]\label{thm:inset}
+Let $0<\tau\le\pi/4$, $\tau_{\rm hi}\ge\tau$ rational, $s'\in\mathbb Q$ with
+$V/5<s'\le\ell(\tau)$, $d'=V-4s'$, $\iota'=(1-s')/2$, $\sigma'=1-d'\tau_{\rm hi}$, and assume
+(H1) $(1-d')/\tau_{\rm hi}>s'+d'$, (H2) $\sigma'>0$, (H3) $V-2s'-2\iota'<3\sigma'$.
+If sixteen squares of an admissible packing with $L\le V$ have tilt $\le\tau$, the
+seventeenth square satisfies
+\[
+f(w)\le g:=\max\bigl(V-s'-\iota'-3\sigma',\ V-2s'-2\iota'-2\sigma'\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Sixteen cores of side $s'$ (Lemma~\ref{lem:core}, $\ell$ decreasing). All four columns
+are full at every generic phase and all four rows at every generic $b$, so by the
+column-sum argument of Theorem~\ref{thm:tok}(b) every token is fixed: the core of the
+token in cell $(k,l)$ has $p_{kl}\in[ks',ks'+d']$, $q_{kl}\in[ls',ls'+d']$.
+\emph{Walls:} $p=c_x-s'/2\ge(w-s')/2\ge\iota'$ and $p+s'\le V-\iota'$.
+\emph{Separation:} two of these squares with $|\Delta c_y|\le d'$ and
+$|\Delta c_x|\le s'+d'$ have $|\Delta c_x|\ge\sigma'$. Indeed, a separating edge normal $n$
+of one of them (owner orientation $\theta$, $|\sin\theta|\le\sin\tau\le\tau_{\rm hi}$) satisfies
+$|n\cdot\Delta c|\ge1$ (half-widths $\ge1/2$ each); if $n=\pm(-\sin\theta,\cos\theta)$ then
+$1\le|\Delta c_x|\tau_{\rm hi}+d'$, i.e.\ $|\Delta c_x|\ge(1-d')/\tau_{\rm hi}>s'+d'$ by (H1),
+impossible; so $n=\pm(\cos\theta,\sin\theta)$ and $1\le|\Delta c_x|+d'\tau_{\rm hi}$.
+\emph{Chaining} along each row $l$ (consecutive cores have $0<p_{k,l}-p_{k-1,l}\le s'+d'$
+and $|\Delta q|\le d'$): $\iota'+k\sigma'\le p_{kl}\le V-s'-\iota'-(3-k)\sigma'$. Hence every
+column-$k$ core contains the $x$-interval $G_k'=(V-s'-\iota'-(3-k)\sigma',\
+\iota'+k\sigma'+s')$, nonempty by (H3). For $x\in G_k'$ the vertical line crosses four
+cores, so the seventeenth square's chord there is $\le\gamma$
+(Lemma~\ref{lem:gapm}); its interval of chords $>\gamma$ avoids $\bigcup_kG_k'$. The
+components of $[0,V]\setminus\bigcup_kG_k'$ are the two wall pieces of length
+$V-s'-\iota'-3\sigma'$ and interior pieces of length $V-2s'-2\iota'-2\sigma'$ (if positive).
+\end{proof}
+
+\begin{corollary}[M1+, COMPUTED\_RIGOROUS; \texttt{sixteen\_inset\_cert.py}]\label{cor:m1plus}
+In every admissible packing with $L\le V$ at most fifteen squares have tilt $\le1.28^\circ$
+(i.e.\ at least two tilts exceed $1.28^\circ$). With $\tau=1.28^\circ$,
+$\tau_{\rm hi}$ from a rational enclosure of $\pi$, $s'=977423/1000000\le\ell(\tau)$:
+$g<0.7382202<14142135/10^7-\gamma\le\sqrt2-\gamma\le f(w)$ for every $w$.
+\end{corollary}
+This sharpens M1 (two tilts $>1/64\approx0.895^\circ$). E1 is consistent (seven tilts
+$>1.28^\circ$).
+
+\begin{theorem}[fifteen cores, TA1 at scale $s'$; PROVED]\label{thm:fifteen}
+Let $s'\in\mathbb Q$, $V/5<s'\le s$, $d'=V-4s'$, $D'=V-3s'$, and $W\in[1,\sqrt2]$ with
+$f(W)>d'$, $2f(W)>D'$ and $f(W)+1/W>D'$. No admissible packing with $L\le V$ has
+fifteen squares with $\ell(t)\ge s'$ and the other two of width $\le W$.
+\end{theorem}
+\begin{proof}
+(Re-derivation of TOKEN\_STRUCTURE thm:tokens, cor:packing and thm:twoparameter at scale
+$s'$.) Fifteen cores, probes with spacing $s'$: at each generic $a$ one column holds three
+cores and the others four; its index $\kappa(a)$ is nondecreasing (the argument of
+Theorem~\ref{thm:tok}(a) with one missing element), likewise $\lambda(b)$. At least one of
+$\kappa,\lambda$ is constant: if $\kappa(a_1)<\kappa(a_2)$, then
+$\sum_ik_i(a)=24-\kappa(a)$ drops, so some token $i$ has $k_i(a_2)<k_i(a_1)$; for every
+generic $b$ each full row keeps column sum $6$ with nonincreasing summands, so token $i$
+is not in a full row, i.e.\ $l_i(b)=\lambda(b)$ for every generic $b$. As $l_i$ is
+nonincreasing and $\lambda$ nondecreasing, $\lambda$ is constant.
+Transpose so that $\lambda\equiv r$. For the two remaining squares $Q_1,Q_2$ ($f_i\ge
+f(W)>d'$, $f_i\le1<D'$): $A_i$ meets a band, never a full probe, so it meets only bands
+$C'_k$ at phases with $\kappa=k$; it cannot meet two bands (that would force $\kappa=k$
+near $s'$ and $\kappa=k+1$ near $d'$). Let $T_i=(A_i\cap C'_{k_i})-k_is'$, of length
+$\ge\min(h',f_i-d')$, $h'=s'-d'$. If $k_1\ne k_2$ the $T_i$ are disjoint, so
+$\min(h',f_1-d')+\min(h',f_2-d')\le h'$, which fails when $f_1+f_2>D'$. Hence $k_1=k_2=k$;
+also $A_i'$ meets only $C'_r$ since every other row is full. Then
+$\|z_1-z_2\|_\infty\le D'-(f_1+f_2)/2$, while $\|z_1-z_2\|_\infty\ge1/\max w_i\ge1/W$
+(Proposition~\ref{prop:samecell}). With $f_i\ge f(W)$ this contradicts
+$f(W)+1/W>D'$.
+\end{proof}
+
+\begin{corollary}[regions of $\mathcal C_{14}$ excluded; COMPUTED\_RIGOROUS,
+\texttt{c14\_map.py}]\label{cor:map}
+Write $t_{\max}\ge t_{\rm mid}\ge t_{\min}$ for the three tilts $>1/64$. No packing of
+$\mathcal C_{14}$ satisfies any of:
+\begin{enumerate}
+\item $t_{\rm mid}\le1.28^\circ$ (Corollary~\ref{cor:m1plus});
+\item $t_{\rm mid}\le\tau$ and $t_{\max}\le T_{16}(\tau)$ (Theorem~\ref{thm:inset});
+\item $t_{\min}\le\tau$ and $t_{\max}\le T_{15}(\tau)$ (Theorem~\ref{thm:fifteen}),
+\end{enumerate}
+with the certified values (degrees; $T$ on a $0.01^\circ$ grid, each row checked exactly
+at its endpoint):
+\begin{center}
+\begin{tabular}{c|cccccccccc}
+$\tau$ & 1.30 & 1.40 & 1.50 & 1.75 & 2.00 & 2.25 & 2.50 & 2.75 & 3.00 & 3.10\\\hline
+$T_{16}$ & 43.13 & 39.40 & 37.25 & 33.40 & 30.37 & 27.71 & 25.27 & 22.94 & 20.69 & 19.80\\
+$T_{15}$ & 12.57 & 12.26 & 11.95 & 11.20 & 10.46 & 9.73 & 9.01 & 8.30 & 7.60 & 7.33
+\end{tabular}
+\end{center}
+and $T_{15}(0.90^\circ)=13.81$, $T_{15}(1.00^\circ)=13.50$, $T_{15}(1.25^\circ)=12.72$ (full
+table in \texttt{c14\_map.json}).
+\end{corollary}
+
+\section{The relaxation $R_{14}$, witnesses and lost information (Task 4)}
+
+\begin{definition}
+$R_{14}(K,\Lambda)$, for constant multisets $K,\Lambda$ of size two, consists of three closed
+unit squares in $[0,V]^2$ with disjoint interiors, tilts $>1/64$, largest tilt
+$>8.03^\circ$, such that: (R1) for every $x$ in an open band $C_k$, with $n=4-{\rm
+mult}_K(k)$, every vertical chord lies in a window $[j,j+V-n]$ and the chords sum to
+$\le V-n$; (R2) the same for horizontal lines with $\Lambda$; (R3) the certified cells of
+Lemma~\ref{lem:holes} are, at every $(a,b)\in I^2$, contained in a pair of cells with
+column multiset $K$ and row multiset $\Lambda$.
+\end{definition}
+
+\noindent\emph{Direction (PROVED).} A packing of $\mathcal C_{14}$ whose missing
+multisets are constant on generic phases, $K(a)\equiv K$, $\Lambda(b)\equiv\Lambda$,
+satisfies $R_{14}(K,\Lambda)$ with its three T squares. At generic probes (R1),(R2) are
+Lemma~\ref{lem:budget} with the constant $n$. A non-generic line $x$ of the open band is a
+limit of generic ones $x_m$; chord endpoints depend continuously on the line, each chord
+at $x_m$ lies in one of finitely many closed windows, so along a subsequence the window is
+fixed and the limit chord lies in it; the sum bound passes to the limit. For (R3), the
+checker tests that the \emph{open} sets of phases certifying two incompatible cells are
+disjoint; a nonempty open set would contain a generic $(a,b)$, contradicting
+Lemma~\ref{lem:holes}. $R_{14}$ is a relaxation: it forgets the fourteen A squares except
+for these consequences. \texttt{r14\_check.py} verifies (R0)--(R3) exactly on the
+continuum (every linear piece of the chord-endpoint functions over the closed band; exact
+convex clipping for (R3)).
+
+\begin{proposition}[exact label-level witness]\label{prop:labelwit}
+The demand-level conditions (Proposition~\ref{prop:labels}, exclusivity of the
+$E$-demands on 3-core columns, the wall lemma) are jointly satisfiable in the diagonal
+regime with no pair $e_i+e_j\le D$: take $K\equiv\{1,2\}$ and demands
+$(d,d+\tfrac35h)\times\{1\}$ (type L), $(s-\tfrac25h,s)\times\{1\}\cup(d,d+\tfrac15h)\times\{2\}$
+(type S) and $(s-\tfrac35h,s)\times\{2\}$ (type R), with $e_i-d=\tfrac35h$ for all three.
+Each label is used by two demands on disjoint phase sets
+($\tfrac35h+\tfrac25h=h$, $\tfrac15h+\tfrac35h<h$), at most two labels are active at every
+phase, and $e_i+e_j-D=\tfrac15h>0$.
+\end{proposition}
+\noindent This shows that Theorem~\ref{thm:demand} cannot be sharpened at the level of
+demands alone; the geometric content lost is the realisability of the three demands by
+three disjoint squares compatible with the chord budgets and windows.
+
+\medskip\noindent\textbf{Discovery record (HEURISTIC, floats; \texttt{flt\_r14\_*.py}).}
+Penalty = sampled violations of (R1)--(R3), overlaps and containment (optionally with a
+safety margin); random-restart hill climbing, Nelder--Mead and local pattern search, on a
+heavily loaded machine (short runs). Constant holes
+$(K|\Lambda)\in\{(03|03),(12|12),(01|01),(00|01),(00|12),(00|03),(11|12)\}$ and moving holes
+$(01{\to}12|12)$, $(02{\to}12|02{\to}12)$, $(03{\to}13|02{\to}03)$: no configuration with
+zero penalty. Best residuals (margin $0$): $(01|01)$ $0.011$, with $t_{\min}$ pushed to the
+imposed floor $1.0^\circ$ and a $44.6^\circ$ square hiding in the $y$-gap $G_3$;
+$(12|12)$ $0.022$ and $(11|12)$ $0.020$, a $\approx44.7^\circ$ square hiding in
+$G_3\times G_3$; $(03|03)$ $\approx0.05$, a $\approx43^\circ$ square hiding in the central
+$G_2\times G_2$; wall dominoes $(00|\cdot)$ $\ge0.36$; moving holes: $(02{\to}12|02{\to}12)$ $0.016$
+(breakpoints outside $I$, effectively $(12|12)$, again with gap hiding), the others $\ge0.19$.
+Interpretation (not a theorem): every near-miss uses $\varepsilon$-level gap hiding (which
+$R_{14}$ excludes exactly since $f>d$) and/or lets a T square degenerate towards tilt $0$,
+i.e.\ towards the fifteen-core class. Lemma~\ref{lem:wallinset} removes the
+$G_3$ hiding places with margin $>\iota$; the central hiding for corner-diagonal holes is
+untouched by insets. No infeasibility of $R_{14}$ is claimed, and no exact $R_{14}$
+configuration is known.
+
+\medskip\noindent\textbf{Lost information.} $R_{14}$ drops: the positions of the
+fourteen A squares inside their pinned ranges (so the full-square insets of
+Theorem~\ref{thm:inset} and of TEAM-A-R01-STRUCT are unavailable); the five-chain
+constraint of Proposition~\ref{prop:chain}; the joint geometry of the T squares with the
+A squares off the probe lines; and the coupling between horizontal and vertical demands
+through the actual empty cells (a T square need not contain any probe point, cf.\
+thm:negative of TOKEN\_STRUCTURE).
+
+\section{Coverage map of $\mathcal C_{14}$ (Task 5)}
+
+See the report for the table; summary: unconditional exclusions are exactly
+Corollary~\ref{cor:map}; conditionally on RP3/RP4 (+O1R, not master-accepted), all of
+$\mathcal C_{14}$ with $t_{\max}\le8.28^\circ$; conditionally on MP6 (audit pending),
+$t_{\max}\le8.17^\circ$. Team B's FRAME, HALFVOID, VOIDBUDGET and DTLCOMMON domains are
+disjoint from $\mathcal C_{14}$ (area and angle-spread arguments in the report). The
+unconditional remainder is the set of $\mathcal C_{14}$ packings with
+$t_{\rm mid}>1.28^\circ$ that avoid both families of Corollary~\ref{cor:map}; in
+particular it contains every tilt triple with $t_{\min}>2.80^\circ$ and
+$t_{\max}>T_{16}(t_{\rm mid})$ (or $t_{\rm mid}>3.10^\circ$), and every triple with
+$t_{\rm mid}>1.28^\circ$ and $t_{\max}>43.13^\circ$.
+
+\section{Vulnerable steps}
+(1) Theorem~\ref{thm:tok}(c) rests on a finite enumeration (model stated in
+Proposition~\ref{prop:enum}); (2) the separation step of Theorem~\ref{thm:inset}
+(both normal families, the bound $|\Delta c_x|\le s'+d'$ for consecutive cores);
+(3) the transposition and single-band steps of Theorem~\ref{thm:fifteen} at scale
+$s'$ (they need $f>d'$, not $f\ge\sqrt2-\gamma$); (4) enclosure directions of $\ell$,
+$w$ and $\pi$ in the certificates; (5) the reduction from ``tilt $\le\tau$'' to
+$\ell\ge s'$ ($\ell$ decreasing).
+\end{document}
