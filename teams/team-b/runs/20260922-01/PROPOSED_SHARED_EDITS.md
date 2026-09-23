@@ -143,3 +143,11 @@ of CM9X on tilts <= 5.79 deg; the remaining H16 range (5.79, 9.03] deg needs a
 structure lemma other than the chord-grid labelling (its tight sets are empty for
 widths >= 1.0958768). Not a closure of G; it does not touch E1-like
 configurations (seven wide squares).
+
+Update to P8 (2026-09-23, evening): Team A's cross-audit of TEAM-B-R02-H16-R3 is
+complete — SOUND, no load-bearing objection (Team A `ef27daf`,
+`runs/20260923-03/xaudit-b-h16/`, own covering certificate with exact Bernstein
+enclosures). Proposed claims.json status: audited by both teams, awaiting master
+review. Team A's coverage remarks: Corollary M implies M1, M1+ and all T16 rows and
+is incomparable with FIFTEEN, FC1, BGA-COUNT, CM9 and RD-EXT.
+
