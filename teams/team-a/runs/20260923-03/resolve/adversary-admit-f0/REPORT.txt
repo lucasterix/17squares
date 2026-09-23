@@ -1,0 +1,275 @@
+# resolve/adversary-admit-f0: resolution of adversary-admit item 2 (guards and exit codes)
+
+(The harness refused a REPORT.md write, so per the run rules this file is REPORT.txt.)
+
+- Claim ID / family: TEAM-A-R02-ADMIT (candidate), exact admission checker `admit_indep.py`
+  (construction-track tooling). Objection resolved here: adversary-admit item 2, verdict
+  REPAIRABLE, findings R-A, R-B, R-C, R-D.
+- Object: commit `8cff644`, `teams/team-a/runs/20260923-03/admission-audit/admit_indep.py`,
+  sha256 `004215ae53fb1ee41023ba2277fece9e8053306c8a23d7dc8243692ed49f3848`. Copied verbatim with
+  `git show` to `object_8cff644/admit_indep.py`; the hash is re-checked by `make_repaired.py`.
+- Status: COMPLETE. RESOLUTION = REPAIR (explicit repair supplied and proved sufficient).
+  Severity: statement. The claim's wording and the docstring's exit-code contract are false as
+  written. The load-bearing statement, "exit 0 implies an admissible packing, and with
+  --require-improvement also L < U", is not affected; its proof is re-derived below.
+- Domain: rational inputs in the master CANDIDATE_FORMAT, as the object's docstring specifies
+  them. Squares are a + R[-1/2,1/2]^2 with c^2+s^2=1 exactly. The container [0,L]^2 is closed.
+  Interiors must be disjoint; boundary contact is allowed. Nothing here concerns G, lower bounds
+  or algebraic candidates.
+- Dependencies: none mathematical. The interpretation of U as E1's side uses E1
+  (inherited-exact). The completeness step "no separating axis => overlap witness found"
+  (item-1 territory) uses the standard correctness of Sutherland-Hodgman clipping of convex
+  polygons in exact arithmetic; it is needed only to exclude INTERNAL_INCONSISTENCY on valid
+  input, never for exit-0 soundness. No use is made of RP3/RP4, MP6/MP7, CM9, WP147, RC1, the
+  admission prototype, TEAM-A-R01-STRUCT, RP4O1 or the fifteen-core closure.
+- Code-use disclosure:
+  - The object and two repaired copies of it were run as subprocesses. They are the program
+    under test, so running them is how their behaviour is observed; no verdict of theirs is used
+    as mathematical evidence.
+  - Ground truth comes from the resolver-written `indep_cert.py`, which imports nothing from the
+    object. It uses different sufficient certificates: vertex containment, axis boxes and inscribed
+    discs.
+  - Read-only inputs used: the adversary's `mut/bigdigits/B1100.json`,
+    `mut/files/M17_E1_squares_L_just_below_U.json` and the mutation corpus, and the author's
+    `controls/` corpus.
+
+## The disputed step (as written)
+
+- Docstring, lines 20-23 and 27-35:
+  - input values have "at most 4000 digits per part";
+  - "malformed/deeply nested JSON are rejected";
+  - exit 1: "every violation is listed with an exact ... witness";
+  - exit 2: "invalid or unsupported input, or an internal inconsistency".
+- claim.json: "Exit 1 carries, for each violation, an exact witness ... Exit 2 is never a
+  verdict."
+- Output field `strictly_below_reference` (line 471).
+
+## R-A: a valid input gets exit 2. Confirmed; repaired
+
+**Counterexample (exact, certified).**
+- Family `F_m` (`indep_cert.build`):
+  - square k (0..16) has centre (3/5 + 6/5 (k mod 5), 3/5 + 6/5 floor(k/5));
+  - t_k = (k+1)/10^m, c = (1-t^2)/(1+t^2), s = 2t/(1+t^2), and L = 6.
+  - So c^2 + s^2 = 1 exactly, and the parts have 2m+1 digits.
+  - `gen/F1100_feas.json` is byte-identical to the adversary's `B1100.json`.
+- Feasibility proof:
+  - The support function of Q_k in the directions e1 and e2 is w_k = (|c|+|s|)/2.
+  - Since 0 < t <= 17/10^m, we have |c|+|s| = (1+2t-t^2)/(1+t^2) < 1+2t < 6/5, so w_k < 3/5.
+  - Hence Q_k lies in the axis box a_k + [-w_k, w_k]^2, which lies in the grid cell
+    [6i/5, 6(i+1)/5] x [6j/5, 6(j+1)/5] of [0,6]^2.
+  - Distinct cells have disjoint interiors, so the squares are admissible.
+  - `indep_cert.certify` checks this exactly: 0 wall vertices outside, all 136 pairs
+    box-separated.
+- Validity: the parts have at most 2201 digits, below the documented 4000, and all other guards
+  pass.
+- Observed: the object prints status INTERNAL_ERROR, "ValueError: Exceeds the limit (4300
+  digits) for integer string conversion", and exits 2.
+- Mechanism (`digit_mechanism.py`, own formula):
+  - For m = 1100, each of the 544 pair gaps |d.n| - h_i(n) - h_j(n) has 4396-4402 digits.
+  - The string `str(tight[0])` at line 324 is built unconditionally, so it exceeds Python's
+    default 4300-digit int->str limit whichever pair is tightest.
+  - The wall margins have only 2202 digits.
+  - At m = 1075 the gaps have 4296-4302 digits, and at m = 1060 they have 4237-4242.
+- The same failure hits valid INFEASIBLE inputs, giving exit 2 where the correct answer is 1:
+  - F1100_wall (L = 59/10, 3 certified wall violations);
+  - F1100_overlap (square 1 at distance 9/10 from square 0; certified by inscribed discs of
+    radius 1/2);
+  - F1100_belowU (L = 467/100 < 9351/2000 < U; 8 certified wall violations);
+  - F1999_feas (3999-digit parts) gives exit 2 as well.
+- It also hits `--witnesses` (line 316) and `--require-improvement`: both give exit 2 on
+  F1100_feas.
+
+**Inventory** (`static_str_sites.py`, 54 conversion sites, listed in `static_str_sites_object.log`):
+- Parse phase (lines 78-161):
+  - `int(num)`/`int(den)` run only after the 4000-digit length guard.
+  - `str(abs(value))` at line 97 acts on JSON ints that `json.loads` already produced under the
+    same limit.
+  - Line 161 formats only while raising InputError.
+  - So under any limit lambda >= 4000, a valid input parses, and an invalid one gets exit 2.
+- After parsing:
+  - Line 456, `str(L)`: L has at most 4000-digit parts, so it cannot fail.
+  - Lines 342 and 363: `int()` of a Fraction or an int, not a string conversion.
+  - Lines 468/469: constants. Lines 425, 450-465: exception messages.
+  - The only sites that can exceed the limit are 227, 228, 316, 320, 321, 323 and 324. All lie
+    inside `check_geometry`/`wall_check`, within the try at lines 457-466, so the object maps
+    their ValueError to INTERNAL_ERROR, exit 2.
+  - After parsing, no decision reads a string. The exit code is a function of
+    `geo["violations"]` being empty and of `cmp`. `cmp` comes from Fraction and int
+    comparisons in `Reference.compare`.
+
+**Repair RA1** (the adversary's, rebuilt here as `repaired/admit_indep_RA1.py`; byte-identical to
+`adversary-admit/object_copy/admit_indep_repairA.py`, sha256 579f9cdf...): insert
+`sys.set_int_max_str_digits(0)` right after parsing.
+
+- Proof of sufficiency, for a fresh CLI process at the default limit 4300:
+  - The parse phase is unchanged.
+  - After parsing the limit is 0, and in CPython 0 disables the check. By the inventory, no
+    post-parse conversion can then raise ValueError.
+  - The remaining exceptions in the try cannot occur on valid input:
+    - ZeroDivisionError cannot occur. The divisors are 2; len(C) >= 3; fp-fq with fp, fq of
+      strictly opposite signs; and nonzero leading coefficients in `_rem`.
+    - InternalInconsistency cannot occur, by (i)-(iv) below.
+    - That leaves environmental failures such as MemoryError.
+  - Hence every valid input gets exit 0 or 1.
+- Decisions are unchanged: the limit gates only int<->decimal-string conversion, never Fraction
+  or int arithmetic or comparison.
+  - Every run where the object did not raise gives identical output.
+  - Every run where it raised the digit-limit ValueError now gives the geometric verdict.
+- (i) `wall_check` identity. The vertex x-coordinates are x + (e c - d s)/2, so their minimum
+  is x - (|c|+|s|)/2 = x - w, exactly. The same holds for the other three sides.
+- (ii) `pair_gaps` identity. The vertex projections on n span a.n +- h(n), with
+  h(n) = (|u.n|+|v.n|)/2. So max(min pj - max pi, min pi - max pj) = |d.n| - h_i - h_j.
+- (iii) Separated pairs have no witness. Suppose a gap on n is >= 0. The open squares project
+  onto the open intervals (a.n - h, a.n + h), and these are then disjoint. `strictly_inside` is
+  exactly membership in the open square, because u and v are exactly orthonormal. So no witness
+  exists.
+- (iv) Overlapping pairs have a witness. Suppose all four gaps are < 0.
+  - By the separating-axis theorem for convex polygons, the interiors meet.
+  - Sutherland-Hodgman clipping returns the vertex cycle of K = Q_i ∩ Q_j. Collinear extras are
+    possible, and K has positive area.
+  - The vertex average z lies in int K = int Q_i ∩ int Q_j. Proof: if z were on the boundary, a
+    supporting functional phi with sum_k (phi(p_k) - phi(z)) = 0 and every term <= 0 would put
+    all p_k, hence K, on a line.
+- Caveats of RA1, found here:
+  - (a) In-process reuse. The limit stays 0 after the first `run()`. A later call then accepts a
+    JSON integer of more than 4300 digits under an ignored key; a fresh process rejects it with
+    exit 2. Certified in section C: `run()` gives exit 0 on the 2nd call, and a fresh process
+    gives exit 2. The verdict is still geometrically correct, but acceptance is no longer a
+    function of the input alone.
+  - (b) Environment. With PYTHONINTMAXSTRDIGITS=640 (the allowed minimum), valid inputs with
+    parts of 641-4000 digits get exit 2 at parse (line 108 ValueError, caught at line 452).
+    Section B shows this: F400_feas, with 801-digit parts, gives exit 2 in both the object and
+    RA1.
+
+**Repair R2** (this resolver's; `repaired/admit_indep_R2.py`, built by `make_repaired.py`).
+- `run()` becomes a wrapper:
+  - it saves the caller's limit;
+  - it sets `sys.int_info.default_max_str_digits` (4300 >= MAX_DIGITS) for the parse;
+  - `_run` sets 0 right after parsing;
+  - `finally` restores the saved limit;
+  - an `except Exception` returns (2, INTERNAL_ERROR), so `run()` literally never raises.
+- Sufficiency:
+  - The parse runs under exactly the default limit, whatever the environment or an earlier call
+    set. So the acceptance set is the object's default acceptance set, a function of the input
+    bytes.
+  - After parsing, the RA1 proof applies verbatim.
+  - The restore removes the side effect. The final `json.dumps(out)` in `main` sees only
+    strings and small ints.
+- Docstring for exit 2 (repaired): "invalid input; an internal inconsistency ...; or an
+  environmental failure such as memory exhaustion (INTERNAL_ERROR). Never a pass. A valid input
+  never gets exit 2 from Python's int<->str digit limit." By the proof above, this statement is
+  true.
+- Scope: single-threaded use; the limit is interpreter-global.
+
+**Exit-0 soundness (the load-bearing statement), re-derived, the same for the object, RA1 and R2.**
+- Exit 0 requires every support margin to be >= 0, so each square lies in [0,L]^2.
+- It also requires every pair to have an edge normal n with gap >= 0. Then the open projections
+  are disjoint, so the interiors are disjoint.
+- With --require-improvement, it additionally requires `cmp == "less"`. This is decided by the
+  exact Sturm comparator, which item 3 holds SOUND and which the repairs do not touch.
+
+## R-B: "deeply nested JSON is rejected". False as written; repaired (wording)
+
+- Counterexample: `gen/N_deep_50000.json` is the certified-feasible F3 grid plus a top-level
+  "note" nested 50000 deep. The object gives exit 0, which is geometrically correct.
+- Proof that ignored content cannot change a verdict:
+  - `load_candidate` returns L, the 17 tuples built only from `row[key]` for the key in
+    (x, y, cos, sin), and key names.
+  - `compare` and `check_geometry` read only L and the tuples.
+  - So ignored values can cause rejection inside `json.loads` (a float, a constant, a duplicate
+    key, the int limit, recursion), but they cannot alter a verdict.
+- Repair: new docstring text, in R2. It lists what is rejected anywhere in the file, what is
+  rejected wherever a number is required, and that ignored values are not inspected further. It
+  also rewords "every numeric value" as "each required value", because a 4001-4300-digit JSON
+  integer under an ignored key is accepted.
+- Verified (section D, object and R2 agree, 18 runs; every case matches the new text):
+  - deep 50000: 0;
+  - deep 10^6: 2;
+  - nested required x: 2;
+  - nested square metadata: 0;
+  - 4300-digit note integer: 0; 4301-digit note integer: 2;
+  - 4001-digit L: 2;
+  - note float: 2;
+  - duplicate key inside note: 2.
+- An explicit depth limit is not needed.
+
+## R-C: "every/each violation is listed with a witness". False as written; repaired
+
+- Counterexample: the author's V13, all centres equal. My exact count is 0 wall violations
+  plus 136 disc-overlap pairs, since every centre distance is 0 < 1. That is exactly 136
+  violations. The object reports `violation_count` 136 but lists 40 (line 478, `[:40]`).
+- Repair (R2): remove the slice.
+- Sufficiency proof:
+  - `check_geometry` has no early exit. It visits 17 x 4 sides and all 136 pairs.
+  - A square outside the box gives some support margin < 0, by the support-function identity.
+  - An overlapping pair has best gap < 0, by (iii).
+  - Every wall record's vertex is checked at line 225 to lie beyond the wall and in the closed
+    square, and every overlap point at line 287 to lie strictly inside both squares. Otherwise
+    the result is INTERNAL_INCONSISTENCY, exit 2, never exit 1.
+  - So the printed list is complete, and each entry carries a verified witness. The list has at
+    most 68 + 136 = 204 entries.
+- Verified:
+  - R2 lists 136 of 136 on V13, and each printed witness is re-checked exactly by
+    `indep_cert.recheck_violation`.
+  - On F3/F1100 wall, overlap and belowU, R2 lists 3, 1 and 8, equal to my exact counts, and all
+    witnesses re-check.
+
+## R-D: `strictly_below_reference` true on infeasible input. The step is valid as written; optional repair
+
+- The field is `cmp == "less"`, that is, L < U. On M17 and F3_belowU the statement L < U is true.
+  For F3_belowU it is exact: 467/100 < 9351/2000 < U. No written statement (docstring,
+  claim.json) calls it an improvement flag. The documented improvement signals are exit 0 with
+  --require-improvement and the status FEASIBLE_AND_IMPROVEMENT.
+- So there is no defect.
+- Optional clarity repair (R2): a field `"improvement" = feasible AND L < U`.
+- Verified:
+  - M17 and F3_belowU (both certified infeasible by vertices beyond a wall: 7 and 8) give
+    improvement false.
+  - With a toy reference (root 13/2 of 2x-13 in (6,7)): feasible F3 at L=6 gives exit 0,
+    FEASIBLE_AND_IMPROVEMENT, improvement true. F3_wall at L=59/10 gives exit 1,
+    strictly_below true, improvement false.
+  - In the corpus, `improvement == (feasible and L_vs_reference == "less")` in every case.
+
+## Equivalence (no decision changed)
+
+- Section G ran 165 corpus files (the author's 75 controls, the adversary's 22 mutation files
+  and 68 guard files) in 2 modes, 330 cases, through the object, RA1 and R2.
+- There were 0 differences in:
+  - exit codes;
+  - every output field except `checker` and its hash and the new `improvement`;
+  - violation lists, where object = RA1 = the first 40 of R2, and R2's length = count.
+- The object's exit histogram was {0: 45, 1: 97, 2: 188}.
+
+## Reproduction
+
+- Run `sh replay.sh` from this directory; it takes about 7 min on 2 cores. Python is 3.14.6 at
+  `/opt/homebrew/bin/python3`, standard library only.
+- Expected output:
+  - `make_repaired.py` prints the sha256 of the object (004215ae...), RA1 (579f9cdf...) and R2
+    (6549fc62fe51cdc2ac2f1db82a45b90248b61260867ac4032f398611796687ae);
+  - `digit_mechanism.py 1100 1075 1060` prints the gap digits {4396-4402}, {4296-4302} and
+    {4237-4242};
+  - `run_resolution.py B C D E F A G H` ends with `TOTAL FAIL: 0`.
+- Logs: `run_BCDEF.log`, `run_AG.log` (section A; its first G attempt stopped on a KeyError in
+  my comparison script, which was then fixed) and `run_GH.log`. Summaries are in
+  `results_[A-H].json`.
+- `gen/` inputs are regenerated by the driver. The 2 MB `N_deep_1000000.json` was removed after
+  the run.
+- All certificates use exact Fraction or int arithmetic; floats are used nowhere.
+
+## Coverage gained and remaining gap
+
+- Item 2 of the admission audit is resolved by REPAIR:
+  - R-A: code repair, proved sufficient. RA1 is sufficient for a fresh CLI process at the
+    default limit. R2 is sufficient also under in-process reuse and under
+    PYTHONINTMAXSTRDIGITS.
+  - R-B: wording repair.
+  - R-C: code repair, proved.
+  - R-D: valid as written, with an optional field added.
+- The object was never shown to give a false exit 0.
+- Remaining:
+  - the author or master must adopt R2 or equivalent edits into admission-audit;
+  - claim.json should quote the repaired exit-1 and exit-2 semantics;
+  - master acceptance of TEAM-A-R02-ADMIT is pending.
+- No coverage of G. The bounds 4.5625 <= s_17 <= U are unchanged; no packing below U is known or
+  claimed.

@@ -8,3 +8,4 @@
 - 2026-09-23: closure v2 finished; non-author diff check SOUND. Committed; HANDOFF and PR updated.
 - 2026-09-23: run 03 audits finished: RC1 SOUND; admission prototype geometry/Sturm SOUND, guards/exits/pinning/tests REPAIRABLE (resolved); admit_indep.py delivered; WP-1 RESOLVED against 65d74da (A-20260923-005 complete). Next: non-author audits of TEAM-A-R02-ADMIT and TEAM-A-R02-RC1REPAIR.
 - 2026-09-23: watcher pinged Team B `a36eb79` (WP147 document v2 at `5849d32`, RW-1..RW-5 applied, optional liveness fix v2_1). Launched a non-author check (`launch_wp147v2.js`). Other Team B pushes (CM9X adversary, cons-e1local closed with no packing below U, B-CM9X h16 wave, registry) needed no Team A action; no construction candidate exported.
+- 2026-09-23: adversaries finished: ADMIT exit-0 SOUND (claim REPAIRABLE, resolved by R2); RC1REPAIR SOUND. R2 designated the candidate-check tool (CANDIDATE_CHECK_TOOL.md).
