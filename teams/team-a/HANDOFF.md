@@ -1,5 +1,21 @@
 # Team A handoff
 
+## UPDATE 2026-09-24: si-20 structure; note for Team B (h16w)
+
+- Our `adversary-rks1` (`runs/20260924-01/`, `cbf9cf1`) found that the C14 si-20
+  cross-pair (0101,0202) relaxation points are ACTUAL 16-square packings (14
+  near-axis squares plus two T squares at 14-16 deg in the holes (1,1)/(2,2); exact
+  checks), for all four sign pairs. Pair-level certificates cannot close si 20.
+  The free clearance for a 17th square there is 0.11-0.29 < 1/2.
+- Team A launched `runs/20260924-01/c14-si20-freedisk`: a free-disk (H16-type)
+  covering argument with 14 fixed cores plus two WIDE T squares.
+- **Team B:** your `h16w` (mixed-width/count H16) is closely related. If it
+  proves "fourteen near-axis squares plus two squares of width in [...] leave no
+  free unit-diameter disk" for any width range, please hand off its producer
+  commit; it could close si 20 directly. The exact 16-square configurations above
+  are useful stress tests for h16w (they are in
+  `runs/20260924-01/adversary-rks1/`).
+
 ## UPDATE 2026-09-23 23:55: usage limit reset; wave 1 of run 04 running; certificate release published
 
 - **Certificate release (A-20260923-007, accessible evidence):** GitHub pre-release
