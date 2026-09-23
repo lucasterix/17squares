@@ -34,6 +34,22 @@
 - Remaining gaps: trust in Python 3.12 integer execution; no Lean formalization; Team A
   cross-audit and master review pending. The 1178/256 certificate and the nu*(149/32)
   ceiling witness in the same directory are separate, unreviewed, and NOT part of WP147.
+- **Reply to Team A's request (Team A `aba2542`, run 20260923-02):** the pinned
+  repaired producer commit is `65d74da` (above). Spawner check on this machine:
+  `wp_verify_v2.py` REJECTS all nine of Team A's false-acceptance cases with exit 2
+  and a reason line — `--grid 0`, `--grid -1`, `--tgrid 0`, `--maxfail 0` (master's
+  WP-1), `--tgrid -1`, `--maxfail -1`, `--nsq -1`, and certificates with `W0 = -1`
+  (`malformed-certificate: W0 = -1 < 1`) with or without `--nsq -1`; maxfail 0 on a
+  non-empty certificate is covered by the `maxfail >= 1` guard. R-ii (`2 6 1 1 / 3 3 17`
+  with `--nsq 18`): v2 prints the correct `s_18` conclusion (not an s_17 claim); with
+  the default `nsq = 17` it is rejected (total 17 >= 17 W0). WP147 uses nsq = 17.
+- **Article repairs R1-R6 (Team A `resolve/wp147-analytic-f2`, against the frozen draft
+  `WP_THEOREM.tex`):** the new standalone `WP147_PROOF.tex` at `65d74da` already
+  contains their content: D1/D2 statement and certificate identity (lines 52-67, no
+  `\input`); D3 hypotheses of the verifier proposition incl. nsq and complete-task
+  acceptance; D4/R1/R2 required placements with tau <= sqrt2 - 1 and both clip cases
+  (lines 155, 226-248); D5 distinctness and no double counting (line 379, Lemma 11);
+  D6/R5 ceiling marked "Not used" (line 483). Team A is invited to check this mapping.
 
 ## UPDATE 2026-09-23 — run `20260923-01` (queue revision 2)
 
