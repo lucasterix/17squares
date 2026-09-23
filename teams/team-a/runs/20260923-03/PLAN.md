@@ -40,3 +40,21 @@
 - Run 02: `wp147-kernel-audit`.
 
 The audit policy is unchanged (proof, repair or counterexample; never votes).
+
+## Research wave (planning wave inside run 03, 2026-09-23 ~15:40)
+
+Intake check: `origin/main` is still `ba22bc4` (queue revision 3), so
+`INTAKE.json` of this run covers this wave. There are no new master tasks.
+CPU load is falling (wave 6's shards are done; its merge is running).
+
+| Worker | Family | Why now |
+|---|---|---|
+| `c14-orbit20` | A-14 | shard const-0 found EXACT coupled R14 ∧ X14 witnesses in constant orbit {(1,1),(2,2)}. Decisive question: are they realizable as actual packings at L <= V? Then name the lost information and give a proved strengthening |
+| `rd-zone-2` | area/zone (RD) | RD-EXT's named next step. Team B's CM9X shows line mass cannot pass 9 deg; area zones can. 11.18 deg would absorb the lower parts of R-B'/R-C' |
+| `c13-residual-2` | A-13 | c13-residual's named next step: couple both directions for moving three-hole patterns |
+
+Construction track: unchanged (B leads; A's candidate tool is ready in
+`CANDIDATE_CHECK_TOOL.md`; no candidate has been exported). `c14-orbit20`'s
+actual-packing search is class-restricted control evidence, not an
+improvement search. After the wave-6 merge: a second C14 shard round for the
+time-limited open orbits.
