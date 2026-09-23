@@ -7,7 +7,11 @@ reply (report `.md` writes are blocked for subagents). Spawner replay of
 - Claim ID / family: TEAM-B-R01-VOID2, B-STRUCT void budget.
 - Producer / base: worker `struct-void2` (launched mid-run, interrupted by the
   usage limit, resumed from `checkpoint.json`). Base c91f22d; inputs read at 1bd5e87.
-- Status: candidate (exact-replayed; not independently audited).
+- Status: candidate. Internal adversary `struct-void2-adv`: SOUND-WITH-REPAIR
+  — Theorem 3 (i)/(ii) false as stated (missing hypothesis that entering
+  squares are interior-disjoint from R1, R2 and that the holders of R1, R2 stay
+  off the box; exact counterexample); repaired without changing any constant,
+  threshold or E1V figure. See `../struct-void2-adv/AUDIT.md`.
 - Domain: admissible packings of closed unit squares in [0,L]^2; boundary
   contact allowed; tilt = dist(theta, (pi/2)Z). Orientation phi in (0, pi/2)
   measured in a corner frame (a rigid motion, possibly with a reflection).

@@ -1,5 +1,5 @@
 {
- "status": "RESUMED; M5/M6/M7 replays identical; EXACT (cond.): F1 m<=10 (shave m7-9, dense m10); all rows F1-F13 m=7 via certify_shave; F2-F4 m=8. Exact obstruction m=10 for the no-dense system. Float dense2 (wall-aware probes) infeasible for m=11,12,13 (F1); exact dense2 m=11 running (12 chunks); rows m=8/9 queue running.",
+ "status": "RESUMED; EXACT (cond.): F1 m<=11 done (M11), m=12 running (28 chunks); all rows m=7,8 done, m=9 F1-F4 done (F5-F13 running); tex+claim.json updated (claim assumes m=12 and all-row m=9 pass: re-check before final). REPORT.md write is blocked by the harness: REPORT text goes into the final reply.",
  "done": [
   {
    "result": "M5 (conditional on RP4 framework D1-D3): all tilts <= beta and <= 5 tilts > delta impossible at L <= 11689/2500, rows F1-F13 (e.g. F1: delta=1/64 rad, beta=8.28 deg). Human proof: two-grid path b-matching forces extras to both walls; tail squeeze contradicts the chain.",
@@ -112,18 +112,33 @@
    "files": [
     "discovery/dense2_m1*_c*.log"
    ]
+  },
+  {
+   "result": "EXACT (cond.): certify_dense2.py F1 11 (12 chunks, 156669 cases) all refuted => M11. certify_shave.py Fk 8 all rows; Fk 9 for F2-F4.",
+   "files": [
+    "certify_dense2.py",
+    "dense2_F1_m11_c*of12.json",
+    "shave_Fk_m8.json",
+    "shave_Fk_m9_c*of2.json"
+   ]
+  },
+  {
+   "result": "DISCOVERY: point search in dense2 system (discovery/point_dense2_float.py) finds no feasible point for m=10,13,15,17 (best min slack -0.068,-0.073,-0.059,-0.047). Tree search with partial-pattern pruning (discovery/tree_dense2_float.py) not faster; abandoned.",
+   "files": [
+    "discovery/point_dense2_float.py",
+    "discovery/point_m*_s1.log",
+    "discovery/tree_dense2_float.py"
+   ]
   }
  ],
  "in_progress": [
-  "exact certify_dense2.py F1 11 (12 chunks)",
-  "rows F5-F13 m=8, F2-F13 m=9 (queue, P=3)",
-  "tree search with feasibility pruning (discovery/tree_dense2_float.py) to reach m>=14",
-  "docs"
+  "certify_dense2.py F1 12 c 28 (xargs P=12)",
+  "certify_shave.py Fk 9 c 2 for F5..F13 (xargs P=3)"
  ],
  "next_steps": [
-  "exact dense2 F1 m=12 (24 chunks) after m=11",
-  "if tree pruning is effective: exact tree certifier for m>=13",
-  "tex/claim/final reply"
+  "verify all m=12 chunks and all-row m=9 chunks refuted; if any fails, correct claim.json/tex (N_k)",
+  "recompile tex in %TEMP%",
+  "final reply with REPORT text (<~600 words summary + report)"
  ],
  "open_questions": [
   "Independent audit of RP4 framework (D3) and of the B&B lower-bound code (lb_piece, lb_chord, gap probe).",

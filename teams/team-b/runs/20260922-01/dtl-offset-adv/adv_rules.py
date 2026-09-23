@@ -251,7 +251,55 @@ def main():
         assert (1 + t * t) ** 4 * gL == (t * t + 4 * t - 1) * kk
         assert rho == (c + s) / 2 - (c - s) * c * s
     print('T12: both polynomial identities hold at 12 points (degree <= 8: identities proved)')
+    t12_construction()
     print('RULES-ADV: ALL CHECKS PASSED')
+
+
+def t12_construction():
+    """Theorem 12 (superseded): E(m) = conv{m, m-v1, m-v2} inside int Q_a for m in the top
+    tip (interior of Delta plus its base), iff tan a > 1/2 (failure exhibited otherwise)."""
+    good = bad_tilts = 0
+    for k in range(1, 27):
+        c, s = pyth(F(k, 64))
+        T = Tilt(c, s)                         # theta = a frame (c > s > 0)
+        p = (c - s) / 2
+        rho = p + s * s * (c + s)
+        assert rho == T.rho
+        cos2a = c * c - s * s
+        T0 = (p, (c + s) / 2)
+        PL = (-p * cos2a, rho)
+        PR = (p * (2 - cos2a), rho)
+        assert T.f(PL)[1] == H and T.f(PR)[0] == H and T.f(T0) == (H, H)
+        v1, v2 = (F(0), 2 * p), (2 * p, 2 * p)
+        pts = []
+        for i in range(0, 13):
+            for j in range(0, 13 - i):
+                l0 = F(i, 13)
+                l1 = F(j, 13)
+                l2 = 1 - l0 - l1
+                if l0 == 0 and (l1 == 0 or l2 == 0):
+                    continue                    # base endpoints P_L, P_R lie on the boundary
+                if l0 > 0 and (l1 == 0 or l2 == 0):
+                    continue                    # the two upper edges lie on the boundary
+                pts.append((l0 * T0[0] + l1 * PL[0] + l2 * PR[0], l0 * T0[1] + l1 * PL[1] + l2 * PR[1]))
+        cen = ((T0[0] + PL[0] + PR[0]) / 3, (T0[1] + PL[1] + PR[1]) / 3)
+        for V in (T0, PL, PR):
+            for e in range(1, 13):
+                lam = F(1, 10 ** e)
+                pts.append((V[0] + lam * (cen[0] - V[0]), V[1] + lam * (cen[1] - V[1])))
+        ok = True
+        for m in pts:
+            assert T.inQ(m)
+            if not (T.inQ((m[0] - v1[0], m[1] - v1[1])) and T.inQ((m[0] - v2[0], m[1] - v2[1]))):
+                ok = False
+        if 2 * s > c:
+            assert ok, ('T12 fails', k)
+            good += 1
+        else:
+            assert not ok, ('T12 unexpectedly holds', k)
+            bad_tilts += 1
+    print('T12 construction: E(m) inside int Q at all tip points for', good,
+          'folds with tan a > 1/2; fails for all', bad_tilts, 'folds with tan a <= 1/2 (as remarked)')
 
 
 if __name__ == '__main__':

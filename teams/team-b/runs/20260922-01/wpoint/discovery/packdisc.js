@@ -281,7 +281,7 @@ function main() {
     rows.forEach((r, i) => { r.u = res.y[i]; });
     const ro = rowOracle(res.x);
     prevBasis = pruneRows(prevBasis, res.x);
-    let msg = `r${round}: m=${m} n=${n} obj=${obj.toFixed(7)} it=${res.iters}${res.hintUsed ? ' warm' : ''}${res.dualFailed ? ' dualFailed' : ''} (${Date.now() - t0}ms) | maxcov=${ro.maxc.toFixed(7)} over=${ro.ncand} addq=${ro.chosen.length}`;
+    let msg = `r${round}: m=${m} n=${n} obj=${obj.toFixed(7)} it=${res.iters}${res.hintUsed ? ' warm' : ''}${res.dualFailed ? ' dualFailed=' + res.dualFailed : ''}${res.hintStats || ''} (${Date.now() - t0}ms) | maxcov=${ro.maxc.toFixed(7)} over=${ro.ncand} addq=${ro.chosen.length}`;
     const support = []; placements.forEach((p, j) => { if (res.x[j] > 1e-13) support.push([p.cx, p.cy, p.th, res.x[j]]); });
     let addp = 0;
     const feas = ro.chosen.length === 0;
