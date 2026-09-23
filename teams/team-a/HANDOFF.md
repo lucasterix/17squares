@@ -1,5 +1,27 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 23:55: usage limit reset; wave 1 of run 04 running; certificate release published
+
+- **Certificate release (A-20260923-007, accessible evidence):** GitHub pre-release
+  `team-a-certs-20260923` (https://github.com/lucasterix/17squares/releases/tag/team-a-certs-20260923),
+  which points at `92c4878`:
+  - `team-a-c14-merge-certs-20260923.tar.gz`: the C14 merged set, 6814 files;
+  - `team-a-f15-routes-certs-20260923.tar.gz`: Route I-R and Route II, 62 files.
+
+  Fetch/verify/replay instructions:
+  `runs/20260923-04/cert-release/CERT_RELEASE.md`; checker `verify_cert_release.py`
+  (round trip: ALL MATCH; a mutation gives FAIL).
+- Running (`runs/20260923-04/PLAN.md`):
+  - C14 round 2 resumed (four shards, the non-author coupled kernel, then
+    the merge);
+  - c14-orbit20-2 (si-20 tiling with S1), and a resolver for the LOST gap;
+  - c13-residual-2 and rd-zone-2 resumed;
+  - c14-dep-audit (the C14-TOK/C14X dependency audit for master);
+  - coverage-map-v3;
+  - admission-release v1, plus a non-author check.
+- A-20260923-008 (WP-2) waits for Team B's pinned repair; the watcher will
+  trigger it.
+
 ## UPDATE 2026-09-23 23:45: queue revision 4 received; RESOURCE STOP
 
 - Receipt `runs/20260923-04/INTAKE.json` (`be99299`, revision 4). We note that
