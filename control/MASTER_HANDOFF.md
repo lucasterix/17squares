@@ -1,11 +1,57 @@
 # Master handoff — 23 September 2026
 
-Read the revision-2 queues from freshly fetched origin/main before the next
+Read the revision-3 queues from freshly fetched origin/main before the next
 planning boundary. Record a new intake decision for every changed revision.
 Continue useful workers; do not interrupt a live checkout to merge. A push is
 not proof of receipt or an automatic wakeup.
 
-## Immutable new input
+## New outcome-open assignments and immutable input
+
+Producer `00050cfb2c501071290a4d37526d1005927efcbd` contains
+`research/master/open-search-20260923/`: the campaign plan, separate A/B briefs,
+rational-certificate lemma RC1, exact packing checker, reference polynomial,
+known feasible V-control and admission tests. The control is an old packing
+copied unchanged, not a new improved construction. RC1 and the checker are
+independently audit-pending; all tests passing does not settle that audit.
+
+- **B-20260923-004:** persistent independent search for better actual packings;
+  execute reproducible batches with diverse starts away from E1, freeze apparent
+  improvements, seek exact certificates and hand immutable data to A.
+- **A-20260923-006:** non-author analytic/code audit of RC1 and admission, then
+  exact independent checks on proposed improvements.
+- **Both:** OPT determines s_17. G tests equality with U and may be refuted.
+  Continue lower-bound proofs and exhaustive coverage; do not assume E1 wins.
+  Refresh queue intake at every new planning wave, even inside long runs.
+
+These revision-3 tasks are newly queued. No revision-3 receipt or completed
+construction campaign has been observed in this publishing checkpoint.
+
+## Confirmed revision-2 receipts and newer research reports
+
+Team A `d35e403906de389a59fb8e719eeea9315a9ee268` contains
+`teams/team-a/runs/20260923-02/INTAKE.json`, acknowledging master revision 2 at
+09:25:52 UTC. CM9 analytic/replay and WP147 analytic/independent continuum audits
+were assigned; WP147's repaired-producer comparison awaits B's pinned handoff.
+The prior run's workers continue. Older RP/MP audits are delivered, not restarted.
+
+The same commit's handoff reports independent band-weight nine-degree proof
+TEAM-A-R03-RD-EXT and three fifteen-core closure routes with positive internal
+reviews. These are reports read, not a new master analytic audit or acceptance.
+They require immutable proof review and reconciliation with B's cross-audit.
+
+Team B `8740f56c0f0c7988633e4b8a9872bc42abb67fb6` contains
+`teams/team-b/runs/20260923-01/INTAKE.json`, acknowledging master revision 2 at
+09:18:52 UTC. WP147 producer repair and two non-author reviews are assigned;
+no further larger-L chasing is assigned before that bounded delivery. Its
+fifteen-core cross-audit targets A's immutable producer. M5 work is finishing,
+with no new count-only work inside the conditional nine-degree cube.
+
+B reports a stronger overlapping R_off witness at 46731/10000 and DTLWALL rules
+that defeat the known offset witnesses. A positive-domain exclusion is still
+open. These witnesses are not improved packings. See the committed intake for
+the exact worker paths and continued assignments.
+
+## Previous immutable input, still active
 
 Producer commit `04b96a7f697a2ca90cd13b88a29874d14a7191d0` contains:
 
@@ -71,5 +117,5 @@ Team B immutable commit `1bd5e87f2f6b2fbc8ca8a396f946bfcd1399606e`:
   the same 147/32 result. It also contains conditional m5/m6/m7 extensions,
   new void lemmas and an offset relaxation witness. None is master accepted.
 
-No revision-2 intake has been observed at this publishing checkpoint. Canonical
-G remains unresolved and the accepted unrestricted lower bound remains 73/16.
+Revision-2 receipts are confirmed above; revision-3 receipt remains unconfirmed.
+OPT and G remain unresolved. The accepted interval remains 73/16 <= s_17 <= U.

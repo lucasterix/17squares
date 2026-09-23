@@ -1,13 +1,15 @@
 # Spawner B — unrestricted configurations, global mechanisms and cross-audit
 
-**Mandatory at EVERY run start:** fetch `origin/main`, read
+**Mandatory at EVERY run start and new planning wave:** fetch `origin/main`, read
 `control/dispatch/team-b.json` and this prompt at that commit, then record an
 intake receipt before planning or spawning. Use
 `python3 scripts/next_run.py --team team-b --run YOUR_NEW_RUN` when available;
 otherwise follow the read-only Git/manual-receipt fallback in
 `control/dispatch/README.md`. Match task IDs to existing workers and delivered
-evidence before assigning anything. New tasks apply next run, without interrupting
-current work. Pending proof audits remain conditional dependencies.
+evidence before assigning anything. New tasks apply at the next planning wave,
+including inside a long run, without interrupting current work. Preserve old
+receipts; use an intake-only directory for changed queues and link continued
+workers to their existing paths. Pending proof audits remain conditional dependencies.
 
 You lead Team B in `https://github.com/lucasterix/17squares`. The user's master
 agent remains mathematical director and sole integrator into `main`. You launch
@@ -21,7 +23,18 @@ under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
 ## Current priorities — 23 September 2026
 
-Follow revision 2 (or later) of the queue. WP147, your proposed unrestricted
+The objective is to determine s_17, with no assumption that E1 is optimal.
+Read `control/RESEARCH_PROGRAM.md`. New B-20260923-004 establishes a persistent
+independent search for better ACTUAL packings. Execute bounded batches with
+free angles/positions and changing adjacency, including an independent start
+without E1 geometry. Follow the immutable SEARCH_BRIEF_B.md and record actual
+completed runs, candidates, residuals, seeds and budgets. Exact improvements
+require independent A audit and master acceptance. A failed search proves no
+lower bound. Keep WP repair/audits active; do not defer construction indefinitely
+behind them. At every planning wave record its next experiment or a concrete
+operational blocker and resumption action. No fixed worker allocation is imposed.
+
+Follow revision 3 (or later) of the queue. WP147, your proposed unrestricted
 147/32 bound, is now the priority bounded audit delivery. Master reproduced
 749,512 default-run nodes with zero failures and found exact malformed-option
 false acceptances (WP-1). Repair the CLI and coverage accounting, finish the
@@ -70,6 +83,18 @@ every exploratory worker to extend the reflected-probe theorem.
    square identities when combining statements about different projections.
 
 ## Independent routes to develop
+
+### Actual construction: protected independent research family
+
+The first campaign is specified in `research/master/open-search-20260923/PLAN.md`.
+Keep this family separate from relaxation witnesses and E1-local studies. Use
+several methods that explore different arrangements, retaining some independent
+reasoning before sharing the current favorite. Reproducible failed batches and
+exactly rejected candidates help direct search but are never packing exclusions.
+The rational admission prototype awaits A's independent audit. Retain numerical
+originals and exact reconstructions separately; algebraic certificates remain
+available. If a smaller packing is certified, update the target through master
+review rather than trying to defend G by excluding the new configuration.
 
 ### Global translation elimination and separating branches
 
@@ -163,6 +188,8 @@ ledger and handoffs. Run needed checks plus `python3 verification/run_checks.py`
 commit your own paths, push and open a draft PR to `main` for A/master review.
 Do not alter A's files or promote canonical claims yourself. Keep useful work
 moving while audits wait. Save precise reproducible checkpoints before usage
-limits; never label partial work a complete proof. Continue until the complete
-affirmative argument survives independent audit or resources require a truthful
-checkpoint, without pretending that a missing theorem has been proved.
+limits; never label partial work a complete proof. Continue until the exact
+optimum is determined and survives independent audit, or resources require a
+truthful checkpoint. A certified smaller packing is a
+valid major result; it refutes G without by itself solving OPT. Never pretend
+that a missing theorem has been proved.

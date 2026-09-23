@@ -5,6 +5,11 @@ review, and integration. The exact unrestricted optimum is **not proved by the
 current project**. The recorded bounds are `4.5625 <= s_17 <= U`, where
 `U ≈ 4.67553009360455` has an exact algebraic construction.
 
+The objective is to determine `s_17`; equality with U is a testable conjecture.
+Our [research program](control/RESEARCH_PROGRAM.md) keeps three tracks active:
+better actual packings, universal lower bounds, and exhaustive closure. Team B
+leads construction search; Team A independently audits candidate certificates.
+
 ## Start here
 
 1. Read [AGENTS.md](AGENTS.md), [the problem](PROBLEM.tex), and [current status](control/STATUS.md).
@@ -12,7 +17,7 @@ current project**. The recorded bounds are `4.5625 <= s_17 <= U`, where
 3. **Spawner B:** use [SPAWNER_TEAM_B.md](prompts/SPAWNER_TEAM_B.md).
 4. Follow [the protocol](control/PROTOCOL.md) and [approach registry](control/APPROACHES.md).
 
-**Every new run starts with the [team inbox protocol](control/dispatch/README.md):**
+**Every new run and planning wave follows the [team inbox protocol](control/dispatch/README.md):**
 read the latest [A queue](control/dispatch/team-a.json) or
 [B queue](control/dispatch/team-b.json) from `origin/main` and commit a receipt.
 Master's next mathematical target is in [MASTER_PLAN.md](control/MASTER_PLAN.md).
@@ -42,6 +47,9 @@ authorized GitHub identity; a branch or prompt does not grant account access.
 
 ## Evidence and verification
 
+- [Construction campaign and exact admission](research/master/open-search-20260923/PLAN.md):
+  runnable rational geometry checker and a rational-certificate lemma;
+  **independent audit pending**. This is search infrastructure, not a new packing.
 - [Nine-degree theorem CM9](research/master/chain-chord-mass-20260922/NINE_DEGREE_THEOREM.tex):
   excludes all maximum tilts <=9 degrees at L<=4.6756; **independent audit pending**.
 - [Unrestricted 4.59375 candidate WP147](research/master/wp-review-20260923/REPORT.md):
@@ -59,7 +67,8 @@ python3 verification/run_checks.py
 ```
 
 Requires Python 3.10+ and its standard library only. Checks metadata, snapshot
-integrity and thirty rational parameter certificates using two kernels. It does
+integrity, thirty rational parameter certificates using two kernels, and exact
+packing-admission controls. It does
 not install packages, fetch mathematical sources, compile Lean, or certify the
 analytic proof. Green CI is not a global optimality proof. The historical
 manuscript is retained as a working manuscript, not a final solution.

@@ -1,0 +1,54 @@
+# Governing research program: determine the optimum without assuming E1
+
+The user explicitly approved outcome-open research on 23 September 2026.
+This policy applies to every future run and planning wave, even when an older
+prompt, archived note or worker hypothesis presumes optimality of E1.
+
+- **OPT:** determine the exact s_17, with a construction at L_*, a universal
+  matching lower bound, standalone English LaTeX and the stated Lean proof.
+- **G:** test the narrower conjecture s_17=U. U is a certified construction
+  value, not the answer assumed in advance. A certified packing below U refutes
+  G but does not by itself solve OPT.
+
+## Persistent work and ownership
+
+| Track | Owner | Required evidence |
+|---|---|---|
+| Better actual packings | B leads discovery; A audits; master accepts bounds | Reproducible completed search batches, all-square coordinates, exact feasibility and exact comparison for any improvement |
+| Universal lower bounds | Both teams in their independent families | Quantified proof, complete continuum certificate if used, non-author audit, precise dependencies |
+| Exhaustive closure | Master integrates team coverage | Explicit unresolved complement; exhaustive coverage matching a certified construction at whichever L_* survives |
+
+The construction track cannot be indefinitely deferred behind proof routes.
+At every planning boundary record its actual work, next experiment and resources,
+or a concrete operational blocker and resumption action. This prescribes no
+fixed number of agents and preserves the independence of mathematical families.
+Continue already assigned WP147/CM9 audits and useful structural work.
+
+The executable first-stage infrastructure and full campaign requirements are in
+[the plan](../research/master/open-search-20260923/PLAN.md). It includes separate
+[B discovery](../research/master/open-search-20260923/SEARCH_BRIEF_B.md) and
+[A audit](../research/master/open-search-20260923/AUDIT_BRIEF_A.md) briefs.
+Immutable producer: `00050cfb2c501071290a4d37526d1005927efcbd`.
+
+## Evidence and updates
+
+Numerical search may suggest a packing. Exact geometry must verify 17 unit
+squares, all wall constraints and all 136 pairs, with boundary contact allowed.
+Compare against the algebraic U, not its rounded decimal. The rational checker
+is a prototype pending independent audit; alternative exact algebraic or
+rigorous existence certificates remain valid routes.
+
+RC1 shows why rational certificates suffice in principle for a strict
+improvement. It is independently audit-pending and does not assert rationality
+of the optimum, search completeness, or existence of a better packing.
+
+Every claimed improvement requires a non-author audit and master review.
+Upon acceptance, update the upper-bound ledger, preserve E1 as a historical
+construction, mark G refuted and retarget closure. Universal lower bounds keep
+their scope; any apparent contradiction triggers an evidence-based audit.
+A failed search batch proves no excluded region and does not strengthen a
+lower bound. A successful local-optimality proof still leaves its complement.
+
+Current accepted interval remains `73/16 <= s_17 <= U`. No better packing is
+claimed in this checkpoint. Revision-3 assignments require fresh receipts;
+publication alone does not establish that either team has begun the new work.

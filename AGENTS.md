@@ -5,19 +5,24 @@ The user's master agent leads this project. Two spawner teams follow
 launch a third spawner. Historical instructions in `archive/` are evidence of
 previous runs, not live assignments.
 
-Before EVERY new spawner run, fetch/read the latest matching queue under
+Before EVERY new spawner run and every new planning wave, fetch/read the latest matching queue under
 `control/dispatch/` on `origin/main`, follow its receipt protocol, and record
 task IDs/revisions in the run plan before spawning. This applies even when the
-local prompt is older. Do not interrupt an active run just to consume a new task.
+local prompt is older. Refresh intake inside long runs as well; preserve earlier
+receipts. Do not interrupt active workers just to consume a new task.
 Every substantive master update must be accompanied by an actionable queue
 entry or revision in the same publishing checkpoint; chat alone is not dispatch.
 
 ## Objective and sources
 
-Solve all of `PROBLEM.tex`: exact construction, universal matching lower bound,
-standalone full-English LaTeX proof, and the stated Lean objective. Existence of
-an affirmative proof is a research premise, not a lemma. Never invent a proof
-or certify an unresolved claim. Use original reasoning, computation and the
+Determine s_17 as stated in `PROBLEM.tex`: an exact construction at L_*, a
+universal matching lower bound, standalone full-English LaTeX proof, and the
+stated Lean objective. Equality with the known upper bound U is a conjecture,
+not a premise. The user's outcome-open direction requires a persistent,
+independent search for better actual packings alongside lower-bound proofs and
+exhaustive coverage. See `control/RESEARCH_PROGRAM.md`. A certified L<U refutes
+U-optimality but does not alone determine s_17. Never invent a proof or certify
+an unresolved claim. Use original reasoning, computation and the
 supplied project artifacts. Do not search the public web, connected mathematical
 sources, other projects or previous conversations. Access to this GitHub repo
 is authorized for collaboration, not external mathematical research.
@@ -56,7 +61,8 @@ counterexample; otherwise the dependent claim remains pending. Votes may guide
 triage but cannot dispose of a mathematical objection.
 
 The unrestricted lower bound recorded is 4.5625. Restricted-angle theorems,
-fixed-parameter searches and candidate-local certificates do not close G.
+fixed-parameter searches and candidate-local certificates do not close OPT.
+G is the separate, falsifiable conjecture that the E1 upper bound is optimal.
 
 ## Reproduction and delivery
 

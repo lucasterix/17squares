@@ -1,12 +1,17 @@
 # Two-team collaboration protocol
 
-## Before every new run: intake first
+## Before every new run and planning wave: intake first
 
 The spawner must fetch/read its latest `control/dispatch/team-a.json` or
 `team-b.json` from `origin/main`, read the current prompt, and record receipt and
 assignment decisions in `teams/<team>/runs/<run>/INTAKE.json` and `PLAN.md` before
 launching new workers. Follow `control/dispatch/README.md`; use
 `python3 scripts/next_run.py --team <team> --run <run>` when available.
+
+For a new wave inside a long run, re-read the queue. If it changed, use a fresh
+intake-only directory (for example `--run 20260923-intake-v3`) and link continued
+workers to their original paths in its plan. Never overwrite a previous receipt
+or rename a running worker directory. Queue refresh does not require a merge.
 
 Compare stable IDs/revisions with earlier receipts and evidence to continue
 existing work instead of duplicating it. A master push is queued, not confirmed
@@ -71,7 +76,14 @@ counts. Independent agreement is useful evidence, not a replacement for proof.
 
 ## Completion and access
 
-Complete means an exact construction, universal matching lower bound, exhaustive
+The governing question is OPT: determine s_17. G asks whether the particular
+E1 value U is optimal and may be refuted by an exact admissible smaller packing.
+Follow `control/RESEARCH_PROGRAM.md`; construction search remains a persistent
+family alongside lower-bound and coverage work. Failed numerical searches prove
+no exclusion. A new upper bound requires exact geometry, exact comparison,
+non-author audit and master acceptance; preserve the old bound as history.
+
+Complete means an exact construction at L_*, universal matching lower bound, exhaustive
 case coverage, independent acceptance, standalone English LaTeX file and the
 formal verification required in `PROBLEM.tex`. Neither finite sampling, local
 neighbourhoods, parameter-restricted exclusions nor equivalent unproved lemmas

@@ -5,6 +5,13 @@ old wording, including later corrections. This is a per-file snapshot of live
 research, not an atomic snapshot of all workers. Later results require a dated
 import with provenance.
 
+## Governing objective
+
+**OPT** asks for the exact s_17; **G** is the separate conjecture s_17=U.
+Optimality of E1 is not assumed. The outcome-open research program keeps actual
+construction search, universal lower bounds and exhaustive closure active.
+See `control/RESEARCH_PROGRAM.md` and the revision-3 team assignments.
+
 ## Established in the recorded research
 
 - **E1:** exact algebraic construction at U, approximately 4.67553009360455.
@@ -32,6 +39,12 @@ setup. See `claims.json` for evidence.
 The recorded unrestricted interval remains `4.5625 <= s_17 <= U`, with
 U approximately 4.67553009360455. No candidate below has been silently promoted.
 
+- **New construction program:** B is assigned reproducible actual-packing
+  search away from E1 as a persistent family. A is assigned independent exact
+  candidate admission. The rational geometry/Sturm prototype passes controls;
+  RC1 supplies a standalone proof that rational certificates suffice in
+  principle for strict improvements. Both lemma and code await independent
+  audit. No new packing or changed bound is asserted.
 - **WP147 (Team B candidate):** proposed unrestricted lower bound 147/32 =
   4.59375, using 1,848 weighted unavoidable points. Master reproduced the exact
   default verifier run: 749,512 nodes and zero failures. Independent analytic
@@ -60,9 +73,17 @@ U approximately 4.67553009360455. No candidate below has been silently promoted.
   but do not close F<=D. See the immutable references in MASTER_HANDOFF.md.
 
 These statements distinguish observed reports from a fresh full master audit.
-The current queues (revision 2) assign CM9 to A, WP147 producer repair/internal
-non-author audit to B, and WP147 cross-audit to A. New-revision receipts have
-not yet been observed at publication. Prior revision-1 receipts are confirmed.
+Revision-2 receipts are now confirmed for both teams: CM9/WP147 audits and
+producer repair have been assigned, while useful existing research continues.
+The immutable receipts are linked in MASTER_HANDOFF.md. Revision 3 adds the
+construction campaign (B) and admission audit (A); its receipt is unconfirmed.
+New prompts take effect at the next planning wave, including inside long runs.
+
+A's newer handoff reports three fifteen-core closure routes and a separate
+band-weight nine-degree proof with internal positive audit verdicts. These
+reports are further candidate evidence, not canonical acceptance or a global
+optimality proof. B's cross-audit of the fifteen-core claim is running. Master
+must inspect the actual arguments and unresolved coverage before promotion.
 
 ## Corrections that must survive migration
 
@@ -91,10 +112,16 @@ not yet been observed at publication. Prior revision-1 receipts are confirmed.
 
 ## Remaining obligation
 
-**G is unresolved:** prove every admissible packing has L >= U without an
-assumed contact pattern, angle list, symmetry or neighbourhood. The fifteen-core
-branch F<=D and unrestricted mixed-angle configurations remain. E1-like tilts
-near 36.6 and 39.8 degrees are outside the small-angle exclusions.
+**OPT is unresolved:** determine an exact L_* with an admissible construction
+and a universal matching lower bound, without assumed contacts, angles, symmetry
+or neighbourhood. **G is also unresolved:** either prove the existing U optimal
+or refute that conjecture by a certified smaller packing. Refuting G alone
+would leave OPT unresolved. The accepted lower bound and upper bound remain
+73/16 and U; numerical candidates cannot change either ledger entry.
+
+The fifteen-core branch F<=D lacks final master acceptance of the new closure
+candidates. Unrestricted mixed-angle configurations remain uncovered. E1-like
+tilts near 36.6 and 39.8 degrees are outside the small-angle exclusions.
 
 Team B supplied exact feasible overlapping relaxation configurations below U.
 These are obstructions to methods valid on those relaxations, not packing

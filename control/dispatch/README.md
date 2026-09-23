@@ -5,7 +5,7 @@ on the latest `origin/main`. Master maintains them. Team output and receipts
 stay on the corresponding team branch. `MASTER_HANDOFF.md` gives context; it is
 not a substitute for an actionable queue entry.
 
-## Mandatory run-start gate
+## Mandatory run-start and planning-wave gate
 
 Before planning or spawning new workers, each spawner must:
 
@@ -47,6 +47,15 @@ with `git rev-parse origin/main`. A manual receipt with the same fields is valid
 Read-only `git show` works without merging master changes while workers write.
 Merge updates only at a clean, safe boundary, as required by the protocol.
 
+For a new planning wave inside an existing long run, fetch/read again. If the
+queue changed, create a fresh intake receipt, for example with
+`--run 20260923-intake-v3`. This is an intake-only directory: its plan points to
+the ongoing workers in their original paths. Do not overwrite old receipts,
+rename worker directories or wait for the whole long run to end. With an
+unchanged queue, record the checked main SHA in the wave plan and retain the
+existing receipt. A fresh receipt does not require a fresh assignment when the
+work is already running or delivered; record that continuation explicitly.
+
 ## Task lifetime and delivery semantics
 
 Every item has a stable ID, revision, priority, trigger, immutable input commit,
@@ -73,5 +82,5 @@ Queue validation checks reference syntax, not mathematical content or receipt.
 
 This is a Git-based next-run contract. It does not wake an idle process or
 guarantee that a spawner ignoring its startup instructions reads a new push.
-Running work continues; the next run must pass this gate. No receipt means
+Running work continues; the next planning wave must pass this gate. No receipt means
 delivery is unconfirmed.

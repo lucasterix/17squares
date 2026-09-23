@@ -5,6 +5,8 @@ Master maintains this summary; each spawner maintains a live team registry.
 
 | Family | Result / exact obstacle | Lead and next mechanism |
 |---|---|---|
+| Actual-packing construction search | No improved packing admitted. Must explore free positions/angles and changing adjacency away from E1 as well as labelled local controls; failed search proves no exclusion | B leads a persistent diverse campaign; A independently certifies all 68 vertices, 136 pairs and L<U; see open-search-20260923 |
+| Exact candidate admission / rational approximation | RC1 proves rational data suffice for existence of a strict improvement; rational geometry/Sturm prototype passes controls, independent audit pending. Does not assert rational optimality or finite exhaustive search | A non-author analytic/code audit; master reviews before admission policy is accepted |
 | Near-axis tokens, pinned gaps, actual cores | Inherited TKPG/TA1/SC1; F<=D survives. New actual-core necessary conditions have audits but do not close the class | A: couple actual core positions and full-square insets; foundation audits ongoing |
 | Actual chord windows and reflected probes | RP3/RP4 positive independent A audits delivered; master review pending | Preserve evidence; do not restart. Conditional m5/m6/m7 extensions from B await audit |
 | Adjacent chord sums on adaptive midpoint probes | MP6/MP7 positive analytic and independent replay reports delivered | Master review; no repeat audit or count-only duplication |

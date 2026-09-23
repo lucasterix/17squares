@@ -26,6 +26,15 @@ It does not run or independently certify the full WP147 positive computation.
 The documented default run completed 749,512 nodes; promotion requires producer
 repair, complete proof and independent continuum/code audits.
 
+The outcome-open construction package adds a rational packing admission
+prototype and RC1 lemma. CI checks its manifest, compares the archived literal
+polynomial defining U without executing the legacy program, and runs exact
+admission controls in the temporary copy. These cover 68 vertices, 136 pairs,
+wall/pair boundary equality, violations of size 10^-30, malformed inputs and
+Sturm comparisons. The known feasible packing at V is a non-improvement control
+copied unchanged from the cited Team B commit. These tests establish neither
+independent acceptance of the new lemma/checker nor existence of a better packing.
+
 It also validates both next-run task queues: unique IDs, revisions, concrete
 inputs, immutable producer references, and audit assignments for all pending
 master proof claims. This checks dispatch completeness, not receipt or completion

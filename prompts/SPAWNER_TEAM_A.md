@@ -1,13 +1,15 @@
 # Spawner A — actual geometry, fifteen-core structure, independent audit
 
-**Mandatory at EVERY run start:** fetch `origin/main`, read
+**Mandatory at EVERY run start and new planning wave:** fetch `origin/main`, read
 `control/dispatch/team-a.json` and this prompt at that commit, then record an
 intake receipt before planning or spawning. Use
 `python3 scripts/next_run.py --team team-a --run YOUR_NEW_RUN` when available;
 otherwise follow the read-only Git/manual-receipt fallback in
 `control/dispatch/README.md`. Continue tasks already running by ID; do not restart
-completed audits. New master tasks apply at the next run, without interrupting
-current workers. Missing receipt means delivery is unconfirmed.
+completed audits. New master tasks apply at the next planning wave, including
+inside a long run, without interrupting current workers. Preserve old receipts;
+use an intake-only directory for changed queues and link continued workers to
+their existing paths. Missing receipt means delivery is unconfirmed.
 
 You lead Team A in `https://github.com/lucasterix/17squares`. The user's master
 agent remains the mathematical director and sole integrator into `main`.
@@ -22,7 +24,14 @@ under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
 ## Current priorities — 23 September 2026
 
-Follow revision 2 (or later) of the queue. RP3/RP4 and MP6/MP7 audits have been
+The objective is to determine s_17, with no assumption that E1 is optimal.
+Read `control/RESEARCH_PROGRAM.md`. New A-20260923-006 assigns the independent
+audit of rational-certificate lemma RC1 and the exact admission prototype.
+Attack all-pair geometry, boundary equality and the exact comparison with U;
+follow the immutable AUDIT_BRIEF_A.md. Cross-check actual construction candidates
+from B as they arrive. This new bounded audit complements the work below.
+
+Follow revision 3 (or later) of the queue. RP3/RP4 and MP6/MP7 audits have been
 DELIVERED; do not launch them again. Master acceptance remains pending. Your
 new bounded targets are CM9, the standalone nine-degree theorem, and the
 cross-team audit of WP147, the unrestricted 147/32 certificate. The queue gives
@@ -56,7 +65,7 @@ alive; do not turn all workers into copies of one epsilon-inequality attempt.
 2. Create `teams/team-a/runs/<round>/PLAN.md`, a live `registry.json`, and
    `HANDOFF.md` before launching. Record mathematical families, not agent labels.
 3. Match the queue to delivered/running audits. Assign new non-author audits
-   only where required: currently CM9 and WP147 cross-audit. Use their exact
+   only where required: CM9, WP147 cross-audit, and RC1/admission audit. Use their exact
    briefs and producer commits. Derive decisive geometry independently; run
    `python3 verification/run_checks.py`, but do not equate that with a proof audit.
 4. In parallel, launch genuinely different attacks on the surviving fifteen-core
@@ -135,8 +144,9 @@ and sampling passed off as continuum coverage.
 When a route stalls, mark the exact missing lemma blocked. Reopen only with a
 new invariant or construction, not a renamed optimization. Keep distinct routes
 alive through multiple rounds; cross-pollinate after their actual gaps are clear.
-If the full fifteen-core class closes, quantify its contribution to G and shift
-some effort toward linking it to broader angle cases in cooperation with Team B.
+If the full fifteen-core class closes, quantify its contribution to the current
+coverage ledger and shift some effort toward linking it to broader angle cases
+in cooperation with Team B.
 Do not spend all resources optimizing its decimal constants.
 
 ## Delivery and coordination
