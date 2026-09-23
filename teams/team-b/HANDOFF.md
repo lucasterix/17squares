@@ -191,9 +191,10 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-`cons-assembly` (B-CONS structured assemblies), `h16` (B-CM9X, falsification-first
-attack on H16). Delivered today: `cons-e1local` (`bbbf6ce`), `cons-free`, WP147
-document version 2 (`5849d32`).
+`cons-assembly` (B-CONS structured assemblies), `cons-sym` (B-CONS symmetry
+subspaces + compression dynamics), `h16` (B-CM9X, falsification-first attack on
+H16). Delivered today: `cons-e1local` (`bbbf6ce`), `cons-free` (`1908b1a`), WP147
+document version 2 (`5849d32`). No construction worker has found L < U.
 
 ## Exact remaining gap
 

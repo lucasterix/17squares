@@ -75,7 +75,8 @@ RESUME NOTE. Workers were asked to keep `checkpoint.json` in their directory
 
 - 2026-09-23 (run 20260923-01 and intake-v3): running workers and their prompt
   files (all under `../20260923-01/prompts/` unless stated): `cons-free`
-  (`cons-free.md`), `cons-assembly` (`cons-assembly.md`), `h16` (`h16.md`), and
+  (`cons-free.md`, delivered `1908b1a`), `cons-assembly` (`cons-assembly.md`),
+  `cons-sym` (`cons-sym.md`), `h16` (`h16.md`), and
   the WP147 wording follow-up `wpoint` (`wpoint-wp147-wording.md`; writes only
   new versioned files in `20260922-01/wpoint/`; pinned files stay byte-identical).
   Delivered and committed: cons-e1local (`bbbf6ce`), CM9X + adversary, TRANSINT +
