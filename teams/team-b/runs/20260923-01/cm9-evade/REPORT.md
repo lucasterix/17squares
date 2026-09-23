@@ -6,8 +6,14 @@ Provenance: transcribed by the Team B spawner from the worker's final reply
 (ALL WITNESS CHECKS PASS (6 files)), `e1v_control.py` (E1V CONTROL PASS),
 `cross_packing.py` (CROSS PACKING PASS). Proof `CM9X_EVADE.tex` (8 pages).
 
-- Status: candidate; exact-replayed by producer and spawner; internal adversary
-  pending. Base HEAD `ac19a81`.
+- Status: candidate; exact-replayed by producer and spawner. Internal adversary
+  `cm9-evade-adv`: witnesses and all theorems SOUND (minor wording repairs), BUT
+  finding F1 (FALSE): the witnesses DO violate line capacities in directions other
+  than 0/45/90/135 deg (exact off-axis lines, 15-18 of 42 tested directions per
+  witness). Every statement below that the witnesses violate 'only pairwise
+  non-overlap' / 'not any line capacity' is WITHDRAWN; the obstruction holds for
+  line capacities in the four directions only. See `../cm9-evade-adv/AUDIT.md`.
+  Base HEAD `ac19a81`.
 - CM9 status: every use is CONDITIONAL (Team A audits SOUND at `31385c8`/`aba2542`;
   master review pending; not audited by this worker).
 - Domain: 17 closed unit squares, disjoint interiors, in [0,L]^2, L <= V =
