@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\title{WP147, item 5b: repaired verifier proposition for the frozen \texttt{wp\_verify.py}}
+\author{Team A resolver \texttt{wp147-analytic-f1} (run 20260923-02; non-author)}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Object.} $P$ is \texttt{wp\_verify.py}, sha256
+\texttt{30cd14c96c2ead20792467c635f6ed8ef86f6ecc28cc791c9f848c432b3f6836}
+(\texttt{04b96a7:research/master/wp-review-20260923/inputs/}, byte-identical to the Team B
+blob at \texttt{58f2fd1}). Line numbers refer to that file. The statement under dispute is
+\texttt{WP\_THEOREM.tex}, Proposition~\texttt{prop:verifier}: \emph{if \texttt{wp\_verify.py}
+prints \texttt{VERIFIED} for a certificate, hypotheses (a) and (b) of Theorem
+\texttt{thm:weights} hold, hence $s_{17}\ge L_{\rm int}/2^K$.} It has no hypotheses on the
+options.
+
+\paragraph{Conventions.} Certificate data $(K,L_{\rm int},W_0,(X_i,Y_i,w_i)_{i<n_{\rm pts}})$
+as parsed; $L'=L_{\rm int}/2^K$; $S(c,\theta)=c+R_\theta Q$ is the \emph{closed} unit square.
+Options: $g$ (\texttt{--grid}), $t_g$ (\texttt{--tgrid}), $m$ (\texttt{--maxfail}), $n$
+(\texttt{--nsq}). A \emph{required placement} is $(c,\tau)$ with $c\in[0,L'/2]^2$,
+$\tau\in[0,\sqrt2-1]$ and $S(c,2\arctan\tau)\subseteq[0,L']^2$. For $n\ge1$,
+Theorem \texttt{thm:weights}$_n$ is Theorem \texttt{thm:weights} with $17$ replaced by $n$; its
+proof (dilation, concentric shrinking, disjointness, $w>0$) is unchanged.
+
+\paragraph{Runtime premises.}
+(R1) For each task, \texttt{pool.imap\_unordered(solve\_task, tasks)} delivers at most one
+value, namely the return value of \texttt{solve\_task} on that task in a worker initialised
+by \texttt{worker\_init} with the parsed certificate; a \texttt{for} loop over it ends
+normally only after one value per task was delivered (otherwise the run raises or does not
+terminate). (R2) Every process executes the pinned file.
+
+\paragraph{Dependencies (not re-audited here).} Lemma \texttt{lem:d4} (item 2), Lemma
+\texttt{lem:clip} for $\tau\le\sqrt2-1$ (item 3, with the presentation repair of the tracked
+interval) and Lemma \texttt{lem:surely} (item 4), audited SOUND by \texttt{wp147-analytic}.
+
+\begin{proposition}[repaired \texttt{prop:verifier}]\label{prop:rep}
+Assume (R1), (R2), $g\ge1$, $t_g\ge1$, $m\ge1$ and $n\ge1$; other options are arbitrary. If a run
+of $P$ prints a line beginning with \texttt{VERIFIED}, then for the parsed data: every
+$w_i>0$, $W_0\ge1$, (a) every closed unit square $S\subseteq[0,L']^2$ satisfies
+$\sum_{p\in P\cap S}w(p)\ge W_0$, and (b$_n$) $\sum_iw_i<nW_0$. Hence $s_n\ge L'$. If moreover
+$n\le17$ (in particular for the default $n=17$), hypothesis (b) of Theorem
+\texttt{thm:weights} holds and $s_{17}\ge L'$.
+\end{proposition}
+
+\begin{lemma}[control flow of \texttt{solve\_task}]\label{lem:task}
+Let a call of \texttt{solve\_task} return $(N_i,C_i,E_i,f_i)$ and let $\mathrm{Rem}_i$ be the
+stack size at return, $F_i=|f_i|$. Then $N_i=2(C_i+E_i+F_i)+\mathrm{Rem}_i-1$. If $f_i$ is
+empty then $\mathrm{Rem}_i=0$, no node was classified as a failure, and each popped node was
+empty, closed, or split into two children whose union is its clipped box.
+\end{lemma}
+\begin{proof}
+The loop body (lines 159--195) pops one node and increments \texttt{nodes}. Each popped node
+falls in exactly one class: empty ($st=-1$, line 164), closed (line 168), failure (an append
+at 174, 180, 186 or 192), or split (exactly two pushes, lines 182--183, 188--189 or
+194--195). With $P_i$ splits, pushes are $1+2P_i$ and pops are $N_i=C_i+E_i+F_i+P_i$, so
+$\mathrm{Rem}_i=1+2P_i-N_i$, which is the identity. Every \texttt{break} (lines 176, 180, 186,
+192) is immediately preceded by \texttt{fails.append} (checked by AST, B1), and \texttt{fails}
+only grows. So an empty $f_i$ means no failure node and no \texttt{break}; the \texttt{while
+stack} loop then ended with an empty stack. Split children use the clipped $x_0,y_0$ returned
+by \texttt{process\_box} (line 162) and the integer midpoint, so $[x_0,m]\cup[m,x_1]=[x_0,x_1]$,
+and likewise in $y$ and $\tau$.
+\end{proof}
+
+\begin{lemma}[tiling]\label{lem:tile}
+For integers $H\ge0$ and $g\ge1$, $b_i=\lfloor Hi/g\rfloor$ satisfies $b_0=0$, $b_g=H$ and
+$b_i\le b_{i+1}$, so $\bigcup_{i<g}[b_i,b_{i+1}]=[0,H]$. For $g\le0$, \texttt{range}$(g)$ is
+empty and no box is produced.
+\end{lemma}
+\begin{proof}
+Immediate from the monotonicity of $i\mapsto\lfloor Hi/g\rfloor$ for $g>0$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rep}]
+(1) The only \texttt{VERIFIED} print is the second-to-last statement of \texttt{main}. It is
+reached only after \texttt{if not ok: return 1} and \texttt{if fails: ... return 1} (B8--B10).
+Hence \texttt{ok} is true and \texttt{fails} is empty after the pool block.
+(2) \texttt{ok} gives $w_i>0$, containment, distinctness, $D_4$ invariance, $\sum w_i<nW_0$,
+$T_M\in(\sqrt2-1,1)$ and $2L_{\rm int}\ge3\cdot2^K$. Since $n\ge1$ and $\sum w_i\ge0$, we get
+$nW_0>0$, so $W_0\ge1$.
+(3) The only \texttt{break} of \texttt{main} is under \texttt{len(fails) >= a.maxfail} (B6).
+With $m\ge1$ this condition implies that \texttt{fails} is non-empty, which contradicts (1).
+So the result loop ended normally. By (R1), exactly one value per task was delivered, and
+\texttt{fails} is their concatenation, so every task returned an empty list.
+(4) By Lemma~\ref{lem:tile} with $g,t_g\ge1$, the $g^2t_g$ top boxes cover
+$[0,H]^2\times[0,T_{Ms}]$, with $H=L_{\rm int}2^{S-K-1}$ and $T_{Ms}=1697\cdot2^{T-12}$.
+This is the real domain $[0,L'/2]^2\times[0,T_M]$.
+(5) Fix a required placement. It lies in a top box. At every node on its path it lies in the
+clipped box (\texttt{lem:clip}). The node is then not a failure (Lemma~\ref{lem:task}) and
+not empty. If the node was split, the placement lies in a child. The processed tree is finite
+because each task returned. So the path ends at a closed node $v^*$.
+(6) At $v^*$ the counted weight is the sum of the surely-in weights at the ancestors-or-self
+$u$. Each surely-in point of $u$ lies in $S$ for every placement of $u$'s clipped box
+(\texttt{lem:surely}), and that box contains $v^*$'s box. A child's candidate list is its
+parent's \texttt{und} list, which omits the entries counted at the parent. So the counted
+entries are pairwise distinct entries of the root list, and these are distinct points by (2).
+Hence the weight in $S$ is at least \texttt{tot} $\ge W_0$.
+(7) \texttt{lem:d4} extends this to every closed unit square in $[0,L']^2$, which is (a).
+Theorem \texttt{thm:weights}$_n$ then gives $s_n\ge L'$. If $n\le17$, then
+$\sum w_i<nW_0\le17W_0$, which is (b).
+\end{proof}
+
+\begin{remark}[sharpness; exact]\label{rem:sharp}
+No hypothesis can be dropped.
+\begin{itemize}
+\item \emph{$g\le0$ or $t_g\le0$.} Then \texttt{tasks} is empty (Lemma~\ref{lem:tile}) and
+\texttt{fails} stays empty, so any certificate that passes the integer checks is accepted.
+Take \texttt{1 10 1 0} ($L'=5$, $W_0=1$, no points). Then $[0,1]^2\subseteq[0,5]^2$ has
+weight $0<1$, so (a) is false. The printed $s_{17}\ge5$ is false as well (E1: $U<5$).
+\item \emph{$m\le0$.} \texttt{main} stops after the first delivered value. With one worker
+this is task 0, the box $[0,\lfloor H/16\rfloor]^2\times[0,\lfloor T_{Ms}/8\rfloor]$. Its clip
+is empty because $\lfloor H/16\rfloor<2^{S-1}\le$ \texttt{rlow}$(0)$: we have
+$H/2^S=L'/2\in\{5/2,3/2\}$ and $L'/32<1/2$. So the run is accepted for \texttt{1 10 1 0} and
+for \texttt{2 12 1 1 / 6 6 1}, where $L'=3$ and the point $(3/2,3/2)\notin[0,1]^2$.
+The counters give $R-\mathrm{Rem}=2(C+E+F)-N=1$.
+\item \emph{$n\le-1$.} \texttt{1 10 -1 0} with \texttt{--nsq -1} passes $0<(-1)(-1)$. Every
+node closes because $\texttt{tot}\ge0\ge W_0$, and the program prints ``$s_{-1}\ge5$''.
+$W_0\notin\mathbb Z_{>0}$ and $0<17\cdot(-1)$ is false, so the Proposition as written fails.
+The printed (a) and (b$_{-1}$) are literally true, but the conclusion is meaningless. The
+same holds for \texttt{2 12 -100 1 / 6 6 1}. The case $n=0$ is rejected, since $\sum w<0$ is
+impossible.
+\item \emph{$n\ge18$ (literal wording only).} \texttt{2 6 1 1 / 3 3 17} with
+\texttt{--nsq 18} is accepted.
+  \begin{itemize}
+  \item (a) is true. A contained closed unit square contains its inscribed disc of radius
+  $1/2$, so its centre lies in $[1/2,1]^2$. Then $|c-(3/4,3/4)|^2\le1/8<1/4$, and the point
+  $(3/4,3/4)$ lies in the square.
+  \item The printed $s_{18}\ge3/2$ is true, since $18\le L^2$.
+  \item (b) of \texttt{thm:weights} ($17<17$) is false, so only the wording of
+  \texttt{prop:verifier} fails here.
+  \end{itemize}
+\end{itemize}
+\end{remark}
+
+\begin{corollary}[recorded default run]\label{cor:run}
+Premise (E): the master's execution record \texttt{default\_replay.json} at \texttt{04b96a7}.
+It records the command \texttt{python3 -u wp\_verify.py WP\_L1176\_256.txt --procs 4} at
+\texttt{58f2fd1}, exit code 0, 2048 top boxes, $N=749512$, $C=374871$, $E=909$ and $F=0$.
+Under (E), (R1), (R2), the dependencies and the certificate identity (sha256
+\texttt{b91dc884\dots}), Proposition~\ref{prop:rep} applies with $n=17$ and gives
+$s_{17}\ge147/32$.
+\end{corollary}
+\begin{proof}
+Only \texttt{--procs 4} is given, so the argparse defaults hold: $g=16$, $t_g=8$, $m=1$,
+$n=17$ (B13). Exit code 0 arises only from the \texttt{return 0} that follows the
+\texttt{VERIFIED} print (B9, B14). There is also a second argument that does not use step (3).
+Summing Lemma~\ref{lem:task} over the $R$ delivered values gives
+$R-\sum\mathrm{Rem}_i=2(C+E+F)-N=751560-749512=2048$. Since $R\le2048$ (at most one value
+per task) and $\mathrm{Rem}_i\ge0$, all 2048 tasks were delivered and every stack was
+emptied. None of the WP-1 mechanisms ($g\le0$, $t_g\le0$, $m\le0$, $n\le-1$) was in force.
+\end{proof}
+
+\begin{proposition}[guard sufficiency]\label{prop:guards}
+Let $P'$ be $P$ with guards added: G1 rejects $g<1$ or $t_g<1$; G2 rejects $m<1$ and requires
+\texttt{fails} to be non-empty for the loop break; G3 rejects $n<1$ or $W_0<1$. Each rejection
+exits non-zero before any \texttt{VERIFIED} print. Then Proposition~\ref{prop:rep} holds for
+$P'$. If G4 is added (indexed results; accept only if the delivered index multiset is exactly
+$\{0,\dots,g^2t_g-1\}$, every $\mathrm{Rem}_i=0$ and $F=0$), then (R1) may be weakened to:
+each delivered pair $(i,v)$ is the return value of \texttt{solve\_task} on task $i$.
+\end{proposition}
+\begin{proof}
+A \texttt{VERIFIED} of $P'$ occurs only when $g,t_g,m,n\ge1$. On such runs $P'$ executes the
+code of $P$. The extra conjunct in G2 is vacuous, since $\texttt{len(fails)}\ge m\ge1$ implies
+that \texttt{fails} is non-empty. With G4, step (3) of the proof follows from the index check
+and the per-task $\mathrm{Rem}_i=0$ flags, not from loop semantics. Every task then appears
+exactly once, completed, with no failure. Steps (4)--(7) are unchanged.
+\end{proof}
+
+\begin{remark}
+G5--G9 of \texttt{wp147-analytic} are hygiene and regression controls, not needed for
+soundness:
+\begin{itemize}
+\item G7: \texttt{python -O} removes the only \texttt{assert} (line 211). This affects the
+certificate's identity, not soundness for the parsed data.
+\item G6: \texttt{procs}${}<1$ and a \texttt{minw} of NaN or $\pm\infty$ crash the program
+without accepting.
+\end{itemize}
+The resolver's demonstration copy \texttt{derived/wp\_verify\_guarded.py} is information
+only; it is not Team B's repair. The final check against a pinned repaired Team B commit is
+blocked on handoff B-20260923-003.
+\end{remark}
+\end{document}

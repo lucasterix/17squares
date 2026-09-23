@@ -1,0 +1,73 @@
+# wp147-shard-0: replay of WP147 top tasks [0, 1373] with the non-author kernel
+(Text file: the harness refused REPORT.md for this worker. Same content as a REPORT.md.)
+
+- Claim ID / family: WP147 (Team B weighted-point candidate, s_17 >= L' = 75264/2^14 = 147/32 = 4.59375);
+  queue item A-20260923-005, replay pipeline wp147-kernel -> wp147-shard-* -> wp147-merge. Worker wp147-shard-0.
+- Status: exact-replayed for the range [0,1373] only (COMPUTED_RIGOROUS for this range, CONDITIONAL on the
+  kernel's analytic soundness, which is argued in wp147-kernel/KERNEL.txt and is not audited by this worker).
+- Inputs: certificate research/master/wp-review-20260923/inputs/WP_L1176_256.txt extracted with
+  `git show 04b96a7:<path>` into this directory; sha256
+  b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f = PROVENANCE.json (04b96a7) entry
+  (source 58f2fd1b teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt) = the kernel's inputs copy.
+  Header: K=14, Lint=75264, W0=10^9, n=1848 points.
+- Kernel hashes verified before running (`shasum -a 256 -c wp147-kernel/SHA256SUMS.txt`: all 12 OK), matching
+  the assignment list: wp_indep.py 10a51d84be9dcf9f82e14d6c569fe547ea3bb103547c1818075d4f2684b73746,
+  inputs/WP_L1176_256.txt b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f,
+ 
+  tests/validate.py 258922560176750873c07b2a1a660c674f0bbe09e6eee43f55f82d6c0e5f3b8e,
+  tests/e1_witness.py 57725a1d2def05830162547583c7b1f35f2f26ec04df1586c47f1893eb5b852f,
+  tests/make_e1_control.py 2a133071b899be70fb5294cd2077266da20cde8a8ba381369dae4ccfc4ff6976,
+  out/full_author_run.json 57aad34e962208fa2853fcc38b6f38f487fdaa36fc822de46929e6e0cb734cb0.
+  All six assignment hashes matched exactly. No kernel file was modified.
+
+## Result
+
+Assigned: top tasks 0..1373 inclusive (1374 tasks). Run as two checkpointed sub-ranges, --procs 2.
+
+| sub-range | status | completed | failures | nodes | min slack (W0=10^9) | min task | max depth | wall |
+|---|---|---|---|---|---|---|---|---|
+| [0,686]    | RANGE_VERIFIED | 687/687 | 0 | 77,231  | 5686 | 274  | 27 | 12.7 s |
+| [687,1373] | RANGE_VERIFIED | 687/687 | 0 | 157,541 | 166  | 1366 | 30 | 100.2 s |
+| total      | RANGE_VERIFIED (both exit 0) | 1374/1374 | 0 | 234,772 | 166 (kernel prints 83/500000000 = 166/10^9 of W0) | 1366 | 30 | 112.9 s |
+
+Leaves: CLOSED 38,708 + 79,072; EMPTY 251 + 42. Failures: none (no failure data to record).
+Determinism cross-check: the concatenated per_task lists (index, status, nodes, min slack) of both outputs
+EQUAL the slice [0,1373] of wp147-kernel/out/full_author_run.json (1374 entries, indices exactly 0..1373),
+checked by compare_slice.py. Totals match the kernel's shard-0 prediction (234,772 nodes, min slack 166 at
+task 1366).
+
+Outputs (sha256):
+- out_0000_0686.json  6c7c02f29dc705b64242b8599e9b77a2bac3d150b2c8cf6d1f52daabddf76abd
+- out_0687_1373.json  e7df6ef8671c5a96fd726bcd393c15ab1e258c83952b24b529183bd014229038
+- run.log             c16f38d544157e75d872d787f9465f3bd66f4a96cece406ec16dfdd8abebe760
+- compare_slice.py    4e5450ad8c311fd7c368a088c3c5f5dde7b25a99f4a756ed5de55e9e8b1956ee
+- WP_L1176_256.txt    b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f
+
+## Reproduction (from the worktree root)
+  K=teams/team-a/runs/20260923-02/wp147-kernel; D=teams/team-a/runs/20260923-02/wp147-shards/shard-0
+  shasum -a 256 $K/wp_indep.py
+  /opt/homebrew/bin/python3 $K/wp_indep.py run $D/WP_L1176_256.txt --tasks 0 686 --out OUT_A.json --procs 2     # exit 0
+  /opt/homebrew/bin/python3 $K/wp_indep.py run $D/WP_L1176_256.txt --tasks 687 1373 --out OUT_B.json --procs 2  # exit 0
+  (cd $D && /opt/homebrew/bin/python3 compare_slice.py ../../wp147-kernel/out/full_author_run.json 0 1373 out_0000_0686.json out_0687_1373.json)  # EQUAL
+For the merger: pass out_0000_0686.json and out_0687_1373.json to `wp_indep.py merge` together with the other
+shards' files (the two files are contiguous, gap- and overlap-free, and cover exactly 0..1373).
+
+## Scope, dependencies and adversarial notes
+- Statement replayed: for every placement (c, m=tan theta) in the kernel's top boxes 0..1373 of the fundamental
+  domain D = [1/2, L'/2]^2 x [0,1], every closed unit square in [0,L']^2 contains certificate weight >= W0,
+  decided by exact integer arithmetic (continuum coverage by boxes, not angle sampling).
+- This is ONE range of the full cover. It proves nothing about s_17 alone; Theorem W needs all 3200 tasks CLOSED,
+  the symmetry check (A) and total-weight check (b), i.e. a MERGE VERIFIED by wp147-merge.
+- Dependency: soundness of wp_indep.py (Lemmas R, C, 3.1, 3.2, disc shortcuts, split/coverage Theorem T in
+  KERNEL.txt). This worker ran the kernel; it did not audit that analysis. A second run of the same kernel is a
+  determinism/arithmetic replay, not an independent analytic audit and not a second kernel. The kernel's own
+  full_author_run.json was produced by the same code, so agreement is determinism evidence only.
+- No producer (Team B) code was imported or run.
+- Negative control: E1 is an actual packing at U ~ 4.67553 > L' = 4.59375, so a lower bound at 147/32 does not
+  contain or exclude E1 (Theorem W only excludes L < L'). No E1 control was re-run here (done by the kernel worker:
+  validation_log_e1.txt).
+- Minimum slack 166 weight units out of W0 = 10^9 (task 1366) is small but exact; margins were not rounded.
+
+## Remaining gap
+Shards 1-5 and the merge (exact cover 0..3199 plus checks A and b); independent analytic audit of the kernel
+(wp147-analytic); even if accepted, 147/32 = 4.59375 < U, so G stays open.

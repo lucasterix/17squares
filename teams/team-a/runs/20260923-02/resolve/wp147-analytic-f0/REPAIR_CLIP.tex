@@ -1,0 +1,100 @@
+% REPAIR_CLIP.tex -- resolver wp147-analytic-f0, WP147 audit item 3.
+% Drop-in replacement text for WP_THEOREM.tex (sha256 2c37e05a..., master 04b96a7).
+% Uses that file's macros and labels (lem:d4, lem:surely, thm:weights). No TeX engine
+% is available in this environment: checked structurally only (balanced environments).
+
+% ---------------------------------------------------------------------------
+% (1) Insert before Lemma lem:clip:
+\begin{definition}\label{def:required}
+A \emph{required placement} is a pair $(c,\tau)$ with $c\in[0,L'/2]^2$,
+$\tau\in[0,\sqrt2-1]$ and $S(c,2\arctan\tau)\subseteq[0,L']^2$. By
+Lemma~\ref{lem:d4} it suffices to prove (a) of Theorem~\ref{thm:weights} for the
+squares $S(c,2\arctan\tau)$ of required placements.
+\end{definition}
+
+% ---------------------------------------------------------------------------
+% (2) Replace Lemma lem:clip and its proof by:
+\begin{lemma}[containment clip, repaired]\label{lem:clip}
+Put $r(\tau)=\frac{1-\tau^2+2\tau}{2(1+\tau^2)}$ for $\tau\in[0,1)$.
+\begin{enumerate}
+\item[(i)] If $\tau\in[0,1)$ and $S(c,2\arctan\tau)\subseteq[0,L']^2$, then
+  $r(\tau)\le c_x\le L'-r(\tau)$ and $r(\tau)\le c_y\le L'-r(\tau)$.
+\item[(ii)] For $a,b\in[0,1)$,
+  $r(b)-r(a)=\dfrac{(b-a)\,\bigl(2-(1+a)(1+b)\bigr)}{(1+a^2)(1+b^2)}$.
+  Hence $r$ is increasing on $[0,\sqrt2-1]$ and decreasing on $[\sqrt2-1,1)$.
+\item[(iii)] Let $B=[x_0,x_1]\times[y_0,y_1]\times[t_0,t_1]$ with $0\le t_0\le t_1<1$,
+  and let $\rho$ be any number with $\rho\le r(t_0)$ (the program uses
+  $\rho=\lfloor2^Sr(t_0)\rfloor/2^S$). Every required placement in $B$ lies in the
+  clipped box $B'=[\max(x_0,\rho),x_1]\times[\max(y_0,\rho),y_1]\times[t_0,t_1]$.
+  In particular, if $B'=\varnothing$ then $B$ contains no required placement, and if
+  $t_0>\sqrt2-1$ then $B$ contains no required placement at all.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Write $\theta=2\arctan\tau\in[0,\pi/2)$, so $\cos\theta=\frac{1-\tau^2}{1+\tau^2}\ge0$ and
+$\sin\theta=\frac{2\tau}{1+\tau^2}\ge0$. The vertices of $S(c,\theta)$ are
+$c+\frac{\varepsilon_1}2u+\frac{\varepsilon_2}2v$, $\varepsilon_i=\pm1$, with $x$-coordinates
+$c_x+\frac12(\varepsilon_1\cos\theta-\varepsilon_2\sin\theta)$ and $y$-coordinates
+$c_y+\frac12(\varepsilon_1\sin\theta+\varepsilon_2\cos\theta)$, whose minima are
+$c_x-r(\tau)$, $c_y-r(\tau)$ and maxima $c_x+r(\tau)$, $c_y+r(\tau)$, since
+$r(\tau)=\frac12(\cos\theta+\sin\theta)$. The vertices belong to $S(c,\theta)\subseteq[0,L']^2$.
+(ii) With $f(x)=2r(x)=\frac{1+2x-x^2}{1+x^2}$ one has the polynomial identity
+$(1+2b-b^2)(1+a^2)-(1+2a-a^2)(1+b^2)=2(b-a)(1-a-b-ab)$ and $1-a-b-ab=2-(1+a)(1+b)$.
+If $0\le a<b\le\sqrt2-1$ then $(1+a)(1+b)<(1+b)^2\le2$, so $r(b)>r(a)$; if
+$\sqrt2-1\le a<b<1$ then $(1+a)(1+b)>(1+a)^2\ge2$, so $r(b)<r(a)$.
+(iii) Let $(c,\tau)\in B$ be required. Then $t_0\le\tau\le\sqrt2-1$ (in particular no required
+placement exists in $B$ if $t_0>\sqrt2-1$). By (i) and (ii) (with $a=t_0\le b=\tau$, both in
+$[0,\sqrt2-1]$), $c_x\ge r(\tau)\ge r(t_0)\ge\rho$, and $c_x\ge x_0$ because $(c,\tau)\in B$;
+so $c_x\ge\max(x_0,\rho)$. The same holds for $c_y$, and $x_1,y_1,t_0,t_1$ are unchanged.
+Thus $(c,\tau)\in B'$, and $B'\neq\varnothing$.
+\end{proof}
+
+\begin{remark}[the clip is not valid for $\tau>\sqrt2-1$]\label{rem:tm}
+For $\tau\in(\sqrt2-1,T_M]$ the clip can remove contained placements; such placements are
+not required (Lemma~\ref{lem:d4}), so this is harmless. Exact example ($K=14$, $S=48$):
+the box $[0,L'/2]^2\times[\frac{13575}{32768},T_M]$ and the placement $c=(r(T_M),r(T_M))$,
+$\tau=T_M$: it is contained (its lowest vertex touches both walls), lies in the box, and
+$r(t_0)-r(T_M)=\frac{(T_M-t_0)((1+t_0)(1+T_M)-2)}{(1+t_0^2)(1+T_M^2)}\approx4.89\cdot10^{-9}>2^{-48}$,
+so $r(T_M)<\lfloor2^{48}r(t_0)\rfloor/2^{48}$ and the placement leaves the clipped box. The box
+$[X,X+1]^2/2^{48}\times[\frac{13575}{32768},T_M]$ with $X=\lfloor2^{48}r(T_M)\rfloor$ is even
+discarded although it contains that contained placement. The straddling box
+$\tau\in[T_M(1-2^{-12}),T_M]$ ($t_0<\sqrt2-1<T_M$) also removes it. The overshoot
+$(\sqrt2-1,T_M]$ can only cause spurious failures of the run, never a false acceptance.
+\end{remark}
+
+% ---------------------------------------------------------------------------
+% (3) In paragraph (B) replace
+%   "(dyadic floor; by Lemma~\ref{lem:clip} every admissible placement of the box stays in the
+%    clipped box); if the clipped box is empty, it contains no admissible placement;"
+% by:
+(dyadic floor at scale $2^S$; by Lemma~\ref{lem:clip}(iii) every \emph{required} placement of
+the box stays in the clipped box, while contained placements with $\tau>\sqrt2-1$ may be
+removed, see Remark~\ref{rem:tm}); if the clipped box is empty, it contains no required
+placement; the two halves of a split box are subsets of the clipped box whose union is the
+clipped box;
+
+% ---------------------------------------------------------------------------
+% (4) Replace the proof of Proposition prop:verifier by:
+\begin{proof}
+(b) and the invariance are integer checks. For (a): by Lemma~\ref{lem:d4} it suffices to treat
+required placements $(c,\tau)$ (Definition~\ref{def:required}). The closed top-level boxes
+cover $[0,L'/2]^2\times[0,T_M]\supseteq[0,L'/2]^2\times[0,\sqrt2-1]$, so $(c,\tau)$ lies in a
+top-level box $B_0$. Suppose $(c,\tau)$ lies in a processed box $B_j$. By
+Lemma~\ref{lem:clip}(iii) it lies in the clipped box $B_j'$, which is therefore non-empty, so
+$B_j$ is not discarded. If $B_j$ is not closed it is split into two children whose union is
+$B_j'$, and $(c,\tau)$ lies in one of them, $B_{j+1}\subseteq B_j'$, which is processed. The run
+printed \texttt{VERIFIED}, so every task's tree is finite and has no failed leaf; hence the descent
+stops at a closed box $B_k$. Since $(c,\tau)\in B_j'$ for all $j\le k$, every point counted at
+$B_k$ or at an ancestor was certified on a box containing $(c,\tau)$ and lies in
+$S(c,2\arctan\tau)$ by Lemma~\ref{lem:surely}; certified points are removed from the candidate
+lists of all descendants, so they are distinct. Hence $S(c,2\arctan\tau)$ carries weight
+$\ge W_0$.
+\end{proof}
+
+% ---------------------------------------------------------------------------
+% (5) Comment-only errata in wp_verify.py (no decision changes; editing the frozen file would
+% change its sha256, so record as erratum or fold into the repaired producer commit):
+%   docstring l.38-40 "r = (cos+sin)/2 which is increasing in t ... admissible placements of a
+%   box always satisfy c >= r(t0)"  ->  "r is increasing on [0, sqrt2-1] and decreasing on
+%   [sqrt2-1, 1); REQUIRED placements (tau <= sqrt2-1) of a box satisfy c >= r(t0)".
+%   printed label "empty(inadmissible)"  ->  "discarded (no required placement)".

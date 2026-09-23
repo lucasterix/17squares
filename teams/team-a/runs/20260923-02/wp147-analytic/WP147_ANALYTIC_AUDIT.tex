@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\title{Cross-team analytic audit of WP147 ($s_{17}\ge 147/32$):\\
+weight implication, symmetry reduction, exact membership tests,\\
+traversal, and objection WP-1 on the frozen verifier}
+\author{Team A worker \texttt{wp147-analytic}, run 20260923-02 (non-author)}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Object.} Team B WIP commit \texttt{58f2fd1}, frozen byte-for-byte at
+master \texttt{04b96a7} in \texttt{research/master/wp-review-20260923/inputs/}:
+\texttt{wp\_verify.py} (sha256 \texttt{30cd14c9\ldots3f6836}),
+\texttt{WP\_THEOREM.tex} (\texttt{2c37e05a\ldots0b860b0}),
+\texttt{WP\_L1176\_256.txt} (\texttt{b91dc884\ldots5d588f}).
+The hashes agree with the blobs at \texttt{58f2fd1}.
+\textbf{Status of this text.} Sections 1--5 are proofs (PROVED). Section 6 is a proof
+about the frozen program under stated interpreter semantics. Section 7 is CONDITIONAL
+on an execution record; the actual 147/32 certificate awaits the independent exact
+continuum replay (audit item 6, Team A pipeline \texttt{wp147-kernel/shards/merge}).
+No \TeX{} engine is available here; this file was checked structurally only.
+
+\section{Conventions}
+$Q=[-\frac12,\frac12]^2$; $S(c,\theta)=c+R_\theta Q$ is a \emph{closed} unit square.
+With $u=(\cos\theta,\sin\theta)$, $v=(-\sin\theta,\cos\theta)$ and $d=p-c$ we have
+$p=c+R_\theta q$ with $q=R_\theta^{-1}d=(d\cdot u,d\cdot v)$, hence
+$p\in S(c,\theta)\iff|d\cdot u|\le\frac12$ and $|d\cdot v|\le\frac12$ (boundary included).
+A \emph{placement} $(c,\theta)$ is \emph{contained} if $S(c,\theta)\subseteq[0,L']^2$.
+Admissibility is that of \texttt{PROBLEM.tex}: $Q_i\subseteq[0,L]^2$ and pairwise disjoint
+interiors; boundary contact is allowed.
+
+\section{The weight implication (audit item 1)}
+\begin{lemma}[shrinking]\label{lem:shrink}
+If an admissible packing of $17$ unit squares exists in $[0,L]^2$ and $0<L<L'$, then
+$[0,L']^2$ contains $17$ pairwise disjoint closed unit squares.
+\end{lemma}
+\begin{proof}
+Let $Q_i=a_i+R_{\theta_i}Q$ and $\lambda=L'/L>1$. The map $x\mapsto\lambda x$ is a
+homeomorphism of the plane carrying $[0,L]^2$ onto $[0,L']^2$, so the sets
+$\lambda Q_i=\lambda a_i+R_{\theta_i}(\lambda Q)$ lie in $[0,L']^2$ and have pairwise disjoint
+interiors. Since $\frac12<\frac\lambda2$, $Q\subseteq(-\frac\lambda2,\frac\lambda2)^2=\intr(\lambda Q)$,
+so $Q_i':=\lambda a_i+R_{\theta_i}Q\subseteq\lambda a_i+R_{\theta_i}\intr(\lambda Q)=\intr(\lambda Q_i)$.
+Thus the closed unit squares $Q_i'$ lie in pairwise disjoint open sets, are pairwise
+disjoint, and lie in $[0,L']^2$.
+\end{proof}
+
+\begin{theorem}[weights]\label{thm:weights}
+Let $L'>0$, $P$ a finite set, $w:P\to\mathbb Z_{>0}$, $W_0\in\mathbb Z_{>0}$, $n\ge1$, with
+(a) $\sum_{p\in P\cap S}w(p)\ge W_0$ for every closed unit square $S\subseteq[0,L']^2$ (any
+angle), and (b) $\sum_{p\in P}w(p)<nW_0$. Then $s_n\ge L'$; for $n=17$, $s_{17}\ge L'$.
+\end{theorem}
+\begin{proof}
+Suppose $s_n<L'$. The set of $L$ admitting an admissible packing has infimum $s_n<L'$, so it
+contains some $L<L'$. Lemma~\ref{lem:shrink} (with $n$ squares) gives pairwise disjoint closed
+unit squares $S_1,\dots,S_n\subseteq[0,L']^2$. A point of $P$ lies in at most one $S_i$, so
+$\sum_{p\in P}w(p)\ge\sum_{i}\sum_{p\in P\cap S_i}w(p)\ge nW_0$, contradicting (b).
+\end{proof}
+\begin{remark}
+The conclusion is $s_n\ge L'$, not the nonexistence of a packing at $L'$. The negative
+control holds: $147/32<U\approx4.67553<V=11689/2500$, so neither E1 nor Team B's exact
+rational packings at $V$ are excluded.
+\end{remark}
+
+\section{Symmetry reduction for one square (audit item 2)}
+Let $\sigma_1(x,y)=(L'-x,y)$ and $\sigma_2(x,y)=(y,x)$, and let $G=\langle\sigma_1,\sigma_2\rangle$.
+\begin{lemma}\label{lem:d4}
+(i) $|G|=8$, every $g\in G$ has the form $g(x)=Ax+b$ with $A$ a signed permutation matrix,
+and $g([0,L']^2)=[0,L']^2$.
+(ii) $g\,S(c,\theta)=S(g(c),\det(A)\,\theta)$.
+(iii) If $\sigma_1(P)=P$, $\sigma_2(P)=P$, $w\circ\sigma_1=w$ and $w\circ\sigma_2=w$ on $P$, then
+$\sum_{p\in P\cap gS}w(p)=\sum_{p\in P\cap S}w(p)$ for every set $S$ and $g\in G$.
+(iv) For every contained placement $(c,\theta)$ there is $g\in G$ such that
+$gS(c,\theta)=S(c',2\arctan\tau)$ with $c'\in[0,L'/2]^2$ and $\tau\in[0,\sqrt2-1]$; the new
+placement is again contained.
+No symmetry of any packing is assumed: $g$ acts on one square and on the weighted set.
+\end{lemma}
+\begin{proof}
+(i) Closure of the two generators is the dihedral group of the container (checked exactly in
+\texttt{derive\_exact.py}, section \texttt{d4}). (ii) $g(c+R_\theta q)=g(c)+AR_\theta A^{-1}(Aq)$;
+$AQ=Q$ for signed permutations, and $AR_\theta A^{-1}=R_\theta$ if $\det A=1$ (then $A$ is a
+rotation by a multiple of $\pi/2$) and $=R_{-\theta}$ if $\det A=-1$ (a reflection). The eight
+identities were also verified exactly in half-angle form (polynomials of degree $\le2$ after
+multiplying by $1+t^2$, three evaluation points each). (iii) If $\sigma(P)\subseteq P$ for an
+involution $\sigma$ of a finite set, then $\sigma(P)=P$; the checker's pointwise test
+(every $p$ has $\sigma_k(p)\in P$ with equal weight) gives invariance under the generators and
+hence under $G$. Since $g$ is a bijection with $g(P)=P$ and $w\circ g=w$,
+$\sum_{p\in P\cap gS}w(p)=\sum_{q\in P\cap S}w(gq)=\sum_{q\in P\cap S}w(q)$.
+(iv) Apply $\sigma_1$ if $c_x>L'/2$ and $\sigma_2\sigma_1\sigma_2:(x,y)\mapsto(x,L'-y)$ if
+$c_y>L'/2$; each negates the angle. Since $R_{\pi/2}Q=Q$, $S(c,\theta)=S(c,\theta+k\pi/2)$, so
+we may take $\theta\in[-\pi/4,\pi/4]$. If $\theta<0$, apply $\sigma_2$: the centre $(c_y,c_x)$
+stays in $[0,L'/2]^2$ and the angle becomes $-\theta\in(0,\pi/4]$. Finally
+$\tau=\tan(\theta/2)\in[0,\tan(\pi/8)]=[0,\sqrt2-1]$. Containment is preserved by (i).
+\end{proof}
+Call a placement \emph{required} if it is contained, $c\in[0,L'/2]^2$ and $\tau\in[0,\sqrt2-1]$.
+By Lemma~\ref{lem:d4}, (a) of Theorem~\ref{thm:weights} holds as soon as every required placement
+carries weight $\ge W_0$. The verifier's cutoff $T_M=1697/4096$ satisfies
+$(T_M+1)^2-2=4417/16777216>0$ and $T_M<1$, so required placements have $\tau\in[0,T_M]$.
+
+\section{Exact membership over a box (audit item 4)}
+For $\tau\in[0,1)$ write $\theta=2\arctan\tau\in[0,\pi/2)$, $\cos\theta=\frac{1-\tau^2}{1+\tau^2}$,
+$\sin\theta=\frac{2\tau}{1+\tau^2}$. Multiplying by $1+\tau^2>0$, $p\in S(c,\theta)$ iff
+$F_1,\dots,F_4\le0$, where, with $d=p-c$,
+\[F_{1,2}=\pm\bigl(d_x(1-\tau^2)+2d_y\tau\bigr)-\tfrac{1+\tau^2}2,\qquad
+F_{3,4}=\pm\bigl(-2d_x\tau+d_y(1-\tau^2)\bigr)-\tfrac{1+\tau^2}2 .\]
+\begin{lemma}\label{lem:surely}
+Let $B=[x_0,x_1]\times[y_0,y_1]\times[t_0,t_1]$ with $0\le t_0\le t_1<1$.
+(i) For fixed $\tau$, $F_i$ is affine in $c$ with
+$\partial_{c_x}F_1=-(1-\tau^2)$, $\partial_{c_y}F_1=-2\tau$;
+$\partial_{c_x}F_2=1-\tau^2$, $\partial_{c_y}F_2=2\tau$;
+$\partial_{c_x}F_3=2\tau$, $\partial_{c_y}F_3=-(1-\tau^2)$;
+$\partial_{c_x}F_4=-2\tau$, $\partial_{c_y}F_4=1-\tau^2$.
+On $[0,1)$ these signs do not depend on $\tau$ (a zero coefficient at $\tau=0$ is harmless),
+so $\max_{c}F_i$ over the rectangle is attained at the corner $(x_0,y_0)$, $(x_1,y_1)$,
+$(x_1,y_0)$, $(x_0,y_1)$ for $i=1,2,3,4$, for every $\tau\in[t_0,t_1]$ simultaneously.
+(ii) At that corner $F_i=q_i(\tau)=A_i\tau^2+B_i\tau+C_i$ with, for $D=p-\text{corner}$:
+$q_1=-(D_x+\frac12)\tau^2+2D_y\tau+(D_x-\frac12)$,
+$q_2=(D_x-\frac12)\tau^2-2D_y\tau-(D_x+\frac12)$,
+$q_3=-(D_y+\frac12)\tau^2-2D_x\tau+(D_y-\frac12)$,
+$q_4=(D_y-\frac12)\tau^2+2D_x\tau-(D_y+\frac12)$.
+(iii) For a real quadratic $q=A\tau^2+B\tau+C$: $\max_{[t_0,t_1]}q\le0$ iff $q(t_0)\le0$,
+$q(t_1)\le0$, and not [$A<0$, $B^2>4AC$ and $t_0<-B/(2A)<t_1$].
+(iv) Consequently, if the test in (iii) holds for $q_1,\dots,q_4$, then $p\in S(c,2\arctan\tau)$
+for every $(c,\tau)\in B$; the test is exact (it holds iff that universal statement holds).
+(v) If $|p-c|\le\frac12$ for all four corners $c$ of the rectangle then $p\in S(c,\theta)$ for all
+$(c,\theta)$ with $c$ in the rectangle; if the distance from $p$ to the rectangle exceeds
+$\frac{\sqrt2}2$, then $p\notin S(c,\theta)$ for all such placements.
+\end{lemma}
+\begin{proof}
+(i),(ii): polynomial identities, proved exactly by the grid lemma in \texttt{derive\_exact.py}
+(section \texttt{membership}); the signs follow from $1-\tau^2>0$ and $2\tau\ge0$ on $[0,1)$.
+(iii) If $A\ge0$, $q$ is convex or affine and its maximum on an interval is at an endpoint.
+If $A<0$, $q$ increases up to the vertex $v=-B/(2A)$ and decreases after it; if
+$v\notin(t_0,t_1)$ the maximum is at an endpoint, and if $v\in(t_0,t_1)$ it is
+$q(v)=C-\frac{B^2}{4A}$, which is $>0$ iff $B^2>4AC$ (multiply by $4A<0$). Equality cases
+(maximum exactly $0$, vertex at an endpoint) are accepted, as required for closed squares.
+(iv) Combine (i)--(iii): $\max_BF_i=\max_{[t_0,t_1]}q_i$. (v) The squared distance from $p$
+to points of a rectangle is maximised at a corner; the closed disc of radius $\frac12$
+about $c$ lies in every $S(c,\theta)$, and $S(c,\theta)$ lies in the closed disc of
+radius $\frac{\sqrt2}2$.
+\end{proof}
+\begin{remark}[integer form in the frozen code]
+With lengths at scale $2^S$ ($S=K+34=48$) and $\tau$ at scale $2^T$ ($T=46$), the code's
+$A\,t_0^2+B\,t_0 2^T+C\,2^{2T}$ equals $2^{S+2T}q(t_0/2^T)$, and
+$2(-A)t_0<B\,2^T<2(-A)t_1$ is $t_0<v<t_1$ after division by $2^{S+T}>0$; $B^2>4AC$ is
+homogeneous of degree $2$ in the common scale. The coefficient lines and corner choices of
+the frozen file coincide textually with (ii) (checked in \texttt{derive\_exact.py}). Points
+are shifted by $2^{34}$ exactly; $H=2^{S-1}$ represents $\frac12$, $H^2$ represents $\frac14$
+and $2^{2S}/2$ represents $\frac12$ (the squared radius $(\sqrt2/2)^2$).
+\end{remark}
+
+\section{Containment clip (audit item 3)}
+\begin{lemma}\label{lem:clip}
+(i) If $S(c,2\arctan\tau)\subseteq[0,L']^2$ with $\tau\in[0,1)$ then $c_x,c_y\ge r(\tau)$, where
+$r(\tau)=\frac{\cos\theta+\sin\theta}2=\frac{1-\tau^2+2\tau}{2(1+\tau^2)}$.
+(ii) $r'(\tau)=\frac{1-2\tau-\tau^2}{(1+\tau^2)^2}$, so $r$ increases on $[0,\sqrt2-1]$ and
+decreases on $[\sqrt2-1,1)$.
+(iii) Let a box have $t_0\le\sqrt2-1$ and let $R=\lfloor2^Sr(t_0)\rfloor$ (the code's
+\texttt{rlow}, a floor of a positive rational). Every required placement $(c,\tau)$ of the box
+satisfies $c_x,c_y\ge R/2^S$; hence replacing $x_0,y_0$ by $\max(x_0,R),\max(y_0,R)$ keeps every
+required placement, and if the clipped box is empty it contains no required placement.
+(iv) A box with $t_0>\sqrt2-1$ contains no required placement.
+\end{lemma}
+\begin{proof}
+(i) With $\cos\theta,\sin\theta\ge0$ the vertex $x$-coordinates $c_x\pm\frac12\cos\theta\mp'\frac12\sin\theta$
+have minimum $c_x-r(\tau)$, and similarly for $y$; containment of the convex hull of the
+vertices requires this minimum to be $\ge0$. (ii) $N'D-ND'=2(1-2\tau-\tau^2)$ for
+$N=1-\tau^2+2\tau$, $D=1+\tau^2$ (exact identity), and $1-2\tau-\tau^2\ge0\iff(\tau+1)^2\le2$.
+(iii) For a required $(c,\tau)$ in the box, $t_0\le\tau\le\sqrt2-1$, so
+$c_x\ge r(\tau)\ge r(t_0)\ge R/2^S$ by (i),(ii) and the floor direction. (iv) Required
+placements have $\tau\le\sqrt2-1<t_0$.
+\end{proof}
+\begin{remark}[presentation repair; master's observation, re-derived]
+For $\tau>\sqrt2-1$ the clip can remove \emph{contained} placements. Exact example: the box
+$[0,L'/2]^2\times[13575/32768,\,1697/4096]$ has $\sqrt2-1<t_0<T_M$; the placement
+$c=(r(T_M),r(T_M))$, $\tau=T_M$ is contained at $L'=147/32$, but
+$r(T_M)<\lfloor2^{48}r(t_0)\rfloor/2^{48}$ (exact check in \texttt{derive\_exact.py}). Hence the
+words ``every admissible placement of the box stays in the clipped box'' (WP\_THEOREM.tex,
+(B)) and the tracked interval $\tau\in[0,T_M]$ in the proof of its Proposition are false as
+written. Repair: track only required placements ($\tau\le\sqrt2-1$), as Lemma~\ref{lem:clip}(iii),(iv)
+and the author's own Remark do. Coverage of required placements is unaffected.
+\end{remark}
+
+\section{Traversal (audit item 5, mathematics)}
+\begin{lemma}\label{lem:trav}
+Consider a finite rooted binary tree of boxes in which each child is a subset of its parent's
+clipped box and the two children of a split box cover the parent's clipped box. To each node
+attach the list of candidate points; the root list is $P$ (distinct points); a node's
+children receive the node's candidates minus the points it certified by
+Lemma~\ref{lem:surely}(iv),(v) and minus the points it dropped by Lemma~\ref{lem:surely}(v).
+Let the inherited weight of a node be the total weight of points certified at its strict
+ancestors. If every leaf is either empty after the clip or has inherited plus newly certified
+weight $\ge W_0$, then every required placement in the root box carries weight $\ge W_0$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:clip}(iii),(iv) a required placement lying in a node's box lies in its clipped
+box (or the node's $t_0>\sqrt2-1$, impossible for a node containing it), hence in a child, and
+by finiteness in a leaf, which is not empty. Each point counted along the root-to-leaf path was
+certified on a box containing the leaf, so it lies in the square; the counted points are
+distinct because certified points are removed from all descendant candidate lists and the
+root list has distinct points. Dropping points only decreases counted weight.
+\end{proof}
+Top-level boxes: the breakpoints $\lfloor iH/g\rfloor$ ($0\le i\le g$) and
+$\lfloor jT_s/t_g\rfloor$ ($0\le j\le t_g$) are nondecreasing from $0$ to $H=2^SL'/2$ and to
+$T_s=2^TT_M$, so for $g,t_g\ge1$ the $g^2t_g$ closed top boxes cover
+$[0,L'/2]^2\times[0,T_M]$ as real sets (the continuum, not a grid of angles).
+
+\section{The frozen program and WP-1 (audit item 5, implementation)}
+Facts read from the frozen \texttt{wp\_verify.py} (line numbers of that file):
+(F1) in \texttt{solve\_task} every \texttt{break} (lines 176, 180, 186, 192) is immediately
+preceded by an append to \texttt{fails}; the give-up branch (174) appends; hence a task returns
+an empty failure list only if its stack emptied and every popped box was empty, closed or split;
+(F2) a split requires width $\ge2$ at the integer scale, so both children are strictly smaller
+and cover the parent's clipped box (\texttt{m=(x0+x1)>>1}); children receive \texttt{und} and
+\texttt{tot}; (F3) \texttt{main} breaks out of the result loop only when
+\texttt{len(fails)>=maxfail} (line 290) and prints \texttt{VERIFIED} only if \texttt{fails} is
+empty and the exact checks passed; (F4) \texttt{imap\_unordered} yields one result per task, or
+re-raises a worker exception (exit $\ne0$, no \texttt{VERIFIED}), or blocks.
+\begin{proposition}[restricted correctness of the frozen verifier]\label{prop:frozen}
+Assume CPython semantics (F4). For every certificate file and every option vector with
+$\texttt{grid}\ge1$, $\texttt{tgrid}\ge1$, $\texttt{maxfail}\ge1$ and $\texttt{nsq}\ge1$
+(other options arbitrary), if the frozen program exits $0$ printing \texttt{VERIFIED}, then the parsed data
+satisfy (a) and (b) of Theorem~\ref{thm:weights} with $n=\texttt{nsq}$; in particular
+$s_{17}\ge L_{\rm int}/2^K$ when $\texttt{nsq}=17$.
+\end{proposition}
+\begin{proof}
+(b), $W_0\ge1$ (forced by $0\le\sum w<nW_0$ with $n=\texttt{nsq}\ge1$) and $G$-invariance are
+the exact integer checks.
+With $\texttt{maxfail}\ge1$, (F3) breaks only when \texttt{fails} is nonempty, which prevents
+\texttt{VERIFIED}; so all $g^2t_g\ge1$ results were consumed and all had empty failure lists.
+By (F1),(F2) each top task built a finite tree satisfying Lemma~\ref{lem:trav}; the top boxes
+cover the required placements; Lemma~\ref{lem:d4} extends (a) to all contained squares.
+If the interpreter runs with \texttt{-O}, only the trailing-token assertion disappears; the
+conclusion then concerns the parsed prefix, which is still a valid certificate.
+\end{proof}
+\begin{proposition}[WP-1 is sharp]\label{prop:wp1}
+Each of $\texttt{grid}\le0$, $\texttt{tgrid}\le0$, $\texttt{maxfail}\le0$ yields a false
+acceptance: with the certificate \texttt{1 10 1 0} ($L'=5$, $W_0=1$, no points) the program
+prints \texttt{VERIFIED}, while $[0,1]^2\subseteq[0,5]^2$ has weight $0<1$; the printed
+conclusion $s_{17}\ge5$ is false because E1 is a packing at $U<5$.
+\end{proposition}
+\begin{proof}
+$\texttt{grid}\le0$ or $\texttt{tgrid}\le0$ gives an empty task list (\texttt{range} of a
+nonpositive integer), so no result is examined. $\texttt{maxfail}\le0$ makes
+$\texttt{len(fails)}\ge\texttt{maxfail}$ true after the first result. Reproduced (information
+only) by \texttt{wp1\_cli\_matrix.py}: seven false acceptances (grid $0,-1$; tgrid $0,-1$;
+maxfail $0,-1$; maxfail $0$ on a nonempty false certificate); all other malformed calls exit
+nonzero without \texttt{VERIFIED}, except the class below.
+\end{proof}
+\begin{remark}[new, same class as WP-1]
+With $\texttt{nsq}\le-1$ and $W_0\le-1$ (e.g.\ certificate \texttt{1 10 -1 0} with
+\texttt{--nsq -1}) the total test $0<\texttt{nsq}\cdot W_0$ passes, every box is closed at once
+($0\ge W_0$), and the program prints \texttt{VERIFIED \ldots\ Hence s\_-1 >= 10/2\^{}1}. The
+printed statement is meaningless rather than a false bound on $s_{17}$, but it contradicts the
+unconditional wording of the producer's Proposition (whose Theorem needs $W_0\ge1$). It needs
+$\texttt{nsq}\ne17$, so it cannot affect the recorded run; the guard $W_0\ge1$ (master's
+``validate the defining integers'') or $\texttt{nsq}=17$ removes it.
+\end{remark}
+
+\section{The recorded default run (conditional)}
+\begin{proposition}\label{prop:record}
+The recorded run (\texttt{default\_replay.json}: command \texttt{wp\_verify.py WP\_L1176\_256.txt
+--procs 4}, exit 0) used $\texttt{grid}=16$, $\texttt{tgrid}=8$, $\texttt{maxfail}=1$,
+$\texttt{nsq}=17$ (argparse defaults), so none of
+the WP-1 false acceptances can have occurred. Independently of the break logic, the frozen
+counters obey, for each consumed task, $\text{nodes}_i=2(C_i+E_i+F_i)+\text{Rem}_i-1$
+(pushed boxes $1+2\,\text{splits}_i$ minus popped boxes), so summing,
+$R-\text{Rem}=2(C+E+F)-\text{nodes}=2(374871+909+0)-749512=2048$. Since $R\le2048$ and
+$\text{Rem}\ge0$, all $2048$ tasks were consumed and every stack emptied.
+\end{proposition}
+\begin{theorem}[CONDITIONAL]
+If the frozen program was executed as recorded on the certificate with sha256
+\texttt{b91dc884\ldots5d588f}, then $s_{17}\ge147/32$.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:record} gives the hypotheses of Proposition~\ref{prop:frozen}.
+\end{proof}
+\noindent The premise is an execution record, not an independent verification. The actual
+certificate verdict is left to the independent exact continuum replay (item 6).
+
+\section{Guards required of a repaired program}
+Load-bearing (each has an exact counterexample above): reject $\texttt{grid}<1$ and
+$\texttt{tgrid}<1$; require $W_0\ge1$ and $\texttt{nsq}=17$ (or $\ge1$, naming $s_{\texttt{nsq}}$); make acceptance independent of \texttt{maxfail} (reject
+$\texttt{maxfail}<1$ and never stop the result loop with an empty failure list); return the
+task index and a COMPLETE flag with every result and accept only if the returned indices are
+exactly $\{0,\dots,g^2t_g-1\}$, each once, all COMPLETE, with no failures; check the top-grid
+tiling explicitly. Hygiene: $\texttt{procs}\ge1$; finite positive \texttt{minw};
+a strict certificate grammar ($K\ge0$, $n\ge0$, exactly $4+3n$ canonical integers) enforced
+by explicit checks rather than
+\texttt{assert}; \texttt{VERIFIED} and exit $0$ only as the final step; print the certificate and
+verifier hashes, the options and the completed-task count. Regression controls: the nine
+nonconforming rows of \texttt{wp1\_cli\_matrix.py} must become rejections; skipped-task and
+truncated-stack mutations must be rejected; the frozen certificate must still pass. The final
+resolution of WP-1 against a pinned repaired commit awaits Team B's handoff (B-20260923-003).
+
+\end{document}

@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{WP147 article repair: pins, the missing $147/32$ statement,\\
+the restricted verifier proposition, and separation of the ceiling}
+\author{Team A resolver \texttt{wp147-analytic-f2}, run 20260923-02 (non-author)}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Object.} The finding of worker \texttt{wp147-analytic} on audit item~7 and
+brief item~6 (verdict REPAIRABLE). The producer is Team~B WIP commit
+\texttt{58f2fd1b8b5d8e044d74ae3ad415a4964d6f5e4c}, frozen at master commit \texttt{04b96a7} in
+\texttt{research/master/wp-review-20260923/}. The pinned sha256 values are
+\texttt{wp\_verify.py} \texttt{30cd14c9\ldots f6836}, \texttt{WP\_THEOREM.tex}
+\texttt{2c37e05a\ldots 0b860b0} and \texttt{WP\_L1176\_256.txt} \texttt{b91dc884\ldots 5d588f}.
+Each equals \texttt{PROVENANCE.json}, \texttt{MANIFEST.json} and the blob at \texttt{58f2fd1}
+(check \texttt{pin:*}).
+
+\noindent\textbf{Resolution: REPAIR.} As written, \texttt{WP\_THEOREM.tex} does not prove
+$s_{17}\ge147/32$. The defects are D1--D6 below; each is verified exactly or has an exact
+counterexample. Replacements R1--R6 are supplied, and Theorem~\ref{thm:suff} proves that they
+suffice. After the repair, the article proves $s_{17}\ge147/32$ conditionally on one named premise
+(C), the certificate check. No method ceiling is used. Check names refer to
+\texttt{check\_article\_repair.py}, which reads Git objects read-only, uses exact integers and
+\texttt{Fraction}, and imports no producer code. No \TeX{} engine is available, so this file was
+checked structurally only. References to \texttt{lem:shrink}, \texttt{thm:weights},
+\texttt{lem:d4}, \texttt{lem:clip} and \texttt{lem:surely} point to labels of
+\texttt{WP\_THEOREM.tex}, into which the replacements R1--R4 are to be inserted; in this
+standalone file they print as ``??''.
+
+\section{Verified defects}
+\begin{description}
+\item[D1] The article inputs \texttt{wp\_results\_lower.tex}, \texttt{wp\_results\_ceiling.tex} and
+\texttt{wp\_results\_structural.tex}. No file with any of these names exists in the tree at
+\texttt{58f2fd1} or at \texttt{04b96a7} (\texttt{article:input\_files\_absent\_*}). The text
+contains none of \texttt{147}, \texttt{1176}, \texttt{4.59375}, \texttt{1848}, \texttt{75264}, the
+total or the certificate hash (\texttt{article:no\_147\_32\_statement\_or\_identity}). So the article
+never states or proves the $147/32$ theorem.
+\item[D2] There is no certificate identity: no path, hash, $K$, $L_{\rm int}$, $W_0$, $n$, total,
+orbit structure, verifier hash or run options.
+\item[D3] The Proposition ``if \texttt{wp\_verify.py} prints \texttt{VERIFIED} \ldots then (a) and
+(b) hold'' has no hypotheses on the options (\texttt{article:prop\_unconditional\_wording}), and it
+is false. \emph{Exact counterexample:} for the certificate \texttt{1 10 1 0} ($L'=5$, $W_0=1$, no
+points) with \texttt{--grid 0}, lines 274--280 of the frozen file create no task, the failure
+list stays empty, and line~307 prints \texttt{VERIFIED \ldots\ Hence s\_17 >= 10/2\^{}1}. Yet
+$[0,1]^2\subseteq[0,5]^2$ is a closed unit square of weight $0<1$, and E1 is a packing at $U<5$.
+The same happens with \texttt{--tgrid 0} (no task) and \texttt{--maxfail 0} (line~290 stops after
+the first result). The \texttt{--grid 0} case was also executed, for information only, on a
+hash-checked copy (\texttt{info\_frozen\_copy/run\_grid0.txt}). With the default options the same
+certificate is rejected (\texttt{run\_default.txt}).
+\item[D4] Paragraph (B) says that, by the clip lemma, ``every admissible placement of the box stays
+in the clipped box'', and the Proposition's proof tracks $\tau\in[0,T_M]$. Both are false for
+boxes with $t_0>\sqrt2-1$.
+
+\emph{Exact counterexample} (\texttt{clip:auditor\_example}). Take $t_0=13575/32768$. Then
+$(t_0+1)^2>2$, so $t_0>\sqrt2-1$, and $t_0<T_M$. The placement $c=(r(T_M),r(T_M))$, $\tau=T_M$ is
+contained in $[0,147/32]^2$, but $\lfloor2^{48}r(t_0)\rfloor/2^{48}>r(T_M)$, so the clip removes it.
+A variant built from a top box's $x$-range and ten right bisections of the top $\tau$-slab behaves
+the same way (\texttt{clip:dyadic\_variant}). Neither box is claimed to occur in the recorded run.
+Required placements ($\tau\le\sqrt2-1$) are never removed; see Proposition~\ref{prop:closing}.
+\item[D5] The Proposition's proof never says that points counted at a leaf and at its ancestors
+are distinct (\texttt{article:prop\_proof\_no\_distinctness\_argument}). The code removes certified
+points from the descendants' lists, but the written proof does not use this.
+\item[D6] The title advertises ``a certified ceiling'', whose witness sits in a missing file. The
+lower-bound chain refers only to \texttt{lem:shrink}, \texttt{thm:weights}, \texttt{lem:d4},
+\texttt{lem:clip} and \texttt{lem:surely}, and to no label of the ceiling or structural sections
+(\texttt{article:lower\_chain\_uses\_no\_ceiling\_label}). So that material is not a dependency; as
+written, it is an unsupported extra claim.
+\end{description}
+
+\section{Replacements}
+\paragraph{R1 (paragraph (B)).} Replace ``(dyadic floor; by Lemma~\ref{lem:clip} every admissible
+placement of the box stays in the clipped box)'' by: ``($\rho(t_0)=\lfloor2^Sr(t_0)\rfloor/2^S\le
+r(t_0)$). If $t_0\le\sqrt2-1$, every \emph{required} placement of the box satisfies
+$c_x,c_y\ge r(\tau)\ge r(t_0)\ge\rho(t_0)$ and stays in the clipped box. If $t_0>\sqrt2-1$, the box
+contains no required placement. Placements with $\tau>\sqrt2-1$ may be clipped away.'' Replace
+``bisected along its widest direction'' by ``bisected in $x$, $y$ or $\tau$, according to the
+widths $x_1-x_0$, $y_1-y_0$ and $\frac32(t_1-t_0)$''.
+
+\paragraph{R2 (Lemma \texttt{lem:d4}).} In the hypothesis, replace $\tau\in[0,T_M]$ by
+$\tau\in[0,\sqrt2-1]$. The existing proof already ends with $\tau\in[0,\sqrt2-1]$, so it proves the
+stronger lemma verbatim.
+
+\paragraph{R3 (replace Proposition \texttt{prop:verifier} and its proof).}
+Let $S=K+34$, $T=46$ and $T_M=1697/4096$. A \emph{box} is
+$B=[x_0,x_1]\times[y_0,y_1]\times[t_0,t_1]$ with $0\le t_0\le t_1\le T_M$. Its \emph{clipped box}
+$B^\flat$ raises $x_0$ and $y_0$ to at least $\rho(t_0)$; $B^\flat$ may be empty. A placement
+$(c,\tau)$ is \emph{required} if $S(c,2\arctan\tau)\subseteq[0,L']^2$, $c\in[0,L'/2]^2$ and
+$\tau\in[0,\sqrt2-1]$.
+
+\begin{definition}\label{def:closing}
+A \emph{closing tree} for a box $B_0$ and a finite set $P$ of distinct points with weights $w>0$
+is a finite rooted tree. Each node $\nu$ carries a box $B_\nu$, a candidate set $P_\nu\subseteq P$
+and a certified set $C_\nu\subseteq P_\nu$, as follows.
+\begin{itemize}
+\item The root has $B_0$ and $P$.
+\item Every $p\in C_\nu$ passes, on $B_\nu^\flat$, the four exact quadratic tests of
+Lemma~\ref{lem:surely} or the inscribed-disc test.
+\item Every internal node has $B_\nu^\flat\ne\varnothing$ and two children. Their boxes lie in
+$B_\nu^\flat$ and their union is $B_\nu^\flat$. Their candidate sets lie in
+$P_\nu\setminus C_\nu$.
+\item Every leaf $\lambda$ is either \emph{empty} ($B_\lambda^\flat=\varnothing$) or
+\emph{closed}: $\sum_{\mu}w(C_\mu)\ge W_0$, summed over the path from the root to $\lambda$.
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[closing forest]\label{prop:closing}
+Let $g,t_g\ge1$. Take the top boxes with breakpoints $\lfloor iH/g\rfloor/2^S$ and
+$\lfloor kT_s/t_g\rfloor/2^T$, where $H=2^SL'/2$ and $T_s=2^TT_M$. If every top box has a closing
+tree, then every required placement carries weight $\ge W_0$.
+\end{proposition}
+\begin{proof}
+The breakpoints are nondecreasing from $0$ to $L'/2$ and from $0$ to $T_M$, so the top boxes cover
+$[0,L'/2]^2\times[0,T_M]$. By the check \texttt{TM:*} this set contains every required placement
+$(c,\tau)$.
+
+\emph{Claim:} if $(c,\tau)\in B_\nu$, then $(c,\tau)\in B_\nu^\flat$. Indeed
+$t_0\le\tau\le\sqrt2-1$, and $r$ is nondecreasing on $[0,\sqrt2-1]$, because
+$r'=(1-2\tau-\tau^2)/(1+\tau^2)^2$ (\texttt{clip:derivative\_identity}). Containment then gives
+$c_x,c_y\ge r(\tau)\ge r(t_0)\ge\rho(t_0)$.
+
+Hence $(c,\tau)$ descends, through children that cover the clipped parent, to a leaf $\lambda$.
+The leaf is not empty, so it is closed. Every $\mu$ on the path satisfies
+$(c,\tau)\in B_\mu^\flat$, so every $p\in C_\mu$ lies in $S(c,2\arctan\tau)$ by
+Lemma~\ref{lem:surely} or by the disc containment.
+
+The sets $C_\mu$ along the path are pairwise disjoint. A point certified at $\mu$ is absent from
+$P_{\mu'}$ for every descendant $\mu'$, since $P_{\mu'}\subseteq P_\mu\setminus C_\mu$. The points of
+$P$ are distinct and the weights are positive, so the square carries weight
+$\ge\sum_\mu w(C_\mu)\ge W_0$.
+\end{proof}
+
+\begin{proposition}[restricted correctness of the frozen verifier]\label{prop:verifier}
+Run the frozen \texttt{wp\_verify.py} (sha256 \texttt{30cd14c9\ldots}) under CPython on a certificate
+with parsed data $(K,L_{\rm int},W_0,P,w)$, with $\texttt{grid}\ge1$, $\texttt{tgrid}\ge1$,
+$\texttt{maxfail}\ge1$ and $\texttt{nsq}=17$. Suppose it exits with status $0$ after printing
+\texttt{VERIFIED}. Then (A) and (b) hold, and every top box has a closing tree. Hence, by
+Proposition~\ref{prop:closing} and Lemma~\ref{lem:d4} (as in R2), (a) holds and
+$s_{17}\ge L_{\rm int}/2^K$.
+\end{proposition}
+\begin{proof}
+Line numbers refer to the frozen file.
+\begin{itemize}
+\item \texttt{exact\_checks} (215--243) and line 264 give (A) and (b). Pointwise invariance under
+the two involutions $\sigma_1,\sigma_2$ of a finite set makes each a bijection of $P$, so $P$ and $w$
+are invariant under the whole group. $W_0\ge1$ follows from $0\le\sum w<17W_0$.
+\item The top boxes are built in lines 268--280 with $H=L_{\rm int}2^{S-K-1}$ and $T_s=1697\cdot2^{T-12}$.
+\item \texttt{rlow} (66--73) is the exact floor $\lfloor2^Sr(t_0)\rfloor$; its numerator and
+denominator are positive for $0\le t_0<2^T$. \texttt{process\_box} (76--145) returns ``empty''
+exactly when $B^\flat=\varnothing$. It adds a point to \texttt{sure} only through the disc test
+(103--107) or through all four quadratic tests (109--142), whose corners and coefficients are those
+of Lemma~\ref{lem:surely} at integer scale. Every other point is either kept in \texttt{und} or
+dropped.
+\item In \texttt{solve\_task} (148--196), line 162 rebinds the clipped $x_0,y_0$. A split at
+$m=\lfloor(a+b)/2\rfloor$ creates the children $[a,m]$ and $[m,b]$, which cover $[a,b]$. Each child
+receives \texttt{und}$\,\subseteq P_\nu\setminus C_\nu$ and the inherited total. Every
+\texttt{break} (176, 180, 186, 192) directly follows an append to \texttt{fails}. So a task that
+returns an empty failure list has emptied its stack, and its popped boxes form a closing tree.
+\item In \texttt{main}, the loop breaks only if $\texttt{len(fails)}\ge\texttt{maxfail}\ge1$
+(line 290), and \texttt{VERIFIED} requires an empty list (296--308).
+\texttt{imap\_unordered} yields one result per task or raises; a raise gives no
+\texttt{VERIFIED} and a nonzero exit. So all $g^2t_g$ tasks returned empty failure lists.
+\end{itemize}
+\end{proof}
+
+\begin{remark}[the hypotheses are necessary for the frozen file]
+D3 shows this: \texttt{--grid 0}, \texttt{--tgrid 0} or \texttt{--maxfail 0} with \texttt{1 10 1 0}
+gives a false \texttt{VERIFIED}. A repaired program must enforce the following guards:
+\begin{itemize}
+\item reject $\texttt{grid}<1$ and $\texttt{tgrid}<1$;
+\item make acceptance independent of \texttt{maxfail};
+\item require $W_0\ge1$ and $\texttt{nsq}=17$;
+\item account for every task: indices $0..g^2t_g-1$, each exactly once and complete.
+\end{itemize}
+Such a program would not need these hypotheses. Its pinned commit is Team~B's deliverable
+(B-20260923-003) and is not assessed here.
+\end{remark}
+
+\paragraph{R4 (the missing results file).} Use \texttt{wp\_results\_lower\_PROPOSED.tex} (this
+directory) as \texttt{wp\_results\_lower.tex}. It gives the certificate identity, Theorem
+\texttt{thm:147} ((C) $\Rightarrow s_{17}\ge147/32$), the status of (C), its scope and the replay
+command.
+
+\paragraph{R5 (separation).} Delete the sections ``The ceiling of the method'' and ``Weights plus
+structural facts'' from this article, together with their two \texttt{\textbackslash input} lines,
+and move them to a separate note. Alternatively, keep them in an appendix headed ``Not used in the
+proof of Theorem \texttt{thm:147}; not claimed here''. Change the title to ``\ldots a new certificate
+$s_{17}\ge147/32$''. No ceiling of the weight method is claimed or required.
+
+\paragraph{R6 (wording).} Mark the check $2L_{\rm int}\ge3\cdot2^K$ as a completeness aid, not a
+soundness condition. Tracking non-contained placements can only produce failures.
+
+\section{Sufficiency}
+\begin{theorem}\label{thm:suff}
+Apply R1--R6 to \texttt{WP\_THEOREM.tex}. The resulting article contains a complete English proof
+of ``(C) $\Rightarrow s_{17}\ge147/32$''. Every step is of one of three kinds:
+\begin{enumerate}
+\item a statement proved in the article: Lemma \texttt{lem:shrink}, Theorem \texttt{thm:weights},
+Lemma \texttt{lem:d4} (as in R2), Lemma \texttt{lem:clip}, Lemma \texttt{lem:surely}, and
+Propositions~\ref{prop:closing} and~\ref{prop:verifier};
+\item a finite integer identity about the pinned certificate;
+\item the named premise (C).
+\end{enumerate}
+No step uses the ceiling or structural material, FC1, RP3/RP4, MP6/MP7, CM9, or any candidate
+of either team.
+\end{theorem}
+\begin{proof}
+\emph{The integer layer.} The identities in the certificate identity hold exactly
+(\texttt{cert:*}):
+\begin{itemize}
+\item canonical tokens and $4+3n$ tokens;
+\item $(K,L_{\rm int},W_0,n)=(14,75264,10^9,1848)$ and $L'=147/32$;
+\item the points are distinct, inside the square and positively weighted;
+\item full $D_4$ invariance, with $227\cdot8+8\cdot4=1848$;
+\item total $16{,}973{,}646{,}912$ and slack $26{,}353{,}088>0$.
+\end{itemize}
+
+\emph{The run options.} The recorded command sets only \texttt{--procs}. The \texttt{argparse}
+defaults (lines 249--254) are $\texttt{grid}=16$, $\texttt{tgrid}=8$, $\texttt{maxfail}=1$ and
+$\texttt{nsq}=17$, which meet the hypotheses of Proposition~\ref{prop:verifier}.
+
+\emph{The chain.}
+\begin{itemize}
+\item Proposition~\ref{prop:verifier} gives a closing tree for every top box.
+\item Proposition~\ref{prop:closing} gives weight $\ge W_0$ for every required placement.
+\item Lemma \texttt{lem:d4} (R2) transfers this to every closed unit square in $[0,L']^2$, using the
+exact invariance. This is (a).
+\item Theorem \texttt{thm:weights} with (a) and (b) gives $s_{17}\ge147/32$.
+\end{itemize}
+
+\emph{Re-derivation of the used lemmas.}
+\begin{itemize}
+\item \texttt{lem:shrink}: $Q\subseteq\operatorname{int}(\lambda Q)$ for $\lambda>1$, and dilation is
+a homeomorphism.
+\item \texttt{thm:weights}: the infimum yields a packing at some $L<L'$; disjoint closed squares
+count each point at most once.
+\item \texttt{lem:d4}: $gS(c,\theta)=S(g(c),\det(A)\theta)$ and $R_{\pi/2}Q=Q$. The reduction ends
+with $\theta\in[0,\pi/4]$, that is $\tau\in[0,\tan(\pi/8)]=[0,\sqrt2-1]$.
+\item \texttt{lem:clip}: the $x$-extent of the square is $c_x\pm r(\tau)$ for $\tau\in[0,1)$.
+\item \texttt{lem:surely}: for fixed $\tau\in[0,1)$ each $F_i$ is affine in $c$, and its coefficient
+signs are independent of $\tau$. The corner expansions give $q_1,\dots,q_4$. A quadratic has
+maximum $\le0$ on $[t_0,t_1]$ iff both endpoint values are $\le0$ and not [$A<0$, $B^2>4AC$, and the
+vertex lies in $(t_0,t_1)$]. Equality is accepted, as closed squares require.
+\end{itemize}
+
+\emph{How D1--D6 are removed.}
+\begin{itemize}
+\item R4 removes D1 and D2.
+\item R3 removes D3 through the explicit hypotheses, whose necessity D3 exhibits.
+\item R1, R2 and R3 remove D4, since only required placements are tracked.
+\item Proposition~\ref{prop:closing} removes D5: the certified sets are disjoint.
+\item R5 removes D6, together with the label check.
+\end{itemize}
+\end{proof}
+
+\section{What this does not settle}
+\begin{itemize}
+\item Premise (C) is supported only by master's execution record. It is consistent, since
+$R-\mathrm{Rem}=2(374871+909+0)-749512=2048$ (\texttt{record:*}), but it is not an independent
+verification. The actual certificate verdict waits for the independent exact continuum replay
+(\texttt{wp147-kernel}/\texttt{shards}/\texttt{merge}; the merge has not delivered).
+\item Resolving WP-1 against a pinned repaired producer commit waits for B-20260923-003.
+\item Master acceptance, $G$ and the Lean objective remain open. Since $147/32<U$, the bound would
+not close $G$.
+\end{itemize}
+\end{document}
