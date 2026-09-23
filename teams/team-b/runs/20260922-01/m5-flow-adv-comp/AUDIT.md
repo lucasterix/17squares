@@ -130,7 +130,17 @@ Controls of my own code:
   phase, actual J-sets, a grown greedily under the ACTUAL budgets): F1 2,000 lower-bound checks
   and 150 end-to-end instances; F13 1,000 and 60; `dead()` never kills the point box or random
   boxes containing it, `shave()` keeps the point, `refute()` never succeeds.
-- `adv_selftest_mutants.py`: SELFTEST_MUTANTS_SUMMARY
+- `adv_selftest_mutants.py` (six unsafe mutations of `adv_box`, same draws; unmutated
+  control passes; `selftest_mutants_F1.json`): the spread-tilt self-test catches 4 of 6
+  (`mid_min_corner`, `lRout_large`, `chain_b_plus`, `dense_raise_either`) but MISSES
+  `G_plus1pct` (chord bound 1% too large) and `wall_left_end` (monotone wall piece at the wrong
+  endpoint). Reason: random tilts leave slack between the actual width w and w_beta^+.
+  Repair (done): `adv_selftest_tight.py` uses TIGHT configurations (rational tilt with
+  w_beta^+ - w < 1e-12, centres touching a wall so W(x) = w, the actual centre at a box
+  corner, the actual line at the far end of the target). Controls sound for F1 and F13 (4,000
+  draws each, 3,969 / 3,972 with lb > 0) with tightness min(actual/lb) = 1.000000000000 (the
+  bound is attained, never exceeded), and all three lower-bound mutants (`G_plus1pct`,
+  `wall_left_end`, `mid_min_corner`) are caught in both rows (`logs/selftest_tight.log`).
 - `adv_obs10_box.py`: on the producer's m = 10 witness my refuter does NOT refute the case
   without dense probes (point box alive, point kept by shaving, bisection reaches a box of
   width < 1e-9 after 75 nodes: `refute() -> False`), and refutes it with dense probes (1 node).
@@ -203,8 +213,9 @@ smallest and largest half-distance coincide) and U14 (both tests are hard-coded 
 where H = 1). Repair: run the tests for every row (at least F1, F6, F13) and on random boxes
 containing an actual point, as `adv_probe_producer.py` does. This does not affect the
 certificates: the unmutated code passes, and Item 2 re-refutes every case independently.
-My own harness also has a blind spot (U3 missed by T3/T4, caught by T1); my selftest mutant
-`wall_left_end` is the analogous control for my code (Item 2).
+My harness T3/T4 also has a blind spot (U3 missed, for the same slack reason as in my own
+self-test; T1 catches it), so no single test suffices; the union of T1-T4 catches all 15.
+For my own code the analogous gap was closed by the tight self-test (Item 2).
 
 ## E1 negative control
 

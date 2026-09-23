@@ -29,6 +29,8 @@ Mutation controls (source mutants of the checker in a temp dir, run on the VALID
   M4  children inherit counted points (double counting), run on N1:
       expected FALSE ACCEPTANCE -> shows N1 detects double counting (a math-only bug)
   M5  main loop drops the first task silently     -> must fail (task accounting)
+  M6  second child silently not pushed (children volume check still passes)
+                                                  -> must fail (end-of-task volume balance)
 Usage: python negative_controls.py [--only NAME,...]
 """
 import argparse
@@ -198,6 +200,9 @@ MUTANTS = {
     'M3_stop_after_1000_nodes': ("        nodes += 1\n", "        nodes += 1\n        if nodes > 1000:\n            break\n"),
     'M4_double_count': ("            stack.append((a, b, c, d, e, f, und, tot, depth + 1))",
                         "            stack.append((a, b, c, d, e, f, cand, tot, depth + 1))"),
+    'M6_silent_child_drop': ("            stack.append((a, b, c, d, e, f, und, tot, depth + 1))",
+                             "            if (a, b, c, d, e, f) != kids[1]:\n"
+                             "                stack.append((a, b, c, d, e, f, und, tot, depth + 1))"),
     'M5_drop_first_task': ("    if a.max_tasks is not None:\n        todo = todo[:a.max_tasks]",
                            "    if a.max_tasks is not None:\n        todo = todo[:a.max_tasks]\n    todo = todo[1:]"),
 }

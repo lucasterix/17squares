@@ -1,8 +1,8 @@
 {
   "worker": "wpoint",
   "family": "B-WP weighted unavoidable points",
-  "status": "in-progress (run 20260923-01 repair assignment B-20260923-003, WP147)",
-  "updated": "2026-09-23 (checkpoint 9: repair assignment started)",
+  "status": "delivered (B-20260923-003 repair assignment complete; WP147 candidate, audits pending)",
+  "updated": "2026-09-23 (checkpoint 11: final)",
   "done": [
     {
       "result": "Independent exact-integer replay of L1 (s_17 >= 74752/2^14 = 4.5625): the archived 436-point certificate passes wp_verify.py (all tests exact integer comparisons; 78,924 nodes, 0 failures, ~3 s on 10 processes).",
@@ -88,19 +88,37 @@
         "certs/recheck_WP_L1178_256.txt"
       ],
       "status": "done"
+    },
+    {
+      "result": "WP-1 repair: wp_verify_v2.py (option guards, strict parse, exact checks incl. all 7 D4 maps, task ids + box echo + status + tree identities, reason-coded NOT VERIFIED, atomic JSON log) and wp_recheck_v2.py. Kernel AST-identical to frozen v1. Positive replay of certs/WP_L1176_256.txt (sha b91dc884...588f): VERIFIED, 2048/2048 tasks complete, nodes 749512, closed 374871, empty 909, split 373732, failures 0, 64.9 s on 10 procs. recheck_v2: 512/512 complete, 521940 nodes, VERIFIED.",
+      "files": [
+        "wp_verify_v2.py",
+        "wp_recheck_v2.py",
+        "certs/v2_replay_WP_L1176_256.json",
+        "certs/v2_replay_WP_L1176_256.txt",
+        "certs/v2_recheck_WP_L1176_256.json",
+        "certs/v2_recheck_WP_L1176_256.txt"
+      ],
+      "status": "exact replay under repaired acceptance rule"
+    },
+    {
+      "result": "Regression controls tests/test_v2_controls.py: first full run 69/69 OK (v1 still false-accepts the 4 WP-1 cases and recheck v1 --grid 0/-1; v2 rejects all with invalid-option; empty grid, early stop (node budget), interrupt hook, real CTRL_BREAK, worker exception, dead worker, synthetic accounting, malformed certificates, exact-check failures, and mathematical negatives (empty cert default options, W0 up, heaviest orbit -> 1, points scaled to 1200/256 > U) each rejected for the right reason).",
+      "files": [
+        "tests/test_v2_controls.py",
+        "tests/v2_controls_result.json",
+        "tests/v2_controls_output.txt"
+      ],
+      "status": "done; final rerun 72/72 OK (ALL CONTROLS OK)"
+    },
+    {
+      "result": "Standalone proof WP147_PROOF.tex (no \\input), compiles cleanly with pdflatex in %TEMP%/tb_tex_wp147 (8 pages). claim.json rewritten for WP147 (old record kept as claim_previous_TEAM-B-R01-WP.json). make_manifest_wp147.py -> MANIFEST_WP147.json.",
+      "status": "done"
     }
   ],
-  "in_progress": [
-    "Discovery runs for 1180/1188 are STOPPED (not pursued in this assignment; no processes running).",
-    "Writing wp_verify_v2.py (option guards, strict certificate parse, complete-task accounting)."
-  ],
+  "in_progress": [],
   "next_steps": [
-    "wp_verify_v2.py + wp_recheck_v2.py",
-    "tests/test_v2_controls.py (WP-1 four cases, empty grid, early stop, interrupt, worker failure, math negatives)",
-    "v2 positive re-run of certs/WP_L1176_256.txt -> certs/v2_replay_WP_L1176_256.json",
-    "WP147_PROOF.tex standalone, compile in %TEMP%",
-    "claim_WP147.json + MANIFEST_WP147.json",
-    "final reply with REPORT text"
+    "Spawner: commit the files listed in MANIFEST_WP147.json (do NOT commit certs/fail_C1180X_it1.json, 104 MB discovery dump); hand the immutable commit to wp147-adv / Team A cross-audit.",
+    "Optional later (not this assignment): v2 replay of certs/WP_L1178_256.txt as a separate claim."
   ],
   "open_questions": [
     "Exact location of the pure-weight threshold L_c = inf{L: nu*(L) >= 17}; discovery suggests ~4.61-4.62.",
@@ -108,6 +126,10 @@
     "LP engineering: dense revised simplex (lp.js) too slow/unstable beyond m~1500; lp2.js adds dual steepest edge + repair loop."
   ],
   "replay_commands": [
+    "python teams/team-b/runs/20260922-01/wpoint/wp_verify_v2.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10   # VERIFIED; 2048/2048 complete; nodes 749512 closed 374871 empty 909 split 373732 failures 0; exit 0",
+    "python teams/team-b/runs/20260922-01/wpoint/wp_recheck_v2.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10   # VERIFIED (independent recheck); 512/512 complete; nodes 521940; exit 0",
+    "python teams/team-b/runs/20260922-01/wpoint/tests/test_v2_controls.py   # ALL CONTROLS OK",
+    "python teams/team-b/runs/20260922-01/wpoint/make_manifest_wp147.py --check   # MANIFEST OK",
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py archive/legacy_workspace/certificates/lower_bound_4.5625.txt --procs 10   # expected: VERIFIED ... s_17 >= 74752/2^14",
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10   # expected: VERIFIED ... s_17 >= 75264/2^14 (nodes 749512, failures 0)",
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1178_256.txt --procs 10   # expected: VERIFIED ... s_17 >= 75392/2^14 (nodes 1989516, failures 0)",

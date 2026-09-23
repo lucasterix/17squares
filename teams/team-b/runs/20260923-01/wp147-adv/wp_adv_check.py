@@ -15,11 +15,11 @@ Claim checked (printed VERIFIED only if everything below holds, exit code 0):
       0 <= X_i, Y_i <= Lint, w_i >= 1, points pairwise distinct, weighted set invariant
       under (X,Y) -> (Lint-X, Y) and (X,Y) -> (Y,X), and sum w_i < 17*W0;
   (C) every closed unit square S(c, theta) contained in [0,L']^2 carries weight >= W0.
-For (C) the audit (AUDIT.md, Section 2) proves that it suffices to treat centres
+For (C) the audit (WP147_AUDIT.tex, Lemma 2) proves that it suffices to treat centres
 c in [0,L'/2]^2 and theta = 2*atan(t), 0 <= t <= sqrt(2)-1.  The checker covers the
 t-range [0, TMAX] with TMAX = 27146/2^16 >= sqrt(2)-1 (checked exactly).
 
-Box test (own derivation, AUDIT.md Section 3).  For fixed theta the set of centres c
+Box test (own derivation, WP147_AUDIT.tex Lemmas 4-5).  For fixed theta the set of centres c
 with p in S(c,theta) is the closed convex square S(p,theta).  Hence p lies in S(c,theta)
 for all c in a rectangle R iff the four corners k of R lie in S(p,theta), i.e. iff for
 d = k - p and each corner the four inequalities

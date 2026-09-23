@@ -115,13 +115,18 @@ def run(nnarrow, nwide, L, steps, seed, chain=None, widetilt=None):
 
 if __name__ == '__main__':
     nn, nw, steps, seed = map(int, sys.argv[1:5])
-    L = V
-    useChain = len(sys.argv) > 5 and sys.argv[5] == 'chain'
-    chain = list(range(5)) if useChain else None
+    import os
+    L = float(os.environ.get('LSIDE', V))
+    chain = None
+    if len(sys.argv) > 5:
+        chain = [int(v) for v in sys.argv[5].split(',')]
     b = run(nn, nw, L, steps, seed, chain)
     mx, arg = maxF(b[1], b[2], L)
     print('narrow', nn, 'wide', nw, 'seed', seed, 'maxF', round(mx, 5), 'L', L,
           'slack', round(L - mx, 5), 'chainpen', chain_pen(b[1], b[2], chain))
+    if os.environ.get('DUMP'):
+        json.dump({'L': L, 'P': b[1], 'T': b[2], 'chain': chain, 'nnarrow': nn},
+                  open(os.environ['DUMP'], 'w'), indent=1)
     order = sorted(range(len(b[1])), key=lambda i: b[1][i])
     for i in order:
         t = b[2][i]
