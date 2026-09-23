@@ -294,18 +294,35 @@ function diskSurvivorInside(cell) {
   }
   return false;
 }
+const LOOKW = parseFloat(process.env.LOOKW || '0.03');
 function chooseSplit(cell) {
   const w = widths(cell);
   let d = 0; for (let i = 1; i < 4; i++) if (w[i] > w[d]) d = i;
   const posmax = w[d];
-  if (ZDISK) return d;
-  if (cell.needShape === undefined) cell.needShape = posmax < SHAPEW || diskSurvivorInside(cell);
-  if (!cell.needShape) return d;
-  // Z's shape is needed: refine the angle when it is coarse compared with the positions
-  const hw = w[4];
-  if (hw > 0.25) return 4;
-  if (hw * 1.2 > posmax) return 4;
-  return d;
+  if (cell.needShape === undefined) cell.needShape = !ZDISK && (posmax < SHAPEW || diskSurvivorInside(cell));
+  let dflt = d;
+  if (cell.needShape) {
+    const hw = w[4];
+    if (hw > 0.25 || hw * 1.2 > posmax) dflt = 4;
+  }
+  if (posmax > LOOKW) return dflt;
+  // lookahead: prefer the split that certifies most children (children cached)
+  let best = dflt, bestScore = -1, bestKids = null;
+  const cands = [0, 1, 2, 3];
+  if (cell.needShape) cands.push(4);
+  for (const e of cands) {
+    if (e < 4 && w[e] < MINW) continue;
+    if (e === 4 && w[4] < MINW / 4) continue;
+    const kids = splitCell(cell, e);
+    let sc = 0;
+    for (const k of kids) { k.w = certifyCell(k); if (k.w) sc++; }
+    // tie-break: default dimension, then larger width
+    const better = sc > bestScore || (sc === bestScore && (e === dflt || (best !== dflt && w[e] > w[best])));
+    if (better) { best = e; bestScore = sc; bestKids = kids; }
+    if (sc === 2) break;
+  }
+  cell.kids = bestKids; cell.kidsFor = best;
+  return best;
 }
 function splitCell(cell, d) {
   const a = { p: cell.p.slice(), c: cell.c.slice(), h: cell.h.slice() };
@@ -325,7 +342,7 @@ const stats = { leaves: 0, fails: 0, byType: {}, vol: 0 };
 let timeout = false;
 function rec(cell, depth) {
   if (timeout || (Date.now() - t0) / 1000 > MAXSEC) { timeout = true; codes.push('f'); fails.push({ cell, why: 'timeout' }); return; }
-  const w = certifyCell(cell);
+  const w = cell.w !== undefined ? cell.w : certifyCell(cell);
   if (w) {
     codes.push('l'); wits.push(w); stats.leaves++;
     stats.vol += Math.pow(0.5, depth);
@@ -340,7 +357,8 @@ function rec(cell, depth) {
     codes.push('f'); fails.push({ cell, why: 'minwidth' }); stats.fails++; return;
   }
   codes.push('abcde'[d]);
-  const [a, b] = splitCell(cell, d);
+  const [a, b] = (cell.kids && d === cell.kidsFor) ? cell.kids : splitCell(cell, d);
+  cell.kids = null;
   rec(a, depth + 1); rec(b, depth + 1);
 }
 if (process.env.DEBUGCELL) {

@@ -34,6 +34,7 @@ from kfield import K  # noqa: E402
 from lp_exact import feasible_nonneg  # noqa: E402
 
 BASE = 'E1'
+RAYS = {}
 L0, SQ0 = bases()[BASE]
 Y15B = SQ0[15][1] - Fr(1, 2)
 c, s = SQ0[3][2], SQ0[3][3]
@@ -128,16 +129,18 @@ HYP = {
 }
 
 
-def exact_ray(rows, NX):
-    """exact decision of {x : rows.x >= 0, x[21] = -1} via the split system (x+, x-, s) >= 0."""
+def exact_ray(rows, NX, fix_zero=()):
+    """exact decision of {x : rows.x >= 0, x[21] = -1, x[k] = 0 (k in fix_zero)} via the split
+    system (x+, x-, s) >= 0."""
     m = len(rows)
+    fz = list(fix_zero)
     cols = []
     for k in range(NX):
-        cols.append([r[k] for r in rows] + [Fr(1) if k == 21 else Fr(0)])
-        cols.append([-r[k] for r in rows] + [Fr(-1) if k == 21 else Fr(0)])
+        cols.append([r[k] for r in rows] + [Fr(1) if k == 21 else Fr(0)] + [Fr(1) if k == j else Fr(0) for j in fz])
+        cols.append([-r[k] for r in rows] + [Fr(-1) if k == 21 else Fr(0)] + [Fr(-1) if k == j else Fr(0) for j in fz])
     for i in range(m):
-        cols.append([Fr(-1) if i == j else Fr(0) for j in range(m)] + [Fr(0)])
-    b = [Fr(0)] * m + [Fr(-1)]
+        cols.append([Fr(-1) if i == j else Fr(0) for j in range(m)] + [Fr(0)] + [Fr(0)] * len(fz))
+    b = [Fr(0)] * m + [Fr(-1)] + [Fr(0)] * len(fz)
     ok, y = feasible_nonneg(cols, b)
     if not ok:
         return False, None
@@ -276,6 +279,8 @@ def main():
                     'translation_only_ray': (None if ray_t is None else
                                              {PNAMES[k]: float(ray_t[k]) for k in range(NV) if sgn(ray_t[k]) != 0})}
                 any_ray = ray_t if ray_t is not None else (any_ray or ray)
+                if ray_t is not None:
+                    RAYS[(hname, str(br))] = ray_t
                 continue
             eL = [Fr(0)] * NX
             eL[21] = Fr(1)
@@ -292,9 +297,13 @@ def main():
                 if okr:
                     vals = [kdot(r, yr) for r in rows]
                     assert all(sgn(x) >= 0 for x in vals) and sgn(yr[21] + 1) == 0
+                    okt, yt = exact_ray(rows, NX, fix_zero=tuple(k for k in range(21) if k % 3 == 2))
                     out['branches'][str(br)] = {'result': 'exact descent ray (dL = -1) [exact simplex]',
                                                 'ray': {PNAMES[k]: float(yr[k]) for k in range(NV) if sgn(yr[k]) != 0},
-                                                'translation_only_ray': 'not searched'}
+                                                'translation_only_ray': (None if not okt else
+                                                                         {PNAMES[k]: float(yt[k]) for k in range(NV) if sgn(yt[k]) != 0})}
+                    if okt:
+                        RAYS[(hname, str(br))] = yt
                     continue
                 okf, yf = feasible_nonneg(rows, eL)
                 assert okf, 'Farkas alternative violated'
