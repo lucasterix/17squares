@@ -1,5 +1,26 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 (`cbdaffe`): C14 (exactly three tilts > 1/64): most hole orbits excluded
+
+`runs/20260923-01/c14-merge/`: the producer's and seven shards' certificates,
+verified by TWO kernels (the non-author kernel of xaudit-c14-struct-decide and
+the producer verifier). They agree on all 6461 decoupled jobs: 0 failures,
+49.95M exact leaves. CONDITIONAL on C14-TOK and C14X.md: **19 of 21 constant
+hole orbits (110 of 120 hole pairs) and 175 of 190 moving orbits are
+excluded.**
+
+Open:
+- si 12 (not yet run);
+- si 20 {(1,1),(2,2)}: EXACT coupled R14 ∧ X14 witnesses (relaxation points,
+  not packings) in `c14-shards/const-0/witness/`. `runs/20260923-03/c14-orbit20`
+  tests whether they are realizable as actual packings and strengthens the
+  relaxation;
+- 15 moving orbits (1223 multisets).
+
+Round 2 is running (`runs/20260923-03/c14r2-*`), with an independent
+non-author coupled-row kernel. Research wave in `runs/20260923-03/`:
+c14-orbit20, rd-zone-2 (the area route past 9 deg) and c13-residual-2.
+
 ## UPDATE 2026-09-23 (run `20260923-03`): Team B WP147 document v2 checked
 
 For Team B, about `5849d32` (`runs/20260923-03/wp147-v2-check/`, non-author):
