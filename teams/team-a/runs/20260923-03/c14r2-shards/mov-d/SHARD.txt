@@ -1,0 +1,49 @@
+# c14r2-shards/mov-d -- Team A run 20260923-03, C14 round 2, shard mov-d (si 4, 136)
+
+STATUS: IN PROGRESS (setup done; baseline verified).
+
+- Input: commit cbdaffe, merged certs c14-merge/certs (hard links, sha256 checked against
+  MERGED_CERT_MANIFEST.json: 183 files, 0 mismatches). Producer code c14-struct-decide @ 08b11ad,
+  copied byte-identically (COPIED_SHA256.txt; each file equals `git show 08b11ad:<path>`).
+- Summaries: certs/msingles_summary.json (48 records) and certs/mpairs_summary.json (147 records)
+  are filtered copies (si in {4,136}) of the merged summaries (setup_summaries.py).
+- Baseline: my copy of c14x_verify.py on certs/: VERIFY PASS, 195 jobs, 147 complete,
+  0 failures; si 4: 59 open multisets, si 136: 50 (= OPEN_SET.json). verify_baseline.log.
+
+## Progress log
+- 16:10 Float discovery (disc_pairs.py, DISCOVERY ONLY, not evidence): centre-feasible
+  decoupled pair tests for every open pair.  si 136: only 3 pairs are centre-feasible, all
+  pairs {fixed hole cell 1e220e00, a row-1 cell}; every open triple has a non-feasible pair.
+  si 4: the same-hole pair 0e111e22x2 is centre-feasible for signs mm, mp, pm in the initial
+  box t1,t2 in [39.94,45.00] deg (centre ~42.5 deg, 42.5 deg), so it can NEVER complete in
+  decoupled mode; pp had no feasible centre.  In coupled mode (disc_where.py --coupled) mm and mp
+  have no feasible centre.
+- 16:19 Stage c1 (decoupled mpairs, greedy cover cover.py, 39 combos, depth 12, 1800 s/job,
+  1 proc) started.  If all complete: si 136 closes (0 left), si 4 keeps 10 triples, each of
+  which contains only pairs that are centre-feasible for some sign (whatif.py).
+- 16:25-16:55 Coupled float discovery for si 4 (disc_where_*.log, DISCOVERY ONLY):
+  h = 0e111e22 (fixed-hole cell (1,2)), c = 0e111e11, b = 0e001e22, d = 0e111e12, e = 0e011e22.
+  Coupled centre-feasible: none for h-h (all 4 signs) and c-h (all 4 signs); feasible for h-d
+  (mp,mm), b-h (mp,mm), b-d (mp,mm), h-e (pm,mm), d-e (pm,mm), all at ~42.5 deg.
+  Hence coupled pairs {h-h, c-h} would close 8 of the 10 residual triples; the two triples
+  {b,h,d} and {h,d,e} need a triple job (every sub-pair is coupled-centre-feasible for some sign).
+- 16:57 Stage cp1 (COUPLED mcpairs h-h and c-h, 8 jobs, depth 14, 7200 s/job, 1 proc) started.
+- 17:18 Re-prioritised: cp1 (coupled, si 4) and c1 stopped (no partial files written; the two
+  killed jobs have no record), c1 restarted with 2 procs (76 si 136 jobs left; the si 4 part of
+  c1 is finished: 77 jobs, all complete).  cp1 is to be resumed after c1.
+- 17:46 Switched c1 -> c2 = exact minimum cover (mincover.py, cost = remaining sign jobs,
+  hole cell weight 2), 11 pairs; by then c1 had finished 36 more si-136 jobs.
+- 18:14 c2 finished: every si-136 decoupled job complete (driver logs, 0 incomplete).
+  plan.py (summaries): si 136 open 3-multisets 50 -> 0; si 4 59 -> 10 (decoupled).
+  Verification (kernel B copy) started 18:15 (verify_v1.log).
+- 18:15 cp1 resumed (COUPLED mcpairs h-h, c-h for si 4; depth 14, 7200 s/job, 1 proc).
+- 18:36 verify_v1 (kernel B = my byte-identical c14x_verify.py, 1 proc): VERIFY PASS,
+  332 jobs, 284 complete, 0 failures, 3,265,407 exact leaves; closure_moving: si 136 -> 0
+  open multisets (CLOSED, decoupled only, no mcpairs present); si 4 -> 10 open.
+  E1 control (own e1_control.py): E1 at U and at V have 7 tilts > 1/64: PASS (outside C14).
+- 18:40-18:50 Decoupled TRIPLE float discovery (disc_triple.py, DISCOVERY ONLY): no centre-feasible
+  initial box for {b,h,d}, {h,d,e}, {b,c,h}, {c,h,e}, {a,h,h} (all 8 sign triples each); {b,h,h}
+  partly tested (ppp: none) before I stopped it to free the process slot.  So the 42.5-deg
+  decoupled pair point for h-h is killed by the third square at least at the box centres.
+- 18:50 Stage t1 (DECOUPLED mtriples {b,c,h},{b,h,d},{h,d,e},{c,h,e}; 32 jobs; depth 12;
+  1800 s/job; 1 proc) started, in parallel with cp1 (coupled).

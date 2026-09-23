@@ -14,3 +14,4 @@
 - 2026-09-23: wave-6 merge committed `cbdaffe`. Launched C14 round 2 (`launch_c14r2.js`).
 - 2026-09-23 ~18:30: watcher pinged Team B `ec8a449`: TEAM-B-R02-H16-R3 offered for cross-audit (370fcae), so xaudit-b-h16 was launched; WP147 v2 F1/F2/M1 applied at b0ac2b0 (Team B non-author fix check SOUND; no Team A action); B-CONS: 4 formulations, no packing below U, no candidate.
 - 2026-09-23: xaudit-b-h16 finished: TEAM-B-R02-H16-R3 SOUND (own Bernstein certificate; notes N1-N3); new conditional candidate TEAM-A-R02-XH16-MAP (H16 kills 3 of 19 C14 level-A+L witnesses).
+- 2026-09-23 ~23:40: RESOURCE STOP (weekly usage limit; reset 2026-09-25 14:00). Finished results materialized; interrupted workers marked INTERRUPTED.md; revision-4 receipt in 20260923-04.

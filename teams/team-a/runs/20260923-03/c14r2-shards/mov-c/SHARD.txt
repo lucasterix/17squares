@@ -1,0 +1,40 @@
+c14r2-shards/mov-c -- Team A run 20260923-03, C14 round 2, shard mov-c
+Assignment: moving-hole structures si = 182, 185 (explicit list). No other structure touched.
+Input: commit cbdaffe, c14-merge/certs (hashes in MERGED_CERT_MANIFEST.json). Code: byte-identical copies of
+c14-struct-decide @ 08b11ad (COPIED_SHA256.txt). certs/: 96 hard links (LINKED_SHA256.txt, all match the manifest)
++ filtered summaries (records of si 182, 185 only, from the merged summaries, whose sha256 match the manifest).
+Status: SETUP DONE, baseline verify pending. Everything CONDITIONAL on C14-TOK and C14X.md.
+
+[16:40] Baseline verify (byte-identical c14x_verify.py on certs/): VERIFY PASS, 96 jobs, 0 failures; open 182:165, 185:220 (matches OPEN_SET.json).
+Discovery (floats, labelled, NOT evidence; discover.py / discover3.py, logs/discover_*):
+ - 182: only the pair {0e000e00 (fixed hole (0,0)), 0e110e11 (moving hole)} has LP-feasible centre points, decoupled and coupled.
+ - 185: decoupled-feasible pairs: {a4,b4,c4} x {a1,a2,a3,b1,b2,b3,c1,c2,c3} and b1-{a1,a2,a3}
+   (a1=0e110e00 a2=0e110e11 a3=0e110e01 a4=0e111e22 b1=0e220e00 b2=0e220e11 b3=0e220e01 b4=0e221e22 c1..c4=0e120e00,0e120e11,0e120e01,0e121e22).
+   Coupled-feasible: only b1-{a1,a2,a3,b4,c4}. Decoupled triples {a_i, x, b1} (x in a4,b4,c4) are centre-feasible: decoupled triples cannot close them.
+Plan: stage 1 (decoupled mpairs, run_s1.log): all pairs with no feasible centre: 182: 9 same + 35 cross; 185: 36 cross.
+      stage 2 (coupled mcpairs, run_s2_coupled.log): 185: a4-b1, {a1,a2,a3} x {b4,c4}. Then unclosed graph of 185 = D minus these 7 = triangle-free.
+
+[17:00] Stage 1 (decoupled) done for 182: 9 same-cell + 28 cross pairs among the 8 non-hole cells, all complete (driver log; verify pending).
+  Preview (preview.py, information only, from summaries): 182 open 0, decoupled only. The unclosed pairs of 182 are the star H-x
+  (H = 0e000e00) which is triangle-free. mpairs_182_0e000e00-0e110e00_pp timed out at 600 s (20 open), not needed.
+  Load average on the machine is ~55-60 (shared); jobs are slow.
+185 plan revised: coupled closures {a1,a2,a3} x {a4,b4,c4} (9 pairs, 36 mcpairs jobs, all complete per driver).
+  mcpairs a4-b1 pp timed out at 900 s (7 open) -> dropped (a4-b1 triangles killed via a_i-a4 instead).
+  Needed decoupled: Z-Z (Z = b1,b2,b3,c1,c2,c3; 15), X-X (3), a-a (3). a_i x {b2,b3,c1,c2,c3} not needed (skipped).
+  Resulting unclosed graph: X x Z, b1-{a1,a2,a3}, {a1,a2,a3} x {b2,b3,c1,c2,c3}: triangle-free (checked by hand and by preview).
+
+[17:40] CHECKPOINT 1 -- verifier (byte-identical c14x_verify.py, sha256 930223c9...) on certs/:
+  jobs verified 377, complete 333, failures 0, VERIFY PASS (logs/verify_final.log; copy logs/verify_checkpoint1.json.gz).
+  closure_moving: si 182 open 0, si 185 open 0.
+  closure_split.py (verifier's own closure_of on verified records): decoupled only: 182 open 0; 185 open 54
+  (all of the form {a_i, x, y}, a_i in {a1,a2,a3}, x in {a4,b4,c4}, y in {b1,b2,b3,c1,c2,c3}); they are closed only by the 36 mcpairs jobs.
+  si 182: CLOSED, decoupled only (two-kernel check pending: kernel A not run here).
+  si 185: CLOSED with coupled certificates (mcpairs {a1,a2,a3} x {a4,b4,c4}); decoupled closure leaves 54.
+  E1 control: e1_control.py -> E1 has 7 tilts > 1/64 (exact) -> not in C14. Team B's rational E1 at V (49d4f23): 7 tilts > 1/64.
+[17:42] Stage 3 (optional, decoupled): pairs a_i x {b2,b3,c1,c2,c3} (15 pairs, 60 jobs) to cut the coupled dependence of 185
+  to the 9 multisets {a_i, x, b1} (whose decoupled triples are centre-feasible, so they need coupled mode). logs/run_s3_az.log.
+
+[19:15] FINAL. Stage 3: 60/60 complete. Verify: 434 jobs, 390 complete, 0 failures, VERIFY PASS (logs/verify_final2.log).
+  closure: 182 open 0 (decoupled only); 185 open 0 (with 36 mcpairs); decoupled-only 185 open 9 = {a_i, x, b1}.
+  See REPORT.txt. Nothing left to run for 182/185.
+  (logs/verify_baseline.json and verify_checkpoint1.json were gzipped to .json.gz to keep logs small.)

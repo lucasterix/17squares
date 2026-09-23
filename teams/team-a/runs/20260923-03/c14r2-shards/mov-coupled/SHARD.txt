@@ -1,0 +1,33 @@
+# c14r2 shard mov-coupled (Team A run 20260923-03, C14 round 2) -- IN PROGRESS
+
+Assignment: moving-hole patterns si = 8, 111, 112, 120, 123, 155, 186 ONLY (explicit list).
+Input: c14-merge/certs @ cbdaffe (hard links, sha256 checked against MERGED_CERT_MANIFEST.json:
+469 files, 0 mismatches, LINKED_SHA256.txt). Code: byte-identical copies of
+c14-struct-decide @ 08b11ad (COPIED_SHA256.txt; equal to git show 08b11ad blobs).
+Summaries in certs/ are FILTERED copies (records of these 7 si only, verbatim) written by
+setup_certs.py; they are new files, not hard links.
+Everything is CONDITIONAL on C14-TOK (candidate) and C14X.md (candidate, audited SOUND).
+
+Status: setup done; analysis of open multisets next.
+
+## Progress log
+- 16:00 run A (decoupled mpairs reruns of incomplete jobs, depth 16, 3600 s/job, procs 2):
+  mpairs_08_1e221e11-1e221e22_mp COMPLETE (175,489 leaves) -> si 8 all 4 signs of the sub-pair
+  (1e221e11,1e221e22) complete, which hits all 3 open multisets of si 8 (producer-side,
+  pending verification). mpairs_112_0e000e11-0e110e11_{pp,pm,mp,mm} COMPLETE.
+  mpairs_111_0e000e01-0e110e00_pp COMPLETE; _mp still open at depth 16 (2121 open boxes).
+- 16:32 incident (see SHARD_log.txt): a second mpairs driver was started by mistake while
+  run A was writing the same summary file; killed within a minute, its 12 fast (all 'F')
+  records dropped and re-run in run B2. No certificate was affected.
+- 16:38 run C (COUPLED mcpairs, 26 FFFF sub-pairs, depth 12, 1800 s/job, procs 1).
+  mcpairs_155_1e220e11-1e220e11_{pp,pm} COMPLETE (the decoupled-feasible same-cell pair).
+- 16:53 run B2 (decoupled mpairs on untried sub-pairs, 48 selections, depth 14, 900 s, procs 1).
+- 17:12 run C stopped by hand (si 111 already closed per summaries), restarted as run C2
+  (coupled, 24 FFFF sub-pairs of si 120, 155, 186). Producer-side status at 17:13
+  (closure_info.py, summaries only, NOT yet verified):
+    si 8: closed decoupled | si 111: closed with coupled (3 multisets need coupled)
+    si 112: closed decoupled | si 120: closed with coupled (6 need coupled)
+    si 123: closed decoupled | si 155: 14 open | si 186: 12 open
+- Control: base_feasible.py (exact) -> BASE FEASIBLE PASS: the coupled core system alone
+  (W14 pattern boxes + every W2 chain row the verifier accepts) is feasible for all 7 patterns,
+  so coupled certificates do not come from a contradiction among the cores alone.

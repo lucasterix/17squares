@@ -1,0 +1,169 @@
+# C14 round-2 shard mov-b: certified R14 ^ X14 tiling for moving-hole patterns si 166 and 168
+(The harness refused REPORT.md, so this is REPORT.txt.)
+
+- Claim ID / family: TEAM-A-R02-C14R2-MOVB (claim.json), family A-14. This is a shard of the C14 moving-hole
+  part (TEAM-A-R03-C14X-MOVE / TEAM-A-R02-C14X-MERGED).
+- Producer: worker c14r2-shards/mov-b, Team A run 20260923-03, C14 round 2.
+- Immutable input: commit cbdaffe, the merged certificate set teams/team-a/runs/20260923-01/c14-merge/certs/
+  (hashes in MERGED_CERT_MANIFEST.json). The code comes from c14-struct-decide @08b11ad.
+- Status: candidate. It was exact-replayed by the producer's verifier (my byte-identical copy); no non-author
+  kernel has checked it yet. Label: COMPUTED_RIGOROUS, CONDITIONAL.
+- Structures touched: ONLY si 166 and si 168.
+  - Both are one-chain patterns. The chain H runs along row 1 over columns 0..2, i.e. cells (0,1), (1,1), (2,1).
+  - Fixed hole: (3,0) for si 166 and (3,2) for si 168.
+
+## Domain, quantifiers and conventions (unchanged from C14X.md)
+- Packings: admissible packings of 17 closed unit squares in [0,L]^2 with L <= V = 11689/2500.
+  - They are treated in [0,V]^2, because only containment is used.
+  - Interiors are disjoint and boundary contact is allowed.
+  - Chords are open, so a supporting line has an empty chord.
+  - Phases are generic as in C14-TOK / C14X.md.
+- Class C14^m: EXACTLY three unsigned tilts lie in (1/64, pi/4].
+  - They are covered by m = tan(t/2) in [1/128, 41422/100000], with both signs.
+  - The 14 cores have a moving hole pattern, which is one of the 190 Lemma M orbit representatives
+    (w14_patterns.json).
+  - t_max > 8.03 deg and t_mid > 1.28 deg are not used.
+
+## Dependencies (named)
+- TEAM-A-R02-C14-TOK (c),(d),(e): candidate, audited SOUND by xaudit-fourteen-core, NOT master-accepted.
+  EVERY exclusion here is CONDITIONAL on it.
+- C14X.md @08b11ad sections 1-4 and 6 (TEAM-A-R03-C14X-W14/-MOVE): candidates, audited SOUND by
+  xaudit-c14-struct-decide, NOT master-accepted. They supply:
+  - Lemma M and W14 for patterns;
+  - Theorem X14, the typing lemma and the generalised sub-labels;
+  - the poke windows and the TT/TC separating-axis rows;
+  - the section-4 sign-wise pigeonhole closure.
+- Not used:
+  - RP3/RP4 (Team-A-audited, not master-accepted);
+  - MP6/MP7 (unaudited);
+  - TEAM-A-R01-STRUCT and TEAM-A-R01-RP4O1 (candidates);
+  - SC1, TA1, FF1;
+  - coupled rows.
+- Every new certificate is a decoupled mpairs job. So the non-author kernel of xaudit-c14-struct-decide,
+  which rejects coupled rows, can re-check all of them.
+
+## Result (verified)
+My byte-identical copy of c14x_verify.py, run on certs/, gave VERIFY PASS with 0 failures.
+- 329 jobs were verified, 284 of them complete tilings.
+- In closure_moving, si 166 has 0 open multisets and si 168 has 0 open multisets, out of 364 multisets of
+  three labelled cells each.
+- The other 188 patterns show as open in this verify.json only because their certificates are not in this
+  directory.
+
+| si | holes | cells | open before (merge) | open now | complete jobs used (exact leaves checked) | incomplete (unused) |
+|---|---|---|---|---|---|---|
+| 166 | chain H row 1 cols 0..2, fixed (3,0) | 12 | 165 | 0 CLOSED | 6 msingles + 116 mpairs (6,919 + 36,921) | 6 mpairs |
+| 168 | chain H row 1 cols 0..2, fixed (3,2) | 12 | 165 | 0 CLOSED | 6 msingles + 156 mpairs (9,519 + 1,684,269) | 3 mpairs |
+
+How the cells close, in each pattern:
+- The 3 cells with x-label 0e00 are closed by the singles for both signs.
+- The other 9 cells have nonempty single F-domains:
+  - in the cells other than the fixed-hole cell, only large tilts are open (about 35 to 45 deg);
+  - the fixed-hole cell (1e330e00 in 166, 1e330e22 in 168) is open over the whole tilt domain.
+- The closure uses all 9 same-cell pairs. These include two T squares in the fixed hole; for 168 the job
+  1e330e22-1e330e22_mm needed 582 s and 217,371 leaves.
+- It also uses enough cross pairs that every open triple contains a closed pair.
+
+CONDITIONAL THEOREM (COMPUTED_RIGOROUS; CONDITIONAL on C14-TOK (c),(d),(e) and C14X.md ss1-4, 6).
+No admissible packing of 17 unit squares in [0,L]^2 with L <= V lies in C14^m with token pattern si 166 or si
+168, or with one of their images under the 8 symmetries.
+
+Proof.
+1. Take an actual packing in C14^m with pattern si. By the typing lemma and the sub-labels, each T square
+   lies in one labelled cell.
+2. For every sub-multiset of the three T cells, the centres give a point of R14 ^ X14 at the true tilts and
+   signs (C14X.md s3, direction proposition).
+3. A certified leaf containing those tilts would therefore be contradicted.
+4. The verifier checks the following:
+   - every multiset of three cells contains a sub-multiset (one cell or a pair) that is closed for every
+     sign vector;
+   - each complete job tiles its initial boxes by exact Farkas or empty-box leaves;
+   - the pair initial boxes are exactly the products of the verified single F-domains;
+   - tilts outside an F-domain lie in certified single leaves (C14X.md s4).
+5. So every packing of pattern si hits some certificate, which is a contradiction.
+closure_check.py (my own code) re-derives the closure from the per-job 'complete' flags in verify.json and
+gets 0 open for both structures. QED
+
+## Negative control
+e1_control.py is my own code and uses exact Fractions.
+- E1 at U (candidate_data.json): 7 tilts > 1/64.
+- Team B's exact packing at V (49d4f23): 7 tilts > 1/64.
+- Undecided: 0.
+- So E1 is not in C14, which needs exactly 3 such tilts, and the exclusion cannot contain it. Output:
+  E1 CONTROL PASS.
+
+## Relaxation limits observed (discovery only, not evidence, not exact)
+The following pair jobs are incomplete. They are not used and do not block either closure.
+- F (the float LP is feasible at a box-centre tilt): mpairs_166_1e220e11-1e330e00_mm and
+  mpairs_168_1e220e11-1e330e22_mm.
+  - One T square is in the fixed-hole cell with m in [1/128, 187563/3200000], i.e. t <= 6.7 deg.
+  - The other is in cell 1e220e11 with m in [500189/1600000, 1162941/3200000], about 35 to 40 deg.
+  - So the decoupled pair relaxation admits "one T square per hole". The triples close through other pairs.
+- T (hit the 600 s time limit; not retried because not needed):
+  - si 166: 1e330e00-1e330e11_{mm,mp} and 1e330e00-1e230e11_{mm,mp};
+  - si 168: 1e330e11-1e330e22_{mm,mp}.
+- Depth 12 exhausted: mpairs_166_1e220e01-1e330e00_mm (57 open leaves).
+- No exact R14 ^ X14 point was extracted, so witness/ is not created.
+
+## Setup and code (disclosures)
+- Byte-identical copies are listed in COPIED_SHA256.txt (17 files). Each was compared with git show and with
+  the working tree.
+  - From c14-struct-decide @08b11ad: c14x_*.py, flt_*.py and w14_*.{py,json}.
+  - From c14-shards/moving-2 @cbdaffe: sched.py and status.py.
+  - All 17 still match at the end. NO PRODUCER CODE WAS CHANGED.
+- certs/:
+  - 48 HARD LINKS to c14-merge/certs/msingles_16{6,8}_*.jsonl.gz. Their sha256 matches
+    MERGED_CERT_MANIFEST.json with 0 mismatches (LINKED_SHA256.txt).
+  - certs/msingles_summary.json is a NEW file holding the 48 merged records of si 166/168, unchanged.
+    - It is not a hard link, because the driver and verifier rewrite summaries in place.
+    - The merged source summary matches the manifest.
+- New files (NEW_CODE_SHA256.txt):
+  - runjobs.py: a sequential launcher. It builds exactly sched.py's job tuple (init 4, depth 12,
+    max_nodes 20000, F-domain product boxes), runs it through the unmodified c14x_run.py batch, and merges
+    summaries under the same flock.
+  - merge_pending.py: merges a per-job summary left behind by a stopped launcher.
+  - open_view.py: progress view.
+  - closure_check.py: own closure re-derivation.
+  - e1_control.py: the negative control above.
+- Process history:
+  - sched.py pass 1 ran from 16:00 to 16:52 (run_mpairs_p1.out, sched.log). I stopped it because it kept
+    spending 600 s per job on cross pairs with 168's fixed-hole cell.
+  - runjobs.py then ran the 168 non-hole pairs (run_168_nonhole*.out). Two runners worked on disjoint parts
+    of the list. I stopped one runner's parent at the meeting point and merged its last job's summary with
+    merge_pending.py.
+  - Retries with a 7200 s limit (run_cc_mm.out, run_retry7200*.out) closed four jobs:
+    168 1e330e22-1e330e22_mm, 1e220e11-1e230e22_mp, 1e330e11-1e230e22_mp and 1e230e11-1e230e22_mp.
+  - At most two job processes ran at any time.
+- NEW_SHA256.txt has 284 entries: the mpairs files, both summaries and verify.json.
+  certs/verify.json sha256 = b9697812a1c71432d89a9dba5900c2ca93150b68cc015927e01619e65cc38464
+
+## Reproduction (from this directory; python = /opt/homebrew/bin/python3)
+| step | command | expected |
+|---|---|---|
+| integrity | shasum -a 256 -c COPIED_SHA256.txt LINKED_SHA256.txt | all OK |
+| verify | C14X_VERIFY_PROCS=2 /opt/homebrew/bin/python3 c14x_verify.py certs | VERIFY PASS, 329 jobs, 284 complete, 0 failures (about 7 min under load) |
+| closure | /opt/homebrew/bin/python3 closure_check.py | 166 ... open 0 and 168 ... open 0 |
+| control | /opt/homebrew/bin/python3 e1_control.py | E1 CONTROL PASS |
+
+Regeneration (not needed for replay):
+- python3 sched.py mpairs 600 --procs 2 --only 166,168
+- python3 runjobs.py mpairs 600 @spec_168_nonhole.txt
+- python3 runjobs.py mpairs 7200 168:1e330e22-1e330e22:mm,168:1e220e11-1e230e22:mp,168:1e330e11-1e230e22:mp,168:1e230e11-1e230e22:mp --redo
+
+## Adversarial checks and remaining gap
+- Only the author kernel has checked these certificates, run on a byte-identical copy. Next step: the round-2
+  merge re-checks them with the non-author kernel (the xaudit-c14-struct-decide code, as in c14-merge kernel A).
+  All new jobs are decoupled, so that kernel applies.
+- Vulnerable steps are inherited:
+  - C14-TOK (c),(d),(e) and Lemma M (the pattern model);
+  - the direction proposition of C14X.md s3 for the generalised sub-labels.
+- Coverage gained: 2 more moving-hole orbits of C14^m are excluded, conditionally, which removes 330 open
+  multisets. The merged state at cbdaffe had 175/190 moving orbits excluded; this shard alone makes it
+  177/190, subject to the merge.
+- Nothing here changes the lower bound 73/16 or proves G.
+  - C14 is only the class "exactly three tilts > 1/64".
+  - Constant si 12 and si 20 and the other open moving orbits belong to other shards.
+
+## Resume
+Nothing is left for si 166 and 168. Replay:
+cd teams/team-a/runs/20260923-03/c14r2-shards/mov-b && C14X_VERIFY_PROCS=2 /opt/homebrew/bin/python3 c14x_verify.py certs && /opt/homebrew/bin/python3 closure_check.py

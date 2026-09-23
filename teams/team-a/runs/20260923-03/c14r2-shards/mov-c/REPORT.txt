@@ -1,0 +1,164 @@
+# c14r2-shards/mov-c -- C14 round 2, moving-hole structures si 182, 185 (Team A run 20260923-03)
+(The harness refused REPORT.md, so this is REPORT.txt. Progress log: SHARD.txt.)
+
+- Claim ID / family: this shard contributes to TEAM-A-R02-C14X-MERGED / TEAM-A-R03-C14X-MOVE (family A-14). It proposes no new claim id.
+- Immutable input: commit cbdaffe. Certificates are hard links from c14-merge/certs, and all 96 match MERGED_CERT_MANIFEST.json
+  (LINKED_SHA256.txt). The code is a byte-identical copy of c14-struct-decide @ 08b11ad, checked with git show (COPIED_SHA256.txt).
+  The verifier's sha256 is 930223c9ba380043789804ce47b6dc8e85037a5cb12d42f816cad0567faaf2ae.
+- Status: candidate evidence, COMPUTED_RIGOROUS and CONDITIONAL.
+  - si 182: CLOSED by decoupled certificates only.
+  - si 185: CLOSED only when coupled (mcpairs) certificates are used. The decoupled closure leaves 9 multisets open.
+  - Only the producer kernel (my byte-identical copy of c14x_verify.py) has checked these certificates. The non-author
+    kernel A has NOT been run here. Kernel A cannot check coupled rows until c14r2-kernelA-coupled delivers its extension.
+- Domain:
+  - admissible packings of 17 closed unit squares in [0,L]^2 with L <= V = 11689/2500, treated in [0,V]^2;
+  - interiors disjoint, boundary contact allowed, open chords, generic phases (C14-TOK);
+  - EXACTLY three unsigned tilts in (1/64, pi/4], covered as m = tan(t/2) in [1/128, 41422/100000] with both signs;
+  - the token pattern is Lemma M orbit si (C14X.md s6, w14_patterns.json):
+    - si 182: chain V column 1, rows 1-2; fixed hole (0,0);
+    - si 185: chain V column 1, rows 1-2; fixed hole (2,0).
+  - t_max > 8.03 deg is not used.
+- Dependencies:
+  - TEAM-A-R02-C14-TOK (c),(d),(e): candidate, audited SOUND, NOT master-accepted.
+  - C14X.md ss1-4 and s6: Lemma W14 for patterns, Theorem X14, the typing lemma, generalised sub-labels, Lemma M, the s3 rows and
+    the s4 pigeonhole (TEAM-A-R03-C14X-W14/-MOVE). These are candidates audited SOUND and not master-accepted.
+  - For si 185 only: the coupled rows of C14X.md s3 (ch, coupled TC, lc/hc) on moving patterns. No non-author audit exists for
+    moving patterns; my own derivation is below.
+  - Not used: RP3/RP4 (Team-A-audited, not master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-STRUCT, TEAM-A-R01-RP4O1, SC1, TA1, FF1.
+
+## Result
+
+The verifier ran on certs/: 434 jobs, 390 complete tilings, 0 failures, VERIFY PASS (logs/verify_final2.log, 11:58 wall).
+The certs/verify.json closure_moving gives 0 open multisets for si 182 and 0 for si 185 (before: 165 and 220).
+
+closure_split.py applies the verifier's own closure_of to the verified records:
+- with all records: 182 has 0 open and 185 has 0 open;
+- with the mcpairs records removed (decoupled only): 182 has 0 open and 185 has 9 open.
+  The 9 are {a_i, x, b1} with a_i in {0e110e00, 0e110e11, 0e110e01}, x in {0e111e22, 0e221e22, 0e121e22} and b1 = 0e220e00.
+  The load-bearing coupled jobs are the 36 mcpairs jobs of the pairs {a1,a2,a3} x {a4,b4,c4}, all four signs.
+
+**Statement (CONDITIONAL on the dependencies above; COMPUTED_RIGOROUS).**
+- (182) No admissible packing in the domain realises pattern 182. Decoupled certificates only.
+- (185) No admissible packing in the domain realises pattern 185. This additionally needs the coupled rows on moving patterns.
+  Without them, 185 is open with exactly the 9 multisets above.
+
+**Proof.**
+- C14X.md s4 (sign-wise pigeonhole): every 3-multiset of labelled cells has a sub-multiset that is closed for every sign vector.
+  "Closed" means a complete exact single job, or an F-domain pair job, with interval-Farkas leaves.
+- The verifier recomputes that closure from the certificates it checked.
+- Structure of the closure (cell names: a1=0e110e00 a2=0e110e11 a3=0e110e01 a4=0e111e22 b1=0e220e00 b2=0e220e11 b3=0e220e01
+  b4=0e221e22 c1=0e120e00 c2=0e120e11 c3=0e120e01 c4=0e121e22; for 182, H=0e000e00 and M=0e110e11):
+  - **182.**
+    - Singles close the three y-band-2 cells.
+    - The 9 same-cell pairs and all 28 pairs among the 8 non-H open cells are complete (decoupled).
+    - The unclosed pairs therefore form the star H-x, which is triangle-free.
+    - So every multiset {a,a,b} or {a,b,c} contains a closed pair.
+  - **185.**
+    - All 12 same-cell pairs are closed (round 1).
+    - Decoupled cross pairs closed:
+      - all 15 pairs within Z = {b1,b2,b3,c1,c2,c3};
+      - the 3 pairs within X = {a4,b4,c4};
+      - the 3 pairs among a1..a3;
+      - the 15 pairs a_i x {b2,b3,c1,c2,c3}.
+    - Coupled: {a1,a2,a3} x X.
+    - The unclosed graph is X x Z plus b1-{a1,a2,a3}, which is triangle-free:
+      - a triangle inside X x Z needs an edge inside X or inside Z, and both are closed;
+      - a triangle through b1-a_i needs a_i-a_j (closed), a_i-x (coupled) or a_i-z (closed).
+
+**My derivation that the coupled rows are valid on moving patterns.** I re-derived C14X s3 myself; this is not an independent kernel.
+- Each of the 14 tokens is one actual near-axis square. Its core centre is a fixed point of the packing, and it lies in its
+  pattern W14 box: fixed range, slider band closure, W1, W2 chains. So one shared variable per token is valid.
+- **ch rows.** They are W2 for any two A squares with |dY| <= d (the union of the y-boxes has length <= d). Ordered x-boxes
+  (hi_a <= lo_b) fix the sign, so X_b - X_a >= sigma0. No pattern-specific fact is used.
+- **Coupled TC rows.** These are the separating axis between T_i and the closed core of that token. The core lies in the A
+  square's interior.
+- **lc/hc rows.** Exactly four token cores are guaranteed (by their boxes) to meet the lines just outside E. Their y-boxes are
+  disjoint and ordered.
+  - On such a line, the four core chords (each of length >= 1, containing (Y_k - s/2, Y_k + s/2)) and the T chord are pairwise
+    disjoint.
+  - If j core chords lie below the T chord, the T chord lies in [j, V-4+j] = [j, j+gamma].
+  - The windows [m, m+gamma] are disjoint because gamma < 1. So the window option m of the abstract row has j = m.
+  - The chord endpoints are continuous and the poke is strict, so the limit at E gives n.(P - z_i) >= 1/2 with
+    P = (E, Y_{m-1} + s/2) (lc) or P = (E, Y_m - s/2) (hc).
+  - Short non-core chords of other squares do not matter.
+- This argument uses only token boxes, so it carries over from constant holes to patterns.
+- The remaining audit item is a non-author kernel that re-derives these rows by name. Its extension is pending
+  (c14r2-kernelA-coupled).
+
+## Reproduction (in mov-c/, python = /opt/homebrew/bin/python3; floats only in labelled discovery)
+
+| step | command | result |
+|---|---|---|
+| baseline | `C14X_VERIFY_PROCS=2 python3 c14x_verify.py certs` (before new jobs) | PASS, 96 jobs, open 182:165, 185:220 (logs/verify_baseline.log) |
+| discovery (floats, NOT evidence) | `python3 discover.py 182` / `185` (`--coupled`); `python3 discover3.py 185 <triples>` | logs/discover_*.txt |
+| stage 1 decoupled | `C14X_JOB_SECONDS=600 python3 c14x_run.py mpairs --fdomain --same-first --select sel_s1_decoupled_nonF.json --only 182,185 --procs 1 --depth 12`, then sel_s1b.json (--procs 1, 600 s) and sel_s1c.json (--procs 2, 900 s; --only 185) | logs/run_s1*.log |
+| stage 2 coupled | `C14X_JOB_SECONDS=900 python3 c14x_run.py mcpairs --fdomain --select sel_s2_coupled.json --only 185 --procs 1 --depth 12`, then sel_s2b_coupled.json | logs/run_s2*_coupled.log |
+| stage 3 decoupled | `C14X_JOB_SECONDS=900 python3 c14x_run.py mpairs --fdomain --select sel_s3_az.json --only 185 --procs 2 --depth 12` | logs/run_s3_az.log, 60/60 complete |
+| verify | `C14X_VERIFY_PROCS=2 python3 c14x_verify.py certs` | jobs verified 434, complete 390, failures 0, VERIFY PASS |
+| split | `python3 closure_split.py` | all {182:0, 185:0}; decoupled {182:0, 185:9} |
+| control | `python3 e1_control.py` | E1 tilts > 1/64: 7 (exact), so E1 is not in C14; E1 CONTROL PASS |
+| hashes | `python3 hashes.py` | NEW_CERTS_SHA256.txt (342 files, 30.4 MB), NEW_CODE_SHA256.txt |
+
+**Counts.**
+- New jobs, all verified:
+  - 157 mpairs for 182 (156 complete);
+  - 144 mpairs for 185 (all complete);
+  - 37 mcpairs for 185 (36 complete).
+- Exact leaves in complete jobs: mpairs 3,994,557 (including the linked same-cell jobs of 185); mcpairs 33,462.
+- Smallest normalised margins: 5.66e-8 (mpairs) and 4.2e-4 (mcpairs).
+- Incomplete and unused, listed by the verifier but not relied on:
+  - mpairs_182_0e000e00-0e110e00_pp (600 s time limit, 20 open boxes);
+  - mcpairs_185_0e111e22-0e220e00_pp (900 s time limit, 7 open boxes).
+
+**Hashes.**
+- certs/verify.json: b3daf34bff0a2cc642d1b67d795828b8d144b4ee6d0dc0a27dfd001f25c38fc3
+- certs/mpairs_summary.json: 24c0d12400ebab83c18f9e65fbfc8ca22397f6dd91732091ae9dba7ce0112d7f
+- certs/mcpairs_summary.json: b3d93866bfea7ebb19ab3383c982cf4d4c7578d438b84518ee36587a18bc1af3
+- certs/msingles_summary.json: cb14d398c0fe13831f6f15ceedb7871321a943ac8d65bfcf3b78c46c17f5cd2e. This is filtered to si 182 and 185 from the
+  merged summary, whose sha256 bf98a49f... matches the manifest. The merged mpairs summary (7fe68397...) was filtered the same way.
+- closure_split.json: 9988448d6f13b51de78eaf765685231f3cb6381263a91e7f04f668581abf84d6
+- The certificates stay local, like the round-1 ones.
+
+## Adversarial checks and disclosures
+
+- **Code.**
+  - No producer code was changed, and the certificate format is unchanged.
+  - I did not use the round-1 speed-ups (C14X_SPLIT_WEIGHTS, c14x_symm.py).
+  - New helpers, which are information only and never read by the verifier: discover.py, discover3.py, plan.py, preview.py,
+    closure_split.py (reads verify.json and reuses the verifier's own closure_of), e1_control.py and hashes.py.
+- **Summaries.** The msingles and mpairs summaries are filtered copies of the merged ones, not hard links, because the driver
+  rewrites them. The verifier re-checks every record it uses, including F-domain initial boxes, against verified singles.
+- **Killed drivers.** I killed three driver processes to change priorities:
+  - s1, during mpairs_182_0e000e00-0e110e00_pm;
+  - s1b, during an a1-b2 job;
+  - s2, during mcpairs a4-b1 pm.
+  - A killed job writes no certificate and no record. I checked that there are no orphan files: 377 files and 377 records at
+    checkpoint 1. When I stopped a driver I also killed its batch child.
+- **Discovery.** The 'F' results are float centre tests. They only chose the plan and are not witnesses.
+  - The decoupled triples {a_i, x, b1} of 185 are LP-feasible at centre tilts (discover3). This is why the 9 multisets need
+    coupled mode.
+  - No exact feasible point of R14 ^ X14 was found or claimed. The witness/ directory is not needed.
+- **Negative controls.**
+  - E1 at U has 7 tilts > 1/64 (exact rationals from 60-digit decimals, e1_control.py).
+  - Team B's rational packing at V (git show 49d4f23, sha256 80517f41...) also has 7.
+  - Both lie outside C14, so no certificate here can exclude them.
+  - The relaxation witnesses PAIR-WITNESS, N1, s' and NCORE_r1 belong to other relaxations. I did not re-check them; their
+    status is inherited from c14-merge.
+- **Shared machine.** The load average was about 55-60. At most 2 of my compute processes (discovery scripts or driver batch
+  children) ran at any time; the driver parents only poll.
+
+## Coverage gained and exact remaining gap
+
+- Moving orbits 182 and 185 close (185 with coupled rows). The merged moving count would go from 175/190 to 177/190: 176 with
+  decoupled-only kernels plus 185 conditional on coupled rows.
+- Remaining for these two structures:
+  - a non-author replay of the new decoupled certificates (kernel A, in the merge);
+  - a non-author check of the 36 load-bearing mcpairs jobs of 185 (c14r2-kernelA-coupled). Without it, 185 has the 9 open
+    multisets above. A decoupled route to them looks blocked, but only by float discovery: their decoupled triples are LP-feasible at centre tilts. This is HEURISTIC, not proved.
+- Also outstanding: master acceptance of C14-TOK and C14X.
+- Everything else in C14, the other tilt classes and G is untouched. The unrestricted lower bound stays 73/16.
+
+## Resume
+
+Nothing remains to run for 182 or 185. To replay the checks:
+`cd teams/team-a/runs/20260923-03/c14r2-shards/mov-c && C14X_VERIFY_PROCS=2 /opt/homebrew/bin/python3 c14x_verify.py certs && /opt/homebrew/bin/python3 closure_split.py && /opt/homebrew/bin/python3 e1_control.py`
