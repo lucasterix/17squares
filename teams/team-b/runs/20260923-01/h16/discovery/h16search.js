@@ -4,6 +4,7 @@
 //   mode "disk":  16 unit squares with |theta| <= t_W (width <= W = 2289/2000)
 //                 plus one open disk of radius 1/2, disk disjoint from the square
 //                 interiors, everything inside [0,L]^2        (H16 counterexample search)
+//   mode "box":   16 narrow squares plus an empty open axis-parallel box of side BOXSIDE (env)
 //   mode "sq17":  16 such narrow squares plus one unit square of width >= W
 //                 (an actual m = 1 packing search)
 // Penalties: exact SAT penetration depth for square pairs
@@ -45,10 +46,12 @@ function gauss() {
 let MODE = 'disk';
 let NSQ = 16;          // number of squares
 let NV = 50;
+let BOXH = 0.5 / Math.SQRT2;   // box mode: half side of the empty axis-parallel box
 function setMode(m) {
   MODE = m;
-  NSQ = (m === 'disk') ? 16 : 17;
-  NV = 3 * NSQ + (m === 'disk' ? 2 : 0);
+  NSQ = (m === 'sq17') ? 17 : 16;
+  NV = 3 * NSQ + (m === 'sq17' ? 0 : 2);
+  if (m === 'box' && process.env.BOXSIDE) BOXH = parseFloat(process.env.BOXSIDE) / 2;
 }
 function theta(z, i) {
   if (MODE === 'sq17' && i === 16) return Math.PI / 4 + (Math.PI / 4 - tW) * Math.sin(z[3 * i + 2]);
@@ -158,6 +161,38 @@ function energy(z, L, g) {
       GT[i] += f * (dsdu * w - dsdv * u);
     }
   }
+  if (MODE === 'box') {
+    // empty open axis-parallel box of half side BOXH centred at (a, b)
+    const a = z[3 * n], b = z[3 * n + 1], h = BOXH;
+    let v;
+    v = h - a; if (v > 0) { E += v * v; if (g) g[3 * n] -= 2 * v; }
+    v = a - L + h; if (v > 0) { E += v * v; if (g) g[3 * n] += 2 * v; }
+    v = h - b; if (v > 0) { E += v * v; if (g) g[3 * n + 1] -= 2 * v; }
+    v = b - L + h; if (v > 0) { E += v * v; if (g) g[3 * n + 1] += 2 * v; }
+    for (let i = 0; i < n; i++) {
+      const dx = z[3 * i] - a, dy = z[3 * i + 1] - b;
+      const c = C[i], s = S[i];
+      const ac = Math.abs(c), as = Math.abs(s), w = ac + as;
+      const dw = (s >= 0 ? 1 : -1) * c - (c >= 0 ? 1 : -1) * s;
+      const q1 = h + w / 2 - Math.abs(dx);
+      const q2 = h + w / 2 - Math.abs(dy);
+      const pu = dx * c + dy * s, pv = -dx * s + dy * c;
+      const q3 = 0.5 + h * w - Math.abs(pu);
+      const q4 = 0.5 + h * w - Math.abs(pv);
+      let k = 1, pen = q1;
+      if (q2 < pen) { k = 2; pen = q2; }
+      if (q3 < pen) { k = 3; pen = q3; }
+      if (q4 < pen) { k = 4; pen = q4; }
+      if (pen <= 0) continue;
+      E += pen * pen;
+      if (!g) continue;
+      const f = 2 * pen;
+      if (k === 1) { const sg = dx >= 0 ? 1 : -1; g[3 * i] -= f * sg; g[3 * n] += f * sg; GT[i] += f * 0.5 * dw; }
+      else if (k === 2) { const sg = dy >= 0 ? 1 : -1; g[3 * i + 1] -= f * sg; g[3 * n + 1] += f * sg; GT[i] += f * 0.5 * dw; }
+      else if (k === 3) { const sg = pu >= 0 ? 1 : -1; g[3 * i] -= f * sg * c; g[3 * i + 1] -= f * sg * s; g[3 * n] += f * sg * c; g[3 * n + 1] += f * sg * s; GT[i] += f * (h * dw - sg * pv); }
+      else { const sg = pv >= 0 ? 1 : -1; g[3 * i] += f * sg * s; g[3 * i + 1] -= f * sg * c; g[3 * n] -= f * sg * s; g[3 * n + 1] += f * sg * c; GT[i] += f * (h * dw + sg * pu); }
+    }
+  }
   if (g) for (let i = 0; i < n; i++) g[3 * i + 2] += GT[i] * dthdphi(z, i);
   return E;
 }
@@ -190,6 +225,16 @@ function residuals(z, L) {
       let sd;
       if (du > 0 && dv > 0) sd = Math.hypot(du, dv); else sd = Math.max(du, dv);
       disk = Math.min(disk, sd - 0.5);
+    }
+  }
+  if (MODE === 'box') {
+    const a = z[3 * n], b = z[3 * n + 1], h = BOXH;
+    wall = Math.min(wall, a - h, L - h - a, b - h, L - h - b);
+    for (let i = 0; i < n; i++) {
+      const dx = z[3 * i] - a, dy = z[3 * i + 1] - b, c = C[i], s = S[i], w = Math.abs(c) + Math.abs(s);
+      const sep = Math.max(Math.abs(dx) - h - w / 2, Math.abs(dy) - h - w / 2,
+        Math.abs(dx * c + dy * s) - 0.5 - h * w, Math.abs(-dx * s + dy * c) - 0.5 - h * w);
+      disk = Math.min(disk, sep);
     }
   }
   return { wall, pair, disk };
@@ -274,7 +319,7 @@ function lbfgs(z, L, maxit, tol) {
 function scaleZ(z, f) {
   const y = Float64Array.from(z);
   for (let i = 0; i < NSQ; i++) { y[3 * i] *= f; y[3 * i + 1] *= f; }
-  if (MODE === 'disk') { y[3 * NSQ] *= f; y[3 * NSQ + 1] *= f; }
+  if (MODE !== 'sq17') { y[3 * NSQ] *= f; y[3 * NSQ + 1] *= f; }
   return y;
 }
 
@@ -322,8 +367,8 @@ function setSq(z, i, x, y, th) {
   z[3 * i] = x; z[3 * i + 1] = y;
   z[3 * i + 2] = phiFromTheta(th, MODE === 'sq17' && i === 16);
 }
-function setExtra(z, x, y) {   // disk or wide square
-  if (MODE === 'disk') { z[3 * NSQ] = x; z[3 * NSQ + 1] = y; }
+function setExtra(z, x, y) {   // disk/box or wide square
+  if (MODE !== 'sq17') { z[3 * NSQ] = x; z[3 * NSQ + 1] = y; }
   else setSq(z, 16, x, y, Math.PI / 4 + (rnd() - 0.5) * 0.3);
 }
 function jit(s) { return s * gauss(); }
@@ -467,11 +512,11 @@ function perturb(z, L) {
   if (kind === 0) {           // global jitter
     const s = [0.01, 0.03, 0.08][Math.floor(rnd() * 3)];
     for (let i = 0; i < NSQ; i++) { y[3 * i] += jit(s); y[3 * i + 1] += jit(s); y[3 * i + 2] += jit(0.3); }
-    if (MODE === 'disk') { y[3 * NSQ] += jit(s); y[3 * NSQ + 1] += jit(s); }
+    if (MODE !== 'sq17') { y[3 * NSQ] += jit(s); y[3 * NSQ + 1] += jit(s); }
   } else if (kind === 1) {    // swap the extra object with a random narrow square (adjacency change)
     const i = Math.floor(rnd() * 16);
     let ex, ey, ix = y[3 * i], iy = y[3 * i + 1];
-    if (MODE === 'disk') { ex = y[3 * NSQ]; ey = y[3 * NSQ + 1]; y[3 * NSQ] = ix; y[3 * NSQ + 1] = iy; }
+    if (MODE !== 'sq17') { ex = y[3 * NSQ]; ey = y[3 * NSQ + 1]; y[3 * NSQ] = ix; y[3 * NSQ + 1] = iy; }
     else { ex = y[48]; ey = y[49]; y[48] = ix; y[49] = iy; }
     y[3 * i] = ex; y[3 * i + 1] = ey; y[3 * i + 2] = (2 * rnd() - 1) * 1.5;
   } else if (kind === 2) {    // relocate one random square to a random place
@@ -493,6 +538,7 @@ function exportZ(z, L) {
   for (let i = 0; i < NSQ; i++) sq.push({ x: z[3 * i].toPrecision(17), y: z[3 * i + 1].toPrecision(17), theta: theta(z, i).toPrecision(17), wide: MODE === 'sq17' && i === 16 });
   const o = { L: L.toPrecision(17), squares: sq };
   if (MODE === 'disk') o.disk = { x: z[3 * NSQ].toPrecision(17), y: z[3 * NSQ + 1].toPrecision(17), r: '0.5' };
+  if (MODE === 'box') o.box = { x: z[3 * NSQ].toPrecision(17), y: z[3 * NSQ + 1].toPrecision(17), side: (2 * BOXH).toPrecision(17) };
   o.residuals = residuals(z, L);
   return o;
 }
@@ -503,7 +549,7 @@ function main() {
   const seed = parseInt(seedS), nstarts = parseInt(nstartsS), hops = parseInt(hopsS), secs = parseFloat(secS);
   rnd = mulberry32(seed * 7919 + 17);
   const t0 = Date.now();
-  const rec = { mode, family, seed, nstarts_requested: nstarts, hops_per_start: hops, seconds_budget: secs, runs: [], note: 'DISCOVERY ONLY (floats); no lower-bound implication' };
+  const rec = { mode, family, seed, box_side: MODE === 'box' ? 2 * BOXH : undefined, nstarts_requested: nstarts, hops_per_start: hops, seconds_budget: secs, runs: [], note: 'DISCOVERY ONLY (floats); no lower-bound implication' };
   let gbest = null;
   let s = 0;
   for (; s < nstarts; s++) {

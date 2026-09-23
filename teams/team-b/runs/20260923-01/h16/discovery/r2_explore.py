@@ -58,3 +58,22 @@ for w in (1.0, 1.01, 1.02, 1.025, 1.028, 1.029, 1.03, 1.04, 1.05, 1.06, 1.07, 1.
     t = math.degrees(math.asin(w/math.sqrt(2)) - math.pi/4)
     s = ' '.join('%d%d:%.4f' % (k[0], k[1], v[0]) for k, v in sorted(r.items()) if v[0] >= 0)
     print('w=%.3f tilt=%.2f  %s' % (w, t, s))
+
+# bisection thresholds per junction type (float discovery)
+def thr(key):
+    lo, hi = 1.0, 1.0957
+    for _ in range(30):
+        mid = (lo+hi)/2
+        r = worst(mid, n=161)
+        ok = isinstance(r, dict) and r[key][0] < 0.25
+        if ok: lo = mid
+        else: hi = mid
+    return lo
+print('thresholds (largest w with exclusion), float:')
+for key in [(2,2),(1,2),(1,1),(0,0),(0,1),(0,2)]:
+    w = thr(key); print(key, round(w, 5), 'tilt %.3f deg' % math.degrees(math.asin(w/math.sqrt(2))-math.pi/4))
+A = lambda w: w-(w*w-1)/2
+l = lambda w: w-(w*w-1)
+# T nonempty and T-gaps < 1
+for w in (1.09, 1.095, 1.0957):
+    print(w, 'V<2A+3l', V < 2*A(w)+3*l(w), 'int gap', V-2*A(w)-2*l(w), 'end gap', V-A(w)-3*l(w))
