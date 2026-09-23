@@ -151,3 +151,15 @@ enclosures). Proposed claims.json status: audited by both teams, awaiting master
 review. Team A's coverage remarks: Corollary M implies M1, M1+ and all T16 rows and
 is incomparable with FIFTEEN, FC1, BGA-COUNT, CM9 and RD-EXT.
 
+
+## P9 — platform bug in `research/master/state-review-20260923/replay_candidates.py` (2026-09-23)
+
+On Windows (Python 3.12.10) `verification/run_checks.py` fails at its last step:
+`replay_candidates.py` writes `str(path.relative_to(HERE))` (backslash
+separators) and iterates `sorted(rglob(...))`, whose Windows order differs, so
+the regenerated `master_candidates_replay.json` differs from the committed one.
+Team B checked on merge `1e5cb84`: after replacing backslashes by `/`, all 49
+records are identical field by field (same sha256, L, margins, comparisons) and
+the other top-level keys are equal; only the record ORDER differs. Proposed fix
+(master-owned file): use `path.relative_to(HERE).as_posix()` and sort by that
+POSIX string. Every earlier check in `run_checks.py` passes on this machine.
