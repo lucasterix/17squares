@@ -15,7 +15,7 @@ unsigned folded tilt in [0, 45 deg]; width w(t) = cos t + sin t. E1 (tilts
 | RP3 / RP4 | master `c91f22d`; Team A audits SOUND (`479b329`); master review pending | lem:chain, lem:chord, thm:main / thm:four | rows C1-C12 / F1-F13: all tilts <= beta_k (beta_k <= 8.28 deg) with <= 3 / <= 4 tilts > delta_k | yes (beta_k <= 8.28 < 9) |
 | MP6 / MP7 | master `4973931`; Team A audits SOUND; master pending | lem:chain, window lemma | all tilts <= 8.17 deg with < 6 tilts > 4.8 deg; all tilts <= 7.82 deg with < 7 tilts > 5.25 deg | yes |
 | O1 (TEAM-A-R01-RP4O1) | Team A `dc6dba0`; Team B cross-audit SOUND (`1bd5e87`) | lem:chain, lem:chord, thm:main hypothesis list | twelve C rows, e.g. all tilts <= 7.46 deg with <= 4 tilts > 5 deg | yes |
-| M5..M12 (TEAM-B-R01-M5) | Team B `fe55849`; analytic adversary SOUND-WITH-REPAIR (`5de1bb3`); computational adversary finishing | D1 lem:chain, D2 lem:chord, D3 thm:four framework | all tilts <= beta_k and <= N_k tilts > delta_k (N_1 = 12: all tilts <= 8.28 deg forces >= 13 tilts > 1/64 rad; N_k = 9 else) | yes |
+| M5..M12 (TEAM-B-R01-M5) | Team B `fe55849`; analytic adversary SOUND-WITH-REPAIR (`5de1bb3`); computational adversary SOUND (all 780,999 cases re-refuted independently; 130 certificates replayed) | D1 lem:chain, D2 lem:chord, D3 thm:four framework | all tilts <= beta_k and <= N_k tilts > delta_k (N_1 = 12: all tilts <= 8.28 deg forces >= 13 tilts > 1/64 rad; N_k = 9 else) | yes |
 | FC1, FF1 (accepted), DTLCOMMON (Team B candidate, Team A SOUND) | unconditional | — | all tilts <= 7.45 deg; <= 3 tilted with all <= 8.03 deg; near-common tilt <= 7.85 deg | yes |
 
 Conclusion (conditional on CM9): every admissible packing with L <= V has at
