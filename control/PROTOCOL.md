@@ -1,5 +1,20 @@
 # Two-team collaboration protocol
 
+## Before every new run: intake first
+
+The spawner must fetch/read its latest `control/dispatch/team-a.json` or
+`team-b.json` from `origin/main`, read the current prompt, and record receipt and
+assignment decisions in `teams/<team>/runs/<run>/INTAKE.json` and `PLAN.md` before
+launching new workers. Follow `control/dispatch/README.md`; use
+`python3 scripts/next_run.py --team <team> --run <run>` when available.
+
+Compare stable IDs/revisions with earlier receipts and evidence to continue
+existing work instead of duplicating it. A master push is queued, not confirmed
+received, until the team commits a receipt. New tasks take effect at the next
+planning boundary; ongoing workers are not interrupted. Read via `git show`
+without merging into a checkout in use. Every new substantive master result
+must update the relevant queue in the same publishing checkpoint.
+
 ## Ownership and Git
 
 `main` is master-integrated. Inclusion in Git is not mathematical acceptance:
@@ -48,6 +63,11 @@ canonical claim registry/status/manuscript. Teams propose those edits. If a gap
 is found, retain evidence, mark it disputed/refuted, and do not promote dependent
 claims until repaired. A second kernel is arithmetic verification, not a full
 independent analytic audit.
+
+Do not accept or dismiss mathematical objections by majority vote. Record each
+load-bearing objection and its actual proof, repair or counterexample. An
+unresolved objection keeps the dependent theorem pending regardless of reviewer
+counts. Independent agreement is useful evidence, not a replacement for proof.
 
 ## Completion and access
 

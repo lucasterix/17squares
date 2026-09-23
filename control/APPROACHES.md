@@ -7,6 +7,7 @@ Master maintains this summary; each spawner maintains a live team registry.
 |---|---|---|
 | Near-axis tokens, pinned gaps, actual cores | TK1/TA1/SC1 accepted in fifteen-core scope; F <= D remains | A: joint budgets coupled to actual core positions, or a proved quantitative atom-excess inequality |
 | Actual chord windows and reflected probes | Master's RP4 written; arithmetic replays pass; analytic audit pending | A audits; B may then explore m >= 5 using identities across grids |
+| Adjacent chord sums on adaptive midpoint probes | Master's MP6/MP7 force six or seven larger tilts on explicit domains; two kernels pass; analytic audit pending | A audits; B retains independent global routes and may attack the surviving transverse geometry |
 | Single-frame boxes and interval chains | FC1 accepted; mixed-domain 20-box witness from beta >= 7.46 defeats the relaxation | Reopen only with additional square geometry / coupled frames |
 | Directional transversal and incidence | r4 DTL draft, no new certified global exclusion at snapshot | B: full angle-dependent coverage and identity coupling across directions |
 | Fixed-angle translation LP and separating branches | Global formulation, not an exclusion certificate | B: concrete pair-supported duals on nonzero angle domains with proved branch coverage |

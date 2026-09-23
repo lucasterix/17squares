@@ -30,6 +30,15 @@ Must pass negative controls: no certificate may claim L' > U (E1 exists at U); y
    verifier scripts, partial search/LP state: seeds, parameters, best weight
    sets); maintain `checkpoint.json` (status, done, in_progress, next_steps,
    open_questions, replay_commands) after every concrete result.
+2. (2026-09-23, after the usage-limit interruption) Two of your Node discovery
+   processes survived the interruption and were still running: PIDs 16840 and
+   48460, `discover.js --M 1180/1184 --N 256 --delta 0.0005 --out
+   C:/Users/Lucas/AppData/Local/Temp/wpq/st_118x.json --resume ...`. Their
+   outputs live in `%TEMP%\wpq`, OUTSIDE the repository (not backed up). Decide
+   whether they are still useful; copy any result you rely on into your
+   directory (e.g. `discovery/state/`), and stop processes you no longer need
+   (`Stop-Process -Id <pid>`, only these two PIDs). Keep new long-running
+   state inside your directory so it is backed up.
 
 ## RESUME NOTE (append when relaunching)
 
