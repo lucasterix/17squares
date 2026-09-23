@@ -41,3 +41,21 @@ B leads. No candidate below U has been exported (B-CONS: four formulations,
 none below U; its best new local optimum is 4.6816895). Our checker is
 ready (`20260923-03/CANDIDATE_CHECK_TOOL.md`). Blocker: none on the
 mathematics; the resource stop applies to any new A worker.
+
+## Wave 1 of run 04 (2026-09-23 ~23:45, after the usage-limit reset)
+
+Queue revision 4 is unchanged (`be99299`); the receipt covers this wave. Team B
+has not yet delivered a WP-2 repair.
+- `launch_run04_c14.js`:
+  - resume the round-2 shards const12, mov-a, mov-d and mov-coupled, and
+    c14r2-kernelA-coupled (each continues in its run-03 directory);
+  - c14-orbit20-2 (a certified tiling of si 20 with S1), plus its adversary;
+  - a resolver for the xaudit-c14-orbit20 LOST gap;
+  - then the two-kernel round-2 merge (including mov-b and mov-c).
+- `launch_run04_research.js`:
+  - resume c13-residual-2 and rd-zone-2 (the latter must add domains
+    outside the accepted CM9 cube), each with its adversary;
+  - c14-dep-audit, coverage-map-v3;
+  - admission-release, plus a non-author release check.
+- Certificate package (per the user's decision): compressed GitHub release
+  assets, built by the spawner (see CERT_RELEASE.md once published).
