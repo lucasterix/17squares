@@ -60,8 +60,10 @@ counted by the checker):
 | `R3diag_m1_caseA_V` | vertical + horizontal lines only | V | all five chain squares narrow; wide square at a wall |
 
 Smallest m for which the extended CM9 system is feasible: m = 1. The witnesses
-violate actual square-square non-overlap (incl. between narrow squares), not any
-line capacity.
+violate actual square-square non-overlap (incl. between narrow squares).
+[WITHDRAWN by internal adversary F1: "not any line capacity" is false — each
+R4/R4D witness violates line capacities in off-axis directions, e.g.
+R4D_m1_L466 on 2x+y = 6773317/1000000 (excess 0.113).]
 
 ## Task 3 — new constraint, dichotomy, open lemma
 
@@ -73,8 +75,9 @@ line capacity.
   in both axes into four groups of four with box projections disjoint.
 - Corollary for m = 1 (conditional): either the wide square hugs a wall as above,
   or the 16 narrow squares have that 4x4 grid-like structure. The R4/R4D witnesses
-  are grid-like; the case-A witness satisfies the wall conclusion, so line
-  capacities alone cannot strengthen it into an exclusion.
+  are grid-like; the case-A witness satisfies the wall conclusion, so VERTICAL and
+  HORIZONTAL line capacities alone cannot strengthen it into an exclusion
+  [repair R3; the case-A witness violates 40 of 42 tested other directions].
 - H16 (OPEN, falsifiable): for L <= V, 16 narrow squares leave no free open disk
   of radius 1/2. If true it implies m >= 2 and CM9's result; it cannot be proved
   with R4D-type information. Lemma AX proves it at tilt 0, sharply (exact m = 1
@@ -107,7 +110,9 @@ forces M_Z >= 2(sqrt2 - G_out).
 No new unconditional exclusion except Lemma AX (weaker than Team A's fifteen-core
 candidate). New: proved obstruction (m = 1 feasible in R4D, even below U) and a
 conditional wall constraint for m = 1. Remaining gap: excluding m = 1 needs
-pairwise non-overlap of actual squares (e.g. H16). Not found: an R4 witness for
+more than line capacities in the four directions: line capacities in all
+directions (open: an exact witness or an infeasibility proof), or pairwise
+non-overlap of actual squares (e.g. H16). Not found: an R4 witness for
 the wall-hugging case (float searches failed; no claim either way).
 
 Row for CONDITIONAL_COVERAGE.md section 2: CM9X (TEAM-B-R02-CM9X) | candidate;
@@ -115,5 +120,5 @@ unaudited | CM9 lemmas (chain, chord profile, four-line mass, pinned profile) �
 conditional | for m = 1 only: excludes packings in which a five-chain of narrow
 squares exists and the single wide square has tilt <= 14 deg or lies more than
 0.04815 from both walls perpendicular to that chain. Obstruction (unconditional):
-R4D feasible with m = 1 at L = 233/50 < U, so no line-capacity argument excludes
-any m >= 1. E1 (m = 7) is outside.
+R4D feasible with m = 1 at L = 233/50 < U, so no argument using only line
+capacities in the four directions 0/45/90/135 deg excludes any m >= 1 [F1]. E1 (m = 7) is outside.
