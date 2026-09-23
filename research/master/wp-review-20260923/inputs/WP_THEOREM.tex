@@ -1,0 +1,230 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\RR}{\mathbb R}
+\title{Weighted unavoidable point sets for seventeen squares:\\
+an exact-integer replay of $s_{17}\ge 4.5625$, a new certificate, and a certified ceiling\\
+\normalsize Team B worker \texttt{wpoint}, round 20260922-01 (status: candidate)}
+\date{22 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Scope.} Everything here is about \emph{all} admissible packings of
+seventeen unit squares (rotations free, boundary contact allowed, interiors pairwise
+disjoint) in $[0,L]^2$, as defined in \texttt{PROBLEM.tex}. No contact pattern, angle list,
+symmetry or neighbourhood of the candidate is assumed. Numerical discovery (floating point,
+\texttt{discovery/}) only proposes data; every claim below is decided by the exact
+programs named in the statements. Numbers marked \emph{discovery} are floating-point
+observations and are not claimed.
+
+\section{Definitions and the weight principle}
+
+$Q=[-\frac12,\frac12]^2$, $R_\theta$ the rotation by $\theta$,
+$S(c,\theta)=c+R_\theta Q$ the \emph{closed} unit square with centre $c$ and angle $\theta$;
+$u=(\cos\theta,\sin\theta)$, $v=(-\sin\theta,\cos\theta)$. Thus $p\in S(c,\theta)$ iff
+$|(p-c)\cdot u|\le\frac12$ and $|(p-c)\cdot v|\le\frac12$.
+
+\begin{lemma}[Shrinking]\label{lem:shrink}
+If an admissible packing of $17$ unit squares exists in $[0,L]^2$ and $L<L'$, there are
+$17$ pairwise \emph{disjoint} closed unit squares contained in $[0,L']^2$.
+\end{lemma}
+\begin{proof}
+Let $\lambda=L'/L>1$ and $Q_i=a_i+R_{\theta_i}Q$ the packing. The sets
+$\lambda Q_i=\lambda a_i+R_{\theta_i}(\lambda Q)\subseteq[0,L']^2$ have pairwise disjoint
+interiors (dilation is a homeomorphism). The closed squares
+$Q_i'=\lambda a_i+R_{\theta_i}Q$ satisfy $Q_i'\subseteq\intr(\lambda Q_i)$ because
+$Q\subseteq\intr(\lambda Q)$; hence they are pairwise disjoint and lie in $[0,L']^2$.
+\end{proof}
+
+\begin{theorem}[weights; SOLUTION.tex thm:weights]\label{thm:weights}
+Let $L'>0$, $P\subset[0,L']^2$ finite, $w:P\to\mathbb Z_{>0}$, $W_0\in\mathbb Z_{>0}$ with
+(a) every closed unit square $S\subseteq[0,L']^2$ (any angle) has
+$\sum_{p\in P\cap S}w(p)\ge W_0$, and (b) $\sum_{p\in P}w(p)<17W_0$. Then $s_{17}\ge L'$.
+\end{theorem}
+\begin{proof}
+If $s_{17}<L'$, an admissible packing exists in some $[0,L]^2$ with $L<L'$ (definition of
+the infimum), and Lemma~\ref{lem:shrink} gives $17$ pairwise disjoint closed unit squares
+$S_1,\dots,S_{17}\subseteq[0,L']^2$. No point of $P$ lies in two of them, so
+$\sum_{p\in P}w(p)\ge\sum_i\sum_{p\in P\cap S_i}w(p)\ge17W_0$, contradicting (b).
+\end{proof}
+
+\section{The exact verifier and its correctness}\label{sec:verifier}
+
+The verifier \texttt{wp\_verify.py} (Python~3.12 standard library, integers only) reads
+$K,L_{\rm int},W_0$ and integer triples $(X_i,Y_i,w_i)$, meaning $L'=L_{\rm int}/2^K$,
+$p_i=(X_i,Y_i)/2^K$.
+
+\paragraph{(A) Exact integer checks.} $w_i>0$; $0\le X_i,Y_i\le L_{\rm int}$; points
+distinct; the weighted set is invariant under $\sigma_1(x,y)=(L'-x,y)$ and
+$\sigma_2(x,y)=(y,x)$ (checked as integer maps $X\mapsto L_{\rm int}-X$ and swap, with
+equal weights); $\sum w_i<17W_0$; $T_M=1697/4096$ satisfies $(T_M+1)^2>2$, i.e.
+$T_M>\sqrt2-1=\tan(\pi/8)$, and $T_M<1$; $2L_{\rm int}\ge3\cdot2^K$ (so $L'/2\ge\frac34>
+\frac{\sqrt2}2$).
+
+\begin{lemma}[$D_4$ reduction; SOLUTION.tex lem:d4]\label{lem:d4}
+If $(P,w)$ is invariant under $\sigma_1,\sigma_2$ and every closed unit square
+$S(c,\theta)\subseteq[0,L']^2$ with $c\in[0,L'/2]^2$ and $\theta=2\arctan\tau$,
+$\tau\in[0,T_M]$, carries weight $\ge W_0$, then every closed unit square in $[0,L']^2$
+does.
+\end{lemma}
+\begin{proof}
+The group $G=\langle\sigma_1,\sigma_2\rangle$ (order 8) consists of maps $g(x)=Ax+b$,
+$A$ a signed permutation matrix, with $g([0,L']^2)=[0,L']^2$, and
+$gS(c,\theta)=S(g(c),\det(A)\theta)$ because $AQ=Q$ and $AR_\theta A^{-1}=R_{\det A\,\theta}$.
+Weights are $G$-invariant, so $g$ preserves the weight of every set. Given
+$S(c,\theta)\subseteq[0,L']^2$, apply $\sigma_1$ if $c_x>L'/2$ and
+$\sigma_2\sigma_1\sigma_2:(x,y)\mapsto(x,L'-y)$ if $c_y>L'/2$; reduce the angle modulo
+$\pi/2$ ($R_{\pi/2}Q=Q$) into $[-\pi/4,\pi/4]$; if negative apply $\sigma_2$ (centre stays in
+$[0,L'/2]^2$, angle changes sign). The result has angle $\theta\in[0,\pi/4]$, i.e.
+$\tau=\tan(\theta/2)\in[0,\sqrt2-1]\subseteq[0,T_M]$, and the same weight.
+\end{proof}
+
+For $\tau\in[0,1)$ put $c(\tau)=\frac{1-\tau^2}{1+\tau^2}$, $s(\tau)=\frac{2\tau}{1+\tau^2}$
+(the cosine and sine of $2\arctan\tau$).
+
+\begin{lemma}[containment clip]\label{lem:clip}
+If $S(c,2\arctan\tau)\subseteq[0,L']^2$ with $\tau\in[0,1)$ then
+$c_x,c_y\ge r(\tau):=\frac{c(\tau)+s(\tau)}2=\frac{1-\tau^2+2\tau}{2(1+\tau^2)}$.
+The function $r$ is nondecreasing on $[0,\sqrt2-1]$.
+\end{lemma}
+\begin{proof}
+For $\tau\in[0,1)$, $\theta=2\arctan\tau\in[0,\pi/2)$, so $\cos\theta,\sin\theta\ge0$ and
+the smallest $x$-coordinate of a vertex $c\pm\frac12u\pm\frac12v$ is
+$c_x-\frac12(\cos\theta+\sin\theta)\ge0$; likewise for $y$. Moreover
+$\frac{d}{d\tau}\frac{1-\tau^2+2\tau}{1+\tau^2}=\frac{2(1-2\tau-\tau^2)}{(1+\tau^2)^2}\ge0$
+for $0\le\tau\le\sqrt2-1$.
+\end{proof}
+
+\begin{remark}\label{rem:tm}
+Placements with $\tau\in(\sqrt2-1,T_M]$ are not needed by Lemma~\ref{lem:d4}; the verifier
+nevertheless covers them. For a box with $t_0\le\sqrt2-1<t_1$ or $t_0>\sqrt2-1$ the clip
+value $r(t_0)$ may exceed $r(t)$ for some $t$ in the box with $t>\sqrt2-1$; such placements
+may then be clipped away, which is harmless because they are outside the region required by
+Lemma~\ref{lem:d4}. For every $t\in[t_0,t_1]\cap[0,\sqrt2-1]$ we have $r(t)\ge r(t_0)$
+(when $t_0\le\sqrt2-1$), so no required placement is clipped away; and if
+$t_0>\sqrt2-1$ the box contains no required placement at all.
+\end{remark}
+
+\begin{lemma}[exact ``surely in'' test]\label{lem:surely}
+Let $B=[x_0,x_1]\times[y_0,y_1]\times[t_0,t_1]$ with $0\le t_0\le t_1<1$ and let $p$ be a
+point. Put, for a corner $(\xi,\eta)$, $D_x=p_x-\xi$, $D_y=p_y-\eta$, and
+\[
+\begin{array}{ll}
+q_1(t)=-(D_x+\tfrac12)t^2+2D_yt+(D_x-\tfrac12) & \text{at }(\xi,\eta)=(x_0,y_0),\\
+q_2(t)=(D_x-\tfrac12)t^2-2D_yt+(-D_x-\tfrac12) & \text{at }(x_1,y_1),\\
+q_3(t)=-(D_y+\tfrac12)t^2-2D_xt+(D_y-\tfrac12) & \text{at }(x_1,y_0),\\
+q_4(t)=(D_y-\tfrac12)t^2+2D_xt+(-D_y-\tfrac12) & \text{at }(x_0,y_1).
+\end{array}
+\]
+If $\max_{t\in[t_0,t_1]}q_i(t)\le0$ for $i=1,\dots,4$, then $p\in S(c,2\arctan t)$ for
+every $(c,t)\in B$.
+\end{lemma}
+\begin{proof}
+Multiplying the four inequalities $\pm(p-c)\cdot u\le\frac12$, $\pm(p-c)\cdot v\le\frac12$
+by $1+t^2>0$ gives $F_i\le0$ with
+$F_1=d_x(1-t^2)+2d_yt-\frac{1+t^2}2$, $F_2=-d_x(1-t^2)-2d_yt-\frac{1+t^2}2$,
+$F_3=-2d_xt+d_y(1-t^2)-\frac{1+t^2}2$, $F_4=2d_xt-d_y(1-t^2)-\frac{1+t^2}2$,
+$d=p-c$. For fixed $t\in[0,1)$ each $F_i$ is affine in $(c_x,c_y)$ and the coefficients
+$\mp(1-t^2)$, $\mp2t$ have signs independent of $t$; so its maximum over the rectangle
+is attained at the displayed corner, where $F_i=q_i(t)$ by expansion. Hence
+$\max_B F_i=\max_{[t_0,t_1]}q_i\le0$.
+\end{proof}
+
+\noindent The program decides $\max_{[t_0,t_1]}q\le0$ exactly: both endpoint values
+$\le0$, and, if $q$ is strictly concave with $B^2>4AC$ (positive unconstrained maximum),
+the vertex $-B/(2A)$ does not lie in $(t_0,t_1)$. All quantities are integers after
+multiplication by positive powers of two ($x$ at scale $2^{K+34}$, $t$ at scale $2^{46}$),
+which preserves signs. Two further filters are used: a point with
+$|p-c|\le\frac12$ for all $c$ in the rectangle (farthest corner) is surely in (the disc of
+radius $\frac12$ lies in every unit square with that centre); a point with $|p-c|>\frac{\sqrt2}2$
+for all $c$ is dropped. Dropping a point never makes a box pass, so only the ``surely in''
+decisions matter for soundness.
+
+\paragraph{(B) Branch and bound.} The domain $[0,L'/2]^2\times[0,T_M]$ is split into a
+$16\times16\times8$ grid (integer breakpoints $\lfloor kH/g\rfloor$, which tile the domain).
+A box is processed as follows: replace $x_0,y_0$ by $\max(x_0,\lfloor r(t_0)\rfloor)$
+(dyadic floor; by Lemma~\ref{lem:clip} every admissible placement of the box stays in the
+clipped box); if the clipped box is empty, it contains no admissible placement; otherwise
+the weight of surely-in points (inherited from ancestors plus new ones) is compared with
+$W_0$; if smaller, the box is bisected along its widest direction and both halves are
+processed. The run succeeds only if every box is closed; there is no depth cut-off that
+closes a box.
+
+\begin{proposition}\label{prop:verifier}
+If \texttt{wp\_verify.py} prints \texttt{VERIFIED} for a certificate, hypotheses (a) and
+(b) of Theorem~\ref{thm:weights} hold, hence $s_{17}\ge L_{\rm int}/2^K$.
+\end{proposition}
+\begin{proof}
+(b) and the invariance are integer checks. For (a): by Lemma~\ref{lem:d4} it suffices to
+treat $c\in[0,L'/2]^2$, $\tau\in[0,T_M]$ with $S\subseteq[0,L']^2$. Such a placement lies in
+a top-level box, and following the bisections it lies in a clipped leaf box that was
+closed (empty clipped boxes contain no admissible placement by Lemma~\ref{lem:clip}). Every
+point counted for that leaf or an ancestor is in $S$ by Lemma~\ref{lem:surely}; the
+counted weight is $\ge W_0$.
+\end{proof}
+
+\section{Results for the lower bound}\label{sec:results}
+\input{wp_results_lower.tex}
+
+\section{The ceiling of the method}\label{sec:ceiling}
+
+\begin{definition}\label{def:nu}
+$\nu^*(L)$ is the supremum of $\sum_jx_j$ over finite families of unit squares
+$Q_j\subseteq[0,L]^2$ with masses $x_j\ge0$ such that
+$\sum_{j:\,z\in\intr Q_j}x_j\le1$ for every $z\in\RR^2$.
+\end{definition}
+
+\begin{theorem}[ceiling; SOLUTION.tex thm:ceiling, re-proved]\label{thm:ceiling}
+If $\nu^*(L_0)\ge17$ then for every $L'>L_0$ no triple $(P,w,W_0)$ satisfies (a) and (b)
+of Theorem~\ref{thm:weights}.
+\end{theorem}
+\begin{proof}
+Let $y_p=w(p)/W_0$, so $\sum_py_p<17$ and $\sum_{p\in S}y_p\ge1$ for all closed unit
+squares $S\subseteq[0,L']^2$. Let $\mu=L'/L_0>1$ and let $\{(Q_j,x_j)\}$ be any family as in
+Definition~\ref{def:nu} for $L_0$. The squares $\mu Q_j$ lie in $[0,L']^2$ and
+$\sum_{j:\,z\in\intr(\mu Q_j)}x_j\le1$ for all $z$. The concentric closed unit squares
+$S_j\subseteq\intr(\mu Q_j)$ are admissible for $L'$, so
+$\sum_jx_j\le\sum_jx_j\sum_{p\in S_j}y_p=\sum_py_p\sum_{j:\,p\in S_j}x_j\le\sum_py_p<17$.
+Thus $\sum_jx_j\le\sum_py_p$ for every family, so $\nu^*(L_0)\le\sum_py_p<17$.
+\end{proof}
+
+\begin{theorem}[ceiling with one structural class]\label{thm:ceiling-class}
+Let $\mathcal C$ be a set of closed unit squares (a ``class'') and $k\ge1$ an integer.
+Call $(P,y,\beta)$ a \emph{$(\mathcal C,k)$-certificate at $L'$} if $y\ge0$ on the finite
+set $P\subseteq[0,L']^2$, $\beta\ge0$, $\sum_{p\in S}y_p\ge1$ for every closed unit square
+$S\subseteq[0,L']^2$, $\sum_{p\in S}y_p\ge1+\beta$ for every such $S\in\mathcal C$, and
+$\sum_py_p<17+k\beta$. Such a certificate proves that no $17$ pairwise disjoint closed unit
+squares in $[0,L']^2$ include $k$ members of $\mathcal C$ (sum the weights). Suppose a family
+$\{(Q_j,x_j)\}$ as in Definition~\ref{def:nu} at $L_0<L'$ has $\sum_jx_j\ge17$ and
+$\sum_{j\in J}x_j\ge k$, where $J$ is the set of $j$ whose associated square $S_j$
+(the concentric closed unit square of $(L'/L_0)Q_j$) belongs to $\mathcal C$. Then no
+$(\mathcal C,k)$-certificate at $L'$ exists.
+\end{theorem}
+\begin{proof}
+As above, $\sum_py_p\ge\sum_jx_j\sum_{p\in S_j}y_p\ge\sum_jx_j+\beta\sum_{j\in J}x_j
+\ge17+k\beta$.
+\end{proof}
+
+\begin{remark}
+For angle classes (e.g.\ $\mathcal C=\{$tilt $>\alpha\}$, the form in which FC1 would be
+used) $S_j$ has the angle of $Q_j$, so $J$ is read off from the witness. For
+position-dependent classes (e.g.\ the FRAME class ``meets the open width-$\frac{49}{80}$
+frame and has tilt $<37.8^\circ$'') one needs the class condition for $S_j$ after the
+dilation; see Section~\ref{sec:structural}.
+\end{remark}
+
+\subsection{An exact witness}
+\input{wp_results_ceiling.tex}
+
+\section{Weights plus structural facts}\label{sec:structural}
+\input{wp_results_structural.tex}
+
+\end{document}

@@ -20,6 +20,20 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
+## Current priorities — 23 September 2026
+
+Follow revision 2 (or later) of the queue. RP3/RP4 and MP6/MP7 audits have been
+DELIVERED; do not launch them again. Master acceptance remains pending. Your
+new bounded targets are CM9, the standalone nine-degree theorem, and the
+cross-team audit of WP147, the unrestricted 147/32 certificate. The queue gives
+immutable inputs and separate itemized briefs. Resolve the exact WP-1 verifier
+objection without mistaking it for a refutation of the default positive run.
+
+Keep the live actual-core/foundation work running. CM9, if accepted, covers
+all maximum tilts <=9 degrees regardless of counts. Use that coverage only
+conditionally while audit is pending. The older reflected-probe instructions
+below are background for reviewing existing evidence, not a fresh assignment.
+
 ## Mission and what counts
 
 Find and prove new geometric necessities that reduce the remaining global
@@ -41,10 +55,9 @@ alive; do not turn all workers into copies of one epsilon-inequality attempt.
    and any incoming PRs. Do not merge while workers are writing.
 2. Create `teams/team-a/runs/<round>/PLAN.md`, a live `registry.json`, and
    `HANDOFF.md` before launching. Record mathematical families, not agent labels.
-3. Start an independent adversarial audit of
-   `research/master/reflected-probes-20260922/CHORD_CORE_THEOREM.tex`, using its
-   `AUDIT_PROMPT.md` as an itemized brief. This is an audit, not permission to
-   assume the master is right. Independently derive decisive geometry; run
+3. Match the queue to delivered/running audits. Assign new non-author audits
+   only where required: currently CM9 and WP147 cross-audit. Use their exact
+   briefs and producer commits. Derive decisive geometry independently; run
    `python3 verification/run_checks.py`, but do not equate that with a proof audit.
 4. In parallel, launch genuinely different attacks on the surviving fifteen-core
    regime. Give workers necessary definitions but not the favored conjecture

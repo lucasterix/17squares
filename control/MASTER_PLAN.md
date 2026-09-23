@@ -1,38 +1,45 @@
-# Master's next mathematical work
+# Master's next mathematical work — 23 September 2026
 
-## Immediate research question
+The planned saturation study yielded a stronger mechanism: actual line mass
+from every square plus a surplus from three labelled chain squares. CM9 now
+has a standalone nine-degree proof awaiting independent audit. Do not continue
+count-only saturation work as though this new result had not been delivered.
 
-The midpoint-probe proof forces at least six or seven T squares, but does not
-exclude equality. Study the geometric consequences when its A-incidence bound
-is saturated: eleven A squares for MP6, or ten for MP7. The useful next step is
-to recover actual positions and identities, not optimize another decimal cutoff.
+## Integration and bounded audits
 
-Develop and audit a saturation-transfer lemma. Its proposed mechanism is:
+1. Publish CM9 and its A audit assignment together. Preserve its pending status.
+2. Review WP147: the producer default replay passes, but WP-1 exposes malformed
+   option false acceptance. B must repair the checker and complete the proof;
+   A supplies an independent cross-audit. The next numerical search is secondary
+   to making the current claimed unrestricted improvement dependable.
+3. Master reviews delivered RP3/RP4 and MP6/MP7 proofs and independent reports,
+   resolves exact objections and imports evidence before changing acceptance.
+   Do not repeat completed audits or substitute reviewer counts for proof.
 
-1. Every A square is seen by the four probes. If the total certified A capacity
-   equals the number of A squares, every line reaches its capacity and every A
-   appears exactly once.
-2. On a saturated line, the designated pinned T chords already rule out one
-   additional chord of length H. Therefore a further T square, distinct from
-   the pinned set, cannot have an H-long chord on that line.
-3. Such an extra square's H-chord window must avoid all four probes. Its centre
-   is confined to one of the gaps or a wall interval. Retain dependence on its
-   actual tilt and on the same three pinned centres.
-4. Determine whether these narrow placement regions can be coupled to the
-   transverse direction. Produce a proved incompatibility, or an exact feasible
-   relaxation witness explaining what information is still missing.
+## Next research mechanism
 
-This is a concrete next target, not a claimed exclusion. No inference that two
-independent chains use the same squares is permitted without proof. MP6/MP7
-remain pending independent analytic audit; research using them is conditional.
+Study identity-preserving anchored chord constraints in mixed-angle domains.
+Team B's R_off witness below U satisfies several line and core relaxations but
+reportedly violates an anchored chord inequality. The useful question is whether
+that missing information yields an exclusion on a nonzero region, with all
+hypotheses forced for actual packings. A violation at one witness is not enough.
 
-## Coordination while teams work
+A bounded output is either a complete analytic anchored compatibility lemma
+plus a certified region where it adds an exclusion, or an exact witness that
+satisfies the stronger proposed relaxation and identifies the next lost datum.
+Read the actual witness/checker first. Retain labels, orientation signs, chord
+positions and all separating branches. Do not assume the E1 contact graph.
 
-- Leave current workers running and independent.
-- Read newly pushed proof artifacts, not just completion labels.
-- Verify next-run intake receipts before reporting a task as received.
-- Audit A's proof reviews and B's first concrete global claims when delivered.
-- Integrate only what its actual scope and evidence justify; retain independent
-  global/large-angle routes even if the small-angle route makes faster progress.
+Keep actual-core geometry, void/interface decomposition and unrestricted
+weighted-point work independent. A uniform width bound is a conditional
+orientation exclusion, not a global reduction to the candidate neighbourhood.
 
-The unrestricted lower bound remains 4.5625; G is unresolved.
+## Coordination
+
+Revision-2 queues are the durable assignments. Read receipts before reporting
+new instructions as received. Teams' revision-1 receipts are confirmed. Leave
+running workers undisturbed and merge only at safe boundaries. Every substantive
+master change gets an actionable next-run queue update in the same publication.
+
+The recorded unrestricted lower bound is 73/16; WP147 is a candidate. G and
+full Lean formalization remain unresolved.
