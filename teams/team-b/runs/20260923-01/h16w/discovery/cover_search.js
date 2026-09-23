@@ -30,6 +30,7 @@ const NL = parseInt(process.env.NL || '64');   // line samples per tight set
 const HMN = 4143, HMD = 10000;                 // HM = 4143/10000 >= tan(pi/8)
 const HM = HMN / HMD;
 const TOL = 1e-10;
+const SHAPEW = parseFloat(process.env.SHAPEW || '0.01');
 if (!(delta > 0)) throw new Error('T_k empty');
 
 const sT = i => T[0][0] + (2 * i + 1) / (2 * NS) * delta;
@@ -272,13 +273,37 @@ function certifyCell(cell) {
 function widths(cell) {
   return [cell.p[1] - cell.p[0], cell.p[3] - cell.p[2], cell.c[1] - cell.c[0], cell.c[3] - cell.c[2], cell.h[1] - cell.h[0]];
 }
+function pointCell(cell, full) {
+  // the cell shrunk to 1/4 of its positional widths around its centre (angle: full range)
+  const sh = (a, b) => { const m = (a + b) / 2, r = (b - a) / 8; return [m - r, m + r]; };
+  const p = [...sh(cell.p[0], cell.p[1]), ...sh(cell.p[2], cell.p[3])];
+  const c = [...sh(cell.c[0], cell.c[1]), ...sh(cell.c[2], cell.c[3])];
+  return { p, c, h: full ? [-HM, HM] : cell.h.slice() };
+}
+function diskSurvivorInside(cell) {
+  // is there a sample configuration of the cell (Z replaced by its inscribed disk) that is NOT
+  // violated?  samples: p-box corners x c-box corners at 3/8 of the widths from the centre
+  const f = 1 / 2;
+  const pm = [(cell.p[0] + cell.p[1]) / 2, (cell.p[2] + cell.p[3]) / 2], pr = [(cell.p[1] - cell.p[0]) * f, (cell.p[3] - cell.p[2]) * f];
+  const cm = [(cell.c[0] + cell.c[1]) / 2, (cell.c[2] + cell.c[3]) / 2], cr = [(cell.c[1] - cell.c[0]) * f, (cell.c[3] - cell.c[2]) * f];
+  for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
+    const px = pm[0] + (a & 1 ? pr[0] : -pr[0]), py = pm[1] + (a & 2 ? pr[1] : -pr[1]);
+    const cx = cm[0] + (b & 1 ? cr[0] : -cr[0]), cy = cm[1] + (b & 2 ? cr[1] : -cr[1]);
+    if (!certifyCell({ p: [px, px, py, py], c: [cx, cx, cy, cy], h: [-HM, HM] })) return true;
+  }
+  return false;
+}
 function chooseSplit(cell) {
   const w = widths(cell);
-  const posmax = Math.max(w[0], w[1], w[2], w[3]);
-  const hw = ZDISK ? 0 : w[4];
-  if (hw > 0.25 && posmax < 0.12) return 4;
-  if (hw <= 0.25 && hw * 1.6 > posmax) return 4;
   let d = 0; for (let i = 1; i < 4; i++) if (w[i] > w[d]) d = i;
+  const posmax = w[d];
+  if (ZDISK) return d;
+  if (cell.needShape === undefined) cell.needShape = posmax < SHAPEW || diskSurvivorInside(cell);
+  if (!cell.needShape) return d;
+  // Z's shape is needed: refine the angle when it is coarse compared with the positions
+  const hw = w[4];
+  if (hw > 0.25) return 4;
+  if (hw * 1.2 > posmax) return 4;
   return d;
 }
 function splitCell(cell, d) {
@@ -309,13 +334,20 @@ function rec(cell, depth) {
     return;
   }
   const ws = widths(cell);
-  if (Math.max(ws[0], ws[1], ws[2], ws[3]) < MINW && (ZDISK || ws[4] < MINW)) {
+  const d = chooseSplit(cell);
+  if ((d < 4 && Math.max(ws[0], ws[1], ws[2], ws[3]) < MINW) || (d === 4 && ws[4] < MINW / 4)) {
     codes.push('f'); fails.push({ cell, why: 'minwidth' }); stats.fails++; return;
   }
-  const d = chooseSplit(cell);
   codes.push('abcde'[d]);
   const [a, b] = splitCell(cell, d);
   rec(a, depth + 1); rec(b, depth + 1);
+}
+if (process.env.DEBUGCELL) {
+  // debug: DEBUGCELL="px0,px1,py0,py1,cx0,cx1,cy0,cy1,h0,h1"
+  const v = process.env.DEBUGCELL.split(',').map(Number);
+  const cell = { p: v.slice(0, 4), c: v.slice(4, 8), h: v.slice(8, 10) };
+  console.log(JSON.stringify({ overlap: overlapRule(cell), cont: contRule(cell), G: gRule(cell), V: lineRule(cell, 0), H: lineRule(cell, 1) }));
+  process.exit(0);
 }
 const root = { p: [0.5, L / 2, 0.5, L / 2], c: [0.5, L - 0.5, 0.5, L - 0.5], h: [-HM, HM] };
 if (process.env.TARGET) {
@@ -330,8 +362,9 @@ if (process.env.TARGET) {
     const w = certifyCell(cell);
     if (w) { certified = w; break; }
     const ws = widths(cell);
-    if (Math.max(ws[0], ws[1], ws[2], ws[3]) < MINW && (ZDISK || ws[4] < MINW)) break;
-    const [a, b] = splitCell(cell, chooseSplit(cell));
+    const d = chooseSplit(cell);
+    if ((d < 4 && Math.max(ws[0], ws[1], ws[2], ws[3]) < MINW) || (d === 4 && ws[4] < MINW / 4)) break;
+    const [a, b] = splitCell(cell, d);
     cell = inCell(a) ? a : b; depth++;
   }
   const res = { target: t, L, w1, zdisk: ZDISK, depth, final_cell: cell, certified };

@@ -77,6 +77,12 @@ def windows(L, sq):
     return W
 
 
+def gains(L, sq):
+    """gain functionals (value 0 at E1): G5 = L - x(right vertex of 5); when 5 leaves the right wall
+    the column between its right vertex and the wall holds [1, L-1] (floor 2) in R_R: gain +G5."""
+    return {'G5': ('R_R', L - vertex(sq, 5, 1, -1)[0])}
+
+
 def kappas(sq):
     """|slopes| (base values) converting a window functional into lost strip measure."""
     c, s = sq[3][2], sq[3][3]
@@ -265,22 +271,31 @@ def main():
     Wb = windows(L0, sq0)
     for k, (reg, x) in Wb.items():
         print(f'  window {k} ({reg}): value {float(x):.3e} {"(exact 0)" if sgn(x) == 0 else ""}')
-    tight = [k for k, (reg, x) in Wb.items() if sgn(x) == 0]
+    tight_strips = [k for k, x in st.items() if sgn(x - REQ[k]) == 0]
+    slack_strips = {k: float(x - REQ[k]) for k, x in st.items() if sgn(x - REQ[k]) > 0}
+    print(f'  tight strips: {tight_strips}; strips with slack (no first-order constraint): {slack_strips}')
+    tight = [k for k, (reg, x) in Wb.items() if sgn(x) == 0 and reg in tight_strips]
     kap = kappas(sq0)
     # gradients of window functionals
     grads = {}
     for k in Wb:
         val, g = gradient(base, lambda L, sq, k=k: windows(L, sq)[k][1])
         grads[k] = g
+    Gb = gains(L0, sq0)
+    ggrads = {}
+    for g in Gb:
+        assert sgn(Gb[g][1]) == 0
+        val, gg = gradient(base, lambda L, sq, g=g: gains(L, sq)[g][1])
+        ggrads[g] = gg
     # validation against the dual kernel on random directions
     rng = random.Random(7)
     nval = 0
-    for trial in range(6):
+    for trial in range(8):
         v = {k: Fr(rng.randint(-20, 20), 10) for k in range(NV)}
         vv = [v.get(k, 0) for k in range(NV)]
         L, sq, h = moved(base, v, 'dual')
         ker = strips(L, sq)
-        for reg in REQ:
+        for reg in tight_strips:
             pred = Fr(0)
             for k in tight:
                 if Wb[k][0] != reg:
@@ -288,6 +303,12 @@ def main():
                 lk = kdot(grads[k], vv)
                 if sgn(lk) < 0:
                     pred = pred + lk / kap[k]
+            for g in Gb:
+                if Gb[g][0] != reg:
+                    continue
+                lg = kdot(ggrads[g], vv)
+                if sgn(lg) > 0:
+                    pred = pred + lg
             diff = ker[reg].q - pred
             assert sgn(diff) == 0, f'validation failed: {reg} trial {trial}: kernel {float(ker[reg].q)} vs {float(pred)}'
             nval += 1
@@ -303,25 +324,45 @@ def main():
     print(f'{len(C)} active contact/wall incidences among the seven tilted squares:')
     for lab in C:
         print('   ', lab)
-    # Farkas: find y >= 0 with sum y_j grad_j = e_L
-    labels = tight + list(C)
-    G = [grads[k] if k in grads else cgrads[k] for k in labels]
-    eL = [Fr(0)] * NV
+    # First-order problem in x = (v[0..21], z_j for the R_R loss windows):
+    #   l_j(v) >= 0 for tight windows of R_B, R_L (their strip has no gain term: each must hold);
+    #   R_R: l_j(v)/kappa_j - z_j >= 0, -z_j >= 0 (z_j <= min(l_j/kappa_j, 0)), sum z_j + G5(v) >= 0;
+    #   contacts and walls >= 0.   Farkas: no x with all rows >= 0 and dL < 0  <=>  e_L in cone(rows).
+    rr = [k for k in tight if Wb[k][0] == 'R_R']
+    NX = NV + len(rr)
+    rows, labels = [], []
+    def ext(g, zc=None):
+        r = list(g) + [Fr(0)] * len(rr)
+        if zc:
+            for idx, val in zc.items():
+                r[NV + idx] = val
+        return r
+    for k in tight:
+        if Wb[k][0] == 'R_R':
+            continue
+        rows.append(ext(grads[k])); labels.append(k)
+    for idx, k in enumerate(rr):
+        rows.append(ext([x / kap[k] for x in grads[k]], {idx: Fr(-1)})); labels.append(f'{k}/kappa - z_{k}')
+        rows.append(ext([Fr(0)] * NV, {idx: Fr(-1)})); labels.append(f'-z_{k}')
+    rows.append(ext(ggrads['G5'], {idx: Fr(1) for idx in range(len(rr))})); labels.append('sum z + G5 (R_R)')
+    for lab in C:
+        rows.append(ext(cgrads[lab])); labels.append(lab)
+    eL = [Fr(0)] * NX
     eL[21] = Fr(1)
-    Af = [[float(x) for x in g] for g in G]
+    Af = [[float(x) for x in r] for r in rows]
     supp = nnls_support(Af, [float(x) for x in eL])
-    record = {'tight_windows': tight, 'contacts': list(C), 'strips_at_E1': {k: float(x) for k, x in st.items()}}
+    record = {'tight_windows': tight, 'tight_strips': tight_strips, 'slack_strips': slack_strips,
+              'gains': list(Gb), 'contacts': list(C), 'strips_at_E1': {k: float(x) for k, x in st.items()},
+              'rows': labels}
     if supp is None:
-        print('float phase-1: no Farkas certificate; searching a ray with dL < 0 (not implemented as '
-              'proof here)')
-        record['status'] = 'no certificate found (float)'
+        print('float phase-1 finds NO Farkas certificate: first-order descent may exist (see ray search)')
+        record['status'] = 'no Farkas certificate (float phase-1)'
     else:
-        cols = [G[j] for j in supp]
+        cols = [rows[j] for j in supp]
         y = solve_exact(cols, eL)
         good = y is not None and all(sgn(x) >= 0 for x in y)
         if good:
-            # exact identity check
-            for i in range(NV):
+            for i in range(NX):
                 sres = Fr(0)
                 for yj, cj in zip(y, cols):
                     sres = sres + yj * cj[i]
@@ -329,10 +370,11 @@ def main():
         print(f'Farkas certificate on support of size {len(supp)}: exact and nonnegative: {good}')
         for j, yj in zip(supp, y or []):
             print(f'   y[{labels[j]}] = {float(yj):.10f}')
-        record['status'] = 'min dL = 0 (exact Farkas certificate)' if good else 'certificate not exact'
+        record['status'] = ('min dL = 0 at first order (exact Farkas certificate in K)' if good
+                            else 'float support found but exact certificate failed')
         record['certificate'] = {labels[j]: float(yj) for j, yj in zip(supp, y or [])}
     # gradients table (floats for the record; exact values are recomputed by this script)
-    record['gradients'] = {k: [float(x) for x in (grads[k] if k in grads else cgrads[k])] for k in labels}
+    record['gradients'] = {lab: [float(x) for x in r] for lab, r in zip(labels, rows)}
     record['param_names'] = PNAMES[:NV]
     with open(os.path.join(HERE, 'logs', 'first_order.json'), 'w', encoding='utf-8', newline=chr(10)) as f:
         json.dump(record, f, indent=1)

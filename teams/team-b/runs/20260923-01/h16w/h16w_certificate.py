@@ -282,13 +282,15 @@ def split(cell, d):
     return Cell(cell.p, cell.c, (cell.h[0], m)), Cell(cell.p, cell.c, (m, cell.h[1]))
 
 
-def verify(path, quiet=False):
+def verify(path, quiet=False, partial=False):
     d = json.load(open(path, encoding='utf-8'))
     w1 = F(d['w1'][0], d['w1'][1])
     L = F(d['L'][0], d['L'][1])
     HM = F(d['HM'][0], d['HM'][1])
     S = Setup(w1, L, int(d['NS']), int(d['NL']), HM)
-    need(d.get('n_fail', 0) == 0 and not d.get('timeout'), 'certificate reports FAIL cells / timeout')
+    if not partial:
+        need(d.get('n_fail', 0) == 0 and not d.get('timeout'), 'certificate reports FAIL cells / timeout')
+    nfail = 0
     codes = d['codes']
     wits = d['witnesses']
     root = Cell((HALF, L / 2, HALF, L / 2), (HALF, L - HALF, HALF, L - HALF), (-HM, HM))
@@ -311,18 +313,26 @@ def verify(path, quiet=False):
             lo, hi = split(cell, 'abcde'.index(ch))
             stack.append(hi)
             stack.append(lo)
+        elif partial and ch == 'f':
+            nfail += 1
         else:
             raise CertificateError('uncertified leaf code %r' % ch)
     need(pos == len(codes) and wi == len(wits), 'trailing codes or witnesses')
     if not quiet:
-        print('  %s: w1 = %s, L = %s: %d leaves verified %s' % (path, w1, L, wi, dict(sorted(count.items()))))
-    return S, wi, count
+        print('  %s: w1 = %s, L = %s: %d leaves verified %s%s' % (path, w1, L, wi, dict(sorted(count.items())),
+              (', %d UNCERTIFIED leaves (partial mode)' % nfail) if partial else ''))
+    return S, wi, count, nfail
 
 
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
         return 2
+    if argv[1] == '--partial':
+        for p in argv[2:]:
+            verify(p, partial=True)
+        print('PARTIAL VERIFICATION DONE (not a certificate)')
+        return 0
     for p in argv[1:]:
         verify(p)
     print('H16W CERTIFICATE PASS')

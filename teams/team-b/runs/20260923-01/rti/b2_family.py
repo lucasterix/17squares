@@ -95,6 +95,48 @@ def certify(base, v, tau0, a_h):
     return out
 
 
+def extra_faults(L, sq):
+    """E1's other single fault lines (report): horizontal heights [2, y15bot] (split 6|4) and
+    [y15top, L-1] (7|3), vertical lines x = 1 (4|6) and x = L-1 (7|3); positions of 15 frozen at E1.
+    Returns dict name -> (capacity value, requirement)."""
+    from cap_kernel import capacity
+    L0, sq0 = bases()['E1']
+    y15 = sq0[15][1]
+    y15b, y15t = y15 - Fr(1, 2), y15 + Fr(1, 2)
+    obs = [verts(sq[i]) for i in T]
+    Hd, Hn = (1, 0), (0, -1)
+    Vd, Vn = (0, 1), (1, 0)
+    out = {}
+    out['h[2,y15b] band(2)>=6'] = (capacity(L, obs, Hd, Hn, w_range=(-2, 0)), 6)
+    out['h[2,y15b] above(y15b)>=4'] = (capacity(L, obs, Vd, Vn, cut_lo=y15b), 4)
+    out['h[y15t,L-1] band(y15t)>=7'] = (capacity(L, obs, Hd, Hn, w_range=(-y15t, 0)), 7)
+    out['h[y15t,L-1] above(L-1)>=3'] = (capacity(L, obs, Vd, Vn, cut_lo=L - 1), 3)
+    out['x=1 left band>=4'] = (capacity(L, obs, Vd, Vn, w_range=(0, 1)), 4)
+    out['x=1 right (cut x<=1)>=6'] = (capacity(L, obs, Hd, Hn, cut_lo=1), 6)
+    out['x=L-1 left (cut x>=L-1)>=7'] = (capacity(L, obs, Hd, Hn, cut_hi=L - 1), 7)
+    out['x=L-1 right band>=3'] = (capacity(L, obs, Vd, Vn, w_range=(L - 1, L)), 3)
+    return out
+
+
+def report_extra(base, v, tau0):
+    while True:
+        try:
+            L, sq, h = moved(base, v, 'lin', tau0)
+            ex = extra_faults(L, sq)
+            break
+        except StructureBreak as e:
+            ts = e.tau_star
+            ts = ts.approx(100) if isinstance(ts, K) else Fr(ts)
+            tau0 = min(tau0 / 2, Fr(ts) * Fr(9, 10))
+            print(f'   (extra) structure break at {float(ts):.3g}; tau0 -> {float(tau0):.3g}')
+    res = {}
+    for k, (x, rq) in ex.items():
+        good = sgn(x - rq) >= 0
+        res[k] = {'p': float(x.p), 'q': float(x.q), 'holds_on_(0,tau0]': bool(good), 'tau0': float(tau0)}
+        print(f'   [extra] {k:28s}: {float(x.p):.9f} {float(x.q):+.5f}*tau  holds: {good}')
+    return res
+
+
 def find_tau0(base, v, a_h, start):
     tau0 = start
     while True:
@@ -152,6 +194,7 @@ def main():
         print(f'== base {base}: m = {m}, height interval [1, 1 + {a_h}*tau]')
         records[base] = {'m': str(m), 'a_h': str(a_h), 'tau0': str(tau0),
                          'caps': certify(base, v, tau0, a_h)}
+        records[base]['extra_fault_lines_report'] = report_extra(base, v, tau0)
     path = os.path.join(HERE, 'logs', 'b2_family.json')
     with open(path, 'w', encoding='utf-8', newline=chr(10)) as f:
         json.dump(records, f, indent=1)
