@@ -146,6 +146,20 @@ def type_excluded_on(T, gaps, Y, ty):
     P0 = T.P0(u, v)
     Bx = box(*gaps)
     regions = [P0]
+    if (u, v) not in (('x', 'y'), ('s', 'd')):
+        # oblique pair: P0 is (exactly) at least as wide as the square in some edge-normal direction, so an
+        # UNCUT hypothesis set K = z0 + P0 never fits in an open translate of Q.  Hence only z0 outside
+        # U0 = {z0 : z0 + P0 inside Box} can certify; remove U0 (closed) from the z0-domain.
+        widths = [max(dot(z, n) for z in P0) - min(dot(z, n) for z in P0) for n in (T.n1, T.n2)]
+        assert max(widths) >= 1, 'oblique plateau parallelogram fits in the open square?'
+        gL, gR, gB, gT = gaps
+        hx = max(z[0] for z in P0)
+        hy = max(z[1] for z in P0)
+        U0 = [(-gL + hx, -gB + hy), (gR - hx, -gB + hy), (gR - hx, gT - hy), (-gL + hx, gT - hy)]
+        if U0[0][0] < U0[1][0] and U0[0][1] < U0[2][1]:
+            regions = subtract(regions, U0)
+            if not regions:
+                return True
     for n in T.N4:
         E = clip(Bx, -n[0], -n[1], -(HALF + maxY[n]))
         if not E:
@@ -278,6 +292,18 @@ def main():
             r['type'], float(p[0]), float(p[1]), float(c_abs[0]), float(c_abs[1]),
             'VERIFIED from the definition' if ok else 'INVALID: ' + str(H)))
         allok = allok and ok
+    # ---- 2b: the dtl-offset-adv rule (AUDIT.md 'Finding') for square 5 of the tight witness
+    L, sq = load(os.path.join(RUN, 'dtl-offset', WITNESSES[0]))
+    q5 = sq[5]
+    T5 = Tilt(q5[2], q5[3])
+    t1 = F(509894383234117, 126513297781250)
+    t2 = F(10599915790915403, 4048425529000000)
+    p = (F(8158330373873517, 2024212764500000), F(8048694406205403, 4048425529000000))
+    ok, H = rule_valid_and_certifies(T5, L, (q5[0], q5[1]), [('x', t1, T5.pl['x']), ('y', t2, T5.pl['y'])], p)
+    in16 = in_poly_open(p, sq_poly(sq[16])) and is_axis(sq[16])
+    print('dtl-offset-adv axis-pair wall rule for square 5: %s; p interior to axis square 16: %s' % (
+        'VERIFIED from the definition' if ok else 'INVALID: ' + str(H), in16))
+    allok = allok and ok and in16
     # ---- 4: packings
     for pf in ('lp-branch/e1_rational_at_V.json', 'struct-extremal/e1v_certificate.json'):
         L, sq = load(os.path.join(RUN, pf))
