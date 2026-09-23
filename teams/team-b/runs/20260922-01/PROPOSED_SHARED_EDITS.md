@@ -92,3 +92,18 @@ adopts and proposes instead of P4:
 The container-aware caveat added to P4 above still applies to certification
 rules outside R1-R3 (see TEAM-B-R01-DTLOFF/DTLWALL).
 
+## P6 — Team B cross-audit of TEAM-A-R02-FIFTEEN, Route I (2026-09-23)
+
+Evidence: `teams/team-b/runs/20260923-01/xaudit-a-fifteen/AUDIT.md` (review of
+Team A `3952f75`; Route I first committed at `c6f8e6f`). Verdicts: TEAM-A-R02-JX
+(X-mode) SOUND; TEAM-A-R02-JX-R (R-mode) SOUND (SC1 inherited, not re-audited);
+the fifteen-core statement SOUND on Route I evidence; the closure document
+SOUND-WITH-REPAIR (D1 compile error at line 184; D2 Team A's T1-T4 text repairs
+not yet applied; D3 claim.json metadata; D4 "separate code" overstated).
+Findings for master: F1 — X-mode uses only W1-W5, Pin and the X-lines from
+STRUCT (not X(5), Corollary K or Proposition G), so the exclusion has a proof
+that uses neither SC1 nor those parts; the dependency can be narrowed from
+"STRUCT" to "W1-W5". F2 — R-mode no longer depends on local-only files: it
+regenerates from committed scripts (~18 min on 8 processes) and verifies.
+Routes II and III were not audited by Team B.
+
