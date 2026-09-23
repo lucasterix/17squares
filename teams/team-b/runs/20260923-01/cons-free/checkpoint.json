@@ -1,0 +1,39 @@
+{
+ "worker": "cons-free",
+ "status": "session complete: 6 batches run (B1,B2,B3,B5,B6 completed; B4 terminated early and recorded); no candidate below U; REPORT.md write was blocked by the harness, full report text is in the final reply to the spawner",
+ "done": [
+  "control verified (PASS geometry, FAIL --require-improvement)",
+  "runner cons_free_search.js v1 (B1), v2 (+SLP, B2), v3 (+tabu) ; slp_polish.js; export_exact.py; pool.py; campaign_record.py",
+  "B1 (cont mode, 316 starts, 3x8 min): best SLP side 4.6755300936045554 = U to 1e-14 (independently rediscovered U-level structure: 9-10 aligned, 1 at 36.62 deg, 6 at 39.805 deg); second basin 4.67764829496514; 275/316 in 4+1/sqrt2 basin",
+  "exact export B1_insert46: L=4675530093613907/10^15 PASS geometry, comparison greater than U; B1_uniform8: L=146176509217953/31250000000000 PASS, greater",
+  "B2 (fixed 4.69, 266 starts): 97 feasible, only U-structure, 4.6776483 and 4.6785748 basins",
+  "B3 (fixed 4.675 < U, 147 starts): no E=0; min E 2.586e-7 in U-structure family",
+  "SLP rewritten (scaled LP, Dantzig+largest pivot, Bland fallback): all 199 sub-4.70 records of B1-B3 converge to exactly 3 local optima; none below U",
+  "E1 distances (read after B1,B2 recorded): U-level family d=0.037 (max centre dist 0.037, max folded angle 2e-4 rad); 4.6776 family d=0.968",
+  "exact exports: B1_insert46 (U-level, greater), B1_uniform8 (4.6776, greater), B2_F3 (4.67857, greater); all PASS geometry",
+  "replay determinism checked: B1 uniform start 55 replays bit-identically",
+  "B4 terminated after ~110 s (tabu leak: kicks/continuation unchecked); 25 starts, recorded honestly; runner v5 fixes coverage",
+  "B5 (tabu v5 at 4.69, 296 starts, 27 feasible): F0 never re-found; new local optima 4.678926432, 4.680125311, 4.683831321, 4.688103393, 4.688437407",
+  "pool/pool_all.json: 233 sub-4.70 float packings, 29 clusters, 10 structure families F0..F9; best per start family: uniform/grid/insert U-level 4.6755300936045554, tilted 4.6776482949651390",
+  "exact/INDEX.json: exact rational reconstructions of F0..F8 all PASS geometry, all greater than U",
+  "B6 (fixed 4.68, tabu v3 with 22 reps, 209 starts): no feasible start; least violation E=2.75e-6 (leads to known 4.680125311)",
+  "final pool/pool_all.json: 237 float packings below 4.70, 30 clusters, 11 structure families F0..F10 (F0 = U-level, d(E1)=0.034)"
+ ],
+ "in_progress": [],
+ "next_steps": [
+  "spawner: commit this directory; Team A: optional audit of exact/*_exact.json with the master verifier (all are non-improvements)",
+  "future: different formulation (contact-graph enumeration from pool families, or large symmetry-breaking moves) rather than more CPU on the same penalty landscape"
+ ],
+ "open_questions": [
+  "Is there any structure family below U that this penalty landscape does not reach from random starts? Not answered by a finite search."
+ ],
+ "replay_commands": [
+  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json   # exit 0, PASS, greater; with --require-improvement exit 1",
+  "node campaigns/B1/runner_snapshot.js --seed 1101 --family uniform --mode cont --moveset v1 --L0 4.90 --first 55 --starts 1 --out /tmp/x   # bit-identical to campaigns/B1/uniform start 55 (L_repaired 4.675530352289936)",
+  "cd campaigns/B2 && node runner_snapshot.js --seed 2102 --family grid --mode fixed --L0 4.69 --moveset v2 --hops 1500 --mbhIter 600 --stagn 150 --slpBelow 4.70 --first 5 --starts 1 --out /tmp/y",
+  "node slp_batch.js --below 4.70 --tag slp2 campaigns/B1/uniform ...   # post-hoc stable SLP",
+  "POOL_TH=0.15 POOL_E1=pool/E1_reference_for_distance_only.json python pool.py pool/pool_all.json campaigns/B1 campaigns/B2 campaigns/B3 campaigns/B4 campaigns/B5 campaigns/B6",
+  "python export_exact.py exact/B1_insert46_numeric.json exact/B1_insert46_exact && python inputs/verify_rational_packing.py exact/B1_insert46_exact.json   # PASS, L=4675530093613907/10^15, greater",
+  "python campaign_record.py campaigns/B<k> campaigns/B<k>/spec.json"
+ ]
+}
