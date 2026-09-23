@@ -28,6 +28,11 @@ from itertools import product
 HALF = F(1, 2)
 
 
+def _tol(x):
+    """0 for exact numbers; a small tolerance for floats (DISCOVERY ONLY)."""
+    return 1e-11 if isinstance(x, float) else 0
+
+
 # ---------------------------------------------------------------- basic polygon tools
 
 def area2(P):
@@ -231,6 +236,7 @@ def dual_values(n, G):
         if _cross(g, n) == 0 and _dot(g, n) > 0:
             lam = _dot(g, n) / _dot(g, g)
             vals.add(tuple(lam * x for x in b))
+    tl = _tol(n[0])
     m = len(G)
     for i in range(m):
         g1, b1 = G[i]
@@ -241,7 +247,8 @@ def dual_values(n, G):
                 continue
             l1 = _cross(n, g2) / det
             l2 = _cross(g1, n) / det
-            if l1 >= 0 and l2 >= 0:
+            if l1 >= -tl and l2 >= -tl:
+                l1, l2 = max(l1, 0 * l1), max(l2, 0 * l2)
                 vals.add(tuple(l1 * x + l2 * y for x, y in zip(b1, b2)))
     return list(vals)
 
@@ -256,7 +263,8 @@ def prune_dominated(vals, pu, pv):
             if i == j:
                 continue
             d = (v2[0] - v1[0]) - abs(v2[1] - v1[1]) * pu - abs(v2[2] - v1[2]) * pv
-            if d > 0 or (d == 0 and j < i):
+            tl = _tol(d)
+            if d > tl or (abs(d) <= tl and j < i):
                 dom = True
                 break
         if not dom:
@@ -277,8 +285,9 @@ def _normalize(cons):
     best = {}
     for (a, b, st) in cons:
         mx = max(abs(x) for x in a)
-        if mx == 0:
-            if b < 0 or (st and b == 0):
+        tl = _tol(b) + _tol(mx)
+        if mx <= tl:
+            if b < -tl or (st and b <= tl):
                 return None
             continue
         a2 = tuple(_div(x, mx) for x in a)
@@ -328,7 +337,7 @@ def project_combo(nvals, normals, pu, pv, bound=F(1)):
         P = clip(P, a[0], a[1], b)
         if len(P) < 3:
             return []
-    return P if area2(P) > 0 else []
+    return P if area2(P) > _tol(P[0][0]) else []
 
 
 def cert_pair_type(sq, L, name, u, ku, v, kv, walls='near'):
@@ -391,7 +400,8 @@ def cert_par_type(sq, L, name, u):
 def is_inside(P, R):
     """convex polygon P contained in convex polygon R (closed)."""
     H = halfplanes_of(R)
-    return all(a * v[0] + b * v[1] <= c for v in P for (a, b, c) in H)
+    tl = _tol(P[0][0])
+    return all(a * v[0] + b * v[1] <= c + tl for v in P for (a, b, c) in H)
 
 
 def wall_pieces(sq, L, types=None, walls='near', prune=True):

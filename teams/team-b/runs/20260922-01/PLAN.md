@@ -72,3 +72,11 @@ adopted by `m5-flow`, worker informed of MP6/MP7 at input commit `4973931`;
 decision recorded on delivery. B-20260922-002 (global routes must deliver a
 certificate or obstruction): already running/partly delivered — LP obstruction,
 HALFVOID/MINRED, DTL audit; adversaries assigned for each candidate.
+
+## Decision on B-20260922-001 (2026-09-23)
+
+Continue (not redirected): `m5-flow` delivered a new conditional mechanism, not a
+re-derivation of MP6/MP7: conditional on D1-D3, F1 (all tilts <= 8.28 deg) forces
+>= 13 tilts > 1/64 rad, F2-F13 force >= 10 tilts > delta_k; exact coverage
+difference in `m5-flow/M5_THEOREM.tex` Sec. 10. Adversaries `m5-flow-adv-proof`
+(analytic) and `m5-flow-adv-comp` (computational) assigned.
