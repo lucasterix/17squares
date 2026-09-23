@@ -1,0 +1,190 @@
+--- c14-rev5-lemmas/c14_rankcut_s1red.py (00eafc0)
++++ resolve/adversary-rks1-f1/c14_rankcut_s1red_repaired.py
+@@ -1,4 +1,16 @@
+-"""c14_rankcut_s1red.py -- integration module (worker c14-rev5-lemmas, Team A run 20260924-01) for
++"""c14_rankcut_s1red_repaired.py -- REPAIRED copy (resolver adversary-rks1-f1, Team A run 20260924-01)
++of c14-rev5-lemmas/c14_rankcut_s1red.py at 00eafc0 (sha256 dd00b4c7...).  Changes, all marked 'REPAIR':
++  G4-1  header_rank_cut binds the declared class to the job structure: exactly two distinct holes, each
++        a pair of Python ints in 0..3 (so both host kernels build exactly 14 A cores), N = len(cells) in
++        {2,3}, len(signs) = N; verify_tile_records re-checks the host kernel's own structure has 14 cores.
++  G4-2  the header must contain every entry of DEPENDS_RANK_CUT and DEPENDS_BASE verbatim.
++  G4-3  kernels are executed from the exact bytes that were hashed (no sys.modules / sys.path lookup
++        for kc_strong, kc_coupled, xa_lib; import bindings checked; sys.modules and sys.path restored).
++  ROOT  is one directory deeper here (location of this copy only).
++Everything else is byte-for-byte the object's logic (see REPAIR.diff).
++
++Original docstring follows.
++c14_rankcut_s1red.py -- integration module (worker c14-rev5-lemmas, Team A run 20260924-01) for
+ two proved devices in C14 certificate kernels:
+ 
+ (RK) the H16-R3 pair rank cut of MASTER_LEMMAS.tex (f2ed548), audited in REPORT.txt section 1:
+@@ -53,13 +65,14 @@
+ import json
+ import os
+ import sys
++import types                                    # REPAIR G4-3
+ from fractions import Fraction as F
+ 
+ # never write bytecode caches next to the pinned host kernels (they live in other workers' directories)
+ sys.dont_write_bytecode = True
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
++ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "..", ".."))   # REPAIR copy: one level deeper
+ 
+ W0 = F(5479, 5000)
+ R = F(54310919, 2 ** 30)
+@@ -214,10 +227,48 @@
+     need(rc.get("tag") == RANK_CUT_TAG, "rank_cut tag")
+     need(F(rc.get("r", "0")) == R, "rank_cut r")
+     need(rc.get("class") == "C14-exactly-three", "rank cut only in the exactly-three class C14")
+-    need(len(hdr["cells"]) in (2, 3), "rank cut only for pair/triple jobs")
++    need(isinstance(hdr.get("cells"), list) and len(hdr["cells"]) in (2, 3), "rank cut only for pair/triple jobs")
++    # REPAIR G4-1: the declared class must be the class of the job STRUCTURE (14 A cores)
++    c14_constant_holes(hdr)
++    need(isinstance(hdr.get("signs"), list) and len(hdr["signs"]) == len(hdr["cells"]), "one sign per T square")
++    # REPAIR G4-2: exact dependency entries (no substring match; the C14X candidate must be declared)
+     deps = rc.get("depends", [])
+-    need(any("H16-R3" in x for x in deps), "rank_cut header must name H16-R3")
++    need(isinstance(deps, list), "depends must be a list")
++    for x in DEPENDS_RANK_CUT + DEPENDS_BASE:
++        need(x in deps, "rank_cut header lacks the exact dependency entry: " + x[:40])
+     return True
++
++
++def c14_constant_holes(hdr):
++    """REPAIR G4-1.  The rank cut is valid only when the job's N T squares are N distinct exceptional
++    squares of an exactly-three (C14) packing.  For a constant-hole job the host kernels put an A core
++    (tilt <= 1/64) on every cell of occ = {(k,l) in {0..3}^2 : (k,l) not in [tuple(h) for h in holes]}.
++    Require: holes is a list of exactly two entries, each a list/tuple of two Python ints (not bool) in
++    0..3, and the two entries distinct.  Then occ has exactly 14 cells (checked below with the kernels'
++    own expression), so the job has 14 near-axis cores and N <= 3 T squares: it is a C14 job."""
++    H = hdr.get("holes")
++    need(isinstance(H, list) and len(H) == 2, "rank cut: holes must be a list of exactly two cells")
++    cells = []
++    for h in H:
++        need(isinstance(h, (list, tuple)) and len(h) == 2
++             and all(type(x) is int and 0 <= x <= 3 for x in h), "rank cut: a hole must be two ints in 0..3")
++        cells.append((h[0], h[1]))
++    need(cells[0] != cells[1], "rank cut: the two holes must be distinct")
++    hl = [tuple(h) for h in H]
++    occ = [(k, l) for k in range(4) for l in range(4) if (k, l) not in hl]
++    need(len(occ) == 14, "rank cut: the structure must have exactly 14 A cores")
++    return cells
++
++
++def kernel_core_count(kernel, holes, strong):
++    """REPAIR G4-1 (second, kernel-level binding): number of A cores in the host kernel's OWN structure."""
++    if kernel == "o20":
++        mod = load_o20()
++        return len(mod.structure_for(holes, "wl" in strong)["cores"])
++    if kernel == "kc":
++        KS = load_kc()
++        return len(KS.struct_for(holes, "wl" in strong).cores)
++    raise CertError("unknown kernel " + str(kernel))
+ 
+ 
+ # ================================================================ exact coverage (pure)
+@@ -382,7 +433,29 @@
+         raise CertError("host kernels rely on assert statements: refusing to run under python -O")
+ 
+ 
++def _pinned_code(name):
++    """REPAIR G4-3: read the pinned file ONCE, hash exactly those bytes, compile exactly those bytes
++    (optimize=0: the kernels' assert statements are kept in the compiled code)."""
++    rel, sha = PINS[name]
++    path = os.path.join(ROOT, rel)
++    need(os.path.exists(path), "pinned file missing: " + rel)
++    with open(path, "rb") as fh:
++        data = fh.read()
++    need(hashlib.sha256(data).hexdigest() == sha, "pinned file hash mismatch: " + rel)
++    return path, compile(data, path, "exec", dont_inherit=True, optimize=0)
++
++
++def _exec_pinned(name, modname):
++    """REPAIR G4-3: a fresh module object executed from the hashed bytes (never looked up by name)."""
++    path, code = _pinned_code(name)
++    mod = types.ModuleType(modname)
++    mod.__file__ = path
++    exec(code, mod.__dict__)
++    return mod
++
++
+ _KERNELS = {}
++_MISSING = object()
+ 
+ 
+ def load_o20():
+@@ -390,10 +463,7 @@
+     _refuse_O()
+     if "o20" in _KERNELS:
+         return _KERNELS["o20"]
+-    path = _pinned("o20")
+-    spec = importlib.util.spec_from_file_location("o20_verify_pinned_rev5", path)
+-    mod = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(mod)
++    mod = _exec_pinned("o20", "o20_verify_pinned_rev5")      # REPAIR G4-3 (o20 imports stdlib only)
+     base = mod.Inst
+ 
+     class RInst(base):
+@@ -414,12 +484,33 @@
+     _refuse_O()
+     if "kc" in _KERNELS:
+         return _KERNELS["kc"]
+-    for n in ("kc_strong", "kc_coupled", "xa_lib", "xa_math"):
+-        _pinned(n)
+-    kdir = os.path.dirname(os.path.join(ROOT, PINS["kc_strong"][0]))
+-    if kdir not in sys.path:
+-        sys.path.insert(0, kdir)
+-    import kc_strong as KS    # noqa: E402  (pinned above)
++    # REPAIR G4-3: execute xa_lib, kc_coupled, kc_strong from their hashed bytes, in dependency order.
++    # During each exec the plain names are bound in sys.modules to the pinned objects, so the chain's
++    # 'import xa_lib as X' / 'import kc_coupled as KC' resolve to them (these are the only non-stdlib
++    # imports of the chain, all at module level).  Previous sys.modules entries and sys.path are
++    # restored afterwards; the bindings are then checked by identity.
++    _pinned_code("xa_math")                 # pinned for completeness; not imported by the chain
++    order = ("xa_lib", "kc_coupled", "kc_strong")
++    saved = {n: sys.modules.get(n, _MISSING) for n in order}
++    saved_path = list(sys.path)
++    mods = {}
++    try:
++        for n in order:
++            path, code = _pinned_code(n)
++            m = types.ModuleType(n)
++            m.__file__ = path
++            sys.modules[n] = m
++            exec(code, m.__dict__)
++            mods[n] = m
++    finally:
++        for n, old in saved.items():
++            if old is _MISSING:
++                sys.modules.pop(n, None)
++            else:
++                sys.modules[n] = old
++        sys.path[:] = saved_path
++    KS, KC, XL = mods["kc_strong"], mods["kc_coupled"], mods["xa_lib"]
++    need(KS.X is XL and KS.KC is KC and KC.X is XL, "kernel A import binding is not the pinned chain")
+     base = KS.SInst
+ 
+     class RSInst(base):
+@@ -440,10 +531,7 @@
+     _refuse_O()
+     if "c14x" in _KERNELS:
+         return _KERNELS["c14x"]
+-    path = _pinned("c14x_verify")
+-    spec = importlib.util.spec_from_file_location("c14x_verify_pinned_rev5", path)
+-    mod = importlib.util.module_from_spec(spec)
+-    spec.loader.exec_module(mod)
++    mod = _exec_pinned("c14x_verify", "c14x_verify_pinned_rev5")   # REPAIR G4-3 (stdlib imports only)
+     _KERNELS["c14x"] = mod
+     return mod
+ 
+@@ -479,6 +567,8 @@
+     N = len(hdr["cells"])
+     rk = header_rank_cut(hdr)
+     holes = hdr["holes"]
++    if rk:   # REPAIR G4-1: the host kernel's own structure for these holes has exactly 14 A cores
++        need(kernel_core_count(kernel, holes, hdr["strong"]) == 14, "rank cut: kernel structure is not 14-core")
+     leaves, stats = [], {"records": 0, "rk": 0, "rkclip": 0, "pieces": 0, "ordinary": 0, "leaves": 0}
+     for rec in records:
+         box = as_box(rec["box"])

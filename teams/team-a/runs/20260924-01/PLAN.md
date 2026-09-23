@@ -21,3 +21,14 @@
   and the integration module accepted by both kernels. New own statements:
   generalised reduced S1 (72 pairs), Rule 2/triple cut, and an exact
   (0101,0202) relaxation obstruction. Launched `adversary-rks1` (non-author).
+
+- adversary-rks1: generalised reduced S1 and Rule 2 SOUND. The integration
+  module had a real verifier proof gap, G4-1, which resolve/adversary-rks1-f1
+  repaired (with G4-2 and G4-3). **Key structural finding:** the (0101,0202)
+  obstruction points are ACTUAL 16-square packings (14 A squares plus 2 T squares,
+  exact), for all four sign pairs, including the wide-wide box (scope repaired by
+  resolve/adversary-rks1-f0). So NO 16-square argument can close that cross
+  pair, and si 20 must be closed at the triple level, through the third
+  T square. There, the float clearance for a 17th square is only 0.11-0.29 < 1/2,
+  which suggests a mixed-width free-disk (H16-type) argument. Team B's h16w
+  (mixed-width/count) is the natural partner; this goes in the handoff.

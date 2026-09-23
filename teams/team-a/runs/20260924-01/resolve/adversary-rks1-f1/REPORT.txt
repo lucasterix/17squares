@@ -1,0 +1,162 @@
+Resolver adversary-rks1-f1: objection G4-1..G4-4 (adversary-rks1, item 4: integration module)
+(The harness refused a REPORT.md write; this REPORT.txt is the report.)
+
+- Claim ID: TEAM-A-R02-RKS1F1 (candidate; claim.json). Resolves adversary-rks1 item 4 against
+  TEAM-A-R02-C14RKS1 (c14-rev5-lemmas/c14_rankcut_s1red.py, commit 00eafc0, sha256 dd00b4c7...).
+- Status: complete. RESOLUTION = REPAIR. G4-1 is a real verifier proof gap. I supply a repair with a
+  proof that it is sufficient. G4-2 and G4-3 are confirmed and repaired, and G4-3 has an extra attack
+  vector. G4-4 is confirmed, with a narrower scope; its repair is a commit action for the spawner.
+- Scope: 17 closed unit squares with disjoint interiors, boundary contact allowed, in [0,L]^2 with
+  L <= V = 11689/2500 (so inside [0,V]^2). Unsigned tilt t in [0,pi/4], m = tan(t/2) in [0, sqrt2-1],
+  width w(m) = cos t + sin t = (1-m^2+2m)/(1+m^2). Near-axis means t <= 1/64; exceptional means t > 1/64.
+  W0 = 5479/5000, r = 54310919/2^30, tilt domain [MMIN,MMAX] = [1/128, 41422/100000].
+  E'_N = {m in R^N : at least two coordinates <= r}.
+- Dependencies: H16-R3 (master-ACCEPTED); the scoped C14 foundations (master-ACCEPTED: cores and
+  tokens, S1). Any exclusion built from these certificates is also CONDITIONAL on the C14X rows
+  (candidate). This resolution itself excludes no packing.
+
+1. RE-DERIVATION: FOR WHICH JOBS IS THE RANK CUT VALID?
+L1 (near-axis width). If t <= 1/64 then w = cos t + sin t <= 1 + t <= 65/64 < W0.
+L2 (H16-R3, accepted). At L <= V at least two of the 17 widths exceed W0.
+L3 (threshold). If 0 <= m <= r then w(m) < W0. Proof: w' = 2(1-2m-m^2)/(1+m^2)^2, and 1-2r-r^2 > 0,
+   so w is increasing on [0,r]. Also W0 - w(r) = 2398099916223/5779355902647357685000 > 0 (exact).
+L4 (cut, class-free form). Let a packing P at L <= V realise a constant-hole job J with c cores and
+   N in {2,3} T squares. Realise means: c distinct near-axis squares are the cores, and the N T squares
+   are further distinct squares. By L1 and L2, at least two of the 17-c non-core squares are wide
+   (w > W0), so at most 15-c of them are narrow (w <= W0). Near-axis T squares count as narrow. By L3,
+   m_i <= r implies narrow. So J's tilt vector has at most min(N, 15-c) coordinates <= r.
+   It avoids E'_N whenever c >= 14.
+   For c = 13 (three holes) the bound is 2, and the argument gives nothing. An exact width profile shows
+   this: 13 squares with m = 0, 2 with m = 1/64 (exceptional, because tan(1/128) <= 1/64), and 2 with
+   m = 1/4 (w = 23/17 > W0). It satisfies the conclusion of H16-R3, yet the pair (1/64,1/64) lies in
+   [1/128,r]^2. This is a profile, NOT a packing. binding_check.py (part B) checks exhaustively, for
+   e = 2..6 exceptional squares, that the cut follows iff min(N, e-2) <= 1. This agrees with
+   MASTER_LEMMAS.tex (f2ed548): the cut "is specific to pairs inside the exactly-three class".
+
+2. G4-1: THE DISPUTED STEP IS A GAP. REPAIR SUPPLIED AND PROVED SUFFICIENT.
+The step: header_rank_cut accepts the cut if the tag, r, the class string "C14-exactly-three",
+len(cells) in {2,3} and some depends entry containing "H16-R3" are all present. INTEGRATION.txt
+section 0 says the verifier refuses the cut for any class other than C14.
+Both host kernels, however, put an A core on every cell of occ(H) = {0..3}^2 minus H:
+o20_verify.build_structure (line 137) and kc_strong.wplus_struct / xa_lib.const_struct.
+Exact runs: o20 and kc build 14, 13 and 15 cores for holes [[1,1],[2,2]], [[1,1],[2,2],[0,0]] and
+[[1,1]] respectively. The object accepts an rk leaf and adds the cut region to coverage for these
+headers:
+  - 3 holes (13 cores)
+  - 1 hole
+  - duplicate holes [[1,1],[1,1]] (15 cores)
+  - an off-grid hole [[1,1],[9,9]]
+  - float or bool entries
+  - 0 or 4 holes
+  - a missing holes field
+  - signs shorter than cells
+(test_repair.py rows H1 and R1/R2.)
+So for a 13-core job whose ordinary leaves are kernel-valid on the complement of the cut, the object
+would print "rank_cut COMPLETE". L4 does not support that exclusion. The refusal "for any other class"
+is made by declaration only, so the step is invalid as written.
+There is no certified counterexample. It would need an actual C13 packing at L <= V: the conclusion
+is unsupported, not shown false. Severity: proof gap in the verifier. No existing certificate is
+affected: the only rank-cut tiles in the worktree are the three demo tiles, all with holes [[1,1],[2,2]].
+
+REPAIR (c14_rankcut_s1red_repaired.py; REPAIR.diff against the object):
+  R1. header_rank_cut additionally requires all of the following:
+      - holes is a list of exactly two entries;
+      - each entry is a list or tuple of two Python ints (type int, not bool) in 0..3;
+      - the two entries are distinct;
+      - occ, computed with the kernels' own expression, has 14 cells;
+      - cells is a list with len(cells) in {2,3}, and len(signs) = len(cells).
+  R2. When the cut is declared, verify_tile_records also requires the host kernel's OWN structure to
+      have exactly 14 cores: o20 structure_for(..)["cores"], kc struct_for(..).cores.
+PROOF OF SUFFICIENCY.
+ (a) R1 implies that the two holes are distinct grid cells, so occ is the grid minus two cells and
+     |occ| = 14. Exhaustive check over all hole lists of length 0..3 with entries in {-1..4}^2
+     (binding_check.py C): the predicate accepts exactly the 240 ordered pairs of distinct grid cells,
+     every one with |occ| = 14. For two-entry int lists, |occ| = 14 holds iff the predicate holds.
+     R2 re-checks the core count on the kernel's own structure object, so the binding does not rest
+     on my reading of the kernel code.
+ (b) For c = 14, L4 shows that no packing at L <= V that realises J (in any class) has its tilt vector
+     in E'_N.
+ (c) Every accepted rk box has two coordinates with upper end <= r, so it lies in E'_N. The added cut
+     pieces also lie in E'_N (binding_check.py D, exact, including r and r +- 2^-40). Hence
+     "COMPLETE" (ordinary leaves verified by the kernel, plus rk boxes, plus the cut) implies:
+     no packing at L <= V realises J with tilts in [MMIN,MMAX]^N. This is conditional on H16-R3
+     (accepted) and on the kernel's rows (C14X, candidate).
+ (d) Every repair line is an extra rejection. So the repaired module accepts a subset of what the
+     object accepts, and it can never exclude more.
+     Replayed with both kernels: the repaired module reproduces DEMO_X_0101-0102_mm_rk exactly
+     (41 records, 3 rk, 1 rkclip, 31211 leaves; INCOMPLETE, as before).
+ (e) The planned c14x F-domain route (INTEGRATION section 2) is not implemented. The object's
+     header_rank_cut would raise KeyError on c14x specs (they have si/regions, not cells/holes), so it
+     cannot silently mis-accept. An adapter must bind through the kernel's own si-indexed structures.
+     On the pinned c14x kernel I checked that all of them are 14-core: 21 constant orbit
+     representatives, each with two distinct in-grid holes, and 190 moving patterns.
+ Note: L4 also covers 15-core jobs (adversary D6). R1 still rejects them, because the declared class
+ must match the structure; this is conservative.
+
+3. G4-2 (hygiene): CONFIRMED. REPAIRED.
+The object accepts depends = ["H16-R3 is NOT assumed here"], and it accepts headers without the C14X
+entry. This is not a soundness defect: what the tile proves does not depend on the header text.
+Repair: the header must contain every entry of DEPENDS_RANK_CUT and DEPENDS_BASE verbatim
+(tests H2; all three genuine demo headers pass).
+
+4. G4-3 (hardening): CONFIRMED, WITH AN EXTRA VECTOR. REPAIRED.
+The object's load_kc hashes the files on disk and then runs "import kc_strong", and the kernel files
+themselves run "import xa_lib" and "import kc_coupled". Any entry already in sys.modules, or a module
+found earlier on sys.path, is used unchecked.
+  - Pre-imported fake kc_strong (adversary E1, row L1): the object accepts a garbage tree.
+  - New vector (row L3): kc_strong.py placed earlier on sys.path while the kernel directory is
+    already on sys.path. The object again accepts a garbage tree.
+Repair (_pinned_code / _exec_pinned / load_kc):
+  - read each file once, hash exactly those bytes, compile exactly those bytes (optimize=0), and exec
+    them into a fresh module object;
+  - for the kernel-A chain xa_lib -> kc_coupled -> kc_strong, bind the plain names in sys.modules to
+    the pinned objects only while each one executes, then restore sys.modules and sys.path;
+  - finally require, by identity, KS.X is xa_lib, KS.KC is kc_coupled and KC.X is xa_lib.
+Proof that the executed code is the pinned code:
+  - Nothing is looked up by name or path. The only non-stdlib imports of the chain are those
+    module-level ones (checked with grep), and "import" returns sys.modules[name] when it is present.
+  - The identity check fails closed if that ever changes.
+  - The loaders still refuse python -O.
+Tests L1-L3 all reject, and sys.modules is unchanged afterwards. Test O1 passes.
+Scope: the standard library is the trusted base, as it is for every kernel.
+
+5. G4-4 (provenance): CONFIRMED, NARROWER THAN STATED.
+  - kc_strong.py (sha256 b34848de..., git blob 958ffe0a7986...) is in NO commit on any ref:
+    "git log --all --find-object" prints nothing.
+  - The pinned c14x_verify.py path is untracked. Its bytes (blob e310a685...) are committed at
+    17 paths in 00eafc0, e.g. teams/team-a/runs/20260923-03/c14-orbit20/c14x/c14x_verify.py.
+  - o20_verify, kc_coupled, xa_lib and xa_math are committed at their pinned paths with identical bytes.
+  - The demo tiles are committed at 00eafc0 and are self-contained. Their build sources are not
+    committed: c14-orbit20-2/certs_tile is untracked, and c14-merge/certs/singles_summary.json is
+    git-ignored.
+Repair (spawner action; I cannot commit):
+  - commit kc_strong.py at its pin;
+  - commit c14-orbit20-2/c14x/c14x_verify.py, or repoint the pin to a tracked copy;
+  - release the build sources if the tile build is to be replayed.
+Until then, "both kernels accept" can be replayed from a commit for o20 only.
+
+REPRODUCTION (from the worktree root; P = /opt/homebrew/bin/python3; D = teams/team-a/runs/20260924-01/resolve/adversary-rks1-f1)
+  $P $D/binding_check.py   -> BINDING CHECK PASS (< 1 s; also passes under -O)
+  $P $D/test_repair.py     -> 36 rows, "failures of the repaired module 0", TEST REPAIR PASS (~30 s)
+                              (--quick skips the DEMO_X replay; log in $D/logs/test_repair.log)
+  test_repair.py never runs under -O, except for its own -O subprocess (row O1).
+
+ADVERSARIAL CHECKS, CONTROLS AND DISCLOSURES
+- Negative control: this resolution claims no exclusion. The repair only restricts where the cut is
+  accepted. E1 (L = U < V, seven tilts > 1/64 by the adversary's exact count, which I did not redo) is
+  not in the class.
+- I ran the object's module and the pinned kernels for information, because they ARE the object
+  under review. I read the adversary's scripts but did not run them; the mutation tests are my own
+  (test_repair.py). binding_check.py imports nothing from the producer.
+- shadow/kc_strong.py in this directory is a deliberately fake module, used only by row L3.
+- Git: read-only. Besides show, log and ls-tree I ran for-each-ref and check-ignore; both are
+  read-only. Nothing was written outside this directory; bytecode writing was disabled.
+
+COVERAGE GAINED AND REMAINING GAP
+- The rank-cut verifier is now sound for its stated scope, with a proof. There is no new exclusion.
+- Remaining:
+  - the producer or spawner must apply REPAIR.diff (or adopt the repaired copy) and commit
+    kc_strong.py;
+  - the c14x route needs the si-bound adapter described in 2(e);
+  - all C14 exclusions stay CONDITIONAL on C14X;
+  - G is unresolved: 147/32 <= s_17 <= U.

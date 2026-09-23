@@ -1,0 +1,205 @@
+adversary-rks1: non-author adversary of TEAM-A-R02-C14RKS1 (c14-rev5-lemmas)
+(The harness refused a REPORT.md write; this REPORT.txt is the report.)
+
+- Worker: adversary-rks1, Team A run 20260924-01 (queue revision 5, eb7d432). I authored none of the object.
+- Object: teams/team-a/runs/20260924-01/c14-rev5-lemmas/ at commit 00eafc0 (MANIFEST_SHA256.txt re-checked: all OK;
+  the directory is unchanged against 00eafc0). Master input read with
+  git show f2ed548:research/master/h16-c14-review-20260923/MASTER_LEMMAS.tex. Definitions of the relaxation:
+  C14X.md section 3 (f2ed548 inputs), ORBIT20.md section 3 (c14-orbit20), both kernels' row code (read).
+- My claim: TEAM-A-R02-RKS1ADV (status candidate; claim.json). Labels as in the run rules.
+- Status: complete for this brief (items 1-4 audited; verdicts also in VERDICTS.json).
+- Scope: C14 = exactly three unsigned tilts > 1/64, fourteen <= 1/64; closed unit squares, disjoint interiors,
+  boundary contact allowed, container [0,L]^2 with L <= V = 11689/2500 treated in [0,V]^2. Tilt parameter
+  m = tan(t/2) in [1/128, M], M = 41422/100000; r = 54310919/2^30; W0 = 5479/5000. Closed tilt boxes.
+
+VERDICTS
+
+| # | statement of the object | verdict |
+|---|---|---|
+| 1 | generalised reduced S1 (every sign-determined core pair: 8 options <=> x{sx}{sy}, y{sy}{sx}; 72 Fix pairs) | SOUND |
+| 2 | triple cut E'_3 = {>= 2 coordinates <= r}; closure Rule 2 (all three sub-pairs closed on [r,M]^2) | SOUND |
+| 3 | exact R14X+ points of the cross pair (0101,0202) (relaxation statement) | SOUND; strengthened; one scope repair (below) |
+| 4 | integration module (adapters, rk / rkclip / ad records, covers, -O refusal) | GAP (exact repair) + hygiene, hardening and provenance findings |
+E1 negative control: E1 (L ~ 4.67553 < V) has 7 tilts > 1/64 and 7 widths > W0 (exact, from the 60-digit data read
+as rationals), so it is not in C14; nothing in the object or here excludes it.
+
+ITEM 1: generalised reduced S1 -- SOUND (PROVED; exact checker adv_s1_general.py, own code)
+
+Setting. Two A squares (unsigned tilt <= 1/64), cores a < b, D = C_b - C_a = (dX, dY). S1 (accepted scoped foundation):
+max(|dX| + |dY|/64, |dY| + |dX|/64) >= 1, i.e. one of the options
+  x s1 s2 : s1 dX + s2 dY/64 >= 1,   y s1 s2 : s1 dY + s2 dX/64 >= 1.
+I checked that both host kernels use exactly this convention (o20_verify.Inst.aa/_lin: x -> (s1, s2/64), y -> (s2/64, s1)
+on (dX, dY); kc_strong.SInst._aa: primary axis coefficient s1, secondary s2/64), so the adapter's names
+x{sx}{sy}, y{sy}{sx} denote |dX| + |dY|/64 and |dY| + |dX|/64 on the quadrant.
+Proof. Let the closed node box give sx dX >= 0 and sy dY >= 0 at every point. For an x-option,
+  x{sx}{sy} - x{s1}{s2} = (sx - s1) dX + (sy - s2) dY/64,
+and (sx - s1) dX is 0 (s1 = sx) or 2 sx dX >= 0 (s1 = -sx); likewise for dY. So the kept x-form dominates every
+x-option pointwise on the box; the same holds for y. Hence (some of the 8 options holds) <=> (a kept option holds);
+the kept options are among the 8. Only the closed inequalities sx dX >= 0, sy dY >= 0 are used: at dX = 0 or dY = 0
+the two signs give the same value, so no strictness is needed at the boundary.
+Per-node check. The adapter recomputes (sx, sy) from the node's closed variable box (lo_b - hi_a >= 0 gives +1,
+hi_b - lo_a <= 0 gives -1, else refuse). This suffices: the rows of the chosen option are added to the path and
+used only in descendants, whose boxes are sub-boxes (z-splits only shrink boxes; I read check_tree and
+check_tree_c); every configuration reaching a leaf lies in the 'ad' node's box, where it satisfies a kept option.
+Exact checks (G1-G5): dominance in all 32 sign/option cases; kept forms = absolute forms and 8-max = kept-max at
+1600 exact points (incl. zeros); Fix boxes: exactly 72 determined pairs (row and column differ), 48 undetermined,
+min |difference| = s - d = 4913/20000 > 0 (strict); for all 120 hole pairs my own W14 and W+ boxes lie in Fix, so
+every diagonal pair is determined at every constant-hole root; 12:21 box maxima x-+ = y+- = -63869/256000,
+x-- = y++ = -11199/51200 (impossible), x++ = y-- = 440067/256000 (satisfiable, dominated), matching the object.
+Mutations (item 4, B-tests): kept names replaced by the dominated (x++/y--) or impossible (x-+/y+-) ones, or the two
+subtrees exchanged, or the pair changed to 12:23: rejected by both kernels. Same-column pair 01:02: refused at the
+root and after one split; accepted after the two z-splits X_01 <= c <= X_02 (names x++/y++) and, mirrored,
+X_02 <= c <= X_01 (x-+/y+-): the per-node check works through z-split children.
+Remaining gap: none for the statement. Its use in an exclusion is CONDITIONAL on C14X like every C14 certificate.
+
+ITEM 2: triple cut and Rule 2 -- SOUND (PROVED; exact checker adv_rule2_check.py, own code)
+
+Derivation. In C14 at L <= V the fourteen A squares have width cos t + sin t <= 1 + t <= 65/64 < W0. If two of the
+three exceptional squares had width <= W0 there would be sixteen squares of width <= W0 and the inscribed open disk
+of radius 1/2 of the third square would lie in [0,L]^2 disjoint from their interiors, contradicting H16-R3
+(master-ACCEPTED). So at most one exceptional square has width <= W0. w(m) = (1 - m^2 + 2m)/(1 + m^2) has
+w' = 2(1 - 2m - m^2)/(1 + m^2)^2 > 0 on [0, r] and w(r) < W0 (W0 - w(r) = 2398099916223/5779355902647357685000);
+w(m) - W0 = -(10479 m^2 - 10000 m + 479)/(5000(1 + m^2)) (checked), smaller root m0 with r < m0 <= r + 2^-32
+(integer squaring). Hence m <= r implies width < W0, and at most one of the three m_i is <= r:
+  triple cut: E'_3 = {at least two m_i <= r} contains no tilt triple of a C14 packing;
+  Rule 2: a point outside E'_3 has at least two coordinates > r, so the corresponding pair lies in (r,M]^2, a subset
+  of the closed wide-wide box; if all three sub-pairs (with the triple's signs) are excluded on [r,M]^2, the triple
+  (cells, signs) is excluded. The three squares of a triple job are all three exceptional squares, which Rule 2 needs.
+Exact checks: R1 [MMIN,M]^2 = cut U [r,M]x[MMIN,M] U [MMIN,M]x[r,M]; R2 [MMIN,M]^3 = E'_3 U (three slabs
+{m_i, m_j >= r}); dropping any slab loses coverage; R3 all 8 small/wide patterns; R4 3125 exact points including
+coordinates equal to MMIN, r, M and r +- 2^-40. Method independent of the object's exact_cover: every set is a union
+of closed boxes aligned with {MMIN, r, M}; an open elementary cell is inside such a box iff its midpoint is; a finite
+union of closed sets is closed, so covering all open cells covers the closed domain.
+Caveats (not objections): Rule 2 is stated, not implemented, in the module; an implementation must certify the
+non-dyadic box [r,M]^2 (with sub-pair signs permuted consistently) by an exact non-dyadic cover such as the
+object's exact_cover, not by o20_verify.covered, which bisects from [MMIN,M]^N. Rule 2 is valid only in C14.
+
+ITEM 3: the (0101,0202) obstruction -- SOUND, and strengthened
+
+(a) Own replay (COMPUTED_RIGOROUS). adv_row_eval.py evaluates R14X+ from the written definitions, with no kernel code:
+W14 / W+ corner bounds by a forward/backward DAG sweep (not Bellman-Ford iteration), X4/Y4 and live components
+(liveness decided with exact sqrt2; the kernels' rational threshold gives the same components), Z box (B1-B3),
+all applicable ch rows, pk (np | m0..m4 with p, lo, hi, lc, hc), tt, coupled tc, aa for ALL 91 core pairs, ta for
+all 28 (T, core) pairs. All four points pass: 156 disjunctions, 36 ch rows; min slack 0.109591, and 0.015184 at
+(1/8,1/8), as the object reports. Controls (adv_controls.py): the eight coupled orbit-20 witnesses are points of the
+original relaxation in my evaluator and fail once W+ boxes or aa are added (as ORBIT20.md 3.1(a) states); 20
+perturbations of the four points (T onto a core, core onto core, T outside B1/B2, T1 onto T0, core outside W+)
+are rejected. I also listed the kernels' disjunction families (o20 options; kernel A options in xa_lib, kc_coupled,
+kc_strong): pk, tt, tc, aa, ta only, so the object's list of 156 disjunctions is complete.
+
+(b) They are ACTUAL 16-square packings (COMPUTED_RIGOROUS, adv_pack16_exact.py). Take the fourteen A squares
+axis-parallel, centred at the core centres, and the two T squares with the rational rotations
+cos = (1-m^2)/(1+m^2), sin = 2m/(1+m^2). All vertices lie in [0,V]^2, and for all 120 pairs an edge normal of one
+square gives projection intervals that are disjoint (exact rationals): the four configurations are packings of 16
+unit squares in [0,V]^2, strictly separated (min gap 0.1096, and 0.0152 at (1/8,1/8)). Tilt classes are exact:
+m > 256/32767 >= tan(1/128) (tan x <= x/(1 - x^2/2)) gives tilt > 1/64; at (r + 2^-20, 1/128) the second T square
+has m = 1/128, so tilt 2 atan(1/128) <= 1/64: near-axis there (harmless for the relaxation statement, as the object
+says). The core centres lie in the W+ boxes (so in Fix: constant hole set {(1,1),(2,2)}), and the T squares satisfy
+the typing (B2) and sub-labels (B3) of cells 0101 and 0202. So these are configurations of the pair job itself, not
+just of the relaxation: no sound pair-level argument that uses only these sixteen squares (any strengthening of
+R14X+, with or without the rank cut and the reduced S1) can exclude these tilt points. Only arguments that use the
+third exceptional square (triple jobs with E'_3, H16-type room arguments) can.
+
+(c) Scope repair: "not even on the wide-wide box; Rule 2 cannot use it" (REPORT 4, INTEGRATION 5, claim (5)).
+Of the object's points only (1/8,1/8) lies in [r,M]^2, and only with signs (+,+). The statement was therefore
+supported only for (+,+). Repair (COMPUTED_RIGOROUS): exact 16-square packings with both T tilts in the wide-wide
+box for every sign pair:
+  (+,+) m = (1/8, 1/8)                           object's exact_pp_8_8.json, min gap 0.015184
+  (-,-) m = (1/8, 1/8)                           pack16/mm_8_8_transpose.json (exact transpose image), gap 0.015184
+  (+,-) m = (6661931/47055997, 10876115/86955139) ~ (0.14157, 0.12508)  pack16/pm_wide_a.json, gap 0.002035
+  (+,-) m = (1/8, 7151956/57215625)             pack16/pm_wide_b.json, gap 0.002000
+  (-,+) m ~ (0.12508, 0.14157)                   pack16/mp_wide_a_rot180.json (exact rotation-by-pi image), gap 0.002035
+All are points of R14X+ (worst disjunction slack >= 0.0026) and pass adv_pack16_exact.py; T tilts are about 14.25 to
+16.12 degrees, so also consistent with CM9 (a tilt > 9 degrees) and H16-R3 (both T widths > W0). The (+,-) points
+were found by a float penalty search (adv_pack16_search.py, DISCOVERY) and rationalised (adv_rationalise.py);
+exactness is decided only by adv_pack16_exact.py, which also re-derives the relaxation membership. The images
+are checked directly, not through a symmetry argument. So the object's statement is TRUE for all four sign pairs:
+pair jobs (0101,0202) can never be completed, not even on [r,M]^2, and Rule 2 can never use the cross pair.
+
+(d) Realisation as a 17-square C14 packing (HEURISTIC, floats; adv_realise_float.py). At every certified 16-square
+configuration the best free spot for a 17th unit square has float clearance 0.11 to 0.29 < 1/2 (grid search), so no
+17th square fits at those positions. A plain-gradient penalty descent from the (1/8,1/8) configuration with a third
+T square added (8 restarts, 3000 iterations, L = V) reached no feasible packing: best max overlap 0.0108 (energy
+1.06e-3), and that run had left the class (two T tilts 0.77 and 0.46 degrees, below 1/64 rad, with one square at
+44.9 degrees); the other seven runs ended with max overlap 0.038 to 0.093. This agrees with c14-orbit20 (best C14
+orbit-20 packing 4.7071 > V). It is weak evidence only; no candidate packing below U or at V was found.
+
+ITEM 4: integration module -- GAP (exact repair), plus findings
+
+I read the adapters line by line (c14_rankcut_s1red.py; o20_verify.check_tree; kc_coupled.check_tree_c,
+kc_strong.SInst.child/options) and ran 48 mutations with adv_mutations.py (the object's module loaded read-only;
+bytecode writing disabled; nothing written outside my directory). 43 behave as required:
+- rk leaves: [r,1/8]^2, [1/8,1/4]^2, [MMIN,r]x[MMIN,r+2^-60], straddling boxes, only one small coordinate in a triple,
+  single jobs, wrong dimension, boxes below MMIN: all rejected; closed corner [MMIN,r]^2 and E'_3 triple boxes
+  (coordinates 0,1 or 0,2 small) accepted; the cut region alone does not cover the domain.
+- rkclip: dropped piece, piece moved above r, duplicated piece, swapped pieces: rejected; clip-mode F-domain
+  product minus any kept box: not covered; with all kept boxes plus the cut: covered.
+- ad: see item 1. Header: missing H16-R3, class 'C14' / 'C13-exactly-four' / 'c14-exactly-three', r + 2^-30,
+  wrong tag: rejected. python -O: all three kernel loaders refuse; an invalid rk leaf is still refused (explicit
+  raises).
+- I also replayed the object's 8 reduced point certificates with both kernels (information only): POINT VERIFY PASS.
+- covers() extension: the object's non-dyadic exact_cover agrees with my own elementary-cell cover test on 2100
+  random closed-box instances in dimensions 2 and 3 (931 covered, 1169 not; degenerate and touching boxes,
+  breakpoints including r) (adv_cover_diff.py). I also re-derived its correctness: it returns True only if one
+  closed cover box contains the box or both halves of a split are covered; it returns False only when no cover box
+  meets the open box, and a split point always exists otherwise.
+Findings:
+G4-1 (GAP, soundness of the verifier). The class is only a declared string. header_rank_cut checks
+  rank_cut.class == "C14-exactly-three" and len(cells) in (2,3), but never the job structure. Mutation D5: the
+  DEMO_X header with holes [[1,1],[2,2],[0,0]] (13 cores) accepts the rk leaf [1/128, 262563/12800000]^2, and both
+  host kernels build 13-core structures (o20_verify.structure_for and kc_strong.struct_for accept three holes), so
+  ordinary records of such a job verify and tile_coverage adds the cut region. With 13 near-axis squares there are
+  four exceptional squares and H16-R3 only forces two wide ones: the pair cut is not valid there. Repair: in
+  header_rank_cut (and wherever 'rk'/'rkclip' or the cut region are accepted) require
+      holes = set(map(tuple, hdr["holes"])); need(len(holes) == 2 and all(0 <= k <= 3 and 0 <= l <= 3 for k, l in holes))
+  (equivalently: the kernel instance has exactly 14 cores, len(inst.cv) == 14) together with N in (2, 3); for
+  moving-hole job formats, the same "exactly 14 A cores" check. The existing demo tiles and point certificates are
+  genuine two-hole orbit-20 jobs and are not affected. (D6, one hole = 15 cores, is also accepted; there the pair
+  cut happens to be valid, and F15 excludes that class, but the header would still be wrong.)
+G4-2 (hygiene). H16-R3 is matched as a substring (D2: depends = ["H16-R3 is NOT assumed here"] is accepted), and the
+  candidate dependency C14X need not be declared (D3). Repair: require the exact DEPENDS_RANK_CUT and DEPENDS_BASE
+  entries (or structured dependency ids).
+G4-3 (hardening). The kernel-A pin hashes files on disk but load_kc imports kc_strong (and it imports xa_lib,
+  kc_coupled, xa_math) by module name: a module already in sys.modules is used unchecked (E1: a pre-imported fake
+  'kc_strong' makes kernel_check('kc', ...) accept a garbage tree). There are byte-identical copies of xa_lib.py
+  elsewhere, so this is not exploited today. Repair: load all four files with spec_from_file_location under unique
+  names, or assert os.path.samefile(module.__file__, pinned path) for kc_strong, kc_coupled, xa_lib, xa_math after
+  import and re-hash.
+G4-4 (provenance). kc_strong.py (b34848de...) and c14x_verify.py (930223c9...) are in no commit on any ref;
+  c14-orbit20-2/certs_tile (demo-tile sources) and c14-merge/certs/singles_summary.json (git-ignored) are not in
+  00eafc0. The claims "both kernels accept" and the demo-tile builds cannot be replayed from the immutable commit
+  (the o20 half can: o20_verify.py is tracked). Repair: commit or release these inputs at the pinned sha256 before
+  promotion.
+
+REPRODUCTION (from the worktree root; P = /opt/homebrew/bin/python3; A = teams/team-a/runs/20260924-01/adversary-rks1;
+O = teams/team-a/runs/20260924-01/c14-rev5-lemmas/obstruction; PYTHONDONTWRITEBYTECODE=1 recommended)
+1. $P $A/adv_s1_general.py                       -> ADV S1 GENERAL PASS        (< 1 s; also under -O)
+2. $P $A/adv_rule2_check.py                      -> ADV RULE2 CHECK PASS       (< 1 s; also under -O)
+3. $P $A/adv_row_eval.py $O/exact_*.json $A/pack16/*.json   -> ADV ROW EVAL PASS (< 1 s; also under -O)
+4. $P $A/adv_pack16_exact.py $O/exact_*.json $A/pack16/*.json -> ADV PACK16 EXACT PASS (< 1 s; also under -O)
+5. $P $A/adv_controls.py                         -> ADV CONTROLS PASS          (< 1 s)
+6. $P $A/adv_mutations.py                        -> table, "tests 48 unexpected 5", ADV MUTATIONS DONE (~3 s; loads the
+   object's module and the pinned kernels; never under -O except in its own subprocess tests)
+7. $P $A/adv_cover_diff.py                       -> cases 2100 covered 931 not covered 1169, ADV COVER DIFF PASS (< 1 s)
+Discovery only (floats): $P $A/adv_pack16_search.py 1 -1 $A/out/pm_m8.json 8 1500 0.002 0.125 1 (writes out/pm_m8.jsonl);
+$P $A/adv_rationalise.py float $A/out/pm_m8.jsonl 3 $A/pack16/pm_wide_a.json (line 0 -> pm_wide_b.json);
+$P $A/adv_rationalise.py map rot180 $A/pack16/pm_wide_a.json $A/pack16/mp_wide_a_rot180.json;
+$P $A/adv_rationalise.py map transpose $O/exact_pp_8_8.json $A/pack16/mm_8_8_transpose.json;
+$P $A/adv_realise_float.py $O/exact_pp_8_8.json 8 3000 (log out/realise17_pp_8_8.log).
+
+DISCLOSURES
+- Nothing of the producer's checkers is used as evidence for my statements. adv_mutations.py and the point replay run
+  the object's module and the pinned kernels because they ARE the object of item 4.
+- adv_realise_float.py / adv_pack16_search.py are float discovery (HEURISTIC); exact results come only from
+  adv_pack16_exact.py and adv_row_eval.py.
+- No file outside my directory was written (checked; I set sys.dont_write_bytecode before every import).
+
+COVERAGE GAINED AND REMAINING GAP
+- Audit: items 1-2 SOUND; item 3 SOUND with its wide-wide/Rule-2 consequence repaired for all sign pairs; item 4 GAP
+  G4-1 with an exact repair (plus G4-2..G4-4).
+- New exact obstruction (TEAM-A-R02-RKS1ADV, candidate): the si-20 cross pair (0101,0202) is realised by actual
+  16-square packings on the wide-wide box for every sign pair, so no pair-level (16-square) argument can close it;
+  triples containing it must be closed with the third exceptional square (triple jobs with E'_3, or a room argument:
+  at all certified configurations the float clearance for a 17th square is < 1/2).
+- Not done: an exact room certificate at these configurations (useless anyway: positions can move), and any 17-square
+  realisation. No orbit closed. All C14 exclusions stay CONDITIONAL on C14X. G unresolved; 147/32 <= s_17 <= U.
