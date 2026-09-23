@@ -1,0 +1,43 @@
+{
+ "id": "TEAM-A-R02-JOINT-TILE",
+ "family": "A-JOINT joint chord budgets on the pinned relaxation",
+ "status": "candidate",
+ "statement": "At the official scale (V = 11689/2500, s = 3937/4000, d = V - 4s, gamma = V - 4) there is no configuration (Q_1, Q_2, r, kappa) satisfying all atoms of family C's relaxation R(r, kappa) with f_1 + f_2 <= s + d (f_j = w_j - gamma (w_j^2 - 1)). Strong form (same status): no configuration of R at all in the classes switch0, switch1, const00, const01, const10 (JOINT_BUDGET.md sec. 3); in class const11 the part F > D is NOT decided (230 LP-feasible boxes remain; R is eps-close to feasible there, c2_counterexample.py). Corollary (CONDITIONAL on xaudit-C sec. 1 and SC1, SC1 used only for const11 with F > D): no admissible packing in [0,L]^2 with L <= V has fifteen squares of unsigned tilt <= 1/64 rad; with M1, every admissible packing at L <= V has at least three squares of unsigned tilt > 1/64 rad.",
+ "domain": "Two closed unit squares with unrestricted tilts (reduced to (-45, 45] degrees, m = tan(|t|/2) in [0, 41422/100000]), any r in {0..3}, any nondecreasing step function kappa on (d, s); interiors disjoint, boundary contact allowed; R's generic-phase rule (open bands, closed gaps H_m, one-sided limits). Official scale only; at s' = 12303/12500 R is feasible (family C) and the argument fails exactly at Lemma 3.2 (gamma + d < sqrt2).",
+ "dependencies": [
+  "R's atoms are necessary for fifteen-core packings: archive/packing17_proof_7pc6f5x7/responses/r3_20260922/xaudit-family-C/REPORT.md sec. 1 (inherited-audited; TOKEN_STRUCTURE/TKPG)",
+  "SC1 (F <= D) for the weak form (inherited-audited)",
+  "M1 only for the 'at least three tilted squares' reformulation (inherited-audited)"
+ ],
+ "evidence": [
+  "teams/team-a/runs/20260923-01/joint-lp-decide/JOINT_BUDGET.md",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/REPORT.md",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/jlp.py",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/tile.py",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/verify_certs.py",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/controls.py",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/tamper_test.py",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/certs/",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/certs_full/",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/certs_patch/",
+  "teams/team-a/runs/20260923-01/joint-lp-decide/c2_counterexample.py"
+ ],
+ "producer_commit": null,
+ "independent_audit": {
+  "status": "pending",
+  "commit": null,
+  "report": null
+ },
+ "replay": [
+  "cd teams/team-a/runs/20260923-01/joint-lp-decide && /opt/homebrew/bin/python3 verify_certs.py switch0 switch1 const00 const01 const10 const11",
+  "cd teams/team-a/runs/20260923-01/joint-lp-decide && /opt/homebrew/bin/python3 verify_certs.py --dir=certs_full switch0 switch1 const00 const01 const10",
+  "cd teams/team-a/runs/20260923-01/joint-lp-decide && /opt/homebrew/bin/python3 verify_certs.py --dir=certs_patch const11   (INCOMPLETE by design: 230 uncovered F > D boxes)",
+  "cd teams/team-a/runs/20260923-01/joint-lp-decide && /opt/homebrew/bin/python3 controls.py",
+  "cd teams/team-a/runs/20260923-01/joint-lp-decide && /opt/homebrew/bin/python3 tamper_test.py",
+  "cd teams/team-a/runs/20260923-01/joint-lp-decide && /opt/homebrew/bin/python3 regressions.py",
+  "cd teams/team-a/runs/20260923-01/joint-lp-decide && /opt/homebrew/bin/python3 c2_counterexample.py",
+  "regenerate: /opt/homebrew/bin/python3 tile.py CLASS 16 512 9 ; TILE_NOREGIME=1 for certs_full ; TILE_ROOTS_FROM=certs/const11.jsonl.gz for certs_patch"
+ ],
+ "coverage_gain": "Excludes the whole fifteen-core class (exactly two squares tilted above 1/64 rad) at L <= V, subject to the inherited derivation of R and (weak form) SC1; the F <= D branch that SC1 left open is closed, including the gap-hiding near-miss family (excluded by the exact inequality gamma + d < sqrt2 through the component lemma, not by fine boxes).",
+ "remaining_gap": "Packings with at least three squares of unsigned tilt > 1/64 rad outside the restricted domains of FF1/RP3/RP4/MP6/MP7; lower bound G and the Lean objective untouched. Within R: class const11 with F > D is not decided by the LP (eps-close near-misses exist), so SC1 stays a dependency there. The candidate needs a non-author adversary (Lemmas 2.4, 3.1-3.5, verifier rows, symmetry reductions) and master review; the inherited derivation of R (xaudit-C sec. 1) is load-bearing."
+}

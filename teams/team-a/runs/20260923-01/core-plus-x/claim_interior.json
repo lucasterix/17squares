@@ -1,0 +1,35 @@
+{
+  "id": "TEAM-A-R02-CORE-INTERIOR",
+  "family": "A-CORE actual exceptional-row core geometry",
+  "status": "candidate",
+  "label": "COMPUTED_RIGOROUS (conditional on run-01 Proposition 1 / Lemma 3 as re-derived in CORE_PLUS.md sec. 9, unaudited)",
+  "statement": "Theorem B1: in the fifteen-core class at L <= V = 11689/2500 (fifteen squares of unsigned tilt <= 1/64, container enlarged to V), after transposition the constant missing core row r is not 1 and not 2. Equivalently the relaxation R_cert (C0, SC: f1+f2<=D, C4, anisotropic hitting AN, C1+C2+C5 in p-free form, JB row budgets, Theorem A, Corollary 6* core cuts) has no data for r=1 (and, by y-reflection, r=2), over all orientations and all positions of the two exceptional squares.",
+  "domain": "All pairs of unit squares with centres in [1/2,V-1/2]^2 and all orientations (normal parameter t=tan(a/2) in [0,1]); WLOG x_1<=V/2 by the mirror x->V-x. Closed squares, interiors disjoint, boundary contact allowed, open chords. Vertical core positions and column budgets are not used.",
+  "dependencies": [
+    "TKPG (thm:tokens, cor:packing, cor:pin with repair E subset [0,L]) inherited-audited",
+    "SC1 (F>D excluded, hence f1+f2<=D) inherited-audited",
+    "thm:anisotropic (TOKEN_STRUCTURE.tex) inherited-audited",
+    "run-01 Proposition 1 and Lemma 3 (C1, C2, C5, JB rows; CORE_ROW.md @70ac1e4) worker-proved, UNAUDITED",
+    "TEAM-A-R02-CORE-CORNER (Theorem A) and Lemma 6*/Corollary 6*, Lemma 7 (this directory, PROVED, candidate)"
+  ],
+  "evidence": [
+    "teams/team-a/runs/20260923-01/core-plus-x/CORE_PLUS.md",
+    "teams/team-a/runs/20260923-01/core-plus-x/cert2/r1_jb/",
+    "teams/team-a/runs/20260923-01/core-plus-x/out/verify_r1_jb.json",
+    "teams/team-a/runs/20260923-01/core-plus-x/out/kill_audit_r1_jb.txt",
+    "teams/team-a/runs/20260923-01/core-plus-x/out/engine_hashes.txt"
+  ],
+  "producer_commit": null,
+  "independent_audit": {
+    "status": "pending",
+    "commit": null,
+    "report": null
+  },
+  "replay": [
+    "cd teams/team-a/runs/20260923-01/core-plus-x && /opt/homebrew/bin/python3 bb2_verify.py cert2/r1_jb --procs 8 --ckpt fresh_replay.jsonl --out out/verify_r1_jb_replay.json   # ~11 min on 8 cores; re-run if it prints PAUSED; last line: CERTIFICATE VALID ...",
+    "/opt/homebrew/bin/python3 bb2_controls.py controls/ctl_r0_01.json controls/ctl_r0_02.json   # CONTROLS PASSED",
+    "/opt/homebrew/bin/python3 kill_audit.py cert2/r1_jb 5000 11   # KILL AUDIT PASSED (independent bug detector, not part of the proof)"
+  ],
+  "coverage_gain": "Removes interior missing rows from the fifteen-core class entirely (all tilts and positions), leaving only wall rows r in {0,3} with F<=D. Mechanism: anisotropic hitting pins both exceptional squares to the band C_r; x-translation-robust chord and shadow bounds plus the corner-lemma cuts (margin ~0.011-0.022 at non-central crossings, exact eps argument at the central one) make the pinned-line/core system infeasible.",
+  "remaining_gap": "Conditional on run-01 Proposition 1/Lemma 3 (unaudited) and needs a non-author adversary for the kill tests and the certificate. Wall rows r in {0,3} (certificate attempt running), the other tilt classes (at most four / at least five large tilts etc.) and G are untouched. E1 is outside the class."
+}
