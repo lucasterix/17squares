@@ -2,7 +2,7 @@
   "worker": "wpoint",
   "family": "B-WP weighted unavoidable points",
   "status": "in-progress",
-  "updated": "2026-09-23 (checkpoint 3)",
+  "updated": "2026-09-23 (checkpoint 4)",
   "done": [
     {
       "result": "Independent exact-integer replay of L1 (s_17 >= 74752/2^14 = 4.5625): the archived 436-point certificate passes wp_verify.py (all tests exact integer comparisons; 78,924 nodes, 0 failures, ~3 s on 10 processes).",
@@ -48,17 +48,18 @@
     }
   ],
   "in_progress": [
-    "Cover side 1178/256: bash discovery/loop.sh 1178 state/seed_A1178_from1180.json A1178F 6 0.0015 0.0001 (runs/loop_A1178F.txt)",
-    "Pack side 1192/256: node discovery/packdisc.js --L 1192/256 --nlat 1024 --h 0.50073 --resume state/P1192_a_r4.json --out runs/P1192_b.json --minutes 35 --sep 6 --maxaddq 300 (lattice-robust pack LP; feasible states in runs/P1192_b_feas.json)"
+    "Cover side 1178/256: bash discovery/loop.sh 1178 state/seed_A1178F_it2.json A1178G 6 0.0015 0.0001 state/extra_A1178F_it1.json (runs/loop_A1178G.txt); first iteration A1178F: LP 16.8956 (time-limited), cert total 16.9209 failed with 120 clusters.",
+    "Pack side 1192/256 (lattice-robust, NLAT 1024, h_LP=0.50073): discovery/packdisc.js rows-only with lp2.js (dual steepest edge): runs/P1192_f.json. Best so far: obj 17.1146 with maxcov 1.0275 (not yet feasible). Local normalisation (discovery/normalize.js) of obj 17.125/maxcov 1.0235 gave only 16.80 -> LP must converge further."
   ],
   "next_steps": [
-    "When P1192 has a row-feasible state with obj > 17.02: python discovery/export_witness.py runs/P1192_b_feas.json 1192/256 witness/W1192.json --qbits 18 --cbits 30 --nlat 1024 --h 5007/10000; python nu_lattice_check.py witness/W1192.json",
-    "Then smaller L0 (1188, 1184) for the cap; nlat 2048 to reduce the h-margin.",
-    "WP_THEOREM.tex results sections; claim.json; coverage row."
+    "Pack side: once maxcov <= ~1.003, normalize.js then export_witness.py (--qbits 18 --cbits 30 --nlat 1024 --h 7/10000+1/2 = 5007/10000) and nu_lattice_check.py.",
+    "Cover side: if 1178 verifies, try 1180 with packdisc (h=0.4999, lattice point generation) + loop2.sh.",
+    "Fill wp_results_ceiling_witness.tex, wp_results_structural_numbers.tex; claim.json; coverage row; compile tex."
   ],
   "open_questions": [
     "Exact location of the pure-weight threshold L_c = inf{L: nu*(L) >= 17}; discovery suggests ~4.61-4.62.",
-    "Whether one-square branching (conditional weights) escapes the ceiling: idea only."
+    "Whether one-square branching (conditional weights) escapes the ceiling: idea only.",
+    "LP engineering: dense revised simplex (lp.js) too slow/unstable beyond m~1500; lp2.js adds dual steepest edge + repair loop."
   ],
   "replay_commands": [
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py archive/legacy_workspace/certificates/lower_bound_4.5625.txt --procs 10   # expected: VERIFIED ... s_17 >= 74752/2^14",

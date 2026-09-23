@@ -12,7 +12,7 @@
 // usage: node packdisc.js --L 1192/256 --nlat 1024 --h 0.50072 --resume STATE.json --out OUT.json
 //                         [--minutes 30] [--maxaddq 200] [--maxaddp 150] [--coarse 16]
 const fs = require('fs');
-const { solveLP } = require('./lp.js');
+const { solveLP } = require((process.argv.includes('--lp') ? './' + process.argv[process.argv.indexOf('--lp') + 1] : './lp') + '.js');
 
 function parseArgs() { const a = process.argv.slice(2); const o = {}; for (let i = 0; i < a.length; i += 2) o[a[i].replace(/^--/, '')] = a[i + 1]; return o; }
 const args = parseArgs();
@@ -35,6 +35,7 @@ const PEVERY = parseInt(args.pevery || '1');
 const MAXROWS = parseInt(args.maxrows || '1500');
 const COLD = (args.cold || '0') === '1';
 const NOCOLS = (args.nocols || '0') === '1';
+const MAXROUNDS = parseInt(args.maxrounds || '100000');
 const TIMELIMIT = parseFloat(args.minutes || '30') * 60000;
 const T_START = Date.now();
 const log = (...s) => console.log(new Date().toISOString().slice(11, 19), ...s);
@@ -236,8 +237,11 @@ function pruneRows(basis, x) {
 function main() {
   const st = JSON.parse(fs.readFileSync(args.resume));
   const s = L / st.L;
+  const sameLat = st.rowsXY && st.nlat === NLAT && Math.abs(st.L - L) < 1e-12;
+  if (sameLat) for (const [X, Y] of st.rowsXY) addRow(X, Y);
+  const nRowsState = rows.length;
   for (let X = 0; X <= ML / 2; X += NLAT / COARSE) for (let Y = X; Y <= ML / 2; Y += NLAT / COARSE) addRow(Math.round(X), Math.round(Y));
-  if (st.rowsXY && st.nlat === NLAT && Math.abs(st.L - L) < 1e-12) for (const [X, Y] of st.rowsXY) addRow(X, Y);
+  if (sameLat) {}
   else for (const o of (st.orbits || [])) {
     let x, y; if (st.fpts || st.rowsXY) { x = o[0]; y = o[1]; } else { x = o[0] / st.N; y = o[1] / st.N; }
     addRow(Math.round(x * s * NLAT), Math.round(y * s * NLAT));
@@ -248,6 +252,9 @@ function main() {
   if (args.extra) for (const f of args.extra.split(',')) { if (!fs.existsSync(f)) continue; const ex = JSON.parse(fs.readFileSync(f)); for (const e of ex) addPlacement(e[0], e[1], 2 * Math.atan(e[2])); log('added', ex.length, 'extra placements from', f); }
   log(`start: L=${args.L} NLAT=${NLAT} ML=${ML} h=${H} rows=${rows.length} placements=${placements.length}`);
   let prevBasis = null, prevN = 0, hmin = HMIN;
+  if (sameLat && st.basis && st.basisN <= placements.length && st.basis.length <= nRowsState && !args.extra) {
+    prevBasis = st.basis; prevN = st.basisN; log(`warm basis from state (${st.basis.length} rows, ${st.basisN} cols)`);
+  }
   let bestFeas = null;
   for (let round = 0; ; round++) {
     const m = rows.length, n = placements.length;
@@ -305,8 +312,9 @@ function main() {
     log(msg);
     fs.writeFileSync(OUT, JSON.stringify({ L, Lstr: args.L, nlat: NLAT, h: H, fpts: true, round, obj, lpObj: obj, coverVal: rows.reduce((a, r) => a + r.n * r.u, 0), maxcov: ro.maxc,
       rowsXY: rows.map(r => [r.X, r.Y]), orbits: rows.map(r => [r.X / NLAT, r.Y / NLAT, r.n, r.u]),
-      placements: placements.map(p => [p.cx, p.cy, p.th]), support }));
+      placements: placements.map(p => [p.cx, p.cy, p.th]), support, basis: prevBasis, basisN: prevN }));
     if (Date.now() - T_START > TIMELIMIT) { log('time limit'); break; }
+    if (round + 1 >= MAXROUNDS) { log('max rounds'); break; }
   }
 }
 main();
