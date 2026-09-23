@@ -2,7 +2,7 @@
   "worker": "wpoint",
   "family": "B-WP weighted unavoidable points",
   "status": "in-progress",
-  "updated": "2026-09-23 (checkpoint 4)",
+  "updated": "2026-09-23 (checkpoint 5)",
   "done": [
     {
       "result": "Independent exact-integer replay of L1 (s_17 >= 74752/2^14 = 4.5625): the archived 436-point certificate passes wp_verify.py (all tests exact integer comparisons; 78,924 nodes, 0 failures, ~3 s on 10 processes).",
@@ -45,16 +45,29 @@
     {
       "result": "Negative discovery results: 1180/256 with frozen 1/256-lattice points and delta=1e-4: LP 16.979 and rising (not converged, 13 rounds); scaled 1176 points at 1180: 17.074. 1178 union seed: LP numerically broken (primal 16.89 vs dual 465) -> discarded.",
       "status": "discovery only"
+    },
+    {
+      "result": "CERTIFIED CEILING: nu*(149/32) >= 17.0869 > 17, i.e. no weighted point set can prove s_17 >= L' for any L' > 1192/256 = 4.65625. Witness witness/W1192_f3.json (403 D4 representatives, 3220 squares, Pythagorean angles q=2^18, dyadic centres 2^-30, masses k/10^12... total T = 4271729068863/250000000000); nu_lattice_check.py (N=1024, h=5007/10000): exact max lattice h-coverage D = 249999999977/250000000000 < 1, T/D = 17.08691628; 3.4 s.",
+      "files": [
+        "witness/W1192_f3.json",
+        "nu_lattice_check.py",
+        "discovery/packdisc.js",
+        "discovery/lp2.js",
+        "discovery/normalize.js",
+        "discovery/export_witness.py"
+      ],
+      "status": "exact certificate (lattice domination lemma, WP_THEOREM.tex)"
     }
   ],
   "in_progress": [
-    "Cover side 1178/256: bash discovery/loop.sh 1178 state/seed_A1178F_it2.json A1178G 6 0.0015 0.0001 state/extra_A1178F_it1.json (runs/loop_A1178G.txt); first iteration A1178F: LP 16.8956 (time-limited), cert total 16.9209 failed with 120 clusters.",
-    "Pack side 1192/256 (lattice-robust, NLAT 1024, h_LP=0.50073): discovery/packdisc.js rows-only with lp2.js (dual steepest edge): runs/P1192_f.json. Best so far: obj 17.1146 with maxcov 1.0275 (not yet feasible). Local normalisation (discovery/normalize.js) of obj 17.125/maxcov 1.0235 gave only 16.80 -> LP must converge further."
+    "Cover side 1178/256 verification loop (runs/loop_A1178G.txt).",
+    "Pack side at 1188/256 (4.640625): packdisc with lp2."
   ],
   "next_steps": [
-    "Pack side: once maxcov <= ~1.003, normalize.js then export_witness.py (--qbits 18 --cbits 30 --nlat 1024 --h 7/10000+1/2 = 5007/10000) and nu_lattice_check.py.",
-    "Cover side: if 1178 verifies, try 1180 with packdisc (h=0.4999, lattice point generation) + loop2.sh.",
-    "Fill wp_results_ceiling_witness.tex, wp_results_structural_numbers.tex; claim.json; coverage row; compile tex."
+    "Pack side 1188/256 and 1184/256 for a lower cap.",
+    "Cover side: 1178 then 1180 (packdisc h=0.4999 + loop2.sh, seed state/seed_C1180.json).",
+    "witness_classes.py on W1192_f3 (FC1 / FRAME masses).",
+    "Fill tex results; compile; claim.json; report."
   ],
   "open_questions": [
     "Exact location of the pure-weight threshold L_c = inf{L: nu*(L) >= 17}; discovery suggests ~4.61-4.62.",
@@ -65,7 +78,8 @@
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py archive/legacy_workspace/certificates/lower_bound_4.5625.txt --procs 10   # expected: VERIFIED ... s_17 >= 74752/2^14",
     "python teams/team-b/runs/20260922-01/wpoint/wp_verify.py teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10   # expected: VERIFIED ... s_17 >= 75264/2^14 (nodes 749512, failures 0)",
     "python teams/team-b/runs/20260922-01/wpoint/nu_depth_check.py WITNESS.json --procs 10   # expected (once a witness exists): CERTIFIED: nu*(L0) >= T/D >= 17",
-    "python teams/team-b/runs/20260922-01/wpoint/tests/test_lattice_check.py   # expected: ALL OK"
+    "python teams/team-b/runs/20260922-01/wpoint/tests/test_lattice_check.py   # expected: ALL OK",
+    "python teams/team-b/runs/20260922-01/wpoint/nu_lattice_check.py teams/team-b/runs/20260922-01/wpoint/witness/W1192_f3.json --procs 8   # expected: CERTIFIED: nu*(149/32) >= T/D = 17.0869162770 >= 17"
   ],
   "discovery_restart": "bash discovery/loop.sh LNUM START_STATE TAG MAXIT [MARGIN] [DELTA]  (e.g. bash discovery/loop.sh 1176 state/A_1176_frozen_converged.json A1176 8)"
 }

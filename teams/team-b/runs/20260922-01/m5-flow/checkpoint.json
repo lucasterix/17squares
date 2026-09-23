@@ -1,5 +1,5 @@
 {
- "status": "RESUMED; EXACT (cond.): F1 m<=11 done (M11), m=12 running (28 chunks); all rows m=7,8 done, m=9 F1-F4 done (F5-F13 running); tex+claim.json updated (claim assumes m=12 and all-row m=9 pass: re-check before final). REPORT.md write is blocked by the harness: REPORT text goes into the final reply.",
+ "status": "COMPLETE for this session (candidate, conditional on D1-D3): M5, M6 all rows; M7-M9 all rows (certify_shave); F1: M10 (certify_dense), M11, M12 (certify_dense2) => all tilts <= 8.28 deg forces >= 13 tilts > 1/64 rad; exact obstruction: M6-M9 system feasible at m=10. Replays identical. tex compiled; claim.json candidate. REPORT.md write blocked by harness: REPORT text in final reply.",
  "done": [
   {
    "result": "M5 (conditional on RP4 framework D1-D3): all tilts <= beta and <= 5 tilts > delta impossible at L <= 11689/2500, rows F1-F13 (e.g. F1: delta=1/64 rad, beta=8.28 deg). Human proof: two-grid path b-matching forces extras to both walls; tail squeeze contradicts the chain.",
@@ -77,7 +77,7 @@
    "files": []
   },
   {
-   "result": "EXACT (conditional): certify_dense.py F1 10 (6 chunks, 49810 cases) all refuted => M10: all tilts <= 8.28 deg forces >= 11 tilts > 1/64 rad.",
+   "result": "EXACT (conditional): certify_dense.py F1 10 (6 chunks, 49610 cases) all refuted => M10: all tilts <= 8.28 deg forces >= 11 tilts > 1/64 rad.",
    "files": [
     "certify_dense.py",
     "dense_F1_m10_c*of6.json",
@@ -129,32 +129,36 @@
     "discovery/point_m*_s1.log",
     "discovery/tree_dense2_float.py"
    ]
+  },
+  {
+   "result": "EXACT (cond.): certify_dense2.py F1 12 (28 chunks, 384724 cases) all refuted => M12. certify_shave.py Fk 9 c 2 for all rows F2-F13 (138634 cases) all refuted => M9 all rows. Pattern generator of certify_shave equals certify_refined enumeration (with caps) for F1 m=6,7,8 and F13 m=8.",
+   "files": [
+    "dense2_F1_m12_c*of28.json",
+    "dense2_F1_m12_c*.out",
+    "shave_Fk_m9_c*of2.json"
+   ]
   }
  ],
- "in_progress": [
-  "certify_dense2.py F1 12 c 28 (xargs P=12)",
-  "certify_shave.py Fk 9 c 2 for F5..F13 (xargs P=3)"
- ],
+ "in_progress": [],
  "next_steps": [
-  "verify all m=12 chunks and all-row m=9 chunks refuted; if any fails, correct claim.json/tex (N_k)",
-  "recompile tex in %TEMP%",
-  "final reply with REPORT text (<~600 words summary + report)"
+  "(optional) exact certify_dense2.py F1 13 c N: 877390 cases, ~20 CPU hours with the current Fraction kernel; float run already refutes all",
+  "(optional) certify_dense2.py Fk 10 for rows F2-F13 (~1 CPU hour per row)",
+  "independent audit of D3 and of the new box tests (shaving, dense probes, wall-aware probe bound)"
  ],
  "open_questions": [
-  "Independent audit of RP4 framework (D3) and of the B&B lower-bound code (lb_piece, lb_chord, gap probe).",
-  "Whether y-direction / 2D information is needed for m >= 8."
+  "Is the dense system infeasible for all m <= 17 (would extend FC1 from 7.45 to 8.28 deg, conditionally)? Float: m<=13 refuted by enumeration; point search finds no feasible point at m=15,17; certificate cost grows ~x2.3 per m.",
+  "Independent audit of RP4 framework (D3)."
  ],
  "replay_commands": [
-  "cd teams/team-b/runs/20260922-01/m5-flow && python certify_m5.py   # ~5 min; 'M5 EXACT_PASS: 13 rows certified; E1 outside all domains; m=6 abstraction has 552 surviving patterns (not excluded).'",
-  "python certify_m6.py F1   # ~15 min per row; 'M6 EXACT_PASS: F1' (rows F1..F13 each separately)",
-  "for c in 0..11: python certify_refined.py F1 7 c 12   # each <= ~19 min; 'all refuted: True'",
-  "python test_lb_soundness.py   # 'LB SOUNDNESS OK: 70976 checks'",
-  "python certify_shave.py F1 7 ; python certify_shave.py F1 8 c 3 (c=0..2) ; python certify_shave.py F1 9 c 6 (c=0..5)   # each prints all refuted: True",
-  "python certify_dense.py F1 10 c 6 (c=0..5)   # ~9 min each; all refuted: True",
-  "python check_obstruction_m10.py   # M10 OBSTRUCTION OK",
-  "python test_dense_soundness.py",
-  "python certify_shave.py ROW 7 (ROW=F1..F13)",
-  "python certify_shave.py ROW 8 (ROW=F2..F13); python certify_shave.py ROW 9 c 2",
-  "python certify_dense2.py F1 11 c 12 (c=0..11)"
+  "cd teams/team-b/runs/20260922-01/m5-flow",
+  "python certify_m5.py   # ~5 min; M5 EXACT_PASS: 13 rows certified; E1 outside all domains; m=6 abstraction has 552 surviving patterns (not excluded).",
+  "python certify_m6.py Fk   # k=1..13; M6 EXACT_PASS: Fk",
+  "python certify_refined.py F1 7 c 12   # c=0..11; all refuted: True",
+  "python certify_shave.py Fk 7 ; python certify_shave.py Fk 8 (F1: F1 8 c 3) ; python certify_shave.py Fk 9 c 2 (F1: F1 9 c 6)   # all refuted: True",
+  "python certify_dense.py F1 10 c 6   # c=0..5; all refuted: True (49610 cases)",
+  "python certify_dense2.py F1 11 c 12 ; python certify_dense2.py F1 12 c 28   # all refuted: True (156669 / 384724 cases)",
+  "python check_obstruction_m10.py   # M10 OBSTRUCTION OK ... min margin 0.000400 ... exceeds V by 0.089666",
+  "python test_lb_soundness.py   # LB SOUNDNESS OK: 70976 checks",
+  "python test_dense_soundness.py   # DENSE SOUNDNESS OK: 1500 trials, 1498 with a != 0, D3 facts OK"
  ]
 }

@@ -112,9 +112,10 @@ function solveLP(m, cols, c, b, opts = {}) {
   }
   const reinvEvery = Math.max(400, 2 * m);
   let repairs = 0;
+  let dualFailed = false;
   for (let rep = 0; rep < 4; rep++) {
   // ---- dual simplex phase (only if primal infeasible) ----
-  let dualFailed = false;
+  dualFailed = false;
   const excl = opts.newCols || null;   // Set of column indices excluded from the dual phase
   let dualIters = 0;
   while (true) {
