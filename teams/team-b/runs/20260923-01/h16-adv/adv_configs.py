@@ -246,7 +246,41 @@ def rand_config(rng, he, L):
     return kind, sq
 
 
+def chord(h, v):
+    """exact length of {y : (v, y) in Q} for the unit square Q centred at 0 with half-angle tangent h"""
+    c, s = rot(h)
+    lo, hi = None, None
+    # |v c + y s| <= 1/2 and |-v s + y c| <= 1/2 (c > 0)
+    ivs = [((-HALF + v * s) / c, (HALF + v * s) / c)]
+    if s != 0:
+        a, b = (-HALF - v * c) / s, (HALF - v * c) / s
+        ivs.append((min(a, b), max(a, b)))
+    lo = max(i[0] for i in ivs)
+    hi = min(i[1] for i in ivs)
+    return max(hi - lo, F(0))
+
+
+def chord_test(rng, n):
+    """Lemma A (chord): for |v| < l(w)/2 the chord is >= 1; at |v| = l(w)/2 (tilt != 0) it is exactly 1"""
+    for _ in range(n):
+        h = F(rng.randrange(-414, 415), 1000)
+        c, s = rot(h)
+        w = abs(c) + abs(s)
+        l = 1 + w - w * w
+        v = (l / 2) * F(rng.randrange(-1000, 1001), 1000)
+        if abs(v) < l / 2 and chord(h, v) < 1:
+            return False
+        if h != 0 and chord(h, l / 2) != 1:
+            return False
+        vv = (l / 2) + F(rng.randrange(1, 1000), 10 ** 6)
+        if h != 0 and chord(h, vv) >= 1:   # sharpness: just outside, the chord is < 1
+            return False
+    return True
+
+
 def main():
+    assert chord_test(random.Random(7), 3000)
+    print('Lemma A (chord) exact random test: 3000 rational tilts in (-45, 45) deg: bound holds and is sharp')
     # 1. producer's exported 16+disk controls: valid? L > V? widths <= W?
     cdir = os.path.join(ROOT, 'teams', 'team-b', 'runs', '20260923-01', 'h16', 'controls')
     for name in sorted(os.listdir(cdir)):
@@ -272,13 +306,21 @@ def main():
     assert ok and lab not in (None, 'NA')
     # Lemma F: disk centre coordinates avoid every loose set (L-5+k, k)
     assert all(not (Lc - 5 + k < Lc / 2 < k) for k in (1, 2, 3, 4))
-    # the 45 deg centre square (rational approximation impossible exactly; use the inscribed disk only)
+    # the cross packing: the same sixteen squares plus a centre square of half-angle tangent 12/29
+    c12, s12 = rot(F(12, 29))
+    pk = sq + [(Lc / 2, Lc / 2, c12, s12)]
+    okp, whyp = valid(Lc, pk)
+    print('cross packing (17 squares, centre tau = 12/29) at 4+985/1393: valid=%s (%s); L > V: %s; '
+          'squares of width > w0: %d (Corollary M needs L <= V, so no conflict)'
+          % (okp, whyp, Lc > V, sum(width(q) > W0 for q in pk)))
+    assert okp and Lc > V
     # 3. E1 negative controls: number of squares of width > w0 and > W
     e1 = json.load(open(os.path.join(ROOT, 'archive', 'legacy_workspace', 'candidate_data.json'), encoding='utf-8'))
     ws = sorted((abs(F(q['cos'])) + abs(F(q['sin']))) for q in e1['squares'])
     print('E1 (60-digit data, L=%.9f): widths > w0: %d, > W: %d; smallest width above W: %.6f'
           % (float(F(e1['L'])), sum(w > W0 for w in ws), sum(w > W for w in ws), float(min(w for w in ws if w > W))))
     assert sum(w > W0 for w in ws) >= 2
+    print('   E1 widths of the other ten squares: max %.12f' % float(max(w for w in ws if w <= W)))
     for rel in (('teams', 'team-b', 'runs', '20260922-01', 'lp-branch', 'e1_rational_at_V.json'),):
         L, sq, _ = load(os.path.join(ROOT, *rel))
         ok, why = valid(L, sq)
