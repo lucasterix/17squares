@@ -27,7 +27,7 @@ from sv2_kernel import (V, pyth, load_e1v, load_e1r, verts, SC, tan_tilt, area, 
                         halfplane_clip, inside_convex, interiors_disjoint, admissible, minus_union_area,
                         piece_cover, trapezoid, mw_bound, corner_triangles, shrunk, beta_bound,
                         uniqueness_ok, ccw, cross, to_bottom)
-from sv2_regions import corner_setup, ic_region, ic_min_tilt, tw_pocket
+from sv2_regions import corner_setup, ic_region, ic_min_tilt, tw_pocket, ic_region_window, local_orientation
 
 FAIL = []
 
@@ -113,6 +113,18 @@ def C1():
     check(not interiors_disjoint(Xs[0], Xs[1]), 'the two ladder squares overlap')
     # one ladder square alone leaves |Tri(t0)| = sin(2 t0)/4 > |K0|
     check(S * C / 2 == F(6, 25) and F(6, 25) > F(36, 175), 'single ladder void 6/25 > 36/175')
+    # single orientation phi (signed window [phi, phi]): the ladder square leaves exactly Tri(phi) void in
+    # the box (0, sin phi) x (0, cos phi): the constant sin(2 phi)/4 of Theorem 3 is attained
+    for (c, s) in ((C, S), (S, C), (F(12, 13), F(5, 13))):
+        X = verts(sq_from_mm(c, s, s * c, c * c - 1))
+        bx = rect(F(0), s, F(0), c)
+        check(interiors_disjoint(X, R1) and interiors_disjoint(X, R2), 'ladder admissible')
+        check(area(bx) - inter_area(X, bx) == s * c / 2, 'single orientation: void of the box = sin cos / 2')
+    ks = F(1, 2) * S * C * (1 - eps * (1 / S + 1 / C)) ** 2
+    Tt = halfplane_clip(halfplane_clip(halfplane_clip(rect(F(0), F(1), F(0), F(1)), C, S, S * C), F(-1), F(0), -eps),
+                        F(0), F(-1), -eps)
+    check(area(Tt) == ks == F(1611867, 7372800), 'kappa_s = |Tri(t0) cap {x,y > eps}|')
+    print('    single-orientation corner: kappa_s =', ks, '=', fl(ks, 6), '(minimum over phi in [t0, pi/2-t0])')
     print('    |K0| = 36/175 =', fl(F(36, 175), 6), ' kappa =', kappa, '=', fl(kappa, 6),
           ' uncovered box area under both ladders =', fl(unc, 6))
     return kappa
@@ -320,13 +332,16 @@ def account(sq, label):
         Bx, meet, tmin = ic_min_tilt(sq, cs)
         q3 = [q for q in meet if tan_tilt(q) == tmin][0]
         S, C = SC(q3)
-        K, aK, _ = ic_region(cs, S, C)
+        Ksym, aKsym, _ = ic_region(cs, S, C)                 # unsigned window [t0, pi/2 - t0]
+        K, aK, win, meet2 = ic_region_window(sq, cs)       # signed window of the actual orientations
         check(all(inside_convex(z, Bx) for z in K) and in_container(K, L), 'K inside its box and container')
         check(all(inter_area(verts(q), K) == 0 for q in sq), 'K is void on this packing')
+        check(inter_area(Ksym, K) == aKsym, 'unsigned-window region inside the signed-window region')
         Pk, _ = minus_union_area(K, earlier)
         cov = piece_cover(K, earlier, sq)
-        rows.append(('corner', f'{i1}/{i2} (tan t0={fl(tmin, 4)}, meet {[q["i"] for q in meet]}, |K|={fl(aK)})',
-                     Pk, Pk - cov, Pk))
+        wdeg = [round(math.degrees(math.atan2(float(w[1]), float(w[0]))), 3) for w in win]
+        rows.append(('corner', f'{i1}/{i2} window {wdeg} deg, meet {[q["i"] for q in meet]}, |K|={fl(aK)}'
+                     f' (unsigned {fl(aKsym)})', Pk, Pk - cov, Pk))
         earlier.append(K)
     for args in POCKETS:
         W = tw_pocket(sq, *args)
@@ -519,7 +534,8 @@ def C7(kappa, res_v, res_r):
                 kk += 1
         m1 = sum(1 for (q, nm, touched) in res['tri_meta'] if tan_tilt(q) >= t0t and touched)
         m2 = sum(1 for (q, nm, touched) in res['tri_meta'] if tan_tilt(q) >= t0t and not touched)
-        cc = 0
+        cc, cval_corner = 0, F(0)
+        kappa_s = F(1611867, 7372800)
         for (i1, i2, sx, sy) in CORNERS:
             cs = corner_setup(sq, i1, i2, sx, sy)
             ok = cs['p'] >= F(4, 5) and cs['q'] >= F(4, 5) and cs['w1'] >= F(1, 2) and cs['w2'] >= F(1, 2)
@@ -532,18 +548,27 @@ def C7(kappa, res_v, res_r):
             K0 = [(F(0), F(0)), (F(3, 5), F(0)), (F(12, 35), F(12, 35)), (F(0), F(3, 5))]
             Kp = halfplane_clip(halfplane_clip(K0, F(-1), F(0), -e), F(0), F(-1), -e)
             ok = ok and in_container([cs['glob'](z) for z in Kp], L) and area(Kp) == kappa
+            same = ok and len(set(local_orientation(q, cs) for q in meet)) == 1
+            if same:
+                c1, s1 = local_orientation(meet[0], cs)
+                Ts = halfplane_clip(halfplane_clip(halfplane_clip(rect(F(0), F(1), F(0), F(1)), c1, s1, s1 * c1),
+                                                   F(-1), F(0), -e), F(0), F(-1), -e)
+                same = in_container([cs['glob'](z) for z in Ts], L) and area(Ts) >= kappa_s
             if ok:
                 cc += 1
-            print(f'    {label} corner {i1}/{i2}: clean (Cor. 8 definition) = {ok}; squares meeting the box:'
+                cval_corner += kappa_s if same else kappa
+            print(f'    {label} corner {i1}/{i2}: clean (Cor. 8 definition) = {ok}, single orientation = {same};'
+                  f' squares meeting the box:'
                   f' {[q["i"] for q in meet]}; slits {fl(cs["alpha_s"], 7)}, {fl(cs["beta_s"], 7)}')
         pockets = sum((tw_pocket(sq, *a)['area'] - tw_pocket(sq, *a)['cov']) for a in POCKETS)
         cons = contacts(sq)
         cval = sum(c[-1] for c in cons)
         check(all(c[-1] >= F(583, 5000) for c in cons), 'each qualifying contact worth >= pi_c')
-        lhs = kk * ps + m1 * v0 + m2 * ve + cc * kappa + cval + pockets
+        lhs = kk * ps + m1 * v0 + m2 * ve + cval_corner + cval + pockets
         print(f'    {label}: qualifying contacts (Cor. CT, gap <= 1/1000, sin 2delta >= 24/25): {len(cons)}: '
               f'{[(c[0], c[1], c[2], c[3]) for c in cons]}, total value {fl(cval)}')
-        print(f'    {label}: k={kk}, m1={m1}, m2={m2}, c={cc}, contacts {fl(cval)}, pockets {fl(pockets)}: '
+        print(f'    {label}: k={kk}, m1={m1}, m2={m2}, c={cc} (corner value {fl(cval_corner)}), contacts {fl(cval)},'
+              f' pockets {fl(pockets)}: '
               f'sum of ALL feature values (overlaps included) {fl(lhs)} < V^2-17 = {fl(B)}')
         check(kk == 0 and lhs < B, f'{label} negative control')
     return table

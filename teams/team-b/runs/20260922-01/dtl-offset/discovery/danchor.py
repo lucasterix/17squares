@@ -278,8 +278,7 @@ if __name__ == '__main__':
     out = os.path.join(G.HERE, 'runs', 'anchor_%s_%d.json' % (mode, seed))
 
     def save(b):
-        with open(out, 'w', encoding='utf-8', newline='
-') as f:
+        with open(out, 'w', encoding='utf-8', newline=chr(10)) as f:
             json.dump({'L': b[0], 'X': b[1], 'keys': ['O', 'Z', 'D'], 'tilts': 'tight_tilts.py', 'anchoring': True}, f)
     dL0 = float(os.environ.get('DANCHOR_DL', '0.002'))
     best = descend(tilts, X, L0, 4.64, dL=dL0, seed=seed, log=lambda s: print(s, flush=True), on_success=save)

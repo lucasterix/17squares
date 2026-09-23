@@ -1,7 +1,7 @@
 {
  "worker": "dtl-offset",
  "round": "20260922-01",
- "status": "in-progress (resumed): exact R_off witnesses below U: L=186837/40000 (theta*), and L=93417/20000=4.67085 at Pythagorean tilts within 1.92e-10 rad of E1; anchored (R4') search running",
+ "status": "nearly complete: rule classes proved (2-line: Z/D; 3 concurrent lines certify everything, all tilts); exact R_off witnesses at 4.67085 (E1-tight tilts) and 4.670925; claim.json written; OFFSET.tex compiles (8 pp.); anchored R_off+R4' float search running (e1_0 feasible at 4.6731 float)",
  "done": [
   {
    "result": "Exact R_off witness (R1 containment, R2 continuum line budgets in 4 directions, R3 octagons, R5 offset pieces O/Z/D pairwise interior-disjoint) at L = 186837/40000 = 4.670925 < U, E1 signed tilt class (0 x10, 2atan(37/79) x6, 2atan(43/130) x1, E1 index order and signs); not a packing (squares (3,6),(5,16),(7,8) overlap)",
@@ -59,21 +59,54 @@
     "discovery/runs_perp.log",
     "discovery/runs_big.log"
    ]
+  },
+  {
+   "result": "PROVED (OFFSET.tex Theorem 'concurrent three-line rules certify everything'): for every tilt, every interior point of a square is certified by a valid concurrent sign-aware rule with probe lines x, y and one diagonal through the point ({x,y,sigma} if |m_x|>=|m_y| in the canonical frame theta=a, else {x,y,delta}). Improves COUPLED Thm 12 (4 lines) to 3; supersedes the offset tan a>1/2 construction. Hence point-uniqueness over 3-line rules = packing condition for all tilts.",
+   "files": [
+    "OFFSET.tex",
+    "conc3_check.py"
+   ],
+   "status": "hand proof + exact cell-by-cell check (48 cells) at the 4 E1-class tilts and 26 grid folds; negative control"
+  },
+  {
+   "result": "OFFSET.tex updated (tight witness, concurrent 3-line theorem with proof, anchoring section with exact definition and limit argument, replay, gap/task-3 scope); compiled with MiKTeX in %TEMP% (8 pages, no errors)",
+   "files": [
+    "OFFSET.tex"
+   ]
+  },
+  {
+   "result": "claim.json (TEAM-B-R01-DTLOFF, candidate) written",
+   "files": [
+    "claim.json"
+   ]
+  },
+  {
+   "result": "--signs: both witnesses are non-packings for all 128 sign variants",
+   "files": [
+    "check_roff.py"
+   ]
+  },
+  {
+   "result": "Exact ANCHORED witness: R_off + R4' (anchors O,Z,D) feasible at L = 4675163/1000000 = 4.675163 < U with the E1-tight tilts theta#; not a packing (overlaps (3,6),(5,16),(7,8)). First anchored witness below U; search continues for lower L.",
+   "files": [
+    "witness_roffA_L4675163.json",
+    "discovery/danchor.py",
+    "discovery/runs/anchor_e1s_5_snap4675162.json"
+   ],
+   "status": "exact-checked by producer (candidate)"
   }
  ],
  "in_progress": [
-  "anchored R_off+R4' float search (discovery/danchor.py; 5 runs)",
-  "OFFSET.tex update (tight witness, anchoring, task-3 scope)"
+  "anchored search: discovery/danchor.py e1 0 (no intermediate save; at 4.6731 feasible, float) and e1s 5 (saves each success to discovery/runs/anchor_e1s_5.json)"
  ],
  "next_steps": [
-  "E1-tight tilt witness (tilts from E1 60-digit data via limit_denominator)",
-  "optional: R_off + anchoring search (penalty for R4')",
-  "claim.json, coverage row, final report",
-  "concurrent 3-line question: numerical only"
+  "when an anchored float configuration below U is saved: make_witness2.py -> witness_roffA_*.json; python check_roff.py FILE --anchor must give R1..R5 True and R4' True",
+  "update tex Remark/summary + claim with anchored result",
+  "final report"
  ],
  "open_questions": [
-  "global minimum of L for R_off at E1 signed tilts (local search from E1 gives ~4.6709; R_perp gives ~4.647)",
-  "domain certificate (task 3) is not applicable to the E1 class since R_off is feasible below U there"
+  "global minimum of L for R_off at E1 tilts (best found 4.67085)",
+  "R_off + anchoring in E1 class: float feasible at 4.6731 (so far)"
  ],
  "replay_commands": [
   "cd teams/team-b/runs/20260922-01/dtl-offset",
@@ -82,6 +115,8 @@
   "python check_roff.py ../lp-branch/e1_rational_at_V.json --expect-packing   # expect CONTROL VERDICT: PACKING SATISFIES R_off (as it must)",
   "python check_roff.py ../struct-extremal/e1v_certificate.json --expect-packing",
   "python check_roff.py ../dtl-coupled/witness_E1class_L465.json   # expect R5 False, VERDICT: NOT AN R_off CONFIGURATION",
-  "python rules_check.py            # expect: Part A verified, Part B/C stats, negative control rejected, RULES: ALL CHECKS PASSED"
+  "python rules_check.py            # expect: Part A verified, Part B/C stats, negative control rejected, RULES: ALL CHECKS PASSED",
+  "python conc3_check.py [--grid 8]   # expect: 48 verified cells per tilt, negative control, CONC3: ALL CELLS VERIFIED",
+  "python check_roff.py witness_roffA_L4675163.json --anchor   # expect R1..R5 True, R4' True, overlaps, VERDICT: R_off WITNESS VALID"
  ]
 }

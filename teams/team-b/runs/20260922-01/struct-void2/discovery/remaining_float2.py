@@ -18,9 +18,8 @@ for q in sq:
         if all(tan_tilt(o) <= R for o in others): regs.append(D)
         else: nonclean.append((q['i'], nm, D))
 for (i1, i2, sx, sy) in cv.CORNERS:
-    cs = corner_setup(sq, i1, i2, sx, sy); B, meet, tmin = ic_min_tilt(sq, cs)
-    q3 = [q for q in meet if tan_tilt(q) == tmin][0]; S, C = SC(q3)
-    regs.append(ic_region(cs, S, C)[0])
+    cs = corner_setup(sq, i1, i2, sx, sy)
+    regs.append(ic_region_window(sq, cs)[0])      # signed window (Theorem 3 (S)), as in check_void2.py
 for a in cv.POCKETS:
     regs.append(tw_pocket(sq, *a)['poly'])
 fr = [[(float(x), float(y)) for x, y in P] for P in regs]
@@ -55,7 +54,7 @@ for a in range(N):
         pairs[key] = pairs.get(key, 0) + d * d
         hit = [f'{i}{nm}' for i, nm, D in fn if inpoly(p, D)]
         if hit: intri[hit[0]] = intri.get(hit[0], 0) + d * d
-print(f'void outside all charged regions ~ {rest:.4f}  (exact value in check_void2.py: 0.28462)')
+print(f'void outside all charged regions ~ {rest:.4f}  (exact value: check_void2.py, void in no region)')
 print('by the two nearest obstacles (tilts in degrees):')
 for k, v in sorted(pairs.items(), key=lambda kv: -kv[1])[:16]:
     t = ', '.join(f'{x}:{tilt[int(x[2:])]:.1f}' for x in k.split('|') if x.startswith('sq'))

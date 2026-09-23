@@ -1,5 +1,5 @@
 {
- "status": "RESUMED; M5/M6/M7 replays match; NEW: exact shaving certifier certify_shave.py (same box tests as certify_refined.py) refutes F1 m=7 (449 cases, 26 s), m=8 (2492 cases), m=9 (11961 cases): conditional M9 = all tilts <= 8.28 deg => >= 10 tilts > 1/64 rad. Refined system (no dense probes) is FEASIBLE at m=10 in floats; dense fixed gap probes (certify_dense.py) kill it; exact dense m=10 running; float dense m=11 running.",
+ "status": "RESUMED; replays byte-identical; EXACT (conditional D1-D3, row F1): M9 via certify_shave.py (m<=9), M10 via certify_dense.py (m=10, 49810 cases); exact obstruction: refined system without dense probes feasible at m=10 (check_obstruction_m10.py). Float dense runs m=11..13 in progress.",
  "done": [
   {
    "result": "M5 (conditional on RP4 framework D1-D3): all tilts <= beta and <= 5 tilts > delta impossible at L <= 11689/2500, rows F1-F13 (e.g. F1: delta=1/64 rad, beta=8.28 deg). Human proof: two-grid path b-matching forces extras to both walls; tail squeeze contradicts the chain.",
@@ -71,19 +71,36 @@
     "discovery/refined_dense_float.py",
     "discovery/dense_m10_c*.log"
    ]
+  },
+  {
+   "result": "Replay 2026-09-23 in mirror tree %TEMP%/m5r: certify_m5 (13 rows), certify_m6 F1..F13, certify_refined F1 7 (12 chunks), test_lb_soundness: all PASS, all certificate JSONs byte-identical to the stored ones.",
+   "files": []
+  },
+  {
+   "result": "EXACT (conditional): certify_dense.py F1 10 (6 chunks, 49810 cases) all refuted => M10: all tilts <= 8.28 deg forces >= 11 tilts > 1/64 rad.",
+   "files": [
+    "certify_dense.py",
+    "dense_F1_m10_c*of6.json",
+    "dense_F1_m10_c*.out"
+   ]
+  },
+  {
+   "result": "EXACT OBSTRUCTION: refined system of M6-M9 (no dense probes) feasible at m=10 (min margin 4e-4); dense probe in gap (q0,r3) refutes it by 0.0897.",
+   "files": [
+    "check_obstruction_m10.py",
+    "check_obstruction_m10.out"
+   ]
   }
  ],
  "in_progress": [
-  "exact certify_dense.py F1 10 (6 chunks)",
-  "float dense m=11 (3 chunks), then m=12, 13",
-  "replay of certify_refined m=7 chunks (long)",
-  "docs"
+  "float dense m=11 chunk 1, m=12 chunks 1-2, m=13 (6 chunks) in discovery/",
+  "test_dense_soundness.py (end-to-end test) running",
+  "docs (tex sections for shaving, dense probes, M8-M10, obstruction)"
  ],
  "next_steps": [
-  "If shaving B&B refutes all 32 (and then all 1616) m=8 cases in floats: write exact certify_refined_shave.py (Fractions, same box tests + shaving) and run F1 m=8 in chunks.",
-  "If a feasible box is found: realise exactly (rational Pythagorean tilts) as a blocking witness for the refined abstraction at m=8.",
-  "Optionally M7 for rows F2-F13 with the faster shaving certifier.",
-  "Coverage-ledger row and final reply to spawner (<600 words)."
+  "exact certify_dense.py F1 11 (12 chunks) once float m=11 confirms",
+  "find first m where dense system is feasible (float), then exact witness = blocking obstruction",
+  "update M5_THEOREM.tex, claim.json (candidate), compile; final reply with REPORT text"
  ],
  "open_questions": [
   "Independent audit of RP4 framework (D3) and of the B&B lower-bound code (lb_piece, lb_chord, gap probe).",
@@ -94,6 +111,9 @@
   "python certify_m6.py F1   # ~15 min per row; 'M6 EXACT_PASS: F1' (rows F1..F13 each separately)",
   "for c in 0..11: python certify_refined.py F1 7 c 12   # each <= ~19 min; 'all refuted: True'",
   "python test_lb_soundness.py   # 'LB SOUNDNESS OK: 70976 checks'",
-  "python certify_shave.py F1 7 ; python certify_shave.py F1 8 c 3 (c=0..2) ; python certify_shave.py F1 9 c 6 (c=0..5)   # each prints all refuted: True"
+  "python certify_shave.py F1 7 ; python certify_shave.py F1 8 c 3 (c=0..2) ; python certify_shave.py F1 9 c 6 (c=0..5)   # each prints all refuted: True",
+  "python certify_dense.py F1 10 c 6 (c=0..5)   # ~9 min each; all refuted: True",
+  "python check_obstruction_m10.py   # M10 OBSTRUCTION OK",
+  "python test_dense_soundness.py"
  ]
 }

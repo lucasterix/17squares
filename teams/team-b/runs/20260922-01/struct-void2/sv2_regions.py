@@ -134,3 +134,34 @@ def tw_pocket(sq, iY, kY, iX, eX, toward, a_frac, b):
     return dict(name=f'W{iY}.{kY}/{iX}.{eX}{"+" if toward == 1 else "-"}', poly=Pi, area=ar, cov=cov,
                 m2=m2, g2=g2, cosd=cosd, a=a_frac * abs(t if toward == -1 else 1 - t), b=b,
                 owners=(iX, iY))
+
+
+# ----------------------------------------------------------------------------- Theorem 3, signed window
+def local_orientation(q, cs):
+    """(cos phi, sin phi) of the square q in the corner frame of cs: the edge normal with both components
+    > 0 after the map x -> sx x, y -> sy y.  Exact; asserts that q has no axis-parallel edge."""
+    c, s = cs['sx'] * q['c'], cs['sy'] * q['s']
+    cands = [(c, s), (-c, -s), (-s, c), (s, -c)]
+    pos = [v for v in cands if v[0] > 0 and v[1] > 0]
+    assert len(pos) == 1, 'square with an axis-parallel edge meets the corner box'
+    return pos[0]
+
+
+def ic_region_window(sq, cs):
+    """Theorem 3 with the signed window [phi1, phi2] = [min, max] of the orientations (in the corner frame)
+    of the squares meeting the open box (alpha*, q) x (beta*, p).  Verifies the hypotheses of Lemma 1
+    exactly and returns (K in global coordinates, |K|, window, squares meeting the box)."""
+    B, meet, _ = ic_min_tilt(sq, cs)
+    ors = [local_orientation(q, cs) for q in meet]
+    c1, s1 = min(ors, key=lambda v: v[1] / v[0])      # smallest phi
+    c2, s2 = max(ors, key=lambda v: v[1] / v[0])      # largest phi
+    a, b = cs['alpha_s'], cs['beta_s']
+    assert cs['p'] >= c1 and cs['q'] >= s2                    # (a)
+    assert 0 <= a <= s1 and 0 <= b <= c2                      # (b)
+    assert b * s2 / c2 <= cs['w1'] and a * c1 / s1 <= cs['w2']  # (c)
+    assert a + b < 1                                          # (d)
+    from sv2_kernel import halfplane_clip
+    box = [(a, b), (cs['q'], b), (cs['q'], cs['p']), (a, cs['p'])]
+    K = halfplane_clip(halfplane_clip(box, c1, s1, s1 * c1), c2, s2, s2 * c2)
+    Kg = ccw([cs['glob'](z) for z in K])
+    return Kg, area(Kg), ((c1, s1), (c2, s2)), meet

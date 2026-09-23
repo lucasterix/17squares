@@ -2,7 +2,9 @@
 three-line rule (probe lines through the point, three of the four directions x, y, sigma = x+y,
 delta = x-y), for given rational tilts.  Worker dtl-offset; Python 3.12 stdlib; never run with -O.
 
-Mathematics (OFFSET.tex, Proposition 8 and Theorem 10).  Canonical frame: Q_a, c = cos a > s = sin a > 0
+Mathematics (OFFSET.tex, Proposition 8 and the theorem 'concurrent three-line rules certify everything',
+whose hand proof uses only the triples {x,y,sigma} (|m_x| >= |m_y|) and {x,y,delta}; this checker is an
+independent exact cell-by-cell verification that allows all four triples).  Canonical frame: Q_a, c = cos a > s = sin a > 0
 (every signed tilt reduces to this by a symmetry permuting the four line families).  For a triple tau and
 m in int Q_a put W_j(m) = max(|<m,n_j>|, pl_j) (n_j in {(1,0),(0,1),(1,1),(1,-1)}; pl = (c-s)/2 for x,y and
 pl = s for sigma, delta, in the non-unit coordinate <v,n_j>).  The concurrent rule of type tau at m
@@ -70,9 +72,10 @@ def solve2(ni, nj, n):
 
 
 class Checker:
-    def __init__(self, c, s):
+    def __init__(self, c, s, triples=TRIPLES):
         assert c * c + s * s == 1 and c > s > 0
         self.c, self.s = c, s
+        self.triples = triples
         self.n1, self.n2 = (c, s), (-s, c)
         self.pl = {'x': (c - s) / 2, 'y': (c - s) / 2, 's': s, 'd': s}
         h = HALF
@@ -139,7 +142,7 @@ class Checker:
                 if b > HALF or (strict and b == HALF):
                     return False
             return True
-        for tau in TRIPLES:
+        for tau in self.triples:
             ok = True
             for k in (1, 2):
                 if not any(good(*pr) for pr in self.coef[(tau, k)]):
@@ -159,11 +162,13 @@ class Checker:
                 cells = new
         self.base_cells = len(cells)
         used = {}
+        tot2 = F(0)
         stack = [(K, 0) for K in cells]
         while stack:
             K, dep = stack.pop()
             tau = self.verify_cell(K)
             if tau is not None:
+                tot2 += abs(area2(K))
                 self.stats['cells'] += 1
                 self.stats['max_depth'] = max(self.stats['max_depth'], dep)
                 used[tau] = used.get(tau, 0) + 1
@@ -178,7 +183,9 @@ class Checker:
                 parts = split(K, (0, 1), (max(ys) + min(ys)) / 2)
             for P in parts:
                 stack.append((P, dep + 1))
-        # the verified cells tile Q: total area equals area(Q) = 1
+        # the verified cells tile Q (closed cells with disjoint interiors, obtained by successive splitting):
+        # their total area equals area(Q) = 1
+        assert tot2 == 2, 'verified cells do not tile Q'
         return used
 
 
@@ -219,4 +226,13 @@ if __name__ == '__main__':
             c, s = half_angle(t)
             check('grid t = %s' % t, c, s)
             k += 1
+    # negative control: a single triple does not cover int Q (the checker must fail)
+    c, s = canonical(F(15051, 18749), F(11180, 18749))
+    try:
+        Checker(c, s, triples=(('x', 'y', 's'),)).run(max_depth=12)
+    except AssertionError as e:
+        assert 'not verified' in str(e[0] if isinstance(e, tuple) else e.args[0][0])
+        print('negative control: the single triple {x,y,sigma} leaves cells unverified (as it must)')
+    else:
+        raise AssertionError('negative control failed')
     print('CONC3: ALL CELLS VERIFIED')

@@ -10,11 +10,12 @@
 \newtheorem{remark}[theorem]{Remark}
 \newcommand{\intr}{\operatorname{int}}
 \newcommand{\fold}{\operatorname{fold}}
-\title{Sign-aware offset line rules for seventeen squares:\\
-the certified sets of two- and three-line rules, and an exact\\
-obstruction below $U$ for the relaxation $R_{\mathrm{off}}$ in the E1 tilt class}
-\author{Team B worker \texttt{dtl-offset}, round 20260922-01 (inputs at commit \texttt{3979743})}
-\date{22 September 2026}
+\title{Sign-aware line rules for seventeen squares:\
+two-line certified sets, three concurrent lines certify everything,\
+and an exact obstruction below $U$ for the relaxation $R_{\mathrm{off}}$ in the E1 tilt class}
+\author{Team B worker \texttt{dtl-offset}, round 20260922-01 (inputs at commit \texttt{3979743},\
+unchanged at \texttt{1bd5e87})}
+\date{22--23 September 2026}
 \begin{document}
 \maketitle
 
@@ -37,13 +38,15 @@ $Z$ is sign-aware ($Z$ of $-\theta$ is the mirror image), and misses only four s
 of $Q'$ near its vertices (area $4p^2\sin2a$, $p=\frac{\cos a-\sin a}2$, $a=\fold\theta$).
 The diagonal frame gives $D(Q')$ (Theorem~\ref{thm:diag}); oblique pairs certify nothing
 (Proposition~\ref{prop:oblique}).
-\item (\textsc{proved}, Theorem~\ref{thm:three}) If $\tan(\fold\theta)>\frac12$ then every interior
-point of $Q'$ is certified by a valid rule with at most three probe lines (two axis lines and one
-diagonal line); the threshold $\tan a=\frac12$ is exact for the construction used. Hence the
-point-uniqueness relaxation over three-line rules is the packing condition itself for all
-squares of fold $0$ or fold $>\arctan\frac12\approx26.57^\circ$ (in particular for E1's folds).
-Concurrent three-line rules: exact description (Proposition~\ref{prop:conc3}); that their union
-over the four direction triples is all of $\intr Q'$ is \textsc{numerical} only.
+\item (\textsc{proved}, Theorem~\ref{thm:conc3all}) For \emph{every} tilt, every interior point of
+$Q'$ is certified by a valid \emph{concurrent} sign-aware rule with three probe lines through the
+point: the two axis lines and one diagonal line (which diagonal depends only on the quarter of $Q'$,
+cut by the lines $|v_x-c'_x|=|v_y-c'_y|$, containing the point). This improves COUPLED's four-line
+statement (its Thm.~12) to three lines, and supersedes the offset construction of
+Theorem~\ref{thm:three} ($\tan\fold\theta>\frac12$). Consequently the point-uniqueness relaxation
+over sign-aware rules with three lines from $\Phi$ \emph{is} the packing condition: the rule-class
+route has no relaxation gap left beyond two lines. (Exact cell-by-cell replay at the four E1-class
+tilts and at $26$ grid folds: \texttt{conc3\_check.py}.)
 \item (\textsc{exact}, Theorem~\ref{thm:witness}) The relaxation $R_{\mathrm{off}}$ (containment;
 chord sum $\le$ section on every line with normal $(1,0),(0,1),(1,1),(1,-1)$; pairwise
 interior-disjoint pieces $O,Z,D$) is feasible at $L=93417/20000=4.67085<U$ for a signed tilt
@@ -58,10 +61,11 @@ the relaxation value in E1's class from $\le4.65$ to a value in $[\,?\,,4.67085]
 \textsc{numerical}: local search from E1 finds nothing below $\approx4.6708$, starts from the
 $R_\perp$ optimum never become $R_{\mathrm{off}}$-feasible below $4.68$), i.e.\ they close about
 $80\%$ of the gap to $U$ but not all.
-\item (\textsc{exact}, Remark~\ref{rem:anchor}) Neither witness satisfies the anchoring condition
-(chord positions): the obstruction does \emph{not} cover certificates that use the order of chords
-along a probe line. Whether $R_{\mathrm{off}}$ plus anchoring is feasible below $U$ in E1's class is
-open (Section~\ref{sec:anchor}).
+\item (\textsc{exact}, Theorem~\ref{thm:witness}(c), Section~\ref{sec:anchor}) Adding \emph{anchoring}
+(chord positions: on every probe line the squares' chords can be laid out disjointly, each containing
+its certified pieces' chords) does not close the gap either: $R_{\mathrm{off}}+(\mathrm{R4}')$ is feasible at
+$L=46731/10000=4.6731<U$ for the same tilt vector $\theta^\sharp$ (exact witness, not a packing). The two
+unanchored witnesses of item 3 violate (R4$'$).
 \end{enumerate}
 
 \section{Setting and conventions}\label{sec:setting}
@@ -217,11 +221,49 @@ $\intr Q_\theta$; the smallest admissible centred set containing $m$ is $P(m)$ (
 must contain $|\langle m,u_j\rangle|$ and be at least the plateau), and
 $|\langle m,u_j\rangle|<\frac{w_j}{2}$ for $m\in\intr Q_\theta$, so $P(m)$ is admissible.
 \end{proof}
-\textsc{Numerical} (\texttt{discovery/dcover.py}): for folds $5.73^\circ,17.19^\circ,36.61^\circ,39.81^\circ$,
-all of $20000$ random interior points were certified by one of the four concurrent triples;
-COUPLED's ``$85$--$96\%$'' refers to a single triple. Not proved here.
+COUPLED's ``$85$--$96\%$'' refers to a single triple; the union of two triples already covers
+$\intr Q_\theta$ (Theorem~\ref{thm:conc3all}).
 
-\begin{theorem}[\textsc{proved}; three lines certify everything when $\tan(\fold\theta)>\frac12$]\label{thm:three}
+\begin{theorem}[\textsc{proved}; concurrent three-line rules certify everything]\label{thm:conc3all}
+Let $0<a=\fold\theta<\pi/4$, $c=\cos a$, $s=\sin a$, $\pi_a=\frac{c-s}2$, and assume $\theta=a$. (This is no loss: $Q_\theta=Q_{\theta+\pi/2}$, and
+the mirror $(x,y)\mapsto(x,-y)$ maps $Q_{-a}$ to $Q_a$, maps $\Phi$-lines to $\Phi$-lines, fixing the
+$x$- and $y$-families and swapping the $\sigma$- and $\delta$-families, and preserves chords, validity and
+certification; so it maps the triples $\{x,y,\sigma\}$, $\{x,y,\delta\}$ to each other.) For $m\in\intr Q_a$ put
+$X=\max(|m_x|,\pi_a)$, $Y=\max(|m_y|,\pi_a)$, $S=\max(|m_x+m_y|,s)$, $D=\max(|m_x-m_y|,s)$.
+If $|m_x|\ge|m_y|$ then $P=\{|v_x|\le X,|v_y|\le Y,|v_x+v_y|\le S\}\subseteq\intr Q_a$; if $|m_y|\ge|m_x|$ then
+$\{|v_x|\le X,|v_y|\le Y,|v_x-v_y|\le D\}\subseteq\intr Q_a$. Hence (Proposition~\ref{prop:conc3}) every
+$c_i+m$, $m\in\intr Q_\theta$, is certified for $Q_i$ by the concurrent rule with probe lines
+$x=c_{i,x}+m_x$, $y=c_{i,y}+m_y$ and $x\pm y=\text{const}$ through $c_i+m$, windows $X,Y,S$ (resp.\ $D$),
+i.e.\ chord thresholds given by (W). For folds $0$ and $\pi/4$ two lines suffice (Theorem~\ref{thm:axis}).
+\end{theorem}
+\begin{proof}
+The rotation by $\pi/2$ about the centre preserves $Q_a$, swaps $|m_x|,|m_y|$ and the families
+$\sigma,\delta$, and $P$ depends on $m$ only through $|m_x|,|m_y|,|m_x\pm m_y|$, so it suffices to treat
+$m_x\ge|m_y|$ (the case $m_x\le-|m_y|$ follows from $m\mapsto-m$). Then $\sigma:=m_x+m_y\in[0,2m_x]$. Put
+$f_1(v)=cv_x+sv_y$, $f_2(v)=-sv_x+cv_y$, so $\intr Q_a=\{|f_1|,|f_2|<\frac12\}$ and $h_P(\pm n_k)=h_P(n_k)$. For
+$v\in P$, weak duality gives $f_1(v)=(c-s)v_x+s(v_x+v_y)\le(c-s)X+sS=:\psi$ and
+$f_2(v)=-sv_x+cv_y\le sX+cY=:\varphi$; so it suffices to show $\psi,\varphi<\frac12$. We use
+$m_x<\frac{c+s}2$ (the largest abscissa in $Q_a$, attained only at the vertex $(\frac{c+s}2,-\pi_a)$) and
+the identities $s\frac{c+s}2+c\pi_a=\frac12$, $(c-s)\frac{c+s}2+s^2=\frac12$.
+
+$\varphi$: if $m_x\le\pi_a$ then $X=Y=\pi_a$ and $\varphi=(c+s)\pi_a=\frac{c^2-s^2}2<\frac12$. If $m_x>\pi_a\ge|m_y|$,
+$\varphi=sm_x+c\pi_a<s\frac{c+s}2+c\pi_a=\frac12$. If $m_x>\pi_a$ and $|m_y|>\pi_a$: for $m_y<0$,
+$\varphi=sm_x-cm_y=-f_2(m)<\frac12$; for $m_y>0$, $\varphi=sm_x+cm_y=f_1(m)-(c-s)(m_x-m_y)\le f_1(m)<\frac12$.
+
+$\psi$: if $m_x\le\pi_a$ then $X=\pi_a$ and $\sigma\le2\pi_a=c-s$, so $\psi\le\frac{(c-s)^2}2+s\max(c-s,s)$, which
+equals $\frac{c^2-s^2}2<\frac12$ or $\frac12-s(c-s)<\frac12$. If $m_x>\pi_a$ and $\sigma\ge s$, $\psi=(c-s)m_x+s(m_x+m_y)
+=f_1(m)<\frac12$. If $m_x>\pi_a$ and $\sigma<s$, $\psi=(c-s)m_x+s^2<(c-s)\frac{c+s}2+s^2=\frac12$.
+\end{proof}
+\begin{remark}
+Theorem~\ref{thm:conc3all} is checked independently by \texttt{conc3\_check.py}: for rational tilts the
+lines $\langle m,n_j\rangle\in\{0,\pm\mathrm{pl}_j\}$ cut $Q_a$ into $48$ convex cells on which all windows
+are affine; on each cell one triple and one dual pair per edge normal are verified exactly at the
+vertices, edge midpoints and centroid (strict except on $\partial Q$), which by affinity proves
+$h_P(n_k)<\frac12$ on the cell minus $\partial Q$. It passes for $\theta_B,\theta_C,\theta_B^\sharp,\theta_C^\sharp$ and
+for the $26$ folds $2\arctan\frac k{64}$, $k=1,\dots,26$, with no subdivision needed.
+\end{remark}
+
+\begin{theorem}[\textsc{proved}; offset three-line rules when $\tan(\fold\theta)>\frac12$; superseded by Theorem~\ref{thm:conc3all}]\label{thm:three}
 If $\tan(\fold\theta)>\frac12$ then $\mathrm{Cert}_3(Q_i)=\intr Q_i$: every interior point is
 certified by a valid rule with at most three lines from $\Phi$ (two axis lines and one diagonal
 line).
@@ -289,9 +331,10 @@ of per-line capacities ($\sum\chi\le S$, $\lfloor S/h\rfloor$) on lines of the f
 and of point-uniqueness for such rules, and everything in the audited scope of $R_\perp$
 (FC1, RP3/RP4 and MP6/MP7 as written, M5, four-direction DTL), holds for every
 $R_{\mathrm{off}}$ configuration, because $R_{\mathrm{off}}\subseteq R_\perp$.
-(c) Not covered: rules with $\ge3$ sign-aware lines (for folds with $\tan a>\frac12$ these make
-point-uniqueness equivalent to the packing condition, Theorem~\ref{thm:three}); probe directions
-outside $\Phi$; chord positions (anchoring); pairwise SAT; area/void/weighted-point arguments.
+(c) Not covered: rules with $\ge3$ sign-aware lines (for every tilt these make point-uniqueness
+equivalent to the packing condition, Theorem~\ref{thm:conc3all}, already with concurrent rules); probe
+directions outside $\Phi$; chord positions (anchoring, Section~\ref{sec:anchor}); pairwise SAT;
+area/void/weighted-point arguments.
 \end{proposition}
 \begin{proof}
 (b) If all nine piece pairs have disjoint interiors, $K_i\cap K_j$ is a finite union of convex
@@ -317,12 +360,18 @@ squares $0,3,4,5,8,13$, and $\theta_C=2\arctan\frac{43}{130}$ ($\cos=\frac{15051
 $\sin=\frac{11180}{18749}$) for square $7$; $\max|\theta^*-\theta_{E1}|<0.0187^\circ$ (audited in
 \texttt{dtl-coupled-adv}). The configuration \texttt{witness\_roff\_L4671.json} ($L=\frac{186837}{40000}=4.670925$)
 satisfies (R1), (R2), (R3), (R5), and the same three pairs overlap.
+
+(c) For $\theta^\sharp$, the configuration \texttt{witness\_roffA\_L46731.json} ($L=\frac{46731}{10000}=4.6731$)
+satisfies (R1), (R2), (R3), (R5) \emph{and} the anchoring condition (R4$'$) of Section~\ref{sec:anchor};
+again $(3,6)$, $(5,16)$, $(7,8)$ overlap. All three witnesses are non-packings for each of the $2^7$
+sign choices of the tilted squares.
 \end{theorem}
 \begin{corollary}
 No certificate covered by Proposition~\ref{prop:scope}(b) proves a lower bound $L_*>93417/20000$ on any
 tilt domain containing $\theta^\sharp$ (e.g.\ any domain containing the $2\cdot10^{-10}$-ball around
-E1's signed tilt vector), nor $L_*>186837/40000$ on any domain containing $\theta^*$; in particular none
-reaches $U$ in E1's class. (For the rotations/reflections of E1 apply the same symmetry to the witness.)
+E1's signed tilt vector), nor $L_*>186837/40000$ on any domain containing $\theta^*$; and no such
+certificate augmented by chord positions (R4$'$) proves $L_*>46731/10000$ on a domain containing
+$\theta^\sharp$. In particular none reaches $U$ in E1's class. (For the rotations/reflections of E1 apply the same symmetry to the witness.)
 \end{corollary}
 \emph{How the certificate works} (own code, \texttt{roff\_exact.py}). (R1): vertex test. (R2):
 for each normal $n$, with lengths measured in the parameter $u=\langle v,(-n_2,n_1)\rangle$, the
@@ -338,26 +387,33 @@ separating axis among the edge normals of the two pieces is exhibited (for conve
 nonempty interior, disjoint interiors iff $0\notin\intr(P-R)$ iff some edge normal of $P-R$, i.e.\
 of $P$ or $R$, weakly separates). Overlaps: an exact point strictly inside both squares.
 
-\section{Anchoring (chord positions) is not covered}\label{sec:anchor}
+\section{Anchoring (chord positions)}\label{sec:anchor}
 \begin{definition}[anchoring (R4$'$), as in \texttt{dtl-coupled}]
 For a line $\ell$ of the four directions let $A(\ell)$ be the set of squares $i$ for which some piece
 $P\in\{O_i,Z_i,D_i\}$ has $\ell\cap\intr P\ne\varnothing$. (R4$'$) requires closed intervals $J_i\subseteq
 \ell\cap B$, $i\in A(\ell)$, of length $|\ell\cap Q_i|$, with pairwise disjoint interiors, each containing the
-convex hull of the closed chords $\ell\cap P$ of the pieces of square $i$.
+convex hull of the closed chords $\ell\cap P$ over the pieces $P$ of square $i$ with $\ell\cap\intr P\ne\varnothing$.
 \end{definition}
 In a packing, $J_i=\ell\cap Q_i$ works, so (R4$'$) is sound; it is the relaxation of certificates that use
 the \emph{order} of chords along a probe line. \texttt{roff\_exact.check\_R4} evaluates it exactly: on each
 open interval between consecutive breakpoints (vertex projections of all squares, pieces and $B$) the set
 $A(\ell)$, the anchor order and all chord data are affine, and feasibility of the 1-D placement is a
-system of difference constraints (leftmost greedy placement), checked at both one-sided limits.
+system of difference constraints (leftmost greedy placement), checked at both one-sided limits. The
+constraints are affine in the offset $t$ on each interval (fixed order), so the feasible offsets form an
+interval and the two limits decide the whole open interval (an overlap of anchors inside the interval
+shows up as a negative slack at a limit); on a breakpoint line the item set and anchors are subsets of
+those of either adjacent limit, which only relaxes the constraints.
 \begin{remark}[\textsc{exact}]\label{rem:anchor}
 Both witnesses of Theorem~\ref{thm:witness} violate (R4$'$): for \texttt{witness\_roff\_L4671.json} the
 greedy slack on the vertical lines $x\uparrow\frac{50001}{50000}$ (the right edge of axis square $6$) tends to
 $-\frac{29745797603}{474695200000}\approx-0.0627$: the lower-left tip of square $3$ lies in square $6$, so on
 these lines square $3$'s chord ($\approx0.128$) must be placed in the gap ($\approx0.065$) between square $6$'s
 chord and its own anchor. (Replay: \texttt{python check\_roff.py FILE --anchor}.) So certificates using chord
-positions are not blocked by these witnesses. \textsc{Numerical} status of $R_{\mathrm{off}}+$(R4$'$) in
-E1's class: see Section~\ref{sec:gap}.
+positions are not blocked by these two witnesses. They are blocked by the third: \texttt{witness\_roffA\_L46731.json}
+satisfies (R4$'$) exactly (minimal placement slack $\frac1{50000}$, the margin used in the discovery), at
+$L=4.6731$ (Theorem~\ref{thm:witness}(c)). It was found by float continuation from E1 at $L=V$ with an
+anchoring penalty (\texttt{discovery/danchor.py}); its overlaps are small (areas $\approx10^{-6}$ to
+$3\cdot10^{-5}$), i.e.\ anchoring keeps the relaxation close to a packing but still below $U$.
 \end{remark}
 
 \section{Controls}\label{sec:controls}
@@ -370,24 +426,48 @@ $Z_0\cap O_{14}$ have positive area), consistent with the adversary's offset cou
 \section{Replay}\label{sec:replay}
 From \texttt{teams/team-b/runs/20260922-01/dtl-offset/} (Python 3.12 stdlib, never \texttt{-O}):
 \begin{verbatim}
-python check_roff.py witness_roff_L4671.json
-python check_roff.py ../lp-branch/e1_rational_at_V.json --expect-packing
+python check_roff.py witness_roff_tight_L467085.json --anchor --signs
+python check_roff.py witness_roff_L4671.json --anchor
+python check_roff.py witness_roffA_L46731.json --anchor --signs
+python check_roff.py ../lp-branch/e1_rational_at_V.json --expect-packing --anchor
 python check_roff.py ../struct-extremal/e1v_certificate.json --expect-packing
 python check_roff.py ../dtl-coupled/witness_E1class_L465.json
 python rules_check.py
+python conc3_check.py --grid 8
 \end{verbatim}
-Expected: \texttt{VERDICT: R\_off WITNESS VALID (not a packing)}; \texttt{CONTROL VERDICT: PACKING
-SATISFIES R\_off (as it must)} twice; \texttt{VERDICT: NOT AN R\_off CONFIGURATION};
-\texttt{RULES: ALL CHECKS PASSED}. Discovery code (\texttt{discovery/}, floats) is not part of any
-certificate.
+Expected: \texttt{VERDICT: R\_off WITNESS VALID (not a packing)} three times, with (R4$'$) \texttt{False}
+(slack $\approx-0.0627$) for the first two and \texttt{True} (slack $\frac1{50000}$) for the third, and
+all $128$ sign variants overlapping; \texttt{CONTROL VERDICT: PACKING SATISFIES R\_off (as it must)} twice (the
+first also with (R4$'$) \texttt{True}); \texttt{VERDICT: NOT AN R\_off CONFIGURATION};
+\texttt{RULES: ALL CHECKS PASSED}; \texttt{CONC3: ALL CELLS VERIFIED}. Each checker contains a negative
+control. Discovery code (\texttt{discovery/}, floats) is not part of any certificate; witnesses were
+produced by \texttt{make\_witness.py} / \texttt{make\_witness2.py} from discovery runs and are certified
+only by \texttt{check\_roff.py}.
 
 \section{Remaining gap and reopening criteria}\label{sec:gap}
-Removes nothing. What $R_{\mathrm{off}}$ still loses is the four tips $Q_i\setminus(O_i\cup Z_i\cup D_i)$
-of each tilted square; for E1's folds these are recovered by three-line rules
-(Theorem~\ref{thm:three}), after which point-uniqueness is the packing condition itself, so no
-relaxation of this type can give a further obstruction: any stronger obstruction must come from
-the finiteness of the probe system (typed minima $m_\tau$), not from the rule class. The
-domain-certificate task (a nonzero tilt domain) is not reached: in E1's class $R_{\mathrm{off}}$ is
-feasible below $U$, and with three-line rules the method is exact point incidence, i.e.\ it
-reduces to the weighted-points family (L1) plus integer line capacities.
+Removes nothing; changes no bound. Structural conclusion for the family B-DTLC: point-uniqueness
+relaxations over sign-aware line rules have exactly one intermediate level between the sign-blind
+$R_\perp$ and the packing problem itself: two-line rules give $R_{\mathrm{off}}$ (pieces $O,Z,D$), which
+is feasible below $U$ in E1's class (Theorem~\ref{thm:witness}); three concurrent lines already certify
+every interior point (Theorem~\ref{thm:conc3all}), so over three-line rules the relaxation \emph{is} the
+packing condition and no obstruction of this type exists. Adding chord positions (anchoring) to the
+two-line relaxation still leaves it feasible at $4.6731<U$. Consequently a DTL-coupled certificate
+reaching $U$ near E1 must use rules with at least three probe lines on a \emph{finite} probe system;
+then it is exact point incidence on a finite point set (the weighted-points family (L1) plus integer
+line capacities), and its whole difficulty is the choice of finitely many probes, not the rule class.
+
+\emph{Task 3 (domain certificate).} Not attempted as an exclusion: its trigger (``$R_{\mathrm{off}}$
+infeasible near $93/20..U$ in E1's class'') is false by Theorem~\ref{thm:witness}; and on any domain,
+certifying infeasibility of the three-line relaxation is certifying the packing problem itself. No
+exclusion is claimed; E1 control: all witnesses are relaxation points, and the exact packings at $V$
+satisfy every relaxation used here (Section~\ref{sec:controls}).
+
+\emph{Best values found} (\textsc{numerical}, lower ends unknown): $R_{\mathrm{off}}$ about $4.6708$
+(exact $4.67085$); $R_{\mathrm{off}}+(\mathrm{R4}')$ about $4.673$ (exact $4.6731$); $R_\perp$ about $4.647$
+(\texttt{dtl-coupled}). Anchored witnesses are certified only by \texttt{check\_roff.py --anchor}.
+
+\emph{What an adversary should attack first:} the window lemma (W) and Lemma~\ref{lem:cert} (sign and
+open/closed conventions), the continuum reduction in (R2) and (R4$'$) (one-sided limits at breakpoints),
+and the claim that (R5) captures exactly the two-line certified sets (Theorem~\ref{thm:axis}: the
+Minkowski identity $\bar T+B=Z$).
 \end{document}

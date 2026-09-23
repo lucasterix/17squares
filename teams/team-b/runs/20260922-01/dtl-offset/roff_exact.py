@@ -266,15 +266,20 @@ def overlapping_pairs(sq):
 # ---------------------------------------------------------------- R4' (anchoring, optional)
 def greedy_slack(items, s0, s1):
     """items sorted by anchor: (alpha, beta, ell) with anchor [alpha,beta] inside the chord of length ell.
-    Returns the minimal slack of the leftmost greedy placement (>= 0 iff feasible)."""
+    Returns the minimal slack of the leftmost greedy placement (>= 0 iff feasible): the minimum of
+    al - (end of the previous placed chord or s0), s1 - (end of the last chord), and the violated
+    chord-versus-anchor lengths ell - (be - al) if any."""
     slack = None
     cur = s0
     for (al, be, ell) in items:
-        v = ell - (be - al)
+        v = ell - (be - al)          # chord at least as long as its anchor (always 0 for axis squares:
+        if v < 0:                    # anchor = whole chord), so it enters the reported slack only if violated
+            slack = v if slack is None or v < slack else slack
+        # leftmost feasible left end is x = max(cur, be - ell); feasibility needs x <= al, i.e.
+        # al - cur >= 0 and ell - (be - al) >= 0 (the latter handled above); report al - cur
+        v = al - cur
         slack = v if slack is None or v < slack else slack
         x = max(cur, be - ell)
-        v = al - x
-        slack = v if v < slack else slack
         cur = x + ell
     v = s1 - cur
     return v if slack is None or v < slack else slack
