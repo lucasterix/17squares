@@ -61,7 +61,6 @@ const XAUDIT_SCHEMA = { type: 'object', properties: {
 
 const AUDITS = [
   { key: 'adversary-rks1', effort: 'xhigh', task: 'Non-author adversary of TEAM-A-R02-C14RKS1 (c14-rev5-lemmas): generalised reduced S1, Rule 2 / triple cut, the (0101,0202) obstruction points, and the integration module adapters; items 1-4 of your BRIEF.md.' },
-]^2, two-rectangle cover with sign-specific F-domains, the m1=m2=1/64 witness) and reduced diagonal S1 for 12:21, plus an exact integration module for the certificate kernels; items 1-3 of your BRIEF.md.' },
 ]
 
 function auditPrompt(w) {
