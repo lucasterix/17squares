@@ -79,8 +79,12 @@ see "Replay status" at the end.
 ## Coverage gained and exact remaining gap
 
 New region = M minus (FC1 ∪ RP4 ∪ MP6 ∪ MP7) (full set formula in Sec. 10 of the
-proof file). Examples: maximum tilt in (8.17, 8.28] deg with 5-12 tilts > 1/64
-rad (entirely new); row F7: maximum in (7.45, 8.16] deg with >= 6 tilts > 4.8
+proof file). REPAIRED by the analytic adversary (see `claim.json`
+`coverage_gain_as_repaired`): the original example "maximum tilt in (8.17, 8.28]
+deg with 5-12 tilts > 1/64 rad (entirely new)" is FALSE — tilts 8.18 x1,
+1 x4, 0 x12 lie there but RP4 row F6 excludes them. Correct: maximum tilt in
+(8.17, 8.28] deg with at least 5 tilts > 4 deg and at most 12 > 1/64 rad; and the
+FC1 endpoint is beta* (7.4516 < beta* < 7.4517 deg), not 7.45. Other examples: row F7: maximum in (7.45, 8.16] deg with >= 6 tilts > 4.8
 deg, >= 7 > 5.25 deg, <= 9 > 4.1 deg; row F13: maximum in (7.45, 7.76] deg with
 >= 7 tilts > 5.25 deg and <= 9 > 4.7 deg.
 
