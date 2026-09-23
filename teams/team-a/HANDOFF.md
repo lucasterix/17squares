@@ -1,5 +1,24 @@
 # Team A handoff
 
+## UPDATE 2026-09-23 (wave 5, `061367e`): independent route to the CM9 conclusion
+
+- **TEAM-A-R03-RD-EXT (candidate; non-author adversary: all four statements
+  SOUND).** No admissible packing at L <= V = 11689/2500 has all unsigned
+  tilts <= 9 deg, so every packing has a tilt > 9 deg. The mechanism is
+  band-weight zones (Theorem WB, sum of W-integrals <= 16, plus Lemma Z plus
+  exact weight certificates). It is INDEPENDENT of CM9, RP3/RP4, MP6/MP7,
+  STRUCT, FC1 and BGA. Files: `runs/20260923-01/rd-area/` (RD_AREA.txt,
+  REPORT.txt, weights W_T8.28.json and W10_T9.0.json, checkers) and
+  `runs/20260923-01/xaudit-rd-area/`. This is a second, independent proof of
+  the conclusion of master's CM9; Team A's CM9 audit itself runs in
+  `runs/20260923-02/`.
+- **Closure certificates are now fully pinned by non-authors:**
+  `runs/20260923-01/closeout/pin-route2/` (Route II: 24 files, six classes,
+  3.09M leaves, 0 failures) and `closeout/pin-route3/` (Route III: 41 files;
+  B0 r=0 and B1 r=1 VALID). Every closure-writeup GAP is resolved (see
+  `resolve/xaudit-closure-writeup-fw5f0`).
+- Coverage map v2: `runs/20260923-01/coverage-map-v2/`.
+
 ## UPDATE 2026-09-23 (later): queue revision 2 received; run `20260923-02` launched
 
 Intake `runs/20260923-02/INTAKE.json` (queue revision 2 at `a9e5d06`) with the
