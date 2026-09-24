@@ -1,0 +1,138 @@
+{
+  "summary": "# c13-residual-2: family A-13, a relaxation that couples both directions for moving three-hole patterns\nThe harness refused REPORT.md, so this text is also in REPORT.txt. The worker resumed in run 20260923-04 after the usage-limit interruption. The pre-interruption report is kept as scratch/REPORT_run03_snapshot.txt.\n\n## Result in brief\n**Headline result:** Theorem T12-RC (COMPUTED_RIGOROUS; depends on the core lemma only). No admissible packing at L <= V = 11689/2500 has exactly four unsigned tilts > 1/64 rad with all four of those tilts <= 12 deg. No hole pattern is assumed, so constant, X, Y and XY patterns are all excluded.\n- **Certificate:** one symmetric box [9/10,12]^4 with 8 roots, all closed: 488,914 nodes and 0 leaves. `pf_ledger.py pf/ledger_T12.json` prints LEDGER PASS.\n- **Candidate claim:** TEAM-A-R04-C13R2-T12RC (`claim_c13r2_t12rc.json`). The independent audit is still pending.\n\n**Everything else is partial, and none of it is claimed:**\n- **T14:** the symmetric box [9/10,14]^4 has 3 of its 8 roots closed. The run is resumable.\n- **17 deg:** exploration only.\n- **HOME class (task 3):** undecided. The only evidence is heuristic.\n\n## Header\n- **Claim IDs / family:** TEAM-A-R04-C13R2-T12RC (candidate, `claim_c13r2_t12rc.json`); family A-13, regime R-C. The extension T14-RC is not claimed.\n- **Producer and base:** Team A worker c13-residual-2 (run 20260923-03 research wave, resumed in run 20260923-04, queue revision 4 at be99299).\n  - Inputs read at 061367e: c13-residual, thirteen-core, xaudit-c13-residual.\n  - No commit by this worker (git read-only).\n  - Status: candidate, exact-replayed by the producer; independent audit pending.\n- **Domain:** every admissible packing of seventeen closed unit squares in [0,L]^2 with L <= V.\n  - Interiors pairwise disjoint; boundary contact allowed.\n  - R-C means exactly four unsigned tilts > 1/64 rad: these are the T squares.\n  - The other thirteen squares have tilt <= 1/64 rad and carry open cores of side s = 3937/4000.\n  - Chords are open. Generic phases avoid the finitely many core endpoints.\n- **Dependencies:** the core lemma only (TKPG / THIRTEEN 0.1-0.2, inherited-audited). Its two numerical facts are re-checked exactly by `core_check.py`.\n- **Not used:** CM9, WP147, F15, RC1, RP3/RP4, MP6/MP7, C13-TOK, C13-AREA-RC, C14-TOK, C14X, RD-EXT, H16-R3, S1/S2/W+.\n\n## Proof (C13_RESIDUAL2.txt)\n### Sections 0-4 (run 03)\n- **Relaxation R2M:** the four T squares with their actual centres, tilts and signs, plus the hole field H(a,b) with marginals K(a) and Lambda(b). It includes MRS, hole motion, the probe coupling, and line packing in both directions.\n- **Theorem R2M-SOUND:** packing implies relaxation, checked constraint by constraint.\n- **Lemma P3:** at every generic phase, the four T squares together contain at most three points of (a,b)+sZ^2.\n- **Lemma FREE:** for tilt t <= 28.6 deg, the free set of a square is a tilted square of half-side r(t) = (s w(t) - 1)/2.\n- **Lemma PIN:** for tilts <= 12 deg there is a bijection from the four free squares onto the four corners of cl(I^2). So each centre is pinned to a gap cross at 1/3 or 2/3 of the gap, the sites lie in {0,1,2}^2, and the sites are distinct.\n- **Symmetry** reductions.\n\n### Section 5 (new in run 04)\n- **Lemma FOLD-SUM:** at a generic a, the sum over columns of the maximal number of probe cells (maximum taken over b) is <= 3. Reason: K(a) does not depend on b.\n- **Lemma HM:** holes move up as b grows, but the probe index of a fixed square decreases. So a square that the vertical phase segment passes beside forces two holes in its column.\n- **Lemma SIDE:** the side of the free square on which a phase lies determines the column (or row) of the probe.\n- **Lemma PIN':** PIN holds up to 17 deg, with sites -1..3 filtered by the container.\n- **Exact certifier `p3fold.py`:** branch and bound over options (tilt interval, sign, corner, offset box). Every refutation is recomputed in Fractions:\n  - option validity;\n  - rank order;\n  - P3 at sample phases (Lemma K2 inner rectangles and the free-set reach test);\n  - FOLD-HM for each x/y site tuple, with refuted tuples inherited by descendants;\n  - distinct sites.\n- `pf_fast.py` (floating point) only proposes what to verify.\n\n### Section 6\nT12-RC follows from R2M-SOUND, PIN, FOLD-SUM/HM/SIDE and the certificate for the symmetric box [9/10,12]^4. The labels are exchangeable, which leaves 8 sign patterns once the square at corner (d,d) is normalised.\n\n### Section 7 (task 3)\n- **Lemma CONST-REDUCTION (PROVED):** for constant patterns, R2M reduces to labels plus line packing. The new mechanisms add nothing there.\n- **Level W+** (actual cores, plus anchored packing on band lines and on gap lines) is sound. The only evidence about it is floating-point.\n\n## Reproduction\nRun in `teams/team-a/runs/20260923-03/c13-residual-2` with `/opt/homebrew/bin/python3`:\n\n| Command | Expected output |\n|---|---|\n| `core_check.py` | CORE_CHECK PASS |\n| `pin_check.py` | PIN_CHECK PASS |\n| `selftest_pf.py 5 8` | SELFTEST_PF PASS (9072 side attributions checked exactly) |\n| `controls_pf.py` | CONTROLS_PF PASS |\n| `pf_ledger.py pf/ledger_T12.json` | LEDGER PASS (68 shards + 4 frontier files, 488,914 nodes; cover cells 1) |\n\n- **Full re-run:** `PF_SHARDS=pf/replay python3 pf_run.py pf/manifest_T12.json 100000 4`. Every shard is deterministic.\n- **Nodes per root:** 58815, 11035, 12049, 70185, 13069, 69249, 240027 (sharded), 14485. Hashes are in `pf/FROZEN_SHA256_T12.txt`.\n- **Enclosures:**\n  - the tau intervals enclose the degree boxes (rounded outward);\n  - TD >= |tan(t - phi)|;\n  - rho = r_max(1+TD) contains every free square;\n  - r_max(1 + TD^2/2) >= r_max sqrt(1+TD^2).\n- **Sample phases:** they may be non-generic. Every condition used is open, so it persists at nearby generic phases.\n- **Independent partial replay:** `p3cert2.py` (P3 only) closed [6,12]^3 x [9/10,6] with 48 roots and 14,783,312 nodes (`pf/A_p3cert2_6_12_*`).\n- **Non-vacuity control:** with the budget 3 changed to 4, the certifier does not close [11.9,12]^4 root 6 within 20,000 nodes. The original closes it in 8,965 nodes.\n\n## Adversarial checks\nNegative controls (`controls_pf.py`, exact):\n- **E1:** it has seven tilts > 1/64 rad, so it is not R-C.\n- **W-RS witnesses:** they violate PIN.\n- **W-H:** t1 = 40.2 deg, outside the domain.\n- **Not applicable:** PAIR-WITNESS, N1, s' and NCORE_r1 concern the fifteen-core class.\n\n## Coverage gained and remaining gap\n**Gained** (candidate): the domain {exactly four tilts > 1/64 rad, max tilt <= 12 deg} is empty at L <= V. Outside the accepted CM9 cube this removes {exactly four tilts > 1/64 rad, 9 < t1 <= 12}. It supersedes the conditional T12 / T12-C of c13-residual.\n\n**Remaining:**\n- **T14** (not claimed): roots 0, 1 and 2 of [9/10,14]^4 are closed (1,153,161 / 238,230 / 231,859 nodes). Root 4 is checkpointed at 218,496 nodes. Roots 3, 5, 6 and 7 were not started.\n  - Resume with `python3 pf_run_ck.py pf/manifest_T14a.json 1100` and `python3 pf_run_ck.py pf/manifest_T14b.json 1100`. Then `pf_ledger_ck.py pf/ledger_T14.json` must print LEDGER PASS before any claim.\n- **17 deg:** exploration only. One open subtree at resolution 7 was a resolution artefact and closes at resolution 9. It is not known whether the relaxation is empty up to 17 deg.\n- **Beyond 17.45 deg:** PIN' fails, because a free square may contain two corners.\n- **HOME class (t1 > 28 deg):** R2M says nothing there (CONST-REDUCTION). Heuristically, local float searches at level W+ stay at residual >= 2e-2, against 1.7e-6 when the gap-line packing is dropped. Undecided.\n- Also open: G, and the Lean objective.\n\n**Cost of going further:** T14 root 1 alone needs 238k nodes, against 11k for T12 root 1. An optional DISJ strengthening is only a prototype (`scratch/p3fold_ck2_DISJ_experimental.py`) and is not used by any certificate.\n\n## Adversary should attack\n1. PIN / PIN':\n   - the covering argument;\n   - the claim that only one translate meets cl(I^2);\n   - the claim that no free square contains two corners (8r^2 < h^2 at 12 deg; d cos t + s sin t < 1 at 17 deg);\n   - the container corollary.\n2. FREE and SIDE:\n   - the corner conditions;\n   - the sigma = -1 reflection;\n   - the reference-angle bound;\n   - p in [-s/2,s/2]^2.\n3. HM: that holes move up while the probes of a fixed square move down.\n4. FOLD-SUM: that K(a) is independent of b.\n5. `p3fold.py`:\n   - that every refutation is exact;\n   - inheritance of refuted tuples;\n   - symmetric-box labels and sign normalisation;\n   - the initial e-boxes.\n6. Openness at non-generic sample phases.\n7. Sharding:\n   - determinism of the frontiers and paths;\n   - the ledger's recursion and hash pinning;\n   - the coverage check.",
+  "status": "partial",
+  "exact_statements": [
+    {
+      "label": "T12-RC",
+      "statement": "No admissible packing of seventeen closed unit squares in [0,L]^2 with L <= V = 11689/2500 (interiors disjoint, boundary contact allowed) has exactly four unsigned tilts > 1/64 rad with all four of these tilts <= 12 deg. No hole pattern is assumed.",
+      "domain": "R-C (exactly four tilts > 1/64 rad; the other thirteen <= 1/64 rad) at L <= V; max tilt <= 12 deg. Depends on the core lemma only. Outside the accepted CM9 cube it removes {exactly four tilts > 1/64 rad, 9 < t1 <= 12}.",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/C13_RESIDUAL2.txt",
+        "teams/team-a/runs/20260923-03/c13-residual-2/p3fold.py",
+        "teams/team-a/runs/20260923-03/c13-residual-2/pf/ledger_T12.json",
+        "teams/team-a/runs/20260923-03/c13-residual-2/pf/shards",
+        "teams/team-a/runs/20260923-03/c13-residual-2/claim_c13r2_t12rc.json"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260923-03/c13-residual-2 && /opt/homebrew/bin/python3 pf_ledger.py pf/ledger_T12.json  (LEDGER PASS); full: PF_SHARDS=pf/replay /opt/homebrew/bin/python3 pf_run.py pf/manifest_T12.json 100000 4"
+    },
+    {
+      "label": "FOLD-SUM",
+      "statement": "For every element of R2M (so for every R-C packing) and every generic a: sum over columns k of sup over generic b of #{l : (a+ks, b+ls) in the union of int T_j} <= 3. The transposed statement also holds.",
+      "domain": "R-C, all hole patterns",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/C13_RESIDUAL2.txt"
+      ]
+    },
+    {
+      "label": "HM",
+      "statement": "If one T square contains the probes (a+cs, b1+(l+1)s) and (a+cs, b2+ls) with b1 < b2 (generic), then column c has at least two holes, i.e. mult_c(K(a)) >= 2. The transposed statement also holds.",
+      "domain": "R-C, all hole patterns",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/C13_RESIDUAL2.txt"
+      ]
+    },
+    {
+      "label": "SIDE",
+      "statement": "For tilt <= 28.6 deg and p = c - c0 in [-s/2,s/2]^2: u > r(t) implies X_UR or X_LR is in int T; u < -r implies X_UL or X_LL; v > r implies X_UR or X_UL; v < -r implies X_LL or X_LR.",
+      "domain": "single unit square vs the lattice z+sZ^2",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/C13_RESIDUAL2.txt",
+        "teams/team-a/runs/20260923-03/c13-residual-2/selftest_pf.py"
+      ]
+    },
+    {
+      "label": "PIN'",
+      "statement": "If all four T tilts are <= 17 deg, the free sets are in bijection with the corners of cl(I^2), the centres are pinned (c_j = kappa_j + (s/2,s/2) + e_j + lattice), sites lie in {-1..3} and are container-filtered, and sites are distinct.",
+      "domain": "R-C, tilts <= 17 deg",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/pin_check.py",
+        "teams/team-a/runs/20260923-03/c13-residual-2/C13_RESIDUAL2.txt"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 pin_check.py"
+    },
+    {
+      "label": "CONST-REDUCTION",
+      "statement": "For a constant hole pattern, R2M is equivalent to: labels (int T misses the occupied band boxes), pairwise disjointness, container, and line packing. P3, FOLD-SUM and HM are then automatic.",
+      "domain": "constant patterns (includes the HOME class)",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/C13_RESIDUAL2.txt"
+      ]
+    },
+    {
+      "label": "BOX-A",
+      "statement": "P3 alone excludes the rank-labelled box [6,12]^3 x [9/10,6] (pinned configurations).",
+      "domain": "R-C, t1,t2,t3 in [6,12], t4 in [9/10,6]",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/pf/A_p3cert2_6_12_low.json",
+        "teams/team-a/runs/20260923-03/c13-residual-2/pf/A_p3cert2_6_12_low.PROVENANCE.txt"
+      ]
+    },
+    {
+      "label": "T14-partial",
+      "statement": "In the symmetric box [9/10,14]^4, sign-pattern roots 0, 1 and 2 of the p3fold_ck search are closed; roots 3-7 are not. No theorem is claimed.",
+      "domain": "R-C, tilts <= 14 deg, restricted to three sign-pattern roots",
+      "status": "COMPUTED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/pf/T14_status.log",
+        "teams/team-a/runs/20260923-03/c13-residual-2/pf/shards_ck"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 pf_ledger_ck.py pf/ledger_T14.json (currently LEDGER FAIL: roots 3-7 not closed)"
+    },
+    {
+      "label": "HOME-W+",
+      "statement": "At level W+ (actual cores plus anchored packing on band and gap lines), local float searches for the diagonal HOME orbit reach residual >= 2.1e-2, against 1.7e-6 without line packing. The class is undecided.",
+      "domain": "HOME class, t1 > 28 deg",
+      "status": "HEURISTIC",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/flt2/home_W_diag.log",
+        "teams/team-a/runs/20260923-03/c13-residual-2/flt2/home_W_diag_rand.log",
+        "teams/team-a/runs/20260923-03/c13-residual-2/flt2/home_A_cores_diag.log"
+      ]
+    }
+  ],
+  "witnesses": [
+    {
+      "name": "17-deg leaf boxes (resolution artefact)",
+      "what_it_shows": "At minexp 7, the subtree 1.1.1.0.0.1 of [16.9,17]^4 root 0 left 16 unrefuted leaf boxes, all with sign +1 and a 4-fold pinwheel of offsets. Float samples show P3 violated at every sampled point, and the subtree closes at minexp 9. This is a resolution effect, not a relaxation witness.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/scratch/ext/t17_r0_p110001_m9.json"
+      ]
+    },
+    {
+      "name": "HOME level A with cores (float)",
+      "what_it_shows": "With cores, disjointness and container only, a W-H-like configuration reaches residual 1.7e-6. Adding the anchored packing on gap lines raises the best residual to >= 2e-2. Heuristic only.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260923-03/c13-residual-2/flt2/home_A_cores_diag.log"
+      ]
+    }
+  ],
+  "remaining_gap": "R-C with some T tilt > 12 deg is still open.\n- T14: only roots 0, 1 and 2 of [9/10,14]^4 are closed. The run can be resumed with pf_run_ck.py, and pf_ledger_ck.py must print LEDGER PASS before any claim.\n- 17 deg: the tools are valid up to 17 deg, but it is unknown whether the relaxation is empty there. Beyond 17.45 deg, PIN' fails because a free square can contain two corners. That case needs an enumeration of corner-sharing and corner-free squares.\n- HOME class (constant patterns, t1 > 28): R2M provably adds nothing there. The named next datum is level W+ (actual core positions plus anchored packing on gap lines). There is only heuristic evidence so far; it needs an exact certificate, or an exact witness that would name the next lost datum.\n- Beyond R-C: other count regimes, G, and the Lean objective are not addressed.\n- T12-RC itself still needs its independent audit.",
+  "files_written": [
+    "teams/team-a/runs/20260923-03/c13-residual-2/C13_RESIDUAL2.txt",
+    "teams/team-a/runs/20260923-03/c13-residual-2/REPORT.txt",
+    "teams/team-a/runs/20260923-03/c13-residual-2/claim_c13r2_t12rc.json",
+    "teams/team-a/runs/20260923-03/c13-residual-2/p3fold.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/p3fold_ck.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/pf_fast.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/pf_run.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/pf_run_ck.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/pf_ledger.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/pf_ledger_ck.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/pf_cover.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/pin_check.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/core_check.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/selftest_pf.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/controls_pf.py",
+    "teams/team-a/runs/20260923-03/c13-residual-2/pf/ (shards, shards_ck, manifests, ledgers, FROZEN_SHA256_T12.txt, FROZEN_SHA256_T14.txt, run logs, T14_status.log, replay_checks_final.log, controls_mutation.log, A_p3cert2_6_12_low.*)",
+    "teams/team-a/runs/20260923-03/c13-residual-2/flt2/ (float discovery, HOME level W+ logs)",
+    "teams/team-a/runs/20260923-03/c13-residual-2/scratch/ (drafts, explorations, prototypes; not evidence)"
+  ],
+  "adversary_should_attack": "1. PIN / PIN':\n   - the covering argument (Free_j closed, generic phases dense);\n   - the claim that only one translate meets cl(I^2);\n   - the claim that no free square contains two corners (12 deg: 8r^2 < h^2; 17 deg: d cos t + s sin t < 1);\n   - the container corollary.\n2. FREE and SIDE:\n   - the corner conditions;\n   - the sigma = -1 reflection;\n   - the reference-angle bound p.n1(t) >= (p.n1(phi) - TD|p.n2(phi)|)/sqrt(1+TD^2);\n   - p in [-s/2,s/2]^2.\n3. HM: that holes move up with b while the probe indices of a fixed square move down.\n4. FOLD-SUM: that K(a) is independent of b.\n5. p3fold.py:\n   - that every refutation is recomputed exactly (lb, verify_cell, side_exact, hm_exact, option validity);\n   - inheritance of refuted site tuples;\n   - the symmetric-box label argument and the sign normalisation;\n   - the initial e-boxes [-R,R]^2.\n6. Openness at non-generic sample phases.\n7. Sharding: determinism of the frontiers and paths, the ledger's recursion, hash pinning, and pf_cover's order tightening."
+}

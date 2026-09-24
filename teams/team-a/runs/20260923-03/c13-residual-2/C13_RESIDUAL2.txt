@@ -1,5 +1,5 @@
 C13_RESIDUAL2 -- family A-13: a two-direction coupled relaxation for moving three-hole patterns
-Team A, run 20260923-03 (research wave), worker c13-residual-2.  Inputs read at commit 061367e
+Team A, run 20260923-03 (research wave), worker c13-residual-2; resumed in run 20260923-04 (Sections 5-).  Inputs read at commit 061367e
 (teams/team-a/runs/20260923-01/{c13-residual, thirteen-core, xaudit-c13-residual}; identical at HEAD a50328d).
 Plain text mathematics; no TeX engine and no Lean are available, nothing here is compiled.
 (The harness refuses .md files for this worker; this file plays the role of C13_RESIDUAL2.md.)
@@ -34,13 +34,13 @@ Dependencies (status):
    horizontal or vertical line meeting Core_i meets A_i in an open chord of length >= 1 (which contains
    the chord of Core_i, since Core_i is inside A_i).  This is the ONLY imported fact used by the
    relaxation and by its certificates.
- * Everything else in Sections 1-5 is re-derived here (token facts of C13-TOK (a), (e), (g); hole
-   motion; the line packing; Lemma CHORD; Lemma INNER).
- * NOT used anywhere: RP3/RP4 (Team-A-audited SOUND, not master-accepted), MP6/MP7, CM9,
-   TEAM-A-R01-STRUCT, TEAM-A-R01-RP4O1, the fifteen-core closure, C14-TOK, RD-EXT.
- * C13-AREA-RC (candidate, adversary SOUND) and C13-TOK (candidate) are used ONLY where a statement says
-   so (Section 6: the reduction of the residual to the box B12 and the type classification of
-   C13_RESIDUAL T12); such statements are labelled CONDITIONAL.
+ * Everything else in Sections 1-7 is re-derived here (token facts of C13-TOK (a), (e), (g); hole
+   motion; the line packing; Lemma CHORD; Lemma INNER).  The two numerical facts behind the core lemma
+   (s/2 (cos t + sin t) < 1/2 and chord >= 1 for t <= 1/64 rad) are re-checked exactly by core_check.py.
+ * NOT used anywhere: CM9, WP147, F15 (Route I-X), RC1 (all master-ACCEPTED, but not needed), RP3/RP4,
+   MP6/MP7, TEAM-A-R01-STRUCT, TEAM-A-R01-RP4O1, C14-TOK, C14X, C13-TOK, C13-AREA-RC, RD-EXT, H16-R3,
+   S1/S2/W+.  (The run-03 plan to use C13-AREA-RC / C13-TOK in a Section 6 was superseded: Theorem
+   T12-RC needs neither, and no statement of this file is CONDITIONAL on them.)
 
 =====================================================================================================
 1. TOKEN FACTS (re-derived; PROVED from the core lemma)
@@ -272,3 +272,263 @@ corner (d,d) is {id, swap}, and the swap (like each reflection) reverses every s
 certificates we may assume kappa_1 = (d,d) and sigma_1 = +1 (the other three corners and signs are
 enumerated).  P3 depends on the centres only modulo sZ^2.
 
+
+=====================================================================================================
+5. THE FOLD CONSTRAINT AND THE EXACT CERTIFICATES (task 2; resumed in run 20260923-04)
+=====================================================================================================
+
+LEMMA FOLD-SUM (PROVED; for every element of R2M(B), in particular every R-C packing).  Let
+P(a,b) = {(k,l) in {0..3}^2 : (a + ks, b + ls) in int T_1 u .. u int T_4}.  For every generic a,
+      sum_{k=0..3}  sup_{b generic}  #{l : (k,l) in P(a,b)}  <=  3,
+and, transposed, for every generic b:  sum_l sup_a #{k : (k,l) in P(a,b)} <= 3.
+Proof.  By (R4) P(a,b) is contained in H(a,b), and by (R1) the column multiset of H(a,b) is K(a), which
+does not depend on b; so for every generic b the number of cells of P(a,b) in column k is at most
+mult_k(K(a)).  Summing over k gives |K(a)| = 3.  QED
+(This is (D3) of Section 2 summed over the columns.  It is the coupling that P3 does not see: P3 bounds
+the probe cells at ONE phase; FOLD-SUM bounds the union over the whole vertical segment {a} x I of
+phases, column by column.)
+
+LEMMA HM (hole motion against a moving probe; PROVED for every element of R2M).  Let a be generic,
+c a column, T one of the four squares and b1 < b2 generic phases such that (a + cs, b1 + (l+1)s) and
+(a + cs, b2 + ls) both lie in int T (the SAME square, rows l+1 then l).  Then mult_c(K(a)) >= 2.
+Transposed: b generic, row l, a1 < a2 with (a1 + (k+1)s, b + ls) and (a2 + ks, b + ls) in int T give
+mult_l(Lambda(b)) >= 2.
+Proof.  Both probes are holes by (R4): (c, l+1) in H(a,b1) and (c, l) in H(a,b2).  If column c had
+only one hole for all generic b (mult_c(K(a)) = 1), (R3) with m = l+1 would give
+1 = #{l' >= l+1 : (c,l') in H(a,b1)} <= #{l' >= l+1 : (c,l') in H(a,b2)} = 0.  QED
+(Mechanism: a fixed square sees the lattice move up as b grows, so its probe indices DEcrease, whereas
+holes move UP (tokens move down).  One hole per column cannot follow a square that the vertical
+phase segment passes beside.)
+FOLD-HM (used by p3fold.py): at a generic a, sum_k need_k <= 3 where need_k = max(count of probe cells
+in column k at one phase b, 2 if Lemma HM applies in column k).  Both are lower bounds of mult_k(K(a)).
+
+LEMMA PIN' (PROVED; pin_check.py).  Lemma PIN and its consequences hold with 12 deg replaced by 17 deg,
+except that the site indices along an axis lie in {-1,0,1,2,3} and are restricted by the container:
+(i) FREE applies (cos t - sin t > sqrt2 - 1/s up to 17 deg); (ii) a free square Phi_j (closed tilted
+square of half-side r(t), tilt t) contains no two corners of cl(I^2): two adjacent corners differ by
+(h,0) or (0,h), whose coordinate along one edge normal of Phi_j is h cos t, and h cos t > 2 r(t) is
+equivalent to d cos t + s sin t < 1, which holds up to 17 deg (increasing in t, exact check); a diagonal
+pair differs by a vector of length sqrt2 h whose larger normal coordinate is >= h > 2r; (iii) only one
+translate of Phi_j meets cl(I^2) (s - 2 sqrt2 r > sqrt2 h); so the covering argument of PIN gives the
+bijection j -> kappa_j.  Container: x_j = kappa_x + s/2 + i s + e_x with |e_x| <= R < s/2 forces
+i in {-1,..,3}; i in {0,1,2} whenever g(w) = w(2 - s w) - s > 0 (exactly the corollary of PIN, valid for
+w(t) < 1.1956, t < 12.4 deg).  Two squares on one site overlap (2(h + 2R)^2 < 1 at 17 deg).
+
+LEMMA SIDE (PROVED from FREE; tilts <= 28.6 deg).  Let T have centre c, tilt t, sign sigma, z a phase,
+c0 = z + (s/2,s/2) + (lattice) the cell centre with p := c - c0 in [-s/2,s/2]^2, (u,v) = (p.n1, p.n2).
+The four cell corners are X_UR = c0 + (s/2,s/2), X_UL, X_LL, X_LR.  Then
+   u >  r(t)  =>  X_UR or X_LR lies in int T      (a probe in the RIGHT column of the cell),
+   u < -r(t)  =>  X_UL or X_LL lies in int T      (LEFT column),
+   v >  r(t)  =>  X_UR or X_UL lies in int T      (UPPER row),
+   v < -r(t)  =>  X_LL or X_LR lies in int T      (LOWER row).
+Proof (sigma = +1; sigma = -1 by the reflection (x,y) -> (x,-y), which maps (u,v) to (u,-v) and
+exchanges upper and lower corners).  In the proof of FREE (X_1 = X_UR, X_2 = X_UL, X_3 = X_LL,
+X_4 = X_LR):  X_1 in iff u > r and v > D - 1/2;  X_2 in iff u < 1/2 - D and v > r;  X_3 in iff u < -r
+and v < 1/2 - D;  X_4 in iff u > D - 1/2 and v < -r; and D - 1/2 < -r, r < 1/2 - D (D + W = s cos t < 1).
+u > r: then u > D - 1/2; if v > D - 1/2, X_1 is in, otherwise v < -r and X_4 is in.
+u < -r: if v < 1/2 - D, X_3 is in; otherwise v > r and u < 1/2 - D, so X_2 is in.
+v > r: then v > D - 1/2; if u > r, X_1 is in; otherwise u <= r < 1/2 - D and X_2 is in.
+v < -r: if u > D - 1/2, X_4 is in; otherwise u < -r and v < 1/2 - D, so X_3 is in.  QED
+Certificate use: for an option (tilt interval with reference angle phi, TD >= |tan(t - phi)|,
+r_max >= r(t); e-box) and a phase z, p = kappa + e - z (|p|_inf <= h + R < s/2).  Since
+n1(t) = cos(D) n1(phi) + sigma sin(D) n2(phi) with D = t - phi, |tan D| <= TD, one has for
+p.n1(phi) >= 0:  p.n1(t) >= (p.n1(phi) - TD |p.n2(phi)|) / sqrt(1 + TD^2); so
+   min_E p.n1(phi) - TD max_E |p.n2(phi)| > r_max (1 + TD^2/2)  (>= r_max sqrt(1+TD^2))
+certifies u > r(t) for every configuration of the option (exact, linear in e over the box); likewise
+for the other three sides (n2(t) = cos(D) n2(phi) - sigma sin(D) n1(phi)).  The side attribution only
+adds a count 1 to the attributed column (row); it is never added to a count coming from int K.
+
+REMARK (lower tilts).  PIN gives r(t_j) >= 0 for every j, and core_check.py verifies s w(9/10 deg) < 1,
+so every T tilt of an R-C packing with t1 <= 17 deg exceeds 9/10 deg.  Hence the lower end 9/10 of the
+certified boxes loses nothing although 9/10 deg > 1/64 rad.
+
+THE CERTIFIERS.
+ p3cert2.py (P3 only) and p3fold.py (P3 + FOLD-HM + distinct sites + container).  Both are exhaustive
+ branch-and-bound over OPTIONS: per slot j a rank-labelled tilt interval (tau = tan(t/2) interval, exact
+ rational endpoints enclosing the degree box via tan_half_bounds), a sign, a corner kappa_j (bijection),
+ and a box E_j of offsets e_j.  Roots: WLOG kappa_1 = (d,d) and sigma_1 = +1 (symmetry, Section 4); the
+ other corners are permuted (6 ways) and signs enumerated (8 ways); if all four tilt intervals coincide
+ the labels are exchangeable, the bijection is fixed (slot j -> corner j) and the rank order is not
+ used.  Initial e-boxes [-R,R]^2 with R = r_max w_max >= r(t) w(t) (Lemma PIN).
+ Exact tests at a node (each valid for every configuration of the node):
+  (V1) option invalid: E_j misses G_j = R_{sigma phi}[-rho,rho]^2, rho = r_max(1+TD) (then e_j notin F_t,
+       since F_t subset G_j by the rotation bound of Lemma K2), or int K_j (Lemma K2) contains a point of
+       kappa_j + sZ^2 (then kappa_j notin Free_j);
+  (V2) rank order violated (non-symmetric boxes);
+  (V3) P3 at a sample phase zeta: sum_j LB_j(zeta) >= 4, LB_j = number of points of zeta + sZ^2 in
+       int K_j, or 1 if zeta - kappa_j - E_j misses G_j (then zeta notin Free_j: Free_j meets a
+       neighbourhood of cl(I^2) only in the translate kappa_j + e_j + F_t, because |zeta - kappa_j| <=
+       sqrt2 h, |e_j| <= sqrt2 R and F_t lies in the disc of radius sqrt2 r, and the sum is < s);
+  (V4) site tuples: XS (YS) = x- (y-) site tuples not yet refuted; a tuple is refuted if a point
+       certainly in int K_j has actual column (row) M + i_j outside 0..3, or if FOLD-HM fails at a sample
+       a with the exact lower bounds need_k (counts of points certainly in int K_j or attributed by
+       Lemma SIDE at one sample b_k per column; or 2 from an exactly verified Lemma HM pair);
+       a node is refuted if XS or YS is empty or no pair has four distinct sites; refuted tuples stay
+       refuted in the subtree (the refutation is a statement about all configurations of the parent).
+ All tests are strict/open conditions in the sample phases, hence persist at nearby generic phases; the
+ sample phases are d + h q, q in QS (28 values in (0,1)).  Floating point only proposes a phase or cell;
+ every accepted refutation is recomputed in Fractions.  Nodes are bisected (e-box sides, tau intervals)
+ until refuted or at the resolution limit; unrefuted leaves are reported and are NOT excluded.
+
+=====================================================================================================
+6. THEOREM T12-RC: NO R-C PACKING HAS ALL FOUR T TILTS <= 12 DEG (pattern-free)
+=====================================================================================================
+
+THEOREM T12-RC (COMPUTED_RIGOROUS; depends only on the core lemma).  There is no admissible packing
+of seventeen closed unit squares in [0,L]^2 with L <= V = 11689/2500 (interiors pairwise disjoint,
+boundary contact allowed) in which exactly four unsigned tilts exceed 1/64 rad and all four of these
+tilts are at most 12 deg.  No hole pattern (constant, X, Y or XY) is assumed.
+
+Proof.  Suppose such a packing exists.  By Theorem R2M-SOUND its four T squares and the hole field of
+Section 1 form an element of R2M(B).  Hence:
+(a) Lemma P3 holds.  By Lemma PIN (all tilts <= 12 deg) there is a bijection j -> kappa_j onto the
+    corners of cl(I^2) with c_j = kappa_j + (s/2,s/2) + e_j + (i_j s, l_j s), e_j in F_{t_j}, sites
+    (i_j,l_j) in {0,1,2}^2 (container corollary), pairwise distinct (two squares on one site meet);
+    r(t_j) >= 0, hence t_j > 9/10 deg (core_check.py).
+(b) Lemmas FOLD-SUM, HM and SIDE apply, so FOLD-HM holds on every vertical and horizontal line of
+    phases, with the lower bounds of Section 5.
+(c) By the symmetry of Section 4 (the reflections and the swap preserve everything used, act
+    transitively on the corners, and the stabiliser {id, swap} of (d,d) reverses signs) we may assume
+    that the square whose free set contains the corner (d,d) has sign +1.
+(d) All four tilts lie in [9/10, 12].  The box [9/10,12]^4 is certified by p3fold.py as a SYMMETRIC box
+    (labels exchangeable: the square at corner j gets slot j; no rank order is used), i.e. for all
+    orderings of the tilts: its 8 roots (sign patterns of the squares at the corners (d,s), (s,d),
+    (s,s)) are all closed (ledger pf/ledger_T12.json; pf_ledger.py checks every shard file, the code
+    hashes and the coverage).  Every leaf of every tree is refuted by an exact test of Section 5 valid
+    for all configurations of the leaf, and the root enumeration with the initial e-boxes [-R,R]^2
+    contains every configuration satisfying (a)-(c).  Contradiction.  QED
+
+Search parameters: minexp 7 (e-box sides down to 2^-7), tau-interval width down to 1/4000, adaptive
+splitting; 28 x 28 sample phases d + h q, q in QS.
+
+6.1 RESULT (COMPUTED_RIGOROUS).  pf_run.py pf/manifest_T12.json (frozen code, pf/FROZEN_SHA256_T12.txt):
+all 8 roots CLOSED, 0 leaves, 488,914 nodes in total:
+   root (signs at corners (d,s),(s,d),(s,s))   nodes     files
+   0 (+,+,+)                                    58,815    1
+   1 (+,+,-)                                    11,035    1
+   2 (+,-,+)                                    12,049    1
+   3 (+,-,-)                                    70,185    1
+   4 (-,+,+)                                    13,069    1
+   5 (-,+,-)                                    69,249    1
+   6 (-,-,+)                                   240,027   65 (sharded: 4 frontier files, 61 path shards)
+   7 (-,-,-)                                    14,485    1
+pf_ledger.py pf/ledger_T12.json prints "p3fold {'shards': 68, 'frontiers': 4, 'nodes': 488914} cover
+cells 1" and "LEDGER PASS" (every root closed, every file carries the box, root, path, parameters and
+the sha256 of p3fold.py 52230ff1..., pf_fast.py 08190ae6..., p3cert2.py de26ebfb..., c13r2_kernel.py
+77fb65bd...; the box covers S(12)).  The hard root 6 is the mirror-symmetric sign pattern
+(+,-,-,+) around the four corners, as in the earlier P3-only test.
+
+Independent partial replay (not needed for the theorem): the older P3-only certifier p3cert2.py closed
+the ranked box [6,12]^3 x [9/10,6] (all 48 roots, 14,783,312 nodes, 0 leaves;
+pf/A_p3cert2_6_12_low.json with provenance): P3 alone already excludes t4 <= 6 <= t3.
+
+REMARK (why FOLD-HM is decisive; HEURISTIC explanation, not a proof step).  Each free square Phi_j is a
+tilted square of side 2 r(t_j) < h containing one corner of cl(I^2), and phases outside Phi_j put a
+probe of T_j into a cell determined by the side of Phi_j (Lemma SIDE: left of Phi_j -> right column,
+right -> left column, below -> upper row, above -> lower row).  On the vertical phase segment {a} x I
+next to the left edge, the two free squares anchored at the right corners are missed, so their squares
+probe at every b; the one anchored at the lower right is passed beside over its whole height, so its
+probes go from the upper to the lower row of its column (Lemma HM: two holes), while the squares
+anchored at the left corners add probes above/below their free squares.  Counting columns with the
+budget 3 of FOLD-HM leaves only site patterns in which the four squares share columns in a narrow way,
+and the transposed count on horizontal segments and the distinctness of sites exclude those.  P3 alone
+fails near (12,12,12,12) (four free squares of side ~0.167 can nearly cover I^2 of side 0.2456);
+the coupling of all phases on a line is what closes the box.
+
+6.2 EXTENSION BEYOND 12 DEG (status: IN PRODUCTION, PARTIAL; no claim yet)
+
+Lemma PIN' (Section 5) makes the same certificate valid up to 17 deg (sites -1..3, container-filtered).
+The certifier for the extension is p3fold_ck.py: the mathematics of p3fold.py plus CHECKPOINTING (a
+search exceeding its time budget records the unexplored subtrees on its depth-first stack; each is
+certified as a separate shard; pf_ledger_ck.py checks the recursive closure, the parameters, the hashes
+pf/FROZEN_SHA256_T14.txt and the coverage).  Parameters: minexp 9, tau width 1/16000.
+ * T14-RC (symmetric box [9/10,14]^4; manifests pf/manifest_T14a.json roots 1,2,4,7 and
+   pf/manifest_T14b.json roots 0,3,5,6; ledger pf/ledger_T14.json): at the end of this run roots 0, 1, 2
+   are closed (1,153,161 / 238,230 / 231,859 nodes), root 4 is checkpointed after 218,496 nodes, roots
+   3, 5, 6, 7 are not started (pf/T14_status.log).  NO T14 claim.  The search is RESUMABLE: re-running
+       python3 pf_run_ck.py pf/manifest_T14a.json 1100 ; python3 pf_run_ck.py pf/manifest_T14b.json 1100
+   reuses every PASS / CHECKPOINT file and continues with the unexplored subtrees; then
+       python3 pf_ledger_ck.py pf/ledger_T14.json
+   must print LEDGER PASS before any T14 claim is made.
+ * Cost: T14 root 1 needed 238,230 nodes against 11,035 for T12 root 1: the relaxation weakens quickly
+   with the tilt (larger free squares, sites -1..3 above 12.4 deg).
+ * 17 deg (exploration only, scratch/ext and scratch/t17_partial; not evidence): in [16.9,17]^4 root 0
+   one subtree left 16 leaves at resolution 7 / 1/4000; floating-point samples of those leaf boxes all
+   violate P3, and the subtree closes at 9 / 1/16000 (scratch/ext/t17_r0_p110001_m9.json).  No complete
+   17-deg certificate was attempted to the end (estimated several million nodes).
+ * An optional strengthening, DISJ (refute when every admissible pair of site tuples forces two
+   squares whose inner rectangles overlap), was prototyped (scratch/p3fold_ck2_DISJ_experimental.py;
+   on the first 3000 nodes of T14 root 1 it would refute 43% of the surviving nodes).  It is NOT used
+   by any certificate here.
+Beyond 17.45 deg Lemma PIN' fails (a free square may contain two adjacent corners of cl(I^2)); the
+bijection must then be replaced by an enumeration of corner-sharing and corner-free squares (a corner-
+free square has no pinned offset), which is the named next step for R-C with some tilt in (17, 28.6].
+
+
+=====================================================================================================
+7. THE HOME CLASS WITH t1 > 28 DEG (task 3)
+=====================================================================================================
+
+LEMMA CONST-REDUCTION (PROVED).  Let the hole pattern be constant, H(a,b) = H for all generic phases
+(the HOME class consists of such patterns).  Then an element of R2M with this H satisfies P3, FOLD-SUM
+and HM automatically, and R2M restricted to H is equivalent to: T_1..T_4 pairwise interior-disjoint in
+[0,V]^2; int T_j misses every band box C_k x C_l with (k,l) notin H; and the line packing (R5)/(R6)
+with the constant multiplicities of H.
+Proof.  (R1)-(R3) hold trivially for a constant H (holes do not move).  (R4) for all generic phases says
+that no probe (a+ks, b+ls) with (k,l) notin H lies in int T_j; as (a,b) ranges over the generic phases
+the probes of cell (k,l) are dense in the open band box C_k x C_l, and int T_j is open, so this is
+equivalent to int T_j cap (C_k x C_l) = empty.  P3: the probe cells at one phase are distinct cells of
+H, at most 3.  FOLD-SUM: the column counts of P(a,b) are at most those of H.  HM: its hypothesis puts
+(c,l+1) and (c,l) in H, and then mult_c(K) >= 2 is true.  QED
+Consequence: the new mechanisms of this worker (P3/PIN, FOLD, HM) are silent on constant patterns; for
+the HOME class R2M is the level "labels + LP" of c13-residual (R2D with windows).  Task 3 therefore needs
+data outside R2M.  The candidate is the ACTUAL cores: token positions p_i in [ks, ks+d], q_i in
+[ls, ls+d] (fixed tokens), the T squares disjoint from them, and the ANCHORED line packing on every
+axis line (band lines AND gap lines; on a gap line the crossing cores come from two adjacent rows).
+
+LEVEL W+ (the relaxation used for task 3; PROVED sound, not decided).  For a constant pattern H:
+thirteen fixed cores Core_i = (p_i,p_i+s) x (q_i,q_i+s) with p_i in [ks,ks+d], q_i in [ls,ls+d] for the
+cell (k,l) of token i (a token whose column index is k at every generic phase a in (d,s) has
+a + ks in (p_i, p_i + s) for all such a, hence p_i <= ks + d and p_i + s >= (k+1)s); four
+closed unit squares T_j in [0,V]^2, pairwise interior-disjoint and interior-disjoint from every core;
+and on EVERY horizontal and vertical line y = c (x = c) the anchored packing: the cores crossing the line
+(q_i < c < q_i + s) have pairwise disjoint unit intervals I_i in (0,V) with I_i containing (p_i, p_i+s),
+disjoint from the open T chords.  Soundness: the core lemma gives, on every line meeting Core_i, an open
+chord of A_i of length >= 1 containing the core chord; shrinking it to length 1 keeps the core chord;
+chords of the seventeen squares are pairwise disjoint.  On band lines this is the anchored form of LP;
+on GAP lines (which R2M and R2D never use) the crossing cores come from two adjacent rows and their
+positions q_i decide which ones cross.
+HEURISTIC evidence (floating point, flt2/flt_home_W.py, never evidence; diagonal HOME orbit
+H = {(0,0),(1,1),(2,2)}):
+  * without line packing (cores + disjointness + container only), started at the level-A witness W-H of
+    c13-residual: residual 1.7e-6 (seed 1; flt2/home_A_cores_diag.log), i.e. W-H-like configurations
+    survive the actual cores;
+  * with the anchored packing on 20 band and 25 gap lines per direction: best residual 1.6e-1 from W-H
+    starts (flt2/home_W_diag.log) and 2.1e-2 from random starts with all tilts free in [0.9,45]
+    (flt2/home_W_diag_rand.log; the best point has four tilts 29.8..44.8 deg).
+So the anchored packing with ACTUAL cores is the operative new datum (it moves the residual from the
+eps scale 1.7e-5 of R2D to >= 2e-2 in these searches), but a local stochastic search proves nothing:
+the HOME class with t1 > 28 is NOT decided here.  Reopening criterion / next step: an exact certificate
+of level W+ over the HOME orbits (variables: 4 tilts, signs, 4 centres, 13 core positions; the core
+positions enter only through which cores cross each gap line, which suggests branching on the order of
+the q_i against the T footprints), or an exact level-W+ witness, which would name the next lost datum
+(the shape of the A squares outside their cores, and the five-chain structure).
+
+=====================================================================================================
+8. SUMMARY OF STATEMENTS, LABELS AND REMAINING GAP
+=====================================================================================================
+ R2M-SOUND (packing => relaxation, row by row) ............................ PROVED (core lemma)
+ P3, FREE, PIN (<= 12 deg), PIN' (<= 17 deg), container, symmetry ........... PROVED (pin_check.py exact)
+ FOLD-SUM, HM (hole motion against a moving probe), SIDE ................... PROVED
+ CONST-REDUCTION (constant patterns: R2M = labels + line packing) .......... PROVED
+ T12-RC: no R-C packing at L <= V with all four T tilts <= 12 deg ........... COMPUTED_RIGOROUS
+     (p3fold.py, symmetric box [9/10,12]^4, 488,914 nodes, LEDGER PASS; claim TEAM-A-R04-C13R2-T12RC)
+ Box A: P3 alone excludes [6,12]^3 x [9/10,6] (rank-labelled) ................ COMPUTED_RIGOROUS (p3cert2.py)
+ T14-RC: roots 0, 1, 2 of 8 closed; T17: exploration only ................... PARTIAL (no claim)
+ HOME class at level W+ ...................................................... HEURISTIC (undecided)
+Remaining gap for R-C: configurations with some T tilt > 12 deg (the extension to 14 or 17 deg can be
+attempted with the present tools -- partial evidence only: some T14 roots closed, one 17-deg subtree
+closed; whether the relaxation is empty up to 17 deg is NOT known; beyond 17.45 deg the pinning
+bijection is lost), and in
+particular the HOME class (t1 > 28 deg), where R2M is provably silent and the actual core positions with
+the anchored packing on gap lines are the named next datum.  Nothing here addresses G outside R-C.

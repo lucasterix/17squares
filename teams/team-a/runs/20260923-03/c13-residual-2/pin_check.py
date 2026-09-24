@@ -24,4 +24,19 @@ assert 2 * (h + 2 * R12) ** 2 < 1
 # sqrt2 < 99/70 + 1/10000 and cos12 - sin12 >= (c at tau12) - (s at tau12)
 assert (c12 - s12) > Fr(141422, 100000) - 1 / s
 print('R(12) <=', float(R12))
+# ---- Lemma PIN' (tilts <= 17 deg): each free square contains at most one corner of cl(I^2) ----
+_, tau17 = tan_half_bounds(17)
+c17, s17 = rot(tau17)                           # cos, sin of a rotation >= 17 deg
+w17 = c17 + s17; r17 = (s * w17 - 1) / 2        # upper bounds of w(17), r(17)
+# (a) FREE hypothesis cos t - sin t > sqrt2 - 1/s holds up to 17 deg (cos - sin decreasing)
+assert (c17 - s17) > Fr(141422, 100000) - 1 / s
+# (b) no two corners in one free square: h cos t > 2 r(t)  <=>  d cos t + s sin t < 1, increasing in t on
+#     [0, 53 deg] (derivative s cos t - d sin t > 0 while tan t < s/d); check at the rotation >= 17 deg
+assert d * c17 + s * s17 < 1
+# (c) one translate meets cl(I^2): s - 2 sqrt2 r > sqrt2 h, i.e. (s - sqrt2 h)^2 > 8 r^2 with s > sqrt2 h
+assert s > Fr(142, 100) * h and (s - Fr(142, 100) * h) ** 2 > 8 * r17 * r17
+# (d) sites on one gap cross overlap: 2 (h + 2R)^2 < 1, R = r w
+R17 = r17 * w17
+assert 2 * (h + 2 * R17) ** 2 < 1 and R17 < s / 2
+print('PIN17: d cos17 + s sin17 <=', float(d * c17 + s * s17), '; R(17) <=', float(R17))
 print('PIN_CHECK PASS')

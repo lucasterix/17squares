@@ -1,5 +1,19 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 15:40: c13-residual-2 delivered (candidate TEAM-A-R04-C13R2-T12RC), non-author audit SOUND
+
+- **Theorem T12-RC (COMPUTED_RIGOROUS).** No admissible packing at L <= V has exactly four unsigned tilts > 1/64 rad with all four <= 12 deg. It holds for every hole pattern (constant, X, Y, XY).
+  - It depends only on the core lemma. It uses none of CM9, C13-TOK, C14 or H16-R3.
+  - Certificate: the symmetric box [9/10,12]^4, 8 roots, 488,914 nodes, LEDGER PASS.
+  - New lemmas: FOLD-SUM, HM, SIDE, PIN' (up to 17.45 deg) and CONST-REDUCTION.
+- **Audit.** The non-author audit `runs/20260923-04/xaudit-c13-residual-2` re-derived every lemma. Its own Fraction certifier closes all 8 roots, and its P3-only certificate BOX-A closes 48/48 roots. All 7 statements are SOUND. Robustness note O1 (p3fold side_exact) is unreachable in this certificate.
+- **Excluded, beyond CM9:** {exactly four tilts > 1/64, 9 < tau_1 <= 12 deg}. It supersedes the conditional T12/T12-C of c13-residual.
+- **Remaining:**
+  - T14 is not claimed: roots 0-2 of [9/10,14]^4 are closed, root 4 is checkpointed, and roots 3 and 5-7 have not started. Resume with `pf_run_ck.py pf/manifest_T14a.json` and `pf/manifest_T14b.json`.
+  - The range above 17.45 deg is out of reach, because PIN' fails there.
+  - The HOME class (tau_1 > 28 deg) is undecided (CONST-REDUCTION).
+- Housekeeping: idle orphan processes from run 20260923-01 (core-plus-x bb2_search, c14-struct-decide pools; 0% CPU for 1.5 days) were stopped.
+
 ## UPDATE 2026-09-24 15:05: H16W correction closed
 
 - Team B fixed REPORT.md:11 and :111 at `c121bd2`. No flat "tau3 > 2.9416" remains in the release scope. The only cosmetic leftover is "= 2.941575" in B HANDOFF:23 and registry:155, with the safe 2.9415 printed next to it. A-20260924-011 is closed on our side.
