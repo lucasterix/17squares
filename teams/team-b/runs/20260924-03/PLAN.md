@@ -46,3 +46,5 @@ obstacle-first screening batch using the ER6/ER6PLUS centre-capacity geometry
 centre capacity still hosts the remaining squares, then solve actual placement and
 exact admission), to be designed after thresh; the free route stays available
 (cons-pt/cons-infl runners). No blocker.
+
+Wave 9 launched as workflow run `wf_0aae2e67-893`.
