@@ -101,3 +101,38 @@ different remaining issue. The original audit is not restarted. No other change.
     empirical float classification with 1,411 of 5,057 blocks not computed for
     their own configuration. Whether a rerun would change it is a master decision.
     No census rerun was done.
+
+## Deliveries: B-010 rev 2 follow-ups (workflow `wf_b62ecda4-282`)
+
+### q4-sw-audit (software audit of the root FREE-SQUARE-Q4 prototype)
+
+No load-bearing objection to `solver.py` (`81d4ea3d`) or `rational_poly.py`
+(`67f6bb1e`).
+- All 7 supplied controls reproduce exactly under a 60 s cap (slowest 12.3 s).
+- The 7 expected statuses were re-derived by our own oracles.
+- 5 extra degeneracy instances all agree; X4 = C1− is the one extra negative target.
+- One runner repair, R1: `controls.py` does not stop after a cap. The fix is to
+  break, or skip larger cases. No result is affected.
+
+`q4-sw-audit-check` CONFIRMED the audit, with 129,240 row-value checks and a kernel
+spot-check. It REJECTED note N4 ("committed files contain CRLF"): the committed
+files have 0 CR bytes.
+
+### orient-path-audit (ORIENTATION_PATH.tex)
+
+All eight items SOUND, with three wording fixes. The k = 5 rank step for N = 17 is
+exactly the accepted FC1-RANK; only the general-k form is new.
+
+The named-consumer proposal applies (OW) wall information to the H16W(107/100)
+failure cells, for M3(107/100). `orient-path-audit-check` CONFIRMED the audit and
+the reduction H16W* ⇒ M3(107/100). The pilot design NEEDS-REPAIR:
+- the recorded fails are a 1.8% depth-first prefix;
+- all 4000 recorded cells trivially close;
+- the controls test only the predicate.
+
+The repaired design (one ≤ 1150 s generator run on the (OW)-reduced root with
+complete failure recording, new verifier rule with non-author audit, existing H16W
+controls) is left for a master decision. Not launched.
+
+Spawner replays: `oc_check.py` → ORIENT-PATH CHECK PASS; `audit_check.py` →
+ORIENT-PATH AUDIT CHECKS PASS.
