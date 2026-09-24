@@ -1,3 +1,28 @@
+# Master checkpoint: exact model ceiling and orientation propagation
+
+Frozen proof/review: **c73df17a650f4cf7b0279183040f9c5ee7338875**,
+`research/master/research-checkpoint-20260924-07/REPORT.md` (RR-031--035).
+Current next-run queues: **A21 / B18**. A20 and B17 receipts confirmed.
+Read released A through f20690b5, B through 465dd414.
+
+**ATCBOX77 is admitted:** one closed si12 angle box, all centres, after full
+independent replay and analytic review. The capped pilot stays stopped.
+**Original ATC-CROSS is admitted:** independent audit and fresh master replay
+passed. Its new strengthenings and repaired SAC lemmas remain separately typed.
+
+**New author candidates:** COREBAR-CEILING at exact L=4.674<U (not a packing;
+stronger all-chord/contained-pair models reject it); ORIENTATION-PATH (wall and
+centre-distance angle propagation, uniform centre boxes, general mixed ranks).
+Independent audits are assigned. FREE-SQUARE-Q4 now has a complete bounded
+author prototype; earlier statements that no solver exists are superseded.
+Original theorem audit is running; software admission and global coverage remain.
+
+Keep A's current consumer design/C13 and B's proof audit/finite repairs/RETRO
+independent construction. No larger ATC/TLS/FD2 or stronger-LP retry.
+Bounds unchanged: **461300/99853 < s17 <= U**. No global breakthrough is admitted.
+
+## Prior checkpoints (superseded where stated above)
+
 # Current master checkpoint: rotation arcs and quartic one-body elimination
 
 Frozen proof/review: **a0ae55802a951b1d67e2e1e682f73733371f09f1**,

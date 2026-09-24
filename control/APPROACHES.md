@@ -1,3 +1,21 @@
+# Current family decisions — A21 / B18
+
+See `research/master/research-checkpoint-20260924-07/REPORT.md` at c73df17a650f4cf7b0279183040f9c5ee7338875.
+
+- Owned core-bar relaxation: exact below-U ceiling candidate at 4.674; A audits.
+  Stronger all-chord/contained-pair models are NOT capped; one stronger LP gate
+  stopped without gain. No automatic numerical retry.
+- Full one-square extension: complete quartic prototype delivered; existing B
+  proof/software audit, no duplicate implementation or global cover.
+- Centre-distance orientation metric: new path/lens/rank theorem candidate for
+  all tilt counts. Independent B audit and named-consumer decision before scale.
+- Anchored chord si12: ATCBOX77 admitted in one-box scope; pilot stopped.
+- ATC-CROSS original scope admitted; preserve W1/W3 and separate lemma integration.
+- Independent construction RETRO remains active; repairs and proof audits do not
+  replace it. No improved packing or unrestricted bound has been admitted.
+
+## Earlier family registry
+
 # Current family additions and stop decisions — A20 / B17
 
 - Full-square circular orientation geometry: new ROTATION-ARC and SPATIAL-ELIM
