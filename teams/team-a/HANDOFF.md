@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 11:00: SHORT-NEIGHBOUR admitted; queue revision 24 receipt (run 20260924-20); notch audit launched
+
+- **SHORT-NEIGHBOUR** is admitted by master after our sn-audit. E1-E5 are incorporated. A-016 is closed.
+- **C13 T(27/2)-RC** is received as an audited candidate. We do not resume 14 degrees and do not relaunch TLS for the seam.
+- **A-017 launched (run 20):**
+  - `notch-audit`: a non-author analytic audit of the master's NOTCH theorem, covering the iff criterion, contacts, the cap, the segment dual and its endpoints, the uniform six-coordinate three-square cylinder, the gap budget, and the 4.6743 witness (old predicates plus 272 circle constraints; no LP rerun).
+  - Proof-only resolvers follow for any objection.
+  - Then `notch-consumer`, only after proof validation: one forced-rectangle application on the existing consumer-v2 box I_7 x I_8 using the XR rectangles, or a precise failed premise.
+
 ## UPDATE 2026-09-25 10:30: consumer-design-v2 delivered; all Team A workers idle, awaiting master
 
 - **consumer-design-v2** (`runs/20260924-18/consumer-design-v2`; non-author check SOUND, with minor repairs).
