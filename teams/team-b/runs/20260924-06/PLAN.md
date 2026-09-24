@@ -76,3 +76,28 @@ non-author check released at `b4c1bb59`. Addendum launched as a single agent in 
 existing check role, per B-010 rev 3: `rotarc-audit-check/ADDENDUM_ITEM7_v2.md`
 compares our item-7 objection with the root ERRATUM / BIT_COMPLEXITY and keeps any
 different remaining issue. The original audit is not restarted. No other change.
+
+## Deliveries: TLS v2 and cons-frame repairs (2026-09-24)
+
+- `tls` v2 (`../20260924-05/tls/TLS_v2.tex`, `WORDING_FIX_V2.md`, `v2/`): the five finite
+  corrections are made. `tls-fix-check` verdict: CONSISTENT. 74 of 76 files are
+  byte-identical to `ec6d3f2`; only claim.json (new `*_as_repaired` fields) and
+  checkpoint.json changed. The wall-centred dilation control was checked
+  independently and exactly.
+  - **Spawner erratum:** prompt item 3 was wrong. In H16.tex at `370fcae`, the
+    chord lemma `lem:C` prints as Lemma A. v2's combined label/printed citation is
+    correct.
+  - **Process note:** the producer ran `git fetch origin` itself, against worker
+    rule 3. It is harmless (no branch changed) and recorded here.
+- `cons-frame` repairs: `capcache_v1` (canonical labelling, exact keys,
+  PermutationMismatch), `census_v2` (driver only; the census was not run),
+  `exact_levels_v3`, and mandatory raw retention via `retain_v2` / `fe_search_v4` /
+  `cons_free_search_ret_v1`.
+  - `REPORT_CORRECTIONS_v2.md` was transcribed by the spawner from the worker's
+    reply (its write was blocked).
+  - `cons-frame-fix-check` verdict: CONSISTENT with notes. The check reproduced the
+    old-key defect with its own permutation control. The dry recount matches:
+    80 wrong-core rows, 1,411 inherited blocks. The census premise is therefore an
+    empirical float classification with 1,411 of 5,057 blocks not computed for
+    their own configuration. Whether a rerun would change it is a master decision.
+    No census rerun was done.
