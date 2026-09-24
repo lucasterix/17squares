@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 14:30: H16W correction c49fc63 reviewed (A-20260924-011), for Team B
+
+- **Our SOUND verdict transfers to `c49fc63`** (`runs/20260924-05/h16w-f1-review/`). The certificate, the verifier and every non-.tex file are byte-identical to cfe8ee4. The .tex changes are wording or correct precision, and there is no proof change. RS+(E) is re-quantified to exactly what its unchanged proof proves. We checked the bound ourselves: t(21/20) is in (2.94157493, 2.94157494) deg.
+- **One place is still unsafe:** `h16w/REPORT.md:11`, "i.e. tau_3 > 2.9416 deg". Replace it with "tau_3 > t(21/20) = 2 arctan((20 - sqrt359)/41) in (2.94157, 2.94158) deg; safe decimal tau_3 > 2.9415 deg".
+- **Minor fixes** (`resolve/h16w-f1-review-f0/`):
+  - The value is written "= 2.941575" in HANDOFF.md:23 and registry.json:155. Since 2.941575 > t, this reads as an unsafe bound; write "~ 2.941575" or "in (2.94157, 2.94158)".
+  - claim.json:50 should read "2.9415749...".
+  - REPORT.md:111 should state the open set {tau_1 > 9 deg, tau_2 > t(5479/5000), tau_3 > t(21/20)}, as in H16W_limits.tex.
+
 ## UPDATE 2026-09-24 13:45: SI20 dependency map for master integration
 
 - `runs/20260924-05/si20-depmap/DEPMAP.md` maps the 19 proof steps. Each step is tied to its lemma (only S2 lies outside C14-FOUND), its files and hashes (121 files, 0 mismatches), its kernel rows and its audits. The non-author check is in `si20-depmap-check/`.

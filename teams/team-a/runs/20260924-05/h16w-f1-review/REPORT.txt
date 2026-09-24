@@ -1,0 +1,235 @@
+# h16w-f1-review: bounded diff review of Team B's H16W correction
+
+(REPORT.txt: the harness refused the REPORT.md write. The file REPORT.md in this directory is an early "IN PROGRESS" stub and is superseded by this file.)
+
+- Claim / family: TEAM-B-R02-H16W (H16W(21/20), Corollary M3, Corollary H16-1; family B-CM9X count extension). This is a review of Team B's versioned F1/N1/N2 wording correction only. Queue A-20260924-011 rev. 2.
+- Object:
+  - Team B c49fc63359ef6f96a8a57465da52f40120679358: the .tex repair, WORDING_FIX_F1.md and checkpoint.json.
+  - fa952bce: claim.json `remaining_gap_as_repaired`.
+- Base: the audited release cfe8ee49b15e93d5b482805b389dea335dea3c2f.
+- Team B's non-author check (teams/team-b/runs/20260924-03/h16w-f1-check/): read, not relied on.
+- Git access: all inputs were read with git show, git diff and git ls-tree, read-only.
+- Reviewer: h16w-f1-review (Team A run 20260924-05), not an author of H16W.
+- Status: bounded diff review.
+  - As the brief instructs, I did not redo the full audit and did not replay the certificate.
+  - Prior audits: Team A xaudit-b-h16w (8603ff1, SOUND on b80738a) and h16w-release-diff (TRANSFERS to cfe8ee4; R1/F1 left open).
+- Domain (unchanged):
+  - Every L <= V = 11689/2500.
+  - Closed unit squares with pairwise disjoint interiors; boundary contact allowed; open disk.
+  - Unsigned tilts sorted as tau_1 >= ... >= tau_17, each in [0, 45 deg].
+  - t(w) = arcsin(w/sqrt2) - pi/4 = 2 atan m, where m = (1 - sqrt(2 - w^2))/(1 + w).
+- Dependencies:
+  - H16W and M3 depend only on the H16.tex foundations that master accepted together with H16-R3.
+  - The coverage bookkeeping cites master-accepted CM9, F15, H16-R3 and the C14 pair-rank corollary. H16-R3 states: at least two widths > 5479/5000 (control/claims.json at e4cc84d).
+  - None of RP3/RP4, MP6/MP7, WP147 or RC1 is used.
+
+## Verdict
+
+**SOUND transfers to c49fc63.**
+- The certificate, the verifier and every checker, control and campaign file are byte-identical to cfe8ee4.
+- Every changed line is either wording or a correct increase in precision.
+- The one changed statement, Prop. RS+(E), is re-quantified to exactly what its unchanged proof proves. This is not a proof change.
+
+**The correction is closed in:**
+- the .tex sources;
+- claim.json `remaining_gap_as_repaired`.
+
+**The correction is not closed in:**
+- REPORT.md line 11. It still asserts the unsafe flat bound "tau_3 > 2.9416 deg" (F1). The fix is one line, and it is not load-bearing.
+- Two places with stale N1 wording: REPORT.md line 111 and claim.json `remaining_gap`.
+
+## Task 1: diff and byte identity
+
+**Replay (own code: git ls-tree and git show):**
+`/opt/homebrew/bin/python3 teams/team-a/runs/20260924-05/h16w-f1-review/sha_compare.py`
+- Expected last line: `SHA COMPARE: PASS (...)`.
+- Log: sha_compare.log.
+
+**File counts:**
+- cfe8ee4 has 68 files; c49fc63 has 69.
+- Unchanged: 62. Blob ids are equal, and sha256 is equal at both commits (62/62).
+- Changed: 6. These are H16W_cert.tex, H16W_limits.tex, H16W_results.tex, H16W_rules.tex, checkpoint.json and claim.json.
+- Added: 1 (WORDING_FIX_F1.md).
+- Deleted: 0.
+- The only non-.tex changes are checkpoint.json, claim.json and WORDING_FIX_F1.md.
+
+**Load-bearing files, all unchanged (sha256):**
+- h16w_certificate.py: 470a117f...d1ac4e
+- h16w_exact.py: a1f149aa...d4d7dd
+- h16w_lemmas_check.py: 0e91fb9b...6e19d1
+- h16w_residual.py: 97e77950...1e0888
+- cert/cert_w1050.json.gz: f8f5c465de87acb4...a64df5. This is the same hash our earlier verifier run used.
+- H16W.tex: dafaaa52...456815
+- H16W_lemmas.tex: e3928843...d73e44
+
+**claim.json history:**
+- Under h16w/, fa952bce differs from cfe8ee4 only in claim.json. Its blob fa4b4a2b is identical to the claim.json blob at c49fc63.
+- The fa952bce commit itself (diffed against its parent ea2f6bec) adds only the key `remaining_gap_as_repaired`.
+- The other claim.json changes relative to cfe8ee4 come from spawner commits a8a2e15c and 165bda57. They add `producer_commit`, `independent_audit` (our audit, 8603ff1) and `internal_adversary` (h16w-adv).
+
+**Changed .tex hashes:** the sha256 values of the four changed .tex files (9c96e833..., de76fd38..., a00a90a9..., 43d393c1...) match the table in WORDING_FIX_F1.md.
+
+## Task 2: classification of every changed line
+
+**1. H16W_cert.tex 80-81 (rule E, N2).**
+- Change: "every h_N in H_nu" becomes "every h = tan(theta/2) in H_nu, in particular at the true h_N whenever h_N in H_nu".
+- Classification: WORDING.
+- Why it is sound:
+  - The leaf test was already uniform in h over H_nu.
+  - The N_T = 4 subintervals cover [-h1, h1], and |h_N| <= h1. So the true h_N lies in some H_nu.
+  - At that H_nu, q lies in the target, which is a subset of D or of int Z. That contradicts (E).
+- Benefit: the justification now rests on the main (E) statement. That statement also covers leaves whose targets differ from one nu to another. The pure-D (or pure-int-Z) "in particular" sentence does not literally cover those.
+
+**2. H16W_rules.tex 114-119 (Prop. RS+(E), N2).**
+- Old: "for every h_N in [-h1, h1] ... (at theta_N = 2 atan h_N equal to the true orientation)". This mixed up the true angle with a free variable.
+- New: q is evaluated only at the true theta_N. The text records |h_N| <= h1 (Lemma EN) and explains why the cover sentence quantifies over all of [-h1, h1].
+- Classification: STATEMENT CLARIFICATION, not a proof change.
+- Audit: the unchanged proof establishes exactly the new statement.
+  - The closed rectangles lie in one square N.
+  - Lemma EN is applied at the true orientation of N.
+  - Closed N is disjoint from D and from int Z: both sets are open and miss int N, and N is the closure of int N.
+  - The last step picks the H_nu that contains the true h_N.
+- The "in particular" sentence and the proof are byte-unchanged.
+
+**3. H16W_results.tex 93 (part (ii) of N, N1).**
+- Change: "tau_2 > 5.79 deg" becomes "tau_2 > t(5479/5000)".
+- Classification: CORRECT PRECISION.
+- Part (ii) is now exactly N intersected with {tau_4 > 1/64}. The displayed definition of N is unchanged.
+- Justification: master-accepted H16-R3 (at least two widths > 5479/5000).
+
+**4. H16W_results.tex 104-107 (combined conditions, F1).**
+- New text:
+  - "tau_2 > t(5479/5000) (> 5.79 deg)";
+  - "tau_3 > t(21/20) (candidate)", with t(21/20) = 2 atan((20 - sqrt359)/41) in (2.94157, 2.94158) deg;
+  - safe decimal tau_3 > 2.9415 deg;
+  - a note that 2.9416 overstates the bound.
+- Classification: CORRECTION of the F1 overstatement.
+- All numbers checked exactly (see "Own exact check" below).
+
+**5. H16W_limits.tex 72-79 (covered and uncovered sets, N1).**
+- Classification: CORRECT PRECISION (see Task 3).
+- Presentation note, not a defect of the diff: the unchanged line "the accepted interval 147/32 <= s_17 <= U is unchanged" is stale. The accepted lower bound is now 461300/99853 < s_17.
+
+**6. checkpoint.json.** Bookkeeping. Its byte-identity statements agree with mine.
+
+**7. claim.json (metadata).**
+- `remaining_gap_as_repaired` is identical to the sets in limits.tex. Correct.
+- The old `remaining_gap` is kept unchanged. It says "tau2 > 5.79, tau3 > 2.94 deg ... untouched", which is the N1 understatement: packings with 2.94 < tau_3 <= t(21/20) are in fact excluded. So the two fields now contradict each other, although the old one errs in the safe direction.
+- `internal_adversary.verdict` quotes "2.941575... deg". The true value is 2.9415749..., so the quoted digit string is wrong.
+- `independent_audit` summarises our xaudit accurately. Its "audited_bytes" note is stale, because the release transfer has since been delivered.
+
+**8. WORDING_FIX_F1.md.** Documentation. It quotes the old text in "before" blocks.
+
+**Own exact check.**
+Replay: `/opt/homebrew/bin/python3 teams/team-a/runs/20260924-05/h16w-f1-review/f1_bounds.py`
+- Expected last line: `F1 BOUNDS PASS`.
+- Log: f1_bounds.log.
+- Arithmetic: Fraction and isqrt only.
+
+Results:
+- **Closed form.** At w = 21/20, (1+w)m^2 - 2m + (w-1) = 0 becomes 41m^2 - 40m + 1 = 0. Since 2 - w^2 = 359/400, m* = (20 - sqrt359)/41.
+- **Branch.** m* lies in (0, sqrt2 - 1), so t is in (0, pi/4). There w(t) is strictly increasing. Hence 2 atan m* = arcsin(21/(20 sqrt2)) - pi/4.
+- **Route 1.** Enclosures: sqrt359 by isqrt at 1e-40, atan by alternating series, pi by Machin bounds.
+  - Directions: m decreases as sqrt359 increases; atan is increasing; 1/pi decreases in pi.
+  - Result: t(21/20) is in (2.94157493, 2.94157494) deg. The margins to the two ends are 6.5e-9 and 3.5e-9.
+- **Route 2.** cos + sin bounded by Taylor series at radian enclosures, using monotonicity.
+  - Result: w(2.94157493 deg) < 21/20 < w(2.94157494 deg).
+  - Also w(2.9416 deg) > 21/20.
+- **Consequences:**
+  - t(21/20) < 2.9416, so "> 2.9416" is unsafe.
+  - t(21/20) > 2.9415, so "> 2.9415" is safe.
+  - t(21/20) > 2.94, so the band (2.94, t] is nonempty.
+  - t(5479/5000) is about 5.7912185 deg, which is > 5.79 deg by both routes.
+
+## Task 3: N1 and N2 against the unchanged certificate
+
+**What M3 covers.**
+- M3 comes from Theorem PR(b) together with H16W(21/20): every packing with L <= V has at least three widths > 21/20.
+- Width is strictly increasing in the unsigned tilt on [0, 45 deg]. So M3 is equivalent to tau_3 > t(21/20).
+- Therefore "Covered by M3: exactly the packings with tau_3 <= t(21/20)" is a restatement of M3. It claims nothing beyond the certified cover, and the certificate bytes are unchanged and audited SOUND.
+- "Every packing with 2.94 deg < tau_3 <= t(21/20) is excluded" follows as a subset. That tilt band is nonempty.
+
+**The part not already excluded by the named accepted results.**
+- F15 (tau_3 > 1/64 rad) is implied by M3, because 21/20 > cos(1/64) + sin(1/64).
+- Inside C14, the pair-rank corollary is equivalent to H16-R3.
+- What remains is {tau_1 > 9, tau_2 > t(5479/5000), 1/64 rad < tau_3 <= t(21/20)}. This is the unchanged set N.
+
+**The uncovered set.**
+- The part of L <= V excluded by none of CM9, H16-R3 and M3 is {tau_1 > 9 deg, tau_2 > t(5479/5000), tau_3 > t(21/20)}. This is exactly what the new text states.
+- Its scope is limited to "these accepted tilt conditions". L-bounds such as EXT461 are outside that scope.
+- Negative control E1 (L = U <= V; 60-digit decimals read as rationals):
+  - tau_1 > 9 deg, tau_2 > t(5479/5000) and tau_3 > t(21/20).
+  - Seven widths exceed 21/20, each by at least 0.349.
+  - So E1 lies in the uncovered set and is not excluded.
+
+**N2.** Rule E is justified at the true orientation by RS+(E). The certificate bytes are unchanged, so the certified cover is what our xaudit verified. Nothing new is claimed.
+
+## Task 4: remaining occurrences of 2.9416
+
+Scope: the h16w/ directory at c49fc63, HANDOFF.md, registry.json and claim.json. I also scanned other Team B runs for information.
+
+**Flat and asserted (UNSAFE):**
+- teams/team-b/runs/20260923-01/h16w/REPORT.md:11: "Corollary M3 ... i.e. tau_3 > 2.9416 deg". This is the only one left in the release scope.
+- Outside the release scope:
+  - the historical prompt teams/team-b/runs/20260924-03/prompts/rev8-notes.md:15 ("Corollaries M3 (tau3 > 2.9416 deg)");
+  - the immutable subject line of commit cfe8ee4.
+
+**Quoted, negated or approximate (ACCEPTABLE):**
+- results.tex:106-107: the counter-form ("would overstate").
+- WORDING_FIX_F1.md:16, 24, 30-33, 131, 135.
+- claim.json:29 (repair text).
+- checkpoint.json:50 (to-do item).
+- HANDOFF.md:37 ("not 2.9416").
+- The approximations "about 2.9416" and "about 2.942" in H16W.tex:27 and :33, results.tex:5, :45 and :70, REPORT.md:7, and the claim.json statement and coverage_gain ("~ 2.9416").
+- The h16w-adv and h16w-f1-check files, which quote or negate the value.
+
+**Related (same class, low severity):**
+- HANDOFF.md:23 and registry.json:155 say "tau3 > t(21/20) = 2.941575 deg".
+  - Since 2.941575 > t(21/20), the "=" is inexact.
+  - Read literally, it asserts an unsafe decimal bound. The safe 2.9415 appears next to it in both places.
+- claim.json:50 says "2.941575...".
+- Repair: write "approximately 2.941575", or "in (2.94157, 2.94158)".
+
+**N1 leftovers:**
+- REPORT.md:111 lists the "complement with tau_3 > 2.94 deg" as open.
+- claim.json `remaining_gap` says "tau2 > 5.79, tau3 > 2.94 ... untouched".
+- Both understate the coverage: safe, but inaccurate.
+- Repair: use the sets from limits.tex, or mark `remaining_gap` as superseded by `remaining_gap_as_repaired`.
+
+## Task 5: verdicts
+
+1. Byte identity of the certificate, the verifier and all non-.tex proof and checker files: SOUND (62/62 sha256 equal).
+2. Changed-line classification: SOUND.
+   - Every change is wording or correct precision.
+   - The RS+(E) clarification matches the unchanged proof.
+   - No proof change.
+3. Exact threshold t(21/20) in (2.94157493, 2.94157494) deg: SOUND (own exact check, two routes).
+4. N1 and N2 state exactly what the certificate proves: SOUND.
+5. Removal of the flat "> 2.9416": REPAIRABLE.
+   - REPORT.md:11 still asserts it.
+   - Also open: the "= 2.941575" display and the N1 leftovers.
+6. Overall: the SOUND verdict transfers to c49fc63.
+   - The correction is closed in the .tex sources and in `remaining_gap_as_repaired`.
+   - F1 remains open in REPORT.md:11 (a one-line fix).
+
+## Adversarial checks and disclosures
+
+- No producer code was imported.
+- Team B's f1_check.py was not run. Its CHECK.md agrees with my byte counts and with my list of residuals, but I did not rely on it.
+- The certificate was not replayed, per the brief. The transfer rests on byte identity with the audited commit cfe8ee4.
+- E1 is not excluded by any stated set.
+
+## Coverage gained and remaining gap
+
+This review adds no new coverage.
+
+M3 (tau_3 > t(21/20) at L <= V) remains a CONDITIONAL candidate.
+- Two cross-audits found it SOUND: Team A's and h16w-adv.
+- It awaits master review.
+
+Open for Team B:
+- REPORT.md:11 (F1);
+- REPORT.md:111 and claim.json `remaining_gap` (N1 wording);
+- the "= 2.941575" display.
+
+G and OPT remain unresolved. The accepted interval is 461300/99853 < s_17 <= U.
