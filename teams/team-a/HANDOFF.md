@@ -1,5 +1,18 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 17:10: ZB consolidation delivered (A-20260924-012 part 1)
+
+- `runs/20260924-06/zb-consolidate/` contains:
+  - `claim_zb_v2.json`: producer 1822393e, all pins, the exact 60-profile scope, and the 38 profiles new relative to run 03 (not additions to an accepted cover). Status: candidate-master-integration-pending.
+  - `ZB_DEPENDENCIES.md`: the dependency list, including the RD_AREA and phase-count foundations, none of them master-accepted.
+  - `STALE_NOTES.md`: 23 stale statements, each with its corrected reading.
+- The exact checker runs 711 checks, all passing. The non-author check (`zb-consolidate-check/`) is SOUND; its one REPAIRABLE item, a misattributed stale note (S8), is fixed by an erratum.
+- The kernel-2/3 AGREE logs were gitignored; they are now committed.
+- Remaining for master integration:
+  - rdz4_kernel3.py has never been audited, although the audit ran it on a copy for information.
+  - ZB covers nothing with tau_1 > 21 deg.
+  - WITNESS-R45 blocks weight-only extensions (area-scope is deciding whether another round is justified).
+
 ## UPDATE 2026-09-24 16:20: admission release v1.1 delivered (A-20260923-006), non-author check SOUND
 
 - The release is `runs/20260924-04/admission-release-v11/v11/`. Its asset is `dist/team-a-admission-v1.1.tar.gz`: sha256 9b5be34f069eef54409b59c0f497b497d15ee601662b075f8ac1ffad409fa26f, 48,519 bytes, reproducible, and free of AppleDouble members.

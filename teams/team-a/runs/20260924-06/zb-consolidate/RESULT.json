@@ -1,0 +1,86 @@
+{
+  "summary": "This run consolidates the metadata of the delivered ZB release (TEAM-A-R04-RDZ2-ZB, master id RDZB). It adds no geometry, runs no bin scan and makes no new mathematical claim.\n\nDeliverables, all in teams/team-a/runs/20260924-06/zb-consolidate/:\n- claim_zb_v2.json: versioned metadata.\n- ZB_DEPENDENCIES.md: compact dependency list for master.\n- STALE_NOTES.md: 23 stale statements in the frozen files, each with its corrected reading.\n- zb_consolidate.py: exact checker.\n- zb_pins.json: deterministic output of the checker.\n\nWhat the checker verifies (711 checks, all pass):\n- **Release and pins.** The release is 1822393e. Its files are byte-identical at d52f4619 (codex/team-a) and at de617024 (the master's source head). All 9 audit sha256 prefix pins match the committed blobs; 30 producer, 20 audit and 5 foundation files are pinned in full.\n- **Producer certificates.** Every certificate JSON pins the correct weight and bin-list hashes.\n- **Auditor certificates.** All 41 match certs/SHA256SUMS. Every record is PASS, carries the pinned weight hash, and has the producer's theta.\n- **Leaf totals.** Auditor WA 413,869 and WB 186,678. Producer WA 258,769 and WB 114,214.\n- **Bins used.** 23 WA bins cover [0,22] and 18 WB bins cover [0,20] after drop_bins. The only non-PASS bin, WA_tail2 [18,19] at 81/250, is dropped.\n- **Master inputs.** zb-claim.json, zb-spec.json and zb-audit.md are byte-identical to the producer and audit files, and PROVENANCE records the same sha256.\n- **Scope.** Exactly 60 orthants, with y_1 between 19/2 and 21. Exact containment against the run-03 candidate cubes (Z95, K3-K8) leaves 38 orthants in no single cube. This matches the bold entries of RD_ZONE2 s.12.2, and the 38 are listed. They are not additions to an accepted cover.\n- **E1 control.** The E1 source at 49d4f23 is identical to the producer and audit copies. Some E1 square has tilt > 22.5 deg, above every y_1, so E1 is outside all 60 orthants.\n\nObservations:\n1. *.log is gitignored repository-wide. The seven log evidence paths in claim_zb.json and the audit's logs are therefore in no commit. The kernel-2/3 AGREE records exist only in the local working tree: 40 per-bin AGREE lines, no disagreement. This is not load-bearing, because the auditor's committed certificates cover all 41 used bins independently.\n2. The correctness of rdz4_kernel3.py itself (the producer's attack item 5) was never audited. The auditor's own kernel replaced it rather than verifying it.\n3. Frozen statement (d) says \"exactly k\"; the orthants prove the stronger \"at most k\".\n\nBounds: 461300/99853 < s_17 <= U.\n\nThe harness refused the REPORT.md write; REPORT.txt points to this output. The full report follows.\n\n# Claim or experiment: zb-consolidate (Team A run 20260924-06, queue A-20260924-012 rev 1, part 1)\n\n- **Claim ID / family:** TEAM-A-R04-RDZ2-ZB (master RDZB), area/zone family. Metadata consolidation only.\n- **Producer / base commit:** release 1822393e.\n  - Producer: teams/team-a/runs/20260923-03/rd-zone-2/\n  - Audit: teams/team-a/runs/20260923-04/xaudit-rd-zone-2/\n  - Unchanged at d52f4619 and de617024. Master review: 8425ba2.\n- **Status:** delivered. claim_zb_v2.json status is candidate-master-integration-pending.\n- **Domain (unchanged):**\n  - Every admissible packing of 17 closed unit squares in [0,L]^2 with L <= V = 11689/2500.\n  - Interiors disjoint; boundary contact allowed.\n  - Unsigned tilts in [0,45] deg; tilt conditions closed; the 1/64rad tail is exact.\n  - Exactly the 60 downward-closed orthants of r04/spec_ZB.json (8030db1b...).\n- **Statement (unchanged):** no such packing has its sorted tilt vector in any of the 60 orthants.\n- **Dependencies (details in ZB_DEPENDENCIES.md):**\n  - RD_AREA foundations at 061367e1: adversary SOUND; not master-accepted; no RD-ZONE/RD-EXT entry in the master registry.\n  - Lemma IR and the D4 reduction: re-proved in AUDIT_ZB A5.\n  - Theorem PC as a whole: not a dependency. Only its |D| <= 9 step is used, and A4 re-derives it.\n  - Not used: CM9, WP147, F15, RC1, EXT461, RP3/RP4, MP6/MP7, STRUCT, RP4O1.\n- **Bounds:** 461300/99853 < s_17 <= U.\n\n## Results (COMPUTED, exact metadata checks)\n1. **Pins:** 30 producer, 20 audit and 5 foundation files. 9/9 audit prefix pins match. Certificates pin their weight and bin-list hashes. 41/41 auditor archives match SHA256SUMS. The info_replay copies are identical to the producer files. The three master inputs are identical and equal PROVENANCE.\n2. **Bins:**\n   - WA: 23 bins covering [0,22]; auditor 413,869 leaves, producer 258,769.\n   - WB: 18 bins covering [0,20]; auditor 186,678 leaves, producer 114,214.\n   - Coverage is contiguous. The only FAIL (WA_tail2 [18,19] at 81/250) is dropped.\n3. **Scope:** 60 orthants with y_1 in [19/2, 21], each inside its weight's certified range. 38 are in no single run-03 candidate cube (listed in claim_zb_v2.json); the other 22 are inside one.\n4. **E1:** the files are identical. A tilt above 22.5 deg exceeds every y_1, so E1 is outside all 60 orthants.\n5. **Stale statements (23, in STALE_NOTES.md):**\n   - producer_commit is null and the audit status is pending in the frozen claim.\n   - \"WA [8,9] primary kernel only\".\n   - The old bounds 147/32 and 73/16.\n   - The audit's \"not committed\" remark.\n   - \"exactly k\" should read \"at most k\".\n   - Log paths that are gitignored.\n   - The team registry's \"uncommitted\" wording.\n\n## Reproduction\ncd /Users/lucas/Documents/ChatGPT/maths/17squares-team-a && PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/zb-consolidate/zb_consolidate.py\n\nExpected output: ZB CONSOLIDATION: ALL CHECKS PASS, then ZB CLAIM V2: CONSISTENT (711 checks). It takes about 2 s and uses the standard library and read-only git only. zb_pins.json sha256 d30b971a...\n\n## Adversarial notes\n- The kernel-2/3 AGREE logs are in no commit. This is not load-bearing because of the independent auditor certificates.\n- rdz4_kernel3.py itself was never audited.\n- This run re-verified no area integral.\n\n## Remaining gap\n- Master integration of the foundations, Theorem ZB, the 41 bins and the profile inequalities.\n- Nothing with tau_1 > 21 deg is covered.\n- R45: m_W(45) = 0 for every band weight, so this weight-only mechanism cannot handle an arbitrary exceptional square.\n- G is unresolved. E1 is never excluded.",
+  "status": "exact-witness",
+  "exact_statements": [
+    {
+      "label": "ZB-PINS",
+      "statement": "Every load-bearing file of the ZB release is pinned by recomputed sha256 at 1822393e and is byte-identical at d52f4619 and de617024. This covers 30 producer files, 20 audit files and 5 foundation files. All 9 sha256 prefixes printed in the audit match. The certificate JSONs pin their weight and bin-list hashes correctly. All 41 auditor certificate archives match certs/SHA256SUMS. The master inputs zb-claim/zb-spec/zb-audit are byte-identical to the producer and audit files and equal the PROVENANCE sha256.",
+      "domain": "File identities in immutable commits 1822393e, d52f4619, de617024, 8425ba2, 061367e1 and 49d4f23; read-only git show.",
+      "status": "COMPUTED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/zb-consolidate/zb_consolidate.py",
+        "teams/team-a/runs/20260924-06/zb-consolidate/zb_pins.json",
+        "teams/team-a/runs/20260924-06/zb-consolidate/claim_zb_v2.json"
+      ],
+      "replay_command": "cd /Users/lucas/Documents/ChatGPT/maths/17squares-team-a && PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/zb-consolidate/zb_consolidate.py"
+    },
+    {
+      "label": "ZB-BINS-META",
+      "statement": "After drop_bins, the release uses 23 WA bins covering [0,22] and 18 WB bins covering [0,20], contiguous from 0, all PASS. The single FAIL, WA_tail2 [18,19] at 81/250, is dropped. The auditor's per-bin certificate records carry the producer's thetas and the pinned weight hashes, are all PASS, and sum to 413,869 WA leaves and 186,678 WB leaves. This checks certificate metadata only; no area integral is recomputed.",
+      "domain": "Certificate metadata of r04/certs/*.json and xaudit-rd-zone-2/certs/*.jsonl.gz at 1822393e.",
+      "status": "COMPUTED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/zb-consolidate/ZB_DEPENDENCIES.md",
+        "teams/team-a/runs/20260924-06/zb-consolidate/zb_pins.json"
+      ],
+      "replay_command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/zb-consolidate/zb_consolidate.py"
+    },
+    {
+      "label": "ZB-SCOPE-38",
+      "statement": "spec_ZB.json lists exactly 60 orthants, with y_1 between 19/2 and 21, each within its weight's certified range. By exact rational containment, 38 are contained in no single run-03 candidate cube (Z95: all tilts <= 9.5; K_k: at most k tilts > 1/64 rad and all tilts <= 17.46, 12.5, 11.18, 10.4, 10, 9.75 for k = 3..8). The other 22 are contained in at least one cube. The cubes are themselves candidates, so the 38 are not additions to an accepted cover.",
+      "domain": "The profile orthants of r04/spec_ZB.json (sha256 8030db1b...), with the 1/64rad tail read exactly.",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/zb-consolidate/claim_zb_v2.json"
+      ],
+      "replay_command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/zb-consolidate/zb_consolidate.py"
+    },
+    {
+      "label": "ZB-E1-OUTSIDE",
+      "statement": "The exact rational E1 at L = V (49d4f23, sha256 80517f41..., identical to the producer and audit copies) has exact unit rotations. Some square has min(|c|,|s|) > (4143/10000) max(|c|,|s|), and 4143/10000 > sqrt2 - 1, so its tilt exceeds 22.5 deg. That exceeds every generator y_1 <= 21, so E1 lies outside all 60 downward-closed orthants.",
+      "domain": "E1 rational packing at L = 11689/2500; the 60 ZB orthants.",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/zb-consolidate/zb_consolidate.py"
+      ],
+      "replay_command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/zb-consolidate/zb_consolidate.py"
+    },
+    {
+      "label": "ZB-LOGS-UNCOMMITTED",
+      "statement": "Because .gitignore contains *.log, no .log file exists in commit 1822393e. The 7 log evidence paths of claim_zb.json and the audit's xa_*.log paths are uncommitted. The kernel-2/3 AGREE records exist only in the local working tree (40 per-bin kernel-3 AGREE lines, no disagreement). This is not load-bearing, because the committed auditor certificates cover all 41 used bins.",
+      "domain": "Repository tree at 1822393e and the local working tree (read-only).",
+      "status": "COMPUTED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/zb-consolidate/STALE_NOTES.md"
+      ],
+      "replay_command": "/Library/Developer/CommandLineTools/usr/bin/git ls-tree -r --name-only 1822393e | grep -c '\\.log$'"
+    }
+  ],
+  "witnesses": [
+    {
+      "name": "claim_zb_v2.json",
+      "what_it_shows": "Versioned ZB metadata that supersedes the stale fields of claim_zb.json. It records the full pins, audit verdicts, the 60-profile scope with the 38 listed orthants, dependencies, the E1 control and the current bounds.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/zb-consolidate/claim_zb_v2.json"
+      ]
+    },
+    {
+      "name": "STALE_NOTES.md",
+      "what_it_shows": "23 stale statements in the frozen producer and audit files, each with its corrected reading, plus one registry note.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/zb-consolidate/STALE_NOTES.md"
+      ]
+    }
+  ],
+  "adversary_should_attack": "Five checks for the non-author reviewer:\n1. The containment test in zb_consolidate.py. The cube thresholds (17.46, 12.5, 11.18, 10.4, 10, 9.75, 9.5) are taken from the claim statements, and the \"at most k\" reading of the 1/64rad tail is applied. Confirm that no orthant is contained in a union of cubes being counted as new; the claim is only \"no single cube\".\n2. The completeness of the load-bearing file list, for example whether r04/k3bins or run_kernel3_P*.sh should be pinned.\n3. That the auditor's certificate records are unsplit chunks plus sub-chunks and are not double-counted in the leaf sums.\n4. The E1 tilt bound: 4143/10000 > sqrt2 - 1.\n5. Whether any stale note misreads the frozen text.",
+  "remaining_gap": "Consolidation only; the ZB mathematics is unchanged. Remaining:\n- Master integration of the RD_AREA/phase-count foundations, Theorem ZB, the 41 bins and the profile inequalities. None of these is master-accepted.\n- The kernel-2/3 AGREE logs are not in any commit.\n- rdz4_kernel3.py itself was never audited.\n- ZB covers nothing with tau_1 > 21 deg, and R45 blocks weight-only extensions to an arbitrary exceptional square.\n- G is unresolved; the bounds are 461300/99853 < s_17 <= U.\n- REPORT.md on disk is the early skeleton, because the harness refused the full write. REPORT.txt points to the structured output.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/zb-consolidate/claim_zb_v2.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/zb-consolidate/ZB_DEPENDENCIES.md",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/zb-consolidate/STALE_NOTES.md",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/zb-consolidate/zb_consolidate.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/zb-consolidate/zb_pins.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/zb-consolidate/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/zb-consolidate/REPORT.md"
+  ]
+}
