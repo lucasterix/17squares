@@ -1,5 +1,23 @@
 # Team B handoff
 
+## UPDATE 2026-09-24 (queue revision 10) — wave 10 delivered
+
+- **H16W** wording repair F1/N1/N2 in the .tex sources `c49fc63` (diff check SOUND;
+  Team A bounded review closed A-20260924-011 after `c121bd2`). Proof bytes of the
+  release `cfe8ee4` unchanged. Both full audits SOUND; master integration remains.
+- **ER6PLUS** wording repairs W1-W4 `bc01ebf` (diff check SOUND); code and outputs
+  byte-identical to `55fc512`.
+- **TEAM-B-R03-THRESH** `504de25` (adversary SOUND-WITH-REPAIR, wording): bounded
+  method comparison below EXT461. Threshold (2-of-3) features beat point weights
+  only on an identical finite relaxation (16.718 vs >= 16.882 W0); six 1180/256
+  certificates refuted at explicit legal rational poses; no certificate for either
+  method at 1180/256; no further rounds below EXT461.
+- **cons-obst** `e51c611` (check CONSISTENT-WITH-NOTES): obstacle-first screening
+  with a matched free-pose comparator; no packing below U; the capacity screen does
+  not predict success; only U and 4.6776483 below 4.70. Nothing for
+  `admit_indep_R2` / admission v1.1.
+- Construction record: nine formulations, no L < U anywhere.
+
 ## UPDATE 2026-09-24 (queue revision 8) — handoffs to Team A and new candidates
 
 - **WP-2 repair for A-20260923-008 (immutable): `12d1f9586f0992017f9b041754e110b9e385676e`.**
@@ -298,9 +316,7 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Wave 8 (`runs/20260924-03/PLAN.md`, workflow `wf_d3ec02fa-87e`): h16w-adv (on
-`cfe8ee4`), rti-flow -> rti-flow-adv, thresh -> thresh-adv, cons-infl -> check,
-er6-plus -> er6-plus-adv.
+Nothing. Next planning wave: see `runs/20260924-04/PLAN.md`.
 
 ## Exact remaining gap
 

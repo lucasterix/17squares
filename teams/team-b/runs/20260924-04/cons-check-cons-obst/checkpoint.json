@@ -1,5 +1,5 @@
 {
- "status": "in progress: step 1 done (exact checks), steps 2-3 pending",
+ "status": "complete: verdict CONSISTENT-WITH-NOTES (check text in the final reply; no .md written)",
  "worker": "cons-check-cons-obst",
  "object": "teams/team-b/runs/20260924-04/cons-obst/",
  "done": [
@@ -11,14 +11,18 @@
   "recon_faithfulness.py: 1096 decisions, every FROZEN (568) and NEAR_U (488) record has a decision; source sha256 all match; raw vs numeric original max centre dev 2.2e-16, angle 1.0e-15, L 0; 1090 dilated files are exact pure scalings k*raw; FROZEN all at L_float U-1e-4 with min residual <= -2.76e-5; NEAR_U none below U_float",
   "recount_stats.py: OBST1 164/128, OBST2 188/145, per-arm and per-family tables, CMP1 95/56, prefix 44/27, family c 13/9 in 163.6M, rates 38.9/36.0/5.5/7.56/8.13, budgets 731,683,917 vs 740,381,494, N rule 274/123, distinct sides {4.6755301, 4.6776483} all reproduced; descent/polish/slp below U_float 0; CMP1 L_numeric below U 0; OBST SLP window 4.72 vs CMP1 4.70 had zero effect on counts",
   "pinned hashes in pins.json/campaign.json and result-file hashes all match; MANIFEST 4485 files all match; no CRLF in executables",
-  "recount_screen.py: screen table reproduced (683 screened, b1 0, 64/65 21 [20 at U-1e-3], 0.923 224; per family), pass rule flow_min>=17-k holds, jobs_v1.json re-derived identically, surplus 9/52 reproduced; best OBST1 record a0156 is a P0 screen-fail control"
+  "recount_screen.py: screen table reproduced (683 screened, b1 0, 64/65 21 [20 at U-1e-3], 0.923 224; per family), pass rule flow_min>=17-k holds, jobs_v1.json re-derived identically, surplus 9/52 reproduced; best OBST1 record a0156 is a P0 screen-fail control",
+  "retention_completeness.py: 1056 outputs required by rules v2 (568 FROZEN, 488 NEAR_U) = 1056 retained, 0 missing, 0 extra",
+  "replay (node v24.15.0): place_v1 a0156, place_v2 a0098, place_v1 c0516 and CMP1 grid 4602 #34 bit-identical except ms; retained numeric originals identical (results/replay_compare.json)",
+  "regenerated 11 exact files (6 sources) with the producer's exact_admit_v1.py into results/regen: all sha256-identical",
+  "controls: master verifier on control exit 0 / --require-improvement exit 1; own checker controls (controls/own_checker_controls.json) agree with master",
+  "code reading: no tolerance gate (lib/retain_v1.js classify L<U_FLOAT -> FROZEN); place_v2 is a separate versioned file; comparator verbatim (no retention path, post-hoc retention); no clock-limited loops (Date.now only for ms; CMP1 --minutes unset, termination starts_exhausted); capacity erosion direction conservative",
+  "file creation times consistent with pre-registration: jobs 13:48 < OBST1 13:50; CMP1 pins 14:16:42 after OBST2 end 14:16:05 and before CMP1 start 14:16:54",
+  "BM1 mean evals recount 267,904,345/300 = 893,014.48 vs pinned 893,014.33 (no effect on N=274, N1=123)"
  ],
- "in_progress": "replay (place_v1 a0156, place_v2 a0098, CMP1 grid #34) and code reading (capacity direction, place_v2 diff, comparator gates)",
+ "in_progress": null,
  "next_steps": [
-  "replay",
-  "regenerate sample exact files with producer tool into own dir and compare hashes",
-  "code reading: capacity erosion direction, place_v2 vs v1 diff, comparator freeze gate",
-  "write check text and final reply"
+  "spawner: save the check text from the final reply; commit this directory (results/*.jsonl are ~1-2 MB; results/regen may be dropped)"
  ],
  "open_questions": [],
  "replay_commands": [
@@ -28,6 +32,8 @@
   "python compare_decisions.py",
   "python recon_faithfulness.py",
   "python recount_stats.py",
-  "python recount_screen.py"
+  "python recount_screen.py",
+  "python retention_completeness.py",
+  "cd replay; node ../../cons-obst/place_v1.js ../../cons-obst/obstacles/sets_v1.json jobs_a0156.json 0 1 place_v1_a0156.jsonl ./retain_v1 (likewise place_v2 a0098, place_v1 c0516; node ../../cons-obst/comparator/cons_free_search.js --seed 4602 --family grid --first 34 --starts 1 --L0 4.90 --mode cont --moveset v1 --slpBelow 4.70 --out cmp_grid34 --quiet); cd ..; python compare_replay.py"
  ]
 }

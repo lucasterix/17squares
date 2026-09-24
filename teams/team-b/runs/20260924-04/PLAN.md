@@ -17,3 +17,14 @@ Eight completed formulations, no L < U; next experiment = cons-obst (this wave),
 with a free-pose comparator on the same budget. No blocker.
 
 Launched as workflow run `wf_eab9377a-ce9`.
+
+## Wave 10 results (2026-09-24)
+
+Delivered and committed: ER6PLUS wording (`bc01ebf`), THRESH (`504de25`),
+cons-obst (`e51c611`). All queue-revision-10 Team B tasks are now delivered or
+frozen. Next planning wave: a design pass for genuinely new mechanisms (broader
+proved ER6-type spatial domains or new actual geometry; a new construction
+mechanism), recorded with a fresh queue check before any spawn.
+
+
+Next-wave design workflow `wf_fa28aed0-0bb` launched (read-only; four lenses: new actual geometry, broader spatial domains, construction, leverage; two judges). Launch decisions will be recorded with a fresh queue check before any spawn.
