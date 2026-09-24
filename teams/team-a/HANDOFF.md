@@ -1,5 +1,17 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 02:40: A-019 delivered (within the 60 min / 10 CPU-min limit)
+
+- **fence-audit** (`runs/20260925-03/fence-audit`, non-author): FULL-COLUMN-FENCE is **SOUND** as a proof ingredient.
+  - It checked two-incircle uniqueness, end-gap accounting, A - q(q-1) full columns (A >= 13 gives >= 1 full line, A = 10 forces nothing), the truncated widths, and tilt freedom.
+  - Editorial repairs O1-O3. The producer's one-centre control attains the bound only with s = 1, and the auditor supplies control 3. The proof is self-contained, so the NOTCH dependency is unnecessary.
+  - Optional R5 (proved): no non-owner centre lies on a full line.
+- **fence-apply** (`runs/20260925-03/fence-apply`): exact fence rows F-V2 and F-H3 on si12 I_7 x I_8, but **no gain over the actual model**.
+  - The T0-T1 centre distance is < 1 on the fence regions (PAIR-DISK), so the existing T0-T1 row already rejects them.
+  - The single-body content lies inside the XR anchor windows (NX-F).
+  - Missing interface: M1, token-offset variables; M2, a T2 centre premise.
+- **Status:** all open Team A queue items are delivered and no worker is running. Waiting for master.
+
 ## UPDATE 2026-09-25 02:10: queue revision 29 receipt (run 20260925-03); A-019 launched
 
 - **New task A-019:** `fence-audit`, a non-author analytic audit of the master's FULL_COLUMN_FENCE (full-column availability and the full-height strip bound).
