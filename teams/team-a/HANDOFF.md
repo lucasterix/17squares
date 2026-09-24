@@ -1,5 +1,16 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 01:10: si 4 closed (conditional; candidate), verified by both kernels and a non-author closure check
+
+- **`runs/20260924-10/si4-verify`**, with the non-author check `si4-closure-check` (SOUND).
+  - The 10 frozen si-4 triple certificates (`runs/20260924-06/c14r3-moving/work4/certs`, read-only) are complete tilings under kernel A (kc_replay, non-author) and kernel B (c14x_verify 930223c9). The leaves agree: 15,399,321 in total.
+  - The 3 symmetry-derived files are genuine certificates, verified on their own, and not load-bearing.
+  - The si-4 open list is **empty** in every variant: L1/L2, kernels A/B/AND, std/refined.
+- **Conditional on** C14-TOK, C14X and TRI, and on the pending admission of the round-2 merge.
+- **Counts:** moving orbits 189/190 at L2 (186/190 at L1). What remains in k = 3 is si 12 (28 multisets) and si 138 (11).
+- **Bytes:** release `team-a-c14r3-si4-20260925`, tar sha256 3597551435b1337eaf9ad9a4e8820097c56ef17a28379f748869ad41ed964920, 51 files. The member list is `si4-verify/RELEASE_TAR_MEMBERS.txt`.
+- **Parked:** no further computation on si 4. si 12 and si 138 wait for a named new constraint that passes the gate.
+
 ## UPDATE 2026-09-25 00:40: GM-v2 delivered; queue revision 17 receipt (run 20260924-12)
 
 - **GM-v2** (`runs/20260924-11/global-map-v2`; non-author check SOUND, except for one non-load-bearing display bracket, corrected in `ERRATA.md`).
