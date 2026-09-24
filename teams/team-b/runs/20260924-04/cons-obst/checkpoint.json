@@ -11,18 +11,16 @@
   "place/jobs_v1.json pre-registered: P1 21, P2 203, P0 60 (control)",
   "smoke placement a0098 (E1 cluster) -> 4.675530093604556 (U level, positive control); c0650 -> 4+1/sqrt2",
   "place_v2.js written (anchored variant, paired seeds), tools/exact_admit_v1.py, tools/pool_v1.js, tools/make_campaign_v1.py written (not yet run)",
-  "OBST1 done: place/place_v1_p{0,1,2}.jsonl (284 records), summary place/summary_obst1_v1.json: 164 <4.70, 128 U-level, 0 below U; FROZEN 284 phase-B end states, NEAR_U 183"
+  "OBST1 done: place/place_v1_p{0,1,2}.jsonl (284 records), summary place/summary_obst1_v1.json: 164 <4.70, 128 U-level, 0 below U; FROZEN 284 phase-B end states, NEAR_U 183",
+  "OBST2 done: place/place_v2_p{0,1,2}.jsonl (284); summary place/summary_obst12_v1.json: OBST2 188 <4.70, 145 U-level, 0 below U; both variants only sides U and 4.6776483 below 4.70"
  ],
- "in_progress": "OBST2 placement (place_v2.js anchored) 3 procs -> place/place_v2_p*.jsonl (resumable)",
+ "in_progress": "CMP1 comparator: 3 procs, 274 starts/family (seeds 4601 uniform, 4602 grid, 4603 insert) -> campaigns/CMP1/<family>/starts.jsonl; if interrupted, resume with --first <done> --starts <274-done> (per-start deterministic)",
  "next_steps": [
-  "wait OBST1 (place/place_v1_p*.jsonl) to finish (284 jobs)",
-  "run OBST2 = place_v2.js on same jobs -> place/place_v2_p*.jsonl",
-  "pool: node tools/pool_v1.js OBST place/pool_...",
-  "comparator CMP1: comparator/cons_free_search.js --mode cont --moveset v1 --L0 4.90 --slpBelow 4.70, seeds 4601 uniform/4602 grid/4603 insert, N starts per family = ceil((evals OBST1+OBST2)/(3*893014)) (BM1 baseline mean evals/start)",
-  "post-hoc retention of comparator outputs",
-  "exact admission of FROZEN, NEAR_U, pool reps",
-  "campaign records",
-  "report"
+  "after CMP1: node tools/retain_comparator_v1.js campaigns/CMP1/*/starts.jsonl",
+  "pool: node tools/pool_v1.js OBST pool/pool_obst_v1.json place/place_v1_p*.jsonl place/place_v2_p*.jsonl ; node tools/pool_v1.js CMP1 pool/pool_cmp1_v1.json campaigns/CMP1/*/starts.jsonl",
+  "exact admission: python tools/exact_admit_v1.py exact/<batch> FROZEN/*.json NEAR_U/*.json + pool reps (split into 3 procs)",
+  "campaign records via tools/make_campaign_v1.py",
+  "final report in reply"
  ],
  "open_questions": [],
  "replay_commands": [
