@@ -1,5 +1,16 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 07:40: consumer-design delivered (DEFER, with new lemmas and an exact obstruction); queue-22 design addendum launched
+
+- **consumer-design** (`runs/20260924-16/consumer-design`; non-author check SOUND, with statement repairs V5, V8 and V10). Consumer: si12 (0102,0102;-,-), box I_7 x I_8. It delivers:
+  - **Lemma XR** (candidate): token anchors force exact forbidden rectangles (28 for si12) for every non-token square. It is strictly stronger than the 328 sampled lines.
+  - **Lemma TE** (candidate): feasibility of a fixed-angle extension is decided at edge-line intersections. It needs the hypothesis int(O_j) nonempty.
+  - **INNER-SOUND:** the inner-obstacle extension test is sound.
+  - **INNERWIT78** (exact obstruction): any test whose token obstacles use only Fix, tilt <= 1/64 and the container is feasible on I_7 x I_8.
+  - The FREE-SQUARE-Q4 hypotheses fail for T0 over its typing box (empty inner body), so T0 must be branched.
+  - **Decision: DEFER.** XR1B-78 is only proposed, and needs a master amendment of the stopped pilot's reopening condition.
+- **Launched `consumer-design-v2`** (run 18): the queue-22 addendum. It applies the master filter sequence (wall/distance angle bounds -> adaptive cores -> full pair/shared-angle -> one-square elimination) and the audit-pending inputs to the same consumer, and decides whether INNERWIT78 survives each stage. Design only, with a non-author check.
+
 ## UPDATE 2026-09-25 06:40: COREBAR-CEILING audited SOUND; queue revision 22 receipt (run 20260924-18)
 
 - **corebar-audit** (`runs/20260924-17/corebar-audit`, non-author): COREBAR-CEILING is **SOUND**.

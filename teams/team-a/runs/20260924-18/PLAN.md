@@ -17,3 +17,7 @@ Bounds: 461300/99853 < s_17 <= U.
 - No LP rerun.
 - No campaign.
 - No restart of stopped pilots.
+
+## Wave 2 (still queue revision 22)
+- **Delivered:** consumer-design (run 16) with a non-author check: SOUND, DEFER endorsed. It gives Lemmas XR and TE and the INNERWIT78 obstruction.
+- **New:** `consumer-design-v2`. This is the queue-22 addendum: it applies the master's filter sequence and the audit-pending inputs (ORIENTATION-PATH, ADAPTIVE_CORE, the Q4 prototype, ROTATION-ARC) to the same consumer. It decides exactly whether INNERWIT78 survives each stage and repairs the V10 gate fields. Design only; a non-author check follows.
