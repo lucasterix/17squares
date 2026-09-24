@@ -1,5 +1,15 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 02:10: queue revision 29 receipt (run 20260925-03); A-019 launched
+
+- **New task A-019:** `fence-audit`, a non-author analytic audit of the master's FULL_COLUMN_FENCE (full-column availability and the full-height strip bound).
+  - It checks two-incircle uniqueness, end-gap accounting, the A - q(q-1) full columns, the truncated widths, contacts and strict boundaries, the owner exclusions, and that the remaining squares carry no tilt restriction.
+  - It also replays the five-square controls and states the overlap with NOTCH and C13-PIN17.
+  - It is followed by `fence-apply`: one bounded C13/C14 applicability check, or the missing owner-position interface.
+- **Wave limit:** 60 minutes wall time and 10 CPU minutes, enforced by a timer.
+- **Scope limits:** no extrapolation to A = 10 or k = 7, and no campaign.
+- **Master side:** the master is running the C13-T135 admission replay; we do not duplicate it.
+
 ## UPDATE 2026-09-25 01:40: A-018 delivered (within the 60 min / 10 CPU-min limit)
 
 - **multinotch-audit** (`runs/20260925-02/multinotch-audit`, non-author): MULTI-NOTCH is **SOUND** on all 8 items. R1-R4 are wording/scope repairs.
