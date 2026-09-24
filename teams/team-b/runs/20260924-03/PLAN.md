@@ -24,3 +24,27 @@ exact exports feasible and above U. Running: cons-infl (inflation comparator).
 Next experiment after cons-infl: an obstacle-first screening batch using the
 centre-capacity geometry, only if cons-infl and cons-pt show untested structure
 classes; no blocker.
+
+## Wave 8 results and wave 9 (2026-09-24, after a session restart)
+
+Queue check: `origin/main` `8aa475b`, revision 8, unchanged. Delivered and
+committed: h16w-adv SOUND on H16W(21/20) (`a8a2e15`, F1 decimal repair), Team A
+cross-audit SOUND (`8603ff1`, recorded `165bda5`); ER6PLUS with adversary SOUND
+(`55fc512`); RTIFLOW with adversary SOUND (`3250031`; all gain from strip
+capacity, flow coupling adds nothing — the RTI/flow tier stops here); cons-infl
+with check (`2617990`; no L < U). thresh failed on a network error (ENOTFOUND).
+
+Wave 9 (new workflow, the old run cannot be resumed across sessions):
+- `thresh` resumed (`../20260924-02/prompts/thresh.md` + rev-8 notes) -> `thresh-adv`;
+- `h16w` wording repair F1/N1/N2 (`prompts/h16w-f1.md`) -> non-author diff check.
+
+## Construction track record
+
+Eight formulations delivered, no L < U. Next falsifiable experiment: an
+obstacle-first screening batch using the ER6/ER6PLUS centre-capacity geometry
+(vary frames/positions of 3-6 tilted obstacles, keep configurations whose
+centre capacity still hosts the remaining squares, then solve actual placement and
+exact admission), to be designed after thresh; the free route stays available
+(cons-pt/cons-infl runners). No blocker.
+
+Wave 9 launched as workflow run `wf_0aae2e67-893`.
