@@ -38,3 +38,5 @@ Held: FD-LADDER and any r = 2 pilot until gdef-audit reports; TLS follow-up
 Next experiment: cons-frame (bounded pilot with calibration gate against the
 pinned free comparator; fallback = unsearched same-sign cons-lpx strata). No
 blocker.
+
+Wave 12 launched as workflow run `wf_aac0e493-7c4`; gdef-audit runs separately in `wf_9cc67959-727`.
