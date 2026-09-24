@@ -1,0 +1,137 @@
+% Limits, relation to other work, gap, adversary targets and replay of H16W.tex (included by
+% H16W_results.tex).  Team B worker h16w, run 20260923-01, written at the rev-4 resume.
+\section{Limits of the mechanism (precise obstructions, not impossibility results)}\label{sec:limits}
+\begin{enumerate}
+\item \emph{Tight-set limit (exact).} $\T_k\ne\emptyset$ iff $\delta=2A+3\ell-V>0$ iff
+ $4w_1^2-5w_1+(V-4)<0$ iff $w_1<w_T=\frac{5+\sqrt{25-16(V-4)}}8\approx1.0958768$ (tilt
+ $5.7961^\circ$). For $w_1\ge w_T$ there is no tight quadruple, Lemma~\ref{lem:P} is vacuous and
+ every rule of Proposition~\ref{prop:RSp} except (O), (K) is void. This is an obstruction of
+ the \emph{mechanism} (grids built from chords of length $\ge1$), not evidence that H16W fails
+ there. Nothing is claimed for narrow widths $\ge w_T$.
+\item \emph{Free-disk catching limit (exact, Lemma~\ref{lem:DC}).} For $w_1<w_*\approx1.029527$ every
+ free disk contains a grid point of each family, so the design's Case~I is void; for
+ $w_1>w_*$ (e.g.\ at the certified $\frac{207}{200}$, $\frac{521}{500}$ and $\frac{21}{20}$) an open
+ unit-diameter disk fits between the tight sets (interior $\T$-gap $V-2A-2\ell=0.7831>2\rho_0=0.7373$
+ at $\frac{21}{20}$). The certificate covers these parameters through rules (V2), (E) and (O);
+ this limit is passed, not an obstruction.
+\item \emph{Inscribed-disk limit (exact, Section~\ref{sec:witness}).} With $Z$ replaced by its
+ inscribed disk the rule system is satisfiable at $L=V$ for every $w_1\ge1$ (witnesses A, B:
+ fifteen axis squares plus two free disks at $L=\frac{467}{100}$). So the full body of $Z$ is
+ necessary; the certificate uses it through the $Zs$ tests.
+\item \emph{Generator limit (floating point, discovery; not a statement about H16W).} Sample
+ densities $N_S=16$, $N_L=64$, $N_T=4$, minimum cell width $5\cdot10^{-4}$, runs $\le1150$\,s.
+ $w_1=\frac{521}{500}$ closes in one run (459\,s). $w_1=\frac{21}{20}$: one run timed out with
+ $10.9\%$ of the volume covered (\texttt{cert/probe\_1050.*}), the depth-first search being stuck
+ near $p\approx(1.395,2.31)$, $c\approx(2.31,1.39)$, $h\approx0.39$--$0.41$ ($Z$ at $42^\circ$--$45^\circ$, disk
+ and $Z$ nearly mirror images in the diagonal), where all $2\cdot1024$ sampled point cells are
+ certified by (V2), (H2), (G) or (E); the subtree runs (Section~\ref{sec:sub}) closed every piece
+ except 13 cells of total share $1.4\cdot10^{-8}$ (listed exactly in
+ \texttt{cert/partial\_w1050.residual.log}), and fresh runs on exactly those cells closed each in
+ at most $7$\,s. So the earlier time-outs were an inefficiency of the depth-first generator, not
+ a survivor. Larger widths (single 1150\,s runs, all timed out with minimum-width failures;
+ records \texttt{cert/probe\_1060.*}, \texttt{probe\_1070.*}, \texttt{probe\_1070\_ns32.*},
+ \texttt{probe\_1075.*}): $\frac{53}{50}$ covered $6.2\%$ (failures near $p\approx(1.27,1.42)$,
+ $c\approx(2.34,2.30)$, $h\approx-0.413$); $\frac{107}{100}$ covered $3.9\%$ at $N_S=16$ and again $3.9\%$ at
+ $N_S=32$, $N_L=128$, $N_T=8$; $\frac{43}{40}$ covered $3.9\%$. The $\frac{107}{100}$ and $\frac{43}{40}$
+ failures sit at the wall: $p\approx(0.5,1.27$--$1.30)$ (disk touching $x=0$), $c\approx(2.29$--$2.30,1.33)$,
+ $h\approx-0.414$ ($Z$ at $-45^\circ$). There, at $N_S=16$, $N_L=64$, $N_T=4$, 36 of 243 sampled
+ point parameters at $\frac{107}{100}$ are certified by \emph{no} rule (sampled-rule survivors),
+ e.g.\ $p=(0.5,1.29555)$, $c=(2.2963,1.3328)$, $h=-0.4143$; the same point is certified by rule (E)
+ at $N_S\ge32$ (checked at $32/128/8$, $64/256/16$, $128/256/32$); at $\frac{43}{40}$ the inspected
+ failed cells become certifiable by (E) after halving. So the observed obstruction is the
+ resolution of the sampled rules together with a shrinking slack of rule (E) near the wall
+ (catch boxes needed near the ends of the offset ranges), \emph{not} a survivor of the continuum
+ rule system and \emph{not} a counterexample. No exact survivor of the rule system is known at
+ any $w_1<w_T$; the certified width is limited by computation, not by a proved obstruction.
+ Reopening path: finer sampling ($N_S\ge32$) with the subtree/graft pipeline, or an adaptive
+ (non-uniform) choice of catch boxes near the offset-range ends.
+\end{enumerate}
+
+\section{Relation to other work}\label{sec:rel}
+\emph{H16-R3} (Team B, \texttt{370fcae}; Corollary~M: $\ge2$ squares of width $>\frac{5479}{5000}$;
+master-accepted at \texttt{eb7d432}):
+H16W uses only its Lemmas A, B, first half of C, and E; H16W is a count extension (three wide
+squares) at a smaller width; neither implies the other. The wording revision H16\_v2.tex
+(\texttt{40dd5db}) states no mathematical change and is not used. \emph{CM9, F15} (accepted): see
+Section~\ref{sec:results}. \emph{Team A rd-zone-2} (read-only at \texttt{92c4878}; identical at \texttt{c38e2b8}, the Team A
+snapshot of the master review; its directory is committed as an interrupted,
+unaudited working state with REPORT.txt and \texttt{claim\_*.json}, all ``candidate''): its
+statements bound the \emph{maximal} tilt under a count restriction (K3: no packing with all tilts
+$\le17.46^\circ$ and at most three tilts $>\frac1{64}$ rad; K4--K8; Z95: some tilt $>9.5^\circ$) or are
+relaxation obstructions (OBS, R45). None of them proves ``at least three squares above a
+threshold $\ge5.79^\circ$ at $L\le V$'', so the prompt's fallback (deliver only H16-1) does not
+apply. M3 restricts no maximal tilt and K3 restricts no third tilt: the two are logically
+independent and complementary. Their obstruction R45 (sixteen axis squares plus one $45^\circ$
+square satisfy all probe counts) shows that area/probe counting cannot handle one unrestricted
+exceptional square; H16W handles one unrestricted square $Z$ through its actual geometry.
+
+\section{Remaining gap}\label{sec:gap}
+\begin{itemize}
+\item H16W$(w_1)$ for $w_1\in(\frac{21}{20},w_T)$ is open (in particular the design target
+ $\frac{5479}{5000}$, which would give $\tau_3>5.79^\circ$); for $w_1\ge w_T$ the mechanism is void.
+\item The certified M3 excludes only packings with $\tau_3\le t(\frac{21}{20})\approx2.94^\circ$
+ (the new part is the set $\mathcal N$ of Section~\ref{sec:results}); packings with
+ $\tau_1>9^\circ$, $\tau_2>5.79^\circ$, $\tau_3>2.94^\circ$, inside or outside C14, are untouched.
+ G and OPT remain unresolved; the accepted interval $\frac{147}{32}\le s_{17}\le U$ is unchanged.
+\item Status: candidate. Required before promotion: a non-author adversary audit of
+ Lemmas~\ref{lem:O}--\ref{lem:FL}, \ref{lem:CL}, \ref{lem:FLL}, \ref{lem:EN},
+ Propositions~\ref{prop:RS}, \ref{prop:RSp}, Theorem~\ref{thm:PR} and the verifier, and master
+ review. The H16 dependencies (Lemmas A, B, first half of C, E at \texttt{370fcae}) are
+ master-accepted (\texttt{eb7d432}).
+\end{itemize}
+
+\section{What an adversary should attack first}\label{sec:adv}
+\begin{enumerate}
+\item \emph{Lemma~\ref{lem:CL} (catching $\Rightarrow$ labelled rectangle):} the order choices of
+ the partner offset at the closed box endpoints, the claim that the fifteen chosen narrow points
+ are exactly $g\setminus\{P\}$, and the connectedness step (open rectangle inside the union of
+ disjoint open interiors). Check the verifier's intervals $I_1,I_2$ against the lemma (0-based
+ labels in code).
+\item \emph{Lemma~\ref{lem:FLL} and Lemma~\ref{lem:W}(iv):} forced $\Rightarrow$ not full
+ $\Rightarrow$ every compatible line full; the direction of the compatible interval
+ ($k>k_0$: offsets below $\sigma(\xi_0)$); horizontal lines by diagonal reflection.
+\item \emph{The catching equivalence and grid compatibility} (Lemma~\ref{lem:K},
+ Corollary~\ref{cor:comp}): all offsets strictly inside the open ranges; equal offsets for
+ equal row/column labels.
+\item \emph{Open/closed conventions:} $D$ open, $\operatorname{int}Z$ open, narrow squares closed;
+ $N\cap D=\emptyset$ from $\operatorname{int}N\cap D=\emptyset$; strict inequalities in the
+ rectangle-overlap test; closed cells and face points of the tiling.
+\item \emph{$Z$ enclosure near $45^\circ$:} $\mathrm{HM}=\frac{4143}{10000}>\tan\frac\pi8$; the
+ monotonicity of $\cos$, $\sin$ in $h$; the minimum of $w(t)$ at an interval endpoint for
+ $t$ slightly above $\sqrt2-1$ (\texttt{K}); the $Zs$ interval arithmetic sign conventions.
+\item \emph{Lemma-E enclosure} (Lemma~\ref{lem:EN}): the formula for $q$, the monotonicity of $s^2$
+ and $sc$ on each narrow tilt interval, and $|h_N|\le h_1$ from $w(h_1)\ge w_1$.
+\item \emph{Reduction} (Theorem~\ref{thm:PR}): $L\to V$, the $D_4$ normalisation of the disk centre,
+ and that every rule is derived for the normalised configuration (no grid symmetry is assumed).
+\end{enumerate}
+
+\section{Replay}\label{sec:replay}
+From the repository root (Python 3.12 standard library, exact Fractions, never \texttt{-O};
+\texttt{H=teams/team-b/runs/20260923-01/h16w}):
+\begin{verbatim}
+python $H/h16w_certificate.py $H/cert/cert_w1050.json.gz    # H16W CERTIFICATE PASS (~2 min)
+python $H/h16w_certificate.py $H/cert/probe_1042.json.gz $H/cert/probe_1035.json.gz \
+       $H/cert/cert_w1029.json.gz $H/cert/cert_w1016.json.gz $H/cert/test_w1_look.json.gz
+                                                 # H16W CERTIFICATE PASS
+python $H/h16w_residual.py $H/cert/partial_w1050.json.gz
+                     # RESIDUAL LISTING DONE (13 residual cells; not a certificate)
+python $H/h16w_lemmas_check.py                   # H16W LEMMA CONSTANTS PASS
+python $H/h16w_exact.py selftest                 # H16W EXACT SELFTEST PASS
+python $H/h16w_exact.py witnesses                # METHOD-LIMIT WITNESSES VERIFIED
+python $H/controls/mutation_test.py $H/cert/cert_w1050.json.gz   # MUTATION TEST PASS
+python $H/controls/e1_control.py                 # E1 CONTROL PASS
+python $H/controls/random_control.py 21 20       # RANDOM CONTROL PASS
+python $H/controls/soundness_targets.py 21/20    # (node) SOUNDNESS TARGET CONTROL PASS
+python $H/controls/zdisk_control.py 21/20        # (node) ZDISK CONTROL PASS
+\end{verbatim}
+Logs: \texttt{cert/*.verify.log}, \texttt{cert/partial\_w1050.residual.log},
+\texttt{controls/*\_21\_20.log}, \texttt{controls/*\_1050.log} (and the earlier widths'
+\texttt{controls/*rev4.log}, \texttt{*\_1042.log}, \texttt{*\_521\_500.log}).
+Regeneration (discovery, floats; from the \texttt{h16w} directory): single runs
+\texttt{node discovery/cover\_search.js 1042 1000 cert/probe\_1042.json.gz 1100}; for $\frac{21}{20}$
+the subtree runs \texttt{SUBPATH=... node discovery/cover\_search\_v2.js 1050 1000 OUT 1150}
+(subpaths in the file names under \texttt{cert/sub/}, scripts \texttt{cert/sub/chainA\_1050.sh},
+\texttt{cert/sub/graft\_r1.sh}), then \texttt{discovery/merge\_subtrees.py} (37 inputs listed in
+\texttt{cert/partial\_w1050.json.gz}, key \texttt{subtrees}) and \texttt{discovery/graft\_subtrees.py}
+(key \texttt{grafted} of \texttt{cert/cert\_w1050.json.gz}). The generator is heuristic and
+wall-clock limited; only the verifier's output is evidence.
