@@ -136,3 +136,42 @@ controls) is left for a master decision. Not launched.
 
 Spawner replays: `oc_check.py` → ORIENT-PATH CHECK PASS; `audit_check.py` →
 ORIENT-PATH AUDIT CHECKS PASS.
+
+## Delivery: RETRO (known-answer calibration, B-20260923-004)
+
+**Verdict R1a (weak).** From random starts, the pinned free route rediscovered the
+December 2025 n = 28 record (Ellsworth, 5.82444461667405, "starting from
+randomness") in 1 of 300 preregistered starts. Details:
+- Start uniform/2801/k=11.
+- Exact L = 420359160719393/72171543964209 < 3 + 2√2 (Göbel 1979, the previous
+  record). This is a HIT and a REDISCOVERY.
+- L is 1.9e-14 above the published truncation, so it is not an improvement and
+  nothing is to be posted.
+- Structure: 16 axis-parallel squares and 12 at 30.2914°.
+
+**Rates and cost.**
+- HIT rate normalised to the n = 17 E1 rate of the same binary: 0.0114 (95% CI
+  0.0003-0.064).
+- A single hit: a replicate could well find nothing.
+- n = 29 ran under the prereg condition: 0 HITs; best 5.948250471 is above the
+  2004 record.
+- Step 0: a free polish of the Hämäläinen-level packing descends to 4.678926
+  (a known free local optimum), not to U. This is not a known-answer miss.
+- Session CPU 2.13 h, under the 4 h hard stop.
+
+**Checks.**
+- Controls a-f pass.
+- `retro-check`: CONSISTENT. It re-derived the HIT exactly with its own code,
+  recounted the rates, replayed 4 starts bit-identically and ran controls b/d
+  with its own code.
+- Five minor defects D1-D5: stale "n29 dropped" wording; the n29 pins name
+  campaign_v1 while the run used campaign_v2; stage/verifier labels; a wall-clock
+  vs CPU per-hour rate; web reads were model-mediated and the archive snapshot
+  was unreachable.
+- Spawner replay: `verify_rational_packing_n_v2.py … --n 28 --reference q2:3,2`
+  gives geometry PASS and comparison "less".
+- REPORT.md and CHECK.md were transcribed by the spawner from the final replies
+  (their writes were blocked).
+
+Label: verification/infrastructure, zero exclusion content. The next step is a
+master decision; this does NOT calibrate the n = 17 null as complete.
