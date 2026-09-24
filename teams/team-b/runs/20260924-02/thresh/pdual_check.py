@@ -21,8 +21,16 @@ such that  sum_{p in SIGMA cap Q_h(c, theta)} w(p) >= W0  for every legal pose (
 So no point-only certificate supported on SIGMA (same L, h, W0; D4 symmetry NOT assumed) has
 budget below beta W0.  Output: beta exactly and in decimal.
 
-usage: python pdual_check.py CERT DUAL.json [--B 40] [--json out.json]
+usage: python pdual_check.py CERT DUAL.json [--B 40] [--json out.json] [--mixed]
 DUAL.json: {"L": "1180/256", "pl": [[cx, cy, theta, x], ...]} (floats; from mdisc.js --dumpx).
+
+--mixed (added on relaunch 3): additionally evaluate CERT's OWN charging scheme (its point weights
+AND its k-of-m features, closed core h) exactly at the SAME expanded rational poses, and report
+c = min charge / W0 and the budget ratio M / (c W0), M = sum w + sum W floor(m/k) (computed here,
+as in thr_verify.py).  Then CERT's scheme scaled by 1/c has charge >= W0 at every listed pose with
+budget ratio M/(c W0).  If M/(c W0) < beta, the mixed scheme strictly beats every point-only
+weighting supported on the same sites on this finite pose set (an exact statement about the
+finite relaxation only; it says nothing about the continuum).
 """
 import sys, json, hashlib, argparse, math
 from fractions import Fraction as F
@@ -33,6 +41,7 @@ def main():
     ap.add_argument('cert'); ap.add_argument('dual')
     ap.add_argument('--B', type=int, default=40)
     ap.add_argument('--json', default=None)
+    ap.add_argument('--mixed', action='store_true')
     a = ap.parse_args()
     raw = open(a.cert, 'rb').read()
     toks = raw.decode('ascii').split()
@@ -148,6 +157,73 @@ def main():
     print(f'PASS: every point-only weighting supported on these {n} sites with core charge >= W0 '
           f'at the listed legal poses has budget >= beta W0, beta = sum x / D = '
           f'{beta.numerator}/{beta.denominator} = {float(beta):.9f}')
+    mixed = None
+    if a.mixed:
+        # weights and features of CERT (thr_verify.py remains the acceptance parser)
+        pos = 7 + 3 * n
+        wts = [int(toks[9 + 3 * i]) for i in range(n)]
+        if min(wts) < 0:
+            raise SystemExit('negative weight')
+        feats = []
+        for j in range(nf):
+            k, W, m = int(toks[pos]), int(toks[pos + 1]), int(toks[pos + 2])
+            mem = [int(t) for t in toks[pos + 3:pos + 3 + m]]
+            pos += 3 + m
+            if not (1 <= k <= m and W >= 0 and len(mem) == m and len(set(mem)) == m
+                    and all(0 <= i < n for i in mem)):
+                raise SystemExit('malformed feature %d' % j)
+            feats.append((k, W, mem))
+        if pos != len(toks):
+            raise SystemExit('trailing tokens in CERT')
+        Mbud = sum(wts) + sum(W * (len(mem) // k) for (k, W, mem) in feats)
+        fof = {}
+        for j, (k, W, mem) in enumerate(feats):
+            for i in mem:
+                fof.setdefault(i, []).append(j)
+        cmin = None
+        argmin = None
+        for (x, y, N) in poses:
+            D2 = ONE * ONE + N * N
+            A1 = ONE * ONE - N * N
+            A2 = 2 * N * ONE
+            den = x.denominator * y.denominator
+            cxs = x.numerator * y.denominator * ONE
+            cys = y.numerator * x.denominator * ONE
+            rhs = HB * D2 * ONE * den
+            gx, gy = int(x), int(y)
+            tot = 0
+            cnt = {}
+            for bx in range(gx - 1, gx + 2):
+                for by in range(gy - 1, gy + 2):
+                    for i in buck.get((bx, by), ()):
+                        px, py = SB[i]
+                        dx = px * den - cxs
+                        dy = py * den - cys
+                        if abs(dx * A1 + dy * A2) << K > rhs:
+                            continue
+                        if abs(-dx * A2 + dy * A1) << K > rhs:
+                            continue
+                        tot += wts[i]
+                        for j in fof.get(i, ()):
+                            cnt[j] = cnt.get(j, 0) + 1
+            for j, c in cnt.items():
+                if c >= feats[j][0]:
+                    tot += feats[j][1]
+            if cmin is None or tot < cmin:
+                cmin, argmin = tot, (x, y, N)
+        if cmin <= 0:
+            raise SystemExit('mixed charge vanishes at a listed pose')
+        ratio = F(Mbud, cmin)
+        mixed = (Mbud, cmin, ratio, argmin)
+        print(f'mixed: CERT scheme budget M = {Mbud} (= {Mbud / W0:.6f} W0), min exact charge at the '
+              f'{len(poses)} poses = {cmin} (= {cmin / W0:.9f} W0); scaled by W0/min it has charge '
+              f'>= W0 at every listed pose with budget ratio M/min = {ratio.numerator}/{ratio.denominator} '
+              f'= {float(ratio):.9f}')
+        if ratio < beta:
+            print(f'SEPARATION on this finite pose set: mixed {float(ratio):.9f} < point-only lower bound '
+                  f'{float(beta):.9f} (identical sites, identical poses, closed core h = {Hint}/2^{K})')
+        else:
+            print(f'no separation on this finite pose set: mixed {float(ratio):.9f} >= beta {float(beta):.9f}')
     if a.json:
         with open(a.json, 'w', encoding='utf-8', newline='\n') as f:
             json.dump({'cert': a.cert, 'cert_sha256': hashlib.sha256(raw).hexdigest(),
@@ -155,7 +231,13 @@ def main():
                        'B': B, 'n_sites': n, 'poses_in': nin, 'poses_expanded': len(poses),
                        'sum_x': [total_q.numerator, total_q.denominator],
                        'max_depth': [D_q.numerator, D_q.denominator],
-                       'beta': [beta.numerator, beta.denominator], 'beta_float': float(beta)},
+                       'beta': [beta.numerator, beta.denominator], 'beta_float': float(beta),
+                       'mixed': None if mixed is None else {
+                           'budget': mixed[0], 'min_charge': mixed[1],
+                           'ratio': [mixed[2].numerator, mixed[2].denominator],
+                           'ratio_float': float(mixed[2]),
+                           'argmin': [str(mixed[3][0]), str(mixed[3][1]), mixed[3][2]],
+                           'separation': mixed[2] < beta}},
                       f, indent=1)
             f.write('\n')
 
