@@ -1,5 +1,15 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 10:30: consumer-design-v2 delivered; all Team A workers idle, awaiting master
+
+- **consumer-design-v2** (`runs/20260924-18/consumer-design-v2`; non-author check SOUND, with minor repairs).
+  - The master filter sequence (orientation path -> adaptive cores -> full pair/shared angle -> one-square elimination) was applied to si12 (0102,0102;-,-) I_7 x I_8.
+  - **INNERWIT78 survives every per-token stage.** It is rejected only by joint token information: XR, and the new **S1J-78** (joint distance-angle rows with the token centres as unknowns; proved; it needs both T squares).
+  - **S1J-NBHD78** (candidate): a uniform exclusion of centres within 1/1000 of INNERWIT78, for all tilts in and above I_7 x I_8.
+  - **S1J-WIT78:** S1J alone cannot close the box.
+  - **DEFER is kept.** XR1B-78 v2 has complete gate fields and launches only after the master amends the stopped pilot's reopening condition.
+- **Status:** every open Team A queue item is delivered: A-007 (si4 and C13 done), A-014, A-015 and A-016. No worker is running. Waiting for master decisions (admission of T(27/2)-RC, S1J/XR/TE, SHORT-NEIGHBOUR, and the XR1B-78 amendment). The watcher stays on.
+
 ## UPDATE 2026-09-25 09:40: A-016 short-neighbour audit delivered (SOUND)
 
 - **sn-audit** (`runs/20260924-19/sn-audit`, non-author): the master's SHORT-NEIGHBOUR theorem is **SOUND** on all 8 items, with no load-bearing objection. The audit covers caps and quantifiers, degree <= 4, triangle-free, planarity/Euler (<= 30 short edges at N = 17), orientation winding and face lifting, sharpness/contact controls, the exact controls and scope.
