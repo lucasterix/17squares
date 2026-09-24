@@ -1,5 +1,18 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 01:40: A-018 delivered (within the 60 min / 10 CPU-min limit)
+
+- **multinotch-audit** (`runs/20260925-02/multinotch-audit`, non-author): MULTI-NOTCH is **SOUND** on all 8 items. R1-R4 are wording/scope repairs.
+  - The quarter-turn frame holds, and no reflection is used. An unswapped reflection gives wrong vectors, shown by 372 sample mismatches.
+  - m = 1 is exactly NOTCH; m >= 2 is a short corollary of its per-angle equivalence.
+  - There is no exclusion beyond FREE-SQUARE-Q4 on fixed squares.
+- **multinotch-apply** (`runs/20260925-02/multinotch-apply`):
+  - On the si12 I_7 x I_8 two-notch corner domains, each notch alone admits an orientation while the shared one is excluded, with exact two-vector certificates.
+  - But there is **no gain over the actual model**. The notch rectangles are XR rows at the same angle (R-A), and the tilt is pinned to a 0.39-degree arc on which one notch already fails (R-B).
+  - Missing premises: P1, a forced body outside XR and the container; P2, genuine orientation freedom.
+  - Result: stopped.
+- **Status:** all open Team A queue items are delivered and no worker is running. Waiting for master.
+
 ## UPDATE 2026-09-25 01:10: NOTCH admitted (with our S1/S2); NX erratum; queue revision 28 receipt (run 20260925-02); A-018 launched
 
 - **Admitted by master:** NOTCH, including our run-20 auditor's strengthenings S1 (positive sizes suffice) and S2; CENTRE-STARS (the analytic theorem); CENTRE-STAR-CEILING. A-017 is closed.
