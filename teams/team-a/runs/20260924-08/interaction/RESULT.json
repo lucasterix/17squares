@@ -1,0 +1,144 @@
+{
+  "summary": "REPORT (the harness refused report-file writes, so this is the full REPORT text for the spawner to materialize). Worker: interaction, Team A run 20260924-08, A-20260924-014 part 2. Dir: teams/team-a/runs/20260924-08/interaction/.\n\nDomain: admissible packings of 17 closed unit squares with disjoint interiors in [0,L]^2, L<=V=11689/2500 (treated in [0,V]^2); contact allowed; open chords. Near-axis means unsigned tilt <=1/64; the core is the centred open axis-parallel square of side s=3937/4000.\n\n## Bounds\nNo change: 461300/99853 < s_17 <= U. G is unresolved. No class, tilt box or job is excluded.\n\n## New covered sets or proof ingredients\n**Named missing interaction.** A near-axis square (token) is ONE physical unit square. On every axis line through its core it occupies a chord of length >=1 that contains its (guaranteed) core interval. That chord moves rigidly between parallel lines (slope <1/63). It is stacked against the walls, the other tokens and the T chords on the same line. The current models drop this:\n- R14^X14 keeps cores of side s, W2 chains with sigma0=1-d/64, windows only on 4-covered lines, and pokes at component ends.\n- R2M (C13) keeps line floors without anchoring.\n\n1. **Lemma ATC (PROVED, count-independent, LEMMA_ATC.md s1).** Let A be near-axis with signed tilt tau and l_t a vertical line meeting its open core. The chord of A on l_t is (y_B(t), y_B(t)+1/cos tau). It contains the closed core chord, has length >=1, has closure in [0,V] and is disjoint from all other chords. y_B is affine with |slope| = |tan tau| <= 128/8191 < 1/63. Exact facts used: F1 flat zone 8063/8192 > s; F2; F3 s(1+1/64) < 1.\n   Corollaries:\n   - ATC(a): anchored line packing, T-only range form with Fix / slider ranges. Exact counting certificate: B+r <= e and B+r-1 <= g_r on one free component.\n   - ATC(b): probe form, any number of near-axis squares; the anchors are the probe points.\n   - TS2: rigid token sandwich, inf(T' at t') - sup(T at t) >= 1 - |t-t'|/63.\n2. **Witness cuts (COMPUTED_RIGOROUS; each certificate re-checked by an independent vertex chord routine and counting check).**\n   - ATC(a) cuts all 23 committed C14 witnesses (the c14r2-merge witness controls) and the C13 HOME witness W-H, each on at least one band line (out/apl_certs.json).\n   - Deficits: coupled witnesses 0.0069-0.0129, against relaxation slacks of about 1.5e-4-6.3e-4; decoupled 0.52-0.70; W-H 0.148.\n   - TS2 alone cuts 7 of the 23 (si111 x2, si120 tri_01, si155 x4) and W-H (margin -0.2413).\n3. **Task 1 anatomy (exact).**\n   - si12 coupled 0102-0102 mm: on x=245469/125000 in C_1, the tokens (1,0),(1,1) must fit under T0's chord bottom 1.98913...; that needs 2 (deficit 0.010869). The relaxation needs only iota+sigma0+s=633787/320000=1.98058, which the witness meets. Mutation M1 (chords of length s) makes the line feasible. At its own cores: open cores 00/11 overlap by 0.717x0.723; the junction pair 02/11 overlaps by 0.0079x0.0158; S1 fails on 16 pairs.\n   - si111 tri_01: on x=432493/250000, tokens (1,1),(1,2) must fit between T0 and T1 in a component of length 1.311 (deficit 0.689). TS2: the column-0 row slider (one square serving two cells) lies between T0 and T1 with gap 0.99589 at x->s.\n   - C13 W-H: token (0,1) must fit in a component of length 0.852 on x=245469/250000 (deficit 0.148).\n4. **T-only tilt-point exclusions (COMPUTED_RIGOROUS, CONDITIONAL on C14X typing rows and Fix; LEMMA_ATC s5b, claim_tp.json).** The model {typing box, single-square ATC(a) on 41 rational lines per band and axis, exact T-T separation} has 4 centre variables and no cores. It is empty at:\n   - the si12 same-cell 0102 tilt point m=497689/1280000 (both squares), all sign classes. This is new: the committed coupled witness is a point of the coupled R14^X14 there.\n   - all eight C14-O20-POINT si20 instances (cells 0101 and 0202). This re-derives an accepted result with a different mechanism, without S1 or W+ boxes; ORBIT20 had W+ failing on pm/mp.\n\n   Checks: tp_check PASS (per-point greedy and exact separating-axis check); tp_negcontrol PASS (the actual T centres of the nine cross-pair packings are never refuted); w14_check PASS (own recomputation of the live components).\n\n## Obstructions\n- **O1.** The nine actual 16-square cross-pair packings satisfy ATC in every form (packings verified exactly by my own SAT check). No ATC consequence closes cross pairs; the 17th square is needed there. The control exact_pp_rplus has a 'T' with m=1/128, i.e. tilt <1/64.\n- **O2 (E1, k=7).** E1 at V (Team B exact, sha256 80517f41...) satisfies all forms: 0/598 lines violated, 968 probe lines feasible. ATC is ACTIVE there: 24 TS2 instances, including tokens between tilted squares (E10 between E7 and E0), with minimum margin 0.0062. It cannot exclude E1's class. Whether anchoring turns the known tight line counts at E1 into a k=7 exclusion is OPEN.\n- **O3.** TS2 is inapplicable on the grid to the 11 constant witnesses (no token between two T chords). Their defect is wall stacking, which ATC(a) sees.\n- **Retraction.** A sparse (88-line) float suggestion that the si12 T-only model is feasible was wrong; exact dense re-checks refuted it, and item 4 now proves emptiness at the point. HOME: sparse zero-residual points were also refuted; a bounded ranked dense search found best residual 0.064 (HEURISTIC only).\n\n## Verification / infrastructure\n- Replay from the directory with /opt/homebrew/bin/python3:\n\n  | command | expected |\n  |---|---|\n  | ts_proofcheck.py | TS PROOFCHECK PASS |\n  | w14_check.py | W14 CHECK PASS |\n  | apl_cert.py | 24 of 24 cut |\n  | ts_witnesses.py | 7 of 23 |\n  | atc_controls.py | ATC CONTROLS PASS |\n  | anatomy_w1.py | the si12 junction/S1 facts |\n  | tp_point.py -1 -1 / 1 1 / 1 -1 | TP POINT EXCLUDED |\n  | zsh out/run_tp_general.sh | 7 x TP GENERAL EXCLUDED |\n  | tp_check.py 300 | PASS |\n  | tp_negcontrol.py | PASS, about 10 min |\n\n- Hashes: out/SHA256SUMS.txt. Own code, standard library, Fractions. No producer checker was imported. Discovery code is under disc/ (README: never evidence). At most 2 processes were used.\n- A harness bug (a sub-1/64 control square counted as both token and obstacle) was found and fixed; there was no lemma failure.\n\n**Parent obligations.**\n- C14 si12 L2 residual: Route A (c14r3-si12 singles) reduces si12 to six same-cell pair types. si4 {a,h,h}/{c,h,h} and si138 (E-E) are also same-cell pairs in a fixed hole. The T-only ATC point method is the direct tool for these.\n- C13 HOME: R2M is silent there; ATC(a) with Fix is core-free.\n- C13 moving: ATC(b) as a p3fold test.\n\n**Extension to k>=5.** ATC and ATC(b) hold verbatim. They are active and near-tight at E1, so they are a necessary ingredient, not an E1-class exclusion.\n\n**Pilot (proposed only; experiment gate).**\n- Target: (0102,0102;-,-) of si12 over tilt boxes, T-only.\n- Added information: ATC(a).\n- Cheap rejection: done.\n- Limit: a strip of 1/16 in m around the witness tilt, tilt boxes >= 1/256, <= 2 CPU-h, 2 processes. Chord enclosures use K2 inner squares; T-T uses interval normals.\n- Success: the strip is covered.\n- Scale: only then, to the six same-cell types.\n- Stop: failure at width 1/256.",
+  "status": "theorem",
+  "exact_statements": [
+    {
+      "label": "TEAM-A-R08-ATC (Lemma ATC)",
+      "statement": "Let A be a square with unsigned tilt <=1/64 (signed representative tau) in an admissible packing at L<=V, and l_t={x=t} with |t-C_x|<s/2. The chord of A on l_t is (y_B(t), y_B(t)+1/cos tau). It contains the closed core chord [C_y-s/2, C_y+s/2], has closure in [0,V] and is disjoint from every other square's chord. y_B(t)=C_y+(t-C_x)tan tau-1/(2cos tau), with |tan tau|<=128/8191<1/63. The transposed statement also holds. Corollaries: ATC(a) (anchored line packing, T-only range form, counting certificate), ATC(b) (probe form), TS2 (inf(T' on l_t') - sup(T on l_t) >= 1-|t-t'|/63 when T is below and T' above the core).",
+      "domain": "All admissible packings at L<=V=11689/2500, any number of near-axis squares; closed squares, disjoint interiors, contact allowed, open chords. The range forms use the Fix and slider ranges of C14-FOUND, or Fix for constant patterns of any k.",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/LEMMA_ATC.md",
+        "teams/team-a/runs/20260924-08/interaction/ts_proofcheck.py"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 ts_proofcheck.py"
+    },
+    {
+      "label": "ATC-CUTS",
+      "statement": "Each of the 23 committed C14 relaxation witnesses (c14r2-merge witness controls: si12 coupled, si20 x10, si111 x2, si120 x6, si155 x4) and the C13 HOME witness W-H violates ATC(a) (T-only range form) on an explicit rational band line. Each has an exact counting certificate (deficits 0.0069-0.70), re-checked by an independent vertex chord routine and counting check. TS2 alone cuts 7 of the 23 and W-H.",
+      "domain": "The T data of the committed witness files (centres, m, signs). Token ranges: Fix, or w14_patterns token kinds for moving orbits.",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/apl_cert.py",
+        "teams/team-a/runs/20260924-08/interaction/out/apl_certs.json",
+        "teams/team-a/runs/20260924-08/interaction/ts_witnesses.py",
+        "teams/team-a/runs/20260924-08/interaction/out/ts2_cuts.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 apl_cert.py; /opt/homebrew/bin/python3 ts_witnesses.py"
+    },
+    {
+      "label": "TEAM-A-R08-ATC-TP (tilt points)",
+      "statement": "The T-only model {C14X typing box, single-square ATC(a) on 41 rational lines per band and axis, exact T-T separation} is empty at: (i) si12, both T in cell 0102, m=497689/1280000 twice, all sign classes; (ii) si20, both T in cell 0101 or 0202, at the eight C14-O20-POINT instances (m=(8490713/25600000,1828193/5120000) with ++/--; m=2163319/6400000 twice with +-/-+). Hence no admissible packing in C14^c(H) has such a T pair.",
+      "domain": "C14^c(H) for H={(0,1),(1,2)} and H={(1,1),(2,2)}, at pinned tilt points only (measure zero), L<=V.",
+      "status": "CONDITIONAL",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/tp_point.py",
+        "teams/team-a/runs/20260924-08/interaction/tp_general.py",
+        "teams/team-a/runs/20260924-08/interaction/out/",
+        "teams/team-a/runs/20260924-08/interaction/tp_check.py",
+        "teams/team-a/runs/20260924-08/interaction/tp_negcontrol.py",
+        "teams/team-a/runs/20260924-08/interaction/w14_check.py",
+        "teams/team-a/runs/20260924-08/interaction/claim_tp.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 tp_point.py -1 -1; zsh out/run_tp_general.sh; /opt/homebrew/bin/python3 tp_check.py 300; /opt/homebrew/bin/python3 tp_negcontrol.py"
+    },
+    {
+      "label": "ATC-CONTROLS",
+      "statement": "E1 at V (Team B exact rational, verified as a packing) and the nine actual 16-square cross-pair packings (verified exactly) satisfy ATC(a) with actual anchors, the range form (cross pairs), ATC(b) (E1, 968 probe lines) and TS2 on the tested line grids. ATC is active in E1 (24 TS2 instances, minimum margin 0.0062). Mutations M1-M3 are detected.",
+      "domain": "Finite line and phase grids: a consistency check of the implementation, not a proof.",
+      "status": "COMPUTED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/atc_controls.py",
+        "teams/team-a/runs/20260924-08/interaction/inputs/e1_rational_at_V.49d4f23.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 atc_controls.py"
+    },
+    {
+      "label": "HOME-TONLY-HEURISTIC",
+      "statement": "For the C13 HOME class with the accepted rank restrictions (t1>=28, t2>5.79, t3>2.94 deg), a bounded dense-line float search of the T-only ATC(a) model found no feasible point (best residual 0.064). Earlier sparse-line zero points were refuted by exact re-checks.",
+      "domain": "Float discovery only.",
+      "status": "HEURISTIC",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/disc/flt_home_dense.py",
+        "teams/team-a/runs/20260924-08/interaction/disc/README.txt"
+      ],
+      "replay_command": "cd disc; /opt/homebrew/bin/python3 flt_home_dense.py 11 900"
+    }
+  ],
+  "remaining_gap": "- No class, tilt box, job or bound is closed. The tilt-point exclusions are measure-zero.\n- Closing si12 (via Route A, six same-cell pair types), si4 {a,h,h}/{c,h,h} and si138 (E-E) needs the T-only ATC method on tilt boxes. That requires chord enclosures over tilt intervals and interval normals; this is the proposed pilot. It also depends on C14X typing and, for moving orbits, on slider ranges.\n- The C13 HOME class needs an exact T-only (or core) certificate; only heuristic evidence exists.\n- Cross pairs need the 17th square.\n- E1's class (k=7) is untouched: ATC is satisfied and active at E1, and whether anchoring helps below U is open.",
+  "files_written": [
+    "teams/team-a/runs/20260924-08/interaction/LEMMA_ATC.md",
+    "teams/team-a/runs/20260924-08/interaction/claim.json",
+    "teams/team-a/runs/20260924-08/interaction/claim_tp.json",
+    "teams/team-a/runs/20260924-08/interaction/tslib.py",
+    "teams/team-a/runs/20260924-08/interaction/ts_proofcheck.py",
+    "teams/team-a/runs/20260924-08/interaction/ts_witnesses.py",
+    "teams/team-a/runs/20260924-08/interaction/apl_cert.py",
+    "teams/team-a/runs/20260924-08/interaction/atc_controls.py",
+    "teams/team-a/runs/20260924-08/interaction/ts_obstruction.py",
+    "teams/team-a/runs/20260924-08/interaction/anatomy_w1.py",
+    "teams/team-a/runs/20260924-08/interaction/w14_check.py",
+    "teams/team-a/runs/20260924-08/interaction/tp_point.py",
+    "teams/team-a/runs/20260924-08/interaction/tp_general.py",
+    "teams/team-a/runs/20260924-08/interaction/tp_check.py",
+    "teams/team-a/runs/20260924-08/interaction/tp_negcontrol.py",
+    "teams/team-a/runs/20260924-08/interaction/inputs/e1_rational_at_V.49d4f23.json",
+    "teams/team-a/runs/20260924-08/interaction/out/apl_certs.json",
+    "teams/team-a/runs/20260924-08/interaction/out/ts2_cuts.json",
+    "teams/team-a/runs/20260924-08/interaction/out/ts_obstruction.json",
+    "teams/team-a/runs/20260924-08/interaction/out/tp_point_mm.log",
+    "teams/team-a/runs/20260924-08/interaction/out/tp_point_pp.log",
+    "teams/team-a/runs/20260924-08/interaction/out/tp_point_pm.log",
+    "teams/team-a/runs/20260924-08/interaction/out/tpg_si12_mm.log",
+    "teams/team-a/runs/20260924-08/interaction/out/tpg_si20_0101_pp.log",
+    "teams/team-a/runs/20260924-08/interaction/out/tpg_si20_0101_mm.log",
+    "teams/team-a/runs/20260924-08/interaction/out/tpg_si20_0101_pm.log",
+    "teams/team-a/runs/20260924-08/interaction/out/tpg_si20_0202_pp.log",
+    "teams/team-a/runs/20260924-08/interaction/out/tpg_si20_0202_mm.log",
+    "teams/team-a/runs/20260924-08/interaction/out/tpg_si20_0202_pm.log",
+    "teams/team-a/runs/20260924-08/interaction/out/run_tp_general.sh",
+    "teams/team-a/runs/20260924-08/interaction/out/SHA256SUMS.txt",
+    "teams/team-a/runs/20260924-08/interaction/disc/ (float discovery only, README.txt)"
+  ],
+  "witnesses": [
+    {
+      "name": "wit_12_c_0102-0102_mm (si12 coupled pair)",
+      "what_it_shows": "Cut by ATC(a) wall stacking on x=245469/125000 (deficit 0.010869). Its tilt point is excluded T-only for all sign classes, although the witness is a point of the coupled R14^X14.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/out/apl_certs.json",
+        "teams/team-a/runs/20260924-08/interaction/out/tp_point_mm.log"
+      ]
+    },
+    {
+      "name": "w111_tri_01_ppp_decoupled (si111 triple)",
+      "what_it_shows": "ATC(a) deficit 0.689. TS2: the single slider square sits between two T squares with gap 0.99589 < 1.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/out/apl_certs.json",
+        "teams/team-a/runs/20260924-08/interaction/out/ts2_cuts.json"
+      ]
+    },
+    {
+      "name": "witness_H_levelA (C13 HOME W-H)",
+      "what_it_shows": "ATC(a) deficit 0.148 (token (0,1) squeezed between two T chords). TS2 margin -0.2413. The data R2M lacks (anchoring) cuts it.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/out/apl_certs.json"
+      ]
+    },
+    {
+      "name": "E1 at V (Team B exact)",
+      "what_it_shows": "Control: satisfies all ATC forms. ATC is active (24 TS2 instances, near-tight), so ATC cannot exclude the k=7 class.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/atc_controls.py"
+      ]
+    },
+    {
+      "name": "nine actual 16-square cross-pair packings",
+      "what_it_shows": "Controls: satisfy ATC. Their T centres are never refuted by the tilt-point boxes, so pairs need the 17th square.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/interaction/atc_controls.py",
+        "teams/team-a/runs/20260924-08/interaction/tp_negcontrol.py"
+      ]
+    }
+  ],
+  "adversary_should_attack": "1. Flat zone (F1) and rigidity (F2): every vertical line meeting the open core crosses only the two near-horizontal edges for all |tau|<=1/64, and the chord is exactly the open segment between them.\n2. Range-form anchors: G=[Q1,Q0+s] lies in the closed core chord for every admissible q. The closed-band slider ranges. Lines strictly inside the guaranteed strips.\n3. Counting certificate: component containment of J (a closed interval whose interior misses the open chords); order of the J's; the bound B=max(f,h_1-1).\n4. Tilt-point method:\n   - convexity of the lower chord boundary and concavity of the upper, so extremes lie at the offset ends;\n   - boxes skipped when the chord may be empty;\n   - slot characterisation E_i/S_i (tokens under the chord form an initial segment);\n   - dropping the other T square;\n   - SAT thresholds 1/2+h_other(n) for different orientations (pm);\n   - closure of the conflict-driven refinement.\n5. The typing box from C14X B2/B3 and the live components (recomputed in w14_check.py). Whether typing is inside the accepted C14-FOUND scope.\n6. Witness data conventions: sign gives orientation sigma*t with frame (c, sigma*a); the coupled witness lists T centres first.\n7. The si20 instance data match C14-O20-POINT exactly (cells, tilts, signs; pm covers mp only by label exchange at equal tilts).\n8. No heuristic is used as evidence. The sparse-line float claims were retracted."
+}

@@ -1,5 +1,19 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 02:00: P2 interaction delivered (Lemma ATC, audited SOUND); single gated pilot launched
+
+- **Lemma ATC, "anchored token chord"** (`runs/20260924-08/interaction`; `xaudit-interaction` SOUND). It is PROVED and count-independent.
+  - A near-axis square is one rigid physical unit square. On every axis line through its core it occupies an open chord of length >= 1 that contains the core chord and is disjoint from the other chords; the chord moves between lines with slope < 1/63.
+  - R14^X14 (C14) and R2M (C13) drop this.
+  - ATC(a) exactly cuts **all 23** committed C14 relaxation witnesses and the C13 HOME witness.
+  - The T-only ATC model is exactly empty at the si12 0102 witness tilt point (measure-zero).
+  - E1 and the 9 cross-pair packings satisfy ATC; at E1 it is active and nearly tight. So there is no k = 7 exclusion from ATC alone.
+  - Comparison with SI20FD: complementary, since the free disk needs the 17th body while ATC uses the rigidity of the tokens (`interaction/RESULT.md`).
+- **Single gated pilot** `runs/20260924-13/atc-pilot`, with a non-author adversary.
+  - T-only ATC model on tilt boxes in the strip |m - 497689/1280000| <= 1/32, si12 (0102,0102;-,-).
+  - Boxes >= 1/256, at most 2 CPU-h. It stops at the first unrefuted 1/256 box, with no escalation.
+- **Launcher RULES:** from `teams/team-a/LAUNCH_RULES.md` (first used in `launch_atc.js`).
+
 ## UPDATE 2026-09-25 01:10: si 4 closed (conditional; candidate), verified by both kernels and a non-author closure check
 
 - **`runs/20260924-10/si4-verify`**, with the non-author check `si4-closure-check` (SOUND).
