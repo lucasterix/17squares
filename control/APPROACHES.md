@@ -1,3 +1,26 @@
+# Interface portfolio decision — A28 / B23
+
+See `research/master/notch-admission-20260925/REPORT.md` at ecd6413ebbfeb63b49b2a708ee0e899780885793.
+
+- **Shared-corner/notch geometry:** original theorem, positive-size S1 and improved
+  S2 budget admitted. Global availability remains a theorem-strength missing premise.
+  New MULTI-NOTCH is one candidate within this family, not an independent global route;
+  A audits it once and tests existing-input relevance before any expansion.
+- **Square/incircle centre relaxation:** analytic solver and exact below-U ceiling
+  admitted. Stop infeasibility claims for this model alone. Software admission remains separate.
+- **XR-only notch consumer:** stopped with no new exclusion; its broad NX converse is
+  refuted, forward redundancy preserved. A faster projection is possible in principle but
+  has no demonstrated gain. Do not retain the old minimum-size obstruction after S1.
+- **Independent B interface/aggregation:** preserve stage-1 independence; compare
+  only once its concrete mechanism exists. Require actual many-tilt hypotheses.
+- **C13 phase-count closure:** distinct O5 route, geometry admitted and certifier
+  admission pending with master; no producer restart or 14-degree expansion.
+- **Outcome-open construction:** preserve RETRO and exact packing validation.
+
+No family has supplied a global centre cover or matching lower bound. Bounds unchanged.
+
+## Earlier family decisions
+
 # Four-corner phase reduction — A27 / B22
 
 C13-PIN17 is now admitted in its exact-four-exceptional/all-tilts<=17-degree

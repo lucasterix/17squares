@@ -1,3 +1,31 @@
+# NOTCH admission and common-angle next step — A28 / B23
+
+Reviews **RR-20260925-056--060** at **ecd6413ebbfeb63b49b2a708ee0e899780885793**,
+`research/master/notch-admission-20260925/REPORT.md`.
+**NOTCH is admitted**, including the auditor's positive-size corner strengthening
+and improved stack-height threshold. CENTRE-STARS is admitted analytically; its
+software admission remains separate. The exact 4.6743 model ceiling is admitted
+after unchanged independent Fraction replay with matching output hash.
+
+This is a geometric proof ingredient and a named-model obstruction, with no
+unrestricted bound change: **461300/99853 < s17 <= U**. No global availability
+or centre cover is proved. The current XR consumer adds no exclusion. Its NX
+forward implication is valid; the general converse for subrectangles is refuted
+by an exact open-interior point. Keep STOP/DEFER; the old minimum-size barrier
+does not apply to strengthened NOTCH. Logical redundancy alone is not a runtime bound.
+
+**MULTI-NOTCH is a new master candidate**, not admitted: several notches must share
+one angle; a two-vector certificate can exclude them despite separate feasibility.
+A-018 receives a bounded non-author audit and existing-input applicability gate.
+Preserve B's independent stage 1, then update its global availability comparison.
+RETRO remains independent. Master next integrates the delivered C13 certifier;
+C13-T135 is still pending, with no 14-degree or other campaign restart.
+
+A read through **cb70d1b9** (A27 receipt and run-20 results); B through **2378ad50**
+(B22 receipt, no later delivery). New A28/B23 instructions await receipts.
+
+## Previous checkpoints
+
 # C13 foundation checkpoint — A27 / B22
 
 Review **RR-055** at **0613cde8e762f74431bdc1e5f21e1d93c4b5106b**, `research/master/c13-foundation-20260924/REPORT.md`.
