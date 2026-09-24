@@ -1,0 +1,215 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\eps}{\varepsilon}
+\title{The four-corner reduction for thirteen near-axis squares}
+\author{Master presentation of the independently audited C13 pinning lemmas}
+\date{24 September 2026}
+\begin{document}
+\maketitle
+All squares are closed unit squares with pairwise disjoint interiors.
+Boundary contacts are allowed. An unsigned tilt is the distance of the
+orientation from an axis-parallel orientation, modulo $\pi/2$.
+Set
+\[
+ V=\frac{11689}{2500},\quad s=\frac{3937}{4000},\quad
+ d=V-4s=\frac{3693}{5000},\quad h=s-d=\frac{4913}{20000},
+ \quad \eps=\frac1{64},\quad D=[d,s]^2.
+\]
+The corners below are corners of a domain of lattice phases, not corners
+of the container and not prescribed physical obstacle edges.
+
+\begin{theorem}\label{main}
+Suppose seventeen such squares are contained in $[0,L]^2$, $L\le V$.
+Exactly four squares $T_j$ have unsigned tilt greater than $\eps$, and
+each of these tilts is at most $17$ degrees. Write their centres as $c_j$,
+their signed tilts as $\sigma_jt_j$, and
+\[
+ w_j=\cos t_j+\sin t_j,\qquad r_j=\frac{s w_j-1}{2},
+ \quad
+ F_j=\{e:|e\cdot n_{j1}|\le r_j,
+              |e\cdot n_{j2}|\le r_j\},
+\]
+where $n_{j1}=(\cos t_j,\sigma_j\sin t_j)$ and
+$n_{j2}=(-\sigma_j\sin t_j,\cos t_j)$.
+Then all four tilts exceed $9/10$ degree. There is a bijection from
+the four squares to the four corners $\kappa_j$ of $D$, such that
+\[
+ c_j=\kappa_j+(s/2,s/2)+e_j+s(i_j,l_j),\qquad
+ e_j\in F_j,\qquad |e_j|_\infty\le r_jw_j,
+ \quad i_j,l_j\in\{-1,0,1,2,3\}.
+                                                        \tag{1}
+\]
+The four pairs $(i_j,l_j)$ are distinct. In a common interval of
+unsigned tilts, one may label squares by their corners, make the sign
+at $(d,d)$ positive by interchanging coordinates, and retain exactly
+eight sign cases for the other three corners. This is a necessary
+reduction, not a proof that these cases are empty.
+\end{theorem}
+
+\section*{Elementary numerical bounds}
+Here all the bounds can be verified by rational arithmetic. Put
+\[
+ x=3/10,\quad C_-=1-x^2/2,\quad C_+=C_-+x^4/24,
+ \quad S_+=x-x^3/6+x^5/120,
+\]
+\[
+ W=C_++S_+=\frac{5003431}{4000000},\qquad
+ \rho=(sW-1)/2,\qquad R=\rho W.
+\]
+The familiar bound $\pi<22/7$ follows, for example, from
+\[
+ 0<\int_0^1\frac{u^4(1-u)^4}{1+u^2}\,du=\frac{22}{7}-\pi;
+\]
+the identity follows by polynomial division and integration.
+Thus $17$ degrees is less than $x$, and $9/10$ degree is less
+than $11/700$. Alternating Taylor bounds and monotonicity give, for
+$0<t\le17$ degrees,
+\[
+ \cos t-\sin t\ge C_- -x>\frac32-\frac1s>
+ \sqrt2-\frac1s,
+ \qquad w(t)\le W.                                    \tag{2}
+\]
+To bound the mixed expression, note that
+$(d\cos t+s\sin t)'\ge sC_- -dx>0$ on $[0,x]$.
+The following strict rational inequalities complete the estimates:
+\[
+\begin{gathered}
+ dC_++sS_+<1,\qquad 2\rho<h,\qquad
+ s^2>2(2\rho+h)^2,\\
+ R<s/2,\qquad 2(h+2R)^2<1,\qquad
+ s(1+11/700)<1,\qquad s^2>1/2.                       \tag{3}
+\end{gathered}
+\]
+For example, the margins in the first and sixth inequalities are
+\[
+ \frac{56350663}{16000000000}\quad\text{and}\quad\frac{793}{2800000}.
+\]
+The accompanying \texttt{check.py} records a positive rational margin
+for every inequality.
+
+\section*{Phases with no interior lattice point}
+For a square $T$ of centre $c$ and tilt $0<t\le17$ degrees, put
+\[
+ N_T(z)=\#((z+s\mathbb Z^2)\cap\operatorname{int}T),
+ \qquad \mathcal F_T=\{z:N_T(z)=0\}.
+\]
+Define $F$ as in the theorem, declaring it empty if $r<0$.
+
+\begin{lemma}\label{free}
+The zero-count phase set is
+\[
+ \mathcal F_T=c-(s/2,s/2)+F+s\mathbb Z^2.              \tag{4}
+\]
+\end{lemma}
+\begin{proof}
+Choose a centre $c_0$ of a cell of the phase lattice so that
+$e=c-c_0\in[-s/2,s/2]^2$. A lattice point other than the four
+corners of this cell differs from $c$ in some coordinate by at least
+$s>1/\sqrt2$, so it cannot lie in $T$.
+
+For positive sign, let $u=e\cdot n_1$, $v=e\cdot n_2$ and
+\[
+ A=\tfrac s2(\cos t+\sin t),\qquad
+ B=\tfrac s2(\cos t-\sin t),\qquad r=A-\tfrac12.
+\]
+The four corners, in the frame of $T$ and relative to its centre, are
+\[
+ (A,B)-(u,v),\quad(-B,A)-(u,v),\quad
+ (-A,-B)-(u,v),\quad(B,-A)-(u,v).
+\]
+By (2), $|u|,|v|\le s/\sqrt2<1/2+B\le1/2+A$.
+The four strict conditions for being in the square interior are,
+respectively,
+\[
+\begin{array}{ll}
+ u>r, v>B-1/2;&u<1/2-B, v>r;\\
+ u<-r, v<1/2-B;&u>B-1/2, v<-r.
+\end{array}
+\]
+If $|u|,|v|\le r$, none holds. Conversely, suppose no corner is
+inside and $u>r$. The first condition then forces $v\le B-1/2$.
+Since $A+B=s\cos t<1$, we have $B-1/2<-r$; also $r>B-1/2$
+because $A>B$. The fourth corner is therefore inside, a contradiction.
+Rotating this argument through the four frame directions yields
+$u,-u,v,-v\le r$. This also shows that avoidance is impossible
+when $r<0$. Negative sign follows by reflection.
+
+We have proved the claim for a nearest lattice cell. Conversely,
+an offset in $F$ satisfies $|e|_\infty\le rw\le R<s/2$, so it
+is an offset in such a cell. Translating cells and using $F=-F$
+gives (4).
+\end{proof}
+
+\section*{Proof of the reduction}
+\begin{proof}[Proof of Theorem \ref{main}]
+Every one of the thirteen near-axis squares contains its concentric
+axis-parallel open square of side $s$. Indeed its support in its own
+edge-normal directions is at most
+$s(\cos t+\sin t)/2\le s(1+\eps)/2<1/2$.
+This observation is independent of the number of squares.
+
+Take phases $z=(a,b)\in(d,s)^2$ avoiding the finitely many core
+projection endpoints modulo $s$. Each open core contains exactly
+one point of $z+s\mathbb Z^2$. These thirteen points are distinct.
+There are exactly sixteen points of this lattice in $(0,V)^2$,
+with indices $0,1,2,3$ in each coordinate. Every interior lattice
+point of a $T_j$ must use one of the remaining three positions,
+and the $T_j$ interiors are disjoint. Thus
+\[
+ \sum_{j=1}^4N_{T_j}(z)\le3.                          \tag{5}
+\]
+At least one count is zero. Each $\mathcal F_{T_j}$ is closed,
+because its complement is the union of the open sets corresponding
+to an interior lattice point. Generic phases are dense, so (5)
+implies $D\subseteq\bigcup_{j=1}^4\mathcal F_{T_j}$.
+
+A translate of $F_j$ has diameter $2\sqrt2 r_j$ when nonempty.
+Different translates in (4) are separated by at least
+$s-2\sqrt2 r_j>\sqrt2 h$, by (3). Thus only one translate for
+each square can meet $D$. Such a translate cannot contain two
+adjacent corners: their difference has a frame coordinate of
+magnitude $h\cos t_j$, and
+\[
+ h\cos t_j-2r_j=1-d\cos t_j-s\sin t_j>0.
+\]
+It cannot contain opposite corners either: one frame coordinate
+of their difference has magnitude $h(\cos t_j+\sin t_j)\ge h>2r_j$.
+Each of the four zero-count sets therefore contains at most one
+corner. Their union contains all four corners. This forces a
+bijection, and in particular $r_j\ge0$ for every square.
+
+Since $s w(9/10\text{ degree})\le s(1+11/700)<1$ and $w$ is
+increasing in this range, each $t_j>9/10$ degree. Applying (4)
+at its assigned corner gives (1), and the support of $F_j$ in
+either coordinate is $r_jw_j$.
+
+If an index $i_j\le-2$, its centre coordinate is at most
+$s+s/2+R-2s=R-s/2<0$. If $i_j\ge4$, it is at least
+$d+s/2-R+4s=V+s/2-R>V$. Thus the stated five indices suffice,
+and the actual square containment conditions may further filter them.
+Two squares with the same index pair would have centre-coordinate
+differences at most $h+2R$, and hence squared centre distance at
+most $2(h+2R)^2<1$. Their open inscribed radius-$1/2$ disks would
+intersect, which is impossible. The site pairs are therefore distinct.
+
+Finally label squares by their assigned corners. Interchanging the
+coordinates preserves the packing and phase lattice, fixes $(d,d)$,
+and reverses every orientation sign. It makes that corner's sign
+positive if needed. The other three signs have eight possibilities.
+No rank order is imposed in this symmetric-interval enumeration.
+\end{proof}
+
+\section*{Scope of admission}
+The proof verifies the geometric corner assignment and the eight sign
+cases used by the C13 result. It does not verify the subsequent
+FOLD-HM implementation, the recorded search outcomes, their root
+endpoints or their complete computational closure. In particular,
+the reported exclusion through $13.5$ degrees is a separate candidate.
+Exactly four exceptional squares and the upper tilt restriction are
+essential hypotheses here; no assertion about the seven-exceptional
+class follows. No global packing bound changes.
+\end{document}
