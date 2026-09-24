@@ -11,7 +11,7 @@ Launched by the Team B spawner.
 
 You are Team B research worker `iface`, continuing in your own directory: C:\Users\Lucas\Documents\Programmieren\17squares-team-b\teams\team-b\runs\20260924-07\iface\ . It is your ONLY writable directory.
 
-Rules: WORKER_RULES.md; no git mutations; exact arithmetic; never -O; newline='\n'; checkpoint.json. Never overwrite stage-1 or stage-2 files; new files get the suffix `_2b`.
+Rules: WORKER_RULES.md; no git mutations and no `git fetch` (use the existing origin/main refs; the spawner fetches); exact arithmetic; never -O; newline='\n'; checkpoint.json. Never overwrite stage-1 or stage-2 files; new files get the suffix `_2b`.
 
 Read, in this order:
 1. Your stage-1 and stage-2 files and checkpoint.json.
