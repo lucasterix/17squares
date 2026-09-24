@@ -52,7 +52,7 @@ lower bound. A successful local-optimality proof still leaves its complement.
 
 Current accepted interval is `147/32 <= s_17 <= U`. Four construction
 formulations have completed; master replayed 49 rational exports, all feasible
-and above U. Both revision-5 receipts are confirmed. Revision-7 tasks now require a
+and above U. Both revision-5 receipts are confirmed. Revision-8 tasks now require a
 fresh receipt; publication alone does not establish receipt or current activity.
 See `research/master/h16-c14-review-20260923/REPORT.md` for the latest scoped
 H16/C14 decisions; the previous state-review retains construction details.
@@ -80,5 +80,11 @@ and safe conflict-graph pilots, alongside existing geometry and construction.
 MOM's general inequality is Bessel; ER6's centre-space construction has established
 no-fit/Minkowski antecedents. Pursue concrete strengthened theorems or new covered
 domains and credit prior work. Compact packing-graph hierarchies provide a global
-framework but no practical small-certificate guarantee. Queue revision 7 is
-published; receipt by the teams remains unconfirmed until committed.
+framework but no practical small-certificate guarantee. Queue revision 7 receipts are now confirmed. Queue revision 8 supplies the
+review follow-up and requires fresh intake.
+
+The update review at 180c04d45bbc2d16d98fd0e8a149db8b53ac9612 records
+H16W(21/20) and full SI20 as scoped candidates, positive MOM/ER6 audits, and
+unfinished EXT461 replay. Preserve the exact 16-square witness obstruction;
+SI20's new pigeonhole route uses same-cell pairs instead. Source imports and
+construction search continue while the new claims receive independent audits.

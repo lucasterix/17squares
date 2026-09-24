@@ -3,7 +3,7 @@
 Group by mathematical information, not agent names. See the full frozen review
 at `research/master/h16-c14-review-20260923/REPORT.md`, the new candidates at
 `research/master/new-routes-20260924/REPORT.md`, and the literature review at `research/master/literature-review-20260924/REPORT.md`;
-queue revision 7 applies. Public primary research is authorized.
+queue revision 8 applies. Public primary research is authorized.
 
 | Family | Current result and exact obstacle | Next mechanism / owner |
 |---|---|---|
@@ -36,3 +36,17 @@ and Mira; do not claim their methods as our invention. Stromquist/Bentz supply
 conditional point/forced-region precedents. Safe cell covers, interval proofs
 and exact SDP rounding are tools with hypotheses, not automatic OPT closure.
 Keep original construction and structural routes alive while testing imports.
+
+## Update review at 180c04d, not automatic acceptance
+
+- C14 SI20: full candidate via 14 single types and 6 same-cell pairs; prioritize
+  S2 and complete coverage audit. Cross-pair examples are actual 16-square
+  packings (master exact replay), so pair-only exclusion there is blocked.
+- H16W: new candidate at 21/20 with 113,923 leaves; independent final-threshold
+  audit and A cross-audit queued. Third-width improvement is distinct from R3.
+- MOM and ER6 independent audits delivered; preserve them, no duplicate audit.
+- EXT461: full replay unfinished, resource planning needed; partial checks are
+  not complete charge coverage. Threshold pilot 1180/256 is below EXT461.
+- RTI/flow draft still incomplete; claimed S0 gain is already a strip gain.
+  Five-obstacle capacity-ten observations could relax ER6's sixth-obstacle
+  hypothesis if their uniform domains and additional-core count are audited.

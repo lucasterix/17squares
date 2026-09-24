@@ -6,7 +6,8 @@ from fractions import Fraction
 
 PACKAGES = ('wp-master-audit-20260923', 'fifteen-review-20260923',
             'state-review-20260923', 'h16-c14-review-20260923',
-            'new-routes-20260924', 'literature-review-20260924')
+            'new-routes-20260924', 'literature-review-20260924',
+            'update-review-20260924')
 
 
 def verify_records(root):
@@ -123,5 +124,22 @@ def verify_records(root):
     sources = read(literature + 'SOURCES.json')['sources']
     assert len(sources) == 21 and all(s['reading_depth'] for s in sources)
     assert all(s['url'].startswith('https://') for s in sources)
-    print('Master review: six package manifests, exact records and scoped claim consistency PASS.')
+    updates = read('research/master/update-review-20260924/MASTER_CHECKS.json')
+    assert updates['status'] == 'EXACT_GEOMETRY_AND_CONDITIONAL_COUNTING_PASS'
+    assert len(updates['pack16']) == 9
+    for row in updates['pack16']:
+        assert row['squares'] == 16 and row['pairs'] == 120
+        assert Fraction(row['minimum_wall_margin']) >= 0
+        assert Fraction(row['minimum_SAT_gap']) >= 0
+        assert row['duplicate_control'] == 'REJECTED'
+    assert updates['si20_counting']['triples'] == 1140
+    assert updates['si20_counting']['remaining'] == 0
+    assert updates['si20_counting']['continuum_certificate_premises_reverified'] is False
+    assert updates['global_lower_bound_changed'] is False
+    assert claims['H16W105']['status'] == claims['C14-SI20-FULL']['status'] == 'candidate-team-audit-pending'
+    for team in ('a', 'b'):
+        receipt = read('research/master/update-review-20260924/inputs/'+team+'/intake-v7.json')
+        assert receipt['source_queue_revision'] == 7
+        assert receipt['source_queue_commit'] == 'c5e9ba0011d105e155f7e9f7ac5516bb9ea21ed7'
+    print('Master review: seven package manifests, exact records and scoped claim consistency PASS.')
     print('External-bound records: partial premise checks only; no full replay or promotion claimed.')

@@ -4,6 +4,37 @@ This file and claims.json are canonical. Historical frozen files keep the status
 text they had when captured. OPT determines the exact s_17; G is the separate
 conjecture s_17=U. Equality with E1 is not assumed.
 
+## Latest team-update review
+
+Frozen master package **180c04d45bbc2d16d98fd0e8a149db8b53ac9612**:
+`research/master/update-review-20260924/REPORT.md`. Both revision-7 receipts are
+confirmed: A 7f4abe2, B 47b91f8. B's mathematical WIP is frozen at b80738a;
+selected uncommitted A reports are preserved by hash. PR texts still reflect
+revision 5. Queue revision 8 supplies the next actions; receipt not yet confirmed.
+
+- **C14-SI20-FULL candidate:** a 14-single/6-same-cell-pair closure is reported
+  for all angles, 4,854 boxes and 7,732,624 leaves. Master checked the conditional
+  1,140-multiset implication only. S2/new whole-certificate audit, immutable final
+  release and complete replay status remain pending. If accepted, si12 remains
+  among the old constant orbits; moving cases and other counts remain.
+- **H16W105 candidate:** B reports H16W(21/20), 113,923 exact leaves, implying
+  at least three widths >21/20 (third tilt >approximately 2.94 degrees). Independent
+  B audit and A cross-audit pending; no scalar lower-bound change.
+- **16-square witnesses:** master's own rational support checker confirms nine
+  actual packings and 1,080 pair separations. They refute exclusion of the named
+  cross-pair domains using only those sixteen squares, not any 17-square conjecture.
+- **MOM / ER6:** positive independent audits delivered (MOM committed, ER6 WIP).
+  Original master acceptance remains pending final integration; no repeat audits.
+  MOM adds no new coverage. ER6 confirms exactly the five restricted regions.
+- **EXT461:** detailed A analytic/code review and bounded checks delivered;
+  the full replay is still in progress in the captured report. Heavy load risks
+  the 3,600-second guard. A timeout is incomplete computation, not mathematical
+  rejection; partial rows cannot establish the universal bound.
+- **RTI/flow / contacts / construction:** substantive WIP, not promoted. The
+  flow manuscript still has placeholders; S0 currently uses strip capacity alone.
+  Contact inventory candidate distinguishes 22 contacts from 24 zero line margins.
+  No new admissible 17-square improvement is recorded in this review.
+
 ## Internally accepted interval and new decisions
 
 **147/32 = 4.59375 <= s_17 <= U ≈ 4.67553009360455095.**
@@ -106,8 +137,8 @@ the frozen 49-candidate replay remains unchanged and its output is reproduced.
 apparent improvements and uncertain near-threshold cases for exact checking.
 Version and hash each runner; wall-clock prefix replay is not full reproducibility.
 
-Both revision-5 receipts are confirmed: A at 5d08e58 and B at 0d124a8;
-the exact receipts are frozen in the new-routes package. Revision 7 is now
+Both revision-7 receipts are confirmed: A at 7f4abe2 and B at 47b91f8;
+the exact receipts are frozen in the update-review package. Revision 8 is now
 published; its receipt remains unconfirmed until each team commits an intake.
 Useful current workers continue through the next planning boundary.
 

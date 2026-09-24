@@ -24,13 +24,13 @@ under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
 ## Current priorities — literature-guided research, 24 September 2026
 
-Read queue revision 7 or later and the immutable Team A literature brief:
-`research/master/literature-review-20260924/TEAM_A_NEXT.md`, input commit
-`ed0775df6199635d901321b25428612cf996c55c`. Read REPORT.md, METHODS.md and SOURCES.json.
-Public primary research is now authorized; see `control/SOURCE_POLICY.md`.
-The old no-web paragraphs in frozen briefs are superseded. New tasks require a
-fresh receipt. Keep the previous ER6/MOM and H16/C14 assignments; unchanged
-tasks retain their own pinned inputs. Adopt useful workers instead of restarting.
+Read queue revision 8 or later and the immutable update-review brief:
+`research/master/update-review-20260924/TEAM_A_NEXT.md`, input commit
+`180c04d45bbc2d16d98fd0e8a149db8b53ac9612`. Read its REPORT.md and PROVENANCE.json.
+Both teams' revision-7 receipts are confirmed. A new revision-8 receipt is needed.
+Public primary research remains authorized under SOURCE_POLICY.md. Continue the
+existing literature-guided workers and source attribution; do not repeat their
+completed audits. Distinguish committed delivery from the frozen WIP reports.
 
 Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The internally accepted interval
 remains **147/32 <= s_17 <= U**. EXT461 separately records the stronger public
@@ -41,19 +41,21 @@ certificates are accepted; the entire C14 continuum is not closed.
 
 Adopt orbit20-2/c14r2 and their adversaries. Integrate the new exactly-three
 pair cut and the reduced two-branch diagonal S1 condition after independent
-scope/coverage checks. Complete si20 full-angle and multiset closure; keep
-si12 and moving cases explicit. Foundation workers should hand off existing
+scope/coverage checks. SI20 now has a candidate singles/same-cell-pairs closure: prioritize
+its final immutable release and non-author S2/full-coverage audit; keep si12
+and moving cases explicit. Foundation workers should hand off existing
 results, not repeat proofs already checked by master. The old release's
 6814 files are accessible and hash-verified; round-2 needs its own bytes.
 Preserve C13/large-angle mechanisms, consolidated admission work and WP-2
 cross-review once B delivers. Keep the PR #2 summary current.
 
-New task A-20260924-009 is a bounded non-author MOM audit: the degree-eight
+Task A-20260924-009 has a delivered independent MOM audit: the degree-eight
 polynomial certificate and its perturbation neighbourhood are exact, but the
 demonstrated domain was already killed by S1. The core-only continuation is
 blocked once all common-point pieces are disjoint. Only full-square shared
 angles or interval-consistency cuts with demonstrable extra coverage warrant
-further rounds. Preserve the higher-priority C14 continuum work.
+further rounds. Do not reopen the realizable 16-square cross-pair targets.
+Preserve the higher-priority C14 continuum work.
 
 New task A-20260924-010 independently audits the stronger external n17 bound:
 review the counting/geometry/coverage chain and pinned checker, then perform a
@@ -131,3 +133,12 @@ master integrates canonical changes. Do not mutate other teams' live files.
 At a resource stop, save exact state and next experiments without claiming
 closure. The final objective still needs a matching construction and universal
 lower bound, full English LaTeX and the required Lean proof.
+
+## Revision-8 review decisions
+
+SI20's conditional pigeonhole step was independently checked by master; its
+millions of geometric certificate leaves were not. Preserve the actual 16-square
+cross-pair witnesses. EXT461's full replay must finish with complete postflight;
+coordinate resource/runtime limits without duplicate scans. A-20260924-011 is a
+separate H16W(21/20) cross-audit, coordinated with B's normal producer release.
+Update the PR description from revision 5 to the actual delivered/pending state.

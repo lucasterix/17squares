@@ -172,7 +172,15 @@ def main():
         for filename in ('moment_replay.json', 'capacity_replay.json',
                          'robust_erosion_result.json', 'line_comparison.json'):
             assert json.loads((target/new/filename).read_text()) == json.loads((ROOT/new/filename).read_text()), filename
-        print('MOM/ER6 exact arithmetic reproduced; non-author analytic audits remain pending.')
+        print('MOM/ER6 exact arithmetic reproduced; non-author audits delivered, final master integration pending.')
+        update = Path('research/master/update-review-20260924')
+        result = subprocess.run([sys.executable, str(target/update/'check_updates.py')],
+                                cwd=target, text=True, capture_output=True, timeout=120)
+        if result.returncode:
+            print(result.stdout); print(result.stderr, file=sys.stderr)
+            raise RuntimeError('Update-review geometry and conditional counting checks failed')
+        assert json.loads((target/update/'MASTER_CHECKS.json').read_text()) == json.loads((ROOT/update/'MASTER_CHECKS.json').read_text())
+        print(result.stdout.strip())
     print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, 30 certificates and independent-kernel replays.')
     print('Scope: integrity, arithmetic and admission controls. Full WP147/F15 traversals are recorded, not rerun here. OPT and G remain unresolved.')
 

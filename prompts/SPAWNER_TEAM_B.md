@@ -23,13 +23,13 @@ under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
 ## Current priorities — literature-guided research, 24 September 2026
 
-Read queue revision 7 or later and the immutable Team B literature brief:
-`research/master/literature-review-20260924/TEAM_B_NEXT.md`, input commit
-`ed0775df6199635d901321b25428612cf996c55c`. Read REPORT.md, METHODS.md and SOURCES.json.
-Public primary research is now authorized; see `control/SOURCE_POLICY.md`.
-The old no-web paragraphs in frozen briefs are superseded. New tasks require a
-fresh receipt. Keep the previous ER6/MOM and H16/C14 assignments; unchanged
-tasks retain their own pinned inputs. Adopt useful workers instead of restarting.
+Read queue revision 8 or later and the immutable update-review brief:
+`research/master/update-review-20260924/TEAM_B_NEXT.md`, input commit
+`180c04d45bbc2d16d98fd0e8a149db8b53ac9612`. Read its REPORT.md and PROVENANCE.json.
+Both teams' revision-7 receipts are confirmed. A new revision-8 receipt is needed.
+Public primary research remains authorized under SOURCE_POLICY.md. Continue the
+existing literature-guided workers and source attribution; do not repeat their
+completed audits. Distinguish committed delivery from the frozen WIP reports.
 
 Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The internally accepted interval
 remains **147/32 <= s_17 <= U**. EXT461 separately records the stronger public
@@ -144,3 +144,13 @@ commit/push and propose a draft PR. Master alone accepts canonical claims.
 Refresh queue intake at each planning wave, without interrupting useful work.
 Save precise resumable state at resource limits. The complete objective still
 requires exhaustive matching bounds, English LaTeX and the stated Lean proof.
+
+## Revision-8 review decisions
+
+H16W(21/20), 113,923 leaves, is a useful new candidate: release it and audit the
+final threshold before pursuing larger widths. ER6's positive non-author audit
+is delivered in WIP; publish it without repeating it. RTI/flow remains a draft
+while modes/tables/pieces are incomplete, and S0 currently gains from strip
+capacity, not extra flow coupling. The threshold pilot at 1180/256 is below
+EXT461 and is a method comparison. Preserve construction search. Update the PR
+from revision 5; receipt is confirmed through revision 7, not revision 8 yet.

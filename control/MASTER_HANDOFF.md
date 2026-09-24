@@ -1,79 +1,66 @@
-# Master handoff — 24 September 2026, authorized literature research
+# Master handoff — 24 September 2026, team-update review
 
-The user explicitly lifted the source restriction. Public primary papers and
-public proof/code repositories are allowed; SOURCE_POLICY.md supersedes no-web
-text in older frozen instructions. No unrelated private project or prior-chat
-access is implied. Root continues as master; two existing teams own spawning.
+Latest frozen review: **180c04d45bbc2d16d98fd0e8a149db8b53ac9612**,
+research/master/update-review-20260924/. Read REPORT.md, MASTER_CHECKS.json and
+PROVENANCE.json. Source review remains frozen at ed0775d; public primary research
+is authorized under SOURCE_POLICY.md. The master does not spawn a third team.
 
-## Frozen research and what was actually checked
+## Delivery and actual evidence
 
-New package: **ed0775df6199635d901321b25428612cf996c55c**,
-`research/master/literature-review-20260924/`. REPORT.md gives the German analysis,
-SOURCES.json records 21 sources and reading depth, METHODS.md derives the exact
-transfer statements, and separate Team A/B briefs give actionable next work.
+Revision-7 receipts confirmed: Team A 7f4abe2, Team B 47b91f8. Mathematical B WIP
+b80738a is immutable but explicitly unreviewed. A has important uncommitted
+reports, frozen here by hash; these are not formal producer releases. The two
+PR descriptions still mostly say revision 5, although their heads are newer.
 
-The strongest directly relevant external certificate found asserts
-**s_17>461300/99853 ≈4.619791092906573**. Kleddamag v1.0.0 is pinned at
-a499e2c739ce7853fa04c8bcdc85caf1c2b01b37; certificate SHA256
-0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec.
-A separate jlevy review reports complete replay. The master independently
-checked exact budgets, D4 symmetries, 7,853 angle intervals and 31,412 rational
-strict core-containment conditions. The source minimum charge across all centres
-was NOT reverified. No external source checker was run. The limited checker
-and report explicitly preserve this gap. EXT461 is external-proof-review-pending.
+Master's own rational checker freshly verified nine actual 16-square packings
+(all 1,080 pair separations), duplicate-square rejection controls, the SI20
+conditional 1,140-multiset closure and six dropped-pair controls, and the H16W
+rational half-angle bracket. No team checker was imported. This is NOT a replay
+of SI20 continuum leaves, H16W or EXT461. No new global bound is accepted.
 
-The internal accepted interval remains **147/32 <= s_17 <= U**. Do not call
-147/32 the strongest known external bound found in this review. The new external
-bound still does not match U. No improved construction or OPT/G resolution.
+## Important changes
 
-## Mathematical decisions
+1. SI20 full candidate: 14 excluded single types leave two cells; six excluded
+   same-cell pair types force a contradiction among three exceptional squares.
+   New report: 4,854 boxes, 7,732,624 exact leaves. It still has a replay-status
+   placeholder and needs the new S2/full-certificate non-author audit. Cross-pair
+   16-square realizations do not obstruct this pigeonhole route. Remaining
+   constant si12, moving cases and other tilt-count classes stay separate.
+2. H16W(21/20) candidate: 113,923 leaves and full certificate available in B WIP.
+   Implies at least three widths >21/20, third tilt >about 2.94 degrees if sound.
+   Target 5479/5000 not reached; no need to wait for that before auditing 21/20.
+3. MOM independent audit delivered at 7f4abe2, positive with precise no-gain
+   conclusion. Realizable full-square cross-pair targets cannot be excluded by
+   higher-degree tests. ER6 non-author audit is complete and positive in B WIP,
+   independently recomputing five capacities ten. Final master integration of
+   both original claims remains pending; do not rerun their delivered audits.
+4. EXT461: A analytic/code reviews and bounded checks complete; full fresh replay
+   still running in captured report. At heavy load, predicted ~5,300 seconds
+   versus 3,600-second guard. Resolve permitted runtime/resources honestly;
+   no acceptance on partial rows and no duplicate full scans. Public bound
+   s17>461300/99853 remains external-proof-review-pending here.
+5. Rank-cut adapter had a real missing 14-core structure check; repair delivered,
+   integration and pinned input release still to confirm. The mathematical cut
+   and reduced S1 are sound in their stated domain.
+6. RTI/flow draft has unfinished tables/modes; S0 uses strip capacity already.
+   Contacts candidate says 22 true contact pairs versus 24 first-zero-line pairs;
+   branchwise stresses prove no nonlinear/global theorem. Construction has no
+   new accepted below-U packing. Threshold pilot 1180/256 is below EXT461.
 
-- Mixed k-out-of-m threshold charging is the most immediate new method. Each
-  feature capacity is floor(m/k); 2-out-of-5 costs two weights. Strict cores
-  remove boundary double-counting. Full charge coverage remains essential.
-  The public n11 certificate >31/8 demonstrates application to another n;
-  it has not been replayed here. Attribute Levy/Guzhou/Mira/Kleddamag lineage.
-- ER6's forbidden centre regions use established no-fit/Minkowski geometry.
-  Test robust cores plus coupled spatial capacities on concrete survivors.
-- A safe outer graph must cover every pose, prove each cell is internally
-  conflicting, and prove every asserted cross-cell conflict universally.
-  Sampled centre graphs cannot exclude continuum packings.
-- Compact topological packing-graph hierarchies apply globally in principle.
-  Their exactness does not promise a small SDP or polynomial degree.
-- MOM is Bessel's inequality. Its existing exact degree-eight example remains
-  a scoped audit candidate already overlapping S1; core-only degree escalation
-  remains blocked. New shared-angle/interval geometry is required for new gain.
-- Circle-packing interval papers may set one angle to zero by global rotation;
-  our square container cannot. Preserve D4-only justified symmetry reductions.
-- Keep free construction search active; the inflation/perturbation literature
-  gives a bounded comparator, never proof from failed search.
+## Dispatch revision 8
 
-## Durable next-wave dispatch: revision 7
+A007 revised: freeze and audit SI20/S2/full coverage and rank-cut repair.
+A009 revised: audit delivered, preserve it; do not restart futile MOM target.
+A010 revised: complete one valid EXT461 replay/postflight with resource planning.
+A011 new: non-author cross-audit of B H16W(21/20), not a repeat H16-R3 audit.
+B001 revised: release/audit H16W105 now. B006 revised: publish ER6 audit and finish
+only justified RTI/flow modes; distinguish strip gain from coupling gain.
+B007 revised: bounded threshold comparison and persistent free constructions.
 
-**A-20260924-010**, priority 6: independent external n17 analytic/code admission
-and fresh complete exact centre sweep, pinned provenance and objection ledger.
-Preserve useful C14/C13 work, MOM audit, admission consolidation and WP-2 review.
+All use the new frozen briefs, preserve running workers and require a fresh
+receipt at the next planning boundary. Revision-8 receipt is not confirmed yet.
+No interruption, fixed worker quotas, new permission loop or PR auto-merge.
 
-**B-20260924-007**, priority 6: threshold-feature pilot against point-only baseline;
-keep a distinct safe graph/flow experiment and unrestricted construction search.
-Preserve ER6 audit, H16W new-domain work and WP-2 repair. Do not invent fixed
-worker quotas or duplicate workers. Every new candidate has a non-author adversary.
-
-Previous tasks retain their pinned inputs. New briefs override only the obsolete
-source restriction and add concrete priorities. Teams fetch/read at each new
-planning wave, preserve old receipts and link continued workers. Receipt of
-revision 7 is unconfirmed until committed; a push does not wake a process.
-
-## Retained evidence and next master review
-
-Previous new-route package: 1184c11c29f81f3d4b6d0d6ca1845dc711fadf63.
-ER6 and MOM remain master-proof-audit-pending. Previous H16/C14 audit package:
-f2ed548d2a55c6e740cf6020b94dac0d3ddf08bb. Accepted WP147, CM9, F15, RC1,
-H16-R3, C14-FOUND and C14-O20-POINT keep their exact scopes. The merged C14
-coverage and remaining continuum still require integration/closure; E1's seven
-large tilts lie outside the small-exceptional-count results.
-
-Next master decisions concern EXT461 admission, non-author ER6/MOM objections,
-new threshold/graph coverage, and incoming C14/H16W results. Reconcile new team
-receipts before claiming uptake. The exact optimum still requires matching
-unrestricted bounds, full coverage, standalone English LaTeX and Lean.
+Internal interval remains 147/32<=s17<=U. Accepted WP147, CM9, F15, RC1, H16-R3,
+C14-FOUND and C14-O20-POINT retain exact scope. MOM/ER6 final integration and
+all new candidate/global obligations remain explicitly pending.
