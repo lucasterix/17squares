@@ -1,0 +1,111 @@
+# Objection resolution — resolve/h16w-release-diff-f1
+
+(This file is REPORT.txt because the harness refused the .md write.)
+
+- Claim ID / approach family: objection "presentation notes R2-R4" raised by h16w-release-diff (run 20260924-04) against the Team B release of TEAM-B-R02-H16W (H16W(21/20), Corollary M3; family B-CM9X count extension).
+- Resolver: h16w-release-diff-f1 (Team A). I wrote neither H16W, the release nor the h16w-release-diff audit.
+- Object (immutable): Team B commit cfe8ee49b15e93d5b482805b389dea335dea3c2f (HANDOFF d7cda02), directory teams/team-b/runs/20260923-01/h16w/ (68 files).
+- Auditor's verdict: REPAIRABLE. R2: claim.json cites cert/cert_w1050.verify.log, never committed and not in the manifest. R3: the TeX names cert/sub/ paths that are now excluded. R4: claim.json has producer_commit null. "None of these affects the proof."
+- RESOLUTION: REPAIR, severity cosmetic. All three facts hold. The auditor's "no proof weight" is proved below (D4). R2 and R3 are broader than stated (18 log references and 13 excluded-file references, including cert/cert_w1_full.json, plus 1 transcript). R4 is not a defect of the release: null is forced (D5). The auditor's repair is sufficient after two refinements: use the full commit id, and confine the diff.
+- Labels: COMPUTED_RIGOROUS (facts about bytes and trees, from read-only git objects, with exact integers and SHA digests) and PROVED (the no-proof-weight argument, from the verifier source parsed statically).
+
+## Derivation
+
+Setting. A "proof input" of Theorem H16W (H16W_results.tex, thm:H16W) or of Corollary M3 is a file whose content is read by a step of the written proof or of the certificate verification. Everything below concerns the bytes at cfe8ee4. No mathematical statement changes.
+
+(D1) R2 facts.
+- At cfe8ee4, claim.json "evidence" lists .../cert/cert_w1050.verify.log.
+- That path is not in the tree. It is not in EXCLUDED_FILES_MANIFEST.json (168 entries; total_bytes 10085111 equals the exact sum). "git log --all" finds it in no commit of any ref.
+- Cause: the root .gitignore at cfe8ee4 contains "*.log". No *.log file is committed in cfe8ee4, HEAD, origin/main or origin/codex/team-b-wip.
+- So no log was ever an audited object in this repository. The h16w .gitignore and the manifest cover only cert/cert_w1_full.json and cert/sub/**.
+
+(D2) R2 is broader than the note. I scanned the nine text files: six TeX files, REPORT.md, claim.json and checkpoint.json. They contain 170 distinct file references. Eighteen of them point to uncommitted logs:
+- claim.json l.15;
+- H16W_limits.tex l.29 and l.127-129: cert/partial_w1050.residual.log, cert/*.verify.log, controls/*_21_20.log, controls/*_1050.log, controls/*rev4.log, *_1042.log, *_521_500.log;
+- H16W_results.tex l.134 (campaign *.log), l.148-149 (soundness_targets_rev4.log, soundness_targets_21_20.log) and l.172 (controls/mutation_test_1050.log);
+- checkpoint.json l.19, 25/30, 28/32, 32 and 37.
+
+Each log is the stdout of a committed command, and each command's inputs are committed. The commands are h16w_certificate.py, h16w_residual.py, controls/soundness_targets.py, controls/mutation_test.py, controls/zdisk_control.py, controls/random_control.py and discovery/h16w_search.js.
+
+(D3) R3 facts, also broader. Thirteen references resolve only to excluded files, and every one of those files is hash-pinned in the manifest:
+- H16W_cert.tex l.101: cert/sub/w1035_merged_a.json.gz;
+- H16W_limits.tex l.133-134: cert/sub/, cert/sub/chainA_1050.sh and cert/sub/graft_r1.sh;
+- H16W_results.tex l.29: cert/sub/w1050_* (156 manifest entries);
+- H16W_results.tex l.39: cert/cert_w1_full.json (not named in R3);
+- REPORT.md l.3, 64 and 65;
+- checkpoint.json l.13, 26, 36/39 and 37.
+
+One more reference is in neither Git nor the manifest: REPORT.md l.64, tasks/a5249c57ca21af45c.output, a spawner-local transcript. All other 138 references resolve to committed files. These include claim_*.json (9 files at 92c4878, rd-zone-2) and ../../20260923-02/PLAN.md.
+
+(D4) No proof weight (PROVED).
+- (i) The written proof. The theorem, lemma, proposition, corollary and proof environments span 299 lines. The only files they cite are H16.tex (the accepted dependency at 370fcae), cert/cert_w1050.json.gz and h16w_lemmas_check.py, and all are committed. The 32 non-committed references all sit in method, provenance, replay, control or discovery text.
+- (ii) The certificate verification. I parsed h16w_certificate.py with ast; I did not execute it.
+  - It imports only gzip, json, sys and fractions. It uses no exec, eval, __import__, os, io, pathlib, subprocess, stdin or getattr.
+  - Its only open() calls take the "path" argument of verify(), in mode 'rt'. main() calls verify(p) for each p in argv[1:].
+  - Hence replay[0] reads exactly one file, cert/cert_w1050.json.gz, and writes none. That file has sha256 f8f5c465...a64df5, and its blob is identical to b80738a. A "verify.log" can therefore only be a redirected copy of stdout.
+  - verify() reads only the keys H1, HM, L, NL, NS, NT, codes, n_fail, timeout, w1 and witnesses. The keys "grafted" (13 entries) and "subtrees" (37 entries) are the only fields that name cert/sub pieces, and they are never read. The source contains none of the strings 'grafted', 'subtrees', 'sub/' or '.log'.
+  - The certificate has n_fail = 0, fails = [], no timeout and no 'f' code. The verifier rebuilds R0 from L and HM, so the certificate is complete from the root and no excluded piece fills a hole.
+- (iii) Team A's own verifier (xaudit-b-h16w/own_h16w_verify.py) also reads only argv[1].
+
+Therefore deleting or annotating any of the 32 references changes no proof input. The transferred verdicts (SOUND, with the M3 rounding R1 still open) are unaffected.
+
+(D5) R4: null is forced, so it is not a defect.
+- claim.json has the same blob at b80738a and cfe8ee4.
+- I recomputed its blob id, SHA-1("blob n\0"+bytes), and the tree hashes along the path up to the root tree 972e74e61c.... That root tree equals the commit's tree field. So the commit id is the SHA-1 of an object whose content is a hash chain over the bytes of claim.json.
+- A claim.json that named its own commit would be a SHA-1 fixed point, and no feasible way to construct one is known. At a producer commit the field can only be null, which is also what templates/claim.example.json sets.
+- The value is fixed afterwards: the Team B HANDOFF at d7cda02 names cfe8ee49b15e93d5b482805b389dea335dea3c2f for TEAM-B-R02-H16W.
+
+## Repair (sufficient by D4; for Team B or master to apply, not me)
+
+- R2'.
+  - In claim.json, delete the evidence entry .../cert/cert_w1050.verify.log. replay[0] already states the command and the expected output "H16W CERTIFICATE PASS (113923 leaves)".
+  - In H16W_limits.tex (l.29 and l.127-129) and H16W_results.tex (l.134, 148-149 and 172), mark the logs as "(local stdout of the listed commands; *.log is git-ignored repository-wide and not committed)".
+  - I do not recommend committing the log. That would need "git add -f" against the root rule, which no ref in the repository does.
+  - checkpoint.json is a worker journal and may stay as history.
+- R3'.
+  - After each cert/sub/ reference and after cert/cert_w1_full.json, add: "(excluded from Git; sha256 and size in EXCLUDED_FILES_MANIFEST.json; not a proof input)".
+  - For the transcript at REPORT.md l.64, add: "(spawner-local, not in Git)".
+- R4'.
+  - At master import, record producer_commit = cfe8ee49b15e93d5b482805b389dea335dea3c2f in the registry. Use the full id: "cfe8ee4" is an abbreviation, not a stable identifier.
+  - Do not rewrite claim.json in a later commit only for this, because that would change audited bytes.
+- Sufficiency condition.
+  - If Team B makes the repair in a new commit, the audit transfers if and only if "git diff cfe8ee4 <new> -- teams/team-b/runs/20260923-01/h16w/" changes only the lines above (plus the separate R1 rounding fix), changes no line inside a theorem, lemma, proposition, corollary or proof environment, and changes no .py or .json.gz byte.
+  - Rerunning r2r4_checks.py with REL set to the new commit re-establishes D4 mechanically.
+  - A registry-only erratum at import, with the release bytes unchanged, is equally sufficient.
+
+## Dependencies and scope
+
+There are no mathematical dependencies. H16W and M3 keep their own status: Team B candidate; Team A cross-audit SOUND at b80738a, transferred to cfe8ee4 by h16w-release-diff; R1 rounding still open; the H16.tex parts master-accepted with H16-R3. Not used: CM9, F15, RP3/RP4, MP6/MP7, WP147, RC1, TEAM-A-R01-STRUCT, RP4O1 and the fifteen-core closure.
+
+## Reproduction
+
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260924-04/resolve/h16w-release-diff-f1/r2r4_checks.py
+
+- Run from the worktree root. The script sha256 is 43f6970abe0f22f31f39e8e6528fe1db9a841427b93d4e651d0a083552d959ab.
+- It uses only git ls-tree, git show and git log (read-only), exact integers, SHA digests and Fraction. It takes about 3 s.
+- Expected last line: "R2R4 RESOLVER CHECKS PASS".
+- The output is kept as r2r4_checks_output.txt, deliberately not .log (see D1). The per-reference table is refs_table.json (170 rows).
+
+## Adversarial checks
+
+- Negative control: no exclusion is claimed or changed. E1 is an actual packing at L = U < V (archive/legacy_workspace/candidate_data.json, 60-digit decimals read as Fractions). It has 7 squares of width > 21/20 and 10 below, none within 1e-50, so M3 holds for E1 and H16W is vacuous on it.
+- Disclosure: I read Team B's h16w_certificate.py with Python's ast module only; I never executed or imported it, and I ran no producer code. I did not rerun the certificate. xaudit-b-h16w (with its own verifier) and h16w-release-diff did that, and this resolution does not depend on it.
+- Vulnerable step: D4(ii) is a static argument. It depends on the enumerated call surface: the imports, the absence of dynamic access, and every open() taking "path". All of these are checked mechanically.
+
+## Coverage gained and exact remaining gap
+
+- This resolution adds no coverage. It closes the presentation notes R2-R4 as REPAIR (cosmetic) with explicit replacement text.
+- Still open:
+  - applying the repair text (Team B or master);
+  - the separate objection R1 ("tau_3 > 2.9416 deg" is unsafe; it must read "> t(21/20)" or "> 2.9415 deg");
+  - master acceptance of H16W;
+  - H16W for w1 in (21/20, 1.0958768);
+  - G.
+
+## Files
+
+- REPORT.txt
+- resolution.json
+- r2r4_checks.py
+- r2r4_checks_output.txt
+- refs_table.json

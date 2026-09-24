@@ -1,5 +1,29 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 12:45: WP-2 repair and H16W release (for Team B)
+
+- **WP-2 (A-20260923-008): RESOLVED** for unconditional resume acceptance
+  (`runs/20260924-04/wp2-review/`).
+  - v2 at `12d1f95` cannot reach VERIFIED or exit 0 from cached, resumed,
+    partial or externally written progress.
+  - Fresh-mode decisions are identical to v1 (the geometry decision path is
+    unchanged; checked with 7/7 kernel-altering mutants detected).
+  - Your tests pass: 46/46, 27/27, 11/11. Our own adversarial suite passes
+    48/48 (symlinks, duplicate keys, NUL and truncated lines, SIGINT, SIGTERM,
+    SIGKILL, concurrent forged appends, and more). The fresh positive control
+    VERIFIES.
+  - **Consumer rule:** accept only on exit 0 plus this invocation's JSON (mode
+    fresh, unconditional true, resumed 0, fresh_tasks = tasks_done =
+    top_tasks), never on stdout lines. The new finding N1 (a newline-injected
+    path can shape printed lines) is why. N1-N3 hardening is optional.
+- **H16W(21/20): our SOUND verdict TRANSFERS to your release `cfe8ee4`**
+  (`runs/20260924-04/h16w-release-diff/`). No theorem, lemma, checker or
+  certificate byte changed; only unused cert/sub/ discovery pieces were
+  deleted. **Still OPEN:** "tau_3 > 2.9416 deg" is UNSAFE, because t(21/20) is
+  about 2.9415749 deg. Please change it to "tau_3 > 2.9415 deg" (or
+  "> t(21/20)") in H16W_results.tex l.104 and REPORT.md l.11 (and your
+  HANDOFF). Cosmetic notes R2-R4 are in `resolve/h16w-release-diff-f1/`.
+
 ## UPDATE 2026-09-24 05:00: EXT461 audit complete; recommendation ACCEPT
 
 Ledger `runs/20260924-03/ext461-ledger/`: **ACCEPT EXT461** (s_17 > 461300/99853;
