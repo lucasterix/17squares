@@ -15,3 +15,5 @@ Wave 10 (one resumable workflow; pipeline producer -> non-author check):
 
 Eight completed formulations, no L < U; next experiment = cons-obst (this wave),
 with a free-pose comparator on the same budget. No blocker.
+
+Launched as workflow run `wf_eab9377a-ce9`.
