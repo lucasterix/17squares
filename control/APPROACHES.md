@@ -1,3 +1,27 @@
+# Latest families — A23 / B20
+
+- **Directional short-neighbour geometry (new, audit pending):** universal
+  four-port, triangle-free graph below sqrt(5)/2; winding costs length. A-016
+  adversary; no unproved triangle-area, bipartite or global classification claim.
+- **Exact individual components (scoped obstruction):** the 4.674 joint model
+  has legal contained components, so strengthening only their internal geometry
+  cannot close OPT with the old coupling. B-011 seeks one genuinely new shared
+  interface statement, not a skeleton census or an equivalent missing lemma.
+- **One-body exact geometry:** original rotation/spatial/quartic mathematics
+  admitted; complete implementation and bit-time audit still separate.
+- **Fixed-core/distance relaxations:** original and joint ceilings admitted in
+  precise open/interior scopes. Wall-conditioned core theorem admitted and
+  genuinely stronger; actual residual centre domains still needed.
+- **Anchored inner-obstacle consumer:** XR/TE/INNERWIT78 audit delivered, master
+  integration pending. Existing v2 design continues; pilot DEFER preserved.
+- **Independent construction:** keep RETRO. Cache/retention/TLS finite repairs
+  received; synthetic controls are not improved packings. No failed-scan retry.
+
+Sources: research/master/structural-admission-20260924/CHECKPOINT.md and research/master/short-neighbour-20260924/REPORT.md at c67467717d79c259102178184770efb7c2117c77.
+Bounds unchanged.
+
+## Earlier family registry
+
 # Latest family decision — A22 / B19
 
 `research/master/research-checkpoint-20260924-08/REPORT.md` at 1a66aa9b9c36af8a87fea6fc62318bf57ac7cf9c.

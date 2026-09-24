@@ -1,3 +1,33 @@
+# Current structural checkpoint — A23 / B20
+
+Frozen proof/reviews: **c67467717d79c259102178184770efb7c2117c77**; see
+`research/master/structural-admission-20260924/CHECKPOINT.md` and `research/master/short-neighbour-20260924/REPORT.md` (RR-038--044).
+Read A through f81ccf41, B through 356309d3. A22/B19 intake confirmed;
+new A23/B20 is for the next safe run/planning boundary.
+
+New author theorem **SHORT-NEIGHBOUR**: at strict centre distance sqrt(5)/2,
+the graph has four side-direction ports, degree <=4, no triangles, and <=2N-4
+edges; a winding/length budget is proved. Independent A-016 audit follows.
+Exact controls show that E1V and the overlapping 4.674 joint model have the
+same six components. Every component is a legal subpacking; all ten overlaps
+are inter-component. Exact component-only geometry cannot repair weak coupling.
+B-011 gets one bounded independent interface-design question, no large scan.
+
+**Now admitted separately:** original ROTATION-ARC, SPATIAL-ELIM and mathematical
+FREE-SQUARE-Q4 with count erratum; original COREBAR-CEILING; later JOINT-CEILING;
+WALL-ADAPTIVE-CORE. Eight unchanged independent scripts freshly replayed.
+Necessary rows allow contacts; strict closed-bar checks are witness evidence,
+not a necessary assumption. Six wall-core applications are independent of L.
+
+Still separate/pending: complete quartic software, orientation-path, full
+bit-time supplement audit, and A's XR/TE/INNERWIT78 consumer admission.
+Existing consumer-v2, C13 and independent RETRO construction continue.
+Received construction/TLS repairs do not trigger repeated campaigns.
+
+**No global breakthrough or bound change:** 461300/99853 < s17 <= U.
+
+## Earlier checkpoints (historical stages below)
+
 # Master follow-up: joint-model ceiling and wall-adaptive core
 
 Frozen at **1a66aa9b9c36af8a87fea6fc62318bf57ac7cf9c**; see `research/master/research-checkpoint-20260924-08/REPORT.md` (RR-036--037).
