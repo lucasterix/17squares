@@ -1,0 +1,38 @@
+{
+ "worker": "cons-check-cons-pt",
+ "object": "teams/team-b/runs/20260923-02/cons-pt/",
+ "status": "COMPLETE: verdict CONSISTENT-WITH-NOTES; check text in final reply (report .md not written per harness policy)",
+ "done": [
+  "inputs/verify_rational_packing.py, reference_U.json, control_packing_at_V.json from git show ba22bc4 (sha256 f81c4eab...904a, 5442c892...fa47, 80517f41...dc70)",
+  "own_exact_check_v1.py selftest PASS (Descartes/Vincent U isolation, 1 variation; control at V PASS greater; perturbed controls FAIL)",
+  "own exact check on 421 files (418 exact/ + 3 tests/out): 413 PASS greater, 7 FROZEN nodil FAIL less, 1 test nodil FAIL greater; master verifier identical verdicts, L and min wall margin strings; --require-improvement exit 1 for all 421",
+  "numeric originals (399 lines FROZEN+NEAR_U): exact decimal side vs U: 7 FROZEN less (negative controls, residual -2.6e-13), 392 NEAR_U greater; class re-derivation 0 mismatches; hp residuals agree with recorded floats to 8.3e-16",
+  "faithfulness: exact files vs numeric originals: positions <= 1.05e-26 after dilation, angles <= 1.05e-15 rad, dilation kappa-1 <= 5.01e-13",
+  "INDEX.json 418 decisions reproduced (feasible, cmp, L_exact, min residual floats identical); check-file hashes match",
+  "pins.json of all 6 campaigns match current bytes; record provenance hashes match (runner records); final.json seeds/RNG/budget/termination present (CAL3 p1 RECOVERED, no file hashes)",
+  "records vs pool: 1909 polishes, 310 clusters, 215 distinct rep sides, min L-Uf 1.15e-14, 135 clusters outside 0.08 min side 4.677976; U-level counts and first sweeps match report; 12 lowest exported identical",
+  "replays with byte-identical pinned copies in replay/: CAL3 p1 300 sweeps, CAL3 p3 830, CAL3 p2 1060 (v3) and B1-CTRL p3 410 (v4): polish.jsonl prefixes and trace lines (excl. wall_s) identical; first U-level polish at sweeps 297, 826, 1059, 407 as claimed",
+  "v4 negative control replayed in replay/: output identical to cons-pt/control_run/negative_control_pt_runner_v4.json; FROZEN line identical",
+  "post-hoc identify: 144 polishes, 47 retained = rule; 0 below U",
+  "MANIFEST.json: 1508 files, 0 hash mismatches"
+ ],
+ "in_progress": [],
+ "next_steps": [
+  "spawner: save check text from final reply; commit cons-check-cons-pt (replay/ is 1.1 MB, regenerable)"
+ ],
+ "open_questions": [
+  "notes N1-N7 in the check text (none affects an exact decision)"
+ ],
+ "replay_commands": [
+  "python cons-check-cons-pt/own_exact_check_v1.py selftest",
+  "python cons-check-cons-pt/own_exact_check_v1.py exact cons-check-cons-pt/out/own_exact.jsonl $(cat cons-check-cons-pt/exact_list.txt)",
+  "python cons-check-cons-pt/run_master_verifier_v1.py cons-check-cons-pt/out/master_verifier.jsonl cons-check-cons-pt/exact_list.txt",
+  "python cons-check-cons-pt/own_exact_check_v1.py numeric cons-check-cons-pt/out/own_numeric.jsonl cons-pt/FROZEN/*.jsonl cons-pt/NEAR_U/*.jsonl",
+  "python cons-check-cons-pt/records_vs_pool_v1.py cons-pt",
+  "python cons-check-cons-pt/provenance_scan_v1.py cons-pt",
+  "python cons-check-cons-pt/faithfulness_v1.py cons-pt",
+  "cd cons-check-cons-pt/replay && node pt_runner_v3.js --spec ../../cons-pt/campaigns/CAL3/spec_p1.json --out CAL3_p1_300 --maxSweepsThisRun 300 && python ../compare_replay_v1.py ../../cons-pt/campaigns/CAL3/p1 CAL3_p1_300 300",
+  "(same for CAL3 p3 830, CAL3 p2 1060 with pt_runner_v3.js; B1-CTRL p3 410 with pt_runner_v4.js)",
+  "cd cons-check-cons-pt/replay && node pt_runner_v4.js --negative-control"
+ ]
+}
