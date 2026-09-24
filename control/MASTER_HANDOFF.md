@@ -1,13 +1,29 @@
-# Master handoff — A queue 16 / B queue 14, third watchdog review
+# Master handoff — A queue 17 / B queue 14, fourth watchdog review
 
 Detailed plan remains `research/master/decision-plan-20260924/PLAN.md`, frozen
 at 3d60bd1a850982e93bab2950d0498c6ced865da4. Apply P0-P8 and the separate
 validity/relevance policy to every substantive delivery. Bounds remain
 461300/99853 < s17 <= U. OPT/G are unresolved.
 
-Latest review: `research/master/watchdog-review-20260924-03/REPORT.md` at
+Latest review: `research/master/watchdog-review-20260924-04/REPORT.md` at
+5f3de66634e9e1fd685101af36aaa42c1d6a3808. A now inspected through f70406c3; B unchanged.
+Master has completed the requested fixed-collection FC1 comparison: no rejection
+of 339 U-level points for any L above the accepted lower bound. Do not repeat
+it. All three separate exact rank screens pass too. Keep GM-v2's distinct
+controls and the existing interaction work; additional placement information
+is needed. This is no new exclusion or general impossibility theorem.
+
+The eight release summaries are now in the review package with checked hashes;
+1,017-point membership and listed-box counts have been freshly verified. The
+next CUT3/round-2 step is certified-box avoidance/tiling reconciliation, not
+another attempt to locate or recreate summaries. Full geometric admission
+is still pending. A17 also removes contradictory old candidate labels at the
+next launch-template boundary; no worker restart or repeated audit.
+
+Third review: `research/master/watchdog-review-20260924-03/REPORT.md` at
 fc5bfa7a67c4ab275be8d9d6fd79093271e727e7. A inspected through 2c1c0c40; B remains
-2aa76700. A15 receipt is confirmed; A16 and B14 receipts are pending. Preserve
+2aa76700 at that review. Subsequently A16 is confirmed at f70406c3; A17 and
+B14 receipts are pending. Preserve
 active workers and earlier evidence. No automatic PR merges or team-file edits.
 
 Two analytic admissions: FC1-RANK is the explicit mixed-width consequence of
@@ -20,9 +36,9 @@ integrate the joint rank condition; no new full enumeration is requested.
 The displayed rank controls give gain beyond the three scalar screens but
 also overlap a pending RDZB profile. No whole tilt-count class closes.
 
-A next boundary: amend the existing map/checker, use the rank condition for
-one bounded comparison on already available surviving domains, and continue
-the existing shared-identity proof. Area-scope assessment is closed. Keep the
+A next boundary: finish the existing map/checker, consume the completed
+master rank comparison without repeating it, and continue the existing
+shared-identity proof. Area-scope assessment is closed. Keep the
 precise stronger-mechanism/period reopening gate and preserve RDZB evidence.
 si4 computation is reported complete; both-kernel verification and independent
 closure are already launched. Await immutable bytes, executed kernel pins,
@@ -30,8 +46,8 @@ symmetry justification and exact coverage. Preserve C13; no duplicate audit.
 
 Pending master integrations survive this newer review:
 
-- CUT3/full round-2: resolve the identified release asset and full manifest,
-  then a bounded open/certified-leaf check before complete merged coverage.
+- CUT3/full round-2: summaries are acquired and open-leaf membership checked;
+  next reconcile certified-leaf avoidance/tiling before complete merged coverage.
   The 1017 cut points are not proved feasible full-relaxation models.
 - RDZB: delivered sixty-profile audits and foundations/scope integration.
 - GDEF: existing B addenda-check and FD2, with GDEF-ENDPOINT-01 audit/log

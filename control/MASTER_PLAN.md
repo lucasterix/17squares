@@ -1,6 +1,15 @@
-# Master's current plan — checkpoint 16 (A queue 16 / B queue 14)
+# Master's current plan — checkpoint 17 (A queue 17 / B queue 14)
 
-Latest review: `research/master/watchdog-review-20260924-03/REPORT.md` at
+Latest review: `research/master/watchdog-review-20260924-04/REPORT.md` at
+5f3de66634e9e1fd685101af36aaa42c1d6a3808. The 339-point FC1 comparison is now completed
+by master: no rejection throughout the unresolved L interval. Do not repeat
+that comparison. Finish the current compact GM-v2 and its distinct controls;
+prioritize new shared-placement information in the adopted interaction work.
+Eight released summary members are now hash-checked and reusable offline;
+1,017-point open membership is verified, not full geometric certificate coverage.
+A16 is received; A17 is the next-run amendment. No bound or theorem status changes.
+
+Third review: `research/master/watchdog-review-20260924-03/REPORT.md` at
 fc5bfa7a67c4ab275be8d9d6fd79093271e727e7. The map and area-scope assessment are delivered.
 FC1-RANK is admitted as a joint necessary condition on the three largest
 widths, with a safe interval consumer; AREA-M1X-S is an admitted obstruction
@@ -31,8 +40,9 @@ Bounds: 461300/99853 < s17 <= U. OPT/G remain unresolved.
 
 ## Next concrete sequence
 
-1. P0/P2: integrate FC1-RANK in the delivered map and compare it on already
-   available surviving domains within the existing interaction work. P1 remains
+1. P0/P2: finish the launched GM-v2 integration. The fixed 339-point FC1
+   comparison is delivered with no gain; seek additional shared-placement
+   information in the existing interaction work. P1 remains
    closed; no automatic deeper retry of the 149 trimmed boxes.
    Full round-2 admission remains pending, including reconstruction of generated
    summaries and manifest-bound coverage. No duplicate team mapping/audit.
@@ -69,7 +79,7 @@ reviews pause a family at its exact scope; reopen with changed mathematics,
 not a larger automatic budget. No fixed worker allocation or global completion
 percentage. Public-source attribution and all proof standards remain unchanged.
 
-Latest confirmed receipts: A15 at 2c1c0c40, B13 at 2aa76700. A queue 16 and
+Latest confirmed receipts: A16 at f70406c3, B13 at 2aa76700. A queue 17 and
 B queue 14 are the next-run contracts; their receipts remain pending. Preserve
 active workers and old evidence.
 The user-authorized five-minute watchdog is described in `control/WATCHDOG.md`.

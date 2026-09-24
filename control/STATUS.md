@@ -1,4 +1,4 @@
-# Master status — 24 September 2026, watchdog review 3; A queue 16 / B queue 14
+# Master status — 24 September 2026, watchdog review 4; A queue 17 / B queue 14
 
 This file and claims.json are canonical. Frozen historical reports keep their
 original status. OPT determines s_17; G is the separate conjecture s_17=U.
@@ -39,9 +39,9 @@ See `research/master/h16w-admission-20260924/REPORT.md` and
   This lemma is independent of the square count and container side. No claim
   of novelty, sufficiency, or a general optimality theorem is made.
 
-Latest delivery snapshots reviewed: A 2c1c0c40, B 2aa76700. A's queue-15
+Latest delivery snapshots reviewed: A f70406c3, B 2aa76700. A's queue-16
 receipt is confirmed; B's latest confirmed receipt remains queue 13. A queue
-16 / B queue 14 are the next-run contracts. Launches and receipts are not
+17 / B queue 14 are the next-run contracts. Launches and receipts are not
 mathematical results or live-process monitoring. The user-authorized watchdog
 checks Git deliveries every five minutes while the local automation can run.
 
@@ -91,6 +91,18 @@ freshly checked outer coverage (469 boxes, 17321 jobs, no pair-tilt jobs), not
 all tree leaves. No new packing coverage is admitted. F1 in its unused pair-
 angle helper is exactly confirmed; require repair or rejection before reuse.
 The cut3 wording erratum is received. Subsequent A15 receipt is recorded above.
+
+Latest review: `research/master/watchdog-review-20260924-04/REPORT.md` at
+5f3de66634e9e1fd685101af36aaa42c1d6a3808, RR-015--016. The eight released C14 summaries
+are now hash-checked and available offline. Fresh exact checks confirm all
+1,017 recorded angle points lie strictly in the relevant open summary boxes;
+certified-box avoidance and complete geometric admission remain pending.
+The new FC1 comparison rejects NONE of the 339 U-level points anywhere in
+(461300/99853,V]; each also passes the three separate exact rank screens.
+This is a bounded no-gain result, not full geometric feasibility or a family
+ceiling. A17 avoids a duplicate comparison and keeps the existing interaction
+work focused on additional shared-placement information. GM-v2 is launched,
+not delivered, at the inspected A commit. No scalar bound or theorem status changes.
 
 ## Research consequences and remaining integration
 

@@ -3,7 +3,7 @@
 Group by mathematical information, not agent names. See the full frozen review
 at `research/master/h16-c14-review-20260923/REPORT.md`, the new candidates at
 `research/master/new-routes-20260924/REPORT.md`, and the literature review at `research/master/literature-review-20260924/REPORT.md`;
-A queue 16 / B queue 14 apply. Public primary research is authorized.
+A queue 17 / B queue 14 apply. Public primary research is authorized.
 
 | Family | Current result and exact obstacle | Next mechanism / owner |
 |---|---|---|
@@ -23,7 +23,7 @@ A queue 16 / B queue 14 apply. Public primary research is authorized.
 | Full-square polynomial moments | Classical Bessel inequality; MOM degree-eight uniform certificate; demonstration overlaps S1. Exact core-only continuation blocked when pieces already disjoint | A audit delivered; only full-square shared-angle or interval-consistency cuts with demonstrated extra coverage; no degree-only escalation |
 | Full-square separation plus free-space clearance | SI20FD candidate excludes a fourteen-narrow/two-square/free-disk class. Its 17-square corollary is contained in accepted SI20; stronger disk relaxation may be reusable. Shares C14/H16 foundations; no many-tilt coverage | A compares with existing P2 for one justified residual target. F1 pair-angle helper defect requires versioned repair or explicit rejection before reuse; no redundant SI20 computation |
 | Fixed-angle LP and SAT branches | Exact formulation; hosting obstructions block small pair-supported angle-only certificates | B adds genuine positional domains or proved branch reduction; cons-lpx is constructive search, not universal exclusion |
-| Interval chains and rank widths | FC1-RANK accepted: L>=2+1/w_(1)+1/w_(2)+1/w_(3) for N>=17, by the existing audited five-chain mechanism. Adds to three separate rank screens; hard U1/TP0/TP1 survive | A integrates cheap joint cut in existing map and compares existing domains; no new tiling campaign or novelty claim |
+| Interval chains and rank widths | FC1-RANK accepted: L>=2+1/w_(1)+1/w_(2)+1/w_(3) for N>=17, by the existing audited five-chain mechanism. Adds to three separate rank screens; hard U1/TP0/TP1 survive | GM-v2 integration launched. Master exact comparison rejects none of 339 pinned residual points for any unresolved L; do not repeat it or infer a general ceiling. Need additional shared-placement information |
 | Local stresses and critical cones | Numerical/local evidence only; exact contact inventory needs reconciliation; global complement remains | Secondary unless exact nonlinear closure and a proved global bridge emerge |
 | Formalization | Stable lemmas exist; no final optimum theorem | Formalize accepted scoped results without axiomatizing the missing global argument |
 
@@ -97,3 +97,9 @@ for quantifiers, boundaries, accepted/proposed overlap and checks. A16 adds the
 joint rank condition to the existing map and requests a bounded comparison;
 A15 intake is confirmed. si4 completion is reported with existing verification
 and closure workers; no theorem admission yet. B14 remains unchanged.
+
+Fourth watchdog comparison at 5f3de66634e9e1fd685101af36aaa42c1d6a3808: the fixed C14
+339-point collection passes FC1-RANK and all separate rank-width screens
+throughout the unresolved L interval. This closes that bounded comparison with
+no additional rejection. Eight released summaries and exact open-membership
+checks are now reusable; full merged geometry remains pending. A17 / B14.
