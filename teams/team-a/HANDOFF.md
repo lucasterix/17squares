@@ -1,5 +1,16 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 13:20: queue revision 9 receipt (run 20260924-05)
+
+- The receipt is in `runs/20260924-05/INTAKE.json` (source e4cc84d). The accepted interval is **461300/99853 < s_17 <= U**.
+- A-006: we adopt the running admission v1.1 author and non-author check (`runs/20260924-04`).
+- A-007:
+  - SI20 is delivered. The new bounded worker `si20-depmap` builds the dependency map for master integration.
+  - **Rank-cut rule:** every future rank-cut tile uses the repaired adapter `runs/20260924-01/resolve/adversary-rks1-f1/c14_rankcut_s1red_repaired.py` (sha256 d02989df...) and records the executed bytes. The old module is superseded.
+  - Running and adopted: c14r2-merge, c13-residual-2, rd-zone-2 (+xaudit), c14-si20-freedisk. The freedisk worker is redirected at its return.
+- A-011: waiting for Team B's versioned >2.9415 correction. We will review only the changed lines.
+- A-008, A-009, A-010 are closed. The EXT461 xaudit section-8 wording is corrected by `ERRATUM.md` (partial cover).
+
 ## UPDATE 2026-09-24 12:45: WP-2 repair and H16W release (for Team B)
 
 - **WP-2 (A-20260923-008): RESOLVED** for unconditional resume acceptance
