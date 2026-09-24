@@ -55,7 +55,7 @@ admitted as an external computer-assisted result after complete proof/code
 review and exact full runs; preserve credit and exact source pins. Our previous
 WP147 result remains valid. See `research/master/progress-review-20260924/REPORT.md`.
 
-Eight construction formulations have reported outcomes across successive
+Nine construction formulations have reported outcomes across successive
 rounds; earlier 49 exports were master-replayed, all feasible and above U.
 Recent cons-class/cons-lpx/cons-pt/cons-infl exports were not newly master-replayed in this
 review. No below-U packing is reported. Failed searches give no exclusion.
@@ -66,15 +66,25 @@ Current evidence is stronger for EXT461 only; other sources are not silently
 promoted. Threshold charging, safe pose-cell hierarchies and no-fit geometry
 remain tools with hypotheses, not automatic optimality arguments.
 
-SI20 team audits are complete; H16W has a positive cross-audit and requires
-correct decimal wording; final master integration remains. ER6-Plus broadens
-specified spatial neighbourhoods, while tested flow coupling adds no gain.
+H16W105 and SI20 are master-accepted in their precise scopes after complete
+analytic/code integration and fresh exact replays. ER6-Plus broadens specified
+spatial neighbourhoods, while tested flow coupling adds no gain.
 Preserve the exact sixteen-square cross-pair obstruction. MOM is an application
 of Bessel's inequality and has not demonstrated additional C14 coverage.
 
-Both queue-revision-8 receipts are confirmed. Revision 9 supplies next actions
-and requires fresh receipt at the next planning boundary. Construction search,
-general lower bounds and genuine expansion of covered configuration space
-continue independently. No process activity is inferred from a Git checkpoint.
+Queue 12 supplies next actions and requires fresh receipts at safe planning
+boundaries. A's queue-11 receipt was read; B's merge alone is not a receipt.
+Construction search, general lower bounds and genuine expansion of covered
+configuration space continue independently. No process activity is inferred
+from a Git checkpoint.
+
+Read `research/master/proof-strategy-20260924/REPORT.md` and use
+`templates/EXPERIMENT_GATE.md` before large new computations. The coarse
+partition by the number of tilts >1/64 is exhaustive, but its k>=4 complement
+is not closed. E1 lies in k=7, outside C14. No completion percentage follows
+from orbit counts. Restricted exclusions, verification of existing results,
+new global bounds and proved method obstructions are reported separately.
+Require added mathematical information and bounded pilots before scaling;
+do not automatically retry a feasible relaxation with more computation.
 
 Late normal releases and audit completions are recorded at `research/master/progress-review-20260924-late/REPORT.md`.

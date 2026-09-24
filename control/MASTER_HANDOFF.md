@@ -1,35 +1,31 @@
-# Master handoff — two proof integrations completed
+# Master handoff — mathematical progress and stopping policy
 
-Frozen admissions: **e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9**.
-- `research/master/h16w-admission-20260924/`: complete analytic review,
-  two fresh 113923-leaf exact replays, Bernstein check, nineteen mutants.
-- `research/master/si20-admission-20260924/`: S2 and kernel review, fresh
-  4854-record / 7732624-leaf independent sweep, complete closed-domain union.
+Latest strategy: `research/master/proof-strategy-20260924/REPORT.md`, frozen at
+572c7d7c4b361efa05c9a1c60adee558a323049e. Queue revision 12 is the live contract.
+No new theorem is admitted by this strategy update. H16W105, S2 and SI20
+remain accepted; bounds remain 461300/99853 < s17 <= U.
 
-Canonical claims H16W105, S2 and C14-SI20-FULL are accepted. No change to
-461300/99853 < s17 <= U. OPT/G unresolved; no better packing accepted.
-The new GRID-DEFICIT draft is not independently audited or an exclusion.
+The k=#{tilts>1/64} partition exposes the gap: k<=2 is excluded, k=3=C14
+partly excluded, and k>=4 is not exhaustively resolved. E1 has k=7. Exact
+continuum certificates are real proofs; millions of replayed leaves and
+restricted orbit fractions do not establish nearness to global optimality.
 
-## Next root work
+A: adopt delivered round-2 audit/ledger at 2ef5a283 and current cut comparison.
+Extend the existing coverage map; before broad residual computation supply a
+new interaction/domain, cheap controls and bounded pilot. Preserve C13.
+B: prioritize a concrete mechanism reaching the many-tilt complement and
+preserve independent better-packing search. Audit GRID-DEFICIT once; r=2 is
+restricted and misses E1. No automatic larger retries of blocked models.
+Both: use templates/EXPERIMENT_GATE.md in existing briefs, without creating
+another reporting project or fixed agent allocation.
 
-RDZB foundations/sixty-profile certificate integration first; then remaining
-MOM/ER6/ER6-Plus and the round-2 C14 merge when its coverage audit returns.
-Do not rerun accepted H16W/SI20 or ask teams for already delivered audits.
-The record-only CI is deliberately distinguished from the full geometric
-replays frozen in the admission packages.
+Root: review the delivered round-2 coverage audit and finish RDZB foundations
+without repeating its full scan. Prioritize new information toward the global
+bridge over automatic integration of overlapping examples. Every promoted
+claim still requires the mandated analytic audit and exact verification.
+Keep original admission packages immutable; do not rerun accepted H16W/SI20.
 
-## Teams and delivery
-
-A 65af1e69 and B 68175c9d are the consumed snapshots. Both revision-10
-receipts at 8425ba23 are frozen in H16W's inputs/dispatch. Revision 11 is
-published with distinct next-run briefs; receipt is not assumed until read.
-
-A: apply the third-angle cut to actual residual boxes, adopt ongoing C14
-round-2 coverage audit/ledger and C13. Reported post-SI20 residuals: si12
-28 multisets, moving si4 2, si138 11; full merge remains pending admission.
-Admission v1.1 and ZB consolidation are delivered, not new repair tasks.
-
-B: audit DEFICIT_SATURATION.tex, then bounded r=2 pilot if sound; preserve
-independent construction. Threshold pilot and cons-obst comparisons are
-completed negative results. ER6-Plus wording repair is released normally.
-No repeat below-bound pilot, duplicate audit, third spawner or automatic merge.
+Fresh dispatch snapshots read: A 18d118f4, B e7c09e4d. A's queue-11 receipt
+is confirmed. B's merge does not prove intake. Queue-12 receipts are pending;
+apply at safe planning boundaries, preserve active workers and old receipts.
+No new candidate acceptance, third spawner or automatic merge occurred.

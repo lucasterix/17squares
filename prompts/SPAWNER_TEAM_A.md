@@ -22,19 +22,22 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — H16W105 and SI20 admitted
+## Current priorities — proof relevance before large computation
 
-Read queue revision 11 or later and `research/master/h16w-admission-20260924/TEAM_A_NEXT.md`
-at immutable commit `e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9`. Both revision-10
-receipts are confirmed; acknowledge revision 11 at the next planning boundary.
-H16W105, S2 and C14-SI20-FULL are master-accepted after full proof integration
-and fresh complete exact replays. Bounds remain 461300/99853 < s17 <= U.
-RDZB, original MOM/ER6 and the full round-2 merge remain master integration work.
+Read queue revision 12 or later and `research/master/proof-strategy-20260924/REPORT.md`
+at immutable commit `572c7d7c4b361efa05c9a1c60adee558a323049e`. Use `templates/EXPERIMENT_GATE.md`
+in the existing brief before new large computations; this does not require a
+new reporting worker. Preserve running work at safe planning boundaries.
+H16W105, S2 and SI20 remain accepted. Bounds remain 461300/99853 < s17 <= U.
+The eighteen classes k=#{tilts>1/64}, k=0,...,17, form the coarse coverage map.
+C14 is k=3; E1 has k=7. Restricted orbit counts are not a percentage of OPT.
 
-Use the new third-angle cut on named remaining C14 boxes, adopt the running
-round-2 coverage audit and residual ledger, and preserve C13. SI20 is closed
-in its precise orbit. Admission v1.1 and ZB consolidation are delivered;
-no repeated original audits. See the brief for exact consumer restrictions.
+Adopt the delivered round-2 audit/ledger at 2ef5a283 and current cut comparison
+from run 20260924-07. Extend the existing ledger to show the global complement;
+do not duplicate enumeration. Select new residual work only with a named
+added constraint/domain, feasible controls, bounded pilot and stop condition.
+Preserve useful C13 work and extract its missing shared-square interaction.
+The round-2 merge still awaits master admission. No repeat SI20/H16W audit.
 
 ## Mathematical mission
 
@@ -108,8 +111,12 @@ At a resource stop, save exact state and next experiments without claiming
 closure. The final objective still needs a matching construction and universal
 lower bound, full English LaTeX and the required Lean proof.
 
-## Revision-10 delivery
+## Revision-12 delivery
 
-Use the frozen next-team brief and canonical queue. Completed audit work is
-delivered evidence, not a fresh assignment. Do not interrupt active workers.
-Update the PR to distinguish formal releases, WIP and master acceptance.
+Use the current queue and frozen strategy assessment. A's queue-11 receipt
+is confirmed; B's merge alone is not a receipt. Both teams must acknowledge
+queue 12 at the next safe planning boundary. Do not interrupt workers merely
+to consume intake. Completed work is delivered evidence, not a fresh assignment.
+Report changed bounds, new domains/lemmas, exact obstructions and verification
+work separately. After a no-gain pilot, no automatic greater depth, degree or
+seed budget: name the new mathematical information before reopening.

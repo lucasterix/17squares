@@ -1,20 +1,37 @@
-# Master's current plan — revision 11
+# Master's current plan — revision 12
 
-Bounds: 461300/99853 < s17 <= U. Admission checkpoint: e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9.
-H16W105 and C14-SI20-FULL are now accepted after full master proof/code review
-and fresh full geometric replays; do not repeat their original team audits.
+Bounds remain 461300/99853 < s17 <= U. No new mathematical admission in this
+strategy checkpoint. H16W105 and C14-SI20-FULL are accepted; their audits stand.
+Read the assessment at `research/master/proof-strategy-20260924/REPORT.md`,
+frozen at 572c7d7c4b361efa05c9a1c60adee558a323049e.
 
-1. Integrate RDZB's phase-count and area foundations and sixty-profile cover.
-   Consolidation and non-author audits are delivered.
-2. Integrate remaining scoped MOM/ER6/ER6-Plus evidence; distinguish robust
-   local exclusions from an unproved global reduction.
-3. Consume the already running round-2 C14 coverage audit and residual ledger,
-   then integrate only the proved enumeration and covered domains.
-4. Team A measures the new third-angle cut on named residual C14 boxes,
-   with explicit header/consumer dependencies, and continues C13 independently.
-5. Team B audits the master deficit-saturation draft and tests one bounded r=2
-   mechanism. It keeps an independent actual-packing route with new geometry.
+1. Measure progress by changed bounds, new covered domains or useful proved
+   implications, and exact obstructions. Separate verification work from
+   new mathematics. C14 counts are not a percentage of the global problem.
+2. Use the exhaustive coarse partition k=#{tilts>1/64}, k=0,...,17.
+   The classes k<=2 are excluded; C14 is k=3 and only partly closed. E1 has
+   k=7. No accepted theorem reduces every possible improvement to C14 or E1.
+3. A adopts the delivered round-2 coverage audit/ledger at 2ef5a283 and the
+   current cut comparison. Before another large residual campaign, require
+   a named added constraint/domain, cheap obstruction controls and a bounded
+   pilot. Preserve useful C13 work; expose the next missing shared interaction.
+4. B prioritizes a new concrete mechanism applicable to the many-tilt
+   complement, while preserving independent better-packing search. Audit
+   GRID-DEFICIT once; the r=2 application is restricted and secondary because
+   it requires fourteen narrow squares and E1 has only ten.
+5. Master reviews the new coverage audit against the global map and completes
+   RDZB foundation integration without repeating its full scan. Integrate
+   overlapping MOM/ER6 examples when they serve an explicit proof dependency;
+   do not let a standing audit backlog replace work on the global gap.
+6. Before large computations use `templates/EXPERIMENT_GATE.md` in the existing
+   brief. A feasible witness in the same model is a stop signal for attempts
+   to prove that model infeasible. Failed pilots do not automatically receive
+   greater depth, degree or seed budgets. Reopen with new mathematical information.
 
-Revision-10 receipts are confirmed; revision 11 awaits each team's next safe
-planning boundary. Preserve active workers. No scalar bound or optimality
-claim follows from a candidate, local certificate or failed search.
+Next checkpoint: actual mathematical deltas, obstruction/stop decisions and
+the exact unresolved complement. This limits unproductive routes; it does not
+promise an optimality-proof date or a terminating sequence of refinements.
+
+A's queue-11 receipt is confirmed at 18d118f4. B merged queue 11, but no fresh
+intake receipt was observed in the consumed snapshot. Queue 12 is now the
+next-run contract; neither team's receipt is presumed. Preserve active workers.

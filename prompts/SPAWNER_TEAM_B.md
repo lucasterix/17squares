@@ -21,20 +21,24 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — H16W105 and SI20 admitted
+## Current priorities — proof relevance before large computation
 
-Read queue revision 11 or later and `research/master/h16w-admission-20260924/TEAM_B_NEXT.md`
-at immutable commit `e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9`. Both revision-10
-receipts are confirmed; acknowledge revision 11 at the next planning boundary.
-H16W105, S2 and C14-SI20-FULL are master-accepted after full proof integration
-and fresh complete exact replays. Bounds remain 461300/99853 < s17 <= U.
-RDZB, original MOM/ER6 and the full round-2 merge remain master integration work.
+Read queue revision 12 or later and `research/master/proof-strategy-20260924/REPORT.md`
+at immutable commit `572c7d7c4b361efa05c9a1c60adee558a323049e`. Use `templates/EXPERIMENT_GATE.md`
+in the existing brief before new large computations; this does not require a
+new reporting worker. Preserve running work at safe planning boundaries.
+H16W105, S2 and SI20 remain accepted. Bounds remain 461300/99853 < s17 <= U.
+The eighteen classes k=#{tilts>1/64}, k=0,...,17, form the coarse coverage map.
+C14 is k=3; E1 has k=7. Restricted orbit counts are not a percentage of OPT.
 
-Adopt your current next-wave design. Audit the master's deficit-saturation
-draft, then test its r=2 mechanism on a bounded new domain if sound. Preserve
-independent construction with a different motivated mechanism. The threshold
-pilot, obstacle-first comparator and ER6-Plus wording tasks are delivered;
-no repeat below-bound campaign or completed H16W audit.
+Prioritize a bounded new necessary-constraint or structural-lemma attempt
+applicable to the many-tilt complement, explicitly assessing k=7. Preserve
+independent mathematical formulations and the better-packing branch. Choose
+dynamically; do not assign all workers the master's favored idea. Audit
+GRID-DEFICIT once, but its r=2 packing application requires fourteen widths
+<=21/20 and misses E1, which has ten. Its pilot is secondary and must show
+added information before scaling. A feasible point of the same relaxation
+blocks sound infeasibility certificates for it; add new geometry or stop.
 
 ## Persistent outcome-open construction
 
@@ -118,8 +122,12 @@ Refresh queue intake at each planning wave, without interrupting useful work.
 Save precise resumable state at resource limits. The complete objective still
 requires exhaustive matching bounds, English LaTeX and the stated Lean proof.
 
-## Revision-10 delivery
+## Revision-12 delivery
 
-Use the frozen next-team brief and canonical queue. Completed audit work is
-delivered evidence, not a fresh assignment. Do not interrupt active workers.
-Update the PR to distinguish formal releases, WIP and master acceptance.
+Use the current queue and frozen strategy assessment. A's queue-11 receipt
+is confirmed; B's merge alone is not a receipt. Both teams must acknowledge
+queue 12 at the next safe planning boundary. Do not interrupt workers merely
+to consume intake. Completed work is delivered evidence, not a fresh assignment.
+Report changed bounds, new domains/lemmas, exact obstructions and verification
+work separately. After a no-gain pilot, no automatic greater depth, degree or
+seed budget: name the new mathematical information before reopening.

@@ -1,4 +1,4 @@
-# Master status — 24 September 2026, H16W105 and SI20 admitted
+# Master status — 24 September 2026, proof-scope assessment and queue 12
 
 This file and claims.json are canonical. Frozen historical reports keep their
 original status. OPT determines s_17; G is the separate conjecture s_17=U.
@@ -28,10 +28,18 @@ See `research/master/h16w-admission-20260924/REPORT.md` and
   This lemma is independent of the square count and container side. No claim
   of novelty, sufficiency, or a general optimality theorem is made.
 
-Both queue-revision-10 receipts are confirmed from 8425ba23. New queue
-revision 11 publishes the next tasks; its receipt is not yet assumed.
-Latest consumed delivery snapshots: A 65af1e69, B 68175c9d. These are evidence
-snapshots, not live process monitoring.
+Both queue-revision-10 receipts are confirmed from 8425ba23. A's revision-11
+receipt is confirmed at 18d118f4. B merged main at e7c09e4d; that alone is not
+an intake receipt. Queue 12 supplies the next tasks; receipt is not assumed.
+Latest dispatch snapshots: A 18d118f4, B e7c09e4d. New mathematical deliveries
+are not automatically admitted by reading their intake or merge history.
+
+Strategy checkpoint: `research/master/proof-strategy-20260924/REPORT.md`
+at 572c7d7c4b361efa05c9a1c60adee558a323049e. Exact certificates are real
+continuum exclusions, but no new scalar bound or complete global proof route
+is supplied. Before large new computations require exact added scope, cheap
+feasible controls, a bounded pilot and stop criteria. Prioritize missing
+interactions that reach the many-tilt complement, preserving construction search.
 
 ## Research consequences and remaining integration
 
@@ -48,7 +56,8 @@ it supplies neither globally available anchors nor a new complete exclusion.
 
 - **Round-2 C14 merge delivered (cff8876f):** both kernels agree on 8606 jobs;
   reported exclusions are 19/21 constant and 188/190 moving in coupled mode.
-  Current non-author coverage/enumeration audit and per-orbit ledger are adopted.
+  Non-author coverage/enumeration audit and per-orbit ledger are delivered at
+  2ef5a283 and adopted in A's revision-11 intake; master review remains.
   The reported residuals after using the separate SI20 theorem are si12
   (28 multisets), moving si4 (2), si138 (11). These counts remain reported,
   not master-admitted full-merge closure. C14-FOUND is already accepted;

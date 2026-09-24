@@ -3,7 +3,7 @@
 Group by mathematical information, not agent names. See the full frozen review
 at `research/master/h16-c14-review-20260923/REPORT.md`, the new candidates at
 `research/master/new-routes-20260924/REPORT.md`, and the literature review at `research/master/literature-review-20260924/REPORT.md`;
-queue revision 11 applies. Public primary research is authorized.
+queue revision 12 applies. Public primary research is authorized.
 
 | Family | Current result and exact obstacle | Next mechanism / owner |
 |---|---|---|
@@ -47,11 +47,28 @@ The new GRID-DEFICIT draft has an actual written proof but still awaits
 non-author audit and any demonstrated extra exclusion; the global existence
 of useful anchors is not assumed.
 
-Both revision-10 receipts are confirmed. Queue 11 supplies distinct next
-steps. RDZB is next for master integration. The new round-2 merge reconciles
+Both revision-10 receipts and A's revision-11 receipt are confirmed. Queue 12
+supplies distinct next steps. The new round-2 merge reconciles
 prior moving-count criteria at the producer level; adopt its already running
-non-author coverage audit before promoting all orbit counts. Current reports
+non-author coverage audit, now delivered at 2ef5a283, before promoting all orbit counts. Current reports
 leave si12, moving si4 and si138 after the separate SI20 theorem.
 
 Threshold pilot and obstacle-first comparisons are delivered negative results;
 no new bound or better packing. Keep independent construction and C13 alive.
+
+## Revision-12 priority and stopping policy
+
+See `research/master/proof-strategy-20260924/REPORT.md`. Before another large
+campaign, identify the new information, its place in the complete proof,
+known exact feasible controls, bounded pilot and scale/stop criterion in the
+existing brief. No new reporting worker is required. A useful new lemma or
+proved obstruction counts; overlapping certificate totals do not add coverage.
+Do not retry infeasibility of the same feasible model with larger degree/depth.
+
+The many-tilt complement, including E1's k=7 boundary class, needs a concrete
+new global mechanism. B's r=2 GRID-DEFICIT pilot requires fourteen widths
+<=21/20 and therefore misses E1, which has ten. Keep its audit and bounded
+research scope, without allowing this family to dominate. A extends its
+existing coverage ledger and tests missing shared-square interactions; B
+keeps independent construction and develops a necessary constraint reaching
+beyond small-exceptional-count hypotheses. No family is assigned a fixed quota.
