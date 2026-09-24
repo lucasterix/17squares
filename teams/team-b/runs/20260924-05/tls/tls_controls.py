@@ -110,13 +110,14 @@ def c3():
     h, v = X.min_capacity_both(one, L, X.W0_DESIGN)
     print('C3c one square (t=1/5) centred on window 2 / column centre: H %d, V %d' % (h['min'], v['min']))
     assert h['min'] <= 15
+    c3c = [h['min'], v['min']]
     # (d) empty configuration and the brute-force grid upper bound
-    h, v = X.min_capacity_both([], L, X.W0_DESIGN)
-    assert h['min'] == 16 and v['min'] == 16
+    h0, v0 = X.min_capacity_both([], L, X.W0_DESIGN)
+    assert h0['min'] == 16 and v0['min'] == 16
     g = X.dp_brute_check(O, L, X.W0_DESIGN, grid=10)
     print('C3d grid check (upper bound on the exact minimum): %d >= %d' % (g, base_h['min']))
     assert g >= base_h['min']
-    return {'C3a_removal': rem, 'C3c': [h['min'], v['min']], 'grid_upper': g}
+    return {'C3a_removal': rem, 'C3c': c3c, 'grid_upper': g}
 
 
 def c2():
