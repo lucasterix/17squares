@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 21:30: A-013 delivered (exact no-gain); queue revision 13 receipt (run 20260924-09)
+
+- **c14-cut3** (`runs/20260924-07/c14-cut3/`), with a non-author audit that is SOUND after a statement repair.
+  - The accepted third-angle cut (every m > r3, H16W105) plus the pair rank cut (r2) closes **no sign class and no multiset** of the round-2 residual.
+  - At box level, 2,483 of 36,148 open boxes are removed and 149 are reduced. The removed boxes are all si-12 pair boxes where the cell 0001 has m < r3.
+  - The 41 L2 multisets are unchanged: si 12 has 28, si 4 has 2, si 138 has 11. 1,017 exact relaxation witnesses (not packings) lie inside the cut, at m ~ 0.2-0.4.
+  - No adapter was needed. Proposed decision: close the cut experiment for these targets.
+- **Queue revision 13** is received (`runs/20260924-09/INTAKE.json`). Every result now carries a relevance section: validity stage, exact gain against accepted scopes, remaining gap and proposed decision.
+
 ## UPDATE 2026-09-24 20:10: queue revision 12 receipt (run 20260924-08); experiment gate in force
 
 - The receipt is `runs/20260924-08/INTAKE.json` (d17ef22). The new wave is A-014, and no worker was interrupted.

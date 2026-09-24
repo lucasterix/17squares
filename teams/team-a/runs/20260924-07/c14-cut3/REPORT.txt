@@ -1,0 +1,212 @@
+# c14-cut3: the H16W105 third-angle cut and the pair rank cut against the C14 residual boxes
+(REPORT.txt: the harness refused REPORT.md; same content)
+
+- Claim ID / family: TEAM-A-R02-C14CUT3 (bookkeeping and domain comparison), family A-14 (C14, the exactly-three class). Queue item A-20260924-013 rev 1.
+- Producer: Team A worker c14-cut3, run 20260924-07. Worktree branch codex/team-a, HEAD 18d118f4 (read-only).
+- Status: DONE. The result is a NO-GAIN result at the level of sign classes, with a small box-level reduction. No adapter is needed or written. Nothing is promoted.
+- Labels: cut derivation PROVED (from master-accepted inputs). Box classification and class-level tests COMPUTED_RIGOROUS (exact Fractions and integers). No new exclusion is claimed.
+- Bounds (unchanged): 461300/99853 < s_17 <= U. G is unresolved. E1 is an actual packing at U < V and is never excluded.
+
+## 0. Domain, quantifiers and conventions
+
+- Packings: admissible packings of 17 closed unit squares in [0,L]^2 with L <= V = 11689/2500, treated in [0,V]^2. Interiors are disjoint and boundary contact is allowed. Open chords and generic phases are as in C14-TOK / C14X.
+- Class C14: exactly three squares (T_1, T_2, T_3) have unsigned tilt t in (1/64, pi/4]; the other fourteen have t <= 1/64. The tilt parameter is m = tan(t/2), in [1/128, M] with M = 41422/100000.
+- Cut constants: r3 = 110276394/2^32 (~0.0256757) and r2 = 54310919/2^30 (~0.0505810); the decimals are display only.
+- Closed cut domains (boundaries kept, as the brief requires):
+  - D1 = [r3,M];
+  - D2 = [r3,M]^2 ∩ ({m1 >= r2} ∪ {m2 >= r2});
+  - D3 = [r3,M]^3 ∩ {#{i: m_i >= r2} >= 2}.
+- Scope: the cut is used ONLY inside C14 (exactly three exceptional squares), never for four or more.
+
+## 1. Derivation of the cut (PROVED from master-accepted H16W105 and H16-R3)
+
+w(m) = cos t + sin t = (1+2m-m^2)/(1+m^2), and w'(m) = 2(1-2m-m^2)/(1+m^2)^2 > 0 iff m < sqrt2-1. So w is strictly increasing on [0, sqrt2-1], and a real tilt t <= pi/4 has m <= sqrt2-1.
+
+1. H16W105 (accepted, e0e12a3). If a packing at L <= V had at most two widths > 21/20, keep one exceptional square as the arbitrary square and replace the other by its free inscribed open disk. The remaining fifteen squares are narrow, a contradiction. So at least three widths exceed 21/20.
+2. H16-R3 (accepted, f2ed548). At least two widths exceed W0 = 5479/5000.
+3. A squares: t <= 1/64 gives w <= 1+t <= 65/64 < 21/20 < W0 (exact). So the three widths > 21/20 are exactly the T squares, and the two widths > W0 are T squares.
+4. Translation to m. Exact checks: w(r3) < 21/20, w(r2) < W0, and r3 < r2 < sqrt2-1.
+   - By monotonicity, every T square has m > r3, and at least two T squares have m > r2.
+   - Hence the actual T-tilt vector lies in the open-boundary set {r3 < m_k <= sqrt2-1, #{m_k > r2} >= 2}, which is contained in D3.
+   - Pair restrictions lie in D2 (at most one coordinate is <= r2). Single restrictions lie in D1.
+
+Consequently a box missing the closed D_N contains no actual C14 tilt vector. The strict convention (a box whose upper end equals r3 or r2 is also removed) is valid as well. Both conventions give identical counts here: 0 box endpoints equal r3 or r2.
+
+## 2. Sign convention (re-derived)
+
+- C14X.md s3: T square i has orientation sigma_i*t_i, with m_i = tan(t_i/2) in [m0,m1] ⊂ [1/128,M].
+- In c14x_verify.py, tilt(m0,m1,sg) asserts m0 >= 0 and applies the sign only to the frame (sa = ±a). c14x_tile.py tiles [MMIN,MMAX]^N with the signs fixed per job.
+- So box coordinates are the UNSIGNED |m|, and the sign belongs to the job key (the signed half-angle is sigma*m).
+- The cut is on |m|, so it applies to box coordinates directly and identically for all sign classes. The width does not depend on the sign, and no reflection is involved.
+
+## 3. Inputs (pinned) and method
+
+- Round-2 merge (cff8876f): all 8 certs/*_summary.json files, each sha256 equal to the committed MERGED_R2_CERT_MANIFEST.json (18af8575...).
+- ledger.json at 2ef5a28 (627ee0d1...): L2 open classes, cross-checked equal to open_signs.json['C'] at cff8876f (50697938...). The L1 side check uses open_signs['D'].
+- Residual jobs: every non-single job of the orbit whose (cell,sign) multiset is a sub-multiset of an open class. si 12: 21, si 4: 11, si 138: 7, 39 in total.
+  - The list equals the ledger's attempted_incomplete_jobs exactly.
+  - All 39 are INCOMPLETE, and NEITHER kernel checked their certified leaves (kc "never usable; not checked"; kernel B checked=false; xa "incomplete (not used)").
+  - 8 are summary-only (no certificate file): pairs_12_0102-0102_{mm,mp,pm} and 5 mpairs_04 jobs.
+- Open boxes: every non-certified leaf, whatever its tag: '-' depth-exhausted, 'T' time limit, 'A' aborted, 'F' LP-feasible centre (discovery). 'A' and 'F' are also open, although the brief names only '-' and 'T'.
+- Box classification (exact): removed (B ∩ D_N empty), reduced (partial), unchanged (B ⊂ D_N). The exact kept volume is cross-checked against the class.
+- Class-level closure test with the cut. For each open sign class (3 labelled slots), the uncovered set is
+  Omega = D3 ∩ Prod_k F(c_k,s_k) ∩ Intersection_{jobs J keyed by a sub-multiset, all slot assignments} cyl(open boxes of J).
+  - F is the union of the single job's open leaves. Order-free keys and all slot assignments follow merge step 3.
+  - Evidence levels:
+    - V: verified singles only;
+    - C: also the residual jobs with certificate files;
+    - U: all 39 residual jobs.
+  - C and U assume that every UNVERIFIED certified leaf of an incomplete job is valid. For a no-gain conclusion this is the strongest test.
+  - Decision procedures:
+    - Pair-only constraint sets: an EXACT integer "triangle join" (group by slot pair, intersect within groups, test overlap of the third-slot unions). It is complete for positive-measure Omega.
+    - Sets with triple jobs: an exhaustive DFS. 0 undecided.
+    - Every nonempty Omega gets an explicit rational witness point, re-checked exactly: strictly inside the TRUE cut domain, strictly inside an open single leaf in every slot, and strictly inside an open box of every constraint.
+  - The same test without the cut is also recorded.
+
+## 4. Results
+
+### 4.1 Box level (L2 residual, the brief's scope): 36,148 open boxes
+
+| | removed | reduced | unchanged |
+|---|---|---|---|
+| total (39 jobs), combined cut | 2,483 | 149 | 33,516 |
+| third-angle cut alone (r2 disabled) | 2,483 | 149 | 33,516 |
+| pair rank cut alone (r3 disabled) | 0 | 0 | 36,148 |
+
+Every effect comes from r3. The rank cut changes no residual box, consistent with c14-rev5-lemmas ("si 12 and the moving residuals are untouched").
+
+Per job (open = removed + reduced + unchanged; "kept vol" is the exact kept open volume after the cut, displayed approximately; "cert" means a certificate file is present):
+
+| job | open | removed | reduced | unchanged | kept vol | cert |
+|---|---|---|---|---|---|---|
+| pairs_12_0001-0002_mp | 5796 | 550 | 25 | 5221 | 0.9792 | y |
+| pairs_12_0001-0002_pp | 4832 | 568 | 25 | 4239 | 0.9796 | y |
+| pairs_12_0001-0B02_mp | 1807 | 484 | 22 | 1301 | 0.9907 | y |
+| pairs_12_0001-0B02_pp | 1823 | 881 | 22 | 920 | 0.9837 | y |
+| cpairs_12_0102-0102_pm | 51 | 0 | 6 | 45 | 0.9566 | y |
+| pairs_12_0102-0102_{mm,mp,pm} | 192/590/145 | 0 | 1 each | 191/589/144 | ~0.96 | n |
+| the 12 other si-12 pair jobs | 22,915 | 0 | 0 | 22,915 | 1 | y |
+| mcpairs_04_0e111e22-0e111e22_{pm,pp} | 37/48 | 0 | 4/5 | 33/43 | ~0.96 | y |
+| mpairs_04_0e001e11-0e111e22_{mm,mp} | 16/16 | 0 | 2/2 | 14/14 | 0.956 | n |
+| mpairs_04_0e111e22-0e111e22_{mm,mp,pm,pp} | 15/143/147/277 | 0 | 1 each | 14/142/146/276 | ~0.96 | n |
+| mtriples_04_0e001e11-0e111e22-0e111e22_mpm | 31 | 0 | 3 | 28 | 0.961 | y |
+| mtriples_04_0e111e11-0e111e22-0e111e22_{ppm,ppp} | 22/19 | 0 | 2/2 | 20/17 | ~0.96 | y |
+| mcpairs_138_1e220e22-1e220e22_pp | 59 | 0 | 8 | 51 | 0.951 | y |
+| mctriples_138: B-E-G ppp, D-E-C mmp, D-E-C mpm, E-E-G ppp | 11/23/3/106 | 0 | 0/2/0/10 | 11/21/3/96 | 0.96-1 | y |
+| mpairs_138_1e220e22-1e220e22_{mm,mp} | 14/10 | 0 | 1/1 | 13/9 | ~0.965 | y |
+
+The 12 other si-12 pair jobs are: 0002-0102_pm, 0101-0102_mp/pp, 0101-0B02_mp/pp, 0102-0102_pp, 0102-010B_pm/pp, 0102-0B01_mp, 0102-0B02_mp/pp, 010B-0B02_mp/pp.
+
+- Where the removals are. All 2,483 removed boxes are depth-exhausted ('-') boxes of the four si-12 pair jobs with the hole cell 0001, where the 0001 T square has m < r3. They are 6.9% of the open boxes by count, but only 0.9-2.1% of those jobs' open volume.
+- Why this is no gain. The depth-exhausted boxes there extend over m_0001 up to ~0.26 (discovery histogram), and the cut removes only the part below r3.
+
+### 4.2 Sign-class level: NO class closes
+
+| orbit (level) | open multisets / sign classes | residual jobs | closed with cut at V / C / U | closed without cut at U |
+|---|---|---|---|---|
+| const si 12 (L2) | 28 / 137 | 21 | 0/0/0 | 0 |
+| moving si 4 (L2) | 2 / 7 | 11 | 0/0/0 | 0 |
+| moving si 138 (L2) | 11 / 67 | 7 | 0/0/0 | 0 |
+| side: si 111 (L1) | 1 / 8 | 20 | 0/0/0 | 0 |
+| side: si 120 (L1) | 6 / 48 | 52 | 0/0/0 | 0 |
+| side: si 185 (L1) | 9 / 72 | 0 | 0/0/0 | 0 |
+
+- For each of the 339 sign classes and each of the 3 levels (1,017 tests, 0 undecided), there is an exact rational witness point with these properties:
+  - it lies strictly inside the true cut domain;
+  - it lies strictly inside an open single leaf in each slot;
+  - at level U, it lies strictly inside an open box of EVERY merged job keyed by a sub-multiset, under every slot assignment. This includes all coupled and triple jobs at L2, and decoupled jobs only at L1.
+- So no existing leaf, verified or not, covers that point, and the cut does not exclude it. The witness coordinates are >= ~0.04, typically 0.2-0.40.
+- No multiset becomes fully covered by (certificate + cut). All 41 L2 residual multisets are unchanged at the class level:
+  - si 12: 28 multisets;
+  - si 4: {0e001e11,0e111e22,0e111e22} and {0e111e11,0e111e22,0e111e22};
+  - si 138: AEE, BDE, BEE, BEG, BEH, CDE, CEE, DEE, EEE, EEG, EEH.
+- Per-class and per-multiset removed/reduced/unchanged counts are in cut3_result.json (orbits.*.classes, orbits.*.multisets).
+- Side check (L1). L1 + cut does not remove the coupled-row dependency of si 111, 120 or 185.
+  - For si 111 and 120 this is expected: the exact decoupled witnesses (w111_tri_ppp with m3 = 212563/6400000 ~ 0.0332 in (r3,r2); w120_*) lie inside the cut domain.
+  - si 185 has no decoupled residual jobs.
+
+## 5. Adapter decision
+
+NOT NEEDED. No class closes with the cut at any level, even assuming all unverified leaves valid. No adapter was written, no existing file was modified, and the repaired rank-cut adapter (d02989df...) is untouched.
+
+## 6. Cost estimate for the REDUCED boxes (nothing was run)
+
+- Counts. 149 reduced boxes at L2, 0.41% of the open boxes:
+  - si 12: 103 (94 '-' plus 9 'T', all N = 2);
+  - si 4: 24 (N = 2: 13 'T', 2 'A', 2 'F'; N = 3: 7 'T');
+  - si 138: 22 (N = 2: 9 'T', 1 'A'; N = 3: 12 'T').
+- Shape. Each reduced box straddles r3 in exactly one hole-cell coordinate, with the other coordinates >= r2. So B ∩ D_N is ONE box, [r3,b] in that coordinate. The kept volume fraction per box is 0.4956-0.6484.
+- Cost.
+  - The 'T'/'A' boxes were never examined; re-tiling their kept pieces costs at most the original, and saves about 35-50% on those 55 boxes.
+  - The 94 '-' kept pieces need depth beyond the recorded limit (12).
+  - Two 'F' boxes (summary-only jobs mpairs_04_0e001e11-0e111e22_{mm,mp}) keep their LP-feasible (discovery) centre inside the cut domain.
+- Overall. Handling all reduced boxes is marginal next to the 33,516 unchanged boxes, and closes nothing.
+
+## 7. Controls
+
+- Relaxation witnesses. All 23 exact relaxation witnesses (const12 wit_12_c_0102-0102_mm, mov-coupled w111/w120/w155, const-0 w20_*) lie strictly inside the cut domain. They stay unexcluded, as expected; for example, the si-12 coupled witness at m = (0.3888, 0.3888).
+- E1 (own exact check; 60-digit decimals read as exact rationals).
+  - L < V; 7 tilts > 1/64 and 10 tilts < 1/64; 0 undecided. So E1 is outside C14.
+  - As a control on an actual packing, E1 has 7 widths > 21/20 and 7 widths > 5479/5000, consistent with H16W105 (at least 3) and H16-R3 (at least 2).
+- Snapshot of the running si 4 continuation (informative, read-only, not the baseline). work4/certs/mtriples_summary.json (sha256 d621b4ef..., a live file):
+  - mpm has 16 open boxes: 1 reduced, 15 unchanged;
+  - ppm has 7 unchanged; ppp has 8 unchanged;
+  - no job becomes complete relative to the cut.
+- Mutation tests. cut3_selftest.py runs 16 synthetic classifier cases. It also creates 3 mutated witness files in the session scratchpad (below r3, on a leaf endpoint, in a certified region). The separate witness_recheck.py detects all 3.
+- Determinism. Two runs of cut3_compare.py give an identical cut3_result.json (49ae045d...) and identical logs.
+
+## 8. Reproduction (worktree root; /opt/homebrew/bin/python3; stdlib; never -O)
+
+| command | expected output |
+|---|---|
+| python3 teams/team-a/runs/20260924-07/c14-cut3/cut3_compare.py | CUT3 COMPARE PASS (cut3_result.json 49ae045d...; ~35 s) |
+| python3 teams/team-a/runs/20260924-07/c14-cut3/witness_recheck.py | WITNESS RECHECK PASS (1017 witnesses, 526 job-assignment checks) |
+| python3 teams/team-a/runs/20260924-07/c14-cut3/cut3_controls.py | CUT3 CONTROLS PASS |
+| python3 teams/team-a/runs/20260924-07/c14-cut3/cut3_selftest.py SCRATCH | CUT3 SELFTEST PASS (3/3 mutants detected) |
+
+Code sha256:
+- cut3_compare.py 26f8ab4f...
+- witness_recheck.py ef20dae9...
+- cut3_controls.py 062474c7...
+- cut3_selftest.py 645e8edc...
+
+cut3_controls.json contains the live work4 snapshot, so it is not byte-reproducible.
+
+## 9. Adversarial checks and disclosures
+
+- Own code. It imports no kernel, producer or auditor module and runs no Farkas arithmetic.
+- Read for semantics only: C14X.md, c14x_tile.py, the c14x_verify.py tilt function, ledger_build.py (conventions, reimplemented), the c14r2-merge REPORT and witness_control.py.
+- Vulnerable steps and how they are handled:
+  - sign mapping: s2;
+  - boundaries: both conventions, no coincidences;
+  - scope: C14 only;
+  - unverified leaves: used only to STRENGTHEN the no-gain statement;
+  - witness points: kept off single-leaf endpoints;
+  - order-free keys: every slot assignment is intersected;
+  - positive measure: the exact pair join, with a witness for every class.
+- Not independent. witness_recheck.py is a separate implementation by the same author, not an independent audit.
+
+## 10. Coverage gained and exact remaining gap
+
+- Coverage gained.
+  - The exact negative answer: with the certificates as they stand, the accepted third-angle cut plus the pair rank cut closes NO residual sign class or multiset (si 12, 4 and 138 at L2).
+  - It removes 2,483 of 36,148 open boxes, reduces 149 and leaves 33,516 unchanged.
+  - The rank cut alone changes nothing.
+  - The residual lives at large tilts, where neither cut acts.
+- Remaining gap.
+  - si 12, si 4 and si 138 still need completed tilings or a new mechanism at large tilts.
+  - The coupled-row dependency of si 111, 120 and 185 remains.
+  - All C14 exclusions stay CONDITIONAL on C14-TOK/C14X (plus CPL and TRI where used).
+  - G is unresolved; the bounds are unchanged.
+- Reopening criterion for a cut route: a cut acting at LARGE tilts, m ~ 0.3-0.41.
+
+## Exact statements
+
+1. CUT3-DOMAIN [PROVED; H16W105 + H16-R3 master-accepted; definition of C14]. In every C14 packing at L <= V, every T square has m > r3 and at least two have m > r2. Every sub-tuple of the T tilt vector lies in the closed D_N.
+2. CUT3-BOXES [COMPUTED_RIGOROUS]. The 36,148 open boxes of the 39 L2 residual jobs split 2,483 removed / 149 reduced / 33,516 unchanged. This holds under both boundary conventions. The rank cut alone gives 0/0/36,148.
+3. CUT3-NOGAIN [COMPUTED_RIGOROUS]. For each of the 211 L2 open sign classes (and 128 L1-only classes of si 111, 120 and 185), there is an exact witness point satisfying all of the following:
+   - it lies in the true cut domain;
+   - it lies strictly inside open single leaves;
+   - it lies strictly inside an open box of every merged job keyed by a sub-multiset, under every assignment.
+   Hence no class closes with (existing certificates, verified or not) + cut.
+4. CUT3-CONTROLS [COMPUTED_RIGOROUS]. The 23 relaxation witnesses all lie inside the cut domain. E1 has 7 tilts > 1/64 (outside C14) and 7 widths > 21/20.

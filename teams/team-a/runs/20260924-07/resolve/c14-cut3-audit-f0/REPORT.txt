@@ -1,0 +1,125 @@
+# c14-cut3-audit-f0: resolution of finding CUT3-NOGAIN (REPAIRABLE; objection O1, erratum E2)
+(REPORT.txt: the harness refused REPORT.md; same content)
+
+- Resolver: Team A worker c14-cut3-audit-f0, run 20260924-07. I did not write c14-cut3 or c14-cut3-audit.
+- Worktree: codex/team-a, HEAD 156abe70, Git used read-only.
+- Object: claim CUT3-NOGAIN of TEAM-A-R02-C14CUT3 (teams/team-a/runs/20260924-07/c14-cut3/, uncommitted; REPORT.txt sha256 45f3d97a, cut3_result.json 49ae045d). Also objection O1 and erratum E2 of c14-cut3-audit/REPORT.txt.
+- RESOLUTION: REPAIR. O1 is correct: read literally, the claim's sentence is false. The repaired, baseline-pinned statement below is proved by an exact check of my own (F0 NOGAIN PASS). E2 is confirmed as a text erratum.
+- Severity: statement (a wording/scope defect). The computation is not affected, and nothing depends on the unpinned wording. No exclusion is claimed.
+- Bounds are unchanged: 461300/99853 < s_17 <= U, and G is unresolved. E1 is an actual packing at U < V; it has 7 tilts > 1/64, so it is outside C14. No exclusion is claimed here, so the E1 control is not at stake.
+
+## 0. Domain and conventions
+
+- Packings: C14 packings at L <= V = 11689/2500. Interiors are disjoint and boundary contact is allowed. Chords are open and phases generic, as in C14-TOK/C14X.
+- Exceptional squares: exactly three T squares have tilt in (1/64, pi/4], with m = tan(t/2) in [1/128, M] and M = 41422/100000.
+- Cut:
+  - r3 = 110276394/2^32 and r2 = 54310919/2^30.
+  - The closed domains D1, D2, D3 are as in the producer's report.
+  - The true set is S = {r3 < m_i, m_i^2 + 2m_i - 1 < 0, #(m_i > r2) >= 2}, and S ⊂ D3.
+- Dependencies:
+  - CUT3-DOMAIN, which uses the master-accepted H16W105 and H16-R3. This dependency is not re-audited here: the auditor found it SOUND with an independent derivation.
+  - Pinned bookkeeping inputs, listed in section 2.
+
+## 1. Objection O1: own derivation, then verdict
+
+The claim (c14-cut3 REPORT, statement 3; claim.json) says: "no class closes with (existing certificates, verified or not) + cut", and the baseline is not pinned.
+
+`f0_live.py` (own code) reads the live file read-only: runs/20260924-06/c14r3-moving/work4/certs/mtriples_summary.json.
+- sha256 76846bf2..., the same state the auditor saw.
+- The file is unmerged and has not been checked by any kernel. PID 79260 was still running at my read.
+
+In that file, three of the 7 L2-open si-4 classes of the pinned merge (open_signs.json 'C' at cff8876f) have a complete triple job (open list empty). A job keyed by the whole signed multiset covers its class under the merge's order-free rule.
+
+| class | live complete jobs | pinned-merge open count |
+|---|---|---|
+| m0e001e11 m0e111e22 p0e111e22 | _mpm | 31 |
+| | _mmp (DERIVED by a slot permutation) | absent |
+| m0e111e22 p0e111e11 p0e111e22 | _ppm | 22 |
+| | _pmp (DERIVED) | absent |
+| p0e111e11 p0e111e22 p0e111e22 | _ppp | 19 |
+
+- Each class already closes through its directly computed job (mpm, ppm, ppp). The symmetry-derived copies are not needed.
+- Once "existing certificates, verified or not" includes this live file, the sentence is false for 3 of the 7 si-4 classes. The cut plays no role in these closures.
+- So O1 is a correct scope objection. It does not touch the computation, which read only the pinned merge. The producer's timing supports this: the snapshot in cut3_controls.json (16:45) still had mpm open 16, while the live certificate file for mpm is dated 16:50, the same minute as the claim.
+
+## 2. Repair (explicit; scratch copy claim_repaired_SCRATCH.json; the producer's files are unmodified)
+
+**CUT3-NOGAIN (repaired)** [COMPUTED_RIGOROUS].
+
+Baseline B:
+- B is the round-2 merge at cff8876f: MERGED_R2_CERT_MANIFEST.json, sha256 18af8575b174...a77d, equal on disk and in `git show`.
+- It includes the 8 merged summaries and every certificate file named in it, each equal to its manifest sha256.
+- The open classes are open_signs.json at cff8876f.
+
+For every open sign class below there is an exact rational point m such that:
+- (a) m ∈ S, hence m lies in the closed cut domain D3;
+- (b) each m_i lies strictly inside an open leaf of B's single job for slot i;
+- (c) for every non-single job J of B, of the same family and si, keyed by a signed sub-multiset of the class (at L1: decoupled levels only), and for every injective token-matching slot assignment, the projection of m lies strictly inside an open box of J's summary, and it lies in no CLOSED certified box of J's certificate file when that file exists. Singles are scanned in the same way.
+
+The classes are:
+- the 211 L2 open classes: const si 12, 137; moving si 4, 7; moving si 138, 67;
+- the 128 L1-only classes of moving si 111, 120 and 185 (8, 48 and 72).
+
+SI20 is outside the scope (master-accepted separately).
+
+Consequences:
+- No such class, and no multiset of these orbits (41 L2 multisets, plus 16 at L1), is covered by (B's certificates, verified or not) ∪ (complement of the cut) under B's keyed (cell,sign) closure rule.
+- Not covered by this statement: unmerged files (the work4 continuation and the const12 certs_deep files), symmetry transfers not recorded in B's summaries, and other closure rules.
+
+Proof that the repair is sufficient:
+- Fix a class K and its U-level witness m.
+- The single jobs do not cover m. By (b), m_i lies in an open single leaf, so the single is incomplete. The certificate-file scan shows m_i is in no certified single box.
+- No keyed job J covers m under any assignment. The projection lies in an open box, so J is incomplete, which already defeats the merge's "complete job" rule. It is also in no closed certified box, so even an unverified partial certificate does not cover it.
+- m is not removed by the cut, because m ∈ S ⊂ D3.
+- Hence m is an uncovered point of D3 ∩ Π F(t_i), and K is not closed. A multiset closes only if all of its sign classes close, and each listed multiset contains a listed class.
+- The levels V and C use subsets of U's constraints, so the U witness alone proves the statement. The V and C witnesses are checked as well.
+
+Erratum E2 (confirmed): the c14-cut3 REPORT s7 gives the work4 snapshot hash as d621b4ef, but cut3_controls.json and cut3_controls.log record 4c18d4f8c58f.... The prefix d621b4ef occurs nowhere else in the producer's files. The snapshot's per-job counts (mpm 16 open, ppm 7, ppp 8, "no job complete") are superseded by the live state in section 1. Repair: cite 4c18d4f8 with its time (16:45) and label it superseded. The claim is not load-bearing.
+
+## 3. Own check f0_nogain.py (independent code; imports no producer, auditor or kernel module)
+
+- P1 pins:
+  - the manifest from `git show cff8876f` has sha256 18af8575, and the on-disk manifest is identical;
+  - the 8 summaries equal their manifest sha256;
+  - open_signs.json on disk equals the cff8876f version;
+  - the 141 certificate files scanned equal their manifest sha256.
+- P2: for all 6 orbits, the class lists in open_signs equal the class keys of cut3_result.json. The witnesses are read as data only.
+- P3: 1,017 witnesses (339 classes × V/C/U):
+  - every witness is strictly in S;
+  - 3,051 single-leaf checks pass;
+  - 912 job-assignment checks pass;
+  - no keyed job is complete;
+  - keyed-job counts: c12 21, m4 11, m138 7, m111 20, m120 52, m185 0. These equal the producer's and the auditor's lists.
+- P4:
+  - 141 certificate files, 80,066 certified boxes; the box count equals the summary's 'boxes' in every file;
+  - 396,803 point-box tests; a float prefilter skips a box only when a coordinate misses by more than 1e-9 (the float conversion error is below 1e-15, so the skip is safe), and 71 tests were decided exactly;
+  - 0 hits at any level that uses the job.
+- Observation, not load-bearing (erratum E4 to the auditor's wording): the 71 exact hits are all V-level witnesses lying in CLOSED certified boxes of keyed non-single jobs. Level V does not use those jobs, so this is expected and harmless. The auditor's aud_witness.py scans only the jobs of each level, so its phrase "any level, any assignment" means "any assignment, for the jobs used at that level". The load-bearing U witnesses have 0 hits.
+- Mutants (they must fail and write no JSON):
+  - `--mutate r3` (a U coordinate placed on r3): FAIL, 1 detected;
+  - `--mutate VasU` (every c12 U witness replaced by its V witness): FAIL, 289 detected.
+
+## 4. Reproduction (worktree root; /opt/homebrew/bin/python3; stdlib; never -O)
+
+| command | expected output |
+|---|---|
+| python3 teams/team-a/runs/20260924-07/resolve/c14-cut3-audit-f0/f0_nogain.py | F0 NOGAIN PASS (~15 s; f0_nogain.json sha256 d864f0ff) |
+| python3 .../f0_nogain.py --mutate r3 | F0 NOGAIN FAIL (1), exit 1 |
+| python3 .../f0_nogain.py --mutate VasU | F0 NOGAIN FAIL (289), exit 1 |
+| python3 .../f0_live.py | live summary sha256 + 3 of 7 si-4 classes with a live complete job; E2 consistent False (live data, not byte-reproducible) |
+
+- Code sha256: f0_nogain.py 6be6a4c0..., f0_live.py dfc6fbee....
+- Logs: f0_nogain.log, f0_mutant_r3.log, f0_mutant_VasU.log, f0_live.log. Outputs: f0_nogain.json, f0_live.json.
+
+Disclosure:
+- I read the producer's and the auditor's code and reports, and the merge's r2_closure.py and open_signs.py, for conventions only: the key format and the order-free rule.
+- I executed none of their code.
+
+## 5. Coverage gained and remaining gap
+
+- Coverage gained: none (a no-gain result on a pinned baseline).
+- Remaining:
+  - The si-4 closures in the live work4 continuation (3 of 7 classes so far) count only after the run is merged and verified by both kernels. Once that happens, the pinned statement stays true of B but no longer describes the current frontier.
+  - si 12, si 4 and si 138 still need completed tilings or a large-tilt mechanism.
+  - C14 exclusions stay CONDITIONAL on C14-TOK/C14X (plus CPL and TRI).
+  - G is unresolved.

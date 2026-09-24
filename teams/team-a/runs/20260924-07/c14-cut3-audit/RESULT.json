@@ -1,0 +1,86 @@
+{
+  "summary": "Non-author audit of c14-cut3 (run 20260924-07). The report is at teams/team-a/runs/20260924-07/c14-cut3-audit/REPORT.txt; the .md write was refused, so the content is in .txt.\n\nVerdicts:\n- CUT3-DOMAIN: SOUND.\n- CUT3-BOXES: SOUND (one text erratum).\n- CUT3-NOGAIN: REPAIRABLE. The computation is confirmed; only the statement's scope wording needs a fix.\n- CUT3-CONTROLS: SOUND.\n- Adapter: none was written and none is needed. The repaired rank-cut adapter is unchanged (d02989df).\n- Nothing is promoted. The bounds 461300/99853 < s_17 <= U are unchanged and G is unresolved.\n\nInputs (hashes re-checked): the manifest at cff8876f (18af8575, byte-equal to git show), the eight summaries, ledger.json at 2ef5a28 (627ee0d1) and open_signs.json (50697938).\n\n1. Domain re-derivation. In C14 the fourteen A squares have width <= 65/64 < 21/20. So H16W105 (at least three widths > 21/20) forces ALL three T squares to have width > 21/20, and H16-R3 forces two T widths > 5479/5000.\n   - w(m) = 21/20 iff 41m^2 - 40m + 1 = 0, with smaller root m* = (20-sqrt359)/41. Exact checks give r3 < m*, with p1(r3) > 0 and r3 < 20/41.\n   - The same argument with 10479m^2 - 10000m + 479 gives r2 < m**.\n   - w is increasing on [0, sqrt2-1], so m > r3 for every T square and m > r2 for at least two, all strict. Every subtuple lies in D_N; closed and strict conventions are both valid.\n   - Scope: the argument needs exactly three exceptional squares and is invalid in C13. No C13 directory imports C14 certificates.\n   - Sign mapping: m >= 0 is asserted in the Tilt class of all shards, kernel A's TiltBox and kernel B's constructor (line 381), and the sign acts only on the sine component. The cut on |m| is therefore sign-independent.\n\n2. Box classification (own exact code). The 39 residual jobs equal the ledger's list. The 36,148 open boxes split 2,483 removed / 149 reduced / 33,516 unchanged.\n   - The strict convention and r3 alone give the same split. The rank cut alone gives 0/0/36,148.\n   - 0 box endpoints equal r3 or r2.\n   - All removed boxes are untagged, with the cell-0001 coordinate below r3, in four si-12 pair jobs.\n   - All 149 reduced boxes straddle r3 in exactly one coordinate.\n   - Exact per-job volumes equal the producer's.\n   - Erratum E1: there are 9 summary-only jobs, including 6 mpairs_04, not \"8 (5)\" as the report says.\n   - Scope note: 39 'A' and 3 'F' leaves are counted as open. On the '-'/'T' boxes alone the split is 2,483/144/33,479.\n\n3. No-gain check. I enumerated the keyed jobs myself; my sets equal the producer's for all six orbits, and none of these jobs is complete. All 1,017 witness points pass:\n   - strictly inside the true cut domain;\n   - strictly inside open single leaves (3,051 checks);\n   - strictly inside an open box under every slot assignment (912 checks).\n   Beyond the producer:\n   - A scan of 141 certificate files (80,066 certified boxes) found 0 witnesses in any closed certified box. Box counts equal the summaries, and certified + open volume equals the init-domain volume exactly in all 141 files.\n   - The 13 unmerged certs_deep files also have 0 hits.\n   - Objection O1 (scope wording). The claim says no class closes with \"existing certificates, verified or not\". The live si-4 continuation (PID 79260; not merged, not kernel-verified) now has complete triple jobs for 3 of the 7 si-4 classes, and the cut plays no role there. Repair: pin the baseline to the cff8876f merge.\n   - Erratum E2: the report's work4 snapshot is stale, and its hash disagrees with the one in the JSON.\n\n4. Controls (own code).\n   - E1 has 7 tilts > 1/64, 0 undecided, so it is not in C14. It has 7 widths > 21/20 and 7 > 5479/5000.\n   - My own glob finds exactly the 23 witnesses, and all lie strictly inside the cut domain.\n   - The producer's replay is byte-identical (49ae045d) and its selftest detects 3/3 mutants. My own selftest passes 15 unit tests and detects 4/4 mutants.",
+  "verdicts": [
+    {
+      "item": "CUT3-DOMAIN",
+      "verdict": "SOUND",
+      "detail": "Re-derived independently.\n- In C14 the A squares have width <= 65/64 < 21/20 < 5479/5000.\n- H16W105 (e0e12a3) therefore gives all three T widths > 21/20 (strict), and H16-R3 (f2ed548) gives two T widths > 5479/5000.\n- Exact root-side checks give r3 < (20-sqrt359)/41 and r2 < the smaller root of 10479m^2-10000m+479. w is increasing on [0, sqrt2-1], and M > sqrt2-1.\n- So m > r3 for every T square and m > r2 for at least two. Each subtuple lies in D1/D2/D3, and both the closed and the strict conventions are valid.\n- Scope: the argument uses exactly three exceptional squares and is invalid with four or more (C13). The producer applies it to C14 jobs only, and no C13 directory imports C14 certificates.\n- Sign mapping: C14X s3, the Tilt class (identical in 5 shard copies), kernel A's TiltBox and kernel B's constructor all use unsigned m >= 0 with the sign only on the sine component. All 36,148 boxes lie in [1/128, M].\n- Erratum E3: the report attributes kernel B's m >= 0 assertion to tilt(); it sits in the constructor at line 381. Harmless.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/REPORT.txt",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_boxes.py",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_boxes.log"
+      ],
+      "repair_or_gap": "None needed. Any future adapter must be tagged C14-only (exactly three exceptional squares)."
+    },
+    {
+      "item": "CUT3-BOXES",
+      "verdict": "SOUND",
+      "detail": "Own exact recomputation (own parser, own enumeration, own classifier).\n- The 39 residual jobs equal the ledger's attempted_incomplete_jobs. There are 36,148 open boxes.\n- Split: 2,483 removed / 149 reduced / 33,516 unchanged. The strict convention and r3 alone give the same split; the rank cut alone gives 0/0/36,148.\n- 0 box endpoints equal r3 or r2.\n- Removed boxes: all untagged ('-'), with the cell-0001 coordinate below r3, in pairs_12_0001-0002_{mp,pp} and pairs_12_0001-0B02_{mp,pp}.\n- Reduced boxes: all 149 are single-straddle boxes with the other coordinates >= r2, with kept fractions 0.4956-0.6484.\n- Exact open and kept volumes equal the producer's for every job. The overlap of D2 is handled correctly.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_boxes.json",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_boxes.log"
+      ],
+      "repair_or_gap": "Text erratum E1: the report says 8 summary-only jobs (5 mpairs_04); there are 9 (6 mpairs_04). The JSON and the report's table are correct. Disclosed scope note: 'A' and 'F' leaves are counted as open; on '-'/'T' boxes alone the split is 2,483/144/33,479."
+    },
+    {
+      "item": "CUT3-NOGAIN",
+      "verdict": "REPAIRABLE",
+      "detail": "The computation is confirmed.\n- The class lists equal the ledger's. My own keyed-job enumeration over all merged summaries equals the producer's residual-job sets, and no keyed job is complete.\n- All 1,017 witness points are strictly inside the true cut domain, strictly inside open single leaves (3,051 checks) and strictly inside an open box under every slot assignment (912 checks).\n- Beyond the producer: 141 certificate files (80,066 boxes) have 0 witnesses in a closed certified box. Box counts equal the summaries, and certified + open volume equals the init-domain volume exactly in all 141 files. The init domain is the product of the single jobs' open leaves.\n- The 13 unmerged certs_deep files also have 0 hits.\n- Objection O1 (scope): the claim says no class closes with \"existing certificates, verified or not\". The live si-4 continuation (work4, unmerged, unverified) now shows complete triple jobs for 3 of the 7 si-4 classes, so read literally the sentence is false today, although the cut plays no role there.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_witness.py",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_witness.log",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_domain.log",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_deep.log"
+      ],
+      "repair_or_gap": "Restate the claim as: no class or multiset closes with the certificates of the round-2 merge pinned at cff8876f (manifest 18af8575), verified or not, plus the cut, under the merge's keyed (cell,sign) closure rule. Erratum E2: the report's section 7 work4 snapshot is stale, and its hash (d621b4ef) disagrees with the JSON (4c18d4f8)."
+    },
+    {
+      "item": "CUT3-CONTROLS",
+      "verdict": "SOUND",
+      "detail": "Own E1 check (exact rationals): L < V; 7 tilts > 1/64 and 10 below, 0 undecided; so E1 is not in C14. It has 7 widths > 21/20 and 7 > 5479/5000.\n- My own glob of the witness directories finds exactly the 23 listed witnesses, and all lie strictly inside the true cut domain.\n- The producer's selftest, replayed on copies, detects 3/3 mutants. My own selftest passes 15 unit tests and detects 4/4 mutants, including one caught by the certificate scan.\n- Informative: 5 of the 19 hole-placement three-square configurations lie outside the cut domain. They are not R14^X14 witnesses and not packings, so there is no conflict.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_controls.log",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_selftest.log",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/replay_cut3_selftest.log"
+      ],
+      "repair_or_gap": "None."
+    },
+    {
+      "item": "ADAPTER",
+      "verdict": "SOUND",
+      "detail": "No adapter was written and none is needed, because no class closes. The producer's scripts import only the standard library and use read-only git show. The repaired rank-cut adapter's sha256 is d02989df both on disk and at HEAD. The binding checks are vacuous.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/REPORT.txt"
+      ],
+      "repair_or_gap": "Any future adapter must bind the exactly-three hypothesis and must never be imported into C13."
+    }
+  ],
+  "overall": "SOUND with one REPAIRABLE scope wording: CUT3-DOMAIN, CUT3-BOXES and CUT3-CONTROLS are SOUND, and CUT3-NOGAIN is REPAIRABLE (pin the baseline to cff8876f). The no-gain result is confirmed; no exclusion is claimed and no adapter is needed.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_boxes.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_boxes.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_boxes.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_witness.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_witness.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_witness.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_domain.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_domain.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_domain.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_deep.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_deep.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_deep.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_controls.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_controls.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_controls.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_selftest.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/aud_selftest.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/replay_cut3_compare.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/replay_witness_recheck.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/replay_cut3_controls.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/replay_cut3_selftest.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3-audit/replay_hashes.txt"
+  ],
+  "adversary_should_attack": "1. The live si-4 continuation (work4, PID 79260). Its complete triple jobs (0e001e11 mmp/mpm; 0e111e11 pmp/ppm/ppp) are unverified and unmerged. Both kernels must check them before any si-4 class closure is counted.\n2. The 7 summary-only jobs whose summaries claim certified volume but have no certificate file: pairs_12_0102-0102_{mm,mp,pm} and mpairs_04_0e111e22-0e111e22_{mm,mp,pm,pp}. They must never count as coverage.\n3. Any future cut adapter. Check that it rejects use outside C14 (four or more exceptional squares) and that it keys on the exact r3/r2 rationals. The margins are only about 7e-11 and 2.3e-10, so any float or re-derived rounding would be unsafe.",
+  "excluded_domains_if_sound": "None. This is a no-gain result. Removing the 2,483 depth-exhausted si-12 pair boxes (cell-0001 coordinate m < r3) is an analytic domain reduction valid only inside C14. It closes no sign class or multiset, and it is not new coverage."
+}
