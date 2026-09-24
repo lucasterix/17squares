@@ -1,4 +1,27 @@
-# Master's current plan — checkpoint 18 (A queue 18 / B queue 15)
+# Master's current plan — checkpoint 19 (A queue 19 / B queue 16)
+
+Latest review: **d8fb6867b19753099e2c34ddcd068028197d97cc**, `research/master/watchdog-review-20260924-05/REPORT.md`
+(RR-018--022). Released A is inspected through 1be0956d, B through e854d76e;
+queue A18 and B15 receipts are confirmed. Current next-run queues are A19/B16.
+
+**ATC is admitted** in `ATC_ADMISSION.md`: count-independent anchored full
+chords and their signed rigidity, with conditional counting/TS2 consequences.
+No tilt class or scalar bound is closed. The master freshly replayed the
+non-author lemma/control and 24 witness-certificate checks.
+
+**ATC-CROSS is a new audit-pending candidate:** all 320 bar-versus-full-square
+certificates pass on SAC17, uniformly at rho=1e-8. They cover every core line
+with consistent zero slopes, yet the shared-angle proof excludes packing.
+The missing information is in omitted corner regions. Add this exact
+comparison to the already running SAC audit/decision; no line-grid escalation.
+The existing ATC si12 pilot and independent B routes continue to their gates.
+
+si4 release and independent closure/tiling audit are delivered; ten job records
+agree, corrected total 15,399,321 leaves. Master full byte/foundation admission
+remains pending. The si12 singles interim premise is recorded separately.
+GM-v2 is delivered with its (9.06,9.07)-degree bracket erratum; no new rank scan.
+Bounds remain 461300/99853 < s17 <= U; OPT/G unresolved.
+
 
 New master research checkpoint: **8043812be442270c5ccf5eedb0604ee1cb41f6eb**,
 `research/master/shared-angle-20260924/REPORT.md` (RR-017, SHARED-ANGLE). A complete
@@ -16,7 +39,7 @@ independent TLS/deficit/construction routes and supplies model-typed controls,
 without duplicating A's audit. Do not reuse the 9 old coupled witnesses as
 new shared-angle gain: S2 already rejects them; 14 others lack common centres.
 Neither the 17-square witness nor its pair-specific angles form a packing.
-Next-run receipt of these new revisions remains unconfirmed.
+These earlier A18/B15 revisions are now confirmed; the newer A19/B16 amendments await intake.
 
 Latest review: `research/master/watchdog-review-20260924-04/REPORT.md` at
 5f3de66634e9e1fd685101af36aaa42c1d6a3808. The 339-point FC1 comparison is now completed
@@ -58,7 +81,8 @@ Bounds: 461300/99853 < s17 <= U. OPT/G remain unresolved.
 
 ## Next concrete sequence
 
-0. P2: audit SHARED-ANGLE through A-20260924-015, then one consumer with actual
+0. P2: continue the already running SHARED-ANGLE audit, adding ATC-CROSS at
+   its next safe boundary, then assess one consumer with actual
    shared centre/angle data. The SAC17 uniform domain is the strict-strength
    control, E1V is the legal control. Require actual new coverage relative to
    the chosen consumer, a same-model survivor or an explicit missing premise.

@@ -122,3 +122,28 @@ are not fixed-centre inputs. Stop that comparison. Do not escalate moment/flow
 work on fixed inner pieces that already pack. Reopening requires additional
 full-square/shared-angle information. B15 retains independent routes and
 construction; neither team is asked to stop useful running work.
+
+## Fifth review: core-line geometry versus full corners
+
+
+Latest review: **d8fb6867b19753099e2c34ddcd068028197d97cc**, `research/master/watchdog-review-20260924-05/REPORT.md`
+(RR-018--022). Released A is inspected through 1be0956d, B through e854d76e;
+queue A18 and B15 receipts are confirmed. Current next-run queues are A19/B16.
+
+**ATC is admitted** in `ATC_ADMISSION.md`: count-independent anchored full
+chords and their signed rigidity, with conditional counting/TS2 consequences.
+No tilt class or scalar bound is closed. The master freshly replayed the
+non-author lemma/control and 24 witness-certificate checks.
+
+**ATC-CROSS is a new audit-pending candidate:** all 320 bar-versus-full-square
+certificates pass on SAC17, uniformly at rho=1e-8. They cover every core line
+with consistent zero slopes, yet the shared-angle proof excludes packing.
+The missing information is in omitted corner regions. Add this exact
+comparison to the already running SAC audit/decision; no line-grid escalation.
+The existing ATC si12 pilot and independent B routes continue to their gates.
+
+si4 release and independent closure/tiling audit are delivered; ten job records
+agree, corrected total 15,399,321 leaves. Master full byte/foundation admission
+remains pending. The si12 singles interim premise is recorded separately.
+GM-v2 is delivered with its (9.06,9.07)-degree bracket erratum; no new rank scan.
+Bounds remain 461300/99853 < s17 <= U; OPT/G unresolved.

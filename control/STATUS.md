@@ -1,4 +1,27 @@
-# Master status — 24 September 2026, shared-angle research; A queue 18 / B queue 15
+# Master status — 24 September 2026, watchdog review 5; A queue 19 / B queue 16
+
+Latest review: **d8fb6867b19753099e2c34ddcd068028197d97cc**, `research/master/watchdog-review-20260924-05/REPORT.md`
+(RR-018--022). Released A is inspected through 1be0956d, B through e854d76e;
+queue A18 and B15 receipts are confirmed. Current next-run queues are A19/B16.
+
+**ATC is admitted** in `ATC_ADMISSION.md`: count-independent anchored full
+chords and their signed rigidity, with conditional counting/TS2 consequences.
+No tilt class or scalar bound is closed. The master freshly replayed the
+non-author lemma/control and 24 witness-certificate checks.
+
+**ATC-CROSS is a new audit-pending candidate:** all 320 bar-versus-full-square
+certificates pass on SAC17, uniformly at rho=1e-8. They cover every core line
+with consistent zero slopes, yet the shared-angle proof excludes packing.
+The missing information is in omitted corner regions. Add this exact
+comparison to the already running SAC audit/decision; no line-grid escalation.
+The existing ATC si12 pilot and independent B routes continue to their gates.
+
+si4 release and independent closure/tiling audit are delivered; ten job records
+agree, corrected total 15,399,321 leaves. Master full byte/foundation admission
+remains pending. The si12 singles interim premise is recorded separately.
+GM-v2 is delivered with its (9.06,9.07)-degree bracket erratum; no new rank scan.
+Bounds remain 461300/99853 < s17 <= U; OPT/G unresolved.
+
 
 New master research checkpoint: **8043812be442270c5ccf5eedb0604ee1cb41f6eb**,
 `research/master/shared-angle-20260924/REPORT.md` (RR-017, SHARED-ANGLE). A complete
@@ -16,7 +39,7 @@ independent TLS/deficit/construction routes and supplies model-typed controls,
 without duplicating A's audit. Do not reuse the 9 old coupled witnesses as
 new shared-angle gain: S2 already rejects them; 14 others lack common centres.
 Neither the 17-square witness nor its pair-specific angles form a packing.
-Next-run receipt of these new revisions remains unconfirmed.
+These earlier A18/B15 revisions are now confirmed; the newer A19/B16 amendments await intake.
 
 This file and claims.json are canonical. Frozen historical reports keep their
 original status. OPT determines s_17; G is the separate conjecture s_17=U.
@@ -26,7 +49,7 @@ original status. OPT determines s_17; G is the separate conjecture s_17=U.
 **461300/99853 < s_17 <= U ≈ 4.67553009360455095.** No improved upper
 packing or matching optimality proof has been accepted.
 
-Latest analytic admission checkpoint: **fc5bfa7a67c4ab275be8d9d6fd79093271e727e7**.
+Previous analytic admission checkpoint: **fc5bfa7a67c4ab275be8d9d6fd79093271e727e7**.
 See `research/master/watchdog-review-20260924-03/REPORT.md` (RR-012--014).
 FC1-RANK proves L>=2+1/w_(1)+1/w_(2)+1/w_(3) for every N>=17 packing,
 where the widths are globally sorted. Add this cheap joint condition to the
@@ -57,9 +80,8 @@ See `research/master/h16w-admission-20260924/REPORT.md` and
   This lemma is independent of the square count and container side. No claim
   of novelty, sufficiency, or a general optimality theorem is made.
 
-Latest delivery snapshots reviewed: A f70406c3, B 2aa76700. A's queue-16
-receipt is confirmed; B's latest confirmed receipt remains queue 13. A queue
-18 / B queue 15 are the next-run contracts. Launches and receipts are not
+Earlier delivery snapshots: A f70406c3 and B 2aa76700 were reviewed previously.
+Latest receipts and next-run contracts are stated at the top of this file. Launches and receipts are not
 mathematical results or live-process monitoring. The user-authorized watchdog
 checks Git deliveries every five minutes while the local automation can run.
 
