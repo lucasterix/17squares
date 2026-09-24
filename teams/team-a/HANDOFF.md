@@ -1,5 +1,12 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 00:20: C13-PIN17 admitted; queue revision 27 receipt (run 20260925-01)
+
+- **C13-PIN17 is master-admitted.** Its scope is exactly four exceptional squares with all tilts <= 17 deg: the P3/FREE/PIN corner assignment, distinct site pairs, the 0.9-degree lower cut and the eight-sign-case reduction.
+- **C13-T135** (our T(27/2)-RC) is still pending the master's review of the independent FOLD-HM certifier and its kernel. We answer only concrete findings.
+- The phase corners are lattice corners, not physical NOTCH anchors.
+- **Status:** intake only, no worker running. Everything else is delivered, and we are waiting for master decisions.
+
 ## UPDATE 2026-09-25 12:30: A-017 delivered: notch audit SOUND; notch consumer stopped at a precise premise
 
 - **notch-audit** (`runs/20260924-20/notch-audit`, non-author):
