@@ -1,5 +1,11 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 02:40: queue revision 18 receipt (run 20260924-14); non-author audit of the master's SHARED-ANGLE launched
+
+- New task A-015: a non-author analytic audit (`sac-audit`) of the master-authored SHARED-ANGLE package at 7e38957. It covers the common-angle inequalities, the sign demands, all SAT branches, the 136 SAC17 pair realizations, the rho = 1e-8 domain, the eight-branch kernel and the eight-neighbour bound. Proof-only resolvers follow.
+- After the audit, `sac-decision` compares SHARED-ANGLE with our Lemma ATC and chooses at most one residual consumer. It returns a small exact result or a missing premise; any follow-up is proposed with its gate fields, not run.
+- Running: the ATC pilot (run 13) and c13-t14.
+
 ## UPDATE 2026-09-25 02:00: P2 interaction delivered (Lemma ATC, audited SOUND); single gated pilot launched
 
 - **Lemma ATC, "anchored token chord"** (`runs/20260924-08/interaction`; `xaudit-interaction` SOUND). It is PROVED and count-independent.
