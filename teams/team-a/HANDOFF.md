@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 08:20: joint-audit SOUND (JOINT_CEILING and WALL-ADAPTIVE-CORE)
+
+- **joint-audit** (`runs/20260924-18/joint-audit`, the existing adversary role, versioned addendum):
+  - **JOINT_CEILING** is SOUND. All 660 model rows were recomputed exactly: 524 old rows plus 136 orientation-distance inequalities. L = 2337/500 < U. The stronger all-chord model fails. For its typing, no M1-M7 argument can exclude any L' in [2337/500, V].
+  - **WALL-ADAPTIVE-CORE** is SOUND in every item (top-wall width bound, core inclusion, inner squares with unit frames, all-angle closed box, the exact SAT computation, and the two-square scope).
+  - New facts: the wall-adaptive filter rejects 9 of the 10 overlaps of the joint witness (6 of them independently of L), and it fires on no pair of E1V or E1.
+  - Repairs are bookkeeping only (`resolve/joint-audit-f0`).
+- **Still running:** consumer-design-v2 (the filter sequence) and the c13-t14 adversary.
+
 ## UPDATE 2026-09-25 07:40: consumer-design delivered (DEFER, with new lemmas and an exact obstruction); queue-22 design addendum launched
 
 - **consumer-design** (`runs/20260924-16/consumer-design`; non-author check SOUND, with statement repairs V5, V8 and V10). Consumer: si12 (0102,0102;-,-), box I_7 x I_8. It delivers:
