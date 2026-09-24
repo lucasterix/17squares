@@ -1,4 +1,4 @@
-# Master status — 24 September 2026, proof-scope assessment and queue 12
+# Master status — 24 September 2026, examination plan and queue 13
 
 This file and claims.json are canonical. Frozen historical reports keep their
 original status. OPT determines s_17; G is the separate conjecture s_17=U.
@@ -28,11 +28,10 @@ See `research/master/h16w-admission-20260924/REPORT.md` and
   This lemma is independent of the square count and container side. No claim
   of novelty, sufficiency, or a general optimality theorem is made.
 
-Both queue-revision-10 receipts are confirmed from 8425ba23. A's revision-11
-receipt is confirmed at 18d118f4. B merged main at e7c09e4d; that alone is not
-an intake receipt. Queue 12 supplies the next tasks; receipt is not assumed.
-Latest dispatch snapshots: A 18d118f4, B e7c09e4d. New mathematical deliveries
-are not automatically admitted by reading their intake or merge history.
+Both queue-revision-12 receipts are confirmed: A 156abe70, B 3af393d5.
+Latest dispatch snapshots read: A 156abe70, B f282f939. Queue 13 refines the
+adopted work; its receipt is not assumed. Launches and planning records are
+not mathematical results or live-process monitoring.
 
 Strategy checkpoint: `research/master/proof-strategy-20260924/REPORT.md`
 at 572c7d7c4b361efa05c9a1c60adee558a323049e. Exact certificates are real
@@ -40,6 +39,15 @@ continuum exclusions, but no new scalar bound or complete global proof route
 is supplied. Before large new computations require exact added scope, cheap
 feasible controls, a bounded pilot and stop criteria. Prioritize missing
 interactions that reach the many-tilt complement, preserving construction search.
+
+Detailed examination plan: `research/master/decision-plan-20260924/PLAN.md`
+at 3d60bd1a850982e93bab2950d0498c6ced865da4. P0-P8 define uncertainties,
+proof obligations, controls, outcome branches and scale/stop decisions. Future
+master result reviews use `control/RESULT_REVIEW.md` and the compact index
+`control/RESULT_REVIEWS.json`. No bound or theorem status changes at this
+planning checkpoint. A's map/interaction and B's TLS/frame pilots are adopted,
+not restarted. P10 is a reported Windows path-key problem, with source cause
+inspected; portable repair remains and does not constitute new geometry.
 
 ## Research consequences and remaining integration
 

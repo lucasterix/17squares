@@ -3,7 +3,7 @@
 Group by mathematical information, not agent names. See the full frozen review
 at `research/master/h16-c14-review-20260923/REPORT.md`, the new candidates at
 `research/master/new-routes-20260924/REPORT.md`, and the literature review at `research/master/literature-review-20260924/REPORT.md`;
-queue revision 12 applies. Public primary research is authorized.
+queue revision 13 applies. Public primary research is authorized.
 
 | Family | Current result and exact obstacle | Next mechanism / owner |
 |---|---|---|
@@ -72,3 +72,18 @@ research scope, without allowing this family to dominate. A extends its
 existing coverage ledger and tests missing shared-square interactions; B
 keeps independent construction and develops a necessary constraint reaching
 beyond small-exceptional-count hypotheses. No family is assigned a fixed quota.
+
+## Detailed examination and current design intake
+
+Both teams acknowledged queue 12. A adopted the coverage map and shared-identity
+proof attempt at 156abe70. B adopted TLS session 1 and the frame/core construction
+pilot at 3af393d5. These are launches, not results. Queue 13 maps current work
+to P0-P8 in `research/master/decision-plan-20260924/PLAN.md` and requires the
+validity/relevance review in `control/RESULT_REVIEW.md` for new deliveries.
+
+TLS and GRID-DEFICIT share chord/grid information. At the next design decision,
+assess an independent non-grid mechanism before expanding that family's compute.
+Check k=7 added information separately from a feasible E1 control. Frame/core
+construction remains restricted discovery; a finite census gives no universal
+classification. Numerical shrink controls and rational/algebraic admission
+types must not be confused. Preserve active workers and earlier receipts.

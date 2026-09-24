@@ -1,31 +1,31 @@
-# Master handoff — mathematical progress and stopping policy
+# Master handoff — detailed examination and permanent relevance review
 
-Latest strategy: `research/master/proof-strategy-20260924/REPORT.md`, frozen at
-572c7d7c4b361efa05c9a1c60adee558a323049e. Queue revision 12 is the live contract.
-No new theorem is admitted by this strategy update. H16W105, S2 and SI20
-remain accepted; bounds remain 461300/99853 < s17 <= U.
+Plan and review policy frozen at 3d60bd1a850982e93bab2950d0498c6ced865da4:
+- `research/master/decision-plan-20260924/PLAN.md`: P0-P8, questions, controls,
+  outcome branches, proof obligations O1-O8, budgets and stop/reopen decisions.
+- `control/RESULT_REVIEW.md`: validity versus contribution classification.
+- `control/RESULT_REVIEWS.json`: initial baseline/triage entries, not new proofs.
+- `templates/MASTER_RESULT_REVIEW.md`: use inside existing review packages.
 
-The k=#{tilts>1/64} partition exposes the gap: k<=2 is excluded, k=3=C14
-partly excluded, and k>=4 is not exhaustively resolved. E1 has k=7. Exact
-continuum certificates are real proofs; millions of replayed leaves and
-restricted orbit fractions do not establish nearness to global optimality.
+Queue 13 refines adopted queue-12 work. Bounds/accepted claims unchanged.
+Both queue-12 receipts are read: A 156abe70, B 3af393d5. Latest B snapshot
+read is f282f939. Queue-13 receipts must still be confirmed.
 
-A: adopt delivered round-2 audit/ledger at 2ef5a283 and current cut comparison.
-Extend the existing coverage map; before broad residual computation supply a
-new interaction/domain, cheap controls and bounded pilot. Preserve C13.
-B: prioritize a concrete mechanism reaching the many-tilt complement and
-preserve independent better-packing search. Audit GRID-DEFICIT once; r=2 is
-restricted and misses E1. No automatic larger retries of blocked models.
-Both: use templates/EXPERIMENT_GATE.md in existing briefs, without creating
-another reporting project or fixed agent allocation.
+A running/adopted: global-map and interaction (run 08), cut3 (run 07), si4,
+C13 and area-scope (run 06). Round-2 audit/ledger already delivered at 2ef5a283;
+master admission remains pending. No duplicate original audits or reporting workers.
+B running/adopted according to intake: TLS session 1 and frame construction
+(run 05), gdef-audit. These are plans/launches, not new mathematical results.
+Assess k=7 added information separately from controls; keep an independent
+non-grid information source before expanding the shared chord/grid family.
 
-Root: review the delivered round-2 coverage audit and finish RDZB foundations
-without repeating its full scan. Prioritize new information toward the global
-bridge over automatic integration of overlapping examples. Every promoted
-claim still requires the mandated analytic audit and exact verification.
-Keep original admission packages immutable; do not rerun accepted H16W/SI20.
+Root: follow MASTER_PLAN.md. Read and classify returned evidence; complete
+RDZB foundations/scope using delivered audits. P10 is a reported Windows
+SI20 path-key issue with source cause inspected; portable repair and consumer
+check remain. Do not modify frozen kernel/evidence bytes in place. This is
+infrastructure, not a reason to silently promote or retract a theorem.
 
-Fresh dispatch snapshots read: A 18d118f4, B e7c09e4d. A's queue-11 receipt
-is confirmed. B's merge does not prove intake. Queue-12 receipts are pending;
-apply at safe planning boundaries, preserve active workers and old receipts.
-No new candidate acceptance, third spawner or automatic merge occurred.
+Every new substantive result gets an explicit German relevance label, exact
+scope/gain and continue/stop decision. Report candidates as conditional and
+correct earlier classifications transparently. Do not claim background polling
+or a proof deadline. No new theorem is admitted at this planning checkpoint.

@@ -1,37 +1,47 @@
-# Master's current plan — revision 12
+# Master's current plan — revision 13
 
-Bounds remain 461300/99853 < s17 <= U. No new mathematical admission in this
-strategy checkpoint. H16W105 and C14-SI20-FULL are accepted; their audits stand.
-Read the assessment at `research/master/proof-strategy-20260924/REPORT.md`,
-frozen at 572c7d7c4b361efa05c9a1c60adee558a323049e.
+Detailed plan: [P0-P8 examinations](../research/master/decision-plan-20260924/PLAN.md)
+at immutable commit 3d60bd1a850982e93bab2950d0498c6ced865da4. This refines revision 12;
+it does not restart adopted workers or change accepted mathematics.
+Bounds: 461300/99853 < s17 <= U. OPT/G remain unresolved.
 
-1. Measure progress by changed bounds, new covered domains or useful proved
-   implications, and exact obstructions. Separate verification work from
-   new mathematics. C14 counts are not a percentage of the global problem.
-2. Use the exhaustive coarse partition k=#{tilts>1/64}, k=0,...,17.
-   The classes k<=2 are excluded; C14 is k=3 and only partly closed. E1 has
-   k=7. No accepted theorem reduces every possible improvement to C14 or E1.
-3. A adopts the delivered round-2 coverage audit/ledger at 2ef5a283 and the
-   current cut comparison. Before another large residual campaign, require
-   a named added constraint/domain, cheap obstruction controls and a bounded
-   pilot. Preserve useful C13 work; expose the next missing shared interaction.
-4. B prioritizes a new concrete mechanism applicable to the many-tilt
-   complement, while preserving independent better-packing search. Audit
-   GRID-DEFICIT once; the r=2 application is restricted and secondary because
-   it requires fourteen narrow squares and E1 has only ten.
-5. Master reviews the new coverage audit against the global map and completes
-   RDZB foundation integration without repeating its full scan. Integrate
-   overlapping MOM/ER6 examples when they serve an explicit proof dependency;
-   do not let a standing audit backlog replace work on the global gap.
-6. Before large computations use `templates/EXPERIMENT_GATE.md` in the existing
-   brief. A feasible witness in the same model is a stop signal for attempts
-   to prove that model infeasible. Failed pilots do not automatically receive
-   greater depth, degree or seed budgets. Reopen with new mathematical information.
+## Next concrete sequence
 
-Next checkpoint: actual mathematical deltas, obstruction/stop decisions and
-the exact unresolved complement. This limits unproductive routes; it does not
-promise an optimality-proof date or a terminating sequence of refinements.
+1. P0/P1: consume A's current map, delivered round-2 audit/ledger and cut
+   comparison. State admitted versus proposed scopes and the exact residual.
+   No duplicate mapping or full original-certificate replays.
+2. P5: address the reported Windows P10 pin-path issue in a versioned wrapper,
+   preserving frozen bytes and requiring rejection of modified inputs; then
+   obtain the Windows consumer check. This is infrastructure, not new geometry.
+3. P5: complete the RDZB foundations/scope assessment using delivered audits.
+   Determine extra profile coverage before admitting or allocating more compute.
+4. P2/P3/P4: review actual shared-identity, TLS and grid-deficit outputs as
+   they arrive. Classify each as a proved ingredient, named uniform exclusion,
+   exact model obstruction or inconclusive. k=7 applicability and added
+   information are separate questions. TLS/grid deficit are one broad family.
+5. P6: review the frame/core search independently; exact smaller packings take
+   priority. Respect algebraic/rational certificate types. A null batch proves
+   no exclusion; preserve a free construction route.
+6. P7 is gated: no renewed local-certificate campaign without new exact
+   nonlinear information or a concrete relevance bridge.
+7. P8: authorize a larger closure campaign only after its hypotheses, complete
+   target domain and boundary treatment are proved and its cost justified.
+   Otherwise choose a smaller new mathematical question or stop that mechanism.
 
-A's queue-11 receipt is confirmed at 18d118f4. B merged queue 11, but no fresh
-intake receipt was observed in the consumed snapshot. Queue 12 is now the
-next-run contract; neither team's receipt is presumed. Preserve active workers.
+## Mandatory result review
+
+For EVERY substantive new team result use `RESULT_REVIEW.md`, the master
+review template and `RESULT_REVIEWS.json`. Separate validity from relevance;
+report the exact before/after change, overlap, remaining gap and next decision.
+Use the German labels: Durchbruch, Schrankenfortschritt, Teilbeweis, Fortschritt
+in Aufgabe X, nachgewiesene Methodengrenze, Absicherung, technischer Fortschritt,
+kein belegter zusätzlicher Gewinn. Candidates get conditional labels.
+
+A timeout or null search is not a mathematical obstruction. A completed
+management/reporting task is not a theorem gain. Two successive no-information
+reviews pause a family at its exact scope; reopen with changed mathematics,
+not a larger automatic budget. No fixed worker allocation or global completion
+percentage. Public-source attribution and all proof standards remain unchanged.
+
+Both queue-12 receipts confirmed: A 156abe70, B 3af393d5. Queue 13 is the new
+next-run contract; receipts are pending. Keep active workers and old evidence.

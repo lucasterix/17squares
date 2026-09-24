@@ -50,6 +50,16 @@ actual proof, exact certificate/replay when applicable, and remaining gap.
 Use the templates. Distinguish actual packings from feasible relaxations and
 numerical discoveries from complete continuum certificates.
 
+At every master review of new substantive team results, apply
+`control/RESULT_REVIEW.md` and index the assessment in
+`control/RESULT_REVIEWS.json`. Separate validity from relevance: state the
+exact new information, accepted-scope overlap, changed bounds/domains, remaining
+gap and continue/stop decision. Explain to the user in plain German whether
+this is a breakthrough, partial theorem, task progress, method obstruction,
+verification, infrastructure, or no demonstrated gain. Unaccepted candidates
+receive conditional labels. Receipt/launch activity is not a research result.
+Use the detailed examination plan linked from `control/MASTER_PLAN.md`.
+
 Mark theorem-strength missing lemmas as blocked routes. Reopen only with a new
 mechanism. Maintain independent approaches; do not repeatedly assign the same
 unresolved assertion under different names. Follow the user's dynamic portfolio

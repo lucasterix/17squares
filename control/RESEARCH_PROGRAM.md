@@ -72,8 +72,8 @@ spatial neighbourhoods, while tested flow coupling adds no gain.
 Preserve the exact sixteen-square cross-pair obstruction. MOM is an application
 of Bessel's inequality and has not demonstrated additional C14 coverage.
 
-Queue 12 supplies next actions and requires fresh receipts at safe planning
-boundaries. A's queue-11 receipt was read; B's merge alone is not a receipt.
+Queue 13 supplies next actions and requires fresh receipts at safe planning
+boundaries. Both teams' queue-12 receipts were read and their work is adopted.
 Construction search, general lower bounds and genuine expansion of covered
 configuration space continue independently. No process activity is inferred
 from a Git checkpoint.
@@ -86,5 +86,13 @@ from orbit counts. Restricted exclusions, verification of existing results,
 new global bounds and proved method obstructions are reported separately.
 Require added mathematical information and bounded pilots before scaling;
 do not automatically retry a feasible relaxation with more computation.
+
+The detailed examination plan is `research/master/decision-plan-20260924/PLAN.md`
+(3d60bd1a850982e93bab2950d0498c6ced865da4). It maps P0-P8 to the actual
+remaining proof obligations and specifies what each outcome changes. Every
+substantive new result receives the independent validity/relevance assessment
+in `control/RESULT_REVIEW.md`; the user receives an explicit contribution label
+and remaining gap. A null or inconclusive experiment is never upgraded to an
+obstruction theorem. This is a persistent review policy, not scheduled polling.
 
 Late normal releases and audit completions are recorded at `research/master/progress-review-20260924-late/REPORT.md`.

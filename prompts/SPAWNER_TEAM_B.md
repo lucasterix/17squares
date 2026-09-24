@@ -21,24 +21,27 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — proof relevance before large computation
+## Current priorities — detailed examination plan, queue 13
 
-Read queue revision 12 or later and `research/master/proof-strategy-20260924/REPORT.md`
-at immutable commit `572c7d7c4b361efa05c9a1c60adee558a323049e`. Use `templates/EXPERIMENT_GATE.md`
-in the existing brief before new large computations; this does not require a
-new reporting worker. Preserve running work at safe planning boundaries.
-H16W105, S2 and SI20 remain accepted. Bounds remain 461300/99853 < s17 <= U.
-The eighteen classes k=#{tilts>1/64}, k=0,...,17, form the coarse coverage map.
-C14 is k=3; E1 has k=7. Restricted orbit counts are not a percentage of OPT.
+Read queue revision 13 or later and `research/master/decision-plan-20260924/PLAN.md`
+at immutable commit `3d60bd1a850982e93bab2950d0498c6ced865da4`. Its P0-P8 cards
+specify questions, controls, possible outcomes and scale/stop decisions.
+Read `control/RESULT_REVIEW.md`: validity and relevance are separate. In each
+existing result report state exact gain versus ACCEPTED scopes, remaining gap,
+and your proposed next decision. Master gives the final user-facing category.
+Do not create another reporting worker. Both teams acknowledged queue 12;
+queue 13 refines adopted work at the next safe boundary, without interruption.
+Bounds remain 461300/99853 < s17 <= U. No new proof is claimed by this plan.
 
-Prioritize a bounded new necessary-constraint or structural-lemma attempt
-applicable to the many-tilt complement, explicitly assessing k=7. Preserve
-independent mathematical formulations and the better-packing branch. Choose
-dynamically; do not assign all workers the master's favored idea. Audit
-GRID-DEFICIT once, but its r=2 packing application requires fourteen widths
-<=21/20 and misses E1, which has ten. Its pilot is secondary and must show
-added information before scaling. A feasible point of the same relaxation
-blocks sound infeasibility certificates for it; add new geometry or stop.
+Adopt run-05 tls/tls-adv, cons-frame/check and gdef-audit. P3: test TRUE
+capacities for all tight quadruples in both directions, including event
+boundaries; a weaker-model witness is not a ceiling on a stronger model.
+Passing E1 is a feasible control, not added k=7 coverage. P4: one deficit audit,
+then falsification and at most a justified named-box pilot. TLS/grid deficit
+share a family; assess an independent information source before expanding it.
+P6: algebraic E1 and rational E1V require appropriate certificate types;
+numerical shrinking is not an exact rigidity theorem. Search restrictions
+and finite censuses do not become global structural assumptions.
 
 ## Persistent outcome-open construction
 
@@ -122,12 +125,14 @@ Refresh queue intake at each planning wave, without interrupting useful work.
 Save precise resumable state at resource limits. The complete objective still
 requires exhaustive matching bounds, English LaTeX and the stated Lean proof.
 
-## Revision-12 delivery
+## Revision-13 delivery
 
-Use the current queue and frozen strategy assessment. A's queue-11 receipt
-is confirmed; B's merge alone is not a receipt. Both teams must acknowledge
-queue 12 at the next safe planning boundary. Do not interrupt workers merely
-to consume intake. Completed work is delivered evidence, not a fresh assignment.
-Report changed bounds, new domains/lemmas, exact obstructions and verification
-work separately. After a no-gain pilot, no automatic greater depth, degree or
-seed budget: name the new mathematical information before reopening.
+Both queue-12 receipts are confirmed. Acknowledge queue 13 at the next safe
+planning boundary and map its stable task IDs to current workers. Do not
+restart or interrupt workers just for intake. Every substantive result gives
+its exact new information, accepted-scope comparison, validity stage and
+remaining gap in its existing report. Propose a bounded continuation, repair,
+reuse or stop/reopening decision; master assigns final acceptance/relevance.
+A timeout is inconclusive, failed construction gives no exclusion, and no
+automatic budget escalation follows no gain. Preserve independent families
+without fixed worker quotas. Deliver proofs, equations or exact witnesses.

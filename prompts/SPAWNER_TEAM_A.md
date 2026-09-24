@@ -22,22 +22,24 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — proof relevance before large computation
+## Current priorities — detailed examination plan, queue 13
 
-Read queue revision 12 or later and `research/master/proof-strategy-20260924/REPORT.md`
-at immutable commit `572c7d7c4b361efa05c9a1c60adee558a323049e`. Use `templates/EXPERIMENT_GATE.md`
-in the existing brief before new large computations; this does not require a
-new reporting worker. Preserve running work at safe planning boundaries.
-H16W105, S2 and SI20 remain accepted. Bounds remain 461300/99853 < s17 <= U.
-The eighteen classes k=#{tilts>1/64}, k=0,...,17, form the coarse coverage map.
-C14 is k=3; E1 has k=7. Restricted orbit counts are not a percentage of OPT.
+Read queue revision 13 or later and `research/master/decision-plan-20260924/PLAN.md`
+at immutable commit `3d60bd1a850982e93bab2950d0498c6ced865da4`. Its P0-P8 cards
+specify questions, controls, possible outcomes and scale/stop decisions.
+Read `control/RESULT_REVIEW.md`: validity and relevance are separate. In each
+existing result report state exact gain versus ACCEPTED scopes, remaining gap,
+and your proposed next decision. Master gives the final user-facing category.
+Do not create another reporting worker. Both teams acknowledged queue 12;
+queue 13 refines adopted work at the next safe boundary, without interruption.
+Bounds remain 461300/99853 < s17 <= U. No new proof is claimed by this plan.
 
-Adopt the delivered round-2 audit/ledger at 2ef5a283 and current cut comparison
-from run 20260924-07. Extend the existing ledger to show the global complement;
-do not duplicate enumeration. Select new residual work only with a named
-added constraint/domain, feasible controls, bounded pilot and stop condition.
-Preserve useful C13 work and extract its missing shared-square interaction.
-The round-2 merge still awaits master admission. No repeat SI20/H16W audit.
+Adopt run-08 global-map/interaction, run-07 cut3 and useful run-06 residual,
+C13 and area-scope work. P0/P1: decide actual residual gain before new tiling.
+P2: derive a missing shared-square constraint or exact model obstruction;
+state k=3/4/7 applicability and added information separately. P5: preserve
+RDZB consolidation and conclude the area-scope assessment. Master owns admission.
+No duplicate round-2, H16W or SI20 audit; candidate thresholds stay candidate.
 
 ## Mathematical mission
 
@@ -111,12 +113,14 @@ At a resource stop, save exact state and next experiments without claiming
 closure. The final objective still needs a matching construction and universal
 lower bound, full English LaTeX and the required Lean proof.
 
-## Revision-12 delivery
+## Revision-13 delivery
 
-Use the current queue and frozen strategy assessment. A's queue-11 receipt
-is confirmed; B's merge alone is not a receipt. Both teams must acknowledge
-queue 12 at the next safe planning boundary. Do not interrupt workers merely
-to consume intake. Completed work is delivered evidence, not a fresh assignment.
-Report changed bounds, new domains/lemmas, exact obstructions and verification
-work separately. After a no-gain pilot, no automatic greater depth, degree or
-seed budget: name the new mathematical information before reopening.
+Both queue-12 receipts are confirmed. Acknowledge queue 13 at the next safe
+planning boundary and map its stable task IDs to current workers. Do not
+restart or interrupt workers just for intake. Every substantive result gives
+its exact new information, accepted-scope comparison, validity stage and
+remaining gap in its existing report. Propose a bounded continuation, repair,
+reuse or stop/reopening decision; master assigns final acceptance/relevance.
+A timeout is inconclusive, failed construction gives no exclusion, and no
+automatic budget escalation follows no gain. Preserve independent families
+without fixed worker quotas. Deliver proofs, equations or exact witnesses.
