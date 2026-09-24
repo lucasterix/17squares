@@ -1,3 +1,19 @@
+# Latest family decision — A22 / B19
+
+`research/master/research-checkpoint-20260924-08/REPORT.md` at 1a66aa9b9c36af8a87fea6fc62318bf57ac7cf9c.
+
+- Even the joint fixed-core/S1/S2/rank/distance model has an exact below-U
+  witness (audit pending). Do not scale that specific model. Stronger
+  all-chord, variable wall-conditioned cores and full corners remain live.
+- Wall-adaptive inner-square information gives a new uniform all-angle
+  rejection of that witness's neighbourhood. A audits; centre-domain
+  availability remains a separate consumer premise.
+- Complete one-body geometry remains with B proof/software audit. Repair
+  polynomial-count versus operation-count wording; no global-runtime claim.
+- Keep current consumer design, C13 and independent RETRO construction.
+
+## Earlier registry
+
 # Current family decisions — A21 / B18
 
 See `research/master/research-checkpoint-20260924-07/REPORT.md` at c73df17a650f4cf7b0279183040f9c5ee7338875.

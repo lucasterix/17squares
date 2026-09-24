@@ -1,3 +1,28 @@
+# Master follow-up: joint-model ceiling and wall-adaptive core
+
+Frozen at **1a66aa9b9c36af8a87fea6fc62318bf57ac7cf9c**; see `research/master/research-checkpoint-20260924-08/REPORT.md` (RR-036--037).
+Current queues **A22 / B19**; A21 and B18 receipts confirmed.
+Read A through a1bedb9d and B through 6d14a035.
+
+New author joint witness at **L=4.674** passes all owned-core-bar, S1/S2,
+rank AND orientation-distance constraints, yet full squares overlap. The
+stronger all-chord model fails. A new **wall-adaptive inner-core lemma**
+excludes its rho=1e-6 centre/frame neighbourhood with all moving angles
+allowed and the other fifteen poses unrestricted. Existing A adversary
+receives this versioned extension after its original work; no restart.
+
+Original Q4 audit is reported complete by B intake with item-7 repair, but
+the finding itself is not yet released/read. A master wording erratum
+distinguishes event-polynomial count from operation count; a separate
+polynomial bit-time proof is pending independent audit. Existing B
+software/path audits and independent construction continue.
+
+All these new claims remain audit-pending. ATCBOX77 and original ATC-CROSS
+are admitted as in the prior checkpoint. **Bounds unchanged; no global
+breakthrough admitted:** 461300/99853 < s17 <= U.
+
+## Earlier checkpoints
+
 # Master checkpoint: exact model ceiling and orientation propagation
 
 Frozen proof/review: **c73df17a650f4cf7b0279183040f9c5ee7338875**,
