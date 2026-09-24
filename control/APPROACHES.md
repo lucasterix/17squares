@@ -103,3 +103,22 @@ Fourth watchdog comparison at 5f3de66634e9e1fd685101af36aaa42c1d6a3808: the fixe
 throughout the unresolved L interval. This closes that bounded comparison with
 no additional rejection. Eight released summaries and exact open-membership
 checks are now reusable; full merged geometry remains pending. A17 / B14.
+
+## Shared-angle research checkpoint (candidate, audit pending)
+
+Frozen at 8043812be442270c5ccf5eedb0604ee1cb41f6eb; see `research/master/shared-angle-20260924/REPORT.md`.
+The master supplies a complete weighted common-angle inequality, monotone
+opposite-sign exclusion, exact branch-interval contraction and a degree bound
+of eight relevant neighbours at fixed pairwise-admissible centres. A uniform
+17-square seven-tilt example passes all exact contained pair tests and all
+mandatory cores but has no common orientation; this is a new concrete P2
+mechanism, not an equivalent unproved global lemma. All 136 pair witnesses
+and the continuum-margin prerequisites have exact author checks. Non-author
+analytic audit is outstanding: no admission or new scalar bound.
+
+A18 audits before one bounded residual consumer. The nine old typed witnesses
+already fail S2 and give zero new comparison gain; fourteen decoupled files
+are not fixed-centre inputs. Stop that comparison. Do not escalate moment/flow
+work on fixed inner pieces that already pack. Reopening requires additional
+full-square/shared-angle information. B15 retains independent routes and
+construction; neither team is asked to stop useful running work.

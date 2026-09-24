@@ -1,4 +1,22 @@
-# Master handoff — A queue 17 / B queue 14, fourth watchdog review
+# Master handoff — shared-angle candidate; A queue 18 / B queue 15
+
+New master research checkpoint: **8043812be442270c5ccf5eedb0604ee1cb41f6eb**,
+`research/master/shared-angle-20260924/REPORT.md` (RR-017, SHARED-ANGLE). A complete
+author proof and exact replay give a uniform 17-square domain passing every
+exact contained pairwise orientation test but excluding any common orientation
+assignment. The same square receives opposite strict angle-sign demands from
+two neighbours. S1/S2 and mandatory pieces pass; the proof covers rho=1e-8
+centre/frame perturbations. A general support inequality, exact common-sine
+contraction and an at-most-eight-neighbours lemma accompany it.
+
+**Candidate: non-author audit pending, no global bound change.** A18 assigns
+the explicit audit and one bounded relevant consumer after it; preserve the
+existing independent interaction derivation, si4 and C13. B15 preserves its
+independent TLS/deficit/construction routes and supplies model-typed controls,
+without duplicating A's audit. Do not reuse the 9 old coupled witnesses as
+new shared-angle gain: S2 already rejects them; 14 others lack common centres.
+Neither the 17-square witness nor its pair-specific angles form a packing.
+Next-run receipt of these new revisions remains unconfirmed.
 
 Detailed plan remains `research/master/decision-plan-20260924/PLAN.md`, frozen
 at 3d60bd1a850982e93bab2950d0498c6ced865da4. Apply P0-P8 and the separate

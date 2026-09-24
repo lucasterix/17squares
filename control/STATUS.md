@@ -1,4 +1,22 @@
-# Master status — 24 September 2026, watchdog review 4; A queue 17 / B queue 14
+# Master status — 24 September 2026, shared-angle research; A queue 18 / B queue 15
+
+New master research checkpoint: **8043812be442270c5ccf5eedb0604ee1cb41f6eb**,
+`research/master/shared-angle-20260924/REPORT.md` (RR-017, SHARED-ANGLE). A complete
+author proof and exact replay give a uniform 17-square domain passing every
+exact contained pairwise orientation test but excluding any common orientation
+assignment. The same square receives opposite strict angle-sign demands from
+two neighbours. S1/S2 and mandatory pieces pass; the proof covers rho=1e-8
+centre/frame perturbations. A general support inequality, exact common-sine
+contraction and an at-most-eight-neighbours lemma accompany it.
+
+**Candidate: non-author audit pending, no global bound change.** A18 assigns
+the explicit audit and one bounded relevant consumer after it; preserve the
+existing independent interaction derivation, si4 and C13. B15 preserves its
+independent TLS/deficit/construction routes and supplies model-typed controls,
+without duplicating A's audit. Do not reuse the 9 old coupled witnesses as
+new shared-angle gain: S2 already rejects them; 14 others lack common centres.
+Neither the 17-square witness nor its pair-specific angles form a packing.
+Next-run receipt of these new revisions remains unconfirmed.
 
 This file and claims.json are canonical. Frozen historical reports keep their
 original status. OPT determines s_17; G is the separate conjecture s_17=U.
@@ -41,7 +59,7 @@ See `research/master/h16w-admission-20260924/REPORT.md` and
 
 Latest delivery snapshots reviewed: A f70406c3, B 2aa76700. A's queue-16
 receipt is confirmed; B's latest confirmed receipt remains queue 13. A queue
-17 / B queue 14 are the next-run contracts. Launches and receipts are not
+18 / B queue 15 are the next-run contracts. Launches and receipts are not
 mathematical results or live-process monitoring. The user-authorized watchdog
 checks Git deliveries every five minutes while the local automation can run.
 

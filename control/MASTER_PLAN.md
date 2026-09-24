@@ -1,4 +1,22 @@
-# Master's current plan — checkpoint 17 (A queue 17 / B queue 14)
+# Master's current plan — checkpoint 18 (A queue 18 / B queue 15)
+
+New master research checkpoint: **8043812be442270c5ccf5eedb0604ee1cb41f6eb**,
+`research/master/shared-angle-20260924/REPORT.md` (RR-017, SHARED-ANGLE). A complete
+author proof and exact replay give a uniform 17-square domain passing every
+exact contained pairwise orientation test but excluding any common orientation
+assignment. The same square receives opposite strict angle-sign demands from
+two neighbours. S1/S2 and mandatory pieces pass; the proof covers rho=1e-8
+centre/frame perturbations. A general support inequality, exact common-sine
+contraction and an at-most-eight-neighbours lemma accompany it.
+
+**Candidate: non-author audit pending, no global bound change.** A18 assigns
+the explicit audit and one bounded relevant consumer after it; preserve the
+existing independent interaction derivation, si4 and C13. B15 preserves its
+independent TLS/deficit/construction routes and supplies model-typed controls,
+without duplicating A's audit. Do not reuse the 9 old coupled witnesses as
+new shared-angle gain: S2 already rejects them; 14 others lack common centres.
+Neither the 17-square witness nor its pair-specific angles form a packing.
+Next-run receipt of these new revisions remains unconfirmed.
 
 Latest review: `research/master/watchdog-review-20260924-04/REPORT.md` at
 5f3de66634e9e1fd685101af36aaa42c1d6a3808. The 339-point FC1 comparison is now completed
@@ -40,6 +58,11 @@ Bounds: 461300/99853 < s17 <= U. OPT/G remain unresolved.
 
 ## Next concrete sequence
 
+0. P2: audit SHARED-ANGLE through A-20260924-015, then one consumer with actual
+   shared centre/angle data. The SAC17 uniform domain is the strict-strength
+   control, E1V is the legal control. Require actual new coverage relative to
+   the chosen consumer, a same-model survivor or an explicit missing premise.
+   No automatic larger cover and no duplicate B audit.
 1. P0/P2: finish the launched GM-v2 integration. The fixed 339-point FC1
    comparison is delivered with no gain; seek additional shared-placement
    information in the existing interaction work. P1 remains
