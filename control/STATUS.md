@@ -1,4 +1,4 @@
-# Master status — 24 September 2026, examination plan and queue 13
+# Master status — 24 September 2026, first watchdog review and queue 14
 
 This file and claims.json are canonical. Frozen historical reports keep their
 original status. OPT determines s_17; G is the separate conjecture s_17=U.
@@ -28,10 +28,23 @@ See `research/master/h16w-admission-20260924/REPORT.md` and
   This lemma is independent of the square count and container side. No claim
   of novelty, sufficiency, or a general optimality theorem is made.
 
-Both queue-revision-12 receipts are confirmed: A 156abe70, B 3af393d5.
-Latest dispatch snapshots read: A 156abe70, B f282f939. Queue 13 refines the
-adopted work; its receipt is not assumed. Launches and planning records are
-not mathematical results or live-process monitoring.
+Both queue-revision-13 receipts are confirmed: A 64473d66, B 2aa76700.
+These are the latest delivery snapshots reviewed. Queue 14 consumes the new
+results; its receipt is not assumed. Launches and receipts are not mathematical
+results or live-process monitoring. The user-authorized watchdog checks Git
+deliveries every five minutes while the local automation can run.
+
+Latest review: `research/master/watchdog-review-20260924-01/REPORT.md`, frozen
+with its bounded replay logs at df64c1f2a5ba8d3ac148945134f002c18b7a59ae.
+RR-008: cut3 yields no additional class closure in the pinned cff8876f
+collection, according to delivered non-author checks. Master freshly checked
+cut membership of all 1017 points, not every certificate leaf. The points are
+uncovered angle-box points, not proved geometrically feasible models. Close
+the P1 experiment; preserve adopted si4/C13 work and prioritize P2.
+RR-009: the deficit draft received a positive independent analytic audit;
+master replayed exact controls and found a minor false strict endpoint iff
+in the audit/log, leaving the original sufficient lemma intact. Existing
+addenda/FD2 gates continue with this repair. No new exclusion is admitted.
 
 Strategy checkpoint: `research/master/proof-strategy-20260924/REPORT.md`
 at 572c7d7c4b361efa05c9a1c60adee558a323049e. Exact certificates are real
@@ -53,14 +66,17 @@ inspected; portable repair remains and does not constitute new geometry.
 
 In C14 all three exceptional half-angles exceed r3=110276394/2^32.
 Together with the accepted H16-R3 pair cut r2=54310919/2^30, every pair lies
-in ([r2,M] x [r3,M]) union ([r3,M] x [r2,M]), M=41422/100000. Team A first
-compares this with actual remaining boxes; any new consumer must bind the
-exactly-three hypothesis and preserve closed boundary overlaps.
+in ([r2,M] x [r3,M]) union ([r3,M] x [r2,M]), M=41422/100000. Team A's
+comparison is delivered: 2483 removed / 149 reduced / 33516 unchanged open
+boxes reported, no added class closure on that snapshot. Counts are not global
+coverage percentages. New consumers must bind the exactly-three hypothesis
+and preserve closed boundary overlaps.
 
-The master's `DEFICIT_SATURATION.tex` is a new draft, assigned to Team B for
-non-author audit. It generalizes the grid deficit and forced-region argument
-to r missing grid points, particularly r=2. It proves conditional containment;
-it supplies neither globally available anchors nor a new complete exclusion.
+The master's `DEFICIT_SATURATION.tex` generalizes grid deficit and forced
+regions to r missing grid points, particularly r=2. The original non-author
+audit is delivered at a6562315. Its new addenda and versioned integration
+remain pending. Neither globally available anchors nor a complete r=2
+exclusion is supplied. Preserve the frozen original draft.
 
 - **Round-2 C14 merge delivered (cff8876f):** both kernels agree on 8606 jobs;
   reported exclusions are 19/21 constant and 188/190 moving in coupled mode.

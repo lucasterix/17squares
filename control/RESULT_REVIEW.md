@@ -3,7 +3,9 @@
 This is a standing instruction requested by the user on 24 September 2026.
 At every active master progress/research review, assess new results for BOTH
 mathematical validity and contribution to OPT. Persist the assessment and give
-the user a plain-German explanation. This is not an automatic monitoring service.
+the user a plain-German explanation. The separately user-authorized watchdog
+in `control/WATCHDOG.md` now triggers periodic delivery reviews; this policy
+also applies to manual reviews.
 
 Use `templates/MASTER_RESULT_REVIEW.md` inside the existing review package.
 Keep the compact index in `control/RESULT_REVIEWS.json`. Do not commission

@@ -1,4 +1,11 @@
-# Master's current plan — revision 13
+# Master's current plan — revision 14
+
+First watchdog review: `research/master/watchdog-review-20260924-01/REPORT.md`
+at df64c1f2a5ba8d3ac148945134f002c18b7a59ae. P1 cut comparison is delivered:
+no new class closure in its pinned certificate collection. This is not proof
+of feasible geometry at its uncovered angle points. The deficit audit is
+delivered; existing addenda/FD2 gates continue with GDEF-ENDPOINT-01 to repair.
+No accepted bound or theorem status changes.
 
 Detailed plan: [P0-P8 examinations](../research/master/decision-plan-20260924/PLAN.md)
 at immutable commit 3d60bd1a850982e93bab2950d0498c6ced865da4. This refines revision 12;
@@ -7,9 +14,10 @@ Bounds: 461300/99853 < s17 <= U. OPT/G remain unresolved.
 
 ## Next concrete sequence
 
-1. P0/P1: consume A's current map, delivered round-2 audit/ledger and cut
-   comparison. State admitted versus proposed scopes and the exact residual.
-   No duplicate mapping or full original-certificate replays.
+1. P0/P2: consume A's current map and interaction work. P1 is reviewed as a
+   delivered experiment; no automatic deeper retry of the 149 trimmed boxes.
+   Full round-2 admission remains pending, including reconstruction of generated
+   summaries and manifest-bound coverage. No duplicate team mapping/audit.
 2. P5: address the reported Windows P10 pin-path issue in a versioned wrapper,
    preserving frozen bytes and requiring rejection of modified inputs; then
    obtain the Windows consumer check. This is infrastructure, not new geometry.
@@ -43,5 +51,6 @@ reviews pause a family at its exact scope; reopen with changed mathematics,
 not a larger automatic budget. No fixed worker allocation or global completion
 percentage. Public-source attribution and all proof standards remain unchanged.
 
-Both queue-12 receipts confirmed: A 156abe70, B 3af393d5. Queue 13 is the new
-next-run contract; receipts are pending. Keep active workers and old evidence.
+Both queue-13 receipts confirmed: A 64473d66, B 2aa76700. Queue 14 is the new
+next-run contract; its receipts are pending. Keep active workers and old evidence.
+The user-authorized five-minute watchdog is described in `control/WATCHDOG.md`.

@@ -21,19 +21,23 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — detailed examination plan, queue 13
+## Current priorities — detailed examination plan, queue 14
 
-Read queue revision 13 or later and `research/master/decision-plan-20260924/PLAN.md`
+Read queue revision 14 or later and `research/master/decision-plan-20260924/PLAN.md`
 at immutable commit `3d60bd1a850982e93bab2950d0498c6ced865da4`. Its P0-P8 cards
 specify questions, controls, possible outcomes and scale/stop decisions.
 Read `control/RESULT_REVIEW.md`: validity and relevance are separate. In each
 existing result report state exact gain versus ACCEPTED scopes, remaining gap,
 and your proposed next decision. Master gives the final user-facing category.
-Do not create another reporting worker. Both teams acknowledged queue 12;
-queue 13 refines adopted work at the next safe boundary, without interruption.
+Do not create another reporting worker. Both teams acknowledged queue 13;
+queue 14 consumes delivered results at the next safe boundary, without interruption.
 Bounds remain 461300/99853 < s17 <= U. No new proof is claimed by this plan.
 
-Adopt run-05 tls/tls-adv, cons-frame/check and gdef-audit. P3: test TRUE
+Original gdef-audit is delivered. Read the first watchdog review at
+df64c1f2a5ba8d3ac148945134f002c18b7a59ae; add GDEF-ENDPOINT-01 to the existing
+addenda-check/FD2 gates, without restarting the original audit. The strict chord
+endpoint iff needs correction; the original sufficient lemma is intact.
+Adopt run-05 tls/tls-adv and cons-frame/check. P3: test TRUE
 capacities for all tight quadruples in both directions, including event
 boundaries; a weaker-model witness is not a ceiling on a stronger model.
 Passing E1 is a feasible control, not added k=7 coverage. P4: one deficit audit,

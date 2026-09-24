@@ -22,20 +22,23 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — detailed examination plan, queue 13
+## Current priorities — detailed examination plan, queue 14
 
-Read queue revision 13 or later and `research/master/decision-plan-20260924/PLAN.md`
+Read queue revision 14 or later and `research/master/decision-plan-20260924/PLAN.md`
 at immutable commit `3d60bd1a850982e93bab2950d0498c6ced865da4`. Its P0-P8 cards
 specify questions, controls, possible outcomes and scale/stop decisions.
 Read `control/RESULT_REVIEW.md`: validity and relevance are separate. In each
 existing result report state exact gain versus ACCEPTED scopes, remaining gap,
 and your proposed next decision. Master gives the final user-facing category.
-Do not create another reporting worker. Both teams acknowledged queue 12;
-queue 13 refines adopted work at the next safe boundary, without interruption.
+Do not create another reporting worker. Both teams acknowledged queue 13;
+queue 14 consumes delivered results at the next safe boundary, without interruption.
 Bounds remain 461300/99853 < s17 <= U. No new proof is claimed by this plan.
 
-Adopt run-08 global-map/interaction, run-07 cut3 and useful run-06 residual,
-C13 and area-scope work. P0/P1: decide actual residual gain before new tiling.
+Cut3 is delivered and A-013 is closed as an experiment. Read the first watchdog
+review at df64c1f2a5ba8d3ac148945134f002c18b7a59ae. Its points are uncovered angle
+points, not proved feasible full-relaxation models. No extra class closure follows
+from this cut on cff8876f; no automatic deeper retry of the 149 trimmed boxes.
+Adopt run-08 global-map/interaction and useful run-06 residual/C13/area-scope work.
 P2: derive a missing shared-square constraint or exact model obstruction;
 state k=3/4/7 applicability and added information separately. P5: preserve
 RDZB consolidation and conclude the area-scope assessment. Master owns admission.

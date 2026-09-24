@@ -1,31 +1,36 @@
-# Master handoff — detailed examination and permanent relevance review
+# Master handoff — queue 14 and first watchdog review
 
-Plan and review policy frozen at 3d60bd1a850982e93bab2950d0498c6ced865da4:
-- `research/master/decision-plan-20260924/PLAN.md`: P0-P8, questions, controls,
-  outcome branches, proof obligations O1-O8, budgets and stop/reopen decisions.
-- `control/RESULT_REVIEW.md`: validity versus contribution classification.
-- `control/RESULT_REVIEWS.json`: initial baseline/triage entries, not new proofs.
-- `templates/MASTER_RESULT_REVIEW.md`: use inside existing review packages.
+Detailed plan remains `research/master/decision-plan-20260924/PLAN.md`, frozen
+at 3d60bd1a850982e93bab2950d0498c6ced865da4. Apply P0-P8 and
+`control/RESULT_REVIEW.md` to every substantive result. No accepted bound changed.
 
-Queue 13 refines adopted queue-12 work. Bounds/accepted claims unchanged.
-Both queue-12 receipts are read: A 156abe70, B 3af393d5. Latest B snapshot
-read is f282f939. Queue-13 receipts must still be confirmed.
+Latest review: `research/master/watchdog-review-20260924-01/REPORT.md`, with
+source copies and fresh bounded checks at df64c1f2a5ba8d3ac148945134f002c18b7a59ae.
+Both queue-13 receipts read: A 64473d66 and B 2aa76700. Queue-14 receipts are
+pending; adopt current workers at their next safe boundary, without interruption.
 
-A running/adopted: global-map and interaction (run 08), cut3 (run 07), si4,
-C13 and area-scope (run 06). Round-2 audit/ledger already delivered at 2ef5a283;
-master admission remains pending. No duplicate original audits or reporting workers.
-B running/adopted according to intake: TLS session 1 and frame construction
-(run 05), gdef-audit. These are plans/launches, not new mathematical results.
-Assess k=7 added information separately from controls; keep an independent
-non-grid information source before expanding the shared chord/grid family.
+A: cut3 and its non-author/F0 checks delivered. Close A-013 as an experiment.
+No class closure is added to the pinned cff8876f collection by the cut alone.
+The 1017 points are uncovered angle points, not proved geometrically feasible
+relaxation models. Master freshly checked cut membership only. Preserve bounded
+si4/C13 and global-map/interaction/area-scope work. No automatic retiling of the
+149 trimmed boxes. Round-2 admission remains a master task: reconstruct generated
+summaries from pinned inputs, verify the manifest and reconcile coverage.
+Do not admit reported live si4 closures without immutable release and checks.
 
-Root: follow MASTER_PLAN.md. Read and classify returned evidence; complete
-RDZB foundations/scope using delivered audits. P10 is a reported Windows
-SI20 path-key issue with source cause inspected; portable repair and consumer
-check remain. Do not modify frozen kernel/evidence bytes in place. This is
-infrastructure, not a reason to silently promote or retract a theorem.
+B: original gdef audit delivered, exact controls freshly replayed. Existing
+addenda-check and FD2 gates are adopted. Root finding GDEF-ENDPOINT-01 corrects
+an audit/log strict chord-length equivalence; the original sufficient lemma
+is intact. Auditor-authored addenda await non-author checking and integration.
+TLS and frame construction remain adopted according to the receipt; no live
+process state is inferred. No uniform global-anchor mechanism is proved.
 
-Every new substantive result gets an explicit German relevance label, exact
-scope/gain and continue/stop decision. Report candidates as conditional and
-correct earlier classifications transparently. Do not claim background polling
-or a proof deadline. No new theorem is admitted at this planning checkpoint.
+Root: retain RDZB foundations/scope integration and the versioned Windows P10
+repair as explicit pending work. Reuse accepted full H16W/SI20 replays. No
+frozen evidence edits or team checkout mutations. Upper-bound improvements or
+contradictions to admitted results take priority if delivered.
+
+The five-minute local watchdog is active at the user's request; see
+`control/WATCHDOG.md`. Its cursor means triaged, not accepted, and pending
+reviews survive newer pushes. No mathematical progress or proof deadline is
+implied by the scheduling mechanism.
