@@ -1,0 +1,168 @@
+# Resolver xaudit-area-scope-f0: objection O1 (xaudit-area-scope) on TEAM-A-R06-UG, corollary (ii)
+
+(The harness refused a REPORT.md write; this REPORT.txt is the report file.)
+
+- Claim ID / family: TEAM-A-R06-UG (area-zone / probe capacity, unit-type period), corollary (ii) only.
+- Objection: xaudit-area-scope, verdict GAP, item O1. The written proof of corollary (ii) ("take s' slightly above
+  (L - 1/sqrt2)/4; all the constraints hold for L < 4 + 1/sqrt2") fails for small L. Adversary's counterexample:
+  L = 3, s' = 3/5 (h' = 0). Proposed repair: s' in (max((L-r)/4, L/5), min(L/4, (L+r)/5, 1)), r = 1/sqrt2.
+- Producer and inputs: Team A worker area-scope, UNCOMMITTED working-tree files (worktree HEAD 156abe70, branch
+  codex/team-a). sha256: area-scope/REPORT.txt 4f2a35ae723853de..., area-scope/claim_ug.json 07308fa3a63a0342...,
+  area-scope/as_ug.py 83f6ec12636a1bd3..., xaudit-area-scope/REPORT.txt 52344c9ee3b4b8b0...,
+  xaudit-area-scope/xa_ug.py 4a036339656bac62.... These match the adversary's pins.
+- Resolver: xaudit-area-scope-f0 (not the author, not the adversary). My checker is my own code
+  (`uf_check.py`). Nothing is imported from as_ug.py or xa_ug.py, and neither was run.
+- Status: RESOLVED BY REPAIR. The written step is false (exact counterexample confirmed). The statement of
+  corollary (ii) is true. The proposed repair interval is proved sufficient, and it is exactly the admissible set cut
+  by s' < 1. After the repair, corollary (ii) is PROVED. There is no coverage change.
+- Conventions: closed unit squares Q_i = a_i + R_t Q; admissible means Q_i in [0,L]^2 with pairwise disjoint
+  interiors, and boundary contact is allowed. Probes count only in the OPEN interiors int Q_i and in the OPEN container
+  (0,L)^2. Width w(t) = |cos t| + |sin t|. Here r := 1/sqrt2.
+
+## 1. Resolution derivation
+
+### 1.1 The admissible set (Lemma A, PROVED)
+
+The UG hypotheses (claim_ug.json) are d' := L - 4s' > 0, 2d'^2 < 1, h' := s' - d' > 0, 2h'^2 < 1 and 5s' > L.
+Since h' = s' - (L - 4s') = 5s' - L, the conditions h' > 0 and 5s' > L coincide. For x > 0 we have 2x^2 < 1 iff
+x < r. So, for every L > 0:
+
+- d' > 0 iff s' < L/4;
+- 0 < d' < r iff additionally s' > (L - r)/4;
+- h' > 0 iff s' > L/5;
+- 0 < h' < r iff additionally s' < (L + r)/5.
+
+Hence s' is admissible iff s' lies in I(L) := (max((L-r)/4, L/5), min(L/4, (L+r)/5)). QED
+
+### 1.2 The written step (the objection is VALID, with its boundary sharpened)
+
+The written choice is s' = (L - r)/4 + e with e > 0 small. Then d' = r - 4e, which lies in (0, r) for 0 < e < r/4,
+and h' = (L - 5r)/4 + 5e.
+
+- If L < 5r, then h' <= 0 for every e in (0, (5r - L)/20]. So every s' in the nonempty window
+  ((L-r)/4, L/5] is inadmissible, and "slightly above" fails. The point s' = L/5 lies in that window iff L < 5r,
+  and it has h' = 0 exactly.
+- Adversary's instance: L = 3, s' = 3/5. Here 3/5 > (3-r)/4 because 5r > 3 (25/2 > 9), and h' = 0.
+  Checked exactly, together with 199 exact samples of the whole window ((3-r)/4, 3/5].
+- If L >= 5r, the written step is valid. Take e in (0, min(r/4, (9r - L)/20, (4 + r - L)/4)); this interval is
+  nonempty for 5r <= L < 4 + r.
+  - At L = 5r itself: s' = r + e gives d' = r - 4e and h' = 5e > 0, which is admissible. This is checked exactly in
+    Q(sqrt2) for e = 1e-6, 1e-3 and 1/20.
+- Erratum to the objection's wording: the step fails exactly for L < 5/sqrt2, not for L <= 5/sqrt2 (at the single
+  point L = 5/sqrt2 it works). This does not affect the verdict.
+
+### 1.3 The repair (Lemma B, PROVED)
+
+For every 0 < L < 4 + r, the set I(L) ∩ (-inf, 1) = (max(l1, l2), min(u1, u2, u3)) is nonempty, where
+l1 = (L-r)/4, l2 = L/5, u1 = L/4, u2 = (L+r)/5 and u3 = 1.
+
+*Proof.* Each of the six differences u_j - l_i is affine in L. An affine function that is >= 0 at both endpoints of
+[0, 4+r], and > 0 at one of them, is > 0 on the open interval (0, 4+r). The endpoint values (at L = 0 ; L = 4 + r)
+are:
+
+| difference | at L = 0 | at L = 4 + r |
+|---|---|---|
+| u1 - l1 | r/4 | r/4 |
+| u2 - l1 | 9r/20 | (2r - 1)/5 > 0, since r > 1/2 |
+| u3 - l1 | 1 + r/4 | 0 |
+| u1 - l2 | 0 | (4 + r)/20 |
+| u2 - l2 | r/5 | r/5 |
+| u3 - l2 | 1 | (1 - r)/5 > 0, since r < 1 |
+
+All are >= 0, and none is 0 at both ends. So every lower bound is strictly below every upper bound throughout
+(0, 4+r). (This is equivalent to the adversary's six comparisons: L < 9r, L < 4 + r and L < 5, with
+4 + r < 9r and 4 + r < 5.)
+
+Any point of the interval, for example its midpoint, is admissible by Lemma A and is < 1. At L = 4 + r we get
+l1 = 1 = u3, and for L >= 4 + r we get l1 >= 1, so an admissible s' < 1 exists iff 0 < L < 4 + r. QED
+
+The adversary's parenthetical "d' > 0 and 2d'^2 < 1 (from s' > (L-r)/4)" is imprecise: d' > 0 comes from
+s' < L/4, and d' < r comes from s' > (L-r)/4. Both bounds are part of the interval, so the repair is unaffected.
+
+### 1.4 Corollary (ii) from Theorem UG (dependencies re-derived for general L)
+
+Corollary (ii) uses UG at every L < 4 + r, not only at V. I re-derived the chain for an arbitrary admissible (L, s'):
+
+- **Probe count.** In 1D, d' + ks' lies in (0, L) iff k = 0..3, because d' - s' = -h' < 0 and d' + 4s' = L.
+  Likewise ks' lies in (0, L) iff k = 1..4, because 4s' = L - d' < L < 5s'. So each corner lattice (p + s'Z^2),
+  p in {d', s'}^2, has exactly 16 points in (0,L)^2. Disjoint interiors then give sum_i N_p(Q_i) <= 16.
+- **UG1.** The union of the four lattices is X x X, where X = {0, d'} + s'Z has alternating gaps d' and h'. Some
+  point of X x X lies within max(d', h')/sqrt2 < 1/2 of the centre, so it lies in the open inscribed disc, which is
+  inside int Q, which is inside (0,L)^2. So sum_p N_p(Q) >= 1.
+- **UG2.** If w < 1/s', the open concentric axis square of side 1/w lies in int Q, since
+  |a cos t + b sin t| < w/(2w) = 1/2. An open interval of length > s' meets every coset of s'Z, so N_p(Q) >= 1 for
+  every p.
+- **Theorem UG.** Summing over the four phases gives 64 >= 4a + (17 - a), so a <= 15.
+- **Corollary (ii).** For 0 < L < 4 + r, take s' from Lemma B. Axis-parallel squares have w = 1 < 1/s', so at most
+  15 squares in any admissible 17-packing in [0,L]^2 are axis-parallel. In particular none has 16.
+  - For L < sqrt17 the statement is also vacuous by area.
+  - 5r < sqrt17, since 25/2 < 17. So the second repair the adversary proposes, area for L <= 5/sqrt2 plus the
+    original step for L >= 5/sqrt2 (sharpened in 1.2), is also valid.
+
+Status: corollary (ii) is PROVED (no dependencies). Corollary (i) is untouched: s' = 99213/100000 lies in I(V)
+(checked exactly).
+
+### 1.5 Proposed replacement text for area-scope REPORT corollary (ii) (for the producer or master to adopt)
+
+"(ii) For every 0 < L < 4 + 1/sqrt2 an admissible s' < 1 exists. With r = 1/sqrt2, the admissible set is exactly
+(max((L-r)/4, L/5), min(L/4, (L+r)/5)). Its intersection with (-inf, 1) is nonempty iff L < 4 + r, because each of
+the six gaps is affine in L and nonnegative at L = 0 and at L = 4 + r. [The choice 's' slightly above (L-r)/4' is
+valid only for L >= 5r.]"
+
+## 2. Reproduction
+
+From teams/team-a/runs/20260924-06/resolve/xaudit-area-scope-f0/, run:
+
+    PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 uf_check.py
+
+This uses Python 3.14 stdlib only, never -O, takes about 3 s, and needs no floats: arithmetic is Fraction plus exact
+Q(sqrt2), with sign decided by squaring. The expected last line is `UF CHECK PASS`. The log is `uf_check.log`.
+
+Hashes (sha256): uf_check.py cec9cc2495912b67b5e10942fb06ea4786ab36e6eb8741580c656eab20b92f18,
+uf_check.log 1291199b72cf111bb0171a7be44a83cea46c0593d23a4de26de7bfa1be5f7b2f.
+
+What each section checks (all exact):
+
+- [1] Lemma A transcription: adm(L,s') == [s' in I(L)] on 104 L values and 15647 grid s'. This is a consistency
+  check; the proof is 1.1.
+- [2] The written step:
+  - L = 3, s' = 3/5 gives h' = 0;
+  - 199 window samples are inadmissible;
+  - s' = L/5 is in the bad window at 5 values of L < 5r, and in no bad window at 3 values of L > 5r;
+  - the step works at L = 5r (in Q(sqrt2)).
+- [3] Lemma B: the six affine gaps at L = 0 and at L = 4 + r have exact Q(sqrt2) signs; l1 = u3 at L = 4 + r.
+- [4] 969 rational L in (0, 4+r), including 24 values that approach 4 + r to within 1e-24:
+  - the midpoint of a rational sub-interval (built with a rational r_lo < r) is exactly admissible and < 1;
+  - the probe counts are 16/16/16/16, with 64 distinct points.
+  These are samples; the continuum statement is Lemma B.
+- [5] Corollary (i): s' = 99213/100000 is admissible at V; V < 4 + r.
+
+## 3. Adversarial checks and negative controls
+
+- **E1** (actual packing at U < V < 4 + r; exact 60-digit decimals from
+  archive/legacy_workspace/candidate_data.json): 10 squares have cos = 1 and sin = 0 exactly, and 10 have
+  w < 100000/99213. Both counts are <= 15, so E1 is not excluded by corollary (ii) or by Theorem UG at V.
+- **Sharpness, [6b]:** an exact admissible packing at L = 4 + r, verified in Q(sqrt2) by the separating-axis test on
+  edge normals:
+  - 16 axis-parallel unit squares with a central cross gap of width r (cuts 0, 1, 2 + r, 3 + r);
+  - one 45-degree unit square with vertices (2 + r/2, 2 + r/2) +- (r, 0), +- (0, r).
+  So the strict inequality L < 4 + 1/sqrt2 in corollary (ii) cannot be relaxed, and the repaired interval correctly
+  becomes empty exactly there.
+- **Mutation self-tests, [6b']:** each of these is rejected:
+  - overlapping squares;
+  - a cross gap r - 1/100 (the diamond overlaps);
+  - s' <= 1 at L = 4 + r;
+  - a 1 x 2 rectangle.
+- **Area, [6c]:** (5r)^2 = 25/2 < 17, so the failure range of the written step contains no 17-packing.
+
+## 4. Coverage gained and exact remaining gap
+
+- The objection is resolved by repair.
+  - TEAM-A-R06-UG: UG1, UG2, Theorem UG, corollary (i), and corollary (ii) after the repair of 1.3/1.5 are PROVED.
+  - This is my own derivation, which agrees with the adversary's re-derivation of UG1, UG2 and Theorem UG.
+  - Claim status is unchanged: candidate, pending master.
+- The claim_ug.json statement needs no change; only the REPORT's proof sentence for corollary (ii) must be replaced
+  (1.5).
+- No coverage change at L <= V. F15 (accepted) dominates UG, and corollary (ii) (at most 15 axis-parallel squares)
+  is weaker than F15 and M1.
+- The bounds are unchanged: 461300/99853 < s_17 <= U. G is unresolved, and E1 is never excluded.

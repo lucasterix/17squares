@@ -1,0 +1,149 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\w}{\mathsf w}
+\title{The five-chain bound: an interval-graph coupling for tilted unit squares}
+\author{Family D worker, round r2, 22 September 2026}
+\date{}
+\begin{document}
+\maketitle
+\noindent Not compiled on this machine (no TeX engine); the mathematics is self-contained.
+Nothing here changes the certified global lower bound $s_{17}\ge 4.5625$.
+
+\section{Setting}
+$Q=[-\tfrac12,\tfrac12]^2$, $Q_i=c_i+R_{t_i}Q$, $i=1,\dots,N$, pairwise disjoint interiors,
+$Q_i\subseteq[0,L]^2$. Tilts are taken modulo quarter turns with representatives
+$t_i\in[-\pi/4,\pi/4]$; $\w(t)=\cos t+\sin t$, even, increasing on $[0,\pi/4]$, $\w(0)=1$.
+Put $b(t)=1/\w(t)$ and $\mu(t)=\tfrac12\big(\w(t)-1/\w(t)\big)\ge0$.
+
+\begin{lemma}[inscribed box]\label{lem:box}
+The closed axis-parallel square $B_i=c_i+[-b(t_i)/2,b(t_i)/2]^2$ is contained in $Q_i$.
+Consequently $\operatorname{int}B_i\cap\operatorname{int}B_j=\varnothing$ for $i\ne j$,
+i.e.\ for every pair
+\[
+|x_i-x_j|\ge\tfrac12\big(b(t_i)+b(t_j)\big)\quad\text{or}\quad
+|y_i-y_j|\ge\tfrac12\big(b(t_i)+b(t_j)\big),\qquad c_i=(x_i,y_i).
+\]
+Moreover $x_i,y_i\in[\w(t_i)/2,\,L-\w(t_i)/2]$.
+\end{lemma}
+\begin{proof}
+A point $c_i+v$ lies in $Q_i$ iff $|n\cdot v|\le\tfrac12$ for the two edge normals
+$n=(\cos t_i,\sin t_i)$ and $n^\perp=(-\sin t_i,\cos t_i)$. For $v=(\pm b/2,\pm b/2)$ with
+$b=1/\w(t_i)$ one has $|n\cdot v|\le \tfrac b2(|\cos t_i|+|\sin t_i|)=\tfrac12$ and likewise
+for $n^\perp$; by convexity $B_i\subseteq Q_i$. Two closed axis-parallel squares have disjoint
+interiors iff they are separated in one coordinate by at least the sum of the half-sides.
+The last claim is the containment $Q_i\subseteq[0,L]^2$: the projection of $Q_i$ on either
+axis is an interval of length $\w(t_i)$ centred at the corresponding coordinate of $c_i$.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:box} is the whole content of the typed $\ell_\infty$ relaxation: the pair bound
+$p(t,t')=\frac{1+\w(t-t')}{2\max(\w(t),\w(t'))}$ of the typed-cell note satisfies
+$p(t,t')\ge \tfrac12(b(t)+b(t'))$ for all $|t|,|t'|\le\pi/4$ (equivalently
+$\w(t)\le\w(t')\w(t-t')$ for $0\le t'\le t$, which is $\cos(2t'-t)+\sin t\ge\cos t+\sin t$;
+the opposite-sign case reduces to the same inequality), with equality whenever one tilt is $0$.
+We use only the additive form.
+\end{remark}
+
+\section{Chains}
+Call a sequence of squares an \emph{$x$-chain} if their open $x$-projections
+$(x_i-b_i/2,\,x_i+b_i/2)$ are pairwise disjoint, and a \emph{$y$-chain} if the open
+$y$-projections are pairwise disjoint. For tilts $t_1,\dots,t_m$ define
+\[
+\operatorname{cost}(t_1,\dots,t_m)=\sum_{k=1}^m b(t_k)+\mu(t_1)+\mu(t_m).
+\]
+\begin{lemma}[chain inequality]\label{lem:chain}
+If $m$ squares form an $x$-chain (or a $y$-chain) and are listed in increasing order of the
+corresponding coordinate, then $L\ge\operatorname{cost}(t_1,\dots,t_m)$.
+\end{lemma}
+\begin{proof}
+For an $x$-chain, $x_{k+1}-x_k\ge\tfrac12(b_k+b_{k+1})$, $x_1\ge\w(t_1)/2$, $x_m\le L-\w(t_m)/2$.
+Summing, $L\ge \tfrac12\w(t_1)+\tfrac12\w(t_m)+\sum_{k<m}\tfrac12(b_k+b_{k+1})
+=\sum_k b_k+\tfrac12(\w(t_1)-b_1)+\tfrac12(\w(t_m)-b_m)$.
+\end{proof}
+
+\begin{lemma}[sub-chains]\label{lem:sub}
+Every subsequence of an $x$-chain ($y$-chain) is an $x$-chain ($y$-chain).
+\end{lemma}
+\begin{proof}
+Pairwise disjointness of projections is inherited by subsets.
+\end{proof}
+
+\section{The theorem}
+\begin{theorem}[five-chain bound]\label{thm:main}
+Let $N\ge17$. If $\operatorname{cost}(t_{i_1},\dots,t_{i_5})>L$ for every $5$-tuple of
+distinct indices (in every order), then no admissible packing exists. In particular, if all
+tilts satisfy $|t_i|\le b\le\pi/4$ then
+\[
+L\;\ge\;2+\frac{3}{\w(b)} .
+\]
+\end{theorem}
+\begin{proof}
+Let $G$ be the graph on $\{1,\dots,N\}$ with $i\sim j$ iff the open $x$-projections of $B_i$
+and $B_j$ intersect. $G$ is an interval graph, hence perfect: $\chi(G)=\omega(G)$ (greedy
+colouring in the order of left endpoints uses at most $\omega(G)$ colours, because all
+earlier neighbours of an interval contain points immediately to the right of its left endpoint
+and therefore form a clique together with it).
+
+A clique of $G$ is pairwise $x$-overlapping, hence by Lemma~\ref{lem:box} pairwise
+$y$-separated: it is a $y$-chain. An independent set (a colour class) is an $x$-chain.
+If some clique or colour class had $5$ or more members, Lemma~\ref{lem:sub} would give a
+$5$-element chain and Lemma~\ref{lem:chain} a $5$-tuple with $\operatorname{cost}\le L$,
+contrary to hypothesis. Hence $\omega(G)\le4$, every colour class has at most $4$ members,
+and $N\le\chi(G)\cdot4=\omega(G)\cdot4\le16<17$.
+
+For the explicit bound: $b(t)+\mu(t)=\tfrac12(\w(t)+1/\w(t))\ge1$ by AM--GM, with equality
+iff $t=0$; and $b(t)\ge b(b)=1/\w(b)$ for $|t|\le b$ by monotonicity of $\w$. Hence every
+$5$-tuple with all $|t|\le b$ has $\operatorname{cost}\ge 2+3/\w(b)$, attained by
+$(0,b,b,b,0)$. If $L<2+3/\w(b)$ the hypothesis of the first sentence holds.
+\end{proof}
+
+\begin{corollary}[count-restricted form]\label{cor:count}
+Fix $0\le\delta\le b\le\pi/4$. If at most $m$ squares have $|t_i|>\delta$ and all satisfy
+$|t_i|\le b$, then
+\[
+L\;\ge\;2+\frac{\min(m,3)}{\w(b)}+\frac{3-\min(m,3)}{\w(\delta)} .
+\]
+\end{corollary}
+\begin{proof}
+In a $5$-tuple the two end positions cost at least $1$ each (minimised by tilt $0$, which is
+allowed since $\delta\ge0$), an interior position costs $b(t)\ge1/\w(b)$ if $|t|>\delta$ and
+$\ge1/\w(\delta)$ otherwise. Moving a square with $|t|>\delta$ from an end to an interior
+position (and a near-axis square the other way) never increases the cost:
+$\tfrac12(\w+1/\w)-1+(1/\w(\delta)-1/\w)\ge0$. So the minimum puts $\min(m,3)$ tilted
+squares in the interior.
+\end{proof}
+
+\begin{corollary}[numerical consequences, certified in \texttt{five\_chain\_certificate.py}
+and \texttt{count\_restricted\_certificate.py}]
+With $V=11689/2500$:
+\begin{enumerate}
+\item every admissible $17$-packing in $[0,L]^2$ with $L\le V$ has a tilt of absolute value
+$>7.45^\circ$ (since $2+3/\w(7.45^\circ)>V$); this supersedes $\delta^*=5.3116^\circ$ of the
+tilt lemma (L2), whose bound $1+4/\w(\delta)$ is strictly smaller than $2+3/\w(\delta)$
+for $\delta>0$;
+\item on each of the four gap-band domains A--D the five-chain bound exceeds the gap-band
+certificate ($4.691994>4.685136$, $4.691994>4.678204$, $4.684689>4.677880$,
+$4.710578>4.682206$) and needs neither the gap nor a bound on the number of tilted squares;
+\item (count-restricted) if fifteen squares have tilt $\le1/64$ rad, then at least one of
+the other two has tilt $>11.7^\circ$; if at most two squares have tilt $>3^\circ$ then some
+square has tilt $>10^\circ$.
+\end{enumerate}
+\end{corollary}
+
+\section{Exactness of the mechanism (what is lost)}
+The theorem is the exact threshold of the typed box relaxation of Lemma~\ref{lem:box}:
+for $b$ with $2+3/\w(b)\le L$ the twenty boxes $x\in\{\tfrac12,\;1+\tfrac{b}{2},\;1+\tfrac{3b}{2},\;
+1+\tfrac{5b}{2},\;\tfrac32+3b\}$ (with $b=1/\w(b)$ in the three middle columns) and four rows
+each satisfy every constraint of Lemma~\ref{lem:box} (\texttt{box\_relaxation\_witnesses.py},
+W1 at $b=7.5^\circ$, $L=V$). In that witness two tilted squares sit at displacement
+$(b(t),0)$; their interiors intersect because $|n\cdot d|=b\cos t<1$ and
+$|n^\perp\cdot d|=b\sin t<1$. The lost information is exactly the part of a square outside
+its inscribed axis-parallel box: two tilted squares may touch at the box-diagonal displacement
+$(\pm b,\pm b)$ but not at the axis displacement $(b,0)$. Any exclusion of a band reaching
+$b\ge7.46^\circ$ must use this non-axis information, i.e.\ it must couple two frames.
+\end{document}
