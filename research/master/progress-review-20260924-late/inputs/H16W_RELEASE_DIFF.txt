@@ -1,0 +1,142 @@
+# Claim or experiment — h16w-release-diff (queue A-20260924-011)
+
+(This file is REPORT.txt because the harness refused the .md write.)
+
+- Claim ID / approach family: transfer of the Team A cross-audit of TEAM-B-R02-H16W (H16W(21/20), Corollary M3, Corollary H16-1; family B-CM9X count extension) from the WIP preview b80738a to Team B's formal release cfe8ee4.
+- Producer and immutable base commit: Team B, cfe8ee49b15e93d5b482805b389dea335dea3c2f (Team B HANDOFF at d7cda02). It is compared with b80738a2, the bytes that our audit teams/team-a/runs/20260924-04/xaudit-b-h16w/ (committed at 8603ff1f) found SOUND.
+- Status: exact-replayed on the release bytes, plus a byte-level diff audit. This is a cross-audit transfer, not master acceptance.
+- VERDICT: TRANSFERS. Every theorem, lemma, checker and certificate byte is identical. One item stays open for Team B: the unsafe rounding "tau_3 > 2.9416 deg" is still stated, now in three places (R1). There are also three presentation notes (R2-R4) that carry no proof weight.
+
+## Exact domain and statement (unchanged; release claim.json is blob-identical to b80738a)
+
+For every L <= V = 11689/2500, take fifteen closed unit squares of width |cos t|+|sin t| <= 21/20 and one closed unit square Z of arbitrary orientation. If their interiors are pairwise disjoint in [0,L]^2 (boundary contact allowed), they leave no open disk of radius 1/2 that lies in [0,L]^2 and misses all sixteen interiors.
+
+- Corollary M3: at L <= V every admissible 17-square packing has at least three squares of width > 21/20. Hence tau_3 > t(21/20) = arcsin(21/(20 sqrt2)) - pi/4.
+- Corollary H16-1: unchanged.
+
+Dependencies are unchanged. The only dependency is H16.tex at 370fcae (Lemmas A and B, the first half of C, and E), master-accepted with H16-R3. The claim uses none of CM9, F15, RP3/RP4, MP6/MP7, WP147 or RC1.
+
+E1 (L = U < V) is not excluded. It has 7 squares of width > 21/20, so H16W is vacuous on it and M3 holds (replayed below).
+
+## Task 1: classification of every changed file
+
+Diff: git diff b80738a cfe8ee4 -- teams/team-b/runs/20260923-01/h16w/
+
+Replay: /opt/homebrew/bin/python3 teams/team-a/runs/20260924-04/h16w-release-diff/manifest_vs_b80738a.py, run from the worktree root. This is my own code; it reads blobs with read-only git show. The log is manifest_vs_b80738a.log. Expected last line: "DELETED FILES == MANIFEST BYTES (up to EOL on 1 file(s)): True".
+
+Counts: b80738a has 178 files and cfe8ee4 has 68. There are 65 common paths, all 65 blob-identical, plus 113 deletions and 3 additions.
+
+UNCHANGED (65 of 65, blob-identical). No logic change, so nothing to re-audit.
+- The six TeX files: H16W.tex, H16W_lemmas.tex, H16W_rules.tex, H16W_cert.tex, H16W_results.tex, H16W_limits.tex.
+- The checker code: h16w_certificate.py (sha256 470a117f...), h16w_exact.py, h16w_lemmas_check.py, h16w_residual.py.
+- controls/*, campaign/* and discovery/*.
+- Every cert/*.json.gz, including cert_w1050.json.gz (sha256 f8f5c465de87acb48c1de8fa2024731e46e202509a9e29b7b8fd58c355a64df5) and partial_w1050.json.gz (452b1bf4...).
+- claim.json (41ca0d77...) and checkpoint.json.
+
+ADDED (3):
+- .gitignore: git hygiene with no mathematical content. It ignores cert/cert_w1_full.json and cert/sub/**/*.
+- EXCLUDED_FILES_MANIFEST.json: provenance only. It has 168 entries (sha256 + bytes), and its total_bytes 10085111 equals the sum of the entries. I checked it against the deleted bytes (below).
+- REPORT.md: the spawner's transcription of the producer's final reply. I audited it; its content matches the unchanged TeX except for the rounding (R1) and the wording notes (R3/R4). Its side claims of other certified widths follow from 21/20 by monotonicity (point c below).
+
+DELETED (113, all under cert/sub/). These are discovery and sub-certificate files:
+- 37 merged subtrees and 13 grafted subtrees (.json.gz pieces w1050_a*, w1050_r1_*);
+- w1035_a0/a1/merged_a;
+- their .out summaries;
+- chainA_1050.sh, graft_r1.sh, fpaths_w1050_r1.txt, COORDINATION.txt.
+
+No file outside cert/sub/ was deleted and no common file changed. The theorem statement, the lemma texts and the checker logic are therefore byte-identical to what we audited, so there is no logic change to derive.
+
+Why the deleted files are not proof inputs:
+(a) The theorem uses exactly one certificate, cert/cert_w1050.json.gz.
+- Both verifiers take that file as their only argument: ours (own_h16w_verify.py, main uses argv[1] only) and Team B's h16w_certificate.py.
+- Each rebuilds the whole bisection tree from the root box R0. Ours also checks that the exact leaf volumes sum to the root volume.
+- Neither verifier opens cert/sub/. The "grafted" and "subtrees" keys are untrusted metadata.
+(b) The 13 grafted and 37 merged subtrees are already contained in the final tree. Our earlier graft-provenance check (xaudit-b-h16w/own_graft_provenance.log, on the b80738a sub-files) showed that the final tree equals the partial tree with its 13 f-cells replaced by those subtrees. That check is provenance only, not proof.
+(c) The w1035_* files validated the pipeline at 207/200 and are not needed, because H16W(w') for w' <= 21/20 follows from H16W(21/20): widths <= w' are also <= 21/20. The same argument covers REPORT.md's list of other certified widths (521/500, 207/200, 1029/1000, 127/125, 1).
+(d) The TeX references to cert/sub/ are in provenance and discovery paragraphs only: H16W_cert.tex l.101, H16W_limits.tex l.133-134, H16W_results.tex l.29.
+
+Deleted bytes against the manifest:
+- 112 of the 113 match the manifest's sha256 and byte count exactly.
+- The exception is cert/sub/fpaths_w1050_r1.txt: 1452 bytes (LF) at b80738a against 1465 in the manifest. Converting its 13 LF line ends to CRLF reproduces the manifest sha256 exactly (8727db51...), so the difference is line endings only.
+- The manifest also pins 55 files that never were in b80738a: .log files and cert/cert_w1_full.json, the w1 = 1 method-validation certificate, which is not used for 21/20.
+
+Other paths the replays read are identical (same git blob ids at b80738a and cfe8ee4):
+- archive/legacy_workspace/candidate_data.json
+- teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json
+- teams/team-b/runs/20260922-01/struct-extremal/e1v_certificate.json
+- teams/team-b/runs/20260923-01/h16/controls/exact_disk_*.json (4 files)
+
+## Task 2: our verdicts transfer (hash plus replay on the release bytes)
+
+I materialised the release with git show cfe8ee4:<path> (the 68 h16w files plus 7 control inputs) into the scratchpad directory h16w_release_cfe8ee4/. The extracted cert_w1050.json.gz has sha256 f8f5c465...a64df5, identical to the audited file.
+
+Own verifier (xaudit-b-h16w/own_h16w_verify.py, sha256 75f38250..., unchanged since 8603ff1f, no producer code), run with --jobs 1:
+- Result: OWN H16W VERIFY PASS in 265 s. Log: own_verify_release_cfe8ee4.log.
+- It checked 113,923 leaves, and the codes were consumed exactly.
+- The exact leaf volume sum equals the root volume.
+- The witness counts are identical to the b80738a run: C 348212, E 58907, F 71360, G 14517, K 477, O 6975, OQ 940, S 1872, V1 33, V2 30202.
+
+Team B's replay: the claim.json replay commands, run on the release copy. I executed producer code; this is information, not imported evidence.
+- h16w_certificate.py cert_w1050.json.gz: H16W CERTIFICATE PASS (113,923 leaves, 118 s). Log: producer_replay_cert_cfe8ee4.log.
+
+The remaining controls ran through replay_controls.sh (log producer_replay_controls_cfe8ee4.log):
+- h16w_lemmas_check.py: LEMMA CONSTANTS PASS.
+- h16w_residual.py partial_w1050: RESIDUAL LISTING DONE (13 cells).
+- e1_control.py: E1 CONTROL PASS. E1, E1V and squares_E1V have 7 widths > 5479/5000 each, so H16W is vacuous on them.
+- random_control.py 21 20: RANDOM CONTROL PASS (mutation detected in 8 of 10).
+- mutation_test.py: MUTATION TEST PASS (11 of 11 rejected).
+- zdisk_control.py 21/20: ZDISK CONTROL PASS (witnesses A and B not certified, as required).
+- soundness_targets.py 21/20: SOUNDNESS TARGET CONTROL PASS (31 target descents, none certified).
+- All of these exited 0. Node v26.0.0 was used.
+
+Constants: re-running xaudit-b-h16w/own_constants.py gives OWN H16W CONSTANTS PASS (log own_constants_rerun.log).
+
+Conclusion: the theorem, checker and certificate bytes are identical, so every verdict of xaudit-b-h16w transfers to cfe8ee4 unchanged:
+- Item 1, statement and lemmas: SOUND.
+- Item 2, certificate: SOUND.
+- Item 3, M3: REPAIRABLE (rounding only).
+- Item 4, controls: SOUND.
+- Item 5 ("release bytes UNVERIFIED") is now closed: the release is cfe8ee4.
+
+## Task 3: rounding at cfe8ee4 — GAP STILL OPEN (R1)
+
+t(21/20) = 2 arctan((20 - sqrt359)/41) lies in [2.9415749365, 2.9415749365] deg (rigorous bracket, own_constants.py). The function w(t) = cos t + sin t is increasing on [0, 45 deg], and w(2.9416 deg) > 21/20. So "tau_3 > 2.9416 deg" is NOT certified.
+
+Unsafe statements in the release:
+1. H16W_results.tex l.104: "$\tau_3>2.9416^\circ$ (the last one candidate)". Unchanged from b80738a.
+2. REPORT.md l.11 (new file): "Corollary M3 ... i.e. τ₃ > 2.9416°".
+3. The cfe8ee4 commit subject: "Corollary M3 tau3 > 2.9416 deg".
+
+Exact replacement: "tau_3 > t(21/20) = arcsin(21/(20 sqrt2)) - pi/4 (> 2.9415 deg, > 0.05134 rad)".
+
+Acceptable as they stand: the forms "≈ 2.9416°" and "~ 2.9416 deg" are approximations, not bounds. They appear in H16W.tex l.27; H16W_results.tex l.5, 45 and 70; REPORT.md l.7; and claim.json (statement and coverage_gain). I recommend "≈ 2.94157°" to avoid misreading. claim.json contains no unsafe inequality. Its remaining_gap text "tau3 > 2.94 deg ... untouched" describes a superset of the true remainder, which is safe (note N1 of the earlier audit).
+
+## Presentation notes (no proof weight; not objections)
+
+- R2: claim.json evidence lists cert/cert_w1050.verify.log, and checkpoint.json cites it. That file was never committed (neither at b80738a nor at cfe8ee4) and is not in EXCLUDED_FILES_MANIFEST.json. The replay regenerates the evidence. Repair: drop the reference or commit the log.
+- R3: the TeX still points to cert/sub/ paths that the release excludes. Repair: add "(excluded from Git; sha256 in EXCLUDED_FILES_MANIFEST.json)".
+- R4: claim.json has producer_commit null. It should be set to cfe8ee4 when master imports the claim.
+
+## Adversarial checks and negative controls
+
+The E1 control (an actual packing at U < V) and E1V (exact at V) were replayed and are not excluded. The mutation and soundness-target controls pass. There is no new mathematical argument, so there are no new vulnerable steps. The vulnerable steps named in the earlier audit remain resolved there.
+
+## Coverage gained and exact remaining gap
+
+This transfer adds no new coverage. The Team A cross-audit verdict (SOUND, with a rounding repair) now attaches to the formal release cfe8ee4.
+
+Still open:
+- for Team B, the R1 rounding fix in H16W_results.tex and REPORT.md;
+- H16W for w1 in (21/20, 1.0958768);
+- master acceptance of the claim;
+- G.
+
+## Files in this directory
+
+- REPORT.txt
+- manifest_vs_b80738a.py and manifest_vs_b80738a.log
+- replay_controls.sh
+- own_verify_release_cfe8ee4.log
+- producer_replay_cert_cfe8ee4.log
+- producer_replay_controls_cfe8ee4.log
+- own_constants_rerun.log
