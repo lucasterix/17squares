@@ -1,4 +1,11 @@
-# Master's current plan — revision 14
+# Master's current plan — checkpoint 15 (A queue 15 / B queue 14)
+
+Latest review: `research/master/watchdog-review-20260924-02/REPORT.md` at
+0f31091cd0c15b0b3b28b83ee66833221088e7d3. SI20FD supplies a candidate free-disk mechanism,
+with no additional actual-packing coverage beyond SI20. Compare it with the
+existing P2 interaction before one justified residual pilot; repair or forbid
+its defective pair-tilt helper before reuse. Full redundant SI20FD admission
+is deferred until a concrete consumer needs it. Cut3 terminology repair received.
 
 First watchdog review: `research/master/watchdog-review-20260924-01/REPORT.md`
 at df64c1f2a5ba8d3ac148945134f002c18b7a59ae. P1 cut comparison is delivered:
@@ -51,6 +58,6 @@ reviews pause a family at its exact scope; reopen with changed mathematics,
 not a larger automatic budget. No fixed worker allocation or global completion
 percentage. Public-source attribution and all proof standards remain unchanged.
 
-Both queue-13 receipts confirmed: A 64473d66, B 2aa76700. Queue 14 is the new
-next-run contract; its receipts are pending. Keep active workers and old evidence.
+Both queue-13 receipts confirmed: A 64473d66, B 2aa76700. A queue 15 and B queue 14 are the
+next-run contracts; their formal receipts are pending. Keep active workers and old evidence.
 The user-authorized five-minute watchdog is described in `control/WATCHDOG.md`.

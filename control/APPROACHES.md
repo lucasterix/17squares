@@ -3,7 +3,7 @@
 Group by mathematical information, not agent names. See the full frozen review
 at `research/master/h16-c14-review-20260923/REPORT.md`, the new candidates at
 `research/master/new-routes-20260924/REPORT.md`, and the literature review at `research/master/literature-review-20260924/REPORT.md`;
-queue revision 13 applies. Public primary research is authorized.
+A queue 15 / B queue 14 apply. Public primary research is authorized.
 
 | Family | Current result and exact obstacle | Next mechanism / owner |
 |---|---|---|
@@ -13,14 +13,15 @@ queue revision 13 applies. Public primary research is authorized.
 | Compact pose graphs and higher-point SDP | Published compact packing-graph exactness applies after verifying pose topology; practical degree/size remains unknown | B bounded safe outer-cell/clique/theta comparison against flow; all cells and edges need continuum proofs |
 | Weighted unavoidable points | WP147=147/32 accepted, improving L1. WP-1 repaired. No audited numerical method ceiling | WP-2 repair and both audits delivered; preserve the exact consumer contract. Fresh proof stands |
 | Fifteen near-axis cores and joint actual chords | F15 accepted via I-X on TKPG/TA1 plus directly proved W1-W5; whole fifteen-core class closed | Preserve certificate; no repeat F<=D assignment |
-| Fourteen-core token and component geometry | C14-FOUND and complete SI20 accepted. Round-2 reports 19/21 constant and 188/190 moving; its coverage audit/master integration remain | A uses new third-angle cut on named residuals, adopts running per-orbit audit/ledger and preserves C13 |
+| Fourteen-core token and component geometry | C14-FOUND and complete SI20 accepted. Round-2 reports 19/21 constant and 188/190 moving; its coverage audit/master integration remain | P1 delivered: cut alone closes no new class of pinned cff8876f; no automatic retiling. A preserves si4/C13 and prioritizes shared interactions |
 | Phase-weighted band-area profiles | RDZB candidate: sixty profile domains, all-small-angle cube 9.5 degrees, independent 600547-leaf bin audit; foundations/master integration pending | A consolidates delivered evidence; master reviews. New rounds need added information beyond the 45-degree band-support obstruction |
 | Adaptive four-line mass | CM9 accepted: some tilt >9 degrees at L<=V. Pinned-width premise essential | A area/zone route beyond 9; B actual geometry. Avoid redundant count-only decimals |
 | Reflected and midpoint probes | RP3/RP4/MP6/MP7 audits delivered; individual master review pending; their numerical domains contained in CM9 | Preserve historical proofs, no repeat audit or redundant count chasing |
-| Labelled grid / free-disk exclusion | H16-R3 and H16W105 accepted: second tilt >5.79 degrees, third >2.9415 degrees. New master grid-deficit draft generalizes conditional containment to r missing points; no r=2 exclusion yet | B independently audits the draft and tests a bounded r=2 anchor/line mechanism; A consumes accepted C14 cuts |
+| Labelled grid / free-disk exclusion | H16-R3 and H16W105 accepted: second tilt >5.79 degrees, third >2.9415 degrees. New master grid-deficit draft generalizes conditional containment to r missing points; no r=2 exclusion yet | B original audit delivered; adopted addenda/FD2 gates and endpoint wording repair precede any r=2 pilot; A cut comparison delivered |
 | Transversal integrality / coupled voids | RTI delivered first-order rays defeat H0-H4; container-free line relaxations have exact overlapping witnesses below U | B finer actual windows/positions or independent global contact/void invariant; no local-to-global inference |
 | Available-centre erosion and spatial capacities | ER6 and ER6-Plus candidates have scoped positive audits and released wording repairs; no global E1 reduction | Master integrates existing evidence; further B work needs new geometry/domain beyond the zero-gain flow tier |
 | Full-square polynomial moments | Classical Bessel inequality; MOM degree-eight uniform certificate; demonstration overlaps S1. Exact core-only continuation blocked when pieces already disjoint | A audit delivered; only full-square shared-angle or interval-consistency cuts with demonstrated extra coverage; no degree-only escalation |
+| Full-square separation plus free-space clearance | SI20FD candidate excludes a fourteen-narrow/two-square/free-disk class. Its 17-square corollary is contained in accepted SI20; stronger disk relaxation may be reusable. Shares C14/H16 foundations; no many-tilt coverage | A compares with existing P2 for one justified residual target. F1 pair-angle helper defect requires versioned repair or explicit rejection before reuse; no redundant SI20 computation |
 | Fixed-angle LP and SAT branches | Exact formulation; hosting obstructions block small pair-supported angle-only certificates | B adds genuine positional domains or proved branch reduction; cons-lpx is constructive search, not universal exclusion |
 | Single-frame boxes | FC1 inherited-audited; mixed-domain box witnesses defeat the relaxation | Reopen only with actual-square information |
 | Local stresses and critical cones | Numerical/local evidence only; exact contact inventory needs reconciliation; global complement remains | Secondary unless exact nonlinear closure and a proved global bridge emerge |

@@ -1,4 +1,4 @@
-# Master status — 24 September 2026, first watchdog review and queue 14
+# Master status — 24 September 2026, watchdog review 2; A queue 15 / B queue 14
 
 This file and claims.json are canonical. Frozen historical reports keep their
 original status. OPT determines s_17; G is the separate conjecture s_17=U.
@@ -29,12 +29,12 @@ See `research/master/h16w-admission-20260924/REPORT.md` and
   of novelty, sufficiency, or a general optimality theorem is made.
 
 Both queue-revision-13 receipts are confirmed: A 64473d66, B 2aa76700.
-These are the latest delivery snapshots reviewed. Queue 14 consumes the new
-results; its receipt is not assumed. Launches and receipts are not mathematical
+Latest delivery snapshots reviewed: A 6e3b8861, B 2aa76700. A queue 15 / B
+queue 14 consume the results; newer formal receipts are not assumed. Launches and receipts are not mathematical
 results or live-process monitoring. The user-authorized watchdog checks Git
 deliveries every five minutes while the local automation can run.
 
-Latest review: `research/master/watchdog-review-20260924-01/REPORT.md`, frozen
+Previous review: `research/master/watchdog-review-20260924-01/REPORT.md`, frozen
 with its bounded replay logs at df64c1f2a5ba8d3ac148945134f002c18b7a59ae.
 RR-008: cut3 yields no additional class closure in the pinned cff8876f
 collection, according to delivered non-author checks. Master freshly checked
@@ -61,6 +61,17 @@ master result reviews use `control/RESULT_REVIEW.md` and the compact index
 planning checkpoint. A's map/interaction and B's TLS/frame pilots are adopted,
 not restarted. P10 is a reported Windows path-key problem, with source cause
 inspected; portable repair remains and does not constitute new geometry.
+
+Latest review: `research/master/watchdog-review-20260924-02/REPORT.md` at
+0f31091cd0c15b0b3b28b83ee66833221088e7d3. Team A inspected through 6e3b8861; B remains 2aa76700.
+SI20FD is a delivered independently audited alternative: fourteen near-axis
+squares plus two specified exceptional squares leave no free radius-1/2 disk.
+Its actual 17-square corollary is already inside accepted SI20-FULL; emptiness
+of the enlarged disk class may be a stronger reusable ingredient. Master
+freshly checked outer coverage (469 boxes, 17321 jobs, no pair-tilt jobs), not
+all tree leaves. No new packing coverage is admitted. F1 in its unused pair-
+angle helper is exactly confirmed; require repair or rejection before reuse.
+The cut3 wording erratum is received. Formal newer queue receipts remain pending.
 
 ## Research consequences and remaining integration
 

@@ -22,16 +22,16 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — detailed examination plan, queue 14
+## Current priorities — detailed examination plan, queue 15
 
-Read queue revision 14 or later and `research/master/decision-plan-20260924/PLAN.md`
+Read queue revision 15 or later and `research/master/decision-plan-20260924/PLAN.md`
 at immutable commit `3d60bd1a850982e93bab2950d0498c6ced865da4`. Its P0-P8 cards
 specify questions, controls, possible outcomes and scale/stop decisions.
 Read `control/RESULT_REVIEW.md`: validity and relevance are separate. In each
 existing result report state exact gain versus ACCEPTED scopes, remaining gap,
 and your proposed next decision. Master gives the final user-facing category.
 Do not create another reporting worker. Both teams acknowledged queue 13;
-queue 14 consumes delivered results at the next safe boundary, without interruption.
+queue 15 consumes delivered results at the next safe boundary, without interruption.
 Bounds remain 461300/99853 < s17 <= U. No new proof is claimed by this plan.
 
 Cut3 is delivered and A-013 is closed as an experiment. Read the first watchdog
@@ -43,6 +43,15 @@ P2: derive a missing shared-square constraint or exact model obstruction;
 state k=3/4/7 applicability and added information separately. P5: preserve
 RDZB consolidation and conclude the area-scope assessment. Master owns admission.
 No duplicate round-2, H16W or SI20 audit; candidate thresholds stay candidate.
+
+SI20FD is delivered at 6e3b8861. Read `research/master/watchdog-review-20260924-02/REPORT.md`
+at 0f31091cd0c15b0b3b28b83ee66833221088e7d3. Its packing corollary adds no coverage beyond
+accepted SI20; the free-disk exclusion may be a useful stronger ingredient.
+Compare it with the existing interaction work at the next safe boundary before
+one named residual pilot. Controls with omitted centres/angles need quantified
+completions. Master confirmed F1 in the actual unused pair-angle helper; require
+versioned code/prose repair and non-author check, or explicit pair-job rejection,
+before reuse. No new SI20 computation or redundant full tree replay.
 
 ## Mathematical mission
 
