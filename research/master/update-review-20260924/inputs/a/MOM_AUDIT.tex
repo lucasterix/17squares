@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\title{Non-author audit of the polynomial-moment family MOM:\\
+exactness of the moment hierarchy and the core-only ceiling}
+\author{Team A, run 20260924-02, worker mom-audit}
+\date{24 September 2026}
+\begin{document}
+\maketitle
+Audited package: \texttt{1184c11:research/master/new-routes-20260924/}
+(\texttt{NEW\_ROUTES.tex}, Section~1). I wrote none of it. All squares are
+closed; admissibility means pairwise disjoint interiors and containment,
+boundary contact allowed. $V=11689/2500$, $C=[0,V]^2$, $s=3937/4000$,
+$\eps=1/64$. Containment at $L\le V$ implies containment in $C$.
+No statement here excludes a packing or changes the recorded interval
+$147/32\le s_{17}\le U$. No TeX engine is available; this file was checked
+structurally only.
+
+\section{The inequality and the certificate (item 1)}
+\begin{lemma}[Moment inequality; re-derived]
+Let $R_1,\dots,R_n\subset C$ be measurable with areas $A_i>0$ and
+$|R_i\cap R_j|=0$ for $i\ne j$. For every $p\in L^2(C)$,
+$\sum_i(\int_{R_i}p)^2/A_i\le\int_Cp^2$.
+\end{lemma}
+\begin{proof}
+Cauchy--Schwarz on $R_i$: $(\int_{R_i}p)^2\le A_i\int_{R_i}p^2$. Summing,
+$\sum_i\int_{R_i}p^2=\int_{\cup R_i}p^2\le\int_Cp^2$ because the overlaps are null.
+Writing $p=\sum_jv_j\phi_j$ gives $v^{\mathsf T}M^{\mathsf T}Mv\le v^{\mathsf T}Hv$,
+i.e.\ (2) of NEW\_ROUTES.
+\end{proof}
+\emph{Normalisation.} For a square $R$ of side $b$, centre $(x_0,y_0)$ and frame
+$(c,t)$, the map $(u,v)\mapsto(x_0+\tfrac b2(cu-tv),y_0+\tfrac b2(tu+cv))$ from
+$[-1,1]^2$ onto $R$ has Jacobian $b^2/4$. Hence
+$A^{-1/2}\int_Rp=b^{-1}\cdot\tfrac{b^2}4\iint p=\tfrac b4\iint p$, which is (3).
+\emph{Container norm.} With $X=2x/V-1$, $\int_C\phi_{kl}\phi_{k'l'}
+=\tfrac{V^2}4\int P_kP_{k'}\int P_lP_{l'}=V^2\delta/((2k+1)(2l+1))$.
+\emph{Independent integration.} I computed every $\int_R X^aY^b$ by Green's
+theorem, $\iint X^aY^b=\oint X^{a+1}Y^b\,dY/(a+1)$, on the four edges of the
+square mapped to the $(X,Y)$ plane (exact for all degrees), with Legendre
+polynomials from Rodrigues' formula and an exact orthogonality self-test.
+
+\begin{lemma}[Uniform radius; re-derived]
+Let $|\partial_xp|\le B_x$, $|\partial_yp|\le B_y$ on $C$. If a square of side $b$
+has centre coordinates and frame components changed by at most $\rho$, and both
+squares lie in $C$, then its normalised moment changes by at most
+$b(1+b)(B_x+B_y)\rho$.
+\end{lemma}
+\begin{proof}
+The point with parameters $(u,v)\in[-1,1]^2$ moves by
+$\delta x_0+\tfrac b2(\delta c\,u-\delta t\,v)$ horizontally, of absolute value
+at most $\rho+b\rho$; likewise vertically. Both points lie in the convex set $C$,
+so the mean value theorem on the joining segment bounds the change of $p$ by
+$(1+b)(B_x+B_y)\rho$. The normalised moment is $\frac b4$ times an integral over
+a set of area $4$, so it changes by at most $b(1+b)(B_x+B_y)\rho$.
+The hypothesis $b\le1$ of NEW\_ROUTES is not needed.
+\end{proof}
+On $[-1,1]^2$, $|\sum_{a,b}g_{ab}\,aX^{a-1}Y^b|\le\sum|a\,g_{ab}|$, and
+$\partial_x=\tfrac2V\partial_X$; this is my bound. The producer's bound
+$\tfrac2V\sum|c_{kl}|D_kA_l$ (termwise over the Legendre basis) is also valid and
+weaker.
+
+\begin{lemma}[The demonstrated domain is already excluded]
+Let $\mathcal N$ be the set of packings at $L\le V$ having fourteen squares of
+tilt $\le\eps$ whose centres are within $\rho=1/65536$ (each coordinate) of the
+fourteen witness core centres, and two further squares within $\rho$ of the
+witness T data. Every member of $\mathcal N$ violates Lemma S1 (accepted in
+C14-FOUND) on the pair of cells $(1,2),(2,1)$ and on $(1,0),(2,1)$.
+\end{lemma}
+\begin{proof}
+If each centre coordinate moves by at most $\rho$, then $|\Delta x|,|\Delta y|$
+change by at most $2\rho$ and $\max(|\Delta x|+\eps|\Delta y|,|\Delta y|+\eps|\Delta x|)$
+by at most $2\rho(1+\eps)=65/2097152<3.1\cdot10^{-5}$. At the witness the exact
+values of this maximum minus one are $<-0.0128$ on $12{:}21$ and $<-0.733$ on
+$10{:}21$ (\texttt{check\_items12.py}). So S1 fails throughout $\mathcal N$.
+Also the open cores of $(1,0)$ and $(2,1)$ overlap in area $>0.52$ at the witness,
+so even plain core disjointness excludes $\mathcal N$.
+\end{proof}
+Hence the certificate adds no coverage: $\mathcal N$ is contained in the set
+already excluded by S1.
+
+\section{Exactness of the moment hierarchy and the core-only ceiling (item 2)}
+\begin{theorem}[Exact hierarchy at a fixed configuration]
+Let $R_1,\dots,R_n$ be closed squares of positive side. The following are
+equivalent.
+\begin{enumerate}
+\item[(a)] Inequality (1) holds for every real polynomial $p$
+(equivalently for every rational $p$, every degree).
+\item[(b)] Every $R_i\subset C$ and the interiors are pairwise disjoint.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(b)$\Rightarrow$(a): the boundaries are null sets; apply the Lemma.
+(a)$\Rightarrow$(b): let $K\supset C\cup\bigcup R_i$ be a closed square. The functional
+$\Psi(p)=\sum_i(\int_{R_i}p)^2/A_i-\int_Cp^2$ is continuous on $L^2(K)$, and
+polynomials are dense in $L^2(K)$ (Stone--Weierstrass plus density of continuous
+functions), and rational ones among them. It suffices to find $f\in L^2(K)$
+with $\Psi(f)>0$.
+If $R_i\not\subset C$, the set $R_i\setminus C$ contains a nonempty open subset
+of $\operatorname{int}R_i$ (a closed square is the closure of its interior), so
+$|R_i\setminus C|>0$; take $f=1_{R_i\setminus C}$: $\Psi(f)\ge|R_i\setminus C|^2/A_i>0$.
+Otherwise all $R_k\subset C$ and some $\operatorname{int}R_i\cap\operatorname{int}R_j$
+is a nonempty open set, so $\gamma=|R_i\cap R_j|>0$. Take
+$f=A_i^{-1/2}1_{R_i}+A_j^{-1/2}1_{R_j}$ and $g=\gamma/\sqrt{A_iA_j}$. Then
+$\int_{R_i}f=A_i^{1/2}(1+g)$, $\int_{R_j}f=A_j^{1/2}(1+g)$, so the left side of (1)
+is at least $2(1+g)^2$, while $\int_Cf^2=2+2g$. Thus $\Psi(f)\ge2g(1+g)>0$.
+\end{proof}
+\begin{lemma}[Overlap ceiling]
+If all $R_i\subset C$, then for every $p$,
+$\sum_i(\int_{R_i}p)^2/A_i\le\bigl(1+\max_i\sum_{j\ne i}|R_i\cap R_j|/\sqrt{A_iA_j}\bigr)\int_Cp^2$.
+\end{lemma}
+\begin{proof}
+With $f_i=A_i^{-1/2}1_{R_i}$ and $T p=(\langle p,f_i\rangle)_i$, the left side is
+$\|Tp\|^2\le\|TT^*\|\,\|p\|^2$, and $TT^*$ is the Gram matrix $G_{ij}=\langle f_i,f_j\rangle$,
+with unit diagonal and nonnegative off-diagonal entries $|R_i\cap R_j|/\sqrt{A_iA_j}$.
+Gershgorin bounds its largest eigenvalue by the largest row sum.
+\end{proof}
+
+\begin{corollary}[Core-only ceiling; the continuation is BLOCKED]
+Consider the core-only model: fourteen closed axis-parallel squares of side $s$
+(cores) and $N\le3$ unit squares with exact frames (T squares).
+Suppose the model configuration satisfies (i) S1 for every one of the $91$ core
+pairs, (ii) one exact separating-axis option for every T--core pair (the coupled
+TC rows at point tilts), and (iii) one exact option for every T--T pair.
+Then all pieces have pairwise disjoint interiors; if moreover all lie in $C$,
+every moment test of every degree passes. Consequently, for every degree $D$ and every rational
+certificate, the set of model configurations it excludes is disjoint from the
+set defined by (i)--(iii) and containment; and the union over all degrees
+excludes exactly the configurations in which two model pieces have
+intersecting interiors or a piece leaves $C$.
+\end{corollary}
+\begin{proof}
+If two open cores met, $|\Delta x|<s$ and $|\Delta y|<s$, so both expressions in S1
+would be $<s(1+\eps)=51181/51200<1$, contradicting (i). An option in (ii) or (iii)
+states $|n\cdot\Delta|\ge h_1(n)+h_2(n)$ for a unit $n$; interior points then have
+projections in disjoint open intervals, so the interiors are disjoint.
+Apply the Theorem.
+\end{proof}
+Since S1 is strictly stronger than core disjointness and (ii), (iii) are exact,
+the core-only moment family (any degree) excludes a subset of what the exact
+pairwise rows already exclude. Raising the degree on the same model can only
+approach pairwise overlap detection, never exceed it. At the frozen H2H2 witness
+the exact minimal certifying total degree is $8$ (exact PSD of $H-M^{\mathsf T}M$
+for degrees $2$--$7$), although two cores overlap in area $0.5232$. At the H1H1
+witness the overlap ceiling bounds the relative excess of every polynomial of every
+degree by $2.03\cdot10^{-4}$.
+
+\section{Designated item-3 targets: realizability (no-go)}
+\begin{proposition}[Survivors are realizable by sixteen disjoint full squares]
+Let $x$ be one of the five exact points of the strengthened coupled relaxation
+for the si-20 cross pair $(0101,0202)$ (four frozen at \texttt{00eafc0}, one
+uncommitted file with pinned sha256). Replace each core by the unit square with
+the same centre and any tilt $\tau_i$, $|\tau_i|\le\eps$; keep the two exact T squares.
+For $\tau=0$ the sixteen squares lie in $C$ and have pairwise disjoint interiors
+(all five points). For four of the five points this holds for every
+$\tau\in[-\eps,\eps]^{14}$.
+\end{proposition}
+\begin{proof}
+Exact separating-axis slacks at $\tau=0$ are at least $0.0151$ (all points) and
+at least $0.1095$ (four points). Rotating a unit square by $\tau$ about its centre
+changes its support half-width in a fixed unit direction by at most
+$\frac{\sqrt2}2|\tau|<1415/128000$, because $\beta\mapsto|\cos\beta|+|\sin\beta|$ is
+a maximum of four functions $\sqrt2\cos(\beta-\beta_0)$. Keeping the separating
+direction chosen at $\tau=0$, the slack stays positive when it exceeds
+$2\cdot1415/128000$; containment of a rotated square needs wall margin $1/128$,
+and the wall margins at those four points are $\ge0.12$. At $\tau=0$ containment is
+checked directly.
+\end{proof}
+\begin{corollary}[No-go for item 3 at these targets]
+No polynomial moment certificate, of any degree, on any subfamily of these
+sixteen full squares or their cores, with any parametrisation of the fourteen
+unknown tilts that admits $\tau=0$, can exclude a domain containing one of these
+five configurations. The same holds for any necessary condition satisfied by every family of sixteen
+squares in $C$ with pairwise disjoint interiors, in particular for interval cuts
+that enforce consistent common angles.
+\end{corollary}
+\begin{proof}
+The domain contains an admissible configuration of the modelled squares, where
+every such inequality holds (Theorem).
+\end{proof}
+This is not a global ceiling. The information missing at these points involves
+the seventeenth square: a float grid scan (HEURISTIC) finds no empty disk of
+radius $1/2$ among the sixteen squares, the largest being about $0.29$.
+\end{document}

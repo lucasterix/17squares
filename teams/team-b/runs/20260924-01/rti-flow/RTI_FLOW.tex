@@ -9,331 +9,328 @@
 \newtheorem{remark}[theorem]{Remark}
 \newcommand{\intr}{\operatorname{int}}
 \newcommand{\RR}{\mathbb R}
-\title{Centre-region strip/cell flow on the (B2) survivors of RTI:\\
-an exact exclusion of the one-parameter families\\
+\title{Centre-region strip/cell bound on the (B2) survivors of RTI:\\
+exact exclusion of the six one-parameter families at tilt scale $O(U-L)$,\\
+exact survivors at the ER6 scale\\
 (TEAM-B-R02-RTIFLOW, candidate)}
 \author{Team B worker \texttt{rti} (continued as \texttt{rti-flow}), run 20260924-01,\\
-queue task B-20260924-006 rev.~1 (second part)}
+queue task B-20260924-006 (rev.~1, second part; revision-8 brief)}
 \date{24 September 2026}
 \begin{document}
 \sloppy
 \maketitle
 
-\noindent\textbf{Status.} Candidate, not independently audited. Nothing here changes the accepted
-bounds ($147/32\le s_{17}\le U$) or obligation~G. The result concerns explicit one-parameter families
-of seven-square configurations below $U$, not all packings, and no neighbourhood of E1.
+\noindent\textbf{Status.} Candidate, not yet audited by a non-author (the adversary
+\texttt{rti-flow-adv} is scheduled). Nothing here changes the accepted bounds
+($147/32\le s_{17}\le U$) or obligation~G. The result concerns six explicit one-parameter
+families of seven-square configurations below $U$ and thin tubes around them. It covers
+neither all packings nor a neighbourhood of E1.
 
-\noindent\textbf{Inputs.} TEAM-B-R02-RTI (this worker's earlier delivery, run 20260923-01, directory
-\texttt{teams/team-b/runs/20260923-01/rti/}): the exact (B2) translation families and the field
-$K$ (\texttt{kfield.py}, copied with attribution, sha256 \texttt{00b51ed9\dots}, WIP snapshot
-\texttt{8688fb6}); the exact rays \texttt{logs/fo\_rays.json} (sha256 \texttt{f8f997d6\dots}, snapshot
-\texttt{dd44866}, byte copy in \texttt{inputs/}). The master's \texttt{NEW\_ROUTES.tex} at
-\texttt{origin/main} \texttt{14a1856} (Theorem ``Strip capacity of the available-centre set'',
-Corollary ``A further finite coupling'', Lemma ``Guaranteed inner obstacle''), and the non-author ER6
-audit of run 20260924-01 (\texttt{er6-audit}), which found these items SOUND; its wording repair
-(``pairwise disjoint interiors'') is used throughout. No master code is imported; all code here is
-new (\texttt{flowgeo.py}, \texttt{families.py}, \texttt{flow\_cert.py}, \texttt{controls.py},
-\texttt{linecount.py}, \texttt{selftest.py}).
+\noindent\textbf{Inputs (immutable).} TEAM-B-R02-RTI (this worker's earlier delivery, commit
+\texttt{2781838}, directory \texttt{teams/team-b/runs/20260923-01/rti/}). From it come Theorem
+``exact (B2) families'', the field $K$ (\texttt{kfield.py}, copied here with an attribution
+header, source sha256 \texttt{00b51ed9\dots}) and the rays \texttt{logs/fo\_rays.json} (byte copy
+in \texttt{inputs/}, sha256 \texttt{f8f997d6\dots}). The master's \texttt{NEW\_ROUTES.tex} at
+\texttt{origin/main} \texttt{14a1856}: Theorem ``Strip capacity of the available-centre set'',
+Corollary ``A further finite coupling'' and Lemma ``Guaranteed inner obstacle''. The non-author
+ER6 audit (\texttt{teams/team-b/runs/20260924-01/er6-audit/AUDIT.md}, WIP snapshot
+\texttt{b80738a}) found these items SOUND, and its wording repair (``pairwise disjoint
+interiors'') is used throughout. No master code is imported. All code here is this worker's own
+(\texttt{flowgeo.py}, \texttt{families.py}, \texttt{flow\_cert.py}, \texttt{summarize.py},
+\texttt{controls.py}, \texttt{linecount.py}, \texttt{selftest.py}; \texttt{discover.py} is float
+discovery only).
 
 \paragraph{Result in one paragraph.}
-RTI (Theorem~4 there) produced exact families $C(\tau)$ of seven actual squares with
-$L(\tau)=U-\tau<U$, $\tau\in(0,\tau_0]$, that satisfy every TI/RTI inequality of levels H0--H4 (vertical
-and horizontal line capacities $\ge10$, all ten tight fault-line capacities of E1's pattern): the TI
-levels cannot exclude any neighbourhood of E1 below $U$. Here the available-centre region and its
-strip/cell flow bound are computed exactly along all six families (rays H1--H4, family A at E1 and at
-E1p), for \emph{every} $\tau\in(0,\tau_0]$ (exact affine jets over $K$; the interval is subdivided at
-exact roots in $K$ where the combinatorial structure changes). Result (Theorem~\ref{thm:main}): at most
-\textbf{seven} axis-parallel unit squares fit beside $C(\tau)$ in $[0,L(\tau)]^2$; at most eight or
-nine unit squares of tilt $\le2\tau$ fit; and a robust version (seven squares only within $\tau/4$ of
-$C(\tau)$, including small rotations; ten squares of tilt $\le\tau$) also allows at most nine. So the
-centre-region mechanism excludes every (B2) witness of RTI that TI/RTI levels H0--H4 cannot. It is
-\emph{not} an exclusion at the ER6 parameters: with cores of side $64/65$ (tilt $1/64$), or with ER6's
-$\rho=1/128$, ten squares still fit along every family (exact survivor witnesses). The tilt allowance
-that the exclusion tolerates is proportional to $U-L$.
+RTI produced exact families $C(\tau)$ of seven actual squares with $L(\tau)=U-\tau<U$,
+$\tau\in(0,\tau_0]$. They satisfy every TI/RTI inequality of levels H0--H4: the vertical and
+horizontal line capacities are $\ge10$, and so are all ten tight fault-line capacities of E1's
+pattern. So the TI levels cannot exclude any neighbourhood of E1 below $U$. Here the
+available-centre region and its strip/cell flow bound are computed exactly along all six families
+(rays H1--H4, and family A at E1 and at E1p), for \emph{every} $\tau\in(0,\tau_0]$. The
+computation uses exact affine jets over $K$. The interval is split at exact roots in $K$ wherever
+the combinatorial structure changes, and every piece, open interval or single point, is certified.
+Theorem~\ref{thm:main} states the result. Beside $C(\tau)$ in $[0,L(\tau)]^2$ fit at most
+\textbf{seven} axis-parallel unit squares, and at most @@S1RANGE@@ squares of tilt $\le2\tau$.
+In a robust version the seven squares may move and rotate within $\rho=\tau/4$ of $C(\tau)$ and
+the ten others have tilt $\le\tau$; then at most @@S2RANGE@@ fit. \emph{The gain is entirely of
+type~(i), from centre erosion and strip capacity.} The bipartite cell coupling~(ii) gains
+nothing. In every piece of every family and mode the maximum flow equals the smaller strip sum,
+and in fact the vertical strip sum $\sum_k\nu_b(Y_k)$
+(Remark~\ref{rem:coupling}). The mechanism is \emph{not} an exclusion at the ER6 scale. With cores
+of side $64/65$ (tilt $1/64$), or with ER6's $\rho=1/128$, ten squares still fit along every family
+(exact survivor witnesses). Wall-anchored E1 cores of side $1-k\tau$ fit on the whole interval for
+$k=@@KSTAR@@$ (Section~\ref{sec:controls}). The tilt allowance of the exclusion is therefore of order
+$U-L$.
 
 %=====================================================================
 \section{The bound (proved statements used)}\label{sec:bound}
 
-\textbf{Conventions} (PROBLEM.tex). Squares are closed; a packing in $[0,L]^2$ has pairwise disjoint
-interiors, contact allowed; the container is anchored at the origin. A unit square is
-$Q=z+\{w:|u\cdot w|\le\frac12,\ |v\cdot w|\le\frac12\}$, $u=(\cos\theta,\sin\theta)$,
-$v=(-\sin\theta,\cos\theta)$; it is invariant under quarter turns, and its (unsigned) \emph{tilt} is
-$|\theta|$ for the representative $\theta\in[-\pi/4,\pi/4]$. For $0<a\le1$ an \emph{obstacle of side
-$a$} is $O=z+\{|u\cdot w|\le\frac a2,|v\cdot w|\le\frac a2\}$. A \emph{core} is a closed axis-parallel
-square $p+B_b$, $B_b=[-\frac b2,\frac b2]^2$.
+\textbf{Conventions} (PROBLEM.tex). Squares are closed. A packing in $[0,L]^2$ has pairwise
+disjoint interiors, and contact is allowed. The container is anchored at the origin. A unit square
+is $Q=z+\{w:|u\cdot w|\le\frac12,\ |v\cdot w|\le\frac12\}$ with $u=(\cos\theta,\sin\theta)$ and
+$v=(-\sin\theta,\cos\theta)$. It is invariant under quarter turns, and its (unsigned) \emph{tilt} is
+$|\theta|$ for the representative $\theta\in[-\pi/4,\pi/4]$. For $0<a\le1$ an \emph{obstacle of
+side $a$} is $O=z+\{|u\cdot w|\le\frac a2,|v\cdot w|\le\frac a2\}$. A \emph{core} is a closed
+axis-parallel square $p+B_b$ with $B_b=[-\frac b2,\frac b2]^2$.
 
 \begin{lemma}[core]\label{lem:core}
 If $Q$ has tilt at most $t\in[0,\pi/4]$ and $0<b\le1/(1+t)$, then $p+B_b\subseteq Q$ for the centre
 $p=z$ of $Q$.
 \end{lemma}
 \begin{proof}
-For a corner $w=(\pm\frac b2,\pm\frac b2)$: $|u\cdot w|,|v\cdot w|\le\frac b2(|\cos\theta|+|\sin\theta|)
-=\frac b2(\cos|\theta|+\sin|\theta|)\le\frac b2(1+t)\le\frac12$, since $\cos x\le1$ and $\sin x\le x$ for
-$x\ge0$. The corners lie in the convex set $Q$, hence so does their hull. (ER6 audit, item 2, for
-$t=1/64$, $b=64/65$; the argument is the same for every $t$.)
+Take a corner $w=(\pm\frac b2,\pm\frac b2)$. Then $|u\cdot w|,|v\cdot w|\le\frac b2(|\cos\theta|+
+|\sin\theta|)=\frac b2(\cos|\theta|+\sin|\theta|)\le\frac b2(1+t)\le\frac12$, because $\cos x\le1$
+and $\sin x\le x$ for $x\ge0$. The corners lie in the convex set $Q$, and hence so does their hull.
+The ER6 audit (item~2) gives this argument for $t=1/64$, $b=64/65$, and it is the same for every $t$.
 \end{proof}
-We use $t=0$, $b=1$ (mode S0); $t=2\tau$, $b=1-2\tau$ (S1); $t=\tau$, $b=1-\tau$ (S2); in both latter
-cases $(1-k\tau)(1+k\tau)\le1$.
+The modes use $t=0$, $b=1$ (S0); $t=2\tau$, $b=1-2\tau$ (S1); and $t=\tau$, $b=1-\tau$ (S2). In both
+latter cases $(1-k\tau)(1+k\tau)\le1$.
 
 \begin{lemma}[inner obstacle; ER6 Lemma, audited SOUND for every $\rho>0$ with $1-8\rho>0$]\label{lem:inner}
-If a unit square's centre coordinates and the components of some representative of its frame each
-differ by at most $\rho$ from those of a reference unit square $R$, it contains the concentric
-$R$-oriented closed square of side $a=1-8\rho$.
+Suppose that the centre coordinates of a unit square, and the components of some representative of
+its frame, each differ by at most $\rho$ from those of a reference unit square $R$. Then the square
+contains the concentric $R$-oriented closed square of side $a=1-8\rho$.
 \end{lemma}
 
 \begin{lemma}[available centres]\label{lem:centres}
-Let $O_1,\dots,O_m$ be obstacles (sides $a_j$) and $0<L'\le L$. If cores $p_i+B_b$ ($i\le N$) lie in
-$[0,L']^2$ and have interiors pairwise disjoint and disjoint from every $\intr O_j$, then every $p_i$
-lies in
+Let $O_1,\dots,O_m$ be obstacles with sides $a_j$, and let $0<L'\le L$. Suppose that cores
+$p_i+B_b$ ($i\le N$) lie in $[0,L']^2$, have pairwise disjoint interiors, and have interiors
+disjoint from every $\intr O_j$. Then every $p_i$ lies in
 \[
 E_b=[\tfrac b2,L-\tfrac b2]^2\setminus\bigcup_j\intr(O_j+B_b),
 \]
-and $\|p_i-p_k\|_\infty\ge b$ for $i\ne k$. $O+B_b$ is the intersection of the eight closed
-half-planes $n\cdot(p-z)\le h(n)$ with $h(\pm e_x)=h(\pm e_y)=\frac12(aw+b)$,
-$h(\pm u)=h(\pm v)=\frac12(a+bw)$, $w=|\cos\theta|+|\sin\theta|$; $\intr(O+B_b)$ is the set where all
-eight inequalities are strict (the open octagon).
+and $\|p_i-p_k\|_\infty\ge b$ for $i\ne k$. Here $O+B_b$ is the intersection of the eight closed
+half-planes $n\cdot(p-z)\le h(n)$, with $h(\pm e_x)=h(\pm e_y)=\frac12(aw+b)$ and
+$h(\pm u)=h(\pm v)=\frac12(a+bw)$, where $w=|\cos\theta|+|\sin\theta|$. Its interior
+$\intr(O+B_b)$ is the open octagon where all eight inequalities are strict.
 \end{lemma}
 \begin{proof}
-$\intr(p+B_b)\cap\intr O\ne\emptyset$ iff $p\in\intr O+\intr B_b=\intr(O+B_b)$ (ER6 audit, item 3,
-proves $\intr A+\intr P=\intr(A+P)$ for convex bodies; $B_b=-B_b$). Support functions add:
-$h_{O+B}(n)=n\cdot z+\frac a2(|n\cdot u|+|n\cdot v|)+\frac b2(|n_x|+|n_y|)$, which gives the values of
-$h$; the edge normals of the Minkowski sum of two convex polygons are the union of their edge normals,
-so $O+B_b$ is the intersection of these eight half-planes, and its interior is the set of strict
-inequalities. Containment: $p_i+B_b\subseteq[0,L']^2\subseteq[0,L]^2$. Two axis-parallel squares of
-side $b$ have disjoint interiors iff $|\Delta x|\ge b$ or $|\Delta y|\ge b$.
+$\intr(p+B_b)\cap\intr O\ne\emptyset$ iff $p\in\intr O+\intr B_b=\intr(O+B_b)$. The ER6 audit
+(item~3) proves $\intr A+\intr P=\intr(A+P)$ for convex bodies, and $B_b=-B_b$. Support functions
+add, so $h_{O+B}(n)=n\cdot z+\frac a2(|n\cdot u|+|n\cdot v|)+\frac b2(|n_x|+|n_y|)$, which gives
+the values of $h$. The edge normals of the Minkowski sum of two convex polygons are the union of
+their edge normals. So $O+B_b$ is the intersection of these eight half-planes, and its interior is
+the set where they hold strictly. Containment: $p_i+B_b\subseteq[0,L']^2\subseteq[0,L]^2$. Two
+axis-parallel squares of side $b$ have disjoint interiors iff $|\Delta x|\ge b$ or $|\Delta y|\ge b$.
 \end{proof}
 
-\begin{theorem}[strip capacity and strip/cell flow; master NEW\_ROUTES.tex, ER6 audit items 4 and flow: SOUND]\label{thm:flow}
-Fix $\alpha,\beta\in\RR$; vertical strips $I_k=[\alpha+kb,\alpha+(k+1)b)$, horizontal strips
+\begin{theorem}[strip capacity and strip/cell flow; master NEW\_ROUTES.tex, ER6 audit item~4 and
+``finite coupling'': SOUND]\label{thm:flow}
+Fix $\alpha,\beta\in\RR$. Take vertical strips $I_k=[\alpha+kb,\alpha+(k+1)b)$ and horizontal strips
 $J_m=[\beta+mb,\beta+(m+1)b)$. Let $Y_k$ be the projection to the $y$-axis of
-$E_b\cap(\overline{I_k}\times\RR)$ and $X_m$ the projection to the $x$-axis of
-$E_b\cap(\RR\times\overline{J_m})$; let $\nu_b(Z)$ be the largest number of points of $Z$ with pairwise
-distances $\ge b$. Form the network source $\to$ (vertical strip $k$, capacity $\nu_b(Y_k)$) $\to$
-(horizontal strip $m$, capacity $\nu_b(X_m)$) $\to$ sink, with an edge of capacity one from $k$ to $m$
-whenever $E_b\cap(\overline{I_k}\times\overline{J_m})\ne\emptyset$. Then every family of $N$ points of
-$E_b$ with pairwise $\|\cdot\|_\infty$-distances $\ge b$ satisfies $N\le\mathrm{maxflow}\le\min(\sum_k
-\nu_b(Y_k),\sum_m\nu_b(X_m))$.
+$E_b\cap(\overline{I_k}\times\RR)$, and $X_m$ the projection to the $x$-axis of
+$E_b\cap(\RR\times\overline{J_m})$. Let $\nu_b(Z)$ be the largest number of points of $Z$ with
+pairwise distances $\ge b$. The network runs source $\to$ vertical strip $k$ (capacity
+$\nu_b(Y_k)$) $\to$ horizontal strip $m$ (capacity $\nu_b(X_m)$) $\to$ sink. It has an edge of
+capacity one from $k$ to $m$ whenever $E_b\cap(\overline{I_k}\times\overline{J_m})\ne\emptyset$.
+Then every family of $N$ points of $E_b$ with pairwise $\|\cdot\|_\infty$-distances $\ge b$ satisfies
+$N\le\mathrm{maxflow}\le\min(\sum_k\nu_b(Y_k),\sum_m\nu_b(X_m))$.
 \end{theorem}
 \begin{proof}
 Each point lies in exactly one $I_k\times J_m$. Two points in one $I_k$ differ by $<b$ in $x$, hence
-by $\ge b$ in $y$, and their heights lie in $Y_k$: at most $\nu_b(Y_k)$ points per vertical strip;
-likewise per horizontal strip. Two points in one cell $I_k\times J_m$ would differ by $<b$ in both
-coordinates: at most one per cell, and a cell containing a point has closed intersection with $E_b$
-non-empty. So the points define an integral flow of value $N$. For a finite union of closed intervals
-(and points) the greedy rule (least point, then repeatedly the least point $\ge$ previous $+b$) attains
-$\nu_b$ (exchange argument: its $j$-th point is $\le$ the $j$-th point of any competitor).
+by $\ge b$ in $y$, and their heights lie in $Y_k$. So a vertical strip holds at most $\nu_b(Y_k)$
+points, and likewise for horizontal strips. Two points in one cell $I_k\times J_m$ would differ by
+$<b$ in both coordinates, so a cell holds at most one point. A cell that contains a point meets
+$E_b$ in its closure. So the points define an integral flow of value $N$. For a finite union of
+closed intervals (and points), the greedy rule attains $\nu_b$: take the least point, then
+repeatedly the least point $\ge$ the previous one $+b$. This follows by an exchange argument: the
+$j$-th greedy point is $\le$ the $j$-th point of any competitor.
 \end{proof}
 
 %=====================================================================
 \section{Exact computation along the families}\label{sec:comp}
 
-\textbf{Families} (\texttt{families.py}; RTI Theorem~4). $C(\tau)=\mathrm{BASE}+\tau v$, translations
-only, $L(\tau)=U-\tau$; rays H1 ($\tau_0=2^{-12}$), H2 ($2^{-12}$), H3 ($2^{-13}$), H4 ($2^{-13}$) at base
-E1 (entries of $v$ in $K$), and family A (the explicit sliding direction, $m=10$) at bases E1 and E1p
-($\tau_0=2^{-10}$). The seven squares keep the E1 frames (rotation-free), so all facet normals are
-$\tau$-independent and every vertex, facet offset, strip end, critical height and greedy point is
-affine in $\tau$ with coefficients in $K$ (with $b$ and $a$ affine in $\tau$ in modes S1, S2).
-Admissibility of $C(\tau)$ in $[0,L(\tau)]^2$ is re-checked on every piece with this worker's code
-(separating edge line with four non-negative vertex margins, for every pair; walls).
+\textbf{Families} (\texttt{families.py}; RTI Theorem ``exact (B2) families''). $C(\tau)=
+\mathrm{BASE}+\tau v$ moves by translations only, and $L(\tau)=U-\tau$. The rays H1
+($\tau_0=2^{-12}$), H2 ($2^{-12}$), H3 ($2^{-13}$) and H4 ($2^{-13}$) have base E1, with the
+entries of $v$ in $K$. Family A (the explicit sliding direction, $m=10$) is taken at bases E1 and
+E1p ($\tau_0=2^{-10}$). The direction of A and the flex E1p are re-implemented from RTI's
+\texttt{b2\_family.direction} and \texttt{e1\_local.bases}, identical formulas. The seven squares
+keep the E1 frames, so all facet normals are independent of $\tau$. Every vertex, facet offset,
+strip end, critical height and greedy point is affine in $\tau$ with coefficients in $K$ ($b$ and
+$a$ are affine in $\tau$ in modes S1 and S2). On every piece this worker's code re-checks that
+$C(\tau)$ is admissible in $[0,L(\tau)]^2$: for every pair it finds a separating edge line with four
+non-negative vertex margins, and it checks the walls.
 
 \begin{lemma}[exact projection by a height sweep]\label{lem:sweep}
-Let $[x_a,x_b]=\overline{I_k}\cap[\frac b2,L-\frac b2]$ and call an octagon \emph{relevant} if its
-$x$-range meets $(x_a,x_b)$'s closure in its interior ($\min x<x_b$ and $\max x>x_a$); the others have
-all open chords disjoint from $[x_a,x_b]$. Let $H$ be a finite set of heights containing $\frac b2$,
-$L-\frac b2$, all vertex heights of relevant octagons, every height at which a boundary point of a
-relevant octagon lies on $x=x_a$ or $x=x_b$, and every height of a common boundary point of two
-relevant octagons with $x\in[x_a,x_b]$. On each open interval between consecutive elements of $H$ the
-predicate ``$y\in Y_k$'' is constant. Hence $Y_k$ is the union of the closures of the free open cells
-and the free elements of $H$ (each tested individually).
+Let $[x_a,x_b]=\overline{I_k}\cap[\frac b2,L-\frac b2]$. Call an octagon \emph{relevant} if
+$\min x<x_b$ and $\max x>x_a$ over the octagon. Every other octagon has all of its open chords
+disjoint from $[x_a,x_b]$. Let $H$ be a finite set of heights. It contains $\frac b2$ and
+$L-\frac b2$, all vertex heights of relevant octagons, and every height at which a boundary point of
+a relevant octagon lies on $x=x_a$ or $x=x_b$. It also contains every height of a common boundary
+point of two relevant octagons with $x\in[x_a,x_b]$. Then on each open interval between consecutive
+elements of $H$ the predicate ``$y\in Y_k$'' is constant. Hence $Y_k$ is the union of the closures of
+the free open cells and of the free elements of $H$, each element tested individually.
 \end{lemma}
 \begin{proof}
-On such an interval $I$, each relevant octagon's open chord is empty throughout or equals
-$(\ell_j(y),r_j(y))$ with $\ell_j,r_j$ affine (no vertex height in $I$). Whether $[x_a,x_b]$ is
-covered by these open intervals depends only on the empty/non-empty status, on the side of $x_a$ and
-of $x_b$ on which each end point lies, and on the order of the end points lying in $[x_a,x_b]$. An end
-point meets $x_a$ or $x_b$ only at a height in $H$ (it is then a boundary point on that line); two end
-points of different octagons can change order inside $[x_a,x_b]$ only through equality, i.e.\ at a
-common boundary point with $x\in[x_a,x_b]$, a height in $H$; end points of one octagon only meet at its
-top or bottom vertex. So the predicate is constant on $I$. $E_b\cap(\overline{I_k}\times\RR)$ is compact,
-so $Y_k$ is closed; the code asserts that the end points of every free cell are free.
+Let $I$ be such an interval. Each relevant octagon's open chord is either empty throughout $I$ or
+equals $(\ell_j(y),r_j(y))$ with $\ell_j,r_j$ affine, since no vertex height lies in $I$. Whether
+$[x_a,x_b]$ is covered by these open intervals depends on three things only: the empty/non-empty
+status of each chord, the side of $x_a$ and of $x_b$ on which each end point lies, and the order of
+the end points that lie in $[x_a,x_b]$. An end point meets $x_a$ or $x_b$ only at a height in $H$,
+where it is a boundary point on that line. End points of two different octagons can change order
+inside $[x_a,x_b]$ only through equality, that is, at a common boundary point with $x\in[x_a,x_b]$,
+which is a height in $H$. End points of one octagon meet only at its top or bottom vertex. So the
+predicate is constant on $I$. $E_b\cap(\overline{I_k}\times\RR)$ is compact, so $Y_k$ is closed. The
+code asserts that the end points of every free cell are free.
 \end{proof}
 
-\textbf{Jets and pieces} (\texttt{flowgeo.py}). Every number is $p+q\sigma$ with $p,q\in K$ (or
-$\mathbb Q$), $\sigma=\tau-\tau_a$ on a piece $(\tau_a,\tau_b]$ or $(\tau_a,\tau_b)$; only products with
-a $\sigma$-free factor occur (asserted). Every decision (order of critical heights, free/covered status,
-filters, greedy steps, strip list, cell edges) is the sign of such an affine function, taken as the
-lexicographic sign at $\sigma\to0^+$ and \emph{asserted} equal to the sign at the right end (or zero
-there if the right end is open); an affine function with these properties has constant sign on the
-piece. Consequently the entire computation, and the integer max-flow value, is the same for every
-$\tau$ in the piece. If a sign changes inside a piece, its exact root $\tau^*\in K$ is computed and the
-piece is split into $(\tau_a,\tau^*)$, $\{\tau^*\}$ (evaluated exactly in $K$) and $(\tau^*,\tau_b]$,
-recursively; the pieces partition $(0,\tau_0]$. A filter decision that is not constant on a piece only
-ever \emph{adds} a height or an octagon (harmless). Signs in $K$ are decided rigorously: a fast
-enclosure $|N(t_0)-N(a2^{-k})|\le2^{-k}\sum_i i|n_i|$ on a bracket $[a2^{-k},(a+1)2^{-k}]\ni t_0$
-truncated from \texttt{kfield}'s bisection bracket, else \texttt{kfield}'s own routine; the two agree on
-$3000$ random elements including exact zeros (\texttt{selftest.py}, T1).
+\textbf{Jets and pieces} (\texttt{flowgeo.py}). On a piece $(\tau_a,\tau_b]$ or $(\tau_a,\tau_b)$
+every number is $p+q\sigma$ with $p,q\in K$ (or $\mathbb Q$) and $\sigma=\tau-\tau_a$. Only
+products with a $\sigma$-free factor occur, which is asserted. Every decision is the sign of such an
+affine function: the order of critical heights, free/covered status, filters, greedy steps, the
+strip list and the cell edges. That sign is taken as the lexicographic sign at $\sigma\to0^+$ and is
+\emph{asserted} to equal the sign at the right end (or to be zero there if the right end is open).
+An affine function with these properties has constant sign on the piece. So the entire computation,
+and the integer max-flow value, is the same for every $\tau$ in the piece. If a sign changes inside
+a piece, its exact root $\tau^*\in K$ is computed. The piece is then split into $(\tau_a,\tau^*)$,
+$\{\tau^*\}$ (evaluated exactly in $K$) and $(\tau^*,\tau_b]$, recursively. A filter decision that is
+not constant on a piece only ever \emph{adds} a height or an octagon, which is harmless. The pieces
+are checked to form an exact partition of $(0,\tau_0]$ twice: when they are produced
+(\texttt{flow\_cert.check\_coverage}) and again from the serialised exact end points
+(\texttt{summarize.py}). Signs in $K$ are decided rigorously. A fast enclosure
+$|N(t_0)-N(a2^{-k})|\le2^{-k}\sum_i i|n_i|$ is used on a bracket $[a2^{-k},(a+1)2^{-k}]\ni t_0$,
+truncated from \texttt{kfield}'s bisection bracket inside $[3/8,1/2]$; otherwise \texttt{kfield}'s
+own routine decides. The two agree on $3000$ random elements, including exact zeros
+(\texttt{selftest.py}, T1).
+
+\textbf{Relevance cross-check.} The relevance filter of Lemma~\ref{lem:sweep} is an optimisation.
+Family H4, mode S0 was also certified with the filter switched off (all seven octagons relevant, a
+larger critical set): @@ALLREL@@
 
 %=====================================================================
 \section{Main result}\label{sec:main}
 
-\begin{theorem}[flow exclusion of the (B2) families; \texttt{flow\_cert.py}]\label{thm:main}
+\begin{theorem}[strip/flow exclusion of the (B2) families; \texttt{flow\_cert.py}]\label{thm:main}
 Let $F\in\{\mathrm{H1},\mathrm{H2},\mathrm{H3},\mathrm{H4},\mathrm{A@E1},\mathrm{A@E1p}\}$ with its
-$\tau_0$, and $\tau\in(0,\tau_0]$. With phases $\alpha=\beta=0$ the max flow of
-Theorem~\ref{thm:flow} is
-\begin{center}\small
-\begin{tabular}{llccc}\hline
-mode & cores / obstacles & max flow & $\sum_k\nu(Y_k)$ & $\sum_m\nu(X_m)$\\ \hline
-S0 & $b=1$ / the seven squares of $C(\tau)$ & 7 (all $F$) & 7 & 8\\
-S1 & $b=1-2\tau$ / the seven squares of $C(\tau)$ & \texttt{S1FLOWS} & & \\
-S2 & $b=1-\tau$ / inner squares of side $1-2\tau$ & \texttt{S2FLOWS} & & \\ \hline
-\end{tabular}
-\end{center}
-(per-family values and the number of pieces in Table~\ref{tab:pieces}), for every $\tau$ in
-$(0,\tau_0]$. Consequently, for every $\tau\in(0,\tau_0]$ and every $L'\le L(\tau)=U-\tau$:
+$\tau_0$, and let $\tau\in(0,\tau_0]$. With phases $\alpha=\beta=0$, the max flow of
+Theorem~\ref{thm:flow} and the two strip sums take the values of Table~\ref{tab:main} for every
+$\tau$ in $(0,\tau_0]$ (per-piece data in \texttt{logs/flow\_cert\_<F>.json}). Consequently, for every
+$\tau\in(0,\tau_0]$ and every $L'\le L(\tau)=U-\tau$:
 \begin{enumerate}
 \item[(S0)] at most seven closed axis-parallel unit squares can be placed in $[0,L']^2$ with interiors
 pairwise disjoint and disjoint from the interiors of the seven squares of $C(\tau)$;
-\item[(S1)] there is no packing of $17$ unit squares in $[0,L']^2$ consisting of the seven squares of
+\item[(S1)] there is no packing of $17$ unit squares in $[0,L']^2$ that consists of the seven squares of
 $C(\tau)$ and ten squares of tilt at most $2\tau$;
 \item[(S2)] there is no packing of $17$ unit squares in $[0,L']^2$ in which seven squares are each within
-$\rho=\tau/4$ of the corresponding square of $C(\tau)$ (centre coordinates and components of some
-frame representative, as in Lemma~\ref{lem:inner}) and the other ten have tilt at most $\tau$.
+$\rho=\tau/4$ of the corresponding square of $C(\tau)$ (in centre coordinates and in the components
+of some frame representative, as in Lemma~\ref{lem:inner}) and the other ten have tilt at most $\tau$.
 \end{enumerate}
 \end{theorem}
 \begin{proof}
-The flow values are the exact computation of Section~\ref{sec:comp} (all pieces). (S0): the placed squares
-are their own cores ($b=1$, $t=0$); Lemma~\ref{lem:centres} with $L=L(\tau)$ and Theorem~\ref{thm:flow}
-give $N\le7$. (S1): by Lemma~\ref{lem:core} each of the ten squares contains its core of side
-$1-2\tau\le1/(1+2\tau)$; the cores inherit disjointness, lie in $[0,L']^2$ and avoid $\intr C(\tau)$, so
-$10\le$ flow $\le9$, a contradiction. (S2): by Lemma~\ref{lem:inner} each of the seven squares contains the
-inner obstacle of side $1-2\tau$ of the corresponding square of $C(\tau)$; the ten cores (side
-$1-\tau$) avoid the interiors of the seven squares, hence of the inner obstacles; so $10\le9$.
+The table values are the exact computation of Section~\ref{sec:comp}, over all pieces. (S0): the placed
+squares are their own cores ($b=1$, $t=0$). Lemma~\ref{lem:centres} with $L=L(\tau)$ and
+Theorem~\ref{thm:flow} give $N\le7$. (S1): by Lemma~\ref{lem:core} each of the ten squares contains its
+core of side $1-2\tau\le1/(1+2\tau)$. The cores inherit disjointness, lie in $[0,L']^2$ and avoid
+$\intr C(\tau)$, so $10\le\mathrm{flow}\le9$, a contradiction. (S2): by Lemma~\ref{lem:inner} each of the
+seven squares contains the inner obstacle of side $1-2\tau$ of the corresponding square of $C(\tau)$.
+The ten cores (side $1-\tau$) avoid the interiors of the seven squares, and hence those of the inner
+obstacles. So again $10\le9$.
 \end{proof}
 
-\textbf{Negative control (rule 6).} Every exclusion requires $L'\le U-\tau<U$; E1 (side $U$), E1V and
-E1R (side $V>U$) and their rotations/reflections are not in any of the domains. The code is checked on
-them directly (Section~\ref{sec:controls}).
+@@MAINTABLE@@
 
-\begin{remark}[which bound binds]
-In S0 the minimum cut is the source side: the bound is already the plain vertical strip theorem
-(9) of NEW\_ROUTES.tex, $\sum_k\nu_1(Y_k)=7$; the horizontal sum is $8$ and the cell coupling adds
-nothing. \texttt{COUPLINGREMARK}
+\textbf{Negative control (rule~6).} Every exclusion requires $L'\le U-\tau<U$. So E1 (side $U$), E1V
+and E1R (side $V>U$) and their rotations and reflections lie in none of the domains. The code is also
+checked on them directly (Section~\ref{sec:controls}).
+
+\begin{remark}[(i) centre erosion/strip capacity versus (ii) the flow coupling]\label{rem:coupling}
+(i) The two whole-container line counts are TI's vert/horiz for S0 and are $\ge10$ on every family
+(Table~\ref{tab:lines}). The vertical strip sum $\sum_k\nu(Y_k)$ at phase~$0$ is $7$ in S0. So the
+whole gain in S0 comes from requiring the \emph{same} unit square to fit over its whole width (the
+open octagons) and from the integer capacity of each strip's projection. (ii) The cell coupling adds
+nothing. In every piece of every family and mode, the recorded coupling gain
+$\min(\sum_k\nu(Y_k),\sum_m\nu(X_m))-\mathrm{maxflow}$ is $0$, and the minimum cut is the source side
+(the vertical strips). @@COUPLINGSCAN@@ So on these families the coupling of NEW\_ROUTES.tex's
+Corollary ``A further finite coupling'' shows no gain over the plain strip theorem. No statement here
+uses a coupling gain.
 \end{remark}
 
-\textbf{Where the squares are lost} (S0, phase $0$; exact end points in the logs; decimals here). At
-$\tau=0$ the vertical projections of $E_1$ are: strip $[0,1]$: $[\frac12,\frac32]\cup\{y_{15}\}\cup
-\{U-\frac12\}$ (squares 2, 6, 15, 1; the last two \emph{isolated} centre points); $[1,2]$:
-$[\frac12,1.0833]$ (9); $[2,3]$: $\{U-\frac12\}$ (10, isolated); $[3,4]$: $[\frac12,1.2894]$ (12);
-$[4,5]$: $[\frac12,\frac32]\cup\{U-\frac12\}$ (11 and 16 in an interval of length exactly one; 14
-isolated). The capacities are $4,1,1,1,3$. So five of E1's ten axis squares are \emph{wedged} in the
-centre region (isolated points or a unit interval that holds two). Along ray H4 at $\tau_0$: the points
-of 10 and 14 disappear and the right interval shrinks to $[\frac12,1.4951]$: capacities $4,1,0,1,1$.
-Along H1 at $\tau_0$: 15's point disappears, 10's point survives as a short interval, the right column
-again holds one: capacities $3,1,1,1,1$. The TI line capacities do not see this: they integrate chord
-lengths over lines and credit fractional widths (RTI: $R_R^v=1+2.2\tau$ along H4 while cell $c_{16}$
-fails).
+\textbf{Where the squares are lost} (S0, phase $0$; exact end points in the logs; decimals here).
+@@LOSTTEXT@@
 
 %=====================================================================
-\section{Controls, survivors and comparison}\label{sec:controls}
+\section{Controls, survivors, tilt loss and comparison}\label{sec:controls}
 
-\textbf{Negative controls} (\texttt{controls.py}, exact). C1: at $\tau=0$ (E1 and E1p), $b=1$, the flow is
-\texttt{C1FLOWS} for all 16 phase pairs $(\alpha,\beta)\in\{0,\frac14,\frac12,\frac34\}^2$ (it must be
-$\ge10$) and E1's ten axis centres lie in $E_1$. C2: E1R at $V$ (\texttt{532630f}, sha256
-\texttt{80517f41\dots}), $b=1$: admissible (own check), flow \texttt{C2FLOWS} at 16 phases, axis centres in
-$E_1$. C3: E1V at $V$ (\texttt{8788a6b}, sha256 \texttt{e6198777\dots}), near-axis tilt
-$2\arctan10^{-7}$, core side $b_V=1/(\cos+\sin)$ exactly: flow \texttt{C3FLOWS}, cores in $E_{b_V}$.
-C5 (mutations at $\tau_0$, H4): deleting any obstacle or enlarging the container never lowers the flow.
-C6: at $\tau_0$ (H4, A@E1), nine phase pairs in $\{0,\frac13,\frac23\}^2$ all give \texttt{C6FLOWS}; a
-float scan (discovery only) of 16--36 phases at $\tau\in\{\tau_0,10^{-2}\tau_0,10^{-3}\tau_0\}$ gave $7$
-everywhere.
+\textbf{Negative controls} (\texttt{controls.py}, exact). @@CONTROLS@@
 
-\textbf{Exact survivors at the ER6 parameters} (C4). For every family and every $\tau\in(0,\tau_0]$ (jets):
-ten axis-parallel squares centred at E1's axis centres (right column and top row anchored to the moving
-walls) lie in $[0,L(\tau)]^2$, have pairwise disjoint interiors and avoid the obstacles (separating-axis
-test, independent of the octagon formula), in two settings: (i) side $64/65$ (the ER6 core of a
-tilt-$\frac1{64}$ square) against the actual squares of $C(\tau)$; (ii) side $1$ against ER6's inner
-obstacles of side $15/16$ ($\rho=1/128$). Hence for these parameters every centre/flow bound is $\ge10$
-at every phase: the families survive ER6-type bounds at tilt $1/64$ or radius $1/128$. The exclusion
-of Theorem~\ref{thm:main} needs tilt and radius of order $U-L$. Float discovery: at $\tau_0$ the flow
-returns to $10$ at $b=1-4\tau$ for H1 and family A and at $b=1-16\tau$ for H4.
+\textbf{Exact survivors at the ER6 scale} (C4). Take every family and every $\tau\in(0,\tau_0]$ (as
+jets). Ten axis-parallel squares centred at E1's axis centres, with the right column and top row
+anchored to the moving walls, lie in $[0,L(\tau)]^2$, have pairwise disjoint interiors and avoid the
+obstacles. The check is a separating-axis test that does not use the octagon formula. It is done in two
+settings: (i) side $64/65$ (the ER6 core of a tilt-$\frac1{64}$ square) against the actual squares of
+$C(\tau)$; (ii) side $1$ against ER6's inner obstacles of side $15/16$ ($\rho=1/128$).
+@@C4RESULT@@ Hence for these parameters every centre, strip or flow bound is $\ge10$ at every phase.
+The families survive ER6-type bounds at tilt $1/64$ or radius $1/128$.
 
-\textbf{Whole-container line counts for the same obstacles} (\texttt{linecount.py}, exact at $\tau_0$;
-own code, chords of the obstacles, no octagons). $\mathrm{LC}_v=b^{-1}\int_0^L\sum_J\lfloor|J|/b\rfloor
-\,dx$ and its transpose:
-\begin{center}\small
-\texttt{LCTABLE}
-\end{center}
-For S0 these are TI's vertical/horizontal capacities; they agree with RTI's certified affine values
-$p+q\tau_0$ (\texttt{b2\_family.json}) to the printed precision, and RTI certified them $\ge10$ on all of
-$(0,\tau_0]$, together with all ten tight fault-line capacities at level H4 (e.g.\ along H4:
-vert $10.0376+1.2\tau$, horiz $10.6348-17.84\tau$, $R_R^v=1+2.2\tau$, band$(1)=4$, above$(1)=6+2.2\tau$).
-So both whole-container line counts and all H4 capacities are satisfied while the centre-region bound
-gives $7$.
+\textbf{Tilt loss} (C8, exact on the whole interval; C7, exact at the single point $\tau_0$). @@TILTLOSS@@
 
-\textbf{Self-test} (\texttt{selftest.py}; tests, not proofs): T2 random rational configurations: every
-grid centre free by an independent separating-axis test lies in the computed projection, and every
-witness point returned is free; T3 random greedy core placements never exceed the flow; T4 jet
-projections agree exactly with direct rational computations at random parameters.
-\texttt{SELFTESTLINE}
+\textbf{Whole-container line counts for the same obstacles} (\texttt{linecount.py}, exact at $\tau_0$).
+This is this worker's own code. It uses chords of the obstacles, not octagons. The counts are
+$\mathrm{LC}_v=b^{-1}\int_0^L\sum_J\lfloor|J|/b\rfloor\,dx$ and its transpose.
+@@LCTABLE@@
+
+\textbf{Self-test} (\texttt{selftest.py}; tests, not proofs). T2 uses random rational configurations.
+Every grid centre found free by an independent separating-axis test lies in the computed projection,
+and every witness point returned is free. T3: random greedy core placements never exceed the flow.
+T4: jet projections agree exactly with direct rational computations at random parameters.
+@@SELFTEST@@
 
 %=====================================================================
 \section{Scope, the local question, and the remaining gap}\label{sec:gap}
 
 \textbf{Domain covered.} Six explicit one-parameter families of seven-square configurations
-($L(\tau)=U-\tau$, $0<\tau\le\tau_0$), completed by axis-parallel squares (S0), by squares of tilt
-$\le2\tau$ (S1), and a tube around them (S2: seven squares within $\tau/4$ including small rotations,
-tilt $\le\tau$). Not all packings; no claim that any packing contains these configurations.
+($L(\tau)=U-\tau$, $0<\tau\le\tau_0$). They are completed by axis-parallel squares (S0) or by squares
+of tilt $\le2\tau$ (S1). S2 covers a thin tube around the families: the seven squares lie within
+$\tau/4$, small rotations included, and the ten others have tilt $\le\tau$. This is not all packings,
+and nothing here claims that any packing contains these configurations. The exclusion is candidate
+status and awaits a non-author audit.
 
-\textbf{What it shows about the local question near E1.} The (B2) witnesses of RTI were the reason why
-TI/RTI levels H0--H4 cannot decide the local question. They are \emph{not} obstructions for the
-centre-region mechanism: requiring the same square to fit over its whole width (erosion) sees that
-E1's wedged axis squares (isolated centre points of 1, 10, 14, 15 and the unit intervals holding
-2/6 and 11/16) are destroyed by these perturbations. This is exactly the two-dimensional datum that
-RTI identified as missing, and it is obtained from a hypothesis-free necessary condition (no fault
-lines, no cells, no positional assumption), whereas RTI's level H5/H6 needed positional hypotheses. In
-S0 the plain vertical strip theorem already suffices; the cell coupling was not needed on these
-families.
+\textbf{What it shows about the local question near E1.} The (B2) witnesses of RTI were the reason
+why TI/RTI levels H0--H4 cannot decide the local question. They are \emph{not} obstructions for the
+centre-region mechanism. Requiring a square to fit over its whole width (erosion) detects that the
+perturbations destroy E1's wedged axis squares, which sit at isolated centre points and on unit
+intervals holding two squares. This is exactly the two-dimensional datum that RTI identified as
+missing. It comes from a necessary condition that needs no fault lines, no cells and no positional
+assumption, whereas RTI's levels H5/H6 needed positional hypotheses. In these computations the plain
+vertical strip theorem suffices, and the bipartite coupling contributes nothing.
 
 \textbf{What remains (precise).}
 \begin{enumerate}
-\item[(a)] \emph{Tilt at the scale of $U-L$.} The core relaxation loses $O(t)$ per square: at $\tau_0$
-(float discovery) the flow is $\ge10$ again for tilt allowance $4\tau$ (H1, family A) or $16\tau$ (H4).
-A local argument must treat tilted near-axis squares exactly (their own chords/centre sets), not
-through cores, at the scale $U-L$.
-\item[(b)] \emph{All perturbations, not one-parameter families.} The local question needs the flow
-(or strip) bound $\le9$ for \emph{every} configuration of the seven squares within some rational
-$\rho$ of E1 with $L<U$ (51 parameters including rotations). A candidate route: show that
-flow $\ge10$ at $b=1$ forces the persistence of all degenerate components of $E_1$ (the isolated
-points and unit intervals above), which are the actual windows of level H6, and combine with H6's
-exact first-order Farkas certificate and a remainder bound. Neither step is claimed here.
-\item[(c)] \emph{Global bridge.} Nothing here concerns packings far from E1; obligation G is unchanged.
+\item[(a)] \emph{Tilt/radius loss at the scale of $U-L$.} Cores lose $O(t)$ per square. The exclusion
+holds for tilt $\le2\tau$ (S1). Exact E1-centred survivor witnesses exist for cores of side
+$1-k\tau$ as soon as $k\ge@@KSTAR@@$ (C8), and at the ER6 scale (C4). A local argument must treat
+tilted near-axis squares exactly (their own chords and centre sets), not through cores, at the scale
+$U-L$.
+\item[(b)] \emph{Free-pose complement.} The local question needs the bound $\le9$ for \emph{every}
+configuration of the seven squares within some rational $\rho$ of E1 with $L<U$. That is 22
+parameters (translations, rotations and $L$) for the seven squares, and the ten near-axis squares
+have free tilts. Here only six one-parameter families and $\tau/4$-tubes are covered. A candidate
+route is to show that flow $\ge10$ at $b=1$ forces all degenerate components of $E_1$ to persist
+(the isolated points and unit intervals above), which are the actual windows of level H6, and then
+combine this with H6's exact first-order Farkas certificate and a remainder bound. Neither step is
+claimed here.
+\item[(c)] \emph{Global bridge.} Nothing here concerns packings far from E1. Obligation G is unchanged.
 \end{enumerate}
 
 \textbf{Attack first.}
 (1) Lemma~\ref{lem:sweep}: completeness of the critical heights (boundary points on the strip lines,
 common boundary points inside the closed strip, vertex heights) and the relevance filter.
-(2) The jet/piece argument: every comparison must go through the asserted sign
-(\texttt{flowgeo.Jet.sign}); the recursive subdivision must cover $(0,\tau_0]$ exactly (open right
-ends, exact points $\tau^*\in K$); \texttt{ksign}'s bracket truncation.
-(3) The octagon half-widths for obstacle side $a$ (S2) and Lemma~\ref{lem:core} with $b=1-k\tau$.
-(4) The family data: \texttt{families.py} re-implements RTI's family A direction and reads the rays;
-check that $C(\tau)$ is RTI's certified family (admissibility is re-checked here, TI levels are not).
+(2) The jet/piece argument. Every comparison must go through the asserted sign
+(\texttt{flowgeo.Jet.sign}). The recursive subdivision must cover $(0,\tau_0]$ exactly, with open
+right ends and exact points $\tau^*\in K$. Check also \texttt{ksign}'s bracket truncation.
+(3) The octagon half-widths for obstacle side $a$ (S2), and Lemma~\ref{lem:core} with $b=1-k\tau$.
+(4) The family data. \texttt{families.py} re-implements RTI's family A direction and reads the rays.
+Check that $C(\tau)$ is RTI's certified family (admissibility is re-checked here; the TI levels are
+not).
 
-\textbf{Replay} (from \texttt{teams/team-b/runs/20260924-01/rti-flow/}, Python 3.12 stdlib, never
-\texttt{-O}, at most two processes):
-\begin{itemize}
-\item \texttt{python flow\_cert.py H4 H3 H2} $\to$ \texttt{FLOW CERT: PASS (families H4 H3 H2)} (\texttt{T1TIME})
-\item \texttt{python flow\_cert.py H1 A@E1 A@E1p} $\to$ \texttt{FLOW CERT: PASS (families H1 A@E1 A@E1p)} (\texttt{T2TIME})
-\item \texttt{python controls.py} $\to$ \texttt{CONTROLS: PASS} (\texttt{T3TIME})
-\item \texttt{python linecount.py} $\to$ \texttt{LINECOUNT: DONE} (\texttt{T4TIME})
-\item \texttt{python selftest.py} $\to$ \texttt{SELFTEST: PASS} (\texttt{T5TIME})
-\end{itemize}
-\texttt{discover.py} is float discovery only.
+\textbf{Replay} (from \texttt{teams/team-b/runs/20260924-01/rti-flow/}; Python 3.12 stdlib; never
+\texttt{-O}; at most two processes):
+@@REPLAY@@
 
 \begin{table}[h]\centering\small
-\caption{Per family: $\tau_0$, number of pieces of $(0,\tau_0]$ (open intervals and exact points) and
-max-flow values (S0/S1/S2).}\label{tab:pieces}
-\texttt{PIECETABLE}
+\caption{Pieces of $(0,\tau_0]$ per family and mode: open intervals / exact points, and CPU seconds.}\label{tab:pieces}
+@@PIECETABLE@@
 \end{table}
 
 \end{document}

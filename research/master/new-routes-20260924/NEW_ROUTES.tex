@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\intr}{\operatorname{int}}
+\title{Two geometric certificate families beyond line counts}
+\author{Master research, 17-square project}
+\date{24 September 2026}
+\begin{document}
+\maketitle
+The results below are necessary conditions and explicitly restricted
+exclusions. They do not determine the optimum for seventeen squares.
+The accompanying exact computations have two arithmetic formulations,
+both written by the present author. A non-author audit is requested.
+Boundary contact is allowed throughout.
+
+\section{Polynomial moment inequalities}
+\begin{theorem}[Moment condition]
+Let $R_1,\ldots,R_n\subset C=[0,L]^2$ be measurable sets with positive
+areas $A_i$, with pairwise intersections of area zero. For every real
+polynomial $p$,
+\[
+ \sum_{i=1}^n\frac{\left(\int_{R_i}p\right)^2}{A_i}
+       \le \int_Cp^2.                                      \tag{1}
+\]
+More generally, for any finite family of polynomial features $\phi_j$,
+put $m_{ij}=A_i^{-1/2}\int_{R_i}\phi_j$ and
+$H_{jk}=\int_C\phi_j\phi_k$. Then
+\[
+                         H-M^{\mathsf T}M\succeq0.         \tag{2}
+\]
+The sets $R_i$ may be full squares or guaranteed subsets of distinct
+packed squares; their orientations need not agree.
+\end{theorem}
+\begin{proof}
+Cauchy--Schwarz gives $(\int_{R_i}p)^2\le A_i\int_{R_i}p^2$.
+Sum over the sets and use their disjointness up to null sets. Applying
+this to $p=\sum_j v_j\phi_j$ for every real vector $v$ proves (2).
+\end{proof}
+Thus a rational coefficient vector with a strictly negative quadratic
+form in (2) is a checkable exclusion certificate for a specified domain.
+This retains the identities, centres and orientations of all the pieces.
+It does not assume a common orientation or a particular contact graph.
+
+For computation take
+\[
+ \phi_{kl}(x,y)=P_k(2x/L-1)P_l(2y/L-1),\quad k+l\le D,
+\]
+where $P_k$ is the Legendre polynomial. Then $H$ is diagonal with
+$H_{kl,kl}=L^2/((2k+1)(2l+1))$.
+For a square of side $b$, centre $(x_0,y_0)$ and unit frame $(c,t)$,
+its normalized moment is
+\[
+ \frac b4\int_{-1}^1\!\int_{-1}^1
+ p\left(x_0+\frac b2(cu-tv),y_0+\frac b2(tu+cv)\right)\,du\,dv. \tag{3}
+\]
+Rational centres, frames, side lengths and polynomial coefficients make
+this rational. One computation expands the bivariate polynomials; the
+other integrates by rational interpolatory quadrature, exact through
+$D$ in each variable. The container norm uses quadrature through $2D$.
+No eigenvalue approximation is used in certificate acceptance.
+
+\subsection*{A concrete test and a uniform extension}
+The file \texttt{w20\_H2H2\_pp\_coupled\_moment\_cert.json} specifies a
+rational polynomial of total degree eight, forty-five basis coefficients,
+and sixteen mandatory pieces from a previously recorded relaxation witness:
+fourteen axis-parallel cores of side $3937/4000$ and two unit squares.
+Its exact lower violation of (1) is greater than $89/1000$.
+The original witness is not an actual packing.
+
+Here is the rigorous continuity rule used to extend the test. Suppose
+$|p_x|\le B_x$, $|p_y|\le B_y$ on the convex container. If a square's
+centre coordinates and its two frame components each change by at most
+$\rho$, while its side $b\le1$ stays fixed and both squares remain in $C$,
+then its normalized moment changes by at most
+\[
+                  b(1+b)(B_x+B_y)\rho.                    \tag{4}
+\]
+Indeed corresponding points in (3) move by at most $(1+b)\rho$ in
+each coordinate. Their joining segments lie in $C$, so integrate the
+mean-value bound. Bounds on the derivatives are obtained by summing
+absolute monomial coefficients, and are therefore rational.
+If $\ell_i\le |A_i^{-1/2}\int_{R_i}p|$, (1) is violated throughout the
+neighbourhood whenever
+\[
+ \sum_i\max\{0,\ell_i-b_i(1+b_i)(B_x+B_y)\rho\}^2
+                       >\int_Cp^2.                        \tag{5}
+\]
+For the supplied certificate, (5) holds at $\rho=1/65536$ with a
+positive gap exceeding $21/1000$. Both arithmetic formulations confirm
+the point calculation, and the full admitted seventeen-square example
+satisfies (1) with the same polynomial.
+
+\subsection*{What this does and does not add}
+The example does not add coverage beyond the already known diagonal
+separation obstruction. In fact, a core-only version has a precise limit.
+Put $s=3937/4000$, $\eps=1/64$. The valid near-axis condition
+\[
+ \max(|\Delta x|+\eps|\Delta y|,|\Delta y|+\eps|\Delta x|)\ge1
+\]
+already implies disjointness of the two open cores of side $s$, since
+$s(1+\eps)<1$. If all these conditions and the exact core--square and
+square--square separating conditions hold for one common set of centres
+and frames, the pieces are disjoint. Then every core-only moment test
+necessarily passes by (1). A new search must therefore retain additional
+full-square geometry or use the inequalities to strengthen interval
+relaxations, rather than seek another contradiction at that same exact
+core configuration.
+
+Full-square moments do encode orientation. For a unit square centred at
+the origin and rotated by $\theta$,
+\[
+ \int x^2=\int y^2=\frac1{12},\qquad \int xy=0,
+\]
+\[
+ \int x^4=\frac{7-\cos4\theta}{480},\quad
+ \int x^3y=-\frac{\sin4\theta}{480},\quad
+ \int x^2y^2=\frac{7+3\cos4\theta}{1440}.                   \tag{6}
+\]
+These follow by expanding $x=cU-tV$, $y=tU+cV$, using
+$\mathbb E U^2=1/12$, $\mathbb E U^4=1/80$ and independence.
+Degrees at most three are orientation-blind after translating the centre;
+degree four is the first useful angular level. No universal lower bound
+has yet been obtained from (1).
+
+\section{Available centres and persistent square placements}
+Fix closed square obstacles $O_j$ in $C$. For an axis-parallel square of
+side $b$, the set of possible centres is
+\[
+ E_b=[b/2,L-b/2]^2\setminus
+               \bigcup_j\intr\bigl(O_j+[-b/2,b/2]^2\bigr). \tag{7}
+\]
+This formula is exact: interiors of the placed square and the obstacle
+overlap precisely when the centre belongs to the interior of their
+Minkowski difference. Both shapes are centrally symmetric, and the
+same assertion follows directly from their separating axes.
+For an obstacle of side $a$, centre $z$ and frame $u=(c,t)$,
+$v=(-t,c)$, its forbidden-centre polygon has outward normals
+$\pm e_x,\pm e_y,\pm u,\pm v$, with respective half-widths
+\[
+           (a(|c|+|t|)+b)/2,\qquad (a+b(|c|+|t|))/2.       \tag{8}
+\]
+Unlike a separate capacity calculation on each vertical line, (7)
+requires space for the same square throughout its full width.
+
+\begin{theorem}[Strip capacity of the available-centre set]
+Partition the real axis into half-open intervals
+$I_k=[\alpha+kb,\alpha+(k+1)b)$. Let $Y_k$ be any closed set containing
+the vertical projection of
+$E_b\cap([\alpha+kb,\alpha+(k+1)b]\times\mathbb R)$.
+Let $\nu_b(Y_k)$ be the maximum number of points of $Y_k$ with pairwise
+distances at least $b$. If $N$ axis-parallel squares of side $b$ fit
+among the obstacles, then
+\[
+                            N\le\sum_k\nu_b(Y_k).         \tag{9}
+\]
+\end{theorem}
+\begin{proof}
+Assign each actual centre to its unique half-open strip. Two centres in
+the same strip differ horizontally by strictly less than $b$; disjoint
+square interiors therefore force vertical distance at least $b$.
+Their heights belong to $Y_k$. Sum over the strips. The use of a closed
+strip in computing $Y_k$ only enlarges the projection; it does not change
+the half-open assignment of actual centres.
+\end{proof}
+For a finite union of closed intervals, $\nu_b$ is computed exactly by
+choosing the smallest available point and repeatedly choosing the smallest
+available point at least $b$ above the preceding one. Induction shows that
+its $j$th point is no higher than the $j$th point of any competing placement,
+so this greedy count is maximal. Boundary equality is included.
+
+The projections in (9) admit two finite exact computations. One subtracts
+the open polygons (8), partitions by their closed exterior half-planes,
+and projects the resulting convex polygons. The other partitions the
+height axis at all intersections of boundary lines in a strip; in each
+open height interval their ordering is fixed, so a single rational height
+determines whether any allowed centre exists. All critical heights are
+tested separately. This also retains isolated points and line segments.
+The two computations agree on every projection interval used below.
+
+A simple example shows the lost information in ordinary line counts.
+The region $0\le x\le1$, $x\le y\le x+1$ has a vertical interval of
+length one at every $0<x<1$, hence integrated vertical unit capacity one.
+It contains no axis-parallel unit square: its centre would need both
+$y-x\ge1$ and $y-x\le0$. Erosion detects the incompatibility exactly.
+This example concerns a polygonal free region, not a proposed seventeen-square
+packing or a refutation of every refined line method.
+
+\begin{corollary}[A further finite coupling]
+Use both a vertical and a horizontal partition into half-open strips of
+width $b$. Give each vertical strip its capacity from (9), and each
+horizontal strip the transposed capacity. Join a vertical and horizontal
+strip by an edge of capacity one whenever their closed intersection
+meets $E_b$. The maximum integer flow from the vertical capacities
+through these edges to the horizontal capacities is an upper bound on
+the number of placeable $b$-squares.
+\end{corollary}
+\begin{proof}
+Each centre determines one vertical and one horizontal strip. At most
+one centre can lie in a particular pair of half-open strips: two such
+centres would differ by less than $b$ in both coordinates. The actual
+centres therefore define an integer flow through distinct edges, within
+the proved strip capacities. Testing closed intersections only adds
+possible edges. Hence every actual placement gives a flow of its size.
+\end{proof}
+This is a concrete next strengthening, not a claim that a flow certificate
+has already improved the numerical examples below. It preserves square
+identity between the two directions. Constructive searches may also use
+this bound to screen obstacle placements; a passing flow is not a packing.
+
+\section{Five robust six-obstacle exclusions}
+Put $V=11689/2500$, $b=64/65$, $\rho=1/128$. A unit square of unsigned
+tilt at most $1/64$ contains its centred axis-parallel square of side $b$,
+because $\cos t+\sin t\le1+t\le65/64$.
+Define seven reference squares by the following centres; all have frame
+\[
+ (c,t)=\left(\frac{320868544865}{501219115393},
+             \frac{385050618168}{501219115393}\right)
+\]
+except label 7, whose frame is
+\[
+ (c_7,t_7)=\left(\frac{376373021103}{468959811665},
+                 \frac{279761780704}{468959811665}\right).
+\]
+Both frames have squared norm one by exact multiplication.
+\[
+\begin{array}{c|cc}
+ i&x_i&y_i\\\hline
+0&323953503/100000000&338809409/100000000\\
+3&20605337/12500000&105527819/50000000\\
+4&155200601/50000000&209517403/100000000\\
+5&99284683/25000000&270424259/100000000\\
+7&143047777/100000000&337254429/100000000\\
+8&29837341/12500000&279681897/100000000\\
+13&58752181/25000000&13904737/10000000
+\end{array}
+\]
+Let $S=\{0,3,4,5,7,8,13\}$.
+
+\begin{lemma}[Guaranteed inner obstacle]
+If a unit square's centre coordinates and frame components each differ
+by at most $\rho$ from a reference unit square, then it contains the
+concentric reference-oriented closed square of side $a=1-8\rho=15/16$.
+\end{lemma}
+\begin{proof}
+For a point $z$ of that smaller square and corresponding old and new
+edge normals $n_0,n$, write
+\[
+ n\cdot(z-z_{\rm new})=n_0\cdot(z-z_0)
+ +(n-n_0)\cdot(z-z_0)+n\cdot(z_0-z_{\rm new}).
+\]
+The absolute values of the three terms are at most $a/2$, $\rho$ and
+$2\rho$, respectively: $\|z-z_0\|_1\le\sqrt2\|z-z_0\|_2\le a<1$ and
+$\|n\|_1\le2$. Their sum is at most $1/2-\rho<1/2$.
+Apply this to both edge normals and both signs.
+\end{proof}
+
+\begin{theorem}[Computed restricted exclusions; audit pending]
+Choose any $r\in\{0,4,5,8,13\}$. There is no packing at $L\le V$
+consisting of six unit squares indexed by $S\setminus\{r\}$, each within
+$\rho=1/128$ of its reference in every centre and frame component, and
+eleven additional unit squares with unsigned tilts at most $1/64$.
+\end{theorem}
+\begin{proof}
+The six squares contain the six fixed inner obstacles of side $15/16$.
+The eleven others contain disjoint axis-parallel $b$-cores, disjoint
+from the inner obstacles. Apply (7)--(9) in the enlarged container of
+side $V$. Exact rational polygon subtraction and an alternative line
+arrangement calculation give the following strip capacities:
+\[
+\begin{array}{c|c|c|c}
+\text{omitted label}&\alpha&\text{successive capacities}&\text{sum}\\\hline
+0&1/4&(4,1,2,3)&10\\
+4&1/4&(4,1,2,3)&10\\
+5&0&(4,1,1,1,3)&10\\
+8&0&(4,1,1,1,3)&10\\
+13&1/4&(4,1,2,3)&10
+\end{array}
+\]
+These are the finite computations in \texttt{robust\_erosion.py}; every
+rational projection interval and greedy placement is recorded in
+\texttt{robust\_erosion\_result.json}. The independently formulated
+height sweep checks equality of the complete projection sets, not just
+the counts. Formula (9) contradicts eleven required cores.
+\end{proof}
+For exactly the same inner obstacles and $b$-cores, the two ordinary
+whole-container directional capacities are
+\[
+ b^{-1}\int\sum_{\text{free intervals }J}\lfloor |J|/b\rfloor\,dx
+ \quad\hbox{and its transpose}.
+\]
+Piecewise-affine chord endpoints allow exact integration by splitting at
+all vertex coordinates and all integer crossings of $|J|/b$.
+Both values are at least eleven in all five cases; thus neither of
+these individual tests gives the displayed exclusion. This comparison
+does not claim to dominate all RTI refinements.
+
+The hypotheses specify six spatial neighbourhoods, not a universal
+classification of packings. The original construction has seven tilted
+squares and ten axis-parallel ones and is consistent with all the results.
+Extending these exclusions to an exhaustive global cover remains a separate
+unproved obligation. The moment route likewise has no new global bound.
+\end{document}

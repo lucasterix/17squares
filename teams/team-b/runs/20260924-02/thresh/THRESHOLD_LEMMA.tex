@@ -1,0 +1,290 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\intr}{\operatorname{int}}
+\title{Threshold charging on disjoint cores: the counting lemma, strict cores,\\
+attainment, and a same-domain pilot against point weights\\[4pt]
+\large Team B worker \texttt{thresh}, queue task B-20260924-007 rev.~1 (run 20260924-02)}
+\date{24 September 2026 --- candidate, not audited}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We re-derive, with explicit quantifiers, the $k$-out-of-$m$ threshold counting lemma that the
+public Kleddamag releases for $n=17$ and $n=11$ implement (Section~\ref{sec:lemma}), the
+disjointness of strict cores, and the attainment step that turns an exclusion at side $L$ into
+the strict inequality $s_N>L$. None of this is new; the method and its lineage are credited in
+Section~\ref{sec:credit} and in \texttt{SOURCES.md}. Our own contribution is limited to (i) an
+exact-integer box-tree verifier \texttt{thr\_verify.py} for mixed point/threshold charges on
+concentric co-oriented cores of freely rotated unit squares, which checks \emph{every} centre and
+\emph{every} angle (Section~\ref{sec:verifier}), and (ii) a pilot on an identical domain that
+compares Team~B's weighted-point pipeline with mixed point/2-of-3 charges
+(Section~\ref{sec:pilot}). The pilot target $L=1180/256=4.609375$ lies \emph{below} the
+published bound $461300/99853\approx4.61967$ (EXT461, admission owned by Team~A); it is a
+bounded method comparison, not a frontier claim.
+\end{abstract}
+
+\section{Conventions}
+For $c\in\RR^2$, $\theta\in\RR$ and $0<h\le\frac12$ put
+\[
+P(c,\theta)=c+R_\theta[-\tfrac12,\tfrac12]^2,\qquad Q_h(c,\theta)=c+R_\theta[-h,h]^2 ,
+\]
+the closed unit square (the \emph{parent}) and its concentric, co-oriented closed \emph{core}.
+An \emph{admissible packing} of $N$ unit squares in $[0,L]^2$ is a list of $N$ closed unit
+squares contained in the closed container whose interiors are pairwise disjoint; boundary
+contacts (square--square and square--container) are allowed. $s_N$ is the infimum of the sides
+$L$ that admit such a packing. With $u_\theta=(\cos\theta,\sin\theta)$,
+$v_\theta=(-\sin\theta,\cos\theta)$,
+\begin{equation}\label{eq:member}
+p\in Q_h(c,\theta)\iff |(p-c)\cdot u_\theta|\le h\ \text{ and }\ |(p-c)\cdot v_\theta|\le h .
+\end{equation}
+
+\section{The threshold counting lemma}\label{sec:lemma}
+
+A \emph{charging scheme} consists of a finite set $\mathcal P\subset\RR^2$ with point weights
+$w:\mathcal P\to\RR_{\ge0}$ and a finite list $\mathcal F$ of \emph{features}
+$f=(H_f,k_f,W_f)$, where $H_f\subset\RR^2$ is finite with $m_f=|H_f|\ge1$, the threshold
+satisfies $1\le k_f\le m_f$ and $W_f\ge0$. Members of different features, and points, may
+coincide. The \emph{charge} of a set $Q\subseteq\RR^2$ and the \emph{budget} are
+\[
+C(Q)=\sum_{p\in\mathcal P\cap Q}w(p)+\sum_{f\in\mathcal F}W_f\,
+\mathbf 1\bigl\{|H_f\cap Q|\ge k_f\bigr\},\qquad
+M=\sum_{p\in\mathcal P}w(p)+\sum_{f\in\mathcal F}W_f\Bigl\lfloor\frac{m_f}{k_f}\Bigr\rfloor .
+\]
+
+\begin{theorem}[threshold counting lemma]\label{thm:count}
+Let $Q_1,\dots,Q_N\subseteq\RR^2$ be pairwise disjoint sets. Then $\sum_{j=1}^N C(Q_j)\le M$.
+\end{theorem}
+\begin{proof}
+Points: $\sum_j\sum_{p\in\mathcal P\cap Q_j}w(p)=\sum_{p}w(p)\,\#\{j:p\in Q_j\}\le
+\sum_pw(p)$, since $p$ lies in at most one $Q_j$. Features: fix $f$ and let
+$J=\{j:|H_f\cap Q_j|\ge k_f\}$. The sets $H_f\cap Q_j$ ($j\in J$) are pairwise disjoint
+subsets of $H_f$, so $|J|\,k_f\le\sum_{j\in J}|H_f\cap Q_j|\le m_f$; as $|J|$ is an integer,
+$|J|\le\lfloor m_f/k_f\rfloor$, and $f$ contributes at most $W_f\lfloor m_f/k_f\rfloor$ to
+$\sum_jC(Q_j)$. Sum over points and features.
+\end{proof}
+
+\begin{remark}[capacities]\label{rem:cap}
+The capacity $\lfloor m/k\rfloor$ is attained whenever $\lfloor m/k\rfloor$ disjoint groups of
+$k$ members can lie in different cores: 1-of-1 (a point) has capacity one, 2-of-3 one,
+3-of-5 one, but \textbf{2-of-5 has capacity two} (two cores may each hold two of the five
+members). A budget of $W_f$ for a 2-of-5 feature would be unsound. The lemma holds for any
+overlap pattern between features and points, because each feature is counted against its own
+budget.
+\end{remark}
+
+\begin{remark}[why a point ceiling does not bound threshold charging]\label{rem:ceiling}
+By linear-programming duality, point weights on cores of a finite family $\mathcal S$ of poses
+certify nothing when some measure $x\ge0$ on $\mathcal S$ with $\sum_Sx_S\ge N$ has point
+coverage $\sum_{S\ni p}x_S\le1$ for all $p$. A 2-of-3 feature adds the constraint
+$\sum_{S:\,|H\cap Q_S|\ge2}x_S\le1$, which point coverage does not imply: three cores that
+overlap pairwise but have empty common intersection, each with mass $\frac12$, have point
+coverage $\le1$ everywhere, while a triple with one member in each pairwise intersection gives
+$\frac32$. For $2k>m$ the feature constraint is a clique inequality of the disjointness graph
+of cores; this is the standard clique/odd-cycle strengthening of a fractional packing LP.
+Hence an (audited) point-only ceiling is not a ceiling for mixed charges.
+\end{remark}
+
+\section{Cores, dilation and attainment}
+
+\begin{lemma}[disjoint cores]\label{lem:cores}
+(a) If $0<h<\frac12$ then $Q_h(c,\theta)\subseteq\intr P(c,\theta)$ for all $c,\theta$. Hence the
+strict cores of the squares of an admissible packing are pairwise disjoint (boundaries
+included).\\
+(b) \textup{(dilation; WP147 Lemma~2)} If an admissible packing of $N$ unit squares in $[0,L']^2$
+exists and $L>L'$, then there are $N$ pairwise disjoint closed unit squares in $[0,L]^2$.
+\end{lemma}
+\begin{proof}
+(a) $Q_h(c,\theta)=c+R_\theta[-h,h]^2\subseteq c+R_\theta(-\frac12,\frac12)^2=
+\intr P(c,\theta)$ because $z\mapsto c+R_\theta z$ is a homeomorphism. If
+$\intr P_i\cap\intr P_j=\varnothing$ then $Q_i\cap Q_j\subseteq\intr P_i\cap\intr P_j=\varnothing$.
+(b) Team~B's WP147 proof (\texttt{teams/team-b/runs/20260922-01/wpoint/WP147\_PROOF\_v2.tex},
+Lemma ``dilation and shrinking''): dilate by $\lambda=L/L'>1$ and replace each enlarged square
+by the concentric co-oriented closed unit square, which lies in its interior.
+\end{proof}
+
+\begin{lemma}[attainment]\label{lem:attain}
+For every $N\ge1$ the infimum $s_N$ is attained: there is an admissible packing of $N$ unit
+squares in $[0,s_N]^2$.
+\end{lemma}
+\begin{proof}
+Feasible sides exist (e.g.\ $\lceil\sqrt N\rceil$). Take feasible $s^{(k)}\downarrow s_N$ with
+$s^{(k)}\le s^{(1)}$ and packings with poses $(c^{(k)}_j,\theta^{(k)}_j)$, $\theta$ taken in
+$[0,\frac\pi2]$ (a unit square is invariant under rotation by $\frac\pi2$). All centres lie in
+$[0,s^{(1)}]^2$, so by compactness a subsequence converges to poses $(c_j,\theta_j)$.
+Containment: the vertex coordinates $c_x\pm\frac12\cos\theta\mp\frac12\sin\theta$, etc., are
+continuous in the pose and lie in $[0,s^{(k)}]$; in the limit they lie in $[0,s_N]$, and a
+convex square lies in the convex container iff its vertices do. Interiors: if
+$z\in\intr P(c_i,\theta_i)\cap\intr P(c_j,\theta_j)$ for some $i\ne j$, then the four strict
+inequalities $|(z-c)\cdot u_\theta|<\frac12$, $|(z-c)\cdot v_\theta|<\frac12$ for both poses
+persist for all nearby poses, so the $k$-th packing would have overlapping interiors for large
+$k$; contradiction.
+\end{proof}
+
+\begin{theorem}[exclusion principle]\label{thm:excl}
+Let $N\ge1$, $L\ge1$, $0<h\le\frac12$, $W_0>0$ and a charging scheme with
+\begin{itemize}
+\item[(a)] $C(Q_h(c,\theta))\ge W_0$ for \emph{every} centre $c$ and \emph{every} angle
+$\theta$ with $P(c,\theta)\subseteq[0,L]^2$, and
+\item[(b)] $M<NW_0$.
+\end{itemize}
+If $h<\frac12$, no admissible packing of $N$ unit squares in $[0,L]^2$ exists and $s_N>L$.
+If $h=\frac12$, then $s_N\ge L$.
+\end{theorem}
+\begin{proof}
+Let $h<\frac12$ and suppose $P_1,\dots,P_N$ is an admissible packing in $[0,L]^2$ with cores
+$Q_j$. By Lemma~\ref{lem:cores}(a) the $Q_j$ are pairwise disjoint, so
+Theorem~\ref{thm:count} and (a) give $NW_0\le\sum_jC(Q_j)\le M<NW_0$, a contradiction. A packing
+in $[0,s]^2$ with $s\le L$ is also one in $[0,L]^2$; hence every feasible side exceeds $L$, and
+by Lemma~\ref{lem:attain} $s_N$ is feasible, so $s_N>L$.
+If $h=\frac12$ and $s_N<L$, some $L'<L$ is feasible; Lemma~\ref{lem:cores}(b) gives $N$ pairwise
+disjoint closed unit squares in $[0,L]^2$, and the same contradiction follows. So $s_N\ge L$.
+\end{proof}
+
+\begin{remark}[rescaling, as in the Kleddamag releases]
+K17 and K11 exclude $N$ parents of side $A<1$ in side $L$ with cores selected per catalogue
+interval; the similarity $z\mapsto z/A$ turns this into the exclusion of $N$ unit squares in
+side $L/A$, and Lemma~\ref{lem:attain} gives $s_N>L/A$. We use unit parents, so no rescaling
+occurs; the ratio $h<\frac12$ plays the role of $B/A$.
+\end{remark}
+
+\begin{remark}[what ``every pose'' means]
+Hypothesis (a) quantifies over the whole three-dimensional pose set
+$\{(c,\theta):P(c,\theta)\subseteq[0,L]^2\}$. Sampled poses, a list of angles, or poses near a
+known packing do not suffice. In our verifier this set is covered by a finite exact box tree
+(Section~\ref{sec:verifier}); in K17 by exact angle intervals and arrangement cells.
+\end{remark}
+
+\section{The exact verifier \texttt{thr\_verify.py}}\label{sec:verifier}
+
+\paragraph{Certificate.} \texttt{THR1}; integers $K,L_{\rm int},H_{\rm int},W_0,n,n_f$; $n$
+sites $(X_i,Y_i,w_i)$ meaning the point $(X_i,Y_i)/2^K$ with weight $w_i\ge0$ (weight $0$ =
+feature member only); $n_f$ features $(k,W,m,i_1,\dots,i_m)$ with $W\ge1$, $1\le k\le m$ and
+distinct member indices. $L=L_{\rm int}/2^K$, $h=H_{\rm int}/2^K$, and the budget
+$M=\sum_iw_i+\sum_fW_f\lfloor m_f/k_f\rfloor$ is computed by the verifier from $k_f,m_f$ (the
+certificate cannot declare a capacity).
+
+\paragraph{Exact checks.} Strict parse; sites distinct and in $[0,L]^2$; weights $\ge0$;
+features well formed; invariance of the sites and weights under all seven non-identity
+symmetries $g$ of $[0,L]^2$ (not only generators); invariance of the \emph{multiset}
+$\{(k_f,W_f,H_f)\}$ under each $g$; $M<17W_0$; $0<2H_{\rm int}\le2^K$; $2L_{\rm int}\ge
+3\cdot2^K$; $\sqrt2-1<T_M=1697/4096<1$.
+
+\paragraph{Kernel.} The traversal is the kernel of Team~B's \texttt{wp\_verify\_v2.py} (WP147,
+master-accepted) with two changes: the charged set is $Q_h$ instead of the whole square, and
+the charge includes features. We list the facts the soundness proof uses, with the changes.
+
+\begin{lemma}[symmetry reduction]\label{lem:d4}
+If the scheme is invariant as checked, then $C(Q_h(c,\theta))$ is invariant under the eight
+symmetries $g$ of $[0,L]^2$ acting on single squares, and (a) of Theorem~\ref{thm:excl} holds
+as soon as it holds for all $(c,\tau)$ with $c\in[r(\tau),\frac L2]^2$,
+$0\le\tau\le\sqrt2-1$, $\theta=2\arctan\tau$, where $r(\tau)=\frac{1-\tau^2+2\tau}{2(1+\tau^2)}$.
+\end{lemma}
+\begin{proof}
+For $g(z)=Az+b$ with $A$ a signed permutation matrix, $A[-h,h]^2=[-h,h]^2$, so exactly as in
+WP147 (Lemma ``$g$ of a square'') $g(Q_h(c,\theta))=Q_h(g(c),\det(A)\theta)$ and $g(P(c,\theta))
+=P(g(c),\det(A)\theta)$. Point part: $g(\mathcal P)=\mathcal P$ and $w\circ g=w$. Feature part:
+$|H_f\cap g(Q)|=|g^{-1}(H_f)\cap Q|$ and the multiset $\{(k_f,W_f,g^{-1}H_f)\}$ equals
+$\{(k_f,W_f,H_f)\}$ because $g^{-1}\in G$ and the verifier checks every element. Hence
+$C(g(Q))=C(Q)$. The reduction of a single pose to $c\in[0,\frac L2]^2$, $\theta\in[0,\frac\pi4]$
+and the containment description with $r(\tau)$ (valid for $L\ge\frac32$) are WP147's Lemmas
+``single-square $D_4$ reduction'', ``containment'' and ``the required set''; they concern the
+parent only and are unchanged.
+\end{proof}
+
+\begin{lemma}[surely in / surely out for the core]\label{lem:surely}
+Let $B=[x_0,x_1]\times[y_0,y_1]\times[t_0,t_1]$ with $0\le t_0\le t_1<1$ and let $p$ be a point.
+With $D_x=p_x-\xi$, $D_y=p_y-\eta$ define
+\[
+\begin{array}{ll}
+q_1(t)=-(D_x+h)t^2+2D_yt+(D_x-h), & (\xi,\eta)=(x_0,y_0),\\
+q_2(t)=(D_x-h)t^2-2D_yt+(-D_x-h), & (\xi,\eta)=(x_1,y_1),\\
+q_3(t)=-(D_y+h)t^2-2D_xt+(D_y-h), & (\xi,\eta)=(x_1,y_0),\\
+q_4(t)=(D_y-h)t^2+2D_xt+(-D_y-h), & (\xi,\eta)=(x_0,y_1).
+\end{array}
+\]
+If $\max_{[t_0,t_1]}q_i\le0$ for $i=1,\dots,4$, then $p\in Q_h(c,2\arctan t)$ for all
+$(c,t)\in B$. If $\max_{c\in[x_0,x_1]\times[y_0,y_1]}|p-c|\le h$, the same conclusion holds.
+If $\operatorname{dist}(p,[x_0,x_1]\times[y_0,y_1])>h\sqrt2$, then $p\notin Q_h(c,\theta)$ for
+all such $c$ and all $\theta$.
+\end{lemma}
+\begin{proof}
+Multiply the four inequalities of \eqref{eq:member} by $1+t^2>0$ and use
+$\cos\theta=\frac{1-t^2}{1+t^2}$, $\sin\theta=\frac{2t}{1+t^2}$: e.g.\ $(p-c)\cdot u_\theta\le h$
+becomes $-(d_x+h)t^2+2d_yt+(d_x-h)\le0$ with $d=p-c$. Its left side is increasing in $d_x$
+(coefficient $1-t^2>0$) and nondecreasing in $d_y$ (coefficient $2t\ge0$), so over the box of
+centres it is largest at $c=(x_0,y_0)$; similarly for the other three with the listed corners.
+This is WP147's Lemma ``exact surely-in test'' verbatim with $\frac12$ replaced by $h$; the exact
+decision of $\max_{[t_0,t_1]}q_i\le0$ (endpoints, and the vertex when $A<0$, via
+$B^2>4AC$ and $2(-A)t_0<B<2(-A)t_1$ in integers) is unchanged. The disc tests: $Q_h$ contains
+the disc of radius $h$ about its centre and is contained in the disc of radius $h\sqrt2$.
+\end{proof}
+
+\begin{lemma}[feature bookkeeping]\label{lem:feat}
+Along every root-to-node path of the box tree each site is classified ``surely in'' at most once
+(classified sites are removed from the candidate list inherited by children). Let $n_f(B)$ be
+the number of members of $H_f$ classified surely in at a node on the path to $B$ (including
+$B$). Then for every tracked pose in $B$, $|H_f\cap Q_h|\ge n_f(B)$, and the value
+$\mathrm{tot}(B)$ carried by the verifier equals
+$\sum(\text{point weights classified surely in on the path})+\sum_{f:\,n_f(B)\ge k_f}W_f
+\le C(Q_h(c,\theta))$ for every tracked pose $(c,\theta)\in B$.
+\end{lemma}
+\begin{proof}
+The candidate list of a child is the undecided list of its parent, so a site decided at a node
+never reappears below it; point weights are therefore counted once (WP147 Lemma ``no duplicated
+sure weight''). The counter of $f$ increases by one for each member classified surely in; the
+weight $W_f$ is added exactly when the counter becomes equal to $k_f$, which happens at most
+once on a path. Each surely-in classification is valid for all tracked poses of the node's box
+and of all its sub-boxes (Lemma~\ref{lem:surely} and the clip lemma of WP147, which only removes
+untracked poses).
+\end{proof}
+
+\begin{proposition}[soundness]\label{prop:sound}
+If \texttt{thr\_verify.py} prints \texttt{VERIFIED} for a certificate, then the hypotheses of
+Theorem~\ref{thm:excl} hold with $N=17$ (option \texttt{--nsq}), $L=L_{\rm int}/2^K$ and
+$h=H_{\rm int}/2^K$; hence $s_{17}>L$ if $2H_{\rm int}<2^K$ and $s_{17}\ge L$ if
+$2H_{\rm int}=2^K$.
+\end{proposition}
+\begin{proof}
+\texttt{VERIFIED} requires the exact checks, hence (b). It also requires that all
+$\mathrm{grid}^2\cdot\mathrm{tgrid}$ top-level tasks tiling
+$[0,\frac L2]^2\times[0,T_M]$ return complete (stack emptied, no failure, tree identities
+$\text{nodes}=\text{leaves}+\text{splits}$, $\text{leaves}=\text{splits}+1$), exactly as in
+\texttt{wp\_verify\_v2.py}. Every leaf is either empty after the clip (no tracked pose) or has
+$\mathrm{tot}\ge W_0$, so by Lemma~\ref{lem:feat} every tracked pose has charge $\ge W_0$; the
+leaves of a complete bisection tree cover its root (WP147 Lemma ``coverage''). By
+Lemma~\ref{lem:d4} this is (a).
+\end{proof}
+
+\paragraph{Regression.} With $h=\frac12$ and no features the traversal is identical to
+\texttt{wp\_verify\_v2.py}: on the WP147 certificate converted to \texttt{THR1}
+(\texttt{tests/wp147\_as\_thr1.txt}, same sites and weights) \texttt{thr\_verify.py} reports
+\texttt{VERIFIED} with 2048/2048 tasks complete and exactly the node counts of the accepted replay
+(749\,512 nodes, 374\,871 closed, 909 empty, 373\,732 splits).
+
+%PILOT%
+
+\section{Credit and relation to the public releases}\label{sec:credit}
+The counting lemma, strict parent cores, threshold features (2-of-3, 2-of-5 with capacity two,
+3-of-5) and the rescaling/attainment step are due to the lineage credited in the public
+Kleddamag releases (J.~Levy's \emph{squares} project with threshold atoms and parent-core
+restrictions; Guzhou/N17 R038 geometry; Mira-acc/17squares; the Kleddamag n11 and n17 releases,
+the latter stating $s_{17}>461300/99853$). J.~Levy's reviews of both releases check the capacity
+accounting (including 2-of-5 = 2), the inclusion--exclusion coefficients and the strict-core
+boundary argument. What those releases implement and what we read is mapped in
+\texttt{SOURCES.md}. Differences in our pilot: our cores are co-oriented with the parent (no
+angle catalogue; the charge then depends on the angle and the box tree handles it), our
+decision procedure is a three-parameter exact box tree rather than an arrangement sweep, and we
+did not download or run any external code or certificate.
+
+\end{document}

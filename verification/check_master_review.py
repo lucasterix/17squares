@@ -1,10 +1,13 @@
 """Integrity and consistency of accepted review records, not a proof audit."""
 import hashlib
 import json
+from fractions import Fraction
 
 
 PACKAGES = ('wp-master-audit-20260923', 'fifteen-review-20260923',
-            'state-review-20260923')
+            'state-review-20260923', 'h16-c14-review-20260923',
+            'new-routes-20260924', 'literature-review-20260924',
+            'update-review-20260924')
 
 
 def verify_records(root):
@@ -73,7 +76,70 @@ def verify_records(root):
     assert registry['global_lower_bound'] == '147/32'
     assert registry['global_optimality_proved'] is False
     claims = {c['id']: c for c in registry['claims']}
-    for name in ('WP147', 'F15', 'CM9', 'RC1'):
+    for name in ('WP147', 'F15', 'CM9', 'RC1', 'H16-R3', 'C14-FOUND', 'C14-O20-POINT'):
         assert claims[name]['status'] == 'accepted-master-audited'
     assert claims['OPT']['status'] == claims['G']['status'] == 'unresolved'
-    print('Master review: three package manifests, fresh-run records and scoped claim consistency PASS.')
+    new = 'research/master/new-routes-20260924/'
+    moment = read(new + 'moment_replay.json')
+    assert moment['status'] == 'MOMENT_EXACT_PASS'
+    assert moment['degree'] == 8 and moment['basis_size'] == 45
+    assert Fraction(moment['point_gap']) > Fraction(89, 1000)
+    assert Fraction(moment['neighbourhood_radius']) == Fraction(1, 65536)
+    assert Fraction(moment['neighbourhood_gap_lower']) > Fraction(21, 1000)
+    assert Fraction(moment['E1_upper_sum_gap']) > 0
+    assert moment['constant_duplicate_control'] == 'REJECTED'
+    assert moment['zero_polynomial_control'] == 'NO_EXCLUSION'
+    erosion = read(new + 'robust_erosion_result.json')
+    assert erosion['status'] == 'ROBUST_EROSION_PASS'
+    assert Fraction(erosion['L']) == Fraction(11689, 2500)
+    assert {c['omitted_index'] for c in erosion['cases']} == {0, 4, 5, 8, 13}
+    assert len(erosion['cases']) == 5
+    for c in erosion['cases']:
+        assert set(c['obstacle_indices']) == {0, 3, 4, 5, 7, 8, 13} - {c['omitted_index']}
+        assert Fraction(c['rho']) == Fraction(1, 128)
+        assert Fraction(c['inner_side']) == Fraction(15, 16)
+        assert Fraction(c['near_axis_core_side']) == Fraction(64, 65)
+        assert c['capacity'] == sum(s['capacity'] for s in c['strips']) == 10
+    lines = read(new + 'line_comparison.json')['cases']
+    assert len(lines) == 5
+    assert {c['omitted_index'] for c in lines} == {0, 4, 5, 8, 13}
+    for c in lines:
+        assert Fraction(c['vertical_capacity']) >= 11
+        assert Fraction(c['horizontal_capacity']) >= 11
+        assert c['erosion_strip_capacity'] == 10
+    literature = 'research/master/literature-review-20260924/'
+    triage = read(literature + 'EXTERNAL_TRIAGE.json')
+    assert triage['status'] == 'LIMITED_PREMISE_TRIAGE_PASS_NOT_FULL_VERIFICATION'
+    assert triage['certificate_sha256'] == '0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec'
+    assert triage['point_sites'] == 8988 and triage['triple_instances'] == 2008
+    assert triage['angle_intervals'] == 7853
+    assert triage['signed_quadratic_containment_checks'] == 31412
+    assert triage['source_minimum_charge_reverified'] is False
+    assert triage['all_centre_coverage_replayed'] is False
+    assert triage['full_external_bound_accepted_in_this_repository'] is False
+    assert claims['EXT461']['status'] == 'external-proof-review-pending'
+    external = registry['external_lower_bound_candidate']
+    assert external['value'] == '461300/99853' and external['strict'] is True
+    assert external['internally_accepted'] is False
+    sources = read(literature + 'SOURCES.json')['sources']
+    assert len(sources) == 21 and all(s['reading_depth'] for s in sources)
+    assert all(s['url'].startswith('https://') for s in sources)
+    updates = read('research/master/update-review-20260924/MASTER_CHECKS.json')
+    assert updates['status'] == 'EXACT_GEOMETRY_AND_CONDITIONAL_COUNTING_PASS'
+    assert len(updates['pack16']) == 9
+    for row in updates['pack16']:
+        assert row['squares'] == 16 and row['pairs'] == 120
+        assert Fraction(row['minimum_wall_margin']) >= 0
+        assert Fraction(row['minimum_SAT_gap']) >= 0
+        assert row['duplicate_control'] == 'REJECTED'
+    assert updates['si20_counting']['triples'] == 1140
+    assert updates['si20_counting']['remaining'] == 0
+    assert updates['si20_counting']['continuum_certificate_premises_reverified'] is False
+    assert updates['global_lower_bound_changed'] is False
+    assert claims['H16W105']['status'] == claims['C14-SI20-FULL']['status'] == 'candidate-team-audit-pending'
+    for team in ('a', 'b'):
+        receipt = read('research/master/update-review-20260924/inputs/'+team+'/intake-v7.json')
+        assert receipt['source_queue_revision'] == 7
+        assert receipt['source_queue_commit'] == 'c5e9ba0011d105e155f7e9f7ac5516bb9ea21ed7'
+    print('Master review: seven package manifests, exact records and scoped claim consistency PASS.')
+    print('External-bound records: partial premise checks only; no full replay or promotion claimed.')

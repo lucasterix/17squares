@@ -1,9 +1,12 @@
 """flow_cert.py -- exact strip/cell flow certificates along the (B2) families (worker rti-flow).
 
 Replay (from this directory; Python 3.12 stdlib; never -O; one process per call):
-    python flow_cert.py H4 H3 H2          -> last line  FLOW CERT: PASS (families H4 H3 H2)
-    python flow_cert.py H1 A@E1 A@E1p     -> last line  FLOW CERT: PASS (families H1 A@E1 A@E1p)
-Writes logs/flow_cert_<families>.json.
+    python flow_cert.py FAMILY            -> last line  FLOW CERT: PASS (families FAMILY)
+for FAMILY in H4 H3 H2 H1 A@E1 A@E1p (one process per family; several names may be given at once);
+    python flow_cert.py H4 --modes=S0 --allrel   cross-check with the relevance filter disabled.
+Writes logs/flow_cert_<families>[_<modes>][_allrel].json.  Checks per mode that the pieces are an
+exact partition of (0, TAU0] and records per piece the strip sums, the coupling gain
+min(sum_v, sum_h) - flow and the number of isolated-point components.
 
 For each family C(tau) = BASE + tau*v, L(tau) = U - tau, tau in (0, TAU0] (families.py) and each
 mode below, the whole computation is done ONCE with exact affine Jets p + q*tau (p, q in K); every
@@ -39,6 +42,7 @@ from fractions import Fraction as Fr
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from families import config, check_cluster  # noqa: E402
+import flowgeo  # noqa: E402
 from flowgeo import Jet, Obstacle, Region, flow_bound, sgn, StructureBreak  # noqa: E402
 
 MODES = {
@@ -108,6 +112,11 @@ def compute(name, mode, piece):
     cv = cut_value(det)
     ok(cv == val, f'{name} {mode}: min cut value {cv} == max flow {val}')
     ok(val <= 9, f'{name} {mode}: max flow {val} <= 9 on the piece')
+    sv, sh = sum(det['cap_v']), sum(det['cap_h'])
+    ok(val <= min(sv, sh), f'{name} {mode}: flow <= both strip sums')
+    # degenerate components (identically on the piece): isolated points of the projections
+    npts_v = sum(1 for Y in det['Yv'] for (u, w) in Y if sgn(w - u) == 0)
+    npts_h = sum(1 for X in det['Xh'] for (u, w) in X if sgn(w - u) == 0)
     if piece[0] == 'I':
         pc = {'kind': 'open-closed' if not piece[3] else 'open', 'ta': float(piece[1]), 'tb': float(piece[2]),
               'ta_exact': exact_str(piece[1]), 'tb_exact': exact_str(piece[2])}
@@ -115,7 +124,9 @@ def compute(name, mode, piece):
         pc = {'kind': 'point', 't': float(piece[1]), 't_exact': exact_str(piece[1])}
     rec = {'piece': pc, 'flow': val, 'min_cut': {'V_source_side': det['cut'][0],
            'H_source_side': det['cut'][1], 'value': cv},
-           'sum_cap_v': sum(det['cap_v']), 'sum_cap_h': sum(det['cap_h']),
+           'sum_cap_v': sv, 'sum_cap_h': sh,
+           'coupling_gain_min(sum_v,sum_h)-flow': min(sv, sh) - val,
+           'isolated_point_components_v_h': [npts_v, npts_h],
            'cap_v': det['cap_v'], 'cap_h': det['cap_h'], 'edges': det['edges'],
            'flow_edges': det['used'],
            'V_strips_[x0,x1]_p_q': [[fl(x0), fl(x1)] for (_, x0, x1) in det['VS']],
@@ -127,9 +138,10 @@ def compute(name, mode, piece):
         lab = f'({float(piece[1]):.6g}, {float(piece[2]):.6g}{")" if piece[3] else "]"}'
     else:
         lab = f'{{{float(piece[1]):.6g}}}'
-    print(f'  {mode} tau in {lab}: flow {val} (cut {cv}); cap_v {det["cap_v"]} (sum {sum(det["cap_v"])}), '
-          f'cap_h {det["cap_h"]} (sum {sum(det["cap_h"])}); {len(det["edges"])} cell edges; '
-          f'{rec["seconds"]} s', flush=True)
+    print(f'  {mode} tau in {lab}: flow {val} (cut {cv}); cap_v {det["cap_v"]} (sum {sv}), '
+          f'cap_h {det["cap_h"]} (sum {sh}); coupling gain {min(sv, sh) - val}; isolated points v/h '
+          f'{npts_v}/{npts_h}; {len(det["edges"])} cell edges; {rec["seconds"]} s', flush=True)
+    rec['_piece'] = piece
     return rec
 
 
@@ -162,6 +174,31 @@ def certify(name, mode, ta, tb, ropen, depth=0):
                 + certify(name, mode, ts, tb, ropen, depth + 1))
 
 
+def exact_eq(a, b):
+    return sgn(a - b) == 0
+
+
+def check_coverage(pieces, tau0):
+    """the list of pieces [('I', ta, tb, ropen) | ('P', t)] is, in order, an exact partition of
+    (0, tau0]: it starts with an interval open at 0, each open right end is followed by the point
+    piece at that end and then by an interval starting there, the last piece is closed at tau0."""
+    assert pieces and pieces[0][0] == 'I' and exact_eq(pieces[0][1], 0), 'first piece must start at 0'
+    for k, pc in enumerate(pieces):
+        if pc[0] == 'I':
+            assert sgn(pc[2] - pc[1]) > 0, 'empty interval piece'
+            if k + 1 == len(pieces):
+                assert not pc[3] and exact_eq(pc[2], tau0), 'last piece must be closed at TAU0'
+            else:
+                assert pc[3], 'interior interval piece must be right-open'
+                nx = pieces[k + 1]
+                assert nx[0] == 'P' and exact_eq(nx[1], pc[2]), 'open end must be followed by its point'
+        else:
+            assert k + 1 < len(pieces), 'a point piece cannot be last'
+            nx = pieces[k + 1]
+            assert nx[0] == 'I' and exact_eq(nx[1], pc[1]), 'point must be followed by an interval from it'
+    return True
+
+
 def run_family(name, modes):
     _, _, tau0 = config(name, 'jet')
     print(f'== family {name}: TAU0 = {tau0}; L(tau) = U - tau', flush=True)
@@ -169,27 +206,42 @@ def run_family(name, modes):
     for mode in modes:
         t0 = time.time()
         recs = certify(name, mode, Fr(0), tau0, False)
+        cov = check_coverage([r.pop('_piece') for r in recs], tau0)
+        ok(cov, f'{name} {mode}: pieces partition (0, TAU0] exactly')
         flows = sorted({r['flow'] for r in recs})
+        gains = sorted({r['coupling_gain_min(sum_v,sum_h)-flow'] for r in recs})
         out['modes'][mode] = {'desc': MODES[mode][2], 'pieces': recs, 'flows': flows,
-                              'max_flow_over_(0,TAU0]': max(flows), 'seconds': round(time.time() - t0, 1)}
-        print(f'  {mode}: {len(recs)} piece(s) covering (0, TAU0]; flow values {flows}', flush=True)
+                              'max_flow_over_(0,TAU0]': max(flows), 'coupling_gains': gains,
+                              'coverage_exact_partition': cov,
+                              'n_interval_pieces': sum(1 for r in recs if r['piece']['kind'] != 'point'),
+                              'n_point_pieces': sum(1 for r in recs if r['piece']['kind'] == 'point'),
+                              'seconds': round(time.time() - t0, 1)}
+        print(f'  {mode}: {len(recs)} piece(s) = exact partition of (0, TAU0]; flow values {flows}; '
+              f'coupling gains {gains}', flush=True)
     return out
 
 
 def main(argv):
     fams = [a for a in argv if not a.startswith('--')]
     modes = ['S0', 'S1', 'S2']
+    allrel = False
     for a in argv:
         if a.startswith('--modes='):
             modes = a.split('=', 1)[1].split(',')
+        if a == '--allrel':
+            allrel = True
+            flowgeo.ALL_RELEVANT = True
+            print('cross-check: relevance filter disabled (every octagon relevant)', flush=True)
     t0 = time.time()
     res = {}
     for name in fams:
         res[name] = run_family(name, modes)
     tag = '_'.join(f.replace('@', '') for f in fams) + ('' if modes == ['S0', 'S1', 'S2'] else '_' + '_'.join(modes))
+    tag += '_allrel' if allrel else ''
     path = os.path.join(HERE, 'logs', f'flow_cert_{tag}.json')
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump({'families': res, 'fail': FAIL, 'seconds': round(time.time() - t0, 1)}, f, indent=1)
+        json.dump({'families': res, 'all_relevant_crosscheck': allrel, 'fail': FAIL,
+                   'seconds': round(time.time() - t0, 1)}, f, indent=1)
     print(f'time {time.time() - t0:.1f} s; wrote {os.path.relpath(path, HERE)}')
     if FAIL:
         print('FLOW CERT: FAIL', FAIL)

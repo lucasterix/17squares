@@ -24,7 +24,13 @@ C4  Survivors, every family, all tau in (0, TAU0] (exact Jets): ten axis-paralle
 C5  Mutations at tau = TAU0 (exact K point), family H4, b = 1: deleting any one obstacle, or
     enlarging the container by 1/100, never lowers the flow (monotonicity of the bound).
 C6  Phase robustness at tau = TAU0 (exact K point), families H4 and A@E1, b = 1: nine phase pairs
-    (alpha, beta) in {0, 1/3, 2/3}^2 all give flow <= 9 (in fact the same value 7).
+    (alpha, beta) in {0, 1/3, 2/3}^2 all give flow <= 9.
+C7  Tilt loss at the single point tau = TAU0 (exact K), phase 0, actual obstacles: the flow bound for
+    cores of side b = 1 - k*TAU0, k = 2, 3, 4, 6, 8, 12, 16, 24, 32 (stops at the first value >= 10).
+    A statement about the bound at one phase and one tau, recorded to quantify the tilt loss.
+C8  Survivor threshold on the whole interval (exact Jets): the least k in {2, 3, 4, 6, 8, 12, 16, 24,
+    32, 48, 64, 96, 128} for which ten axis cores of side 1 - k*tau, centred at the E1 axis centres
+    (wall-anchored), fit beside C(tau) for every tau in (0, TAU0].
 """
 import hashlib
 import json
@@ -195,40 +201,94 @@ def c4():
     OUT['C4'] = res
 
 
+def witness(fam, b, a):
+    """ten axis-parallel cores of side b (a number or a Jet in tau) centred at the E1 (E1p) axis centres,
+    right column / top row anchored to the moving walls, against the seven squares of C(tau) shrunk to
+    side a, on the whole interval (0, TAU0] (exact Jets).  Returns (True, None) if every check holds
+    with a sign that is constant on the interval, else (False, first failing check)."""
+    L, obs, tau0 = config(fam, 'jet')
+    obs = [Obstacle(o.zx, o.zy, o.c, o.s, o.label, a) for o in obs]
+    base = 'E1p' if fam == 'A@E1p' else 'E1'
+    L0, sq0 = bases()[base]
+
+    def anchor(u):
+        # coordinates L0 - 1/2 and L0 - 3/2 follow the moving wall L(tau)
+        for k in (Fr(1, 2), Fr(3, 2)):
+            if (u - (L0 - k)).is_zero():
+                return L - k
+        return Jet(u, 0, tau0)
+    cores = [(i, anchor(sq0[i][0]), anchor(sq0[i][1])) for i in AXIS]
+    try:
+        for (i, x, y) in cores:
+            for g in (x - half(b), y - half(b), L - x - half(b), L - y - half(b)):
+                if sgn(g) < 0:
+                    return False, f'core {i} leaves the container'
+        for ia in range(10):
+            for ic in range(ia + 1, 10):
+                (i, xa, ya), (j, xc, yc) = cores[ia], cores[ic]
+                if not (sgn(xa - xc - b) >= 0 or sgn(xc - xa - b) >= 0 or
+                        sgn(ya - yc - b) >= 0 or sgn(yc - ya - b) >= 0):
+                    return False, f'cores {i},{j} overlap'
+    except StructureBreak:
+        return False, 'sign not constant on the interval'
+    for (i, x, y) in cores:
+        P = core_poly(x, y, b)
+        for o in obs:
+            if not sat_core_square(P, o):
+                return False, f'core {i} meets square {o.label}'
+    return True, None
+
+
+def sat_core_square(P, o):
+    """interiors of the axis-parallel core P (vertex list) and the square o disjoint iff one of the
+    four tau-free edge normals (1,0), (0,1), (c,s), (-s,c) separates them weakly (separating-axis
+    theorem for two convex polygons; the edge normals of both are among these four).  A sign that
+    is not constant on the interval counts as 'not separated along this normal'."""
+    Q = o.verts()
+    for (nx, ny) in ((1, 0), (0, 1), (o.c, o.s), (-o.s, o.c)):
+        p = [nx * v[0] + ny * v[1] for v in P]
+        q = [nx * v[0] + ny * v[1] for v in Q]
+        try:
+            if all(le(x, y) for x in p for y in q) or all(le(y, x) for x in p for y in q):
+                return True
+        except StructureBreak:
+            continue
+    return False
+
+
 def c4_one(b, a):
     res = {}
     for fam in ('H4', 'H3', 'H2', 'H1', 'A@E1', 'A@E1p'):
-        L, obs, tau0 = config(fam, 'jet')
-        obs = [Obstacle(o.zx, o.zy, o.c, o.s, o.label, a) for o in obs]
-        base = 'E1p' if fam == 'A@E1p' else 'E1'
-        L0, sq0 = bases()[base]
-        cores = []
-        for i in AXIS:
-            x, y = sq0[i][0], sq0[i][1]
-            # anchor to the moving walls: coordinates L0 - 1/2 and L0 - 3/2 follow L(tau)
-            def anchor(u):
-                for k in (Fr(1, 2), Fr(3, 2)):
-                    if (u - (L0 - k)).is_zero():
-                        return L - k
-                return Jet(u, 0, tau0)
-            cores.append((i, anchor(x), anchor(y)))
-        polys = [core_poly(x, y, b) for (i, x, y) in cores]
-        good = True
-        for (i, x, y) in cores:
-            for g in (x - half(b), y - half(b), L - x - half(b), L - y - half(b)):
-                good &= ok(sgn(g) >= 0, f'C4 {fam}: core {i} inside the container')
-        for a in range(10):
-            for c in range(a + 1, 10):
-                (i, xa, ya), (j, xc, yc) = cores[a], cores[c]
-                sep = (sgn(xa - xc - b) >= 0 or sgn(xc - xa - b) >= 0 or
-                       sgn(ya - yc - b) >= 0 or sgn(yc - ya - b) >= 0)
-                good &= ok(sep, f'C4 {fam}: cores {i},{j} interiors disjoint')
-        for (i, x, y), P in zip(cores, polys):
-            for o in obs:
-                good &= ok(sat_disjoint_interiors(P, o.verts()), f'C4 {fam}: core {i} vs square {o.label}')
-        res[fam] = {'tau0': str(tau0), 'ten_cores_placed': bool(good)}
-        print(f'  {fam}: b = {b}, obstacle side {a}: ten cores placed on (0, {tau0}]: {good}', flush=True)
+        good, why = witness(fam, b, a)
+        ok(good, f'C4 {fam}: ten cores placed ({why})')
+        res[fam] = {'tau0': str(TAU0[fam]), 'ten_cores_placed': bool(good)}
+        print(f'  {fam}: b = {b}, obstacle side {a}: ten cores placed on (0, {TAU0[fam]}]: {good}', flush=True)
     return res
+
+
+def c8():
+    """exact survivor threshold: the least k in the list for which ten cores of side b = 1 - k*tau
+    (a Jet) centred at the E1 axis centres fit beside C(tau) for EVERY tau in (0, TAU0].  Such a
+    witness shows that no centre/strip/flow bound can exclude ten near-axis squares whose cores have
+    side 1 - k*tau (i.e. tilt about k*tau) along the family.  Failure of the E1-centred witness at a
+    smaller k proves nothing (other placements may exist)."""
+    print('C8: survivor threshold b = 1 - k*tau on the whole interval (exact Jets)', flush=True)
+    res = {}
+    for fam in ('H4', 'H3', 'H2', 'H1', 'A@E1', 'A@E1p'):
+        tau0 = TAU0[fam]
+        tried = {}
+        kstar = None
+        for k in (2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128):
+            good, why = witness(fam, Jet(Fr(1), Fr(-k), tau0), 1)
+            tried[k] = why or 'placed'
+            if good:
+                kstar = k
+                break
+        res[fam] = {'tau0': str(tau0), 'tried': tried, 'least_k_with_E1_centred_witness': kstar}
+        ok(kstar is not None, f'C8 {fam}: some k <= 128 gives an E1-centred survivor witness')
+        print(f'  {fam}: least k with an E1-centred witness of side 1 - k tau on (0, {tau0}]: {kstar}; '
+              f'{tried}', flush=True)
+    OUT['C8'] = res
 
 
 # ----------------------------------------------------------------------------- C5, C6
@@ -269,11 +329,35 @@ def c6():
     OUT['C6'] = res
 
 
+def c7():
+    """tilt loss at the single point tau = TAU0 (exact K), phase 0, actual obstacles: the flow bound
+    for cores of side b = 1 - k*TAU0.  A value >= 10 means that this bound (at phase 0) cannot
+    exclude ten near-axis squares of tilt about k*TAU0; it is a statement about the bound only."""
+    print('C7: tilt loss at tau = TAU0 (exact point), phase 0: flow for b = 1 - k*TAU0', flush=True)
+    res = {}
+    for fam in ('H4', 'H3', 'H2', 'H1', 'A@E1', 'A@E1p'):
+        t = TAU0[fam]
+        L, obs, _ = config(fam, 'at', tau=t)
+        row = {}
+        for k in (2, 3, 4, 6, 8, 12, 16, 24, 32):
+            b = 1 - k * t
+            rv = Region(obs, L, b)
+            rh = Region([o.transposed() for o in obs], L, b)
+            val, det = flow_bound(rv, rh, Fr(0), Fr(0), detail=True)
+            row[k] = [val, sum(det['cap_v']), sum(det['cap_h'])]
+            if val >= 10:
+                break
+        res[fam] = {'tau0': str(t), 'k: [flow, sum_v, sum_h]': row,
+                    'first_k_with_flow_ge_10': next((k for k, r in row.items() if r[0] >= 10), None)}
+        print(f'  {fam}: ' + ', '.join(f'k={k}: {r[0]} ({r[1]}/{r[2]})' for k, r in row.items()), flush=True)
+    OUT['C7'] = res
+
+
 def main(argv):
     t0 = time.time()
-    parts = argv or ['C1', 'C2', 'C3', 'C4', 'C5', 'C6']
+    parts = argv or ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8']
     for p in parts:
-        {'C1': c1, 'C2': c2, 'C3': c3, 'C4': c4, 'C5': c5, 'C6': c6}[p]()
+        {'C1': c1, 'C2': c2, 'C3': c3, 'C4': c4, 'C5': c5, 'C6': c6, 'C7': c7, 'C8': c8}[p]()
     tag = '' if not argv else '_' + '_'.join(argv)
     with open(os.path.join(HERE, 'logs', f'controls{tag}.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'results': OUT, 'fail': FAIL, 'seconds': round(time.time() - t0, 1)}, f, indent=1)

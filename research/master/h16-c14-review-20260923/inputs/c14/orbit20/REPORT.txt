@@ -1,0 +1,118 @@
+# Claim or experiment — c14-orbit20 (family A-14, constant orbit {(1,1),(2,2)})
+
+(REPORT.md in this directory is an early stub created at start; the harness later refused a .md
+report write, so this REPORT.txt is the current report. Full statements and proofs: ORBIT20.md.)
+
+- Claim IDs / approach family: TEAM-A-R04-C14O20-KILL (claim.json), TEAM-A-R04-C14O20-LOST
+  (claim_lost.json), TEAM-A-R04-C14O20-SEARCH (claim_search.json); family A-14.
+- Producer and immutable base commit: worker c14-orbit20, run 20260923-03; inputs read at 0b065d6
+  (const-0 shard, C14X.md, FOURTEEN.tex; copies with sha256 in c14x_COPIED_SHA256.txt and witness_in/).
+- Status: candidate. KILL: PROVED lemmas + COMPUTED_RIGOROUS certificates, CONDITIONAL on C14-TOK.
+  LOST: COMPUTED_RIGOROUS (diagnostic). SEARCH: HEURISTIC.
+- Exact domain and quantifiers: admissible packings of 17 closed unit squares, pairwise disjoint
+  interiors, boundary contact allowed, in [0,L]^2 with L <= V = 11689/2500 (treated in [0,V]^2);
+  exactly three unsigned tilts in (1/64, pi/4]; the fourteen others (A squares) have tilt <= 1/64;
+  constant missing multisets with hole set H = {(1,1),(2,2)} (orbit 20); open chords; generic phases
+  exclude all core-projection endpoints (FOURTEEN). Cells: 0101 = both fat intervals of a T square meet
+  band C_1 and miss C_2 ("hole cell (1,1)"), 0202 likewise.
+- Dependencies (named): TEAM-A-R02-C14-TOK (e),(g) — candidate, audited SOUND, NOT master-accepted;
+  every exclusion here is CONDITIONAL on it. C14X.md sections 1-4 (adversary-SOUND). FOURTEEN.tex
+  Lemma core. NOT used: RP3/RP4, MP6/MP7, CM9, TEAM-A-R01-STRUCT, RP4O1, the fifteen-core closure,
+  C13-TOK, RD-EXT, SC1/TA1/FF1.
+
+## Results
+
+### R1 (Task 1) Realizability as actual packings — HEURISTIC
+320 float penalty/L-BFGS runs of ACTUAL 17-square packings (14 squares with tilt <= 1/64 enforced by
+parametrisation, placed in the 14 non-hole cells; three T squares; starts from the 8 coupled
+witnesses with the third square in the other hole, 4x4 grids, diagonal chains, random; free and
+forced tilt ranges). No run reaches L <= V. Best L = 4.7071068 ~ 4 + 1/sqrt2 (two 45 deg squares),
+0.0315 above V. T0,T1 forced into the witness range [35,40] deg: best 4.7167890. T3 >= 8.03 deg:
+best 4.7303846. Pair-level (14 A + the two T squares at L = V, typed in cell 0101, Fix enforced, no
+third square): never zero overlap in 78 starts, best maximal overlap 0.0072. Nothing reached L <= V,
+so no configuration was rationalised and the admission checker admit_indep_R2.py was not invoked.
+
+### R2 (Task 2) Lost information — COMPUTED_RIGOROUS (exact, per coupled witness)
+My own re-derivation of the relaxation rows confirms the 8 coupled witnesses are points of the
+original coupled R14 ^ X14 (slacks 1.575e-4 pp/mm, 6.347e-4 pm/mp). They violate these true
+constraints that the relaxation omits:
+- L1 disjointness of non-chain (diagonal-neighbour) cores: cores 12 and 21 overlap by 0.0122-0.0127
+  in all 8; 01-10 in three H1H1 witnesses; 23-32 in H2H2 mp; far cores 10-21 by 0.72 in H2H2 pp/mm/pm.
+- L2 sharp A-A separation max(|dx|+|dy|/64, |dy|+|dx|/64) >= 1: 14 pairs per H1H1 witness
+  (W2 uses the worst offset d).
+- L3 T square vs the FULL A square: 4-6 pairs, by 0.0089-0.0097.
+- L4 full A chords >= 1 counted from the walls: 484-781 of 999 rational lines per axis infeasible
+  (e.g. core 01 at Y = 1.4888 < 1 + s/2).
+- L5 third T square: exact box cover — no point of [1/2,V-1/2]^2 has distance >= 1/2 from the two T
+  squares and 14 cores, so no unit square of any tilt fits.
+- T-T separation is exact in the relaxation (not lost).
+
+### R3 (Task 3) Strengthening and exact kill — PROVED + COMPUTED_RIGOROUS, CONDITIONAL on C14-TOK
+- Lemma W+ (full-chord insets; uses Fix): q_kl >= #occupied below, q_kl + s <= V - #above,
+  q_kl' - q_kl >= s + #between; same for p along rows. Proof: every line x0 in the band C_k crosses
+  all column-k cores; the A chords are disjoint, >= 1, contain the core chords, lie in (0,V) and are
+  ordered like the cores.
+- Lemma S1: two A squares satisfy max(|dx|+|dy|/64, |dy|+|dx|/64) >= 1 (8 linear options).
+- Lemma S2: T square vs full A square, 12 linear options with K = (1+W)/2, W = w_lo(1-eps^2/2) -
+  |c-a|_hi eps (implemented; not needed for the results).
+- Kill (a) direct: each coupled witness point lies outside the W+ boxes and violates aa:12:21.
+- Kill (b) at the witness TILTS: for all 8 instances (0101,0101 and 0202,0202 x pp, mm at
+  m = (8490713/25600000, 1828193/5120000) and pm, mp at m = (2163319/6400000, 2163319/6400000)) the
+  coupled relaxation plus the single disjunction aa:12:21 is infeasible — 8 exact certificate trees,
+  verified by my independent verifier. This kills all ten witnesses (the 2 decoupled ones share
+  cells, signs and tilts with coupled ones). Honest negative: W+ alone kills pp/mm (4 verified
+  certificates) but NOT pm/mp (float-feasible there): diagonal separation (L1) is the decisive loss.
+
+### R4 Beyond the witness tilts (strengthening wl + aa on the 11 diagonal-neighbour core pairs)
+- DISCOVERY point scans of (0101,0101): 36 pp, 61 pm, 21 mm tilt points, including t up to 44.9999 deg:
+  every point certified infeasible (no feasible point found).
+- DISCOVERY cross pairs: of the shard's 28 float-feasible cross-pair points (original relaxation), 26
+  are certified infeasible under the strengthened relaxation; still feasible: (0101,0202) at
+  m = (1/64,1/64) (one T in each hole) and (010B,020B) at m = (2163319/6400000)^2. If the other 26
+  cross pairs close over their whole domains, all 56 distinct-cell triples of orbit 20 close by pairs.
+- Certified tiling of the pair jobs over the whole tilt domain: see "Tiling" below.
+
+## Reproduction (from teams/team-a/runs/20260923-03/c14-orbit20/, /opt/homebrew/bin/python3)
+- python3 o20_verify.py certs_point/*.json   -> 12 x CERT OK, O20 VERIFY PASS (~10 s)
+- python3 o20_verify.py tile certs_tile/H1H1_pp certs_tile/H1H1_pm   -> ALL BOXES CERT OK + coverage status
+- python3 o20_controls.py witness_in certs_point/pt_0101_pp_aa.json   -> O20 CONTROLS PASS
+- python3 wit_analyze.py --grid 1000 --depth 8 witness_in/*.json   -> the L1-L5 table (out/wit_analyze.log)
+- python3 e1_control.py   -> E1 CONTROL PASS (E1 has 7 tilts > 1/64; not in C14)
+- python3 lemma_mc.py   -> 0 violations of S1/S2 in 2 x 200000 random touching pairs (float sanity only)
+- python3 summ_search.py runs/*.jsonl   -> best L per family, any L <= V: False (HEURISTIC)
+- Regeneration: sh run_point_certs.sh (point certificates); sh run_tile.sh JOB SIGNS [--sym01]
+  (tiling, resumable, 1150 s per round); scans: sh run_scan.sh, sh run_scan2.sh.
+
+## Adversarial checks
+- o20_verify.py imports nothing from the producer copies in c14x/; it rebuilds W14 bounds, X4/Y4,
+  live components, W+ boxes, tilt enclosures, the box Z and every row from its name, enumerates
+  every disjunction's options itself, and checks exact Farkas leaves and dyadic coverage.
+- Negative controls: certificates relabelled as certificates of the original relaxation, with one
+  multiplier scaled by 1/1000, or with one branch option deleted are all rejected. E1 control passes.
+- The producer verifier c14x_verify.py is copied unmodified and was NOT used as evidence; the shard's
+  witness_check.py was run on a copy for information only (10 x WITNESS PASS).
+- Vulnerable steps: Lemma W+ depends on Fix (C14-TOK); the inherited families (pk with linked rows
+  lc/hc, tc, tt) are re-implemented from C14X.md and their validity rests on C14X's audited proofs;
+  'feasible' verdicts of the float B&B are discovery only.
+
+## Coverage gained and exact remaining gap
+Gained (conditional on C14-TOK): the exact obstruction that kept orbit 20 open is killed at its tilts
+by a proved one-disjunction strengthening; the named lost information is exact; the strengthened
+relaxation is infeasible at every tested (0101,0101) tilt point and at 26/28 cross-pair points.
+Remaining: complete tilings of (0101,0101) pp/pm/mm and (0202,0202), then the 26 cross pairs (x4
+signs) or triple certificates for the 56 distinct-cell triples; C14-TOK acceptance. G unresolved;
+nothing here changes 73/16 or E1.
+
+## Tiling (COMPUTED_RIGOROUS for the certified boxes; INCOMPLETE)
+Strengthening wl + aa on the 11 diagonal-neighbour core pairs; whole tilt domain [1/128, 41422/100000]^2
+in m; init 4x4, bisection depth <= 10; every box certificate re-checked by o20_verify.py tile mode
+(O20 VERIFY PASS, ALL BOXES CERT OK, INCOMPLETE coverage):
+- H1H1_pp (label-swap symmetric): 163 boxes, 162,312 exact leaves, min normalised margin 3.8e-6,
+  certified fraction of the tilt domain 0.4062 (tile_area.py, exact).
+- H1H1_pm: 83 boxes, 60,640 exact leaves, min normalised margin 1.3e-7, fraction 0.2080.
+- H1H1_mm and (0202,0202): not started. No box open at maximal depth, no feasible box centre.
+Certified sub-domain exclusion (CONDITIONAL on C14-TOK): no packing of C14^c({(1,1),(2,2)}) has two T
+squares in cell 0101 with signs (+,+) (resp. (+,-)) and tilt pair in a certified box (for (+,+) also
+the swapped box). Resume: sh run_tile.sh H1H1_pp 1,1 --sym01 ; sh run_tile.sh H1H1_pm 1,-1 "" ;
+sh run_tile.sh H1H1_mm -1,-1 --sym01  (rounds of 1150 s; or sh loop_tile.sh JOB SIGNS EXTRA MAXROUNDS).
+The hard region is next to t = 45 deg (boxes of 0.0032 in m needed even for small partner tilts).

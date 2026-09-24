@@ -48,6 +48,7 @@ class StructureBreak(Exception):
 
 
 EPS_FLOAT = 1e-12   # discovery only
+ALL_RELEVANT = False  # cross-check switch: True disables the relevance filter (every octagon relevant)
 
 
 def base_sign(x):
@@ -448,6 +449,8 @@ class Region:
         """indices of octagons whose open interior may meet the closed strip [xa, xb] x R (exact:
         min_x < xb and max_x > xa; generous on a structure change).  The others have every chord
         inside an open interval disjoint from [xa, xb], so they never cover a point of the strip."""
+        if ALL_RELEVANT:
+            return list(range(len(self.facs)))
         out = []
         for j in range(len(self.facs)):
             xs = self.vx[j]
