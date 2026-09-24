@@ -1,3 +1,28 @@
+# C13 through 13.5 degrees admitted — A31 / B26
+
+**C13-T135 is admitted**, RR-20260925-067 at **4d7e1058bccf8a20249b3326e1a798cd0f2761b1**,
+`research/master/c13-admission-20260925/REPORT.md`. No packing at L<=11689/2500 has exactly four tilts
+>1/64 rad with all four <=13.5 degrees. All centres/signs/hole patterns and
+closed contacts are covered. Complete original/non-author analytic and code
+review plus fresh unchanged all-eight replay: **1,466,316 nodes, zero open
+leaves, zero frontier**, terminal records match the archive except runtime.
+The one-file English C13_T135.tex includes the full checker and compiles.
+
+This is a **restricted partial theorem**, not global optimality or a Lean proof.
+The larger-angle k=4 remainder and k=7 are untouched. Bounds remain
+**461300/99853 < s17 <= U**. The replay has FINISHED; do not launch a duplicate
+or automatic fourteen-degree extension. A-007 closes.
+
+MULTI-NOTCH and FULL-COLUMN-FENCE remain admitted. A30 is received at
+**8d402ce1**; A-019 rev2 direct chord audit continues under its existing cap,
+with NX-F now explicitly linewise. B25 received, and new B deliveries through
+**85a11540** are triaged in `research/master/c13-admission-20260925/LATE_DELIVERIES.md` (RR-068--070):
+ISC local stress candidate, full bit-time audit, and weak RETRO calibration.
+These new B claims are not master admitted. Preserve stage2/2b; no torque LP,
+local scan or repeated calibration. New **A31/B26** await intake.
+
+## Previous checkpoints
+
 # Interface admissions and direct chord candidate — A30 / B25
 
 Reviews **RR-20260925-062--066** at **5c3aff0e1beaea88e4281cf1ab6d4d22a738a6e2**,

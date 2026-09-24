@@ -1,3 +1,20 @@
+# Completed C13 admission; independent coupling families retained — A31 / B26
+
+C13-T135 exact-four class through 13.5 degrees is admitted. Complete master
+replay finished; no duplicate or automatic larger-angle campaign. See
+`research/master/c13-admission-20260925/REPORT.md` at 4d7e1058bccf8a20249b3326e1a798cd0f2761b1.
+The long-chord centre projection remains an A-audited candidate. B's new ISC
+belongs to fixed-branch equilibrium-stress coupling, not the chord family;
+its independent audit is delivered but master admission/union comparison and
+global k=7 availability remain. Its frame-independent skeleton strengthening
+has a reported exact counterexample. Do not promote rational near-E1 stress
+to E1 optimality or restart a torque LP. Preserve existing stage2/2b.
+RETRO gives weak calibration, not completeness; next construction work needs
+one falsifiable new mechanism/gate. Bit-time audit delivered, master integration
+pending, no repeated symbolic sweep. Full global complement remains.
+
+## Earlier family decisions
+
 # Interface family consolidated; direct chord projection under audit — A30 / B25
 
 See `research/master/interface-integration-20260925/REPORT.md` at 5c3aff0e1beaea88e4281cf1ab6d4d22a738a6e2.
