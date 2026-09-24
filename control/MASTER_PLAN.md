@@ -1,3 +1,26 @@
+# S1J admission and notch-input decision — A26 / B22
+
+Review **RR-054** at **244f4d5b2520123371bfd6e5c4df3672a93a8a7b**, `research/master/s1j-admission-20260924/ADMISSION.md`.
+**S1J-78 is admitted** for its radius-1/1000 centre neighbourhood,
+with arbitrary signs and unsigned exceptional tilts at or above the stated
+lower ends. Complete analytic/code review and fresh unchanged independent
+replay passed 58 checks, including the uniform 16-leaf exclusion.
+This is an O4 restricted partial theorem, not a many-tilt or scalar-bound gain.
+XR/TE/S1J-WIT78/STAGE78 remain separately pending.
+
+The explicit centre pins yield cores with sides >3/4, but both their horizontal
+and vertical projections are disjoint. These particular cores lack the current
+NOTCH common-edge premise; the whole neighbourhood is already excluded anyway.
+Require genuinely unresolved input plus size and alignment before a new consumer.
+Preserve the running notch audit and DEFER; no duplicate S1J or new campaign.
+
+Read A through **3bb40a36** (A24 receipt and audit launch only), B through
+**a370306a**. A24/B19 are the latest confirmed receipts; new **A26/B22** await
+intake. NOTCH has no delivered verdict at those commits. Bounds unchanged:
+**461300/99853 < s17 <= U**. No global breakthrough admitted.
+
+## Previous checkpoints
+
 # Latest incoming delivery — A25 / B22
 
 Review RR-053 at **3c6462b82a89224cfbd900272b05e7c22af74199**, `research/master/centre-stars-followup-20260924/REPORT.md`.

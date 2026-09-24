@@ -1,3 +1,18 @@
+# Joint centre constraints — A26 / B22
+
+S1J-78 is now admitted on its small uniform si12 centre neighbourhood after
+fresh non-author replay and complete master review. This is O4 progress;
+no many-tilt reach or global bound change. Reuse without another propagation
+or radius campaign. The separate S1J model ceiling remains a candidate.
+
+Large cores are available from the S1J pins but lack common-edge alignment,
+and this domain is already excluded. NOTCH consumer work needs an actually
+unresolved domain with proved inputs. Raw XR size obstruction still applies.
+Preserve the existing A proof auditor and independent B interface/construction.
+See `research/master/s1j-admission-20260924/ADMISSION.md` at 244f4d5b2520123371bfd6e5c4df3672a93a8a7b.
+
+## Earlier family decisions
+
 # Incoming interface comparison — A25 / B22
 
 S1J joint token-centre propagation is delivered as an audited candidate;
