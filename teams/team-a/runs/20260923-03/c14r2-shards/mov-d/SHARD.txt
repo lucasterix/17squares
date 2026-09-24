@@ -1,6 +1,6 @@
 # c14r2-shards/mov-d -- Team A run 20260923-03, C14 round 2, shard mov-d (si 4, 136)
 
-STATUS: IN PROGRESS (setup done; baseline verified).
+STATUS: STOPPED CLEANLY after the run-04 resume (see end of file and REPORT.txt).
 
 - Input: commit cbdaffe, merged certs c14-merge/certs (hard links, sha256 checked against
   MERGED_CERT_MANIFEST.json: 183 files, 0 mismatches). Producer code c14-struct-decide @ 08b11ad,
@@ -47,3 +47,72 @@ STATUS: IN PROGRESS (setup done; baseline verified).
   decoupled pair point for h-h is killed by the third square at least at the box centres.
 - 18:50 Stage t1 (DECOUPLED mtriples {b,c,h},{b,h,d},{h,d,e},{c,h,e}; 32 jobs; depth 12;
   1800 s/job; 1 proc) started, in parallel with cp1 (coupled).
+- 22:06 t1 finished: 32/32 decoupled triple jobs complete (run_t1.log).  plan.py: si 4 10 -> 6 open
+  3-multisets, all containing h-h: {a,h,h},{b,h,h},{c,h,h},{h,h,h},{h,h,d},{h,h,e}
+  (a = 0e001e11).  cp1 (coupled h-h) had recorded pp (open 48) and pm (open 37), both
+  incomplete at 7200 s; the process was lost at the ~22:30 interruption.
+- (run 20260923-04 resume) 23:40 Stage t2 started: decoupled mtriples on the 6 residual
+  multisets, one select file each (sel_t2_1..6.json: hhd, chh, hhe, bhh, ahh, hhh), 2 procs,
+  1800 s/job, depth 12 (chain_t2.sh; logs run_t2_k.log).  cp1 is NOT resumed (coupled mode
+  would need the non-author coupled kernel; decoupled triples are preferred).
+- 00:13 t2_1 = {h,h,d}: all 8 sign jobs COMPLETE (32-93 s each, run_t2_1.log).  t2_2 = {c,h,h}:
+  ppp (open 45) and ppm (open 32) hit the 1800 s limit; every open box is tagged T (time limit),
+  none F (no LP-feasible centre).
+- 00:16 chain t2 stopped (2 jobs lost after ~2 min, no records).  New tool c14x_cont.py
+  (disclosed, producer side): checkpointed continuation -- a job's T boxes are nodes of the
+  bisection tree of its initial boxes, so tiling them further and appending leaves keeps a
+  bisection refinement; the unchanged verifier checks the tiling (covers()) and every leaf.
+  Smoke test in the scratchpad: {h,h,d} run in 8-second slices (10-20 slices per job) reproduces
+  the unsliced leaf counts exactly and verifies COMPLETE with my copy of c14x_verify.py.
+- 00:24 Stage t3 (c14x_cont.py, sel_t3.json = chh, hhe, bhh, ahh, hhh; 40 jobs; 1200 s slices;
+  2 procs; run_t3.log).
+- 00:48 t3 first slices: chh ppm open 32 -> 22, ppp 45 -> 33 (about 2 min per T box).
+- 00:52-01:10 t3 stopped for timing experiments (scratchpad, DISCOVERY/timing only): the round-1
+  split-weight option (C14X_SPLIT_WEIGHTS) on 4 T boxes of chh: ppp default 133 s, 1,16,16 63 s,
+  64,1,1 84 s; but ppm default 166 s vs 1,16,16 > 404 s.  No consistent gain: NOT used
+  (c14x_tile.py stays byte-identical to the producer).
+- New helper c14x_msymm.py (disclosed): derives a moving decoupled job from the complete job
+  whose T squares in the SAME cell are relabelled (perm only; reuses Map of the round-1
+  c14x_symm.py, byte-identical copy, sha256 24eb6d56...; core keys fixed).  Scratch test:
+  {h,h,d} pmp and mpm re-derived from mpp and pmm by perm (1,0,2); my c14x_verify.py copy gives
+  VERIFY PASS with both derived jobs complete.
+- c14x_cont.py --symm: one canonical sign tuple per orbit is computed, the others are derived:
+  chh 6+2, hhe 6+2, bhh 6+2, ahh 6+2, hhh 4+4  (28 computed, 12 derived).
+- 01:06 t3 relaunched with --symm (run_t3.log appended).
+- 01:12 Probe pass (c14x_cont.py --symm, 300 s slices, 1 round; order hhe, bhh, ahh, hhh, chh;
+  run_t3.log): {h,h,e} all 8 COMPLETE (6 computed 140-243 s each, mpp/mpm derived);
+  {b,h,h} all 8 COMPLETE (6 computed 185-299 s, pmp/mmp derived).  {a,h,h}: all 6 canonical
+  slices incomplete after 300 s (open 45-98 T boxes of 128 initial).  plan.py (producer
+  summaries, decoupled): si 4 open 3-multisets 6 -> 3: {a,h,h}, {c,h,h}, {h,h,h}.
+- switch_t4.sh: after the hhh probe slices, stop the probe (skip chh probe slices) and run
+  the main pass t4 (sel_t4.json = ahh, hhh, chh; 1200 s slices; --symm; run_t4.log).
+- 01:54 Main pass t4 (sel_t4.json: ahh, hhh, chh; 1200 s slices).  Probe results for hhh:
+  pmm COMPLETE in 247 s (mmp derived by perm (2,0,1), mpm by (1,0,2)); ppp/ppm/mmm open
+  268/82/220 of 512 after 300 s.  t4: {a,h,h} ppp and pmm COMPLETE (832 s, 1013 s total),
+  ppm open 29 after 1522 s.
+- 02:15 t4 stopped, t5 started (sel_t5.json: hhh, ahh, chh) so that the cheaper hhh closes first
+  (run_t5.log).
+- 02:24 {h,h,h} all 8 COMPLETE (producer): ppm 376 s, mmm 634 s, ppp 826 s, pmm 247 s computed;
+  mpp (perm 1,2,0), pmp (0,2,1), mmp (2,0,1), mpm (1,0,2) derived.  Open (producer): {a,h,h}, {c,h,h}.
+- 03:20 {a,h,h}: ppp, pmm, mpp, ppm, mmm COMPLETE (832/1013/2134/3526/1712 s total CPU), pmp
+  derived from ppm (perm 0,2,1).  mpm (and mmp, to be derived from it) still open: 83 T boxes
+  at 03:05 (~80 s per box).  The other process starts on {c,h,h}.
+- stop_and_verify.sh: stop t5 at 03:50, then run my byte-identical c14x_verify.py copy on
+  certs/ with 2 procs (verify_v2.log, verify_v2.json).
+- 03:50 t5 stopped (planned).  Final producer state, si 4 mtriples (C complete, D derived,
+  T<n> n open time-limit boxes, - not started):
+    {c,h,h}: ppp T19, ppm T22, others -        (pmp, mmp to be derived)
+    {a,h,h}: ppp C ppm C pmp D pmm C mpp C mpm T31 mmp - mmm C   (mmp to be derived from mpm)
+    {h,h,e}, {b,h,h}, {h,h,h}, {h,h,d}: all 8 signs C or D.
+- 03:50-04:00 full verification started and KILLED: the machine load was ~43 on 10 cores
+  (other workers); 23.3M exact leaves would take ~2.5 h.  Replaced by the restricted run
+  verify_v2a (C14X_VERIFY_JOBS = verify_v2a_jobs.json: the 152 si-4 mpairs jobs and the 48
+  complete mtriples jobs of hhd, hhe, bhh, hhh, bhd, hde; 4.88M leaves; certificate sha256 in
+  verify_v2a_sha256.txt).  The heavy t1 jobs {b,c,h} (6.72M leaves) and {c,h,e} (4.61M) and the
+  complete {a,h,h} jobs (4.43M) are NOT yet verified: resume command in REPORT.txt.
+- verify_v2a (04:01 -> 12:24 wall; the machine was heavily loaded, load 43-59, and apparently
+  suspended in between): VERIFY PASS, 248 jobs verified, 200 complete, 0 failures; all 48 listed
+  mtriples jobs (39 computed + 9 derived) verified COMPLETE, 4,312,950 exact leaves; si-4 closure
+  of this restricted run: 4 open multisets {a,h,h}, {b,c,h}, {c,h,h}, {c,h,e}.  Certificate
+  files unchanged after the run (verify_v2a_sha256.txt, shasum -c: all OK).
+STATUS: STOPPED CLEANLY (nothing running).  Resume: zsh run_resume.sh (see REPORT.txt).
