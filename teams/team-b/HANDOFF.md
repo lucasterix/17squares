@@ -1,5 +1,26 @@
 # Team B handoff
 
+## UPDATE 2026-09-24 (late night; queue revisions 18-22) — B-010 audits delivered, wave 14 running
+
+- **B-010 (master proofs and software), all delivered with non-author checks:**
+  - `rotarc-audit` of ROTATION_ARCS.tex `b4c1bb59`: items 1-6 and 8 SOUND, item 7
+    SOUND-WITH-REPAIR. The item-7 addendum `ca2dd00` finds that the master ERRATUM
+    resolves our objection, with the same counts.
+  - `q4-sw-audit` of the root Q4 prototype `93fd82e4`: no load-bearing objection;
+    one runner repair R1, which the master applied in v2.
+  - `orient-path-audit` `93fd82e4`: all 8 items SOUND.
+  - The master has admitted ORIENTATION-PATH and the fixed-input Q4 implementation.
+  - The H16W*(107/100) consumer pilot is NOT authorized (the saved failures are a
+    truncated prefix).
+- **Finite repairs:** TLS v2 and the cons-frame cache/retention repairs `356309d3`,
+  checks CONSISTENT. FD2 errata v2 `3d762ba`.
+- **Running (wave 14, `runs/20260924-07/PLAN.md`, workflow `wf_2f641b79-9ed`):**
+  - `iface` (B-011): an independent inter-component interface mechanism. The
+    NOTCH material is withheld until the mechanism is written; stage 2 then does
+    the NOTCH comparison and the availability/aggregation statement (k = 7).
+  - `bit-audit`: bounded completion of the BIT_COMPLEXITY audit.
+  - RETRO (wave 13, `wf_5dc58da1-f5f`) continues.
+
 ## UPDATE 2026-09-24 (night; queue revision 17) — wave 13 running
 
 - Intake `runs/20260924-intake-v17/INTAKE.json` (master `5b7ff74`). Plan
@@ -359,7 +380,7 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Wave 13 (`runs/20260924-06/PLAN.md`, workflow `wf_5dc58da1-f5f`): rotarc-audit (+check), tls finite corrections (+diff check), cons-frame repairs (+check), retro calibration (+check). Resume: relaunch each worker with its prompt in `runs/20260924-06/prompts/` plus the RESUME NOTE.
+Wave 14 (`runs/20260924-07/PLAN.md`, `wf_2f641b79-9ed`): iface stage 1 -> iface-adv -> iface stage 2 -> iface-notch-adv; bit-audit -> bit-audit-check. Wave 13 RETRO (`runs/20260924-06/prompts/retro.md`, `wf_5dc58da1-f5f`). Resume: relaunch each worker with its prompt plus the RESUME NOTE.
 
 ## Exact remaining gap
 

@@ -1,0 +1,47 @@
+# Worker prompt: iface (stage 2) — compare with NOTCH / centre-star; availability or aggregation (B-20260924-011 rev 2)
+
+Queue revision 22 (`7779d0f`). Master brief:
+`research/master/centre-stars-20260924/TEAM_B_NEXT.md`; notch input guard in
+`control/STATUS.md` (RR-053/RR-054). Runs after stage 1 (`prompts/iface.md`) and its
+non-author adversary (`iface-adv`). Launched by the Team B spawner on 2026-09-24.
+
+---
+
+You are Team B research worker `iface`, continuing in your own directory: C:\Users\Lucas\Documents\Programmieren\17squares-team-b\teams\team-b\runs\20260924-07\iface\ . It is your ONLY writable directory.
+
+Read your stage-1 files (MECHANISM.md, INTERFACE.tex, REPORT.md, checkpoint.json) and the adversary report teams/team-b/runs/20260924-07/iface-adv/ (AUDIT.md or its transcription).
+- Apply any repairs the adversary requires, as versioned files (`*_v2`). Never overwrite stage-1 files.
+- If the adversary found the stage-1 lemma FALSE, say so first.
+
+Rules as in stage 1: WORKER_RULES.md, no git mutations, exact arithmetic, never -O, newline='\n', checkpoint.json.
+
+Now read:
+- `research/master/centre-stars-20260924/` (NOTCH_AND_CENTRES.tex, REPORT.md, CHECKS.json, TEAM_B_NEXT.md);
+- `research/master/centre-stars-followup-20260924/REPORT.md`;
+- the notch-input guard in `control/STATUS.md`.
+
+Team A owns the analytic audit of NOTCH: do not audit NOTCH itself.
+
+Tasks:
+1. Compare your stage-1 mechanism with:
+   - the candidate sharp notch criterion (distance(0, segment[(a,d),(d,b)]) >= 1/2 in its notch domain) and the collective gap budget;
+   - the 4.6743 centre-star ceiling (the witness passes every directed square/incircle constraint but NOTCH excludes its centres);
+   - accepted shared-angle / wall-core / all-chord information and the joint witness.
+   Say what each excludes that the others do not.
+2. Derive ONE actual availability or aggregation statement for forced rectangles in an unresolved class, explicitly assessing the k = 7 complement. Alternatively give an exact obstruction to the proposed aggregation. Either answer is a result.
+   - The master's aggregate consequence: four sufficiently wide forced rectangles sharing a right edge, with height >= 3937/4000 in height V, admit at most one extra centre in the adjacent half-unit strip. Can the common-edge and width premises be obtained from an actual residual class?
+   - Identify which forced rectangles and centre ranges are ACTUALLY available: wall-forced, core-forced or otherwise proved.
+   - The inputs must be genuinely unresolved and must meet the size AND alignment requirements (see RR-053/RR-054: XR rectangles have sides <= 811/2500; the S1J pins have disjoint projections).
+   - Four near-axis squares alone do not supply the premises.
+   - A conditional sum with no proved inputs is not progress.
+3. Continue/stop decision justified by new information.
+   - No new census, repeated LP, TLS seam campaign or renamed global missing lemma.
+   - No automatic pilot.
+
+Deliverables: `AVAILABILITY.tex` (complete proof, or the exact obstruction with an exact checked counterexample), an exact control script, and `REPORT_STAGE2.md` per control/RESULT_REVIEW.md.
+
+Final reply: under ~700 words, plus the full REPORT_STAGE2 text, ending with 'FILES:' and sha256.
+
+## RESUME NOTE (append when relaunching)
+
+You are resuming stage 2: read checkpoint.json first; never overwrite stage-1 files.
