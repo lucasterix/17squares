@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Bit complexity of the quartic one-square extension construction}
+\author{Master supplement: independent audit pending}
+\date{24 September 2026}
+\begin{document}\maketitle
+This note separates a count of event polynomials from the total cost of
+using them. It concerns one free square among fixed rational square obstacles;
+it is not an algorithmic bound for the full packing problem with all bodies
+free. We use the previously supplied constructive reduction, summarized next,
+as an explicit hypothesis. No novelty relative to known algorithms is claimed.
+
+\paragraph{Reduction hypothesis.}
+There are $O(m+1)$ rational angular sectors, $O((m+1)^2)$ support-line pairs
+per sector, and $O(m+1)$ rational univariate comparison polynomials per pair.
+Their degrees are at most four. Each coefficient, sector endpoint and candidate
+coordinate function is obtained from a bounded number of input rational
+numbers by a bounded number of rational operations and bounded-degree
+polynomial operations. Identically zero comparisons are retained. Nonzero
+determinants have no zeros inside their sectors; sector endpoints are treated
+separately by fixed-angle support-line intersections. A complete decision is
+obtained by checking every polynomial root and one rational point of each
+complementary interval against all $O(m+1)$ inequalities and their specified
+Boolean predicate. This is precisely the support-sector construction of
+FREE-SQUARE-Q4; that geometric reduction has its own proof and audit.
+
+Let $B\ge1$ bound the binary lengths of all input rational numerators and
+denominators, including the container and moving side length. The number of
+bits in a generated coefficient is $O(B)$: each expression uses only a fixed
+number of input entries, never a product over the whole obstacle list.
+Clearing denominators in a polynomial of bounded degree preserves this bound.
+
+\begin{lemma}[Fixed-degree separation]\label{lem:sep}
+For integer polynomials of bounded degree whose coefficients have $O(B)$ bits,
+distinct roots of any two such polynomials are separated by at least
+$2^{-CB}$, for an absolute constant $C$ depending only on the degree bound.
+Common roots can be identified by polynomial gcd and isolating intervals.
+The same separation statement holds between a root and a rational sector
+endpoint of $O(B)$ bits, unless they are equal.
+\end{lemma}
+\begin{proof}
+Take the squarefree part of the product of the two polynomials. Its degree
+is bounded. Its primitive integer coefficients still have $O(B)$ bits:
+every root of the original product has modulus at most $1+H$, where $H$ is
+its largest absolute coefficient, by the elementary Cauchy root bound.
+An integer factor has leading coefficient dividing that of the product;
+its other coefficients are elementary symmetric sums of a subset of those
+boundedly many roots. Thus they are bounded by a fixed power of $1+H$.
+
+Write the squarefree polynomial as $a\prod_{i=1}^d(X-z_i)$. Its nonzero
+discriminant is the integer
+\[
+ a^{2d-2}\prod_{i<j}(z_i-z_j)^2
+\]
+up to sign, hence has absolute value at least one. All roots and the leading
+coefficient are bounded by $2^{O(B)}$. Isolating one factor
+$|z_i-z_j|^2$ in this product gives the claimed lower bound. For rational
+endpoints include their linear polynomial instead. Polynomial gcd identifies
+common roots; isolating intervals specify which roots coincide.
+\end{proof}
+
+\begin{theorem}
+Under the reduction hypothesis, the decision and an exact feasible witness,
+if one exists, can be computed in time polynomial in $m+1$ and $B+1$ in the
+ordinary bit model. The construction generates $O((m+1)^4)$ comparison
+polynomials, uses $O((m+1)^5)$ inequality-sign queries and at most
+$O((m+1)^4\log(m+2))$ root-order comparisons. A feasible witness has a
+half-angle parameter and centre coordinates in a real field of degree at
+most four over $\mathbb Q$.
+\end{theorem}
+\begin{proof}
+Euclidean polynomial division, squarefree reduction, gcd and Sturm sequences
+in bounded degree use a bounded number of rational operations on numbers of
+$O(B)$ bits. Standard integer addition, multiplication, division and gcd
+have polynomial bit cost, even with elementary algorithms.
+
+Sturm sign variations give exact counts of distinct real roots in rational
+intervals; rational roots at an endpoint or bisection point are detected
+separately and retained. Bisect only intervals containing roots. There are
+only boundedly many roots per polynomial. By Lemma~\ref{lem:sep}, $O(B)$
+bisection levels suffice to separate distinct roots and sector endpoints.
+All resulting rational endpoints have $O(B)$ bits. Equality of roots of
+different polynomials is decided by their gcd and isolating intervals;
+otherwise the same separation bound orders them. These procedures have
+polynomial bit cost per polynomial or root comparison.
+
+For the sign of a polynomial at an algebraic root, a gcd decides whether the
+value is zero. Otherwise isolate the tested root away from every root of the
+test polynomial and evaluate at a rational point in that root-free interval.
+Continuity fixes the sign there. Lemma~\ref{lem:sep} again bounds the required
+precision by $O(B)$ bits. Rational open-cell samples have $O(B)$ bits and
+can be evaluated directly. All contacts and isolated feasible roots are kept.
+
+There are $O((m+1)^3)$ sector/pair choices. Each produces $O(m+1)$ polynomials,
+at most $O(m+1)$ distinct roots, and $O(m+1)$ intervening cells. Sorting their
+roots costs $O((m+1)\log(m+2))$ root comparisons per choice. Checking the
+Boolean predicate at every root and cell sample takes $O((m+1)^2)$ sign
+queries per choice. Multiplication gives the asserted counts, each with
+polynomial bit cost. The fixed-angle endpoints require only polynomially
+many bounded-size rational operations and do not change the conclusion.
+
+A chosen open-cell sample or sector endpoint is rational. Every other chosen
+parameter is a root of a polynomial of degree at most four. The centre and
+frame are rational functions of that parameter with nonzero denominators,
+so lie in the same degree-at-most-four field. Its defining polynomial,
+isolating interval and rational coordinate functions have polynomial-size
+descriptions, providing an exact witness.
+\end{proof}
+
+The polynomial bound is for fixed rational obstacles. Its exponents and
+constants are not a practical runtime guarantee, and it supplies no cover
+of continuously varying obstacle poses. In particular, none of these counts
+is a quartic bound on all arithmetic operations, and no finite global
+17-square optimality certificate follows from this note.
+\end{document}
