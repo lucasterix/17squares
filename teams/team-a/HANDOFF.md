@@ -1,5 +1,15 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 01:10: NOTCH admitted (with our S1/S2); NX erratum; queue revision 28 receipt (run 20260925-02); A-018 launched
+
+- **Admitted by master:** NOTCH, including our run-20 auditor's strengthenings S1 (positive sizes suffice) and S2; CENTRE-STARS (the analytic theorem); CENTRE-STAR-CEILING. A-017 is closed.
+- **Lemma NX erratum** (`runs/20260924-20/notch-consumer/ERRATUM_NX.md`): the forward implication is valid, the claimed converse is withdrawn, and the master supplied an exact counterexample. The consumer's STOP and the DEFER stand.
+- The raw-XR size guard is no longer a universal prohibition. A NOTCH consumer still needs real alignment, gap and common-angle information on an unresolved domain.
+- **A-018 launched:**
+  - `multinotch-audit`: a non-author audit of MULTI_NOTCH.
+  - `multinotch-apply`: a bounded applicability assessment on existing data against the actual model.
+  - Hard wave limit: 60 minutes wall time and 10 CPU minutes. The spawner runs a timer and stops the wave at the limit.
+
 ## UPDATE 2026-09-25 00:20: C13-PIN17 admitted; queue revision 27 receipt (run 20260925-01)
 
 - **C13-PIN17 is master-admitted.** Its scope is exactly four exceptional squares with all tilts <= 17 deg: the P3/FREE/PIN corner assignment, distinct site pairs, the 0.9-degree lower cut and the eight-sign-case reduction.
