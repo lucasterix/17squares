@@ -52,3 +52,58 @@ Everything is CONDITIONAL on TEAM-A-R02-C14-TOK and C14X.md (candidates, not mas
   Scheduling: the scheduler was stopped/restarted three times (STOP file or kill of MY scheduler PID, cwd-checked),
   to reorder the queue cheap-first; two running jobs were killed once (pattern 'const12/c14x_run.py batch', only
   this shard's path) and rerun. Current queue jobs_P4.json (C14X_JOB_SECONDS=1500, depth 12, 2 processes).
+
+=== RESUMED in run 20260923-04 (2026-09-23 23:35 CEST; machine load now ~4) ===
+[23:36] State at resume: jobs_P4 had finished (SCHED DONE 21:30). 106/107 planned pair sign-jobs run, 20 incomplete,
+  1 never run (cpairs_12_0101-0102_pm). NO verifier run yet in this shard. Code copies re-hashed: all equal COPIED_SHA256.txt.
+  Refined-closure projection (plan2.py, summaries only): 31 open multisets now; 12 if all 21 pending pair jobs complete
+  (identical to plan_uncovered.json: 22 ctriple sign-jobs, 3200 initial boxes).
+[23:39] NEW sched2.py (disclosed; producer code unchanged): a scheduler that also DEEPENS an incomplete job: its open
+  boxes ('-' depth-exhausted, 'T' time-limited) are re-tiled by the producer's c14x_tile.tile with init_boxes = open boxes,
+  and the new certified leaf records are APPENDED to the job's cert file (old records byte-identical, same record format);
+  the summary entry keeps init_boxes (the F-domain product) and gets the new open list. Validity: covers() accepts any
+  bisection tiling (docstring of sched2.py). The verifier re-checks everything. Backups of the summaries: logs/backup_run04/.
+[00:09] Deepen results: pairs_12_0101-0102_mp: 3 'T' boxes -> +1208 certified boxes, 1080 open (1072 depth-exhausted at relative
+  depth 12, width down to 4.0e-4 in m); pairs_12_0101-0102_pp: 8 'T' -> +1408 certified, 597 open. Stuck region (open_deg.py):
+  0101 at 40-42 deg x 0102 at 43-45 deg. DISCOVERY (floats, disc_grid/disc_width, not evidence): every sampled point tilt is
+  LP-infeasible (33-117 nodes), but the interval box relaxation around (40.8, 44) deg stays feasible down to width 4.9e-4 and
+  certifies at 2.4e-4 = 2^-12 in both m. Same mechanism as the round-2 stuck jobs: tilt-enclosure looseness, not a witness.
+  Cost model (measured): ~0.4 s per box solve at load ~40, so each stuck job needs ~1e4 solves (1-2 h of one process).
+[00:41] R4a results: pairs_12_0102-0B01_mp 15 'T' -> +1629 certified, 9 'T' left (no depth exhaustion);
+  cpairs_12_0001-0101_pp 10 'T' -> +155 certified, 5 'T' left (coupled boxes: several s each).
+  cpairs_12_0101-0102_pm (the never-run job): the producer's float simplex raises
+  "RuntimeError: unbounded dual (should not happen with bounded rows)" at depth 7 (two attempts, deterministic). This is a
+  numerical failure of the discovery LP (flt_lp), not a mathematical result; the job stays NOT RUN. Not repaired (would need a
+  producer-code change; low value: it only helps sign vectors that also need ctriples).
+  partition_check.py (NEW, structure only, uses the verifier's covers()): every deepened file is still an exact bisection
+  partition (certified leaves + open boxes) of its F-domain initial boxes: 4/4 OK.
+[00:52] R4b started (items_R4b.json: deepen 0102-0102_pp, 0102-0B01_mp, cpairs 0001-0101_pp, 0101-0102 pp/mp, 0101-0B02 pp/mp,
+  repeated passes; cpairs 0001-0101_pm last, after R4a's own pass on it ends). C14X_JOB_SECONDS=2400.
+[00:52] cpairs_12_0001-0101_pm COMPLETE after deepening (6 'T' -> +42 certified boxes, 0 open; 470 records, 720,452 leaves;
+  partition OK). Not yet verifier-checked at this point.
+[01:08] pairs_12_0102-0102_pp: 295 open -> +1071 certified, 360 depth-exhausted (widths 1.6e-3..6.4e-3: the former 'T' boxes;
+  all old width-7.9e-4 '-' boxes certified). pairs_12_0102-0B01_mp: 9 'T' -> +1134 certified, 675 depth-exhausted, all of
+  width 3.2e-3, filling 0102 at 29-45 deg x 0B01 at 40-45 deg: a large region, estimated >1e5 leaves -> dropped from the queue.
+  Re-planned by value (multisets closed per job): R4c = cpairs 0001-0101_pp (closes 3 with the complete _pm), 0101-0B02 pp/mp (3),
+  0101-0102 pp/mp (1), 010B-0B02 pp/mp (3), 0102-0102_pp (1). Global wall-clock stop for children: DEADLINE_EPOCH = 03:45 CEST
+  (sched2.py child reads it; discovery control only), then the exact verification.
+[01:21] R4b parent stopped (STOP + kill, its last child pairs_12_0101-0102_pp left running as an orphan; merged by 'sched2.py merge' when done); R4c started with PROCS=1, raised to 2 after the orphan ends.
+[01:18] cpairs_12_0001-0101_pp COMPLETE after deepening (5 'T' -> +39 certified, 0 open). Together with the complete _pm this
+  should close 0001-0002-0101, 0001-0101-0102 and 0001-0101-0B02 (COUPLED certificates; subject to the verifier run).
+[01:20] INCIDENT (disclosed): a waiter script and a manual start both launched the R4c scheduler; for ~15 s two children
+  deepened pairs_12_0101-0B02_pp concurrently. The duplicate scheduler and its child were killed before writing anything
+  (children write only at the end; certs_deep/ had no result file). One R4c scheduler remains. No certificate file was affected.
+[02:00] pairs_12_0101-0B02_pp: 1213 open -> +4243 certified, 2432 open (1643 depth-exhausted at width 9.9e-5, 789 'T').
+  DISCOVERY (floats, disc_stuck.py/disc_width.py; not evidence): all 60 sampled centres of the width-9.9e-5 stuck boxes are
+  point-infeasible (cert, <= 54 nodes), but square boxes around (41.478, 44.743) and (41.598, 44.860) deg stay LP-feasible
+  down to 1.2e-4 resp. 6.1e-5 and certify only at 6.1e-5 resp. 3.05e-5 = 2^-15. The required width shrinks toward some
+  set: either a very thin near-feasible curve (then ~5e4 more solves) or an exact relaxation witness nearby (then the job can
+  never complete). Undecided. 0101-0B02 pp/mp and 010B-0B02 pp/mp are therefore out of reach in this session.
+[02:12] Deepening stopped (STOP) except the running child pairs_12_0101-0102_mp (deadline 02:40); killed the running
+  0101-0B02_mp pass (nothing merged from it). Started the exact verification (byte-identical c14x_verify.py, 1 process):
+  logs/verify_run04.log.
+[02:38] VERIFY PASS (1 process, 02:01-02:38): 124 jobs, 88 complete tilings, 0 failures; verify.json sha256 430d68ee...8629.
+  closure_refined: si 12 verifier closure 75 | refined decoupled 34 | refined with coupled 28. The two deepened coupled jobs
+  cpairs_12_0001-0101_pm/_pp verify complete (720,452 and 969,696 leaves): the merge method is accepted by the verifier.
+[03:21] R4d: 0101-0102 pp 546 -> 1316 open, mp 813 -> 2427 open (growing). Stopped (STOP, children killed, nothing merged).
+  Final partition check 7/7 OK. Final state and resume command: REPORT.txt.

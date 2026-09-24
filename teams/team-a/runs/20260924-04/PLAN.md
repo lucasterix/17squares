@@ -8,3 +8,17 @@
 - When `ext461-replay` r1 returns (expected timeout): ONE retry with a
   14400 s guard, then the postflight and the ledger.
 - The PR description is updated at this boundary.
+
+## Wave 2 of run 04 (2026-09-24 ~03:40)
+
+- c14-orbit20-2 delivered the candidate SI20 closure (the xaudit finds all seven
+  statements SOUND); const12 is partial (28 open).
+- EXT461: the analytic chain is SOUND (two textual repairs; CONDITIONAL only on
+  the computational premise); the code inspection approved it (six concerns);
+  r1 replay PARTIAL/TIMEOUT (with --jobs 1; its guard crashed with killpg
+  PermissionError). Everything that ran matched the published evidence.
+- `launch_si20_ext461.js`: ext461-replay-2 (the single retry: fixed guard,
+  14400 s, --jobs 2, postflight); si20-kernel-check (non-author kernel over all
+  4854 records, then the closure recomputed); si20-closure-audit (non-author S2,
+  typing, ordering, domain union, closure; plus resolvers). Afterwards the
+  spawner freezes the SI20 release (bytes on a GitHub release).

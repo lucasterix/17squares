@@ -1,0 +1,106 @@
+EXT461 line-by-line dependency / objection ledger (ext461-analytic)
+Source: PROOF.md at a499e2c7 (lines as printed by `cat -n`), plus the
+load-bearing lines of exact_mixed.py and the reconstructed secondary checker
+(sha256 b145b1eb..., reconstructed by us from the pinned upstream bytes 63e858e2...
+and secondary-adaptation.json; read, NOT executed). Verdicts: SOUND /
+REPAIRABLE (repair given) / CONDITIONAL (names premise) / INFO (not load-bearing).
+D-refs point to DERIVATION.txt lemmas; P-refs to premise_check.py checks.
+
+PROOF.md
+l.3-6   Theorem s(17) > 461300/99853, closed unit squares, arbitrary rotations,
+        disjoint interiors, contact allowed. Same object as PROBLEM.tex s_17.
+        Depends on all rows below. CONDITIONAL on CP (full-row sweep).
+l.9     Scope disclaimer (no optimum, no new packing). INFO.
+l.13    L = 4613/1000, A = 99853/100000, denominators 10^8 / 10^9. Verified P1. SOUND.
+l.15    Certificate sha256. Verified. SOUND.
+l.17    1134 orbits / 8988 sites; 852 / 6744 positive; 253 orbits / 2008 triples.
+        Verified exactly by own code (orbit sizes: 21 x 4, 1113 x 8). SOUND.
+l.19-28 Budgets 14640116080 + 2358311276 = 16998427356; Gamma 1000020517 (data);
+        17 Gamma = 17000348789; surplus 1921433; 7853 rows; margin exactly 1e-12.
+        Verified exactly (P4, P6). SOUND. Gamma itself is the CP value.
+l.32    Point capacity 1. D-Lemma 1. SOUND.
+l.34    2-of-3 capacity 1; overlapping triples add budgets. D-Lemma 1. SOUND.
+l.36-40 sum C(Q_i) <= M for pairwise disjoint closed cores; needs w >= 0 (verified).
+        SOUND.
+l.42    Reduction to: every legal parent has a strict core with C >= Gamma. SOUND.
+l.46-50 Rational half-angle parametrisation. SOUND.
+l.52    Contiguous closed rows from 0 past sqrt2-1 (verified P5; last row contains
+        sqrt2-1 in its interior); D4 folding per parent (D-Lemma 4; needs
+        G-invariance of site AND triple weights, verified for all 8 maps). SOUND.
+l.56-58 F = max over endpoints of cos d + |sin d|. SOUND.
+l.60    "checks that the relative angles THROUGHOUT each interval lie in
+        [-pi/4, pi/4]": exact_mixed.py l.92 checks endpoints only.
+        OBJECTION O-1 (textual, non-blocking). Own derivation: delta(u) =
+        2 atan u - theta is continuous and strictly increasing, so
+        delta([a,b]) = [delta(a), delta(b)]; convexity of [-pi/4, pi/4] then gives
+        the claim. Repair: add that sentence. Independent confirmation: own
+        whole-interval quadratic check (D-Lemma 3) passes for all 7853 rows.
+        After repair SOUND (REPAIRABLE -> repaired, no data change).
+        "cos d + |sin d| increases with |d|": = sqrt2 cos(|d| - pi/4). SOUND.
+        A - B F > 0 exactly, min 1e-12: verified. B checked at final A: SOUND.
+l.62-66 Legal centres [A(c+s)/2, L - A(c+s)/2]^2. D-Lemma 5. SOUND.
+l.68-72 Union over [a,b] equals [r, L-r]^2, r = (A/2) min(f(a), f(b)). Own proof
+        by concavity of q(u) (equivalently f'(u) = -2(u^2+2u-1)/(1+u^2)^2:
+        f is unimodal with its maximum at sqrt2-1). SOUND.
+l.74    Both scanners use exactly this domain (read: exact_mixed.py l.93-94 ->
+        geometry l.45,58; JS H=(li-rg)R, edge=H(C+S), vertex=H(C-S)). SOUND.
+        "31,412 inequalities": producer control, not used as evidence here.
+l.78    Capture set = closed rectangle of centres, half-width B/2 in core axes.
+        D-Lemma 6. SOUND.
+l.80-82 Boolean identity. SOUND.
+l.84    "possibly empty or degenerate": in general yes; for THIS certificate never
+        (new exact lemma: triple diameter < 0.39913 < B_min 0.99836).
+        "C equals the signed sum on every generic centre": in fact at every
+        centre. SOUND (stronger form).
+l.86    Open constant-charge cells; queries include every cell meeting the
+        polygon: exactly the open cells meeting the open domain (D-Lemma 5).
+        SOUND as mathematics; implementation fidelity: ext461-code.
+l.88    |accumulator| <= sum w_p + 5 sum w_T = 26431672460 < 2^50 < 2^53:
+        int64 and float64 accumulation exact. SOUND.
+l.90    Two complete replays, min 1000020517, identical histograms, slab/cell
+        counts. CP. CONDITIONAL on ext461-replay (fresh full replay) and
+        ext461-code. Own-code exact spot check: 76 rows, 100% agreement
+        (minimum, slabs, cells), including the global-min row 6237.
+        Note (INFO): the two producer checkers are one method class, not two
+        independent algorithms (as the jlevy review is reported to say; that
+        review was not acquired or read by us).
+l.94    Boundary coverage from the logical (not signed) charge. SOUND.
+l.96    USC argument; every point of the closed domain is a limit of generic
+        interior points. D-Lemma 6. SOUND. Degenerate-rectangle omission:
+        vacuous here. 3403 samples: controls only (ours: 79 argmin cells + 4
+        corners each, all consistent with USC).
+l.100   Cores pairwise disjoint even when parents touch. D-Corollary 2'. SOUND.
+l.102-106 17 Gamma = 17.000348789 > M = 16.998427356. SOUND (exact).
+l.108   Scaling by 1/A. SOUND.
+l.110   Attainment by compactness; closed conditions. SOUND. OBJECTION O-2
+        (textual, non-blocking): "Exclusion at L/A therefore gives the strict
+        lower bound" silently uses monotonicity (a packing in [0,s]^2, s < L/A,
+        is one in [0,L/A]^2). Repair: add that sentence (D-Lemma 7 does).
+l.112-116 Upper bound 4675530093604551/10^15 > U: not part of this theorem; not
+        audited here (our E1 is the inherited upper bound). INFO.
+l.120-124 Provenance, lineage, disclaimers. INFO. Attribution recorded.
+
+Code lines load-bearing for items 1-6 (read; implementation audit belongs to
+ext461-code)
+exact_mixed.py l.17-20  site orbits, w >= 0, distinct sites. Matches P2.
+exact_mixed.py l.22-38  triple orbits = complete D4 orbits. Matches P3.
+exact_mixed.py l.39-40  budget and |accumulator| < 2^50. Matches P4.
+exact_mixed.py l.89     contiguity, 0 <= a < b < 1, 0 < B < A. Matches P5.
+exact_mixed.py l.92     endpoint-only angle check (source of O-1). SOUND after O-1.
+exact_mixed.py l.93-94  margin A - B max g; r = A min f / 2; job H = L/2 - r.
+exact_mixed.py l.45-47  exact integer scaling (H, B/2 denominators divide scale).
+exact_mixed.py l.53     only non-degenerate rectangles inserted (vacuous here).
+exact_mixed.py l.58     domain polygon = R_{-theta}[-H,H]^2 in the same units.
+exact_mixed.py l.70-80  per-slab y-range, floor/ceil + bisect = exact open-cell set.
+exact_mixed.py l.95     b_last^2 + 2 b_last > 1; 17 Gamma > M.
+secondary JS l.13       same r (min of endpoint widths).
+secondary JS l.22       same H, units G R; K = R^2 H.
+secondary JS l.25       same rectangles (non-degenerate only).
+secondary JS l.32       clamped-extrema y-range = exact polygon range per slab.
+secondary JS            does not itself check D4 closure, containment or
+                        catalogue coverage (done by Python validate(), the
+                        producer controls and our premise_check.py). INFO.
+
+Objections raised by ext461-analytic: O-1, O-2 (both textual, repaired above,
+no data change). No load-bearing objection found. Unresolved: none analytic;
+CP (full-row sweep) is pending the replay/code workers, not an objection.

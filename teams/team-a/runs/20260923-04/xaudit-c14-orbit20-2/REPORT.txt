@@ -1,0 +1,346 @@
+# xaudit-c14-orbit20-2 -- non-author adversary of worker c14-orbit20-2 (Team A run 20260923-04)
+(The harness refused the REPORT.md write; this REPORT.txt is the report. REPORT.md is the early interim stub.)
+
+- Claims audited: TEAM-A-R04-C14O20-SINGLES, -TILE2, -SI20, -PT0101x0202, S2-NEEDED, the Lemma S2 re-derivation,
+  and the E1 / negative controls. Family A-14: the typed coupled relaxation R14 ^ X14, strengthened by W+, S1 and
+  S2, for the constant hole orbit si 20.
+- Auditor: xaudit-c14-orbit20-2, Team A run 20260923-04. I authored none of the audited work.
+- Producer files: uncommitted working-tree files in teams/team-a/runs/20260923-04/c14-orbit20-2/.
+  - Worktree HEAD is 8603ff1; only BRIEF.md of that directory is committed.
+  - out/audited_inputs_sha256.txt pins 94 audited files by sha256: reports, claims, code, every certificate and
+    header, and the replay outputs.
+  - o20_verify.py is byte-identical to e07cb9d:.../20260923-03/c14-orbit20/o20_verify.py (sha256 72f6a598...).
+  - The e07cb9d records of H1H1_pp (163) and H1H1_pm (83) are an exact prefix of the current files.
+- Status: the audit is complete. Nothing here proves G, changes the accepted interval 147/32 <= s_17 <= U, or
+  touches E1.
+
+## Verdicts
+
+| Statement | Producer label | Verdict |
+|---|---|---|
+| SINGLES | CONDITIONAL | SOUND, conditional on the named candidates |
+| TILE2 | CONDITIONAL | SOUND, conditional |
+| SI20 | CONDITIONAL | SOUND, conditional |
+| PT0101x0202 | COMPUTED_RIGOROUS | SOUND, and stronger than claimed: S1 holds on all 91 core pairs and S2 on all 28 T-core pairs |
+| S2-NEEDED | COMPUTED_RIGOROUS | SOUND as literally stated. Its gloss "S2 is the decisive strengthening" is not established (objection A1; wording repair) |
+| Lemma S2 re-derivation | PROVED | SOUND: re-proved, plus exact contact tests |
+| E1 and negative controls | COMPUTED_RIGOROUS | SOUND |
+
+Conditional dependencies. All were named by the producer and are unchanged:
+- TEAM-A-R02-C14-TOK (e),(g) (candidate; Fix);
+- C14X.md sections 1-3 (candidate C14X);
+- the coupled rows tc / ch / pk:lc,hc (candidate), re-derived in xaudit-c14-orbit20 section 1.3, in
+  c14r2-kernelA-coupled, and again here in section 1.3;
+- Lemmas W+ (uses Fix), S1 and S2 (candidates), re-proved here.
+
+Not used: WP147, CM9, F15, RC1, RP3/RP4, MP6/MP7, C13-TOK, RD-EXT, H16-R3, and the const-0 certificates.
+
+Headline replay, with the auditor's own kernel:
+- all 34 jobs, 4854 of 4854 records and 7,732,624 exact leaves pass;
+- every job has the producer's leaf count, and the minimum normalised margins agree (see A3 for one tiny difference);
+- the auditor's own cover test and pigeonhole give 20 types CLOSED and 0 open multisets of 1140.
+
+## 1. Proofs re-derived by the auditor
+
+All proofs start from the definitions. Direction throughout: an actual packing implies the condition.
+
+Conventions:
+- Closed unit squares with pairwise disjoint interiors; boundary contact allowed.
+- Container [0,L]^2 with L <= V = 11689/2500, viewed in [0,V]^2.
+- Chords are open; generic phases are as in FOURTEEN.
+- Constants: s = 3937/4000, d = V - 4s, gamma = V - 4, eps = 1/64.
+- A T square has tilt t in (1/64, pi/4], m = tan(t/2), c = cos t, a = sin t, w = c + a, and a sign sigma (its
+  rotation angle is sigma t mod pi/2). Its frame is u = (c, sigma a), v = (-sigma a, c).
+- An A square has tilt <= 1/64.
+
+1.1 Lemma S2 (T square against the full A square). SOUND.
+- Separating axis theorem (SAT).
+  - Two closed convex polygons with disjoint interiors have a weakly separating line parallel to an edge of one of
+    them.
+  - Reason: 0 is not interior to the difference polygon, and its edge normals are the normals of the two squares.
+  - So |n.D| >= h_T(n) + h_A(n) for some edge normal n of T or of A, where D = C - z.
+- Half-widths.
+  - A unit square with frame angle phi1 has half-width wt(phi1 - phi2)/2 along the direction at angle phi2, where
+    wt(al) = |cos al| + |sin al|.
+  - The relative angle is sigma t - tau, with |tau| <= eps (the representative of the A angle mod pi/2).
+  - wt is even and pi/2-periodic, so wt(sigma t - tau) = wt(t - tau') with tau' = sigma tau.
+- Lower bound W.
+  - wt(al) >= cos al + sin al holds for every al, because |x| >= x.
+  - So no range condition on alpha is needed. The producer's range argument is correct but unnecessary; alpha is
+    marginally negative at m = 1/128.
+  - cos al + sin al = w cos tau' + (a - c) sin tau' >= w_lo (1 - eps^2/2) - |c - a|_hi eps = W.
+  - This uses cos tau' >= 1 - tau'^2/2 > 0, |sin tau'| <= eps, w >= w_lo (w is unimodal on the box), and
+    |c - a| <= |c - a|_hi (interval enclosure).
+- The 12 options, with K = (1 + W)/2:
+  - T normals +-u, +-v: h_T = 1/2 and h_A >= W/2, so +-u.D >= K or +-v.D >= K (4 options).
+  - A normal +-(cos tau, sin tau): h_A = 1/2 and h_T >= W/2, and |n.D| <= |D_x| + |D_y|/64.
+  - The other A normal gives |D_y| + |D_x|/64.
+  - With the sign choices these are the 8 options x s1 s2 and y s1 s2. QED.
+- Coupling. The A centre is the centre of its core: by FOURTEEN Lemma core, the open core of side s is centred at
+  the A centre. So in coupled mode the core-centre variable is correctly the A-centre variable of the ta rows.
+- Exact contact tests (xk_rowtest.py). Pairs are placed exactly in contact along random directions, with rational
+  rotations throughout.
+  - 3000 random pairs: T tilt with m in [1/127, 41421/100000], both signs, |tau| <= 1/64.
+  - 1500 more at the domain ends, m = 1/128 and m = 41422/100000.
+  - The 12-option disjunction holds with K taken at the degenerate box, which is the strictest K. Min slack is
+    6.1e-7 (1.2e-6 at the ends).
+  - tt and tc reach exact slack 0 (tight SAT rows); S1 has slack >= 1.5e-4.
+
+1.2 Lemma S1 (A square against A square). SOUND.
+- Same SAT argument: both half-widths are >= 1/2, and |sin psi| <= 1/64.
+
+1.3 Coupled rows (open item O2 of the previous audit). SOUND. Re-derived:
+- tc (coupled).
+  - The open core lies in int(A), so T and the closed core have disjoint interiors.
+  - SAT with core half-widths s/2 along the axes and s(|n_x| + |n_y|)/2 = s w/2 along n = u, v.
+  - The core centre lies in its W14/W+ box. It is ONE variable, the true A centre, shared by all rows.
+- ch.
+  - W2: two A squares with |dY| <= d have |dX| >= sigma0 = 1 - d/64. The other normal would need
+    1 <= (V-1)/64 + d < 1, which is impossible.
+  - The row is used only when the centre boxes guarantee |dY| <= d and X_a <= X_b. My kernel re-checks both
+    preconditions from its own boxes.
+- pk:lc and pk:hc.
+  - At a non-wall end E of J, the lines just outside E are 4-covered.
+  - My kernel recomputes the covering cores: P+ < E <= P- + s on the L/B side, and P+ <= E < P- + s on the R/T side.
+    It requires exactly four, with disjoint centre boxes along the other axis.
+  - On those lines the A chords contain their core chords and are ordered like their cores. If j of them lie below
+    the T chord, the T chord lies in [j, j + gamma] (rows lo/hi), above Y_{j-1} + s/2 (lc) and below Y_j - s/2 (hc).
+  - The poke depth is <= gamma a c < min(a, c), so at E the chord is bounded by the two edge lines at the extreme
+    vertex.
+  - The limit x -> E along a subsequence with constant j gives n.(P - z) >= 1/2 for those edge normals, with the
+    same j in every row.
+  - I derived the extreme-normal table by hand for both signs; the code checks it against the normal signs.
+
+1.4 Typing, labels and the live component (own code). SOUND.
+- The live component.
+  - Plain W14 bounds (Fix, W1, W2 chains; one forward and one backward sweep per line) give
+    X4 = (3693/5000, 7937/8000) U (147339/40000, 3937/1000) on both axes.
+  - The pieces [0,d] and [4s,V] have length d < sqrt2 - gamma <= f, so they are dead ((gamma + d)^2 = (7071/5000)^2 < 2).
+  - The unique live component is J = [7937/8000, 147339/40000]. It meets the hole bands C_1 and C_2 only.
+  - Every fat interval A_i misses X4: on X4 lines, chords are <= gamma by the gap lemma with four guaranteed unit
+    chords. A_i is open with length f >= sqrt2 - gamma, so it lies in J.
+- The labels (B3):
+  - label 1, A misses C_2: the alternative piece [3s, e_R] has length 29229/40000 < sqrt2 - gamma. This gives
+    z + f/2 <= 2s + d.
+  - label 2, A misses C_1: the piece [e_L, s + d] has the same length. This gives z - f/2 >= 2s.
+  - label B, A meets both: z - f/2 <= 2s and z + f/2 >= 2s + d.
+  - The labels are exhaustive: missing both bands is impossible.
+  - So the cells are exactly {1,2,B}^2 (9 cells) and there are 18 (cell, sign) types. A square with several valid
+    labels, or with t = pi/4 (both signs), may use any of them.
+- W+ boxes (Lemma W+, conditional on Fix).
+  - Re-proved: lines in the band C_k cross every open core of that line. The unit chords contain the ordered core
+    chords and lie inside (0,V).
+  - Extra A squares on the line only add chords.
+
+1.5 Relaxation direction.
+- Take a packing in C14^c({(1,1),(2,2)}) and any one or two of its T squares.
+- Their centres and true tilts, together with the fourteen A centres, satisfy B1-B3, the W+ boxes and every ch row.
+- They also satisfy at least one option of every pk, tt, tc, aa (any core pair) and ta disjunction (1.1-1.4).
+- Dropping the third T square, or any disjunction, only weakens the relaxation.
+- Every tilt in (1/64, pi/4] has m in (tan(1/128), sqrt2 - 1], which lies inside [1/128, 41422/100000].
+
+1.6 Label exchange, orientation, pigeonhole and transfer. SOUND.
+- Label exchange (two T squares of the same type).
+  - Relabelling maps the packing's point with tilts (t0,t1) to a point of the same job with (t1,t0).
+  - So a certified box B also excludes swap(B). This is not used for the (+,-) jobs.
+- Pigeonhole.
+  - A packing has three T squares. If one of them has a closed type, it cannot exist.
+  - Otherwise all three lie in cells 0101 and 0202, so two share a cell, and their pair type is one of the three
+    sign pairs of that cell.
+- Transfer to {(1,2),(2,1)}.
+  - The isometry x -> V - x maps packings in [0,V]^2 to packings in [0,V]^2 and keeps unsigned tilts.
+  - It maps the phase a to s + d - a (generic to generic) and the column index k to 3 - k. So K -> 3 - K (a
+    constant K stays constant), and fixed token cells (k,l) go to (3-k,l).
+  - Hence C14^c({(1,2),(2,1)}) maps onto C14^c({(2,2),(1,1)}).
+  - A packing in [0,L]^2 is such a packing. Its image only needs to lie in [0,V]^2, and L = V is inside the claim.
+
+## 2. Own kernel and the full exact replay
+
+- The kernel: xk_core.py and xk_verify.py.
+  - Fractions only. It imports nothing from the producer or from other auditors.
+  - Every row is written as a geometric GE inequality sum_t a_t L_t(z) >= beta, then centred generically. Each a_t
+    is an interval containing the true tilt-dependent coefficient; each L_t is an exact affine form.
+- Tree semantics:
+  - a branch must list exactly the options my kernel enumerates;
+  - a leaf may use the rows of options chosen on its path, plus ch rows (whose preconditions are re-checked);
+  - spatial splits are allowed;
+  - an empty-box leaf must actually be empty;
+  - a Farkas leaf needs -(sum y rho_hi + sum_j max|S_j| hw_j) > 0.
+- A finding while building the kernel (not an objection):
+  - My first version multiplied each interval coefficient into each variable separately (n0 * X_c and n0 * x as two
+    interval products).
+  - It rejected S_0102_p records 14 onwards (tc normal rows, margins down to -0.07).
+  - Re-derivation: the SAME true coefficient multiplies the whole difference C - z, so n.(zeta_C - zeta_z) may be
+    enclosed as one product. This is valid, and it is what the certificates need.
+- Full replay (sh run_replay.sh, two processes, about 30 min of wall-clock time):
+  - XK VERIFY PASS for all 34 jobs: 4854/4854 records, 7,732,624 exact leaves, 0 empty-box leaves.
+  - Row uses by family: ta 3,750,148; tt 2,246,620; pk 1,576,960; tc 941,356; aa 816,240; ch 11,480.
+  - Singles: 14 jobs (4 computed + 10 images), 674 records, 19,636 leaves; minimum normalised margins 1.344e-4 / 3.488e-4 / 1.010e-4 / 5.579e-4.
+  - H1H1_pm: 72,528 leaves, 1.331e-7. H1H1_pp: 181,688 leaves, 3.783e-6.
+  - H1H1_pp_ta: 932,458 leaves, 1.084e-5. H1H1_pm_ta: 576,783 leaves, 6.193e-6. H1H1_pm_tb: 164,790 leaves, 4.434e-6.
+  - Every derived image has the same leaf count and margin as its source.
+  - Overall minimum: 1.3309e-7 (H1H1_pm). Summaries: out/xk_replay_A.json and out/xk_replay_B.json.
+  - The replay covers all ta leaves and all near-45-degree boxes, including H1H1_pm_tb, its images, and the 14
+    H1H1_pp boxes that straddle m = sqrt2 - 1.
+- Positive controls of my row conventions:
+  - (i) The 8 coupled const-0 witnesses of si 20 are exact points written by other code. Under my rows they are
+    exact points of the ORIGINAL coupled relaxation, with min best-option slack 1.5751e-4 (pp/mm) and 6.3468e-4
+    (pm/mp), matching the earlier records. Each lies outside the W+ boxes (9-12 coordinates) and violates S1 on
+    12:21 (-0.0128 / -0.0133). This is consistent with the certificates that cover their tilts (xk_witness.py).
+  - (ii) On E1 at V, the aa, ta, tt and tc rows all hold (section 5).
+- Negative controls (xk_neg.py): 9 tampered certificates are rejected:
+  - ta removed from strong;
+  - a ta option deleted;
+  - a single-job record moved to cell 0101;
+  - a D image read under the original header;
+  - pm records read as (+,+): 27 of 30 are rejected. Record 0 is also valid for (+,+), which is harmless;
+  - a multiplier divided by 1000;
+  - an off-path row;
+  - a tilt box widened near 45 degrees;
+  - S_0102_p verified without 'wl'.
+- Mutations (xk_neg.py): weakening any one family (tc, ta, aa, tt or pk) by 1/100 makes some genuine record fail.
+  So each family is load-bearing and is really evaluated.
+
+## 3. Renamings, orientation, coverage and pigeonhole (own code)
+
+- Renamings (xk_symm.py).
+  - For all 25 derived jobs, the image header's cells and signs and every record box are exactly what the claimed
+    isometry predicts:
+    - D maps (lx,ly) to (ly,lx), flips the sign and keeps the box;
+    - H swaps labels 1 and 2, keeps the sign and keeps the box;
+    - S exchanges the cells, the signs and the box coordinates;
+    - a word such as DS is applied right to left.
+  - The DS images of the (+,-) jobs have header (0101+, 0101-), and each box is the source box with its coordinates
+    swapped.
+  - Soundness does not depend on this check: my kernel verifies every image from scratch under the image header.
+- Coverage (xk_cover.py). This is a coordinate-compression cover test, a different algorithm from the producer's
+  bisection.
+  - Boxes are re-ordered to the canonical sorted type order.
+  - Swapped copies are added only for same-type pairs.
+  - Results:
+    - 14 single types CLOSED (44, 55, 50 or 39 boxes each; every single box is necessary);
+    - (0101+,0101+), (0101-,0101-), (0202+,0202+), (0202-,0202-): CLOSED (1002 boxes each, 2304 grid cells);
+    - (0101-,0101+) and (0202-,0202+): CLOSED (1088 boxes from 6 jobs, 2601 grid cells).
+  - Pigeonhole: 0 open multisets of 1140, i.e. si 20 is closed.
+- Which ingredients the closure needs (xk_cover_tests.py). Soundness is determined by the verified header/box
+  pairing; this test only shows what is load-bearing.
+  - The pm closure fails without the DS images, fails with the DS images alone, and fails if the DS boxes are not
+    re-oriented.
+  - pp fails without the swapped copies.
+  - So the orientation rule and the label exchange are load-bearing, and both are correct as used.
+- For information: the producer's cover_union.py reaches the same verdicts. Its flip rule orients every pm job
+  (all have header signs [1,-1]) to (m_-, m_+), exactly as mine does.
+
+## 4. Exact points (xk_points.py)
+
+These use my own rows at degenerate tilt boxes. At a point box the centred right-hand side is the exact slack.
+
+- PT0101x0202: cells 0101/0202, signs (+,+), m = (1/128, 1/128).
+  - The point is in the box (typing and W+), and every ch row has slack >= 0.1375.
+  - Min best-option slack: pk 0.2749, tt 0.1434, tc 0.1375, aa(11) 0.1435, ta(all 28) 0.1375.
+  - Moreover, S1 holds on ALL 91 core pairs and S2 on all 28 T-core pairs. This matters because the kernels accept
+    aa on any pair.
+  - So no certificate of this relaxation can close the pair type (0101+, 0202+). SOUND, and stronger than stated.
+- S2-NEEDED: (0101-,0102-), m = (2/5,2/5), strong = wl + aa(11).
+  - It is an exact point: min slack 9.21965e-4 (pk, tc, aa, ch).
+  - It violates S2 on 4 T-core pairs: 0:10, 0:21, 1:12 and 1:13, each by -0.00986.
+  - The point certificate pt_0101-0102_mm_m2-5_ta.json verifies in my kernel: one ta:1:12 branch, 12 one-row leaves,
+    min margin 7.8e-5.
+  - It ALSO violates S1 on six unlisted pairs: 00:01 (-0.01062); 02:03, 23:33 and 32:33 (-0.00787); 21:31 (-0.00738);
+    30:31 (-1.6e-17). See objection A1.
+
+## 5. E1 and negative controls
+
+- E1 (xk_e1.py, own code). Team B's blob is read with git show 49d4f23:... (sha256 80517f41...).
+  - E1 (60-digit data) and Team B's exact E1 at V both have 7 tilts > 1/64 and 10 tilts <= 1/64. The threshold used
+    is (1/64)/(1 - 1/8192) >= tan(1/64).
+  - So both lie outside C14, and no audited statement can contain them.
+- Row checks on E1 at V, where c^2 + s^2 = 1 exactly:
+  - S1: min slack 1.495e-5 over 45 A pairs;
+  - S2: 1.104e-3 over 70 (T, A) pairs;
+  - tt: 1.49e-5;
+  - tc: 7.89e-3.
+- For information I also RAN (but did not import) three producer scripts:
+  - neg_controls.py: NEG CONTROLS PASS, 6 rejected;
+  - e1_control2.py: E1 CONTROL2 PASS;
+  - exact_point.py --check: EXACT POINT CHECK PASS.
+- The producer's statement "six tampered certificates are rejected by o20_verify" is therefore confirmed.
+
+## 6. Objections (each with derivation and resolution)
+
+A1. The S2-NEEDED gloss. Resolved by exact computation; the repair is a rewording and is not load-bearing.
+- The claim says the point shows that "S2 is the decisive strengthening for the non-hole cells".
+- Derivation: the point is a point of wl + aa(11) only. S1 on unlisted core pairs, which every kernel accepts, already
+  excludes it. For example, aa:00:01 has best slack -0.010619 (xk_points.py).
+- Repair. Reword to: "exact point of wl + aa(11) at m = (2/5,2/5); it is excluded by S2 (certificate ta:1:12) and
+  also by S1 on the unlisted pairs 00:01, 02:03, 21:31, 23:33, 32:33 and 30:31; the necessity of S2 for the singles
+  is not established."
+- The literal statement stands: it is an exact point of wl + aa(11), and with S2 the tilt point is infeasible.
+
+A2. The scope of PT0101x0202. Resolved as a strengthening; no repair is needed.
+- The claim is stated for S1 on the 11 listed pairs.
+- The point also satisfies S1 on all 91 pairs and S2 on all T-core pairs, so the obstruction holds for every
+  certificate the kernels accept.
+
+A3. The H1H1_pp minimum margin. Resolved: the difference is fully explained.
+- The producer reports 3.780e-6 and my kernel 3.783e-6; all other jobs are identical.
+- Cause: the upper enclosure of sqrt2 used for w_hi on boxes straddling m = sqrt2 - 1. Mine is 1414213563/10^9; the
+  producer's is 141421357/10^8.
+- On the 14 straddling records, my kernel gives 3.7827e-6 with my enclosure and 3.7801e-6 with the producer's
+  (xk_margin_note.py).
+- Both enclosures are valid, so this has no effect on soundness.
+
+I have no objection to S1, S2, W+, the coupled rows, the typing, the renamings, the orientation, the coverage, the
+pigeonhole or the transfer. The author's weakest steps 1-8 are covered as follows:
+- 1 (Lemma S2): 1.1;
+- 2 (coupled rows): 1.3;
+- 3 (typing): 1.4;
+- 4 (renamings): 3;
+- 5 (orientation and coverage): 3;
+- 6 (pigeonhole and transfer): 1.6 and 3;
+- 7 (verifier and cache): 7;
+- 8 (independent re-verification): 2, in full rather than as a sample.
+
+## 7. Disclosures
+
+- My code: xk_core.py, xk_verify.py, xk_cover.py, xk_cover_tests.py, xk_symm.py, xk_points.py, xk_e1.py,
+  xk_neg.py, xk_rowtest.py, xk_witness.py and xk_margin_note.py. They import only each other and the standard
+  library.
+- I READ these producer files for row names, file formats and logic: o20_verify.py, o20_symm.py, verify_jobs.py,
+  cover_union.py, closure20.py, exact_point.py, neg_controls.py and e1_control2.py. No producer code is imported.
+- An accidental write. Running the producer's exact_point.py for information made Python create
+  c14-orbit20-2/__pycache__/o20_verify.cpython-314.pyc (that directory did not exist before). I deleted the cache
+  directory immediately. The entry count returned to 48 and no producer file was modified.
+- Item 7 (unmodified verifier, cache).
+  - verify_jobs.py imports o20_verify and calls verify_record and covered without patching.
+  - Its cache key includes the verifier sha256, the header row data and the record line.
+  - My own full replay does not use the producer's verifier, summaries or cache. So neither the cache nor the
+    NOCACHE claim is load-bearing.
+
+## 8. Reproduction
+
+  cd teams/team-a/runs/20260923-04/xaudit-c14-orbit20-2 && sh run_all.sh
+
+Expected tails:
+- XK POINT PASS;
+- XK VERIFY PASS, twice (logs in out/xk_replay_{A,B}.log);
+- XK COVER/CLOSURE PASS (si 20 closed);
+- XK SYMM PASS;
+- XK POINTS PASS;
+- XK E1 CONTROL PASS;
+- XK NEG PASS (14);
+- XK ROWTEST PASS, twice (random tilts, then the domain ends);
+- XK WITNESS PASS;
+- XK COVER TESTS PASS;
+- the margin note.
+
+## 9. Coverage gained and the exact remaining gap
+
+- What is gained: if C14-TOK (e),(g), the C14X typing and rows, and the candidate lemmas W+, S1 and S2 are
+  accepted, then the constant orbit si 20 of class C14 is closed. This covers the hole sets {(1,1),(2,2)} and
+  {(1,2),(2,1)}. It now has an independent full replay, an independent coverage test and an independent pigeonhole.
+- Remaining:
+  - master acceptance of C14-TOK and of the C14X/C14 route;
+  - si 12 and the open moving-hole orbits of C14;
+  - every other class of G.
+- G and the Lean objective are unresolved.
