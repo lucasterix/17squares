@@ -36,3 +36,4 @@ for lam in (Fr(10001, 10000), Fr(1001, 1000), Fr(9999, 10000)):
         print("dilate(L,cys) %s admissible: exact loss H %d V %d" % (lam, 16 - h['min'], 16 - v['min']))
     else:
         print("dilate(L,cys) %s NOT admissible: %s" % (lam, msg))
+print('ADV EXTRA2 DONE')
