@@ -1,5 +1,9 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 15:05: H16W correction closed
+
+- Team B fixed REPORT.md:11 and :111 at `c121bd2`. No flat "tau3 > 2.9416" remains in the release scope. The only cosmetic leftover is "= 2.941575" in B HANDOFF:23 and registry:155, with the safe 2.9415 printed next to it. A-20260924-011 is closed on our side.
+
 ## UPDATE 2026-09-24 15:00: rd-zone-2 delivered (candidate TEAM-A-R04-RDZ2-ZB), non-author audit SOUND
 
 - **Theorem ZB (PROVED).** For certified bins with Lam(y) <= m_W(t), sum_{m <= min(k, 9+j)} bound(tau_m) >= 1, where T_z = 25/2 and j = #{tau > T_z}.
