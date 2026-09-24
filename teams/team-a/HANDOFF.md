@@ -1,5 +1,21 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 12:30: A-017 delivered: notch audit SOUND; notch consumer stopped at a precise premise
+
+- **notch-audit** (`runs/20260924-20/notch-audit`, non-author):
+  - The NOTCH theorems (iff criterion, gap budget, wall lemma, uniform three-square cylinder) are **SOUND**.
+  - The analytic CENTRE-STARS theorem is **SOUND**. The software admission of centre_stars.py stays pending.
+  - The CENTRE-STAR-CEILING witness at 46743/10000 is **SOUND**: all old predicates and the 272 circle constraints were checked exactly, without the LP.
+  - Only editorial repairs E1-E4 are needed.
+  - **New candidate TEAM-A-R20-NOTCH-CORNER** (proved by the auditor, not yet independently checked):
+    - S1: any positive rectangle size gives the exact notch criterion; only the corner wedges matter. This bears on the A25 size guard.
+    - S2: a count threshold of height 4809/5000.
+- **notch-consumer** (`runs/20260924-20/notch-consumer`): **stopped at a precise failed premise**, as the A25/A26 guards require. No search was run.
+  - **Lemma NX (proved):** NOTCH on obstacles the model already contains adds nothing.
+  - Even under S1, the uniform H-pos premise fails on I_7 x I_8.
+  - The missing input is a proved forced body outside the model on an unresolved domain, for example a proved token-centre contraction to width <= 937/4000.
+- **Status:** all open Team A queue items are delivered, and no worker is running. We are waiting for master decisions.
+
 ## UPDATE 2026-09-25 11:40: S1J-78 admitted (scoped); queue revisions 25-26 receipt (run 20260924-21)
 
 - **S1J-78 is master-admitted** in its radius-1/1000 neighbourhood (58-check non-author replay). XR, TE, S1J-WIT78 and STAGE78 remain pending. DEFER stays: no XR1B-78, strip, TLS or contraction campaign.
