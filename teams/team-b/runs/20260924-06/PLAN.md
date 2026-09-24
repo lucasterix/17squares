@@ -68,3 +68,11 @@ separate workflow, each with a check of load-bearing objections:
 K7-TYPE remains deferred (B-009 rev 6): reopen only with a named stronger model
 and an exact gate. RETRO and the TLS/cons-frame repairs continue unchanged.
 Launched as workflow run `wf_b62ecda4-282`.
+
+## Queue revision 19 (2026-09-24, `7acccd2`)
+
+Receipt `../20260924-intake-v19/INTAKE.json` (intake-only). rotarc-audit and its
+non-author check released at `b4c1bb59`. Addendum launched as a single agent in the
+existing check role, per B-010 rev 3: `rotarc-audit-check/ADDENDUM_ITEM7_v2.md`
+compares our item-7 objection with the root ERRATUM / BIT_COMPLEXITY and keeps any
+different remaining issue. The original audit is not restarted. No other change.
