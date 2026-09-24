@@ -1,0 +1,106 @@
+# c14r2 shard mov-coupled: REPORT (run 20260923-03 shard, resumed and finished in run 20260923-04)
+
+- Approach family: C14 round 2, the certified tiling of R14 ∧ X14 for moving-hole patterns (family A-14).
+  No new claim id. This shard feeds the c14r2 merge.
+- Producer: Team A worker mov-coupled. Input certificates: c14-merge/certs @ cbdaffe (hard links, sha256 in
+  LINKED_SHA256.txt). Code: byte-identical to c14-struct-decide @ 08b11ad (COPIED_SHA256.txt; `shasum -c` OK
+  at resume). No producer code was changed. New scripts are my own and listed below.
+- Status: FINISHED for the assigned list. Producer kernel verified. Non-author checks are pending (see Gap).
+- Domain: the moving-hole patterns si = 8, 111, 112, 120, 123, 155, 186 ONLY (an explicit list).
+  - Class C14^m: exactly three squares have unsigned tilt > 1/64, and the fourteen cores follow Lemma M patterns.
+  - L <= V = 11689/2500. Closed unit squares with disjoint interiors; boundary contact is allowed.
+  - Tilt boxes are in m = tan(t/2) on [1/128, 41422/100000] and are closed. Signs are ±.
+  - Cells: the (x-component, y-component, e-label) regions of C14X.md §6.
+- Dependencies, all CONDITIONAL: C14-TOK (candidate) and C14X (W14/X14/G14 and Lemma M; candidate, audited
+  SOUND). None of the master-accepted results (WP147, CM9, F15, RC1) is used.
+
+## Result (label COMPUTED_RIGOROUS relative to the producer verifier; CONDITIONAL on C14-TOK and C14X)
+
+The byte-identical c14x_verify.py was run on the whole of certs/ (logs/verify_5_full.log):
+- 1016 jobs verified, 712 complete tilings, 0 failures, VERIFY PASS.
+- sha256(certs/verify.json) = 6686b08ebbeb0717eedd3dccf62a200cf9dcfb53aed7a8bdc4a02bb8a9c751c3.
+- Every job's exact Farkas leaves are rechecked. The closure is the verifier's own closure_of, via
+  final_closure.py (closure_final.json):
+
+| si | open at merge | open, decoupled jobs only | open, with coupled | status |
+|---|---|---|---|---|
+| 8 | 3 | 0 | 0 | CLOSED, decoupled |
+| 111 | 7 | 1 | 0 | CLOSED with coupled (1 multiset needs coupled) |
+| 112 | 2 | 0 | 0 | CLOSED, decoupled |
+| 120 | 24 | 6 | 0 | CLOSED with coupled (6 multisets need coupled) |
+| 123 | 2 | 0 | 0 | CLOSED, decoupled |
+| 155 | 19 | 0 | 0 | CLOSED, decoupled (152 complete mtriples) |
+| 186 | 12 | 0 | 0 | CLOSED, decoupled |
+
+Jobs per level (verified / complete / exact leaves):
+- msingles: 144 / 56 / 72,218
+- mpairs: 604 / 416 / 5,184,318
+- mtriples: 168 / 152 / 1,053,191
+- mcpairs: 100 / 88 / 276,758
+
+Meaning, via the pigeonhole of C14X §4: conditional on C14-TOK and C14X, no packing with L <= V lies in
+C14^m with a Lemma-M pattern in the orbit of si 8, 112, 123, 155 or 186. The same holds for si 111 and 120
+once the coupled rows are accepted. These are restricted-class exclusions. They are not a bound on s_17 and
+they do not prove G.
+
+Load-bearing coupled jobs: 28 (coupled_needed.json = coupled_minimal.json), 7 families × 4 signs:
+- mcpairs_111_0e000e11-0e001e22_{pp,pm,mp,mm}
+- mcpairs_120_{0e000e00-0e001e22, 0e000e11-0e001e22, 0e000e01-0e001e22, 0e001e22-0e110e00,
+  0e001e22-0e010e00, 0e001e22-0e010e01}_{pp,pm,mp,mm}
+
+This is down from 56 at run 03: si 155 no longer needs coupled rows, and si 111 needs one family, not three.
+
+## What run 04 did
+1. Re-checked the code hashes. I re-ran the exact controls, and all pass:
+   - E1 CONTROL PASS. E1 has 7 tilts > 1/64, so it is not in C14 and cannot be excluded here.
+   - BASE FEASIBLE PASS. The coupled core system alone is feasible for all 7 patterns.
+   - 12/12 witness files WITNESS PASS.
+2. mpairs_111_0e000e01-0e110e00_mp was the last decoupled obstacle of the si-111 multiset
+   0e000e01+0e001e22+0e110e00.
+   - Depth 18 (run 03) left 2129 open boxes. All of them were depth-limited; none was LP-feasible.
+   - Rerun at depth 20 (run H, log logs/run_H_depth20_record/): 1662 open boxes remained. They lie in
+     t1 ∈ [36.73°, 39.08°] and t2 ∈ [0.8952°, 0.9294°], i.e. against t2 = 1/64.
+   - Discovery (floats, scratch, no certificates): point tilts, including t2 = 1/64 exactly, are
+     infeasible. Every open box tiles within 8 more bisections.
+   - Rerun at depth 28 (run I): COMPLETE, 18,179 boxes, 345,673 leaves, 3304.6 s.
+   - Verified alone in certs_111/ (verify_4) and in the full run (verify_5). Its min normalised Farkas
+     margin is 2.9e-9. The margin is small but the arithmetic is exact.
+3. The snapshot verification (certs_v2/, verify_3) and the merged closure agree with the full verify_5.
+4. New exact check, witness_subpairs.py: ALL SUB-MULTISET RESTRICTIONS PASS.
+   - It covers each of the 8 decoupled triple witnesses (si 111: 0e000e11+0e001e22+0e110e00; si 120: its
+     6 multisets).
+   - Restricted to each sub-pair and each single, the witness is still an exact point of that
+     sub-multiset's decoupled relaxation, with the same cells, signs (+,+,+) and point tilts.
+   - The rows of a sub-multiset are a subset of the triple's rows. So no decoupled single, pair or
+     triple job with those signs can be complete at any depth.
+   - Hence these 7 multisets are PROVABLY not closable by the decoupled relaxation. Coupling is
+     necessary, not just convenient.
+   - These are relaxation points, NOT packings.
+
+## Reproduction (from this directory; Python 3.14 stdlib; never -O)
+- `shasum -a 256 -c COPIED_SHA256.txt` → all OK.
+- `C14X_VERIFY_PROCS=2 /opt/homebrew/bin/python3 c14x_verify.py certs` → "jobs verified: 1016, complete tilings: 712,
+  failures: 0 ... VERIFY PASS" (about 30 min at load ~35).
+- `/opt/homebrew/bin/python3 final_closure.py certs/verify.json` → the table above, and "coupled jobs needed: 28".
+- `/opt/homebrew/bin/python3 witness_subpairs.py` → ALL SUB-MULTISET RESTRICTIONS PASS.
+- `/opt/homebrew/bin/python3 mwitness_check.py witness/*.json` → ALL PASS.
+- `/opt/homebrew/bin/python3 e1_control.py` → E1 CONTROL PASS.
+- `/opt/homebrew/bin/python3 base_feasible.py` → BASE FEASIBLE PASS.
+- Certificate hashes: CERT_SHA256_FINAL.txt (905 lines, sha256 bcb04d45...31cb). certs/ is 75 MB and stays
+  local; it belongs in the compressed release package.
+- Rebuilding the last job: `prep_rerun.py mpairs sel_deep111b.json`, then
+  `C14X_JOB_SECONDS=7200 python3 c14x_run.py mpairs --fdomain --select sel_deep111b.json --only 111 --depth 28 --procs 1`.
+
+## Adversarial notes, and the exact remaining gap
+- Coupled certificates (the 28 jobs above) are checked only by the producer's verifier. The si 111 and
+  si 120 closures stay pending until c14r2-kernelA-coupled verifies these 28 jobs.
+- The decoupled closures (si 8, 112, 123, 155, 186, including 152 mtriples and the depth-28 job) still need
+  the non-author kernel in the c14r2 merge.
+- Everything is CONDITIONAL on C14-TOK and C14X.
+- The relaxation drops the coupling between slider breakpoints and T positions (C14X §6). That is
+  harmless for exclusions.
+- The merge of reports in final_closure.py is my own code. It uses the verifier's closure_of. The
+  single full verify_5 gives the same result without any merge.
+- Housekeeping: certs_v2/ and certs_111/ are hard-link snapshots used only for verification. They can
+  be dropped from any commit.
+- mtriples for si 111 (runs E and G, 16 jobs) are incomplete and not load-bearing.

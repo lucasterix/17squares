@@ -85,12 +85,39 @@ def main():
                         diff.append(r["job"])
         out["fdomain_singles"][tag] = {"checked_by_me": used, "failed": fail, "equal_to_merged_manifest": same,
                                        "differ_or_new": diff}
+    # S1/W+/S2-augmented certificates (c14-orbit20 format), verified by kc_strong_replay.py
+    out["strong_jobs"] = []
+    out["strong_counts"] = {}
+    kd = os.path.join(HERE, "kc_out")
+    for tag in sorted(os.listdir(kd)):
+        p = os.path.join(kd, tag, "strong.jsonl")
+        if not os.path.exists(p):
+            continue
+        rows = {}
+        for line in open(p):
+            r = json.loads(line)
+            rows[r["file"]] = r
+        for f, r in sorted(rows.items()):
+            e = {"source": tag}
+            for k in ("file", "kind", "verdict", "cells", "signs", "strong", "sym01", "records", "leaves",
+                      "minmarg", "covered_fraction", "complete", "sha256", "why", "record", "path"):
+                if k in r and r[k] is not None:
+                    e[k] = r[k]
+            fp = os.path.join(HERE, f)
+            cur = __import__("hashlib").sha256(open(fp, "rb").read()).hexdigest() if os.path.exists(fp) else None
+            e["file_unchanged_since_verification"] = (cur == r.get("sha256"))
+            out["strong_jobs"].append(e)
+            c = out["strong_counts"].setdefault(tag, {})
+            c[r["verdict"]] = c.get(r["verdict"], 0) + 1
     bad = [j["job"] for j in out["jobs"] if j.get("manifest_sha256_match") is False]
     out["manifest_mismatches"] = bad
     out["stale_files"] = [j["source"] + ":" + j["job"] for j in out["jobs"]
+                          if j.get("file_unchanged_since_verification") is False] + \
+                         [j["source"] + ":" + j["file"] for j in out["strong_jobs"]
                           if j.get("file_unchanged_since_verification") is False]
     json.dump(out, open(os.path.join(HERE, "VERDICTS.json"), "w"), indent=1)
-    print(json.dumps(out["counts"]), "manifest mismatches:", len(bad), "stale files:", len(out["stale_files"]))
+    print(json.dumps(out["counts"]), "strong:", json.dumps(out["strong_counts"]), "manifest mismatches:", len(bad),
+          "stale files:", len(out["stale_files"]))
 
 
 if __name__ == "__main__":
