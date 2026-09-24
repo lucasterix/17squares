@@ -7,6 +7,7 @@
 //
 // usage: node tls_scan.js --Lname V --out scan/scan_V.json [--caps 12,14,...] [--starts 16]
 //        [--steps 4000] [--ns 160] [--seed 20260924] [--families random,domino,perp,hole,sliver,e1sub]
+//        [--objective area|bad]   (pilot 1: area, the default; pilot 2: bad)
 // Deterministic: mulberry32 PRNG seeded from (seed, L index, cap index, family index, start).
 'use strict';
 const fs = require('fs');
@@ -19,7 +20,7 @@ function arg(name, dflt) {
 const LVALS = { EXT461: 461300 / 99853, U_BELOW: 4.675530093, V: 11689 / 2500 };
 const LNAMES = ['EXT461', 'U_BELOW', 'V'];
 const Lname = arg('Lname', 'V');
-const L = LVALS[Lname];
+const L = arg('Lval', null) ? +arg('Lval') : LVALS[Lname];   // --Lval: method control outside the target range
 const CAPS = arg('caps', '12,14,17.45,21,24.5,28,32,36.64,45').split(',').map(Number);
 const STARTS = +arg('starts', 16);
 const STEPS = +arg('steps', 4000);
@@ -130,12 +131,36 @@ function tiltPenalty(sq, cap) {               // accepted necessary conditions +
   p += Math.max(0, 2 + 1 / w[0] + 1 / w[1] + 1 / w[2] - L + 1e-6);
   return p;
 }
+// pilot 2 objective (--objective bad): fraction of sampled non-decreasing index quadruples whose total
+// loss is >= 4 (DP over accumulated loss capped at 4); zero iff the sampled max loss is <= 3.
+const OBJ = arg('objective', 'area');
+const cntA = [0, 1, 2, 3, 4].map(() => new Float64Array(NS)), cntB = [0, 1, 2, 3, 4].map(() => new Float64Array(NS));
+function badFraction() {                     // uses lossBuf of the last dirLoss call
+  for (let a = 0; a <= 4; a++) for (let k = 0; k < NS; k++) cntA[a][k] = 0;
+  for (let k = 0; k < NS; k++) cntA[Math.min(4, lossBuf[0][k])][k] = 1;
+  for (let b = 1; b < 4; b++) {
+    const pre = [0, 0, 0, 0, 0];
+    for (let a = 0; a <= 4; a++) for (let k = 0; k < NS; k++) cntB[a][k] = 0;
+    for (let k = 0; k < NS; k++) {
+      for (let a = 0; a <= 4; a++) pre[a] += cntA[a][k];
+      const ls = lossBuf[b][k];
+      for (let a = 0; a <= 4; a++) cntB[Math.min(4, a + ls)][k] += pre[a];
+    }
+    for (let a = 0; a <= 4; a++) for (let k = 0; k < NS; k++) cntA[a][k] = cntB[a][k];
+  }
+  let bad = 0, tot = 0;
+  for (let a = 0; a <= 4; a++) for (let k = 0; k < NS; k++) { tot += cntA[a][k]; if (a === 4) bad += cntA[a][k]; }
+  return bad / tot;
+}
 function evaluate(sq, cap) {
   const g = geoPenalty(sq) + tiltPenalty(sq, cap);
   const [mh, ah] = dirLoss(sq, false);
+  const bh = OBJ === 'bad' ? badFraction() : 0;
   const [mv, av] = dirLoss(sq, true);
-  const J = 60 * g + Math.max(0, mh - 3) + Math.max(0, mv - 3) + 0.05 * (ah + av);
-  return { J, g, mh, mv, ah, av };
+  const bv = OBJ === 'bad' ? badFraction() : 0;
+  const J = OBJ === 'bad' ? 60 * g + bh + bv + 0.2 * (Math.max(0, mh - 3) + Math.max(0, mv - 3))
+    : 60 * g + Math.max(0, mh - 3) + Math.max(0, mv - 3) + 0.05 * (ah + av);
+  return { J, g, mh, mv, ah, av, bh, bv };
 }
 function mk(x, y, ph) { return { x, y, ph, c: Math.cos(ph), s: Math.sin(ph) }; }
 
@@ -220,7 +245,7 @@ if (arg('evalfile', null)) {                 // cross-check mode: evaluate given
   console.log(JSON.stringify(res));
   process.exit(0);
 }
-const out = { tool: 'tls_scan.js (DISCOVERY ONLY)', Lname, L, W0, NS, STARTS, STEPS, SEED, CAPS, FAMS, results: [] };
+const out = { tool: 'tls_scan.js (DISCOVERY ONLY)', objective: OBJ, Lname, L, W0, NS, STARTS, STEPS, SEED, CAPS, FAMS, results: [] };
 const t0 = Date.now();
 let nev = 0;
 for (let ci = 0; ci < CAPS.length; ci++) {
@@ -232,7 +257,7 @@ for (let ci = 0; ci < CAPS.length; ci++) {
       nev += STEPS + 1;
       const ok = b.g === 0 && b.mh <= 3 && b.mv <= 3;
       out.results.push({ cap, family: FAMS[fi], start: st, apparent_evader: ok, J: +b.J.toFixed(6), geo: b.g, lossH: b.mh, lossV: b.mv,
-        areaH: +b.ah.toFixed(5), areaV: +b.av.toFixed(5),
+        areaH: +b.ah.toFixed(5), areaV: +b.av.toFixed(5), badH: +(b.bh || 0).toFixed(6), badV: +(b.bv || 0).toFixed(6),
         tilts_deg: b.sq.map(q => +(Math.abs(q.ph) / DEG).toFixed(4)),
         squares: b.sq.map(q => ({ x: q.x, y: q.y, ph: q.ph })) });
     }

@@ -1,7 +1,7 @@
 {
  "worker": "fd2",
  "run": "20260924-05",
- "status": "control campaigns running (C-m0, C-m1, C-m6 blind); C-m6 e1v pipeline control done (32/32 hits, exact FD_6 export verified)",
+ "status": "controls C-m0/C-m1 done (no hits); C-m2a, C-m2b, C-m6 (remaining blind families) running",
  "done": [
   "pinned inputs (inputs/, sha256 in inputs/MANIFEST.json)",
   "gate.json (written before any computation)",
@@ -9,13 +9,16 @@
   "discovery/fd_search.js (gradcheck OK, rel err 1e-9), fd_rationalise.py, discovery/summarize.py, discovery/run_campaign.sh",
   "engineering smoke tests (scratchpad only, not campaign data): m=2 families reach r ~ 0.4777 = (V-4)/sqrt2 (cross value); m=6 e1v start hits r>=1/2 at V and the polish->rationalise->exact chain accepts it as an exact FD_6(21/20) witness and rejects FD_5",
   "C-FD6-float control: campaign/C-m6_e1v.jsonl 32/32 starts reach r>=1/2 at V; exact/ctrl_fd6_e1v0_exact.json accepted as exact FD_6(21/20) witness, rejected as FD_5",
-  "fd_search.js lneed mode (continue in L at r=1/2) added after campaign launch (search code paths unchanged)"
+  "fd_search.js lneed mode (continue in L at r=1/2) added after campaign launch (search code paths unchanged)",
+  "C-m0 (m=0, 5479/5000): 328 starts, 327 feasible, 0 hits, best r at V 0.4777213055 (= (V-4)/sqrt2 cross value to 1e-9); campaign/C-m0_summary.json",
+  "C-m1 (m=1, 21/20): 328 starts, 322 feasible, 0 hits, best r at V 0.4777212140; campaign/C-m1_summary.json"
  ],
  "in_progress": [
-  "C-m0 (m=0, 5479/5000), C-m1 (m=1, 21/20), C-m6 blind families (m=6, 21/20) -> campaign/*.jsonl; background shells; restart any unfinished family file from scratch (delete partial jsonl for that family only) if interrupted"
+  "C-m2a (m=2, 21/20), C-m2b (m=2, 127/125), C-m6 families wB wC grid cross diag random -> campaign/*.jsonl"
  ],
  "next_steps": [
-  "when C-m0/C-m1 finish without hits: launch C-m2a (m=2, 21/20) and C-m2b (m=2, 127/125) via discovery/run_campaign.sh",
+  "if interrupted: for each campaign, keep complete family files (N lines: pack16 40, grid/random 48, others 32), delete partial family files, rerun missing families with run_campaign.sh <cid> <m> <w> <families>",
+  "after C-m0/C-m1: launch C-m2b (m=2, 127/125); then C-m6 remaining families",
   "summarize each campaign: python -B discovery/summarize.py <cid> campaign/<cid>_*.jsonl",
   "near misses: extract top m=2 configs, polish (eta=1e-7, r_p=r_best-2e-7), rationalise auto -> exact/nm_*.json; lneed on top configs",
   "report text in final reply"
