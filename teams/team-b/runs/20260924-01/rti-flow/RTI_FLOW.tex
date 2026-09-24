@@ -50,17 +50,17 @@ available-centre region and its strip/cell flow bound are computed exactly along
 computation uses exact affine jets over $K$. The interval is split at exact roots in $K$ wherever
 the combinatorial structure changes, and every piece, open interval or single point, is certified.
 Theorem~\ref{thm:main} states the result. Beside $C(\tau)$ in $[0,L(\tau)]^2$ fit at most
-\textbf{seven} axis-parallel unit squares, and at most @@S1RANGE@@ squares of tilt $\le2\tau$.
+\textbf{seven} axis-parallel unit squares, and at most eight (H3, H4, family A) or nine (H1, H2) squares of tilt $\le2\tau$.
 In a robust version the seven squares may move and rotate within $\rho=\tau/4$ of $C(\tau)$ and
-the ten others have tilt $\le\tau$; then at most @@S2RANGE@@ fit. \emph{The gain is entirely of
+the ten others have tilt $\le\tau$; then at most eight (H3, H4, family A) or nine (H1, H2) fit. \emph{The gain is entirely of
 type~(i), from centre erosion and strip capacity.} The bipartite cell coupling~(ii) gains
 nothing. In every piece of every family and mode the maximum flow equals the smaller strip sum,
 and in fact the vertical strip sum $\sum_k\nu_b(Y_k)$
 (Remark~\ref{rem:coupling}). The mechanism is \emph{not} an exclusion at the ER6 scale. With cores
 of side $64/65$ (tilt $1/64$), or with ER6's $\rho=1/128$, ten squares still fit along every family
 (exact survivor witnesses). Wall-anchored E1 cores of side $1-k\tau$ fit on the whole interval for
-$k=@@KSTAR@@$ (Section~\ref{sec:controls}). The tilt allowance of the exclusion is therefore of order
-$U-L$.
+$k=6$ (H2), $12$ (H1, family A), $32$ (H3) and $48$ (H4) (Section~\ref{sec:controls}). The tilt
+allowance of the exclusion is therefore of order $U-L$.
 
 %=====================================================================
 \section{The bound (proved statements used)}\label{sec:bound}
@@ -196,7 +196,13 @@ own routine decides. The two agree on $3000$ random elements, including exact ze
 
 \textbf{Relevance cross-check.} The relevance filter of Lemma~\ref{lem:sweep} is an optimisation.
 Family H4, mode S0 was also certified with the filter switched off (all seven octagons relevant, a
-larger critical set): @@ALLREL@@
+larger critical set): it produced 11 pieces (6 open intervals, 5 exact points) instead of 13. Every piece has
+flow $7$ with capacities $4,1,0,1,1$ (vertical) and $4,2,1,0,1$ (horizontal), the same as the
+filtered run, and the exact partition is re-checked (\texttt{summarize.py}). The piece boundaries
+depend on which comparisons are evaluated, for example at cell midpoints. The filtered run makes one
+additional split at $\tau\approx9.385\cdot10^{-5}$, and an earlier version of the code
+(\texttt{logs/earlier/}) split at other points. Every split is harmless, because each piece is
+certified on its own.
 
 %=====================================================================
 \section{Main result}\label{sec:main}
@@ -228,7 +234,22 @@ The ten cores (side $1-\tau$) avoid the interiors of the seven squares, and henc
 obstacles. So again $10\le9$.
 \end{proof}
 
-@@MAINTABLE@@
+\begin{table}[htbp]\centering\small
+\caption{Exact values at phases $\alpha=\beta=0$, constant on $(0,\tau_0]$: max flow
+($\sum_k\nu_b(Y_k)$ / $\sum_m\nu_b(X_m)$) and the vertical capacities $\nu_b(Y_0),\dots,\nu_b(Y_4)$.
+S0: $b=1$ with the seven actual squares. S1: $b=1-2\tau$ with the actual squares. S2: $b=1-\tau$ with
+inner squares of side $1-2\tau$. The last column counts the pieces (open intervals + exact points) for
+S0/S1/S2.}\label{tab:main}
+\begin{tabular}{llllll}\hline
+family & $\tau_0$ & S0 & S1 & S2 & pieces\\ \hline
+H1 & $2^{-12}$ & 7 (7/8); 3,1,1,1,1 & 9 (9/9); 3,1,1,1,3 & 9 (9/9); 3,1,1,1,3 & 1/1/1\\
+H2 & $2^{-12}$ & 7 (7/8); 4,1,0,1,1 & 9 (9/9); 4,1,0,1,3 & 9 (9/9); 4,1,0,1,3 & 1/1/1\\
+H3 & $2^{-13}$ & 7 (7/8); 4,1,0,1,1 & 8 (8/9); 4,1,0,1,2 & 8 (8/9); 4,1,0,1,2 & 9/9/11\\
+H4 & $2^{-13}$ & 7 (7/8); 4,1,0,1,1 & 8 (8/9); 4,1,0,1,2 & 8 (8/9); 4,1,0,1,2 & 13/11/11\\
+A@E1 & $2^{-10}$ & 7 (7/8); 3,1,1,1,1 & 8 (8/9); 3,1,1,1,2 & 8 (8/9); 3,1,1,1,2 & 15/13/13\\
+A@E1p & $2^{-10}$ & 7 (7/8); 3,1,1,1,1 & 8 (8/9); 3,1,1,1,2 & 8 (8/9); 3,1,1,1,2 & 17/15/17\\ \hline
+\end{tabular}
+\end{table}
 
 \textbf{Negative control (rule~6).} Every exclusion requires $L'\le U-\tau<U$. So E1 (side $U$), E1V
 and E1R (side $V>U$) and their rotations and reflections lie in none of the domains. The code is also
@@ -241,18 +262,54 @@ whole gain in S0 comes from requiring the \emph{same} unit square to fit over it
 open octagons) and from the integer capacity of each strip's projection. (ii) The cell coupling adds
 nothing. In every piece of every family and mode, the recorded coupling gain
 $\min(\sum_k\nu(Y_k),\sum_m\nu(X_m))-\mathrm{maxflow}$ is $0$, and the minimum cut is the source side
-(the vertical strips). @@COUPLINGSCAN@@ So on these families the coupling of NEW\_ROUTES.tex's
+(the vertical strips). A float scan (\texttt{discover.py phases}, discovery only, not a
+certificate) of $24\times24$ phase pairs for every family, at $\tau_0$ and $\tau_0/10$ with $b=1$ and
+at $\tau_0$ with $b=1-2\tau$, found no phase pair with flow $<\min(\sum_k\nu(Y_k),\sum_m\nu(X_m))$
+($0$ of $576$ in each of the 18 runs). The best coupled value equals the best single-direction strip
+sum ($7$, or $8$/$9$ for $b=1-2\tau$), and at $b=1$ even the horizontal strip sum alone reaches $7$ at
+some phase. So on these families the coupling of NEW\_ROUTES.tex's
 Corollary ``A further finite coupling'' shows no gain over the plain strip theorem. No statement here
 uses a coupling gain.
 \end{remark}
 
 \textbf{Where the squares are lost} (S0, phase $0$; exact end points in the logs; decimals here).
-@@LOSTTEXT@@
+At $\tau=0$ (E1, control C1) the vertical projections are as follows.
+Strip $[0,1]$: $[\frac12,\frac32]\cup\{2.61346\}\cup\{U-\frac12\}$ (axis squares 2 and 6 on the unit
+interval, 15 and 1 at isolated points). $[1,2]$: $[\frac12,1.08334]$ (square 9). $[2,3]$:
+$\{U-\frac12\}$ (square 10, isolated). $[3,4]$: $[\frac12,1.28936]$ (square 12). $[4,5]$:
+$[\frac12,\frac32]\cup\{U-\frac12\}$ (11 and 16 on an interval of length exactly one, 14 isolated).
+The capacities are $4,1,1,1,3$, sum $10$. So four of E1's ten axis squares sit at isolated centre
+points, and four more sit on the two unit intervals that each hold exactly two. Along the families
+the capacities are constant on $(0,\tau_0]$. The first piece gives the following jets in $\tau$, with
+$L(\tau)-\frac12=U-\frac12-\tau$ the top of the centre box.
+Rays H2, H3, H4 (capacities $4,1,0,1,1$): strip $[0,1]$ is
+$[\frac12,\frac32]\cup\{2.61346+1.2\tau\}\cup[L(\tau)-\frac12-c\tau,\,L(\tau)-\frac12]$ with $c=0$ (H2,
+a point), $23.96$ (H3), $30.63$ (H4). Strip $[2,3]$ is empty, so square 10 has no place. Strip $[3,4]$
+is $[\frac12,1.28936-c'\tau]$ with $c'=1.481$, $30.68$, $38.81$. Strip $[4,5]$ is
+$[\frac12,\frac32-c''\tau]$ with $c''=2.681$, $31.88$, $40.01$, so one of 11/16 is lost and 14 is lost.
+H1 and family A (capacities $3,1,1,1,1$): strip $[0,1]$ is
+$[\frac12,\frac32]\cup[L(\tau)-\frac12-c\tau,\,L(\tau)-\frac12]$ with $c=1.302$ (H1), $9$ (A), so
+square 15's point is lost. Strip $[2,3]$ is a short interval
+$[L(\tau)-\frac12-c\tau,\,L(\tau)-\frac12]$ ($c=4.415$, $3.08$), so square 10 survives. Strip $[4,5]$
+is $[\frac12,\frac32-c\tau]$ ($c=1.2$, $11.2$). In every family the right column loses two squares:
+the unit interval of 11/16 shrinks below length one, and 14's isolated point disappears. The TI line
+capacities do not see this, because they integrate chord lengths over lines and credit fractional
+widths. For example, RTI has $R_R^v=1+2.2\tau$ along H4, while E1's cell of square 16 fails.
 
 %=====================================================================
 \section{Controls, survivors, tilt loss and comparison}\label{sec:controls}
 
-\textbf{Negative controls} (\texttt{controls.py}, exact). @@CONTROLS@@
+\textbf{Negative controls} (\texttt{controls.py}, exact). C1: at $\tau=0$ (E1 and E1p), with $b=1$, the flow is $10$ at all
+16 phase pairs $(\alpha,\beta)\in\{0,\frac14,\frac12,\frac34\}^2$ (it must be $\ge10$), and E1's ten
+axis centres lie in $E_1$. C2: E1R at $V$ (\texttt{532630f}, sha256 \texttt{80517f41\dots}), $b=1$: it
+is admissible by this worker's check, the flow is $10$ at the 16 phase pairs, and its ten axis
+centres lie in $E_1$. C3: E1V at $V$ (\texttt{8788a6b}, sha256 \texttt{e6198777\dots}). Its near-axis
+tilt is $2\arctan10^{-7}$ and the core side is $b_V=1/(\cos+\sin)=100000000000001/100000019999999$
+exactly. The flow is $10$ at the 16 phase pairs, and the ten cores lie in $E_{b_V}$. C5
+(monotonicity mutations at $\tau_0$, H4, $b=1$): the base value is $7$. Deleting one obstacle gives
+$10$ (square~0), $9$ (square~7), $8$ (squares 3, 4, 13) or $7$ (squares 5, 8), never less than
+$7$. Enlarging the container by $1/100$ gives $10$. C6: at $\tau_0$ (H4 and A@E1, exact), all nine
+phase pairs in $\{0,\frac13,\frac23\}^2$ give $7$.
 
 \textbf{Exact survivors at the ER6 scale} (C4). Take every family and every $\tau\in(0,\tau_0]$ (as
 jets). Ten axis-parallel squares centred at E1's axis centres, with the right column and top row
@@ -260,21 +317,61 @@ anchored to the moving walls, lie in $[0,L(\tau)]^2$, have pairwise disjoint int
 obstacles. The check is a separating-axis test that does not use the octagon formula. It is done in two
 settings: (i) side $64/65$ (the ER6 core of a tilt-$\frac1{64}$ square) against the actual squares of
 $C(\tau)$; (ii) side $1$ against ER6's inner obstacles of side $15/16$ ($\rho=1/128$).
-@@C4RESULT@@ Hence for these parameters every centre, strip or flow bound is $\ge10$ at every phase.
+All twelve checks (six families, two settings) hold on the whole interval. Hence for these parameters every centre, strip or flow bound is $\ge10$ at every phase.
 The families survive ER6-type bounds at tilt $1/64$ or radius $1/128$.
 
-\textbf{Tilt loss} (C8, exact on the whole interval; C7, exact at the single point $\tau_0$). @@TILTLOSS@@
+\textbf{Tilt loss} (C8, exact on the whole interval; C7, exact at the single point $\tau_0$). C8: ten wall-anchored axis cores of side
+$1-k\tau$, centred at E1's axis centres, fit beside $C(\tau)$ for every $\tau\in(0,\tau_0]$. The
+least such $k$ in the list $2,3,4,6,8,12,16,24,32,48,\dots$ is $k=6$ (H2), $12$ (H1, A@E1, A@E1p),
+$32$ (H3) and $48$ (H4). Every larger $k$ works too, since smaller concentric cores still fit. For
+smaller listed $k$ this particular placement fails: core 10 meets square 0 on the rays, and core 15
+meets square 7 on H1 and A. That failure proves nothing about other placements. So every centre,
+strip or flow bound built from cores of side $\le1-k\tau$ with these $k$ is $\ge10$ along the whole
+family. C7 is exact but only at the single point $\tau_0$ and phase~$0$. There the flow bound first
+reaches $10$ at $b=1-k\tau_0$ for $k=3$ (H2), $4$ (H1, A@E1, A@E1p), $12$ (H3) and $16$ (H4); for the
+smaller listed $k$ it is $8$ or $9$. Together with S1 (exclusion for $k=2$ on the whole interval),
+the tilt tolerance of core-based bounds on these families lies between $2\tau$ (proved exclusion)
+and a proved survivor threshold of $6\tau$ to $48\tau$. It is of order $U-L$, not a fixed radius.
 
 \textbf{Whole-container line counts for the same obstacles} (\texttt{linecount.py}, exact at $\tau_0$).
 This is this worker's own code. It uses chords of the obstacles, not octagons. The counts are
 $\mathrm{LC}_v=b^{-1}\int_0^L\sum_J\lfloor|J|/b\rfloor\,dx$ and its transpose.
-@@LCTABLE@@
+The counts are computed exactly in $K$ at $\tau_0$ and printed here to 5 decimals. For S0 they
+are TI's vert/horiz. They agree with RTI's certified affine values $p+q\tau_0$
+(\texttt{b2\_family.json}; float comparison, difference $\le2\cdot10^{-15}$), and RTI certified the S0
+values $\ge10$ on the whole of $(0,\tau_0]$. The S1/S2 values are computed at $\tau_0$ only.
+\begin{table}[htbp]\centering\small
+\caption{Line counts $\mathrm{LC}_v$ / $\mathrm{LC}_h$ versus the flow bound (same obstacles, same
+$b$) at $\tau_0$.}\label{tab:lines}
+\begin{tabular}{llll}\hline
+family & S0 ($b=1$) & S1 ($b=1-2\tau$) & S2 ($b=1-\tau$, $a=1-2\tau$)\\ \hline
+E1, $\tau=0$ & 10.03757 / 10.63478; flow 10 & & \\
+H4 & 10.03772 / 10.63260; flow 7 & 10.04276 / 10.63785; flow 8 & 10.04197 / 10.63700; flow 8\\
+H3 & 10.03745 / 10.63295; flow 7 & 10.04249 / 10.63820; flow 8 & 10.04170 / 10.63735; flow 8\\
+H2 & 10.03540 / 10.63240; flow 7 & 10.04549 / 10.64290; flow 9 & 10.04391 / 10.64120; flow 9\\
+H1 & 10.03733 / 10.63304; flow 7 & 10.04742 / 10.64324; flow 9 & 10.04584 / 10.64180; flow 9\\
+A@E1 & 10.03858 / 10.63170; flow 7 & 10.07900 / 10.67375; flow 8 & 10.07264 / 10.66691; flow 8\\
+A@E1p & 10.00101 / 10.60039; flow 7 & 10.04135 / 10.64238; flow 8 & 10.03503 / 10.63557; flow 8\\ \hline
+\end{tabular}
+\end{table}
+So both whole-container line counts are $\ge10$ (at $\tau_0$, and for S0 on the whole interval by
+RTI). So are all ten tight capacities of level H4 (RTI; along H4: vert $10.0376+1.2\tau$, horiz
+$10.6348-17.84\tau$, $R_R^v=1+2.2\tau$, band$(1)=4$, above$(1)=6+2.2\tau$). The centre-region strip
+bound, by contrast, gives $7$, $8$ or $9$.
 
 \textbf{Self-test} (\texttt{selftest.py}; tests, not proofs). T2 uses random rational configurations.
 Every grid centre found free by an independent separating-axis test lies in the computed projection,
 and every witness point returned is free. T3: random greedy core placements never exceed the flow.
 T4: jet projections agree exactly with direct rational computations at random parameters.
-@@SELFTEST@@
+Result: T1 found no mismatch on 3000 $K$ elements (315 exact zeros). T2 checked 40
+configurations: 497904 grid centres, of which 75329 are free and all inside $Y$, and 287 returned
+witnesses, all free. T3: in 25 configurations with 4 phases each the flow was never below the greedy
+placement. T4 compared 12 random affine families at 3 points each, with 1 family skipped because of
+a structure break. \texttt{SELFTEST: PASS}. A float sanity grid of the actual families
+(\texttt{discover.py grid}, discovery only) was run at $\tau_0$, $b=1$, phase $0$, against the exact
+$Y_k$ in $K$. For H4 and A@E1, 451920 grid centres (step $1/64$ in $x$, $1/512$ in $y$) contain 34466
+and 34374 centres that are free with margin $10^{-9}$. None of them lies outside the exact $Y_k$
+(one ambiguous centre skipped in each case).
 
 %=====================================================================
 \section{Scope, the local question, and the remaining gap}\label{sec:gap}
@@ -299,7 +396,8 @@ vertical strip theorem suffices, and the bipartite coupling contributes nothing.
 \begin{enumerate}
 \item[(a)] \emph{Tilt/radius loss at the scale of $U-L$.} Cores lose $O(t)$ per square. The exclusion
 holds for tilt $\le2\tau$ (S1). Exact E1-centred survivor witnesses exist for cores of side
-$1-k\tau$ as soon as $k\ge@@KSTAR@@$ (C8), and at the ER6 scale (C4). A local argument must treat
+$1-k\tau$ for $k\ge6$ (H2), $12$ (H1, A), $32$ (H3) and $48$ (H4) (C8), and at the ER6 scale (C4).
+The exact threshold between $2\tau$ and these values is not determined. A local argument must treat
 tilted near-axis squares exactly (their own chords and centre sets), not through cores, at the scale
 $U-L$.
 \item[(b)] \emph{Free-pose complement.} The local question needs the bound $\le9$ for \emph{every}
@@ -326,11 +424,33 @@ not).
 
 \textbf{Replay} (from \texttt{teams/team-b/runs/20260924-01/rti-flow/}; Python 3.12 stdlib; never
 \texttt{-O}; at most two processes):
-@@REPLAY@@
+\begin{itemize}
+\item \texttt{python flow\_cert.py F} for F $=$ \texttt{H4}, \texttt{H3}, \texttt{H2}, \texttt{H1},
+\texttt{A@E1}, \texttt{A@E1p} $\to$ \texttt{FLOW CERT: PASS (families F)} (588, 470, 26, 23, 618 and
+753 s; one process each; writes \texttt{logs/flow\_cert\_<F>.json}).
+\item \texttt{python flow\_cert.py H4 --modes=S0 --allrel} $\to$ \texttt{FLOW CERT: PASS (families H4)}
+(273 s; the cross-check without the relevance filter).
+\item \texttt{python summarize.py} $\to$ \texttt{SUMMARY: PASS} (seconds; re-checks the partitions from
+the serialised exact end points).
+\item \texttt{python controls.py} $\to$ \texttt{CONTROLS: PASS} (167 s; C1--C8).
+\item \texttt{python linecount.py} $\to$ \texttt{LINECOUNT: DONE} (11 s).
+\item \texttt{python selftest.py} $\to$ \texttt{SELFTEST: PASS} (126 s).
+\item Discovery only: \texttt{python discover.py phases F 1 1 24} (and \texttt{1/10}, \texttt{1-2tau}),
+\texttt{python discover.py grid F}.
+\end{itemize}
 
-\begin{table}[h]\centering\small
+\begin{table}[htbp]\centering\small
 \caption{Pieces of $(0,\tau_0]$ per family and mode: open intervals / exact points, and CPU seconds.}\label{tab:pieces}
-@@PIECETABLE@@
+\begin{tabular}{lllll}\hline
+family & S0 & S1 & S2 & total\\ \hline
+H4 & 13 (7+6), 202 s & 11 (6+5), 187 s & 11 (6+5), 200 s & 588 s\\
+H3 & 9 (5+4), 132 s & 9 (5+4), 145 s & 11 (6+5), 192 s & 470 s\\
+H2 & 1 (1+0), 7 s & 1 (1+0), 9 s & 1 (1+0), 10 s & 26 s\\
+H1 & 1 (1+0), 6 s & 1 (1+0), 8 s & 1 (1+0), 9 s & 23 s\\
+A@E1 & 15 (8+7), 203 s & 13 (7+6), 198 s & 13 (7+6), 217 s & 618 s\\
+A@E1p & 17 (9+8), 234 s & 15 (8+7), 231 s & 17 (9+8), 288 s & 753 s\\
+H4, no filter & 11 (6+5), 273 s & & & 273 s\\ \hline
+\end{tabular}
 \end{table}
 
 \end{document}

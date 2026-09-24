@@ -7,6 +7,8 @@ Usage (from this directory; Python 3.12 stdlib; never with -O):
     python erp_check.py cross       # second check with er6-audit's library (attributed)
     python erp_check.py probe       # grid soundness probe (Y never too small)
     python erp_check.py explore     # discovery scan over subsets (observation only)
+    python erp_check.py lemma       # exact random sanity test of the inner-obstacle lemma
+    python erp_check.py all         # everything except explore; final line "ER6PLUS PASS ..."
 
 The primary kernel erp_kernel.py was written independently of the master's
 code; master JSON files are read only for equality comparison (ER6 regression).
@@ -20,7 +22,6 @@ import itertools
 import json
 import os
 import sys
-import time
 from fractions import Fraction as F
 
 import erp_kernel as K
@@ -245,7 +246,6 @@ def strip_record(r):
 
 
 def cmd_main():
-    t0 = time.time()
     sq = load_e1v()
     npairs = e1v_admissible(sq, K.V)
     lem, minsep = lemma_checks(sq, K.RHO)
@@ -302,8 +302,7 @@ def cmd_main():
            'min_centre_separation_between_references': minsep,
            'cases': cases, 'theorem_A_sets_implied_by_B': implied, 'er6_regression': reg,
            'er6_domain_r_contained_in_theorem_A_domains': {str(k): v for k, v in cover_a.items()},
-           'er6_domain_r_contained_in_theorem_B_domains': {str(k): v for k, v in cover_b.items()},
-           'seconds': round(time.time() - t0, 1)}
+           'er6_domain_r_contained_in_theorem_B_domains': {str(k): v for k, v in cover_b.items()}}
     write_json('out_main.json', out)
     print('ER6 regression: own W/H kernel == master intervals and greedy points in all 5 cases')
     print('every Theorem A set contains a Theorem B set; every ER6 omitted label r is covered by A and by B')
@@ -539,6 +538,59 @@ def cmd_probe():
     print('PROBE PASS')
 
 
+# ------------------------------------------------------------------ lemma sampling
+def cmd_lemma():
+    """Exact random test of the inner-obstacle lemma (a sanity test; the lemma is
+    proved analytically in ER6PLUS.tex).  Deterministic seed.  Actual frames are
+    exact rational unit frames c=(1-s^2)/(1+s^2), t=2s/(1+s^2) with each
+    component within rho of the reference; centres within rho componentwise,
+    including the corners of the centre box.  Every corner of the reference-
+    oriented concentric square of side 15/16 must lie in the actual unit square.
+    Mutation: side 99/100 (larger than the sharp side ~0.967) must fail somewhere."""
+    import math
+    import random
+    rng = random.Random(20260924)
+    sq = load_e1v()
+    rho = K.RHO
+    a = K.inner_side(rho)
+    tested = 0
+    fails_big = 0
+    for i in S:
+        z0, c0, t0 = sq[i]
+        th0 = math.atan2(float(t0), float(c0))      # float only to propose samples
+        frames = []
+        while len(frames) < 40:
+            d = rng.uniform(-1, 1) * float(rho) * 1.3
+            s = F(math.tan((th0 + d) / 2)).limit_denominator(10**7)
+            c = (1 - s * s) / (1 + s * s)
+            t = 2 * s / (1 + s * s)
+            req(c * c + t * t == 1, 'sample frame not unit')
+            if abs(c - c0) <= rho and abs(t - t0) <= rho:
+                frames.append((c, t))
+        offs = [(dx * rho, dy * rho) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+        offs += [(F(rng.randint(-1000, 1000), 1000) * rho, F(rng.randint(-1000, 1000), 1000) * rho)
+                 for _ in range(6)]
+        corners = K.square_corners(z0, c0, t0, a)
+        big = K.square_corners(z0, c0, t0, F(99, 100))
+        for c, t in frames:
+            for dx, dy in offs:
+                z = (z0[0] + dx, z0[1] + dy)
+                for p in corners:
+                    w = (p[0] - z[0], p[1] - z[1])
+                    req(abs(c * w[0] + t * w[1]) <= F(1, 2) and abs(-t * w[0] + c * w[1]) <= F(1, 2),
+                        'inner-obstacle lemma violated by a sample (label %d)' % i)
+                tested += 1
+                if any(abs(c * (p[0] - z[0]) + t * (p[1] - z[1])) > F(1, 2) or
+                       abs(-t * (p[0] - z[0]) + c * (p[1] - z[1])) > F(1, 2) for p in big):
+                    fails_big += 1
+    req(fails_big > 0, 'mutation side 99/100 never failed: the sampling test has no teeth')
+    write_json('out_lemma.json', {'samples': tested, 'side_15_16_all_contained': True,
+                                  'side_99_100_failures': fails_big})
+    print('lemma sampling: %d exact samples (7 labels x 40 frames x 15 centres), side 15/16 always '
+          'contained; mutation side 99/100 fails in %d samples' % (tested, fails_big))
+    print('LEMMA PASS')
+
+
 # ------------------------------------------------------------------ explore
 def cmd_explore():
     """Discovery scan (observation only): minimal strip bound over 40 phases in
@@ -568,9 +620,18 @@ def cmd_explore():
     print('EXPLORE DONE (observation only): %d subsets reach 10' % len(ten))
 
 
+def cmd_all():
+    """main, cross, controls, lemma, mutations, probe (not the discovery scan)."""
+    for f in (cmd_main, cmd_cross, cmd_controls, cmd_lemma, cmd_mutations, cmd_probe):
+        f()
+    print('ER6PLUS PASS: Theorem A (7 five-obstacle sets) and Theorem B (6 sets) certified; '
+          'cross-check, controls, lemma sampling, mutations and probe passed')
+
+
 if __name__ == '__main__':
     cmds = {'main': cmd_main, 'controls': cmd_controls, 'mutations': cmd_mutations,
-            'cross': cmd_cross, 'probe': cmd_probe, 'explore': cmd_explore}
+            'cross': cmd_cross, 'probe': cmd_probe, 'explore': cmd_explore, 'lemma': cmd_lemma,
+            'all': cmd_all}
     if len(sys.argv) != 2 or sys.argv[1] not in cmds:
         raise SystemExit('usage: python erp_check.py ' + '|'.join(cmds))
     try:

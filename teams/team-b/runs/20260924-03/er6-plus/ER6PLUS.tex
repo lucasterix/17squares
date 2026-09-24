@@ -1,0 +1,475 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\cl}{\operatorname{cl}}
+\title{ER6PLUS: fewer-obstacle strengthenings of the robust\\
+centre-capacity exclusion ER6}
+\author{Team B worker \texttt{er6-plus} (queue task B-20260924-006, revision 2)}
+\date{24 September 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The master's result ER6 excludes, at side $L\le V=11689/2500$, packings that
+contain six squares near six of the seven tilted squares of the admitted
+construction E1V and eleven further squares of unsigned tilt at most $1/64$.
+We prove the requested five-obstacle strengthening (Theorem~A): for each of
+seven explicit five-element label sets $T$, five squares near the references
+in $T$ together with eleven near-axis squares already cannot lie in
+$[0,V]^2$ with disjoint interiors, whatever the other squares are. An exact
+phase and direction scan of the same certificate then gave a further strengthening
+(Theorem~B): six label sets of sizes three and four suffice, among them the
+three labels $\{0,3,4\}$. Theorem~B implies Theorem~A and ER6. Both theorems
+concern explicit neighbourhoods of radius $1/128$. No statement here says
+that every packing has such a neighbourhood structure. E1 is not excluded,
+because it has only ten near-axis squares. The method is the established
+no-fit (Minkowski-sum) geometry used by ER6. We claim no methodological novelty.
+Status: candidate, pending a non-author audit.
+\end{abstract}
+
+\section{Setting, conventions and reference data}
+
+\paragraph{Packings.} As in \texttt{PROBLEM.tex}, a unit square is
+$Q=z+R_\theta[-\frac12,\frac12]^2$. An admissible packing in $[0,L]^2$ is a
+family of seventeen unit squares contained in $[0,L]^2$ with pairwise disjoint
+interiors; boundary contact is allowed. Throughout, $V=11689/2500$ and $L\le V$,
+so $[0,L]^2\subseteq[0,V]^2$.
+
+\paragraph{Frames and tilt.} Write $u=(c,t)=(\cos\theta,\sin\theta)$ and
+$u^\perp=(-t,c)$. Then
+$Q=\{q:\ |u\cdot(q-z)|\le\frac12,\ |u^\perp\cdot(q-z)|\le\frac12\}$.
+The same square has exactly the four frame representatives
+$(c,t),(-t,c),(-c,-t),(t,-c)$. All four have the same pair
+$\{|c|,|t|\}$. The \emph{unsigned tilt} $\tau(Q)\in[0,\pi/4]$ is the distance
+from $\theta$ to $\frac\pi2\mathbb Z$. Choosing the representative whose angle
+lies in $[-\pi/4,\pi/4]$ shows
+\begin{equation}\label{eq:sintau}
+ \sin\tau(Q)=\min(|c|,|t|)\quad\text{for every representative }(c,t).
+\end{equation}
+A square is \emph{near-axis} if $\tau(Q)\le\varepsilon:=1/64$.
+
+\paragraph{Reference squares.} The pinned construction E1V is the file
+\[\text{\path{research/master/new-routes-20260924/inputs/e1v.json}}\]
+(commit
+\texttt{1184c11}, sha256 \texttt{80517f41\ldots ddbddc70}). Its bytes are
+identical to the committed
+\path{teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json}.
+It is an exact rational admissible packing at $L=V$; the checker re-verifies all 136
+pairs and the container. Its squares with nonzero $\sin$ are exactly
+$S=\{0,3,4,5,7,8,13\}$. The other ten squares are axis-parallel.
+Reference $i\in S$ has centre $z_i=(x_i,y_i)$ and frame $(c_i,t_i)$:
+\[
+(c_i,t_i)=\Bigl(\tfrac{320868544865}{501219115393},\tfrac{385050618168}{501219115393}\Bigr)
+\ (i\ne7),\qquad
+(c_7,t_7)=\Bigl(\tfrac{376373021103}{468959811665},\tfrac{279761780704}{468959811665}\Bigr),
+\]
+\[
+\begin{array}{c|cc}
+ i&x_i&y_i\\\hline
+0&323953503/100000000&338809409/100000000\\
+3&20605337/12500000&105527819/50000000\\
+4&155200601/50000000&209517403/100000000\\
+5&99284683/25000000&270424259/100000000\\
+7&143047777/100000000&337254429/100000000\\
+8&29837341/12500000&279681897/100000000\\
+13&58752181/25000000&13904737/10000000
+\end{array}
+\]
+The checker verifies that these equal the JSON entries and that
+$c_i^2+t_i^2=1$ exactly. They are the same data as in ER6.
+
+\begin{definition}[Neighbourhoods and domains]
+Let $\rho=1/128$. For $i\in S$, let $N_i$ be the set of unit squares $Q$
+that have a frame representative $(c,t)$ and a centre $z$ with
+\[
+|z_x-x_i|\le\rho,\quad |z_y-y_i|\le\rho,\quad |c-c_i|\le\rho,\quad |t-t_i|\le\rho .
+\]
+Here $c^2+t^2=1$, because every actual frame is a unit frame. For
+$T\subseteq S$ and $L\le V$, let $\mathcal D_T(L)$ be the set of admissible
+packings $P$ in $[0,L]^2$ such that
+(i) for every $i\in T$ some square of $P$ lies in $N_i$, and
+(ii) at least eleven squares of $P$ are near-axis.
+Nothing is assumed about the remaining $17-|T|-11$ squares.
+\end{definition}
+If $T\subseteq T'$, then $\mathcal D_{T'}(L)\subseteq\mathcal D_T(L)$.
+ER6's domain for an omitted label $r$ is the set of packings with six squares in
+$N_i$, $i\in S\setminus\{r\}$, and eleven other near-axis squares. It
+is contained in $\mathcal D_T(L)$ for every $T\subseteq S\setminus\{r\}$.
+
+Put $a=1-8\rho=15/16$ and $b=64/65$.
+
+\section{Uniform lemmas}
+
+\begin{lemma}[Inner obstacle]\label{lem:inner}
+If $Q\in N_i$, then $Q$ contains the closed square $K_i$ of side $a=15/16$,
+centre $z_i$ and frame $(c_i,t_i)$. $K_i$ depends only on the reference.
+\end{lemma}
+\begin{proof}
+Let $(c,t)$ and $z$ be the representative and centre of $Q$ given by the
+definition. Take $p\in K_i$ and an edge normal $n\in\{\pm u,\pm u^\perp\}$
+of $Q$, and let $n_0$ be the reference normal with the same sign and letter.
+Then
+\[
+ n\cdot(p-z)=n_0\cdot(p-z_i)+(n-n_0)\cdot(p-z_i)+n\cdot(z_i-z).
+\]
+Here $|n_0\cdot(p-z_i)|\le a/2$ by the definition of $K_i$. Each component of $n-n_0$
+has absolute value at most $\rho$; for $n=\pm u^\perp$ the components are
+$\mp(t-t_i)$ and $\pm(c-c_i)$. Also $\|p-z_i\|_1\le\sqrt2\|p-z_i\|_2\le a$.
+Finally $\|n\|_1=|c|+|t|\le\sqrt2<2$, because the frame is a unit frame, and
+$\|z_i-z\|_\infty\le\rho$. So
+$n\cdot(p-z)\le a/2+\rho a+2\rho\le a/2+3\rho=\frac12-\rho<\frac12$.
+This holds for all four normals, so $p\in Q$.
+\end{proof}
+The checker also evaluates the corner bound
+$n_0\cdot(p-z_i)+\rho\|p-z_i\|_1+2\rho$ exactly at the four corners of every
+$K_i$. Corners suffice by convexity. The worst value is $0.49025\ldots<\frac12$, for label~7.
+An exact random test (\texttt{lemma}) with 4200 rational unit frames and
+centres, including the centre-box corners, confirms the inclusion. The
+enlarged side $99/100$ fails in 3670 of these samples, so the test can
+detect a false inclusion.
+
+\begin{lemma}[Near-axis core]\label{lem:core}
+A near-axis unit square $P$ contains its concentric axis-parallel closed square
+$C(P)$ of side $b=64/65$.
+\end{lemma}
+\begin{proof}
+With the representative of angle $\theta\in[-\tau,\tau]$, the corner
+$w=(\pm b/2,\pm b/2)$ of the core, relative to the centre, satisfies
+$|u\cdot w|,|u^\perp\cdot w|\le\frac b2(\cos\tau+\sin\tau)\le\frac b2(1+\tau)
+\le\frac b2\cdot\frac{65}{64}=\frac12$.
+\end{proof}
+
+\begin{lemma}[No double counting]\label{lem:sep}
+(a) No square of $N_i$ ($i\in S$) is near-axis. (b) For $i\ne j$ in $S$,
+$N_i\cap N_j=\varnothing$.
+\end{lemma}
+\begin{proof}
+(a) Let $Q\in N_i$ with representative $(c,t)$. Then $c\ge c_i-\rho>0$ and
+$t\ge t_i-\rho>0$. By \eqref{eq:sintau},
+$\sin\tau(Q)=\min(c,t)\ge\min(c_i,t_i)-\rho$.
+The exact minimum over $i\in S$ is
+$\min(c_7,t_7)-\rho=0.58874\ldots>1/64$. If $Q$ were near-axis, then
+$\sin\tau(Q)\le\tau(Q)\le1/64$, which is impossible. The designated squares
+have tilts of about $39.8^\circ$ (label $7$: $36.6^\circ$).
+(b) The reference centres satisfy $\max(|x_i-x_j|,|y_i-y_j|)\ge
+35851237/50000000>2\rho$ exactly. So no centre lies within $\rho$ of both
+references in both coordinates.
+\end{proof}
+Consequently, if $P\in\mathcal D_T(L)$, the squares chosen in (i) are $|T|$
+pairwise distinct squares. They are distinct from any eleven near-axis squares
+chosen in (ii). Thus (i) and (ii) name $|T|+11$ distinct squares of $P$.
+
+\begin{lemma}[Forbidden centres]\label{lem:forb}
+Let $K$ be a closed square of side $a$, centre $z$ and frame $(c,t)$. Let $B_b=[-b/2,b/2]^2$.
+For $w\in\mathbb R^2$, $\intr K\cap\intr(w+B_b)\neq\varnothing$ holds if and only if
+$w\in F:=\intr(K+B_b)$. Moreover
+\[
+ F=\bigl\{w:\ |n\cdot(w-z)|<H(n)\ \ \text{for } n\in\{e_x,e_y,u,u^\perp\}\bigr\},
+\]
+where $H(e_x)=H(e_y)=\frac a2(|c|+|t|)+\frac b2$ and
+$H(u)=H(u^\perp)=\frac a2+\frac b2(|c|+|t|)$.
+\end{lemma}
+\begin{proof}
+For convex bodies $A,P$ with nonempty interior,
+$\intr A+\intr P=\intr(A+P)$. The left side is open and contained in $A+P$.
+Conversely, let $w\in\intr(A+P)$ and $a_0+p_0$ with $a_0\in\intr A$,
+$p_0\in\intr P$. For small $\eta>0$, $w+\eta(w-a_0-p_0)=a'+p'\in A+P$. Hence
+$w=\frac{a'+\eta a_0}{1+\eta}+\frac{p'+\eta p_0}{1+\eta}$, and each summand is interior.
+Since $B_b=-B_b$, the interiors meet iff $w\in\intr K-\intr B_b=\intr(K+B_b)$.
+$K+B_b$ is a convex polygon. Its edge normals lie among
+$\pm e_x,\pm e_y,\pm u,\pm u^\perp$, and its support function is $h_K+h_{B_b}$.
+The half-widths $h_K(\pm e_x)=\frac a2(|c|+|t|)$, $h_K(\pm u)=\frac a2$,
+$h_{B_b}(\pm e_x)=\frac b2$ and $h_{B_b}(\pm u)=\frac b2(|c|+|t|)$ give the
+eight inequalities. The interior of a convex polygon is the set where all
+facet inequalities are strict. An additional valid inequality
+$n\cdot w\le h(n)$ is strict at interior points, so adding the remaining
+normals does not change the set.
+\end{proof}
+The checker builds the closed octagon from the eight rows by pairwise line
+intersection. It verifies that this octagon equals the convex hull of the
+sixteen vertex sums of $K$ and $B_b$, has exactly eight vertices, and has
+every edge on one of the rows.
+
+\begin{lemma}[Strip capacity; master's (9), re-proved]\label{lem:strip}
+Let $E\subseteq[b/2,V-b/2]^2$ contain the centres of $N$ axis-parallel
+$b$-squares with pairwise disjoint interiors. Fix $\alpha\in\mathbb R$ and the half-open strips
+$I_k=[\alpha+kb,\alpha+(k+1)b)$. Let $Y_k$ be the projection to the second
+coordinate of $E\cap([\alpha+kb,\alpha+(k+1)b]\times\mathbb R)$, over the closed strip.
+Let $\nu_b(Y)$ be the largest number of points of $Y$ with pairwise
+distances at least $b$. Then $N\le\sum_k\nu_b(Y_k)$.
+\end{lemma}
+\begin{proof}
+Every centre lies in exactly one $I_k$. Two axis-parallel $b$-squares have
+disjoint interiors iff $\max(|\Delta x|,|\Delta y|)\ge b$. Within one strip,
+$|\Delta x|<b$, so the heights differ by at least $b$. The heights lie in $Y_k$,
+because the closed strip only enlarges the projection. Sum over $k$.
+\end{proof}
+
+\begin{lemma}[Greedy count]\label{lem:greedy}
+Let $Y$ be a finite union of closed intervals (points allowed). Put $g_1=\min Y$
+and let $g_{j+1}$ be the least point of $Y$ that is $\ge g_j+b$, while one exists.
+The number of $g_j$ equals $\nu_b(Y)$.
+\end{lemma}
+\begin{proof}
+Let $q_1<\dots<q_m$ be $b$-separated points of $Y$. By induction,
+$g_j\le q_j$: indeed $g_1\le q_1$, and $q_{j+1}\ge q_j+b\ge g_j+b$ with
+$q_{j+1}\in Y$, so $g_{j+1}$ exists and $g_{j+1}\le q_{j+1}$. Minima exist
+because $Y$ is closed.
+\end{proof}
+The checker certifies every count. The first point is $\min Y$. Every next
+point is the least admissible one. No point of $Y$ is at least the last
+point plus $b$.
+
+\begin{lemma}[Exact projection by boundary witnesses; method W]\label{lem:W}
+Let $\mathcal B=[x_l,x_r]\times[y_l,y_h]$, and let $F_1,\dots,F_n$ be open convex
+polygons. Put $E=\mathcal B\setminus\bigcup F_j$ and let
+$W$ be the union of the left edge $\{x_l\}\times[y_l,y_h]$ and all
+edges of all $\cl F_j$. Then $\pi_y(E)=\pi_y(W\cap E)$.
+\end{lemma}
+\begin{proof}
+The inclusion $\supseteq$ is trivial. Let $(x,y)\in E$ and let $x^*$ be the least point of the
+closed slice $\{x'\in[x_l,x_r]:(x',y)\in E\}$. If $x^*=x_l$, the point
+$(x^*,y)$ lies on the left edge. Otherwise every point of $[x_l,x^*)$ lies in
+one of finitely many open intervals $\{x':(x',y)\in F_j\}$. One of them,
+$(\ell_j,r_j)$, contains points arbitrarily close to $x^*$ from the left, so
+$r_j\ge x^*$. Since $x^*$ is not covered, $r_j=x^*$. So $(x^*,y)$ is a limit of points of
+$F_j$ that is not in $F_j$, i.e.\ a boundary point of $\cl F_j$.
+\end{proof}
+The primary computation clips every segment of $W$ to $\mathcal B$. This gives a closed
+parameter interval. It removes the open parameter interval of every $F_j$
+(computed from the eight strict rows) and maps the remaining closed pieces, points included,
+to heights. All arithmetic is in exact rationals.
+
+\paragraph{Second method (H), same author.} Take all heights where two of the
+lines carrying the rows, or the lines $x=x_l$, $x=x_r$, intersect, together
+with $y_l,y_h$. On each open cell between consecutive critical heights, the
+slice endpoints are affine and their order is fixed. So the predicate
+``the slice is nonempty'' is constant there. It is evaluated exactly at every
+critical height and at every cell midpoint. The code raises an error if an
+allowed cell has a forbidden endpoint, which would contradict closedness.
+Methods W and H are different mechanisms and were written in this run.
+
+\section{Theorem A: the seven five-obstacle sets}
+
+\begin{theorem}[ER6PLUS-A]\label{thm:A}
+Let $T$ be one of the seven label sets of Table~\ref{tab:A}. There do not
+exist sixteen unit squares $Q_i$ ($i\in T$) and $P_1,\dots,P_{11}$, all
+contained in $[0,V]^2$, with pairwise disjoint interiors, such that
+$Q_i\in N_i$ for every $i\in T$ and every $P_j$ is near-axis.
+Consequently $\mathcal D_T(L)=\varnothing$ for every $L\le V$.
+\end{theorem}
+
+\begin{table}[h]\centering
+\begin{tabular}{c|c|c|c|c|c}
+$T$ (designated) & freed labels & contains ER6($r$) for & phase $\alpha$ & capacities $\nu_b(Y_k)$ & sum\\\hline
+$\{3,5,7,8,13\}$ & $0,4$ & $r=0,4$ & $1/4$ & $4,1,2,3$ & 10\\
+$\{3,4,5,7,13\}$ & $0,8$ & $r=0,8$ & $1/4$ & $4,1,2,3$ & 10\\
+$\{3,4,5,7,8\}$ & $0,13$ & $r=0,13$ & $1/4$ & $4,1,2,3$ & 10\\
+$\{0,3,5,7,13\}$ & $4,8$ & $r=4,8$ & $1/4$ & $4,1,2,3$ & 10\\
+$\{0,3,4,5,7\}$ & $8,13$ & $r=8,13$ & $1/4$ & $4,1,2,3$ & 10\\
+$\{0,3,4,7,8\}$ & $5,13$ & $r=5,13$ & $1/4$ & $4,1,2,3$ & 10\\
+$\{0,3,4,7,13\}$ & $5,8$ & $r=5,8$ & $0$ & $4,1,1,1,3$ & 10
+\end{tabular}
+\caption{Theorem A. Vertical strips $[\alpha+kb,\alpha+(k+1)b)$ covering the centre range
+$[32/65,135957/32500]$: four strips for $\alpha=1/4$, five for $\alpha=0$.
+All exact projections and greedy points are in \texttt{out\_main.json}.}\label{tab:A}
+\end{table}
+
+\begin{proof}
+Suppose such squares exist. By Lemma~\ref{lem:inner}, $K_i\subseteq Q_i$.
+By Lemma~\ref{lem:core}, $C(P_j)\subseteq P_j$. The eleven cores therefore have
+pairwise disjoint interiors, and their interiors miss every $\intr K_i$,
+because they are subsets of distinct members of the family.
+They lie in $[0,V]^2$, so their centres lie in $[b/2,V-b/2]^2$.
+By Lemma~\ref{lem:forb}, they avoid every open octagon $F_i=\intr(K_i+B_b)$, $i\in T$.
+So all eleven centres lie in $E_T=[b/2,V-b/2]^2\setminus\bigcup_{i\in T}F_i$.
+Lemmas~\ref{lem:strip}--\ref{lem:W} with the exact projections of
+Table~\ref{tab:A} give at most $10$ centres, a contradiction. For the packing
+statement, Lemma~\ref{lem:sep} turns the squares named in (i) and (ii)
+into sixteen distinct members of the packing, contained in $[0,L]^2\subseteq[0,V]^2$.
+\end{proof}
+
+\paragraph{Freed hypotheses.} Each $T$ of Table~\ref{tab:A} is $S\setminus\{r,r'\}$, and both
+freed labels belong to ER6's list $\{0,4,5,8,13\}$. ER6 for the omitted label $r$ requires
+squares in $N_i$ for the six labels $S\setminus\{r\}$ and eleven further near-axis squares.
+$\mathcal D_T$ drops the requirement for $N_{r'}$ (the ``sixth'' reference obstacle)
+and every requirement on the seventeenth square. The same holds with $r$ and $r'$ exchanged.
+The seventeenth square may be anything: another near-axis square, a tilted square, or a
+square near a freed reference. By the third column, every ER6 label $r\in\{0,4,5,8,13\}$
+is covered by at least two sets of Table~\ref{tab:A}. Hence Theorem~A implies all five
+ER6 statements.
+
+\section{Theorem B: three- and four-obstacle sets}
+
+An exact scan (\S\ref{sec:explore}) over phases $jb/40$, $j=0,\dots,39$, in both
+strip directions found that capacity ten already holds for smaller sets.
+\begin{theorem}[ER6PLUS-B]\label{thm:B}
+Let $(T,\text{dir},\alpha)$ be one of the six rows of Table~\ref{tab:B}.
+There do not exist $|T|+11$ unit squares $Q_i$ ($i\in T$), $P_1,\dots,P_{11}$
+in $[0,V]^2$, with pairwise disjoint interiors, such that $Q_i\in N_i$ and
+every $P_j$ is near-axis. Consequently $\mathcal D_T(L)=\varnothing$ for all $L\le V$,
+and $\mathcal D_{T'}(L)=\varnothing$ for every $T'\supseteq T$ with $T'\subseteq S$.
+\end{theorem}
+
+\begin{table}[h]\centering
+\begin{tabular}{c|c|c|c|c|c}
+$T$ & freed labels & direction & $\alpha$ & capacities & sum\\\hline
+$\{0,3,4\}$ & $5,7,8,13$ & vertical & $144/325$ & $4,2,1,3$ & 10\\
+$\{0,3,5,13\}$ & $4,7,8$ & vertical & $144/325$ & $4,2,1,3$ & 10\\
+$\{0,4,8,13\}$ & $3,5,7$ & vertical & $144/325$ & $4,2,1,3$ & 10\\
+$\{0,5,8,13\}$ & $3,4,7$ & vertical & $144/325$ & $4,2,1,3$ & 10\\
+$\{3,4,5,7\}$ & $0,8,13$ & vertical & $16/65$ & $4,1,2,3$ & 10\\
+$\{5,7,8,13\}$ & $0,3,4$ & horizontal & $16/65$ & $4,2,1,3$ & 10
+\end{tabular}
+\caption{Theorem B. $144/325=\frac{9}{20}b$, $16/65=\frac14 b$. Four strips each.}
+\label{tab:B}
+\end{table}
+
+\begin{proof}
+For the vertical rows the proof is that of Theorem~A. For the horizontal row
+let $\sigma(x,y)=(y,x)$. The map $\sigma$ preserves $[0,V]^2$, axis-parallel $b$-squares and interior
+disjointness. It maps $K_i$ to the square of side $a$ with centre $(y_i,x_i)$
+and frame $(t_i,c_i)$: $\sigma(u_i)=(t_i,c_i)$ and
+$\sigma(u_i^\perp)=(c_i,-t_i)=-(t_i,c_i)^\perp$. Eleven cores avoiding the $K_i$ therefore
+give eleven cores avoiding the $\sigma(K_i)$. The vertical-strip computation for
+the $\sigma(K_i)$ bounds these by $10$. The checker also verifies that the octagons built from
+the reflected squares equal the reflected octagons of the original squares.
+The monotonicity in $T$ follows from the definition of $\mathcal D_T$.
+\end{proof}
+
+\begin{corollary}\label{cor:BA}
+Every set of Table~\ref{tab:A} contains a set of Table~\ref{tab:B}:
+\[
+\begin{array}{l}
+\{3,5,7,8,13\}\supseteq\{5,7,8,13\},\qquad
+\{3,4,5,7,13\},\{3,4,5,7,8\}\supseteq\{3,4,5,7\},\\
+\{0,3,5,7,13\}\supseteq\{0,3,5,13\},\qquad
+\{0,3,4,5,7\},\{0,3,4,7,8\},\{0,3,4,7,13\}\supseteq\{0,3,4\}.
+\end{array}
+\]
+So Theorem~B implies Theorem~A. Theorem~A is nevertheless proved directly,
+by its own computation. Theorem~B also implies every ER6 statement.
+\end{corollary}
+
+\begin{corollary}[Placement and symmetry]\label{cor:sym}
+The proofs use only that all squares lie in $[0,V]^2$. Hence Theorems~A and B hold for packings
+in any square container of side $L\le V$ placed inside $[0,V]^2$. If $g$ is one of the
+eight isometries of $[0,V]^2$, the images $g(N_i)$ (reference $g(z_i)$, frame
+$g$ applied to $(c_i,t_i)$) also give empty domains. Indeed $g$ acts on centres and
+frames by signed coordinate permutations, which preserve the componentwise bounds.
+For $L<V$, the images of the neighbourhoods under the symmetries of $[0,L]^2$ (for example
+$x\mapsto L-x$) are different sets. This corollary does not cover them.
+\end{corollary}
+
+\section{What is and is not covered}
+\begin{itemize}
+\item Covered, Theorem~B (strongest): every admissible packing at $L\le V$ that has a square
+ in each of $N_0,N_3,N_4$ and at least eleven near-axis squares, and likewise for the
+ other five rows. The hypotheses on $N_5,N_7,N_8,N_{13}$ (for $\{0,3,4\}$) are freed, and so are all
+ hypotheses on the $17-|T|-11$ remaining squares.
+\item Covered, Theorem~A (as requested): the seven five-obstacle domains, in each of which one
+ further reference obstacle (the ``sixth'' of ER6) and the seventeenth square are free.
+\item Not covered: no claim that all packings, or all packings with at least eleven near-axis
+ squares, have a square in any $N_i$. The neighbourhoods have the fixed radius $\rho=1/128$ around
+ one specific construction. No scalar lower bound on $s_{17}$ follows.
+ No exhaustive spatial cover is claimed.
+\item E1 is not excluded. E1 at $U$ and E1V at $V$ have exactly ten squares with
+ $\min(|c|,|t|)\le1/64$; the other seven have $\min(|c|,|t|)>1/2$. Every domain above
+ requires eleven near-axis squares, so it contains neither E1, E1V nor any rotation or reflection
+ of them. Tilts are invariant under isometries. This is checked on the 60-digit E1 data.
+\item Overlaps: a packing in $\mathcal D_T(L)$ has between $11$ and $14$ near-axis
+ squares (by the accepted F15 at most fourteen) and between $|T|$ and $6$ squares of tilt
+ $>1/64$. The domains may therefore overlap regimes that are already excluded or pending
+ elsewhere (e.g.\ exactly three exceptional tilts for $T=\{0,3,4\}$). No coverage
+ percentage is claimed.
+\end{itemize}
+
+\section{Certification and replay}
+All commands are run from the worker directory with Python~3.12 (standard library only,
+never with \texttt{-O}).
+\begin{itemize}
+\item \texttt{python erp\_check.py main} $\to$ \texttt{MAIN PASS}. It checks the pinned E1V
+ hash and data, all 136 E1V pairs, the per-obstacle lemma bounds, tilt separation and
+ neighbourhood disjointness. For all thirteen cases it checks: methods W and H give identical
+ projections, greedy maximality, that every greedy height is realised by an explicit core
+ checked against the actual inner squares by a vertex-projection separating-axis test, strip
+ coverage of the centre range, and that the ten E1V axis centres lie in the projections.
+ Regression: the kernel reproduces the master's ER6 projection intervals and greedy points
+ exactly in all five ER6 cases.
+\item \texttt{python erp\_check.py cross} $\to$ \texttt{CROSS PASS}: a second check with the
+ \texttt{er6\_lib.py} library of Team~B's \texttt{er6-audit} worker (sha256-pinned,
+ read-only, attributed). Its sweep and clipping projections equal ours on every strip of
+ all thirteen cases.
+\item \texttt{python erp\_check.py probe} $\to$ \texttt{PROBE PASS}: on a $120\times120$
+ rational grid, every centre that is free by the separating-axis test has its height inside
+ the computed $Y_k$ (so no projection is too small), and the row test agrees with that test.
+\item \texttt{python erp\_check.py controls}, \texttt{mutations}, \texttt{lemma},
+ \texttt{explore}: \S\ref{sec:controls}--\ref{sec:explore}.
+\end{itemize}
+The primary kernel \texttt{erp\_kernel.py} was written in this run. It does not
+import or copy the master's scripts. Master JSON files are read only for the equality
+regression. Independence is of authorship and mechanism. It is not a claim that
+the arithmetic kernel substitutes for an analytic audit.
+
+\section{Controls and mutations}\label{sec:controls}
+\begin{itemize}
+\item Positive control (E1V). For all seven obstacles (inner $15/16$ or full unit squares,
+ $b=64/65$ or $b=1$) and for every set of Tables~\ref{tab:A}--\ref{tab:B}, the ten E1V
+ axis-parallel centres are admissible core centres, and their heights lie in the
+ computed projections for $20$ phases. Every bound is $\ge10$, and the minimum
+ over the phases is $10$. So each bound of ten is attained by an actual packing
+ and is sharp. Seven full obstacles with $b=1$ at $\alpha=0$: capacities
+ $4,1,1,1,3$.
+\item Toy controls: a point component and a segment component of the centre set
+ are kept. A segment on a strip line is seen by both closed strips and lost by shrunken
+ strips. The slanted corridor $0\le x\le1$, $x\le y\le x+1$ has no unit-square centre.
+\item Enlarging $\rho$ (inner side $1-8\rho$ decreases; the bound must not decrease): monotone
+ in all cases. At the stated phase, the first $\rho$ with bound $>10$ is: $\{3,5,7,8,13\}$,
+ $\{3,4,5,7,8\}$, $\{0,3,5,7,13\}$, $\{0,3,4,5,7\}$: $1/48$; $\{3,4,5,7,13\}$: $1/64$;
+ $\{0,3,4,7,8\}$, $\{0,3,4,7,13\}$: $1/120$. For Theorem~B: $\{0,3,4\}$ and
+ $\{0,4,8,13\}$: $1/120$; $\{0,5,8,13\}$: $1/104$; $\{0,3,5,13\}$: $1/80$;
+ $\{3,4,5,7\}$: $1/64$; $\{5,7,8,13\}$: $1/48$. The radius $1/128$ has almost no slack at
+ the stated phase for $\{0,3,4\}$, $\{0,4,8,13\}$, $\{0,3,4,7,8\}$ and $\{0,3,4,7,13\}$.
+\item Dropping another obstacle (the bound may only rise, strip by strip): monotone in all
+ cases. For Theorem~A sets the result stays $10$ exactly for the four-sets
+ $\{3,4,5,7\}$ and $\{0,3,4,7\}$, as Theorem~B and the scan predict.
+\item Strip conventions: $(\cdot,\cdot]$ strips give the same bound (identity check).
+ Projections over strips shrunk by $10^{-9}$ give a lower bound for the unsafe open-strip
+ convention. They also give $10$, so no count depends on a strip boundary line.
+ Obstacles enlarged by $10^{-9}$ bound the unsafe convention that forbids contact from below.
+ They also give $10$, so no count depends on a contact or on a lower-dimensional component.
+ Phase scans ($40$ phases, both strip directions) never go below $10$, as the E1V control
+ requires. In the stated direction the minimum is $10$. In the other direction it is $10$ as well,
+ except for $\{5,7,8,13\}$, where it is $11$.
+\end{itemize}
+
+\section{Discovery scan (observation only)}\label{sec:explore}
+\texttt{python erp\_check.py explore}: for every $T\subseteq S$ with $2\le|T|\le5$, the minimum
+exact bound over the phases $jb/40$ in both directions. Exactly $25$ sets reach $10$.
+They are the six sets of Table~\ref{tab:B} and all their supersets of size at most five
+(fifteen five-sets, nine four-sets, one three-set). Every pair of labels gives at least $12$.
+The six other five-sets (e.g.\ $\{0,3,5,7,8\}$) reach at least $11$ on this grid. That is
+not a proof that they cannot reach $10$ with other phases, the flow coupling or
+finer projections. The scan is a search; only the rows of
+Tables~\ref{tab:A}--\ref{tab:B} are claimed.
+
+\section{Remaining gaps and audit targets}
+\begin{enumerate}
+\item The load-bearing new ingredients are the projection lemma~\ref{lem:W}, the reflection
+ for the horizontal row, and the phases of Table~\ref{tab:B}. They should be audited first.
+ The $\{0,3,4\}$ row has the smallest radius slack.
+\item The neighbourhood convention: the componentwise radius applies to \emph{some}
+ frame representative. A different convention, such as angular distance, needs a translation lemma.
+\item The universal gap is unchanged: these are restricted domains. A reduction
+ showing that an unexcluded packing must contain such neighbourhoods is not available and is
+ not claimed.
+\end{enumerate}
+\end{document}

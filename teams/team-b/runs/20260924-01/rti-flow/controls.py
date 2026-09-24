@@ -170,24 +170,6 @@ def c3():
 
 
 # ----------------------------------------------------------------------------- C4
-def sat_disjoint_interiors(P, Q):
-    """convex polygons P, Q (vertex lists, CCW): interiors disjoint iff some edge normal of P or Q
-    separates them weakly (projection intervals overlap in at most one point)."""
-    for R in (P, Q):
-        m = len(R)
-        for k in range(m):
-            a, b = R[k], R[(k + 1) % m]
-            n = (b[1] - a[1], a[0] - b[0])
-            p = [n[0] * v[0] + n[1] * v[1] for v in P]
-            q = [n[0] * v[0] + n[1] * v[1] for v in Q]
-            try:
-                if all(le(x, y) for x in p for y in q) or all(le(y, x) for x in p for y in q):
-                    return True
-            except StructureBreak:
-                continue
-    return False
-
-
 def core_poly(x, y, b):
     h = half(b)
     return [(x - h, y - h), (x + h, y - h), (x + h, y + h), (x - h, y + h)]

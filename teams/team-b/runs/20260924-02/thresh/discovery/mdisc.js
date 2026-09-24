@@ -43,6 +43,9 @@ const FREEZEP = (args.freezep || '0') === '1';    // never drop point orbits
 const TIMELIMIT = parseFloat(args.minutes || '30') * 60000;
 const SEED0 = parseInt(args.seed || '12345');
 const NOSCAN = (args.noscan || '0') === '1';
+const WPBASIS = (args.wpbasis || '0') === '1' && !!args.wpstate && !args.resume;
+let resumeBasis = null;  // basis (by placement id / row key) saved in a resumed state
+const dupOf = new Map();   // placement id removed as a duplicate column -> kept id
 const WSC = Math.max(1, Math.round(LAT / 256));   // triple-oracle window scale
 const T_START = Date.now();
 const log = (...s) => console.log(new Date().toISOString().slice(11, 19), ...s);
@@ -377,7 +380,9 @@ function loadState(file) {
       else if (TRI || args.keeptri === '1') ri = addTriOrbit(r.rep);
       if (ri >= 0) { rows[ri].y = r.y; rows[ri].last = r.last; }
     }
-    for (const p of st.placements) { const pl = newPl(p[0], p[1], p[2]); placements.push(pl); }
+    for (const p of st.placements) { const pl = newPl(p[0], p[1], p[2]); if (p[3] !== undefined) pl.id = p[3]; placements.push(pl); }
+    nextPid = Math.max(nextPid, st.nextPid || 0);
+    if (st.basisIds && st.basisRowsSeen) resumeBasis = { ids: st.basisIds, seen: st.basisRowsSeen };
   }
   log('resumed from', file, ':', rows.length, 'rows', placements.length, 'placements');
 }
@@ -427,14 +432,25 @@ function main() {
   }
   let hmin = parseFloat(args.hmin0 || '0.01');
   let prevBasis = null;
+  if (WPBASIS) {   // warm start from the wpoint state's final basis (placement ids = load order)
+    const st = JSON.parse(fs.readFileSync(args.wpstate));
+    prevBasis = st.basis.map(e => e >= 0 ? { p: e } : { r: rows[-e - 1].key });
+    prevBasis.rowsSeen = new Set(rows.map(r => r.key));
+    log('warm basis hint from wpstate:', st.basis.length, 'entries');
+  }
+  if (!prevBasis && resumeBasis) {
+    prevBasis = resumeBasis.ids.map(([t, v]) => t === 'p' ? { p: v } : { r: v });
+    prevBasis.rowsSeen = new Set(resumeBasis.seen);
+    log('warm basis hint from resumed state:', prevBasis.length, 'entries');
+  }
   let lastObj = null;
   for (let round = 0; round < MAXROUNDS; round++) {
     roundNo = round;
     buildIndex(); buildBuckets();
     for (const pl of placements) pl.col = columnOf(pl);
     { // dedupe identical columns
-      const seen = new Set(); const kept = [];
-      for (const pl of placements) { const key = Array.from(pl.col.idx).map((r, t) => r + ':' + pl.col.val[t]).sort().join(','); if (seen.has(key)) continue; seen.add(key); kept.push(pl); }
+      const seen = new Map(); const kept = [];
+      for (const pl of placements) { const key = Array.from(pl.col.idx).map((r, t) => r + ':' + pl.col.val[t]).sort().join(','); if (seen.has(key)) { dupOf.set(pl.id, seen.get(key)); continue; } seen.set(key, pl.id); kept.push(pl); }
       placements = kept;
     }
     const empty = placements.filter(pl => pl.col.idx.length === 0);
@@ -447,9 +463,9 @@ function main() {
     if (prevBasis) {
       const pIndex = new Map(placements.map((p, j) => [p.id, j]));
       const rIndex = new Map(rows.map((r, i) => [r.key, i]));
-      const used = new Set(); hint = [];
+      const used = new Set(); const usedP = new Set(); hint = [];
       for (const e of prevBasis) {
-        if (e.p !== undefined) { if (pIndex.has(e.p)) hint.push(pIndex.get(e.p)); }
+        if (e.p !== undefined) { const q = pIndex.has(e.p) ? e.p : dupOf.get(e.p); if (q !== undefined && pIndex.has(q) && !usedP.has(q)) { usedP.add(q); hint.push(pIndex.get(q)); } }
         else if (rIndex.has(e.r)) { const i = rIndex.get(e.r); if (!used.has(i)) { used.add(i); hint.push(-(i + 1)); } }
       }
       for (let i = 0; i < m && hint.length < m; i++) if (!used.has(i)) { const key = rows[i].key; if (!prevBasis.rowsSeen.has(key)) { used.add(i); hint.push(-(i + 1)); } }
@@ -489,7 +505,7 @@ function main() {
     for (const q of qo.chosen) addPointOrbit(q[1], q[2]);
     for (const t of to.chosen) addTriOrbit(t[1]);
     lastObj = obj;
-    saveState({ lpObj: obj, coverVal, minw: po.minw, maxcov: qo.maxc, tribest: to.best, hmin,
+    saveState({ basisIds: prevBasis.map(e => e.p !== undefined ? ['p', e.p] : ['r', e.r]), basisRowsSeen: Array.from(prevBasis.rowsSeen), lpObj: obj, coverVal, minw: po.minw, maxcov: qo.maxc, tribest: to.best, hmin,
       support: placements.filter(p => p.last === round).map(p => [p.cx, p.cy, p.th]) });
     const done = po.chosen.length === 0 && qo.chosen.length === 0 && to.chosen.length === 0;
     if (done) {

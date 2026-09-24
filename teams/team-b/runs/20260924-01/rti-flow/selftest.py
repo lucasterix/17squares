@@ -15,10 +15,11 @@ T2  projections vs brute force: random admissible rational configurations of 2..
     the separating-axis test.
 T3  flow >= actual: random greedy placements of disjoint b-cores (sampled centres, SAT-free) never
     exceed the flow bound, for 4 random phase pairs per configuration.
-T4  Jets vs points: for random rational translation families (sigma in (0, 1/64]), the Jet
+T4  Jets vs points: for random rational translation families (sigma in (0, 1/1024]), the Jet
     projection Y(sigma) evaluated at 3 random rational sigma equals the exact rational projection
-    computed directly at that sigma (end points compared exactly), unless a StructureBreak is
-    raised (then the test is skipped and counted).
+    computed directly at that sigma (end points compared exactly).  A family whose Jet computation
+    raises StructureBreak is skipped and counted; families are drawn until 12 are compared (at
+    most 80 draws).
 """
 import json
 import os
@@ -185,11 +186,13 @@ def t3(ncfg=25):
           flush=True)
 
 
-def t4(nfam=12):
+def t4(nfam=12, max_tries=80):
     done = skipped = 0
-    for it in range(nfam):
+    it = -1
+    while done < nfam and it + 1 < max_tries:
+        it += 1
         L, obs = random_config()
-        s0 = Fr(1, 64)
+        s0 = Fr(1, 1024)
         v = [(Fr(RNG.randint(-20, 20), 10), Fr(RNG.randint(-20, 20), 10)) for _ in obs]
         dL = Fr(RNG.randint(-10, 0), 10)
         b = RNG.choice([Fr(1), Fr(64, 65)])

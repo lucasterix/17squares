@@ -1,26 +1,31 @@
 {
  "worker": "rti (continued as rti-flow)",
- "task": "B-20260924-006 rev 1, second part: bipartite strip/cell flow coupling on the RTI (B2) survivors; rev-8 notes (20260924-03/prompts/rev8-notes.md) apply",
- "status": "in_progress (resumed after usage limit, 2026-09-24)",
+ "task": "B-20260924-006 rev 1, second part: bipartite strip/cell flow coupling on the RTI (B2) survivors; rev-8 notes (20260924-03/prompts/rev8-notes.md) applied",
+ "status": "complete (candidate TEAM-B-R02-RTIFLOW; non-author audit pending)",
  "done": [
-  "kfield.py copied with attribution (committed bytes at 2781838 / 8688fb6, sha256 00b51ed9...); inputs/fo_rays.json byte copy (sha256 f8f997d6..., = 2781838)",
-  "flowgeo.py: exact E_b (open octagons), height sweep projections, greedy nu_b, strip/cell max flow + min cut; Jets; ALL_RELEVANT cross-check switch",
-  "families.py: H1-H4 rays, family A at E1/E1p (matches rti b2_family.direction / e1_local.bases)",
-  "FLOAT DISCOVERY: b=1 flow 7 for all 6 families; tau=0 flow 10; b=64/65 flow 10; b=1-2tau flow 8-9",
-  "earlier interrupted logs moved to logs/earlier/ (incl. a complete H4 S0 run of the earlier code without relevance filter: 13 pieces, flow 7 everywhere, 905 s)",
-  "flow_cert.py: now records coupling gain min(sum_v,sum_h)-flow, isolated-point components, and checks the exact partition of (0,TAU0]"
+  "kfield.py copied with attribution (committed bytes at 2781838, sha256 00b51ed9...); inputs/fo_rays.json byte copy (sha256 f8f997d6..., = 2781838)",
+  "flow_cert PASS for all six families and modes S0/S1/S2 (exact jets over K, exact subdivision; partition of (0,TAU0] checked at production and re-checked by summarize.py): S0 flow 7 everywhere; S1 and S2 flow 8 (H3, H4, A@E1, A@E1p) / 9 (H1, H2); coupling gain min(sum_v,sum_h)-flow = 0 in every piece",
+  "cross-check without relevance filter (H4 S0): 11 pieces, same values",
+  "controls PASS: C1 E1/E1p flow 10 at 16 phases; C2 E1R 10; C3 E1V 10; C4 ten cores fit at 64/65 and at side 1 vs 15/16 on all families (whole interval); C5 monotone mutations; C6 flow 7 at 9 phases; C7 flow reaches 10 at b=1-k tau0 for k=3 (H2), 4 (H1, A), 12 (H3), 16 (H4); C8 E1-centred survivor witnesses at 1-k tau on whole interval: k=6 (H2), 12 (H1, A), 32 (H3), 48 (H4)",
+  "linecount DONE: LC_v, LC_h >= 10 at tau0 in all modes; S0 values equal RTI's certified p+q tau0",
+  "selftest PASS (T1-T4)",
+  "discovery (float): 24x24 phase scan, 18 runs, 0 phase pairs with coupling gain; grid sanity H4/A@E1 at tau0: 0 free centres outside exact Y",
+  "RTI_FLOW.tex complete, no placeholders, compiles (8 pages, %TEMP%/tb_tex_rtiflow); claim.json written"
  ],
- "in_progress": "flow_cert per family, chain 1: H4 H3 H2 (logs/flow_cert_<F>.txt/.json); chain 2: H1 A@E1 A@E1p",
+ "in_progress": "",
  "next_steps": [
-  "after flow_cert: controls.py (C1-C6), linecount.py, selftest.py, flow_cert.py H4 --modes=S0 --allrel (cross-check)",
-  "discover.py: float phase-grid scan of coupling gain (ii) and float SAT grid sanity at tau0",
-  "exact tilt-threshold at the single point tau0 (b = 1 - k tau0)",
-  "RTI_FLOW.tex: replace EVERY placeholder with verified data; separate (i) strip/erosion gain over line tests vs (ii) coupling gain; compile in %TEMP%",
-  "claim.json only for the proved statement"
+  "spawner: commit; rti-flow-adv (non-author adversary) audits RTI_FLOW.tex and the checkers at the producer commit"
  ],
- "open_questions": [],
+ "open_questions": [
+  "exact core-side threshold between 1-2tau (excluded) and 1-k tau (survivor witnesses) not determined",
+  "free-pose complement near E1 and exact treatment of tilted near-axis squares at scale U-L open"
+ ],
  "replay_commands": [
-  "python flow_cert.py H4   (and H3 H2 H1 A@E1 A@E1p)",
-  "python controls.py", "python linecount.py", "python selftest.py"
+  "python flow_cert.py H4 | H3 | H2 | H1 | A@E1 | A@E1p   -> FLOW CERT: PASS (families F)",
+  "python flow_cert.py H4 --modes=S0 --allrel             -> FLOW CERT: PASS (families H4)",
+  "python summarize.py                                     -> SUMMARY: PASS",
+  "python controls.py                                      -> CONTROLS: PASS",
+  "python linecount.py                                     -> LINECOUNT: DONE",
+  "python selftest.py                                      -> SELFTEST: PASS"
  ]
 }
