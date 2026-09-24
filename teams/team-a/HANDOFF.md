@@ -1,5 +1,12 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 23:55: queue revision 16 receipt (run 20260924-11); FC1-RANK accepted by master
+
+- The master accepted **FC1-RANK**: L >= 2 + 1/w_(1) + 1/w_(2) + 1/w_(3), with the widths sorted over all squares. The master also accepted **AREA-M1X-S**, the area-scope obstruction for one period and separable measures.
+- Launched **global-map-v2**: it adds FC1-RANK to the map and checker as a versioned addendum, runs the E1/E1V controls, and evaluates U1, TP0 and TP1 exactly. A non-author check follows.
+- Adopted and still running: si4-verify with its closure check, interaction, and c13-t14.
+- When interaction returns, the spawner adds a bounded FC1-RANK comparison on existing surviving domains and a comparison with SI20FD.
+
 ## UPDATE 2026-09-24 23:20: si 4 continuation finished (candidates); verification launched; queue revision 15 receipt
 
 - **si 4 continuation** (`runs/20260924-06/c14r3-moving/work4`). The producer reports every L2-residual si-4 job complete:
