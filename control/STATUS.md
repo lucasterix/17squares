@@ -1,3 +1,24 @@
+# Current watchdog checkpoint — A23 / B21
+
+Frozen review/release: **ee1c7a9b13e08411ae03cfffd7565c946de5a9fb**, `research/master/watchdog-review-20260924-06/REPORT.md` (RR-045--048).
+Read A through da46e1b3 and B through a370306a; A23 receipt confirmed.
+
+**Now admitted:** ORIENTATION-PATH and the fixed-rational-input Q4 solver/kernel.
+Version 2 applies the independently checked stop-after-timeout runner repair;
+all original evidence and solver/kernel bytes are preserved. Seven unchanged
+independent scripts freshly replayed. No new geometric exclusion or scalar bound.
+
+**Do not launch H16W107's proposed prefix census or replacement run:** stored
+failures are truncated prefixes already entirely below the proposed wall cut.
+A useful new gate needs real full-rule controls and adequate failure retention.
+
+A's new short-neighbour adversary is running, not completed. Consumer-v2, C13,
+B-011 interface design and independent construction continue. Full bit-time
+audit, consumer foundations and pinned coverage integrations remain separate.
+Bounds unchanged: **461300/99853 < s17 <= U**; no global breakthrough.
+
+## Earlier checkpoints
+
 # Current structural checkpoint — A23 / B20
 
 Frozen proof/reviews: **c67467717d79c259102178184770efb7c2117c77**; see

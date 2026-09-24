@@ -1,3 +1,18 @@
+# Current update — A23 / B21
+
+- Fixed-obstacle one-body exact geometry: software now admitted with R1 cap-stop
+  repair. No global pose-domain cover or large-negative runtime conclusion.
+- Centre-distance orientation propagation: theorem admitted. Keep cheap pruning;
+  joint-model ceiling still prevents scaling this information alone.
+- Proposed H16W107 wall-prefix pilot: stopped at design review. Saved failures
+  are a biased, known-outcome prefix; no larger generator restart authorized.
+- Short-neighbour structure: A23 adversary started; no verdict. Independent
+  inter-component geometry and RETRO construction remain live.
+
+See research/master/watchdog-review-20260924-06/REPORT.md at ee1c7a9b13e08411ae03cfffd7565c946de5a9fb.
+
+## Earlier family decisions
+
 # Latest families — A23 / B20
 
 - **Directional short-neighbour geometry (new, audit pending):** universal
