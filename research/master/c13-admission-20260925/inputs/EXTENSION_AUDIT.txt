@@ -1,0 +1,158 @@
+xaudit-c13-t14 -- non-author adversary of worker c13-t14 (T(27/2)-RC, T13-RC, RANK-NORM, ROOT-REUSE)
+(The harness refused a REPORT.md write; this REPORT.txt takes its place.  Plain text; no TeX engine, no Lean.)
+
+HEADER
+- Audited claim / family: TEAM-A-R05-C13-T14RC (candidate) with its statements T(27/2)-RC, T13-RC (second
+  decomposition), RANK-NORM, ROOT-REUSE; family A-13, regime R-C.
+- Producer: Team A worker c13-t14, run 20260924-06 (working tree teams/team-a/runs/20260924-06/c13-t14/, read-only;
+  no producer commit exists; all 483 entries of its SHA256SUMS.txt re-verified unchanged).  Base: teams/team-a/runs/
+  20260923-03/c13-residual-2 at 642e0dc (T12-RC; audited SOUND by teams/team-a/runs/20260923-04/xaudit-c13-residual-2).
+- Auditor: Team A run 20260924-06, xaudit-c13-t14.  Authored none of the audited files.
+- Status of this audit: COMPLETE.  Verdicts: T(27/2)-RC SOUND; T13-RC SOUND; RANK-NORM SOUND; ROOT-REUSE SOUND.
+  No counterexample; no load-bearing gap; three minor (non-load-bearing) objections, each resolved by an explicit
+  repair or by the independent replay (below).
+- Imports / independence: no auditor checker imports any code of c13-t14 or of the base worker.  The independent
+  certifier is the EARLIER NON-AUTHOR AUDITOR's xc_cert.py + xc_trig.py (+ xc_drive.py, xc_ledger.py, and for tests
+  xc_selftest2.py, xc_postest.py, mut/xc_cert_mut.py): bytes verified identical to
+  git show 642e0dc:teams/team-a/runs/20260923-04/xaudit-c13-residual-2/<f> (xc_cert a03a23a0.., xc_trig 96589ddc..,
+  xc_drive 8cde0df4.., xc_ledger 4f77455b.., xc_selftest2 8457879f.., xc_postest a4d079bd.., xc_cert_mut 33a15a00..),
+  copied unchanged into xc/; its scope above 12 deg is re-verified below.  New own code: xa_ledger.py (independent
+  ledger), xa_facts.py (numerical facts at 27/2, 14, 17 deg), xa_tau.py (root tilt interval check, own pi),
+  xa_controls.py (E1 / Team B control).  Producer code was NOT run by this audit.
+- Domain audited (T(27/2)-RC): every admissible packing of seventeen closed unit squares in [0,L]^2, L <= V =
+  11689/2500 (interiors pairwise disjoint, boundary contact allowed; only containment in [0,V]^2 is used); R-C:
+  exactly four unsigned tilts > 1/64 rad (closed complement: the other thirteen <= 1/64 rad); all four <= 27/2 deg
+  (closed).  Open chords/cores/interiors; generic phases avoid the finitely many core endpoints (base Section 1).
+- Dependencies (checked): the core lemma (TKPG / THIRTEEN 0.1-0.2, inherited-audited) and the base lemmas R2M-SOUND,
+  P3, FREE, PIN' (to 17.45 deg), container, SIDE, FOLD-SUM, HM, SYMMETRY of C13_RESIDUAL2.txt at 642e0dc (derived there
+  from the core lemma; Team-A-audited SOUND, NOT master-accepted).  T(27/2)-RC does not use the T12-RC certificate.
+  T13-RC's second decomposition uses the T12-RC certificate (TEAM-A-R04-C13R2-T12RC, candidate, Team-A-audited SOUND,
+  independently replayed by the earlier auditor).  Not used anywhere: CM9, WP147, F15, RC1, H16-R3, RP3/RP4, MP6/MP7,
+  C13-TOK, C13-AREA-RC, C14-*, RD-EXT, ZB, SI20, EXT461, S1/S2/W+, TEAM-A-R01-STRUCT, RP4O1, rank-cut adapters.
+  WP147/RC1/admission prototype: not dependencies (confirmed).
+
+PROOF AUDIT (re-derived from the definitions)
+A. RANK-NORM (T14RC.txt s.1).  Let P be an R-C packing at L <= V with all four T tilts <= theta <= 17 deg.
+   (a) R2M-SOUND gives P3; PIN' (valid to 17.45 deg): Free_{T_j} closed, cl(I^2) in U_j Free_{T_j} (P3 at the dense
+   generic phases), one translate of Phi_j meets cl(I^2) (xa_facts F3), no two corners in one Phi_j (F2: h cos t > 2r
+   iff d cos t + s sin t < 1; diagonal pairs: normal coordinate >= h > 2r), hence a bijection j -> kappa_j with
+   kappa_j in Free_{T_j}.  Free_{T_j} nonempty forces r(t_j) >= 0 (FREE: r < 0 => N_T >= 1 everywhere), i.e.
+   s w(t_j) >= 1 > s w(9/10 deg) (F0: 0.999589), w increasing => t_j > 9/10.  CHECKED.
+   (b) The eight isometries of [0,V]^2 map the packing gP to an R-C packing in [0,V]^2 (only this containment is
+   used), preserve unsigned tilts (ranks), map a band lattice a + sZ to (d+s-a) + sZ, so N_{gT}(g z) = N_T(z) and
+   the corner assignment is equivariant; they act on {d,s}^2 as the dihedral group of [d,s]^2 (transitive,
+   stabiliser of (d,d) = {id, swap}); every reflection reverses the rotation sign.  Choose g with the chosen square
+   (rank 1, or any square for the symmetric form) at (d,d); compose with the swap if its sign is -1.  All
+   constraints hold for gP because gP is itself an R-C packing (no constraint-level symmetry is needed).  CHECKED.
+   (c) Initial e-boxes: |e_x| <= |u||n1x| + |v||n2x| <= r(t) w(t); r and w increase on [0,45 deg], so
+   |e|_inf <= r(t1*) w(t1*) with t1* = 2 atan(tau1) >= b (tau1 an outward upper bound of tan(b/2)).  The xc root
+   e-box half-width 0.1126385 >= r w at tau1 (xa_tau.py, exact).  Sites: |e| <= R < s/2 (F7) => i in -1..3;
+   container necessary conditions with w0 = w(lower end) are weaker than the true ones (correct direction).  CHECKED.
+   Verdict SOUND.
+B. ROOT-REUSE (T14RC.txt s.1).  The argument is at the level of NORMALISED PACKINGS, not of certificate nodes: a
+   packing normalised for a rank-labelled box B inside [a,b]^4 has its rank-1 square at (d,d) with sign +1, all
+   tilts in [a,b], |e| <= r(t)w(t) <= R_b, pinned corners and signs as in the ranked root; it is therefore also
+   normalised for the symmetric box (the (d,d)-square has sign +1) and lies in the symmetric root whose corner-sign
+   pattern equals that of the ranked root.  A closed symmetric root contains no normalised packing, so neither does
+   the ranked root.  Symmetric sub-box [a',b']^4: same argument.  The rank order of B is an extra constraint and is
+   not needed.  Pattern map re-derived from p3fold_ck.roots (slot 0 at corner 0 sign +1; ranked root ri: slot j at
+   corner perm[j-1], sign sg[j-1], perm = permutations((1,2,3))[ri//8], sg = product((1,-1),3)[ri%8]; symmetric root
+   r: slot j at corner j): the 18 ranked roots with pattern in {r0,r1,r2} are exactly 0,1,2,8,9,10,16,17,20,24,26,
+   28,32,33,36,40,42,44 (own enumeration, xa_ledger.pattern).  Verdict SOUND.
+C. Certifier validity above 12 deg.  Code review of p3fold_ck.py (diff vs p3fold.py = checkpointing only: DFS stack
+   paths recorded at the deadline, status CHECKPOINT only when no leaves; PASS only when no leaves and no
+   checkpoint), Opt.sites (g(w1) > 0 shortcut to {0,1,2}, else -1..3 container-filtered with w0), pf_fast keys
+   M,N in {0,1} only (so side_exact is never called with m outside {0,1}; earlier objection O1 stays unreachable),
+   LB-REACH (Euclidean form sqrt2 (h+R+r) < s) and the 17-deg assertion: all CHECKED.  Numerical facts re-checked
+   with own code at 27/2, 14 and 17 deg (xa_facts.py, XA_FACTS PASS): F1 FREE/SIDE hypothesis, F2/F3 PIN',
+   F4 distinct sites, F5 p in [-s/2,s/2]^2, F6 one-translate reach (inf-norm and Euclidean), F7 R < s/2,
+   F8 canonical indices {0,1}; g(w(27/2)) ~ -0.0037 < 0, so sites -1 and 3 genuinely occur and the container
+   filter is load-bearing (correctly implemented).  CHECKED.
+D. Ledger (t14_ledger.py) reviewed: closure recursion over CHECKPOINT lists (strict extensions), parameter and
+   hash equality, reuse conditions (degree containment, pattern equality, reuse root CLOSED under the same rule),
+   coverage call; orphans (cert/pf/orphans/) are never read.  An overwritten CHECKPOINT file (two drivers) is
+   harmless: every shard file is a complete record of one run of its own path (the subtree at a path is
+   determined by the path alone), and the ledger follows the CURRENT list.  See objection X1 for weaknesses of the
+   worker's ledger; the stricter own ledger passes.
+
+INDEPENDENT REPLAY (own ledger + independent certifier)
+1. xa_ledger.py (own code; reads files only):
+   T135 -> XA_LEDGER PASS: 14 code files byte-identical to 642e0dc; reused base shards (84 files) byte-identical
+   to their committed copies at 642e0dc; roots 3,5,6 closed by 140 own files (7 checkpoints, 3,642,964 nodes);
+   roots 0,1,2 by base [9/10,14]^4 (1,841,746), roots 4,7 by own [9/10,14]^4 (32 files, 669,667); total 6,154,377
+   recorded nodes in 256 files; all 140 own 27/2 files used, none unused.  Checks beyond the worker's ledger:
+   exact status strings, empty checkpoint list on PASS, n_roots_total, tw, mode/path/descend consistency, empty
+   leaf lists, git provenance of base files.
+   T13 -> XA_LEDGER PASS: T12 box 72 git-identical base files (488,914 nodes); slab 48 roots = 34 own (234 files,
+   9 checkpoints, 4,984,229 nodes) + 14 reuse [2,8,10,16,20,24,26,28,32,33,36,40,42,44].
+   Negative controls, each FAILS as required: T13NOREUSE (open exactly the 14 reused roots), T135NOREUSE
+   (open 0,1,2,4,7), T135BAD (one root-6 file with n_leaves:=1 -> root 6 open), T135CAP14 (cover of S(14) fails).
+2. Independent certifier xc_cert.py (other author, own formulation: certain-inside octagon X1, free-set octagon X2,
+   SIDE bound X3, own trig, own grid A, own split rule), symmetric box [9/10,27/2]^4, minexp 9, tmin 1/16000:
+   ALL 8 ROOTS CLOSED, 0 leaves, 1,466,316 nodes (r0 152,355; r1 58,563; r2 56,595; r3 152,171; r4 71,793;
+   r5 182,513; r6 715,513; r7 76,813); xc_ledger.py -> XC_LEDGER PASS (root nodes = enumeration, code hash, params).
+   xa_tau.py (own pi via Machin, own sin/cos brackets): every root tilt interval encloses [9/10, 27/2] deg and the
+   e-box is >= r w at tau1 -> XA_TAU PASS.  This replays roots 0,1,2 directly (the producer's reuse of base roots
+   0,1,2, only spot re-run by the producer, is no longer needed for the statement).
+3. Scope of xc_cert at 13.5 deg (tests, never evidence by themselves): xc_selftest2.py 41 40 5 27/2 -> XC_SELFTEST2
+   PASS (255 configs inside random search-size nodes up to 13.5 deg, both grids: 122,455 inside, 207,415 side,
+   156,755 reach checks, 0 violations, no valid configuration declared invalid); xc_postest.py 42 16 A 1184/10000
+   -> XC_POSTEST PASS (tilts up to 13.5 deg; 100,352 per-phase count checks, 237,299 HM witnesses; every
+   refutation accompanied by a true grid-level violation; weak in the other direction: all 16 random trials had
+   true violations).  Analytic scope (C above): xc's container sites -3..5 filtered by necessary bounds, reach via
+   the inf-norm one-translate fact F6, SIDE needs F1 and F5; all hold to 17 deg.
+4. Controls: xa_controls.py -> E1 and Team B's exact packing at L = V each have 7 tilts > 1/64 rad (all 7 also
+   > 27/2 and > 17 deg): not R-C, not excluded; XA_CONTROLS PASS.  PAIR-WITNESS, N1, s', NCORE_r1 are fifteen-core
+   (two exceptional squares) relaxation witnesses: outside R-C, not affected.
+5. Mutation (non-vacuity, own run of the other author's mutant xc_cert_mut.py, budget 3 -> 4 in P3 and FOLD):
+   [13.4,13.5]^4 root 6: unmutated CLOSED in 16,417 nodes (55 s); mutant NOT closed after 1,500 s and 90,569 nodes (5.5x the unmutated nodes, 27x
+   the time; checkpointed, 0 leaves so far) -- computational evidence that the budget 3 is load-bearing, not
+   an exact budget-4 witness (runs/mut/).
+
+OBJECTIONS RAISED (none load-bearing; each resolved)
+X1 (t14_ledger.py, bookkeeping robustness).  Own derivation: closed() accepts any status beginning with 'PASS'
+   (e.g. a hypothetical 'PASS...' string with a nonempty checkpoint list would pass), does not check n_roots_total,
+   tw, mode/descend consistency, empty leaf lists, or that the reused base shard files are the committed ones; the
+   summary line calls the symmetric reuse "ranked roots closed by reuse: 5".  Counterexample attempt: none of the
+   actual 490 checkpoint-format files (406 own + 84 base) or 72 T12 base files exhibits any such defect (own stricter ledger passes).  Repair: the checks of xa_ledger.py.
+   Resolved by the stricter replay.
+X2 (evidence level of shard files).  A shard file records a search outcome, not a checkable proof object; both
+   ledgers prove bookkeeping consistency only, and code identity of the base shards is self-reported by recorded
+   hashes (the base files themselves are git-identical to 642e0dc).  Resolved: the independent certifier closes
+   all 8 roots of [9/10,27/2]^4 without any reuse.
+X3 (witness wording, "non-vacuity mutant ... so the budget is load-bearing").  A failure to close within a node or
+   time cap is computational evidence, not an exact relaxation witness for budget 4.  Repair: state it as "the
+   budget-4 mutant does not reproduce the closure within Nx the unmutated effort".  Own mutation run agrees.
+   Wording only.
+
+VERDICTS
+- T(27/2)-RC: SOUND (COMPUTED_RIGOROUS as a candidate; dependencies: core lemma + base lemmas, Team-A-audited, not
+  master-accepted).
+- T13-RC (second decomposition): SOUND.  The statement is the special case theta = 13 of T(27/2)-RC (independently
+  replayed); the second decomposition itself (T12 box + ranked slab with 14 reused roots) is ledger-verified by own
+  code; its 34 own ranked roots were not re-run by an independent certifier (not needed for the statement).
+- RANK-NORM: SOUND.  ROOT-REUSE: SOUND (packing-level; pattern map verified).
+
+COVERAGE GAINED AND REMAINING GAP
+- Confirmed (subject to master review): R-C (exactly four tilts > 1/64 rad) with all four tilts <= 27/2 deg is empty
+  at L <= V for every hole pattern.  New over T12-RC: {R-C, 12 < t1 <= 13.5}; outside the accepted CM9:
+  {R-C, 9 < t1 <= 13.5}.  E1 (7 tilts > 1/64) is untouched.
+- Remaining: R-C with 13.5 < t1 <= 17.45 (PIN' valid; the independent certifier needed 1.47M nodes at 13.5, about
+  4x fewer than the producer's tree; no estimate is certified), R-C with t1 > 17.45, the HOME class, other count
+  regimes, G, Lean.
+
+REPLAY (cd teams/team-a/runs/20260924-06/xaudit-c13-t14; python = /opt/homebrew/bin/python3)
+  python xa_ledger.py T135          -> XA_LEDGER PASS (6,154,377 recorded nodes)
+  python xa_ledger.py T13           -> XA_LEDGER PASS
+  python xa_ledger.py T13NOREUSE | T135NOREUSE | T135BAD | T135CAP14   -> XA_LEDGER FAIL (required)
+  python xa_facts.py                -> XA_FACTS PASS
+  python xa_controls.py             -> XA_CONTROLS PASS
+  python xa_tau.py runs/T135/*.json -> XA_TAU PASS
+  (cd xc && python xc_ledger.py 9/10:27/2,9/10:27/2,9/10:27/2,9/10:27/2 ../runs/T135 fold A 9 1/16000) -> XC_LEDGER PASS
+  full independent re-run (about 1 h wall on 2 processes; remove runs/T135 first; deterministic, 900 s checkpoints):
+  (cd xc && XC_MINEXP=9 XC_TMIN=1/16000 python xc_drive.py 9/10:27/2,9/10:27/2,9/10:27/2,9/10:27/2 6 ../runs/T135 ../runs/T135_r6.log fold A 900)
+  (cd xc && XC_MINEXP=9 XC_TMIN=1/16000 python xc_drive.py 9/10:27/2,9/10:27/2,9/10:27/2,9/10:27/2 5,3,0,7,4,1,2 ../runs/T135 ../runs/T135_rest.log fold A 900)
+  (cd xc && python xc_selftest2.py 41 40 5 27/2 ; python xc_postest.py 42 16 A 1184/10000)
+  mutation: (cd xc && XC_MINEXP=9 XC_TMIN=1/16000 python xc_cert.py 67/5:27/2,67/5:27/2,67/5:27/2,67/5:27/2 6 OUT 600 fold A)
+            (cd xc/mut && XC_MINEXP=9 XC_TMIN=1/16000 python xc_cert_mut.py <same box> 6 OUT 600 fold A)  [then resume 900 s]
+  Hashes: SHA256SUMS.txt.

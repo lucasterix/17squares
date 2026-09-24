@@ -1,0 +1,153 @@
+xaudit-c13-residual-2 -- non-author adversary of c13-residual-2 (T12-RC and its lemmas)
+(The harness refuses .md report writes for this worker; this file plays the role of REPORT.md.
+Detailed re-derivations: AUDIT_NOTES.txt.  Plain text; no TeX engine / Lean; nothing compiled.)
+
+- Claim IDs / family: audit of TEAM-A-R04-C13R2-T12RC (candidate) and of the lemmas FOLD-SUM, HM, SIDE,
+  PIN', CONST-REDUCTION and the certificate BOX-A of worker c13-residual-2 (family A-13, regime R-C).
+- Producer and base: Team A worker c13-residual-2, files under teams/team-a/runs/20260923-03/
+  c13-residual-2/ (uncommitted working tree of branch codex/team-a at this checkout; read-only here).
+  Frozen producer hashes re-checked: p3fold.py 52230ff1.., pf_fast.py 08190ae6.., p3cert2.py
+  de26ebfb.., c13r2_kernel.py 77fb65bd.., pf_run.py 314214cb.., pf_ledger.py fbf1d5de.., pf_cover.py
+  7406a27f.. = pf/FROZEN_SHA256_T12.txt.
+- Auditor: Team A run 20260923-04, xaudit-c13-residual-2 (did not author any audited file).
+  No producer code imported by any auditor checker.  Disclosed information-only use of producer code:
+  pf_ledger.py was run on a COPY (producer_copy/) -> "p3fold {'shards': 68, 'frontiers': 4,
+  'nodes': 488914} cover cells 1 / LEDGER PASS".  This is not used as evidence.
+- Status of this audit: COMPLETE.  Verdicts: T12-RC SOUND; FOLD-SUM SOUND; HM SOUND; SIDE SOUND;
+  PIN' SOUND; CONST-REDUCTION SOUND; BOX-A SOUND.  No counterexample found; no load-bearing gap.
+- Domain and quantifiers (T12-RC): every admissible packing of seventeen closed unit squares in
+  [0,L]^2, L <= V = 11689/2500 (interiors pairwise disjoint, boundary contact allowed); R-C: exactly
+  four unsigned tilts > 1/64 rad; all four <= 12 deg (closed); the other thirteen <= 1/64 rad (closed).
+  Generic phases avoid the finitely many core endpoints; chords/cores/interiors are open.
+- Dependencies: core lemma only (TKPG / THIRTEEN 0.1-0.2, inherited-audited).  Checked: no use of CM9,
+  WP147, F15, RC1, RP3/RP4, MP6/MP7, C13-TOK, C14-TOK, C14X, RD-EXT, H16-R3, S1/S2/W+.
+  Relative to the accepted CM9, T12-RC adds {exactly four tilts > 1/64 rad, 9 < t1 <= 12 deg}.
+
+## Proof audit (re-derived from the definitions; details in AUDIT_NOTES.txt)
+A. Token facts T1-T8, R2M-SOUND: checked line by line (T1 needs Core_i in int A_i in (0,V)^2 and
+   d < a < s; T3 gives the b-independence of K(a); T5 gives "holes move up with b").
+B. FOLD-SUM: P(a,b) in H(a,b) (R4), column counts of H(a,b) = mult_k(K(a)) independent of b (R1);
+   sup_b <= mult_k; sum <= 3.  SOUND.  A counterexample would need K(a) to depend on b: impossible.
+C. HM: (c,l+1) in H(a,b1), (c,l) in H(a,b2), b1 < b2; with one hole in column c, (R3) at m = l+1 gives
+   1 <= 0.  SOUND.  Remark: the "same square" hypothesis is not needed (any two probes of the four
+   squares suffice); the lemma as stated holds a fortiori.  Transposed version checked (holes move right).
+D. FREE / SIDE: corner coordinates X_UR = (W,D)-(u,v), X_UL = (-D,W)-(u,v), X_LL = (-W,-D)-(u,v),
+   X_LR = (D,-W)-(u,v) re-derived; |u|,|v| <= s/sqrt2 < 1/2 + D needs cos t - sin t > sqrt2 - 1/s
+   (exact margin 1.07e-3 at 28.6 deg, xc_facts.py); D - 1/2 < -r iff s cos t < 1; sigma = -1 by the
+   reflection y -> -y ((u,v) -> (u,-v), upper <-> lower).  All four SIDE implications re-derived.
+   Reference-angle bound n1(t) = cos D n1(phi) + sigma sin D n2(phi) checked for both signs, and
+   1 + x/2 >= sqrt(1+x).  p in [-s/2,s/2]^2 since h + R < s/2 (checked at 12 and 17 deg).
+   Exact random tests incl. boundary values u, v = +-r: 0 violations (xc_selftest.py: ~310 configs,
+   FREE in both directions at all 784 grid phases + 200 random phases each; SIDE implications).  SOUND.
+E. PIN (12 deg) / PIN' (17 deg): covering argument (Free_j closed; generic phases dense; P3 forces a
+   zero at each generic phase), one translate meets cl(I^2), no two corners in one free square
+   (12: 8 r^2 < h^2, margin 4.3e-3; 17: d cos t + s sin t = 0.99409 < 1 for adjacent corners and
+   h w(t) >= h > 2r for diagonal ones), bijection, container (g(w12) = 3.3e-3 > 0 -> sites {0,1,2};
+   g(w17) < 0 -> sites -1..3 filtered), distinct sites (2(h+2R)^2 < 1), lower cut s w(0.9 deg) =
+   0.99959 < 1.  All re-checked with the auditor's own pi/atan/sin/cos enclosures (xc_facts.py).
+   The PIN' limit is correct: d cos + s sin > 1 at 17.5 deg (lower rotation).  SOUND.
+F. CONST-REDUCTION: for constant H, (R4) at all generic phases <=> int T_j misses the open band boxes
+   of occupied cells (generic probes are dense in the open band box, int T_j open); P3, FOLD-SUM, HM
+   follow from |H| = 3 and the column counts of H.  SOUND (elementary).
+G. Symmetry / roots: symmetric box -> slots labelled by the PIN corners, no rank order; the swap fixes
+   (d,d), maps Free_T to Free_{swap T}, reverses signs -> sigma = +1 at (d,d); 8 roots.  Ranked box A:
+   the dihedral maps act transitively on corners (x -> V-x sends phase a to d+s-a), stabiliser
+   {id, swap}; 48 roots.  Initial e-boxes [-R,R]^2, R = r_max w_max >= r(t) w(t) >= |e|_inf.  SOUND.
+H. Openness at non-generic sample phases: every counted membership is an open condition (open
+   rectangle / octagon, strict SIDE inequality, complement of the closed Free_j); finitely many; a
+   common generic a' serves all columns of one FOLD sum; b1 < b2 preserved.  SOUND.
+I. Producer code review (p3fold.py, p3cert2.py, c13r2_kernel.py, pf_fast.py, pf_run.py, pf_ledger.py,
+   pf_cover.py): every accepted refutation is recomputed in Fractions; floats only choose candidates;
+   refuted site tuples are inherited only by descendants; tan_half_bounds_fast rounds outward
+   correctly; frontier/descend/ledger recursion consistent; symmetric-box coverage trivial.
+   Latent robustness remark (NOT a defect of the T12 certificate): Opt.side_exact(idx, kind, m) treats
+   every m != 1 as side "0"; it is only reached with m in {0,1} (pf_fast creates only these keys and a
+   canonical square meets only canonical indices 0,1: x-range of T^0 within [0.46, 2.25] up to
+   17 deg).  Repair for future reuse: return False unless m in (0, 1).
+
+## Independent replay (auditor's own Fraction code; xc_cert.py)
+Own formulation (not the producer's lemmas K2 / reach / side bound):
+  X1 certain-inside: |A| + SD|B| < 1/2 - rA - SD rB and |B| + SD|A| < 1/2 - rB - SD rA
+     (A, B = coordinates along n1(phi), n2(phi) from the centre-box midpoint; SD = max|sin(t-phi)|,
+     exact from rational rotations); proof: |(p-c).n1(t)| <= |cos D|(|A|+rA) + |sin D|(|B|+rB).
+  X2 free-set exclusion: F_t in {|q.n_i(phi)| <= rmax(1+SD)} cap {|q_x|, |q_y| <= rmax w1}; a p-box
+     missing one slab misses F_t (then N_T >= 1 by FREE; also used for validity e in F_t).
+  X3 SIDE bound: u >= CM min p.n1(phi) - SD max|p.n2(phi)| (CM = min cos(t-phi), exact).
+  Validity: rmax >= 0, e-box meets X2's octagon, kappa free (no certain point of kappa + sZ^2, no
+  certain SIDE at zeta = kappa), a container site exists.  Sites: necessary container bounds per axis
+  from i in -3..5.  P3 (sum of exact lower bounds >= 4), FOLD-SUM + HM (same square) per x/y site
+  tuple with exact re-verification, distinct sites, inherited tuple refutations.  Own sample grids
+  (grid A: 1/300, 1/100, 1/40, (2i+1)/44, mirrored; grid P: the producer's values typed in by hand),
+  own adaptive split, own trig enclosures (pi from atan(1/2)+atan(1/3); tau via atan series).
+Results (resolution e-width 2^-7, tau width 1/4000; 0 leaves everywhere):
+  T12 symmetric box [9/10,12]^4, grid A: 8/8 roots CLOSED, 191,166 nodes
+      (roots 0..7: 18753, 6993, 6897, 21655, 8481, 22301, 97111, 8975); xc_ledger.py PASS.
+  T12 symmetric box, grid P: 8/8 roots CLOSED, 217,480 nodes; xc_ledger.py PASS.
+  BOX-A ranked [6,12]^3 x [9/10,6], P3 ONLY (+ PIN validity + rank order; the container filter is
+      never active there): 48/48 roots CLOSED, 669,504 nodes; xc_ledger.py PASS.
+  (The producer's trees had 488,914 and 14,783,312 nodes; the tree shapes differ, as expected from the
+  different inner sets, grids and split rules.)
+Soundness self-tests of the auditor's code (exact brute force; never evidence by themselves):
+  xc_selftest.py (tiny nodes, 3 seeds, both grids, ~310 configs): ~240k inside, ~350k side, ~220k
+      reach checks, FREE both directions at every tested phase: 0 violations.
+  xc_selftest2.py (LARGE nodes as in the search, tilts to 12 and to 17 deg, both grids): 769 configs,
+      ~360k inside, ~610k side, ~460k reach checks: 0 violations; no valid pinned configuration
+      ever declared invalid.
+  xc_postest.py (whole nodes vs brute force of the actual four squares; per-phase column/row counts
+      with the actual sites and every exact HM witness): 28 configs (+6 without the per-line check),
+      175k count checks, 339k HM witnesses: 0 violations; every P3/FOLD/node refutation accompanied
+      by a true grid-level violation.
+  Mutation (budget 3 -> 4 in P3 and FOLD; mut/xc_cert_mut.py): [11.9,12]^4 root 6 not closed after
+  23,256 nodes (unmutated: 7,271 nodes): the budget is load-bearing.
+Controls: xc_controls.py -- E1 (legacy decimals as exact rationals) and Team B's exact packing at
+  L = V (git show 49d4f23:...e1_rational_at_V.json; containment re-checked) both have SEVEN tilts
+  > 1/64 rad (tan(1/64) enclosed by own series): outside R-C, not excluded.  PAIR-WITNESS, N1, s',
+  NCORE_r1 concern the fifteen-core class (two exceptional squares): not in R-C.  W-RS (tilt 11.42 deg,
+  relaxation witnesses of a weaker 1-D relaxation) and W-H (t1 = 40.2 deg) are not packings.
+
+## Witnesses
+- 17-deg leaf boxes: xc_leafbox.py runs the auditor's certifier on the 16 leaf boxes (exact box data
+  from the producer's shard file, all container site tuples, no inherited refutations): all 16 are
+  refuted at the root by P3 on grid A; with the producer's sample values (grid P) none is refuted at
+  the root.  So the leaves were a sample-grid resolution effect, not relaxation witnesses.  CONFIRMED
+  (exploration only; no claim depends on it).
+- HOME level A with cores (float): HEURISTIC; the logs (flt2/home_A_cores_diag.log BEST 1.733e-06,
+  home_W_diag.log 1.649e-01, home_W_diag_rand.log 2.064e-02) match the text; not replayed (float,
+  no exact witness); no claim depends on it.
+
+## Objections raised (all resolved; none load-bearing)
+O1 (code robustness, p3fold.py side_exact with m outside {0,1}): unreachable in the certificate
+   (proof above); repair proposed.  Resolved by proof.
+O2 (heuristic remark in C13_RESIDUAL2.txt 6.1 "P3 alone fails near (12,12,12,12)"): not confirmed --
+   the auditor's P3-only certifier closes [11.9,12]^4 root 6 (22,141 nodes).  A P3-only run of the
+   whole box [9/10,12]^4 root 6 (exploration, runs/T12p3) was stopped after 1,062,868 nodes with
+   0 leaves and not closed (with FOLD-HM: 97,111 nodes), so FOLD-HM is at least computationally
+   decisive; whether P3 alone suffices is left open (no claim).  The remark is labelled HEURISTIC and
+   nothing depends on it; the producer's p3cert2 left [11.5,11.9]^4 open at its coarser resolution.
+O3 (provenance of BOX-A): pf/A_p3cert2_6_12_low.json records no code hashes (only the PROVENANCE text
+   does).  Resolved by the auditor's independent P3-only certificate of the same box.
+O4 (HM statement): stronger than needed hypothesis (same square); no repair required.
+
+## Coverage gained and remaining gap
+Confirmed (subject to master review): R-C (exactly four tilts > 1/64 rad) with all four tilts
+<= 12 deg is empty at L <= V, for every hole pattern; outside CM9 this removes {R-C, 9 < t1 <= 12}.
+Remaining (unchanged): R-C with t1 > 12 (T14/T17 partial, not claimed; PIN' valid to 17.45 deg);
+the HOME class t1 > 28 (R2M silent by CONST-REDUCTION); other count regimes; G; Lean.
+
+## Replay (cd teams/team-a/runs/20260923-04/xaudit-c13-residual-2; python = /opt/homebrew/bin/python3)
+  python xc_trig.py                  -> XC_TRIG OK
+  python xc_facts.py                 -> XC_FACTS PASS
+  python xc_controls.py              -> XC_CONTROLS PASS
+  python xc_selftest.py 7 12 A       -> XC_SELFTEST PASS        (also seeds 8 A 150, 9 P 150)
+  python xc_selftest2.py 21 60 5 12  -> XC_SELFTEST2 PASS       (also 22 40 5 17)
+  python xc_postest.py 31 12 A 1051/10000 -> XC_POSTEST PASS    (also 32 8 P 1494/10000)
+  python xc_ledger.py 9/10:12,9/10:12,9/10:12,9/10:12 runs/T12 fold A   -> XC_LEDGER PASS (191166)
+  python xc_ledger.py 9/10:12,9/10:12,9/10:12,9/10:12 runs/T12P fold P  -> XC_LEDGER PASS (217480)
+  python xc_ledger.py 6:12,6:12,6:12,9/10:6 runs/BOXA p3 A              -> XC_LEDGER PASS (669504)
+  full re-runs (deterministic; checkpoint/resume every 900 s):
+  python xc_drive.py 9/10:12,9/10:12,9/10:12,9/10:12 0,1,2,3,4,5,6,7 runs/T12 runs/T12.log fold A 900
+  python xc_drive.py 9/10:12,9/10:12,9/10:12,9/10:12 0,1,2,3,4,5,6,7 runs/T12P runs/T12P.log fold P 900
+  python xc_drive.py 6:12,6:12,6:12,9/10:6 0,1,...,47 runs/BOXA runs/BOXA.log p3 A 900
+  (remove the run files first; T12 ~16 min, T12P ~18 min, BOX-A ~19 min CPU)
+  python xc_leafbox.py <producer shard p1.1.1.0.0.1 of [16.9,17]^4 root 0> runs/leafbox_t17.json
+Code hashes: SHA256SUMS.txt.

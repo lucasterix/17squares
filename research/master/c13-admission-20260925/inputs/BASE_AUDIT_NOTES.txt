@@ -1,0 +1,100 @@
+AUDIT NOTES (xaudit-c13-residual-2): re-derivations from the definitions (plain text, nothing compiled)
+
+Notation as in C13_RESIDUAL2.txt: V = 11689/2500, s = 3937/4000, d = V - 4s = 3693/5000,
+h = s - d = 4913/20000, I = (d,s), probes (a+ks, b+ls), T squares T_1..T_4 (tilts > 1/64 rad),
+w(t) = cos t + sin t, r(t) = (s w(t) - 1)/2, n1 = (cos t, sigma sin t), n2 = (-sigma sin t, cos t),
+F_t = {e : |e.n1| <= r, |e.n2| <= r}.
+
+A. Token facts T1-T8 and R2M-SOUND (dependencies of FOLD-SUM and HM).
+ T1: Core_i subset int A_i subset (0,V)^2, so a probe coordinate a+ks in (p_i, p_i+s) lies in (0,V);
+     with d < a < s this forces 0 <= k <= 3 (k = -1 gives a - s < 0; k = 4 gives a + 4s > V).  Exactly
+     one point of a + sZ in an open interval of length s whose endpoints avoid a + sZ.  CHECKED.
+ T2: k_i nonincreasing: CHECKED (as written).
+ T3: distinct cells (disjoint open cores); column k has 4 - #{i : k_i(a) = k} holes, independent of b.
+     CHECKED.  (Needed by FOLD-SUM.)
+ T5: tokens of column c at phase a form S = {i : k_i(a) = c}, independent of b; #holes of column c in
+     rows >= m equals (4 - m) - #{i in S : l_i(b) >= m}, nondecreasing in b since each l_i is
+     nonincreasing.  CHECKED (holes move up).  Transposed: holes move right as a grows.
+ T6: probe in int T_j is a hole: CHECKED.
+
+B. FOLD-SUM (for every element of R2M, every generic a): P(a,b) subset H(a,b) (R4); the number of cells
+   of H(a,b) in column k is mult_k(K(a)), independent of b (R1); hence #{l : (k,l) in P(a,b)} <=
+   mult_k(K(a)) for every generic b; sup over b <= mult_k; sum over k <= |K(a)| = 3.  Transposed with
+   Lambda(b).  Own derivation agrees.  Counterexample attempt: a violation needs K(a) to depend on b,
+   impossible by T3 (packings) and by (R1) (relaxation).  VERDICT SOUND.
+
+C. HM: a, b1 < b2 generic, (a+cs, b1+(l+1)s) and (a+cs, b2+ls) in int T (T one of the four squares).
+   By (R4): (c,l+1) in H(a,b1), (c,l) in H(a,b2).  mult_c(K(a)) >= 1.  If mult_c = 1, (R3) with
+   m = l+1 gives 1 = #{l' >= l+1 in column c at b1} <= #{l' >= l+1 at b2} = 0, contradiction.
+   The same-square hypothesis is not even needed (any two probes of the four squares suffice); the
+   statement as given is therefore true a fortiori.  Transposed: (a1+(k+1)s, b+ls), (a2+ks, b+ls),
+   a1 < a2, row l: holes move right with a (T5 transposed), same contradiction.  VERDICT SOUND.
+   Direction check: "holes move up with b" is T5 (tokens' l_i are nonincreasing, so tokens move down),
+   and the probe index of a fixed point decreases as b grows -- consistent with the lemma's use.
+
+D. FREE / SIDE (tilt t in (0, 28.6 deg], sigma = +-1, p = c - c0 in [-s/2, s/2]^2).
+   Frame p' -> ((p'-c).n1, (p'-c).n2), T = [-1/2,1/2]^2.  Cell corners c0 + (s/2)(+-1,+-1) map to
+   X_UR = (W,D) - (u,v), X_UL = (-D,W) - (u,v), X_LL = (-W,-D) - (u,v), X_LR = (D,-W) - (u,v) with
+   W = (s/2) w(t), D = (s/2)(cos t - sin t), (u,v) = (p.n1, p.n2) (sigma = +1; for sigma = -1 the
+   reflection y -> -y maps n1 -> n1, n2 -> -n2, so (u,v) -> (u,-v) and upper <-> lower corners).
+   |u|, |v| <= |p| <= s/sqrt2 < 1/2 + D (hypothesis cos t - sin t > sqrt2 - 1/s) and < 1/2 + W, so
+   X_UR in int T iff u > r and v > D - 1/2, etc.  D - 1/2 < -r  iff  s cos t < 1; D <= W.  The four
+   implications of SIDE follow by the case splits written in the producer's proof (re-done: each case
+   lands in the claimed column/row).  Non-corner lattice points are at distance >= s > sqrt2/2 from c in
+   one coordinate, outside T.  Exact numerical hypothesis re-checked (xc_facts.py: cos - sin at
+   28.6 deg exceeds sqrt2 - 1/s by 1.07e-3).  Random exact tests (xc_selftest.py, boundary values
+   u, v = +-r included): 0 violations of FREE (both directions) and of SIDE.  VERDICT SOUND.
+   Reference-angle bound (producer's certificate use): p.n1(t) = cos D p.n1(phi) + sigma sin D p.n2(phi)
+   (D = t - phi; checked for both signs), >= cos D (p.n1(phi) - TD |p.n2(phi)|) >= that bracket /
+   sqrt(1+TD^2) when the bracket is >= 0, and 1 + x/2 >= sqrt(1+x).  CHECKED.  The auditor's certifier
+   uses a different bound (u >= CM min p.n1(phi) - SD max |p.n2(phi)|, CM = min cos D, SD = max|sin D|,
+   exact rationals), also verified.
+
+E. PIN / PIN' (tilts <= 12 / <= 17 deg; hypothesis: P3 at every generic phase).
+   Free_j closed (complement: some lattice point in the open set int T_j, open in the phase);
+   generic phases dense in I^2; P3 forces some N_j = 0 at every generic phase, so cl(I^2) is covered
+   by the closed union.  Free_j = union of sZ^2-translates of Phi_j = c_j - (s/2,s/2) + F_{t_j}
+   (FREE; F = -F; r w < s/2).  12 deg: 8 r^2 < h^2 (diam Phi < h: at most one corner per translate);
+   s - 2 sqrt2 r > sqrt2 h (one translate meets cl(I^2)).  17 deg: adjacent corners differ by (h,0) or
+   (0,h), normal coordinate h cos t > 2r  iff  d cos t + s sin t < 1 (0.99409 at 17 deg; fails at
+   17.5 deg: 1.00039, so the stated limit ~17.45 is right); diagonal pairs have a normal coordinate
+   h w(t) >= h > 2 r.  Four corners, each covered, each set containing at most one: bijection.
+   Container: x_j = kappa_x + s/2 + e_x + i s, |e_x| <= r w, T in [0,V]^2 forces x_j in
+   [w/2, V - w/2]; i = -2, 4 impossible; i = -1 (kappa = s) and i = 3 (kappa = d) excluded iff
+   (w - s)/2 > r w  iff  g(w) = w(2 - s w) - s > 0 (g(w12) = 0.00329 > 0; g(w17) < 0, so at 17 deg the
+   sites -1..3 must be filtered, as the producer does).  Same site => centres within h + 2R per
+   coordinate, 2(h + 2R)^2 < 1 at 17 deg => distance < 1 => open unit squares meet (each contains the
+   open disc of radius 1/2).  Lower cut: s w(0.9 deg) = 0.99959 < 1, so every pinned tilt > 0.9 deg.
+   All facts re-checked exactly in xc_facts.py (own pi/atan/sin/cos enclosures).  VERDICT SOUND.
+
+F. CONST-REDUCTION.  Constant H: (R1)-(R3) trivial; (R4) for all generic phases <=> int T_j misses
+   every open band box C_k x C_l with (k,l) not in H (the generic probes of a cell are dense in its
+   open band box, int T_j open); P3: probe cells at one phase are distinct cells of H; FOLD-SUM: column
+   counts of P(a,b) are at most those of H; HM: its hypothesis puts two cells of column c in H.  VERDICT
+   SOUND (elementary; its content is that the new mechanisms are silent on constant patterns).
+
+G. Symmetry / root enumeration for the symmetric box.  Label each square by the corner of cl(I^2) in
+   its free set (PIN bijection); all four tilts lie in the same interval, so every labelling is in the
+   box and no rank order is used.  The swap (x,y) -> (y,x) fixes [0,V]^2, maps packings to packings,
+   phases (a,b) -> (b,a), fixes the corner (d,d), maps Free_T to Free_{swap T} (N is invariant) and
+   reverses every sign: WLOG sigma = +1 at corner (d,d); 8 sign patterns remain.  CHECKED.  For the
+   ranked box A: the dihedral maps (x -> V-x maps phase a to d+s-a, swapping d and s) act transitively
+   on the corners with stabiliser {id, swap} at (d,d): WLOG kappa_1 = (d,d), sigma_1 = +1; 6 x 8 = 48
+   roots.  CHECKED.
+
+H. Openness at non-generic sample phases.  Every counted membership is (i) a point in an open set
+   (int K or the auditor's certain-inside octagon), (ii) a strict inequality u > r(t) of a quantity
+   continuous in the phase (SIDE), or (iii) zeta outside the closed set Free_j; each persists on a
+   neighbourhood; finitely many conditions; generic phases are dense and small perturbations keep
+   b1 < b2 and the common a for all columns of one FOLD sum.  CHECKED.
+
+I. Producer's certifier code review (p3fold.py, p3cert2.py, c13r2_kernel.py, pf_fast.py): every
+   refutation is recomputed in Fractions (lb, verify_cell, side_exact, hm_exact, option validity);
+   the float masks only choose candidates; refuted site tuples are inherited only by descendants
+   (a child's configurations form a subset of the parent's); roots, sign normalisation and initial
+   e-boxes [-R,R]^2 (R = r_max w_max >= r(t) w(t) >= |e|_inf) are correct; tan_half_bounds_fast rounds
+   outward in the right directions.  Latent robustness remark (not a soundness defect of the T12
+   certificate): side_exact(idx, kind, m) treats every m != 1 as the "0" side; it is only ever called
+   with m in {0,1} because pf_fast.build only creates keys M, N in {0,1} and canonical squares have
+   lattice indices in {0,1} only (x-range of T^0 within [0.46, 2.25] up to 17 deg).  A future caller
+   with m outside {0,1} would mis-attribute; suggested guard: return False unless m in (0,1).
