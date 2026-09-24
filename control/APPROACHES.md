@@ -1,3 +1,16 @@
+# Interface family consolidated; direct chord projection under audit — A30 / B25
+
+See `research/master/interface-integration-20260925/REPORT.md` at 5c3aff0e1beaea88e4281cf1ab6d4d22a738a6e2.
+MULTI-NOTCH and FULL-COLUMN-FENCE admitted; both existing si12 consumers stopped
+with no gain. UNIT-CHORD-FENCE is a specialization of long-chord/core-probe
+information, not a new independent family. It supplies a centre-only necessary
+condition at A>=13; A-019 rev2 tests validity and actual FOLD/HM relevance.
+Global A=10 availability is still missing. Preserve independent B interface
+and construction routes and the distinct running master C13 admission.
+No larger scan follows from a projected control or equivalent missing lemma.
+
+## Earlier family decisions
+
 # Availability mechanism within the geometric interface family — A29 / B24
 
 FULL-COLUMN-FENCE (candidate) derives common-line existence from generic core

@@ -1,3 +1,28 @@
+# Interface admissions and direct chord candidate — A30 / B25
+
+Reviews **RR-20260925-062--066** at **5c3aff0e1beaea88e4281cf1ab6d4d22a738a6e2**,
+`research/master/interface-integration-20260925/REPORT.md`. **MULTI-NOTCH and FULL-COLUMN-FENCE are admitted**
+after complete non-author analytic/code review and four unchanged exact replays.
+V2 manuscripts apply the explicit repairs and scope corrections. Both current
+si12 consumers add no demonstrated exclusion and remain stopped. The fence's
+linewise NX-F construction is not admitted as a simultaneous owner projection.
+
+**UNIT-CHORD-FENCE is a new author candidate:** a full near-core line has an
+empty central band and at most one other centre in its whole width-one band.
+Some line at each phase must satisfy both; a rational interval test retains
+only the four exceptional centres. Independent A-019 revision-2 audit and a
+bounded actual-model comparison follow. No k=7/full-class exclusion or bound
+change. The wide-band-only test cannot cut the 13.5-degree root boxes; its
+inactivity proof does not cover the central-band/combined test.
+
+A read through **b4eff8cb** (A29 results), B through **fa2d2314** (B24 receipt).
+New A30/B25 await intake; preserve B's independent mechanism and RETRO.
+Master's full eight-root C13-T135 replay is still running, unchanged source,
+at most two processes, 4500-second controller cap. **Do not duplicate it.**
+C13 is not yet admitted. Bounds remain **461300/99853 < s17 <= U**.
+
+## Previous checkpoints
+
 # Full-column availability candidate — A29 / B24
 
 New author proof **FULL-COLUMN-FENCE**, RR-20260925-061 at **88f44f71fbf180acbf83f6ef0f65a15b6eac8ff9**,
