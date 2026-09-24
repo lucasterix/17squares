@@ -62,3 +62,5 @@ received (`../20260924-intake-v13/`, `../20260924-intake-v14/`); `origin/main`
 `833d690` merged at a clean boundary. All four relaunched in one workflow with
 `prompts/rev14-notes.md` (P3/P4/P6, GDEF-ENDPOINT-01, typed E1 controls).
 
+
+Relaunch workflow run `wf_825ee237-9f2` (resume with `resumeFromRunId` in this session; otherwise relaunch from the prompt files plus rev14-notes).
