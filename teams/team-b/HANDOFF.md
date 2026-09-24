@@ -1,5 +1,26 @@
 # Team B handoff
 
+## UPDATE 2026-09-24 (night; queue revision 17) — wave 13 running
+
+- Intake `runs/20260924-intake-v17/INTAKE.json` (master `5b7ff74`). Plan
+  `runs/20260924-06/PLAN.md`; workflow `wf_5dc58da1-f5f` (producer -> non-author check):
+  - `rotarc-audit` (B-20260924-010): non-author audit of the master's
+    ROTATION_ARCS.tex / FREE-SQUARE-Q4, then ONE bounded fixed-obstacle
+    free-square extension prototype proposal (not run), checked by
+    `rotarc-audit-check`.
+  - `tls` (B-009 rev 5): finite versioned corrections only; no second scan.
+  - `cons-frame` (B-004 rev 8): CAPCACHE relabelling repair plus raw-original
+    retention and report corrections; no census rerun.
+  - `retro` (B-004 rev 8, independent construction): known-answer calibration
+    at n = 28 (4 CPU-h hard stop, zero exclusion content).
+- FD2 errata v2 by the spawner (`runs/20260924-05/fd2/ERRATA_v2.md`): per-start
+  cap overshoot, 1576 of 1640 starts, maximum 255,041 (2.0%); aggregate cap
+  respected. Wording fixes; weak-null label kept.
+- Deferred per revision 17: r = 2 named-box pilot, K7-TYPE (reconsidered after
+  the B-010 verdict), K7-DUAL, DC17.
+- All "EXT461 pending" labels in older Team B files are stale: 461300/99853 < s_17
+  is master-accepted.
+
 ## UPDATE 2026-09-24 (evening; queue revisions 11-16) — gdef audit, r = 2 gates, TLS, cons-frame
 
 - **B-20260924-008 (GRID-DEFICIT):** non-author analytic audit of the master's
@@ -338,12 +359,13 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Nothing. Next: design boundary (independent information source outside the chord/grid family; SAC17-typed controls; corner information; a possible single named-box r = 2 pilot; next construction step).
+Wave 13 (`runs/20260924-06/PLAN.md`, workflow `wf_5dc58da1-f5f`): rotarc-audit (+check), tls finite corrections (+diff check), cons-frame repairs (+check), retro calibration (+check). Resume: relaunch each worker with its prompt in `runs/20260924-06/prompts/` plus the RESUME NOTE.
 
 ## Exact remaining gap
 
-G unresolved. Accepted: WP147, CM9, F15, H16-R3 (tau2 > 5.79 deg). Team B
-candidates: H16W/M3 (tau3 > 2.9415 deg; internal and Team A audits SOUND; master review pending), frame/void results,
-DTLCOMMON. E1-like mixed
+G unresolved. Accepted by the master: EXT461 (461300/99853 < s_17 <= U), WP147,
+CM9, F15, RC1, H16-R3 (tau2 > 5.79 deg), H16W105 (tau3 > t(21/20), safe 2.9415 deg),
+SI20, scoped C14, ATC (elementary/conditional), SHARED-ANGLE. Team B candidates
+pending: GDEF addenda (master admission), frame/void results, DTLCOMMON. E1-like mixed
 configurations (seven squares near 37-40 deg) are untouched. No construction
 search has found a packing below U.
