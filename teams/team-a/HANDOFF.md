@@ -1,5 +1,21 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 18:45: per-orbit C14 residual ledger delivered (A-007 rev 5), coverage audit SOUND
+
+- **Coverage audit** (`runs/20260924-06/c14r2-coverage-audit/`, non-author): all items SOUND.
+  - Integrity: 8,140 files and 1.26 GB match the manifest.
+  - Its own closure code reproduces OPEN_SET_R2 and open_signs with 0 differences.
+  - 6,966 jobs are complete in both kernels; 0 are complete in only one kernel.
+  - An exact tiling check of 7,987 jobs (708,578 leaf boxes) finds no gaps or overlaps.
+  - E1 lies outside C14. None of the 23 witnesses lies in a certified box.
+  - **Caveat:** `c14r2-merge/certs` hard-links the shard working files. **Never resume a shard in place**; copy it first. The released tar holds the frozen bytes.
+- **Ledger** (`runs/20260924-06/c14-residual-ledger/LEDGER.txt`, `ledger.json`), 211 orbits at separate evidence levels:
+  - **L1** (decoupled, both kernels): 185/190 moving orbits.
+  - **L2** (coupled allowed): 188/190 moving orbits. Open: si 12 (28 multisets / 137 sign classes), si 20 (72/540), moving si 4 (2/7) and si 138 (11/67).
+  - **L3** (the earlier fifteen-orbit two-kernel residual) is the L1 criterion applied to the round-1 snapshot cbdaffe. It differs from L1 only in timing, not in criterion.
+  - **SI20** closes si 20 (candidate).
+- **Remaining C14 complement at L2 + SI20:** constant si 12, and moving si 4 and si 138. It is all conditional on C14-TOK/C14X, the coupled rows, S2 and the SI20 premise, none of which the master has accepted.
+
 ## UPDATE 2026-09-24 17:50: C14 round-2 merge delivered; the per-orbit ledger has started
 
 - **`runs/20260923-03/c14r2-merge/` (cff8876f).** Kernel A (non-author, with the coupled extension) and kernel B (producer) disagree on 0 of 8,606 jobs.
