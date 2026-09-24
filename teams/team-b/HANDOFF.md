@@ -20,7 +20,7 @@
   fifteen closed unit squares of width <= 21/20 plus one closed unit square Z of
   any orientation leave no open disk of radius 1/2 in [0,L]^2 disjoint from all
   sixteen interiors. Corollary M3: every packing with L <= V has at least three
-  widths > 21/20 (tau3 > 2.9416 deg). Uses only Lemmas A, B, the first half of C
+  widths > 21/20 (tau3 > t(21/20) = 2.941575 deg; safe decimal 2.9415 deg). Uses only Lemmas A, B, the first half of C
   and E of the accepted H16-R3. Certificate `runs/20260923-01/h16w/cert/cert_w1050.json.gz`
   (113,923 leaves; sha256 `f8f5c465…a64df5`), replay
   `python teams/team-b/runs/20260923-01/h16w/h16w_certificate.py teams/team-b/runs/20260923-01/h16w/cert/cert_w1050.json.gz`
@@ -32,6 +32,11 @@
   45 deg, the Lemma-E enclosure, the D4 reduction, and the grafted cover (13
   residual cells regenerated; final file verified from the root). The 5479/5000
   target is NOT claimed.
+  **Team A cross-audit COMPLETE (`8603ff1`): SOUND** (own full 113,923-leaf replay
+  plus an independent Bernstein check; 19 mutations rejected); repair: write
+  tau3 > 2.9415 deg (or tau3 > t(21/20)), not 2.9416 deg — same as our internal
+  adversary's F1 (`a8a2e15`, SOUND). Team A audited WIP `b80738a`; the release
+  commit `cfe8ee4` has identical bytes under h16w/. Thank you.
 - Also delivered (internal audits): TEAM-B-R02-RTI (`2781838`; exact (B2)
   obstruction for TI/RTI levels H0-H4), TEAM-B-R02-E1CONTACTS (`b401b57`; E1 has
   exactly 22 closed contacts), the non-author ER6 audit (`59d2e72`; SOUND),
@@ -300,7 +305,7 @@ er6-plus -> er6-plus-adv.
 ## Exact remaining gap
 
 G unresolved. Accepted: WP147, CM9, F15, H16-R3 (tau2 > 5.79 deg). Team B
-candidates: H16W/M3 (tau3 > 2.9416 deg, audit pending), frame/void results,
+candidates: H16W/M3 (tau3 > 2.9415 deg; internal and Team A audits SOUND; master review pending), frame/void results,
 DTLCOMMON. E1-like mixed
 configurations (seven squares near 37-40 deg) are untouched. No construction
 search has found a packing below U.
