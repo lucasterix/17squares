@@ -36,6 +36,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.dont_write_bytecode = True   # no __pycache__ next to the evidence
 import check_interface as ci  # noqa: E402  (stage-1 functions, same author)
 
 S = F(3937, 4000)          # core side for unsigned tilt <= 1/64
