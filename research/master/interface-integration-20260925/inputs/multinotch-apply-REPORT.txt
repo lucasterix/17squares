@@ -1,0 +1,151 @@
+MULTINOTCH-APPLY: bounded applicability assessment of MULTI-NOTCH (Team A, run 20260925-02, A-018 part 2)
+(The harness refused REPORT.md, so this REPORT.txt is the report.)
+
+Worker: multinotch-apply. I did not write MULTI-NOTCH, NOTCH, XR or the run-20 consumer. Queue revision 28, origin/main 712d8a2.
+Bounds: 461300/99853 < s_17 <= U (EXT461). The outcome is open: E1 is not assumed to be optimal.
+Budget used: about 35 s of CPU (one process at a time) and about 30 min of wall time. No search, no LP.
+Not touched: XR1B-78, contraction, strip, 14-degree and TLS work.
+
+DELIVERY: type (a), a named input with an exact inequality. The input is the six two-notch corner domains of the si12
+(0102,0102;-,-) consumer on I_7 x I_8. On the named boxes, the exact two-vector certificate excludes every
+orientation, although each notch on its own admits one. Compared with the ACTUAL model, however, the exact gain is
+ZERO, for two independent reasons (R-A and R-B below). The premise a genuine gain would need is named in section 5.
+
+0. DEPENDENCIES (status taken only from control/claims.json at 712d8a2)
+- NOTCH: accepted-master-audited. It covers positive sizes (S1). The only part I use is the per-angle row form (1),
+  the equivalence in NOTCH_AND_CENTRES_V2 Th. 1 (its proof, eq. (2)), in the only-if (necessity) direction.
+- MULTI-NOTCH: master-proof-audit-pending. The run-02 multinotch-audit found it SOUND with repairs R1-R4; that is not a
+  registry status. Only its "iff" and "every failure has a certificate" parts would need it. The certificate
+  direction used below is proved directly in section 2.
+- TEAM-A-R16-XR (the 28 XR rectangles): NOT registered at 712d8a2. It is a Team A candidate; the non-author check was
+  SOUND. Every exclusion below is CONDITIONAL on XR.
+- Lemma TY (Z(I) centre boxes): an unregistered pilot lemma. It is used only to NAME the domains, not in any
+  exclusion.
+- C14-FOUND and ATC: accepted-master-audited (via XR).
+- ATCBOX77: accepted-master-audited. Its scope is the closed box I_7 x I_7.
+- S1J-78: accepted-master-audited, for a radius-1/1000 neighbourhood of z0=(2.143,3.105) and z1=(1.409,2.393).
+  Neither point lies in any domain below.
+- S1J-WIT78 (candidate-master-integration-pending): used only as a control.
+- Other statuses: E1 inherited-exact; EXT461 accepted-master-audited; G and OPT unresolved.
+- Lemma NX: only the corrected scope is used, the forward implication in ERRATUM_NX.md. It is re-proved in section 3.
+
+Conventions: squares and rectangles are closed, avoidance means disjoint interiors, and contact is allowed.
+L <= V = 11689/2500, s = 3937/4000, d = V-4s = 3693/5000. I_j = [M0-1/32+j/256, M0-1/32+(j+1)/256], M0 = 497689/1280000.
+Frames: u=(cos,sin) of the orientation mod pi/2. Rational frames come from m = tan(t/2).
+
+1. THE NAMED INPUT
+The input comes from the run-20 notch-consumer premise table: premise_check_output.json at 57d0ea53, sha256 cf3b6ea3...f279.
+It has 12 H-pos sub-boxes, six for T0 (m in I_7) and six for T1 (m in I_8).
+- Intersecting the sub-boxes of the same T gives exactly six nonempty boxes (asserted). In each, the centre faces one
+  vertical and one horizontal short window at the same time.
+- For each of T0 and T1:
+  - D-a: v-band 0, side + (window [11811/4000, 9189/2500]) and h-band 3, side - (window [1, 4189/2500]).
+    x in [1.3542, 1.48425], y in [3.19135, 3.3136].
+  - D-b: v-band 2, side - (window [2, 6689/2500]) and h-band 1, side + (window [3937/2000, 6689/2500]).
+    x in [2.2071, 2.3251], y in [2.3384, 2.4685].
+  - D-c: v-band 2, side - (window [3, 9189/2500]) and h-band 3, side - (window [2, 6689/2500]).
+    x in [2.2071, 2.3251], y in [3.19135, 3.3136].
+- Exact endpoints are in apply_check_output.json.
+
+The notch rectangles are the XR rectangles bounding each window. They are rebuilt from xr_structure (band edges,
+window complements), and the following are asserted exactly:
+- positive sizes;
+- a common edge line;
+- a+b = window length < 1;
+- 0 < d < 1/2, checked at all four corners of each box (d and the clearances are affine in the centre).
+The cardinal table is the audited one (W/N {(al,d),(d,be)}, E/S {(be,d),(d,al)}). I cross-checked it at each named
+point P against direct exact SAT geometry for 10 rational frames, including the I_T arc endpoints: 20/20 agree per point.
+
+2. EXACT INEQUALITIES [COMPUTED_RIGOROUS, Fraction; the conclusions are CONDITIONAL on XR]
+Worked example, D-c, the same point for T0 and T1:
+- P = (11183/5000, 3993/1250).
+- Notch 1 (v2-) segment: |.|^2 min = 25916161/100000000 >= 1/4. Notch 2 (h3-): 24235109/80000000 >= 1/4.
+  So each notch SEPARATELY admits an orientation (NOTCH).
+- Certificate: v=(243/1250, 941/2000), w=(9939/20000, 1183/5000), t=38004593/58498285.
+  |tv+(1-t)w|^2 = 1411053119336169/5849828500000000 < 1/4.
+- On the box P+[-1/2000,1/2000]^2, the same v,w,t with coordinatewise upper bounds give
+  1415086284415649/5849828500000000 < 1/4.
+
+The other named boxes, each of radius 1/2000 with the same data for T0 and T1:
+- D-a: P = (14777/10000, 807/250). The segments are 0.31926 and 0.25386, both >= 1/4. Hull 0.24716.
+  Upper-bound certificate 4867010995285469/19637026000000000 < 1/4.
+- D-b: P = (22513/10000, 6163/2500). The segments are 0.25202 and 0.32669. Hull 0.24892.
+  Upper-bound certificate 139652824710473/559483450000000 < 1/4.
+
+Lemma C (certificate direction) [PROVED, uses only NOTCH necessity]
+- Setting: a centre c in the box, and any frame u.
+- Suppose the tested square avoids all four rectangles. Then NOTCH gives v.u >= 1/2 for every row vector.
+- The row vectors are componentwise <= their upper bounds, and all entries and u are nonnegative. Hence the convex
+  combination z of the upper-bound vectors satisfies z.u >= 1/2.
+- Cauchy-Schwarz then gives |z| >= 1/2, which contradicts |z|^2 < 1/4.
+Conclusion: CONDITIONAL on XR, no pose of T with centre in the box avoids the four XR rectangles, at any angle.
+
+3. COMPARISON WITH THE ACTUAL MODEL
+The actual existing model is the consumer's model: T at ONE pose, m in I_T, with exact avoidance rows for all 28 XR
+rectangles, plus typing, [0,V]^2 and T0-T1. The notch model is not a deliberately weakened per-notch variant of it.
+
+R-A [PROVED; this is the NX forward implication]
+- Take any pose (c,u) that satisfies the model's XR rows. Then T avoids each notch rectangle, since each is an XR
+  rectangle.
+- NOTCH necessity gives every row at that same u. So u is a common orientation, and by Lemma C no certificate exists
+  at c.
+- Hence the MULTI-NOTCH exclusion set is contained in the set the actual model already excludes. The exact feasible
+  set and its projection are UNCHANGED.
+
+R-B [COMPUTED_RIGOROUS]: the actual model also fixes the orientation to the tilt arc of I_T, which is 0.39 degrees wide.
+- On every named box, for BOTH sign conventions (u from t, and u from 90deg-t), ONE notch's rows already fail on the
+  whole arc. This is D-a notch 2, and notch 1 for D-b and D-c.
+- Proof of the arc bound. Let u lie on the minor arc pq. Then u = lam p + mu q with lam, mu >= 0 and
+  (lam+mu)^2 <= 2/(1+p.q). So v.u <= M sqrt(2/(1+p.q)), where M = max(v.p, v.q) > 0.
+- The check is M^2 * 2/(1+p.q) < 1/4, using the upper-bound vectors.
+- So the accepted per-notch NOTCH rows, evaluated at the model's actual angle, already exclude these boxes. The
+  shared-orientation mechanism does nothing there.
+
+HEURISTIC (float discovery; disc_corners.py and a scratch variant, not certificates):
+- On a 61x61 grid of each domain, the split "each notch feasible, shared angle not" occurs at 31 to 910 points when
+  the angle is free.
+- It occurs at 0 points when the angle is restricted to either single actual arc.
+- Merging the two sign arcs gives spurious splits. The model fixes the sign, so these do not count.
+
+Controls:
+- S1J-WIT78 T0 (centre (4649/2000, 4689/2000), m = lower end of I_7) lies in D-b. Its hull |.|^2 is 25600997/10^8,
+  which is >= 1/4. The rows hold at both conventions, and direct SAT confirms it misses all 4 rectangles. It is
+  consistent with R-A.
+- The three-square and four-rectangle controls were not re-excluded. They are controls only.
+- INNERWIT78 and S1J-78: their centres lie in none of the named domains.
+- E1: k=7, so it is outside si12/C14. No claim is made at any L, and E1 is never excluded.
+
+4. REPLAY
+cd /Users/lucas/Documents/ChatGPT/maths/17squares-team-a
+PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 teams/team-a/runs/20260925-02/multinotch-apply/apply_check.py
+- Never run it with -O. It takes about 0.1 s.
+- The first line must be "PASS multinotch-apply exact checks".
+- It writes apply_check_output.json.
+sha256:
+- apply_check.py: c0fb59fab98857995eba3cd039b9493e343d38c83e9bdbe7334cc3c4295e6a5e
+- apply_check_output.json: a01a6c2f42e77dc429d1cfb60eba3a2df9189c6084c9737699405aa13a7d14ce
+- disc_corners.py (DISCOVERY): 2ce35a989b4c6bb40a715530396c608fe99334b1ed703a70f757c7354317cf2d
+
+5. PRECISE UNAVAILABLE PREMISE FOR A GENUINE GAIN
+A shared-orientation gain over the actual model requires BOTH of the following on one unresolved centre domain:
+- (P1) Notch rectangles that are NOT already exact same-angle avoidance rows of the model, i.e. a proved forced body
+  outside XR and the container. This is still missing (run-20 remaining gap). In si12 I_7 x I_8, every notch
+  rectangle is an XR row.
+- (P2) Orientation freedom that meets each per-notch feasible arc separately while missing their intersection. In the
+  si12 consumer the tilt is pinned to a 0.39-degree arc, and R-B shows that a single notch already fails there.
+Neither premise is available in existing immutable data. The only other gain would be runtime: an all-angle
+closed-form elimination of the D-c corner. That would need its own informative comparison, which is not authorised.
+
+RELEVANCE
+- Validity stage: reported by a non-author. The certificates are COMPUTED_RIGOROUS (exact). Lemma C, R-A and the arc
+  bound are PROVED. No independent audit of this report yet.
+- Exact gain against ACCEPTED scopes: none. No domain is admitted, and the bounds are unchanged at
+  461300/99853 < s_17 <= U. The named boxes lie in the unresolved si12 I_7 x I_8 (ATCBOX77 covers only I_7 x I_7).
+  Their exclusion is CONDITIONAL on the unregistered XR, and the XR model implies it (R-A). At the actual tilt, the
+  per-notch rows imply it as well (R-B).
+- New information: the separate-versus-shared distinction does occur on real consumer data, but only for free
+  angles. It disappears under the model's actual tilt pin. This is a method obstruction for this consumer.
+- Remaining gap: P1 and P2 of section 5, on an unresolved domain, plus MULTI-NOTCH master admission (with R1-R4).
+- Proposed decision: no_demonstrated_gain for applicability. Keep MULTI-NOTCH as an admitted-after-repair proof
+  ingredient. No consumer, campaign or runtime study. Reopen only if a forced body outside the model (P1) arrives on a
+  domain with wide orientation freedom (P2).
