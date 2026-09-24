@@ -108,10 +108,8 @@ out['a_x_plus_rho'] = str(a[0] + rho)
 for r in (F(1, 10**8), F(1, 10), F(1, 9) - F(1, 10**6), F(3, 101)):
     need(3*r + (1 - 9*r)*(1 + 3*r)/2 == F(1, 2) - 27*r*r/2, 'Lemma 6 identity')
 need(F(9, 4) > 2, 'sqrt2 < 3/2 (squares)')
-# Lemma 6 numeric-free check at an extreme admissible obstacle pose: centre error
-# (2rho,2rho) and frame (C+rho', S-rho'') on the unit circle is not needed: the
-# lemma is analytic; we instead check the worst case of |<f,u>|+|<f,Ju>| <= 1+3rho
-# is implied by |<e,u>| <= 1 (Cauchy-Schwarz) and |<e-u,Ju>| <= rho*sqrt2.
+# (Lemma 6 itself is analytic; the two inequalities it uses, |<e,Ju>| <= rho*sqrt2 < 3rho/2 and
+# |centre error along an axis| <= 2rho*sqrt2 < 3rho, reduce to sqrt2 < 3/2, checked above.)
 
 # ---- Theorem 4 arithmetic ----
 # cos(3 gamma) with cos gamma = 3/4
@@ -178,6 +176,11 @@ need(all((p[0] - q[0])**2 + (p[1] - q[1])**2 >= 1 for p, q in combinations(joint
 pair_real = ((F(0), F(0)), (F(6, 5), F(0)))
 need(1 <= F(36, 25) < 2 and all(F(0) <= t <= F(2) for p in pair_real for t in p), 'pair realisation in box')
 out['union_graph_K5_example'] = 'five boxes [0,2]^2: every pair realisable at distance 6/5; union graph K5'
+# Degree: ten identical boxes [0,3]^2. Joint realisation: ten points of the 4x4 integer grid;
+# every pair realisable at distance 6/5, so the union graph is K10 with degree 9 > 8.
+grid = [(F(i), F(j)) for i in range(4) for j in range(4)][:10]
+need(all((p[0] - q[0])**2 + (p[1] - q[1])**2 >= 1 for p, q in combinations(grid, 2)), 'K10 joint realisation')
+out['union_graph_K10_example'] = 'ten boxes [0,3]^2: union graph K10, degree 9 > 8'
 
 (HERE/'audit_probes_out.json').open('w', encoding='utf-8', newline='\n').write(json.dumps(out, indent=1) + '\n')
 print(json.dumps({'six_probes': [(r['j'], r['q'], r['sign']) for r in probe_rows], 'E1V': out['E1V']}))

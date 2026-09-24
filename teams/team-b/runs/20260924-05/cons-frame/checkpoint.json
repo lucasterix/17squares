@@ -4,15 +4,25 @@
  "status": "in_progress",
  "started_utc": "2026-09-24",
  "rule": "no rerun of the completed census, no re-check of the 666 exports; never edit files used by completed batches (new versioned files only)",
- "done": [],
+ "done": [
+  "lib/capcache_v1.py: permutation-safe capacity cache (canonical labelling, computation on canonical labelling, exact-float key, exact permutation verification -> PermutationMismatch)",
+  "census/census_v2.py: repaired census driver for reuse (uses capcache_v1; rows record labelling); NOT run as a census; smoke test on 80 cons-lpx files only (repair_v1/census_v2_smoke.json, labelled partial)",
+  "tools/perm_control_v1.py -> repair_v1/perm_control_v1.json: PASS (9 configs x 9 relabellings: physical capacity/row invariant, identical cache hits, cached = fresh, mismatched/stale/cross-config/corrupted-cache permutations detected; v1 emulation reproduces the defect in 65 lookups incl. V2a-S971 inheriting S971P's core)",
+  "tools/exact_levels_v3.py -> repair_v1/exact_levels_v3/: V2a-S971 realised exactly as L3 with the physically correct core [9,11,12,13,14,15,16] (exact T capacity 2; literal census_v1 core gives 1); S971P, S005, S006 also PASS (verifier exit 0 / require-improvement exit 1, own cmp U greater)",
+  "tools/capcache_scope_scan_v1.py -> repair_v1/capcache_scope_scan_v1.json (dry scan, no capacity recomputation): rescan reproduces census_v1 rows; 238 shared keys, 1411 non-owner rows inherited blocks (all physically different from the owner, max dev 9.3e-4); 90 relabelled; 80 rows with literal cached core indices naming wrong physical squares (U 79, L3 1)"
+ ],
  "in_progress": [
-  "capcache_v1 + census_v2 + permutation control",
   "retain_v2 + fe_search_v4 + cons_free_search_ret_v1 + retention control",
   "REPORT_CORRECTIONS_v2"
  ],
  "next_steps": [],
  "open_questions": [],
- "replay_commands": [],
+ "replay_commands": [
+  "python tools/perm_control_v1.py repair_v1/perm_control_v1.json  (pass True)",
+  "python tools/exact_levels_v3.py repair_v1/exact_levels_v3  (all_exports_realised True)",
+  "python tools/capcache_scope_scan_v1.py repair_v1/capcache_scope_scan_v1.json  (~25 s; needs local census/census_v1.json)",
+  "python census/census_v2.py repair_v1/census_v2_smoke.json --sources 20260923-01/cons-lpx --max-files 80  (driver smoke test only)"
+ ],
  "previous_task": {
   "worker": "cons-frame",
   "task": "B-20260923-004 rev 6 (queue revision 12, master d17ef22)",
