@@ -31,3 +31,12 @@ committed pinned paths. The old adapter is superseded (see `20260924-01/c14-rev5
 
 si 12 (constant), si 111/120 (partial), the moving orbits {30,138} and {4,136}; the round-2 merge
 will state the exact residual list. C13 and larger-angle mechanisms continue in their workers.
+
+## Wave 2 (same queue revision 9; no new main push since e4cc84d)
+
+Delivered since wave 1: si20-depmap (+ check), h16w-f1-review (A-011 closed), rd-zone-2 (+ xaudit SOUND),
+c13-residual-2 (+ xaudit SOUND). New workers, each followed by a non-author adversary and proof-only resolvers:
+- `c13-t14`: T14-RC, exactly four tilts > 1/64 with max tilt in (12, theta*] (new coverage beyond T12-RC).
+- `rd-zone-3`: all-k exclusion beyond tau_1 <= 9.5 deg (PW certificate or zone disjointness).
+Still running and adopted: c14r2-merge, c14-si20-freedisk, admission-release-v11-check.
+Resource rule: at most 2 compute processes per worker.
