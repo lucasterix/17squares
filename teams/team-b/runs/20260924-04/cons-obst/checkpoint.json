@@ -1,5 +1,5 @@
 {
- "status": "in_progress",
+ "status": "complete (report text in the final reply; REPORT.md write blocked by the harness)",
  "done": [
   "control_run: master verifier control PASS/exit0, --require-improvement exit1; retention negative control all_ok (control_run/retention_control_v1.json)",
   "comparator/ verbatim cons-free 1908b1a copies (hash-identical)",
@@ -15,14 +15,15 @@
   "OBST2 done: place/place_v2_p{0,1,2}.jsonl (284); summary place/summary_obst12_v1.json: OBST2 188 <4.70, 145 U-level, 0 below U; both variants only sides U and 4.6776483 below 4.70",
   "CMP1 done: 822 starts, 740.4M evals, 4137 CPU-s; 95 <4.70, 56 U-level, 0 below U (campaigns/CMP1/stats_v1.json)",
   "comparator post-hoc retention: 120 NEAR_U, 0 FROZEN",
-  "pools: pool/pool_obst_v1.json (25 reps, all within 0.051 of a known ref), pool/pool_cmp1_v1.json (15 reps, within 0.057)"
+  "pools: pool/pool_obst_v1.json (25 reps, all within 0.051 of a known ref), pool/pool_cmp1_v1.json (15 reps, within 0.057)",
+  "exact admission: 1096 decisions (568 FROZEN, 488 NEAR_U, 40 pool reps) -> exact/INDEX.json: no exact improvement; own and master agree in all; smallest exact feasible side 4.6755300936045545 (greater than U)",
+  "campaign records campaigns/{OBST1,OBST2,CMP1}/campaign.json (tools/make_campaign_v1.py)",
+  "replay check smoke/replay_check_v1.json: a0156 and c0582 (place_v2) and CMP1 insert #81 bit-identical",
+  "MANIFEST.json (sha256 of all files; proposed exclusion of regenerable exact/*/*_exact.json)"
  ],
- "in_progress": "exact admission: 3 batches exact/batch_P.txt -> exact/batch_P_rows.jsonl (append; to resume, drop lines already decided)",
+ "in_progress": null,
  "next_steps": [
-  "exact admission of pool reps: python tools/exact_admit_v1.py exact/pool exact/pool_inputs/*.json",
-  "collect exact/INDEX.json",
-  "campaign records OBST1/OBST2/CMP1 via make_campaign_v1.py",
-  "MANIFEST (hashes, sizes), final report"
+  "spawner: save the report text from the final reply as REPORT.md; commit (consider the MANIFEST exclusion proposal)"
  ],
  "open_questions": [],
  "replay_commands": [
@@ -32,6 +33,13 @@
   "node screen_v1.js obstacles/sets_v1.json screen/screen_v1.jsonl",
   "python tools/crosscheck_capacity_v1.py 25",
   "python tools/select_jobs_v1.py",
-  "node place_v1.js obstacles/sets_v1.json place/jobs_v1.json P 3 place/place_v1_pP.jsonl"
+  "node place_v1.js obstacles/sets_v1.json place/jobs_v1.json P 3 place/place_v1_pP.jsonl",
+  "node place_v2.js obstacles/sets_v1.json place/jobs_v1.json P 3 place/place_v2_pP.jsonl",
+  "node comparator/cons_free_search.js --seed 4601 --family uniform --starts 274 --L0 4.90 --mode cont --moveset v1 --slpBelow 4.70 --out campaigns/CMP1/uniform --quiet (4602 grid, 4603 insert)",
+  "node tools/retain_comparator_v1.js campaigns/CMP1/{uniform,grid,insert}/starts.jsonl",
+  "python tools/summarize_v1.py place/summary_obst12_v1.json place/place_v1_p*.jsonl place/place_v2_p*.jsonl",
+  "node tools/pool_v1.js OBST pool/pool_obst_v1.json place/place_v1_p*.jsonl place/place_v2_p*.jsonl ; node tools/pool_v1.js CMP1 pool/pool_cmp1_v1.json campaigns/CMP1/*/starts.jsonl",
+  "sh tools/run_exact_batch_v1.sh exact/batch_P.txt exact/batch_P_rows.jsonl ; python tools/exact_admit_v1.py exact/pool exact/pool_inputs/*.json",
+  "node tools/retention_control_v1.js ; python inputs/verify_rational_packing.py inputs/control_packing_at_V.json [--require-improvement]"
  ]
 }

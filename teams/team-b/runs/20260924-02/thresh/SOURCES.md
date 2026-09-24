@@ -76,3 +76,11 @@ THRESHOLD_LEMMA.tex.
 ## Not used
 Stromquist, Bentz, Nagamochi, packing-graph and nesting sources from M-LR SOURCES.json were
 not read for this task. No other external source was consulted.
+
+## Status notes added on relaunch 3 (2026-09-24, queue revision 9)
+- The master now ACCEPTS 461300/99853 < s_17 (EXT461, K17); its decimal value is 4.619791... .
+  Our pilot side 1180/256 = 4.609375 and the probe 1184/256 = 4.625 are method comparisons only.
+- Team B internal reference used in the pilot write-up: the `wpoint` point-only candidate
+  certificate at 1178/256 (`teams/team-b/runs/20260922-01/wpoint/wp_results_lower.tex`), which is
+  NOT master-accepted (only WP147 = 1176/256 is).
+- No further external source was read on relaunch 3; nothing was downloaded or executed.

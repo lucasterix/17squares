@@ -17,6 +17,7 @@ attainment, and a same-domain pilot against point weights\\[4pt]
 \large Team B worker \texttt{thresh}, queue task B-20260924-007 rev.~1 (run 20260924-02)}
 \date{24 September 2026 --- candidate, not audited}
 \begin{document}
+\sloppy
 \maketitle
 
 \begin{abstract}
@@ -30,8 +31,15 @@ concentric co-oriented cores of freely rotated unit squares, which checks \emph{
 \emph{every} angle (Section~\ref{sec:verifier}), and (ii) a pilot on an identical domain that
 compares Team~B's weighted-point pipeline with mixed point/2-of-3 charges
 (Section~\ref{sec:pilot}). The pilot target $L=1180/256=4.609375$ lies \emph{below} the
-published bound $461300/99853\approx4.61967$ (EXT461, admission owned by Team~A); it is a
-bounded method comparison, not a frontier claim.
+master-accepted external bound $461300/99853\approx4.619791$ (EXT461); it is a bounded method
+comparison, not a frontier claim. \emph{Result:} on identical sites and an identical finite set of
+legal poses, 2-of-3 features strictly lower the minimal budget ($16.718$ against an exact
+point-only lower bound $16.882$, Proposition~\ref{prop:sep}); but no certificate with complete
+centre/angle coverage was obtained by either method at $1180/256$, and named survivors show that
+the final mixed and point weightings need budget ratios $\ge17.020$ and $\ge17.009$ respectively
+(Proposition~\ref{prop:surv}). Threshold features therefore showed no demonstrable new strength in
+the continuum in this pilot. At $1184/256$ point weights on two fixed site sets are exactly
+obstructed (Proposition~\ref{prop:1184}); this is not a point-weight ceiling.
 \end{abstract}
 
 \section{Conventions}
@@ -282,7 +290,7 @@ L=\tfrac{1180}{256}=\tfrac{75520}{2^{14}}=4.609375,\quad N=17,
 \]
 with \emph{every} centre and \emph{every} angle; certificates of both methods use $h=\frac12$
 (closed whole squares, conclusion $s_{17}\ge L$ by Theorem~\ref{thm:excl}). $L$ lies between the
-accepted WP147 ($147/32=1176/256$) and the accepted external bound $461300/99853\approx4.61976$
+accepted WP147 ($147/32=1176/256$) and the accepted external bound $461300/99853\approx4.619791$
 (EXT461). \textbf{Nothing in this section improves the known lower bound}; it is a bounded
 method/implementation comparison. A secondary probe at $L=1184/256=4.625$ is reported in
 \S\ref{sec:1184}.
@@ -354,6 +362,8 @@ rational pose ($c,\tau$ in units of $2^{-40}$) its exact core charge is $<W_0$.
 certificate (source run) & budget$/W_0$ & pose $(c_x,c_y,\tau)\cdot2^{40}$ & exact charge$/W_0$\\
 \midrule
 \texttt{P1180\_it2} (points, \texttt{P4}) & $16.989252$ & $(1980010840272,2528978046920,443823590445)$ & $0.999906145$\\
+\texttt{P1180\_it2} (points, \texttt{P4}) & $16.989252$ & $(1980002902720,2528880315322,443695107232)$ & $0.998832945$\\
+\texttt{P1180\_it2s} ($W_0'=999370000$) & $16.999962$ & same & $0.999462606$\\
 \texttt{T1180\_it2} (mixed, \texttt{T6}) & $16.993241$ & $(2526297758720,1993322306560,445869074048)$ & $0.996872335$\\
 \texttt{T1180\_it3} (mixed, \texttt{T7}) & $16.867434$ & same & $0.994865932$\\
 \texttt{T1180\_it4} (mixed, \texttt{T7}) & $16.992563$ & $(2526027011971,1993630961711,445832880432)$ & $0.998387292$\\
@@ -361,32 +371,56 @@ certificate (source run) & budget$/W_0$ & pose $(c_x,c_y,\tau)\cdot2^{40}$ & exa
 \bottomrule
 \end{tabular}
 \end{center}
-In particular the \texttt{T7} mixed weights cannot be rescaled into a certificate at
+(The budget column is $M/W_0$ with the certificate's own $W_0$; the charge column is relative to
+the same $W_0$.) In particular neither final weighting can be rescaled into a certificate at
 $1180/256$: any rescaling needs the budget ratio
-\[
-\frac{M}{\min C}\ \ge\ \frac{16992563280}{998387292}=\frac{202292420}{11885563}\approx17.0200>17 .
-\]
+\begin{align*}
+\frac{M}{\min C}&\ \ge\ \frac{16992563280}{998387292}=\frac{202292420}{11885563}\approx17.0200
+&&(\text{mixed, \texttt{T7} weights}),\\
+\frac{M}{\min C}&\ \ge\ \frac{16989252016}{998832945}=\frac{1544477456}{90802995}\approx17.0091
+&&(\text{points, \texttt{P4} weights}),
+\end{align*}
+both $>17$.
 \end{proposition}
 \begin{proof}
-Exact \texttt{Fraction} evaluation after an exact legality check of the four vertices
-(script \texttt{survivor\_check.py}, outputs \texttt{logs/surv\_*.json}). The ratio bound: a rescaled
-scheme with charge $\ge W_0'$ everywhere must have $W_0'\le$ the charge at the survivor.
+Exact \texttt{Fraction} evaluation after an exact legality check of the four
+vertices (script \texttt{survivor\_check.py}; outputs in \texttt{logs/}). The ratio bound: a
+rescaled scheme with charge $\ge W_0'$ everywhere must have $W_0'\le$ the charge at the survivor.
 \end{proof}
 
-\paragraph{Mechanism.} In every failing box of \texttt{thr\_verify.py} the box lower bound equals
-the exact charge at a pose located next to it (e.g.\ $999612103$ for \texttt{T1180\_it4},
-$999906145$ for \texttt{P1180\_it2}), so the failures are genuine and the kernel's bounds are tight
-there. The mixed survivors are at $\theta\approx44.1^\circ$ and are caused by a 2-of-3 feature
+\paragraph{Mechanism.} In each of the five failing boxes of \texttt{thr\_verify.py} that we
+examined, the box lower bound equals the exact charge at a legal pose located next to it
+($999612103$ and $998387292$ for the \texttt{T7} weights, $999906145$ and $998832945$ for the
+\texttt{P4} weights, $996872335$ for \texttt{T6}), so the failures are genuine and the kernel's
+bounds are attained there. The mixed survivors are at $\theta\approx44.1^\circ$ and are caused by a 2-of-3 feature
 ($W=0.0229\,W_0$) whose second member $(2.8896484375,1.9208984375)$ leaves through an edge; at the
 first mixed survivor eleven features of total weight $0.167\,W_0$ are one member short.
 Heuristically (not a proof): a 2-of-3 feature with exactly two members inside loses its whole
 weight when \emph{either} of them leaves, so per unit of budget it has more exit events than a
-point, and the mixed optimum puts $58\%$ of its budget on features; observed continuum deficits
-were $2.2\%$ (mixed, \texttt{T6} weights) against $0.5\%$ (points, \texttt{P4} weights). The point survivor is a pinched pose:
-three sites of total weight $0.0141\,W_0$ leave through three edges within a sliver of width about
-$10^{-7}$. The float oracle (resolution $0.005$) does not see such slivers.
+point, and the mixed optimum puts $58\%$ of its budget on features. Measured against the LP
+weights (margin removed), the worst known continuum charges are $0.978$ (\texttt{T6}), $0.980$
+(\texttt{T7}) and $0.994$ (\texttt{P4}). The point survivors are pinched poses: at the failing box
+a top-edge site ($(1.6796875,2.8779296875)$, resp.\ $(1.7021484375,2.8994140625)$), the right-edge
+site $(1.9296875,2.88671875)$ and the bottom-edge site $(1.9365234375,1.736328125)$ lie within
+$10^{-7}$ of the boundary, and a rotation by a few $10^{-7}$ followed by a translation puts the
+relevant ones outside simultaneously; the region has width about $10^{-7}$. The float oracle
+(resolution $0.005$) does not see such slivers.
 
-%VERIFYP%
+\paragraph{Rescaling attempts and checks of the verifier.} \texttt{certs/T1180\_it4s.txt} and
+\texttt{certs/P1180\_it2s.txt} are pure rescalings of \texttt{T1180\_it4} and \texttt{P1180\_it2}
+(\texttt{rescale\_w0.py}: only $W_0$ changes, $M<17W_0'$ re-checked); both are \texttt{NOT
+VERIFIED} by \texttt{thr\_verify.py} ($2021/2048$ resp.\ $1661/2048$ top-level tasks complete
+before the first failing box), and Proposition~\ref{prop:surv} shows that no further rescaling can
+succeed. Since no mixed certificate verified, the feature code path was controlled on the verified
+WP147 certificate (\texttt{tests/make\_feature\_controls.py}): replacing every point by a 1-of-1
+feature of the same weight (\texttt{pos\_f11}) is \texttt{VERIFIED} with the identical tree
+($749\,512$ nodes, $374\,871$ closed, $909$ empty, $373\,732$ splits); turning these into 1-of-2
+features $\{p,g_0p\}$ ($g_0$ the point reflection through the centre, threshold lowered, capacity
+$2$) fails the exact budget check; the same pairs as 2-of-2 features, moving the heaviest feature
+orbit by $\frac18$, and raising $W_0$ by $0.5\%$ each produce a failing box. The randomised exact
+test \texttt{tests/test\_leaf\_charges.py} on the mixed \texttt{T1180\_it4} ($1072$ leaves, $3216$
+rational poses) finds every exact charge $\ge$ the verifier's leaf bound, and its planted mutant
+(feature weight added one member early) is reported as a soundness bug.
 
 \subsection{Probe at $L=1184/256=4.625$ (above EXT461)}\label{sec:1184}
 \begin{proposition}[exact point-only obstruction on fixed sites]\label{prop:1184}
@@ -417,17 +451,26 @@ identical poses at $1180/256$ the mixed scheme needs $16.718\,W_0$ while every p
 needs $\ge16.882\,W_0$ (Proposition~\ref{prop:sep}, exact), consistent with the float LP gap
 $16.684$ vs.\ $16.905$.
 \item \textbf{Continuum certificates: no demonstrated strength.} With complete centre/angle
-coverage, no mixed certificate at $1180/256$ was obtained: all four mixed certificates are refuted
-by named survivors, and the final mixed weights need ratio $\ge17.020$ on the continuum
-(Proposition~\ref{prop:surv}), whereas the finite-pose value was $16.718$. For the point
-weights the best continuum bound known from survivors is $16.99085<17$.
-%COMPARE%
-\item \textbf{Largest side certified in this pilot.} Mixed: none ($1180/256$ failed). Points:
-WP147 ($1176/256$, accepted) and Team~B's \texttt{wpoint} candidate at $1178/256$ (not
-master-accepted); $1180/256$ see item~2.
+coverage, neither method produced a certificate at $1180/256$: the six certificates of
+Proposition~\ref{prop:surv} are refuted by named survivors; the earlier iterations
+\texttt{P1180\_it0}, \texttt{P1180\_it1}, \texttt{T1180\_it1} had failing boxes
+(\texttt{failscan.py}/\texttt{thr\_verify.py}) and were superseded, and \texttt{T1180\_it0}
+(margin $0.4\%$) was only used for the leaf test. The final weightings need
+budget ratio $\ge17.0200$ (mixed) and $\ge17.0091$ (points) on the continuum
+(Proposition~\ref{prop:surv}). The mixed scheme's advantage on the finite relaxation
+($16.718$ against $\ge16.882$) does not survive: its known continuum lower bound is even slightly
+worse than that of the point weights. These are lower bounds from survivors; the true continuum
+ratios of these weightings may be larger.
+\item \textbf{Largest side certified in this pilot.} Mixed: none. Points: none new; Team~B's
+existing point certificates are WP147 ($1176/256$, accepted) and the \texttt{wpoint} candidate at
+$1178/256$ (not master-accepted). So the pilot shows no demonstrable new strength of threshold
+features in the continuum and no useful restricted coverage; the positive findings are
+Proposition~\ref{prop:sep} (finite relaxations) and Proposition~\ref{prop:1184} (fixed-site
+point obstructions), both exact but of limited scope.
 \item \textbf{Interpretation.} The finite-relaxation advantage of 2-of-3 features ($\approx1\%$
-of the budget, about one step $\frac4{256}$ in side) is smaller than the continuum penalty caused
-by feature cliffs in this pipeline ($\approx2\%$). Turning the advantage into continuum
+of the budget, roughly one step $\frac4{256}$ in side) is smaller than the continuum penalty seen
+with this discovery pipeline ($\approx2\%$ for the mixed weights, $\approx0.6\%$ for the point
+weights). Turning the advantage into continuum
 certificates needs a placement oracle that resolves thin slivers where several members cross
 edges (e.g.\ an exact or verifier-driven oracle, as in \texttt{wpoint}'s \texttt{vorcl.js}), or
 cores with a catalogue orientation as in K17, where membership does not depend on the parent angle

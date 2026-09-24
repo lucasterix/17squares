@@ -1,0 +1,33 @@
+{
+ "status": "in progress: step 1 done (exact checks), steps 2-3 pending",
+ "worker": "cons-check-cons-obst",
+ "object": "teams/team-b/runs/20260924-04/cons-obst/",
+ "done": [
+  "inputs/ copied from ba22bc4 (verify_rational_packing.py f81c4eab...904a, reference_U.json 5442c892...fa47, control_packing_at_V.json 80517f41...dc70); identical to producer's inputs/",
+  "own_exact_check.py selftest: Descartes variation 1 on (lo,hi); control at V feasible, greater",
+  "own check on all 2186 exact files (exact/frozen 1136, near_u 970, pool 80): 1488 feasible (all greater than U), 568 infeasible with L<U (FROZEN raw), 130 infeasible with L>U (127 NEAR_U raw, 3 pool raw); results/own_*.jsonl",
+  "master verifier rerun in-process on all 2186 + CLI sample 164 runs (0 exit mismatches); --require-improvement exit 1 for all 2186; results/mv_*.jsonl",
+  "compare_decisions.py: 0 issues between own, master rerun and producer decision records (1096 decisions); smallest feasible L = 3769165777477085/806147260742211 (4.6755300936045545) > U",
+  "recon_faithfulness.py: 1096 decisions, every FROZEN (568) and NEAR_U (488) record has a decision; source sha256 all match; raw vs numeric original max centre dev 2.2e-16, angle 1.0e-15, L 0; 1090 dilated files are exact pure scalings k*raw; FROZEN all at L_float U-1e-4 with min residual <= -2.76e-5; NEAR_U none below U_float",
+  "recount_stats.py: OBST1 164/128, OBST2 188/145, per-arm and per-family tables, CMP1 95/56, prefix 44/27, family c 13/9 in 163.6M, rates 38.9/36.0/5.5/7.56/8.13, budgets 731,683,917 vs 740,381,494, N rule 274/123, distinct sides {4.6755301, 4.6776483} all reproduced; descent/polish/slp below U_float 0; CMP1 L_numeric below U 0; OBST SLP window 4.72 vs CMP1 4.70 had zero effect on counts",
+  "pinned hashes in pins.json/campaign.json and result-file hashes all match; MANIFEST 4485 files all match; no CRLF in executables",
+  "recount_screen.py: screen table reproduced (683 screened, b1 0, 64/65 21 [20 at U-1e-3], 0.923 224; per family), pass rule flow_min>=17-k holds, jobs_v1.json re-derived identically, surplus 9/52 reproduced; best OBST1 record a0156 is a P0 screen-fail control"
+ ],
+ "in_progress": "replay (place_v1 a0156, place_v2 a0098, CMP1 grid #34) and code reading (capacity direction, place_v2 diff, comparator gates)",
+ "next_steps": [
+  "replay",
+  "regenerate sample exact files with producer tool into own dir and compare hashes",
+  "code reading: capacity erosion direction, place_v2 vs v1 diff, comparator freeze gate",
+  "write check text and final reply"
+ ],
+ "open_questions": [],
+ "replay_commands": [
+  "python own_exact_check.py --selftest",
+  "python own_exact_check.py results/own_frozen.jsonl ../cons-obst/exact/frozen (near_u, pool likewise)",
+  "python run_master_verifier.py results/mv_frozen.jsonl --cli 40 ../cons-obst/exact/frozen ; python run_master_verifier.py results/mv_rest.jsonl --cli 40 ../cons-obst/exact/near_u ../cons-obst/exact/pool",
+  "python compare_decisions.py",
+  "python recon_faithfulness.py",
+  "python recount_stats.py",
+  "python recount_screen.py"
+ ]
+}
