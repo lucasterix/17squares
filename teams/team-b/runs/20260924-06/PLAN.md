@@ -67,3 +67,4 @@ separate workflow, each with a check of load-bearing objections:
   ORIENTATION_PATH.tex, then one named-consumer proposal (not run).
 K7-TYPE remains deferred (B-009 rev 6): reopen only with a named stronger model
 and an exact gate. RETRO and the TLS/cons-frame repairs continue unchanged.
+Launched as workflow run `wf_b62ecda4-282`.
