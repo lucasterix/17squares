@@ -2,7 +2,7 @@
 """ext461-indep item 2: adversarial degeneracy tests for EXT461 (exact, stdlib).
 
 All charges are LOGICAL charges of closed cores evaluated directly in the
-physical frame over all 8,988 sites and 2,024 triples (indep_sweep.direct_charge,
+physical frame over all 8,988 sites and 2,008 triples (indep_sweep.direct_charge,
 this worker's code).  Tests:
 
  T1 domain boundary: corners, edge midpoints, random edge points and exact

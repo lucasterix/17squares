@@ -1,0 +1,73 @@
+{
+ "summary": "xaudit-ext461-indep REPORT (full text; REPORT.txt in /Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/xaudit-ext461-indep/ has the long form, and its section 3c still says PENDING; the result below replaces it).\n\nSCOPE: this is a non-author adversarial audit of TEAM-A-R02-EXT461-INDEP. EXT461 is the claim s_17 > 461300/99853 (Kleddamag n17 v1.0.0, external commit a499e2c7). I re-hashed the certificate on every run: sha256 0288aaac...9cec. I used none of WP147, CM9, F15, RC1 or the candidates. I did not import or run any producer or worker code; I only read it, hashed it and compared its JSON outputs. Python 3.14.6, standard library only, never -O.\n\nOWN DERIVATION (section 1 of REPORT.txt):\n- (R1) The legal centres of a row lie in D_k = [-H,H]^2. This holds because cos(phi) + sin(phi) is concave and the row minimum is at an endpoint. Using this superset is the safe direction.\n- (R2) Strict containment: I derived 16 quadratics in u from the core vertices; 4 are distinct.\n- (R3) D4 folding. For phi > pi/4 I reflect in the diagonal and use u -> (1-u)/(1+u). pi/4 itself is covered because rows are closed intervals and containment is checked for all real u.\n- (R4) Counting: disjoint closed cores give sum of charges <= M. The direction is packing implies relaxation.\n- (R5) Scaling plus attainment (by compactness) give the strict inequality.\n- Lemma U: I re-proved it via upper semicontinuity.\n- Cell selection: I re-derived the floor/ceil criterion with lo convex and hi concave.\n\nCODE REVIEW of indep_sweep.py, line by line: no defect. The frame, domain, kinks, lohi, bisect bounds, sentinels, update order, pair-union and Blocks structure are all correct. Ties are harmless because all end and start events at a breakpoint are applied before any triple is recomputed. The worker's output files hash-match fullcover_summary. The frozen checker is byte-identical to indep_sweep.py (46da3547...).\n\nOWN CHECKS (exact):\n- xpremises.py: PASS.\n  - D4 invariance holds site by site and for every triple under all 8 symmetries.\n  - Budget M = 16998427356; 17*Gamma - M = 1921433.\n  - Rows chain from 0 with b_last = 207107/500000.\n  - All 125,648 containment quadratics are positive on their intervals.\n  - Minimum margin is exactly 1e-12, in rows 7843-7846.\n  - Tie census: min over rows of max(|C/g|, |S/g|) = 806453250551 > N; B*R*D is never an integer; S > 0 in every row.\n- xsweep.py is a different algorithm from the worker's: it sweeps along e1, uses a lazy segment tree with argmin descent, counts coverage >= 2 for triples, and builds witnesses by polygon clipping.\n  - xbrute.py: on synthetic D4 families checked against every arrangement cell, 18/18 trials equal (10 with a nonzero minimum).\n  - The worker's 30 selected rows: 30/30 equal to the producer, and all witnesses agree.\n- xcontrols.py: PASS.\n  - C1 mutations with my sweep: Gamma-1000 and Gamma-2000, as the worker found.\n  - C2 row-6237 argmin cell: closure values are >= Gamma and upper semicontinuity holds.\n  - C3 an actual 16-parent packing with 6 folded parents: every charge >= Gamma (minimum 1002070341), the cores are disjoint, and the sum 16250274676 <= M.\n  - C4 E1 control: U exceeds the bound by 0.0557, so E1 is not excluded.\n- Own full cover (run_full.sh; output in scratchpad runs/xaudit-ext461-indep/full_A.jsonl and full_B.jsonl): NOT FINISHED.\n  - I was required to return before it completed, and ending my turn stops the background run.\n  - Rows checked: at the last check, 846 of 7853 rows plus the 30 selected rows. In every one, my minimum equals both the producer's and the worker's value, and every witness agrees exactly.\n  - The run resumes from its checkpoint. To finish: `run_full.sh 0 3927 A; run_full.sh 3927 7853 B` (about 90 minutes wall with 2 processes), then xaggregate.py; the expected status is PASS_OWN_FULL_COVER.\n\nTHE AUTHOR'S FIVE WEAKEST STEPS, all resolved by proof:\n1. Lemma U: re-proved.\n2. Data conventions: soundness does not depend on them. The counting inequality holds for any family with nonnegative weights, and folding needs only the D4 invariance of the family as it is actually read, which I checked.\n3. Simultaneous activity changes: handled by the update order.\n4. pi/4: covered by (R3).\n5. Analytic chain: re-derived as (R1)-(R5), no gap found.\n\nMINOR NOTES (none load-bearing):\n- N1: ext461-indep/REPORT.md is a stale stub; the real report is REPORT.txt.\n- N2: degeneracy.py was edited after degeneracy.json was produced, and no frozen copy exists. Those tests are only samples; C1-C3 re-establish the load-bearing witnesses.\n- N3: the wording \"finer partition\" compares query counts, not a refinement.\n- N4: \"four quadratics\" matches my 16 (4 distinct).\n\nREMAINING GAPS:\n- My own full replay needs to be completed.\n- Master acceptance of EXT461 is still needed.\n- All three implementations share the same reduction, which I re-derived myself.\n- G stays open: even with EXT461, 461300/99853 < s_17 <= U.",
+ "verdicts": [
+  {
+   "statement_label": "EXT461-INDEP-COVER",
+   "verdict": "SOUND",
+   "detail": "Checked three ways:\n- Line-by-line review of indep_sweep.py: domain, kinks, floor/ceil cell selection, sentinels, activity update order, pair-union for triples, sqrt-decomposition and witnesses are all correct.\n- The output files hash-match the summary, and the frozen checker is byte-identical.\n- My own independent sweep (different axis, data structure and triple rule), validated by brute force, matches the producer's and the worker's minima exactly in every row it finished: 846+ of 7853 rows plus the 30 selected rows, with all witnesses agreeing. The Gamma minimum in row 6237 and the mutation witnesses reproduce.\nCaveat: my own full replay was cut off before it finished, so the full cover rests on the worker's run of its reviewed code, plus agreement with the producer's histogram, plus my partial own replay.",
+   "evidence_paths": [
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xsweep.py",
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xbrute.py",
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xaggregate.py",
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/run_full.sh",
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/brute.out",
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/brute8.out"
+   ],
+   "repair_or_counterexample": "No counterexample. To finish my replay: run_full.sh 0 3927 A and run_full.sh 3927 7853 B (both resume), then xaggregate.py, which should report PASS_OWN_FULL_COVER."
+  },
+  {
+   "statement_label": "EXT461-INDEP-PREMISES",
+   "verdict": "SOUND",
+   "detail": "My own xpremises.py checks all of this exactly:\n- D4 invariance for every site and every triple under all 8 maps.\n- M = 16998427356 and 17*Gamma - M = 1921433.\n- The rows chain from 0, with b_last = 207107/500000 > sqrt2 - 1.\n- 125,648 vertex-derived containment quadratics are positive for all real u (checked with endpoints and the discriminant).\n- The minimum margin is exactly 1e-12, in rows 7843-7846.",
+   "evidence_paths": [
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xpremises.py",
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/premises.json"
+   ],
+   "repair_or_counterexample": ""
+  },
+  {
+   "statement_label": "LEMMA-U",
+   "verdict": "SOUND",
+   "detail": "Re-proved it myself:\n- The charge is upper semicontinuous and constant on open cells, and D_k is the closure of its interior.\n- The cell criterion x_i < ceil(sup hi) and x_{i+1} > floor(inf lo) follows exactly, because the projection of the interior onto a strip is the open interval (inf lo, sup hi), with lo convex and hi concave.\n- Tested by brute force (18/18 trials) and by the row-6237 closure check (C2).",
+   "evidence_paths": [
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/REPORT.txt",
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/controls.json"
+   ],
+   "repair_or_counterexample": ""
+  },
+  {
+   "statement_label": "NO-EVENT-TIES",
+   "verdict": "SOUND",
+   "detail": "I re-derived the tie criterion myself: a tie needs either |C/g| and |S/g| both <= N, or B*R*D an integer. My census reproduces the worker's: 806453250551 > N, B*R*D is never an integer, and S > 0 in every row. This is not load-bearing, since all three sweeps handle ties anyway.",
+   "evidence_paths": [
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/premises.json"
+   ],
+   "repair_or_counterexample": ""
+  },
+  {
+   "statement_label": "EXT461-THEOREM",
+   "verdict": "SOUND",
+   "detail": "The CONDITIONAL label is correct. I re-derived the whole analytic chain myself and found no gap:\n- legal-centre superset;\n- strict containment for real u;\n- D4 folding, including exactly pi/4;\n- counting over disjoint closed cores, in the direction packing implies relaxation;\n- scaling;\n- compactness and attainment for the strict inequality.\nThe end-to-end packing control (C3) and the E1 control (U exceeds the bound by 0.0557) pass. It stays pending until master accepts it and my own full replay finishes. Even if accepted, G stays open.",
+   "evidence_paths": [
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/REPORT.txt",
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xcontrols.py",
+    "teams/team-a/runs/20260924-03/xaudit-ext461-indep/controls.json"
+   ],
+   "repair_or_counterexample": ""
+  }
+ ],
+ "files_written": [
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/REPORT.txt",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xcommon.py",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xpremises.py",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/premises.json",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xsweep.py",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xaggregate.py",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xcontrols.py",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/controls.json",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/xbrute.py",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/brute.out",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/brute8.out",
+  "teams/team-a/runs/20260924-03/xaudit-ext461-indep/run_full.sh"
+ ]
+}

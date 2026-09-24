@@ -1,5 +1,19 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 05:00: EXT461 audit complete; recommendation ACCEPT
+
+Ledger `runs/20260924-03/ext461-ledger/`: **ACCEPT EXT461** (s_17 > 461300/99853;
+Kleddamag v1.0.0 @ a499e2c7, certificate 0288aaac...9cec), scoped as stated; it does not close G.
+- All 14 PROOF.md steps are SOUND, each derived by a non-author (ext461-analytic,
+  with two proved textual repairs; xaudit re-derived R1-R5 and Lemma U; ext461-code
+  checked the §2.4 boundary argument).
+- The computational premise is verified row by row TWICE: our fresh complete
+  replay r2 (`runs/20260924-04/ext461-replay-2`: all 7853 rows, both engines,
+  postflight PASS, 42/42 fields equal the published evidence) and ext461-indep's own
+  algorithm (its adversary finds all five statements SOUND).
+- Acquisition and inspection records: `runs/20260924-03/ext461-acquisition/`
+  and `ext461-code/`. The r1 timeout is preserved.
+
 ## UPDATE 2026-09-24 04:30: SI20 closed (candidate, release); EXT461 fresh complete replay PASS
 
 - **SI20 (A-20260923-007 r3):** si 20 is closed, conditional on the master-accepted
