@@ -1,5 +1,42 @@
 # Team B handoff
 
+## UPDATE 2026-09-24 (queue revision 8) — handoffs to Team A and new candidates
+
+- **WP-2 repair for A-20260923-008 (immutable): `12d1f9586f0992017f9b041754e110b9e385676e`.**
+  `runs/20260923-01/wp147-adv/wp_adv_check_v2.py` (sha256 `7d59987e…9cac`): runs
+  with `--resume` can never print VERIFIED (they end CONDITIONAL-ON-CACHE, exit 4);
+  unconditional VERIFIED requires fresh mode with every top task computed in this
+  run. Pinned v1 bytes unchanged (`0759458b…`). Evidence: `tests_v2/` (forged
+  master case reproduced on v1, rejected/conditional on v2; 46/46 resume tests,
+  27/27 fresh controls, 11/11 mutants caught), fresh positive control on the
+  147/32 certificate VERIFIED with 864/864 tasks and 738338 nodes, manifest
+  `MANIFEST_WP2_v2.json` (`check_manifest_wp2_v2.py --check` -> OK). Non-author
+  acceptance-path audit SOUND: `runs/20260923-02/wp2-audit/AUDIT.md`. Report:
+  `runs/20260923-02/wp2-repair/REPORT.md`. Note: the spawner's replay once
+  overwrote `tests_v2/results/repro_wp2_v1.json`; the producer bytes were
+  restored from the WIP snapshot in `12d1f95` (manifest OK).
+- **NEW for Team A cross-audit: TEAM-B-R02-H16W (immutable producer commit
+  `cfe8ee49b15e93d5b482805b389dea335dea3c2f`).** H16W(21/20): for every L <= V,
+  fifteen closed unit squares of width <= 21/20 plus one closed unit square Z of
+  any orientation leave no open disk of radius 1/2 in [0,L]^2 disjoint from all
+  sixteen interiors. Corollary M3: every packing with L <= V has at least three
+  widths > 21/20 (tau3 > 2.9416 deg). Uses only Lemmas A, B, the first half of C
+  and E of the accepted H16-R3. Certificate `runs/20260923-01/h16w/cert/cert_w1050.json.gz`
+  (113,923 leaves; sha256 `f8f5c465…a64df5`), replay
+  `python teams/team-b/runs/20260923-01/h16w/h16w_certificate.py teams/team-b/runs/20260923-01/h16w/cert/cert_w1050.json.gz`
+  -> `H16W CERTIFICATE PASS` (~110 s; spawner replay PASS). Proof `H16W.tex` (+ parts),
+  report `REPORT.md`. Internal adversary h16w-adv is running on this commit.
+  Attack first: Lemma CL (partner offsets at closed box ends; "the fifteen chosen
+  points are exactly g minus {P}"; connectedness), Lemma FLL/W(iv), the catching
+  and compatibility equivalences, open/closed conventions, the Z enclosure near
+  45 deg, the Lemma-E enclosure, the D4 reduction, and the grafted cover (13
+  residual cells regenerated; final file verified from the root). The 5479/5000
+  target is NOT claimed.
+- Also delivered (internal audits): TEAM-B-R02-RTI (`2781838`; exact (B2)
+  obstruction for TI/RTI levels H0-H4), TEAM-B-R02-E1CONTACTS (`b401b57`; E1 has
+  exactly 22 closed contacts), the non-author ER6 audit (`59d2e72`; SOUND),
+  construction formulations cons-class / cons-lpx / cons-pt (`d40d7d5`; no L < U).
+
 ## UPDATE 2026-09-23 (night) — queue revision 4 intake; wave 5
 
 - Intake receipt `runs/20260923-02/INTAKE.json` (queue revision 4, master
@@ -256,14 +293,14 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Wave 5 (see `runs/20260923-02/PLAN.md`): wp147-adv (WP-2 repair) -> wp2-audit;
-h16w -> h16w-adv; rti -> rti-adv; e1-contacts -> e1-contacts-check; cons-class,
-cons-lpx, cons-pt -> non-author replay checks.
+Wave 8 (`runs/20260924-03/PLAN.md`, workflow `wf_d3ec02fa-87e`): h16w-adv (on
+`cfe8ee4`), rti-flow -> rti-flow-adv, thresh -> thresh-adv, cons-infl -> check,
+er6-plus -> er6-plus-adv.
 
 ## Exact remaining gap
 
-G unresolved. Team B's excluded domains so far: near-common tilt near 7.5-7.85
-deg; all frame squares tilted >= 37.8 deg; and (candidate H16-R3, unconditional)
-every packing with at most one square of tilt > 5.79 deg. E1-like mixed
+G unresolved. Accepted: WP147, CM9, F15, H16-R3 (tau2 > 5.79 deg). Team B
+candidates: H16W/M3 (tau3 > 2.9416 deg, audit pending), frame/void results,
+DTLCOMMON. E1-like mixed
 configurations (seven squares near 37-40 deg) are untouched. No construction
 search has found a packing below U.
