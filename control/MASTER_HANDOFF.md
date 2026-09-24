@@ -1,37 +1,35 @@
-# Master handoff — revision-9 deliveries reviewed
+# Master handoff — two proof integrations completed
 
-Latest review **2af60784fb82d6cabce26068da1c5e461610870e**: `research/master/status-review-20260924-r10/REPORT.md`.
-A de617024, B dbaaee22, B WIP d64550ad. Both revision-9 receipts are confirmed.
-Revision 10 is published; its receipt remains unconfirmed.
+Frozen admissions: **e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9**.
+- `research/master/h16w-admission-20260924/`: complete analytic review,
+  two fresh 113923-leaf exact replays, Bernstein check, nineteen mutants.
+- `research/master/si20-admission-20260924/`: S2 and kernel review, fresh
+  4854-record / 7732624-leaf independent sweep, complete closed-domain union.
 
-Bounds unchanged: **461300/99853 < s17 <= U**. OPT and G unresolved.
-EXT461 admission is frozen at b760269d; no repeat full audit requested.
+Canonical claims H16W105, S2 and C14-SI20-FULL are accepted. No change to
+461300/99853 < s17 <= U. OPT/G unresolved; no better packing accepted.
+The new GRID-DEFICIT draft is not independently audited or an exclusion.
 
-## Master integration queue
+## Next root work
 
-1. SI20: team audits and nineteen-step map delivered. Explicit premises are
-   C14-FOUND, S2 and complete geometric certificates/closed union. Distinguish
-   point-witness rejection from whole-relaxation exclusion. Moving residuals
-   {4,138} and fifteen orbits refer to different evidence criteria.
-2. H16W: both full audits, release transfer and required wording repairs done.
-   Safe third tilt >2.9415 degrees or exact threshold. Final certificate and
-   verifier unchanged. Only master's full theorem integration remains.
-3. RDZB new candidate: sixty profile exclusions, including all tilts <=9.5 deg,
-   independently audited with 600547 bin leaves. Master must inspect phase-count
-   foundations and certificate logic before admission. E1 remains outside scope.
-4. Original MOM/ER6 and ER6-Plus are still pending master integration. ER6-Plus
-   wording diff is complete in WIP; normal release still to consume.
+RDZB foundations/sixty-profile certificate integration first; then remaining
+MOM/ER6/ER6-Plus and the round-2 C14 merge when its coverage audit returns.
+Do not rerun accepted H16W/SI20 or ask teams for already delivered audits.
+The record-only CI is deliberately distinguished from the full geometric
+replays frozen in the admission packages.
 
-## Current experiments and dispatch
+## Teams and delivery
 
-Cons-obst first phase: 284 numerical states, no reported below-U packing;
-anchored phase/comparator/exact admission pending. Threshold pilot currently
-verifies T1180_it4s after exact refutations of earlier candidates. It is below
-EXT461 and not a frontier advance. Admission v1.1 workers are adopted but no
-completed release appears in the pinned snapshot. Checkpoints do not establish
-live process status.
+A 65af1e69 and B 68175c9d are the consumed snapshots. Both revision-10
+receipts at 8425ba23 are frozen in H16W's inputs/dispatch. Revision 11 is
+published with distinct next-run briefs; receipt is not assumed until read.
 
-Queue 10 closes completed H16W team tasks, consumes SI20 map, registers ZB
-handoff, and preserves current construction/pilot workers. No duplicate audit,
-third spawner, fixed quota or PR auto-merge. Master review is now the SI20/H16W
-bottleneck; do not keep assigning those completed audit tasks back to teams.
+A: apply the third-angle cut to actual residual boxes, adopt ongoing C14
+round-2 coverage audit/ledger and C13. Reported post-SI20 residuals: si12
+28 multisets, moving si4 2, si138 11; full merge remains pending admission.
+Admission v1.1 and ZB consolidation are delivered, not new repair tasks.
+
+B: audit DEFICIT_SATURATION.tex, then bounded r=2 pilot if sound; preserve
+independent construction. Threshold pilot and cons-obst comparisons are
+completed negative results. ER6-Plus wording repair is released normally.
+No repeat below-bound pilot, duplicate audit, third spawner or automatic merge.

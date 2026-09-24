@@ -21,25 +21,24 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — revision-9 deliveries reviewed
+## Current priorities — H16W105 and SI20 admitted
 
-Read queue revision 10 or later and `research/master/status-review-20260924-r10/TEAM_B_NEXT.md`
-at immutable commit `2af60784fb82d6cabce26068da1c5e461610870e`. Both revision-9 receipts are confirmed; record
-revision 10 at your next planning boundary. Preserve current useful workers.
-Bounds remain 461300/99853 < s17 <= U. H16W corrections and both audits are
-complete; SI20 audits and dependency map are delivered. Their remaining full
-integration is the master's obligation, not another original team audit.
-RDZB is a new independently audited candidate with sixty profile domains,
-including all tilts <=9.5 degrees; foundations/master admission remain pending.
+Read queue revision 11 or later and `research/master/h16w-admission-20260924/TEAM_B_NEXT.md`
+at immutable commit `e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9`. Both revision-10
+receipts are confirmed; acknowledge revision 11 at the next planning boundary.
+H16W105, S2 and C14-SI20-FULL are master-accepted after full proof integration
+and fresh complete exact replays. Bounds remain 461300/99853 < s17 <= U.
+RDZB, original MOM/ER6 and the full round-2 merge remain master integration work.
 
-Finish current cons-obst phases, matched free-pose comparator and exact
-admission. Consume current T1180_it4s verification and deliver the bounded
-pilot; no indefinite retry chain below EXT461. Publish the completed ER6-Plus
-wording/diff work. Completed H16W team assignment is closed.
+Adopt your current next-wave design. Audit the master's deficit-saturation
+draft, then test its r=2 mechanism on a bounded new domain if sound. Preserve
+independent construction with a different motivated mechanism. The threshold
+pilot, obstacle-first comparator and ER6-Plus wording tasks are delivered;
+no repeat below-bound campaign or completed H16W audit.
 
 ## Persistent outcome-open construction
 
-OPT determines s_17. G tests U-optimality and may be refuted. Eight construction
+OPT determines s_17. G tests U-optimality and may be refuted. Nine construction
 formulations have reported results; master's fresh replay confirms 49 rational
 exports feasible and above U. No smaller packing is certified. Failed batches
 prove no lower bound. Keep a free construction route alongside labelled
@@ -61,10 +60,12 @@ A certified improvement refutes G, but still leaves OPT to be determined.
 
 ## Independent proof routes and their actual gaps
 
-- **Grid structure and free disks:** H16-R3 is accepted and forces a second
-  tilt >5.79 degrees. H16W(21/20) now has both full audits; master integration and versioned decimal
-  repair remain. The target 5479/5000 is not proved. Tight-grid failures at larger widths are a
-  precise obstruction to that mechanism, not a global impossibility.
+- **Grid structure and free disks:** H16-R3 and H16W105 are accepted, forcing
+  second tilt >5.79 degrees and third tilt >2.9415 degrees. The fifteen-square
+  width target 5479/5000 is not proved. The new deficit-saturation draft
+  generalizes the counting mechanism to r=2; audit and test its actual added
+  information before a large cover. A missing universal-anchor theorem is
+  a blocked route, not near-completion.
 - **Transversal integrality / coupled void geometry:** RTI's exact H0-H4 rays
   obstruct those first-order relaxations. Finer actual-position/window rules
   are a new mechanism; more names for the same gap are not. Any local rigidity

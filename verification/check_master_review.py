@@ -8,7 +8,8 @@ PACKAGES = ('wp-master-audit-20260923', 'fifteen-review-20260923',
             'state-review-20260923', 'h16-c14-review-20260923',
             'new-routes-20260924', 'literature-review-20260924',
             'update-review-20260924', 'progress-review-20260924',
-            'progress-review-20260924-late', 'status-review-20260924-r10')
+            'progress-review-20260924-late', 'status-review-20260924-r10',
+            'h16w-admission-20260924', 'si20-admission-20260924')
 
 
 def verify_records(root):
@@ -138,8 +139,9 @@ def verify_records(root):
     assert updates['si20_counting']['remaining'] == 0
     assert updates['si20_counting']['continuum_certificate_premises_reverified'] is False
     assert updates['global_lower_bound_changed'] is False
-    assert claims['H16W105']['status'] == 'candidate-master-integration-pending'
-    assert claims['C14-SI20-FULL']['status'] == 'candidate-master-integration-pending'
+    assert claims['H16W105']['status'] == 'accepted-master-audited'
+    assert claims['C14-SI20-FULL']['status'] == 'accepted-master-audited'
+    assert claims['S2']['status'] == 'accepted-master-audited'
     for team in ('a', 'b'):
         receipt = read('research/master/update-review-20260924/inputs/'+team+'/intake-v7.json')
         assert receipt['source_queue_revision'] == 7
@@ -171,5 +173,24 @@ def verify_records(root):
         receipt = read(latest_status + 'inputs/' + team + '-intake-v9.json')
         assert receipt['source_queue_revision'] == 9
         assert receipt['source_queue_commit'] == 'e4cc84d4ed4b0d18d21a996f0d9ac5d545bb1078'
-    print('Master review: ten package manifests, exact records and scoped claim consistency PASS.')
+    h16w = 'research/master/h16w-admission-20260924/'
+    h = read(h16w + 'CHECKS.json')
+    assert h['status'] == 'H16W_ADMISSION_RECORDS_AND_RATIONAL_CUTS_PASS'
+    assert h['fresh_full_master_replays'] == 2 and h['leaves_each'] == 113923
+    assert h['independent_quartic_checks'] == 60864 and h['negative_controls'] == 19
+    assert h['certificate_sha256'] == digest(h16w + 'inputs/producer/cert/cert_w1050.json.gz')
+    assert claims['H16W105']['dependencies'] == []  # Foundations re-derived, not R3's exclusion.
+    si20 = read('research/master/si20-admission-20260924/CHECKS.json')
+    assert si20['status'] == 'SI20_COMPLETE_MASTER_ADMISSION_CHECK_PASS'
+    assert si20['jobs'] == 34 and si20['records'] == 4854
+    assert si20['fresh_master_geometric_leaves'] == 7732624
+    assert si20['closed_angle_unions'] == 20 and si20['open_multisets'] == 0
+    assert si20['multisets'] == 1140 and si20['fresh_full_geometric_replay_recorded'] is True
+    assert claims['C14-SI20-FULL']['dependencies'] == ['C14-FOUND', 'S2']
+    assert claims['GRID-DEFICIT']['status'] == 'master-proof-audit-pending'
+    for team in ('a', 'b'):
+        receipt = read(h16w + 'inputs/dispatch/' + team + '-intake-v10.json')
+        assert receipt['source_queue_revision'] == 10
+        assert receipt['source_queue_commit'] == '8425ba2318e4814f75456848a4508ed10caf7ed5'
+    print(f'Master review: {len(PACKAGES)} package manifests, exact records and scoped claim consistency PASS.')
     print('EXT461 accepted from completed audited executions; fast CI reconciles records, not all geometric sweeps.')

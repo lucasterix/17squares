@@ -132,7 +132,7 @@ def main():
         if result.returncode:
             print(result.stdout); print(result.stderr, file=sys.stderr)
             raise RuntimeError('Exact packing admission controls failed')
-        print('Original admission controls: PASS (production hardening remains queued).')
+        print('Original admission controls: PASS (versioned production release integration is separate).')
         wp_master = Path('research/master/wp-master-audit-20260923')
         result = subprocess.run([sys.executable, str(target/wp_master/'check_master_controls.py')],
                                 cwd=target, text=True, capture_output=True, timeout=120)
@@ -188,9 +188,18 @@ def main():
             print(result.stdout); print(result.stderr, file=sys.stderr)
             raise RuntimeError('Completed audit record reconciliation failed')
         assert json.loads(result.stdout) == json.loads((ROOT/progress/'MASTER_CHECKS.json').read_text())
-        print('EXT461 full recorded rows and histograms reconciled; conditional SI20 counting PASS.')
-    print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, 30 certificates and independent-kernel replays.')
-    print('Scope: integrity, arithmetic and admission controls. Full WP147/F15 traversals are recorded, not rerun here. OPT and G remain unresolved.')
+        print('EXT461 full recorded rows reconciled; historical SI20 counting reproduced.')
+        for name in ('h16w-admission-20260924', 'si20-admission-20260924'):
+            package = Path('research/master') / name
+            result = subprocess.run([sys.executable, str(target/package/'check_admission.py')],
+                                    cwd=target, text=True, capture_output=True, timeout=180)
+            if result.returncode:
+                print(result.stdout); print(result.stderr, file=sys.stderr)
+                raise RuntimeError(name+' admission evidence check failed')
+            assert json.loads(result.stdout) == json.loads((ROOT/package/'CHECKS.json').read_text())
+        print('H16W105/SI20 admission records and exact closed angle union PASS; full geometric replays are frozen.')
+    print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, scoped certificates and independent-kernel replays.')
+    print('Scope: integrity, arithmetic, closed angle union and admission controls. Full geometric traversals are recorded, not rerun here. OPT and G remain unresolved.')
 
 if __name__ == '__main__':
     main()
