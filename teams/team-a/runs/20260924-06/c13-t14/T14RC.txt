@@ -1,0 +1,132 @@
+T14RC.txt -- extension of Theorem T12-RC beyond 12 deg (family A-13, regime R-C)
+Team A, run 20260924-06, worker c13-t14.  Plain-text mathematics (the harness refuses .md for this worker);
+no TeX engine and no Lean were available, nothing here is compiled.
+
+SCOPE.  This file proves (with an exact finite certificate) that an explicitly described set of tilt profiles of
+the regime R-C is empty at L <= V.  It does not prove G, does not change the recorded unrestricted lower bound,
+and does not exclude all of R-C.  E1 has seven tilts > 1/64 rad, so it is not an R-C packing; no statement below
+excludes it (controls_t14.py).
+
+=====================================================================================================
+0. SETTING, CONVENTIONS, DEPENDENCIES
+=====================================================================================================
+
+Constants (exact): V = 11689/2500, s = 3937/4000, d = V - 4s = 3693/5000, h = s - d.  Phases I = (d, s).
+Packing: seventeen closed unit squares, pairwise disjoint interiors, inside [0,L]^2 with L <= V (only
+containment in [0,V]^2 is used); boundary contact allowed.  Unsigned tilt t in [0, 45 deg].  Chords are open.
+Generic phases avoid the finitely many core endpoints (base Section 1).
+
+Regime R-C: EXACTLY four unsigned tilts exceed 1/64 rad (the T squares T_1..T_4); the thirteen others have
+tilt <= 1/64 rad and carry the open cores of side s of the core lemma.
+
+Dependencies.
+ * Core lemma (TKPG / THIRTEEN Lemmas 0.1-0.2; inherited-audited).  This is the ONLY imported geometric fact.
+ * The base file teams/team-a/runs/20260923-03/c13-residual-2/C13_RESIDUAL2.txt (commit 642e0dc), Sections
+   1-5, re-derived from the core lemma there and audited SOUND by the non-author audit
+   teams/team-a/runs/20260923-04/xaudit-c13-residual-2 (R2M-SOUND, P3, FREE, PIN', container, SIDE,
+   FOLD-SUM, HM, SYMMETRY, the exactness of the certifier's refutations).  These are lemmas of that file,
+   not separate accepted claims; they rely on the core lemma only.
+ * For the combined statement with max tilt <= 12 deg: the T12-RC certificate (TEAM-A-R04-C13R2-T12RC,
+   candidate; ledger re-checked here, not recomputed).  The NEW-COVERAGE statement below does not use it.
+ * NOT used: CM9, WP147, F15 (Route I-X), RC1, H16-R3, RP3/RP4, MP6/MP7, C13-TOK, C13-AREA-RC, C14-*, RD-EXT,
+   ZB, SI20, EXT461, S1/S2/W+.  No rank-cut adapter is used.
+
+=====================================================================================================
+1. THE RANKED REDUCTION (task 1: which region must be certified)
+=====================================================================================================
+
+Notation.  S(theta) = {(t1,t2,t3,t4) : theta >= t1 >= t2 >= t3 >= t4 >= 9/10} (degrees, rank-labelled).
+A RANK-LABELLED BOX B = B1 x B2 x B3 x B4 (closed rational degree intervals) is CERTIFIED if p3fold_ck.py closes
+all 48 roots of B (6 bijections of ranks 2..4 onto the corners (d,s),(s,d),(s,s) times 8 signs of ranks 2..4;
+rank 1 at corner (d,d) with sign +1), with the rank-order test (V2) active.  A SYMMETRIC box [a,b]^4 is certified
+if its 8 roots (fixed bijection slot j -> corner j, signs of slots 2..4) are closed; labels are then
+exchangeable and no rank order is used (base Section 6).
+
+LEMMA RANK-NORM (PROVED from base Sections 1-5).  Let theta <= 17.  Let P be an admissible packing at L <= V in
+R-C whose four T tilts are all <= theta, ranked t1 >= t2 >= t3 >= t4 (ties broken arbitrarily).  Then
+ (a) t4 > 9/10 deg, so (t1,..,t4) lies in S(theta);
+ (b) after applying one of the eight symmetries of [0,V]^2, the T squares satisfy: the free set of the rank-1
+     square contains the corner (d,d) and its sign is +1; ranks 2,3,4 sit at the other three corners (some
+     bijection) with arbitrary signs; each centre is c_j = kappa_j + (s/2,s/2) + e_j + (i_j s, l_j s) with
+     e_j in F_{t_j}, |e_j|_inf <= r(t_j) w(t_j), sites (i_j,l_j) in {-1..3}^2 satisfying the container
+     conditions, pairwise distinct; and P3, FOLD-HM (FOLD-SUM + HM + SIDE) hold on every vertical and horizontal
+     line of phases.
+Hence, if (t1,..,t4) lies in a rank-labelled box B and every tilt interval of B lies in [9/10, 17], P lies in
+one of the 48 roots of B (with the initial e-boxes [-R_j,R_j]^2, R_j = r_max w_max computed from the upper end
+of the slot's tilt interval); and if it lies in a symmetric box, P lies in one of its 8 roots.
+Proof.  R2M-SOUND puts the T squares and the hole field of P into R2M, so P3 holds (Lemma P3).  PIN' (all tilts
+<= 17 deg; pin_check.py (a)-(d): FREE hypothesis, no two corners in one free square because d cos t + s sin t < 1,
+one translate meeting cl(I^2), two squares on one gap cross overlap) gives the bijection onto the corners, the
+pinned centres and distinct sites; Free_{T_j} nonempty forces r(t_j) >= 0, i.e. s w(t_j) >= 1, and
+s w(9/10 deg) < 1 (core_check.py) gives t_j > 9/10: this is (a).  The eight symmetries (x -> V-x, y -> V-y,
+swap) preserve [0,V]^2, unsigned tilts (hence the ranks), disjointness, R-C, band phases and all constraints
+used, and act transitively on the corners of cl(I^2) (base Section 4, SYMMETRY).  Choose one mapping the
+corner of the rank-1 square to (d,d); if its sign is then -1, compose with the swap, which fixes (d,d) and
+reverses every sign.  FOLD-SUM, HM and SIDE hold for every element of R2M (base Section 5).  The container
+conditions are the necessary conditions w0/2 <= x_j <= V - w0/2 (and for y), tested exactly by Opt.sites.
+Finally r(t) and w(t) increase on [0,45 deg], so |e_j|_inf <= r(t_j) w(t_j) <= R_j.  QED
+
+CONSEQUENCE (how the regions are chosen).  By RANK-NORM, the set of R-C packings with all four tilts <= theta
+is empty as soon as a finite list of certified boxes (symmetric or rank-labelled) covers S(theta).  T12-RC
+certifies the symmetric box [9/10,12]^4.  The new region is therefore only
+      S(theta) minus [9/10,12]^4 = {theta >= t1 > 12 (and t1 >= t2 >= t3 >= t4 >= 9/10)},
+and it is covered by rank-labelled SLAB boxes
+      B(a,b) = [a,b] x [9/10,b] x [9/10,b] x [9/10,b],   12 <= a < b <= theta,
+(rank 1 in [a,b]; the rank order t2,t3,t4 <= t1 <= b is enforced by the certifier and by pf_cover.py).
+Why this is cheaper than the symmetric box [9/10,theta]^4 (the route of the base run): a symmetric root
+certifies every configuration with the rank-1 square at ANY of the four corners and every ordering of the
+tilts; by the symmetry normalisation only the rank-1-at-(d,d) part is needed, and only for t1 > 12.  The
+48 ranked roots of B(12,theta) together cover, per sign pattern at the corners, the configurations with
+rank 1 at (d,d) and t1 >= 12, which is contained in the corresponding symmetric root (so the ranked route
+never certifies more than the symmetric one, up to the 6-fold root overhead near the root of the tree).
+The measured costs are in Section 3.
+
+LEMMA ROOT-REUSE (PROVED).  Let [a,b]^4 be a symmetric box (9/10 <= a < b <= 17) whose symmetric root r is
+closed by p3fold_ck.py (the committed base shards of [9/10,14]^4 close r = 0, 1, 2: pf/T14_status.log of the
+base, re-checked by t14_ledger.py).  Let B be a rank-labelled box all of whose tilt intervals lie in [a,b], and
+let ri = (pi, sg) be one of its 48 ranked roots: rank j+1 (j = 1,2,3) sits at corner pi_j with sign sg_j.  Its
+CORNER-SIGN PATTERN is the triple of signs at the corners (d,s),(s,d),(s,s).  If this pattern equals the sign
+pattern of the symmetric root r (sign of slot j = sign at corner j), then no packing normalised as in RANK-NORM
+falls into the ranked root ri.
+Proof.  Such a packing has: the rank-1 square at (d,d) with sign +1; at each corner j = 1,2,3 a square with the
+sign of r at that corner; all four tilts in [a,b] (they lie in the intervals of B); offsets e in F_t with
+|e|_inf <= r(t) w(t) <= R_b (the initial e-box of every slot of the symmetric root, R_b from the upper end b);
+sites, container, P3 and FOLD-HM as in RANK-NORM.  This is a configuration of the symmetric root r of [a,b]^4
+(slot j = the square at corner j; symmetric mode uses no rank order, so nothing else is assumed).  The closed
+certificate of that root shows that no configuration of it satisfies these constraints.  QED
+Consequence: 18 of the 48 ranked roots (indices 0,1,2,8,9,10,16,17,20,24,26,28,32,33,36,40,42,44 in the
+order of p3fold_ck.roots) have a corner-sign pattern in {r0, r1, r2} and are covered by reuse for every
+rank-labelled box inside [9/10,14]^4; the other 30 must be certified.  The ledger allows reuse only when the
+reused root is CLOSED under exactly the same rule, parameters and code hashes as the new shards.
+
+=====================================================================================================
+2. THE CERTIFIER (unchanged code of the base; task 2)
+=====================================================================================================
+
+The code in cert/ is a byte-identical copy of the base (sha256 = pf/FROZEN_SHA256_T12.txt,
+pf/FROZEN_SHA256_T14.txt, = git show 642e0dc).  It is run in its existing rank-labelled mode (non-symmetric
+box: 48 roots, test V2 active).  p3fold_ck.py = p3fold.py plus checkpointing (diff: only the time-budget stop
+that records the paths of the unexplored subtrees left on the depth-first stack, and the file names in the
+recorded hashes).  The mathematics of every refutation is Section 5 of the base file:
+ (V1) option invalid: e-box misses G = R_{sigma phi}[-rho,rho]^2 (then e notin F_t), or the inner rectangle
+      K (Lemma K2) contains a point of kappa + sZ^2 (then kappa notin Free);
+ (V2) rank order: slot i's tau-interval lies strictly below slot i+1's (then t_i < t_{i+1} for every
+      configuration of the node, contradicting the ranks);
+ (V3) P3 at a sample phase: exact lower bounds sum >= 4;
+ (V4) site tuples refuted by FOLD-HM with exact memberships, or container, or no pair of tuples with four
+      distinct sites.
+Validity above 12 deg (checked for this extension):
+ * PIN' and the container filter hold up to 17 deg (pin_check.py; sites -1..3 above 12.4 deg are enumerated
+   and filtered by Opt.sites, exact).  The certifier asserts every box endpoint is <= 17.
+ * LB-REACH (base Section 5, V3): a phase zeta in I^2 lies in Free_j only through the translate
+   kappa_j + e_j + F_t, because sqrt2 (h + R + r) < s up to 17 deg (sqrt2 (0.2457 + 0.1430 + 0.1146) = 0.712).
+ * Canonical indices: the canonical square T_j^0 has centre x in [d + s/2 - R, 3s/2 + R] and half-width
+   <= w(17)/2 < 0.625, so it meets only the canonical columns/rows M, N in {0,1}; pf_fast.build creates keys
+   only for M, N in {0,1}, so side_exact is only called with m in {0,1} (xaudit objection O1 stays
+   unreachable).
+ * Openness at non-generic sample phases: every counted membership is an open condition (base Section 5).
+
+=====================================================================================================
+3. RESULT
+=====================================================================================================
+(filled in from the ledger; see REPORT.txt)

@@ -1,5 +1,16 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 17:50: C14 round-2 merge delivered; the per-orbit ledger has started
+
+- **`runs/20260923-03/c14r2-merge/` (cff8876f).** Kernel A (non-author, with the coupled extension) and kernel B (producer) disagree on 0 of 8,606 jobs.
+  - The results are conditional on C14-TOK and C14X.
+  - Constant orbits: 19/21 closed.
+  - Moving orbits: 185/190 closed with decoupled certificates, 188/190 with coupled certificates.
+  - Still open: si 12 (28 multisets), si 20 (72; closed separately by SI20), moving si 4 (2) and si 138 (11).
+  - With decoupled certificates only, si 111 (1), si 120 (6) and si 185 (9) are also open. Exact witnesses show that decoupled jobs alone can never close si 111 or si 120.
+- **Bytes.** The pre-release `team-a-c14r2-20260924` holds the tar `team-a-c14r2-certs-20260924.tar` (sha256 fcc1dd98...de86, 802 MB, 1,660 files). The per-file hashes are in `c14r2-merge/RELEASE_R2_FILES.txt`. The round-1 base is in release team-a-certs-20260923.
+- **Running.** `runs/20260924-06/c14r2-coverage-audit` recomputes the closure as a non-author and reconciles it with the preliminary fifteen-orbit criterion. After it, `c14-residual-ledger` builds the per-orbit evidence ledger (A-007 rev 5).
+
 ## UPDATE 2026-09-24 17:10: ZB consolidation delivered (A-20260924-012 part 1)
 
 - `runs/20260924-06/zb-consolidate/` contains:
