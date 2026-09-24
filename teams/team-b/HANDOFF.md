@@ -1,5 +1,28 @@
 # Team B handoff
 
+## UPDATE 2026-09-25 (queue revisions 25-26) — B-011 stages 1-2 delivered
+
+- **ISC stage 1 `9ac34c76`.** Local interface stress certificate.
+  - It excludes the joint witness box and keeps E1V. The angle-independent
+    strengthening is refuted exactly.
+  - No k = 7 consumer. Adversary: no load-bearing objection.
+  - Master triage RR-068: received; no torque-stress LP authorized.
+- **Stage 2 `61e946bb`.**
+  - Band budget: at most one other centre with four owners (two-sided).
+  - Cor 4.4: for A >= 9, including k = 7, three-core lines exist at every generic
+    phase, with at most 4 further centres in their bands.
+  - Exact E1V obstruction: some three-core rows carry 2 further centres.
+  - Adversary: nothing false. Cor 4.2 coincides with the master's UNIT-CHORD-FENCE
+    Lemmas 2-3, derived independently.
+- **Bit audit `9ac34c76`.** BIT_COMPLEXITY SOUND; the check CONFIRMED it
+  (RR-069, admission pending).
+- **Running:**
+  - stage 2b (`wf_d9a05d76-c45`): UNIT-CHORD-FENCE comparison and one versioned
+    consolidation of all repairs;
+  - RETRO repairs D1-D5 plus one construction proposal, not run
+    (`wf_250987f3-4df`).
+- WIP snapshot loop restarted (12 h).
+
 ## UPDATE 2026-09-25 — RETRO delivered (construction calibration)
 
 - **RETRO `2c9ec41a` (B-004, verification/infrastructure, zero exclusion content):**
@@ -399,7 +422,10 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Wave 14 (`runs/20260924-07/PLAN.md`, `wf_2f641b79-9ed`): iface stage 1 -> iface-adv -> iface stage 2 -> iface-notch-adv; bit-audit -> bit-audit-check. Resume: relaunch each worker with its prompt plus the RESUME NOTE.
+- B-011 stage 2b: `runs/20260924-07/prompts/iface-stage2b.md`, workflow `wf_d9a05d76-c45`, followed by iface-2b-check.
+- RETRO repairs and proposal: `runs/20260924-06/prompts/retro-fix.md`, workflow `wf_250987f3-4df`, followed by the retro-check v2 addendum.
+
+Resume: relaunch each worker with its prompt plus the RESUME NOTE.
 
 ## Exact remaining gap
 

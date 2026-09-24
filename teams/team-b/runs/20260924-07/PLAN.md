@@ -99,3 +99,4 @@ REPORT_STAGE2.md and AUDIT.md were transcribed (blocked writes).
 Next: stage 2b (`prompts/iface-stage2b.md`). It covers the UNIT-CHORD-FENCE
 comparison and one versioned consolidation of R1-R3 (including R3a) with the
 iface-notch-adv repairs W1, W2, C1-C3, N1 and N2. A light non-author check follows.
+Stage 2b launched as workflow run `wf_d9a05d76-c45` (iface stage 2b -> iface-2b-check).
