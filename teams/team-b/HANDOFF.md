@@ -1,5 +1,27 @@
 # Team B handoff
 
+## UPDATE 2026-09-24 (evening; queue revisions 11-16) — gdef audit, r = 2 gates, TLS, cons-frame
+
+- **B-20260924-008 (GRID-DEFICIT):** non-author analytic audit of the master's
+  DEFICIT_SATURATION.tex at `a656231` (no false statement; addenda S', BA, BJ, NE,
+  LB, CAP, E_r); non-author check of those addenda at `e999411` (all SOUND; repairs
+  GAC-BA-01, GAC-Er-01; new traps); versioned correction v2 of the audit wording
+  (GDEF-ENDPOINT-01, boundary control h = 1/100). FD_2 gate `f585663`: no witness at
+  widths 21/20 and 127/125 — a WEAK null (the search misses the known FD_6 witness
+  without E1V seeding); not evidence for FD_2. No r = 2 pilot has run.
+- **B-20260924-009 (TLS, session 1) `ec6d3f2`:** inconclusive. Lemma TLS, events
+  lemma + exact DP, deep-band and window lemmas proved (adversary SOUND, one-line
+  repair of Lemma W). TLS is exactly tight on E1 and on Team A's five 14+2
+  packings; exact evaders exist at L = 4.9; none found at L <= V, but the float
+  search failed its seven-obstacle positive control. No coverage claimed; a
+  session 2 needs a new queue entry and Team A coordination on C13.
+- **B-20260923-004 (cons-frame) `c02f73e`:** no packing below U; typed controls
+  pass (algebraic E1 in K); calibration ratio vs the free comparator 4.6 (90% CI
+  2.2-10.5), 3x not established; new structure at 4.6966 (> U). Check
+  CONSISTENT-WITH-NOTES. Ten construction formulations, no L < U.
+- `verification/run_checks.py` still fails on Windows only in the SI20 admission
+  check (path separators; P10 in `runs/20260922-01/PROPOSED_SHARED_EDITS.md`).
+
 ## UPDATE 2026-09-24 (queue revision 10) — wave 10 delivered
 
 - **H16W** wording repair F1/N1/N2 in the .tex sources `c49fc63` (diff check SOUND;
@@ -316,7 +338,7 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Nothing. Next planning wave: see `runs/20260924-04/PLAN.md`.
+Nothing. Next: design boundary (independent information source outside the chord/grid family; SAC17-typed controls; corner information; a possible single named-box r = 2 pilot; next construction step).
 
 ## Exact remaining gap
 
