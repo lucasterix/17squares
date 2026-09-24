@@ -50,41 +50,31 @@ their scope; any apparent contradiction triggers an evidence-based audit.
 A failed search batch proves no excluded region and does not strengthen a
 lower bound. A successful local-optimality proof still leaves its complement.
 
-Current accepted interval is `147/32 <= s_17 <= U`. Four construction
-formulations have completed; master replayed 49 rational exports, all feasible
-and above U. Both revision-5 receipts are confirmed. Revision-8 tasks now require a
-fresh receipt; publication alone does not establish receipt or current activity.
-See `research/master/h16-c14-review-20260923/REPORT.md` for the latest scoped
-H16/C14 decisions; the previous state-review retains construction details.
+Current accepted interval is `461300/99853 < s_17 <= U`. EXT461 is now
+admitted as an external computer-assisted result after complete proof/code
+review and exact full runs; preserve credit and exact source pins. Our previous
+WP147 result remains valid. See `research/master/progress-review-20260924/REPORT.md`.
 
-The new available-centre method can screen obstacle-first construction searches,
-but passing its capacity or flow test is not an actual packing. Keep unrestricted
-construction work alongside it. See `research/master/new-routes-20260924/REPORT.md`;
-ER6/MOM are scoped master candidates pending non-author audit, not new bounds.
+Eight construction formulations have reported outcomes across successive
+rounds; earlier 49 exports were master-replayed, all feasible and above U.
+Recent cons-class/cons-lpx/cons-pt/cons-infl exports were not newly master-replayed in this
+review. No below-U packing is reported. Failed searches give no exclusion.
 
-## Public literature and new priority, 24 September 2026
+Public primary research is authorized under SOURCE_POLICY.md. The literature
+review ed0775d records 21 sources and its then-limited reading/replay depth.
+Current evidence is stronger for EXT461 only; other sources are not silently
+promoted. Threshold charging, safe pose-cell hierarchies and no-fit geometry
+remain tools with hypotheses, not automatic optimality arguments.
 
-The user lifted the source restriction. Public primary literature and public
-proof/code projects are now part of the research program; see SOURCE_POLICY.md.
-The immutable applicability review is ed0775df6199635d901321b25428612cf996c55c,
-research/master/literature-review-20260924/. It records 21 sources and their
-actual reading/replay depth. Earlier no-web instructions are superseded.
+SI20 team audits are complete; H16W has a positive cross-audit and requires
+correct decimal wording; final master integration remains. ER6-Plus broadens
+specified spatial neighbourhoods, while tested flow coupling adds no gain.
+Preserve the exact sixteen-square cross-pair obstruction. MOM is an application
+of Bessel's inequality and has not demonstrated additional C14 coverage.
 
-EXT461 records an external s_17>461300/99853 certificate and separate public
-review. Our own exact checks cover selected premises, not the universal centre
-sweep. Internal acceptance remains 147/32 until a complete review; do not
-misdescribe that internal baseline as the strongest external result found.
+Both queue-revision-8 receipts are confirmed. Revision 9 supplies next actions
+and requires fresh receipt at the next planning boundary. Construction search,
+general lower bounds and genuine expansion of covered configuration space
+continue independently. No process activity is inferred from a Git checkpoint.
 
-A receives independent external-bound admission. B receives threshold-charge
-and safe conflict-graph pilots, alongside existing geometry and construction.
-MOM's general inequality is Bessel; ER6's centre-space construction has established
-no-fit/Minkowski antecedents. Pursue concrete strengthened theorems or new covered
-domains and credit prior work. Compact packing-graph hierarchies provide a global
-framework but no practical small-certificate guarantee. Queue revision 7 receipts are now confirmed. Queue revision 8 supplies the
-review follow-up and requires fresh intake.
-
-The update review at 180c04d45bbc2d16d98fd0e8a149db8b53ac9612 records
-H16W(21/20) and full SI20 as scoped candidates, positive MOM/ER6 audits, and
-unfinished EXT461 replay. Preserve the exact 16-square witness obstruction;
-SI20's new pigeonhole route uses same-cell pairs instead. Source imports and
-construction search continue while the new claims receive independent audits.
+Late normal releases and audit completions are recorded at `research/master/progress-review-20260924-late/REPORT.md`.

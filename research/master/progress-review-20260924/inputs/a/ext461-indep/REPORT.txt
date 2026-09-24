@@ -1,0 +1,270 @@
+# ext461-indep: independent exact check of the EXT461 certificate (A-20260924-010)
+
+(REPORT.txt is the authoritative report: the harness refused a .md write. The
+file REPORT.md in this directory is an early interim stub from 01:49 and is
+superseded by this file.)
+
+- Claim ID / approach family: EXT461, s_17 > 461300/99853 = 4.61979...
+  (Kleddamag, 17-squares-certified-bound v1.0.0); weighted unavoidable sites
+  with strict concentric cores (Mira / Guzhou R038 / J. Levy lineage).
+- Producer and immutable base: external commit
+  a499e2c739ce7853fa04c8bcdc85caf1c2b01b37 (tag v1.0.0, MIT); certificate
+  global-certificate.json, sha256
+  0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec
+  (re-hashed here). Team A worktree c5e9ba0 (queue revision 7).
+- This worker's candidate record: claim.json (TEAM-A-R02-EXT461-INDEP, candidate).
+- Status: items 1, 2 and 3 DONE. The full alternate cover was feasible and
+  was run: PASS_FULL_INDEPENDENT_COVER. Label of the computational statement:
+  COMPUTED_RIGOROUS (exact integer arithmetic, own code). The theorem EXT461
+  itself stays CONDITIONAL on the separate analytic audit (ext461-analytic)
+  and master acceptance.
+
+## 0. Reading depth and independence disclosure (SOURCE_POLICY)
+
+Read in full: README.md, PROOF.md, VERIFICATION.md, exact_mixed.py,
+integer_sweep.py, independent_controls.py of the pinned repository, and the
+certificate's JSON structure. The producer's per-interval minima
+(evidence/release-replay/python.json) were used ONLY for comparison, never as
+evidence. No producer code was imported, copied or executed by this worker; no
+Node.js or venv was used (Node 26.0.0 vs recorded 25.6.1 is irrelevant here).
+
+Disclosure: I read the producer's checker before writing mine. The data
+conventions (site orbit expansion order sorted(set(D4 orbit)), triple index
+semantics, row fields (a, b, t, B) as half-angle tangents) come from the
+certificate format. They were validated independently: under this indexing
+every one of the 253 triple orbits is exactly the D4 orbit of its first
+triple, and the budget sums exactly (points 14,640,116,080 + triples
+2,358,311,276 = 16,998,427,356 units of 1e-9). The mathematical reduction
+(cores, charge, domain, folding) is the producer's method, re-derived below.
+Independent: the implementation, the minimum-finding algorithm, the domain
+treatment and the direct physical-frame evaluations. This is NOT an
+independent proof method; it re-checks the same certificate by the same
+reduction.
+
+## 1. Item 1: own exact per-interval minimum on selected intervals
+
+### Object and reduction (own derivation)
+
+Row k = (a, b, t, B), t = p/q, C = q^2-p^2, S = 2pq, R = q^2+p^2 (core
+direction (C,S)/R, angle theta = 2 atan t). L = 4613/1000, A = 99853/100000,
+f(u) = (1+2u-u^2)/(1+u^2) = cos phi + sin phi (phi = 2 atan u),
+r = (A/2) min(f(a), f(b)), H = L/2 - r, D_k = [-H,H]^2 (container-centred).
+f is concave in phi on [0, pi/2), so its minimum over a row is at an endpoint;
+the union of the legal centre squares [A f(u)/2, L - A f(u)/2]^2 over u in
+[a,b] is exactly D_k (shifted).
+
+Closed core Q_c: side B, direction (C,S)/R, centre c. Site s is captured iff
+|<s-c,e1>| <= B/2 and |<s-c,e2>| <= B/2 (closed). Logical charge
+Ch(c) = sum over captured sites of w_s + sum over triples with >= 2 captured
+sites of w_T.
+
+Lemma U (own proof). min over c in D_k of Ch(c) exists and equals the
+minimum of Ch over the open cells of the arrangement of capture-edge lines
+that meet int D_k. Proof: each capture set is closed, so each capture
+indicator is upper semicontinuous (usc); a triple indicator is the indicator
+of a finite union of closed pair sets, hence usc; with nonnegative weights Ch
+is usc, takes finitely many values and is constant on each open cell. Every
+c in D_k is a limit of points of int D_k avoiding the finitely many lines;
+infinitely many of them lie in one open cell O meeting int D_k, so
+Ch(c) >= limsup Ch = Ch(O). Conversely each such cell's value is attained at
+its points in int D_k. QED. Pointwise form (tested in item 2): at a degenerate
+point the captured set contains the captured set of every nearby generic point.
+
+### Algorithm (indep_sweep.py), deliberately different from the producer
+
+| step | producer (exact_mixed.py/integer_sweep.py; JS adaptation) | this worker (indep_sweep.py) |
+|---|---|---|
+| sweep axis | along e1 (u) | along e2 (beta): open beta-slabs; the column indexes open alpha-cells |
+| two-of-three charge | signed rectangles ij+ik+jk-2ijk | logical: on each slab a triple adds w on the UNION of the alpha-intervals of its active pairs, recomputed on every activity change (positive, disjoint, no signed terms) |
+| domain | per slab, bounding box of the polygon section (superset of cells) | exact: projection of int D ∩ open slab = (min lo, max hi) over the clipped slab (ends and the two boundary kinks), compared through exact integer floor/ceil; only cells meeting int D are queried |
+| range add / min | recursive lazy segment tree (Numba) / BigInt JS | square-root block decomposition, pure Python |
+| arithmetic | int64 accumulators, bigint geometry | Python integers throughout; Fractions only at rare rational points |
+| witnesses | none per interval | argmin cell + random cells: exact rational interior point of cell ∩ int D (exact concave-maximisation construction), charge re-evaluated FROM SCRATCH in the physical frame over all 8,988 sites and 2,008 triples |
+| containment | endpoint argument A - B max(dot+cross) > 0 | four rational quadratics in u minimised exactly on [a,b] (all sign pairs; no monotonicity step) |
+
+Exact cell selection: with integer breakpoints x_i, the open cell
+(x_i, x_{i+1}) x slab meets int D iff x_i < max hi and x_{i+1} > min lo, iff
+x_i < ceil(max hi) and x_{i+1} > floor(min lo); lo (max of an increasing and a
+decreasing linear function) is convex and hi concave, so their extrema over the
+clipped closed slab lie at its ends or at the kink. Sentinel breakpoints
+beyond the domain's alpha/beta extent ensure a zero-charge part of D cannot
+escape. A conservative filter drops only sites whose closed capture square
+misses the closed bounding box of D (in fact none was dropped: 8,988 per row).
+
+### Result on 30 intervals (selected_rows_result.jsonl)
+
+| row | why selected | own exact min | producer min | equal | direct = sweep | argmin centre (approx) |
+|---|---|---|---|---|---|---|
+| 0 | first | 1002070341 | 1002070341 | yes | 17/17 | (4.095261, 0.499265) |
+| 1 | start | 1002070341 | 1002070341 | yes | 17/17 | (4.105987, 0.499274) |
+| 2 | start | 1002070341 | 1002070341 | yes | 17/17 | (4.103373, 0.499283) |
+| 7850 | end | 1002007244 | 1002007244 | yes | 17/17 | (3.234858, 1.324925) |
+| 7851 | end | 1002007244 | 1002007244 | yes | 17/17 | (3.234874, 1.32494) |
+| 7852 | last, b > sqrt2-1 | 1001963275 | 1001963275 | yes | 17/17 | (2.306509, 1.808698) |
+| 7843 | containment margin 1e-12 | 1000263464 | 1000263464 | yes | 17/17 | (2.306614, 1.808413) |
+| 7844 | margin 1e-12 | 1000263464 | 1000263464 | yes | 17/17 | (2.30662, 1.808407) |
+| 7845 | margin 1e-12 | 1000263464 | 1000263464 | yes | 17/17 | (2.306623, 1.808404) |
+| 7846 | margin 1e-12 | 1002007244 | 1002007244 | yes | 17/17 | (3.234751, 1.324824) |
+| 6236 | nbr of global min | 1001063438 | 1001063438 | yes | 17/17 | (2.487307, 1.531772) |
+| 6237 | global min = Gamma | 1000020517 | 1000020517 | yes | 17/17 | (3.315912, 1.398882) |
+| 6238 | nbr of global min | 1000349984 | 1000349984 | yes | 17/17 | (3.315873, 1.398884) |
+| 6512-6514 | 2nd lowest | 1000026556 (x3) | 1000026556 (x3) | yes | 51/51 | (3.2162, 1.3153) |
+| 2474 | 3rd lowest | 1000029055 | 1000029055 | yes | 17/17 | (3.127181, 0.553855) |
+| 4305 | 2nd smallest margin | 1002070393 | 1002070393 | yes | 17/17 | (1.6849, 0.624805) |
+| 12 random (seed 20260924): 128, 1192, 4481, 4581, 4663, 5174, 5417, 5751, 6446, 6723, 7495, 7705 | | all equal | | 12/12 | 204/204 | |
+
+(The minimum-margin rows were found with own code: A - B max over endpoints of
+(|cos d| + |sin d|) = 10^-12 exactly in rows 7843-7846.) All 30 own exact
+minima EQUAL the producer's; 510 direct re-evaluations agree exactly. Several
+minima sit in cells touching the domain boundary (parents touching a wall:
+rows 0-2, 128, 1192 at height r = A/2; rows 4305, 4481, 4663, 5174, 5417 within
+1e-5 of an edge), so the exact domain treatment matters and agrees.
+
+## 2. Item 2: adversarial degeneracy tests (degeneracy.py, tie_census.py)
+
+All tests exact (Fractions/integers), logical charge over ALL sites/triples.
+degeneracy_summary.json: status PASS, 0 failures, 233.7 s.
+
+- T1 domain boundary (rows 0, 7852, 7843, 6237, 6512, 2474, 4305, 4581):
+  64 corners/edge midpoints, 96 random edge points, 96 exact crossings of a
+  domain edge with a capture-edge line.
+- T2 sites exactly on a core corner (90) or edge (102), biased to the argmin cell.
+- T3 closure of the exact argmin cell (37 corners/edge midpoints inside D;
+  arrangement vertices) and 96 corners of triple pair rectangles (two triple
+  sites on the core boundary simultaneously).
+- USC at each of these 581 points: captured(c) contains captured(c + eps d)
+  for 8 directions (eps = 1/4 of the least nonzero slack, 4,648 neighbours),
+  charge(c) >= charge(c + eps d), and every interior neighbour has charge >=
+  the row's sweep minimum. 410 site-on-boundary contacts occurred. Minimum
+  charge seen: 1000020517 (= Gamma, at the row-6237 argmin-cell closure), never
+  below the row minimum.
+- T4 orientation folding end to end (666 cases): parent directions from
+  rational half-angle tangents: exactly 0, pi/2, pi, 3pi/2, +-1e-12 (wraparound
+  at 0), +-1e12 (near pi), rational approximations of tan(pi/8) and
+  tan(3pi/8) from both sides (1e-6, 1e-12, 1e-30), exact row boundaries
+  u = a_k for 7 rows, 40 random; centres touching one wall, two walls
+  (corners) and random. Explicit D4 fold (rotate representative to [0, pi/2),
+  swap x<->y if > pi/4; 270 swaps), row lookup (126 cases on a row boundary,
+  both rows tested), unfold. Checked: closed core strictly inside the open
+  parent (vertex test), folded centre in D_k, charge in the original frame =
+  charge in the folded frame (D4 invariance), charge >= Gamma (min 1002070341).
+  The exact orientation pi/4 is irrational; it is covered by the real-u
+  quadratic containment check on the closed last row and the endpoint-min
+  domain argument, and tested from both sides.
+- T5 touching parents (60): edge-to-edge and vertex-to-edge contacts;
+  parents' interiors disjoint (non-strict separating axis), the closed cores
+  strictly separated (strict separating axis) in all cases.
+- T6 checker sensitivity (mutation, row 6237): lowering one site-orbit weight
+  (orbit 21; one site captured at the argmin cell) by 1,000 gives exactly
+  Gamma - 1000; lowering one triple-orbit weight (orbit 0; two triples counted
+  at the argmin cell) by 1,000 gives exactly Gamma - 2000. The checker is not
+  vacuous.
+- Event ties, exact census over ALL 7,853 rows (tie_census.json): two event
+  lines of one family coincide only if (i) C dx + S dy = 0 with
+  |dx|,|dy| <= N = 461,300,000, which needs max(|C/g|,|S/g|) <= N
+  (g = gcd), or (ii) C dx + S dy = B R D, which needs B R D integral. The
+  minimum over rows of max(|C/g|,|S/g|) is 806,453,250,551 > N, B R D is never
+  integral, and no row has S = 0: NO_EVENT_TIES_IN_ANY_ROW. Every arrangement
+  vertex is a simple crossing of one alpha-line and one beta-line; the
+  constructed vertices of T3 therefore cover the only vertex type that occurs.
+
+(degeneracy.py: after the run only the docstring count "2,024 triples" was
+corrected to "2,008"; the code is unchanged. Current sha256 dac9a4e6...)
+
+## 3. Item 3: full alternate cover (feasibility, plan, and the run)
+
+Cost estimate (measured): about 1.0 s CPU per row unloaded (sweep ~0.85 s +
+5 direct witnesses), so about 2.2 CPU-hours for 7,853 rows; on the shared
+machine (load average about 30 on 10 cores) about 1.6-2.5 s wall per row per
+process. Memory about 100 MB per process; output 3.6 MB JSONL (scratchpad).
+Plan: two resumable processes on rows [0, 3927) and [3927, 7853), per-row
+checkpointing to JSONL, a frozen byte-identical checker copy, aggregation
+that requires every row exactly once, min >= Gamma, all witnesses agreeing.
+This was clearly feasible and was executed (01:47-04:02 CEST, 2 processes).
+
+Result (fullcover_summary.json): PASS_FULL_INDEPENDENT_COVER.
+- rows 7,853 of 7,853, no duplicates, no missing rows; certificate hash matched;
+- own exact minimum >= Gamma = 1,000,020,517 in every row; global minimum
+  exactly Gamma, attained only in row 6237;
+- every row's containment quadratics positive (the run aborts otherwise),
+  catalogue chain and b_last^2 + 2 b_last > 1, D4 closure, budget and
+  17 Gamma = 17,000,348,789 > M = 16,998,427,356 checked at load;
+- own per-row minimum = producer's per-row minimum in 7,853/7,853 rows;
+  histograms identical (509 distinct values);
+- 39,263 direct physical-frame re-evaluations (argmin + 4 random cells per
+  row) agree exactly with the sweep;
+- 134,145,215 slabs meeting D; 1,904,724,865,425 open cells certified by
+  range minima (finer alpha partition than the producer's 1.64e12).
+- part hashes: fullA.jsonl dfc2497b..., fullB.jsonl 6aa5108c... (scratchpad).
+
+## Exact statements
+
+1. [COMPUTED_RIGOROUS] For the certificate with sha256 0288aaac...9cec and
+   every row k (0 <= k < 7853), for every centre c in the closed square D_k,
+   the logical charge of the closed core (side B_k, angle 2 atan t_k) centred
+   at c is >= 1,000,020,517; the exact minimum over D_k equals the producer's
+   recorded per-row minimum for every k. Dependencies: Lemma U (proved above),
+   correctness of indep_sweep.py (sha256 46da3547...) and CPython 3.14.6
+   integers. Replay: section Reproduction.
+2. [COMPUTED_RIGOROUS] For every row and every real u in [a_k, b_k], the
+   closed core lies strictly inside the concentric open parent of side A,
+   angle 2 atan u; the rows chain from 0 past sqrt2 - 1; D4 closure; budget;
+   17 Gamma > M.
+3. [PROVED] Lemma U (usc reduction), and the exact cell-selection criterion.
+4. [COMPUTED_RIGOROUS] No event ties in any row (tie census, exact number
+   theory argument above).
+5. [COMPUTED] 581 degenerate points + 4,648 neighbours, 666 folding cases,
+   60 contact cases, 2 mutations: all pass. These are samples, not coverage.
+6. [CONDITIONAL] s_17 > 461300/99853: follows from 1-3 together with the
+   analytic chain (pairwise disjointness of strict closed cores, the counting
+   inequality, D4 folding of orientations, scaling, attainment for strictness),
+   which is audited by ext461-analytic; not claimed here as accepted.
+
+## Reproduction
+
+From the worktree root; EXT = /private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/repo,
+RUN = /private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/runs/ext461-indep.
+/opt/homebrew/bin/python3 (3.14.6), standard library only, never -O.
+
+    D=teams/team-a/runs/20260924-03/ext461-indep
+    python3 $D/indep_sweep.py $EXT/global-certificate.json --rows $(cat $D/selected_rows.txt) --spot 16 --out $RUN/selected_final.jsonl
+    python3 $D/degeneracy.py $EXT/global-certificate.json --out $RUN/degeneracy.json      # PASS, ~4 min
+    python3 $D/tie_census.py $EXT/global-certificate.json $RUN/tie_census.json          # NO_EVENT_TIES_IN_ANY_ROW
+    python3 $D/indep_sweep.py $EXT/global-certificate.json --range 0 3927 --spot 4 --out $RUN/fullA.jsonl
+    python3 $D/indep_sweep.py $EXT/global-certificate.json --range 3927 7853 --spot 4 --out $RUN/fullB.jsonl
+    python3 $D/aggregate.py $EXT/global-certificate.json $EXT/evidence/release-replay/python.json OUT.json $RUN/fullA.jsonl $RUN/fullB.jsonl
+    # expected: status PASS_FULL_INDEPENDENT_COVER, own_global_min_units 1000020517 (row 6237),
+    #           rows_equal 7853, histograms_identical true
+
+The runs used a byte-identical frozen copy of indep_sweep.py (sha256
+46da35473a7ca416e60ea60ac40dc6fb5af11f9192dfcb1a3bbdebd476a049df).
+Selected output sha256 436b4e1d... (selected_rows_result.jsonl).
+
+## Adversarial checks and negative controls
+
+- E1: EXT461 excludes only side ratios <= 461300/99853; the E1 side (60-digit
+  decimal as an exact rational) exceeds it by 0.0557 (exact comparison). E1 is
+  not excluded; nothing here excludes any L in (461300/99853, U].
+- Sensitivity: T6 mutations detected exactly.
+- Producer's slab bounding-box superset vs this worker's exact domain: equal
+  minima in every row, so no row minimum comes from a cell outside D.
+
+## Objections
+
+None raised. No step of the computational premises failed; every per-row
+value matched. No load-bearing objection to the reduction was found (Lemma U
+re-derived; folding and strict containment tested end to end).
+
+## Coverage gained and exact remaining gap
+
+Gained: a complete, independently implemented exact recomputation of every
+computational premise of EXT461 (all 7,853 intervals, all centres), agreeing
+number-for-number with both published implementations' histogram. This is
+evidence level "our own full computational check"; it is not an independent
+proof method and not master acceptance.
+
+Remaining: (1) the analytic chain (ext461-analytic) and master review before
+EXT461 can be promoted; (2) shared-method risk: all three implementations
+rely on the same reduction and certificate data conventions (validated here by
+D4 closure and budget); (3) even if accepted, 461300/99853 < s_17 <= U
+leaves G (s_17 = U) open.

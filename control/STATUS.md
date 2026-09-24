@@ -1,167 +1,93 @@
-# Master status — 24 September 2026, public literature and pending audits
+# Master status — 24 September 2026, completed external-bound admission
 
-This file and claims.json are canonical. Historical frozen files keep the status
-text they had when captured. OPT determines the exact s_17; G is the separate
-conjecture s_17=U. Equality with E1 is not assumed.
+This file and claims.json are canonical. Frozen historical reports keep their
+original status. OPT determines s_17; G is the separate conjecture s_17=U.
 
-## Latest team-update review
+## Current bounds and evidence
 
-Frozen master package **180c04d45bbc2d16d98fd0e8a149db8b53ac9612**:
-`research/master/update-review-20260924/REPORT.md`. Both revision-7 receipts are
-confirmed: A 7f4abe2, B 47b91f8. B's mathematical WIP is frozen at b80738a;
-selected uncommitted A reports are preserved by hash. PR texts still reflect
-revision 5. Queue revision 8 supplies the next actions; receipt not yet confirmed.
+**461300/99853 < s_17 <= U ≈ 4.67553009360455095.** The lower endpoint is
+4.61979109290657266...; the remaining numerical gap is about 0.055739000698.
+No improved upper packing or matching optimality proof has been accepted.
 
-- **C14-SI20-FULL candidate:** a 14-single/6-same-cell-pair closure is reported
-  for all angles, 4,854 boxes and 7,732,624 leaves. Master checked the conditional
-  1,140-multiset implication only. S2/new whole-certificate audit, immutable final
-  release and complete replay status remain pending. If accepted, si12 remains
-  among the old constant orbits; moving cases and other counts remain.
-- **H16W105 candidate:** B reports H16W(21/20), 113,923 exact leaves, implying
-  at least three widths >21/20 (third tilt >approximately 2.94 degrees). Independent
-  B audit and A cross-audit pending; no scalar lower-bound change.
-- **16-square witnesses:** master's own rational support checker confirms nine
-  actual packings and 1,080 pair separations. They refute exclusion of the named
-  cross-pair domains using only those sixteen squares, not any 17-square conjecture.
-- **MOM / ER6:** positive independent audits delivered (MOM committed, ER6 WIP).
-  Original master acceptance remains pending final integration; no repeat audits.
-  MOM adds no new coverage. ER6 confirms exactly the five restricted regions.
-- **EXT461:** detailed A analytic/code review and bounded checks delivered;
-  the full replay is still in progress in the captured report. Heavy load risks
-  the 3,600-second guard. A timeout is incomplete computation, not mathematical
-  rejection; partial rows cannot establish the universal bound.
-- **RTI/flow / contacts / construction:** substantive WIP, not promoted. The
-  flow manuscript still has placeholders; S0 currently uses strip capacity alone.
-  Contact inventory candidate distinguishes 22 contacts from 24 zero line margins.
-  No new admissible 17-square improvement is recorded in this review.
+Latest master review: **b760269d84779ebb5941976a3aed8ae8702f8a67**,
+`research/master/progress-review-20260924/REPORT.md`. A is pinned at 31b6b264, B at d7cda023;
+B WIP was separately pinned at 138ec9f1. Late addendum 74fdea49bbb11c9a49d6de2ba494395429da9fce
+(`research/master/progress-review-20260924-late/REPORT.md`) reads A e663d564 and B ea2f6bec.
+Both queue-revision-8 receipts are
+confirmed. Revision 9 is published with this checkpoint; receipt not yet assumed.
 
-## Internally accepted interval and new decisions
+**EXT461 accepted:** the Kleddamag external certificate at a499e2c7 now has
+complete A analytic/code audits, fresh complete Python and JS r2 replays,
+a complete independently written 7853-row sweep, and master proof/code review.
+Master freshly reconciled every recorded row, hashes and histograms, and ran
+three fresh selected rows. No fresh full master geometric sweep is claimed.
+The extra adversary sweep remains partial and is not counted as complete.
+Source attribution, exact pins, raw records and acceptance reasoning are in
+the frozen review. This incorporates an external result; it is not our invention.
 
-**147/32 = 4.59375 <= s_17 <= U ≈ 4.67553009360455095.**
-WP147 improves the historical 73/16 lower bound by exactly 1/32. The remaining
-interval width is about 0.08178009360455. Its 27.65% reduction is not a measure
-of proof completion. E1 remains an inherited exact upper construction.
+Public primary research remains authorized under SOURCE_POLICY.md. The earlier
+literature review is ed0775d. Its limited-check flags are historical and remain
+unchanged; they do not describe today's completed admission.
 
-**New external result, not yet internally admitted:** public Kleddamag release
-v1.0.0 asserts **s_17>461300/99853 ≈4.619791092906573**, with a separate public
-jlevy replay/review. Master has read the argument and independently checked
-weights, symmetry, the 7,853-angle cover and 31,412 strict containment conditions.
-The full universal centre-charge sweep and checker audit remain pending here.
-Claim EXT461 and A-20260924-010 record that exact distinction. WP147 is not the
-strongest externally reported bound found. No upper-bound change or OPT closure.
+## New deliveries and actual remaining gates
 
-The user authorized public research. See SOURCE_POLICY.md and the frozen
-literature review at ed0775df6199635d901321b25428612cf996c55c,
-research/master/literature-review-20260924/REPORT.md. Threshold charging is the
-highest new short-term method priority; MOM is Bessel's inequality, and ER6
-uses established no-fit geometry. These identifications qualify novelty, not
-the correctness of the existing scoped arithmetic. Every new theorem still
-needs its own audit and demonstrated coverage.
+- **C14-SI20-FULL:** non-author closure/S2 audit and full kernel check delivered:
+  4854/4854 PASS, 7732624 leaves, 0/1140 open multisets. Immutable release exists.
+  Master inspected S2 and conditional closure; final kernel/coverage integration
+  remains. Status is candidate-master-integration-pending, not awaiting new
+  team audits. Only si20 is targeted. Remaining si12, moving cases and broader
+  tilt-count classes stay separate.
+- **H16W105:** A cross-audit SOUND, 113923 exact leaves and Bernstein check.
+  Master verifies twenty retained proof/checker/certificate files match audited
+  WIP and formal cfe8ee49. Correct third tilt to >2.9415 degrees or the exact
+  2 atan((20-sqrt(359))/41); >2.9416 is too strong. Both full non-author audits and the release transfer are now delivered;
+  versioned decimal correction and master proof integration remain. The exact 21/20 candidate changes no scalar bound.
+- **MOM and ER6:** positive independent audits delivered; ER6 is now formally
+  committed at 59d2e721. Original statements await master integration, with no
+  repeat non-author audit requested. MOM's demonstrated exclusion overlaps S1.
+- **ER6-Plus, released at 55fc5129:** positive audit reports seven five-obstacle cases and six
+  stronger specified three/four-obstacle cases, each excluding eleven near-axis
+  squares in radius-1/128 neighbourhoods. Consolidate scope wording repairs before integration. No universal reduction into these regions exists.
+- **RTI/flow, released at 32500312:** eighteen family/mode computations and own adversary replays
+  are delivered; earlier placeholders are filled. Added centre geometry gives
+  exclusions; two-direction coupling gives zero additional gain in every tested
+  case. Reopen with new information or domain, not another identical phase scan.
+- **Construction:** cons-class, cons-lpx, cons-pt newly committed at d40d7d57.
+  Inflation comparator at 2617990a is also delivered, bringing the total to
+  eight reported formulations; still no below-U packing. Earlier 49 exports were freshly master-verified
+  feasible and above U; no new master replay of these new campaigns is claimed.
+- **WP-2:** repair and B acceptance-path audit delivered at 12d1f958. Resumed
+  output is CONDITIONAL-ON-CACHE, never unconditional VERIFIED. A's cross-review at 21fedf5f recommends resolution under its exact
+  exit/fresh-JSON/hash consumer rule; stdout alone is insufficient. Tool release
+  integration remains separate. Accepted fresh WP147 remains valid.
+- **Admission/rank adapter:** production admission release and audit delivered;
+  v1.1 test-boundary/help-exit repair and non-author check launched at e663d564.
+  Final integration separate. SI20 does not use the rank-cut adapter, but future
+  rank-cut jobs must replace the canonical unrepaired module and pin executed bytes.
 
-- **WP147 accepted:** full master analytic/code review, released bytes pinned,
-  two fresh complete replays (749512 and 738338 nodes), independent team audits.
-  WP-1 is resolved. No method ceiling is assumed.
-- **F15 accepted on inherited TKPG/TA1 foundations:** at L<=V=11689/2500 at
-  least three unsigned tilts exceed 1/64 rad. The former entire fifteen-core
-  class, including F<=D, is closed by Route I-X. Master replay: 36 classes,
-  755924 Farkas leaves, no SC1 shortcuts, zero errors. W1-W5 are discharged
-  directly; this is not blanket acceptance of STRUCT or every closure route.
-- **CM9 accepted:** at L<=V some width >2289/2000 and some unsigned tilt >9
-  degrees. Two independent A audits plus master reread close the audit. This
-  removes the whole small-angle cube, not the mixed-angle complement.
-- **RC1 lemma accepted:** any strict improvement has a strict rational
-  certificate at some rational side still below U. No rational optimum or
-  complete finite search is implied. Production admission repairs are separate.
-- **Inherited foundations:** FC1, M1, TKPG, TA1, SC1 and FF1 retain their exact
-  scopes in claims.json. Historical claims are not silently broadened.
+## Earlier accepted results retain their exact scopes
 
-Previous new research: `research/master/new-routes-20260924/REPORT.md`
-(frozen producer 1184c11c29f81f3d4b6d0d6ca1845dc711fadf63).
-Latest full H16/C14 evaluation and frozen provenance:
-`research/master/h16-c14-review-20260923/REPORT.md`.
-Previous comprehensive research/search review:
-`research/master/state-review-20260923/REPORT.md`.
-Master WP147 and F15 decisions: `research/master/wp-master-audit-20260923/REPORT.md`
-and `research/master/fifteen-review-20260923/REPORT.md`.
+- WP147: s17 >=147/32, accepted with two complete fresh master replays. It is
+  now a weaker valid lower bound, not the current frontier. No method ceiling.
+- CM9: at L<=V=11689/2500 some width >2289/2000 and unsigned tilt >9 degrees.
+- F15: at L<=V at least three unsigned tilts exceed 1/64 rad; whole fifteen-core
+  class closed via I-X, 36 classes and 755924 Farkas leaves master-replayed.
+- H16-R3: at L<=V at least two widths >5479/5000, second tilt >5.79 degrees;
+  master analytic/code review and three exact covering replays completed.
+- C14-FOUND: required token facts, no double sliders, chains, W14/X14/coupled
+  rows, S1 and W+ accepted within their stated scope. Not blanket C14 closure.
+- C14-O20-POINT: twelve fixed-tilt certificates, 28050 leaves accepted. The
+  new full SI20 release is a distinct stronger candidate.
+- RC1: a strict improvement has a rational strict certificate at some rational
+  side below U. This does not imply a rational optimum or a finite complete search.
+- FC1, M1, TKPG, TA1, SC1 and FF1 retain inherited scoped status in claims.json.
 
-## Delivered, pending and ongoing
-
-- **H16-R3 accepted:** at L<=V at least two widths exceed 5479/5000, so
-  the second-largest unsigned tilt exceeds 5.79 degrees. Full master
-  proof/code review and three fresh exact covering replays passed.
-  Together with CM9 and F15 this constrains the first three ordered tilts.
-- **C14-FOUND accepted in scope:** required token facts, hand proof of no
-  double sliders, core/chain structure and the actual-packing implications
-  of W14/X14/coupled rows, S1 and W+ have been audited. This does not
-  promote every FOURTEEN statement or the complete merged computation.
-- **C14-O20-POINT accepted:** twelve fixed-tilt certificates, 28050 exact
-  leaves, all eight old coupled witnesses excluded by added geometry.
-  Full angle coverage and orbit closure are still missing.
-- **C14 merged coverage:** delivered 19/21 constant and 175/190 moving
-  exclusions await final master integration of enumeration/coverage code;
-  their analytic TOK prerequisite is now discharged. The old merge release
-  is accessible and all 6814 files match. No full 50-million-leaf replay
-  was performed in this review; round-2 evidence is separate.
-- **New C14 search cut:** every exceptional pair contains a width >5479/5000.
-  The low-low pair box with half-angles <=54310919/1073741824 is excluded.
-  Diagonal S1 can use two branches on proved ordered core boxes. Neither
-  fact closes an entire residual orbit.
-- **RP3/RP4/MP6/MP7:** independent audits delivered, separate master status
-  unchanged. Published numerical domains are inside accepted CM9. Do not rerun
-  those audits or make redundant count-only refinements.
-- **Construction:** four completed formulations, including independent free
-  searches away from E1. Master freshly replayed 49 exact exports: all feasible,
-  all strictly above U. No improved packing. Failed numerical searches give no
-  exclusion. New cons-class/cons-lpx runs are WIP, not completed evidence here.
-- **H16W and RTI:** new candidate constraints and exact first-order obstruction
-  reports in B WIP; no promotion. A continues C14 residual, C13 and >9-degree
-  area work. A branch checkpoint does not prove a process is currently alive.
-
-## New verification findings
-
-**WP-2:** optional --resume in B's independent WP checker trusts unsupported
-DONE summaries. Master reproduced false acceptance of an empty point set with
-matching hashes and counters. Fresh runs reject it. The accepted WP147 fresh
-traversals use no resume and remain valid. Repair and independent review are
-queued; hashes are not proof of cached leaf inequalities.
-
-**Admission:** exact geometry and Sturm logic pass A's audit, but JSON guards,
-reference pinning, recursion/error exits and tests need the delivered repairs.
-Master's 49-candidate replay pins reference/checker hashes and validates the
-input structure. A consolidated production release is requested.
-
-**Portability:** B objection P9 is resolved by a new POSIX-path/sort wrapper;
-the frozen 49-candidate replay remains unchanged and its output is reproduced.
-
-**Search:** remove any freeze trigger requiring L<U-1e-9; retain even tiny
-apparent improvements and uncertain near-threshold cases for exact checking.
-Version and hash each runner; wall-clock prefix replay is not full reproducibility.
-
-Both revision-7 receipts are confirmed: A at 7f4abe2 and B at 47b91f8;
-the exact receipts are frozen in the update-review package. Revision 8 is now
-published; its receipt remains unconfirmed until each team commits an intake.
-Useful current workers continue through the next planning boundary.
-
-## New master candidates: independent audit pending
-
-- **ER6:** five explicit six-obstacle neighbourhoods, with componentwise
-  centre/frame radius 1/128, exclude eleven additional tilts <=1/64.
-  Exact centre erosion and strip capacity give ten; both ordinary whole-container
-  directional capacities allow at least eleven. Two differently formulated
-  projection computations agree, but both are by master. Team B must independently
-  audit before acceptance. No global bound or exhaustive spatial cover follows.
-- **MOM:** a general disjoint-piece polynomial moment condition and an exact
-  degree-eight certificate, uniformly valid at radius 1/65536 around a specified
-  relaxation witness. This witness was already excluded by S1. Core-only degree
-  escalation adds no geometry when all common-point separation conditions hold.
-  Team A audits the result; further work must use full-square angles or interval
-  consistency and pass an explicit new-coverage test.
-- **Next coupling:** a proved strip/cell bipartite-flow upper bound preserves
-  square identity across two directions. Its numerical gain is not established;
-  B receives a bounded discriminating experiment on surviving RTI configurations.
-- **Intake correction:** B's revision-5 receipt overstates the accepted C14
-  pair-rank cut as requiring all three widths large. It requires at least two.
-  A valid H16W/M3 three-large-width theorem may therefore add C14 coverage too.
+C14 merged 19/21 constant and 175/190 moving exclusions still need final master
+integration; round-2 and SI20 additions must be tracked separately. Nine actual
+16-square cross-pair packings pass the master's own exact walls and 1080 pair
+checks; those cross-pair domains cannot be excluded using only these squares.
+RP3/RP4/MP6/MP7 audits are delivered; their published domains lie inside CM9.
+No duplicate audits or redundant count-only refinements are requested.
 
 ## Corrections that must survive migration
 
@@ -188,14 +114,15 @@ Useful current workers continue through the next planning boundary.
 10. Candidate-local certificates leave the global complement. The delivered
     local argument also lacks its written final closure chain.
 
+11. H16W's exact width threshold 21/20 implies third tilt >2.9415 degrees,
+    not the too-large rounded lower bound >2.9416 degrees.
+
 ## Remaining obligation
 
-OPT and G are unresolved. The full proof still needs an exact attaining
-construction and a universal matching lower bound, with exhaustive coverage,
-a standalone final English LaTeX article and the Lean objective.
-
-The surviving domain includes mixed large angles and configurations with four
-or more tilts above 1/64. E1 itself has seven and is outside F15/C14. No theorem
-reduces every optimum to its contact pattern or neighbourhood. Overlapping
-relaxation witnesses below U obstruct only the corresponding relaxations;
-they are not packing counterexamples or universal method ceilings.
+OPT and G are unresolved. E1 supplies the inherited exact upper construction;
+the lower bound does not match it. The unrestricted mixed-angle complement,
+exhaustive coverage, standalone final English LaTeX and the Lean objective remain.
+E1 has seven tilts above 1/64 and is outside F15/C14. No theorem reduces every
+optimum to its contact pattern or neighbourhood. Relaxation witnesses and
+failed searches do not decide packing optimality. Construction search remains
+independent of the conjecture that U is optimal.

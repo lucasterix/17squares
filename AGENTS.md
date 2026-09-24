@@ -65,9 +65,9 @@ load-bearing objection requires a proof, explicit repair or certified
 counterexample; otherwise the dependent claim remains pending. Votes may guide
 triage but cannot dispose of a mathematical objection.
 
-The internally accepted unrestricted lower bound is 147/32 = 4.59375 (WP147).
-A stronger external certificate, s_17>461300/99853, is separately recorded as
-EXT461 pending our complete review; do not call WP147 the literature frontier.
+The accepted unrestricted lower bound is s_17 > 461300/99853 (EXT461),
+admitted after complete external-proof audit; see progress-review-20260924.
+WP147 remains a valid weaker bound. Preserve attribution and evidence levels.
 Restricted-angle theorems,
 fixed-parameter searches and candidate-local certificates do not close OPT.
 G is the separate, falsifiable conjecture that the E1 upper bound is optimal.

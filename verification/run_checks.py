@@ -181,6 +181,14 @@ def main():
             raise RuntimeError('Update-review geometry and conditional counting checks failed')
         assert json.loads((target/update/'MASTER_CHECKS.json').read_text()) == json.loads((ROOT/update/'MASTER_CHECKS.json').read_text())
         print(result.stdout.strip())
+        progress = Path('research/master/progress-review-20260924')
+        result = subprocess.run([sys.executable, str(target/progress/'check_records.py')],
+                                cwd=target, text=True, capture_output=True)
+        if result.returncode:
+            print(result.stdout); print(result.stderr, file=sys.stderr)
+            raise RuntimeError('Completed audit record reconciliation failed')
+        assert json.loads(result.stdout) == json.loads((ROOT/progress/'MASTER_CHECKS.json').read_text())
+        print('EXT461 full recorded rows and histograms reconciled; conditional SI20 counting PASS.')
     print(f'PASS: {len(manifest["files"])} snapshot hashes, {len(ids)} claims, 30 certificates and independent-kernel replays.')
     print('Scope: integrity, arithmetic and admission controls. Full WP147/F15 traversals are recorded, not rerun here. OPT and G remain unresolved.')
 

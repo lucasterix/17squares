@@ -1,0 +1,306 @@
+# si20-closure-audit: non-author audit of the load-bearing SI20 logic (Team A run 20260924-04)
+(The harness refused a REPORT.md write; this REPORT.txt is the report.)
+
+- Assignment: A-20260923-007 r3, item si20-closure-audit (queue revision 8, 8aa475b).
+- Object: teams/team-a/runs/20260923-04/c14-orbit20-2/ (TEAM-A-R04-C14O20-SINGLES, -TILE2, -SI20, -PT0101x0202,
+  S2-NEEDED) and its adversary xaudit-c14-orbit20-2/. Both are committed unchanged at the immutable commit
+  431e83ccd300b35ddd68913445e46a7c6f35e41d (git status of 20260923-04/ is clean). All 94 xaudit pins still match.
+- Auditor: si20-closure-audit. I authored none of the audited work. My checkers import nothing from the producer,
+  the xaudit or any other worker (one information-only script runs a hash-pinned COPY of the inherited kernel; sec. 9).
+- Status: COMPLETE. Verdicts below. Nothing here proves G or changes 147/32 <= s_17 <= U. E1 is not in the class.
+
+## 0. Verdicts
+
+| Item | Verdict | Basis |
+|---|---|---|
+| S2 (T square vs FULL A square, 12 options, K=(1+W)/2) | SOUND | own proof (sec. 2); matches the kernel's ta rows; exact tests |
+| Typing (9 cells {1,2,B}^2, 18 types) | SOUND | own derivation of W14, X4, J and labels (sec. 3); kernel box equal in 90 cases |
+| Ordering under D, H, DH, DS, HDS; label exchange | SOUND | own maps (sec. 4); all 25 images predicted exactly; binding box[i]<->(cells[i],signs[i]) |
+| Exact domain union (closed boxes, closed domain) | SOUND | own coordinate-compression checker, 2 methods (sec. 5): 14 singles + 6 pairs CLOSED |
+| 1140-multiset closure | SOUND | own enumeration (sec. 6): 0 open; each of the 20 premises is load-bearing |
+| Reconciliation with C14-FOUND | SOUND, with a wording repair (F1) | sec. 7: only S2 is still an analytic candidate |
+| Rank-cut structural/header/module-pin repair | SOUND: NOT relied upon by SI20 | sec. 8: no rk rows, no cut region, corner covered by certified boxes |
+
+No load-bearing objection. Three non-load-bearing findings (F1-F3, sec. 10) have explicit repairs.
+
+Conclusion: SI20 (no packing at L <= V in the exactly-three class C14 with constant hole set in orbit si 20)
+holds CONDITIONALLY on exactly two things:
+(i) Lemma S2, a candidate that I find SOUND (with xaudit-c14-orbit20 and xaudit-c14-orbit20-2);
+(ii) the computational premise that each of the 4854 records is a valid certificate for its own header.
+The premise is checked by the inherited kernel o20_verify.py (bytes 72f6a598..., master-reviewed at f2ed548 for
+every row family except ta) and in full by the xaudit's own kernel. The non-author si20-kernel-check of this run
+is pending.
+
+## 1. Setting, quantifiers and conventions
+
+- Constants: V = 11689/2500, s = 3937/4000, d = V-4s = 3693/5000, gamma = V-4, iota = (1-s)/2,
+  sigma0 = 1-d/64, eps = 1/64, MMIN = 1/128, MMAX = 41422/100000.
+- Packings: 17 closed unit squares with pairwise disjoint interiors in [0,L]^2, L <= V, hence in [0,V]^2.
+  Boundary contact is allowed; chords are open; generic phases are as in C14-FOUND.
+- Class C14^c(H): exactly three unsigned tilts lie in (1/64, pi/4] (the T squares); the other fourteen are
+  <= 1/64 (the A squares, each with a centred open core of side s); the missing cells of the fourteen tokens
+  are constant, equal to H.
+- si 20 is the orbit {H0 = {(1,1),(2,2)}, H1 = {(1,2),(2,1)}}.
+- A T square has m = tan(t/2) in (tan(1/128), sqrt2-1], which lies in [MMIN, MMAX], and a sign sigma: its
+  rotation angle is sigma*t mod pi/2 (both signs are valid at t = pi/4). Its frame is u = (c, sigma a),
+  v = (-sigma a, c), with c = cos t and a = sin t.
+
+## 2. Lemma S2: own proof (SOUND)
+
+Statement.
+- T is a T square with tilt t in a box [m0,m1] and sign sigma. A is a square of tilt <= 1/64.
+- Their interiors are disjoint. D = C_A - z_T.
+- Then one of 12 options holds:
+  - +-u.D >= K or +-v.D >= K (4 options);
+  - s1 D_x + s2 eps D_y >= K or s1 D_y + s2 eps D_x >= K, for s1, s2 in {+1,-1} (8 options).
+- Here K = (1+W)/2 and W = w_lo (1 - eps^2/2) - |c-a|_hi eps.
+
+Proof.
+(a) Separation.
+- Let T0 and A0 be the squares translated to the origin.
+- int T and int A meet iff D lies in int T0 + int A0 (A0 = -A0). This set equals int(T0 + A0): it is open,
+  convex and dense in the convex body T0 + A0.
+- T0 + A0 = {x : n.x <= h_T0(n) + h_A0(n)}, with n running over the 8 unit edge normals of T0 and A0.
+- So disjoint interiors give some edge normal n of T or A with n.D >= h_T0(n) + h_A0(n).
+(b) Half-widths.
+- For a unit square with frame angle phi, h(n) = wt(psi - phi)/2 along the direction psi, where
+  wt(x) = |cos x| + |sin x|, which is even and pi/2-periodic.
+- Along a T normal: h_T0 = 1/2 and h_A0 = wt(sigma t - tau)/2. Along an A normal the roles swap.
+- Here tau is the representative of the A angle with |tau| <= eps, and wt(sigma t - tau) = wt(t - tau'),
+  tau' = sigma tau.
+(c) The bound, for every real x (no range condition, since |y| >= y):
+- wt(x) >= cos x + sin x. With x = t - tau':
+  cos x + sin x = w cos tau' + (a - c) sin tau' >= w(1 - eps^2/2) - |a - c| eps.
+- This uses w > 0, cos tau' >= 1 - tau'^2/2 and |sin tau'| <= |tau'| <= eps.
+- Over the box, w >= w_lo: w(m) = (1 - m^2 + 2m)/(1 + m^2) is unimodal on [0,1], so its minimum is at an endpoint.
+- |c - a| <= |c-a|_hi, the magnitude of the interval enclosure. Hence wt >= W.
+(d) The options.
+- Along a T normal +-u, +-v: |n.D| >= 1/2 + W/2 = K.
+- Along an A normal +-(cos tau, sin tau): |n.D| <= |D_x| + eps|D_y|. For the other A normal: |D_y| + eps|D_x|.
+- |D_x| + eps|D_y| >= K iff s1 D_x + s2 eps D_y >= K for some signs. QED.
+
+Kernel match (read in o20_verify.py):
+- tilt(): W = wl_*(1-EPS^2/2) - imag(isub(c,a))*EPS.
+- Inst.ta: coefficients of g n.(C - z) >= K; x s1 s2: s1(C_x - x) + s2 EPS (C_y - y) >= K.
+- options(): exactly the 12 names.
+- In coupled mode the A centre is the core-centre variable. This is correct because the core is centred at the
+  A centre (C14-FOUND, cores).
+
+Exact tests (sa_s2.py; controls, not the proof):
+- A: 8000 exact checks of wt(sigma t - tau) >= W over the box, with rational m and rational A rotations
+  2 atan r, |r| <= 1/128. Minimum difference 1.27e-5.
+- B: 3000 configurations placed EXACTLY in contact (the rational exit point of the Minkowski octagon along
+  rational unit directions; interiors disjoint by exact SAT).
+  - The 12-option disjunction holds. Minimum best slack 6.07e-9 with the point K, 4.23e-5 with a box K.
+  - Non-vacuity: at 0.99 of the contact distance the interiors overlap, and all 12 options fail in 2365 of 3000.
+- C: at the domain ends, W <= w.
+- Actual configurations (sa_controls.py): S2 holds on all 70 (T,A) pairs of Team B's exact E1 at V
+  (minimum best slack 1.10e-3) and on all 252 (T,A) pairs of the nine pack16 configurations (minimum 7.35e-3).
+
+## 3. Typing: own derivation (SOUND; sa_struct.py)
+
+Structure and live component (H0):
+- W14 bounds come from Fix (C14-TOK (e),(g)), W1 and W2 chains, taken as longest paths along rows and columns.
+  Every bound is a sum of valid constraints.
+- c_g(x) = #{occupied cells: P+ < x < P- + s}.
+- X4 = {c_g >= 4} = (d, s+iota) u (3s+d-iota, 4s) on both axes.
+- The complement components are [0,d], J = [7937/8000, 147339/40000] and [4s,V].
+  - [0,d] and [4s,V] are dead: (d + gamma)^2 = (7071/5000)^2 < 2, so d < sqrt2 - gamma.
+  - J is the unique live component. It meets exactly the hole bands C_1 and C_2.
+  - The non-hole bands C_0 and C_3 lie in X4.
+- A T square's fat interval A_i = (x - f/2, x + f/2) carries only chords > gamma. Here f = w - gamma(w^2 - 1)
+  = w - 2 gamma a c >= sqrt2 - gamma, since f is decreasing on [1, sqrt2].
+- On X4 the T chord is <= V - 4 = gamma (four disjoint unit A chords on the line). So A_i misses X4 and lies in
+  one component; that component can only be J.
+
+Labels (g = 2s):
+- Label '1': A_i misses C_2. The alternative piece [3s, e_R] has length d - iota < sqrt2 - gamma. Hence
+  x + f/2 <= 2s + d.
+- Label '2': A_i misses C_1. The piece [e_L, s+d] is dead. Hence x - f/2 >= 2s.
+- Label 'B': A_i meets both. Hence x - f/2 < 2s and x + f/2 > 2s + d.
+- Missing both is impossible: the pieces of J minus (C_1 u C_2) all have length <= d.
+- So every T square has at least one of the 9 cells {1,2,B}^2 and at least one sign, which gives 18 types.
+
+Kernel match:
+- The kernel's B1-B3 box, weakest over the tilt box (f_lo = f(w_hi), f_hi = f(w_lo)), equals my formulas exactly
+  in 90 cell/sign/box cases (sa_kernel_rows_xcheck.py (a), information only).
+- My typing of the nine actual pack16 configurations gives the declared cells.
+
+## 4. Symmetries and coordinate ordering (SOUND; sa_symm.py)
+
+The maps, derived here:
+- D: (x,y) -> (y,x). The frame angle theta goes to pi/2 - theta, which is -theta mod pi/2. So the sign flips,
+  the cell (lx,ly) becomes (ly,lx), and m is kept.
+- H: (x,y) -> (V-x, V-y). theta + pi is theta mod pi/2, so the sign is kept. x -> V-x maps J to J and C_1 to C_2,
+  so labels 1 and 2 are exchanged and B is kept. m is kept.
+- S (two T squares): exchange the labels of the two T squares, which exchanges their cells, signs and box
+  coordinates.
+- Words act right to left. DS applied to a (+,-) header ([0101,0101],[+1,-1]) gives the (+,-) header again with
+  the box coordinates exchanged. HDS gives ([0202,0202],[+1,-1]) with the box coordinates exchanged.
+- The hole set H0 is invariant under D and H.
+
+Checks:
+- All 25 derived jobs have exactly the predicted header and exactly the predicted box of every record, in order.
+- sym01 (label exchange) is declared only for two squares of the same type.
+
+Why soundness does not rest on these maps:
+- The kernel binds box[i] to (cells[i], signs[i]) (Inst: T = [tilt(b, g) for b, g in zip(box, signs)]; the typing
+  loop runs over cells[i]).
+- Every image record is kernel-verified under its own header.
+- The union (sec. 5) binds coordinates by the header itself.
+- Label exchange is valid only for two squares of the same type: the packing point with the labels exchanged is a
+  point of the same job. It is used only there.
+- The ordering is load-bearing, and it is correct:
+  - the (+,-) closure fails without the DS/HDS images, fails with them alone, and fails if their boxes are not
+    re-oriented;
+  - the same-type closures fail without the swapped copies.
+
+Transfer to H1:
+- R: x -> V-x maps C_k to C_{3-k} and G_k to G_{4-k}.
+- A generic phase a goes to s + d - a, and the probe a + ks goes to (s+d-a) + (3-k)s.
+- So the tokens (k,l) go to (3-k,l), H1 goes to H0, and constant holes stay constant.
+- Unsigned tilts and the exactly-three class are preserved, and the image lies in [0,V]^2.
+- So C14^c(H1) at L <= V maps into C14^c(H0) viewed in [0,V]^2 (all exact identities are checked in sa_symm.py).
+
+## 5. Exact domain union (SOUND; sa_union.py)
+
+Pins: the 34 jobs (9 computed, 25 images) and 4854 records. Every certificate and header sha256 equals both the
+producer's replay summaries (verifier sha 72f6a598...) and the xaudit's pin list.
+
+Structural header check (the analogue of rank-cut repair R1/R2):
+- holes are exactly two distinct in-grid Python ints, equal to {(1,1),(2,2)}, with 14 occupied cells. The kernel
+  copy's own structure also has 14 cores and one live component per axis with bands [1,2].
+- si = 20.
+- The cells are among the 9 cells, the signs are +-1, and len(signs) = len(cells), which is 1 or 2.
+- strong is a subset of {wl, aa, ta}. There are no rank_cut or s1_reduced fields.
+
+Record check:
+- The keys are exactly {box, tree}.
+- Each box is one closed rational interval per T square, with 1/128 <= m0 <= m1 <= 41422/100000.
+- The trees use only the families pk, tt, tc, ch, aa, ta (no rk, rkclip or ad).
+- Leaf-row totals: ta 3,750,148; tt 2,246,620; pk 1,576,960; tc 941,356; aa 816,240; ch 11,480. Branches on ta:
+  282,222. There are no empty-box leaves. These totals equal the xaudit's.
+
+Coverage:
+- Each box is oriented to a canonical type order, and the swapped copy is added only for two squares of the same
+  type.
+- Test: every elementary open cell of the compressed grid (all box endpoints, plus MMIN and MMAX) must lie in some
+  closed box. The union of closed boxes is closed, so the closed domain is covered.
+- There are two independent cell tests: a 2D difference array and direct containment. They must agree.
+- Self-tests: [a,h] u [h,b] covers the domain; a 1e-30 gap and a 1e-40 shortfall are detected.
+
+Results:
+- All 14 single types are CLOSED. Every box is individually necessary: 44, 55, 50 or 39 boxes.
+- (0101+,0101+), (0101-,0101-), (0202+,0202+) and (0202-,0202-) are CLOSED (1002 oriented boxes, 2304 grid cells).
+- (0101+,0101-) and (0202+,0202-) are CLOSED (1088 boxes from 6 jobs, 2601 grid cells).
+- The corner [1/128, r]^2 of the H16-R3 rank cut is covered by ordinary certified boxes.
+
+## 6. Closure (SOUND; sa_closure.py)
+
+- Take a packing in C14^c(H0) and choose a valid type for each of its three T squares.
+- If the multiset contains a closed single type tau, the square of type tau gives a point of that single job
+  (dropping the other two squares only weakens the relaxation). Its m lies in the domain, which a certified box
+  covers: contradiction.
+- If it contains a closed pair type, argue the same way with the pair point, oriented canonically (both
+  orientations for a same-type pair).
+- Enumeration: 0 of the 1140 = C(20,3) multisets is open.
+- Structure: the singles leave only 0101+- and 0202+-. Three squares in two cells put two in one cell, and all
+  3 + 3 same-cell sign pairs are closed.
+- Removing any one of the 20 premises re-opens a multiset: 9 for a single, 3 for a same-sign pair, 2 for a (+,-)
+  pair.
+- The cross pair (0101,0202) is not a premise. It cannot be one: the nine pack16 files are ACTUAL 16-square
+  configurations of this structure with cross types covering all four sign pairs (re-verified in sa_controls.py
+  with exact SAT and walls). They are in no closed type. This supersedes PT0101x0202, which is only a relaxation
+  point.
+
+## 7. Reconciliation with the accepted C14-FOUND
+
+Accepted (registry at 8aa475b; MASTER_LEMMAS.tex and REPORT.md at f2ed548):
+- C14-TOK (a),(b),(c),(d),(e),(g), including Fix.
+- W14 (Fix, W1, W2 chains).
+- X14 with the typing and the sub-label rows B1-B3.
+- The decoupled and coupled rows: pk np/p/lo/hi and linked lc/hc, tt, coupled tc, ch (W2).
+- S1 (aa) and W+ (wl).
+- C14-O20-POINT (not used by SI20).
+
+Still candidate:
+- Lemma S2 (the ta rows). The master's kernel review explicitly excluded S2/ta. It is load-bearing in 14 of 14
+  singles and 6 of 6 pairs. My verdict is SOUND (sec. 2).
+- The computational premise (sec. 0).
+- C14-SI20-FULL itself (registry: candidate-team-audit-pending).
+
+Not used:
+- C14X section 4 (F-domains and initial boxes); SI20 uses the whole-domain pigeonhole of sec. 6.
+- H16-R3 and the rank cut.
+- CM9, WP147, F15, RC1, RP3/RP4, MP6/MP7, C13-TOK, RD-EXT and the const-0 certificates.
+
+## 8. Rank-cut repair (resolve/adversary-rks1-f1)
+
+- SI20 does not rely on the rank cut:
+  - no header declares rank_cut;
+  - no record has rk or rkclip (the kernel raises on unknown rows, and my scan finds none);
+  - the union never adds a cut region, and the low-low corner is covered by certified boxes;
+  - H16-R3 is not a dependency.
+  So the repair need not be integrated for SI20. The structural and header binding that the repair demands holds
+  here (sec. 5).
+- Status for future use (information):
+  - c14-rev5-lemmas/c14_rankcut_s1red.py at HEAD is still the unrepaired sha dd00b4c7.
+  - The repaired copy (d02989df) is committed only at the resolver path.
+  - kc_strong.py is now committed (ece1cd5).
+  - Swap the module before any rank-cut tile is counted (si12, moving orbits).
+
+## 9. Negative and positive controls
+
+- E1 (60-digit data) and Team B's exact E1 at V (49d4f23, sha 80517f41...) have 7 unsigned tilts > 1/64, so they
+  lie outside C14. SI20 cannot contain them. S2 (70 pairs) and S1 (45 pairs) hold on E1 at V.
+- pack16: see sec. 6. S1 also holds on all 91 A-A pairs of each configuration.
+- Information only (disclosed): sa_kernel_rows_xcheck.py runs a sha-pinned scratchpad COPY of o20_verify.py,
+  with bytecode off.
+  - Its typing box equals mine.
+  - At each pack16 configuration, every one of the 156 disjunctions of the (0101,0202) job has a satisfied
+    option, and all 324 applicable ch rows hold.
+  - So the implemented rows, including ta, accept these actual configurations. This is not evidence for any
+    exclusion.
+
+## 10. Non-load-bearing findings (each with a repair)
+
+- F1. The object's dependency list is stale. It calls C14-TOK (e),(g), 'C14X 1-4', the coupled rows, W+ and S1
+  candidates.
+  - Repair (wording): cite C14-FOUND as accepted for all of them, keep only S2 as a candidate, and drop C14X
+    section 4.
+- F2. Hygiene. verify_jobs.py and cover_union.py import o20_verify by module name and record the sha of the file
+  on disk, not of the executed code. This is the G4-3 hazard class.
+  - Not a soundness defect: the xaudit's own kernel replayed everything, and the files match their pins.
+  - Repair for the frozen release: load the kernel by hashing and exec'ing the exact bytes, as in the rank-cut
+    repair.
+- F3. S2-NEEDED gloss: I agree with the xaudit's objection A1 and its repair (S1 on unlisted pairs also kills that
+  point).
+
+## 11. Reproduction
+
+- Command: sh teams/team-a/runs/20260924-04/si20-closure-audit/run_all.sh (about 1 minute; never python -O).
+- Expected tails: SA STRUCT PASS; SA S2 PASS; SA UNION PASS (14 singles and 6 pairs closed); SA CLOSURE PASS
+  (open: 0 of 1140); SA SYMM PASS; SA CONTROLS PASS; SA KERNEL ROWS XCHECK PASS (information only);
+  SA RUN_ALL PASS.
+- Outputs are in out/*.json and out/*.log. Hashes are in MANIFEST_SHA256.txt.
+
+## 12. Disclosures
+
+- I read the producer's o20_verify.py, o20_symm.py, verify_jobs.py, cover_union.py and closure20.py for their
+  formats and semantics. My checkers import none of them.
+- The only execution of producer code is the information-only copy in sec. 9. It wrote nothing into the worktree:
+  the copy is in the scratchpad, and no __pycache__ was created (checked).
+- Git: read-only (show, log, ls-tree, diff, status, rev-parse). I wrote only inside this directory, plus the
+  scratchpad copy.
+
+## 13. Coverage gained and remaining gap
+
+- Gained:
+  - a non-author audit of every load-bearing logical step of SI20 except the kernel traversal;
+  - a reduced dependency set: S2 plus the computational premise.
+- Remaining:
+  - the pending non-author kernel check (si20-kernel-check);
+  - master acceptance of S2 and of C14-SI20-FULL;
+  - si12, the moving-hole orbits and all other classes of G;
+  - the Lean objective.
+- Unchanged: 147/32 <= s_17 <= U.

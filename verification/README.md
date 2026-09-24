@@ -16,6 +16,13 @@ For WP147, fast CI reproduces the four historical WP-1 examples on the frozen
 buggy version, confirms the repaired release rejects them, and reproduces new
 WP-2 on the frozen independent checker's optional resume path. PASS for an
 objection means the defect was reproduced, not that a false theorem is accepted.
+EXT461 is accepted from analytic/code review and complete recorded exact
+executions, with master inspection, full raw-result reconciliation and three
+fresh selected rows. The current strict lower bound is 461300/99853. Fast CI
+checks the full recorded row partition, hashes, histogram equality and counting
+surplus; it does not repeat the continuous-centre sweeps. The older literature
+triage's partial-check flags remain unchanged as historical evidence.
+
 WP147 is accepted from full proof/code review and two fresh complete traversals
 recorded in wp-master-audit-20260923 (749512 and 738338 nodes, no resumed tasks),
 plus independent team audits. These expensive positive traversals are not rerun
