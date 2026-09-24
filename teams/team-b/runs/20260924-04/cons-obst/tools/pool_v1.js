@@ -22,7 +22,7 @@ function main() {
   for (const f of files) for (const l of fs.readFileSync(f, 'utf8').split('\n')) {
     if (!l.trim()) continue; const r = JSON.parse(l);
     let cfg, L, meta;
-    if (r.runner === 'place_v1.js') { cfg = r.final.config; L = r.final.L; meta = { id: r.id, arm: r.job.arm, family: r.family, sub: r.sub, k: r.k }; }
+    if (r.runner && r.runner.startsWith('place_')) { cfg = r.final.config; L = r.final.L; meta = { id: `${r.runner.replace('.js', '')}:${r.id}`, runner: r.runner, arm: r.job.arm, family: r.family, sub: r.sub, k: r.k }; }
     else { if (!r.ok) continue; cfg = r.config_slp || r.config; L = r.L_slp !== undefined ? r.L_slp : r.L_repaired; meta = { id: `${r.family}-${r.seed}-${r.start}`, arm, family: r.family }; }
     rows.push({ meta, L, cfg, src: path.relative(path.join(__dirname, '..'), f).replace(/\\/g, '/') });
   }
@@ -40,7 +40,7 @@ function main() {
     return { n: xs.length, below_470: Ls.filter(L => L < 4.70).length, U_level_1e9: Ls.filter(L => Math.abs(L - U_FLOAT) <= 1e-9).length, below_U_float: Ls.filter(L => L < U_FLOAT).length,
       best_L: Ls.length ? Ls[0] : null, median_L: Ls.length ? Ls[Math.floor(Ls.length / 2)] : null }; };
   const groups = {};
-  for (const r of rows) { for (const key of [`arm:${r.meta.arm}`, `family:${r.meta.family}`, `arm:${r.meta.arm}|family:${r.meta.family}`, r.meta.sub ? `sub:${r.meta.sub}` : null].filter(Boolean)) groups[key] = true; }
+  for (const r of rows) { for (const key of [r.meta.runner ? `runner:${r.meta.runner}` : null, `arm:${r.meta.arm}`, `family:${r.meta.family}`, `arm:${r.meta.arm}|family:${r.meta.family}`, r.meta.sub ? `sub:${r.meta.sub}` : null].filter(Boolean)) groups[key] = true; }
   const stats = { all: stat(() => true) };
   for (const key of Object.keys(groups).sort()) stats[key] = stat(r => key.split('|').every(kv => { const [a, b] = kv.split(':'); return String(r.meta[a]) === b; }));
   const res = { tool: 'tools/pool_v1.js', arm, files: files.map(f => path.relative(path.join(__dirname, '..'), f).replace(/\\/g, '/')), stats,
