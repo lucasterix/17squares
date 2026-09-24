@@ -1,0 +1,109 @@
+{
+  "summary": "c13-t14 -- extension of T12-RC: exactly four tilts > 1/64 rad, max tilt in (12, theta*]\n(The harness refused REPORT.md, so REPORT.txt takes its place. The proofs are in T14RC.txt. Plain text only: no TeX engine or Lean was available, so nothing was compiled.)\n\nRESULT IN BRIEF\n- **Theorem T(27/2)-RC** [COMPUTED_RIGOROUS; candidate TEAM-A-R05-C13-T14RC; theta* = 27/2 = 13.5 deg]: no admissible packing at L <= V = 11689/2500 has exactly four unsigned tilts > 1/64 rad with all four <= 13.5 deg. This holds for every hole pattern.\n  - New coverage over T12-RC: {R-C, 12 < t1 <= 13.5}.\n  - The target of 14 deg was NOT reached.\n- **Certificate:** the symmetric box [9/10,27/2]^4. All 8 roots are closed with 0 leaves, and `t14_ledger.py ledger_T135_min.json` prints LEDGER PASS.\n  - Roots 3, 5, 6 are my own shards: 3,642,964 nodes.\n  - Roots 4, 7 are reused from my own closed roots 4, 7 of [9/10,14]^4: 669,667 nodes.\n  - Roots 0, 1, 2 are reused from the committed base roots of [9/10,14]^4: 1,841,746 nodes.\n  - Total: 6,154,377 nodes in 256 shard files.\n- **First step, kept as a second decomposition:** T13-RC via the rank-labelled slab [12,13] x [9/10,13]^3. It has 48 roots: 34 are my own shards (4,984,229 nodes) and 14 are reused. `ledger_T13_reuse.json` prints LEDGER PASS.\n- **Task 1 answer (measured): the ranked region is NOT cheaper.**\n  - The rank-order test cannot act near the diagonal t1 = t2 = t3 = t4, where the search is hardest.\n  - So each of the 6 ranked roots of a sign pattern re-explores that region. For pattern (-,-,+) this cost 359k-480k nodes per ranked root on [12,13].\n  - The symmetric box is cheaper. My initial volume heuristic was wrong; the correction is recorded in T14RC.txt Section 1.\n\nHEADER\n- **Claim ID / family:** TEAM-A-R05-C13-T14RC (candidate, `claim_c13_t14rc.json`); family A-13, regime R-C.\n- **Producer and base:** Team A worker c13-t14, run 20260924-06 (queue revision 10, task A-20260923-007 rev 4). No commit by this worker. Base, read only:\n  - `teams/team-a/runs/20260923-03/c13-residual-2` at 642e0dc (T12-RC);\n  - its non-author audit `teams/team-a/runs/20260923-04/xaudit-c13-residual-2` (all SOUND).\n- **Domain:**\n  - Admissible packings of seventeen closed unit squares in [0,L]^2 with L <= V.\n  - Interiors disjoint; boundary contact allowed.\n  - R-C: exactly four unsigned tilts > 1/64 rad (the T squares). The other thirteen have tilt <= 1/64 rad and carry open cores of side s = 3937/4000.\n  - Chords are open. Generic phases avoid the finitely many core endpoints.\n- **Dependencies:**\n  - The core lemma only (inherited-audited), through the base lemmas R2M-SOUND, P3, FREE, PIN' (to 17 deg), container, SIDE, FOLD-SUM, HM and SYMMETRY (base Sections 1-5, audited SOUND).\n  - New lemmas here: RANK-NORM and ROOT-REUSE.\n  - Reused data: the committed base shards of the symmetric roots 0, 1, 2 of [9/10,14]^4.\n- **Not used:** the T12-RC certificate (only re-checked), CM9, WP147, F15, RC1, H16-R3, RP3/RP4, MP6/MP7, C13-TOK, C13-AREA-RC, C14-*, RD-EXT, ZB, SI20, EXT461, S1/S2/W+, and any rank-cut adapter.\n\nPROOF (T14RC.txt)\n- **RANK-NORM.** Take an R-C packing with all tilts <= theta <= 17.\n  - Every T tilt exceeds 9/10 deg, because a nonempty free set forces s w(t) >= 1.\n  - After one of the 8 symmetries of [0,V]^2, a chosen square sits at corner (d,d) with sign +1. The chosen square is rank 1 for a ranked box, or the square whose free set contains (d,d) for a symmetric box. The swap fixes (d,d) and reverses all signs.\n  - The packing then lies in some root of the box, with initial e-boxes R = r_max w_max taken from the upper end of each interval.\n- **ROOT-REUSE.** Let r be a closed symmetric root of [a,b]^4.\n  - A ranked root of a box inside [a,b]^4 whose corner-sign pattern equals that of r is covered by r.\n  - Root r of any symmetric sub-box [a',b']^4 is also covered by r.\n  - Both hold because the tilt intervals and the e-boxes are contained.\n- **Certifier.** The base code is unchanged (sha256 matches pf/FROZEN_SHA256_T12/T14 and `git show 642e0dc`). Run: p3fold_ck.py with minexp 9, tmin 1/16000, adaptive splitting, and 900 s checkpoints.\n  - Every refutation is exact: option invalid, rank order, P3, FOLD-HM with site tuples, container, and distinct sites.\n  - Validity above 12.4 deg:\n    - sites -1..3 are filtered by the container;\n    - the LB-REACH margin is sqrt2(h+R+r) <= 0.7116 < s at 17 deg (t14_facts.py);\n    - canonical indices lie in {0,1}, so xaudit objection O1 stays unreachable;\n    - the code asserts that every tilt is <= 17 deg.\n\nREPRODUCTION (from `teams/team-a/runs/20260924-06/c13-t14`, with /opt/homebrew/bin/python3)\n- **`t14_ledger.py ledger_T135_min.json`** prints LEDGER PASS. It checks:\n  - the code pins;\n  - the T12 component, re-checked;\n  - the closure recursion of every shard file (box, root, path, parameters, hashes, 0 leaves);\n  - the reuse conditions;\n  - an exact cover of S(27/2).\n- **`t14_ledger.py ledger_T13_reuse.json`** prints LEDGER PASS. Without reuse it FAILS on exactly the 14 reused roots (`ledger_T13_noreuse.out`), as expected.\n- **Other checks, each printing PASS:** controls_t14.py, t14_facts.py, cert/core_check.py, cert/pin_check.py, and `cert/selftest_pf.py 31 40`.\n- **determinism_check.py:** 6 base and 3 own PASS shards re-run with identical results (DETERMINISM PASS). This is a spot check, not a recomputation.\n- **Full re-run:** the commands are in `claim_c13_t14rc.json` (about 5 h CPU for theta* = 27/2). Checkpoint splits depend on timing; the ledger verifies whatever closed tree results.\n- **Ledger negative tests** (`controls/out/ledger_negative_tests.log`), each correctly FAILS:\n  - theta = 14 with the 27/2 box fails the cover check;\n  - one tampered shard fails;\n  - removing the reuse key fails.\n- **Orphans:** `cert/pf/orphans/` holds 14 root-6 shards orphaned by overlapping drivers (see NOTE.txt). They are outside the certificate tree and not needed.\n\nADVERSARIAL CHECKS\n- **E1 and Team B's exact packing at V:** each has 7 tilts > 1/64 rad (all 7 also > 17 deg). Neither is R-C, and neither is excluded (controls_t14.py, exact).\n- **Non-vacuity** (a mutant with budget 3 raised to 4, never used in a certificate):\n  - [12.9,13]^4 root 6: the original closes in 13,649 nodes; the mutant is still OPEN at the 60,000-node cap.\n  - [13.4,13.5]^4 root 6: the original closes in 19,613 nodes; the mutant is still OPEN at the cap.\n- The non-author adversary is a separate worker.\n\nCOVERAGE GAINED AND EXACT REMAINING GAP\n- **Gained (candidate):** R-C with 12 < t1 <= 13.5 deg is empty at L <= V, for every hole pattern.\n- **Remaining for 14 deg:**\n  - Roots 3, 5, 6 of [9/10,14]^4 are open; roots 0, 1, 2, 4, 7 are closed.\n  - Measured growth: from T12 to 13.5 deg, x8.7 to x10.1; from T12 to 14 deg, x19 to x25.\n  - Estimate (HEURISTIC): 7.7M-9.1M nodes, 9-12 h CPU.\n  - Resume with `cert/pf/manifest_T14s_rest.json`.\n- **Beyond 14 deg:** growth is about x4.5-4.7 per degree, about 1e9 nodes at 17 deg. That needs a stronger exact test or a new mechanism. The code is capped at 17 deg, and PIN' fails beyond 17.45 deg.\n- **Also open:** the HOME class, other count regimes, G and Lean.\n\nADVERSARY SHOULD ATTACK (T14RC.txt Section 6)\n1. RANK-NORM: the normalisation, t4 > 9/10, and the initial e-boxes.\n2. ROOT-REUSE: the containments, and the corner-sign pattern map in t14_ledger.py checked against p3fold_ck.roots.\n3. The ledger: the recursion, the hash and parameter checks, the reuse conditions, the coverage, and the orphans.\n4. The certifier above 12.4 deg.\n5. The reused base roots 0, 1, 2: here they were only spot re-run.",
+  "status": "partial",
+  "exact_statements": [
+    {
+      "label": "T(27/2)-RC",
+      "statement": "No admissible packing of seventeen closed unit squares in [0,L]^2 with L <= V = 11689/2500 (interiors pairwise disjoint, boundary contact allowed) has exactly four unsigned tilts > 1/64 rad with all four of these tilts <= 27/2 = 13.5 deg. No hole pattern is assumed. New over T12-RC: {R-C, 12 < t1 <= 13.5}.",
+      "domain": "R-C (exactly four tilts > 1/64 rad; the other thirteen <= 1/64 rad) at L <= V; all four T tilts <= 13.5 deg; open chords; generic phases defined in base Section 1",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c13-t14/T14RC.txt",
+        "teams/team-a/runs/20260924-06/c13-t14/t14_ledger.py",
+        "teams/team-a/runs/20260924-06/c13-t14/ledger_T135_min.json",
+        "teams/team-a/runs/20260924-06/c13-t14/ledger_T135_min.out",
+        "teams/team-a/runs/20260924-06/c13-t14/cert/pf/shards_ck",
+        "teams/team-a/runs/20260924-06/c13-t14/claim_c13_t14rc.json"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260924-06/c13-t14 && /opt/homebrew/bin/python3 t14_ledger.py ledger_T135_min.json   # LEDGER PASS"
+    },
+    {
+      "label": "T13-RC (second decomposition)",
+      "statement": "Same statement with 13 deg in place of 13.5; the band 12 <= t1 <= 13 is certified by the rank-labelled slab [12,13] x [9/10,13]^3 (48 roots: 34 own shards with 4,984,229 nodes and 0 leaves, 14 covered by ROOT-REUSE); t1 <= 12 by the re-checked T12 box.",
+      "domain": "R-C at L <= V, all four T tilts <= 13 deg",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c13-t14/ledger_T13_reuse.json",
+        "teams/team-a/runs/20260924-06/c13-t14/ledger_T13_reuse.out"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260924-06/c13-t14 && /opt/homebrew/bin/python3 t14_ledger.py ledger_T13_reuse.json   # LEDGER PASS"
+    },
+    {
+      "label": "RANK-NORM",
+      "statement": "For theta <= 17, every R-C packing at L <= V with all T tilts <= theta has t4 > 9/10 deg and, after a symmetry of [0,V]^2, lies in one of the 48 roots of any rank-labelled box, or one of the 8 roots of any symmetric box, containing its tilt tuple. The initial e-boxes are R = r_max w_max, taken from the upper end of each interval.",
+      "domain": "R-C, tilts <= 17 deg",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c13-t14/T14RC.txt"
+      ]
+    },
+    {
+      "label": "ROOT-REUSE",
+      "statement": "A closed symmetric root r of [a,b]^4 closes (i) every ranked root with the same corner-sign pattern of any rank-labelled box inside [a,b]^4, and (ii) root r of any symmetric box [a',b']^4 inside [a,b]^4.",
+      "domain": "p3fold_ck certificates; 9/10 <= a < b <= 17",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c13-t14/T14RC.txt"
+      ]
+    },
+    {
+      "label": "Task-1 cost comparison",
+      "statement": "The ranked slab is not cheaper than the symmetric box. On [12,13], each ranked root of sign pattern 6 cost 359k-480k nodes, and the uncovered patterns 3-7 cost 4.8M nodes in total. The symmetric [9/10,27/2]^4 roots 3, 5, 6 cost 3.64M nodes in total. Rank pruning cannot act near the diagonal.",
+      "domain": "measurement on the certificates above",
+      "status": "COMPUTED"
+    },
+    {
+      "label": "T14-remaining-cost",
+      "statement": "theta = 14 needs roots 3,5,6 of [9/10,14]^4 (roots 0,1,2,4,7 closed): estimated 7.7-9.1M nodes (9-12 h CPU); beyond 14 the cost grows about x4.5-4.7 per degree (about 1e9 nodes at 17 deg).",
+      "domain": "extrapolation from measured T12, 13.5 and 14 root costs",
+      "status": "HEURISTIC"
+    }
+  ],
+  "remaining_gap": "- **theta = 14 not reached:** roots 3, 5, 6 of [9/10,14]^4 are open (estimated 7.7-9.1M nodes, 9-12 h CPU; resume with `cert/pf/manifest_T14s_rest.json`).\n- **Cost beyond 14 deg:**\n  - 14 < t1 <= 17 needs about x4.5 more work per degree (about 1e9 nodes at 17 deg), so it needs a stronger exact test or a new mechanism.\n  - The code is capped at 17 deg, and PIN' fails beyond 17.45 deg.\n- **Reused base shards:** roots 0, 1, 2 of [9/10,14]^4 were checked by ledger recursion, hashes and 6 spot re-runs, not recomputed.\n- **Also open:** the HOME class, other count regimes, G, and Lean.\n- **Audit:** the candidate awaits its non-author audit.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/T14RC.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/claim_c13_t14rc.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/t14_ledger.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/ledger_T135_min.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/ledger_T135_min.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/ledger_T135.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/ledger_T135.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/ledger_T13_reuse.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/ledger_T13_reuse.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/ledger_T13.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/ledger_T13_noreuse.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/controls_t14.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/t14_facts.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/determinism_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/cert_drive_rev.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/SHA256SUMS.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/cert/ (hash-identical copies of 14 base files; pf/manifest_*.json, pf/run_*.log, pf/shards_ck/ 406 shard files, pf/orphans/ 14 files + NOTE.txt)",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/controls/mut/p3fold_ck_mut.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c13-t14/controls/out/"
+  ],
+  "witnesses": [
+    {
+      "name": "non-vacuity mutant",
+      "what_it_shows": "With the budget raised from 3 to 4, the certifier fails to close [12.9,13]^4 root 6 and [13.4,13.5]^4 root 6 within 60,000 nodes. The unmutated certifier closes them in 13,649 and 19,613 nodes. So the budget is load-bearing.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c13-t14/controls/out/"
+      ]
+    },
+    {
+      "name": "E1 / Team B packing at V",
+      "what_it_shows": "Each actual packing has 7 tilts > 1/64 rad, so it is outside R-C and not excluded.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c13-t14/controls_t14.py"
+      ]
+    },
+    {
+      "name": "ledger negative tests",
+      "what_it_shows": "The ledger fails when theta exceeds the covered range, when one shard file is tampered with, or when reuse is removed.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c13-t14/controls/out/ledger_negative_tests.log"
+      ]
+    }
+  ],
+  "adversary_should_attack": "1. RANK-NORM:\n   - the symmetry normalisation to sign +1 via the swap;\n   - t4 > 9/10;\n   - the initial e-boxes from the upper interval ends.\n2. ROOT-REUSE:\n   - the containment of tilt intervals and e-boxes;\n   - the pattern map in t14_ledger.py (perm index ri//8, sign index ri%8, slot j at corner perm[j-1]) checked against p3fold_ck.roots.\n3. t14_ledger.py:\n   - the closure recursion;\n   - the parameter and hash checks;\n   - the reuse conditions, with multiple sources;\n   - the coverage call;\n   - that the orphans are unused.\n4. Certifier validity above 12.4 deg:\n   - sites -1..3 with the container filter;\n   - the LB-REACH margin;\n   - canonical indices in {0,1};\n   - the assertion that tilts are <= 17 deg.\n5. The reused base roots 0, 1, 2: only spot re-runs were done. A full replay or an extension of xc_cert.py to 13.5 deg would close this."
+}

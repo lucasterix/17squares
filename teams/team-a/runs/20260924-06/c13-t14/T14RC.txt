@@ -73,12 +73,17 @@ certifies the symmetric box [9/10,12]^4.  The new region is therefore only
 and it is covered by rank-labelled SLAB boxes
       B(a,b) = [a,b] x [9/10,b] x [9/10,b] x [9/10,b],   12 <= a < b <= theta,
 (rank 1 in [a,b]; the rank order t2,t3,t4 <= t1 <= b is enforced by the certifier and by pf_cover.py).
-Why this is cheaper than the symmetric box [9/10,theta]^4 (the route of the base run): a symmetric root
-certifies every configuration with the rank-1 square at ANY of the four corners and every ordering of the
-tilts; by the symmetry normalisation only the rank-1-at-(d,d) part is needed, and only for t1 > 12.  The
-48 ranked roots of B(12,theta) together cover, per sign pattern at the corners, the configurations with
-rank 1 at (d,d) and t1 >= 12, which is contained in the corresponding symmetric root (so the ranked route
-never certifies more than the symmetric one, up to the 6-fold root overhead near the root of the tree).
+Cost comparison (task 1; decided by MEASUREMENT, not by the volume heuristic).  Before the runs the ranked
+route looked cheaper by volume: per corner-sign pattern, the 6 ranked roots together cover only the
+configurations with rank 1 at (d,d) and t1 >= 12, a subset of the corresponding symmetric root.  The
+measurement contradicts the heuristic: the rank-order test (V2) can refute only when two tau-intervals are
+disjoint, so near the diagonal t1 = t2 = t3 = t4 (where the free squares are largest and the search is
+hardest) it never acts, and each of the 6 ranked roots of a pattern re-explores that region.  Measured on
+the slab [12,13] (Section 3): the ranked roots of the hard pattern 6 = (-,-,+) cost 359k-468k nodes EACH,
+against 240,027 nodes for the whole symmetric root 6 of [9/10,12]^4 (T12, minexp 7).  Conclusion: the
+ranked slabs are used for [12,13] (already running, and giving the first certified extension); beyond 13
+the cheaper route is the symmetric box [9/10,theta]^4, whose roots 0,1,2 (theta = 14) are already closed in
+the committed base shards.
 The measured costs are in Section 3.
 
 LEMMA ROOT-REUSE (PROVED).  Let [a,b]^4 be a symmetric box (9/10 <= a < b <= 17) whose symmetric root r is
@@ -98,14 +103,18 @@ Consequence: 18 of the 48 ranked roots (indices 0,1,2,8,9,10,16,17,20,24,26,28,3
 order of p3fold_ck.roots) have a corner-sign pattern in {r0, r1, r2} and are covered by reuse for every
 rank-labelled box inside [9/10,14]^4; the other 30 must be certified.  The ledger allows reuse only when the
 reused root is CLOSED under exactly the same rule, parameters and code hashes as the new shards.
+The same argument gives the SYMMETRIC version: for a symmetric box [a',b']^4 inside [a,b]^4, its root r
+(fixed bijection slot j -> corner j, sign pattern r) is contained in root r of [a,b]^4 (tilts in [a',b'] are
+in [a,b], R_{b'} <= R_b), so a closed root r of [a,b]^4 closes root r of [a',b']^4.
 
 =====================================================================================================
 2. THE CERTIFIER (unchanged code of the base; task 2)
 =====================================================================================================
 
 The code in cert/ is a byte-identical copy of the base (sha256 = pf/FROZEN_SHA256_T12.txt,
-pf/FROZEN_SHA256_T14.txt, = git show 642e0dc).  It is run in its existing rank-labelled mode (non-symmetric
-box: 48 roots, test V2 active).  p3fold_ck.py = p3fold.py plus checkpointing (diff: only the time-budget stop
+pf/FROZEN_SHA256_T14.txt, = git show 642e0dc).  It is run in its existing rank-labelled mode for the slab
+B(12,13) (non-symmetric box: 48 roots, test V2 active) and in its existing symmetric mode for [9/10,27/2]^4 and
+[9/10,14]^4 (8 roots, no rank order).  p3fold_ck.py = p3fold.py plus checkpointing (diff: only the time-budget stop
 that records the paths of the unexplored subtrees left on the depth-first stack, and the file names in the
 recorded hashes).  The mathematics of every refutation is Section 5 of the base file:
  (V1) option invalid: e-box misses G = R_{sigma phi}[-rho,rho]^2 (then e notin F_t), or the inner rectangle
@@ -129,4 +138,104 @@ Validity above 12 deg (checked for this extension):
 =====================================================================================================
 3. RESULT
 =====================================================================================================
-(filled in from the ledger; see REPORT.txt)
+
+3.1 FIRST STEP: THEOREM T13-RC (COMPUTED_RIGOROUS; superseded in scope by T(27/2)-RC of 3.2, kept as a second,
+differently decomposed certificate of the band 12 <= t1 <= 13).  There is no admissible
+packing of seventeen closed unit squares in [0,L]^2 with L <= V = 11689/2500 (interiors pairwise disjoint,
+boundary contact allowed) in which exactly four unsigned tilts exceed 1/64 rad and all four of these tilts are
+at most 13 deg.  No hole pattern is assumed.
+NEW COVERAGE (the part not in T12-RC): the case 12 <= t1 <= 13 deg (t1 = largest tilt) is excluded by the slab
+box B(12,13) = [12,13] x [9/10,13]^3 alone (with ROOT-REUSE for 14 of its roots); it does not use the T12
+certificate.
+Proof.  Suppose such a packing exists.  By Lemma RANK-NORM its ranked tilts lie in S(13) and, after a symmetry,
+it lies in a root of every box (rank-labelled or symmetric) containing its tilt tuple.  The ledger
+(t14_ledger.py ledger_T13_reuse.json, LEDGER PASS) shows: the symmetric box [9/10,12]^4 has all 8 roots closed
+(base T12 shards, re-checked read-only); the rank-labelled box B(12,13) has all 48 roots closed, 34 by own
+shards and 14 by Lemma ROOT-REUSE from the closed symmetric roots 0,1,2 of [9/10,14]^4 (base shards, same
+frozen code and parameters, re-checked read-only); and these two boxes cover S(13) (pf_cover.py, exact).  Every
+refutation in every closed tree is valid for all configurations of its node (Section 2 and base Section 5).
+So the packing lies in a refuted node: contradiction.  QED
+
+Certificate data (own shards, cert/pf/shards_ck/12-13_9o10-13_9o10-13_9o10-13__r*): 234 files, 9 CHECKPOINT
+files, 4,984,229 nodes, 0 leaves; parameters minexp 9, tmin 1/16000, adaptive, budget 900 s per shard.
+Nodes per ranked root (pattern = corner-sign pattern index; p0..p2 roots are also covered by reuse):
+  0:101k(p0) 1:18k(p1) 3:118k(p3) 4:28k(p4) 5:155k(p5) 6:468k(p6) 7:38k(p7) 9:26k(p2) 11:124k(p3) 12:30k(p4)
+  13:461k(p6) 14:155k(p5) 15:35k(p7) 17:18k(p1) 18:27k(p4) 19:144k(p5) 21:115k(p3) 22:480k(p6) 23:37k(p7)
+  25:24k(p4) 27:140k(p5) 29:468k(p6) 30:117k(p3) 31:35k(p7) 34:27k(p4) 35:480k(p6) 37:127k(p3) 38:141k(p5)
+  39:35k(p7) 41:25k(p4) 43:474k(p6) 45:135k(p5) 46:123k(p3) 47:35k(p7)
+Per corner-sign pattern (6 ranked roots each, uncovered patterns 3..7): p3 728k, p4 163k, p5 874k, p6 2,834k,
+p7 217k.
+
+
+3.2 MAIN RESULT: THEOREM T(27/2)-RC (COMPUTED_RIGOROUS; candidate TEAM-A-R05-C13-T14RC with theta* = 27/2).
+There is no admissible packing of seventeen closed unit squares in [0,L]^2 with L <= V = 11689/2500
+(interiors pairwise disjoint, boundary contact allowed) in which exactly four unsigned tilts exceed 1/64 rad
+and all four of these tilts are at most 27/2 = 13.5 deg.  No hole pattern is assumed.
+NEW COVERAGE over T12-RC: {R-C, 12 < t1 <= 13.5 deg}.  The certificate below does not use the T12 certificate
+or the slab of 3.1: the single symmetric box [9/10,27/2]^4 covers S(27/2).
+Proof.  Suppose such a packing exists.  By RANK-NORM (symmetric form: the square whose free set contains (d,d)
+is normalised to sign +1; no rank order used) its four tilts lie in [9/10, 27/2] and it lies in one of the 8
+roots r = 0..7 (sign patterns at the corners (d,s),(s,d),(s,s)) of the symmetric box [9/10,27/2]^4.  The
+ledger t14_ledger.py ledger_T135_min.json prints LEDGER PASS:
+  roots 3, 5, 6 of [9/10,27/2]^4: closed by own shards (cert/pf/shards_ck/9o10-27o2_*): 140 files, 7
+     CHECKPOINT files, 3,642,964 nodes (root 3: 612,149; root 5: 700,921; root 6: 2,329,894), 0 leaves;
+  roots 4, 7: closed by symmetric ROOT-REUSE from my own closed roots 4, 7 of [9/10,14]^4
+     (cert/pf/shards_ck/9o10-14_*): 32 files, 2 CHECKPOINT files, 669,667 nodes (328,360 + 341,307);
+  roots 0, 1, 2: closed by symmetric ROOT-REUSE from the committed base shards of [9/10,14]^4 (read-only):
+     84 files, 5 CHECKPOINT files, 1,841,746 nodes;
+  every file carries the frozen sha256 of p3fold_ck.py, pf_fast.py, p3cert2.py, c13r2_kernel.py and the
+  parameters minexp 9, tmin 1/16000, adaptive; cover of S(27/2) by [9/10,27/2]^4: ok.
+Every refutation of every closed tree is valid for all configurations of its node (Section 2, base Section 5),
+and every configuration of the packing lies in some node of one of these trees (RANK-NORM, ROOT-REUSE).
+Contradiction.  QED
+Certificate size: 6,154,377 nodes in 256 shard files (own 4,312,631 nodes in 172 files; reused base
+1,841,746 nodes in 84 files); 0 leaves.
+
+Consistency.  The band 12 <= t1 <= 13 is certified twice with different root decompositions (ranked slab of
+3.1, 48 roots; symmetric box of 3.2, 8 roots), both with the same frozen code; this is a bookkeeping
+cross-check, not an independent audit.
+
+=====================================================================================================
+4. CONTROLS
+=====================================================================================================
+ * E1 and Team B's exact rational packing at L = V have 7 tilts > 1/64 rad (and 7 tilts > 17 deg): not R-C,
+   outside the domain, not excluded (controls_t14.py, exact).
+ * Non-vacuity (budget 3 -> 4 mutant controls/mut/p3fold_ck_mut.py; never used in a certificate):
+   [12.9,13]^4 root 6: original PASS in 13,649 nodes, mutant OPEN at the 60,000-node cap (21 leaves);
+   [13.4,13.5]^4 root 6: original PASS in 19,613 nodes, mutant OPEN at the cap (13 leaves).
+ * selftest_pf.py (base soundness self-test, exact, tilts about 1..17 deg): seeds 23 (6 trials), 31 (40 trials,
+   12 of them >= 12 deg): SELFTEST_PF PASS, 45,294 exact side attributions.
+ * determinism_check.py: 6 committed base PASS shards (23..7,046 nodes) and 3 own PASS shards (5,053 to 18,339
+   nodes) re-run with the pinned code: identical status, nodes, stat, leaves, hashes (DETERMINISM PASS).
+   This is a spot check, not a recomputation of the reused base roots.
+
+=====================================================================================================
+5. REMAINING GAP AND COST OF GOING FURTHER (estimates are HEURISTIC extrapolations, not claims)
+=====================================================================================================
+ * theta = 14: roots 0,1,2,4,7 of [9/10,14]^4 are closed (base + own); roots 3, 5, 6 remain.  Measured growth:
+   T12 (minexp 7) -> 13.5: root 3 x8.7, root 5 x10.1, root 6 x9.7; T12 -> 14: roots 0,1,2,4,7 x19.2..x25.1;
+   so 13.5 -> 14 is about x2.1..x2.5.  Estimate for 14: root 3 about 1.3-1.5M, root 5 about 1.5-1.75M, root 6
+   about 4.9-5.8M nodes, total about 7.7-9.1M nodes = 9-12 h CPU at 210-250 nodes/s (about 5 h wall on 2
+   processes).  Resume: cd cert && /opt/homebrew/bin/python3 pf_run_ck.py pf/manifest_T14s_rest.json 900
+   (roots 3,5,6 of [9/10,14]^4 in cert/pf/shards_ck), then a ledger with ck box [9/10,14]^4 and the same reuse.
+ * Beyond 14: the growth is about x4.5-x4.7 per degree (whole symmetric box: about 11M nodes at 14, about 50M
+   at 15, about 1e9 at 17).  The relaxation R2M with P3 + FOLD-HM + sites is not refuted fast enough; a stronger
+   exact test (e.g. the unaudited DISJ prototype of the base) or a new mechanism is needed.  The code asserts
+   tilts <= 17 deg; PIN' holds to 17.45 deg only; beyond that a free square may contain two corners.
+ * Unchanged: R-C with t1 > 17.45, the HOME class, other count regimes, G, the Lean objective.
+
+=====================================================================================================
+6. ADVERSARY SHOULD ATTACK
+=====================================================================================================
+ 1. RANK-NORM: the symmetry normalisation (rank 1 or the (d,d)-square to sign +1 via the swap), t4 > 9/10, and
+    the initial e-boxes R = r_max w_max from the upper end of each interval.
+ 2. ROOT-REUSE (ranked -> symmetric and symmetric -> symmetric): containment of tilt intervals and e-boxes; the
+    corner-sign pattern map pattern(ri) in t14_ledger.py (perm index ri // 8, sign index ri % 8, slot j at corner
+    perm[j-1]) against p3fold_ck.roots.
+ 3. t14_ledger.py: closure recursion, parameter and hash checks, reuse conditions, coverage call; orphan files
+    (cert/pf/orphans/) are outside the tree and must not be needed.
+ 4. Validity of the certifier above 12.4 deg: sites -1..3 with the container filter (Opt.sites), LB-REACH
+    margin, canonical indices in {0,1} (t14_facts.py), the assertion b <= 17.
+ 5. The reused base shards (roots 0,1,2 of [9/10,14]^4): produced by the same frozen p3fold_ck.py; only spot
+    re-runs were done here.  A full independent replay or the auditor's own certifier (xc_cert.py of the
+    xaudit, if extended to 13.5 deg) would close this.

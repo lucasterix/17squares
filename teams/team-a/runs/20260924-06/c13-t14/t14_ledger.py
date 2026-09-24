@@ -22,8 +22,10 @@ can be re-run with cert/pf_run_ck.py):
      that is not closed by its own shards counts as closed if (i) every tilt interval of B lies in [a,b], the
      side of the symmetric reuse box [a,b]^4, (ii) the corner-sign pattern of ri (signs of the squares at the
      corners (d,s),(s,d),(s,s)) is the sign pattern of symmetric root r, and (iii) root r of [a,b]^4 is CLOSED
-     in the base shard directory under the same rule as (2) (read-only; parameters and code hashes must
-     match, i.e. the committed base shards were produced by the same frozen p3fold_ck.py).
+     in one of the listed reuse shard directories (the base's, read-only, and/or this worker's own) under the
+     same rule as (2) (parameters and code hashes must
+     match, i.e. the committed base shards were produced by the same frozen p3fold_ck.py).  For a SYMMETRIC
+     "ck" box inside [a,b]^4, root r itself is reused (same sign pattern, same fixed bijection).
  (3) COVERAGE: the T12 box together with the "ck" boxes covers the rank-labelled region
      S(theta) = {theta >= t1 >= t2 >= t3 >= t4 >= 9/10} (cert/pf_cover.py, exact rational bisection).
 """
@@ -113,11 +115,16 @@ def main():
         if not (RU['minexp'] == P['minexp'] and RU['tmin'] == P['tmin'] and RU['adaptive'] == P['adaptive']):
             bad.append(('reuse parameters differ',))
         rbox = RU['box']; assert len(set(rbox.split(','))) == 1
-        RSH = os.path.join(ROOT, RU['shards'])
-        for r in range(8):
-            reuse_ok[r] = closed(rbox, r, (), RSH, rstats)
-        print('reuse: symmetric box', rbox, 'closed roots (base shards, read-only):',
-              [r for r in range(8) if reuse_ok[r]], rstats)
+        srcs = RU['shards'] if isinstance(RU['shards'], list) else [RU['shards']]
+        for src in srcs:
+            RSH = os.path.join(ROOT, src); st1 = {'files': 0, 'checkpoints': 0, 'nodes': 0}
+            got = []
+            for r in range(8):
+                if not reuse_ok.get(r) and closed(rbox, r, (), RSH, st1):
+                    reuse_ok[r] = True; got.append(r)
+            for k in rstats:
+                rstats[k] += st1[k]
+            print('reuse: symmetric box', rbox, 'closed roots in', src, ':', got, st1)
         ra, rb = parse_box(rbox)[0]
     perms = list(itertools.permutations([1, 2, 3])); sgs = list(itertools.product((1, -1), repeat=3))
 
@@ -134,8 +141,8 @@ def main():
         for r in range(nroots(box)):
             if closed(box, r, ()):
                 continue
-            if (RU and nroots(box) == 48 and all(ra <= lo and hi <= rb for lo, hi in pb)
-                    and reuse_ok.get(pattern(r))):
+            if (RU and all(ra <= lo and hi <= rb for lo, hi in pb)
+                    and reuse_ok.get(pattern(r) if nroots(box) == 48 else r)):
                 nre += 1; continue
             bad.append(('root not closed', box, r)); nopen += 1
         nreused += nre

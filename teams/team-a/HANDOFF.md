@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 09:10: C13 T(27/2)-RC delivered, audited SOUND
+
+- **c13-t14** (`runs/20260924-06/c13-t14`; `xaudit-c13-t14` SOUND) proves **Theorem T(27/2)-RC** (candidate TEAM-A-R05-C13-T14RC). There is no admissible packing at L <= V with exactly four tilts > 1/64 rad, all four <= 13.5 deg, for every hole pattern. It depends on the core lemma only.
+  - New over T12-RC: {k = 4, 12 < tau_1 <= 13.5}.
+  - The certificate is the symmetric box [9/10,27/2]^4: 8 roots closed, 6.15M nodes, LEDGER PASS. The adversary's independent certifier also closed all 8 roots (1.47M nodes).
+  - Measured: the ranked region is NOT cheaper than the symmetric box.
+- **14 deg not reached.** Roots 3, 5, 6 of [9/10,14]^4 are open (estimated 9-12 CPU-h). Beyond 14 deg, cost grows about x4.5 per degree, so a new mechanism is needed.
+- **Decision:** no automatic resume. The seam with Team B's TLS (which targets C13 above 14 deg) is [13.5, 14] deg; coordination goes through master.
+
 ## UPDATE 2026-09-25 08:50: master admitted COREBAR-CEILING, JOINT-CEILING and WALL-ADAPTIVE-CORE; queue revision 23 receipt (run 20260924-19)
 
 - **Master admissions.** The master admitted three results after our run-17 and run-18 audits:
