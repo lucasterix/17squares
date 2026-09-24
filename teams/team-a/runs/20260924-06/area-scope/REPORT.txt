@@ -1,15 +1,290 @@
-# area-scope (Team A run 20260924-06, queue A-20260924-012 rev 1, part 2)
-(The harness refused a REPORT.md write; this REPORT.txt is the report file.)
+# area-scope: is a further area/zone round justified? (Team A run 20260924-06, A-20260924-012 rev 1, part 2)
 
-- Claim ID / approach family: scoping study (area/zone route, ZB band weights); no theorem promotion.
-- Producer and immutable base commit: Team A worker area-scope, worktree HEAD d52f4619 (codex/team-a), inputs origin/main 8425ba2.
-- Status: IN PROGRESS (skeleton written first; updated after every result).
+(The harness refused a REPORT.md write, so this REPORT.txt is the report file.)
+
+- **Claim ID / family:** scoping decision for the area/zone route (ZB band weights). By-product candidate
+  TEAM-A-R06-UG (`claim_ug.json`). It has no coverage gain. No theorem promotion.
+- **Producer / base:** Team A worker area-scope. Worktree HEAD d52f4619 (codex/team-a). Master inputs are at
+  origin/main 8425ba2 (r10 REPORT, TEAM_A_NEXT). ZB data: `20260923-03/rd-zone-2/r04/spec_ZB.json` (producer 1822393e).
+  Coverage ledger: `20260923-04/coverage-map-v3/`.
+- **Status:** DECISION (b). NO FURTHER AREA-ZONE ROUND IS JUSTIFIED NOW. The exact obstructions are below. Every
+  exact statement carries its label. Floats appear only in `disc/` and are labelled HEURISTIC.
+- **Conventions:** 17 closed unit squares, pairwise disjoint interiors, boundary contact allowed, in [0,L]^2 with
+  L <= V = 11689/2500. Tilts are unsigned, in [0,45] deg. w(t) = cos t + sin t. Profiles are sorted, tau_1 >= ... >= tau_17.
+  "(y ; x^m ; (1/64 rad)^r)" denotes the down-closed orthant. Chords are open. Probe points count only in open interiors.
+
+## 0. Decision in one paragraph
+
+Named uncovered target: U1 = (45 ; 9^16), "every tilt but one is at most 9 deg". Small test profiles are
+TP0 = (45, 6, 6 ; (1/64 rad)^14) (k = 3) and TP1 = (45 ; 6^4 ; (1/64 rad)^12) (k = 5). All three lie outside
+CM9 ∪ F15 ∪ H16-R3 ∪ FC1 ∪ ZB60 ∪ H16W ∪ T12-RC (exact, Section 1). I tested three candidate mechanisms for giving
+the 45-degree square a positive contribution:
+
+- **M1, a second weight family on the gap phases (same period s): REFUTED exactly.** The capacity grows by 9 per
+  unit of gap weight, and the 45-degree square gains at most 1.
+- **M2, a unit-type probe period s' with gap d' < 1/sqrt2: new exact lemma.** Every square of every tilt now meets a
+  corner-phase probe. This recovers the FCUB threshold 4 + 1/sqrt2 exactly. At L <= V, however, every admissible s'
+  gives holes to all squares of tilt >= ~0.4535 deg, including the near-axis squares. Exact placements show that the
+  corner count cannot exclude U1, TP0 or TP1, or even F15's domain. The float game over general phase weights at
+  6 deg is far negative (HEURISTIC).
+- **M3, coupling with line budgets: no robust margin (exact).** The idealised margin is 1.36e-5. A 6-degree
+  band-row square has chord 0.864 on the critical line.
+
+The only unrefuted idea is an integral (pointwise) count at a unit-type period that uses the double-cover arms.
+It has no certification method (rd-zone-2 §9 could not certify (PW)-infeasibility at any T > 9.5). A round is
+justified only after a reopening criterion of Section 3 (R1/R2) is met.
+
+## 1. Task 1: exact map of the uncovered complement (as_map.py -> as_map.out; COMPUTED_RIGOROUS)
+
+Rules evaluated exactly with own enclosures (`as_kernel.py`: Machin pi, alternating Taylor brackets, outward
+rounding to 1e-30; the monotone width is used on [0,45]):
+
+| Rule | Excludes |
+|---|---|
+| ACC CM9 | w(tau_1) <= 2289/2000 |
+| ACC F15 | at most 2 tilts > 1/64 rad |
+| ACC H16-R3 | w(tau_2) <= 5479/5000 |
+| INH FC1 b-sum | 1/w(tau_1)+1/w(tau_2)+1/w(tau_3) > V-2 |
+| CAND ZB60 | the 60 orthants of spec_ZB.json (generator comparison; exact when both are degrees) |
+| CAND H16W | w(tau_3) <= 21/20 |
+| CAND T12-RC | exactly 4 tilts > 1/64 rad and tau_1 <= 12 |
+
+Grid: y in steps of 1/4 deg; x in {6,7,8,9,9.5,10,11,12}. Monotonicity in y was checked on the grid. Undecided
+cases: 0. "unc>=" is the first uncovered grid value, using all rules including the candidates.
+
+| family | x = 6 | 7 | 8 | 9 | 9.5 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|
+| A (y ; x^16), k=17 | 10.75 | 10.75 | 10.75 | 10.75 | 10.0 | 10.0 | 11 | 12 |
+| B (y,y ; x^15) | 10.0 | 10.0 | 10.0 | 10.0 | 9.75 | 10 | 11 | 12 |
+| C2 (y ; x^2 ; t^14), k=3 | 21.25 | 21.25 | 21.25 | 21.25 | 20.25 | 18.25 | 16.25 | 12.75 |
+| C3, k=4 | 19.25 | 19.25 | 19.25 | 19.25 | 18.25 | 16.25 | 12.25 | 12.25 |
+| C4, k=5 | 17.25 | 17.25 | 17.25 | 17.25 | 16.25 | 12.25 | 11 | 12 |
+| C6, k=7 | 14.25 | 14.25 | 14.25 | 14.25 | 12.25 | 10 | 11 | 12 |
+| C8, k=9 | 10.75 | 10.75 | 10.75 | 10.75 | 10.0 | 10 | 11 | 12 |
+
+In C2 to C8, t = 1/64 rad. With the accepted rules alone (ACC plus FC1), every family is uncovered from tau_1 = 9.25
+for x in {7, 8, 9}, from 10.75 at x = 6 (FC1 b-sum), and from tau_1 = x for x >= 9.5. With the candidates, the frontier for one or a few large tilts over
+moderate ones is the ZB staircase. Above it, every tau_1 up to 45 is uncovered. The accepted H16-R3 removes only
+x <= 5.7912.
+
+Named profiles (exact, `as_map.out`): U1 = (45;9^16), U1b = (45;6^16), TP0 and TP1 are excluded by no rule.
+(45;0^16) is excluded by F15, H16-R3, FC1 and H16W. **E1 control PASS:** E1 (39.8049589 x6, 36.6237863, 0 x10)
+is excluded by no rule, and E1 lies outside U1 (tau_2 = 39.8 > 9).
+
+## 2. Task 2: candidate mechanisms for a positive 45-degree contribution
+
+The obstruction (RD_ZONE2 §8.2, master r10) uses the ZB period s = 3937/4000, the gap d = V - 4s = 3693/5000 and
+the band-cell side h = s - d. A 45-degree square centred at a gap centre g_kl has L1 distance d > 1/sqrt2 to every
+band cell. So N_p = 0 for every band phase p, and m_W(45) = 0 for every phase measure on Pi = [d,s]^2 (R45, exact,
+`rdz_obstr45.py`).
+
+"Separable count" below means any certificate of the form sum_i L(t_i) > C. Here L(t) is a lower bound for
+I_nu(Q) = E_nu N_p(Q) that holds for every placement of a square of tilt t, and C = E_nu(capacity). WB, KW, ZB and
+Theorem ZC are all of this form, with zone information only raising the bounds of non-zone squares. To refute a
+separable certificate for a profile, it is enough to exhibit one placement per square (independently, overlaps
+allowed) with sum_i I_nu(Q_i) <= C.
+
+### M1: a second weight family on the gap phases (same period s): REFUTED (exact; `as_m1_gap.py`)
+
+Key inequality needed: for some mixture nu = (1-lam) W + lam G, with W on band phases and G on non-band phases,
+sum_i L_nu(t_i) > (1-lam)*16 + lam*E_G(capacity), on the test profiles.
+
+**Facts (COMPUTED_RIGOROUS, exact rationals):**
+- (G1) The gap-centre phase p* = (d/2,d/2) has 25 lattice points in (0,V)^2. Every non-band phase has >= 20:
+  5 per coordinate on (0,d), because 4s + d = V and 5s > V.
+- (G2) Explicit placements, each inside [0,V]^2:
+  - A0: tilt 0, centre (3/5,3/5).
+  - X6: tilt 2 atan(13/250), width 1.098326, strictly between 5479/5000 and w(6 deg), centre (3/5,3/5).
+  - Both contain the closed band cell B_00 and miss the other 15 cells, so N_p = 1 for EVERY p in Pi. Both contain
+    exactly one point of p* + sZ^2.
+  - E45 at g_11 misses all 16 band cells and contains exactly one gap-centre point.
+
+**Proposition M1 (PROVED from G1/G2).**
+- Gap atom. Let W be any probability measure on Pi, lam in [0,1] and nu = (1-lam) W + lam delta_{p*}.
+  - The placements give I_nu = 1 for A0 and X6 and I_nu = lam for E45.
+  - For any profile in U1, TP0 or TP1 realised by tilts 0, 2atan(13/250) and 45 deg, sum_i I_nu <= 16 + lam.
+  - The capacity is 16(1-lam) + 25 lam = 16 + 9 lam >= 16 + lam. So no separable certificate exists.
+  - With zone information the same holds: the per-square values of A0 and X6 at band phases are already exactly 1.
+- General non-band measure G. Take the sub-profile (45 ; 0^16) of U1.
+  - For a tilt-0 square with centre in J x J, J = [1/2, s + d - 1/2], the band count is exactly 1 for every p in Pi.
+  - For every phase p, N_p = a(c_x) b(c_y) with a, b in {1,2}.
+  - a = 2 only on a c_x-set of measure <= 1 - s inside J, because |J| = s + d - 1 < 2s - 1.
+  - Averaging over J x J gives some centre with E_G N_p <= kappa = (1 + (1-s)/(s+d-1))^2 = 1.044052 < 9/8.
+  - E45 at g_11 has band count 0 and at most 2 points of any coset. Two coset points inside the open diamond are at
+    L1 distance < sqrt2 < 2s, so they are adjacent, and three pairwise adjacent lattice points do not exist.
+  - Hence sum <= 16((1-lam) + lam kappa) + 2 lam < 16 + 4 lam <= capacity for every lam in (0,1]. Equality 16 <= 16
+    holds at lam = 0.
+  - So adding ANY phase measure of period s leaves (45 ; 0^16) unexcluded by the separable count. This profile is
+    excluded by F15, so the point is that the mechanism adds nothing where the band weight fails.
+
+**Why it fails.** Squares at gap phases see a lattice with 20 to 25 probe points but only 17 squares. The slack is
+at least 3 per phase, and at most 1 of it can be charged to the exceptional square.
+
+### M2: unit-type probe period (UG): NEW EXACT LEMMA, but exactly obstructed at L <= V (`as_ug.py`, `claim_ug.json`)
+
+**Setting.** Container [0,L]^2. Choose s' with 0 < d' := L - 4s', 2d'^2 < 1, h' := s' - d' > 0, 2h'^2 < 1 and 5s' > L.
+The four corner phases are p in {d', s'}^2, with probe sets Lambda_p = (p + s'Z^2) ∩ (0,L)^2.
+- In 1D: d' + ks' lies in (0,L) iff k = 0..3, since d' - s' = -h' < 0 and d' + 4s' = L. Likewise s'(1+k) lies in
+  (0,L) iff k = 0..3, since 5s' > L. So |Lambda_p| = 16.
+- Interiors are disjoint, so sum_i N_p(Q_i) <= 16 for each corner phase (capacity).
+
+**Lemma UG1 (PROVED).** Every unit square Q of ANY orientation inside [0,L]^2 has
+sum_{p corner} N_p(Q) >= 1.
+*Proof.*
+- The four lattices together form X x X with X = {0,d'} + s'Z. Consecutive points of X have gaps d' and h'
+  alternately.
+- The open disc B(c,1/2) about the centre of Q lies in int Q ⊂ (0,L)^2.
+- Choose x in X with |x - c_x| <= max(d',h')/2, and y in X likewise.
+- Then |(x,y) - c|^2 <= max(d',h')^2 / 2 < 1/4. So (x,y) lies in int Q, and it belongs to exactly one Lambda_p. QED
+
+**Lemma UG2 (PROVED).** If w(t) < 1/s', then N_p(Q) >= 1 for every p.
+*Proof.* int Q contains the concentric open axis-parallel square of side 1/w. For |a|,|b| < 1/(2w),
+|a cos t + b sin t| < (cos t + sin t)/(2w) = 1/2, and likewise in the other frame direction. An open interval of
+length 1/w > s' meets every coset of s'Z. QED
+
+**Theorem UG (PROVED).** In every admissible packing at most 15 squares have w(t) < 1/s'.
+*Proof.* Sum the capacity over the 4 corner phases: 64 >= 4a + (17 - a) = 17 + 3a, so a <= 15. QED
+
+**Corollaries.**
+- (i) L <= V, s' = 99213/100000 (admissible, exact): at least two squares have width >= 100000/99213, i.e. tilt
+  about 0.4535 deg or more.
+- (ii) For every L < 4 + 1/sqrt2 an admissible s' < 1 exists: take s' slightly above (L - 1/sqrt2)/4. All the
+  constraints hold for L < 4 + 1/sqrt2, and the exact sample L = 47/10, s' = 999/1000 is checked.
+  - So no admissible 17-square packing in [0,L]^2 with L < 4 + 1/sqrt2 has 16 axis-parallel squares.
+  - This matches the FCUB class at exactly 4 + 1/sqrt2 (RD_ZONE2 controls). At L = 4 + 1/sqrt2 no admissible
+    s' < 1 exists, as sharpness requires.
+
+**New information.** This is the first probe-capacity argument in which a 45-degree square, indeed every square,
+carries positive weight: 1/4 on average over the corner phases.
+
+**Exact limitation at L <= V (COMPUTED_RIGOROUS):**
+- (L-a) w(1/64 rad)(V - 1/sqrt2) > 4. Hence every admissible s' exceeds 1/w(1/64 rad), and UG2 never applies to a
+  square of tilt 1/64 rad. UG's clean regime (tilt <= 0.4535 deg) lies strictly inside F15's.
+- (L-b) At s' = 993/1000, both of these squares have corner count 3, missing one corner phase entirely:
+  - tilt 2atan(1/128) (<= 1/64 rad) at centre (2.1954, 2.1906) (float-located, exactly verified);
+  - tilt 2atan(13/250) at centre (1.4895, 1.4895).
+- (L-c) E45 at the gap-cell centre has count 4. Shifted by (1/20, 0) it has count 2.
+- (L-d) So the corner-atom separable count for U1, U1b, TP0, TP1 and even (45 ; (1/64 rad)^16) is at most
+  16·3 + 2 = 50 <= 64: no exclusion.
+- HEURISTIC (`disc/flt_ug_game.py`, log `disc/flt_ug_game.log`): subgradient game over general cell weights,
+  6x6 cells, 16x16 centres, 11 tilts for the arbitrary square.
+  - At t = 6 deg the best separable value is -0.75 (plain) and -0.42 (zone-refined, 9 deficits) at s' = 0.993.
+  - At s' = 1 it is -0.88 and -0.48.
+  - The arbitrary square gains only about 0.03, while each 6-degree square loses about 0.05.
+  - The t = 1 deg run reports +0.07, which is a discretisation artefact: the tiny hole misses every cell centre.
+    It is not evidence.
+
+### M3: coupling the exceptional footprint with line budgets (pairing with H16): NO ROBUST MARGIN (`as_m3_margins.py`)
+
+- (M3-a) Idealised configuration: E at a gap centre, four band-row squares, each containing its band cell with
+  chord >= 1 on the band-row edge line nearest E.
+  - The chord sum is 4 + sqrt2 - d, which exceeds V by 4 + sqrt2 + 4s - 2V, in [1.350e-5, 1.360e-5] (exact).
+  - Moving E does not remove this margin: vertical motion only increases E's chord on the nearer row. The margin is
+    tiny all the same, and it rests on the premise refuted in M3-b.
+- (M3-b) The premise fails for moderate tilts (exact). A square of tilt 2atan(13/250) centred at (o, 2s - 46/100):
+  - contains the closed band cell B_01 and misses the other 15, so it covers exactly one probe at every band phase;
+  - lies in [0,V]^2;
+  - has open chord 0.864317 on the line y = 2s, which is far below 1 - 1.36e-5.
+- (M3-c) The line-grid lemma behind H16-R3 (Lemma F) needs 4 + 5w - 4w^2 > V.
+  - At w0 = 5479/5000 the margin is exactly 1809/6250000.
+  - At every width >= w(5.8 deg) the margin is < -2.26e-4, and the expression decreases for w > 5/8.
+  - So the known mechanism that tolerates an arbitrary square stops exactly at H16-R3's 5.79 deg.
+
+## 3. Task 3: deliverable (b), NO FURTHER AREA-ZONE ROUND JUSTIFIED, with the exact obstruction
+
+**Exact obstruction package for the named profile U1 = (45 ; 9^16) (and TP0, TP1):**
+1. Band period s, any phase measure on Pi: R45. It has 16 axis squares at the band centres and E45 at g_11, with
+   sum N_p = 16 at every band phase (existing, `rdz_obstr45.py`). So m_W(45) = 0.
+2. Band period s plus any gap/non-band phase measure: Proposition M1. For the gap atom, the exact placements give
+   sum 16 + lam <= 16 + 9 lam on sub-profiles of U1, TP0 and TP1. For general non-band measures, kappa < 9/8
+   leaves (45 ; 0^16) unexcluded.
+3. Unit-type periods, where UG gives every square weight: (L-a) to (L-d). Every admissible s' gives the near-axis
+   squares holes, and the corner count is at most 50 <= 64 on U1, U1b, TP0, TP1 and (45 ; (1/64 rad)^16). General
+   cell weights at 6 deg are far negative (HEURISTIC).
+4. Line coupling: margin 1.36e-5 in the idealised case. The premise fails exactly for a 6-degree square covering
+   its band cell once, and the H16 line grid stops at 5.79 deg (exact).
+
+**Structural reason (arithmetic PROVED for the exhibited placements; the general description is HEURISTIC).** Every probe-capacity scheme above has capacity 16 per phase against 17
+squares, i.e. slack exactly 1 per phase. A certificate for a profile with one arbitrary square E and m squares
+that can open holes needs m_nu(E) > (sum of the m hole deficits). In the zone form the requirement is the same
+with m <= 9.
+- In the period-s schemes, m_nu(45) <= 2·lam, while the capacity rises by 4 to 9 per unit lam.
+- In the unit-type schemes, E can be placed so that its uncovered set is two small corner regions of the phase
+  cell (exact for the placement in L-c). The holes of squares of tilt >= ~0.4535 deg can be placed over such
+  regions (exact for the placements in L-b; general form HEURISTIC).
+
+So separable counts cannot handle the target. This is not a question of weight tuning.
+
+**What would justify a round (reopening criteria):**
+- (R1) An exact infeasibility certificate for the POINTWISE (integral) unit-type count on a small profile beyond
+  H16-R3, e.g. TP0 or TP1. In the pointwise relaxation:
+  - every hole covering E's corner leftover sends a double-cover arm of width 1 - s' cos t into the phase cell;
+  - that arm must itself be covered by other holes (HEURISTIC geometric reasoning in Section 2).
+  No certification method for pointwise relaxations exists in the project: rd-zone-2 §9 could not certify (PW) at
+  any T > 9.5. Cheap first step (discovery only, about 1 worker-hour): a float witness search for the pointwise
+  unit-type relaxation on TP0/TP1 at s' in {0.993, 1}. If witnesses exist, the route is closed. If none is found,
+  design a certifier. A full certification round is not costed because no method exists.
+- (R2) A lemma that uses the pairwise disjointness of the zone squares with E (the "joint" refinement of
+  RD_ZONE2 §9), again with an exact certificate.
+
+**Cost of a full ZB-style weight round on U1: not justified.** Obstructions 1 to 3 show that no choice of weight in
+the three tested families can succeed. A rerun of the ZB weight pipeline (about 2.5 CPU hours per weight in run 04)
+would therefore chase thresholds inside the existing staircase.
 
 ## Proof or certified construction
-(pending)
+
+Proofs are in Section 2: Proposition M1, Lemmas UG1 and UG2, Theorem UG, and the M3 facts. All finite facts are
+checked with exact rationals. The squares use rational rotations (tan(t/2) rational). 45-degree tests are exact via
+squared L1 distances against 1/2. Trigonometric enclosures come from the own kernel (`as_kernel.py`): Machin pi
+bracket, alternating Taylor brackets, outward rounding. Relaxation witnesses (separable placements) are NOT
+packings. Every statement of the form "the certificate cannot exclude" is about the certificate family only, never
+about packings.
+
 ## Reproduction
-(pending)
+
+From `teams/team-a/runs/20260924-06/area-scope/`: `./final_checks.sh`. It uses Python 3.14 stdlib and never -O,
+and takes about 20 s. Expected last lines:
+- `E1 control: ... PASS`
+- `M1 GAP-FAMILY OBSTRUCTION CHECK PASS`
+- `UG CHECK PASS`
+- `M3 MARGINS CHECK PASS`
+- `AREA-SCOPE CONTROLS: ALL PASS`
+
+Log: `final_checks.log`. Discovery (HEURISTIC, not evidence):
+- `disc/flt_ug_min.py 0.993 0,0.5,0.9,2,4,6,9,20,45 200` (log `disc/flt_ug_min_0993.log`)
+- `disc/flt_ug_find3.py`
+- `disc/flt_ug_game.py <s'> <t> 6 16` (log `disc/flt_ug_game.log`)
+
+Inputs read: the ZB orthant list `../../20260923-03/rd-zone-2/r04/spec_ZB.json` (data only). No producer or auditor
+checker was imported or run. `rdz_obstr45.py` is cited, not rerun as evidence. The R45 facts used here are
+re-derived in `as_controls.py` (C1, C3).
+
 ## Adversarial checks
-(pending)
+
+Controls in `as_controls.py`, all PASS:
+- C1: E45 at a band centre meets a band cell.
+- C2: an axis square at (o,o) covers 4 gap-centre points, so "count 1" in M1 is a real property.
+- C3: at the ZB period s, UG's hypothesis fails and E45 at the gap centre has corner count 0 (R45 analogue).
+- C4: s' = 99/100 is rejected.
+- C5: (21/2;9^16) is excluded by ZB60, and (43/4;9^16) is excluded by nothing (the ZB negative control).
+- C6: CM9 and H16-R3 sanity checks.
+
+Other checks:
+- E1 is never excluded (map), and UG is consistent with E1 (10 near-axis squares <= 15) and with FCUB (strict
+  L < 4 + 1/sqrt2).
+- Vulnerable steps for a non-author adversary: UG1's gap bound (max(d',h') and the identification of X x X with the
+  four lattices); the claim that zone information cannot raise the per-square values of A0/X6 above 1 (they are
+  exactly 1 on Pi); the kappa averaging (|J| < 2s - 1); and the reading of "separable certificate" as the form of
+  WB/KW/ZB.
+
 ## Coverage gained and exact remaining gap
-(pending)
+
+- Coverage gained: none (a scoping decision). TEAM-A-R06-UG is new and exact, but at L <= V it is dominated by F15.
+  Its interest is methodological: a probe count with positive weight on every tilt, sharp at 4 + 1/sqrt2.
+- Exact remaining gap:
+  - U1, TP0 and TP1 stay open.
+  - The accepted frontier for one exceptional square is tau_2 > 5.7912 (H16-R3). The candidate ZB staircase is
+    tau_1 > 10.5 over 9^16, and tau_1 > 21/19/17/14/10.5 for k = 3/4/5/7/9 with x <= 9.
+  - The area/zone route cannot pass an unrestricted exceptional square without an integral or joint certificate
+    method (R1/R2).
+- G is unresolved. E1 is not assumed optimal.

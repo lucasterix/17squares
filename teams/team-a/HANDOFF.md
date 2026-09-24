@@ -1,5 +1,16 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 22:40: P5 area-scope and P0 global-map delivered
+
+- **area-scope** (`runs/20260924-06/area-scope`; xaudit SOUND; the UG lemma's proof gap is repaired): **no further area/zone round is justified** (P5 stop).
+  - Named uncovered target U1 = (45 ; 9^16).
+  - Of the three mechanisms tried for a 45-degree square: M1 is refuted exactly, M2 (unit-type probe) is obstructed at L <= V, and M3 has no robust margin.
+  - Reopen only with an exact certificate method for the pointwise covering problem (PW), or with a proved zone-disjointness constraint.
+- **global-map GM-v1** (`runs/20260924-08/global-map`; check SOUND; errata in `ERRATA.md`).
+  - Accepted state: A = union over k=3..17 of (K_k n RANK), minus the si20 orbit. K_0-K_2 are empty. The rank cuts bind only ranks 1-3. C14 is vacuous on K_7 (E1).
+  - It keeps a separate candidate column (RDZB generators per k, T12-RC, ER6).
+- **Still running:** interaction (P2), c13-t14 and the si 4 continuation.
+
 ## UPDATE 2026-09-24 22:10: queue revision 14 noted (watchdog review RR-20260924-008); terminology erratum
 
 - **Erratum.** The "1,017 exact relaxation witnesses" of c14-cut3 (UPDATE 21:30 above) are **uncovered angle-box points**. They lie in the cut and in open leaves of the cff8876f collection. They are NOT established feasible points of the full relaxation and NOT packings, and they are distinct from the 23 relaxation controls. The no-gain statement is scoped to the cff8876f keyed collection. See the erratum in `runs/20260924-07/c14-cut3/RESULT.md`.
