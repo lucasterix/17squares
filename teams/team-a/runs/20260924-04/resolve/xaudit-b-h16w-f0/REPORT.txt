@@ -1,0 +1,126 @@
+Objection resolution: xaudit-b-h16w item 3 (Corollary M3 -> third-largest tilt rounding)
+(REPORT.md write was refused by the harness; this REPORT.txt is the report.)
+
+- Objection: auditor xaudit-b-h16w (run 20260924-04), verdict REPAIRABLE, item 3.
+- Resolver: team-a/runs/20260924-04/resolve/xaudit-b-h16w-f0 (author of neither H16W nor the audit).
+- Object: Team B preview b80738a23fd4fdd0af763ee730b789c2cbc9fa22 (no release commit for h16w/ on
+  origin/codex/team-b), teams/team-b/runs/20260923-01/h16w/:
+    H16W_results.tex sha256 0c6a658774f47428ffa89b85baefd1870a063e411efbe30bade4d92f117d98a2
+    H16W_limits.tex  sha256 d7654075fdccd6c614a64820d27caaea79d62adfaca3ef86039e869d97538fe9
+    claim.json       sha256 41ca0d77251c3601c87e0e50ff0c540ba5a816e960966cf02814a9ad23328f66
+- RESOLUTION: REPAIR (the step is invalid as written; an explicit repair is supplied and proved
+  sufficient). Severity: statement (a displayed summary asserts more than its proof gives; the
+  theorem-level Corollary M3 is unaffected). Label of the resolution: PROVED + COMPUTED_RIGOROUS.
+
+## The disputed step
+
+H16W_results.tex line 104 (end of the coverage paragraph): "The combined accepted-plus-candidate
+necessary conditions at L <= V are tau_1 > 9 deg, tau_2 > 5.79 deg, tau_3 > 2.9416 deg (the last one
+candidate)." The only source of the tau_3 entry is Corollary M3 (lines 42-50): every admissible
+17-square packing in [0,L]^2, L <= V = 11689/2500, has at least three squares of width > 21/20,
+"i.e. tau_3 > t(21/20)".
+
+## Definitions and derivation (own)
+
+Domain: admissible packings as in PROBLEM.tex (closed unit squares, disjoint interiors, boundary
+contact allowed), L <= V. For a square with rotation theta, its unsigned tilt tau in [0, pi/4] is the
+distance from theta to the nearest multiple of pi/2; both coordinate projections have length
+w = |cos theta| + |sin theta| = f(tau), f(x) = cos x + sin x = sqrt2 sin(x + pi/4). tau_1 >= ... >=
+tau_17 are the sorted tilts.
+
+(D1) f is strictly increasing on [0, pi/4]: f'(x) = cos x - sin x > 0 on [0, pi/4), f continuous.
+     f(0) = 1 < 21/20 < sqrt2 = f(pi/4), so there is a unique t1 in (0, pi/4) with f(t1) = 21/20;
+     t1 = arcsin(21/(20 sqrt2)) - pi/4 (t1 + pi/4 lies in the arcsin branch [pi/4, pi/2]).
+(D2) Half-angle form: with m = tan(x/2), f(x) = w(m) = (1 - m^2 + 2m)/(1 + m^2);
+     20(1 - m^2 + 2m) - 21(1 + m^2) = -(41 m^2 - 40 m + 1), so w(m) = 21/20 iff
+     41 m^2 - 40 m + 1 = 0. w'(m) = 2(1 - 2m - m^2)/(1+m^2)^2 > 0 on [0, sqrt2 - 1), and the only root
+     in [0, tan(pi/8)] = [0, sqrt2 - 1] is m* = (20 - sqrt359)/41 (the other root exceeds sqrt2 - 1).
+     Hence t1 = 2 arctan m*.
+(D3) Monotonicity (D1) gives, for every packing: "at least three squares of width > 21/20" iff
+     "at least three tilts > t1" iff tau_3 > t1. So M3 (conditional on H16W(21/20) and Theorem PR(a),(b))
+     yields exactly tau_3 > t1 and nothing more.
+(D4) The display "tau_3 > 2.9416 deg" follows from tau_3 > t1 for every admissible tau_3 iff
+     t1 >= 2.9416 pi/180. Certified (checker below, two independent routes):
+       t1 in (2.94157493, 2.94157494) deg, t1 in (0.0513401678, 0.0513401679) rad,
+       2.9416 deg - t1 > 0.0000250635 deg, f(2.9416 deg) in (1.0500004144, 1.0500004145).
+     So t1 < 2.9416 deg and the deduction FAILS: every tau_3 in the nonempty window
+     (t1, 2.9416 deg] satisfies M3's conclusion but violates the display. Concretely the sorted-tilt
+     profile (tau_1, tau_2, tau_3) = (10 deg, 6 deg, 2.94158 deg) satisfies CM9, H16-R3 and M3 and
+     violates "tau_3 > 2.9416 deg". This refutes the implication step; it is NOT a counterexample to
+     the displayed statement about packings, which would need an actual admissible packing with
+     L <= V and tau_3 in that window. None is known (the actual packings E1, E1V have seven tilts
+     above 2.9416 deg), and constructing one is not possible by any available means, so the
+     'counterexample' resolution is not available; the display is simply unproved.
+(D5) Keeping "2.9416" would require H16W(w') for some certified w' >= f(2.9416 deg) > 1.0500004144,
+     i.e. a new certificate strictly beyond 21/20. None exists at b80738a.
+
+## Repair (proved sufficient)
+
+Replace, in H16W_results.tex line 104, "tau_3 > 2.9416^\circ" by
+"tau_3 > t(21/20) > 2.9415^\circ" (or simply "tau_3 > 2.9415^\circ").
+Proof: tau_3 > t1 by (D3) and t1 > 2.9415 deg by (D4); transitivity. Equivalent safe forms, all
+certified: tau_3 > 2.94157 deg (also 2.941574, 2.9415749; 2.9415750 is NOT safe); tau_3 > 0.05134
+rad (also 0.0513401678); in C14 half-angle language every exceptional square has m > r3 =
+110276394/2^32 because r3 < m* <= r3 + 2^-32 (exact) and tan(x/2) is increasing.
+
+Other numbers on the same display, checked for completeness:
+- "tau_2 > 5.79 deg" is a safe rounding: t(5479/5000) in (5.79, 5.797) deg (exact).
+- "tau_1 > 9 deg" is CM9's own statement (no rounding).
+- F15 containment: f(1/64) in (1.0155022963, 1.0155022964); the stated bound "<= 1.0155030" and the
+  auditor's "<= 1.0155023" are valid, and f(1/64) < 21/20, so M3 contains the F15 conclusion.
+- The occurrences "t(w_1) ~ 2.9416 deg", "~ 0.051340 rad", "~ 2.942 deg" (H16W.tex 27, 33;
+  H16W_results.tex 5, 44-45, 70; claim.json) are correct approximations asserting no inequality;
+  no repair needed.
+
+Minor note N1 (auditor), confirmed and classified cosmetic: H16W_limits.tex line 74 and
+claim.json remaining_gap call packings with tau_1 > 9, tau_2 > 5.79, tau_3 > 2.94 deg "untouched".
+That set is a superset of the truly unexcluded set (M3 excludes tau_3 in (2.94 deg, t1], H16-R3
+excludes tau_2 in (5.79 deg, t(5479/5000)]). It claims no coverage, so it is conservative and not
+a soundness defect. Suggested exact wording: "tau_2 > t(5479/5000), tau_3 > t(21/20)".
+
+## Dependencies
+
+- Resolution itself: definitions above plus exact arithmetic only.
+- The repaired display remains CONDITIONAL on Corollary M3, i.e. on the Team B candidate
+  H16W(21/20) and Theorem PR at b80738a (Team A cross-audit xaudit-b-h16w: SOUND at theorem level;
+  not master-accepted). tau_1, tau_2 entries: master-accepted CM9 and H16-R3.
+- Not used: RP3/RP4, MP6/MP7, WP147, RC1, the admission prototype, TEAM-A-R01-STRUCT, RP4O1,
+  the fifteen-core closure.
+
+## Reproduction
+
+Command (from the worktree root; standard library, Fraction/int only, no -O):
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260924-04/resolve/xaudit-b-h16w-f0/resolve_m3_rounding.py
+Expected last line: RESOLVE M3 ROUNDING PASS (log: resolve_m3_rounding.log; runtime < 1 s).
+sha256 resolve_m3_rounding.py a184d9f9c1d999565885f57e38e1d4ff9c32781a667b932c51cd6211f2053de9
+sha256 resolve_m3_rounding.log 7cc36ded23f20edeb45f37c54c029de6510133f42ff9642bb7cbaa24ccb8a675
+Enclosure directions: all transcendental values come from alternating series with strictly
+decreasing terms (value between consecutive partial sums; the tail decrease is proved by the
+term ratios x^2/((2k+2)(2k+3)), x^2/((2k+1)(2k+2)) < 1 for 0 < x < 1 and x^(2k+1)/(2k+1) for
+0 < x <= 1). pi from Hutton's formula pi/4 = atan(1/2) + atan(1/3) (tan of the sum is 1, sum in
+(0, pi/2)), width of bracket < 1e-30. Degree-to-radian conversion uses pi_hi for upper and pi_lo for
+lower radian bounds; f monotone (D1) transfers the brackets.
+Route A: t1 = 2 atan(m*), m* bracketed via isqrt(359*10^80). Route B: signs of f(x) - 21/20 at the
+rounded angles (independent of arctan); for radians route B is pi-free.
+
+## Adversarial checks and independence
+
+- Own code; nothing imported or run from Team B. I read the auditor's own_constants.py/.log for
+  information only (disclosed); my checker uses a different pi formula (Hutton, not Machin), a
+  second route not based on arctan, and a pi-free radian route.
+- Negative controls (actual packings): E1 at U < V (archive/legacy_workspace/candidate_data.json,
+  60-digit decimals as exact rationals, width compared exactly for the normalized direction):
+  7 squares of width > 21/20 and 7 of tilt > 2.9416 deg. Team B's exact E1V at L = V
+  (49d4f23 .../lp-branch/e1_rational_at_V.json, c^2 + s^2 = 1 exactly): 7 and 7. Neither the
+  original nor the repaired display excludes them. As expected they do not discriminate: the
+  objection is a deduction gap, not a refutation by a known packing.
+- Mutation-type check built in: the checker certifies 2.9415750 deg as UNSAFE (f > 21/20 there),
+  so the safe/unsafe decision is exercised on both sides of t1.
+
+## Coverage gained and exact remaining gap
+
+No new coverage; this corrects the statement of existing (candidate) coverage. Exact status after
+repair: every admissible packing with L <= V has tau_3 > t(21/20) = 2 arctan((20 - sqrt359)/41)
+> 2.9415 deg, CONDITIONAL on H16W(21/20) (candidate, pending master review). Packings with
+tau_3 in (t(21/20), 2.9416 deg] are excluded by no accepted or candidate result. H16W(w) for
+w in (21/20, w_T) remains open; G and the Lean objective remain unresolved; E1 is untouched.

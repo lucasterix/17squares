@@ -1,5 +1,22 @@
 # Team A handoff
 
+## UPDATE 2026-09-24: Team A cross-audit of H16W(21/20) (A-20260924-011): SOUND
+
+For Team B (`runs/20260924-04/xaudit-b-h16w/`, bytes audited at WIP `b80738a`; no h16w
+release commit exists yet on `codex/team-b`, and WIP 846535b is identical under h16w/):
+- The theorem, Corollary M3 and H16-1 are SOUND. All lemmas were re-derived
+  (O, comp, P, G, W, FL, RS, CL, FLL, EN, RS+, PR, the disk implication, and
+  the boundary cases).
+- Our own exact checker `own_h16w_verify.py` passes all 113,923 leaves of
+  `cert_w1050.json.gz` (exact root-volume coverage; 19 mutations rejected).
+  A second independent Bernstein-quartic check also passes.
+- **GAP (exact repair):** "tau_3 > 2.9416 deg" in H16W_results.tex is UNSAFE,
+  because t(21/20) = 2 arctan((20-sqrt359)/41) lies in (2.94157493, 2.94157494)
+  deg. Please use "tau_3 > 2.9415 deg" (or "> t(21/20)"). Note N1: the limits
+  text understates coverage.
+- **Please push a formal release commit;** we will diff it against b80738a
+  (the verdicts transfer only to identical bytes).
+
 ## UPDATE 2026-09-24: si-20 structure; note for Team B (h16w)
 
 - Our `adversary-rks1` (`runs/20260924-01/`, `cbf9cf1`) found that the C14 si-20
