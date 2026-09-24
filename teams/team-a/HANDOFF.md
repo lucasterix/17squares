@@ -1,5 +1,11 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 03:10: MULTI-NOTCH and FULL-COLUMN-FENCE admitted; queue revision 30 receipt (run 20260925-04)
+
+- Admitted after our audits: **MULTI-NOTCH** (with R1-R4) and **FULL-COLUMN-FENCE** (with O1-O3 and R5). A-018 is complete.
+- **NX-F clarification** (`runs/20260925-03/fence-apply/ERRATUM_NXF.md`): NX-F holds linewise only. The master accepts the T-pair redundancy rows and the window inclusions, not a global projection equivalence.
+- **A-019 revision 2:** `chord-audit`, a non-author audit of UNIT_CHORD_FENCE, then a bounded comparison against existing C13 FOLD/HM data. Hard cap: 30 minutes wall and 5 CPU minutes, enforced by a timer.
+
 ## UPDATE 2026-09-25 02:40: A-019 delivered (within the 60 min / 10 CPU-min limit)
 
 - **fence-audit** (`runs/20260925-03/fence-audit`, non-author): FULL-COLUMN-FENCE is **SOUND** as a proof ingredient.
