@@ -8,7 +8,7 @@ Provenance: transcribed by the Team B spawner from the final reply of `h16w` (wa
 
 **Exact statements (domain L ≤ V = 11689/2500; squares closed, disk open, interiors pairwise disjoint, boundary contact allowed):**
 - **Theorem H16W(21/20).** Take fifteen closed unit squares of width |cos θ|+|sin θ| ≤ 21/20 and one closed unit square Z of any orientation in [0,L]². They leave no open disk of radius 1/2 inside [0,L]² that misses all sixteen interiors. The same holds for every w₁′ ≤ 21/20.
-- **Corollary M3.** Every admissible 17-square packing with L ≤ V has at least 3 squares of width > 21/20, i.e. τ₃ > 2.9416°.
+- **Corollary M3.** Every admissible 17-square packing with L ≤ V has at least 3 squares of width > 21/20, i.e. τ₃ > t(21/20) = 2·arctan((20−√359)/41) ∈ (2.94157°, 2.94158°) (safe decimal: τ₃ > 2.9415°). [Spawner correction 2026-09-24, F1 of h16w-adv and Team A 8603ff1/81c9d845: the transcribed reply said "τ₃ > 2.9416°", which overstates M3.]
 - **Corollary H16-1.** H16 holds whenever at most one of the sixteen squares has width > 21/20.
 - **Proof chain in H16W.tex:**
   - Dependencies: only Lemmas A, B, the first half of C, and E of H16.tex at 370fcae. These are master-accepted with H16-R3 at eb7d432. The bijection, Lemma D, Lemma F, CM9, F15, the pair-rank corollary, RP/MP/TKPG/TA1/SC1 are not used.
@@ -108,6 +108,6 @@ All checks below are by the producer; a non-author adversary is pending.
 - **New exclusion:** the set N (C14 part (i) and non-C14 part (ii)), as described in the reply above.
 - **Open:**
   - H16W for widths in (21/20, 1.0958768).
-  - The C14 domain and its complement with τ₃ > 2.94°.
+  - The set {τ₁ > 9°, τ₂ > t(5479/5000), τ₃ > t(21/20)}, inside or outside C14. [Spawner correction, N1: the transcribed reply said "τ₃ > 2.94°".]
   - G and OPT.
 - **Reopening criterion:** larger w₁ via finer sampling (N_S ≥ 32) or adaptive catch boxes near the offset-range ends. The observed failures are sampling-resolution effects, not rule-system survivors.

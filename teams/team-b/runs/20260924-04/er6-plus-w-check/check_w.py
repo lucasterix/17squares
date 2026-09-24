@@ -153,6 +153,7 @@ def main():
         "added_keys_all_as_repaired": all(
             k.endswith("_as_repaired") for k in cn if k not in co),
     }
+    out["data_checks"] = data_checks(old_files, old, new, hunks)
     js = os.path.join(HERE, "out_check.json")
     with open(js, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(out, indent=1, sort_keys=False) + "\n")
@@ -179,6 +180,118 @@ def main():
           "all equal:", all(out["claim"]["old_values_equal"].values()),
           "order:", out["claim"]["key_order_prefix_preserved"],
           "only _as_repaired:", out["claim"]["added_keys_all_as_repaired"])
+    for k, v in out["data_checks"].items():
+        print("data", k, ":", json.dumps(v)[:400])
+
+
+def env_spans(text, kinds=("definition", "lemma", "theorem", "corollary",
+                           "proof", "equation", "array", "table", "remark")):
+    """1-based inclusive line spans of the listed environments."""
+    lines = text.split("\n")
+    spans, stack = [], []
+    for n, ln in enumerate(lines, 1):
+        for m in re.finditer(r"\\(begin|end)\{([a-zA-Z*]+)\}", ln):
+            if m.group(2) not in kinds:
+                continue
+            if m.group(1) == "begin":
+                stack.append((m.group(2), n))
+            else:
+                k, s = stack.pop()
+                assert k == m.group(2)
+                spans.append((k, s, n))
+    assert not stack
+    return spans
+
+
+def data_checks(old_files, old, new, hunks):
+    from fractions import Fraction as F
+    from itertools import combinations
+    res = {}
+    # hunks vs statement/proof environments (old and new line numbers)
+    so, sn = env_spans(old), env_spans(new)
+    inter = []
+    for h in hunks:
+        for k, s, e in so:
+            if not (h["old"][1] < s or h["old"][0] > e):
+                inter.append(("old", k, s, e, h["old"]))
+        for k, s, e in sn:
+            if not (h["new"][1] < s or h["new"][0] > e):
+                inter.append(("new", k, s, e, h["new"]))
+    res["hunks_inside_math_envs"] = inter
+    res["env_spans_count_old_new"] = [len(so), len(sn)]
+    # table rows identical
+    res["tables_identical"] = (re.findall(r"\\begin\{table\}.*?\\end\{table\}", old, re.S)
+                               == re.findall(r"\\begin\{table\}.*?\\end\{table\}", new, re.S))
+    # W4 data: producer grid, first-tested values, 1/124 and 1/120 values
+    pm = json.loads(old_files[DIR + "out_mutations.json"].decode())["rho"]
+    adv = json.loads(git("show", COMMIT + ":teams/team-b/runs/20260924-03/"
+                         "er6-plus-adv/adv_out_mutations.json").decode())["rho"]
+    grid = None
+    firsts, mono = {}, True
+    for k, v in pm.items():
+        g = [str(x) for x in v["rhos"]]
+        grid = grid or g
+        assert g == grid
+        bs = v["bounds"]
+        mono &= all(bs[i] <= bs[i + 1] for i in range(len(bs) - 1))
+        fi = next(i for i, x in enumerate(bs) if x > 10)
+        firsts[k] = (v["first_rho_with_bound_gt_10"], bs[fi - 1], bs[fi])
+    res["producer_grid"] = grid
+    m = re.search(r"tested grid\s*\$\\rho\\in\\\{(.*?)\\\}\$", new, re.S)
+    tex_grid = [x.strip() for x in m.group(1).replace("\\allowbreak", "")
+                .replace("\n", " ").split(",")]
+    res["tex_grid"] = tex_grid
+    res["tex_grid_equals_producer_grid"] = tex_grid == grid
+    res["producer_monotone_all"] = mono
+    res["producer_first_prev_at"] = firsts
+    advgrid = ["1/128", "1/124", "1/120", "1/112", "1/104", "1/96", "1/80",
+               "1/64", "1/48"]  # from adv_check.py line 525 at 55fc512
+    four = {"A (0, 3, 4, 7, 8)", "A (0, 3, 4, 7, 13)", "B (0, 3, 4)",
+            "B (0, 4, 8, 13)"}
+    w4 = {}
+    for k, v in adv.items():
+        kk = " ".join(k.split()[:-2])  # strip direction and phase
+        bs = v["bounds"]
+        w4[k] = {"1/124": bs[advgrid.index("1/124")],
+                 "1/120": bs[advgrid.index("1/120")],
+                 "first": v["first_rho_above_10"], "in_four": kk in four}
+    res["adv_1_124_all_10"] = all(x["1/124"] == 10 for x in w4.values())
+    res["adv_four_sets_1_120"] = {k: x["1/120"] for k, x in w4.items() if x["in_four"]}
+    res["producer_four_sets_1_120"] = {
+        k: pm[k]["bounds"][grid.index("1/120")] for k in pm
+        if " ".join(k.split()[:-1]) in four}
+    # first-tested values quoted in the tex bullet vs producer data
+    tex_first = {
+        "1/48": ["3,5,7,8,13", "3,4,5,7,8", "0,3,5,7,13", "0,3,4,5,7", "5,7,8,13"],
+        "1/64": ["3,4,5,7,13", "3,4,5,7"],
+        "1/120": ["0,3,4,7,8", "0,3,4,7,13", "0,3,4", "0,4,8,13"],
+        "1/104": ["0,5,8,13"], "1/80": ["0,3,5,13"]}
+    lab = {}
+    for k, v in pm.items():
+        t = k[k.index("(") + 1:k.index(")")].replace(" ", "")
+        lab[t] = v["first_rho_with_bound_gt_10"]
+    res["tex_first_values_match_producer"] = all(
+        lab[t] == r for r, ts in tex_first.items() for t in ts) and \
+        sum(len(v) for v in tex_first.values()) == len(lab) == 13
+    # W3 data: three-element sets reaching ten; up-closure counts
+    ex = json.loads(old_files[DIR + "out_explore.json"].decode())
+    reach = [s for s, v in ex["sets"].items() if v["min_bound"] == 10]
+    res["explore_sets_scanned"] = len(ex["sets"])
+    res["explore_three_sets_reaching_10"] = [s for s in reach if s.count(",") == 2]
+    res["explore_reach_count"] = len(reach)
+    S = (0, 3, 4, 5, 7, 8, 13)
+    B = [{0, 3, 4}, {0, 3, 5, 13}, {0, 4, 8, 13}, {0, 5, 8, 13}, {3, 4, 5, 7},
+         {5, 7, 8, 13}]
+    up = [c for n in range(1, 8) for c in combinations(S, n)
+          if any(b <= set(c) for b in B)]
+    res["upclosure_sizes"] = {n: sum(1 for c in up if len(c) == n)
+                              for n in range(3, 8)}
+    res["explore_reach_equals_upclosure_le5"] = sorted(reach) == sorted(
+        str(c) for c in up if len(c) <= 5)
+    # W1: minimum |T| over the 13 rows
+    res["min_T"] = min(len(k[k.index("(") + 1:k.index(")")].split(","))
+                       for k in pm)
+    return res
 
 
 def _utf8(b):

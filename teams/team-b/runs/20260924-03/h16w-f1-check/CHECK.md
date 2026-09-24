@@ -40,3 +40,5 @@ Files are in `C:\Users\Lucas\Documents\Programmieren\17squares-team-b\teams\team
 - checkpoint.json
 
 Spawner replay note (2026-09-24): after the spawner committed a separate claim.json note (`remaining_gap_as_repaired`, commit fa952bce), a rerun of `f1_check.py` fails only its mtime-based item "only allowed files modified after task start", because of that spawner edit to claim.json; all other items pass. The producer changed only the four .tex files, checkpoint.json and WORDING_FIX_F1.md.
+
+Spawner correction (2026-09-24, after Team A's bounded review 81c9d845): the spawner corrected the transcribed REPORT.md lines 11 and 111 (F1/N1). Consequently `f1_check.py` items that require REPORT.md to be byte-identical to cfe8ee4 now fail BY DESIGN; the producer's .tex repair and all certificate/code bytes are unaffected.
