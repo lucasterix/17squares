@@ -1,0 +1,149 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\title{Lemma FE: exact frame placement around a fixed core\\\small cons-frame (Team B, B-CONS, queue B-20260923-004 rev.~6), search device only}
+\author{Team B worker \texttt{cons-frame}}
+\date{24 September 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Scope.} Lemma FE is a \emph{search device}. It characterises, for a fixed family of core squares, when
+a prescribed number of wall-flush axis-parallel squares can be added without interior overlap with the core or with
+each other. It says nothing about core--core overlaps or core containment, proves no lower bound and excludes
+nothing. Every admission decision of the campaign is taken on the full 17-square configuration by the exact checks
+(own Fraction/field check and the master verifier). Implementation: \texttt{lib/frame\_geom\_v1.py}
+(\texttt{intrusion\_exact}, \texttt{free\_positions}, \texttt{greedy\_place}, \texttt{place\_frame\_exact}).
+
+\section{Conventions}
+The container is $Q=[0,L]^2$ with $L>2$. A \emph{square} is a closed unit square
+$K=c+R(\theta)[-\tfrac12,\tfrac12]^2$; it has nonempty interior $\operatorname{int}K$. Contact is allowed;
+two squares are \emph{compatible} if their interiors are disjoint.
+Each wall $w\in\{B,R,T,L\}$ has a local frame $(u,v)$ ($u$ along the wall, $v$ the depth):
+$B:(u,v)=(x,y)$, $R:(y,L-x)$, $T:(L-x,L-y)$, $L:(L-y,x)$; these are rigid motions mapping $Q$ onto
+$[0,L]^2$. The open strip of $w$ is $S_w=\{0<u<L,\ 0<v<1\}$.
+
+\begin{definition}
+A \emph{frame square} is an axis-parallel unit square with an edge on a wall. It is \emph{flush with} $w$ if in
+the local frame of $w$ it is $[a,a+1]\times[0,1]$ with $0\le a\le L-1$. A frame square flush with two
+(adjacent) walls is a \emph{corner square}; its interior is the open \emph{corner cell} $C_c$ of that corner $c$
+(the open unit square at $c$). For a square $K\subset Q$ and a wall $w$, the \emph{intrusion} of $K$ into $w$ is
+$I_{K,w}=\pi_u(\operatorname{int}K\cap S_w)$ (projection to the $u$-axis); it is empty or an open interval.
+\end{definition}
+
+\begin{definition}
+A \emph{count vector} is a pair $(\Gamma,m)$: a set $\Gamma$ of occupied corners and numbers $m_w\ge0$ of
+non-corner frame squares per wall. Its frame count is $f=|\Gamma|+\sum_w m_w$. The census reports the
+$D_4$-canonical form of the per-wall counts \emph{including} corners, e.g.\ \texttt{10:B4R4T3L3/c1111} (E1).
+An \emph{owner map} assigns each unoccupied corner $c\notin\Gamma$ to one of its two walls.
+For wall $w$ let $c^-_w$ and $c^+_w$ be the corners at $u=0$ and $u=L$. Put
+$s_w=0$ if $c^-_w\notin\Gamma$ is owned by $w$, else $s_w=1$; and $e_w=L-1$ if $c^+_w\notin\Gamma$ is owned by $w$,
+else $e_w=L-2$ (bounds for the left endpoint $a$).
+\end{definition}
+
+\section{Lemmas}
+\begin{lemma}[intrusion]\label{l:intr}
+Let $K\subset Q$ be a square and $F=[a,a+1]\times[0,1]$ (local frame of $w$) a frame square flush with $w$. Then
+$\operatorname{int}F\cap\operatorname{int}K\neq\emptyset$ iff $I_{K,w}\cap(a,a+1)\neq\emptyset$. Moreover
+$\operatorname{int}K\cap S_w\ne\emptyset$ iff $\min_K v<1$ and $\max_K v>0$, and in that case $I_{K,w}$ is the
+open interval between the minimum and the maximum of $u$ over the polygon $K\cap\{0\le v\le1\}$.
+\end{lemma}
+\begin{proof}
+$\operatorname{int}F=(a,a+1)\times(0,1)\subseteq S_w$, so $\operatorname{int}F\cap\operatorname{int}K=
+(\operatorname{int}K\cap S_w)\cap\{a<u<a+1\}$, which is nonempty iff some point of $\operatorname{int}K\cap S_w$ has
+$u\in(a,a+1)$, i.e.\ iff $I_{K,w}\cap(a,a+1)\ne\emptyset$. Since $K\subset Q$, $\operatorname{int}K\subseteq(0,L)^2$
+in local coordinates, so $\operatorname{int}K\cap S_w=\operatorname{int}K\cap\{0<v<1\}$; the $v$-projection of the
+open convex set $\operatorname{int}K$ is the open interval $(\min_Kv,\max_Kv)$, which meets $(0,1)$ iff
+$\min_Kv<1$ and $\max_Kv>0$. If $A=\operatorname{int}K\cap\{0<v<1\}\ne\emptyset$, $A$ is open and convex, so
+$\pi_u(A)$ is the open interval $(\inf_A u,\sup_A u)$, and $\overline A=K\cap\{0\le v\le1\}$ (the closure of the
+intersection of two open convex sets with a common point is the intersection of their closures); the infimum and
+supremum of the linear function $u$ over $A$ equal its minimum and maximum over the compact polygon $\overline A$.
+\end{proof}
+
+\begin{lemma}[distinct walls]\label{l:walls}
+Let $L>2$. Frame squares flush with opposite walls are compatible. Frame squares $F$ flush with $w$ and $F'$ flush
+with an adjacent wall $w'$ (common corner $c$) are incompatible iff both meet $C_c$.
+\end{lemma}
+\begin{proof}
+Opposite walls: the depth ranges $(0,1)$ and $(L-1,L)$ of the interiors are disjoint as $L>2$. Adjacent walls:
+place $c$ at the origin with $w$ the $x$-axis; then $F=[a,a+1]\times[0,1]$, $F'=[0,1]\times[b,b+1]$ with $a,b\ge0$.
+The interiors meet iff $(a,a+1)\cap(0,1)\ne\emptyset$ and $(0,1)\cap(b,b+1)\ne\emptyset$, i.e.\ iff $a<1$ and $b<1$,
+which is exactly the condition that both meet $C_c=(0,1)^2$.
+\end{proof}
+
+\begin{lemma}[greedy on a line]\label{l:greedy}
+Let $\Phi\subset\mathbb R$ be a finite union of closed bounded intervals. Call $a_1<\dots<a_m$ in $\Phi$ with
+$a_{j+1}\ge a_j+1$ a placement. Greedy: $g_1=\min\Phi$, $g_{j+1}=\min(\Phi\cap[g_j+1,\infty))$. If a placement
+exists, the greedy is defined for $j\le m$ and $g_j\le a_j$ for all $j$.
+\end{lemma}
+\begin{proof}
+Induction: $a_1\in\Phi$ gives $g_1\le a_1$. If $g_j\le a_j$ then $a_{j+1}\in\Phi\cap[a_j+1,\infty)\subseteq
+\Phi\cap[g_j+1,\infty)$, a nonempty compact set, so its minimum $g_{j+1}$ exists and $g_{j+1}\le a_{j+1}$.
+\end{proof}
+For a wall $w$ with core intrusions $(\ell_i,h_i)$ the admissible left endpoints are
+$\Phi_w=[s_w,e_w]\setminus\bigcup_i(\ell_i-1,h_i)$: indeed $(a,a+1)\cap(\ell_i,h_i)=\emptyset$ iff $a\ge h_i$ or
+$a\le\ell_i-1$. This is a finite union of closed intervals (\texttt{free\_positions}).
+
+\section{Lemma FE}
+\begin{theorem}[Lemma FE]\label{t:fe}
+Let $L>2$, let $\mathcal C$ be a finite family of squares contained in $Q$ (the core; core--core compatibility is
+\emph{not} assumed or used), and let $(\Gamma,m)$ be a count vector. The following are equivalent.
+\begin{enumerate}
+\item[(i)] There are corner squares at the corners of $\Gamma$ and, for every wall $w$, $m_w$ squares flush with $w$
+that are not flush with a second wall at a corner of $\Gamma$, such that these $f$ frame squares are pairwise
+compatible and each is compatible with every core square.
+\item[(ii)] (a) For every $c\in\Gamma$ and $K\in\mathcal C$: $\operatorname{int}K\cap C_c=\emptyset$; and
+(b) there is an owner map such that for every wall $w$ the greedy of Lemma~\ref{l:greedy} on $\Phi_w$ places $m_w$
+unit intervals.
+\end{enumerate}
+In case (ii) the frame produced by the greedy (corner squares at $\Gamma$, the greedy positions on every wall)
+realises (i).
+\end{theorem}
+\begin{proof}
+(ii)$\Rightarrow$(i). Take the corner squares at $\Gamma$ and on each wall the greedy squares
+$[g_j,g_j+1]\times[0,1]$. Same wall: $g_{j+1}\ge g_j+1$. Core: every greedy $g$ avoids every $(\ell_i-1,h_i)$, so
+Lemma~\ref{l:intr} gives compatibility; corner squares are compatible with the core by (a) since their interior is
+$C_c$. Corner square at $c\in\Gamma$ versus a non-corner square of an adjacent wall $w$: $s_w=1$ (or $e_w=L-2$) at
+that end, so the square does not meet $C_c$ and is compatible. Adjacent walls $w,w'$ at $c\notin\Gamma$: the
+non-owner has bound $1$ (resp.\ $L-2$) at $c$ and does not meet $C_c$, so by Lemma~\ref{l:walls} they are compatible.
+Opposite walls: Lemma~\ref{l:walls}. Squares on a wall adjacent to an occupied corner have $a\in[1,L-2]$ at that end,
+so they are not flush with the second wall there.
+
+(i)$\Rightarrow$(ii). (a): the interior of the corner square at $c$ is $C_c$ and it is compatible with the core.
+Owner map: at $c\notin\Gamma$, by Lemma~\ref{l:walls} non-corner squares of at most one of the two walls meet $C_c$
+(two such squares from different walls would be incompatible); let that wall own $c$ (either wall if none).
+Now fix a wall $w$ and its $m_w$ squares $[a_j,a_j+1]\times[0,1]$, sorted. They are pairwise compatible, so
+$a_{j+1}\ge a_j+1$; they are compatible with the core, so $a_j\notin(\ell_i-1,h_i)$ by Lemma~\ref{l:intr}. At an end
+$c$ of $w$ with $c\in\Gamma$ a square meeting $C_c$ would meet the interior of the corner square; at an end with
+$c\notin\Gamma$ not owned by $w$ no square of $w$ meets $C_c$ by the choice of the owner. In both cases the squares
+lie in $[1,L-1]$ at that end; otherwise the bound is $0$ or $L$. Hence $a_j\in\Phi_w$, a placement exists, and the
+greedy places $m_w$ intervals by Lemma~\ref{l:greedy}.
+\end{proof}
+
+\begin{remark}[bookkeeping at unoccupied corners]
+If $c\notin\Gamma$ is owned by $w$, a greedy square may sit exactly at $a=0$ (or $a=L-1$), i.e.\ be geometrically a
+corner square. The realised configuration is then still a valid frame, whose canonical vector has one more corner
+flag. All pre-registered strata of the calibration and every exact control have $\Gamma=$ all four corners, where
+this case does not arise ($s_w=1$, $e_w=L-2$).
+\end{remark}
+
+\begin{remark}[exactness]
+All operations of \texttt{place\_frame\_exact} are field operations and comparisons on vertex coordinates:
+Fractions for rational data, and the exact field $K=\mathbb Q[t]/(P_t)$ of \texttt{rti/kfield.py} (sign decisions by
+certified enclosures, never guessed) for E1 at the algebraic $U$. Control C1 applies it to E1's seven core squares
+in $K$ with E1's vector (4 corners; non-corner counts $B2,R1,T1,L2$): the greedy frame coincides exactly with E1's ten
+axis squares, every wall has greedy slack exactly $0$, and the full 17-square configuration is admissible in $K$.
+\end{remark}
+
+\begin{remark}[what Lemma FE does not give]
+It is not a frame theorem: nothing says that a packing with $L<U$ must contain a frame, that a frame has a given
+count vector, or that frame squares are exactly axis-parallel. The search restricted to frames is a labelled
+restricted experiment (\emph{restricted: frame squares exactly axis and wall-flush; count vectors near E1 unless
+labelled otherwise; excludes nothing}). The numerical checks C4/C5 (E1's core at $U\pm10^{-9}$) are instance checks,
+not a rigidity proof.
+\end{remark}
+\end{document}

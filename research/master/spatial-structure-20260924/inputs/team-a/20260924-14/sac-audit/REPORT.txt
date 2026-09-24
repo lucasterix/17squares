@@ -1,0 +1,323 @@
+sac-audit: non-author analytic audit of SHARED-ANGLE / SAC17
+Run 20260924-14, task A-20260924-015 revision 1 (queue revision 18, origin/main 7e38957)
+Worker: sac-audit (Team A). NOT an author of the audited material.
+(The harness refused a REPORT.md write, so this report is REPORT.txt.)
+
+======================================================================
+0. OBJECT, PINS, SOURCES, DISCLOSURE
+======================================================================
+Object: research/master/shared-angle-20260924/ at immutable main 7e38957
+(SHARED_ANGLE.tex, REPORT.md, TEAM_A_NEXT.md, EXACT_REPLAY.json,
+SAC17_POSES.json, shared_sine.py, replay.py). `git diff 8043812 7e38957`
+is empty in that directory, so the input commit 8043812 and main agree.
+Local copies (sha256 asserted by sac_audit.py):
+  inputs/SHARED_ANGLE.tex   86a54deb...2bff70  (git show 7e38957:...)
+  inputs/SAC17_POSES.json   d8223b64...33834f
+  inputs/e1v.json           80517f41...bddc70  (master inputs/e1v.json)
+  inputs/e1_rational_at_V_teamb.json  identical bytes (git show 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json)
+  inputs/candidate_data_E1.json 3928c7e5...7496f53 (git show 7e38957:archive/legacy_workspace/candidate_data.json)
+Registry (control/claims.json at 7e38957), statuses used below:
+  SHARED-ANGLE master-proof-audit-pending (object of audit; lists no dependencies)
+  E1 inherited-exact; EXT461, WP147, CM9, F15, H16-R3, H16W105, S2, C14-FOUND,
+  C14-O20-POINT, C14-SI20-FULL, FC1-RANK, AREA-M1X-S, RC1 accepted-master-audited;
+  RDZB, MOM, ER6 candidate-master-integration-pending; GRID-DEFICIT
+  master-proof-audit-pending. The audited proofs use NONE of these as a
+  premise; S2/F15/C14 appear only in scope comparisons, E1 only as control.
+Disclosure: I read the author's shared_sine.py and replay.py for information.
+I did not import, copy or run them. All checks below use my own code
+(sac_geom.py, sac_audit.py, sac_sample.py), Fraction arithmetic only.
+Process note: the run directory contains no PLAN.md at audit time; I read
+WORKER_RULES.md, INTAKE.json, launch_sac.js and my BRIEF.md instead.
+
+Conventions throughout (as in PROBLEM.tex): closed unit squares, container
+[0,L]^2, interiors disjoint, boundary contact allowed. eps=1/64,
+c*=1-eps^2/2=8191/8192. A square's frame (cos,sin) is a genuine unit vector.
+
+======================================================================
+1. VERDICTS PER LOAD-BEARING CHECK (own derivations)
+======================================================================
+
+ITEM 1  Shared-corner support signs; weighted cancellation; elimination.
+VERDICT: SOUND.
+Derivation. R_alpha v = cos(alpha) v + sin(alpha) Jv. For the corner
+v=(sgn nx, sgn ny)/2: <n,v> = (|nx|+|ny|)/2 = w/2 (for either choice of
+sgn 0) and <n,Jv> = (ny sgn nx - nx sgn ny)/2 = b/2. Hence
+h_A(n) >= <n,R_alpha v> = (w cos a + b sin a)/2 for EVERY real a (no angle
+restriction is needed for this corner bound). With lambda_i >= 0 and
+h_A(n_i) <= g_i: 2 sum lambda_i g_i >= W cos a + B sin a >= W c* - |B| eps,
+using W >= 0, cos a >= 1 - a^2/2 >= c* and |sin a| <= |a| <= eps. Also
+b_i sin a <= 2g_i - w_i cos a <= 2g_i - w_i c* = r_i, so t = sin a solves
+(eq:sine). Feasibility of {|t|<=eps, b_i t <= r_i}: the set is
+[max(-eps, max_{b_j<0} r_j/b_j), min(eps, min_{b_i>0} r_i/b_i)], plus
+0 <= r_k for b_k=0. It is nonempty iff (i) r_k >= 0 when b_k=0,
+(ii) r_i >= -b_i eps when b_i>0, (iii) r_j >= b_j eps when b_j<0, and
+(iv) r_j/b_j <= r_i/b_i, i.e. (multiplying by b_i(-b_j)>0)
+(-b_j) r_i + b_i r_j >= 0, whenever b_i>0>b_j. (i)-(iii) are exactly
+r_i >= -|b_i| eps. So the stated iff is correct, including b_i = 0.
+Zero b: b(n)=0 iff |nx|=|ny| (diagonal normal); at a zero coordinate b is
++-(nonzero coordinate), never 0, and both sign selections are valid corners.
+Necessity vs sufficiency: the elimination is EXACT for the relaxation
+(1-D Helly); the relaxation itself is only NECESSARY (cos/sin decoupled,
+one corner per normal), as the paper says. By Farkas, feasibility of the
+relaxation is equivalent to the whole family of weighted inequalities, so
+nothing is lost between the two formulations. Scope note (not a defect):
+the rows are linear in centres only for FIXED normals n_i (fixed obstacle
+frames) whose branch is FORCED; unforced branches need the disjunction of
+Section 3 or a proof that the branch is forced.
+
+ITEM 2  Sign monotonicity and strict deficits; contact at alpha = 0.
+VERDICT: SOUND.
+Derivation. f(a) = w cos a + b sin a, f'(a) = -w sin a + b cos a. For
+|a| <= eps: if b>0, f' >= b c* - w eps > 0; if b<0, f' <= w eps - |b| c* < 0
+(hypothesis |b| c* > w eps; it forces b != 0). The corner bound and the
+hypothesis give f(a) <= 2h_A(n) <= 2g < w = f(0). Strict monotonicity then
+gives a<0 if b>0 and a>0 if b<0, i.e. b a < 0. Contact at a=0: h_A(n)=w/2
+exactly at a=0, so the STRICT deficit g < w/2 excludes a=0; with a non-strict
+deficit only b a <= 0 would follow, and the paper does not claim more.
+Consistency check of the zero-coordinate convention: for n=(1,0) both sign
+choices would yield opposite demands, but h_A((1,0)) >= 1/2 = w/2 for every a,
+so the hypothesis is then never met (vacuous, not contradictory). Theorem 2
+tacitly uses |a| <= eps from the Section 2 set-up (recommend stating it).
+
+ITEM 3  Inner reference square under centre and frame perturbations.
+VERDICT: SOUND.
+Derivation. Actual unit square: centre c' with |c'-p|_inf <= rho, genuine unit
+frame e1=(cos,sin) with |e1-u|_inf <= rho, e2 = J e1. For x in
+P=Q(p,u,1-6rho), x-c' = (p-c') + (1-6rho)/2 (s u + t Ju), |s|,|t|<=1.
+|<p-c',e_k>| <= rho(|e_kx|+|e_ky|) <= sqrt2 rho < 3rho/2 (unit e_k);
+|<u,e1>| <= 1, |<Ju,e1>| = |<Ju,e1-u>| <= sqrt2 rho < 3rho/2, and likewise
+for e2. So |<x-c',e_k>| <= 3rho/2 + (1-6rho)(1+3rho)/2 = (1-18rho^2)/2 < 1/2,
+hence P lies in the interior (the paper's bound 1+3rho/2 for |<u,e1>| is
+looser than needed, harmless). Unit frames are used twice: |e_k|=1 and the
+orthonormal description of the square; a component box that is not a unit
+frame would not define a unit square, and the theorem's domain explicitly
+keeps genuine frames. Consequence used: int(A) disjoint from int(actual
+obstacle) implies int(A) disjoint from int(P), so SAT for (A,P) is necessary.
+Needs 0<rho<1/6: rho=1/8192 and rho=1e-8 qualify (checked).
+
+ITEM 4  Every alternative SAT branch in BOTH robust examples.
+VERDICT: SOUND.
+SAT itself (Section 1): for convex bodies with interior, int A meets int B
+iff 0 in int(A-B); A-B is a polygon whose edge normals are among
++-u,+-Ju,+-v,+-Jv; 0 not in its interior iff some closed supporting half-plane
+excludes it, which is exactly <n,q-p> >= h_A(n)+h_B(n). Correct with contact.
+General forcing (Section 4), own derivation for A (unit, |alpha|<=eps, centre
+within rho of a0) against P=Q(p,n,ell): the eight directed normals are
++-R_alpha e_x, +-R_alpha e_y (moving-owned), +-n, +-Jn (obstacle-owned).
+ * Moving axes, both signs: separation needs |<m,p-a>| >= 1/2 + h_P(m), and
+   h_P(m) = (ell/2)(|<m,n>|+|<m,Jn>|) = ell*h_{R_alpha Q}(n) (because
+   |<m,Jn>| = |<Jm,n>|) >= ell(w c* - |b| eps)/2 by the corner bound. The
+   centre projection is <= |dx|+rho+eps(|dy|+rho) (resp. x,y swapped).
+   So (forceA) excludes both moving axes. Correct.
+ * Tangent +-Jn: needs |<Jn,p-a>| >= h_A(Jn)+ell/2 >= (1+ell)/2 (inscribed
+   disk), while |<Jn,p-a>| <= |<Jn,d>| + w rho ((Jn) has the same w).
+   (forceT) excludes both. Correct.
+ * Wrong normal -n: <-n,p-a> <= -<n,d> + w rho < 0 < required. Correct.
+ So the n-branch is forced by quantitative exclusion of the other seven,
+ never by stressed contacts. (Wording: "(forceA)-(forceT) exhaust the other
+ seven" also uses <n,d> > w rho, stated in the previous sentence.)
+ Deficit: h_A(n) <= <n,p-a> - ell/2 <= <n,d> + w rho - (1-6rho)/2
+ = w/2 - eta + (3+w) rho < w/2. Correct.
+Example 1 (Prop. 3, rho=1/8192, c=4/5,s=3/5,D=1199/1000): n+=(c,s),
+n-=(-c,s) are axes of the two inner squares, w=7/5, b+=-1/5, b-=+1/5.
+Exact margins (my code): moving axes (1+ell)/2 - D(c+eps s) - (1+eps)rho
+= 9525391/327680000 and (1+ell)/2 - D(s+eps c) - (1+eps)rho
+= 86875279/327680000 (as stated; the weaker (1+ell)/2 is legitimate since
+h_P >= ell/2); tangent (1+ell)/2 - w rho = 20469/20480 > 0 (|<Jn,d>|=0);
+wrong normal D - w rho = 1227601/1024000 > 0. Summing the two forced
+inequalities: 2D - 2s a_y >= ell + w cos(alpha) (b+ + b- = 0), and
+w c* - (2D - ell + 2s rho) = 973/1024000 > 0: contradiction. Verified.
+Example 2 (SAC17, squares 3,7,15, rho=1e-8, eta=1e-6): n3=(S,-C) = -J(C,S)
+and n7=(P,Q) are axes of squares 3,7 (checked exactly), no zero coordinate,
+w3=C+S~1.40840, b3=S-C~+0.12805, w7=P+Q~1.39913, b7=Q-P~-0.20601.
+Exact values (all exceed the paper's rounded lower bounds, checked in
+Fraction): |b|c*-w eps: 0.10603 (>1/10), 0.18413 (>9/50); moving x-axis:
+0.046862 (>1/25), 0.25556 (>1/4); moving y-axis: 0.68223 (>2/3), 0.42429
+(>2/5); tangent: 0.65120 (>13/20, slack 0.0012), 0.94588 (>9/10); wrong
+normal: 1.20420 (>6/5), 1.19956 (>119/100); eta-(3+w)rho: 9.559e-7,
+9.560e-7 (>9e-7). Identity <n_i,d_i> = (1+w_i)/2 - eta holds exactly.
+Hence obstacle 3 forces alpha_15 < 0 and obstacle 7 forces alpha_15 > 0.
+
+ITEM 5  All 136 pair realizations of SAC17.
+VERDICT: SOUND.
+ * Frames: C^2+S^2 = P^2+Q^2 = 1 exactly.
+ * Centre 15 reconstructed by my own elimination of
+   <(S,-C),p3-a> = (1+C+S)/2 - eta, <(P,Q),p7-a> = (1+P+Q)/2 - eta:
+   a = (3808385952373721000715683075729/7616290340253973383878900000000,
+        9952581618251978569065208369337/3808145170126986691939450000000)
+   ~ (0.500031614111, 2.61349848118); equals the paper's Cramer formula
+   (denominator SQ+CP > 0) and SAC17_POSES.json. All 17 JSON poses equal the
+   manuscript table; SAC17 equals E1V except centre 15 (E1V's centre 15 is
+   a + (-2.413e-5, 7.29e-7)).
+ * Pair-specific angles: only (3,15) with alpha15=-phi and (7,15) with +phi,
+   phi = 2 atan(1/50000) < eps (2m < eps). Exact conflict lists at the
+   reference: angle -phi conflicts exactly with {7}; +phi exactly with {3};
+   angle 0 with exactly {3,7}; each conflict has an exact interior witness
+   point (clipping), each non-conflict passes SAT.
+ * Disjointness of all 136 pair realizations by two independent exact
+   methods: 8-axis SAT (best margin > 0) and exact convex clipping (zero
+   intersection area). Minimum best margin 1.5616e-6 at (3,15); (7,15): 3.12e-6.
+ * Token table parsed from the .tex (16 rows, 136 tokens, syntax [rc][uv][+-]):
+   every token normal is unit and gives Delta_ij > 1/10^6; minimum
+   1956761795329313884607/1253047788983719115393000000 ~ 1.5616e-6 at (3,15)
+   (token rv+ = -n3; (7,15) token ru- = -n7).
+ * Containment: min over all vertices of the 17 reference squares and the
+   two +-phi poses of min(x,y,L-x,L-y) equals exactly 187/25000000.
+
+ITEM 6  The entire rho = 1e-8 domain.
+VERDICT: SOUND.
+Exclusion: items 3,4,2 apply at every domain point (only squares 3,7,15;
+container-free). Survival: at a domain point keep the reference normal n of
+each token and the reference pair angles. A tilted vertex
+c + (s1 e1 + s2 e2)/2 moves by <= rho + (rho+rho)/2 = 2rho per coordinate
+(components of e1 and e2=Je1 each move <= rho); a near-axis vertex by <= rho.
+A fixed unit n has |nx|+|ny| <= sqrt2 < 3/2, so each vertex projection moves
+<= 3rho and Delta = min_B<n,y> - max_A<n,x> drops by <= 6rho = 6e-8
+< 1.5616e-6. Separation along any fixed direction implies interior
+disjointness. Walls drop by <= 2rho < 187/25000000. Frames: the Lipschitz step
+only needs component bounds of the actual unit frames; the exclusion step
+(item 3) needs genuine unit frames, which the domain requires.
+Robustness headroom (information): the deficit step needs
+rho < eta/(3+w) ~ 2.268e-7; the stated rho = 1e-8 is ~22x inside it.
+
+ITEM 7  Eight-branch interval kernel; rational cosine contraction; E1V.
+VERDICT: SOUND (empty = certificate, nonempty = inconclusive).
+Obstacle-owned directed axis n of a fixed obstacle (side l): separation iff
+for all four corners v: <n,p-a> - l/2 - <n,v>cos a - <n,Jv>sin a >= 0
+(h_obstacle(n) = l/2; R_a v = cos a v + sin a Jv). Moving-owned R_a n0:
+iff for all obstacle vertices z: <n0,z-a>cos a + <Jn0,z-a>sin a - 1/2 >= 0.
+Relaxing a0 cos a to a0 (a0>=0) or a0 c (a0<0) under c <= cos a <= 1 is
+necessary; |sin a| <= eps; union over 8 branches, intersection over
+obstacles; so every admissible common sine lies in S. Contraction:
+cos a = 1 - sin^2 a/(1+cos a) >= 1 - T^2/(1+c) (1+c>0), and taking the max
+with c keeps a valid floor. Rational in, rational out. The paper makes no
+convergence/feasibility claim. My independent implementation reproduces:
+SAC17 at a with obstacles {3,7}: pass 1 S = [-2026410513289627/
+2473247754214400000, 10901674828850017/8215305382784000000]
+~ [-0.000819331792, 0.00132699569] (paper: [-0.000819332, 0.001326996]);
+pass 2 (1-c ~ 8.81e-7) empty; also empty with all 16 obstacles; each single
+obstacle alone leaves a nonempty set. E1V: all ten near-axis squares keep
+t=0 in every pass with all 16 fixed obstacles (legal retention). Prop. 3
+reference: empty at pass 1. Sampling soundness control (labelled COMPUTED):
+5016 exactly feasible random poses (150 random clusters) and 115 feasible
+poses on the segment from E1V's centre 15 to a (all 41 centres with active
+multi-round contraction, 690 round checks): no feasible sine was ever lost
+and no cosine floor exceeded a feasible cosine. Scope: fixed poses only; a
+neighbour whose angle is variable is NOT a fixed obstacle.
+
+ITEM 8  At most eight neighbours.
+VERDICT: SOUND.
+Pair realizations give centre distances >= 1 (disjoint inscribed open
+disks of radius 1/2) for ALL pairs, including neighbour-neighbour pairs
+(the hypothesis covers every pair). Distance >= sqrt2: open circumscribed
+disks of radius 1/sqrt2 are disjoint, so no constraint (endpoint sqrt2 is
+correctly excluded from the relevant set). For radii r,s in [1,sqrt2):
+cos(theta) <= (r^2+s^2-1)/(2rs); the partial derivative in r is
+(r^2-s^2+1)/(2r^2 s) >= 0 on [1,sqrt2]^2 (and symmetric), so the bound is
+<= 3/4 (value at (sqrt2,sqrt2)). beta=arccos(3/4) in (0,pi/3) and
+cos 3beta = 4(27/64) - 9/4 = -9/16 < -1/2 gives beta > 2pi/9; nine
+neighbours would force a consecutive polar gap <= 2pi/9 < beta
+(coincident polar angles give distance < sqrt2-1 < 1). Endpoints are sharp
+(exact controls): distance-1 axis-parallel neighbours touch legally and do
+constrain orientation (half-angle 1e-4 overlaps); a near-45-degree rational
+pair at distance 1.414 < sqrt2 overlaps. Union prohibition is necessary:
+exact example with moving centre (x,0), x in [0,9], and neighbours (k,6/5),
+k=0..9: every fixed x is pair-realizable with <= 2 relevant neighbours, but
+the union over the box has 10 > 8. The paper states this prohibition and
+never applies the lemma over a box (the rho-domain proof does not use it;
+the E1V retention uses all 16 obstacles). SAC17 and E1V degrees: max 6.
+
+ITEM 9  Scope of the mandatory-piece obstruction.
+VERDICT: SOUND (as scoped by the paper).
+s0(|cos a|+|sin a|) <= s0(1+eps) = 255905/256000 < 1, so the axis-parallel
+core of side s0=3937/4000 lies in every allowed realization. Each pair
+realization contains the two pieces, hence all mandatory pieces (any sets
+contained in EVERY allowed realization) and the seven tilted squares are
+pairwise interior-disjoint and contained throughout the domain; I also
+verified the ten cores plus seven tilted squares directly at the reference
+(SAT + clipping + containment). Therefore any condition that is valid for
+packings of those fixed pieces alone cannot exclude the domain. The paper and
+REPORT.md correctly do NOT claim: a ban on moments/weights/grids/flows that use
+more full-square information; exclusion of the complement; a k=7 class
+closure; a bound. I agree with these limits. The claims "S1 passes" and the
+INPUT_PROBE null result were not part of this brief and were not audited.
+
+======================================================================
+2. CONTROLS
+======================================================================
+ * Exact E1V (L=V) is feasible: containment, all 136 pairs by SAT and by
+   clipping, and legal retention of angle 0 for all ten near-axis squares in
+   every kernel pass. Team B's e1_rational_at_V.json is byte-identical.
+ * E1 (60-digit decimals as exact rationals, L=U<V) and E1V are outside the
+   SAC17 exclusion: for every ordered triple and all 8 dihedral maps, the
+   relative vectors differ from (p3-a, p7-a) by >= 1.208e-5 (E1) and
+   >= 2.413e-5 (E1V) in some coordinate, far above the 2rho (+rotation) slack
+   any domain member would need. This control passes but is not a stress test.
+ * Elementary rho=1/8192 fixture: excluded (margin 973/1024000); its pair
+   realizations at +-phi (phi=2 atan(1/128)) have margin exactly 2123/3277000;
+   swapped angles overlap; S2-type bound margin 1327/2048000; cores disjoint;
+   fits [0,4]^2 after translation (2,1); kernel empty at pass 1.
+ * SAC17 at rho=1e-8 passes exact independent pair tests (analytic + item 5)
+   and fails the shared-angle test (items 2-4, 6). Sampling control
+   (COMPUTED, not proof): 60 domain points (30 extreme corners, 30 random,
+   genuine rational unit frames), 8160 pair checks all disjoint and
+   contained (min wall seen 7.47e-6); 1260 angle checks for square 15: every
+   tested angle overlaps 3 or 7 (negative angles overlap 7, positive overlap
+   3, alpha=0 and |alpha|=2e-7 overlap both).
+
+======================================================================
+3. REPLAY
+======================================================================
+From teams/team-a/runs/20260924-14/sac-audit/ (Python 3.14.6, stdlib only,
+never with -O):
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sac_audit.py
+     expected: "SAC-AUDIT EXACT CHECKS PASS 2913"   (~6 s; writes audit_results.json)
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sac_sample.py
+     expected JSON: domain_points 60, pair_checks 8160, angle_checks 1260,
+     kernel trials 150, feasible_poses 5016, segment_test feasible_poses 115,
+     checked_rounds 690, first_empty_lambda "19/20"   (~40 s; writes sample_results.json)
+Files: sac_geom.py (own geometry, SAT, clipping, kernel), sac_audit.py (exact
+certificate checks), sac_sample.py (labelled sampling controls), inputs/
+(pinned copies), audit_results.json, sample_results.json, REPORT.txt.
+
+======================================================================
+4. OBJECTIONS
+======================================================================
+No load-bearing objection. Non-load-bearing wording notes (no repair needed
+for validity): (N1) Sec. 4 "(forceA)-(forceT) exhaust the other seven
+branches" also relies on <n,d> > w rho; (N2) Theorem 2 should restate
+|alpha| <= eps; (N3) the elimination in Theorem 1 is linear in centres only
+for fixed forced normals; (N4) tangent margin for square 3 has slack 0.0012
+over 13/20 (exact value checked); (N5) Lemma inner's 1+3rho/2 can be 1.
+
+======================================================================
+5. RELEVANCE
+======================================================================
+Validity stage: independently audited candidate (this non-author analytic
+audit: nine items SOUND, controls pass). Registry status at 7e38957 stays
+master-proof-audit-pending until master review; this is not acceptance.
+Exact gain against ACCEPTED scopes: no bound change; 461300/99853 < s_17 <= U
+(EXT461 accepted-master-audited, E1 inherited-exact). If admitted, new proved
+content: (a) the weighted shared-angle inequality with its exact 1-D
+elimination, (b) the strict opposite-sign lemma, (c) a sound fixed-pose
+eight-branch kernel with rational cosine contraction, (d) the degree <= 8
+lemma at fixed pairwise-admissible centres, (e) uniform exclusion of the
+Prop. 3 rho=1/8192 triple neighbourhood and of the SAC17 rho=1e-8 domain.
+By argument (not by replaying each accepted certificate), no accepted claim
+excludes the SAC17 domain: its tilt profile equals E1V's up to rho (CM9,
+H16-R3, F15, H16W105, FC1-RANK pass as for E1V), S2 is implied by the 136
+realizations, C14-FOUND/C14-O20-POINT/C14-SI20-FULL need exactly three large
+tilts (the domain has seven), EXT461/WP147 bound only L. So the excluded set
+is new, but it is a 1e-8 neighbourhood of a NON-packing 2.4e-5 from E1V; it
+closes no class, residual or k=7 region. Proposed category: proof ingredient
+(Fortschritt in Aufgabe P2) plus method obstruction (Nachgewiesene Grenze
+eines Ansatzes) for pairwise-factorized orientation tests and fixed
+mandatory-piece packings; conditional until master admission. No
+breakthrough, no Schrankenfortschritt.
+Remaining gap: universal coverage bridge; no residual consumer has shown a
+gain; the kernel handles fixed poses only; shared rows over centre boxes need
+forced branches or disjunctions/enclosures; the k>=4 complement including k=7.
+Proposed decision: master may review for admission in exactly this scope; the
+single bounded sac-decision consumer proceeds; no large cover. Stop the
+mechanism for a consumer if it returns neither a new uniform box beyond that
+consumer's accepted exclusions nor an exact same-model survivor.
