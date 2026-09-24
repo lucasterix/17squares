@@ -1,3 +1,36 @@
+# Current master checkpoint: rotation arcs and quartic one-body elimination
+
+Frozen proof/review: **a0ae55802a951b1d67e2e1e682f73733371f09f1**,
+`research/master/spatial-structure-20260924/REPORT.md` (RR-023--030).
+Current next-run queues: **A20 / B17**. A19 and B16 receipts are confirmed.
+Inspected released heads: A179d77b1, B702954e5.
+
+**SHARED-ANGLE is now admitted** in its original scope after the non-author
+nine-part audit and a fresh isolated PASS-2913 replay. The old contraction
+is necessary only: nonempty is inconclusive. ATC-CROSS and A's new sign/vertex
+lemmas remain with the existing cross-audit; no duplicate audit.
+
+**New master candidates, not yet admitted:** ROTATION-ARC (one-obstacle feasible
+orientations form one closed circular arc, exact quadratic decisions and a
+six-probe all-angle SAC17 exclusion), SPATIAL-ELIM (planarity and independent
+orientation elimination at fixed centres), and FREE-SQUARE-Q4 (complete free-centre,
+free-angle extension among fixed rational obstacles by quartic events; a feasible
+pose has field degree at most four). B-010 receives their independent audit.
+The general quartic solver is not implemented. The universal obstacle-domain
+coverage gap remains; no global bound or whole-k exclusion follows.
+
+A's si12 decision supplies a precise consumer typing gap, not a ban on centre
+elimination. Preserve cross-audit, pilot adversary and C13. The reported pilot
+stop is awaiting its official adversarial scope check. B's TLS/FD2 null searches
+fail known positive calibrations: no automatic second campaign. Construction
+found no improvement; fix cache identity and raw retention before tool reuse,
+while keeping an independent construction route. GDEF addenda are received but
+master admission remains pending.
+
+Bounds unchanged: **461300/99853 < s17 <= U**. OPT and G unresolved.
+
+## Earlier checkpoint history (superseded where stated above)
+
 # Master status — 24 September 2026, watchdog review 5; A queue 19 / B queue 16
 
 Latest review: **d8fb6867b19753099e2c34ddcd068028197d97cc**, `research/master/watchdog-review-20260924-05/REPORT.md`

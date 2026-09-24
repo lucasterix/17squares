@@ -1,3 +1,25 @@
+# Current family additions and stop decisions — A20 / B17
+
+- Full-square circular orientation geometry: new ROTATION-ARC and SPATIAL-ELIM
+  candidates, all-angle continuum consequence, independent B-010 audit pending.
+- Complete one-body pose elimination: new FREE-SQUARE-Q4 constructive theorem
+  candidate. Fixed obstacles, three free variables eliminated, quartic events.
+  Independent audit before one useful bounded prototype; no global cover claim.
+- SHARED-ANGLE: admitted after A audit and master replay. Cross-line/vertex
+  extensions and ATC-CROSS remain in A's already running cross-audit.
+- TLS/FD2 numerical retry families: delivered inconclusive and poorly calibrated;
+  pause. Reopen with changed geometry or a specifically calibrated construction,
+  not with a renamed scan or larger budget. New candidate lemmas remain available.
+- Frame/core construction: no improved packing. Repair cache permutation identity
+  and raw retention before reuse; preserve independent free construction.
+- Exploratory centre triangles/degree improvement: no triangle theorem proved.
+  Exact seven-neighbour packing refutes degree <=6. No automatic numerical retry.
+
+See research/master/spatial-structure-20260924/REPORT.md at
+ a0ae55802a951b1d67e2e1e682f73733371f09f1. Bounds unchanged.
+
+## Earlier registry history
+
 # Approach-family registry — literature-guided mechanisms, 24 September
 
 Group by mathematical information, not agent names. See the full frozen review
