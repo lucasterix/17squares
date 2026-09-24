@@ -61,3 +61,42 @@ Launched as workflow run `wf_2f641b79-9ed`.
   worker rule 3. This is harmless (no branch changed) and recorded. Future prompts
   forbid fetch explicitly.
 - **Spawner replays:** `adv_check.py` → PASS; `own_bitsize_check.py` → PASS.
+
+## Delivery: iface stage 2 and iface-notch-adv (2026-09-25)
+
+Stage 2 (`AVAILABILITY.tex`, `INTERFACE_v2.tex` with R1, R2 and the minimality part
+of R3, `check_availability.py`, `REPORT_STAGE2.md`):
+
+- **Band budget, Theorem 3.2.** For any line, Σ min(1, √2 − 2δ) over the other
+  centres within 1/2 is at most L − H. With four owners this gives at most one
+  other centre in the two-sided band. That strengthens FULL-COLUMN-FENCE's
+  one-sided claim.
+- **Cor 4.4.** For A ≥ 9, including k = 7, every generic phase has lines meeting
+  three near-axis cores. Their bands hold at most 4 further centres.
+- **Exact obstruction, Prop 5.1.** Legal E1V (A = 10, k = 7) has a three-core
+  lattice row whose band holds 2 further centres.
+- **Comparison.** Exact NOTCH/MULTI-NOTCH values on E1V, the joint witness and the
+  4.6743 ceiling witness. Three of ISC's five cross interfaces are notch contacts.
+- **Decision.** Stop the ISC line; no pilot.
+
+`iface-notch-adv` found nothing false. Its findings:
+- The obstruction is SOUND-WITH-REPAIR:
+  - it refutes only "every three-core line has at most one further centre", not
+    "some line at each phase";
+  - "a fourth owner suffices" replaces "needs".
+- Cor 4.2 is the same result as the master's UNIT-CHORD-FENCE Lemmas 2-3, derived
+  independently. The chord formula and the band budget have prior project
+  versions and need citations.
+- Genuinely new: Cor 4.4, Prop 5.1 and Example 5.3.
+- k = 7: three-core lines are available but miss the FULL-COLUMN-FENCE aggregate
+  premise (unused height up to 1.7229).
+- R3a (the open-polyhedron wording and the distance to E1) was not yet applied.
+
+Spawner replays: `check_availability.py`, `check_interface.py` and
+`adv_notch_check.py` all PASS. The stage-2 files match the audited hashes.
+REPORT_STAGE2.md and AUDIT.md were transcribed (blocked writes).
+
+Next: stage 2b (`prompts/iface-stage2b.md`). It covers the UNIT-CHORD-FENCE
+comparison and one versioned consolidation of R1-R3 (including R3a) with the
+iface-notch-adv repairs W1, W2, C1-C3, N1 and N2. A light non-author check follows.
+Stage 2b launched as workflow run `wf_d9a05d76-c45` (iface stage 2b -> iface-2b-check).

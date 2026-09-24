@@ -66,3 +66,16 @@ is NOT authorized), no local box subdivision/expansion and no new census.
 k = 7 consumer or only another local condition, and identify either the actual
 added geometry or the precise blocked premise. An equivalent availability
 premise remains blocked.
+
+## Spawner note after stage 2 (2026-09-25)
+
+`../iface-notch-adv/AUDIT.md` is now on disk, transcribed. Commit `61e946bb`.
+- Include ALL of its repairs in `CONSOLIDATION_v2.md`: W1, W2, C1-C3, N1, N2 and
+  R3a. R3a is the open-polyhedron wording plus the 4.03e-13 rad distance to E1; it
+  is not yet in INTERFACE_v2.
+- Record honestly that your Cor 4.2 is the same result as UNIT-CHORD-FENCE
+  Lemmas 2-3, derived independently from inputs at 7228c84b. Cite the prior
+  chord formula (CHORD_CORE_THEOREM lem:chord) and the per-line chord budget.
+- Genuinely new per the adversary: Cor 4.4, Prop 5.1 (with W1/W2) and Example 5.3.
+- If a repaired TeX is needed, write `AVAILABILITY_v2.tex` or `INTERFACE_v3.tex`
+  and compile them in %TEMP%. Never edit committed files.
