@@ -1,0 +1,295 @@
+# xaudit-fourteen-core: non-author adversarial audit of family A-14 (fourteen-core)
+
+(The harness refused REPORT.md, so this content is kept in REPORT.txt per the task instructions. The
+structured output carries the same text.)
+
+- Claim ID / approach family: audit of TEAM-A-R02-C14-TOK, -FOOT, -M1PLUS, -RED15 and of the
+  statements C14-CHAIN, C14-MAP, C14-LABELWIT (family A-14).
+- Producer and base: worker `fourteen-core`, Team A run 20260923-01 wave 2 (uncommitted working files
+  at audit time, read-only). Team B inputs read-only at `49d4f23`.
+- Auditor: `xaudit-fourteen-core`, not an author of A-14. Nothing here proves G or changes 73/16.
+- Status: complete for all nine listed statements. Two GAPs have exact repairs. One extra GAP is in
+  the coverage-map text. No statement is REFUTED.
+- Conventions checked throughout: closed unit squares, disjoint interiors, boundary contact allowed,
+  container `[0,L]^2` with `L <= V = 11689/2500` (only containment in `[0,V]^2` is used), open chords,
+  generic phases avoid the finitely many core endpoints. Constants: `s = 3937/4000`, `d = 3693/5000`,
+  `gamma = 1689/2500`, `h = 4913/20000`, `D = 34457/20000`, `iota = 63/8000`.
+
+## Verdicts
+
+| Statement | Producer label | Verdict | One line |
+|---|---|---|---|
+| C14-TOK (a,b,d,e,g) | PROVED | SOUND | Re-derived. (d) uses (c), which I also prove by hand. |
+| C14-TOK (c,h) | COMPUTED_RIGOROUS | SOUND | Own DFS enumeration reproduces 3932/1560 patterns with 0 violations. Hand proofs of (c) and of a stronger (h) are below. |
+| C14-TOK (f) negative | COMPUTED_RIGOROUS | SOUND | Own exact replay: K = {0,3} -> {1,3} at 6463/8000; Lambda = {0,2} -> {0,3} at 1343/1600. |
+| C14-FOOT | PROVED | GAP (exact repair; statement unchanged) | Theorem demand(ii), LLR case: the proof step "R disjoint from both L-intervals, f_R + max f_L <= D" is false at demand level. The one-line repair gives the stated conclusion. |
+| C14-CHAIN | CONDITIONAL | SOUND | The FC1 parts used are re-derived. Own margins: 9.687e-4 and 1.167e-3. |
+| C14-M1PLUS (Thm 5.1, 5.2) | PROVED | SOUND | Walls, both normal families under H1, chaining, and g_wall and g_int are re-derived. |
+| M1+ (1.28 deg) | COMPUTED_RIGOROUS | SOUND | Own kernel (Machin pi, Lagrange remainders): g = 0.73822015, sqrt2 - gamma - g = 3.93e-4, s' <= ell_lo with a margin of 2.6e-7. |
+| C14-RED15 (Thm 5.4) | PROVED | SOUND | Transposition, single-band step (f > d', supplied by the hypothesis), the min(h', f-d') bound and the same-cell step are re-derived. |
+| C14-MAP | COMPUTED_RIGOROUS | SOUND | 14 quoted (tau, T16, T15) rows replayed with the own kernel. Each is the grid maximum. |
+| C14-LABELWIT | PROVED | GAP (exact repair) | As written, the witness violates Prop. labels at the gamma level: A_L demands label 0 near s. A repaired exact witness (w = 23/20) passes both levels. |
+| extra: R14 direction | PROVED | SOUND | The limit argument and the open-set (R3) are valid. r14_check.py is not load-bearing for any claim. |
+| extra: coverage map vs Team B | text | GAP | FRAME and HALFVOID are correct by area. VOIDBUDGET: the count covers only m2 = 0. With k = 2, (m1,m2) in {(0,11),(0,12),(1,11),(2,10)} satisfies Cor. 5's inequality. |
+
+## Derivations (own)
+
+### C14-TOK
+**Core facts.**
+- `ell(t) = w - sin 2t` and `ell' = (cos t - sin t)(1-2w) <= 0`.
+- `w*ell = 1 - (w-1)^2 (w+1) <= 1`, so the closed core lies in the square.
+- The chord is at least 1 iff the offset satisfies `|e| <= ell/2`.
+- `ell(1/64) >= 0.9842574 > 1548095/1572864 > s` (own kernel).
+
+**Counts and monotonicity.** For a in `I = (d,s)` the probes are `a + ks`, `k = 0..3`.
+- `n_k <= 4`, since five chords of length at least 1 do not fit when `L <= V < 5`.
+- Cells are distinct at generic (a,b).
+- Each index is nonincreasing and drops by at most 1 per step, since `a' - a < h < s`.
+
+**(a)** `N_{>=j}(a) = 4(4-j) - mu_j(a)` is nonincreasing, so `mu_j` is nondecreasing.
+`kappa_2 >= j <=> mu_j >= 1` and `kappa_1 >= j <=> mu_j = 2`, so both are nondecreasing. The column
+sum is `24 - kappa_1 - kappa_2`.
+
+**(b)** In a full row at generic b, the columns of its tokens are {0,1,2,3} at every generic a. So
+the column sum is 6, each summand is nonincreasing, and each summand is therefore constant.
+
+**(e)** The index is constant iff `p in [ks, ks+d]` (let `a -> d+` and `a -> s-`).
+- If `p in C_k`, the index is k+1 for `a < p - ks` and k for `a > p - ks`.
+- `p in C_3` or `p in G_4` would contradict `p + s <= V`.
+
+**(g)** The row sum `24 - lambda_1 - lambda_2` is constant while its summands are nonincreasing, so
+each summand is constant.
+
+**(d)** Follows from (b), (c) and (e).
+
+**Hand proof of (c).** Suppose `k_i(a1) = k > k' = k_i(a2)` and `l_i(b1) = l > l' = l_i(b2)`.
+1. By (b), column k is non-full at a1 and column k' is non-full at a2. Symmetrically, row l is
+   non-full at b1 and row l' is non-full at b2.
+2. Sorted monotonicity gives `K(a1) = {k, x'}` and `K(a2) = {k', y'}` with `x' <= k' < k <= y'`.
+   Likewise `Lambda(b1) = {l, x}` and `Lambda(b2) = {l', y}` with `x <= l' < l <= y`.
+3. At (a1,b1), i occupies (k,l), so the holes are (k,x) and (x',l).
+4. At (a2,b1), i occupies (k',l), so the holes are (k',x) and (y',l).
+5. Row x at b1 has a fixed set of three tokens, since `x != l`. Its column sum rises from 6-k to
+   6-k'. This contradicts nonincreasing columns.
+
+**Hand proof of (h), stronger form.**
+1. If `K(a1) != K(a2)`, then `kappa_1 + kappa_2` rises strictly. So some token has `k_i(a2) < k_i(a1)`.
+2. By (b), that token is never in a full row. By (c), its row is a constant `l*`.
+3. Hence `l* in Lambda(b)` for every generic b, and Lambda(b1) and Lambda(b2) intersect whether or
+   not Lambda changes. The symmetric statement holds for rows.
+
+**The enumeration model is exhaustive, and two phases suffice.**
+- A token changing both indices would give a two-phase pattern at the phases where each index changes.
+- The DFS allows any drop `k2 <= k1`, a superset of the true model.
+- Output: 3932 patterns unordered and 1560 ordered; 1152 and 320 both-change patterns; at most 6
+  movers. There are 0 violations of (c), (h) and the stronger (h').
+- The ordered model is valid: two disjoint open cores that meet one probe line have disjoint
+  projections.
+
+### C14-FOOT
+**Re-derived.**
+- **Budgets.** T chords lie in `[j, j+L-n]`, which lies in `[j, j+V-n]`.
+- **Chord counts.**
+  - `4 + gamma = V`, so a chord `> gamma` needs `n <= 3`.
+  - `3 gamma > 1 + gamma`.
+  - Two chords `> (1+gamma)/2` on a 3-core line exceed `V - 3`.
+- **Footprint length.** `f >= sqrt2 - gamma > d` exactly, since `(7071/5000)^2 < 2`. Meeting two
+  non-consecutive bands needs length `> D > 1 >= f`.
+- **Wall lemma.** `w + f - 2 = (w-1)(2 - gamma - gamma w) >= 0` on `[1, sqrt2]`, since
+  `(2-gamma)/gamma > 3/2`.
+- **Demand measure.** W has measure h, and L, R and S have measure at least `f_i - d`. With no shared
+  pair there are at most 2 active pairs per phase, which gives `sum min(h, f_i - d) <= 2h`.
+- **Same cell.** `||dz||_inf <= D - (f_i+f_j)/2`, and `||dz||_inf >= (1+|cos|+|sin|)/(2 w_owner)`.
+- **Holes.** The lemma is correct.
+- **Wall-chain insets.**
+  - Row 3 cannot gain tokens, so "always full" makes its token set constant. Induction goes downwards,
+    and the tokens are fixed by (b).
+  - W1 gives `q + s <= L - iota`.
+  - For W2, the non-separating normal needs `d + (s+d)/64 < 1`, which holds, so
+    `Delta c_y >= 1 - d/64`.
+  - `delta0 = 1347/320000` exactly.
+
+**Objection O1, resolved by repair.** The proof of Theorem demand(ii), LLR case, says "LLR forces the
+R-interval to be disjoint from both L-intervals, giving f_R + max f_L <= D".
+- The "at most two labels per phase" constraint forbids only a triple overlap: `alpha_R >= min beta_L`.
+- A demand-level counter-configuration, consistent with monotone K and the wall lemma:
+  - L on band 1 with phases (d, d+0.05);
+  - L on band 3 with phases (d, d+0.2);
+  - R on band 2 with phases (s-0.15, s).
+  - K runs {1,3} -> {2,3}, and `f_R + f_Lbig = 2d + 0.35 > D`.
+- **Exact repair.** Let L* be the L with the smaller beta. Then `(s - alpha_R) + (beta_* - d) <= h`,
+  so `f_R + f_{L*} <= D`. LRR is symmetric.
+- The stated conclusion ("some i != j with f_i + f_j <= D") is unchanged.
+
+### C14-CHAIN
+**FC1, re-derived.**
+- Box lemma: `B = c + [-b/2, b/2]^2` with `b = 1/w` lies in Q.
+- Chain inequality: `L >= sum b + mu_1 + mu_m`, and each end costs `(w + 1/w)/2 >= 1`.
+- Existence: interval graphs are perfect and `17 > 16`.
+
+**Margins (own).**
+- At most one interior T gives cost at least `2 + 2 sigma + 1/sqrt2`, with `sigma >= 1/w_hi(1/64)`.
+  The margin is 9.6871e-4.
+- With all tilts at most 11.7 deg, two interior T squares give cost at least `2 + sigma + 2/w(11.7)`.
+  The margin is 1.1673e-3.
+- An upper bound of the same quantity at 11.8 deg is -7.7e-4.
+
+**Remarks.**
+- The CONDITIONAL label is over-cautious. The statement depends only on inherited-audited FC1, and I
+  re-derived the parts it uses.
+- The remark that FF1 fails "only through (C5)" is not audited.
+
+### C14-M1PLUS and M1+ (Thm 5.1, 5.2, Cor 5.3)
+**Thm 5.1.**
+- `4s' < V < 5s'`, and each core contains exactly one probe.
+- With 16 tokens all columns are full.
+- The open set of chords `> gamma` would contain a generic band point, so it avoids the bands and lies
+  in one closed gap of length `d'`.
+
+**Thm 5.2.**
+- All tokens are fixed (column sum 24).
+- Walls: `p >= (w - s')/2 >= iota'`.
+- Separation between cells (k-1,l) and (k,l):
+  - `|dq| <= d'` and `dp in [s'-d', s'+d']`.
+  - Take the owner angle in (-pi/4, pi/4]; the half-widths sum to at least 1.
+  - A near-vertical normal needs `|dc_x| >= (1-d')/tau_hi > s'+d'` (H1), which is impossible.
+  - A near-horizontal normal gives `dp >= 1 - d' tau_hi = sigma'`, since `|sin theta| <= theta <= tau_hi`.
+- Chaining gives `iota' + k sigma' <= p_kl <= V - s' - iota' - (3-k) sigma'`. So `G'_k` lies in every
+  column-k core, and (H3) makes it nonempty.
+- Four chords of length at least 1 leave the 17th square a chord of at most gamma.
+- The wall pieces have length `V - s' - iota' - 3 sigma'`, and the interior pieces have length
+  `V - 2s' - 2 iota' - 2 sigma'`.
+
+**Cor 5.3 (own kernel).** With `tau = 32/25` deg and `s' = 977423/10^6`: `g = g_wall = 0.73822015` and
+`(g + gamma)^2 < 2` (margin 3.93e-4). At a finer grid M1+ holds up to 1.285 deg (informative only).
+
+### C14-RED15 (Thm 5.4)
+- Fifteen cores leave one non-full column, and kappa is nondecreasing.
+- If kappa changes, the column sum drops. The moving token is never in a full row, so lambda is
+  constant. Transpose so that lambda == r.
+- `f_i >= f(W) > d'`, so `A_i` meets a band, and a probe in `A_i` is in column kappa(a).
+- Two consecutive bands would give kappa = k+1 near d' and kappa = k near s', a contradiction. So each
+  `A_i` meets exactly one band `k_i`, with phase measure at least `min(h', f_i - d')`.
+- If `k_1 != k_2`, the phase sets are disjoint (open sets), which contradicts `2f(W) > D'`.
+- `A'_i` meets only `C'_r`, so `||dz||_inf <= D' - (f_1+f_2)/2 < 1/W <= 1/max w_i`, which is impossible.
+- Hypotheses used as needed: f > d' (not sqrt2 - gamma > d), and f <= 1 < D'.
+
+### C14-MAP
+**Per-row checks (own kernel).**
+- `s' <= ell_lo(tau)` and `V/5 < s' <= s`.
+- H1-H3 hold, with the upper radian bound tau_hi.
+- `f(w_hi(T16)) > g`, or `(g+gamma)^2 < 2` for "all".
+- The three Thm 5.4 inequalities hold at `W = w_hi(T15)`.
+
+Checking endpoints only is justified by monotonicity: w is increasing, f is decreasing for w >= 1, and
+1/W is decreasing.
+
+**Rows and results.**
+- Rows checked: 0.90, 1.00, 1.25, 1.30, 1.40, 1.50, 1.75, 2.00, 2.25, 2.50, 2.75, 2.80, 3.00 and 3.10.
+- All pass. The next 0.01 value fails in each case, which is informative only.
+
+**How the map applies the theorems.**
+- (i) is M1+ applied to the sixteen squares 14 A + T_min + T_mid, since 1/64 rad = 0.895 deg.
+- (ii) is Thm 5.2 applied to those sixteen squares.
+- (iii) is Thm 5.4 applied to 14 A + T_min.
+
+**Minor remark.** "The remainder contains every triple with t_mid > 1.28, t_max > 43.13" describes the
+table only. The theorem excludes more; for example, T16(1.29) = 44.14.
+
+### C14-LABELWIT
+**Objection O2, resolved by repair.**
+- The proposition cites Prop. labels, which is stated for the gamma-level footprints A_i. The witness
+  gives only E-demands, with `e_i - d = 3h/5`.
+- For type L with E-measure exactly `e - d`, the left end of E_L is exactly s.
+- `e(w) = e0 < 1` forces `w > 1`, so `f - e = ((1-gamma)/2)(w^2-1) > 0` (w ~ 1.14329, f - e ~ 0.0498).
+- So A_L reaches into C_0 and demands label 0 near s, but `K == {1,2}`. The witness satisfies only
+  the weaker E-level form.
+
+**Exact repair (xa_controls.py).** Take w = 23/20 for all three squares, so `e = 1759619/2000000` and
+`f = 932119/1000000`. Let `y = (e-d)/2` and `g = (f-e)/2`, and place the footprints as follows (each E
+interval centred in its A interval):
+- `A_L = (s, s+f)`;
+- `A_R = (3s+d-f, 3s+d)`;
+- `A_S = (2s - y - g, 2s + d + y + g)`.
+
+Checked exactly:
+- Types at both levels: L on band 1, S on bands 1 and 2, R on band 2.
+- A labels lie in {1,2}, with at most 2 users per label.
+- E-demands are disjoint per label.
+- E-measures are `>= e - d` for L and R, and `= e - d` for S.
+- `sup A >= 1` and `inf A <= V - 1`.
+- `2e - D = 0.0368 > 0`, and also `2f > D`.
+
+So the conclusion stands with both levels checked: TA1's dichotomy has no demand-level analogue.
+
+### Extra: R14 direction and the coverage map
+**R14.** The direction argument is valid:
+- (R1)/(R2) at generic probes are the budget lemma.
+- Non-generic band lines are limits: the endpoints are continuous and there are finitely many closed
+  windows.
+- (R3) holds on open certifying sets.
+- `r14_check.py`'s per-piece window cover is correct for linear endpoints.
+- Its budget check is linear per piece, so checking endpoints suffices.
+- It certifies no claim.
+
+**Coverage map against Team B (49d4f23).**
+- FRAME is correct: `(V - 2*49/80)^2 < 12 < 14`.
+- HALFVOID is correct: `(V - 2 h0)^2 < 14`.
+- VOIDBUDGET with k >= 3 is correct: `(V - 2h*)(V - h*) < 14`.
+- Objection O3: "k = 2, 1, 0 need >= 23, 35, 46" is only the m2 = 0 table.
+  - `psi* = 1.2154422`, `v0 = 0.1071894`, `ve = 0.2321894`, budget 4.8612354.
+  - At most 12 triangles exist (3 owners, 4 edges each).
+  - Cor. 5's inequality still holds for k = 2 with (m1,m2) in {(0,11),(0,12),(1,11),(2,10)}.
+  - Repair: VOIDBUDGET may cover the C14 sub-domain "two all-apex walls at h* and at least 10 untouched
+    clean triangles". Its nonemptiness is OPEN.
+  - This affects coverage bookkeeping only, never an exclusion.
+- DTLCOMMON does not apply (tilt spread > 0.275 deg).
+
+## Reproduction (from this directory; standard library; Fraction only)
+
+| command | expected last line | scope |
+|---|---|---|
+| `/opt/homebrew/bin/python3 xa_enum.py` | `XA_ENUM PASS` | exhaustive two-phase patterns, both models (~1 s) |
+| `/opt/homebrew/bin/python3 xa_witness.py` | `XA_WITNESS PASS` | exact 14-square token witness |
+| `/opt/homebrew/bin/python3 xa_reductions.py` | `XA_REDUCTIONS PASS` | M1+ and the 14 C14-MAP rows |
+| `/opt/homebrew/bin/python3 xa_controls.py` | `XA_CONTROLS PASS` | lemma constants, chain margins, E1 controls, label witness (original fails the gamma level, repaired passes), Team B coverage arithmetic |
+
+- `xa_kernel.py` holds the own enclosures:
+  - pi from Machin's formula with alternating atan bounds (width about 1.4e-46);
+  - sin and cos from Taylor polynomials with Lagrange remainders;
+  - w_hi and ell_lo evaluated at the upper angle.
+- **Disclosure.** I read all producer files. For information only, copies of tok14_witness, tok14_enum,
+  sixteen_inset_cert, c14_map and reductions_cert were run in the session scratchpad, and all passed.
+  No audit checker imports producer code.
+
+## Adversarial checks and negative controls
+- **E1 controls.** E1 (L = U) and Team B's rational E1 at L = V (`49d4f23`) were checked exactly.
+  - Each has 10 tilts <= 1/64 and 7 above, so neither is in C14.
+  - Each has 7 tilts > 1.28 deg, consistent with M1+.
+  - Each has 7 tilts > 3.1 deg, so no reduction hypothesis holds.
+  - No listed statement excludes E1.
+- **Relaxation witnesses.** PAIR-WITNESS (frame (21/29, 20/29), 43.6 deg) and NCORE_r1 (about 45 deg
+  plus 2.79 deg) violate Thm 5.4's hypotheses.
+  - More generally, any configuration satisfying TA1's conclusion violates `2f(W) > D'` or
+    `f(W) + 1/W > D'`.
+  - For NCORE_r1, T16(2.80) = 22.49 < 45.
+- **Counterexample attempts.**
+  - O1 found a counter-configuration to a proof step (statement survives).
+  - O2 found a gamma-level violation (repaired).
+  - O3 found an inequality-level possibility.
+  - Token (c): the exhaustive search found none, and a hand proof confirms it.
+  - Thm 5.2 and 5.4: no weakness found. The H1 margin is about 10.5 vs 1.74 at 1.28 deg.
+
+## Coverage gained and exact remaining gap
+- **Confirmed sound, pending master review:**
+  - the fourteen-core token theory (a)-(h);
+  - M1+: at L <= V at least two tilts exceed 1.28 deg, for all packings;
+  - Theorems 5.1, 5.2 and 5.4;
+  - the C14-MAP rows;
+  - the chain lemma.
+- **New in this audit:**
+  - hand proofs of TOK (c) and a stronger (h), which remove the producer's "enumeration only" gap;
+  - the exact repair of the LLR step in demand(ii);
+  - a repaired exact label witness;
+  - a corrected Team B coverage statement.
+- **Still open:** the two-hole regime of C14 (t_mid > 1.28 deg outside the tables).
