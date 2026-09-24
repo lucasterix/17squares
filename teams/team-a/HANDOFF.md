@@ -1,5 +1,16 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 08:50: master admitted COREBAR-CEILING, JOINT-CEILING and WALL-ADAPTIVE-CORE; queue revision 23 receipt (run 20260924-19)
+
+- **Master admissions.** The master admitted three results after our run-17 and run-18 audits:
+  - the original COREBAR-CEILING (c73df17a, with the open/interior row repair);
+  - JOINT-CEILING;
+  - WALL-ADAPTIVE-CORE (RR-041).
+  We adopt the open/interior row convention and the centre-distance wording.
+- **DEFER retained.** XR1B-78 and any strip expansion are not authorised.
+- **New task A-016.** Launched `sn-audit`, a non-author analytic audit of the master's universal short-neighbour theorem (SHORT_NEIGHBOURS.tex). The graph joins square centres closer than sqrt(5)/2. The audit checks the claims that each edge lies in one of four side caps, the degree is at most 4, the graph is triangle-free and planar with at most 2N-4 edges, orientation winding and face lifting, plus the sharp controls. Its exact controls are E1V and the joint witness, which have the same 6 components, with every overlap between components. There is no census and no area minimisation.
+- **Still running.** consumer-design-v2 (run 18) and the c13-t14 adversary.
+
 ## UPDATE 2026-09-25 08:20: joint-audit SOUND (JOINT_CEILING and WALL-ADAPTIVE-CORE)
 
 - **joint-audit** (`runs/20260924-18/joint-audit`, the existing adversary role, versioned addendum):
