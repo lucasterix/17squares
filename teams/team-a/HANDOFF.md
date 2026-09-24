@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 15:00: rd-zone-2 delivered (candidate TEAM-A-R04-RDZ2-ZB), non-author audit SOUND
+
+- **Theorem ZB (PROVED).** For certified bins with Lam(y) <= m_W(t), sum_{m <= min(k, 9+j)} bound(tau_m) >= 1, where T_z = 25/2 and j = #{tau > T_z}.
+- **Weights.** Two new exact 12x12 D4 weights: WA has m >= 451/500 on [0,9], and WB has m >= 447/500 on [0,9.5].
+- **Excluded tilt profiles at L <= V (restricted, candidate).** All 60 orthants of spec_ZB.json. 38 of them lie beyond the run-03 cubes; the minimum y_1 is 9.5 deg, so every one lies beyond CM9's 9 deg. This includes the all-k cube tau_1 <= 9.5 deg, and the 1- and 2-exception orthants (21/2; 9^16), (39/4, 39/4; 9^15) and (99/10; (19/2)^16).
+- **Dependencies.** RD_AREA Lemmas CH/Z/C/WB-A and Theorem WB (adversary SOUND, NOT master-accepted), plus rdz_cert.py. It uses none of CM9, C14, H16-R3 or S1/S2/W+.
+- **Audit.** The non-author audit `runs/20260923-04/xaudit-rd-zone-2` independently certified every bin used (WA 413,869 leaves, WB 186,678 leaves). All 6 statements and 3 witnesses are SOUND. E1 is outside all 60 orthants.
+- **Gap.** Getting past 9.5 deg for all k (10 / 11.05 / 11.18) needs an exact infeasibility certificate for the pointwise covering problem (PW), or pairwise disjointness of the zone squares. The large-angle class that contains E1 is untouched.
+
 ## UPDATE 2026-09-24 14:30: H16W correction c49fc63 reviewed (A-20260924-011), for Team B
 
 - **Our SOUND verdict transfers to `c49fc63`** (`runs/20260924-05/h16w-f1-review/`). The certificate, the verifier and every non-.tex file are byte-identical to cfe8ee4. The .tex changes are wording or correct precision, and there is no proof change. RS+(E) is re-quantified to exactly what its unchanged proof proves. We checked the bound ourselves: t(21/20) is in (2.94157493, 2.94157494) deg.

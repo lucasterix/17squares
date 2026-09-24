@@ -1,6 +1,6 @@
 # RD_ZONE2 — the area/zone route past 9 degrees (Team A, run 20260923-03, worker rd-zone-2)
 
-Status of this file: final for this run (worker report: REPORT.txt). Labels: PROVED, COMPUTED_RIGOROUS
+Status of this file: Sections 0-11 final for run 20260923-03 (report REPORT.txt); Section 12 added in run 20260923-04 (report REPORT.md). Labels: PROVED, COMPUTED_RIGOROUS
 (finite exact computation with a written soundness argument), HEURISTIC (floating point discovery,
 never evidence), CONDITIONAL (names its dependency).
 
@@ -10,6 +10,13 @@ adversary-SOUND in `xaudit-rd-area/`, not master-accepted). Team B CM9X at `5ad2
 Nothing here depends on CM9, RP3/RP4, MP6/MP7, STRUCT, RP4O1, FC1, BGA or C13-AREA.
 
 ## 0. Results at a glance
+
+- **Run 04 (Section 12).** Theorem ZB (PROVED): the zone count in profile form (sum of the nine largest
+  certified deficits, plus one term per square above `T_z`). With two newly certified weights, 60 orthants
+  are excluded (COMPUTED_RIGOROUS), all outside the accepted CM9 cube, e.g. `tau_2 <= 9 => tau_1 > 10.5`,
+  `tau_3 <= 9 => tau_1 > 9.75`, `tau_2 <= 9.5 => tau_1 > 9.9`, and per k: with all but one tilted square
+  `<= 9 deg` the last exceeds 21/19/17/16/14/11.75/10.5 deg for k = 3..9. All run-03 certificate bins now
+  have a second-kernel replay; every used run-04 bin except WA [8,9] has a third-kernel replay (12.6).
 
 - **Theorem PC (PROVED).** The zone count has an exact POINTWISE form: at every probe phase the nine
   zone squares must jointly miss the probe lattice (Section 2); in phase coordinates each zone square
@@ -385,3 +392,186 @@ D4/quarter-turn reduction in `rdz_cert.py` (which symmetries the weight really h
 in `rdz_cover_check.py` (every face contains a full slab; usc of `f`); (6) Theorem K3's use of the
 corner differences modulo `s`; (7) that K3-K8 need no zone argument (Lemma WB-A only). Replay with your
 own kernel; E1 must never be excluded.
+
+## 12. Run 04: the profile form of the zone count (Theorem ZB) — PROVED
+
+Setting and conventions as in Section 1 (s = 3937/4000, L <= V, closed unit squares, disjoint
+interiors, boundary contact allowed, unsigned tilts in [0,45] deg, tilt conditions closed).
+Sorted tilts `tau_1 >= ... >= tau_17`; `k = #{m : tau_m > 1/64 rad}`.
+
+**Zone parameter.** A number `T_z` is *admissible* if `w(T_z) <= w*`, `l_s(w(T_z)) >= 2h` and
+`2 sigma_{T_z}^2 < 1` (the hypotheses of Theorem PC; checked exactly through `w_hi(T_z)` in
+`rdz4_profile.py`; `T_z = 25/2` is admissible).
+
+**Certified deficit curve.** Let `W` be a band weight with certified bins `[a_b, b_b] -> theta_b`
+(`m_W(t) >= theta_b` for every unsigned `t in [a_b, b_b]`, Section 4) covering `[0, Y]` without gaps.
+For `0 < y <= Y` put `Lam(y) = min{theta_b : a_b < y}` (and `Lam(0) = min{theta_b : a_b = 0}`).
+Every `t < y` lies in a bin with `a_b <= t < y`; `t = y` lies in a bin with `a_b < y <= b_b` (finitely
+many closed bins that end before `y` cannot cover a left neighbourhood of `y`, while the bins cover
+`[0, Y]`). So `m_W(t) >= Lam(y)` for all `t <= y`, and `Lam` is non-increasing. (A bin that starts
+exactly at `y` is not used for `y`; this is what lets a plateau bin `[0,9]` and a steeper bin `[9,9.5]`
+coexist without the steeper value leaking into `Lam(9)`.) Put `bound(y) = 0` if
+`y <= 1/64 rad` and `bound(y) = max(0, 1 - Lam(y))` otherwise; `bound` is non-decreasing.
+
+**Theorem ZB (zone budget).** Let `T_z` be admissible and `W, Lam` as above. For every packing with
+`L <= V` whose largest tilt satisfies `tau_1 <= Y`, with `j = #{m : tau_m > T_z}`:
+```
+      sum_{m = 1}^{min(k, 9 + j)} bound(tau_m)  >=  1 .                       (ZB)
+```
+*Proof.* Let `E` be the `j` squares of tilt `> T_z`, and `D` the squares of tilt `<= T_z` whose
+centre lies in one of the nine open cells `C_kl(T_z)`. As in Theorem PC, `|D| <= 9` (cells of
+diameter `sigma sqrt2 < 1`, centres at mutual distance `>= 1`). A square of tilt `t <= T_z` outside
+`D` has a centre coordinate outside its own zone `Z(t)` (Lemma C at its own `w(t) <= w*`, and
+`Z(t)` contained in `Z(T_z)` because `l_s(w(t)) >= l_s(w(T_z))`), so `N_p(Q) >= 1` for a.e. `p`
+(Lemma Z'). Lemma P0 gives, for a.e. `p in Pi`,
+`sum_{i in D u E} N_p(Q_i) + (17 - |D| - j) <= 16`, i.e. `sum_{i in D u E} (1 - N_p(Q_i)) >= 1`.
+Integrating against the probability density `W` on `Pi` (phase form, Section 2):
+`sum_{i in D u E} (1 - I_W(Q_i)) >= 1`. For a square of tilt `t <= 1/64 rad`, `1 - I_W <= 0`
+(Lemma WB-A); otherwise `1 - I_W(Q) <= 1 - Lam(t) <= bound(t)` (here `t <= tau_1 <= Y`). So the
+left side is at most the sum of `bound` over the (at most `9 + j`) squares of `D u E`, and only
+tilted squares contribute. Since `bound >= 0` is non-decreasing in the tilt, that sum is at most
+the sum of the `min(k, 9 + j)` largest values `bound(tau_m)`, i.e. the left side of (ZB). QED
+
+Special cases: `j = 0` (all tilts `<= T_z`) sums the nine largest deficits; if `9 + j >= k` it is
+the plain tilted budget (Theorem WB + Lemma WB-A; the budget rules AREA-U/AREA-W of COVERAGE_A2
+have this form). Theorem ZC is ZB with a constant curve and all nine terms equal; Theorem KW is ZB
+with `k <= 9` and a constant curve.
+
+**Orthant exclusion (PROVED).** Let `(y_1 >= ... >= y_n; tail)` generate the orthant
+`O = {tau_m <= y_m (m <= n), tau_m <= tail (m > n)}`, and put `y_m = tail` for `m > n`,
+`j* = #{m : y_m > T_z}`. If the bins cover `[0, y_1]` and `sum_{m=1}^{9 + j*} bound(y_m) < 1`
+(sum truncated at 17), no packing with `L <= V` has its profile in `O`.
+*Proof.* For a profile in `O`: `tau_m <= y_m`, so `bound(tau_m) <= bound(y_m)`; `j <= j*`; the
+terms are `>= 0`, so the left side of (ZB) is `<= sum_{m <= 9 + j*} bound(y_m) < 1`, contradicting
+(ZB). QED  (Checked exactly by `r04/rdz4_profile.py`.)
+
+**What is new relative to the cube statements.** ZB turns each certified curve into a down-closed
+region of sorted profiles, not a cube. With `j*` it allows a bounded number of squares above
+`T_z` (each costs one more deficit term). It cannot allow an UNBOUNDED exceptional square: the
+45-degree square of R45 (Section 8.2) has `N_p = 0` at every phase, hence `I_W = 0` and
+`m_W(45) = 0` for EVERY band weight; so `bound(45) = 1` and no orthant with `y_1 = 45` passes.
+
+### 12.1 Certified deficit curves (run 04) — COMPUTED_RIGOROUS
+
+Two new 12x12 D4 band weights (HEURISTIC origin: float mixed-objective LP `r04/disc/mixlp3.py`,
+maximising `8 m_W[0,x] + m_W[0,y]`; only the exact certificates count), certified with the unchanged
+run-03 certifier `rdz_cert.py` (Lemma IR, D4/rotation reduction, outward tangent enclosures):
+
+| weight (sha256 prefix) | designed for | certified bins `[a,b]: theta` (all PASS, exact) |
+|---|---|---|
+| `WA_9x8_105` (`e8d07a7b`) | `(10.5 ; 9^16)` | `[0,9]: 451/500` (3 bins, 219,967 leaves; `[8,9]` alone 201,051); `[9,9.5]: 437/500`; `[9.5,9.75]: 107/125`; `[9.75,10]: 417/500`; `[10,10.5]: 79/100`; `[10.5,11]: 187/250`; `[11,11.5]: 709/1000`; `[11.5,11.75]: 693/1000`; `[11.75,12]: 679/1000`; `[12,12.5]: 651/1000`; `[12.5,13]: 627/1000`; `[13,14]: 74/125`; `[14,15]: 563/1000`; `[15,16]: 511/1000`; `[16,16.5]: 233/500`; `[16.5,17]: 423/1000`; `[17,18]: 9/25`; `[18,19]: 39/125`; `[19,20]: 63/250`; `[20,21]: 1/5`; `[21,22]: 21/125` |
+| `WB_95x8_10` (`3b9cc85e`) | `(10 ; 9.5^16)` | `[0,9.5]: 447/500` (4 bins, 68,412 leaves); `[9.5,9.75]: 869/1000`; `[9.75,9.9]: 853/1000`; `[9.9,10]: 843/1000`; `[10,10.25]: 41/50`; `[10.25,10.5]: 793/1000`; `[10.5,11]: 149/200`; `[11,11.5]: 7/10`; `[11.5,12]: 333/500`; `[12,13]: 309/500`; `[13,14]: 72/125`; `[14,15]: 111/200`; `[15,16]: 53/100`; `[16,18]: 383/1000`; `[18,20]: 27/100` |
+
+Coarse WA bins `[9.5,10]`, `[11.5,12]`, `[16,18]`, `[18,20]` (also certified, `WA_tail.json`) are not used
+(`drop_bins` in `r04/spec_curves.json`); using fewer certified bins is sound and coverage from 0 is
+re-checked. Negative evidence (kept): the WA bin `[18,19]` at `theta = 81/250` FAILED (`WA_tail2.json`)
+at a narrow dip near 19 deg (float value 0.32402 at centre offset (-0.015, -0.032) from the gap centre,
+which the float scan had missed); it was re-certified at `39/125` (`WA_tail3.json`). A float weight
+whose LP claimed 0.908 on `[0,9]` had a true float minimum 0.8975 (`r04/disc/WM9_x8_11_uncertified.json`):
+the run-03 LP oracle can miss dips, so every weight used here was re-scanned and, above all, certified.
+
+### 12.2 Excluded orthants — COMPUTED_RIGOROUS + PROVED (Theorem ZB)
+
+`r04/spec_ZB.json` lists 60 orthants; `r04/rdz4_profile.py` proves each exactly (log
+`r04/profile_ZB.log`: PROFILE CHECK PASS). Every statement holds for EVERY admissible packing with
+`L <= V`; `k` = number of tilts `> 1/64 rad`; `'1/64rad'` tails are exact (Lemma WB-A).
+
+**All `k` (no count restriction; zone truncation to nine deficits is used):**
+- `(21/2 ; 9^16)`: **if at most one tilt exceeds 9 deg, it exceeds 10.5 deg** (WA; deficit sum 0.994).
+- `(39/4, 39/4 ; 9^15)`: if at most two tilts exceed 9 deg, the largest exceeds 9.75 deg (WA; 0.974).
+- `(99/10 ; (19/2)^16)`: if at most one tilt exceeds 9.5 deg, it exceeds 9.9 deg (WB; 0.995).
+
+**Per k, with the other tilted squares `<= x` (orthant `(y^e ; x^(k-e) ; (1/64 rad)^(17-k))`):
+largest certified `y`** (e = number of squares allowed above x):
+
+| k | x = 9: e=1 / e=2 / e=3 | x = 9.5: e=1 / e=2 / e=3 | x = 10: e=1 / e=2 / e=3 | run-03 cube T*(k) |
+|---|---|---|---|---|
+| 3 | **21** / 15 / - | **20** / 15 / - | **18** / 14 / - | 17.46 (K3) |
+| 4 | **19** / **13** / 11.5 | **18** / **13** / 11.5 | **16** / 12 / 11 | 12.5 (K4) |
+| 5 | **17** / **12.5** / 11 | **16** / **12** / 11 | **12** / 11 / 10.5 | 11.18 (K5) |
+| 6 | **16** / **11.5** / **10.5** | **15** / **11** / **10.5** | **10.5** / 10.25 / - | 10.4 (K6) |
+| 7 | **14** / **11** / **10.25** | **12** / **10.5** / **10.25** | - | 10 (K7) |
+| 8 | **11.75** / **10.25** / **10** | **11** / **10.25** / **9.9** | - | 9.75 (K8) |
+| 9 | **10.5** / **9.75** / 9.5 | **9.9** / - / - | - | 9.5 (Z95) |
+| any | **10.5** / **9.75** / 9.5 | **9.9** / - / - | - | 9.5 (Z95) |
+
+Bold: `y > T*(k)`, i.e. the orthant is NOT contained in the run-03 cube for that `k` (new relative to
+run 03). EVERY entry has `y > 9.0260...` (the CM9 width threshold), so every orthant contains profiles
+with `tau_1 > 9 deg`: all 60 are explicit domains OUTSIDE the accepted CM9 cube, and none uses CM9.
+Further rows (x = 10.5, 11, 12, k = 3, 4) are in `r04/table_ZB.txt`; they lie inside the K3/K4 cubes.
+
+Reading examples: "a packing with exactly seven tilted squares, six of them at most 9 deg, has its
+largest tilt above 14 deg"; in the staircase language of COVERAGE_A2 (R-C', k = 4): `tau_1 <= 19`
+forces `tau_2 > 9`, `tau_1 <= 16` forces `tau_2 > 10` (COVERAGE_A2 at A1: 18 -> 6.0, 16 -> 6.75);
+(R-B', k = 3): `tau_1 <= 21` forces `tau_2 > 9`, `tau_1 <= 18` forces `tau_2 > 10` (A1: 20 -> 5.75,
+18 -> 6.5).
+
+### 12.3 Controls (exact, `r04/rdz4_controls.py`, log `r04/controls_ZB.log`: ALL PASS)
+
+- E1 (Team B's exact rational E1 at `L = V`, pinned sha256): sorted tilts 39.805 (x6), 36.624, then
+  near 0; `k = 7`. It lies outside all 60 orthants (exact: its largest tilt exceeds every generator's `y_1 <= 22`);
+  Theorem WB holds for it with both weights (`S_W(E1) = 15.0991 <= 16`). E1 is never excluded.
+- The FCUB class packings (`L = 4 + 1/sqrt2 > V`, profile `(45 ; 0^16)`; `best_forced` `(44.89, 44.87)`)
+  are outside the hypothesis `L <= V`, and also outside every orthant (their largest tilt, about
+  45 deg, exceeds every `y_1 <= 22`; by inspection, cf. the exact run-03 check in `rdz_controls.py`).
+- Regression: `r04/spec_regress.json` re-derives the run-03 Z95 and K4 cubes from their stored
+  certificates as ZB orthants (0.999, 0.998). Negative controls: `spec_neg.json` (k = 5 in the K4 cube)
+  and `spec_neg2.json` (`(43/4 ; 9^16)`, deficit 1.036) are correctly REJECTED.
+- Certifier sensitivity: the WA bin `[18,19]` at `theta = 81/250` FAILED (12.1): the exact certifier
+  rejected a target that a float scan had wrongly declared safe (run 03 has two more such failures in
+  `certs/negative/`).
+
+### 12.4 Where this route stops (run 04)
+
+- HEURISTIC LP limits (12x12 D4 weights, float): `(y ; 9^16)`: objective 8.036 at `y = 10.5` (full-quadrant
+  oracle) and about 8.01 at `y = 11` (run with the weaker run-03 oracle, so possibly optimistic;
+  8 is needed): single 12x12 weights stop between 10.5 and 11 deg; `(y ; 9.5^16)`: 8.022 at `y = 10`.
+- The integral (pointwise) count is far from exhausted here: a C4-symmetric simulated annealing for
+  the covering problem (PW) with one pinwheel of tilt `<= Y` and eight of tilt `<= 9` found no witness
+  (best 101 to 223 bad grid points of 1600, four runs) at `Y = 12` and `12.5` (`r04/disc/mixc4_9.log`, HEURISTIC).
+  So Theorem PC may exclude `(y ; 9^16)` well beyond 11 deg, but no certificate of (PW)-infeasibility
+  exists yet. Exact obstruction unchanged: R45 (unbounded exceptional square) and the 10.25-deg
+  covering witness (Section 8.1), whose profile `(10.25^4, 9.80^4, 9.75 ; 0^8)` no ZB orthant can contain.
+- Band period: `s` is not a useful lever at 10 deg (float sweep in `r04/disc/sweep_*.log`).
+
+### 12.5 Second and third kernels (run 04)
+
+The three run-03 top bins left open by the interruption were replayed with `rdz_kernel2.py`:
+K7_top `[19/2,10]` (4684 leaves), K8_top `[37/4,39/4]` (6707), K4b_top `[11,12]` (1424) and `[12,25/2]`
+(8925): identical status, leaf count and leaf hash (`r04/kernel2d.log`). So every bin of every run-03
+certificate now has a second-kernel replay. For the run-04 certificates the second kernel is too slow
+(about ten times kernel 1 on this loaded machine; the WA bin `[8,9]` has 201,051 leaves), so a THIRD exact
+routine was written: `r04/rdz4_kernel3.py` computes `area(P n R)` for a convex polygon `P` and an axis
+rectangle `R` as the exact integral of the clipped chord length `max(0, min(U, y1) - max(Lo, y0))`, which
+is linear between the kinks (vertex abscissae, rectangle sides, and the crossings of the boundary
+functions `U`, `Lo` with `y0`, `y1`); the trapezoid rule on the exact kink set is exact. It shares no
+clipping code with kernels 1 and 2, agrees with kernel 1 exactly on 40 random squares, and is about
+twice as slow as kernel 1. Replays (identical status, leaf count, leaf hash required):
+`r04/kernel3_P1.log` (WB plateau `[0,9.5]` and WB `[9.5,9.75]`, `[9.75,9.9]`) and `r04/kernel3_P2.log`
+(WA `[0,6]`, `[6,8]`, `[9,9.5]`, `[9.5,9.75]`, `[9.75,10]`, `[10,10.5]`, then `[8,9]`). RESULTS: see 12.6.
+
+### 12.6 Third-kernel replay results (run 04)
+
+Identical status, leaf count and leaf hash (AGREE) for EVERY bin used in `r04/spec_curves.json`
+except one: all 18 WB bins (`r04/kernel3_P1.log`, `r04/kernel3_P4.log`; incl. the plateau bin
+`[9,9.5]` with 50,847 leaves) and 22 of the 23 used WA bins (`r04/kernel3_P2.log`, `r04/kernel3_P3.log`).
+The exception is WA `[8,9]` (201,051 leaves; its kernel-3 replay was stopped deliberately because it
+would take several hours on this shared machine). So the orthants proved with WB are replayed in full,
+and every WA orthant rests on bins replayed by kernel 3 plus the single bin WA `[8,9]`, which has the
+primary kernel only: it is the first thing an auditor should replay (`./r04/run_kernel3_P2.sh`, last
+step, or `rdz_kernel2.py`).
+
+### 12.7 Reproduction (run 04; from `r04/`, `PYTHONDONTWRITEBYTECODE=1`, never `python -O`)
+```
+/opt/homebrew/bin/python3 rdz4_profile.py spec_ZB.json        # PROFILE CHECK PASS (60 orthants)
+/opt/homebrew/bin/python3 rdz4_controls.py spec_ZB.json       # RDZ4_CONTROLS: ALL PASS
+/opt/homebrew/bin/python3 rdz4_profile.py spec_regress.json   # PROFILE CHECK PASS (Z95, K4 cubes)
+/opt/homebrew/bin/python3 rdz4_profile.py spec_neg.json       # must end in AssertionError
+/opt/homebrew/bin/python3 rdz4_profile.py spec_neg2.json      # must end in AssertionError
+./final_checks_r04.sh                                         # all of the above
+# re-certification from scratch (from rd-zone-2/): ./r04/run_certs_WA.sh ; ./r04/run_certs_WB.sh ;
+#   ./r04/run_certs_WA2.sh ; rdz_cert.py r04/weights/WA_9x8_105.json r04/certs/bins_WA_tail3.txt OUT.json
+#   (about 2.5 CPU hours on a loaded machine; leaf hashes must equal the stored ones)
+# second kernel for run-03 top bins (from rd-zone-2/): ./r04/run_kernel2d.sh
+```
+
