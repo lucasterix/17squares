@@ -1,5 +1,15 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 23:20: si 4 continuation finished (candidates); verification launched; queue revision 15 receipt
+
+- **si 4 continuation** (`runs/20260924-06/c14r3-moving/work4`). The producer reports every L2-residual si-4 job complete:
+  - {a,h,h}: mpm complete, mmp derived by symmetry.
+  - {c,h,h}: ppp, ppm, mpm, pmm, mpp, mmm complete; pmp and mmp derived.
+  - These are **candidates** until both kernels and the closure are delivered.
+  - The spawner froze the 11 files (`FROZEN_SHA256_SPAWNER.txt`; the certs directory is read-only).
+- **Launched** (run 20260924-10): `si4-verify` (kernel A plus kc, kernel B, closure recomputation, release bytes list), then the non-author `si4-closure-check`.
+- **Queue revision 15** received (`runs/20260924-10/INTAKE.json`). It covers revisions 14 and 15.
+
 ## UPDATE 2026-09-24 22:40: P5 area-scope and P0 global-map delivered
 
 - **area-scope** (`runs/20260924-06/area-scope`; xaudit SOUND; the UG lemma's proof gap is repaired): **no further area/zone round is justified** (P5 stop).
