@@ -1,16 +1,37 @@
 {
  "worker": "retro",
  "task": "B-20260923-004 rev 8 (RETRO known-answer calibration); label verification/infrastructure, zero exclusion content",
- "status": "in progress: sources pinned; building n-generic runner and controls",
- "cpu_seconds_used": {"note": "tracked in cpu_ledger.json once CPU work starts", "total": 0},
+ "status": "n28 campaign launched (prereg.json sha256 8d1c6eafa04f0baa3b91c6cc46207987742fa60bbf8367c62b0c1a4b0872ff6b written before any campaign CPU)",
+ "cpu_seconds_used_before_campaign": 749.9,
  "done": [
-  "read prompt, worker rules, addendum rev7, construction rules v2, EXPERIMENT_GATE template, design record construction-1 and both judges",
-  "SOURCES.md + sources_pins.json: n=28 new record 5.82444461667405 (Ellsworth, Dec 2025, starting from randomness), previous record 3+2sqrt2 (Goebel early 1979) from two primary pages; n=29 pinned but dropped; blindness intact"
+  "SOURCES.md + sources_pins.json (n28 new 5.82444461667405 Ellsworth Dec 2025 'starting from randomness'; previous 3+2sqrt2 Goebel early 1979, two primary pages; n29 pinned; blindness intact)",
+  "n-generic runner retro_search_v1.js (+ lib/core_v1.js verbatim, slp_polish_n_v1.js, retain_n_v1.js)",
+  "control a PASS: 20/20 B1 + 3/3 CMP1 bit-identical at n=17",
+  "control b PASS (v1 and v2 verifier): byte-identical to master verifier at n=17 on 8 inputs x 2 modes; q2/rat tests",
+  "control c PASS: E1 exact in K, reference polynomial zero at L_E1, decimal E1 INPUT_REJECTED",
+  "control d PASS: SAC17 choices -> single conflicts (7,15) and (3,15)",
+  "control e PASS: retention direct + end to end",
+  "control f PASS: n=10 synthetic below s(10) compares less and fails geometry; 9/9 n=10 starts reach s(10)",
+  "step 0: coverage_n17.json; Hamalainen SA_ref free-angle SLP 4.690355937 -> 4.678926432 (descends, not to U)",
+  "smoke n28: 32 starts, 571 CPU-s, best SLP 5.8284271247462 (Goebel level), none below",
+  "prereg.json"
  ],
- "in_progress": ["n-generic runner retro_search_v1.js, slp_polish_n_v1.js, verify_rational_packing_n_v1.py, exact_admit_n_v1.py"],
+ "in_progress": ["python campaign_v1.py n28 (3 processes; runs/n28/)"],
  "next_steps": [
-  "controls a-f", "step 0 coverage table + Hamalainen free-angle polish", "n=28 smoke <=10 CPU-min", "prereg.json", "300 seeds n=28", "exact admission", "report"
+  "when campaign ends: analyze_v1.py (counts, rates, CIs), exact admission of retained + best (exact_admit_n_v2.py --n 28 --reference q2:3,2 --rediscovery 5.82444561667405)",
+  "decide n29 per prereg condition (session CPU <= 7200 s after n28 + admission)",
+  "REPORT.md (or full text in final reply), SOURCES.md done"
  ],
  "open_questions": [],
- "replay_commands": []
+ "replay_commands": [
+  "python controls/control_a_replay_v1.py",
+  "python controls/control_b_verifier_equiv_v1.py ; python controls/control_b_verifier_equiv_v2.py",
+  "python controls/control_c_typed_e1_v1.py",
+  "python controls/control_d_sac17_v1.py",
+  "node controls/control_e_retention_v1.js",
+  "for f in uniform:1001 grid:1002 insert:1003: node retro_search_v1.js --n 10 --seed S --family F --first 0 --starts 3 --L0 3.7568 --polishBelow 3.80 --slpBelow 3.80 --retainThr 3.7071067811865475 --out controls/control_f_runs/F ; python controls/control_f_q2_n10_v1.py",
+  "node step0/hamalainen_polish_v1.js ; python step0/coverage_n17_v1.py",
+  "python smoke/smoke_n28_v1.py",
+  "python campaign_v1.py n28   (single start: node retro_search_v1.js --n 28 --seed 2801 --family uniform --first K --starts 1 --L0 6.288551689613529 --polishBelow 6.1088787841959995 --slpBelow 5.859831261727371 --retainThr 5.82842712474619 --maxMin 1500 --maxEvals 8000000 --out DIR)"
+ ]
 }

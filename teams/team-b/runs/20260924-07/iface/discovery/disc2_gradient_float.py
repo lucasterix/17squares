@@ -1,13 +1,13 @@
 # DISCOVERY ONLY (floats): torque residual gradient and loss estimates
 import json,os,math
 from fractions import Fraction as F
-T=os.environ['TEMP']
-d=json.load(open('disc1_out.json'))
+HERE=os.path.dirname(os.path.abspath(__file__));T=os.path.join(HERE,'..','inputs')
+d=json.load(open(os.path.join(HERE,'disc1_out.json')))
 w=[F(x) for x in d['w']];pairs=d['pairs']
 def load(p):
     dd=json.load(open(p))
     return [(float(F(s['x'])),float(F(s['y'])),math.atan2(float(F(s['sin'])),float(F(s['cos'])))) for s in dd['squares']]
-E=load(os.path.join(T,'e1v.json'));W=load(os.path.join(T,'ws.json'))
+E=load(os.path.join(T,'e1v.json'));W=load(os.path.join(T,'WITNESS_SIMPLE.json'))
 n=17
 lam={};
 for k,(i,j,nn) in enumerate(pairs):
