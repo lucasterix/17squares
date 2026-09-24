@@ -2,13 +2,14 @@
 usage: python extract.py <campaign.jsonl> <idx> <best|hit> <out.json>
   best -> the record's best_config (L = V, radius r_best); hit -> hit_config_at_Lmin (radius 1/2 + 2e-6).
 """
+import gzip
 import json
 import sys
 
 
 def main(argv):
     src, idx, which, out = argv[1], int(argv[2]), argv[3], argv[4]
-    for line in open(src, encoding='utf-8'):
+    for line in (gzip.open(src, 'rt', encoding='utf-8') if src.endswith('.gz') else open(src, encoding='utf-8')):
         d = json.loads(line)
         if d['idx'] != idx:
             continue

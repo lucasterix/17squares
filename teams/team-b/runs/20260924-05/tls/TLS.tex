@@ -82,10 +82,8 @@ after pilot~2 in this session.
 
 \paragraph{Method control (added after pilot~1, before running it).} To show that the search can find
 evaders when they exist, the same code is run outside the target range at $L\in\{4.70,4.72\}$, where
-$\sqrt2-\delta<g$ (Lemma~
-ef{lem:W} fails; its threshold is $L=(4+\sqrt2+2A+2l)/2pprox4.6913$ for
-$w_{
-m test}$): cap $45^\circ$, families random, sliver, perpendicular pairs, 4 starts, 2000 steps,
+$\sqrt2-\delta<g$ (Lemma~\ref{lem:W} fails; its threshold is $L=(4+\sqrt2+2A+2l)/2\approx4.6913$ for
+$w_{\rm test}$): cap $45^\circ$, families random, sliver, perpendicular pairs, 4 starts, 2000 steps,
 both objectives, seed $20260926$. This is a control of the method, not a scan of the target.
 
 \paragraph{Positive control of the search (added after the method control found no apparent evader at
@@ -100,7 +98,7 @@ the search rediscovers sub-additive configurations; not a target scan.
 \paragraph{Exact local refinement (added after pilot~2 and the positive control, before running it).}
 Pilot~2's near-misses are worse in exact arithmetic (the float grid misses slivers) and the positive
 control showed that the float search does not rediscover thin sub-additive configurations. Therefore
-one exact local refinement (	exttt{tls\_refine.py}): starts = the pilot-2 near-misses that are
+one exact local refinement (\texttt{tls\_refine.py}): starts = the pilot-2 near-misses that are
 admissible after rationalisation and the eight E1V four-subsets of smallest exact loss; objective
 (exact) = total excess of the maximal loss over $3$, then the exact $4$-dimensional volume of the
 offset quadruples with loss $\ge4$ (both directions); moves of one square by $k/2000$ in position or
@@ -418,12 +416,15 @@ $\theta$; its maximal horizontal and vertical chords are $\min(2/\cos\theta,1/\s
 Both are $<L-3=1+\delta$ iff $\theta>\theta_D(L)=\arcsin\frac1{L-3}$ ($38.124^\circ$ at
 $\frac{461300}{99853}$, $36.643^\circ$ at $U_-$, $36.641^\circ$ at $V$). Above $\theta_D$ a domino
 \emph{could} cost only one unit on a line. This is a heuristic and not a lemma: whether the loss on a line
-is $1$ also depends on the $x$-positions of the chord ends (Section~\ref{sec:evaders} shows that the
-position constraint is what defeats the naive domino count), and a domino's loss-$1$ band is longer than
-a window period. E1's lone square ($36.624^\circ$) lies $0.02^\circ$ below $\theta_D(U)$ (suggestive only).
+is $1$ also depends on the $x$-positions of the chord ends. For example, for a $45^\circ$ domino the flat
+part of its horizontal chord profile (chord $\sqrt2$, height $0.707$) has its left chord end $a$ sweeping
+an interval of length $0.707$, while loss exactly $1$ on such a line needs $a\bmod1\in[0,1+\delta-\sqrt2]$
+(length $0.261$ at $V$); so on heights of total length $\ge0.445$ of the flat part the line loses $2$.
+Also, at $45^\circ$ the set of heights with domino chord $>\delta$ has length $1.445>l$. E1's lone square ($36.624^\circ$) lies $0.02^\circ$ below $\theta_D(U)$ (suggestive only).
 
 %% ---------------------------------------------------------------------------------------------
 \section{Exact controls}\label{sec:controls}
+\sloppy
 All exact; replay commands in Section~\ref{sec:replay}.
 \begin{enumerate}
 \item \emph{E1 in its number field} (\texttt{kfield.py} copied verbatim from
@@ -433,10 +434,10 @@ $O$ = the seven tilted squares. Minimum capacity exactly $10=|F|$ horizontally a
 $w_0\in\{1,\frac{2031}{2000},\frac{2539}{2500}\}$; per-window minima horizontal $[4,2,1,3]$ (constant
 on each window), vertical $[4,1,1,3]$ (maxima $[4,2,2,3]$; the DP minimum is $10$ because of the
 monotone coupling). TLS is tight on E1: loss $6$ from seven obstacles.
-\item \emph{E1V} (exact rational packing at $V$, \texttt{1184c11:research/master/new-routes-20260924/inputs/e1v.json}):
+\item \emph{E1V} (exact rational packing at $V$, \texttt{1184c11:research/master/}\allowbreak\texttt{new-routes-20260924/inputs/e1v.json}):
 identical fingerprint and minimum $10$ in both directions.
 \item \emph{Team~A's actual 14+2 packings} (five exact files,
-\texttt{cbf9cf18:teams/team-a/runs/20260924-01/adversary-rks1/pack16/}): re-verified exactly;
+\texttt{cbf9cf18:teams/team-a/runs/}\allowbreak\texttt{20260924-01/adversary-rks1/pack16/}): re-verified exactly;
 $F$ = the fourteen near-axis squares, $O$ = the two tilted squares ($14.25^\circ$--$16.12^\circ$, one file
 $1.79^\circ/5.79^\circ$): minimum capacity exactly $14=|F|$ in both directions, per-window minima
 $[4,3,3,4]$. TLS is tight on these actual packings too.
@@ -467,20 +468,26 @@ $x\mapsto L-x$, the half-turn or the transposition (18 admissible configurations
 apparent evader at any cap $12,\dots,45^\circ$, any family, any $L$. The typical optimum is loss exactly
 $4$ in both directions with loss $1$ on every line of every window.
 \item \emph{Float pilot~2} ($1.04\cdot10^7$ evaluations, objective = fraction of monotone quadruples
-with loss $\ge4$): no apparent evader. Up to cap $32^\circ$ essentially every sampled quadruple loses
-$\ge4$ in both directions (best objective $2.4$ = both fractions $1$); at caps $36.64^\circ$ and $45^\circ$
-near-misses appear (E1-like tilts $39$--$44^\circ$, sampled bad fractions $\approx1\%$). Their exact
+with loss $\ge4$): no apparent evader. Up to cap $24.5^\circ$ (all three $L$), and up to $32^\circ$ at
+$L=\frac{461300}{99853}$, the best configurations have \emph{every} sampled quadruple losing $\ge4$ in
+both directions (best objective $2.4$ = both fractions $1$); the objective first drops below $2.4$ at cap
+$28^\circ$ ($U_-$) and $32^\circ$ ($V$); at caps $36.64^\circ$ and $45^\circ$ near-misses appear (E1-like tilts $39$--$44^\circ$, sampled bad fractions $\approx1\%$). Their exact
 re-check gives \emph{larger} losses (e.g.\ float $(4,4)$, exact $(4,6)$): the missed slivers carry the
 extra loss.
 \item \emph{Method control} at $L\in\{4.70,4.72\}$ (where Lemma~\ref{lem:W} fails): no apparent evader
-either.
+either. \emph{Positive control (b)} at $L=4.9$ (four obstacles): apparent evaders in $10$ of $12$ starts,
+and the four re-checked exactly are \textbf{exact evaders at $L=4.9$} (capacity $\ge13$ for every tight
+quadruple in both directions; maximal tilts $22^\circ$--$45^\circ$; files
+\texttt{scan/positive\_control/pc4\_L4.9\_exact\_*.json}). So the pipeline float search $\to$ exact
+check works when evaders are not thin; between $4.72$ and $4.9$ the onset was not located (not
+pre-registered).
 \item \emph{Positive control -- FAILED.} With seven obstacles at $L=V$ and target loss $\le6$ (the E1
 level, which E1V's seven tilted squares attain), the float search found at best loss $(7,7)$ from random
 starts and $(8,9)$ from jittered E1V starts. E1V's cluster itself is extremely thin: scaling it about its
 centroid by $1.001$ raises its float loss from $(6,6)$ to $(8,9)$, and its sub-additive sharing line in
 the top window carries two chords of total length $0.846+0.827=1.673$ against the limit
 $1+\delta=1.6756$.
-\item \emph{Exact local refinement}: \emph{Exact local refinement} (	exttt{tls\_refine.py}, 16 admissible starts: eight pilot-2 near-misses and the eight E1V four-subsets of smallest loss; 400 exact evaluations each): no evader. Best: exact losses $(4,4)$ at $V$ with tilts $39.9$--$44.3^\circ$ and exact bad volume $4.26\cdot10^{-6}$ (about $1.7\%$ of the offset simplex volume $T^4/24$, summed over both directions); the E1V four-subsets stay at $(4,4)$ or worse.
+\item \emph{Exact local refinement} (\texttt{tls\_refine.py}, 16 admissible starts: eight pilot-2 near-misses and the eight E1V four-subsets of smallest loss; 400 exact evaluations each): no evader. Best: exact losses $(4,4)$ at $V$ with tilts $39.9$--$44.3^\circ$ and exact bad volume $4.26\cdot10^{-6}$ (about $1.7\%$ of the offset simplex volume $T^4/24$, summed over both directions); the E1V four-subsets stay at $(4,4)$ or worse.
 \end{enumerate}
 
 \paragraph{Assessment.} Because the search failed its positive control, the absence of evaders is
@@ -563,16 +570,18 @@ coordination on C13.
 \section{Replay}\label{sec:replay}
 From \texttt{teams/team-b/runs/20260924-05/tls/} (Python~3.12 standard library; Node for discovery only):
 \begin{verbatim}
-python tls_exact.py               # TLS_EXACT SELFTEST PASS
-python tls_controls.py --e1       # C1 E1V, C2 E1 in K, C3 mutations -> TLS CONTROLS PASS
-python tls_evader.py --pack16     # Team A 14+2 packings: min cap 14 -> TLS EVADER CHECK DONE
-python tls_onebody.py             # exact w*(L) brackets -> TLS ONEBODY DONE
-python xcheck_scan.py             # float vs exact sanity -> XCHECK DONE
-python tls_families.py dom,perp; python tls_families.py hole; python tls_families.py sliver
-python tls_refine.py              # exact refinement -> TLS REFINE DONE
-python tls_evader.py nearmiss/nm_V_0.json   # any candidate JSON: EVADER / NOT-EVADER / INVALID
-node tls_scan.js --Lname V --out scan/scan_V.json                               # pilot 1 (discovery)
-node tls_scan.js --Lname V --objective bad --seed 20260925 --out scan/scan2_V.json  # pilot 2
+python tls_exact.py          # TLS_EXACT SELFTEST PASS
+python tls_controls.py --e1  # E1V, E1 in K, mutations -> TLS CONTROLS PASS
+python tls_evader.py --pack16   # 14+2 packings: 14 -> TLS EVADER CHECK DONE
+python tls_onebody.py        # w*(L) brackets -> TLS ONEBODY DONE
+python xcheck_scan.py        # float vs exact sanity -> XCHECK DONE
+python tls_families.py dom,perp    # also: hole ; sliver
+python tls_refine.py         # exact refinement -> TLS REFINE DONE
+python tls_evader.py nearmiss/nm_V_0.json   # EVADER / NOT-EVADER / INVALID
+# discovery (Node): pilot 1, pilot 2
+node tls_scan.js --Lname V --out scan/scan_V.json
+node tls_scan.js --Lname V --objective bad \
+     --seed 20260925 --out scan/scan2_V.json
 \end{verbatim}
 (and the same for \texttt{EXT461}, \texttt{U\_BELOW}; method and positive controls as listed in
 \texttt{scan/method\_control/} and \texttt{scan/positive\_control/}). LaTeX is compiled in a temporary

@@ -1,7 +1,7 @@
 {
  "worker": "fd2",
  "run": "20260924-05",
- "status": "C-m2a done (no hits); C-m2b and C-m6 remaining families running",
+ "status": "COMPLETE: all five pre-registered campaigns done; no FD_2 witness; exports written; final reply = report",
  "done": [
   "pinned inputs (inputs/, sha256 in inputs/MANIFEST.json)",
   "gate.json (written before any computation)",
@@ -12,22 +12,23 @@
   "fd_search.js lneed mode (continue in L at r=1/2) added after campaign launch (search code paths unchanged)",
   "C-m0 (m=0, 5479/5000): 328 starts, 327 feasible, 0 hits, best r at V 0.4777213055 (= (V-4)/sqrt2 cross value to 1e-9); campaign/C-m0_summary.json",
   "C-m1 (m=1, 21/20): 328 starts, 322 feasible, 0 hits, best r at V 0.4777212140; campaign/C-m1_summary.json",
-  "C-m2a (m=2, 21/20): 328 starts, 306 feasible, 0 hits, best r at V 0.4777212653 (wA idx 24; both free squares axis-parallel = cross value); best with both free squares tilted in [5,85] deg: 0.463859 (grid 21, tilts 27.4/27.4 deg); campaign/C-m2a_summary.json"
+  "C-m2a (m=2, 21/20): 328 starts, 306 feasible, 0 hits, best r at V 0.4777212653 (wA idx 24; both free squares axis-parallel = cross value); best with both free squares tilted in [5,85] deg: 0.463859 (grid 21, tilts 27.4/27.4 deg); campaign/C-m2a_summary.json",
+  "C-m2b (m=2, 127/125): 328 starts, 309 feasible, 0 hits, best 0.4777209400",
+  "C-m6 (m=6, 21/20): e1v 32/32 hits; blind families 296 starts, 0 hits, best 0.4777211370 (search cannot rediscover E1 mechanism)",
+  "exact near-miss exports exact/nm_*_exact.json + exact/MANIFEST.json; lneed runs campaign/lneed/ (L = 4.70711 at r=1/2 from best m=2 configs)",
+  "determinism replay identical; campaign jsonl gzipped (tools read .gz)",
+  "result.json"
  ],
- "in_progress": [
-  "C-m2b (m=2, 127/125), C-m6 families wB wC grid cross diag random"
- ],
+ "in_progress": [],
  "next_steps": [
-  "if interrupted: for each campaign, keep complete family files (N lines: pack16 40, grid/random 48, others 32), delete partial family files, rerun missing families with run_campaign.sh <cid> <m> <w> <families>",
-  "after C-m0/C-m1: launch C-m2b (m=2, 127/125); then C-m6 remaining families",
-  "summarize each campaign: python -B discovery/summarize.py <cid> campaign/<cid>_*.jsonl",
-  "near misses: extract top m=2 configs, polish (eta=1e-7, r_p=r_best-2e-7), rationalise auto -> exact/nm_*.json; lneed on top configs",
-  "report text in final reply"
+  "none inside this gate; proposals in the report"
  ],
  "open_questions": [],
  "replay_commands": [
-  "python -B teams/team-b/runs/20260924-05/fd2/fd_exact.py controls  -> FD2 EXACT CONTROLS PASS",
-  "cd teams/team-b/runs/20260924-05/fd2/discovery && bash run_campaign.sh <cid> <m> <w>"
+  "python -B D/fd_exact.py controls -> FD2 EXACT CONTROLS PASS",
+  "python -B D/fd_exact.py check D/exact/<file>_exact.json -> VALID configuration ... (verdict line)",
+  "cd D/discovery && bash run_campaign.sh C-m2a 2 21/20 (etc.; deterministic; outputs plain .jsonl)",
+  "python -B D/discovery/summarize.py C-m2a D/campaign/C-m2a_*.jsonl.gz"
  ],
  "notes": [
   "smoke-test finding: many structured starts with free squares at grid junctions jam at L = 4+1/sqrt2 (and half-side growth at V jams at 0.49665 = V/(2(4+1/sqrt2)))"

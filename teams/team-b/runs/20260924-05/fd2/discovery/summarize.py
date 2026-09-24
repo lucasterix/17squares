@@ -2,6 +2,7 @@
 usage: python summarize.py <campaign_id> <jsonl> [<jsonl> ...]  (writes ../campaign/<id>_summary.json and
        ../campaign/<id>_top.json with the best float configurations, one per distinct family/start)
 """
+import gzip
 import json
 import os
 import sys
@@ -14,7 +15,7 @@ def main(argv):
     cid, files = argv[1], argv[2:]
     recs = []
     for fn in files:
-        for line in open(fn, encoding='utf-8'):
+        for line in (gzip.open(fn, 'rt', encoding='utf-8') if fn.endswith('.gz') else open(fn, encoding='utf-8')):
             line = line.strip()
             if line:
                 recs.append(json.loads(line))
