@@ -21,25 +21,21 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — completed audits, 24 September 2026
+## Current priorities — revision-9 deliveries reviewed
 
-Read queue revision 9 or later and `research/master/progress-review-20260924-late/TEAM_B_NEXT.md`
-at immutable input commit `74fdea49bbb11c9a49d6de2ba494395429da9fce`. Both revision-8 receipts are confirmed;
-record a new revision-9 intake at your next planning boundary. Public primary
-research remains authorized; preserve attribution and useful running work.
+Read queue revision 10 or later and `research/master/status-review-20260924-r10/TEAM_B_NEXT.md`
+at immutable commit `2af60784fb82d6cabce26068da1c5e461610870e`. Both revision-9 receipts are confirmed; record
+revision 10 at your next planning boundary. Preserve current useful workers.
+Bounds remain 461300/99853 < s17 <= U. H16W corrections and both audits are
+complete; SI20 audits and dependency map are delivered. Their remaining full
+integration is the master's obligation, not another original team audit.
+RDZB is a new independently audited candidate with sixty profile domains,
+including all tilts <=9.5 degrees; foundations/master admission remain pending.
 
-Master now accepts **461300/99853 < s17 <= U** (EXT461), following completed
-analytic/code audits, full exact replays and master review. WP147, CM9, F15,
-RC1, H16-R3 and scoped C14 foundations/point certificates remain accepted.
-OPT and G are unresolved. SI20 has complete independent team audits; master
-integration remains. H16W has a positive cross-audit; its decimal consequence
-must be >2.9415 degrees or exact, never >2.9416.
-
-H16W adversary, ER6-Plus and RTI/flow are delivered. Finish the existing
-versioned decimal correction and its diff audit. Zero coupling gain in eighteen tested cases
-requires a new mechanism before repeating that flow family. Keep unrestricted
-actual constructions active. Benchmark charging work against accepted EXT461.
-WP-2 repair and both audits are delivered; use the exact consumer rule.
+Finish current cons-obst phases, matched free-pose comparator and exact
+admission. Consume current T1180_it4s verification and deliver the bounded
+pilot; no indefinite retry chain below EXT461. Publish the completed ER6-Plus
+wording/diff work. Completed H16W team assignment is closed.
 
 ## Persistent outcome-open construction
 
@@ -121,7 +117,7 @@ Refresh queue intake at each planning wave, without interrupting useful work.
 Save precise resumable state at resource limits. The complete objective still
 requires exhaustive matching bounds, English LaTeX and the stated Lean proof.
 
-## Revision-9 delivery
+## Revision-10 delivery
 
 Use the frozen next-team brief and canonical queue. Completed audit work is
 delivered evidence, not a fresh assignment. Do not interrupt active workers.

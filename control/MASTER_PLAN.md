@@ -1,35 +1,19 @@
-# Master's research plan — 24 September 2026
+# Master's current plan — revision 10
 
-Accepted bounds: **461300/99853 < s17 <= U**. OPT and G remain unresolved.
-Preserve independent actual constructions, general lower bounds and exhaustive
-structural closure. Latest review: b760269d84779ebb5941976a3aed8ae8702f8a67, `research/master/progress-review-20260924/REPORT.md`.
+Bounds: 461300/99853 < s17 <= U. Latest review: 2af60784fb82d6cabce26068da1c5e461610870e.
+The immediate bottleneck is master proof integration, not missing team audits.
 
-1. Master integrates SI20's now-complete kernel, typing and closed-domain union
-   evidence; the delivered team audits need no repeat. Then review exact H16W
-   with the corrected decimal corollary and final B adversary ledger.
-2. A preserves si12, moving C14 cases, C13 and larger-angle mechanisms. Require
-   the repaired rank-cut adapter for new tiles; do not reopen realizable cross
-   pairs or spend another wave on the already delivered SI20 candidate.
-3. B publishes ER6-Plus and RTI/flow with exact scopes. The stronger listed
-   three/four-obstacle exclusions merit review. Zero flow gain on eighteen
-   cases calls for new geometry/domain, not repeated identical phase scans.
-4. Consume WP-2 A cross-review and production admission repairs. Integrate the
-   already delivered original MOM/ER6 audits; preserve historical evidence.
-5. New mixed-threshold work must beat accepted EXT461 or establish useful new
-   restricted coverage. A lower pilot target is a method comparison only.
-6. Continue independent actual-packing searches with changed mechanisms,
-   reproducible inputs and exact admission of every potential improvement.
+1. Integrate SI20's geometric kernel and closed-domain union with its new
+   nineteen-step map; retain the S2/certificate premises explicitly.
+2. Complete full H16W analytic integration. Both team audits and all required
+   precision corrections are delivered; do not ask teams to repeat them.
+3. Review the new RDZB phase-count theorem and sixty-profile certificates.
+   The independent auditor has re-derived the foundations and all bins.
+4. Integrate original MOM/ER6 and ER6-Plus scoped results as evidence permits.
+5. Teams continue genuinely remaining C14/C13/large-angle domains and the
+   current obstacle-first construction/comparator/admission campaign. Finish
+   the bounded threshold comparison without indefinite retries below EXT461.
 
-Queue revision 9 carries actionable details; revision-8 receipts are confirmed,
-revision-9 receipts are not yet assumed. Existing useful workers continue.
-Hashes and success summaries are not proof-carrying geometric certificates.
-Sampling excludes no domain. An improved construction refutes G only after
-exact feasibility and L<U; it does not alone determine OPT.
-
-## Late deliveries (supersedes operational pending wording above)
-
-Read `research/master/progress-review-20260924-late/REPORT.md` at 74fdea49bbb11c9a49d6de2ba494395429da9fce.
-WP-2 A cross-review, H16W B final audit and A release transfer are delivered.
-ER6-Plus/RTIFLOW are normal releases at 55fc5129/32500312. Inflation comparator
-at 2617990a reports no improvement. Adopt current H16W wording/diff and admission
-v1.1 workers; no repeated audit. Threshold pilot remains unfinished.
+Revision-9 receipts are confirmed. Read revision-10 queues at the next planning
+boundary, adopt current work and preserve receipts. No scalar bound or optimality
+claim follows from a candidate or failed construction search.

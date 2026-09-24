@@ -8,7 +8,7 @@ PACKAGES = ('wp-master-audit-20260923', 'fifteen-review-20260923',
             'state-review-20260923', 'h16-c14-review-20260923',
             'new-routes-20260924', 'literature-review-20260924',
             'update-review-20260924', 'progress-review-20260924',
-            'progress-review-20260924-late')
+            'progress-review-20260924-late', 'status-review-20260924-r10')
 
 
 def verify_records(root):
@@ -164,5 +164,12 @@ def verify_records(root):
         receipt = read(progress + 'inputs/' + team + '/intake-v8.json')
         assert receipt['source_queue_revision'] == 8
         assert receipt['source_queue_commit'] == '8aa475bdfee6a1ffa1321e29f94b4032d79f6118'
-    print('Master review: nine package manifests, exact records and scoped claim consistency PASS.')
+    latest_status = 'research/master/status-review-20260924-r10/'
+    assert claims['RDZB']['status'] == 'candidate-master-integration-pending'
+    assert len(read(latest_status + 'inputs/zb-spec.json')['orthants']) == 60
+    for team in ('a', 'b'):
+        receipt = read(latest_status + 'inputs/' + team + '-intake-v9.json')
+        assert receipt['source_queue_revision'] == 9
+        assert receipt['source_queue_commit'] == 'e4cc84d4ed4b0d18d21a996f0d9ac5d545bb1078'
+    print('Master review: ten package manifests, exact records and scoped claim consistency PASS.')
     print('EXT461 accepted from completed audited executions; fast CI reconciles records, not all geometric sweeps.')

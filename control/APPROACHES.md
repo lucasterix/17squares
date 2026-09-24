@@ -3,7 +3,7 @@
 Group by mathematical information, not agent names. See the full frozen review
 at `research/master/h16-c14-review-20260923/REPORT.md`, the new candidates at
 `research/master/new-routes-20260924/REPORT.md`, and the literature review at `research/master/literature-review-20260924/REPORT.md`;
-queue revision 9 applies. Public primary research is authorized.
+queue revision 10 applies. Public primary research is authorized.
 
 | Family | Current result and exact obstacle | Next mechanism / owner |
 |---|---|---|
@@ -14,6 +14,7 @@ queue revision 9 applies. Public primary research is authorized.
 | Weighted unavoidable points | WP147=147/32 accepted, improving L1. WP-1 repaired. No audited numerical method ceiling | B fixes separate WP-2 optional-resume defect; A cross-reviews. Fresh proof stands |
 | Fifteen near-axis cores and joint actual chords | F15 accepted via I-X on TKPG/TA1 plus directly proved W1-W5; whole fifteen-core class closed | Preserve certificate; no repeat F<=D assignment |
 | Fourteen-core token and component geometry | C14 analytic foundations and 12 orbit20 point certificates accepted; merged 19/21 and 175/190 coverage still needs final integration, si12/si20/moving residuals remain | A: H16-derived pair rank cut, two-branch diagonal S1, full continuum closure and round-2 release; preserve C13 |
+| Phase-weighted band-area profiles | RDZB candidate: sixty profile domains, all-small-angle cube 9.5 degrees, independent 600547-leaf bin audit; foundations/master integration pending | A consolidates delivered evidence; master reviews. New rounds need added information beyond the 45-degree band-support obstruction |
 | Adaptive four-line mass | CM9 accepted: some tilt >9 degrees at L<=V. Pinned-width premise essential | A area/zone route beyond 9; B actual geometry. Avoid redundant count-only decimals |
 | Reflected and midpoint probes | RP3/RP4/MP6/MP7 audits delivered; individual master review pending; their numerical domains contained in CM9 | Preserve historical proofs, no repeat audit or redundant count chasing |
 | Labelled grid / free-disk exclusion | H16-R3 accepted: second tilt >5.79 degrees; new exactly-three pair-domain corollary | B H16W for a new mixed-width/count domain with complete implication and adversary; pair cut forces two, not three, large widths, so do not discard C14 gains; A integrates pair cut |
@@ -57,3 +58,8 @@ Keep original construction and structural routes alive while testing imports.
 Late addendum: `research/master/progress-review-20260924-late/REPORT.md`. WP-2 A cross-review,
 H16W final audits, ER6PLUS/RTIFLOW releases and inflation comparator delivered.
 Adopt current wording and admission v1.1 repairs; do not restart completed work.
+
+Latest review: `research/master/status-review-20260924-r10/REPORT.md`. Both revision-9 receipts confirmed;
+H16W corrections complete, SI20 map delivered, current construction/pilot WIP
+scopes recorded. The {4,138} moving residual is preliminary under a different
+evidence criterion; no blanket acceptance of it. Queue 10 applies.

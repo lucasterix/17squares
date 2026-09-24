@@ -22,25 +22,21 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — completed audits, 24 September 2026
+## Current priorities — revision-9 deliveries reviewed
 
-Read queue revision 9 or later and `research/master/progress-review-20260924-late/TEAM_A_NEXT.md`
-at immutable input commit `74fdea49bbb11c9a49d6de2ba494395429da9fce`. Both revision-8 receipts are confirmed;
-record a new revision-9 intake at your next planning boundary. Public primary
-research remains authorized; preserve attribution and useful running work.
+Read queue revision 10 or later and `research/master/status-review-20260924-r10/TEAM_A_NEXT.md`
+at immutable commit `2af60784fb82d6cabce26068da1c5e461610870e`. Both revision-9 receipts are confirmed; record
+revision 10 at your next planning boundary. Preserve current useful workers.
+Bounds remain 461300/99853 < s17 <= U. H16W corrections and both audits are
+complete; SI20 audits and dependency map are delivered. Their remaining full
+integration is the master's obligation, not another original team audit.
+RDZB is a new independently audited candidate with sixty profile domains,
+including all tilts <=9.5 degrees; foundations/master admission remain pending.
 
-Master now accepts **461300/99853 < s17 <= U** (EXT461), following completed
-analytic/code audits, full exact replays and master review. WP147, CM9, F15,
-RC1, H16-R3 and scoped C14 foundations/point certificates remain accepted.
-OPT and G are unresolved. SI20 has complete independent team audits; master
-integration remains. H16W has a positive cross-audit; its decimal consequence
-must be >2.9415 degrees or exact, never >2.9416.
+Consume the SI20 map and provide a per-orbit residual evidence ledger.
+Keep actual remaining C14/C13 and admission-v1.1 work. ZB consolidation uses
+delivered evidence; any next area round needs new information and exact scope.
 
-Consume completed SI20/EXT461/MOM/H16W audits instead of repeating them.
-WP-2 cross-review and H16W transfer are delivered. Adopt admission v1.1 and
-review only the pending H16W wording changes. Preserve
-remaining si12/moving/C13/larger-angle work and use the repaired rank adapter
-for new tiles. Detailed scopes and existing-worker policy are in the new brief.
 ## Mathematical mission
 
 Determine s_17 without assuming E1 optimal. Public primary mathematical research
@@ -112,7 +108,7 @@ At a resource stop, save exact state and next experiments without claiming
 closure. The final objective still needs a matching construction and universal
 lower bound, full English LaTeX and the required Lean proof.
 
-## Revision-9 delivery
+## Revision-10 delivery
 
 Use the frozen next-team brief and canonical queue. Completed audit work is
 delivered evidence, not a fresh assignment. Do not interrupt active workers.

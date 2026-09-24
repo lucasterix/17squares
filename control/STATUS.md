@@ -9,12 +9,10 @@ original status. OPT determines s_17; G is the separate conjecture s_17=U.
 4.61979109290657266...; the remaining numerical gap is about 0.055739000698.
 No improved upper packing or matching optimality proof has been accepted.
 
-Latest master review: **b760269d84779ebb5941976a3aed8ae8702f8a67**,
-`research/master/progress-review-20260924/REPORT.md`. A is pinned at 31b6b264, B at d7cda023;
-B WIP was separately pinned at 138ec9f1. Late addendum 74fdea49bbb11c9a49d6de2ba494395429da9fce
-(`research/master/progress-review-20260924-late/REPORT.md`) reads A e663d564 and B ea2f6bec.
-Both queue-revision-8 receipts are
-confirmed. Revision 9 is published with this checkpoint; receipt not yet assumed.
+Latest status review: **2af60784fb82d6cabce26068da1c5e461610870e**, `research/master/status-review-20260924-r10/REPORT.md`.
+Pinned A de617024, B dbaaee22, separately labelled B WIP d64550ad. Both teams
+have confirmed queue revision 9 from e4cc84d4. Revision 10 is published now;
+its receipt is not yet assumed. EXT461's admission remains at b760269d.
 
 **EXT461 accepted:** the Kleddamag external certificate at a499e2c7 now has
 complete A analytic/code audits, fresh complete Python and JS r2 replays,
@@ -33,21 +31,27 @@ unchanged; they do not describe today's completed admission.
 
 - **C14-SI20-FULL:** non-author closure/S2 audit and full kernel check delivered:
   4854/4854 PASS, 7732624 leaves, 0/1140 open multisets. Immutable release exists.
-  Master inspected S2 and conditional closure; final kernel/coverage integration
-  remains. Status is candidate-master-integration-pending, not awaiting new
+  The nineteen-step dependency map and independent identity/row audit are now
+  delivered. Master final kernel/coverage integration remains. Status is candidate-master-integration-pending, not awaiting new
   team audits. Only si20 is targeted. Remaining si12, moving cases and broader
   tilt-count classes stay separate.
 - **H16W105:** A cross-audit SOUND, 113923 exact leaves and Bernstein check.
   Master verifies twenty retained proof/checker/certificate files match audited
-  WIP and formal cfe8ee49. Correct third tilt to >2.9415 degrees or the exact
+  WIP and formal cfe8ee49. The corrected third tilt is >2.9415 degrees or the exact
   2 atan((20-sqrt(359))/41); >2.9416 is too strong. Both full non-author audits and the release transfer are now delivered;
-  versioned decimal correction and master proof integration remain. The exact 21/20 candidate changes no scalar bound.
+  the required decimal/wording corrections are now closed; master proof integration remains. The exact 21/20 candidate changes no scalar bound.
+- **RDZB candidate:** sixty specified tilt-profile domains excluded in A
+  release 1822393e, with independent full-bin audit (600547 leaves). Includes
+  all tilts <=9.5 degrees and specified mixed profiles beyond CM9. Master
+  integration of phase-count foundations and certificates remains; no scalar
+  bound changes and E1 is outside every profile.
 - **MOM and ER6:** positive independent audits delivered; ER6 is now formally
   committed at 59d2e721. Original statements await master integration, with no
   repeat non-author audit requested. MOM's demonstrated exclusion overlaps S1.
 - **ER6-Plus, released at 55fc5129:** positive audit reports seven five-obstacle cases and six
   stronger specified three/four-obstacle cases, each excluding eleven near-axis
-  squares in radius-1/128 neighbourhoods. Consolidate scope wording repairs before integration. No universal reduction into these regions exists.
+  squares in radius-1/128 neighbourhoods. Wording repairs have a completed non-author WIP diff check, awaiting normal
+  release and master integration. No universal reduction into these regions exists.
 - **RTI/flow, released at 32500312:** eighteen family/mode computations and own adversary replays
   are delivered; earlier placeholders are filled. Added centre geometry gives
   exclusions; two-direction coupling gives zero additional gain in every tested
@@ -56,6 +60,10 @@ unchanged; they do not describe today's completed admission.
   Inflation comparator at 2617990a is also delivered, bringing the total to
   eight reported formulations; still no below-U packing. Earlier 49 exports were freshly master-verified
   feasible and above U; no new master replay of these new campaigns is claimed.
+- **Current WIP experiments:** obstacle-first phase OBST1 reports 284 end
+  states, 128 at the U level and none below U. Anchored phase, matched comparator
+  and exact admission are unfinished. Threshold T1180_it4s is under verification
+  after earlier candidates were refuted by exact rational poses. No new bound.
 - **WP-2:** repair and B acceptance-path audit delivered at 12d1f958. Resumed
   output is CONDITIONAL-ON-CACHE, never unconditional VERIFIED. A's cross-review at 21fedf5f recommends resolution under its exact
   exit/fresh-JSON/hash consumer rule; stdout alone is insufficient. Tool release
@@ -87,6 +95,9 @@ integration; round-2 and SI20 additions must be tracked separately. Nine actual
 16-square cross-pair packings pass the master's own exact walls and 1080 pair
 checks; those cross-pair domains cannot be excluded using only these squares.
 RP3/RP4/MP6/MP7 audits are delivered; their published domains lie inside CM9.
+The new SI20 map distinguishes preliminary coupled moving residuals {4,138}
+from fifteen residuals under the two-kernel criterion; no new combined closure
+count is admitted without a per-orbit evidence ledger.
 No duplicate audits or redundant count-only refinements are requested.
 
 ## Corrections that must survive migration

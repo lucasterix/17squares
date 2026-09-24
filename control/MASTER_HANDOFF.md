@@ -1,47 +1,37 @@
-# Master handoff — 24 September 2026, external bound admitted
+# Master handoff — revision-9 deliveries reviewed
 
-Frozen review **b760269d84779ebb5941976a3aed8ae8702f8a67** at `research/master/progress-review-20260924/`.
-Read REPORT.md, MASTER_CHECKS.json, PROVENANCE.json, and both next-team briefs.
-A snapshot 31b6b264, B d7cda023, separately labelled B WIP 138ec9f1.
+Latest review **2af60784fb82d6cabce26068da1c5e461610870e**: `research/master/status-review-20260924-r10/REPORT.md`.
+A de617024, B dbaaee22, B WIP d64550ad. Both revision-9 receipts are confirmed.
+Revision 10 is published; its receipt remains unconfirmed.
 
-## Canonical decision
+Bounds unchanged: **461300/99853 < s17 <= U**. OPT and G unresolved.
+EXT461 admission is frozen at b760269d; no repeat full audit requested.
 
-**461300/99853 < s17 <= U. EXT461 accepted after complete audit.** This is an
-external computer-assisted result with source credit. Fresh r2 covers all 7853
-rows with both engines; A's different implementation also covers all rows.
-Master inspected proof/code, reconciled all raw results and ran three fresh rows.
-No fresh full master sweep. Extra adversary cover was partial and is not counted.
-Complete independent raw row records are now durably preserved here.
+## Master integration queue
 
-## Next master work
+1. SI20: team audits and nineteen-step map delivered. Explicit premises are
+   C14-FOUND, S2 and complete geometric certificates/closed union. Distinguish
+   point-witness rejection from whole-relaxation exclusion. Moving residuals
+   {4,138} and fifteen orbits refer to different evidence criteria.
+2. H16W: both full audits, release transfer and required wording repairs done.
+   Safe third tilt >2.9415 degrees or exact threshold. Final certificate and
+   verifier unchanged. Only master's full theorem integration remains.
+3. RDZB new candidate: sixty profile exclusions, including all tilts <=9.5 deg,
+   independently audited with 600547 bin leaves. Master must inspect phase-count
+   foundations and certificate logic before admission. E1 remains outside scope.
+4. Original MOM/ER6 and ER6-Plus are still pending master integration. ER6-Plus
+   wording diff is complete in WIP; normal release still to consume.
 
-1. Integrate SI20's completed independent kernel/closed-union certificates.
-   Team audits are done: 4854 records, 7732624 leaves; no repeat assignment.
-2. Inspect H16W's exact theorem and final B ledger. A cross-audit is positive;
-   all twenty retained files transfer byte-for-byte from preview to release.
-   Repair >2.9416 to >2.9415 degrees or the exact threshold before promotion.
-3. Integrate original MOM/ER6 delivered audits. Review ER6-Plus normal release
-   when published: specified three/four-obstacle cases broaden restricted scope.
-4. Consume WP-2 A cross-review and production admission release; preserve original
-   accepted fresh WP147. No repeated old proof campaigns.
+## Current experiments and dispatch
 
-RTI/flow's eighteen family/mode cases are filled in WIP, with zero coupling gain
-beyond strip bounds. Candidate constructions still give no reported below-U result.
-Do not mistake broadened local domains for a global bridge or a matching bound.
+Cons-obst first phase: 284 numerical states, no reported below-U packing;
+anchored phase/comparator/exact admission pending. Threshold pilot currently
+verifies T1180_it4s after exact refutations of earlier candidates. It is below
+EXT461 and not a frontier advance. Admission v1.1 workers are adopted but no
+completed release appears in the pinned snapshot. Checkpoints do not establish
+live process status.
 
-## Dispatch
-
-Both revision-8 receipts are frozen and confirmed. Revision 9 is published now;
-receipt is unconfirmed until each team commits it. A consumes completed audits
-and advances C14 residuals; B repairs H16W wording, releases ER6-Plus/flow and
-benchmarks charging against accepted EXT461 while keeping construction search.
-Read durable queues at every planning boundary. Preserve active workers, no
-third spawner, no PR auto-merge and no fixed family quotas.
-
-## Late deliveries (supersedes operational pending wording above)
-
-Read `research/master/progress-review-20260924-late/REPORT.md` at 74fdea49bbb11c9a49d6de2ba494395429da9fce.
-WP-2 A cross-review, H16W B final audit and A release transfer are delivered.
-ER6-Plus/RTIFLOW are normal releases at 55fc5129/32500312. Inflation comparator
-at 2617990a reports no improvement. Adopt current H16W wording/diff and admission
-v1.1 workers; no repeated audit. Threshold pilot remains unfinished.
+Queue 10 closes completed H16W team tasks, consumes SI20 map, registers ZB
+handoff, and preserves current construction/pilot workers. No duplicate audit,
+third spawner, fixed quota or PR auto-merge. Master review is now the SI20/H16W
+bottleneck; do not keep assigning those completed audit tasks back to teams.

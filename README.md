@@ -47,6 +47,10 @@ authorized GitHub identity; a branch or prompt does not grant account access.
 
 ## Evidence and verification
 
+- [Newest team status](research/master/status-review-20260924-r10/REPORT.md):
+  H16W corrections complete, SI20 dependency map delivered, ZB angle-profile
+  candidate independently audited; current experiments and revision-10 tasks.
+
 - [Late audit/release deliveries](research/master/progress-review-20260924-late/REPORT.md):
   WP-2 cross-review and both H16W audits complete; ER6-Plus/flow formally released.
 - [Latest progress and EXT461 acceptance](research/master/progress-review-20260924/REPORT.md):
