@@ -53,3 +53,12 @@ missing theorem-strength part is uniform anchor existence. Queue check:
 - `fd2` (FD-LADDER limited to m = 2 at widths 21/20 and 127/125, experiment gate,
   deterministic budget; `prompts/fd2.md`) -> exact replay check of any witness.
 No r = 2 certificate pilot until both return; no automatic escalation.
+
+## Account usage limit and relaunch (2026-09-24 ~16:30Z)
+
+tls, cons-frame, gdef-addenda-check and fd2 stopped at an account usage limit
+(checkpoints intact except fd2, which had not written yet). Queue revisions 13-14
+received (`../20260924-intake-v13/`, `../20260924-intake-v14/`); `origin/main`
+`833d690` merged at a clean boundary. All four relaunched in one workflow with
+`prompts/rev14-notes.md` (P3/P4/P6, GDEF-ENDPOINT-01, typed E1 controls).
+
