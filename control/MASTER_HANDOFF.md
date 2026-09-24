@@ -1,35 +1,54 @@
-# Master handoff — two proof integrations completed
+# Master handoff — A queue 16 / B queue 14, third watchdog review
 
-Frozen admissions: **e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9**.
-- `research/master/h16w-admission-20260924/`: complete analytic review,
-  two fresh 113923-leaf exact replays, Bernstein check, nineteen mutants.
-- `research/master/si20-admission-20260924/`: S2 and kernel review, fresh
-  4854-record / 7732624-leaf independent sweep, complete closed-domain union.
+Detailed plan remains `research/master/decision-plan-20260924/PLAN.md`, frozen
+at 3d60bd1a850982e93bab2950d0498c6ced865da4. Apply P0-P8 and the separate
+validity/relevance policy to every substantive delivery. Bounds remain
+461300/99853 < s17 <= U. OPT/G are unresolved.
 
-Canonical claims H16W105, S2 and C14-SI20-FULL are accepted. No change to
-461300/99853 < s17 <= U. OPT/G unresolved; no better packing accepted.
-The new GRID-DEFICIT draft is not independently audited or an exclusion.
+Latest review: `research/master/watchdog-review-20260924-03/REPORT.md` at
+fc5bfa7a67c4ab275be8d9d6fd79093271e727e7. A inspected through 2c1c0c40; B remains
+2aa76700. A15 receipt is confirmed; A16 and B14 receipts are pending. Preserve
+active workers and earlier evidence. No automatic PR merges or team-file edits.
 
-## Next root work
+Two analytic admissions: FC1-RANK is the explicit mixed-width consequence of
+the independently audited five-chain argument, with standalone proof and exact
+controls. Every N>=17 packing has L>=2+sum of reciprocals of its three largest
+widths. AREA-M1X-S is a fixed-period plain separable phase-measure obstruction
+on specified profiles; no all-period, all-weight or all-zone ceiling is admitted.
+The map is delivered and its 422 checks freshly pass. Its next version should
+integrate the joint rank condition; no new full enumeration is requested.
+The displayed rank controls give gain beyond the three scalar screens but
+also overlap a pending RDZB profile. No whole tilt-count class closes.
 
-RDZB foundations/sixty-profile certificate integration first; then remaining
-MOM/ER6/ER6-Plus and the round-2 C14 merge when its coverage audit returns.
-Do not rerun accepted H16W/SI20 or ask teams for already delivered audits.
-The record-only CI is deliberately distinguished from the full geometric
-replays frozen in the admission packages.
+A next boundary: amend the existing map/checker, use the rank condition for
+one bounded comparison on already available surviving domains, and continue
+the existing shared-identity proof. Area-scope assessment is closed. Keep the
+precise stronger-mechanism/period reopening gate and preserve RDZB evidence.
+si4 computation is reported complete; both-kernel verification and independent
+closure are already launched. Await immutable bytes, executed kernel pins,
+symmetry justification and exact coverage. Preserve C13; no duplicate audit.
 
-## Teams and delivery
+Pending master integrations survive this newer review:
 
-A 65af1e69 and B 68175c9d are the consumed snapshots. Both revision-10
-receipts at 8425ba23 are frozen in H16W's inputs/dispatch. Revision 11 is
-published with distinct next-run briefs; receipt is not assumed until read.
+- CUT3/full round-2: resolve the identified release asset and full manifest,
+  then a bounded open/certified-leaf check before complete merged coverage.
+  The 1017 cut points are not proved feasible full-relaxation models.
+- RDZB: delivered sixty-profile audits and foundations/scope integration.
+- GDEF: existing B addenda-check and FD2, with GDEF-ENDPOINT-01 audit/log
+  wording correction. The original sufficient lemma is intact; no global
+  anchors or r=2 exclusion have been proved.
+- Windows P10 versioned repair and consumer check remain infrastructure.
 
-A: apply the third-angle cut to actual residual boxes, adopt ongoing C14
-round-2 coverage audit/ledger and C13. Reported post-SI20 residuals: si12
-28 multisets, moving si4 2, si138 11; full merge remains pending admission.
-Admission v1.1 and ZB consolidation are delivered, not new repair tasks.
+SI20FD full-tree admission is deferred until a concrete new residual consumer
+justifies it. Its actual packing scope is already in accepted SI20. The unused
+F1 pair-angle helper defect requires versioned code/prose repair plus non-author
+validation, or a consumer rejecting pair jobs. No repeat SI20 computation.
 
-B: audit DEFICIT_SATURATION.tex, then bounded r=2 pilot if sound; preserve
-independent construction. Threshold pilot and cons-obst comparisons are
-completed negative results. ER6-Plus wording repair is released normally.
-No repeat below-bound pilot, duplicate audit, third spawner or automatic merge.
+B14 remains unchanged: preserve independent construction and TLS work. An
+exact better packing or contradiction to an admitted theorem takes priority.
+Global k=7 exclusion at L<=V is impossible because E1 is feasible at U<V;
+the meaningful eventual target is below U, with all other classes accounted for.
+
+The five-minute local watchdog remains active. Its triage cursor never means
+acceptance; explicit pending/deferred reviews retain immutable inputs and
+next steps. See `control/WATCHDOG.md`. Scheduling is not a proof deadline.

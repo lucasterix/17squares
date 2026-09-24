@@ -22,19 +22,49 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — H16W105 and SI20 admitted
+## Current priorities — detailed examination plan, queue 16
 
-Read queue revision 11 or later and `research/master/h16w-admission-20260924/TEAM_A_NEXT.md`
-at immutable commit `e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9`. Both revision-10
-receipts are confirmed; acknowledge revision 11 at the next planning boundary.
-H16W105, S2 and C14-SI20-FULL are master-accepted after full proof integration
-and fresh complete exact replays. Bounds remain 461300/99853 < s17 <= U.
-RDZB, original MOM/ER6 and the full round-2 merge remain master integration work.
+Read queue revision 16 or later and `research/master/decision-plan-20260924/PLAN.md`
+at immutable commit `3d60bd1a850982e93bab2950d0498c6ced865da4`. Its P0-P8 cards
+specify questions, controls, possible outcomes and scale/stop decisions.
+Read `control/RESULT_REVIEW.md`: validity and relevance are separate. In each
+existing result report state exact gain versus ACCEPTED scopes, remaining gap,
+and your proposed next decision. Master gives the final user-facing category.
+Do not create another reporting worker. Your queue-15 receipt at 2c1c0c40 is
+confirmed; queue 16 applies at the next safe boundary, without interruption.
+Bounds remain 461300/99853 < s17 <= U. The scoped analytic admissions below
+do not constitute an optimality proof.
 
-Use the new third-angle cut on named remaining C14 boxes, adopt the running
-round-2 coverage audit and residual ledger, and preserve C13. SI20 is closed
-in its precise orbit. Admission v1.1 and ZB consolidation are delivered;
-no repeated original audits. See the brief for exact consumer restrictions.
+Cut3 is delivered and A-013 is closed as an experiment. Read the first watchdog
+review at df64c1f2a5ba8d3ac148945134f002c18b7a59ae. Its points are uncovered angle
+points, not proved feasible full-relaxation models. No extra class closure follows
+from this cut on cff8876f; no automatic deeper retry of the 149 trimmed boxes.
+Global-map and area-scope are delivered. Adopt the existing interaction, C13
+and si4 both-kernel/closure workers; no repeat map enumeration or area assessment.
+P2: derive a missing shared-square constraint or exact model obstruction;
+state k=3/4/7 applicability and added information separately. P5: preserve
+RDZB consolidation; master owns its admission. Area-scope is closed.
+No duplicate round-2, H16W or SI20 audit; candidate thresholds stay candidate.
+
+SI20FD is delivered at 6e3b8861. Read `research/master/watchdog-review-20260924-02/REPORT.md`
+at 0f31091cd0c15b0b3b28b83ee66833221088e7d3. Its packing corollary adds no coverage beyond
+accepted SI20; the free-disk exclusion may be a useful stronger ingredient.
+Compare it with the existing interaction work at the next safe boundary before
+one named residual pilot. Controls with omitted centres/angles need quantified
+completions. Master confirmed F1 in the actual unused pair-angle helper; require
+versioned code/prose repair and non-author check, or explicit pair-job rejection,
+before reuse. No new SI20 computation or redundant full tree replay.
+
+Read `research/master/watchdog-review-20260924-03/TEAM_A_NEXT.md` at
+fc5bfa7a67c4ab275be8d9d6fd79093271e727e7. FC1-RANK is accepted for every N>=17 packing:
+L>=2+1/w_(1)+1/w_(2)+1/w_(3). Add it to the existing map/checker; interval
+consumers sort certified upper widths for all squares and reject only on strict
+excess. Compare it on an already available surviving domain in the existing
+interaction work; no larger scan requested. The hard U1/TP0/TP1 profiles remain.
+AREA-M1X-S justifies stopping the specified fixed-period separable tuning;
+other periods and stronger shared geometry are outside its scope. Finite UG
+period checks do not prove a universal ceiling. si4 completion remains a
+candidate until its existing verification and closure release is admitted.
 
 ## Mathematical mission
 
@@ -108,8 +138,14 @@ At a resource stop, save exact state and next experiments without claiming
 closure. The final objective still needs a matching construction and universal
 lower bound, full English LaTeX and the required Lean proof.
 
-## Revision-10 delivery
+## Revision-13 delivery
 
-Use the frozen next-team brief and canonical queue. Completed audit work is
-delivered evidence, not a fresh assignment. Do not interrupt active workers.
-Update the PR to distinguish formal releases, WIP and master acceptance.
+Both queue-12 receipts are confirmed. Acknowledge queue 13 at the next safe
+planning boundary and map its stable task IDs to current workers. Do not
+restart or interrupt workers just for intake. Every substantive result gives
+its exact new information, accepted-scope comparison, validity stage and
+remaining gap in its existing report. Propose a bounded continuation, repair,
+reuse or stop/reopening decision; master assigns final acceptance/relevance.
+A timeout is inconclusive, failed construction gives no exclusion, and no
+automatic budget escalation follows no gain. Preserve independent families
+without fixed worker quotas. Deliver proofs, equations or exact witnesses.

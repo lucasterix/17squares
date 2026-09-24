@@ -69,6 +69,17 @@ is found, retain evidence, mark it disputed/refuted, and do not promote dependen
 claims until repaired. A second kernel is arithmetic verification, not a full
 independent analytic audit.
 
+Every new substantive result also receives the master's relevance review under
+`control/RESULT_REVIEW.md`, using `templates/MASTER_RESULT_REVIEW.md` inside
+the existing review package and a compact entry in `control/RESULT_REVIEWS.json`.
+Validity and contribution are separate. State accepted versus candidate scope,
+actual before/after gain, the remaining obligation and the next bounded action
+or stop condition. The user-facing update uses the German contribution labels.
+Teams may propose classifications in their existing reports; only master
+assigns final acceptance and strategic classification. No extra reporting worker
+or repeated audit is requested. Correct earlier classifications with a new
+superseding record when new evidence warrants it.
+
 Do not accept or dismiss mathematical objections by majority vote. Record each
 load-bearing objection and its actual proof, repair or counterexample. An
 unresolved objection keeps the dependent theorem pending regardless of reviewer
