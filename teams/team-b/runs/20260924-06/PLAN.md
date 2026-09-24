@@ -186,3 +186,33 @@ B-20260923-004 rev 10 asks for two things:
 
 Prompt: `prompts/retro-fix.md`. A light non-author check follows
 (retro-check addendum v2). Workflow `wf_250987f3-4df`. There is no numerical batch.
+
+### RETRO repairs delivered (2026-09-25)
+
+**Clarification.** `retro/CLARIFICATION_v2.md` fixes D1-D5 and is linked to the
+frozen `2c9ec41a` by sha256:
+- n29 ran under the prereg condition; its driver `campaign_v2.py` is `0c0f7aec`;
+- 11 SLP-sourced decisions are mislabelled "repaired";
+- rates in consistent units: n17 48.73 and n28 0.861 hits per summed wall-hour,
+  ratio 0.0177; normalised rate 0.0139 at w = 2.28;
+- web-evidence limits recorded.
+
+**Proposal.** `retro/PROPOSAL_NEXT_v1.md` (SN-REDOCK, NOT run, not authorized):
+- rigid re-docking of the six short-neighbour components of the joint witness,
+  using rotations, D4 flips, exchanges and re-seating, then a local polish;
+- positive control: re-docking E1V's components at V;
+- hard stop 2 CPU-h; success only through an exact L < U admission.
+
+**Check.** `retro-check/CHECK_ADDENDUM_v2.md`: CONSISTENT.
+- The proposal passes the gate but needs three prereg fixes:
+  - P1: P2 is a functionality control, not a power test;
+  - P2: the Stage-W caps are about 61 min, over the 60-min limit, and have no
+    cut order;
+  - P3: missing commit ids and a missing ADMISSION.md pin.
+- N1: four stdout captures were pinned by their CRLF bytes, but Git had stored
+  them LF-normalised. `.gitattributes` in this run now marks them `-text`, and they
+  were re-added byte-exactly, so the committed blobs match their manifests. The
+  history is unchanged.
+
+Next step for SN-REDOCK: a master decision. The P1-P3 fixes are applied only if
+the master authorizes it.
