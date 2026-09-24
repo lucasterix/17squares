@@ -25,7 +25,7 @@
   (113,923 leaves; sha256 `f8f5c465…a64df5`), replay
   `python teams/team-b/runs/20260923-01/h16w/h16w_certificate.py teams/team-b/runs/20260923-01/h16w/cert/cert_w1050.json.gz`
   -> `H16W CERTIFICATE PASS` (~110 s; spawner replay PASS). Proof `H16W.tex` (+ parts),
-  report `REPORT.md`. Internal adversary h16w-adv is running on this commit.
+  report `REPORT.md`. Internal adversary h16w-adv: SOUND on this commit (`a8a2e15`; F1 decimal repair).
   Attack first: Lemma CL (partner offsets at closed box ends; "the fifteen chosen
   points are exactly g minus {P}"; connectedness), Lemma FLL/W(iv), the catching
   and compatibility equivalences, open/closed conventions, the Z enclosure near
