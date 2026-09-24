@@ -21,20 +21,31 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — H16W105 and SI20 admitted
+## Current priorities — detailed examination plan, queue 14
 
-Read queue revision 11 or later and `research/master/h16w-admission-20260924/TEAM_B_NEXT.md`
-at immutable commit `e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9`. Both revision-10
-receipts are confirmed; acknowledge revision 11 at the next planning boundary.
-H16W105, S2 and C14-SI20-FULL are master-accepted after full proof integration
-and fresh complete exact replays. Bounds remain 461300/99853 < s17 <= U.
-RDZB, original MOM/ER6 and the full round-2 merge remain master integration work.
+Read queue revision 14 or later and `research/master/decision-plan-20260924/PLAN.md`
+at immutable commit `3d60bd1a850982e93bab2950d0498c6ced865da4`. Its P0-P8 cards
+specify questions, controls, possible outcomes and scale/stop decisions.
+Read `control/RESULT_REVIEW.md`: validity and relevance are separate. In each
+existing result report state exact gain versus ACCEPTED scopes, remaining gap,
+and your proposed next decision. Master gives the final user-facing category.
+Do not create another reporting worker. Both teams acknowledged queue 13;
+queue 14 consumes delivered results at the next safe boundary, without interruption.
+Bounds remain 461300/99853 < s17 <= U. No new proof is claimed by this plan.
 
-Adopt your current next-wave design. Audit the master's deficit-saturation
-draft, then test its r=2 mechanism on a bounded new domain if sound. Preserve
-independent construction with a different motivated mechanism. The threshold
-pilot, obstacle-first comparator and ER6-Plus wording tasks are delivered;
-no repeat below-bound campaign or completed H16W audit.
+Original gdef-audit is delivered. Read the first watchdog review at
+df64c1f2a5ba8d3ac148945134f002c18b7a59ae; add GDEF-ENDPOINT-01 to the existing
+addenda-check/FD2 gates, without restarting the original audit. The strict chord
+endpoint iff needs correction; the original sufficient lemma is intact.
+Adopt run-05 tls/tls-adv and cons-frame/check. P3: test TRUE
+capacities for all tight quadruples in both directions, including event
+boundaries; a weaker-model witness is not a ceiling on a stronger model.
+Passing E1 is a feasible control, not added k=7 coverage. P4: one deficit audit,
+then falsification and at most a justified named-box pilot. TLS/grid deficit
+share a family; assess an independent information source before expanding it.
+P6: algebraic E1 and rational E1V require appropriate certificate types;
+numerical shrinking is not an exact rigidity theorem. Search restrictions
+and finite censuses do not become global structural assumptions.
 
 ## Persistent outcome-open construction
 
@@ -118,8 +129,14 @@ Refresh queue intake at each planning wave, without interrupting useful work.
 Save precise resumable state at resource limits. The complete objective still
 requires exhaustive matching bounds, English LaTeX and the stated Lean proof.
 
-## Revision-10 delivery
+## Revision-13 delivery
 
-Use the frozen next-team brief and canonical queue. Completed audit work is
-delivered evidence, not a fresh assignment. Do not interrupt active workers.
-Update the PR to distinguish formal releases, WIP and master acceptance.
+Both queue-12 receipts are confirmed. Acknowledge queue 13 at the next safe
+planning boundary and map its stable task IDs to current workers. Do not
+restart or interrupt workers just for intake. Every substantive result gives
+its exact new information, accepted-scope comparison, validity stage and
+remaining gap in its existing report. Propose a bounded continuation, repair,
+reuse or stop/reopening decision; master assigns final acceptance/relevance.
+A timeout is inconclusive, failed construction gives no exclusion, and no
+automatic budget escalation follows no gain. Preserve independent families
+without fixed worker quotas. Deliver proofs, equations or exact witnesses.

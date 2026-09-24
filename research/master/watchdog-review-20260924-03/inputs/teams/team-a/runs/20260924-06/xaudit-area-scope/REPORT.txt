@@ -1,0 +1,281 @@
+# xaudit-area-scope: non-author adversarial audit of worker area-scope (Team A run 20260924-06, A-20260924-012 part 2)
+
+(The harness refused a REPORT.md write; this REPORT.txt is the report file.)
+
+- Claim IDs audited: AS-MAP, M1-GAP, TEAM-A-R06-UG (claim_ug.json), UG-LIMIT, M3-MARGINS.
+- Producer: Team A worker area-scope. Its files are UNCOMMITTED working-tree files (last commit touching the
+  directory: 65af1e69). Pinned by sha256 prefix: REPORT.txt 4f2a35ae, claim_ug.json 07308fa3, as_kernel.py 93afee08,
+  as_geom.py f5b9a6fb, as_map.py 75c7b583, as_map.out 61c4e778, as_m1_gap.py 9e4a2dc7, as_ug.py 83f6ec12,
+  as_m3_margins.py 2f12bc0c, as_controls.py 6820ecae. ZB data spec_ZB.json 8030db1b (= claim_zb_v2 pin).
+  E1 data archive/legacy_workspace/candidate_data.json 3928c7e5. Auditor worktree HEAD 156abe70 (codex/team-a).
+- Auditor: non-author adversary (xaudit-area-scope). Rule statements from control/claims.json at origin/main 8425ba2,
+  FIVE_CHAIN.tex (FC1), RD_ZONE2.md sections 5, 6, 8, 12 (ZB), claim_zb_v2.json (orthant semantics),
+  teams/team-a/HANDOFF.md (T12-RC wording), xaudit-b-h16/REPORT.txt (H16-R3 Lemma F).
+- Independence: all certificates below are replayed with the auditor's OWN code (xa_kernel.py, xa_geom.py, xa_map.py,
+  xa_m1.py, xa_m1x.py, xa_ug.py, xa_m3.py). Nothing is imported from the producer. For information only (NOT
+  evidence), the producer's as_m1_gap.py, as_ug.py and as_m3_margins.py were run on a scratch copy: all PASS.
+- Conventions: 17 closed unit squares, disjoint interiors, boundary contact allowed, in [0,L]^2, L <= V = 11689/2500.
+  Unsigned tilts in [0,45] deg, w(t) = cos t + sin t. Probe points count only in OPEN interiors and in the OPEN
+  container (0,L)^2. Relaxation placements (independent squares, overlaps allowed) are NOT packings; every
+  "cannot exclude" statement is about a certificate family, never about packings. E1 is an actual packing at U < V.
+- Labels: PROVED / COMPUTED_RIGOROUS / COMPUTED (samples) / HEURISTIC (floats, in disc/ only).
+
+## Verdicts (summary)
+
+| Statement | Verdict | One line |
+|---|---|---|
+| AS-MAP | SOUND | Own encodings and kernel reproduce all 112 frontier entries, 0 undecided, monotone; named profiles and E1 (exact archived data) excluded by no rule. Point-level statement; orthant-level reading also checked. Prose erratum O3 (not in the claim). |
+| M1-GAP | SOUND | Gap-atom placements and the general-G kappa argument re-derived and replayed exactly. Scope note O5, closed by the auditor's extension M1-X (PROVED). |
+| TEAM-A-R06-UG | GAP (exact repair) | UG1, UG2, Theorem UG and corollary (i) PROVED. The written proof of corollary (ii) fails for L <= 5/sqrt2 (exact counterexample to the step); exact repair below; after repair the statement is PROVED. |
+| UG-LIMIT | SOUND | All four facts replayed exactly at s' = 993/1000; weighted-corner version added via reflection. Scope note O4 (the report's "every admissible s'" wording). |
+| M3-MARGINS | SOUND | All three arithmetic facts replayed exactly, including the stated -2.26e-4 bound (the producer's code checked only < 0). |
+
+## 1. AS-MAP (SOUND)
+
+Re-derived encodings (all at L <= V; excluded = certainly excluded):
+- CM9 (accepted): "some width > 2289/2000". Excluded iff w(tau_1) <= 2289/2000.
+- F15 (accepted): "at least three tilts strictly > 1/64 rad". Excluded iff at least 15 tilts are <= 1/64 rad.
+- H16-R3 (accepted): "at least two widths > 5479/5000". Excluded iff w(tau_2) <= 5479/5000.
+- FC1 b-sum (inherited-audited). Own derivation from FIVE_CHAIN.tex thm:main: cost(5-tuple) = sum b + mu(end1) + mu(end2),
+  with b = 1/w and b + mu = (w + 1/w)/2 >= 1 (AM-GM). So every 5-tuple of distinct squares costs at least
+  2 + (sum of three distinct b) >= 2 + b(tau_1) + b(tau_2) + b(tau_3). If this exceeds V >= L, the hypothesis of
+  thm:main holds and no packing exists. So "excluded iff sum_{m<=3} 1/w(tau_m) > V - 2" is a VALID (weak) corollary.
+- ZB60 (candidate): closed down-closed orthants {tau_m <= y_m; tail}, with the '1/64rad' tail exact (claim_zb_v2).
+- H16W (candidate): "at least three widths > 21/20". Excluded iff w(tau_3) <= 21/20.
+- T12-RC (candidate): "no packing with exactly four tilts > 1/64 rad, all four <= 12 deg". Excluded iff exactly four
+  tilts are > 1/64 rad and tau_1 <= 12. This is the only rule that is NOT down-closed.
+
+Replay (xa_map.py, own kernel: Euler-formula pi bracket and Taylor sin/cos with Lagrange remainders; exact sqrt2
+bracket at 45 deg). Same grid as the producer (y in steps of 1/4 deg; x in {6,7,8,9,9.5,10,11,12}; families A, B,
+C2 to C8). Results:
+- 16212 profile evaluations, 0 undecided rule calls, 0 non-monotone rows.
+- All 56 ALL-rule frontier values and all 56 ACC frontier values agree with as_map.out and with the REPORT table.
+- U1, U1b, TP0 and TP1 are excluded by no rule, and no rule is undecided on them. (45;0^16) is excluded by exactly
+  F15, H16R3, FC1b and H16W.
+- Counterexample attempt: could a stronger FC1 exclude the named points? The full thm:main does not. At each named
+  corner point, an explicit 5-tuple costs at most 4.5358 < V, so the theorem's hypothesis fails.
+- E1 control, from the archived 60-digit data read as exact rationals (not the rounded decimals):
+  - L_E1 = 4.67553... < V;
+  - 7 tilts exceed 1/64 rad (39.80496 deg x6 and 36.62379 deg), and 10 tilts are exactly 0;
+  - E1 is excluded by no rule, and no rule is undecided on it: PASS.
+- Orthant-level reading (check O). The table is a statement about corner points. Every rule except T12-RC is
+  down-closed, so a corner exclusion by those rules covers the whole orthant. The only frontier entries that use
+  T12-RC are rows C3 with x in {11, 12} and y <= 12. There the orthant splits by k = #tilts > 1/64 rad:
+  - k <= 2 is excluded by F15;
+  - k = 4 is excluded by T12-RC, since all four tilts are <= y <= 12;
+  - k = 3 lies in the down-closed orthant (y, x, x ; t^14), which is ZB60-excluded for every such y (checked exactly).
+  So the orthant-level reading of the table is also correct.
+
+Objections and notes (none changes the verdict):
+- O2 (enclosure direction, author's weakest step 5). At exactly 45 deg the producer's upper width bound evaluates w at
+  hi_rad = 45*PI_hi/180 > pi/4, where the monotonicity argument does not apply.
+  - The computed value still exceeds sqrt2: by 2.56e-36, measured on a copy (information only).
+  - No decision is near a threshold at 45 deg. The margins are larger than 0.1.
+  - Repair: use a sqrt2 bracket at t = 45 (as xa_kernel.py does), or cap the upper bound at sqrt2.
+- O3 (prose erratum, REPORT section 1). It says "every family is uncovered ... from 10.75 at x = 6 (FC1 b-sum)".
+  For family B = (y,y;6^15) the ACC frontier is 9.25, as as_map.out itself shows. The claim's table is correct.
+- Scoping remark. TP0 = (45,6,6;(1/64 rad)^14) has exactly three tilts > 1/64 rad and fourteen <= 1/64 rad, so it lies
+  in the C14 class (runs/20260924-06/c14-residual-ledger: exactly three tilts in (1/64, pi/4]). There it has
+  CANDIDATE coverage:
+  - L2: 19/21 constant orbits and 188/190 moving orbits closed;
+  - SI20 closes si 20 separately;
+  - si 12, si 4 and si 138 remain open.
+  TP0 is uncovered only relative to the seven listed rules. Its expected closure route is C14, not area. TP1 (exactly
+  five tilts > 1/64 rad) and U1 lie in no class with a comparable certificate programme known to this audit.
+
+## 2. M1-GAP (SOUND)
+
+Own derivation (period s = 3937/4000, d = V - 4s = 3693/5000, h = s - d; band phases Pi = [d,s]^2):
+- Capacities.
+  - A coordinate p in (0,d) has 5 coset points in (0,V): p > 0, p + 4s < d + 4s = V, p + 5s > V and p - s < 0.
+  - A coordinate p in [d,s] has 4: p + 4s >= V is not in the open interval, and p - s <= 0.
+  - So band phases have 16 probes, mixed phases 20 and doubly non-band phases 25. The gap centre p* = (d/2,d/2) has 25.
+- A0 = tilt 0 at (3/5,3/5) and X6 = tan(t/2) = 13/250 at (3/5,3/5):
+  - the closed band cell B_00 lies in the open interior (all four corners strictly inside, convexity);
+  - the other 15 cells are separated by an edge-normal axis, so the interiors are disjoint;
+  - hence N_p = 1 at every p in Pi, and each placement has exactly one gap-centre probe;
+  - both placements lie in [0,V]^2;
+  - the width of X6 is 1.0983261, strictly between 5479/5000 and w(6 deg) (own kernel).
+- E45 at g_11 = (s+d/2, s+d/2): the L1 distance to every band cell is >= 1/sqrt2 (exact squared test), so the band
+  count is 0. It has exactly one gap-centre probe, g_11 itself, and lies in [0,V]^2.
+- Gap atom, nu = (1-lam)W + lam delta_{p*}:
+  - the per-square values are 1, 1 and lam;
+  - on any realisation of U1, TP0 or TP1 by tilts 0, 2atan(13/250) and 45, the sum is 16 + lam <= 16 + 9 lam (the capacity);
+  - a separable certificate needs sum_i L(t_i) > capacity with each L(t_i) <= the value of the exhibited placement. So it fails.
+  - Zone refinements (ZB, ZC) integrate per-square deficits 1 - N_p over D u E at band phases, with |D| <= 9. The exhibited
+    deficits are exactly 0, 0 and 1, whatever D is, so (ZB) holds with equality. The |D| <= 9 constraint, the only joint
+    ingredient, is irrelevant here. K3's corner atoms are band phases, so they are covered by W on Pi.
+- General G:
+  - Put J = [1/2, s+d-1/2]. For c_x in J the open unit interval lies inside (0, s+d) and contains every band coordinate:
+    s - 1/2 < 1/2 and s+d-1/2 < d+1/2.
+  - For every p, N_p(A0_c) = a(c_x) b(c_y) with a, b in {1,2}.
+  - The c_x-set where a = 2 consists of intervals of length 1-s, spaced s apart. Since |J| = s+d-1 < 2s-1, at most one
+    meets J, so E_J a <= 1 + (1-s)/|J|, and kappa = (1 + (1-s)/(s+d-1))^2 = 1.044052 < 9/8.
+  - E45 at g_11: two coset points in the open diamond are at L1 distance < sqrt2 < 2s, so they are unit-adjacent. No
+    three lattice points are pairwise unit-adjacent, so there are at most 2 points.
+  - Hence the sum is <= 16 + lam(16(kappa-1) + 2) < 16 + 4 lam <= capacity.
+- Replay (xa_m1.py), all exact:
+  - G1: coset sizes, plus 400 exact samples and the endpoints;
+  - G2: all polygon tests;
+  - G4: exact measure of the two-point set for 500 phases (max 0.01575 = 1-s, the bound is attained); the E45 coset count
+    has max 2 over 2500 exact phases, and every band phase gives 0;
+  - the final inequality. PASS.
+
+- O5 (scope of the general-G part). As stated, the general statement is about (45;0^16), which F15 already excludes.
+  So by itself it does not show that general period-s measures fail on the UNCOVERED part of U1, TP0 and TP1. The
+  producer's decision (obstruction 2) needs this, and the claim does not assert it. The auditor closes the gap:
+
+M1-X (auditor's extension, PROVED; xa_m1x.py, exact).
+- Statement. Let x6 = 2atan(13/250) and n6 in {0,...,16}. For EVERY probability measure nu on the period-s phase torus,
+  there are placements A0 at c0 in J^2, X6 at c6 in Wx = [w/2, d+s-w/2]^2 and E45 at g_11 whose nu-weighted counts
+  total at most E_nu(capacity). So no separable period-s count, with any phase measure (atoms allowed, zone-refined or
+  not), excludes (45 ; x6^n6, 0^(16-n6)).
+- These points are uncovered: for n6 >= 2 no listed rule excludes them (exact), while n6 = 1 is excluded by F15 and H16W.
+  They lie in U1 and U1b for every n6, in TP1 for n6 <= 4 and in TP0 for n6 = 2.
+- Proof.
+  - (i) Window. On Wx the open inscribed axis square of X6, of side 1/w, contains B_00, since s - 1/(2w) < w/2 and
+    d+s-w/2 < d + 1/(2w). The circumscribed square stays in [0, d+s] and in [0,V]. So N_p = 1 at every band phase.
+  - (ii) One horizontal line. The open chord of int X6 on a horizontal line has length <= lam1 = 1/cos t6: the longest
+    chord of a centrally symmetric convex body in a given direction passes through the centre. The chord translates
+    rigidly with c_x. The c_x-set carrying two coset points consists of intervals of length <= lam1 - s, spaced s apart.
+    The window side is ell = d+s-w < 2s - lam1, so the c_x-mean is <= alpha = 1 + (lam1-s)/ell = 1.033902.
+  - (iii) Mixed phases. If p_y is a band coordinate, only the line y = p_y meets int X6, because the open y-extent lies
+    in (0, d+s). So the mean count is <= alpha. For p_x a band coordinate, use vertical chords, which have the same
+    maximal length.
+  - (iv) Doubly non-band phases. At most 2 lines meet int X6, and 2 only on a c_y-set of measure <= w - s, since
+    ell < 2s - w. So the mean count is <= alpha * beta with beta = 1 + (w-s)/ell = 1.182661.
+  - (v) A0 gives alpha0 = 1 + (1-s)/|J| on mixed phases and alpha0^2 on doubly non-band phases. E45 gives <= 2 on any
+    non-band phase and 0 on band phases.
+  - (vi) Pointwise in p:
+    - mixed phases: n0 alpha0 + n6 alpha + 2 <= 18.5424 <= 20;
+    - doubly non-band phases: n0 alpha0^2 + n6 alpha beta + 2 <= 21.5641 <= 25;
+    - band phases: exactly 16.
+    Averaging over the windows (Fubini) gives centres c0, c6 whose nu-values are at most the window means. Summing
+    gives the claim.
+- Replay: exact window facts, 9 exact spot checks and the inequalities for every n6. The per-line bound was checked
+  exactly in c_x (continuous) on 1830 (c_y, line, phase) samples; the maximum equals alpha, so the bound is attained
+  and never exceeded. PASS.
+- Consequence. The decision's obstruction 2 now holds on uncovered points of all named targets, not only on (45;0^16).
+
+## 3. TEAM-A-R06-UG (GAP with exact repair; PROVED after repair)
+
+Own derivation:
+- UG1.
+  - X = {0,d'} + s'Z has consecutive gaps d' and h' alternately, and X x X is the union of the four corner lattices
+    (px + s'Z) x (py + s'Z).
+  - The nearest point of X x X to the centre c is at distance <= max(d',h')/sqrt2 < 1/2, since 2max^2 < 1. So it lies
+    in the open inscribed disc, which is inside int Q, which is inside (0,L)^2. Hence it is a probe.
+  - It belongs to exactly one corner lattice, because d' is not in s'Z (0 < d' < s').
+  - 16 probes per phase: the k-ranges are 0..3 for both phases (d' - s' = -h' < 0, d' + 4s' = L, 5s' > L).
+- UG2. The open concentric axis square of side 1/w lies in int Q (|a cos t + b sin t| < w/(2w)). An open interval of
+  length > s' meets every coset.
+- Theorem UG. 64 >= 4a + (17 - a), so a <= 15.
+- Corollary (i). s' = 99213/100000 is admissible at L = V: 2d'^2 = 0.99992 < 1 (tight but exact). A packing in [0,L]^2
+  with L <= V is also one in [0,V]^2.
+- Replay (xa_ug.py):
+  - admissibility and the 16/16/16/16 probe sets, 64 distinct, at s' = 99213/100000 and at 993/1000;
+  - sanity (not proof): 3000 random exact squares plus targeted centres of the d' x d' cells, with 0 violations of UG1
+    and 0 of UG2;
+  - a float adversarial scan (disc/flt_ug1_adversary.log, HEURISTIC) finds minimum corner count 2 (>= 1).
+  - E1 is consistent: 10 widths equal 1 < 1/s' (<= 15), and 7 widths are >= 1.39 > 1/s'.
+
+- O1 (corollary (ii), author's weakest step 6), exact counterexample to the written step. The REPORT says "take s'
+  slightly above (L - 1/sqrt2)/4. All the constraints hold for L < 4 + 1/sqrt2." This is false for L <= 5/sqrt2.
+  - Then h' = 5s' - L < 0 for s' near (L - 1/sqrt2)/4.
+  - Exact instance: L = 3, s' = 3/5 > (3 - 1/sqrt2)/4. Then h' = 0, so s' is not admissible.
+- Exact repair. Take s' in (max((L-r)/4, L/5), min(L/4, (L+r)/5, 1)) with r = 1/sqrt2. The six endpoint comparisons
+  hold for every 0 < L < 4 + r, because 4 + r < 9r and 4 + r < 5. Then:
+  - d' > 0 and 2d'^2 < 1 (from s' > (L-r)/4);
+  - h' = 5s' - L lies in (0, r) (from L/5 < s' < (L+r)/5);
+  - 5s' > L;
+  - s' < 1.
+  So an admissible s' < 1 exists for every L < 4 + 1/sqrt2. A second valid repair: for L <= 5/sqrt2 < sqrt17, no
+  17-packing exists by area.
+- Checked exactly at 10 sample L, including 1/2, 3, 7/2 and 4 + 1/sqrt2 - 1e-12.
+- At L = 4 + 1/sqrt2, (L-r)/4 = 1, so no admissible s' < 1 exists (sharp, as stated).
+- After the repair, corollary (ii) is PROVED.
+- Coverage: none at L <= V. F15 (accepted) dominates. The claim's own coverage_gain says so.
+
+## 4. UG-LIMIT (SOUND at s' = 993/1000, as stated)
+
+- (L-a) Own Taylor lower bound: w(1/64 rad) >= 1.0155022964. Then w(1/64 rad) * (V - 1/sqrt2) > 4 (exact). Every
+  admissible s' at L = V exceeds (V - 1/sqrt2)/4 > 1/w(1/64 rad).
+- (L-b), exact, at s' = 993/1000:
+  - tilt 2atan(1/128) at (21954/10000, 21906/10000) has counts [0,1,1,1], total 3. Since atan x < x, this tilt is < 1/64 rad;
+  - tilt 2atan(13/250) at (3s'/2, 3s'/2) has counts [1,1,1,0], total exactly 3 (the producer's code checked only <= 3);
+  - both lie in [0,V]^2.
+- (L-c) E45 at the gap-cell centre has counts [1,1,1,1]. Shifted by (1/20,0) it has [1,1,0,0], total 2, and lies in the box.
+- (L-d) 16*3 + 2 = 50 <= 64. These tilts realise points of U1, U1b, TP0, TP1 and (45;(1/64 rad)^16).
+- Added: weighted corner atoms. The reflection x -> L - x maps {d' + ks'} (k = 0..3) onto {s', ..., 4s'}, and the same
+  holds in y. So the missed corner can be moved to any corner. For weights mu, the sum is
+  <= 16(1 - max mu) + 2 max mu <= 16.
+- O4 (scope). The claim is at s' = 993/1000. REPORT section 3 reads more broadly: "every admissible s' ... corner count is
+  at most 50".
+  - The auditor proves the E45 part for EVERY admissible s' at L = V: with the shift delta in [1/sqrt2 - d', s' - 1/sqrt2],
+    which is nonempty since s' + d' = V - 3s' > sqrt2, the count is exactly 2.
+  - The near-axis count <= 3 is only sample-verified. Exact counts at s' in {0.99213, 0.995, 1, 1.03, 1.076} are
+    3, 3, 3, 1, 1, using a float-found hint centre at 0.99213 (disc/flt_nearaxis_min.log).
+  - Floats (HEURISTIC, 300x300 grid) give a minimum of 4 for the sampled tilts 0.573 and 0.6875 deg when s' <= 0.9925. So
+    the count-3 property needs a tilt near 1/64 rad, not just any tilt in (0.4535, 0.895] deg.
+  - Repair: state the "every s'" version as COMPUTED at samples, or restrict it to s' = 993/1000.
+
+## 5. M3-MARGINS (SOUND)
+
+- 4 + sqrt2 + 4s - 2V = 1.356237e-5, inside [1.350e-5, 1.360e-5] (exact sqrt2 bracket). The identity
+  4 + sqrt2 - d - V = 4 + sqrt2 + 4s - 2V holds. The diamond chord at offset d/2 is sqrt2 - d.
+- The 6-degree square (tan(t/2) = 13/250, centre (o, 2s - 46/100)):
+  - it contains B_01 in its open interior and misses the other 15 cells, so it covers one probe at every band phase;
+  - it lies in [0,V]^2;
+  - its exact open chord on y = 2s is 4377241643/5064393750 = 0.864317006, well below 1 - margin.
+- 2A + 3l = 4 + 5w - 4w^2 holds identically, with A = (1+2w-w^2)/2 and l = 1+w-w^2. This matches H16-R3 Lemma F's
+  "L < 2A + 3l", where xaudit-b-h16 records 2A + 3l - V = 1809/6250000 at w0.
+- f(5479/5000) - V = 1809/6250000 exactly.
+- f is decreasing for w > 5/8, and w(5.8 deg) >= 1.095937006012. So f(w) - V <= -2.266545e-4 < -2.26e-4 for all
+  w >= w(5.8 deg). The stated bound holds; the producer's code checked only < 0.
+
+## 6. Author's weakest steps: resolution
+
+- (1) UG1 gap bound: proved above (union identity, alternating gaps, max/sqrt2 < 1/2).
+- (2) M1 averaging: |J| < 2s-1 gives at most one a = 2 interval (exact). Zone information: the deficits are exact, so
+  it cannot help.
+- (3) Separability:
+  - WB and KW are separable;
+  - ZB and ZC are separable per square with zone-dependent bounds plus |D| <= 9, which is irrelevant at zero deficits;
+  - K3 atoms are band phases;
+  - PC (pointwise) is not separable, but R45-type relaxations satisfy it at band phases (RD_ZONE2 section 8.2).
+- (4) Rule encodings: re-derived (section 1). FC1b is a valid corollary of thm:main. The 1/64 tail is exact. T12-RC is
+  handled at orthant level.
+- (5) Enclosures: correct directions, with remark O2 at exactly 45 deg (no effect).
+- (6) Corollary (ii) for general L: GAP, exact repair (O1).
+
+## Reproduction
+
+From teams/team-a/runs/20260924-06/xaudit-area-scope/: sh ./xa_final_checks.sh (Python 3.14 stdlib, never -O,
+about 5 minutes; xa_map.py takes about 4). Expected lines:
+- XA KERNEL SELFTEST PASS
+- XA M1 CHECK PASS
+- XA M1X CHECK PASS
+- XA UG CHECK PASS
+- XA M3 CHECK PASS
+- XA MAP CHECK PASS
+
+Full output: xa_full.log; the summary is in xa_final_checks.log. Discovery (HEURISTIC floats, not evidence):
+- disc/flt_nearaxis_min.py (log flt_nearaxis_min.log);
+- disc/flt_ug1_adversary.py (log flt_ug1_adversary.log).
+
+Hashes (sha256 prefix): xa_kernel c44546fe, xa_geom be782dea, xa_map 3b569896, xa_m1 bb4e0d77, xa_m1x 4563a0b3,
+xa_ug 4a036339, xa_m3 9b1459a3.
+
+## Coverage and remaining gap
+
+- No coverage change. The bounds are unchanged: 461300/99853 < s_17 <= U. G is unresolved, and E1 is never excluded
+  (checked from exact data).
+- The area-scope decision (b), "no further area-zone round now", is supported by exact obstructions for:
+  - period-s band measures (R45);
+  - ALL period-s phase measures on uncovered points of U1, TP0 and TP1 (M1 plus the auditor's M1-X);
+  - corner atoms at s' = 993/1000 (UG-LIMIT; other s' only at samples);
+  - line coupling (M3).
+- Still open, and not refuted by anything here:
+  - general (non-corner) phase measures at unit-type periods s' (only the producer's HEURISTIC float game);
+  - pointwise or joint certificates (the producer's R1/R2).
+- TP0 belongs to the C14 class and should be tracked there.

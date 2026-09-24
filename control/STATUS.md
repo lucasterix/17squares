@@ -1,4 +1,4 @@
-# Master status — 24 September 2026, H16W105 and SI20 admitted
+# Master status — 24 September 2026, watchdog review 3; A queue 16 / B queue 14
 
 This file and claims.json are canonical. Frozen historical reports keep their
 original status. OPT determines s_17; G is the separate conjecture s_17=U.
@@ -8,7 +8,18 @@ original status. OPT determines s_17; G is the separate conjecture s_17=U.
 **461300/99853 < s_17 <= U ≈ 4.67553009360455095.** No improved upper
 packing or matching optimality proof has been accepted.
 
-Latest admission checkpoint: **e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9**.
+Latest analytic admission checkpoint: **fc5bfa7a67c4ab275be8d9d6fd79093271e727e7**.
+See `research/master/watchdog-review-20260924-03/REPORT.md` (RR-012--014).
+FC1-RANK proves L>=2+1/w_(1)+1/w_(2)+1/w_(3) for every N>=17 packing,
+where the widths are globally sorted. Add this cheap joint condition to the
+three separate rank screens; it does not imply them or improve the scalar bound.
+AREA-M1X-S proves a limitation only for the specified plain common-phase-measure
+separable model at period 3937/4000 and container V. It does not cap all periods,
+weights, zone refinements or shared-placement geometry. Both scoped claims are
+now registered; pending RDZB and C14 merge claims remain pending.
+
+Latest full geometric-certificate admission checkpoint:
+**e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9**.
 See `research/master/h16w-admission-20260924/REPORT.md` and
 `research/master/si20-admission-20260924/REPORT.md`.
 
@@ -28,27 +39,79 @@ See `research/master/h16w-admission-20260924/REPORT.md` and
   This lemma is independent of the square count and container side. No claim
   of novelty, sufficiency, or a general optimality theorem is made.
 
-Both queue-revision-10 receipts are confirmed from 8425ba23. New queue
-revision 11 publishes the next tasks; its receipt is not yet assumed.
-Latest consumed delivery snapshots: A 65af1e69, B 68175c9d. These are evidence
-snapshots, not live process monitoring.
+Latest delivery snapshots reviewed: A 2c1c0c40, B 2aa76700. A's queue-15
+receipt is confirmed; B's latest confirmed receipt remains queue 13. A queue
+16 / B queue 14 are the next-run contracts. Launches and receipts are not
+mathematical results or live-process monitoring. The user-authorized watchdog
+checks Git deliveries every five minutes while the local automation can run.
+
+The third review admits the two scoped analytic statements above and checks
+A's global map (422 fresh checks). The existing map needs the mixed FC1-RANK
+condition added; it was a coarse map, not a feasible-packing census. Area-scope
+is complete with narrow stopping conditions. The si4 producer reports all
+residual jobs completed, including two symmetry-derived jobs. Its both-kernel
+verification and independent closure check are already launched; await their
+immutable release and coverage argument before admission.
+
+Previous review: `research/master/watchdog-review-20260924-01/REPORT.md`, frozen
+with its bounded replay logs at df64c1f2a5ba8d3ac148945134f002c18b7a59ae.
+RR-008: cut3 yields no additional class closure in the pinned cff8876f
+collection, according to delivered non-author checks. Master freshly checked
+cut membership of all 1017 points, not every certificate leaf. The points are
+uncovered angle-box points, not proved geometrically feasible models. Close
+the P1 experiment; preserve adopted si4/C13 work and prioritize P2.
+RR-009: the deficit draft received a positive independent analytic audit;
+master replayed exact controls and found a minor false strict endpoint iff
+in the audit/log, leaving the original sufficient lemma intact. Existing
+addenda/FD2 gates continue with this repair. No new exclusion is admitted.
+
+Strategy checkpoint: `research/master/proof-strategy-20260924/REPORT.md`
+at 572c7d7c4b361efa05c9a1c60adee558a323049e. Exact certificates are real
+continuum exclusions, but no new scalar bound or complete global proof route
+is supplied. Before large new computations require exact added scope, cheap
+feasible controls, a bounded pilot and stop criteria. Prioritize missing
+interactions that reach the many-tilt complement, preserving construction search.
+
+Detailed examination plan: `research/master/decision-plan-20260924/PLAN.md`
+at 3d60bd1a850982e93bab2950d0498c6ced865da4. P0-P8 define uncertainties,
+proof obligations, controls, outcome branches and scale/stop decisions. Future
+master result reviews use `control/RESULT_REVIEW.md` and the compact index
+`control/RESULT_REVIEWS.json`. No bound or theorem status changes at this
+planning checkpoint. A's map/interaction and B's TLS/frame pilots are adopted,
+not restarted. P10 is a reported Windows path-key problem, with source cause
+inspected; portable repair remains and does not constitute new geometry.
+
+Second review: `research/master/watchdog-review-20260924-02/REPORT.md` at
+0f31091cd0c15b0b3b28b83ee66833221088e7d3. Team A inspected through 6e3b8861; B remains 2aa76700.
+SI20FD is a delivered independently audited alternative: fourteen near-axis
+squares plus two specified exceptional squares leave no free radius-1/2 disk.
+Its actual 17-square corollary is already inside accepted SI20-FULL; emptiness
+of the enlarged disk class may be a stronger reusable ingredient. Master
+freshly checked outer coverage (469 boxes, 17321 jobs, no pair-tilt jobs), not
+all tree leaves. No new packing coverage is admitted. F1 in its unused pair-
+angle helper is exactly confirmed; require repair or rejection before reuse.
+The cut3 wording erratum is received. Subsequent A15 receipt is recorded above.
 
 ## Research consequences and remaining integration
 
 In C14 all three exceptional half-angles exceed r3=110276394/2^32.
 Together with the accepted H16-R3 pair cut r2=54310919/2^30, every pair lies
-in ([r2,M] x [r3,M]) union ([r3,M] x [r2,M]), M=41422/100000. Team A first
-compares this with actual remaining boxes; any new consumer must bind the
-exactly-three hypothesis and preserve closed boundary overlaps.
+in ([r2,M] x [r3,M]) union ([r3,M] x [r2,M]), M=41422/100000. Team A's
+comparison is delivered: 2483 removed / 149 reduced / 33516 unchanged open
+boxes reported, no added class closure on that snapshot. Counts are not global
+coverage percentages. New consumers must bind the exactly-three hypothesis
+and preserve closed boundary overlaps.
 
-The master's `DEFICIT_SATURATION.tex` is a new draft, assigned to Team B for
-non-author audit. It generalizes the grid deficit and forced-region argument
-to r missing grid points, particularly r=2. It proves conditional containment;
-it supplies neither globally available anchors nor a new complete exclusion.
+The master's `DEFICIT_SATURATION.tex` generalizes grid deficit and forced
+regions to r missing grid points, particularly r=2. The original non-author
+audit is delivered at a6562315. Its new addenda and versioned integration
+remain pending. Neither globally available anchors nor a complete r=2
+exclusion is supplied. Preserve the frozen original draft.
 
 - **Round-2 C14 merge delivered (cff8876f):** both kernels agree on 8606 jobs;
   reported exclusions are 19/21 constant and 188/190 moving in coupled mode.
-  Current non-author coverage/enumeration audit and per-orbit ledger are adopted.
+  Non-author coverage/enumeration audit and per-orbit ledger are delivered at
+  2ef5a283 and adopted in A's revision-11 intake; master review remains.
   The reported residuals after using the separate SI20 theorem are si12
   (28 multisets), moving si4 (2), si138 (11). These counts remain reported,
   not master-admitted full-merge closure. C14-FOUND is already accepted;
