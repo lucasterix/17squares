@@ -1,0 +1,45 @@
+--- ../../20260924-03/ext461-code/ext461_replay_plan.sh	2026-09-24 01:51:27
++++ ext461_replay_plan_v2.sh	2026-09-24 03:38:19
+@@ -1,5 +1,8 @@
+ #!/bin/bash
+-# ext461-code APPROVED OFFLINE REPLAY PLAN for EXT461
++# ext461-code APPROVED OFFLINE REPLAY PLAN for EXT461 -- v2 COPY for ext461-replay-2 (run 20260924-04).
++# Changed ONLY as the brief orders: (1) external steps use ext461_guard_v2.py (killpg EPERM fix, OBJ-R1),
++# (2) step 04 guard 14400 s (was 3600), (3) --jobs 2 (was 1). Preflight/postflight are the approved,
++# unchanged ext461-code scripts (hash-checked by the worker before use).
+ # (Kleddamag/17-squares-certified-bound v1.0.0, commit a499e2c739ce7853fa04c8bcdc85caf1c2b01b37,
+ #  certificate sha256 0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec).
+ #
+@@ -15,12 +18,13 @@
+ set -euo pipefail
+ E=/private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461
+ HERE=/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-code
++GUARD=/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/ext461_guard_v2.py
+ OWNPY=/opt/homebrew/bin/python3
+ VPY=$E/.venv/bin/python
+ NODE_REAL=/opt/homebrew/Cellar/node/26.0.0/bin/node
+ JS_SRC=$E/exact_parent_side_scan.js
+ RESULT_SHA=b145b1ebbb2d3a0dccba62ee7b5ed64403bf0542ce5e8ee87113977df917faa4
+-JOBS=1   # two compute processes (1 Python pool worker + 1 node); see REPORT section 3.
++JOBS=2   # v2: brief-ordered; four compute processes (2 Python pool workers + 2 node) while both engines run.
+ RUN=${1:?RUN_DIR}
+ PHASE=${2:?PHASE}
+ # Optional 3rd argument "nosandbox": ONLY if step 04 failed at start-up because of the sandbox itself
+@@ -33,7 +37,7 @@
+ DRY=0; [ "$PHASE" = print ] && DRY=1
+ x() { if [ $DRY = 1 ]; then printf '%q ' "$@"; echo; else "$@"; fi; }
+ G() { local name=$1 t=$2; shift 2
+-      x "$OWNPY" "$HERE/ext461_guard.py" --cwd "$CWD" --home "$HOMED" --tmp "$TMPD" --bin "$BIN" \
++      x "$OWNPY" "$GUARD" --cwd "$CWD" --home "$HOMED" --tmp "$TMPD" --bin "$BIN" \
+         --timeout "$t" --log "$LOGS/$name.log" ${NOSB[@]+"${NOSB[@]}"} -- "$@"; }
+ 
+ setup() {
+@@ -60,7 +64,7 @@
+     cmp "$SRC/.cache/secondary_mixed_scan.js" "$E/runs/ext461-code/secondary_mixed_scan.reconstructed.js"
+   fi
+   # 04: the complete two-engine replay (fresh output dir; never -O).
+-  G 04-verify 3600 "$VPY" "$SRC/verify.py" --jobs "$JOBS" --output "$VOUT"
++  G 04-verify 14400 "$VPY" "$SRC/verify.py" --jobs "$JOBS" --output "$VOUT"
+   # 05-07: stdlib controls, retained upper packing, structural audit (writes beside itself, inside SRC copy).
+   G 05-independent_controls 1800 "$VPY" "$SRC/independent_controls.py" "$SRC/global-certificate.json" --output "$OUT/controls.json"
+   G 06-verify_upper 300 "$VPY" "$SRC/verify_upper.py" "$SRC/upper-packing-certificate.json"

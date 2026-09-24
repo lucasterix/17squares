@@ -1,0 +1,141 @@
+--- ../../20260924-03/ext461-code/ext461_guard.py	2026-09-24 01:44:11
++++ ext461_guard_v2.py	2026-09-24 03:37:01
+@@ -1,6 +1,19 @@
+ #!/usr/bin/env python3
+ """ext461-code guarded runner (our own code, Python standard library only).
+ 
++v2 (ext461-replay-2, run 20260924-04): the ONLY change against the approved
++ext461_guard.py (sha256 c9f4dcd2...091f) is the kill path (OBJ-R1). On Darwin,
++os.killpg(pgid, sig) can raise PermissionError (EPERM) for a group whose only
++remaining members are zombies/unsignalable; v1 let that escape on timeout
++(exit 1, no sidecar). v2: every killpg goes through kill_group(), which catches
++ProcessLookupError/PermissionError and falls back to signalling each live
++(non-zombie) group member individually, found with /bin/ps; liveness is
++decided by /bin/ps (non-zombie members of the pgid), not by the EPERM of
++killpg(pgid, 0); the sidecar is written in a finally block; the sidecar gets
++the extra fields guard_version, kill_log and remaining_members_after.
++Environment whitelist, empty cwd, proxy tripwire and sandbox-exec profile are
++unchanged.
++
+ Runs ONE external command with:
+   * a fixed working directory (--cwd),
+   * a minimal WHITELISTED environment (nothing inherited: no PYTHON*, NODE*,
+@@ -38,8 +51,26 @@
+     return env
+ 
+ 
+-def group_alive(pgid):
++def group_members(pgid):
++    """Live (non-zombie) processes whose process-group id is pgid, via /bin/ps."""
+     try:
++        out = subprocess.run(['/bin/ps', '-axo', 'pid=,pgid=,stat='], capture_output=True,
++                             text=True, timeout=30).stdout
++    except Exception:
++        return None  # unknown
++    mem = []
++    for line in out.splitlines():
++        f = line.split()
++        if len(f) >= 3 and f[1] == str(pgid) and not f[2].startswith('Z'):
++            mem.append(int(f[0]))
++    return mem
++
++
++def group_alive(pgid):
++    m = group_members(pgid)
++    if m is not None:
++        return bool(m)
++    try:  # fallback only if ps itself failed
+         os.killpg(pgid, 0)
+         return True
+     except ProcessLookupError:
+@@ -48,6 +79,22 @@
+         return True
+ 
+ 
++def kill_group(pgid, sig, klog):
++    """Signal the group; never raises. Falls back to per-member signalling."""
++    try:
++        os.killpg(pgid, sig)
++        klog.append('killpg(%d,%d) ok' % (pgid, sig))
++        return
++    except (ProcessLookupError, PermissionError) as e:
++        klog.append('killpg(%d,%d) %s' % (pgid, sig, type(e).__name__))
++    for pid in (group_members(pgid) or []):
++        try:
++            os.kill(pid, sig)
++            klog.append('kill(%d,%d) ok' % (pid, sig))
++        except (ProcessLookupError, PermissionError) as e:
++            klog.append('kill(%d,%d) %s' % (pid, sig, type(e).__name__))
++
++
+ def main():
+     ap = argparse.ArgumentParser()
+     ap.add_argument('--cwd', required=True)
+@@ -74,34 +121,43 @@
+     env = clean_env(a.home, a.tmp, a.bin)
+     rec = {'argv': cmd, 'executed': full, 'cwd': a.cwd, 'env': env, 'sandbox': sandbox,
+            'timeout_seconds': a.timeout, 'start_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
++    rec['guard_version'] = 'v2'
+     t0 = time.monotonic()
+     timed_out = False
+-    with open(a.log, 'ab') as log:
+-        p = subprocess.Popen(full, cwd=a.cwd, env=env, stdin=subprocess.DEVNULL,
+-                             stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+-        try:
+-            rc = p.wait(timeout=a.timeout)
+-        except subprocess.TimeoutExpired:
+-            timed_out = True
+-            os.killpg(p.pid, signal.SIGTERM)
++    klog = []
++    rc, stray, remaining, p = 125, False, None, None
++    try:
++        with open(a.log, 'ab') as log:
++            p = subprocess.Popen(full, cwd=a.cwd, env=env, stdin=subprocess.DEVNULL,
++                                 stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+             try:
+-                p.wait(timeout=10)
++                rc = p.wait(timeout=a.timeout)
+             except subprocess.TimeoutExpired:
+-                pass
+-            if group_alive(p.pid):
+-                os.killpg(p.pid, signal.SIGKILL)
+-            p.wait()
+-            rc = 124
+-    stray = group_alive(p.pid)
+-    if stray:
+-        os.killpg(p.pid, signal.SIGKILL)
+-    rec.update(end_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+-               seconds=round(time.monotonic() - t0, 3), returncode=rc,
+-               timed_out=timed_out, stray_processes_killed=stray)
+-    with open(a.log + '.run.json', 'w') as f:
+-        json.dump(rec, f, indent=1)
+-        f.write('\n')
+-    print('guard: rc=%s timed_out=%s stray=%s seconds=%s log=%s' % (rc, timed_out, stray, rec['seconds'], a.log))
++                timed_out = True
++                kill_group(p.pid, signal.SIGTERM, klog)
++                try:
++                    p.wait(timeout=10)
++                except subprocess.TimeoutExpired:
++                    pass
++                if group_alive(p.pid):
++                    kill_group(p.pid, signal.SIGKILL, klog)
++                p.wait()
++                rc = 124
++        stray = group_alive(p.pid)
++        if stray:
++            kill_group(p.pid, signal.SIGKILL, klog)
++            time.sleep(2)
++        remaining = group_members(p.pid)
++    finally:
++        rec.update(end_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
++                   seconds=round(time.monotonic() - t0, 3), returncode=rc,
++                   timed_out=timed_out, stray_processes_killed=stray,
++                   kill_log=klog, remaining_members_after=remaining)
++        with open(a.log + '.run.json', 'w') as f:
++            json.dump(rec, f, indent=1)
++            f.write('\n')
++    print('guard: rc=%s timed_out=%s stray=%s seconds=%s remaining=%s log=%s'
++          % (rc, timed_out, stray, rec['seconds'], remaining, a.log))
+     sys.exit(rc if not timed_out else 124)
+ 
+ 
