@@ -1,3 +1,17 @@
+# Four-corner phase reduction — A27 / B22
+
+C13-PIN17 is now admitted in its exact-four-exceptional/all-tilts<=17-degree
+scope. It verifies the geometric normal form; C13-T135 closure remains pending.
+Eight root domains and 32 option enclosures are reconciled. No search replay
+or new excluded class at this checkpoint. Next is full independent kernel and
+FOLD-HM closure review by master, with no team expansion toward 14 degrees.
+
+These phase-space corners are not shared physical edges for NOTCH. Preserve
+the independent interface/construction routes and the current notch audit.
+See `research/master/c13-foundation-20260924/REPORT.md` at 0613cde8e762f74431bdc1e5f21e1d93c4b5106b.
+
+## Earlier family decisions
+
 # Joint centre constraints — A26 / B22
 
 S1J-78 is now admitted on its small uniform si12 centre neighbourhood after

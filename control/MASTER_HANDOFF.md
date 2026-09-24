@@ -1,3 +1,26 @@
+# C13 foundation checkpoint — A27 / B22
+
+Review **RR-055** at **0613cde8e762f74431bdc1e5f21e1d93c4b5106b**, `research/master/c13-foundation-20260924/REPORT.md`.
+**C13-PIN17 is admitted:** P3/FREE/PIN' corner assignment, distinct sites,
+lower angle cut and eight normalized sign cases for exactly four exceptional
+squares, all tilts <=17 degrees. The corners belong to lattice-phase space,
+not physical obstacle edges. This is an O5 proof ingredient, no k=7 conclusion.
+
+All eight independent T135 root inputs and their 32 angle/offset slots are
+reconciled. **C13-T135 remains a candidate:** full independent certifier/kernel
+review and computational closure admission still remain; the recorded CLOSED
+summaries are not leaf certificates. No search nodes were rerun.
+
+A through **184ba508** confirms A25/A26 receipt and preservation of the
+running notch audit/consumer guards; no new theorem in that push. Late B
+**2378ad50** confirms **B22** intake: independent interface work and bounded
+bit-time audit launched, RETRO retained; no new mathematics. Latest mathematical
+B delivery remains a370306a. Current next-run queues **A27/B22**; B22 is received,
+A27 awaits intake. No NOTCH verdict yet. Bounds unchanged: **461300/99853 < s17 <= U**.
+No new worker, producer replay, 14-degree extension or TLS restart.
+
+## Previous checkpoints
+
 # S1J admission and notch-input decision — A26 / B22
 
 Review **RR-054** at **244f4d5b2520123371bfd6e5c4df3672a93a8a7b**, `research/master/s1j-admission-20260924/ADMISSION.md`.
