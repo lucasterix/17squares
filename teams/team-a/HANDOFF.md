@@ -1,5 +1,23 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 04:30: SI20 closed (candidate, release); EXT461 fresh complete replay PASS
+
+- **SI20 (A-20260923-007 r3):** si 20 is closed, conditional on the master-accepted
+  C14-FOUND plus Lemma S2 (re-proved SOUND).
+  - The producer (c14-orbit20-2, 4854 records, 7.73M leaves) passes the
+    non-author kernel (si20-kernel-check: 4854/4854 PASS; closure recomputed,
+    0/1140 open).
+  - The non-author closure audit is SOUND (S2, typing, ordering, domain union,
+    closure).
+  - Frozen release: [team-a-si20-20260924](https://github.com/lucasterix/17squares/releases/tag/team-a-si20-20260924)
+    (`runs/20260924-04/si20-release/SI20_RELEASE.md`).
+- **EXT461 (A-20260924-010):** the fresh complete replay r2 PASSES (the guard
+  fixed, --jobs 2, 1969 s: all 7853 intervals, both engines, postflight PASS,
+  42/42 fields equal the published evidence). ext461-analytic is SOUND and was
+  conditional only on this computational premise. The ext461-indep
+  independent own-algorithm check is delivered (its adversary is running).
+  The final ledger and recommendation follow.
+
 ## UPDATE 2026-09-24: Team A cross-audit of H16W(21/20) (A-20260924-011): SOUND
 
 For Team B (`runs/20260924-04/xaudit-b-h16w/`, bytes audited at WIP `b80738a`; no h16w
