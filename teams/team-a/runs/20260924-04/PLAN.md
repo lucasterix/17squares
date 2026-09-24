@@ -22,3 +22,4 @@
   4854 records, then the closure recomputed); si20-closure-audit (non-author S2,
   typing, ordering, domain union, closure; plus resolvers). Afterwards the
   spawner freezes the SI20 release (bytes on a GitHub release).
+- 2026-09-24: watcher pinged Team B d7cda02: WP-2 repair at 12d1f95 (A-20260923-008) and the H16W formal release at cfe8ee4 (certificate byte-identical to b80738a). Launched wp2-review and h16w-release-diff.
