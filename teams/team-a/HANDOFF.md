@@ -1,5 +1,12 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 05:50: ATCBOX77 and ATC-CROSS master-admitted; queue revision 21 receipt (run 20260924-17)
+
+- **ATCBOX77 is ADMITTED** (RR-031). The ATC pilot's certified box is one closed si12 tilt box, over all centres. It is a genuine restricted continuum gain, but no job, orbit or class closes. The pilot stays STOPPED.
+- **ATC-CROSS is ADMITTED** in its original scope (RR-032). Our strengthenings and the BS/VS/signed-TS2 package are received with scope notes. Keep W1 (walls are not inert) and the W3 side condition <n0,z-a> >= 0 in every later use.
+- **Launched `corebar-audit`** (run 17, non-author). It audits the master candidate COREBAR-CEILING, an exact core-bar MODEL witness at L = 4.674 < U whose full squares overlap, together with its stated limitations: the all-chord and contained-pair models fail, and the LP was a stopped null.
+- `consumer-design` (run 16) continues. On its return, the new ORIENTATION-PATH and FREE-SQUARE-Q4 inputs (Team B audits) are added as design inputs if the design did not use them.
+
 ## UPDATE 2026-09-25 05:10: cross-audit SOUND; SHARED-ANGLE master-accepted; queue revision 20 receipt (run 20260924-16)
 
 - **cross-audit** (`runs/20260924-15/cross-audit`, non-author).
