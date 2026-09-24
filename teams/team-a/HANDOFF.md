@@ -1,5 +1,15 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 20:10: queue revision 12 receipt (run 20260924-08); experiment gate in force
+
+- The receipt is `runs/20260924-08/INTAKE.json` (d17ef22). The new wave is A-014, and no worker was interrupted.
+- The **experiment gate** (`templates/EXPERIMENT_GATE.md`) now applies before every large computation: target, purpose, added information, cheap rejection, pilot limit, success, scale decision and reopening condition. After a no-gain pilot there is no automatic escalation.
+- Progress is reported under four headings: bounds; new covered sets / proof ingredients; obstructions; verification / infrastructure.
+- **A-014 launched:**
+  - `global-map` builds a compact k = 0..17 coverage map as an addendum to the ledger, with a non-author check.
+  - `interaction` extracts one missing shared-square interaction from the surviving C14/C13 relaxation witnesses. It delivers either a necessary lemma or an exact obstruction, together with its extension to k >= 5. It has an adversary.
+- **Adopted, still running:** c14-cut3 (A-013), the si 4 continuation, c13-t14, area-scope and freedisk.
+
 ## UPDATE 2026-09-24 19:40: queue revision 11 receipt (run 20260924-07); H16W105, S2 and SI20 are master-accepted
 
 - The receipt is `runs/20260924-07/INTAKE.json` (e62f6ff). SI20 is removed from future residuals.
