@@ -38,3 +38,31 @@ Final reply: under ~500 words plus the full text, ending with 'FILES:' and sha25
 ## RESUME NOTE (append when relaunching)
 
 You are resuming stage 2b: read checkpoint.json first.
+
+## Queue revision 26 addendum (spawner, 2026-09-25; B-20260924-011 rev 6)
+
+Added before stage 2b starts. Source: `research/master/c13-admission-20260925/TEAM_B_NEXT.md`
+and `LATE_DELIVERIES.md` (RR-068).
+
+**Consolidation file.** Write ONE versioned consolidation, `CONSOLIDATION_v2.md`.
+It incorporates the iface-adv repairs R1-R3 together with the stage-2 delivery
+(and stage-2b):
+- R1: the threshold box η = 1/1000, ρ = 1/100;
+- R2: the ports reading of S1 is also refuted;
+- R3: D(u*) is open only in centre space at frames exactly u*, and "four
+  components" is not a minimality claim.
+Also preserve the adversary's exact boundary counterexample: replacing the open
+domain by its closure is wrong. Never rewrite the frozen stage-1 files.
+
+**Separations to keep explicit.**
+- Actual k = 7 availability versus local basin conditions.
+- Rational reference frames versus exact algebraic E1 frames. A local proof on
+  the rational slice does not prove E1 optimality.
+
+**Not authorized.** No torque-stress LP (stage 1's proposed bounded follow-up
+is NOT authorized), no local box subdivision/expansion and no new census.
+
+**Required statement.** Stage 2/2b must say whether it supplies an unresolved
+k = 7 consumer or only another local condition, and identify either the actual
+added geometry or the precise blocked premise. An equivalent availability
+premise remains blocked.
