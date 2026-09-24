@@ -1,0 +1,211 @@
+# c14-si20-freedisk: si 20 at the 17-square level via a mixed-width free-disk covering argument
+
+This file is the report. The harness refused a REPORT.md write, so REPORT.md is only a pointer here.
+
+- **Claim ID / family:** TEAM-A-R02-SI20FD, family A-14, constant orbit si 20, holes H = {(1,1),(2,2)}.
+- **Producer:** worker c14-si20-freedisk, Team A run 20260924-01 (queue revision 6, task A-20260923-007 rev 2).
+  Base commit 950e8d9.
+- **Status:** candidate.
+  - The certificate is complete and exactly verified.
+  - It is CONDITIONAL on the C14X typing.
+  - Non-author audit is pending.
+
+## 0. Exact statement, domain, quantifiers
+
+**The class K** (PROOF.md §0) consists of configurations in [0,V]^2, with V = 11689/2500, made of:
+- 14 closed unit A squares, each with unsigned tilt ≤ 1/64, whose cores satisfy Fix for the constant hole set H;
+- a closed unit square T1 with tilt in (1/64, π/4], satisfying B1 and the C14X typing rows of cell 0101:
+  x − f/2 ≥ 7937/8000 and x + f/2 ≤ 2s + d, and the same in y;
+- a closed unit square T2 with tilt in (1/64, π/4], satisfying B1 and the typing rows of cell 0202:
+  x − f/2 ≥ 2s and x + f/2 ≤ 147339/40000, and the same in y;
+- an open disk D of radius 1/2 with D ⊂ [0,V]^2 and D ∩ int Q = ∅ for every one of the 16 squares Q.
+
+The 16 squares have pairwise disjoint interiors, and boundary contact is allowed.
+
+**THEOREM SI20FD** (COMPUTED_RIGOROUS; CONDITIONAL on C14X typing): K is empty.
+
+**COROLLARY** (Lemma 0: take D to be the inscribed disk of the third T square). No packing in C14^c({(1,1),(2,2)})
+with L ≤ V has T squares of both cells 0101 and 0202. Such a packing is treated in [0,V]^2, since only containment
+is used.
+
+**Dependencies:**
+- Master-ACCEPTED:
+  - H16-R3 (used in Lemma RC);
+  - the scoped C14 foundations in MASTER_LEMMAS.tex at f2ed548: Fix (C14-TOK (c), (e), (g) proved there), W1, W2,
+    W+, the near-axis separation lemma S1, and the core-chord lemma.
+- CONDITIONAL: the C14X typing rows B1–B3 and the live component [EL, ER] (C14X.md §§2–3, candidate).
+- Lemma S2 of ORBIT20 is re-derived in PROOF.md §6.
+- Not used: CM9, RP3/RP4, MP6/MP7, the master pair rank cut, the reduced S1, and any orbit20 certificate.
+
+## 1. Results
+
+**R1 (COMPUTED_RIGOROUS): stress test, brief task 2.**
+- At all nine exact 16-square packings of the pair (0101,0202), no disk of radius 1/2 is free. The packings are
+  c14-rev5-lemmas/obstruction/exact_*.json and adversary-rks1/pack16/*.json.
+- Certified upper bounds on the largest free radius:
+  - 3/25: exact_pm_rplus_m64, exact_pp_rplus, exact_pp_rplus_m64, mp_rplus_m64_rot180;
+  - 3/10: exact_pp_8_8, mm_8_8_transpose, mp_wide_a_rot180, pm_wide_a;
+  - 1/5: pm_wide_b.
+- Method: an exact quadtree cover of [1/2, V−1/2]^2. It suffices to check cell corners, because the distance to a
+  convex set is convex. The squares have rational rotations.
+- Replay: `cert/fd_stress.py` → FD STRESS PASS.
+
+**R2 (PROVED, PROOF.md): reductions and row lemmas.**
+- **SL.** p ∈ [Λ, V−Λ]^2 with Λ = 7937/8000 + 1843/5000. Proof: full columns and rows 0 and 3, plus
+  4 + 2√(1/4 − e²) ≤ V.
+- **SYM.** K is invariant under the reflection (x,y) ↦ (y,x) and under the half-turn with T1 ↔ T2. So it suffices
+  to take p ∈ F' = {Λ ≤ x ≤ y, x + y ≤ V}.
+- **RC.** From H16-R3: max(m1, m2) > R, with R = 54310919/2^30 and w(R) < 5479/5000.
+- **CL.** Exact case split for dist(point, square) ≥ ρ: 4 edge strips and 24 vertex cones.
+- **SAT.** Separation bounds: S2 (T–A), φ_low (T–T), and 1 (A–A).
+- **ROT.** Rotated rows realised exactly on boxes, with the rotation slack kept correlated.
+- **W+ boxes and chains.**
+
+**R3 (COMPUTED_RIGOROUS, CONDITIONAL on C14X): the certificate. This is the theorem.**
+- 469 closed p-boxes cover F'. The exact elementary-cell test (`fd_verify --cover-only`) reports
+  "domain F' covered by the p-boxes" and FD COVER PASS.
+
+  | box side | p-boxes |
+  |---|---|
+  | 1/8 | 45 |
+  | 1/16 | 32 |
+  | 1/32 | 289 |
+  | 1/64 | 103 |
+
+- Each p-box has radius ρ = 1/2 − h, where h is a rational upper bound on the half-diagonal (checked exactly).
+- For each p-box and each of the 4 sign pairs, the tilt domain [MMIN, MMAX]^2 is covered (checked exactly) by the
+  union of:
+  - the rank-cut box [MMIN, R]^2;
+  - the T1 strips;
+  - the T2 strips;
+  - the all-tilt jobs.
+- There are 17,321 jobs, of these kinds:
+  - A-only;
+  - tilt-free (T replaced by its inscribed disk);
+  - single-T clusters (T1 or T2 with a tilt box and a sign, plus A squares);
+  - the rank-cut combination at the centre.
+- Every job tree was re-checked by the exact verifier `cert/fd_verify.py`:
+  - rows re-derived from the job header;
+  - every branch lists all options;
+  - every spatial split covers its parent;
+  - Farkas and dead-option leaves checked in `fractions.Fraction`.
+- Totals: 2,413,019 exact Farkas leaves and 15,279,793 exact dead-option leaves.
+- 32 of 32 verification runs PASS: rounds r0+r1 in 1 run, r2 in 9 chunks, r3 in 22 chunks (logs in out/).
+- The hardest box is [93179/40000, 23451/10000]^2. It contains the centre (V/2, V/2), has ρ = 9779/20000, and needs
+  460 jobs: T1 on [R, MMAX] and T2 on [R, MMAX] for both signs, with the rest covered by the H16-R3 rank cut.
+
+**R4: independent checks.**
+- `cert/fd_indep.py` is a second implementation that re-derives each row from its name. It matched exactly on:
+  - 621,682 rows (r0 + r1 plus six r2 records, 216 jobs; out/indep_sample.log);
+  - ALL 460 jobs of the centre-box record: 4,970,520 rows (out/indep_tip/*.log, 8 of 8 PASS).
+- The tree checks of r0–r2 ran before two backward-compatible `fd_core` edits: the optional box-lemma arguments
+  (defaults unchanged) and a float mirror that the verifier never uses. Re-checks with the final code both passed:
+  - r0 + r1: out/verify_r01_final.log;
+  - four r2 records: out/verify_r2_spot_final.log.
+- `cert/fd_selftest.py` runs randomized exact soundness tests of every disjunction family against actual geometry:
+  FD SELFTEST PASS.
+- `cert/fd_mutations.py` checks nine kinds of corrupted certificates; all are rejected (FD MUTATIONS PASS):
+  - a scaled multiplier;
+  - a dropped multiplier;
+  - a dropped branch option;
+  - a renamed disjunction;
+  - a fake dead option;
+  - a raised ρ;
+  - a grown p-box;
+  - a dropped job;
+  - a widened tilt box.
+- The W+ boxes coincide exactly with the independent DAG sweep in adversary-rks1/adv_row_eval.py. That file was run
+  on a scratch copy, for information only.
+- `cert/e1_control.py`: E1 has 7 unsigned tilts > 1/64, so it is not in C14 and not in K (E1 CONTROL PASS).
+
+**R5 (HEURISTIC, floats; disc/): free-radius exploration of K.**
+- Largest free radii found by local optimisation:
+  - 0.4618, with both T squares at about 1°; this case is excluded by RC;
+  - 0.4572 at (13.8°, 0.9°), from "poke" starts;
+  - 0.4553, with both T squares at 5.9°.
+- A hand-built layout at the left junction had overlaps of about 0.009, so it is not in K.
+- Consistent with the theorem: no free disk of radius ≥ 1/2 was found. Brief task 4 (the exact obstruction and a
+  17-square realisation) was therefore not triggered. No candidate packing below U was found.
+
+## 2. Mechanism (brief task 1)
+
+The 14 A squares keep their fixed cells and W+ boxes, and the T squares are typed. T1 and T2 are wide, so the grid
+labelling of H16-R3 cannot be applied to them. Instead, each p-box gets a cluster certificate:
+- the cluster is a small exact system of necessary conditions for the squares nearest the disk;
+- the system is refuted by branch and bound with exact Farkas leaves.
+
+Why wide T squares cover more:
+- T1 cannot retreat far inside hole (1,1). A01 and A10 stop it at the walls, and A20 and A21 stop it on the other
+  sides. Its pokes into row and column gaps are allowed and handled.
+- In most of F', either the A squares alone or T1 alone block the disk.
+- At the centre, T1 blocks when m1 ≥ R and T2 blocks when m2 ≥ R. The case with both T squares narrow is
+  H16-R3 (Lemma RC).
+
+Engineering changes that made the computation feasible:
+- keeping the rotation slack correlated (Lemma ROT); interval frames lost about 0.018 per row;
+- exclusive case splits;
+- fail-first branching, which gave about 20× fewer nodes;
+- minimal 7-square clusters around T, which gave 5–10× fewer nodes;
+- fail-fast tilt tiling.
+
+## 3. Reproduction
+
+Run everything from teams/team-a/runs/20260924-01/c14-si20-freedisk, with python3 = /opt/homebrew/bin/python3.
+
+| command | expected output |
+|---|---|
+| `python3 cert/fd_selftest.py` | FD SELFTEST PASS |
+| `python3 cert/fd_stress.py ../c14-rev5-lemmas/obstruction/exact_*.json ../adversary-rks1/pack16/*.json` | FD STRESS PASS |
+| `python3 cert/e1_control.py` | E1 CONTROL PASS |
+| `python3 cert/fd_mutations.py run/r2/certs_0.jsonl.gz 4` | FD MUTATIONS PASS |
+| `python3 cert/fd_verify.py --cover-only run/r*/certs_*.jsonl.gz` | p-boxes 469, jobs 17321, domain F' covered, FD COVER PASS |
+| `sh run/verify_all.sh` | ALL CHUNKS PASS |
+| `python3 cert/fd_indep.py <certificate file(s)>` | FD INDEP PASS |
+
+- `run/verify_all.sh` decompresses the certificates, splits them into chunks of 5 records, checks each chunk
+  (FD VERIFY PASS), then runs the cover check. It takes several CPU-hours in pure Python.
+- The certificates are in run/r0..r3/certs_{0,1}.jsonl.gz (22 MB compressed). The original chunked verification logs
+  are in out/verify_r01.log, out/verify_r2/*.log and out/verify_r3/*.log.
+- To extract the centre-box record for `sh run/indep_tip.sh 0:58 ...`: take the line of run/r3/certs_1.jsonl.gz whose
+  pbox is ["93179/40000","23451/10000","93179/40000","23451/10000"] and save it as out/tip_record.jsonl.
+- Generation is discovery-side and uses floats: `cert/fd_sched.py` (init, work, merge) through
+  `run/loop_worker.sh`, with the strategies in `cert/fd_run.py` (process2/3/4). The generated certificates are
+  trusted only through the verifier.
+
+## 4. Adversarial checks and vulnerable steps (for the non-author adversary)
+
+Attack first:
+1. **Lemma ROT:** the realisation that depends on the box, and the chord of |Y|.
+2. **Lemma CL:** the cone rows (det conditions) and the κ bound.
+3. **`Tilt._wlow`:** the S2 bound W and its test sin t0 > 1/64.
+4. **Symmetry reduction:** the typing rows under the half-turn (V − (2s+d) = 2s, V − EL = ER), and the claim that
+   K is closed under both symmetries.
+5. **Tilt-coverage logic:**
+   - a T1-only job covers every T2 tilt and sign, because T2 is not in its system and dropping squares weakens it;
+   - the rank-cut box.
+6. **Slab constant:** 1843/5000.
+7. **Fix:** whether Fix is exactly the master-accepted part of C14-TOK.
+8. **Typing rows:** whether B1–B3 are exactly what C14X's typing lemma yields for cells 0101 and 0202.
+
+Known generator facts (disclosed):
+- The float LP and branch and bound only propose certificates.
+- Clusters are recorded in each job header.
+- The time limits and splits used in generation have no role in correctness.
+
+## 5. Coverage gained and remaining gap
+
+**Gained** (CONDITIONAL on C14X typing; uses H16-R3 and the accepted scoped foundations):
+- Every si-20 cell multiset of the three T squares that contains both 0101 and 0202 is excluded. There are 9 such
+  multisets, among them (0101,0101,0202) and (0101,0202,0202).
+- The cross pair (0101,0202) cannot be closed at the pair level, since it has actual 16-square packings
+  (adversary-rks1). It is now closed at the triple level through the third square's inscribed disk, which is the
+  task of the brief.
+
+**Remaining for si 20:**
+- Suppose c14-orbit20-2's single-type closures hold (candidate): every T square has type 0101± or 0202±. Then only
+  (0101,0101,0101) and (0202,0202,0202) remain open.
+- These need the same-cell pair (0101,0101) and its half-turn image, which is the orbit20-2 pair tiling.
+- Everything above is CONDITIONAL on C14X, and on C14-TOK wherever orbit20-2 uses it.
+- A non-author audit of this certificate is pending.
+
+G is unresolved: 147/32 ≤ s_17 ≤ U.

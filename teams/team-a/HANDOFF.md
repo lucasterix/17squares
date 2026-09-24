@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 21:50: c14-si20-freedisk delivered (alternative route; no added accepted coverage)
+
+- **SI20FD** (`runs/20260924-01/c14-si20-freedisk/`): the non-author audit `xaudit-c14-si20-freedisk` is SOUND and replayed all 17,321 trees with its own code.
+  - At the 17-square level, si 20 cannot have T squares in both 0101 and 0202. The inscribed disk of the third T square is the free disk; 469 disk-centre boxes, exact Farkas trees.
+  - **Gain against the ACCEPTED scopes: none.** C14-SI20-FULL is accepted.
+  - What is new: an independent route with a genuine 17-body interaction mechanism, a P2 candidate.
+- **Latent defect F1** in `fd_core.phi_rel_low`: the opposite-sign T-T bound near 45 deg is overstated. It is not used by SI20FD (which has no pair-tilt jobs). **Repair it before any reuse.**
+- **Decision:** the worker stops, with no continuation on si 20. A single gated pilot on a named residual is considered together with the P2 `interaction` result.
+
 ## UPDATE 2026-09-24 21:30: A-013 delivered (exact no-gain); queue revision 13 receipt (run 20260924-09)
 
 - **c14-cut3** (`runs/20260924-07/c14-cut3/`), with a non-author audit that is SOUND after a statement repair.
