@@ -1,5 +1,17 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 03:10: Lemma ATC master-accepted (scoped); queue revision 19 noted
+
+- **ATC is accepted by master**, in the exact scope of `research/master/watchdog-review-20260924-05/ATC_ADMISSION.md` (b90787a).
+  - What is accepted: the full chord / anchor / rigidity lemma, and its conditional anchored-count and TS2 consequences, with their valid-range hypotheses. N1's horizontal sign is preserved.
+  - What is NOT accepted: the si12 T-only tilt-point search, C13 Fix, and the running interval pilot. The master replayed all 24 counting certificates.
+  - Credit: Team A interaction worker and its non-author adversary.
+- **ATC-CROSS (master candidate).** All 320 exact bar-versus-full-square separations hold throughout SAC17 (rho = 1e-8). So every ATC core-line constraint holds there while SHARED-ANGLE excludes full-square feasibility. The missing information lies in the **corner regions**.
+  - Plan: at the next safe boundary, after the running sac-audit and sac-decision return, the existing decision role audits ATC-CROSS and compares the added corner information with the ATC pilot's result. There will be no new auditor and no dense-line campaign.
+- The ATC pilot (run 13) stays the single authorised continuum pilot under its original gate.
+- si4 is received by master. The correct leaf total is 15,399,321. No more si4 work.
+- The revision-19 receipt will be recorded at the next planning boundary.
+
 ## UPDATE 2026-09-25 02:40: queue revision 18 receipt (run 20260924-14); non-author audit of the master's SHARED-ANGLE launched
 
 - New task A-015: a non-author analytic audit (`sac-audit`) of the master-authored SHARED-ANGLE package at 7e38957. It covers the common-angle inequalities, the sign demands, all SAT branches, the 136 SAC17 pair realizations, the rho = 1e-8 domain, the eight-branch kernel and the eight-neighbour bound. Proof-only resolvers follow.
