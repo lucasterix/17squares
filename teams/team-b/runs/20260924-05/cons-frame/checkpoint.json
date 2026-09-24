@@ -1,7 +1,7 @@
 {
  "worker": "cons-frame",
  "task": "B-20260923-004 rev 6 (queue revision 12, master d17ef22)",
- "status": "in_progress",
+ "status": "complete",
  "base_head": "f282f939ae0d37be1ef64ccf076426a1ed39f151",
  "origin_main": "d17ef2270d096a5cc117a72a75c62d2fabaf191f",
  "done": [
@@ -22,17 +22,15 @@
   "fe_search_v3 (upper band) + retention control v3 ok (control_run/retention_v3)",
   "CENSUS1 prereg (campaigns/CENSUS1/prereg_CENSUS1.json sha b8375266..., 970 starts, K1-K7) and driver census/run_census1.sh; launched lanes A,B,C at ~19:15",
   "CAL1 campaign record campaigns/CAL1/campaign.json; census/summary_v1.json; pins.json; tools ledger_v1.py, exact_levels_v1.py written (exact_levels not yet run: wait for census to keep <=3 procs)",
-  "CENSUS1 progress 19:16: K1 143/200, K2 150/150 done, K3 51/150, K4 103/150"
+  "CENSUS1 progress 19:16: K1 143/200, K2 150/150 done, K3 51/150, K4 103/150",
+  "exact_levels_v2 (controls/exact_levels_v2.json): L3 (S971P), L4 (S005), L5 (S006) realised exactly as census core + exact greedy frame, verifier PASS / require-improvement exit 1; V2a-S971 fails exactly (T-wall exact capacity 1 vs float 2)",
+  "CENSUS1 complete 970/970, 4933 CPU-s; ledger_v1.json; pool: no novel structure beyond 4.696564867; exact admission 248 decisions 0 improvements (exact/CENSUS1)",
+  "gate addendum calibration/gate_addendum_v1.json: S_E1 vs full CMP1 3.44 [2.32,5.06]; out-of-sample K1 3.40 [2.42,4.78]",
+  "campaigns/CENSUS1/campaign.json, MANIFEST.json",
+  "REPORT.md write blocked by harness; full report text returned in the final reply"
  ],
- "in_progress": [
-  "CENSUS1 lanes A/B/C running (census1/K*/starts.jsonl). If interrupted: count lines per K dir vs prereg starts; resume a stratum with --first <count> --starts <remaining> using the same command"
- ],
- "next_steps": [
-  "wait CENSUS1 end; python tools/exact_levels_v1.py controls",
-  "stats+pool (node tools/pool_fe_v1.js census1/pool_CENSUS1_v1.json census1/K*/starts.jsonl)",
-  "admission of census1/ret + bests + novel -> exact/CENSUS1",
-  "campaign record CENSUS1, ledger_v1.json (python tools/ledger_v1.py ledger_v1.json), final report"
- ],
+ "in_progress": [],
+ "next_steps": [],
  "open_questions": [],
  "replay_commands": [
   "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json  (exit 0)",
@@ -40,7 +38,13 @@
   "python tools/controls_v1.py controls   (all_pass True, ~2 s)",
   "node fe_search_v2.js --stratum 2,1,1,2/1111 --family feu --seed 5101 --first K --starts 1 --out DIR  (CAL1 S_E1 start K)",
   "node fe_search_v2.js --stratum 2,2,2,1/1111 --family feu --seed 5102 --first K --starts 1 --out DIR (CAL1 S_L2 start K)",
-  "node tools/retention_control_v2.js"
+  "node tools/retention_control_v2.js",
+  "python tools/exact_levels_v2.py controls",
+  "sh census/run_census1.sh A|B|C",
+  "node tools/pool_fe_v1.js census1/pool_CENSUS1_v1.json census1/K*/starts.jsonl",
+  "python tools/gate_v1.py calibration/bench_v1.json calibration/gate_v1.json",
+  "python tools/ledger_v1.py ledger_v1.json",
+  "python tools/admit_batch_v1.py exact/CENSUS1 INDEX.json FILES"
  ],
  "resume_log": [
   "2026-09-24 relaunch after usage limit (rev14 notes P6 applied)"
