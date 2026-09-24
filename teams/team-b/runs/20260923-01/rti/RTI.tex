@@ -1,0 +1,510 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\capa}{\operatorname{cap}}
+\title{B-STRUCT void budget IV: robust transversal integrality (RTI)\\
+and the local question for TI at E1\\
+(TEAM-B-R02-RTI, candidate)}
+\author{Team B worker \texttt{rti}, run 20260923-01, queue task B-20260922-002 rev 2}
+\date{23 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\noindent\textbf{Status.} Candidate, not independently audited. Nothing here changes the accepted bounds
+($147/32\le s_{17}\le U$ at queue revision~4) or obligation G. No configuration domain of positive
+measure is excluded.
+Inputs (pinned): TEAM-B-R02-TRANSINT (TI) at \texttt{fdb7ade}, its adversary at \texttt{43c3251}
+(repairs R1--R5), Lemma~A (chord lemma) of TEAM-B-R02-H16-R3 at \texttt{370fcae}, the exact E1 of
+\texttt{archive/legacy\_workspace/root\_exact2.py} (committed with \texttt{c317736}), E1V
+(\texttt{struct-extremal/e1v\_certificate.json}, sha256 \texttt{e6198777\dots}) and E1R
+(\texttt{lp-branch/e1\_rational\_at\_V.json}, sha256 \texttt{80517f41\dots}). No code of TI or of
+its adversary is imported; the kernels here are new.
+
+\paragraph{Results in one paragraph.}
+(1)~Theorem~\ref{thm:rti} (RTI) removes TI's exact common-orientation hypothesis: for any family
+$\cF$ and any frame direction~$d$, $\sum_{X\in\cF,\,X\not\subseteq H}\ell(w_X)\le\capa_d$, where
+$w_X$ is the width of $X$ relative to the frame and $\ell(w)=1+w-w^2$. It holds on open sets of
+configurations and costs $\sum_X(w_X^2-w_X)$. (2)~In the exact number field of E1 we prove that E1 is
+TI-tight (repair R3 settled exactly): with the fault line at the unshifted height $h=1$ the band and
+above capacities equal $4$ and $6$ \emph{exactly}; after the flex of square 13 onto square 9 the
+vertical capacity equals $10$ exactly. (3)~Falsification scan: none of the $42$ signed
+single-parameter motions (with $dL<0$) keeps all capacities and the seven-square cluster admissible, at
+any of three flex states. (4)~Outcome \textbf{(B2)} for the TI levels H0--H4: exact one-parameter
+translation families $C_k(\tau)$ of seven actual interior-disjoint squares with $L(\tau)=U-\tau<U$,
+$C_k(\tau)\to$E1, satisfying every inequality of level H$k$ (vertical, horizontal, and all fault-line
+capacities of E1's pattern at the unshifted heights, up to all ten tight ones at H4) for all
+$\tau\in(0,\tau_0]$, $\tau_0\in\{2^{-10},2^{-12},2^{-13}\}$ (Theorem~\ref{thm:b2}). Hence TI/RTI at
+these levels cannot exclude \emph{any} neighbourhood of E1 below $U$. The missing datum is the
+two-dimensional consistency of the axis family: along the H4 family the strips stay feasible while the
+cells of squares 14 and 16 fail. (5)~(C): the exact first-order record (Section~\ref{sec:fo}): levels
+H0--H5 are not first-order rigid (exact rays; H5 only with rotations); the comparison level H6 (actual
+windows, a stratum, not a necessary condition) is first-order rigid (exact Farkas certificate).
+(B1) is not claimed. (6)~Contact inventory: E1 has exactly $22$ closed-intersection contact pairs; this
+worker's earlier ``24'' counted two zero-margin pairs without a common point (Section~\ref{sec:tight}).
+
+%=====================================================================
+\section{Robust transversal integrality}\label{sec:rti}
+
+\textbf{Conventions.} A square is $X=c_X+R_\theta[-\frac12,\frac12]^2$ (closed); $u_X=(\cos\theta,
+\sin\theta)$. A packing $P$ in $[0,L]^2$ is admissible if every square lies in $[0,L]^2$ and interiors
+are pairwise disjoint (contact allowed).
+
+\textbf{Setting.} Let $P$ be admissible in $[0,L]^2$ and $\cF\subseteq P$ \emph{any} subfamily (no
+orientation hypothesis). Fix orthonormal $d,n\in\RR^2$ (the \emph{frame}); lines
+$\ell_w=\{z:\ n\cdot z=w\}$ are parallel to $d$, parametrised by $t=d\cdot z$; $(t,w)$ are orthonormal
+coordinates, so $dA=dt\,dw$. The \emph{width of $X$ relative to the frame} is
+\[
+w_X:=|u_X\cdot d|+|u_X\cdot n|\in[1,\sqrt2],
+\]
+the length of the projection of $X$ on the $w$-axis (and on the $t$-axis). Put $\ell(w)=1+w-w^2$; it is
+decreasing on $[1,\sqrt2]$, $\ell(1)=1$, $\ell(\sqrt2)=\sqrt2-1$. If every $X\in\cF$ has tilt at most
+$\varepsilon\in[0,\frac\pi4]$ relative to the frame (angle between $u_X$ and $d$ modulo $\frac\pi2$), then
+$w_X\le w_\varepsilon:=\cos\varepsilon+\sin\varepsilon$, and since $w_\varepsilon^2=1+\sin2\varepsilon$,
+\[
+\ell(w_X)\ \ge\ \ell(w_\varepsilon)=\cos\varepsilon+\sin\varepsilon-\sin2\varepsilon\ \ (\approx1-\varepsilon).
+\]
+
+\textbf{Cuts and range.} $H=H_-\cup H_+$ with $H_-=\{d\cdot z\le h_-\}$ or $\varnothing$ and
+$H_+=\{d\cdot z\ge h_+\}$ or $\varnothing$. \emph{Cut hypothesis} (C): each cut line
+$\{d\cdot z=h_\pm\}$ meets the interior of no square of $\cF$. A $w$-range $(w_1,w_2)$ with
+$-\infty\le w_1<w_2\le\infty$. Obstacles
+$O=(\RR^2\setminus(0,L)^2)\cup\bigcup_{Y\in P\setminus\cF}Y\cup H$ (closed). For each $w$,
+$\ell_w\setminus O$ is a finite union of pairwise disjoint open segments, its components $\Sigma(w)$
+(an open segment minus finitely many closed segments and closed rays). The \emph{capacity} is
+\[
+\capa_d(L,H,P\setminus\cF;w_1,w_2)=\int_{w_1}^{w_2}\sum_{\sigma\in\Sigma(w)}\lfloor|\sigma|\rfloor\,dw .
+\]
+
+\begin{lemma}[Lemma A of TEAM-B-R02-H16-R3, in the frame]\label{lem:A}
+For a unit square $X$ with centre $c_X$ and width $w_X$ relative to the frame, and every $w$ with
+$|w-n\cdot c_X|<\ell(w_X)/2$, the open chord $\intr X\cap\ell_w$ is an open segment of length $\ge1$.
+Hence $M_X:=\{w:\ |\intr X\cap\ell_w|\ge1\}$ has measure $|M_X|\ge\ell(w_X)$ (in fact equality holds).
+\end{lemma}
+\begin{proof}
+The map $z\mapsto(t,w)=(d\cdot z,n\cdot z)$ is an isometry of $\RR^2$ (a rotation, possibly composed with
+a reflection). It maps $X$ to a unit square whose edge direction $u'$ satisfies $|u'_1|=|u_X\cdot d|$,
+$|u'_2|=|u_X\cdot n|$, so its coordinate-projection length is $w_X$, and it maps the lines $\ell_w$ to
+the lines $\{w=\mathrm{const}\}$ parallel to the $t$-axis. Lemma~A of H16.tex (audited SOUND by both
+teams; master review pending) is stated for vertical chords of a unit square of width
+$w=\cos\theta+|\sin\theta|$ at abscissae $|x-c_x|<\ell(w)/2$; exchanging the names of the two
+coordinates (a reflection) turns it into the statement for chords parallel to the $t$-axis. The
+measure statement follows; equality is the exact chord formula in that proof (chord length $1/\cos$ on
+the middle part and $(w/2-|v|)/(\sin\cos)$ outside, which is $\ge1$ exactly for $|v|\le\ell(w)/2$).
+\end{proof}
+
+\begin{theorem}[RTI]\label{thm:rti}
+In this setting, under hypothesis (C),
+\begin{enumerate}
+\item[(a)] for every $X\in\cF$ with $X\not\subseteq H$ and every $w$, the open chord $\intr X\cap\ell_w$
+is disjoint from $O$; if non-empty it lies in a single component $\sigma\in\Sigma(w)$;
+\item[(b)] for every $w$ and every $\sigma\in\Sigma(w)$, the number of $X\in\cF$, $X\not\subseteq H$,
+whose chord on $\ell_w$ lies in $\sigma$ and has length $\ge1$ is at most $\lfloor|\sigma|\rfloor$;
+\item[(c)] $\displaystyle\sum_{X\in\cF,\ X\not\subseteq H}\bigl|M_X\cap(w_1,w_2)\bigr|\ \le\
+\capa_d(L,H,P\setminus\cF;w_1,w_2)$; in particular, without a $w$-range,
+\[
+\sum_{X\in\cF,\ X\not\subseteq H}\ell(w_X)\ \le\ \capa_d(L,H,P\setminus\cF),
+\]
+and with a range, each $X$ contributes at least $|\{w\in(w_1,w_2):|w-n\cdot c_X|<\ell(w_X)/2\}|$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Let $X\in\cF$, $X\not\subseteq H$. \emph{Container:} $X\subseteq[0,L]^2$ gives
+$\intr X\subseteq\intr[0,L]^2=(0,L)^2$. \emph{Other squares:} let $Y\in P\setminus\cF$ (so $Y\ne X$).
+If $z\in\intr X\cap Y$, then, since the closed square $Y$ is the closure of its interior, the open
+neighbourhood $\intr X$ of $z$ meets $\intr Y$, contradicting admissibility. So $\intr X\cap Y=
+\varnothing$; this covers flush contacts, vertex-on-edge contacts and contacts at corners, and does
+not use the orientation of $Y$ or of $X$. \emph{Cuts:} by (C), the convex, hence connected, open set
+$\intr X$ misses the line $\{d\cdot z=h_-\}$, so it lies in one of the two open half-planes. If
+$\intr X\subseteq\{d\cdot z<h_-\}$ then $X=\overline{\intr X}\subseteq H_-\subseteq H$, contrary to
+$X\not\subseteq H$; hence $\intr X\subseteq\{d\cdot z>h_-\}$, which is disjoint from $H_-$. The same
+argument applies to $H_+$. Therefore $\intr X\cap O=\varnothing$. The chord is convex, hence connected,
+and lies in $\ell_w\setminus O$, so it lies in one component. For tilted $X$ the hypothesis (C) is a
+condition on the whole $d$-projection $[\min_X d\cdot z,\max_X d\cdot z]$ (an interval of length
+$w_X$), not on the centre; nothing else about the tilt enters.
+
+(b) Chords of distinct squares of $\cF$ are disjoint because their interiors are. Disjoint open
+subsegments of $\sigma$, each of length $\ge1$, number at most $|\sigma|$ (their total length is at most
+$|\sigma|<\infty$, $\sigma\subseteq(0,L)^2$); the number is an integer, hence $\le\lfloor|\sigma|\rfloor$.
+
+(c) For every $w$, by (a) and (b), $N(w):=\#\{X\in\cF,X\not\subseteq H:\ w\in M_X\}\le
+\sum_{\sigma\in\Sigma(w)}\lfloor|\sigma|\rfloor=:f(w)$. \emph{Measurability:} for each $X$ the chord
+length $w\mapsto|\intr X\cap\ell_w|$ is a continuous, piecewise affine, concave function on the
+$w$-projection of $X$, so $M_X$ is a closed interval. The end points of the components of $\ell_w
+\setminus O$ are piecewise affine functions of $w$ with finitely many pieces (breaks at vertex levels and
+at crossings of two end-point functions), so $f$ is a step function with finitely many steps. By
+Tonelli, $\sum_X|M_X\cap(w_1,w_2)|=\int_{w_1}^{w_2}N(w)\,dw\le\int_{w_1}^{w_2}f(w)\,dw$. Lemma~\ref{lem:A}
+gives $|M_X|\ge\ell(w_X)$ and $M_X\supseteq\{|w-n\cdot c_X|<\ell(w_X)/2\}$.
+\end{proof}
+
+\begin{corollary}[near-common orientation; integer and split forms]\label{cor:rti}
+(i) If every $X\in\cF$ has tilt $\le\varepsilon$ relative to the frame, then
+$\#\{X\in\cF:X\not\subseteq H\}\le\capa_d/\ell(w_\varepsilon)$.
+(ii) Fault line. Let the horizontal line $\{y=h\}$ meet no interior of a square of $\cF$ (frame $d=(0,1)$
+for the region above, $d'=(1,0)$ for the band below). If $k$ squares of $\cF$ lie in $\{y\le h\}$, then
+$\sum_{X\subseteq\{y\le h\}}\ell(w_X)\le\capa_{(1,0)}(L,\varnothing,P\setminus\cF;\,y\in(0,h))=:
+\mathrm{band}(h)$ and $\sum_{X\subseteq\{y\ge h\}}\ell(w_X)\le\capa_{(0,1)}(L,\{y\le h\},P\setminus\cF)
+=:\mathrm{above}(h)$. With exact axis orientation ($\varepsilon=0$, TI) this is the \emph{integer split}
+$k\le\mathrm{band}(h)$, $|\cF|-k\le\mathrm{above}(h)$, which is stronger than the sum form
+$|\cF|\le\mathrm{band}+\mathrm{above}$ used in TI.tex, Proposition 9.
+(iii) Monotonicity: $\mathrm{band}(h)$ is non-decreasing and $\mathrm{above}(h)$ non-increasing in $h$.
+\end{corollary}
+\begin{proof}
+(i) is Theorem~\ref{thm:rti}(c) with $\ell(w_X)\ge\ell(w_\varepsilon)$. (ii) The band is the $w$-range
+$y\in(0,h)$ of the horizontal line family (no cut); a square $X\subseteq\{y\le h\}$ inside the container
+has $M_X\subseteq(0,h)$ up to the boundary, and Theorem~\ref{thm:rti} applies with the range. Above:
+the cut $H=\{y\le h\}$ satisfies (C) by hypothesis, and the squares not in $H$ are exactly those in
+$\{y\ge h\}$. (iii) Raising $h$ enlarges the band's range (non-negative integrand) and, for the region
+above, enlarges the obstacle $H$, which can only shorten components.
+\end{proof}
+
+\begin{remark}[relation to TI; what is new]\label{rem:ti}
+If $\cF$ has one exact orientation and $d$ is one of its edge directions, $w_X=1$, $\ell=1$ and
+Theorem~\ref{thm:rti}(c) is TI.tex Corollary~2. RTI needs no common orientation, holds for every frame
+simultaneously, and its left side is continuous in the orientations, so it is an inequality on open sets
+of configurations. The price is $\sum_X(1-\ell(w_X))=\sum_X(w_X^2-w_X)\approx\sum_X\text{tilt}_X$.
+The container-only case ($\cF=P$) is subject to the blocked B-DTL no-go; RTI is a bound relative to the
+positions of the squares \emph{not} in $\cF$, as TI.
+\end{remark}
+
+\paragraph{Exact checker (tests of a proved theorem; not part of the proof).}
+\texttt{rti\_check.py}: C1 Lemma~\ref{lem:A} measure identity $|M_X|=\ell(w_X)$ for every tested square
+and frame; C2 E1V and E1R with the axis family in its own frame ($\sum\ell=10\le\capa$), in the exact
+vertical frame (E1V: $\sum\ell=9.999998$ since its common angle is $2\arctan10^{-7}$), the $50.195^\circ$
+family, and the fault split; C3 44 random admissible mixed packings (exact rational rotations,
+slide-to-contact), 1724 inequality instances with random families (including near-common orientations
+within $\varepsilon\le0.06$ of a random rational frame), random admissible cuts and ranges, and 5928
+pointwise line tests of (a),(b); maximum ratio $\sum|M_X|/\capa=1.0000$ (tight instances occur);
+C4 negative controls violate the inequality as they must: overlapping $\cF$ squares, an $\cF$ square
+overlapping an obstacle, a cut through $\cF$ interiors, a square outside the container, six overlapping
+tilted squares ($\sum\ell=4.7401>4=\capa$).
+
+%=====================================================================
+\section{E1 is TI-tight, exactly}\label{sec:tight}
+
+\textbf{Exact data.} E1 lives in the number field $K=\mathbb Q[t]/(P_t)$ of degree 18 of the archive.
+\texttt{kfield.py} rebuilds all 17 squares from the archived rational-function formulas (copied
+verbatim; asserted to occur verbatim in \texttt{root\_exact2.py}), with exact arithmetic modulo $P_t$
+and signs decided by a rigorous enclosure of $N(t_0)$ on a bisected bracket of the root
+$t_0\approx0.46838$ (zero is declared only for the zero representative; irreducibility of $P_t$ is not
+used). It re-verifies admissibility of E1 at $L=U$ exactly (136 pairs separated, 29 exact wall zeros,
+24 pairs whose first separating edge line has a zero vertex margin) and agrees with the 60-digit data
+to $4.9\cdot10^{-60}$.
+
+\textbf{Contact inventory (documentation only; rev.~4 notes).} The ``24'' printed by
+\texttt{kfield.py} is the count ZM of pairs whose \emph{first} separating edge line (fixed enumeration)
+has an exact zero vertex margin. It is \emph{not} a count of contacts. \texttt{contacts\_inventory.py}
+decides exactly, in $K$, which closed squares intersect (CI; for a separating edge line of $a$ the
+two squares can meet only on that line, and they meet iff the tangential interval of $b$'s zero-margin
+vertices meets $a$'s edge segment). Indices are the $0$-based positions in
+\texttt{candidate\_data.json}. Result: E1 has exactly $22$ CI pairs,
+$(0,5)^s$, $(0,8)^s$, $(0,10)$, $(0,14)$, $(1,7)$, $(2,6)^s$, $(2,9)^s$, $(3,6)$, $(3,8)^s$, $(3,13)^s$, $(3,15)$, $(4,8)^s$, $(4,16)$,
+$(5,16)$, $(6,9)$, $(7,8)$, $(7,10)$, $(7,15)$, $(11,12)^s$, $(11,16)^s$, $(12,13)$, $(12,16)$ (superscript $s$: a common
+segment of positive length; otherwise a single common point). The two ZM pairs without a common point
+are $(1,9)$ and $(12,14)$ (a vertex on the extension of an edge line of collinear axis squares).
+E1p adds $(9,13)$ ($23$ CI pairs) and E1pp adds $(4,13)^s$ ($24$). The 29 wall zeros are listed in
+\texttt{logs/contacts\_inventory.log}. So the exact CI count of E1 is $22$, the same number as the
+local numerical report; this worker's earlier ``24 contact pairs'' was the ZM count. No statement
+about \emph{stressed} constraints is made here: the multipliers of the only first-order certificates
+of this note are in Section~\ref{sec:fo}. This inventory is not offered as an active set for other
+proofs before the neutral reconciliation (\texttt{e1-contacts}).
+Two exact flexes: E1p (square 13 slid by $-\sigma u$, $\sigma=0.0240519264565\ldots\in K$, until its
+lower-left edge passes through the corner $(2,1)$ of square 9) and E1pp (then square 4 slid by
+$-0.0480519264565\ldots$ onto 13). Both are admissible at $L=U$ (exact).
+
+\begin{proposition}[TI-tightness of E1, exact; \texttt{tight\_e1.py}]\label{prop:tight}
+Let the ten axis squares be the family and the seven tilted squares $\{0,3,4,5,7,8,13\}$ the obstacles,
+$L=U$, fault line $y=1$ (the common top of the bottom row, unshifted). Then
+\begin{center}\small
+\begin{tabular}{lcccc}\hline
+ & vertical & horizontal & band$(1)$ & above$(1)$\\ \hline
+E1 & $10.037570791824\ldots$ & $10.634780546854\ldots$ & $4$ exactly & $6$ exactly\\
+E1p, E1pp & $10$ exactly & $10.603472233783\ldots$ & $4$ exactly & $6$ exactly\\ \hline
+\end{tabular}
+\end{center}
+Moreover (exact one-sided derivatives in $h$ at $h=1$): at E1,
+$\mathrm{band}'(1^-)=4$, $\mathrm{above}'(1^+)=-4.0666825978\ldots$ (and $\mathrm{band}'(1^+)=3$,
+$\mathrm{above}'(1^-)=2.0333\ldots$); at E1p/E1pp, $\mathrm{band}'(1^+)=2$. Hence at E1 the integer
+fault-line inequality with the split $4\,|\,6$ holds at $h=1$ and fails for every $h\ne1$ close to $1$.
+\end{proposition}
+This settles repair R3 of the TI adversary exactly: E1 is TI-tight (fault-line form at the unshifted
+height, and vertical form after the flex), not only ``up to inflation''. It excludes nothing: every
+inequality holds at E1 (negative control).
+
+
+%=====================================================================
+\section{Falsification scan}\label{sec:scan}
+
+\texttt{scan42.py} (exact, in $K$). For each base E1p (as prescribed: 13 touching 9), E1 and E1pp and
+each of the $42$ signed single-parameter motions $m=\pm e_k$ ($dx,dy,d\theta$ of squares
+$0,3,4,5,7,8,13$), combined with $dL=-1$, the family $C(\tau)=\text{base}+\tau(m,dL)$ is evaluated
+at $\tau=10^{-5}$ with the fault line kept at the unshifted height $h=1$ (repair R4): exact one-sided
+derivatives (dual jets) of vertical, horizontal, band$(1)$, above$(1)$; exact values at
+$\tau=10^{-5}$ (translations: the exact affine formula; rotations: exact rational rotation); exact
+admissibility of the seven-square cluster in $[0,L]^2$.
+
+\emph{Result.} In all $3\times42$ cases at least one capacity drops below its requirement and the
+cluster is inadmissible (square 5 is pushed through the right wall unless it moves left, and then it
+pushes 0). Every motion that does not move 13 has $\mathrm{band}'=-1.2000\ldots$ (from $dL$ alone), and
+$\mathrm{above}'$ ranges over $[-8.155,-4.089]$ (E1p): $dL=-1$ alone gives
+$\mathrm{above}'=-6.1220\ldots$, and single motions shift it by the exact coefficients
+$+1.471\,dx_3$, $+0.807\,dy_3$, $+0.529\,dx_7$, $-1.696\,dy_7$, $-2.033\,dy_0$, $-dx_4$, $+0.833\,dy_4$,
+and $-2.033\,dy_5$ for downward motion of 5 (the tangency of 5's lowest vertex with 16's top). Full
+table: \texttt{logs/scan\_summary.txt}. So no single motion is a (B2) witness; the scan identifies
+the coefficients used in Section~\ref{sec:b2}.
+
+
+%=====================================================================
+\section{(B2): exact families below $U$ that TI/RTI cannot exclude}\label{sec:b2}
+
+\textbf{Relaxation levels.} For a configuration $C=(L;\,X_i,\ i\in T)$ of the seven tilted squares, the
+\emph{level-H$k$ inequalities} are the TI inequalities with $\cF$ the ten axis squares (not placed),
+obstacles $X_i$ ($i\in T$), vertical and horizontal lines, and the fault lines of E1's pattern at their
+unshifted positions (Section~\ref{sec:fo}): vert $\ge10$, horiz $\ge10$ and the capacities of level H$k$
+$\ge$ their requirements (band$(1)\ge4$, above$(1)\ge6$, $R_L^v\ge3$, $R_R^v\ge1$, $R_T^v\ge2$,
+above$(y_{15}^{\rm bot})\ge4$, above$(L-1)\ge3$, $x{<}1$ band $\ge4$, $x{>}L-1$ band $\ge3$, $R_L^h\ge3$;
+exact definitions in \texttt{fo\_hier.caps}). Each is a necessary condition for completing $C$ by ten
+exactly axis-parallel unit squares having that fault pattern (TI.tex Corollary~2; Theorem~\ref{thm:rti}
+with $\varepsilon=0$). With near-axis squares (RTI) the left sides only decrease
+($\ell(w_X)\le1$), so the RTI inequalities are implied by the TI ones. For a split fault line the unshifted
+height is the extreme admissible one (e.g.\ four unit squares in $\{y\le h\}$ force $h\ge1$; three in
+$\{x\ge h\}$ force $h\le L-1$), and it is the height at which E1 itself has the line.
+
+\begin{theorem}[exact (B2) families; \texttt{b2\_family.py}]\label{thm:b2}
+Let $C(\tau)=\mathrm{BASE}+\tau v$, $L(\tau)=U-\tau$, be the translation families (no rotation;
+$v\in K^{21}$) listed below. For every $\tau\in(0,\tau_0]$:
+(a) the seven squares of $C(\tau)$ are closed unit squares in $[0,L(\tau)]^2$ with pairwise disjoint
+interiors; (b) vert $\ge10$ and horiz $\ge10$; (c) every inequality of the stated level holds.
+\begin{center}\small
+\begin{tabular}{llp{5.2cm}ll}\hline
+family & base & level certified & $\tau_0$ & max.\ centre displacement\\ \hline
+A ($m=10$) & E1 and E1p & H1, and above$(h)\ge6$, band$(h)\ge4$ for all $h\in[1,1+\tau/4]$ & $2^{-10}$ & $10\,\tau\le0.00977$\\
+ray H1 & E1 & H1 & $2^{-12}$ & $7.874\,\tau\le0.00193$\\
+ray H2 & E1 & H2 (frame) & $2^{-12}$ & $3.235\,\tau\le0.00079$\\
+ray H3 & E1 & H3 & $2^{-13}$ & $27.57\,\tau\le0.00337$\\
+ray H4 & E1 & H4 (all ten tight TI capacities) & $2^{-13}$ & $36.55\,\tau\le0.00447$\\ \hline
+\end{tabular}
+\end{center}
+Family A: 13 and 3 slide along their common edge by $s(-s,c)$, 7 moves by $(0,-10)$, 8 and 4 by
+$10c(s,-c)$, 0 by $s(-s,c)$, 5 by $(-1,0)$ per unit decrease of $L$ ($(c,s)$ the edge direction of the
+$50.195^\circ$ family); every tilted--tilted contact of E1 is kept by sliding. Rays H1--H4: the exact
+translation-only first-order rays of Section~\ref{sec:fo} (\texttt{logs/fo\_rays.json}, entries in $K$).
+\end{theorem}
+
+\begin{proof}
+Under a translation family every vertex coordinate is affine in $\tau$ with coefficients in $K$, and so
+is every separation margin, every breakpoint level and every component end point on a fixed line.
+The capacity integrand $\sum_\sigma\lfloor|\sigma|\rfloor$ is integer-valued, so on any $\tau$-interval on
+which the combinatorial structure (order of all breakpoints, which obstacles meet which lines, the floor
+of every component length) is constant, the capacity is a sum of integers times affine lengths: exactly
+affine, $p+q\tau$. The kernel (\texttt{cap\_kernel.py}, mode \texttt{lin}) decides every comparison and
+every floor through the affine jet, and asserts that its sign (floor) at $\tau\to0^+$ equals that at
+$\tau=\tau_0$; otherwise it raises \texttt{StructureBreak} and $\tau_0$ is halved. An affine function
+with the same sign at $0^+$ and at $\tau_0$ has that sign on $(0,\tau_0]$; hence the structure is constant
+there and the printed $p+q\tau$ is the capacity on the whole interval. The same argument applies to (a):
+for each pair one edge line of one square separates the pair (all four vertex margins $\ge0$) on the whole
+interval, and every vertex coordinate lies in $[0,L(\tau)]$. For (c) the certificate checks
+$\mathrm{sign}(p-\mathrm{req}+q\tau)\ge0$ at $0^+$ and at $\tau_0$. The height interval of family A
+follows from Corollary~\ref{cor:rti}(iii): band is non-decreasing, above non-increasing in $h$, and
+band$(1)\ge4$, above$(1+\tau/4)\ge6$ are checked.
+\end{proof}
+
+\textbf{Exact values} (\texttt{logs/b2\_family.log}; $p$ in $K$, printed as decimals; ``$=$'' means
+$p$ equals the requirement exactly). Family A at E1: vert $10.03757+1.0311\tau$, horiz
+$10.63478-3.1531\tau$, band$(1)=4+0\tau$, above$(1)=6+1.0311\tau$, above$(1+\tau/4)=6+0.01446\tau$;
+at E1p the vertical capacity is $10+1.0311\tau$ ($=10$ at $\tau=0$). Ray H4: band1 $4+0\tau$,
+above1 $6+2.2\tau$, $R_L^v$ $3+0\tau$, $R_R^v$ $1+2.2\tau$, $R_T^v$ $2+0\tau$, above$(y_{15}^{\rm bot})$
+$4+35.54\tau$, above$(L-1)$ $3+0\tau$, $x{<}1$ band $4+0\tau$, $x{>}L-1$ band $3+0\tau$, $R_L^h$
+$3+30.63\tau$, vert $10.03757+1.2\tau$, horiz $10.63478-17.84\tau$; the slack capacities band$(2)$,
+band$(y_{15}^{\rm top})$, $R_T^h$ stay above $6$, $7$, $2$ on the interval.
+
+\begin{corollary}[TI/RTI levels H0--H4 cannot exclude any neighbourhood of E1 below $U$]\label{cor:b2}
+For $k\le4$ and every neighbourhood $N$ of (E1's seven tilted squares, $L=U$) in configuration space,
+$N$ contains configurations with $L<U$ that satisfy every level-H$k$ inequality (take $C_k(\tau)$ with
+$\tau$ small; H0 is implied by H1). Hence no exclusion argument that uses only these inequalities (TI, or
+RTI with any near-axis family) can exclude a neighbourhood of E1 below $U$. This upgrades the first-order
+rays of Section~\ref{sec:fo} at levels H1--H4 to exact nonlinear statements. It is a statement about
+relaxations only: the ten axis squares are \emph{not} placed, and nothing here is a packing of
+seventeen squares with $L<U$.
+\end{corollary}
+
+\textbf{Radius.} Each family covers exactly $L\in[U-\tau_0,U)$, with every tilted centre within the
+stated displacement of E1 (E1p for family A at base E1p). A single $\tau$ is one witness; the family is
+what meets every neighbourhood.
+
+\textbf{Missing datum (identified exactly).} The level inequalities integrate each strip across several
+cells. Along ray H4, the cells of 14 (top-right corner, vertical lines, $x>L-1$, $y>L-1$) and of 16
+($x>L-1$, $1<y<2$) \emph{fail}: $c_{14}=1-2.2\tau$, $c_{16}=1-33.34\tau$, while the strips containing
+them stay feasible ($R_R^v=1+2.2\tau$: the right strip gains room higher up because 5 moves left, the gain
+$G_5$). Family A fails the frame capacities $x{<}1$ band ($4-4.40\tau$) and $x{>}L-1$ band
+($3-11.53\tau$); ray H1 fails $R_L^v$ ($3-5.51\tau$), $R_R^v$ ($1-\tau$), $x{<}1$ band ($4-5.51\tau$),
+$x{>}L-1$ band ($3-3.2\tau$), above$(y_{15}^{\rm bot})$ and $R_L^h$; ray H2 fails above$(1)$
+($6-7.90\tau$), $R_T^v$ and above$(L-1)$. So the datum the TI levels miss is the \emph{two-dimensional consistency of the
+axis family}: which cell each axis square occupies. Level H5 adds the seven finest cells as further
+positional hypotheses; it is still not first-order rigid, but its rays need rotations, and no exact H5
+family is claimed. Level H6 (actual windows, a stratum) is first-order rigid (Section~\ref{sec:fo}).
+
+%=====================================================================
+\section{(C): exact first-order record at E1 for a hierarchy of hypothesis levels}\label{sec:fo}
+
+\textbf{Status of this section: evidence, not coverage.} Nothing here is a local or global exclusion.
+(B1) is \emph{not} claimed: no rational $\varepsilon,\rho,\eta$, no remainder control, no treatment of
+the flat directions. The record states which relaxation levels are \emph{not} first-order rigid at E1
+(exact rays) and one comparison level that is (exact Farkas certificate).
+
+\textbf{Variables and data.} Base: the exact E1 in $K$ at $L=U$. Variables: $v=(dx_i,dy_i,d\theta_i)_{i\in T}$,
+$T=(0,3,4,5,7,8,13)$, and $dL$ ($22$ parameters; index $3\,T.\mathrm{index}(i)+(0,1,2)$, index $21$ is
+$dL$). The ten axis squares form the family $\cF$; they are not placed. Every fault line is kept at its
+unshifted E1 position (repair R4): $y=1$, $x=1$, $y=L-1$, $x=L-1$, $y=y_{15}^{\rm bot}$, where lines
+defined by $L-1$ move with the wall (they are the positions of the wall-anchored top row / right column).
+Linearised admissibility among the seven: every (vertex of $b$, edge line of $a$) incidence with exact
+zero margin at E1 whose vertex lies on the closed edge segment, and every exact wall zero of a tilted
+square; at E1 these are the $12$ rows
+$v_2(5)|{-v}(0)$, $v_1(8)|{-u}(0)$, $v_3(8)|u(3)$, $v_2(13)|{-v}(3)$, $v_0(8)|v(4)$, $v_0(0)|v(5)$,
+$v_3(0)|u(8)$, $v_1(3)|{-u}(8)$, $v_2(4)|{-v}(8)$, $v_1(7)|v(8)$, $v_0(3)|v(13)$ and the wall
+$x\le L$ at $v_1(5)$. (These are the tilted--tilted CI contacts of Section~\ref{sec:tight}: $(0,5)$, $(0,8)$,
+$(3,8)$, $(3,13)$, $(4,8)$, $(7,8)$, with two rows for each segment contact. Contacts of tilted with
+axis squares enter only through the capacities, or through the windows of H6.)
+
+\textbf{Window functionals} (exact, value $0$ at E1; \texttt{first\_order.py}, \texttt{fo\_hier.py}):
+$B_1$ (13's lower edge above the corner $(L-2,1)$ of 12), $L_a$ (3 above the corner $(1,2)$ of 6),
+$L_b$ (the slot of 15 at $x=1$ between 3 and 7, minus $1$), $L_c$ (7 below the corner $(1,L-1)$ of 1),
+$T_1$ (the slot of 10 at $y=L-1$ between 7 and 0, minus $1$), $T_2$ (0 left of the corner $(L-1,L-1)$ of
+14), $R_1$ (4 above the corner $(L-1,2)$ of 16), $R_2$ (5's lowest vertex above $y=2$), the gain $G_5=L-x$
+(right vertex of 5) and $L_{b15}$. A tight capacity has a one-sided directional derivative $D\capa(v)$
+that is a piecewise-linear function of the window derivatives (terms $\min(\cdot,0)$, $\max(\cdot,0)$,
+$\min(\cdot,\cdot)$; \texttt{MODELS} in \texttt{fo\_hier.py}). \emph{These model formulas are validated,
+not proved}: they agree exactly with the dual-jet kernel on $102$ (model, random rational direction)
+pairs. A ray found with them is re-verified in $K$ against the rows, not against the kernel; the
+translation-only rays are re-verified independently of the models in Section~\ref{sec:b2}.
+
+\textbf{Levels} (each is a list of TI inequalities that hold for every completion by ten axis squares
+having E1's fault pattern at the unshifted heights; the positional hypothesis is part of the level):
+H0 vertical and horizontal only; H1 the single fault line $y=1$ (band $\ge4$, above $\ge6$); H2 the frame
+(strips $R_B$ ($y<1$) $\ge4$, $R_L$ ($x<1$, cut $y\le1$) $\ge3$, $R_R$ ($x>L-1$, cuts $y\le1$, $y\ge L-1$)
+$\ge1$; $R_T$ has slack $0.6035$); H3 H2 plus $R_T^v$; H4 all ten tight TI capacities of E1's fault
+pattern listed in \texttt{fo\_hier.caps}; H5 H4 plus the seven finest cells (one axis square per cell);
+H6 (comparison, \emph{not} a TI level) the eight actual windows $B_1,L_a,L_b,L_c,T_1,T_2,R_1,R_2\ge0$
+individually. At E1 all capacities in H1--H5 are tight exactly ($=$ their requirement in $K$); vertical
+($10.0376$), horizontal ($10.6348$), $R_T^h$, band$(2)$ and band$(y_{15}^{\rm top})$ have slack.
+
+\begin{center}\small
+\begin{tabular}{lll}\hline
+level & first-order result at E1 (exact in $K$, $dL=-1$) & translation-only ray\\ \hline
+H0 & descent ray & yes\\
+H1 & descent ray & yes\\
+H2 (frame) & descent ray & yes\\
+H3 & descent rays in both branches $L_c\gtrless0$ & yes (branch $L_c\ge0$)\\
+H4 & descent rays in both branches $L_c\gtrless0$ & yes (branch $L_c\ge0$)\\
+H5 & descent rays in branches $(+,+),(+,-),(-,+)$ of $(L_c,T_2)$; & none\\
+   & exact Farkas in branch $(-,-)$ & \\
+H6 (comparison) & \textbf{first-order rigid}: exact Farkas certificate, $\min dL=0$ & ---\\ \hline
+\end{tabular}
+\end{center}
+Replay: \texttt{python teams/team-b/runs/20260923-01/rti/fo\_hier.py} (about 23 minutes; last line
+\texttt{FO HIERARCHY: DONE}); rays and certificates in \texttt{logs/fo\_hier.json}, exact
+translation-only rays (entries in $K$) in \texttt{logs/fo\_rays.json}.
+
+\textbf{H5 rays} rotate the six squares of the $50.195^\circ$ family by a common rate ($-1.4331$ or
+$-4.9632$ per unit decrease of $L$) and square 7 by $+8.4473$ or $+3.9092$. They have not been
+converted into exact nonlinear families (rotations make the capacities non-affine in $\tau$). So H5 is
+not first-order rigid, but no exact (B2) family is claimed at level H5.
+
+\textbf{H6 certificate} (branch $G_5\ge0$, the wall row of 5). Exact $y\ge0$ in $K$ with
+$\sum_j y_j\nabla g_j=\nabla(dL)$ over the $20$ rows: the eight windows (multipliers
+0.1822, 0.0672, 0.1822, 0.0194, 0.2405, 0.0560, 0.0159, 0.2004 for $B_1,L_a,L_b,L_c,T_1,T_2,R_1,R_2$) and all
+twelve incidence rows above (multipliers 0.1770, 0.0459, 0.0221, 0.0967, 0.0056, 0.1360, 0.0416, 0.0654, 0.0193, 0.0249, 0.1880, 0.2405 in the listed order). No row of the certificate has a zero multiplier; rows
+outside the level (e.g.\ the slack window $B_2$ under 13) do not occur. Hence for every direction $v$
+that keeps each linearised window and each linearised contact non-negative, $dL\ge0$.
+
+\textbf{What H6 is and is not.} H6 encodes that the ten axis squares stay exactly axis-parallel at their
+E1 positions relative to the walls (12, 6, 1, 14, 16 corner-anchored; 15 and 10 anywhere in their
+slots). This is a \emph{stratum}, not a necessary condition for packings near E1: axis squares may leave
+the walls, tilt, or change slots. By the master's rule, H6's first-order rigidity is a
+\emph{new actual-position/window constraint} only on that stratum. Turning it into a local statement
+needs (i) a nonlinear remainder bound on a rational neighbourhood, including the flat directions
+($dL=0$ directions such as the 13/4 flex and the slack window $B_2$); and (ii) a necessity lemma that
+places the axis squares of every nearby packing in E1's cells with window constraints depending on
+their actual positions (the full 51-parameter local problem). Neither is attempted here. The
+archived LOC radius is not touched.
+
+%=====================================================================
+\section{Negative control, scope and remaining gap}\label{sec:gap}
+
+\textbf{Negative control.} Theorem~\ref{thm:rti} is an inequality valid on every admissible packing; it
+holds on E1V and E1R at $L=V$ (checker C2, every family and frame tested) and, exactly, on E1, E1p, E1pp at
+$L=U$ (Proposition~\ref{prop:tight}: every capacity $\ge$ its requirement, with equality where stated).
+Theorem~\ref{thm:b2} and Corollary~\ref{cor:b2} are existence statements about relaxation witnesses with
+$L<U$; they exclude nothing. The (C) record excludes nothing. Hence no statement here excludes E1 or any
+exact copy of it, at $U$ or at $V$, and no configuration domain of positive measure is excluded.
+
+\textbf{Proved (candidate, not yet audited).}
+(P1) Theorem~\ref{thm:rti} and Corollary~\ref{cor:rti} (dependency: Lemma~A of H16-R3 at \texttt{370fcae},
+audited by both teams, master review pending).
+(P2) Proposition~\ref{prop:tight}, exact in $K$ (dependency: \texttt{kfield.py}'s rigorous sign
+enclosures; the archived formulas of \texttt{root\_exact2.py}).
+(P3) Theorem~\ref{thm:b2} and Corollary~\ref{cor:b2}, exact in $K$ (dependency: the lin-mode structure
+argument of \texttt{cap\_kernel.py}).
+\textbf{Evidence only.} The scan of Section~\ref{sec:scan} (exact values at $\tau=10^{-5}$ and exact
+one-sided derivatives, single motions only); the (C) record (exact rays/certificates against validated,
+not proved, first-order models); the H6 certificate (exact, first order, on a stratum).
+\textbf{Outcome.} (B2) is reached for levels H0--H4, as exact nonlinear families. (B1) is not reached.
+(C) is delivered: the first-order record of Section~\ref{sec:fo}.
+
+\textbf{Remaining gap (precise).}
+\begin{enumerate}
+\item[(a)] \emph{Local question near E1: open.} TI/RTI at levels H0--H4 cannot decide it
+(Corollary~\ref{cor:b2}). Level H5 is not first-order rigid; whether an exact H5 family exists is open,
+since its rays rotate the $50.195^\circ$ family and square 7, making the capacities non-affine in $\tau$.
+H6 is first-order rigid on its stratum only.
+\item[(b)] \emph{A new necessary constraint is needed} (master rule): a proved lemma that places every
+axis square of every packing within a rational distance $\rho$ of E1 into its E1 cell, with window
+constraints in terms of its \emph{actual} position and tilt. That is the full $51$-parameter local
+problem. With it, (B1) further needs a nonlinear remainder bound on the whole $\rho$-neighbourhood,
+including the flat directions ($dL=0$ first order: the 13/4 flex, the slack window $B_2$) and the kinks
+of the capacity models.
+\item[(c)] \emph{The no-fault-line case is open.} Near E1 an exact fault line need not exist (bottom-row
+tops and second-row bottoms can interleave when axis squares tilt). RTI removes TI's exact-orientation
+hypothesis but not the positional fault-line hypothesis.
+\item[(d)] \emph{Global bridge absent.} Any local statement near E1 says nothing about packings far from
+E1. Obligation G is unchanged.
+\end{enumerate}
+
+\textbf{Attack first.}
+(1) The RTI chord claim in the frame $d$ for nearly common orientations: Lemma~\ref{lem:A} transported
+to the frame (width $w_X=|u_X\cdot d|+|u_X\cdot n|$ relative to the \emph{frame}, not to the square's
+own axes), the measure identity $|M_X|=\ell(w_X)$, and disjointness of chords of $\cF$-squares of
+\emph{different} orientations.
+(2) The cut-line hypothesis (C) when $\cF$-squares are tilted: (C) constrains the whole $d$-projection of
+$X$ (length $w_X$), not its centre; a tilted square with only a vertex on the cut line is allowed. Check
+the band form of Corollary~\ref{cor:rti}(ii) for tilted squares below the fault line.
+(3) The lin-mode structure argument of Theorem~\ref{thm:b2}: every comparison, breakpoint crossing and
+floor must pass through the affine jet (a Python comparison that bypasses \texttt{Jet.sign} would be a
+hole); a single separating edge line per pair must work on the whole interval.
+(4) The fault-line conventions: that the unshifted height is the extreme admissible one for each split,
+and that each level inequality is a valid consequence of its stated positional hypothesis.
+(5) The sign enclosures of \texttt{kfield.py} and the contact classification of
+\texttt{contacts\_inventory.py}.
+
+\textbf{Replay} (repository root, Python~3.12 stdlib, never \texttt{-O}):
+\begin{itemize}
+\item \texttt{python teams/team-b/runs/20260923-01/rti/kfield.py} (E1 exact; about 5 s)
+\item \texttt{python teams/team-b/runs/20260923-01/rti/rti\_check.py} $\to$ \texttt{RTI CHECK: ALL PASS} (60 s)
+\item \texttt{python teams/team-b/runs/20260923-01/rti/tight\_e1.py} $\to$ \texttt{TIGHT E1: PASS} (27 s)
+\item \texttt{python teams/team-b/runs/20260923-01/rti/contacts\_inventory.py} $\to$ \texttt{CONTACT INVENTORY: DONE} (3 s)
+\item \texttt{python teams/team-b/runs/20260923-01/rti/scan42.py E1p} (and \texttt{E1}, \texttt{E1pp}); then \texttt{scan\_summary.py}
+\item \texttt{python teams/team-b/runs/20260923-01/rti/fo\_hier.py} $\to$ \texttt{FO HIERARCHY: DONE} (23 min)
+\item \texttt{python teams/team-b/runs/20260923-01/rti/b2\_family.py} $\to$ \texttt{B2 CERTIFICATE: PASS} (4.3 min; reads \texttt{logs/fo\_rays.json})
+\end{itemize}
+
+\end{document}
