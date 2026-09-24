@@ -175,3 +175,14 @@ randomness") in 1 of 300 preregistered starts. Details:
 
 Label: verification/infrastructure, zero exclusion content. The next step is a
 master decision; this does NOT calibrate the n = 17 null as complete.
+
+## Queue revision 26: RETRO repairs and proposal (2026-09-25)
+
+B-20260923-004 rev 10 asks for two things:
+- the five bounded documentation/provenance repairs D1-D5, as versioned files
+  linked to frozen `2c9ec41a` (`CLARIFICATION_v2.md`);
+- ONE structurally different construction proposal, not run
+  (`PROPOSAL_NEXT_v1.md`).
+
+Prompt: `prompts/retro-fix.md`. A light non-author check follows
+(retro-check addendum v2). Workflow `wf_250987f3-4df`. There is no numerical batch.
