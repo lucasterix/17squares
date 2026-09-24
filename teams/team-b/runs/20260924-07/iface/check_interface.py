@@ -379,6 +379,32 @@ def main():
             row['E1V_in_box_and_V_ge_bound'] = True
         boxes.append(row)
     out['theorem_B_boxes'] = boxes
+
+    # Collectivity control (Proposition 5.4): at the reference frames, for each
+    # of the 45 pairs among the ten squares there is a point of the witness box
+    # (rho = 1/200) at L = 2337/500 with all wall conditions of the ten squares
+    # and that pair's interiors disjoint.  Hence no single-pair condition can
+    # exclude the box; the exclusion is collective.
+    step = F(1, 500)
+    repaired = {}
+    for k in pairs:
+        if comp[k['i']] == comp[k['j']]:
+            continue
+        mover = k['j'] if k['j'] in (7, 13) else k['i']
+        need(mover in (3, 4, 7, 13) and not any(w['i'] == mover for w in walls), 'mover is interior, no wall stress')
+        sgn = 1 if mover == k['j'] else -1
+        C2 = list(Cw)
+        C2[mover] = (Cw[mover][0] + sgn * step * k['n'][0], Cw[mover][1] + sgn * step * k['n'][1])
+        need(abs(C2[mover][0] - Cw[mover][0]) <= F(1, 200) and abs(C2[mover][1] - Cw[mover][1]) <= F(1, 200), 'in box')
+        need(sat_disjoint(C2[k['i']], U[k['i']], C2[k['j']], U[k['j']]), 'repaired pair disjoint')
+        need(all(contained(C2[i], U[i], Lw) for i in used), 'ten squares contained after repair')
+        repaired['%d-%d' % (k['i'], k['j'])] = mover
+    need(len(repaired) == 5, 'five repaired cross pairs')
+    for a, b in combinations(used, 2):
+        key = '%d-%d' % (a, b)
+        need(key in repaired or sat_disjoint(Cw[a], U[a], Cw[b], U[b]), 'pair %s satisfiable in the box' % key)
+    out['collectivity_control'] = {'step': str(step), 'repaired_cross_pairs_mover': repaired,
+                                   'every_one_of_45_pairs_individually_satisfiable_in_box': True}
     out['gradient_float_witness_box'] = [float(x) for x in box_loss(pairs, walls, Cw, U, F(1, 2000), F(1, 100), nsq)['gradient']]
 
     # Contact / degenerate legal control with exact equality (Section 5 of INTERFACE.tex)
