@@ -1,0 +1,103 @@
+{
+  "summary": "sac-decision: one measured integration decision after the SHARED-ANGLE audit\nRun 20260924-14, task A-20260924-015 revision 1 (queue revision 18, origin/main 7e38957). Worker: sac-decision (Team A).\n(The harness refused a REPORT.md write, so the report is REPORT.txt. The file holds the full text; everything below is that text, condensed only in wording.)\nI am not an author of SHARED-ANGLE, of Lemma ATC or of the ATC pilot. The mathematics is plain text; no TeX engine and no Lean were run.\n\n0. PINS, DEPENDENCIES AND STATUS (registry control/claims.json at 7e38957 only)\n- SHARED-ANGLE: master-proof-audit-pending.\n  - The non-author audit is delivered in this run (sac-audit/REPORT.txt): nine load-bearing items SOUND, no load-bearing objection, wording notes N1-N5.\n  - Stage: independently audited candidate. Not accepted.\n- Lemma ATC (Team A id TEAM-A-R08-ATC): NOT in the registry at 7e38957.\n  - It is a Team A candidate. Its non-author audit (xaudit-interaction) is SOUND. Its N1: horizontal chord endpoints have slope -tan(tau).\n  - ATC-TP (the si12 tilt-point exclusion) is also a Team A candidate.\n- Accepted-master-audited at 7e38957, each used only as named: C14-FOUND (typing box, Fix), S2 (scope only), H16W105 (r3 cut, scope only), EXT461 (the bound). E1 is inherited-exact and serves as a control.\n- Information only, not a status source. After my computations, git log showed later main commits d8fb686/b90787a and a Team A HANDOFF (94b26ba).\n  - They report a scoped master admission of ATC, and a master candidate ATC-CROSS whose conclusion coincides with my example E-A.\n  - I read only the registry sentence, the HANDOFF note and TEAM_A_NEXT.md, and only after E-A was computed.\n  - The ATC-CROSS audit belongs to the next boundary. It is NOT performed here.\n- Inputs are pinned by sha256: SAC17_POSES.json d8223b64...; e1v.json 80517f41..., byte-identical to Team B's E1 file at 49d4f23.\n- The pilot (run 13) was read only and not touched. I use two facts from its logs:\n  - it recorded a STOP at tilt box (7,8) because the per-box CPU cap was exceeded (box (7,7) was refuted);\n  - its feasible-point search in (7,8) found 25 of 25 exact point exclusions and no feasible point.\n- Conventions: closed unit squares, disjoint interiors, contact allowed, open chords; eps=1/64, c*=8191/8192, s=3937/4000, V=11689/2500, d=3693/5000.\n\n1. COMPARISON\n1.1 What each uses.\n- SHARED-ANGLE: the signed angle alpha of ONE near-axis square A, shared by all of A's neighbour constraints.\n  - It needs A's centre (fixed or in a rho-box), fixed or boxed neighbour frames, and a valid branch.\n  - Theorems 1-2 use corner rows: a corner of A against an obstacle edge.\n  - The kernel also has moving-owned rows: an obstacle vertex against an edge of A.\n- ATC: the rigid unit chord of a near-axis square on every axis line meeting its open core.\n  - The chord is anchored, has length sec(tau) >= 1, has slope tan(tau) on vertical lines and -tan(tau) on horizontal lines, and is disjoint from all other chords.\n  - ATC(a) and TS2 need only anchors, not centres. They use the slope only as |tan tau| <= 1/63.\n\n1.2 New lemmas (proved by me; not yet audited).\n- BS (b-sign). For a frame of signed tilt theta in (-pi/4,pi/4), theta != 0, all four edge normals have w = cos|theta| + sin|theta| and b = -sgn(theta)(cos|theta| - sin|theta|).\n  - Proof: b(Jn) = b(n) and b(-n) = b(n).\n  - (a) The Theorem 2 demand is sgn(alpha) = sgn(theta): rotate toward the obstacle.\n  - (b) If all fixed-frame obstacles have signed tilts of one sign, the weighted inequality is the sum of single rows, and eq:sine is feasible iff each row is. Theorem 2 then yields no contradiction.\n  - Exception: walls and axis-parallel neighbours, where no strict deficit is possible.\n- VS (vertex sign). Suppose the moving-owned normal R_alpha n0 separates A from P, and z in P has X = <n0,z-a> < 1/2. Then Y sin(alpha) >= 1/2 - X cos(alpha) > 0, where Y = <Jn0,z-a>. So sgn(alpha) = sgn(Y). No monotonicity hypothesis is needed.\n- VS-R (robust forcing). Let 0 < rho < 1/6 and use the inner square P0 = Q(q,u,1-6rho).\n  - Hypotheses (F-O), (F-M) and (D) exclude the other seven branches and give a uniform strict deficit.\n  - Conclusion: sgn(alpha) = sgn<Jn0,z-a0>.\n- Signed TS2. On vertical lines, gap g < 1 forces sgn(tau) = -sgn(t'-t) and |tan tau| >= (1-g)/|t'-t|. On horizontal lines it forces sgn(tau) = +sgn(t'-t). No centre is needed.\n- Identity. At a known centre, the moving-owned row at a point on a core line is equivalent to the signed ATC chord-endpoint inequality on that line.\n\n1.3 Exact examples (sd_check.py).\n- E-A: ATC plus exact pairwise feasibility does not imply SHARED-ANGLE.\n  - Setting: SAC17 with all ten near-axis angles set to 0.\n  - Only (3,15) and (7,15) overlap, each with margin -1/10^6.\n  - Every other pair has margin >= 1.49e-5, which exceeds 6 rho. The wall margin is 187/25000000.\n  - The core-line bars of square 15 miss square 3 by 0.006049 and 0.005040 (exactly S(1-s)/2 - eta and C(1-s)/2 - eta). They miss square 7 by 0.006319 and 0.004697.\n  - So every ATC conclusion holds on the whole rho-domain, yet SHARED-ANGLE excludes it. The conflict is in the corner squares of side 63/8000.\n  - This is independent of ATC-CROSS and agrees with it.\n- E-B: SHARED-ANGLE does not imply ATC (a scope statement). Every SHARED-ANGLE row contains the moving centre. The T-only model, where ATC-TP excludes the si12 point, has no such centre.\n- E-C (VS3-R): a fixture at the pilot tilt m0 in the pilot's sign class (-,-), with rho = 1/100000.\n  - Each pair is realizable (margins 59001/40001000 and about 0.35).\n  - VS-R forces alpha < 0 from T0 and alpha > 0 from T1. The other branches fail by >= 0.169.\n  - Theorems 1-2 are silent, because both frames have the same b > 0.\n  - The kernel is empty after one pass. Signed ATC at a known centre also excludes it.\n- Verdict:\n  - Neither statement implies the other.\n  - They coincide on moving-owned contacts at points on core lines, when the centre is known.\n  - They combine through a per-token sign ledger of corner (Theorem 2), vertex (VS) and sandwich (signed TS2) demands.\n\n2. CONSUMER: si12 (0102,0102), the pilot's model.\n- Old necessary model: coupled R14^X14 (committed witness at m0, signs (-,-)).\n- Route-A strengthening (S1/S2/W+) kills the witness point. Its tilings are incomplete, and nothing over tilt boxes is admitted.\n- Current consumer: the T-only ATC model (T centres only).\n- RESULT (exactly one): PRECISE MISSING PREMISE MP-SI12.\n  - (P-a) A token centre variable a_tau is needed (Fix domain, width d).\n  - (P-b) A branch forced uniformly over the boxes is needed.\n  - (P-c) In (-,-) and (+,+), BS makes the T corner rows redundant. So the needed information is centred signed ATC (vertex demands), and ATC-CROSS's corner information cannot produce opposite demands there.\n  - (P-d) In the opposite classes, corner demands require m < m_crit, about 0.4050896.\n  - (P-e) Any gain lies in intersections of slabs: |b| eps is 9.66e-4 at m0; eta_max is 5.69e-4; the vertex slab is < (s/2)eps, about 7.7e-3.\n  - (P-f) The only centre-free rows are signed-TS2 sandwiches, and no sandwich is established.\n- The pilot has no survivor (STOP, 25/25). SHARED-ANGLE rows cannot repair its T tilt-box failure. No duplication.\n\n3. PROPOSALS (not run)\n- How rows would be added (proposal only): add a_tau, the signed t_tau, signed chord rows, eight-branch unions, corner rows only in opposite classes below m_crit, and signed TS2. Decision: do not integrate now.\n- F2 (proof-only audit of BS, VS, VS-R, signed TS2 and the identity):\n  - Target: that audit, for any number of squares and any L.\n  - Purpose: a P2 ingredient; it applies to every class k, and E1 satisfies it.\n  - Added information: VS-R, the robust moving-owned forcing that Section 4 lacks.\n  - Cheap rejection: the sd_check controls.\n  - Pilot limit: none.\n  - Success: SOUND, or an exact counterexample.\n- F1 (conditional; one exact survivor point):\n  - When: only if a future model carries token centres, or the pilot shows a survivor.\n  - Target: the sign ledger at that point.\n  - Purpose: k=3 only.\n  - Added information: token centres plus a signed tau.\n  - Cheap rejection: cross-pair packings, E1V, fixtures.\n  - Pilot limit: one point, boxes down to d/1024, <= 20 CPU-minutes, 1 process.\n  - Success: a point exclusion or an exact survivor.\n  - Scale decision: a separately gated box only.\n  - Reopening condition: a sandwich proof, or an opposite class with m < m_crit.\n- Stop: integration is stopped for si12 (-,-).\n\n4. CONTROLS\n- My kernel reproduces the audited values: Prop. 3 is empty at pass 1; SAC17 pass 1 gives exactly [-2026410513289627/2473247754214400000, 10901674828850017/8215305382784000000] and pass 2 is empty.\n- In E1V, all ten near-axis squares keep t = 0.\n- E1 is never excluded. No E1V frame is within rho of the VS3-R frame.\n- Not used: the 14 decoupled witnesses (no centres manufactured) and the 9 coupled witnesses (not re-rejected). The 339-point comparison was not redone.\n\n5. REPLAY: PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sd_check.py, expected last line SAC-DECISION EXACT CHECKS PASS 302.\n\n8. RELEVANCE\n- Validity stage: new lemmas and fixtures are reported, candidate, not audited. SHARED-ANGLE is an independently audited candidate (registry: master-proof-audit-pending).\n- Exact gain against ACCEPTED scopes: none. Bounds are unchanged: 461300/99853 < s_17 <= U. No residual coverage.\n- Contribution (conditional):\n  - a proof ingredient for P2 (BS, VS, VS-R, signed TS2, identity);\n  - a method obstruction: corner rows cannot help a same-sign T pair, and ATC core lines miss corners;\n  - for si12: no demonstrated gain (Kein belegter zusaetzlicher Gewinn).\n- Remaining gap: token centres and forced branches; the universal coverage bridge; the k>=4 complement.\n- Proposed decision: no rows in the pilot; record MP-SI12; F2 proof audit; F1 dormant; the next-boundary ATC-CROSS audit may reuse E-A and P-c.",
+  "status": "partial",
+  "exact_statements": [
+    {
+      "label": "BS",
+      "statement": "Every edge normal of a unit frame with signed tilt theta in (-pi/4,pi/4)\\{0} has w=cos|theta|+sin|theta| and b=-sgn(theta)(cos|theta|-sin|theta|). Hence the Theorem 2 demand is sgn(alpha)=sgn(theta). For obstacle families of one signed-tilt sign, (eq:weighted) is the sum of single rows and (eq:sine) is feasible iff each row is.",
+      "domain": "All unit frames not at a multiple of pi/4; any number of squares; walls and zero-coordinate normals excepted.",
+      "status": "PROVED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/REPORT.txt"
+      ],
+      "replay_command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sd_check.py (P1)"
+    },
+    {
+      "label": "VS and VS-R",
+      "statement": "VS: if the moving-owned normal R_alpha n0 of A separates A from P, and z in P has <n0,z-a> < 1/2, then <Jn0,z-a> sin(alpha) > 0. VS-R: under (F-O), (F-M) and (D) with the inner square Q(q,u,1-6rho), that branch is forced uniformly over the rho-box, and sgn(alpha)=sgn<Jn0,z-a0>.",
+      "domain": "A unit square with |alpha|<=eps, 0<rho<1/6, genuine unit frames; closed squares, disjoint interiors, boundary contact allowed.",
+      "status": "PROVED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/REPORT.txt"
+      ],
+      "replay_command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sd_check.py (P6)"
+    },
+    {
+      "label": "Signed TS2 and identity",
+      "statement": "Signed TS2: on vertical lines a gap g<1 forces sgn(tau)=-sgn(t'-t) and |tan tau|>=(1-g)/|t'-t|; on horizontal lines it forces sgn(tau)=+sgn(t'-t). Identity: at a known centre, the moving-owned kernel row at a point on a core line is equivalent to the signed ATC chord-endpoint inequality on that line.",
+      "domain": "Near-axis squares (|tau|<=1/64), lines meeting the open core. Uses Lemma ATC, which is TEAM-A-R08-ATC, not registered at 7e38957 (Team A candidate, xaudit SOUND).",
+      "status": "CONDITIONAL",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/REPORT.txt"
+      ],
+      "replay_command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sd_check.py (P5)"
+    },
+    {
+      "label": "E-A SAC17 versus ATC",
+      "statement": "Throughout the SAC17 rho=1e-8 domain, the assignment 'all ten near-axis angles 0' satisfies every conclusion (i)-(v) of Lemma ATC on every core line. Only pairs (3,15) and (7,15) overlap. The bars of square 15 miss squares 3 and 7 by at least 0.0046, and all other margins exceed 6 rho. SHARED-ANGLE excludes every point, so ATC together with separate pairwise feasibility does not imply SHARED-ANGLE.",
+      "domain": "The SAC17 domain of SHARED_ANGLE.tex at L=V=11689/2500 (not a packing).",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_check.py",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_results.json"
+      ],
+      "replay_command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sd_check.py (P2)"
+    },
+    {
+      "label": "VS3-R fixture",
+      "statement": "Three unit squares at the si12 tilt m0=497689/1280000 with signs (-,-) and rho=1/100000. Every pair is exactly realizable throughout the domain (margins 59001/40001000, 59001/40001000 and about 0.3518). No common angle exists anywhere: T0 forces alpha<0 and T1 forces alpha>0 via moving-owned branches. Theorems 1-2 are silent (same b>0). The fixed-pose kernel is empty after one pass.",
+      "domain": "Translation-invariant three-square fixture; not a packing, not a residual region; E1V has no frame within rho.",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_results.json"
+      ],
+      "replay_command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sd_check.py (P4, P6)"
+    },
+    {
+      "label": "MP-SI12 (the chosen consumer result)",
+      "statement": "For si12 (0102,0102) in the pilot's T-only ATC model, no SHARED-ANGLE row is expressible without two premises: a token centre variable, and a uniformly forced branch. In (-,-) and (+,+), T corner rows are redundant (BS), so the needed information is centred signed ATC. In opposite classes, corner demands need m < m_crit, with m_crit in [11135018629819/27487790694400, 44540074519277/109951162777600]. Gains lie in slabs of thickness <= |b| eps (9.66e-4 at m0), with strict part <= eta_max (5.69e-4 at m0), or < (s/2) eps for vertex demands.",
+      "domain": "C14 si12 class, holes {(0,1),(1,2)}, same-cell pair (0102,0102), L<=V.",
+      "status": "PROVED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/REPORT.txt",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_results.json"
+      ],
+      "replay_command": "PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sd_check.py (P3)"
+    }
+  ],
+  "witnesses": [
+    {
+      "name": "SAC17 all-angle-0 assignment",
+      "what_it_shows": "ATC conclusions hold uniformly while SHARED-ANGLE excludes the domain: corner information lies outside core lines.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_results.json"
+      ]
+    },
+    {
+      "name": "VS3-R",
+      "what_it_shows": "In the pilot's same-sign class, shared-angle information exists only through moving-owned (vertex) rows. These equal signed ATC at a known centre; Theorems 1-2 are silent.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_results.json"
+      ]
+    },
+    {
+      "name": "Kernel controls",
+      "what_it_shows": "Own kernel reproduces the audited SAC17 pass-1 interval exactly, Prop. 3 empty at pass 1, and E1V retention of t=0 for all ten near-axis squares.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_check.log"
+      ]
+    }
+  ],
+  "adversary_should_attack": "(1) BS sign conventions: b is invariant under J and under -1; representative choice at tilt in (-pi/4,pi/4). (2) VS-R: (F-M) uses |sin|<=eps and cos in [c*,1]; (F-O) uses the corner bound for all alpha; Lemma inner requires genuine frames and rho<1/6. (3) The identity and signed TS2 on horizontal lines (N1 sign). (4) E-A's claim that the angle-0 assignment satisfies every ATC conclusion on every core line, including near-axis pairs and walls, and the fixed-normal 6-rho loss. (5) P-e slab statements apply only to Theorem 1/2 and VS rows, not to the full kernel with contraction. (6) Whether (P-c) is correct that, in (-,-), only moving-owned demands can conflict. Wall rows (zero-coordinate normals) are the stated exception.",
+  "remaining_gap": "No residual, class, box or bound is closed; bounds remain 461300/99853 < s_17 <= U. si12 (0102,0102) stays open: the ATC pilot stopped at box (7,8) on its CPU cap with no survivor, and the old strengthened tilings are incomplete. Any SHARED-ANGLE gain for si12 needs token centres plus forced branches (P-a, P-b), or a proved centre-free sandwich (P-f). The new lemmas BS, VS, VS-R, signed TS2 and the identity need a non-author audit (F2). The ATC-CROSS audit is next-boundary work. The universal coverage bridge and the k>=4 complement (including k=7) remain.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/claim.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_results.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/sd_check.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/SHA256SUMS.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/inputs/SAC17_POSES.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-14/sac-decision/inputs/e1v.json"
+  ]
+}

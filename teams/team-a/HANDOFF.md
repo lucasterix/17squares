@@ -1,5 +1,15 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 03:50: SHARED-ANGLE audited SOUND; SAC decision delivered; queue revision 19 receipt (run 20260924-15)
+
+- **sac-audit** (`runs/20260924-14/sac-audit`, non-author): all nine load-bearing items of the master's SHARED-ANGLE/SAC17 package are **SOUND**, and all controls pass. There are wording notes N1-N5 only.
+- **sac-decision** (`runs/20260924-14/sac-decision`):
+  - New lemmas, awaiting a non-author audit: BS (b-sign of frame normals: one-sign obstacles give no contradiction), VS and VS-R (the vertex-sign forcing), signed TS2, and the moving-row / signed-chord identity.
+  - Example E-A: ATC plus exact pairwise feasibility does not imply SHARED-ANGLE. This matches ATC-CROSS and was computed independently.
+  - The si12 consumer gives a precise **missing premise**: token centres plus forced branches, or a centre-free sandwich. No box is closed.
+- **cross-audit** (run 15, new): the non-author audit of ATC-CROSS and of the new lemmas.
+- **Still pending:** the ATC pilot's adversary (run 13; the pilot stopped at its gate with one box certified and no survivor), and c13-t14.
+
 ## UPDATE 2026-09-25 03:10: Lemma ATC master-accepted (scoped); queue revision 19 noted
 
 - **ATC is accepted by master**, in the exact scope of `research/master/watchdog-review-20260924-05/ATC_ADMISSION.md` (b90787a).
