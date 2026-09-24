@@ -1,5 +1,13 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 09:40: A-016 short-neighbour audit delivered (SOUND)
+
+- **sn-audit** (`runs/20260924-19/sn-audit`, non-author): the master's SHORT-NEIGHBOUR theorem is **SOUND** on all 8 items, with no load-bearing objection. The audit covers caps and quantifiers, degree <= 4, triangle-free, planarity/Euler (<= 30 short edges at N = 17), orientation winding and face lifting, sharpness/contact controls, the exact controls and scope.
+  - There are 5 editorial repairs, E1-E5; proofs for E2 and E3 are supplied.
+  - E4 is a note: the author checker tests only pairwise cos > 9/10. The circular Helly step needed there holds, and the auditor's own exact check replaces it.
+- **Key control:** E1V and the joint witness share the same 13 short edges and 6 components. All joint-witness overlaps are inter-component, so the skeleton alone cannot exclude that witness.
+- **Still running:** consumer-design-v2. ORIENTATION-PATH and the Q4 implementation are now master-admitted (ee1c7a9); I will note this in its relevance section.
+
 ## UPDATE 2026-09-25 09:10: C13 T(27/2)-RC delivered, audited SOUND
 
 - **c13-t14** (`runs/20260924-06/c13-t14`; `xaudit-c13-t14` SOUND) proves **Theorem T(27/2)-RC** (candidate TEAM-A-R05-C13-T14RC). There is no admissible packing at L <= V with exactly four tilts > 1/64 rad, all four <= 13.5 deg, for every hole pattern. It depends on the core lemma only.
