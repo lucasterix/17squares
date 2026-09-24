@@ -1,0 +1,47 @@
+{
+ "worker": "cons-check-cons-frame",
+ "object": "teams/team-b/runs/20260924-05/cons-frame/",
+ "prompt": "teams/team-b/runs/20260923-02/prompts/cons-check-v2.md + rev14-notes P6",
+ "status": "complete",
+ "done": [
+  "inputs copied from ba22bc4 (verifier f81c4eab, reference_U 5442c892, control 80517f41); control exit 0 / --require-improvement exit 1",
+  "own checker cf_exact.py (support-function SAT, Descartes/Vincent root isolation) + negative controls ok",
+  "cf_run_all.py 0 1: 666 exact files (exact/CAL1 181, exact/CENSUS1 478, controls 7): own and master agree 666/666; 577 feasible, 89 infeasible (raw), all L > U exactly; no L<U; min feasible 3617501915925091/773709471119287 (L-U ~4.45e-15)",
+  "cf_decisions.py: 342 decisions, 0 mismatches vs own results, 278 NEAR_U records all with decisions, no orphan exact files",
+  "cf_retention.py: no start in any batch has L_mbh/numeric/repaired/slp < U_float; 918 starts where numeric pre-repair state is residual-NEAR_U but only dilated repair kept (numeric original config not stored); smoke pilots ran without retainBase: 19 near-U states not retained/admitted",
+  "class: exact axis counts in all exports = stratum frame count f; exact flushness broken by rational rounding/dilation (expected); controls exactly axis+flush with claimed vectors",
+  "pins.json hashes all match; pins omit tools/exact_levels_v2.py (3c819005) and tools/ledger_v1.py (09a5976f); exact_levels_v2.json tool field says exact_levels_v1.py (sha is v2)",
+  "cf_pilot_admit.py: 20 unretained near-U states (smoke pilots without --retainBase, CMP1 replay grid1) admitted by own reconstruction: all feasible (raw or after k-1<=1.4e-15 dilation), all L > U (own + master agree)",
+  "cf_gate.py: CAL1 gate numbers reproduced exactly from raw logs + manifest-pinned CMP1 records (ratio 4.598 CI90 [2.23,10.50]; pooled 2.297 [1.31,4.17]; SE1 vs full 3.444 [2.32,5.06]; K1 vs full 3.403 [2.42,4.78]); C_SLP sensitivity negligible (pooled 2.46 at C=0)",
+  "replay: 4 runner starts (CAL1 S_E1 104, 0; CEN1 K4 75; K6 99 v3) bit-identical except timing; retained files byte-identical",
+  "replay: tools/controls_v1.py into replay/controls: identical except paths/seconds; C2/C3 files byte-identical",
+  "cf_c1_numeric.py: independent 90-digit Decimal cross-check of C1 from archive candidate_data.json: core [0,3,4,5,7,8,13], counts B2R1T1L2 + 4 corners, greedy = E1 frame to 1e-59, slack ~1e-60 every wall (numerical, consistent with the K statement)",
+  "FINDING: V2a-S971 'exact failure' is a census CAPCACHE bug (order-independent key, order-dependent indices in cached capacity): cached core [9,10,11,13,14,15,16] belongs to S971P order; own exact greedy with the physically matching core [9,11,12,13,14,15,16] gives T capacity 2 (total 10 frame); producer's own lib replayed on V2a gives relocatable [10] (diag_census_v2a.py); 5 census rows detectably affected (4 U, 1 L3), count-vector premise unaffected",
+  "retention controls v2/v3 inject into lib/retain_v1.js directly (module-level), all_ok; no freeze gate in fe_search_v1/v2/v3",
+  "cf_ledger.py: ledger_v1 per-stratum n/ok/evals/fe/slp/cpu/below/best match raw logs for all 9 strata; every stratum best has an exact decision",
+  "Lemma FE proof read: sound as a search device (minor omitted trivial cases)",
+  "prereg timing: CAL1 prereg 16:51:32Z < first output 16:51:46Z; CENSUS1 17:03:45Z < 17:04:22Z; census premise rule written after pass 0 (disclosed)",
+  "logs/check_summary.json written; verdict CONSISTENT-WITH-NOTES"
+ ],
+ "in_progress": [],
+ "next_steps": [
+  "none (check text returned in final reply; CHECK.md not written)"
+ ],
+ "open_questions": [],
+ "replay_commands": [
+  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json (exit 0; --require-improvement exit 1)",
+  "python cf_run_all.py 0 1   (results/results_0.jsonl)",
+  "python cf_decisions.py > logs/decisions.json",
+  "python cf_retention.py > logs/retention.json",
+  "python cf_pilot_admit.py > logs/pilot_admit.json",
+  "python cf_gate.py > logs/gate_recompute.json",
+  "node ../cons-frame/fe_search_v2.js --stratum 2,1,1,2/1111 --family feu --seed 5101 --first 104 --starts 1 --out replay/cal1_SE1_104 --retainBase replay/ret --tag CAL1 --quiet (run from ../cons-frame with absolute out paths)",
+  "python cf_replay_cmp.py > logs/replay_compare.json",
+  "PYTHONDONTWRITEBYTECODE=1 python ../cons-frame/tools/controls_v1.py replay/controls",
+  "python cf_c1_numeric.py > logs/c1_numeric.json",
+  "python cf_capacity_exact.py <export> <core> ... > logs/capacity_S971.json",
+  "python diag_census_v2a.py > logs/diag_census_v2a.json (diagnostic replay of producer lib)",
+  "python cf_ledger.py > logs/ledger_compare.json",
+  "python cf_decisions.py > logs/decisions.json"
+ ]
+}
