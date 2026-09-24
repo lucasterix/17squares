@@ -683,6 +683,7 @@ def main():
         cmd_lemma()
         cmd_probe()
         cmd_mutations()
+        cmd_selftest()
         log('ER6PLUS-ADV ALL PASS')
     else:
         raise AuditError('unknown command %s' % cmd)
