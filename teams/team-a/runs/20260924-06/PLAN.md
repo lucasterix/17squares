@@ -14,3 +14,15 @@ Bounds: 461300/99853 < s_17 <= U. We report exact domains and residuals only. Th
 
 Adopted and still running: c14r2-merge, c14-si20-freedisk, admission-release-v11-check.
 Resource rule: at most 2 compute processes per worker.
+
+## Wave 2 (still queue revision 10)
+
+Delivered in this run so far:
+- zb-consolidate, with its non-author check;
+- the round-2 merge and release team-a-c14r2-20260924;
+- c14r2-coverage-audit (SOUND);
+- c14-residual-ledger.
+
+The remaining C14 complement (L2 + SI20) is constant si 12 and moving si 4 / si 138. New workers, each followed by a non-author adversary and proof-only resolvers:
+- `c14r3-moving`: finish si 4 (time only), then si 138 (cost), with both kernels, working on copies only (never resume shards in place).
+- `c14r3-si12`: the cheaper sound route for si 12. Route A is the SI20 strengthened relaxation with a pigeonhole argument; Route B is coupled triples. Any rank cut uses the repaired adapter only.
