@@ -1,3 +1,17 @@
+# Availability mechanism within the geometric interface family — A29 / B24
+
+FULL-COLUMN-FENCE (candidate) derives common-line existence from generic core
+column counts for A>=13 and extends the capacity bound to the full container
+height. It is part of the existing notch/core family, not a new independent
+global route. A-019 supplies adversarial audit and a bounded existing-consumer
+gate. No A=10 guarantee, new excluded class or scalar improvement is claimed.
+
+Preserve A-018 common-angle audit, B's independent interface and RETRO. The
+separate phase-count C13 route is undergoing unchanged master closure replay;
+do not duplicate it. See `research/master/full-column-fence-20260925/REPORT.md` at 88f44f71fbf180acbf83f6ef0f65a15b6eac8ff9.
+
+## Earlier family decisions
+
 # Interface portfolio decision — A28 / B23
 
 See `research/master/notch-admission-20260925/REPORT.md` at ecd6413ebbfeb63b49b2a708ee0e899780885793.

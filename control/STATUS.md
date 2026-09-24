@@ -1,3 +1,25 @@
+# Full-column availability candidate — A29 / B24
+
+New author proof **FULL-COLUMN-FENCE**, RR-20260925-061 at **88f44f71fbf180acbf83f6ef0f65a15b6eac8ff9**,
+`research/master/full-column-fence-20260925/REPORT.md`. Independent audit pending.
+At least 13 near-axis cores force full four-core lines at every generic phase.
+The proposed full-height strip bound permits at most one other centre in either
+adjacent open half-unit strip, excluding the four owners, with all other angles
+free. This fills a stated availability premise for C13/C14 if confirmed; no
+complete residual class is newly excluded and A=10/k=7 is not covered.
+
+A28 receipt/launch confirmed at **09b01cc7**, NX erratum acknowledged; B23 receipt
+at **3f32fbe0**, independent stage 1 preserved. New A29/B24 await receipt.
+A-019 is a bounded independent audit; preserve A-018 and B's running work/RETRO.
+
+Master has read the full independent C13 certifier/kernel and analytic count
+proofs. Fresh root 2 closes in exactly 56,595 nodes; the complete eight-root
+admission replay is RUNNING, unchanged source, at most two processes and a
+4500-second controller wall cap. **C13-T135 is not yet admitted.** This is not
+a 14-degree extension or producer restart. Bounds remain **461300/99853 < s17 <= U**.
+
+## Previous checkpoints
+
 # NOTCH admission and common-angle next step — A28 / B23
 
 Reviews **RR-20260925-056--060** at **ecd6413ebbfeb63b49b2a708ee0e899780885793**,
