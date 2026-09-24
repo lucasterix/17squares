@@ -1,0 +1,275 @@
+# ext461-replay-2: the one retry of the EXT461 fresh complete replay (A-20260924-010, run 20260924-04)
+
+The harness refused REPORT.md, so this REPORT.txt is the report. The REPORT.md in this directory is an early
+progress stub (it still says IN PROGRESS). This file supersedes it.
+
+- **Claim / family:** EXT461. This is the external claim that s_17 > 461300/99853 = 4.6197910929...
+  - Source: Kleddamag/17-squares-certified-bound v1.0.0, a weighted two-of-three covering with strict cores.
+  - This file is a replay record, not a new claim, so there is no claim.json.
+- **Producer / pin:**
+  - External commit a499e2c739ce7853fa04c8bcdc85caf1c2b01b37 (MIT).
+  - global-certificate.json sha256 0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec.
+  - Upstream JS source 63e858e2...ed14.
+  - Reconstructed secondary checker b145b1eb...faa4.
+  - Worktree queue revision 8 (8aa475b).
+- **Status: REPLAY PASS (r2).** The approved plan (v2 copy) completed.
+  - Setup PREFLIGHT PASS.
+  - Steps 02-08 all rc=0 under the sandboxed guard, including step 07's cmp.
+  - verify.py printed PASS_TWO_COMPLETE_EXACT_REPLAYS: all 7853 intervals, both engines, identical histograms.
+  - The approved postflight printed POSTFLIGHT PASS with 0 fails.
+  - Two field-by-field comparators passed: against the published release-replay evidence (42 fields equal, 0
+    differences), and against r1's partial rows plus per-range cross-engine identity (0 fails).
+- **Evidence level (SOURCE_POLICY c5e9ba0):** "our partial checks", now with a complete fresh replay of the
+  computational premise.
+  - Full acceptance still needs the ext461-indep own-algorithm check and the ledger integration with ext461-analytic
+    (SOUND, CONDITIONAL on this premise).
+  - Master acceptance is not reached.
+- **Notation:**
+  - E = /private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461
+  - RUN = $E/runs/ext461-replay-2/r2
+  - H = teams/team-a/runs/20260924-03/ext461-code
+  - D = this directory
+- **r1 preservation:** r1 ($E/runs/ext461-replay/r1) is untouched. Its last mtimes are 03:02 local, before this worker
+  started. It is used read-only for comparison.
+
+## 1. Guard fix (brief item 1)
+
+`ext461_guard_v2.py` (sha256 bef1dc7103fc5844e9fe58681c7b48c348f1d00c86e5861da8d1b4f75a589f9c) is a copy of the
+approved `$H/ext461_guard.py` (c9f4dcd2...091f). The full diff is in `ext461_guard_v2.diff` (a344b393...d51f).
+
+The ONLY functional change is to the kill and liveness path (OBJ-R1 of r1):
+- `kill_group(pgid, sig)` wraps `os.killpg` in `except (ProcessLookupError, PermissionError)`. On failure it sends the
+  signal to each live group member individually (`os.kill`, errors caught). It never raises.
+- Group liveness now comes from `/bin/ps -axo pid=,pgid=,stat=`: non-zombie members of the pgid. A PermissionError from
+  `killpg(pgid, 0)` no longer counts as "alive". The old probe is kept only as a fallback if ps fails.
+- The sidecar is written in a `finally` block, so a guard error can no longer lose it.
+- The sidecar gains three fields: `guard_version: v2`, `kill_log` and `remaining_members_after`.
+
+Every other sandbox property is unchanged:
+- the whitelisted environment;
+- the fixed empty cwd;
+- the proxy tripwire 127.0.0.1:9;
+- the sandbox-exec profile denying outbound IP;
+- the new session;
+- the exit codes (124 on timeout, 125 on guard error).
+
+Self-test: `guard_v2_selftest.py` (69c31f13...0b81). Command:
+`/opt/homebrew/bin/python3 -B guard_v2_selftest.py $E/runs/ext461-replay-2/guardtest1`
+Output: `SELFTEST PASS []`; the record is `r2_small/guard_v2_selftest.json`.
+
+| Test | What it checks | Result |
+|---|---|---|
+| T1 | normal run in the sandbox | rc 0; remaining [] |
+| T2 | exit status passed through | rc 3 |
+| T3 | timeout of a bash+2×sleep tree that ignores TERM | rc 124; killpg TERM then KILL ok; remaining [] |
+| T4 | same, with os.killpg monkeypatched to raise PermissionError on every call (the r1 crash path) | rc 124; kill_log shows killpg EPERM then per-member kill(pid,15/9) ok; remaining []; sidecar written |
+| T5 | connect to 192.0.2.1:9 (RFC 5737 TEST-NET, never routed) in the sandbox | refused locally with PermissionError; no host is contacted |
+| T6 | child environment | keys ⊆ the whitelist |
+
+After the tests, no `/bin/sleep 300` processes were left.
+
+## 2. Plan copy (brief item 1)
+
+`ext461_replay_plan_v2.sh` (089bb3f87339286725f430c47f21fc3bad07fb1d7b0e5d6e57de11a13a4928c2) differs from the approved
+`$H/ext461_replay_plan.sh` (a96de264...d390) ONLY in the ways the brief orders. The diff is `ext461_replay_plan_v2.diff`
+(4635f841...48f9).
+1. G() calls ext461_guard_v2.py.
+2. Step 04 runs with `G 04-verify 14400` (was 3600).
+3. `JOBS=2` (was 1).
+4. Header comments were added.
+
+The preflight, postflight and comparator are the approved and recorded scripts, unchanged. Their hashes were checked
+before use:
+- ext461_preflight.py 9a0cf419...d722
+- ext461_postflight.py 763c2579...9a51
+- ../../20260924-03/ext461-replay/compare_ext461.py 35c03b19...b53f
+
+Resource note, disclosed:
+- `--jobs 2` means 4 compute processes while both engines run (OBJ-9 of ext461-code). This brief's explicit order
+  overrides the earlier two-process amendment (run 20260923-02).
+- The load average was about 43-55 on the shared machine.
+
+## 3. Execution (brief item 2)
+
+Before starting:
+- `ps` at 01:38Z showed no EXT461 verify / replay_parallel / replay_secondary / secondary_mixed_scan process.
+- The ext461-indep indep_sweep_frozen.py sweeps (our own algorithm, not an EXT461 replay) had already ended.
+- The only compute running was the unrelated c14x_verify.py. No duplicate scan was running.
+
+RUN was fresh: it did not exist before setup. The consoles are in $E/runs/ext461-replay-2/r2-{setup,run,post}.console;
+the run console is copied as r2_small/r2-run.console.txt.
+
+Steps and results (UTC, 2026-09-24):
+
+| Step | Command (G = guard v2: sandbox on, whitelisted env, tripwire) | Time | Exit | Result |
+|---|---|---|---|---|
+| print | `/bin/bash D/ext461_replay_plan_v2.sh $RUN print` | 01:38 | 0 | reviewed |
+| setup | `... $RUN setup` | 01:38:32 | 0 | PREFLIGHT PASS (venv 3.12.13, optimize 0, yaml not importable, node v26.0.0 sha 08dad058...c164) |
+| run | `... $RUN run` (background) | 01:38:38 → 02:17:33 | 0 | PHASE run DONE |
+| 02 | G(300) `$E/.venv/bin/python $RUN/src/check_integrity.py` | 0.206 s | 0 | PASS, 81 files |
+| 03 | G(300) `prepare_secondary.py --source $E/exact_parent_side_scan.js` | 0.193 s | 0 | sha gate b145b1eb and cmp with the ext461-code reconstruction passed |
+| 04 | G(14400) `verify.py --jobs 2 --output $RUN/out/verify` | 01:38:39 → 02:11:27 = 1968.8 s | 0 | PASS_TWO_COMPLETE_EXACT_REPLAYS; JS 1004.2 s, Python 1966.3 s; kill_log [], remaining [] |
+| 05 | G(1800) `independent_controls.py $RUN/src/global-certificate.json --output $RUN/out/controls.json` | 364.7 s | 0 | PASS_INDEPENDENT_EXACT_CONTROLS |
+| 06 | G(300) `verify_upper.py $RUN/src/upper-packing-certificate.json` | 0.203 s | 0 | PASS, 17 exact unit squares |
+| 07 | G(600) `audits/audit_candidate_schema.py $RUN/src/global-certificate.json` + `cmp` with the shipped audit | 0.316 s | 0 / 0 | byte-identical |
+| 08 | G(300) `check_integrity.py` | 0.149 s | 0 | PASS, 81 files |
+| post | `... $RUN post` | 02:17 | 0 | POSTFLIGHT PASS, fails [] |
+
+After the run:
+- No process of RUN remained.
+- `cwd`, `home` and `tmp` were empty.
+- RUN is 6.5 MB.
+
+## 4. Postflight and field-by-field comparison (brief item 3)
+
+### Postflight
+
+The approved postflight wrote `$RUN/logs/09-postflight.json` (6fb53487...9d8c; copied to r2_small/). It re-derived the
+following from the raw outputs:
+- **Python rows:** exactly rows 0..7852 in order, with no duplicates.
+- **Row minima:** every row minimum is in [1000020517, 2^53) and is not a sentinel.
+- **Slabs and cells:** every row has slabs > 0 and cells > 0.
+- **Python histogram:** recomputed from the rows.
+- **JS ranges:** [0,3926) and [3926,7853) form a contiguous partition; every range has status, atoms 8988, thresholds
+  2008, measure base and empty escape_rows.
+- **Merged JS histogram:** equals the JS RESULT.
+- **Cross-engine:** the histograms are equal and the minima are equal.
+- **Surplus:** 17*1000020517 - 16998427356 = 1921433 > 0.
+- **Secondary checker:** its bytes equal our own reconstruction.
+- **Source copy:** all 81 manifest files are unchanged, and the only extra file is .cache/secondary_mixed_scan.js.
+- **Controls:** 7853 intervals, 31412 quadratic inequalities, and sampled charge >= minimum.
+- **Guard sidecars:** all seven are clean (rc 0, no timeout, no stray, sandbox true).
+- **Informational:**
+  - slab difference 15706 = 2×7853;
+  - JS stderr 0 bytes;
+  - shipped histograms, slabs/cells and all 7853 row minima equal;
+  - run times differ from the shipped ones.
+
+### Output hashes (10-output-hashes.txt)
+
+| File | sha256 |
+|---|---|
+| RESULT.json | 1410a3c19cf5d3e3c86c04d49b99db23f688f0d17b34d58d37b662ba52991910 |
+| python.json | 7c35110324b7c2f7248f28531475b5fc42478f6e51a716ffd9d2e0620ac33fa5 |
+| secondary/RESULT.json | c93d3d3bc6542559b5a5845106439d3b46c6e9f4500a7273a56e124859c0c90f |
+| controls.json | 508e1d0c7b365788d3b6f66c4ba76aacb31cdd0dc307601a5560f439139ca09e |
+| range-0-3926.json | 6a34c393...d3a8 |
+| range-3926-7853.json | 5e6a543b...ef07 |
+| python.log | 1042c2b9...b7b3 |
+
+RESULT.json has no time field, so it is byte-identical to the shipped release-replay/RESULT.json. That is expected, and
+it is not freshness evidence. Freshness comes from the per-engine seconds, the new JS range split and the new RUN.
+
+### Against the published release-replay (compare_ext461.py on r2)
+
+- Output: `COMPARE_EQUAL equal_fields=42 differences=0 fresh=True`, recorded in `r2_compare_shipped.json`.
+- Every field of RESULT.json, python.json (including all 7853 rows) and secondary/RESULT.json matched, except seconds
+  and the ranges split. The same holds for independent controls, the upper side and certificate sha, and the
+  schema-audit bytes.
+
+| Field | Fresh r2 | Published | Equal |
+|---|---|---|---|
+| status | PASS_TWO_COMPLETE_EXACT_REPLAYS | same | yes |
+| strict_lower_bound | 461300/99853 | same | yes |
+| intervals | 7853 | 7853 | yes |
+| minimum_charge_units | 1000020517 (row 6237 only) | same | yes |
+| budget_units | 16998427356 | same | yes |
+| counting_surplus_units | 1921433 | same | yes |
+| minimum_containment_margin | 1/1000000000000 | same | yes |
+| histograms_identical | true | true | yes |
+| histogram (both engines) | 509 distinct values, sum 7853; smallest (1000020517,1), (1000026556,3), (1000029055,9), (1000082124,8), (1000087862,3) | same | yes, as integer maps |
+| python slabs / cells | 124557987 / 1641130192125 | same | yes |
+| JS center_slabs | 124542281 | same | yes |
+| JS escape_rows | [] | [] | yes |
+| controls | min quadratic numerator 6042294182550478202848514746385152302481/4403012567040000000000000000000000000000000000000000; 3403 centres; min sampled charge 1002070341 | same | yes |
+| upper side | 4675530093604551/10^15 | same | yes |
+| seconds (py / JS / controls) | 1966.3 / 1004.2 / 364.6 | 233.3 / 121.9 / 96.5 | differ (freshness) |
+| JS ranges | [0,3926], [3926,7853] | 4 ranges | split only; see R4 |
+
+### Against r1 and per range (own compare_r1_r2.py, de41088f...0a9)
+
+Output: `R1R2_COMPARE_PASS fails=0 r1_python_rows=5000`, recorded in `r2_compare_r1.json`.
+
+- **R1:** the r2 JS RESULT equals the r1 JS RESULT in all 9 compared fields (everything except seconds and ranges),
+  including the histogram, minimum and slabs.
+- **R2:** the merged r2 JS ranges equal r1's single range: 7853 rows, minimum 1000020517, slabs 124542281, 509
+  distinct values; atoms, thresholds, budget, measure and escape_rows are also equal.
+- **R3:** r1's Python engine counted 5000 rows. The r2 Python rows 0..4999 all pass need() and equal the shipped rows.
+  - r1 left no per-row output, so this is consistency with r1's count, not a row-level comparison with r1.
+- **R4:** cross-engine per range. The histogram of Python row minima over each JS range equals that range's JS
+  histogram. It holds for all 7 range files checked:
+  - r2: 2 ranges;
+  - r1: 1 range;
+  - shipped: 4 ranges.
+  It holds with both the fresh and the shipped Python rows.
+- **R5:** all 7853 fresh Python rows equal the shipped rows.
+
+## 5. Result (brief item 4)
+
+**PASS.** The following were freshly and completely replayed offline under the sandboxed guard:
+- all 7853 intervals;
+- both engines;
+- the identical histogram, minimum 1000020517, budget 16998427356, surplus 1921433 and margin 1/10^12.
+
+The replay counts by the plan's rule: every step exited 0 AND the output printed POSTFLIGHT PASS.
+
+Label: COMPUTED (external code on our machine). This shows that the published certificate passes its own two exact
+checkers in a fresh, sandboxed, integrity-checked run, and that their outputs agree with the published evidence and with
+each other row by row and range by range.
+
+What it is not:
+- It is not an independent algorithm, and it does not audit the analytic reduction.
+- Residual trust remains in the local CPython 3.12.13, numba/llvmlite and Node v26.0.0; the version drift is OBJ-7, low
+  risk.
+- OBJ-6 still applies: the engines share the rectangle expansion and the RMQ design, and the JS engine validates no
+  premises.
+
+## 6. Adversarial checks and negative controls
+
+- **Freshness:**
+  - RUN was newly created.
+  - No repo evidence/ or .replay-runs file was used as a result, only as a comparison target.
+  - The per-engine seconds and the JS split differ from the shipped ones.
+- **Tamper checks:**
+  - integrity passed before (02) and after (08);
+  - the postflight re-hashed the manifest;
+  - the secondary checker bytes equal our own reconstruction;
+  - PATH held only the node symlink, and the environment was whitelisted.
+- **Negative control:**
+  - EXT461 excludes only L <= 461300/99853.
+  - Exact Fraction check: 147/32 < 461300/99853 < 46755/10000 < U, and 461300/99853 < V = 11689/2500.
+  - So E1 (an actual packing at U) and every packing at V lie outside the claimed exclusion.
+- **Objections:**
+  - OBJ-R1 (guard killpg EPERM) is REPAIRED in v2 and demonstrated by T4; it was not exercised in r2, since no timeout
+    occurred.
+  - OBJ-R3 (runtime) is RESOLVED: 1968.8 s against the 14400 s limit.
+  - OBJ-R2 (the postflight does not fail gracefully when python.json is missing) was not triggered and remains a
+    tooling note.
+  - No objection is raised against EXT461's code or mathematics.
+
+## 7. Reproduction
+
+```
+D=teams/team-a/runs/20260924-04/ext461-replay-2   # E, RUN as above; RUN must be NEW
+/opt/homebrew/bin/python3 -B $D/guard_v2_selftest.py <fresh dir under $E/runs/ext461-replay-2/>   # SELFTEST PASS []
+/bin/bash $D/ext461_replay_plan_v2.sh $RUN print|setup|run|post   # PREFLIGHT PASS / PHASE run DONE / POSTFLIGHT PASS
+/opt/homebrew/bin/python3 -B teams/team-a/runs/20260924-03/ext461-replay/compare_ext461.py $RUN $E/repo out.json   # COMPARE_EQUAL equal_fields=42 differences=0 fresh=True
+/opt/homebrew/bin/python3 -B $D/compare_r1_r2.py $RUN $E/runs/ext461-replay/r1 $E/repo out2.json               # R1R2_COMPARE_PASS fails=0 r1_python_rows=5000
+```
+
+- Wall time at a load of about 45: about 33 min for step 04 and about 6 min for step 05.
+- Small copies are in r2_small/: preflight, the 04 sidecar, postflight, output hashes, the verify RESULT, the run
+  console and the self-test.
+
+## 8. Coverage gained and exact remaining gap
+
+Gained:
+- A complete, fresh, sandboxed two-engine replay of the EXT461 certificate over all 7853 intervals, together with
+  controls, the upper packing, the schema audit and integrity checks, all matching the published values field by field.
+- This closes the replay item on which the ext461-analytic audit was conditional.
+
+Remaining:
+- The ext461-indep own-algorithm check.
+- The ledger integration.
+- Master acceptance.
+- If accepted, the lower bound rises from 147/32 to > 461300/99853 ≈ 4.61979. G (L >= U ≈ 4.67553) stays unresolved.

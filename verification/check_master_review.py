@@ -7,7 +7,8 @@ from fractions import Fraction
 PACKAGES = ('wp-master-audit-20260923', 'fifteen-review-20260923',
             'state-review-20260923', 'h16-c14-review-20260923',
             'new-routes-20260924', 'literature-review-20260924',
-            'update-review-20260924')
+            'update-review-20260924', 'progress-review-20260924',
+            'progress-review-20260924-late')
 
 
 def verify_records(root):
@@ -73,10 +74,11 @@ def verify_records(root):
         assert row['geometry'] == 'PASS' and row['comparison_to_U'] == 'greater'
         assert row['pairs_checked'] == 136 and row['vertices_checked'] == 68
     registry = read('control/claims.json')
-    assert registry['global_lower_bound'] == '147/32'
+    assert registry['global_lower_bound'] == '461300/99853'
+    assert registry['global_lower_bound_strict'] is True
     assert registry['global_optimality_proved'] is False
     claims = {c['id']: c for c in registry['claims']}
-    for name in ('WP147', 'F15', 'CM9', 'RC1', 'H16-R3', 'C14-FOUND', 'C14-O20-POINT'):
+    for name in ('WP147', 'F15', 'CM9', 'RC1', 'H16-R3', 'C14-FOUND', 'C14-O20-POINT', 'EXT461'):
         assert claims[name]['status'] == 'accepted-master-audited'
     assert claims['OPT']['status'] == claims['G']['status'] == 'unresolved'
     new = 'research/master/new-routes-20260924/'
@@ -117,10 +119,10 @@ def verify_records(root):
     assert triage['source_minimum_charge_reverified'] is False
     assert triage['all_centre_coverage_replayed'] is False
     assert triage['full_external_bound_accepted_in_this_repository'] is False
-    assert claims['EXT461']['status'] == 'external-proof-review-pending'
-    external = registry['external_lower_bound_candidate']
+    assert claims['EXT461']['status'] == 'accepted-master-audited'
+    external = registry['external_lower_bound_admitted']
     assert external['value'] == '461300/99853' and external['strict'] is True
-    assert external['internally_accepted'] is False
+    assert external['internally_accepted'] is True
     sources = read(literature + 'SOURCES.json')['sources']
     assert len(sources) == 21 and all(s['reading_depth'] for s in sources)
     assert all(s['url'].startswith('https://') for s in sources)
@@ -136,10 +138,31 @@ def verify_records(root):
     assert updates['si20_counting']['remaining'] == 0
     assert updates['si20_counting']['continuum_certificate_premises_reverified'] is False
     assert updates['global_lower_bound_changed'] is False
-    assert claims['H16W105']['status'] == claims['C14-SI20-FULL']['status'] == 'candidate-team-audit-pending'
+    assert claims['H16W105']['status'] == 'candidate-master-integration-pending'
+    assert claims['C14-SI20-FULL']['status'] == 'candidate-master-integration-pending'
     for team in ('a', 'b'):
         receipt = read('research/master/update-review-20260924/inputs/'+team+'/intake-v7.json')
         assert receipt['source_queue_revision'] == 7
         assert receipt['source_queue_commit'] == 'c5e9ba0011d105e155f7e9f7ac5516bb9ea21ed7'
-    print('Master review: seven package manifests, exact records and scoped claim consistency PASS.')
-    print('External-bound records: partial premise checks only; no full replay or promotion claimed.')
+    progress = 'research/master/progress-review-20260924/'
+    latest = read(progress + 'MASTER_CHECKS.json')
+    assert latest['status'] == 'RECORDED_EXECUTIONS_RECONCILED'
+    assert latest['full_independent_rows'] == latest['full_fresh_python_rows'] == 7853
+    assert latest['fresh_js_histogram_rows'] == 7853
+    assert latest['all_row_minima_equal'] is True
+    assert latest['minimum_units'] == 1000020517
+    assert latest['budget_units'] == 16998427356
+    assert latest['counting_surplus_units'] == 17 * latest['minimum_units'] - latest['budget_units'] == 1921433
+    assert latest['master_fresh_full_geometric_replay'] is False
+    assert latest['master_fresh_selected_rows'] == [0, 6237, 7852]
+    assert latest['si20_master_full_geometric_replay'] is False
+    transfer = read(progress + 'H16W_TRANSFER.json')
+    assert transfer['all_identical'] is True and len(transfer['files']) == 20
+    for row in transfer['files']:
+        assert row['identical'] is True and row['old_sha256'] == row['new_sha256']
+    for team in ('a', 'b'):
+        receipt = read(progress + 'inputs/' + team + '/intake-v8.json')
+        assert receipt['source_queue_revision'] == 8
+        assert receipt['source_queue_commit'] == '8aa475bdfee6a1ffa1321e29f94b4032d79f6118'
+    print('Master review: nine package manifests, exact records and scoped claim consistency PASS.')
+    print('EXT461 accepted from completed audited executions; fast CI reconciles records, not all geometric sweeps.')

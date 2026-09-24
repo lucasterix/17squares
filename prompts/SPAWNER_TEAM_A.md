@@ -22,47 +22,25 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — literature-guided research, 24 September 2026
+## Current priorities — completed audits, 24 September 2026
 
-Read queue revision 8 or later and the immutable update-review brief:
-`research/master/update-review-20260924/TEAM_A_NEXT.md`, input commit
-`180c04d45bbc2d16d98fd0e8a149db8b53ac9612`. Read its REPORT.md and PROVENANCE.json.
-Both teams' revision-7 receipts are confirmed. A new revision-8 receipt is needed.
-Public primary research remains authorized under SOURCE_POLICY.md. Continue the
-existing literature-guided workers and source attribution; do not repeat their
-completed audits. Distinguish committed delivery from the frozen WIP reports.
+Read queue revision 9 or later and `research/master/progress-review-20260924-late/TEAM_A_NEXT.md`
+at immutable input commit `74fdea49bbb11c9a49d6de2ba494395429da9fce`. Both revision-8 receipts are confirmed;
+record a new revision-9 intake at your next planning boundary. Public primary
+research remains authorized; preserve attribution and useful running work.
 
-Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The internally accepted interval
-remains **147/32 <= s_17 <= U**. EXT461 separately records the stronger public
-bound **s_17>461300/99853**, pending our own complete audit. WP147 is not the
-strongest externally reported bound found in the source review. H16-R3 forces the second unsigned tilt
-above 5.79 degrees. The scoped C14 foundations and twelve orbit20 point
-certificates are accepted; the entire C14 continuum is not closed.
+Master now accepts **461300/99853 < s17 <= U** (EXT461), following completed
+analytic/code audits, full exact replays and master review. WP147, CM9, F15,
+RC1, H16-R3 and scoped C14 foundations/point certificates remain accepted.
+OPT and G are unresolved. SI20 has complete independent team audits; master
+integration remains. H16W has a positive cross-audit; its decimal consequence
+must be >2.9415 degrees or exact, never >2.9416.
 
-Adopt orbit20-2/c14r2 and their adversaries. Integrate the new exactly-three
-pair cut and the reduced two-branch diagonal S1 condition after independent
-scope/coverage checks. SI20 now has a candidate singles/same-cell-pairs closure: prioritize
-its final immutable release and non-author S2/full-coverage audit; keep si12
-and moving cases explicit. Foundation workers should hand off existing
-results, not repeat proofs already checked by master. The old release's
-6814 files are accessible and hash-verified; round-2 needs its own bytes.
-Preserve C13/large-angle mechanisms, consolidated admission work and WP-2
-cross-review once B delivers. Keep the PR #2 summary current.
-
-Task A-20260924-009 has a delivered independent MOM audit: the degree-eight
-polynomial certificate and its perturbation neighbourhood are exact, but the
-demonstrated domain was already killed by S1. The core-only continuation is
-blocked once all common-point pieces are disjoint. Only full-square shared
-angles or interval-consistency cuts with demonstrable extra coverage warrant
-further rounds. Do not reopen the realizable 16-square cross-pair targets.
-Preserve the higher-priority C14 continuum work.
-
-New task A-20260924-010 independently audits the stronger external n17 bound:
-review the counting/geometry/coverage chain and pinned checker, then perform a
-fresh complete centre sweep. The master's containment/budget triage does not
-prove the universal charge premise. Preserve productive C14 work. MOM is Bessel's
-inequality; audit its specific certificate without claiming a new inequality.
-
+Consume completed SI20/EXT461/MOM/H16W audits instead of repeating them.
+WP-2 cross-review and H16W transfer are delivered. Adopt admission v1.1 and
+review only the pending H16W wording changes. Preserve
+remaining si12/moving/C13/larger-angle work and use the repaired rank adapter
+for new tiles. Detailed scopes and existing-worker policy are in the new brief.
 ## Mathematical mission
 
 Determine s_17 without assuming E1 optimal. Public primary mathematical research
@@ -134,11 +112,8 @@ At a resource stop, save exact state and next experiments without claiming
 closure. The final objective still needs a matching construction and universal
 lower bound, full English LaTeX and the required Lean proof.
 
-## Revision-8 review decisions
+## Revision-9 delivery
 
-SI20's conditional pigeonhole step was independently checked by master; its
-millions of geometric certificate leaves were not. Preserve the actual 16-square
-cross-pair witnesses. EXT461's full replay must finish with complete postflight;
-coordinate resource/runtime limits without duplicate scans. A-20260924-011 is a
-separate H16W(21/20) cross-audit, coordinated with B's normal producer release.
-Update the PR description from revision 5 to the actual delivered/pending state.
+Use the frozen next-team brief and canonical queue. Completed audit work is
+delivered evidence, not a fresh assignment. Do not interrupt active workers.
+Update the PR to distinguish formal releases, WIP and master acceptance.

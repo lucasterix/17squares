@@ -1,0 +1,33 @@
+{
+  "id": "TEAM-A-R02-EXT461-INDEP",
+  "family": "weighted-unavoidable-sites-strict-cores (external EXT461 audit, A-20260924-010)",
+  "status": "candidate",
+  "statement": "For the EXT461 certificate (Kleddamag 17-squares-certified-bound a499e2c7, global-certificate.json sha256 0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec; L=4613/1000, A=99853/100000): (a) the 8,988 D4-expanded sites (6,744 with positive weight) and 2,008 D4-closed triples have total weight M=16998427356 units (1e-9) and 17*Gamma > M with Gamma=1000020517; (b) the 7,853 rows chain from u=0 to b_last with b_last^2+2b_last>1 (b_last > sqrt2-1); (c) for every row k=(a,b,t,B) and every real u in [a,b] the closed core of side B, angle 2atan(t), lies strictly inside the concentric open parent of side A, angle 2atan(u) (four rational quadratics positive on [a,b]); (d) for every row k and EVERY centre c in the closed square D_k=[-H_k,H_k]^2 (container-centred, H_k=L/2-(A/2)min(f(a),f(b)), f(u)=(1+2u-u^2)/(1+u^2)), the logical charge of the closed core centred at c (point weights of captured sites plus the weight of each triple with >=2 captured sites; capture = closed) is >= Gamma. The exact per-row minimum over D_k equals the producer's per-row minimum in all 7,853 rows (identical 509-value histogram); the global minimum Gamma is attained only in row 6237.",
+  "domain": "Exactly the fixed certificate bytes above; parent side A, container side L; closed cores, closed capture, boundary contact allowed; all centres in the closed legal-centre square of each row; parent half-angles in the closed row interval.",
+  "dependencies": [
+    "Lemma U (usc reduction: min over closed D_k = min over open arrangement cells meeting int D_k), proved in REPORT.txt",
+    "correctness of this worker's code (indep_sweep.py sha256 46da3547...) and CPython 3.14.6 integer arithmetic",
+    "not used: WP147, CM9, F15, RC1, H16-R3, C14-TOK, C14X, C13-TOK, RD-EXT, S1, S2, W+"
+  ],
+  "evidence": [
+    "teams/team-a/runs/20260924-03/ext461-indep/REPORT.txt",
+    "teams/team-a/runs/20260924-03/ext461-indep/indep_sweep.py",
+    "teams/team-a/runs/20260924-03/ext461-indep/fullcover_summary.json",
+    "teams/team-a/runs/20260924-03/ext461-indep/selected_rows_result.jsonl",
+    "teams/team-a/runs/20260924-03/ext461-indep/degeneracy.py",
+    "teams/team-a/runs/20260924-03/ext461-indep/degeneracy_summary.json",
+    "teams/team-a/runs/20260924-03/ext461-indep/tie_census.py",
+    "teams/team-a/runs/20260924-03/ext461-indep/tie_census.json"
+  ],
+  "producer_commit": "external a499e2c739ce7853fa04c8bcdc85caf1c2b01b37 (certificate); Team A worktree c5e9ba0",
+  "independent_audit": {"status": "pending", "commit": null, "report": null},
+  "replay": [
+    "python3 teams/team-a/runs/20260924-03/ext461-indep/indep_sweep.py $EXT/global-certificate.json --range 0 3927 --spot 4 --out $RUN/fullA.jsonl",
+    "python3 teams/team-a/runs/20260924-03/ext461-indep/indep_sweep.py $EXT/global-certificate.json --range 3927 7853 --spot 4 --out $RUN/fullB.jsonl",
+    "python3 teams/team-a/runs/20260924-03/ext461-indep/aggregate.py $EXT/global-certificate.json $EXT/evidence/release-replay/python.json OUT.json $RUN/fullA.jsonl $RUN/fullB.jsonl  -> status PASS_FULL_INDEPENDENT_COVER",
+    "python3 teams/team-a/runs/20260924-03/ext461-indep/degeneracy.py $EXT/global-certificate.json --out OUT.json -> status PASS",
+    "python3 teams/team-a/runs/20260924-03/ext461-indep/tie_census.py $EXT/global-certificate.json -> NO_EVENT_TIES_IN_ANY_ROW"
+  ],
+  "coverage_gain": "A complete, independently implemented exact recomputation of the certificate's computational premises (a)-(d). Together with the analytic chain (counting of disjoint closed cores, D4 folding, scaling, attainment/strictness) it yields s_17 > 461300/99853 = 4.61979...; that analytic chain is audited separately (ext461-analytic) and is not claimed here beyond Lemma U and the tested folding.",
+  "remaining_gap": "Not an independent proof METHOD (same reduction and certificate as the producer). The theorem EXT461 needs the separate analytic audit and master acceptance. Even if accepted, 461300/99853 < s_17 <= U leaves G (s_17 = U) open; E1 at U is not excluded."
+}

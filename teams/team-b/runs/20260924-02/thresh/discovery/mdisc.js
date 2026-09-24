@@ -483,6 +483,11 @@ function main() {
     prevBasis.rowsSeen = new Set(rows.map(r => r.key));
     const tlp = Date.now() - t0;
     const obj = res.x.reduce((s, v) => s + v, 0);
+    if (args.dumpx) {   // (added on relaunch) float dual placement measure for pdual_check.py
+      const outx = { L: args.L, LAT, HD, round, obj, nrows: rows.length, pl: [] };
+      placements.forEach((p, j) => { if (res.x[j] > 0) outx.pl.push([p.cx, p.cy, p.th, res.x[j]]); });
+      fs.writeFileSync(args.dumpx, JSON.stringify(outx));
+    }
     rows.forEach((r, i) => { r.y = res.y[i]; if (r.y > 1e-12) r.last = round; });
     placements.forEach((p, j) => { if (res.x[j] > 1e-12) p.last = round; });
     const coverVal = rows.reduce((s, r) => s + r.n * r.y, 0);

@@ -1,66 +1,47 @@
-# Master handoff — 24 September 2026, team-update review
+# Master handoff — 24 September 2026, external bound admitted
 
-Latest frozen review: **180c04d45bbc2d16d98fd0e8a149db8b53ac9612**,
-research/master/update-review-20260924/. Read REPORT.md, MASTER_CHECKS.json and
-PROVENANCE.json. Source review remains frozen at ed0775d; public primary research
-is authorized under SOURCE_POLICY.md. The master does not spawn a third team.
+Frozen review **b760269d84779ebb5941976a3aed8ae8702f8a67** at `research/master/progress-review-20260924/`.
+Read REPORT.md, MASTER_CHECKS.json, PROVENANCE.json, and both next-team briefs.
+A snapshot 31b6b264, B d7cda023, separately labelled B WIP 138ec9f1.
 
-## Delivery and actual evidence
+## Canonical decision
 
-Revision-7 receipts confirmed: Team A 7f4abe2, Team B 47b91f8. Mathematical B WIP
-b80738a is immutable but explicitly unreviewed. A has important uncommitted
-reports, frozen here by hash; these are not formal producer releases. The two
-PR descriptions still mostly say revision 5, although their heads are newer.
+**461300/99853 < s17 <= U. EXT461 accepted after complete audit.** This is an
+external computer-assisted result with source credit. Fresh r2 covers all 7853
+rows with both engines; A's different implementation also covers all rows.
+Master inspected proof/code, reconciled all raw results and ran three fresh rows.
+No fresh full master sweep. Extra adversary cover was partial and is not counted.
+Complete independent raw row records are now durably preserved here.
 
-Master's own rational checker freshly verified nine actual 16-square packings
-(all 1,080 pair separations), duplicate-square rejection controls, the SI20
-conditional 1,140-multiset closure and six dropped-pair controls, and the H16W
-rational half-angle bracket. No team checker was imported. This is NOT a replay
-of SI20 continuum leaves, H16W or EXT461. No new global bound is accepted.
+## Next master work
 
-## Important changes
+1. Integrate SI20's completed independent kernel/closed-union certificates.
+   Team audits are done: 4854 records, 7732624 leaves; no repeat assignment.
+2. Inspect H16W's exact theorem and final B ledger. A cross-audit is positive;
+   all twenty retained files transfer byte-for-byte from preview to release.
+   Repair >2.9416 to >2.9415 degrees or the exact threshold before promotion.
+3. Integrate original MOM/ER6 delivered audits. Review ER6-Plus normal release
+   when published: specified three/four-obstacle cases broaden restricted scope.
+4. Consume WP-2 A cross-review and production admission release; preserve original
+   accepted fresh WP147. No repeated old proof campaigns.
 
-1. SI20 full candidate: 14 excluded single types leave two cells; six excluded
-   same-cell pair types force a contradiction among three exceptional squares.
-   New report: 4,854 boxes, 7,732,624 exact leaves. It still has a replay-status
-   placeholder and needs the new S2/full-certificate non-author audit. Cross-pair
-   16-square realizations do not obstruct this pigeonhole route. Remaining
-   constant si12, moving cases and other tilt-count classes stay separate.
-2. H16W(21/20) candidate: 113,923 leaves and full certificate available in B WIP.
-   Implies at least three widths >21/20, third tilt >about 2.94 degrees if sound.
-   Target 5479/5000 not reached; no need to wait for that before auditing 21/20.
-3. MOM independent audit delivered at 7f4abe2, positive with precise no-gain
-   conclusion. Realizable full-square cross-pair targets cannot be excluded by
-   higher-degree tests. ER6 non-author audit is complete and positive in B WIP,
-   independently recomputing five capacities ten. Final master integration of
-   both original claims remains pending; do not rerun their delivered audits.
-4. EXT461: A analytic/code reviews and bounded checks complete; full fresh replay
-   still running in captured report. At heavy load, predicted ~5,300 seconds
-   versus 3,600-second guard. Resolve permitted runtime/resources honestly;
-   no acceptance on partial rows and no duplicate full scans. Public bound
-   s17>461300/99853 remains external-proof-review-pending here.
-5. Rank-cut adapter had a real missing 14-core structure check; repair delivered,
-   integration and pinned input release still to confirm. The mathematical cut
-   and reduced S1 are sound in their stated domain.
-6. RTI/flow draft has unfinished tables/modes; S0 uses strip capacity already.
-   Contacts candidate says 22 true contact pairs versus 24 first-zero-line pairs;
-   branchwise stresses prove no nonlinear/global theorem. Construction has no
-   new accepted below-U packing. Threshold pilot 1180/256 is below EXT461.
+RTI/flow's eighteen family/mode cases are filled in WIP, with zero coupling gain
+beyond strip bounds. Candidate constructions still give no reported below-U result.
+Do not mistake broadened local domains for a global bridge or a matching bound.
 
-## Dispatch revision 8
+## Dispatch
 
-A007 revised: freeze and audit SI20/S2/full coverage and rank-cut repair.
-A009 revised: audit delivered, preserve it; do not restart futile MOM target.
-A010 revised: complete one valid EXT461 replay/postflight with resource planning.
-A011 new: non-author cross-audit of B H16W(21/20), not a repeat H16-R3 audit.
-B001 revised: release/audit H16W105 now. B006 revised: publish ER6 audit and finish
-only justified RTI/flow modes; distinguish strip gain from coupling gain.
-B007 revised: bounded threshold comparison and persistent free constructions.
+Both revision-8 receipts are frozen and confirmed. Revision 9 is published now;
+receipt is unconfirmed until each team commits it. A consumes completed audits
+and advances C14 residuals; B repairs H16W wording, releases ER6-Plus/flow and
+benchmarks charging against accepted EXT461 while keeping construction search.
+Read durable queues at every planning boundary. Preserve active workers, no
+third spawner, no PR auto-merge and no fixed family quotas.
 
-All use the new frozen briefs, preserve running workers and require a fresh
-receipt at the next planning boundary. Revision-8 receipt is not confirmed yet.
-No interruption, fixed worker quotas, new permission loop or PR auto-merge.
+## Late deliveries (supersedes operational pending wording above)
 
-Internal interval remains 147/32<=s17<=U. Accepted WP147, CM9, F15, RC1, H16-R3,
-C14-FOUND and C14-O20-POINT retain exact scope. MOM/ER6 final integration and
-all new candidate/global obligations remain explicitly pending.
+Read `research/master/progress-review-20260924-late/REPORT.md` at 74fdea49bbb11c9a49d6de2ba494395429da9fce.
+WP-2 A cross-review, H16W B final audit and A release transfer are delivered.
+ER6-Plus/RTIFLOW are normal releases at 55fc5129/32500312. Inflation comparator
+at 2617990a reports no improvement. Adopt current H16W wording/diff and admission
+v1.1 workers; no repeated audit. Threshold pilot remains unfinished.

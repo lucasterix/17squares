@@ -21,53 +21,30 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — literature-guided research, 24 September 2026
+## Current priorities — completed audits, 24 September 2026
 
-Read queue revision 8 or later and the immutable update-review brief:
-`research/master/update-review-20260924/TEAM_B_NEXT.md`, input commit
-`180c04d45bbc2d16d98fd0e8a149db8b53ac9612`. Read its REPORT.md and PROVENANCE.json.
-Both teams' revision-7 receipts are confirmed. A new revision-8 receipt is needed.
-Public primary research remains authorized under SOURCE_POLICY.md. Continue the
-existing literature-guided workers and source attribution; do not repeat their
-completed audits. Distinguish committed delivery from the frozen WIP reports.
+Read queue revision 9 or later and `research/master/progress-review-20260924-late/TEAM_B_NEXT.md`
+at immutable input commit `74fdea49bbb11c9a49d6de2ba494395429da9fce`. Both revision-8 receipts are confirmed;
+record a new revision-9 intake at your next planning boundary. Public primary
+research remains authorized; preserve attribution and useful running work.
 
-Master accepted WP147=147/32, CM9, F15, RC1, and now H16-R3. The internally accepted interval
-remains **147/32 <= s_17 <= U**. EXT461 separately records the stronger public
-bound **s_17>461300/99853**, pending our own complete audit. WP147 is not the
-strongest externally reported bound found in the source review. H16-R3 forces the second unsigned tilt
-above 5.79 degrees. The scoped C14 foundations and twelve orbit20 point
-certificates are accepted; the entire C14 continuum is not closed.
+Master now accepts **461300/99853 < s17 <= U** (EXT461), following completed
+analytic/code audits, full exact replays and master review. WP147, CM9, F15,
+RC1, H16-R3 and scoped C14 foundations/point certificates remain accepted.
+OPT and G are unresolved. SI20 has complete independent team audits; master
+integration remains. H16W has a positive cross-audit; its decimal consequence
+must be >2.9415 degrees or exact, never >2.9416.
 
-H16-R3 and its robustness delivery are complete; no repeat audit or last-digit
-threshold project. Continue H16W only for a new mixed-width/count domain,
-and RTI/global geometry with explicit independent adversaries. Continue
-actual-packing searches and the bounded WP-2 repair. Master resolved P9 with
-a portable successor of the frozen candidate wrapper; preserve old evidence.
-Keep the PR #1 summary current. The detailed scope and next experiments are
-in the brief, with no fixed allocation of workers.
-
-New task B-20260924-006 audits ER6: five six-obstacle neighbourhoods exclude
-eleven near-axis squares by available-centre strip capacity. Check every exact
-projection and boundary convention independently. Then test the proved
-bipartite strip/cell flow on configurations surviving finer RTI constraints;
-report an exact gain or survivor. Keep unrestricted constructions active.
-
-B-20260922-001 revision 5 also corrects your last intake: the C14 pair-rank
-condition forces at least TWO exceptional widths large, not all three. A new
-three-large-width M3 theorem may add C14 coverage too. Supply a separate proved
-stronger implication if you intended one; do not discard that domain by logic
-alone. No new claim is accepted before non-author audit and master review.
-
-New task B-20260924-007 adds threshold charging (k-out-of-m point features) and a
-bounded safe conflict-graph pilot. Compare against existing methods on identical
-continuous domains. ER6 uses established no-fit/Minkowski geometry; seek additional
-coverage from robust cores and coupling. Keep construction search active, with a
-reproducible inflation/perturbation comparator. A owns external-bound admission.
+H16W adversary, ER6-Plus and RTI/flow are delivered. Finish the existing
+versioned decimal correction and its diff audit. Zero coupling gain in eighteen tested cases
+requires a new mechanism before repeating that flow family. Keep unrestricted
+actual constructions active. Benchmark charging work against accepted EXT461.
+WP-2 repair and both audits are delivered; use the exact consumer rule.
 
 ## Persistent outcome-open construction
 
-OPT determines s_17. G tests U-optimality and may be refuted. Four construction
-formulations have actually run; master's fresh replay confirms 49 rational
+OPT determines s_17. G tests U-optimality and may be refuted. Eight construction
+formulations have reported results; master's fresh replay confirms 49 rational
 exports feasible and above U. No smaller packing is certified. Failed batches
 prove no lower bound. Keep a free construction route alongside labelled
 restricted-class experiments and E1-local controls. Let angles, positions and
@@ -89,9 +66,8 @@ A certified improvement refutes G, but still leaves OPT to be determined.
 ## Independent proof routes and their actual gaps
 
 - **Grid structure and free disks:** H16-R3 is accepted and forces a second
-  tilt >5.79 degrees. H16W's WIP at width 1029/1000 is not the target at 5479/5000.
-  Supply the complete actual-packing implication, all boundary cases, exact
-  tiling and non-author audit. Tight-grid failures at larger widths are a
+  tilt >5.79 degrees. H16W(21/20) now has both full audits; master integration and versioned decimal
+  repair remain. The target 5479/5000 is not proved. Tight-grid failures at larger widths are a
   precise obstruction to that mechanism, not a global impossibility.
 - **Transversal integrality / coupled void geometry:** RTI's exact H0-H4 rays
   obstruct those first-order relaxations. Finer actual-position/window rules
@@ -145,12 +121,8 @@ Refresh queue intake at each planning wave, without interrupting useful work.
 Save precise resumable state at resource limits. The complete objective still
 requires exhaustive matching bounds, English LaTeX and the stated Lean proof.
 
-## Revision-8 review decisions
+## Revision-9 delivery
 
-H16W(21/20), 113,923 leaves, is a useful new candidate: release it and audit the
-final threshold before pursuing larger widths. ER6's positive non-author audit
-is delivered in WIP; publish it without repeating it. RTI/flow remains a draft
-while modes/tables/pieces are incomplete, and S0 currently gains from strip
-capacity, not extra flow coupling. The threshold pilot at 1180/256 is below
-EXT461 and is a method comparison. Preserve construction search. Update the PR
-from revision 5; receipt is confirmed through revision 7, not revision 8 yet.
+Use the frozen next-team brief and canonical queue. Completed audit work is
+delivered evidence, not a fresh assignment. Do not interrupt active workers.
+Update the PR to distinguish formal releases, WIP and master acceptance.
