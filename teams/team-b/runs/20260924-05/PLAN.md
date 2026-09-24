@@ -40,3 +40,16 @@ pinned free comparator; fallback = unsearched same-sign cons-lpx strata). No
 blocker.
 
 Wave 12 launched as workflow run `wf_aac0e493-7c4`; gdef-audit runs separately in `wf_9cc67959-727`.
+
+## gdef-audit result and the r = 2 gate (2026-09-24)
+
+gdef-audit delivered (`a656231`): no false statement in DEFICIT_SATURATION.tex;
+repairs/addenda S', BA, BJ, NE, LB, CAP, E_r; exact traps P1, P2, PB, DC; the
+missing theorem-strength part is uniform anchor existence. Queue check:
+`origin/main` `d17ef22` (revision 12) unchanged. Following B-20260924-008 rev 2
+(restricted, secondary), only the cheap gates run now (one workflow):
+- `gdef-addenda-check` (non-author check of the auditor's own lemmas;
+  `prompts/gdef-addenda-check.md`);
+- `fd2` (FD-LADDER limited to m = 2 at widths 21/20 and 127/125, experiment gate,
+  deterministic budget; `prompts/fd2.md`) -> exact replay check of any witness.
+No r = 2 certificate pilot until both return; no automatic escalation.

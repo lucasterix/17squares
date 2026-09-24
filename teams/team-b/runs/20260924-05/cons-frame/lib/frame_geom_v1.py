@@ -313,34 +313,43 @@ def classify_float(L, sqs, tol_ang=1e-6, tol_pos=1e-6, tol_int=1e-9):
             if segs:
                 ok.append(w)
         reloc_single[i] = ok
-    # greedy simultaneous relocation in index order, leftmost position on the first admissible wall
+    # greedy simultaneous relocation ("slide to the nearest wall slot"): repeatedly take the non-frame square
+    # whose nearest admissible frame position (centre distance) is closest, and move it there
     cur = list(sqs)
     moved = []
-    for i in sorted(reloc_single):
-        if not reloc_single[i]:
-            continue
-        done = False
-        for w in WALLS:
-            ints = []
-            for j, sq in enumerate(cur):
-                if j == i:
-                    continue
-                I = intrusion_float(sq, w, L, tol_int)
-                if I is not None:
-                    ints.append((I[0] + tol_int, I[1] - tol_int))
-            segs = free_positions_float(ints, 0.0, L)
-            if segs:
-                a = segs[0][0]
-                x, y = from_local(w, a + 0.5, 0.5, L)
-                cur[i] = (x, y, 0.0)
-                moved.append({'square': i, 'wall': w, 'u': a})
-                done = True
-                break
+    todo = set(int(k) for k in reloc_single if reloc_single[k])
+    while todo:
+        best = None
+        for i in sorted(todo):
+            for w in WALLS:
+                ints = []
+                for j, sq in enumerate(cur):
+                    if j == i:
+                        continue
+                    I = intrusion_float(sq, w, L, tol_int)
+                    if I is not None:
+                        ints.append((I[0] + tol_int, I[1] - tol_int))
+                segs = free_positions_float(ints, 0.0, L)
+                cu, cv = to_local(w, cur[i][0], cur[i][1], L)
+                for (p, q) in segs:
+                    a = min(max(cu - 0.5, p), q)
+                    d = math.hypot(a + 0.5 - cu, 0.5 - cv)
+                    if best is None or d < best[0]:
+                        best = (d, i, w, a)
+        if best is None:
+            break
+        d, i, w, a = best
+        x, y = from_local(w, a + 0.5, 0.5, L)
+        cur[i] = (x, y, 0.0)
+        moved.append({'square': i, 'wall': w, 'u': a, 'dist': d})
+        todo.discard(i)
+        # a square that is no longer relocatable is dropped in the next round automatically (no segment)
+    reloc_cfg = cur
     return {'frame': frame, 'f': len(frame), 'k': n - len(frame), 'axis_total': axis_n, 'counts': counts,
             'corners': corners, 'words': words, 'word_squares': wordsq,
             'core_fold_deg': sorted((round(info[i]['fold_deg'], 3) for i in range(n) if not info[i]['flush']), reverse=True),
             'reloc_single': {str(k): v for k, v in reloc_single.items() if v},
-            'reloc_greedy': moved, 'f_reloc_greedy': len(frame) + len(moved)}
+            'reloc_greedy': moved, 'f_reloc_greedy': len(frame) + len(moved), 'reloc_cfg': reloc_cfg}
 
 
 def free_positions_float(intervals, s, e):
@@ -397,3 +406,144 @@ def canonical_vector(counts, corners_at_start):
     words = {w: 'F' * counts[w] for w in WALLS}
     cor = {'LB': corners_at_start['B'], 'BR': corners_at_start['R'], 'RT': corners_at_start['T'], 'TL': corners_at_start['L']}
     return canonical(words, cor)['vector']
+
+
+# ---------------------------------------------------------------- float capacity analysis (census; classification)
+def wall_caps_float(core, L, tol=1e-8):
+    """For a float core (list of (x,y,theta)), per wall the sorted intrusion intervals (shrunk by tol)."""
+    intr = {}
+    for w in WALLS:
+        its = []
+        for sq in core:
+            I = intrusion_float(sq, w, L, 1e-12)
+            if I is not None and I[1] - I[0] > 2 * tol:
+                its.append((I[0] + tol, I[1] - tol))
+        intr[w] = its
+    return intr
+
+
+def greedy_count_float(intervals, s, e, tol=1e-8):
+    """Maximum number of pairwise interior-disjoint unit intervals [a,a+1] in [s-tol, e+tol] avoiding the open
+    intervals (leftmost greedy; optimal on a line)."""
+    segs = free_positions_float(intervals, s - tol, e + tol)
+    cnt, cur = 0, None
+    while True:
+        placed = False
+        for (p, q) in segs:
+            a = p if cur is None else max(p, cur)
+            if a <= q:
+                cnt += 1
+                cur = a + 1
+                placed = True
+                break
+        if not placed:
+            return cnt
+
+
+def corner_free_float(intervals, tol=1e-8):
+    return not any(lo < 1 - tol and hi > tol for (lo, hi) in intervals)
+
+
+def feasible_vectors_float(core, L, f_target, tol=1e-8, delta=1e-6):
+    """All D4-canonical count vectors with exactly f_target frame squares that can be placed around the float
+    core (per wall counts incl. corners, corner flags).  Classification only.  An EMPTY corner owned by wall w
+    lets w's squares enter the corner cell but keeps them at least delta away from the corner position
+    (otherwise the square would be a corner square); tol << delta, so float noise cannot create an 'empty
+    corner' vector without real slack of about delta."""
+    intr = wall_caps_float(core, L, tol)
+    cfree = {cn: corner_free_float(intr[cn[1]], tol) for cn in CORNERS}
+    out = {}
+    best_total = 0
+    # corner state per corner: 'sq' (occupied), or owner cn[0] / cn[1]
+    import itertools
+    for states in itertools.product(*[('sq', cn[0], cn[1]) for cn in CORNERS]):
+        own = dict(zip(CORNERS, states))
+        if any(own[cn] == 'sq' and not cfree[cn] for cn in CORNERS):
+            continue
+        caps = {}
+        for w in WALLS:
+            cprev = [cn for cn in CORNERS if cn[1] == w][0]
+            cnext = [cn for cn in CORNERS if cn[0] == w][0]
+            s = delta if own[cprev] == w else 1.0
+            e = L - delta if own[cnext] == w else L - 1.0
+            caps[w] = greedy_count_float(intr[w], s, e, tol)
+        occ = [own[cn] == 'sq' for cn in CORNERS]
+        tot_max = sum(caps.values()) + sum(occ)
+        best_total = max(best_total, tot_max)
+        need = f_target - sum(occ)
+        if need < 0 or need > sum(caps.values()):
+            continue
+        # enumerate distributions m_w <= caps[w] with sum = need
+        for mB in range(min(caps['B'], need) + 1):
+            for mR in range(min(caps['R'], need - mB) + 1):
+                for mT in range(min(caps['T'], need - mB - mR) + 1):
+                    mL = need - mB - mR - mT
+                    if mL < 0 or mL > caps['L']:
+                        continue
+                    m = {'B': mB, 'R': mR, 'T': mT, 'L': mL}
+                    # counts incl. corners: corner at start of w is CORNERS[k] with cn[1]==w, at end cn[0]==w
+                    cnt = {}
+                    for w in WALLS:
+                        cprev = [cn for cn in CORNERS if cn[1] == w][0]
+                        cnext = [cn for cn in CORNERS if cn[0] == w][0]
+                        cnt[w] = m[w] + (own[cprev] == 'sq') + (own[cnext] == 'sq')
+                    cstart = {w: own[[cn for cn in CORNERS if cn[1] == w][0]] == 'sq' for w in WALLS}
+                    v = canonical_vector(cnt, cstart)
+                    out[v] = out.get(v, 0) + 1
+    return sorted(out), best_total
+
+
+def capacity_classify_float(L, sqs, tol_ang=1e-6, tol=1e-8):
+    """Census classification with LOOSE squares treated explicitly.
+    T = squares tilted by more than tol_ang (after folding mod pi/2); A = the axis squares.
+    G(T) = maximum number of frame squares placeable around T.  If G(T) >= |A| every axis square can be a
+    wall-flush frame square simultaneously (frame-complete) and f = |A|; otherwise the axis squares that are not
+    wall-flush in the export are kept in the core.  Loose tilted squares: t in T is RELOCATABLE if
+    G(T minus t) >= |A| + 1 (then an f = |A|+1 frame exists around the 16-|A| remaining tilted squares).
+    Returns the frame range and the D4-canonical feasible count vectors for each realisable f."""
+    q = math.pi / 2
+    T, A = [], []
+    for i, (x, y, t) in enumerate(sqs):
+        f = t - q * round(t / q)
+        (A if abs(f) <= tol_ang else T).append(i)
+    core = [sqs[i] for i in T]
+    vecsA, GT = feasible_vectors_float(core, L, len(A), tol)
+    res = {'n_tilted': len(T), 'n_axis': len(A), 'G_T': GT, 'frame_complete': GT >= len(A)}
+    if GT >= len(A):
+        res['f_min'] = len(A)
+        res['vectors'] = {str(len(A)): vecsA}
+    else:
+        # keep non-flush axis squares in the core
+        cl = classify_float(L, sqs)
+        fr = set(cl['frame'])
+        core2 = [sqs[i] for i in range(len(sqs)) if i not in fr]
+        v2, _ = feasible_vectors_float(core2, L, len(fr), tol)
+        res['f_min'] = len(fr)
+        res['vectors'] = {str(len(fr)): v2}
+        res['interior_axis'] = [i for i in A if i not in fr]
+    reloc = []
+    if res['frame_complete']:
+        # iterated relocation of loose tilted squares: repeatedly replace a tilted square t by one more frame
+        # square when G(T_cur - t) >= f_cur + 1 (first such t in index order); record the vectors at each f
+        Tcur, fcur = list(T), len(A)
+        changed = True
+        while changed:
+            changed = False
+            for t in Tcur:
+                core_t = [sqs[i] for i in Tcur if i != t]
+                v1, g1 = feasible_vectors_float(core_t, L, fcur + 1, tol)
+                if g1 >= fcur + 1 and v1:
+                    reloc.append(t)
+                    Tcur = [i for i in Tcur if i != t]
+                    fcur += 1
+                    res['vectors'][str(fcur)] = v1
+                    changed = True
+                    break
+        res['core_after_relocation'] = Tcur
+    res['relocatable_tilted'] = reloc
+    res['f_max'] = max(int(k) for k in res['vectors']) if res['vectors'] else res['f_min']
+    # representative vector per f: the feasible vector with the most corners (ties: canonical string order)
+    res['representative'] = {k: (max(v, key=lambda s: (sum(int(ch) for ch in s.split('/c')[1]), [-ord(ch) for ch in s])) if v else None)
+                             for k, v in res['vectors'].items()}
+    res['tilt_deg'] = sorted((round(abs(sqs[i][2] - q * round(sqs[i][2] / q)) * 180 / math.pi, 3) for i in T), reverse=True)
+    return res
