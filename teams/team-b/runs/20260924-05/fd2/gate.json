@@ -1,0 +1,45 @@
+{
+ "task": "B-20260924-008 rev 2 (queue rev 12, master d17ef22); relaunch notes rev14 (fd2 P4); worker fd2, run 20260924-05",
+ "written_before_any_computation": "2026-09-24 (no search, pilot or smoke run existed when this file was written)",
+ "target": "FD_2(w) for w in {21/20, 127/125}: for every L <= V = 11689/2500, fourteen closed unit squares of width |cos|+|sin| <= w plus two closed unit squares Z1, Z2 of any orientation, pairwise disjoint interiors, all in [0,L]^2 (contact allowed), leave no open disk of radius 1/2 inside [0,L]^2 missing all sixteen interiors. The experiment tries to FALSIFY FD_2(w) by an exact witness (a relaxation witness: 16 squares + 1 disk, not a packing).",
+ "purpose": "Cheap falsification gate for the r = 2 rung of the free-disk ladder (FD-LADDER limited to m = 2) before any single named r = 2 GRID-DEFICIT pilot. If an exact FD_2(w) witness exists, the free-disk route cannot give tau_4 > t(w) (i.e. cannot empty C14 at w = 127/125) and the r = 2 pilot at that width is pointless. A null result only permits (does not justify) the pilot; it is never evidence for FD_2. FD_2(w) true would imply every 17-packing at L <= V has >= 4 widths > w (tau_4 > t(w)); at w = 127/125 (t ~ 0.9242 deg > 1/64 rad) this would empty C14. E1 at equality has 7 widths > w and is untouched by FD_2 either way; E1V minus a tilted square is an exact FD_6 witness.",
+ "added_information": "No rung m >= 2 of the free-disk ladder has been tested before (H16W covered m = 1; its campaign best was 4 + 1/sqrt2 for m = 1). Accepted comparators: H16-R3 = FD_0(5479/5000), H16W105 = FD_1(21/20), F15, CM9, WP147, EXT461, SI20, scoped C14. An exact FD_2 witness is new exact obstruction information for the mechanism (not a bound on s_17). A null result adds only a discovery-level radius margin (best free-disk radius at L = V) and near-miss 14+2 exports for the pilot.",
+ "cheap_rejection_controls": [
+  "C-E1V (exact): the pinned rational E1V (sha256 80517f41...) minus each of its 7 tilted squares, with that square's inscribed disk, must be ACCEPTED exactly as an FD_6 witness at L = V (10 axis squares, 6 arbitrary squares) and REJECTED as an FD_5 witness by the narrow-count check (10 < 11).",
+  "C-FD6-float (pipeline): the float pipeline started at E1V in m = 6 mode must report radius >= 1/2 at L = V, and its export must pass the exact checker (tests search + rationalise + exact chain end to end).",
+  "C-m0 / C-m1 (falsification controls, same budget as the main scan): m = 0 at w = 5479/5000 and m = 1 at w = 21/20 must find nothing at L <= V (accepted H16-R3 / H16W105). A hit there = STOP immediately and report it first (bug or refutation of an accepted result).",
+  "C-GDEF-ENDPOINT-01 (exact boundary): tan(t/2) = 1/100 square whose open horizontal chord is exactly 1 at offset v = ell(w)/2 = 98000599/200040002, dipping into a window of width exactly 1 between two axis squares: must be accepted (contact) and rejected after a 1e-9 narrowing of the window; identities v-(c-s)/2 = s(1-c) > 0 and chord = 1 verified exactly.",
+  "C-witnesses: H16W method-limit witnesses A, B (15 squares + 2 disks at 467/100) and C (14 squares + 3 disks at 23/5) re-verified by the fd2 exact checker as valid square+disk configurations; they are NOT FD witnesses (disks instead of squares) and the FD_m test must reject them (wrong body count).",
+  "C-mutation: exact checker rejects an overlap of 1e-9, a disk intrusion of 1e-9, a narrow square with width above w by a rational epsilon, and L = V + 1/10^9."
+ ],
+ "analytic_cuts": "None used to prune the float search (it is discovery only). Starts are randomised over the 8 symmetries of the square where the family allows it.",
+ "pilot_limit": {
+  "campaigns": {
+   "C-m0": "m = 0, w = 5479/5000 (control)",
+   "C-m1": "m = 1, w = 21/20 (control)",
+   "C-m2a": "m = 2, w = 21/20 (main)",
+   "C-m2b": "m = 2, w = 127/125 (main)",
+   "C-m6": "m = 6, w = 21/20 (search-power calibration only; not a rung test)"
+  },
+  "starts_per_campaign": {
+   "pack16": 40,
+   "wA": 32,
+   "wB": 32,
+   "wC": 32,
+   "grid": 48,
+   "cross": 32,
+   "diag": 32,
+   "e1v": 32,
+   "random": 48,
+   "total": 328
+  },
+  "per_start_budget": "at most 250000 L-BFGS iterations in total (feasible start + radius continuation + hops; counted, not timed), 10 basin hops, relax maxit 3000, at most 80 continuation steps per continuation, 2 shakes per failed step",
+  "total": "5 campaigns x 328 starts = 1640 starts, <= 4.1e8 L-BFGS iterations; <= 3 processes; fixed seeds (mulberry32, seed derived from campaign, family, start index); no wall-clock budgets",
+  "stop_condition": "all starts done; or any control hit (C-m0/C-m1 radius >= 1/2 at L <= V) -> stop and report; or an exact m = 2 witness -> record it, finish the running campaign, no escalation",
+  "no_automatic_escalation": "no m = 3..5 rungs, no larger budget, no 8-D cover",
+  "engineering_smoke_tests": "short debugging runs of the code (not campaign data, not reported as evidence) are allowed before the campaign; they are disclosed"
+ },
+ "success": "An exact FD_2(w) witness (rational centres, rational tan(theta/2) tilts, exact SAT disjointness/containment, exact disk-square distance >= 1/2, L <= V in Fractions, largest narrow width stated) = exact obstruction: FD_2(w') false for all w' >= that width. Otherwise: an explicit null statement 'not found in N starts / budget B', the best discovery radius at L = V, and exact near-miss 14+2 packings (exact 16-square packings at L = V with an exactly certified free disk of radius r_x < 1/2) handed to the r = 2 pilot as lower-cardinality controls.",
+ "scale_decision": "Decided by the spawner/master after the report: witness -> FD_2(w) route closed at that width, no r = 2 pilot at w >= witness width; null -> the gate is passed only in the sense that no cheap counterexample was found; the r = 2 pilot remains restricted and secondary (misses E1) and needs its own gate. No automatic continuation.",
+ "reopening_condition": "A new start mechanism (a structural reason for two free squares to open a disk-sized hole below 4 + 1/sqrt2) or a proof route for FD_2 that needs specific test configurations; not a larger budget of the same families."
+}
