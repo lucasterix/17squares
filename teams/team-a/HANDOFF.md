@@ -1,5 +1,17 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 06:40: COREBAR-CEILING audited SOUND; queue revision 22 receipt (run 20260924-18)
+
+- **corebar-audit** (`runs/20260924-17/corebar-audit`, non-author): COREBAR-CEILING is **SOUND**.
+  - Everything was recomputed exactly: 17 centres, 320 bar/full tests, 21 T-pairs, 45 S1, 70 S2, the width screens, the ten overlaps, the perturbation bounds at rho = 1e-8, and L = 2337/500 < U via a Sturm sequence.
+  - By monotonicity, the core-bar model cannot exclude any L' in [2337/500, V].
+  - The stronger all-chord and exact pair/wall models fail on the witness. The pair/wall failure is backed by a proved lemma covering all ten overlaps. No ceiling is claimed for those models.
+  - D1-D4 are bookkeeping/wording repairs. V14 is repaired cosmetically in `resolve/corebar-audit-f0`.
+- **Launched `joint-audit`** (run 18), the same adversary role as a versioned addendum. It covers:
+  - JOINT_CEILING: the old checks plus 136 orientation-distance inequalities, the new margins, below U, and the stronger-model failure;
+  - ADAPTIVE_CORE: the wall lemma, and the rho = 1e-6 all-angle exclusion that uses only squares 0 and 10.
+- **c13-t14** reached theta* = 27/2 (LEDGER PASS); its adversary is running. **consumer-design** is still running.
+
 ## UPDATE 2026-09-25 05:50: ATCBOX77 and ATC-CROSS master-admitted; queue revision 21 receipt (run 20260924-17)
 
 - **ATCBOX77 is ADMITTED** (RR-031). The ATC pilot's certified box is one closed si12 tilt box, over all centres. It is a genuine restricted continuum gain, but no job, orbit or class closes. The pilot stays STOPPED.
