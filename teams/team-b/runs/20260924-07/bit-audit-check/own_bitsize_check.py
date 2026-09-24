@@ -243,8 +243,8 @@ for rr in (R1, R2, R3):
         for p in (row[2][0], row[2][1], row[3]):
             if qdeg(p) > 2:
                 raise RuntimeError('row degree > 2 in q')
-            if max(maxexp(p)[1:], default=0) > 2:
-                raise RuntimeError('unexpected symbol degree')
+            if max(maxexp(p)[1:], default=0) > 1:
+                raise RuntimeError('row entry not multilinear in the symbols')
 
 # ------------------------------------------------------------------ merges
 MASK = (1 << 40) - 1
@@ -422,6 +422,8 @@ for r1 in R1:
                 check_limit('P4', a2, b2, ('merge' + mname, r1[0], r2[0], t[0]))
                 rec('P4:' + ccls + '|merged', a2, b2, qdeg(Pm))
 
+if max(maxsym[1:]) != 1:
+    raise RuntimeError('P4 not multilinear in the symbols (distinct roles)')
 if parallel != 136 or nonpar != 1160 or triples != 41760:
     raise RuntimeError('pair counts %d %d %d' % (parallel, nonpar, triples))
 

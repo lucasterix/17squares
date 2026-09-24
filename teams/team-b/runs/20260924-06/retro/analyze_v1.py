@@ -72,8 +72,20 @@ def main():
     tot = summarize(allrecs)
     idxp = os.path.join(HERE, 'exact', inst, 'INDEX.json')
     ex = json.load(open(idxp)) if os.path.exists(idxp) else None
-    hits = ex['n_HIT'] if ex else None
-    red = ex['n_REDISCOVERY'] if ex else None
+    hit_starts, red_starts, hit_records = set(), set(), []
+    if ex:
+        for dcs in ex['decided']:
+            if not dcs['HIT']:
+                continue
+            src = json.load(open(os.path.join(HERE, dcs['file'])))
+            key = (src['family'], src['start'])
+            hit_starts.add(key)
+            if dcs['REDISCOVERY']:
+                red_starts.add(key)
+            hit_records.append({'file': dcs['file'], 'family': key[0], 'start': key[1], 'float_L': dcs['float_L'], 'exact_feasible_L': dcs['exact_feasible_L']})
+    # counts are DISTINCT STARTS (one start can contribute a repaired, an SLP and a best-of-family record)
+    hits = len(hit_starts) if ex else None
+    red = len(red_starts) if ex else None
     E = tot['evals'] * w
 
     def rate(k):
@@ -96,8 +108,9 @@ def main():
     res = {'tool': 'analyze_v1.py', 'instance': inst, 'n': n, 'thresholds': {'previous_float': prev, 'new_float': new, 'rediscovery_float': new + 1e-6},
            'per_family': per, 'total': tot, 'w_pair_count_ratio': w, 'eval_equivalents': E,
            'n17_E1_rate_same_binary_per_1e8_evals': R17, 'n17_E1_rate_per_start': P17,
-           'exact': {'index': os.path.relpath(idxp, HERE).replace(os.sep, '/') if ex else None, 'HIT': hits, 'REDISCOVERY': red, 'undecided': undecided,
-                     'all_agree': ex['all_agree'] if ex else None},
+           'exact': {'index': os.path.relpath(idxp, HERE).replace(os.sep, '/') if ex else None, 'HIT_starts': hits, 'REDISCOVERY_starts': red,
+                     'HIT_starts_list': sorted(hit_starts), 'HIT_records': hit_records, 'decided_records': ex['n_decided'] if ex else None,
+                     'undecided': undecided, 'all_agree': ex['all_agree'] if ex else None},
            'rates': {'HIT': rate(hits), 'REDISCOVERY': rate(red), 'previous_record_level_float_1e-9': rate(tot['float_prev_level_1e-9'])},
            'verdict': verdict}
     with open(os.path.join(HERE, 'runs', inst, 'analysis_v1.json'), 'w', encoding='utf-8', newline='\n') as f:
