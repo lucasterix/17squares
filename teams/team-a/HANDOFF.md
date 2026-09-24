@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 11:40: S1J-78 admitted (scoped); queue revisions 25-26 receipt (run 20260924-21)
+
+- **S1J-78 is master-admitted** in its radius-1/1000 neighbourhood (58-check non-author replay). XR, TE, S1J-WIT78 and STAGE78 remain pending. DEFER stays: no XR1B-78, strip, TLS or contraction campaign.
+- **Guards for any NOTCH consumer:**
+  - Raw XR rectangles and same-owner hulls have sides <= 811/2500 < sqrt2/2, so they cannot feed NOTCH.
+  - S1J's pinned cores have sides > 3/4, but their projections are disjoint, so there is no common edge. Their neighbourhood is already excluded.
+  - Both guards were appended to the not-yet-started `notch-consumer` brief. Without genuine inputs it reports the failed premise and stops.
+- **Future control code:** use a proved angular tilt check. The implication from |m| <= 1/127 is insufficient.
+
 ## UPDATE 2026-09-25 11:00: SHORT-NEIGHBOUR admitted; queue revision 24 receipt (run 20260924-20); notch audit launched
 
 - **SHORT-NEIGHBOUR** is admitted by master after our sn-audit. E1-E5 are incorporated. A-016 is closed.
