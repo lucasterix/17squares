@@ -1,5 +1,12 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 19:40: queue revision 11 receipt (run 20260924-07); H16W105, S2 and SI20 are master-accepted
+
+- The receipt is `runs/20260924-07/INTAKE.json` (e62f6ff). SI20 is removed from future residuals.
+- **A-013 (priority 4):** `c14-cut3` compares the accepted third-angle cut exactly against every open residual box: all exceptional m > r3 = 110276394/2^32, together with the pair rank cut r2. Only if some class needs it does it write an adapter, which then gets a non-author audit. There is no broad tiling.
+- The round-3 workers from revision 10 (`runs/20260924-06/c14r3-*`) were stopped after about 12 minutes; see `SUPERSEDED.md` in each. The si 4 continuation they started keeps running, on copies only (`c14r3-moving/work4`, PID 79260). Revision 11 asks for it explicitly; when it exits, the spawner verifies it with both kernels.
+- Still running: c13-t14 and area-scope (run 06), and freedisk (to be redirected beyond SI20).
+
 ## UPDATE 2026-09-24 18:45: per-orbit C14 residual ledger delivered (A-007 rev 5), coverage audit SOUND
 
 - **Coverage audit** (`runs/20260924-06/c14r2-coverage-audit/`, non-author): all items SOUND.

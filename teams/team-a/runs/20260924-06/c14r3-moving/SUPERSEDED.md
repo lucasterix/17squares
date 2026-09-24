@@ -1,0 +1,5 @@
+# Stopped: superseded by queue revision 11 (spawner, 2026-09-24)
+
+This worker was launched under queue revision 10 and stopped after about 12 minutes. Queue revision 11 (main e62f6ff) makes A-20260924-013 the first step: compare the H16W105 third-angle cut (m > 110276394/2^32 for every exceptional square in C14, together with the pair rank cut at 54310919/2^30) exactly against the current residual boxes before any new tiling. Its files are preserved as partial state.
+
+**Adopted process.** The si 4 continuation started by this worker, `work4/cont_rt.py run mtriples sel_r3_si4.json --procs 3 --slice 1200 --depth 12 --symm` (PID 79260, log `work4/run_si4.log`), was left running. It works on copies (new inodes, sha256-checked against MERGED_R2_CERT_MANIFEST.json), not in place, and covers the missing si 4 sign class ahh_mpm plus the chh classes. Revision 11 (A-20260923-007) asks for this continuation explicitly. When it exits, a verification worker in run 20260924-07 adopts its outputs: both kernels, then the si 4 closure.
