@@ -2,7 +2,7 @@
 
 Two research teams, one master responsible for mathematical scope, adversarial
 review, and integration. The exact unrestricted optimum is **not proved by the
-current project**. The recorded bounds are `147/32 = 4.59375 <= s_17 <= U`, where
+current project**. The recorded bounds are `461300/99853 < s_17 <= U`, where
 `U ≈ 4.67553009360455` has an exact algebraic construction.
 
 The objective is to determine `s_17`; equality with U is a testable conjecture.
@@ -46,6 +46,12 @@ Clone separately for the other team. This private repository requires an
 authorized GitHub identity; a branch or prompt does not grant account access.
 
 ## Evidence and verification
+
+- [Late audit/release deliveries](research/master/progress-review-20260924-late/REPORT.md):
+  WP-2 cross-review and both H16W audits complete; ER6-Plus/flow formally released.
+- [Latest progress and EXT461 acceptance](research/master/progress-review-20260924/REPORT.md):
+  stronger external lower bound admitted; SI20/H16W audits delivered, final
+  master integration pending; next-team briefs and queue revision 9.
 
 - [Comprehensive evening review](research/master/state-review-20260923/REPORT.md):
   accepted results, actual searches, remaining cases and next-team briefs.

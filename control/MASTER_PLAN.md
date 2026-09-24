@@ -1,40 +1,35 @@
-# Master's research plan — evening, 23 September 2026
+# Master's research plan — 24 September 2026
 
-OPT determines s_17; G tests U-optimality. The accepted interval is
-147/32 <= s_17 <= U. Preserve construction search, universal bounds and
-exhaustive closure as independent persistent tracks.
+Accepted bounds: **461300/99853 < s17 <= U**. OPT and G remain unresolved.
+Preserve independent actual constructions, general lower bounds and exhaustive
+structural closure. Latest review: b760269d84779ebb5941976a3aed8ae8702f8a67, `research/master/progress-review-20260924/REPORT.md`.
 
-## Next actions
+1. Master integrates SI20's now-complete kernel, typing and closed-domain union
+   evidence; the delivered team audits need no repeat. Then review exact H16W
+   with the corrected decimal corollary and final B adversary ledger.
+2. A preserves si12, moving C14 cases, C13 and larger-angle mechanisms. Require
+   the repaired rank-cut adapter for new tiles; do not reopen realizable cross
+   pairs or spend another wave on the already delivered SI20 candidate.
+3. B publishes ER6-Plus and RTI/flow with exact scopes. The stronger listed
+   three/four-obstacle exclusions merit review. Zero flow gain on eighteen
+   cases calls for new geometry/domain, not repeated identical phase scans.
+4. Consume WP-2 A cross-review and production admission repairs. Integrate the
+   already delivered original MOM/ER6 audits; preserve historical evidence.
+5. New mixed-threshold work must beat accepted EXT461 or establish useful new
+   restricted coverage. A lower pilot target is a method comparison only.
+6. Continue independent actual-packing searches with changed mechanisms,
+   reproducible inputs and exact admission of every potential improvement.
 
-1. Master reviews H16-R3's complete proof and independent covering code;
-   positive A/B audits are already delivered. Then review C14-TOK/C14X and
-   the new coupled-row checker. Acceptance follows evidence, not vote counts.
-2. A adopts existing C14 residual workers and resolves actual geometry in
-   si12/si20 and remaining moving cases; provide accessible immutable evidence
-   for the local large certificates. Continue C13 and >9-degree mechanisms.
-3. B fixes exact objection WP-2 to optional resume, with a non-author audit.
-   Fresh WP147 is accepted and does not need another original audit.
-4. B continues cons-class/cons-lpx, fixes suppression of improvements smaller
-   than 1e-9, and pins campaign code/budgets. A consolidates the proved admission
-   repairs and independently checks candidates. No E1-optimality assumption.
-5. Retain distinct H16W, RTI, actual-position and global-geometry mechanisms.
-   Exact rays or relaxation witnesses mark the precise blocked formulation;
-   reopen only with added necessary information. Local rigidity alone does
-   not cover the global complement.
+Queue revision 9 carries actionable details; revision-8 receipts are confirmed,
+revision-9 receipts are not yet assumed. Existing useful workers continue.
+Hashes and success summaries are not proof-carrying geometric certificates.
+Sampling excludes no domain. An improved construction refutes G only after
+exact feasibility and L<U; it does not alone determine OPT.
 
-Read the two frozen next-wave briefs at research/master/state-review-20260923/.
-Revision-4 queues cite immutable input commit 4c5876187c84c440b88b5e8321f7c703b09ebde2.
-Both revision-3 receipts are confirmed; revision-4 receipt is not assumed.
-No fixed allocation by agent count. Do not interrupt current useful workers.
+## Late deliveries (supersedes operational pending wording above)
 
-## Acceptance and stopping discipline
-
-Require quantified scope, all boundary cases, independently justified geometry,
-complete continuum coverage and exact replay where needed. State both the
-excluded set and remaining complement. Sampling and failed search prove no
-exclusion. Arithmetic kernels do not replace analytic audits. Cached success
-summaries and file hashes do not prove computations.
-
-An improved packing refutes G only after exact feasibility and exact L<U.
-It does not alone solve OPT. A complete proof must match an exact construction,
-cover every remaining configuration, and meet the English LaTeX/Lean objective.
+Read `research/master/progress-review-20260924-late/REPORT.md` at 74fdea49bbb11c9a49d6de2ba494395429da9fce.
+WP-2 A cross-review, H16W B final audit and A release transfer are delivered.
+ER6-Plus/RTIFLOW are normal releases at 55fc5129/32500312. Inflation comparator
+at 2617990a reports no improvement. Adopt current H16W wording/diff and admission
+v1.1 workers; no repeated audit. Threshold pilot remains unfinished.
