@@ -13,7 +13,8 @@
   "scheme": "cons-free B1 scheme: makeRng(seed, k), seed 1101 uniform / 1102 grid / 1103 insert, L0 = 4.90",
   "baseline": "k = 0..99",
   "GR_full": "k = 0..99 (identical initial configurations, tools/check_same_starts_v1.js IDENTICAL for k < 150)",
-  "GR_two_stage": "billiard k = 0..999 per family (k < 100 are the same starts), then WithPerturbations on the top-90 with makeRng(1111, rank)"
+  "GR_two_stage": "billiard k = 0..999 per family (k < 100 are the same starts), then WithPerturbations on the top-90 with makeRng(1111, rank)",
+  "GR_two_stage_Na10000": "arm D (LABELLED VARIANT): the same 3 x 1000 v4 billiard outputs, WithPerturbations(C*,0.1,1e-12,1.5,10000) on the top-30 with makeRng(1131, rank)"
  },
  "start_family": {
   "uniform": "cons-free startUniform",
@@ -25,7 +26,8 @@
   "baseline: --mode cont --moveset v1 --L0 4.90 (B1 settings, max 1500 local minimisations per start)",
   "GR full: BilliardOfSquares(C,0.1,1e-8,1000) then WithPerturbations(C,0.1,1e-12,1.5,1000) on every start, caps maxRW 4000, maxWP 1500",
   "GR two-stage: BilliardOfSquares on 3 x 1000 starts, WithPerturbations on the top-90 by side",
-  "post-hoc SLP (baseline slp_polish.js via tools/slp_post_v1.js, 300 iterations) of every final record below 4.70 in every arm, for structure identification only"
+  "post-hoc SLP (baseline slp_polish.js via tools/slp_post_v1.js, 300 iterations) of every final record below 4.70 in every arm, for structure identification only",
+  "arm D (labelled variant): WithPerturbations with Na = 10000 (ten times GR05) on the top-30 stage-1 outputs"
  ],
  "termination_reason": [
   "all arms: starts/ranks exhausted, deterministic per-start budgets (no wall-clock limit)"
@@ -110,26 +112,56 @@
    "file": "slp.jsonl"
   },
   {
-   "name": "slp_grfull_grid",
+   "name": "slp_gr2s_wp_r0",
+   "dir": "campaigns/BM1v4/gr2s_wp_r0",
+   "kind": "slp",
+   "file": "slp.jsonl"
+  },
+  {
+   "name": "grfull_slp_grid",
    "dir": "campaigns/BM1v4/gr_grid",
    "kind": "slp",
    "file": "slp.jsonl"
   },
   {
-   "name": "slp_gr2s_wp_r0",
-   "dir": "campaigns/BM1v4/gr2s_wp_r0",
+   "name": "gr2sNa10k_wp_r0",
+   "dir": "campaigns/BM1v4/gr2sNa10k_wp_r0",
+   "kind": "gr"
+  },
+  {
+   "name": "gr2sNa10k_wp_r10",
+   "dir": "campaigns/BM1v4/gr2sNa10k_wp_r10",
+   "kind": "gr"
+  },
+  {
+   "name": "gr2sNa10k_wp_r20",
+   "dir": "campaigns/BM1v4/gr2sNa10k_wp_r20",
+   "kind": "gr"
+  },
+  {
+   "name": "slp_gr2sNa10k_wp_r0",
+   "dir": "campaigns/BM1v4/gr2sNa10k_wp_r0",
+   "kind": "slp",
+   "file": "slp.jsonl"
+  },
+  {
+   "name": "slp_gr2sNa10k_wp_r10",
+   "dir": "campaigns/BM1v4/gr2sNa10k_wp_r10",
    "kind": "slp",
    "file": "slp.jsonl"
   }
  ],
  "retained_globs": [
-  "FROZEN/BM1v4_*.jsonl",
-  "NEAR_U/BM1v4_*.jsonl"
+  "FROZEN/BM1v4*.jsonl",
+  "NEAR_U/BM1v4*.jsonl"
  ],
  "exact_check": {
-  "status": "see campaigns/BM1v4/campaign.json extra (filled after the exact run)",
+  "status": "run: pool representatives pool/pool_BM1v4_GRfull.json (1), pool/pool_BM1v4_GR2S.json (5, exact/INDEX.json) and pool/pool_BM1v4_Na10k_raw.json (5, raw mode, exact/INDEX_v2.json): master verifier PASS, own check PASS, all greater than U; no BM1v4 record was retained (no side below U_float + 1e-6)",
   "input_commit": "uncommitted worktree",
-  "output_path": "teams/team-b/runs/20260924-02/cons-infl/exact/INDEX_v2.json"
+  "output_path": [
+   "teams/team-b/runs/20260924-02/cons-infl/exact/INDEX.json",
+   "teams/team-b/runs/20260924-02/cons-infl/exact/INDEX_v2.json"
+  ]
  },
  "next_experiment": "C1v4: the GR-start calibration campaign replicated with runner v4",
  "observations": [

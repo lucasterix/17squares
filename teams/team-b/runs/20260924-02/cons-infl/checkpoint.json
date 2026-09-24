@@ -1,7 +1,7 @@
 {
  "worker": "cons-infl",
  "queue_task": "B-20260924-007 rev 1 + B-20260923-004 rev 2 (inflation / feasible-motion comparator, Gensane-Ryckelynck 2005)",
- "status": "in progress: resumed 2026-09-24 after usage limit; runner v2 smoke re-run OK",
+ "status": "session complete: calibration met, benchmark done, all retained records decided exactly (none below U); REPORT.md write blocked by the harness -> full report text in the final reply",
  "source_commit": "47b91f8 (codex/team-b HEAD at start; worktree dirty with other workers' files)",
  "done": [
   "inputs copied from ba22bc4 (verify_rational_packing.py sha256 f81c4eab...904a; reference_U.json 5442c892...fa47; control_packing_at_V.json 80517f41...dc70)",
@@ -35,19 +35,27 @@
   "C1v4 DONE (v4, same seeds 1701-1703, 3x3000 billiard + WP top-90 wpSeed 1711): the same start (seed 1703, k 323) enters E1's basin again (billiard 4.6758642, WP 4.6756845); stage 3 Na 10000 (wpSeed 1722): 4.6755300936075885 = U_float + 3.0e-12 WITHOUT SLP (NEAR_U/C1v4S3_wp_s1722_r0.jsonl, 25 records, exact: PASS, greater); stage 3 Na 1000 stalls at 4.6756845194",
   "pools: pool_C1v4.json 18 clusters, pool_BM1v4_GR2S.json 5, pool_BM1v4_GRfull.json 1: all within d15 <= 0.063 of pooled references (no new structure)",
   "exact/INDEX.json 142 decisions, exact/INDEX_v2.json 59 raw decisions: all master PASS + own PASS, all greater than U",
-  "campaigns/BM1v4/bench_table.json (all arms)"
+  "campaigns/BM1v4/bench_table.json (all arms)",
+  "C1v4 stage 2b (labelled Na 10000 WP on top-30, wpSeed 1731): 2/30 reach U without SLP: (1703,323) 4.675530093607674 and (1703,2110) 4.675530093608501 (billiard 4.686166); others F1 15, 4.6881034 7, 4.68013 3, 4.6821 2, 4.678597 1",
+  "BM1v4 arm D (labelled Na 10000 WP on top-30 of v4 billiard, wpSeed 1131): 0 U-level; 9 F1, 4.6881034, 4.6884374, 4.6914867, 4.7011365, rest 4.7071",
+  "exact decisions complete: 152 retained NEAR_U (0 FROZEN) all in exact/INDEX.json (209 decisions incl. 57 pool reps); 117 runner records also in raw mode exact/INDEX_v2.json (136 decisions incl. 19 raw pool reps, k-1 <= 1.0e-13); all master PASS, own PASS, greater; min exact L = U_float + 4.7e-13",
+  "campaign records campaigns/{C1,C1S3,C1v4,BM1,BM1v4,CAL10,CAL11}/campaign.json (tools/campaign_record_v1.py); bench table campaigns/BM1v4/bench_table.json",
+  "deterministic replays IDENTICAL incl. the GR-only U chain (control_run/replay/replay_check.json)",
+  "REPORT.md write blocked by harness (subagent report files); SOURCES.md written"
  ],
- "in_progress": [
-  "C1v4 stage 2b (labelled variant): WP with Na 10000 on the top-30 C1v4 billiard outputs, wpSeed 1731, ranks 0-9/10-19/20-29 -> campaigns/C1v4/wpNa10k_r*"
- ],
+ "in_progress": [],
  "next_steps": [
-  "SLP + pool for stage 2b",
-  "campaign records (C1, C1S3, C1v4, BM1, BM1v4, CAL10, CAL11) via tools/campaign_record_v1.py",
-  "MANIFEST with sha256 of deliverables",
-  "report text + final reply"
+  "spawner: commit (exclude the large stage-1 starts.jsonl per MANIFEST.json proposal, keep starts_summary.jsonl), save the report text from the final reply as REPORT.md",
+  "non-author audit: psi/phi formulas and feasibility test, retention path, benchmark fairness"
  ],
  "open_questions": [],
  "replay_commands": [
-  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json   # exit 0 PASS greater; --require-improvement exit 1"
+  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json   # exit 0 PASS greater; --require-improvement exit 1",
+  "node gr_infl_v4.js --negative-control --out X   # pass:true",
+  "python tools/selftest_exact_v1.py   # SELFTEST PASS",
+  "node tools/check_same_starts_v1.js --starts 150   # IDENTICAL",
+  "node gr_infl_v4.js --n 17 --seed 1703 --family gr --first 323 --starts 1 --protocol billiard --out A && node gr_infl_v4.js --n 17 --protocol wp --from A/starts.jsonl --topK 1 --wpSeed 1711 --out B && node gr_infl_v4.js --n 17 --protocol wp --from B/starts.jsonl --sortKey L_final_raw --topK 1 --wpRepeat 20 --Na 10000 --wpSeed 1722 --out C   # C L_final_raw 4.6755300936075885",
+  "python tools/exact_export_v2.py exact/RAW_NEAR_U_C1v4S3_wp_s1722_r0_0024_numeric_raw.json OUT --raw && python inputs/verify_rational_packing.py OUT_exact.json   # PASS, greater",
+  "node baseline/cons_free_search.js --seed 1101 --family uniform --mode cont --moveset v1 --L0 4.90 --first 55 --starts 1 --out X   # L_repaired 4.675530352289936 (= B1)"
  ]
 }
