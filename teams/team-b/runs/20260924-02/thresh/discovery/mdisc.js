@@ -361,7 +361,12 @@ function saveState(extra) {
   const st = Object.assign({ L: args.L, LAT, HD, TRI, round: roundNo, nextPid,
     rows: rows.map(r => ({ type: r.type, rep: r.rep, y: r.y, last: r.last })),
     placements: placements.map(p => [p.cx, p.cy, p.th, p.id, p.last]) }, extra || {});
-  fs.writeFileSync(OUT + '.tmp', JSON.stringify(st)); fs.renameSync(OUT + '.tmp', OUT);
+  const txt = JSON.stringify(st);
+  fs.writeFileSync(OUT + '.tmp', txt);
+  for (let k = 0; ; k++) {   // Windows: the rename can fail transiently (EPERM from a scanner lock)
+    try { fs.renameSync(OUT + '.tmp', OUT); break; }
+    catch (e) { if (k >= 20) { fs.writeFileSync(OUT, txt); break; } const t = Date.now(); while (Date.now() - t < 250) { /* wait */ } }
+  }
 }
 function loadState(file) {
   const st = JSON.parse(fs.readFileSync(file));
