@@ -42,6 +42,10 @@ wording corrections. The weak-null label is kept. The GDEF endpoint correction w
 already versioned in `../20260924-05/gdef-audit/AUDIT_CORRECTION_v2.md`. Master
 admission of the addenda is pending.
 
+Launched as workflow run `wf_5dc58da1-f5f` (pipeline producer -> check). The
+rotarc-audit also gets a non-author check (`rotarc-audit-check`) of its own
+non-SOUND findings and of its prototype proposal.
+
 ## Construction track record
 
 Ten formulations, no L < U. cons-frame found no packing below U; it is a restricted
