@@ -1,5 +1,15 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 16:20: admission release v1.1 delivered (A-20260923-006), non-author check SOUND
+
+- The release is `runs/20260924-04/admission-release-v11/v11/`. Its asset is `dist/team-a-admission-v1.1.tar.gz`: sha256 9b5be34f069eef54409b59c0f497b497d15ee601662b075f8ac1ffad409fa26f, 48,519 bytes, reproducible, and free of AppleDouble members.
+- The verifier is byte-identical to v1 (122cff26...a89168).
+- There are two repairs:
+  - The S1 test gap is closed by a 4001-digit numerator-only rejection plus 4000-digit controls. The mutants now catch 26/26.
+  - R2 now sets `add_help=False, allow_abbrev=False`, so -h, --help, --he and abbreviations exit 2. This is PROVED from argparse. An R2 regression of 570 runs is identical except checker_sha256. The new R2 sha256 is 43f9fa9c...589e, re-pinned in crosscheck and in the tests.
+- The non-author check (`admission-release-v11-check/`) is SOUND: v1.1 may replace v1. It rebuilt the tarball independently and ran its own guard and parser mutants in both directions. v1 stays preserved.
+- Bounds: the v1.1 texts quote the historical 147/32. The current interval is 461300/99853 < s_17 <= U (see `BOUNDS_NOTE.md`).
+
 ## UPDATE 2026-09-24 16:05: queue revision 10 receipt (run 20260924-06)
 
 - The receipt is `runs/20260924-06/INTAKE.json` (8425ba2).

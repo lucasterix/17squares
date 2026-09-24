@@ -1,0 +1,109 @@
+{
+  "summary": "admission-release-v11 (run 20260924-04): Team A admission release v1.1, author report. The harness refused REPORT.md, so the report is REPORT.txt; this summary is its text.\n\nRelease v1.1 is in teams/team-a/runs/20260924-04/admission-release-v11/v11/. It makes exactly the two repairs the non-author v1 check found (items 6 and 10). The full replay passed (REPLAY OK). No bounds change: 147/32 <= s_17 <= U, E1 is never excluded, and no packing below U is claimed.\n\n**Verifier unchanged.** verify_rational_packing_v1.py is byte-identical to v1 (sha256 122cff26...a89168), so there is no objection against it. Also byte-identical: its diff against the prototype, RELEASE_PROOF.md, CANDIDATE_FORMAT_v1.md, rotated_contacts.py, reference_U.json and both E1 controls. Its printed \"release\" field still says team-a-admission-v1, because that string is part of the pinned bytes. crosscheck_v1.py prints the same string. CHANGELOG documents both.\n\n**Repair 1 (check item 6, test-only; the mutant is X-num-len-off-by-one).**\n- test_verifier_v1.py keeps its name, with an updated header, so every command, the mutant driver and INTEGRATION.md stay valid.\n- S1 gets two new cases that must exit 2 (INPUT_REJECTED):\n  - L = \"1\"+\"0\"*4000+\"/2\": a 4001-digit numerator over a 1-digit denominator;\n  - L = \"1\"+\"0\"*4000: a 4001-digit string integer.\n- S1 gets two 4000-digit controls, L = \"1\"+\"0\"*3999+\"/2\" and L = \"1\"+\"0\"*3999. They pass the grammar and exit 0 with PASS.\n- The pinned S1 count goes from 47 to 51.\n- mutants_v1.py gains mutant A7c-num-len-off-by-one (designated section S1), making 26 mutants.\n\n**Repair 2 (O-R2-help).**\n- admit_indep_R2.py now calls ArgumentParser(..., add_help=False, allow_abbrev=False). This one-line change is byte-identical to the check's scratch repair.\n- Pin change: R2's sha256 goes from 6549fc62...87ae to 43f9fa9c1c2654c016c9674c3224a3c41efa28296f3488d731f5446b8ebd589e. That line is the only change in the file.\n- The new hash is re-pinned in two places, with the old value kept in a comment:\n  - crosscheck_v1.py PINNED_SHA256 (which crosscheck also compares with R2's printed checker_sha256);\n  - test_verifier_v1.py INPUT_SHA256.\n- S7 gets 9 argv checks of R2, and its pinned count goes from 17 to 26:\n  - -h, --help, --he and --h each exit 2 with no verdict (each is also the name of a file holding an admissible grid);\n  - the abbreviations --require, --witn, --allow and --qu exit 2;\n  - a file named '-h' after '--' is still verified (exit 0).\n- Totals: 340 checks, 344 with --repo-root.\n\n**Proof for R2 (PROVED, reading CPython 3.14.6 argparse).**\n- In argparse, only the help and version actions call exit with status 0; error() exits 2.\n- R2 registers neither action. So parse_args either returns or exits 2 before any file is opened.\n- With allow_abbrev=False there is no prefix matching, so every help spelling and every abbreviation is an unknown option and exits 2.\n- For full option names plus a path, argparse produces the same arguments as in v1, and the rest of main is byte-identical. So exit codes and outputs are equal except checker_sha256.\n\n**Replay.** `sh teams/team-a/runs/20260924-04/admission-release-v11/replay.sh` took 17.5 min with at most 2 processes. Every step passed:\n- frozen inputs, unchanged files, verifier diff, v1->v1.1 diff and checksums all OK;\n- test suite PASS 344 plain and PASS 344 under -O (-O used only as the invariance test);\n- MUTANTS 26/26 caught in a designated section;\n- MUTANT DEMO OK: the v1 suite misses the mutant, and the v1.1 suite fails exactly the two new S1 checks;\n- CORPUS OK: 75 files x 2 modes, exit histogram {0:24, 1:50, 2:76}, crosscheck AGREE or BOTH_REJECTED on every run;\n- R2 REGRESSION OK: old vs new R2 on 95 control files x 6 modes (570 runs each), identical apart from checker_sha256;\n- R2 HELP CHECK OK;\n- RELEASE ASSET REPRODUCED;\n- the extracted asset lists 15 files, all OK, and passes 340 checks, also under -O.\n\n**Release asset.** dist/team-a-admission-v1.1.tar.gz, sha256 9b5be34f069eef54409b59c0f497b497d15ee601662b075f8ac1ffad409fa26f, 48519 bytes, 16 members. Two builds are byte-equal. It is not uploaded; the spawner attaches it.\n\n**Other files.** v1_to_v11.diff (8 files) and tooling_v1_to_v11.diff. CHANGELOG, INTEGRATION.md, MANIFEST.json (with a supersedes block naming v1) and SHA256SUMS are updated.\n\n**Not done.** The optional S6 toy x^3+x is outside the two repairs; the mutant it targets was already proved equivalent on the pinned U. XC-no-feas-compare is unchanged.\n\n**Disclosure.** The v1 programs, R2 and the v1 suite were run only as programs under test. crosscheck makes its private temporary copy in the system temp directory, as designed.",
+  "status": "exact-witness",
+  "exact_statements": [
+    {
+      "label": "ADM11-VERIFIER-UNCHANGED",
+      "statement": "verify_rational_packing_v1.py in release v1.1 is byte-identical to release v1 (sha256 122cff2643508dd89d6828127a3cff547d3228ad7dfc003c37735b2eaaa89168). Its diff against the frozen prototype 00050cf is unchanged. Theorem V1 of RELEASE_PROOF.md therefore holds for v1.1 exactly as for v1.",
+      "domain": "Release files; relative to A1-A6 (Team-A-audited, not master-accepted)",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-04/admission-release-v11/v1_to_v11.diff",
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/replay.log"
+      ],
+      "replay_command": "sh teams/team-a/runs/20260924-04/admission-release-v11/replay.sh"
+    },
+    {
+      "label": "ADM11-R1-TESTGAP",
+      "statement": "The v1.1 suite (test_verifier_v1.py, sha256 2835e219...a8cb) rejects a 4001-digit numerator over a 1-digit denominator and a 4001-digit string integer (exit 2), and accepts the matching 4000-digit controls (exit 0, PASS). All 26 mutants in mutants_v1.py, including A7c-num-len-off-by-one, are caught in a designated section. The unmodified verifier passes 344/344 checks with --repo-root and 340/340 without, both plain and under -O. On the mutant, the v1 suite exits 0, while the v1.1 suite exits 1 and fails exactly the two new S1 checks.",
+      "domain": "Finite test suite and 26 single-substitution mutants of the verifier; CPython 3.14.6",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/mutants_v11.log",
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/mutant_demo.log",
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/test_verifier_v11.log",
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/test_verifier_v11_O.log"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 -B teams/team-a/runs/20260924-04/admission-release-v11/v11/mutants_v1.py --jobs 2; /opt/homebrew/bin/python3 -B teams/team-a/runs/20260924-04/admission-release-v11/mutant_demo.py"
+    },
+    {
+      "label": "ADM11-R2-ARGV",
+      "statement": "For every argv, admit_indep_R2.py v1.1 (sha256 43f9fa9c...589e) can exit 0 only after parse_args has returned and the candidate file has been verified. The argv forms -h, --help, --he, --h and every option abbreviation exit 2 with no verdict. For every argv made of full option names and a candidate path, the exit code and output equal those of the v1 R2 (6549fc62...), except the self-identity member checker_sha256.",
+      "domain": "Any argv; CPython 3.14.6 argparse (only _HelpAction and _VersionAction call exit(0); error() exits 2)",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-04/admission-release-v11/REPORT.txt",
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/r2_help_check_v11.log"
+      ],
+      "replay_command": "sh teams/team-a/runs/20260924-04/admission-release-v11/r2_help_check_v11.sh"
+    },
+    {
+      "label": "ADM11-R2-REGRESSION",
+      "statement": "The old and new R2 were run on all 95 existing R2 control files (75 corpus, 18 adversary-admit-f0/gen, V-control, E1 control) in 6 modes each (plain, --require-improvement, --witnesses, --allow-extra-keys, --witnesses --require-improvement, PYTHONINTMAXSTRDIGITS=640), 570 runs per program. Exit codes are identical, and outputs are identical except checker_sha256. Corpus exit codes equal EXPECTED. The 75-file corpus regression of the verifier and crosscheck (150 runs) gives CORPUS OK.",
+      "domain": "Finite corpus",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/r2_regression.log",
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/corpus_check_v11.log"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 -B teams/team-a/runs/20260924-04/admission-release-v11/r2_regression.py --jobs 2; /opt/homebrew/bin/python3 -B teams/team-a/runs/20260924-04/admission-release-v11/corpus_check.py"
+    },
+    {
+      "label": "ADM11-PACKAGING",
+      "statement": "dist/team-a-admission-v1.1.tar.gz (sha256 9b5be34f069eef54409b59c0f497b497d15ee601662b075f8ac1ffad409fa26f, 48519 bytes, 16 members) builds deterministically, with two builds byte-equal. It holds exactly the files listed in SHA256SUMS plus SHA256SUMS itself. Once extracted, the files verify 15/15 and the suite passes 340 checks, plain and under -O.",
+      "domain": "Release packaging",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-04/admission-release-v11/dist/team-a-admission-v1.1.tar.gz.sha256",
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/replay.log"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 -B teams/team-a/runs/20260924-04/admission-release-v11/build_release.py --check"
+    },
+    {
+      "label": "ADM11-NO-BOUND-CHANGE",
+      "statement": "No bound changes: 147/32 <= s_17 <= U. E1 is never excluded: the V-control and the E1 rational control at 46755301/10^7 pass and compare as 'greater' (exit 1 only under --require-improvement), and the E1 squares at L=4.67553 < U fail a wall. No packing below U is claimed.",
+      "domain": "Whole project",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/test_verifier_v11.log"
+      ],
+      "replay_command": "sh teams/team-a/runs/20260924-04/admission-release-v11/replay.sh"
+    }
+  ],
+  "witnesses": [
+    {
+      "name": "X-num-len-off-by-one before/after",
+      "what_it_shows": "On the 4001-digit inputs, v1 exits 2 and the mutant exits 0. The v1 suite passes the mutant; the v1.1 suite fails it on exactly the two new S1 checks.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/mutant_demo.log"
+      ]
+    },
+    {
+      "name": "R2 -h counterexample, repaired",
+      "what_it_shows": "Old R2 exits 0 on -h, --help, --he, --h and --hel, and on --witn, --allow and --qu. New R2 exits 2 with no verdict on all of them. Full option names give the same results as before.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-04/admission-release-v11/logs/r2_help_check_v11.log"
+      ]
+    }
+  ],
+  "remaining_gap": "Still open:\n- the non-author check of v1.1 and master acceptance;\n- A1-A6 are Team-A-audited, not master-accepted;\n- TEAM-A-R02-ADMIT (R2) remains a candidate;\n- the optional S6 toy for the proved-equivalent Sturm mutant was deliberately not added;\n- algebraic candidates need a separate certificate format;\n- G and OPT are open.",
+  "adversary_should_attack": "Attack points for the non-author check:\n- Confirm the argparse claim that only the help and version actions call exit(0), and whether other Python versions (>= 3.11) behave the same.\n- Confirm that the R2 pin is updated everywhere: crosscheck_v1.py, test_verifier_v1.py, MANIFEST.json and SHA256SUMS.\n- Confirm that the new S7 checks cannot pass vacuously; for example, an argparse usage error must not be counted as 'no verdict' when a verdict was printed.\n- Rebuild the tarball independently.\n- Rerun the mutants under -O.\n- Check that the stale 'team-a-admission-v1' release strings are harmless.",
+  "files_written": [
+    "teams/team-a/runs/20260924-04/admission-release-v11/REPORT.txt",
+    "teams/team-a/runs/20260924-04/admission-release-v11/claim.json",
+    "teams/team-a/runs/20260924-04/admission-release-v11/SHA256SUMS.txt",
+    "teams/team-a/runs/20260924-04/admission-release-v11/v11/",
+    "teams/team-a/runs/20260924-04/admission-release-v11/v1_to_v11.diff",
+    "teams/team-a/runs/20260924-04/admission-release-v11/tooling_v1_to_v11.diff",
+    "teams/team-a/runs/20260924-04/admission-release-v11/dist/team-a-admission-v1.1.tar.gz",
+    "teams/team-a/runs/20260924-04/admission-release-v11/dist/team-a-admission-v1.1.tar.gz.sha256",
+    "teams/team-a/runs/20260924-04/admission-release-v11/build_release.py",
+    "teams/team-a/runs/20260924-04/admission-release-v11/make_sums.py",
+    "teams/team-a/runs/20260924-04/admission-release-v11/corpus_check.py",
+    "teams/team-a/runs/20260924-04/admission-release-v11/r2_help_check_v11.sh",
+    "teams/team-a/runs/20260924-04/admission-release-v11/r2_regression.py",
+    "teams/team-a/runs/20260924-04/admission-release-v11/mutant_demo.py",
+    "teams/team-a/runs/20260924-04/admission-release-v11/replay.sh",
+    "teams/team-a/runs/20260924-04/admission-release-v11/logs/"
+  ]
+}

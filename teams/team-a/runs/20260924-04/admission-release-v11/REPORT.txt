@@ -1,0 +1,90 @@
+# admission-release-v11 (run 20260924-04): Team A admission release v1.1 (author)
+
+(The harness refused a REPORT.md write; per the run rules this report is REPORT.txt.)
+
+- Claim ID / family: TEAM-A-R02-ADMIT-V11 (candidate; claim.json). Exact admission tooling (construction track). Tooling only.
+- Producer / base: release v1 `teams/team-a/runs/20260923-04/admission-release/v1/` (asset sha256 9a0523a8...29c6), audited by the
+  non-author check `teams/team-a/runs/20260923-04/admission-release-check/` (SOUND except items 6 and 10, REPAIRABLE). Uncommitted
+  working copy; producer_commit null (the spawner commits).
+- Status: v1.1 delivered in `v11/`; full replay REPLAY OK. Pending: non-author check (admission-release-v11-check), master acceptance.
+- Domain: any argv, any candidate bytes; CPython >= 3.11 (tested 3.14.6); exact rational candidates, 17 unit squares a+R[-1/2,1/2]^2,
+  cos^2+sin^2=1 exactly, closed box [0,L]^2, disjoint interiors, boundary contact allowed.
+- Dependencies: release v1 (candidate TEAM-A-R02-ADMIT-V1); A1-A6 (Team-A-audited SOUND, not master-accepted) for what a PASS means;
+  TEAM-A-R02-ADMIT (R2, candidate) as crosscheck's second checker; E1 (inherited-exact) only to read U. Not used: WP147, CM9, F15,
+  RC1, RP3/RP4, MP6/MP7, any C14/C13/RD/H16/S1/S2/W+ candidate.
+- Authorship/disclosure: I authored only the v1.1 edits and my scripts (r2_help_check_v11.sh, r2_regression.py, mutant_demo.py,
+  replay.sh, adapted build_release.py/make_sums.py/corpus_check.py). The v1 programs, R2 and the v1 suite were run as programs under
+  test. python -O was used only for the -O invariance runs the brief requires; no verdict rests on an -O run.
+
+## Changes v1 -> v1.1 (exactly the two repairs; v1_to_v11.diff, 8 files, 162+/52-)
+
+Unchanged byte-for-byte: verify_rational_packing_v1.py (sha256 122cff2643508dd89d6828127a3cff547d3228ad7dfc003c37735b2eaaa89168),
+verify_rational_packing_v1.diff, RELEASE_PROOF.md, CANDIDATE_FORMAT_v1.md, rotated_contacts.py, reference_U.json and both E1 controls.
+No verifier defect was found, so no objection is raised against it. Its printed "release" field (and crosscheck's) still reads
+team-a-admission-v1, because that string is part of the pinned bytes; documented in CHANGELOG.
+
+1. Test boundary gap (check item 6, mutant X-num-len-off-by-one). test_verifier_v1.py: the file name is kept and the header is updated,
+   so every command, the mutant driver and INTEGRATION stay valid. S1 adds L = "1"+"0"*4000+"/2" (4001-digit numerator over a 1-digit
+   denominator) and L = "1"+"0"*4000 (4001-digit string integer), both expecting exit 2 INPUT_REJECTED. It also adds their 4000-digit
+   controls L = "1"+"0"*3999+"/2" and "1"+"0"*3999, which pass the grammar: exit 0, PASS, because the grid lies in the huge box.
+   The pinned S1 count goes 47 -> 51. mutants_v1.py adds 'A7c-num-len-off-by-one' (designated S1), for 26 mutants.
+2. O-R2-help. admit_indep_R2.py line 518 now reads ArgumentParser(..., add_help=False, allow_abbrev=False). This is a one-line change,
+   byte-identical to the check's scratch repair (sed in r2_help_check.sh).
+   - The sha256 goes 6549fc62...87ae -> 43f9fa9c1c2654c016c9674c3224a3c41efa28296f3488d731f5446b8ebd589e. Nothing else in the file
+     changed, so the pin had to change.
+   - The new sha256 is re-pinned in crosscheck_v1.py PINNED_SHA256, which crosscheck also compares with R2's printed checker_sha256,
+     and in test_verifier_v1.py INPUT_SHA256. The old value is kept in a comment in both places.
+   - S7 adds 9 argv checks: -h, --help, --he and --h, each also the name of a file holding an admissible grid, exit 2 with no verdict;
+     the abbreviations --require, --witn, --allow and --qu exit 2; a file named '-h' after '--' is still verified (exit 0).
+   - The pinned S7 count goes 17 -> 26.
+Also updated: CHANGELOG.md (v1.1 section citing check items 6 and 10), INTEGRATION.md (v1.1 paths, 344/340 checks, 26/26, standalone R2
+note), SHA256SUMS, MANIFEST.json (dest research/master/admission-release-v1.1, a 'supersedes' block with the v1 asset hash).
+Tooling diffs: tooling_v1_to_v11.diff.
+
+## Proof of the R2 argv statement (PROVED; relative to CPython 3.14.6 argparse, read in lib/python3.14/argparse.py)
+- In argparse, parser.exit() with the default status 0 is called only by _HelpAction and _VersionAction. error() calls exit(2).
+- R2's parser registers neither action: add_help=False, and its add_argument calls are one positional and four store_true flags.
+- Hence parse_args either returns or exits 2. Uncaught exceptions would give exit 1, never 0.
+- With allow_abbrev=False, _get_option_tuples does no prefix matching. So '--he', '--h', '--require', '--witn' and the like are unknown
+  optionals, which leads to error() and exit 2 before main opens any file.
+- For an argv of full option names plus a candidate path, parse_args builds the same Namespace as in v1. The body of main after
+  parse_args is byte-identical. Hence the exit code and output are identical except checker_sha256 (R2's hash of its own file).
+- So the O-R2-help objection is resolved by repair: R2 exit 0 now always comes from a verified candidate file.
+
+## Reproduction (sh teams/team-a/runs/20260924-04/admission-release-v11/replay.sh; 17.5 min, <= 2 processes; logs/replay.log)
+FROZEN INPUTS OK (00050cf, be99299); UNCHANGED FILES OK (verifier 122cff26...a89168; v1 SHA256SUMS and asset 9a0523a8 intact); DIFF OK;
+V1->V1.1 DIFF OK; SUMS UP TO DATE; PASS: 344 (plain, optimize flag 0); PASS: 344 (-O, optimize flag 1; invariance test only);
+MUTANTS: 26/26 caught in a designated section; MUTANT DEMO OK; CORPUS OK; R2 REGRESSION OK; R2 HELP CHECK OK;
+RELEASE ASSET REPRODUCED sha256 9b5be34f069eef54409b59c0f497b497d15ee601662b075f8ac1ffad409fa26f; extracted asset 15/15 OK,
+PASS: 340; REPLAY OK. Separately: extracted asset under -O PASS: 340 (logs/test_verifier_v11_extracted_O.log).
+- mutant_demo: (a) v1 exits 2 and the mutant exits 0 on both 4001-digit inputs. (b) The v1 suite on the mutant exits 0, reproducing
+  the survivor. (c) The v1.1 suite exits 1, failing exactly the two new S1 checks.
+- Corpus (75 files x 2 modes, v1 verifier + prototype + crosscheck, i.e. both checkers): v1 exit histogram {0:24, 1:50, 2:76}, equal
+  to EXPECTED 'mine'. The prototype differs only on I30-I35. crosscheck gives AGREE or BOTH_REJECTED everywhere.
+- r2_regression: old vs new R2 on 95 files, all existing R2 controls: the 75 corpus files, the 18 adversary-admit-f0/gen files,
+  the V-control and the E1 control. Six modes: plain, flag, witnesses, allow-extra-keys, witnesses+flag, PYTHONINTMAXSTRDIGITS=640.
+  Result: 570 runs per program, identical exit codes and outputs except checker_sha256, new exit histogram {0:133, 1:180, 2:257},
+  and the corpus plain/flag exits equal EXPECTED.
+- r2_help_check_v11: -h, --help, --he, --h and --hel give old exit 0, new exit 2. --require and --require-imp give old 1, new 2.
+  --witn, --allow and --qu give old 0, new 2. Full names and '-- -h' give the same results as before.
+- Dist: dist/team-a-admission-v1.1.tar.gz, 48519 bytes, 16 members (ustar, mtime 0, gzip mtime 0). Built twice in memory
+  (byte-equal), then --check rebuilt equal. Not uploaded: the spawner attaches it.
+- Hashes (sha256):
+  - test_verifier_v1.py 2835e219...a8cb
+  - mutants_v1.py f56ee763...6ef8
+  - crosscheck_v1.py fc6a3c2a...42ff
+  - admit_indep_R2.py 43f9fa9c...589e
+  - MANIFEST.json 5c3216ba...
+  - SHA256SUMS 03a6c1d0...
+
+## Adversarial notes / not done
+- The optional S6 toy x^3+x was not added, because it lies outside the two repairs. It targets the non-author mutant
+  X-sturm-signed-normalization, which is PROVED equivalent on the pinned U.
+- XC-no-feas-compare (informational, redundant checks) is unchanged.
+- crosscheck and the suite's S7 still create crosscheck's private temp copy in the system temp directory (by design, unchanged).
+
+## Coverage and remaining gap
+No mathematical coverage and no bound changes: 147/32 <= s_17 <= U. E1 is never excluded: the V-control and the E1 rational control
+PASS 'greater' and exit 1 under --require-improvement; the E1 squares at 4.67553 < U fail a wall. No packing below U is claimed.
+Remaining: the non-author check of v1.1, master acceptance, A1-A6 master acceptance, R2 (TEAM-A-R02-ADMIT) still a candidate, and
+algebraic candidates need a separate format. G and OPT are open.

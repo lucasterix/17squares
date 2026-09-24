@@ -1,0 +1,10 @@
+# admission-release-v11-check (run 20260924-04): non-author Stage-2 check of Team A admission release v1.1
+
+- Status: IN PROGRESS. No bound changes: 147/32 <= s_17 <= U; E1 never excluded.
+- Inputs: v1 (committed, ece1cd53) at teams/team-a/runs/20260923-04/admission-release/v1/; v1.1 (uncommitted author output) at teams/team-a/runs/20260924-04/admission-release-v11/v11/.
+- First result: 6 of 16 files byte-identical (incl. verify_rational_packing_v1.py sha256 122cff2643508dd89d6828127a3cff547d3228ad7dfc003c37735b2eaaa89168); 8 changed (CHANGELOG, INTEGRATION, MANIFEST, SHA256SUMS, admit_indep_R2.py, crosscheck_v1.py, mutants_v1.py, test_verifier_v1.py). Classification pending.
+- STATIC11 OK (my_static_v11.py): the 8 changed files contain only the two repairs and forced pin/sum/doc updates; R2 v1.1 == v1 + the prior check's sed line; crosscheck differs only in the INDEP pin; test suite differs only in docstring, INPUT_SHA256 (R2), SECTION_COUNTS (S1 47->51, S7 17->26), 2+2 appended S1 cases, appended S7 statements.
+- TARBALL11 OK (my_tarball_v11.py): hand-written ustar stream rebuilt twice reproduces 9b5be34f...a26f exactly (48519 bytes; 1 dir + 16 files).
+- Suite v1.1 plain on copy (with --repo-root): PASS 344 (S1 51, S7 26), 22 s.
+- MYMUTANTS (my_mutants_v11.py): all 26 author mutants caught under -O in a designated section; prior-check mutants 19/20 caught (X-sturm-signed-normalization survives, proved equivalent earlier, out of scope); numerator-guard mutants +1/+2/dropped/only-with-den/only-without-den SURVIVE the v1 suite and are CAUGHT (S1) by the v1.1 suite, plain and -O; -1 and denominator +-1 caught by both. R2 parser mutants: pinned -> suite refuses (exit 2 HARNESS ERROR, R2 pin); re-pinned -> S7 argv checks catch 5/6 (prefix_chars='-+' survives, info). First run used exit==1 for pinned R2 mutants (my criterion error), corrected and re-run (logs/my_mutants_v11_r2.log).
+- R2ARGV OK: v1.1 exits 2 on 26 help/abbreviation argv shapes, no verdict, no candidate opened (FIFO trap + audit hook); v1 shows the defect on 21/26.
