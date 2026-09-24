@@ -22,26 +22,28 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — detailed examination plan, queue 15
+## Current priorities — detailed examination plan, queue 16
 
-Read queue revision 15 or later and `research/master/decision-plan-20260924/PLAN.md`
+Read queue revision 16 or later and `research/master/decision-plan-20260924/PLAN.md`
 at immutable commit `3d60bd1a850982e93bab2950d0498c6ced865da4`. Its P0-P8 cards
 specify questions, controls, possible outcomes and scale/stop decisions.
 Read `control/RESULT_REVIEW.md`: validity and relevance are separate. In each
 existing result report state exact gain versus ACCEPTED scopes, remaining gap,
 and your proposed next decision. Master gives the final user-facing category.
-Do not create another reporting worker. Both teams acknowledged queue 13;
-queue 15 consumes delivered results at the next safe boundary, without interruption.
-Bounds remain 461300/99853 < s17 <= U. No new proof is claimed by this plan.
+Do not create another reporting worker. Your queue-15 receipt at 2c1c0c40 is
+confirmed; queue 16 applies at the next safe boundary, without interruption.
+Bounds remain 461300/99853 < s17 <= U. The scoped analytic admissions below
+do not constitute an optimality proof.
 
 Cut3 is delivered and A-013 is closed as an experiment. Read the first watchdog
 review at df64c1f2a5ba8d3ac148945134f002c18b7a59ae. Its points are uncovered angle
 points, not proved feasible full-relaxation models. No extra class closure follows
 from this cut on cff8876f; no automatic deeper retry of the 149 trimmed boxes.
-Adopt run-08 global-map/interaction and useful run-06 residual/C13/area-scope work.
+Global-map and area-scope are delivered. Adopt the existing interaction, C13
+and si4 both-kernel/closure workers; no repeat map enumeration or area assessment.
 P2: derive a missing shared-square constraint or exact model obstruction;
 state k=3/4/7 applicability and added information separately. P5: preserve
-RDZB consolidation and conclude the area-scope assessment. Master owns admission.
+RDZB consolidation; master owns its admission. Area-scope is closed.
 No duplicate round-2, H16W or SI20 audit; candidate thresholds stay candidate.
 
 SI20FD is delivered at 6e3b8861. Read `research/master/watchdog-review-20260924-02/REPORT.md`
@@ -52,6 +54,17 @@ one named residual pilot. Controls with omitted centres/angles need quantified
 completions. Master confirmed F1 in the actual unused pair-angle helper; require
 versioned code/prose repair and non-author check, or explicit pair-job rejection,
 before reuse. No new SI20 computation or redundant full tree replay.
+
+Read `research/master/watchdog-review-20260924-03/TEAM_A_NEXT.md` at
+fc5bfa7a67c4ab275be8d9d6fd79093271e727e7. FC1-RANK is accepted for every N>=17 packing:
+L>=2+1/w_(1)+1/w_(2)+1/w_(3). Add it to the existing map/checker; interval
+consumers sort certified upper widths for all squares and reject only on strict
+excess. Compare it on an already available surviving domain in the existing
+interaction work; no larger scan requested. The hard U1/TP0/TP1 profiles remain.
+AREA-M1X-S justifies stopping the specified fixed-period separable tuning;
+other periods and stronger shared geometry are outside its scope. Finite UG
+period checks do not prove a universal ceiling. si4 completion remains a
+candidate until its existing verification and closure release is admitted.
 
 ## Mathematical mission
 

@@ -1,45 +1,54 @@
-# Master handoff — A queue 15 / B queue 14, second watchdog review
+# Master handoff — A queue 16 / B queue 14, third watchdog review
 
 Detailed plan remains `research/master/decision-plan-20260924/PLAN.md`, frozen
-at 3d60bd1a850982e93bab2950d0498c6ced865da4. Apply P0-P8 and
-`control/RESULT_REVIEW.md` to every substantive result. No accepted bound changed.
+at 3d60bd1a850982e93bab2950d0498c6ced865da4. Apply P0-P8 and the separate
+validity/relevance policy to every substantive delivery. Bounds remain
+461300/99853 < s17 <= U. OPT/G are unresolved.
 
-Latest review: `research/master/watchdog-review-20260924-02/REPORT.md` at
-0f31091cd0c15b0b3b28b83ee66833221088e7d3. A inspected through 6e3b8861. SI20FD has a
-positive independent audit and fresh master outer-coverage replay (not all
-trees). Its packing corollary adds no coverage beyond SI20-FULL, while the
-enlarged disk exclusion may be reusable. Stop SI20 computation; compare with
-existing P2 only for a named new target. The exact F1 helper defect is unused
-in this release; repair/prove/check it or reject pair-tilt jobs before reuse.
-Cut3 terminology erratum received. A15/B14 formal receipts are pending.
+Latest review: `research/master/watchdog-review-20260924-03/REPORT.md` at
+fc5bfa7a67c4ab275be8d9d6fd79093271e727e7. A inspected through 2c1c0c40; B remains
+2aa76700. A15 receipt is confirmed; A16 and B14 receipts are pending. Preserve
+active workers and earlier evidence. No automatic PR merges or team-file edits.
 
-Previous review: `research/master/watchdog-review-20260924-01/REPORT.md`, with
-source copies and fresh bounded checks at df64c1f2a5ba8d3ac148945134f002c18b7a59ae.
-Both queue-13 receipts read: A 64473d66 and B 2aa76700. Queue-14 receipts are
-pending; adopt current workers at their next safe boundary, without interruption.
+Two analytic admissions: FC1-RANK is the explicit mixed-width consequence of
+the independently audited five-chain argument, with standalone proof and exact
+controls. Every N>=17 packing has L>=2+sum of reciprocals of its three largest
+widths. AREA-M1X-S is a fixed-period plain separable phase-measure obstruction
+on specified profiles; no all-period, all-weight or all-zone ceiling is admitted.
+The map is delivered and its 422 checks freshly pass. Its next version should
+integrate the joint rank condition; no new full enumeration is requested.
+The displayed rank controls give gain beyond the three scalar screens but
+also overlap a pending RDZB profile. No whole tilt-count class closes.
 
-A: cut3 and its non-author/F0 checks delivered. Close A-013 as an experiment.
-No class closure is added to the pinned cff8876f collection by the cut alone.
-The 1017 points are uncovered angle points, not proved geometrically feasible
-relaxation models. Master freshly checked cut membership only. Preserve bounded
-si4/C13 and global-map/interaction/area-scope work. No automatic retiling of the
-149 trimmed boxes. Round-2 admission remains a master task: locate generated summaries in the
-identified pinned release asset, verify the manifest and reconcile coverage.
-Do not admit reported live si4 closures without immutable release and checks.
+A next boundary: amend the existing map/checker, use the rank condition for
+one bounded comparison on already available surviving domains, and continue
+the existing shared-identity proof. Area-scope assessment is closed. Keep the
+precise stronger-mechanism/period reopening gate and preserve RDZB evidence.
+si4 computation is reported complete; both-kernel verification and independent
+closure are already launched. Await immutable bytes, executed kernel pins,
+symmetry justification and exact coverage. Preserve C13; no duplicate audit.
 
-B: original gdef audit delivered, exact controls freshly replayed. Existing
-addenda-check and FD2 gates are adopted. Root finding GDEF-ENDPOINT-01 corrects
-an audit/log strict chord-length equivalence; the original sufficient lemma
-is intact. Auditor-authored addenda await non-author checking and integration.
-TLS and frame construction remain adopted according to the receipt; no live
-process state is inferred. No uniform global-anchor mechanism is proved.
+Pending master integrations survive this newer review:
 
-Root: retain RDZB foundations/scope integration and the versioned Windows P10
-repair as explicit pending work. Reuse accepted full H16W/SI20 replays. No
-frozen evidence edits or team checkout mutations. Upper-bound improvements or
-contradictions to admitted results take priority if delivered.
+- CUT3/full round-2: resolve the identified release asset and full manifest,
+  then a bounded open/certified-leaf check before complete merged coverage.
+  The 1017 cut points are not proved feasible full-relaxation models.
+- RDZB: delivered sixty-profile audits and foundations/scope integration.
+- GDEF: existing B addenda-check and FD2, with GDEF-ENDPOINT-01 audit/log
+  wording correction. The original sufficient lemma is intact; no global
+  anchors or r=2 exclusion have been proved.
+- Windows P10 versioned repair and consumer check remain infrastructure.
 
-The five-minute local watchdog is active at the user's request; see
-`control/WATCHDOG.md`. Its cursor means triaged, not accepted, and pending
-reviews survive newer pushes. No mathematical progress or proof deadline is
-implied by the scheduling mechanism.
+SI20FD full-tree admission is deferred until a concrete new residual consumer
+justifies it. Its actual packing scope is already in accepted SI20. The unused
+F1 pair-angle helper defect requires versioned code/prose repair plus non-author
+validation, or a consumer rejecting pair jobs. No repeat SI20 computation.
+
+B14 remains unchanged: preserve independent construction and TLS work. An
+exact better packing or contradiction to an admitted theorem takes priority.
+Global k=7 exclusion at L<=V is impossible because E1 is feasible at U<V;
+the meaningful eventual target is below U, with all other classes accounted for.
+
+The five-minute local watchdog remains active. Its triage cursor never means
+acceptance; explicit pending/deferred reviews retain immutable inputs and
+next steps. See `control/WATCHDOG.md`. Scheduling is not a proof deadline.

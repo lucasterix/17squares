@@ -3,7 +3,7 @@
 Group by mathematical information, not agent names. See the full frozen review
 at `research/master/h16-c14-review-20260923/REPORT.md`, the new candidates at
 `research/master/new-routes-20260924/REPORT.md`, and the literature review at `research/master/literature-review-20260924/REPORT.md`;
-A queue 15 / B queue 14 apply. Public primary research is authorized.
+A queue 16 / B queue 14 apply. Public primary research is authorized.
 
 | Family | Current result and exact obstacle | Next mechanism / owner |
 |---|---|---|
@@ -14,7 +14,7 @@ A queue 15 / B queue 14 apply. Public primary research is authorized.
 | Weighted unavoidable points | WP147=147/32 accepted, improving L1. WP-1 repaired. No audited numerical method ceiling | WP-2 repair and both audits delivered; preserve the exact consumer contract. Fresh proof stands |
 | Fifteen near-axis cores and joint actual chords | F15 accepted via I-X on TKPG/TA1 plus directly proved W1-W5; whole fifteen-core class closed | Preserve certificate; no repeat F<=D assignment |
 | Fourteen-core token and component geometry | C14-FOUND and complete SI20 accepted. Round-2 reports 19/21 constant and 188/190 moving; its coverage audit/master integration remain | P1 delivered: cut alone closes no new class of pinned cff8876f; no automatic retiling. A preserves si4/C13 and prioritizes shared interactions |
-| Phase-weighted band-area profiles | RDZB candidate: sixty profile domains, all-small-angle cube 9.5 degrees, independent 600547-leaf bin audit; foundations/master integration pending | A consolidates delivered evidence; master reviews. New rounds need added information beyond the 45-degree band-support obstruction |
+| Phase-weighted band-area profiles | RDZB candidate: sixty profiles, independent 600547-leaf audit; master integration pending. AREA-M1X-S accepted only for fixed-period plain separable phase measures on specified surviving profiles | Area-scope delivered and closed. No more tuning of the obstructed model; reopen with a stronger shared-placement constraint or different period and an uncovered target. No all-period or all-zone cap |
 | Adaptive four-line mass | CM9 accepted: some tilt >9 degrees at L<=V. Pinned-width premise essential | A area/zone route beyond 9; B actual geometry. Avoid redundant count-only decimals |
 | Reflected and midpoint probes | RP3/RP4/MP6/MP7 audits delivered; individual master review pending; their numerical domains contained in CM9 | Preserve historical proofs, no repeat audit or redundant count chasing |
 | Labelled grid / free-disk exclusion | H16-R3 and H16W105 accepted: second tilt >5.79 degrees, third >2.9415 degrees. New master grid-deficit draft generalizes conditional containment to r missing points; no r=2 exclusion yet | B original audit delivered; adopted addenda/FD2 gates and endpoint wording repair precede any r=2 pilot; A cut comparison delivered |
@@ -23,7 +23,7 @@ A queue 15 / B queue 14 apply. Public primary research is authorized.
 | Full-square polynomial moments | Classical Bessel inequality; MOM degree-eight uniform certificate; demonstration overlaps S1. Exact core-only continuation blocked when pieces already disjoint | A audit delivered; only full-square shared-angle or interval-consistency cuts with demonstrated extra coverage; no degree-only escalation |
 | Full-square separation plus free-space clearance | SI20FD candidate excludes a fourteen-narrow/two-square/free-disk class. Its 17-square corollary is contained in accepted SI20; stronger disk relaxation may be reusable. Shares C14/H16 foundations; no many-tilt coverage | A compares with existing P2 for one justified residual target. F1 pair-angle helper defect requires versioned repair or explicit rejection before reuse; no redundant SI20 computation |
 | Fixed-angle LP and SAT branches | Exact formulation; hosting obstructions block small pair-supported angle-only certificates | B adds genuine positional domains or proved branch reduction; cons-lpx is constructive search, not universal exclusion |
-| Single-frame boxes | FC1 inherited-audited; mixed-domain box witnesses defeat the relaxation | Reopen only with actual-square information |
+| Interval chains and rank widths | FC1-RANK accepted: L>=2+1/w_(1)+1/w_(2)+1/w_(3) for N>=17, by the existing audited five-chain mechanism. Adds to three separate rank screens; hard U1/TP0/TP1 survive | A integrates cheap joint cut in existing map and compares existing domains; no new tiling campaign or novelty claim |
 | Local stresses and critical cones | Numerical/local evidence only; exact contact inventory needs reconciliation; global complement remains | Secondary unless exact nonlinear closure and a proved global bridge emerge |
 | Formalization | Stable lemmas exist; no final optimum theorem | Formalize accepted scoped results without axiomatizing the missing global argument |
 
@@ -39,7 +39,7 @@ conditional point/forced-region precedents. Safe cell covers, interval proofs
 and exact SDP rounding are tools with hypotheses, not automatic OPT closure.
 Keep original construction and structural routes alive while testing imports.
 
-## Latest master admission checkpoint
+## Full geometric-certificate admission checkpoint
 
 `e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9` admits H16W105 and C14-SI20-FULL
 after full analytic/code integration and fresh complete exact replays.
@@ -88,3 +88,12 @@ Check k=7 added information separately from a feasible E1 control. Frame/core
 construction remains restricted discovery; a finite census gives no universal
 classification. Numerical shrink controls and rational/algebraic admission
 types must not be confused. Preserve active workers and earlier receipts.
+
+## Third watchdog decision
+
+Analytic admissions at fc5bfa7a67c4ab275be8d9d6fd79093271e727e7: FC1-RANK and the
+scoped AREA-M1X-S obstruction. See `research/master/watchdog-review-20260924-03/REPORT.md`
+for quantifiers, boundaries, accepted/proposed overlap and checks. A16 adds the
+joint rank condition to the existing map and requests a bounded comparison;
+A15 intake is confirmed. si4 completion is reported with existing verification
+and closure workers; no theorem admission yet. B14 remains unchanged.

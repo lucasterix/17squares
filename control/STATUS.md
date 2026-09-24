@@ -1,4 +1,4 @@
-# Master status — 24 September 2026, watchdog review 2; A queue 15 / B queue 14
+# Master status — 24 September 2026, watchdog review 3; A queue 16 / B queue 14
 
 This file and claims.json are canonical. Frozen historical reports keep their
 original status. OPT determines s_17; G is the separate conjecture s_17=U.
@@ -8,7 +8,18 @@ original status. OPT determines s_17; G is the separate conjecture s_17=U.
 **461300/99853 < s_17 <= U ≈ 4.67553009360455095.** No improved upper
 packing or matching optimality proof has been accepted.
 
-Latest admission checkpoint: **e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9**.
+Latest analytic admission checkpoint: **fc5bfa7a67c4ab275be8d9d6fd79093271e727e7**.
+See `research/master/watchdog-review-20260924-03/REPORT.md` (RR-012--014).
+FC1-RANK proves L>=2+1/w_(1)+1/w_(2)+1/w_(3) for every N>=17 packing,
+where the widths are globally sorted. Add this cheap joint condition to the
+three separate rank screens; it does not imply them or improve the scalar bound.
+AREA-M1X-S proves a limitation only for the specified plain common-phase-measure
+separable model at period 3937/4000 and container V. It does not cap all periods,
+weights, zone refinements or shared-placement geometry. Both scoped claims are
+now registered; pending RDZB and C14 merge claims remain pending.
+
+Latest full geometric-certificate admission checkpoint:
+**e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9**.
 See `research/master/h16w-admission-20260924/REPORT.md` and
 `research/master/si20-admission-20260924/REPORT.md`.
 
@@ -28,11 +39,19 @@ See `research/master/h16w-admission-20260924/REPORT.md` and
   This lemma is independent of the square count and container side. No claim
   of novelty, sufficiency, or a general optimality theorem is made.
 
-Both queue-revision-13 receipts are confirmed: A 64473d66, B 2aa76700.
-Latest delivery snapshots reviewed: A 6e3b8861, B 2aa76700. A queue 15 / B
-queue 14 consume the results; newer formal receipts are not assumed. Launches and receipts are not mathematical
-results or live-process monitoring. The user-authorized watchdog checks Git
-deliveries every five minutes while the local automation can run.
+Latest delivery snapshots reviewed: A 2c1c0c40, B 2aa76700. A's queue-15
+receipt is confirmed; B's latest confirmed receipt remains queue 13. A queue
+16 / B queue 14 are the next-run contracts. Launches and receipts are not
+mathematical results or live-process monitoring. The user-authorized watchdog
+checks Git deliveries every five minutes while the local automation can run.
+
+The third review admits the two scoped analytic statements above and checks
+A's global map (422 fresh checks). The existing map needs the mixed FC1-RANK
+condition added; it was a coarse map, not a feasible-packing census. Area-scope
+is complete with narrow stopping conditions. The si4 producer reports all
+residual jobs completed, including two symmetry-derived jobs. Its both-kernel
+verification and independent closure check are already launched; await their
+immutable release and coverage argument before admission.
 
 Previous review: `research/master/watchdog-review-20260924-01/REPORT.md`, frozen
 with its bounded replay logs at df64c1f2a5ba8d3ac148945134f002c18b7a59ae.
@@ -62,7 +81,7 @@ planning checkpoint. A's map/interaction and B's TLS/frame pilots are adopted,
 not restarted. P10 is a reported Windows path-key problem, with source cause
 inspected; portable repair remains and does not constitute new geometry.
 
-Latest review: `research/master/watchdog-review-20260924-02/REPORT.md` at
+Second review: `research/master/watchdog-review-20260924-02/REPORT.md` at
 0f31091cd0c15b0b3b28b83ee66833221088e7d3. Team A inspected through 6e3b8861; B remains 2aa76700.
 SI20FD is a delivered independently audited alternative: fourteen near-axis
 squares plus two specified exceptional squares leave no free radius-1/2 disk.
@@ -71,7 +90,7 @@ of the enlarged disk class may be a stronger reusable ingredient. Master
 freshly checked outer coverage (469 boxes, 17321 jobs, no pair-tilt jobs), not
 all tree leaves. No new packing coverage is admitted. F1 in its unused pair-
 angle helper is exactly confirmed; require repair or rejection before reuse.
-The cut3 wording erratum is received. Formal newer queue receipts remain pending.
+The cut3 wording erratum is received. Subsequent A15 receipt is recorded above.
 
 ## Research consequences and remaining integration
 
