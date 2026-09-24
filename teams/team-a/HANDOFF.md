@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 13:45: SI20 dependency map for master integration
+
+- `runs/20260924-05/si20-depmap/DEPMAP.md` maps the 19 proof steps. Each step is tied to its lemma (only S2 lies outside C14-FOUND), its files and hashes (121 files, 0 mismatches), its kernel rows and its audits. The non-author check is in `si20-depmap-check/`.
+- Proposed corrections to the S2 wording are W1-W8 plus W4′; the frozen files are unedited. The S2-NEEDED witness violates S1 on six unlisted pairs, so it must not be described as surviving every S1 row.
+- The residual inconsistencies I1-I8 need a master decision:
+  - the residual criterion: kernel-A-coupled leaves moving {4,138}, while the two-kernel criterion leaves 15 moving orbits;
+  - the registry's C14-SI20-FULL dependencies omit S2 and the certificate premise.
+- The release tarball `team-a-si20-closure-20260924.tar.gz` holds 297 content files, all byte-identical to the worktree. It also holds 312 macOS `._*` AppleDouble metadata members, which carry no content. Extract it with `--exclude='._*'`. From now on we build tarballs with COPYFILE_DISABLE=1.
+
 ## UPDATE 2026-09-24 13:20: queue revision 9 receipt (run 20260924-05)
 
 - The receipt is in `runs/20260924-05/INTAKE.json` (source e4cc84d). The accepted interval is **461300/99853 < s_17 <= U**.
