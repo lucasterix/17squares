@@ -409,36 +409,43 @@ def maxflow(capL, capR, edges):
 
 
 # ----------------------------------------------------------------------------- one configuration
-def strips(L, b):
+def strips(alpha, b, lo, hi):
+    """closed hulls [x0, x1] of the half-open strips [alpha + k b, alpha + (k+1) b) that meet
+    [lo, hi] (i.e. x0 <= hi and x1 > lo), in increasing order."""
+    k = math.floor((float(lo) - float(alpha)) / float(b)) - 2
+    if not le(alpha + b * (k + 1), lo):
+        raise RuntimeError('strip start estimate too high')
     out = []
-    k = 0
-    half = b / 2
-    while le(b * k, L - half):
-        xa = jmax(b * k, half)
-        xb = jmin(b * (k + 1), L - half)
-        out.append((xa, xb))
+    while True:
+        x0 = alpha + b * k
+        x1 = alpha + b * (k + 1)
+        if lt(hi, x0):
+            break
+        if lt(lo, x1):
+            out.append((x0, x1))
         k += 1
     return out
 
 
-def analyse(L, obstacles, a, b, stats=None):
-    """obstacles: list of (zx, zy, c, s) with zx, zy jets. Returns dict with capacities, flow."""
+def analyse(L, obstacles, a, b, stats=None, alpha=0, beta=0):
+    """obstacles: list of (zx, zy, c, s) with zx, zy jets. Returns dict with capacities, flow.
+    Vertical strips [alpha + k b, alpha + (k+1) b), horizontal strips [beta + m b, ...)."""
     half = b / 2
     ylo, yhi = half, L - half
+    alpha, beta = J(alpha) if not isinstance(alpha, J) else alpha, J(beta) if not isinstance(beta, J) else beta
     octV = [Oct(zx, zy, c, s, a, b) for (zx, zy, c, s) in obstacles]
     octH = [Oct(zy, zx, s, c, a, b) for (zx, zy, c, s) in obstacles]
-    SV = strips(L, b)
-    Y = [projection(xa, xb, ylo, yhi, octV, stats) for (xa, xb) in SV]
-    X = [projection(xa, xb, ylo, yhi, octH, stats) for (xa, xb) in SV]
+    SV = strips(alpha, b, ylo, yhi)
+    SH = strips(beta, b, ylo, yhi)
+    Y = [projection(jmax(x0, ylo), jmin(x1, yhi), ylo, yhi, octV, stats) for (x0, x1) in SV]
+    X = [projection(jmax(y0, ylo), jmin(y1, yhi), ylo, yhi, octH, stats) for (y0, y1) in SH]
     capV = [nu(c, b)[0] for c in Y]
     capH = [nu(c, b)[0] for c in X]
     edges = []
-    for k in range(len(SV)):
-        for m in range(len(SV)):
-            lo_m, hi_m = b * m, b * (m + 1)
-            lo_k, hi_k = b * k, b * (k + 1)
-            e1 = any(le(s, hi_m) and le(lo_m, e) for (s, e) in Y[k])
-            e2 = any(le(s, hi_k) and le(lo_k, e) for (s, e) in X[m])
+    for k, (x0, x1) in enumerate(SV):
+        for m, (y0, y1) in enumerate(SH):
+            e1 = any(le(s, y1) and le(y0, e) for (s, e) in Y[k])
+            e2 = any(le(s, x1) and le(x0, e) for (s, e) in X[m])
             if e1 != e2:
                 raise RuntimeError(f'cell ({k},{m}) inconsistent between the two projections')
             if e1:

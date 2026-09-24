@@ -24,18 +24,22 @@
   "BM1 GR full arm DONE (gr_infl_v2.js --protocol full, same seeds/families/starts; identical initial configurations): raw best 4.6779474; 3/300 below 4.70; post-hoc SLP: 0 U-level, 2 F1 (4.6776483), 1 at 4.69148; mean 4.13 s/start vs baseline 4.85 s/start; baseline post-hoc SLP: 24 U-level, 5 F1",
   "BM1 GR two-stage arm C DONE (v2 billiard 3 x 1000 starts same seeds/families k=0..999 + WP top-90 wpSeed 1111): CPU 852 s + 206 s = 0.294 h (baseline 0.404 h); 15 outputs below 4.70; post-hoc SLP: 0 U-level, 10 F1, others 4.6830283, 4.6881034, 4.6884374, 4.6914757, 4.6914768",
   "tools/bench_table_v1.py -> campaigns/BM1/bench_table.json; pools: pool/pool_C1.json (17 clusters), pool_BM1_GRfull.json (3), pool_BM1_GR2S.json (8), pool_BM1_BASE.json (2); every GR cluster within d15 <= 0.046 of a pooled reference (no new structure)",
-  "NEAR_U: 30 records (C1 SLP 6, BM1 baseline SLP 24); FROZEN: none"
+  "NEAR_U: 30 records (C1 SLP 6, BM1 baseline SLP 24); FROZEN: none",
+  "C1S3 (v3): repeated WP (wpRepeat 40, Na 1000, wpSeed 1721) on C1 stage-2 rank 0 stalls at 4.676327439641 (3 accepts); labelled variant Na 10000 (wpRepeat 20, wpSeed 1722) converges to raw GR side 4.675530114135166 (2.05e-8 above U) WITHOUT SLP -> calibration target reached by the GR procedures alone (29 NEAR_U retentions, NEAR_U/C1S3_wp_s1722_r0.jsonl)",
+  "CAL10 (v3, n=10, 1000 billiard + WP top-20): best 3.707106845 (3+1/sqrt2 = 3.7071067812); CAL11 (v3, n=11): best 3.8770835903 (GR05 report 3.87708359...)",
+  "exact decisions (tools/exact_decide_v1.py): 92 items (59 retained NEAR_U + 33 pool reps): master verifier PASS 92/92, own check PASS 92/92, all 'greater' than U, own Sturm comparison agrees with master on all; exact/INDEX.json",
+  "DEFECT found in v1-v3: unreduced angles (|T| ~1e10 typical, up to 4e18) -> fine angle moves quantised to ulp(T) and the wrapped 'config' export off by up to ulp(T) (pool raw rep needed dilation 6.3e-6 in the exact export; still PASS/greater). Fixed in gr_infl_v4.js (sha256 b4099783...a57e): angles kept in [-pi/4,pi/4] via atan2 fold; smoke/v4_s1; negative control PASS control_run/negctl_v4",
+  "diagnostic: v4 WP (Na 1000, wpRepeat 20, wpSeed 1723) on C1 rank 0 also stalls at 4.6763274208 -> the Na=1000 stall is not caused by the angle defect"
  ],
  "in_progress": [
-  "C1S3 (v3, WP repeated up to 40x on C1 stage-2 rank 0, wpSeed 1721) -> campaigns/C1S3/wp3_r0",
-  "CAL10 stage 1 (v3, n=10, gr, seed 1001, 1000 billiard starts)",
-  "CAL11 stage 1 (v3, n=11, gr, seed 1011, 1000 billiard starts)"
+  "BM1v4 GR full arm (v4) running -> campaigns/BM1v4/gr_*"
  ],
  "next_steps": [
-  "CAL10/CAL11 stage 2 WP top-20",
-  "exact decisions: tools/exact_decide_v1.py --retained, then pool reps (C1, GR2S, GRfull)",
-  "campaign records C1, C1S3, BM1, CAL10, CAL11",
-  "report"
+  "BM1v4 GR two-stage arm (v4 billiard 3x1000 + WP top-90)",
+  "C1v4 (v4 3x3000 billiard + WP top-90 + Na10000 stage on best)",
+  "exact_export_v2 with high-precision angle reduction from raw_container1 for v2/v3 GR records (C1S3 NEAR_U) and raw pool reps",
+  "post-hoc SLP + pools for v4 runs; bench table",
+  "campaign records; report"
  ],
  "open_questions": [],
  "replay_commands": [
