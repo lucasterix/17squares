@@ -1,3 +1,19 @@
+# Latest incoming delivery — A25 / B22
+
+Review RR-053 at **3c6462b82a89224cfbd900272b05e7c22af74199**, `research/master/centre-stars-followup-20260924/REPORT.md`.
+A94723286 delivers consumer-v2 and its non-author check: candidate joint
+token-centre propagation excludes a small uniform si12 neighbourhood; no
+whole box or scalar bound changes. Master full admission remains.
+
+An exact applicability check shows raw XR rectangles, even each owner's
+convex hull, have bounding-box sides <=811/2500. They cannot directly supply
+the new NOTCH theorem's large rectangles. Require actual joint centre pins
+or another proved source, then check common-edge width. Keep DEFER and the
+new notch audit; no repeated v2 work or new contraction/strip campaign.
+The notch research and SHORT-NEIGHBOUR admission below remain unchanged.
+
+## Previous checkpoint
+
 # Current research checkpoint — A24 / B22
 
 Frozen proof/review: **8ef362099fcfcba5bf77ce6e6ea7a9f33b52163e**, `research/master/centre-stars-20260924/REPORT.md` (RR-049--052).

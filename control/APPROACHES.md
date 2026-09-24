@@ -1,3 +1,14 @@
+# Incoming interface comparison — A25 / B22
+
+S1J joint token-centre propagation is delivered as an audited candidate;
+master admission pending. Its exact witness prevents treating S1J alone as
+a complete I7xI8 solver. Raw XR bodies cannot feed the current NOTCH theorem:
+even their same-owner hulls have sides <=811/2500. A proved joint centre
+contraction is a concrete possible input mechanism, not an assumed global
+lemma or an authorized campaign. See `research/master/centre-stars-followup-20260924/REPORT.md` at 3c6462b82a89224cfbd900272b05e7c22af74199.
+
+## Earlier family decisions
+
 # Current families — A24 / B22
 
 - **Shared notch geometry (new, author audit pending):** exact angle elimination
