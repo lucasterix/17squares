@@ -51,3 +51,19 @@ non-SOUND findings and of its prototype proposal.
 Ten formulations, no L < U. cons-frame found no packing below U; it is a restricted
 census that excludes nothing. The next experiment is RETRO (calibration only, zero
 exclusion content, hard stop at 4 CPU-h). No blocker.
+
+## Queue revision 18 (2026-09-24, `10e8a54`) — B-010 follow-ups
+
+Receipt `../20260924-intake-v18/INTAKE.json` (intake-only; wave 13 continues).
+The root implemented the bounded complete-extension prototype
+(`research/master/free-square-q4-20260924/`), so rotarc-audit's FSX-P1 proposal is
+superseded and is never built. rotarc-audit is complete: items 1-6 and 8 SOUND,
+item 7 SOUND-WITH-REPAIR (one sentence). Its check continues. Launched now as a
+separate workflow, each with a check of load-bearing objections:
+- `q4-sw-audit` (`prompts/q4-sw-audit.md`): non-author software audit of the root
+  prototype. One process, hard 60 s per control, independent oracles for the seven
+  controls, at most five targeted degeneracy instances.
+- `orient-path-audit` (`prompts/orient-path-audit.md`): non-author audit of
+  ORIENTATION_PATH.tex, then one named-consumer proposal (not run).
+K7-TYPE remains deferred (B-009 rev 6): reopen only with a named stronger model
+and an exact gate. RETRO and the TLS/cons-frame repairs continue unchanged.
