@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 04:20: ATC pilot finished (gate stop), audited SOUND
+
+- **atc-pilot** (`runs/20260924-13/atc-pilot`; `xaudit-atc-pilot` SOUND): **stopped by its predeclared gate**.
+  - Box (7,8) exceeded the per-box CPU cap. No survivor was found, and all 25 grid points are excluded.
+  - One closed box, **I_7 x I_7** (side 1/256 in m, about 42.10-42.49 deg), is certified for si12 (0102,0102;-,-): TEAM-A-R13-ATCBOX77. It is conditional on ATC, which is master-accepted in its scope, and on admission of the box method.
+  - It turns the point exclusion at the old coupled witness into a positive-measure box. The rest of the strip, and every other si12 type, stays open.
+- **Decision:** stop this route, with no scale-up. Reopen only with new information beyond ATC(a): ATC(b), TS2 between T chords, or SHARED-ANGLE/VS rows with token centres and forced branches (see sac-decision MP-SI12).
+- Future pilots enforce their CPU caps with an external alarm.
+
 ## UPDATE 2026-09-25 03:50: SHARED-ANGLE audited SOUND; SAC decision delivered; queue revision 19 receipt (run 20260924-15)
 
 - **sac-audit** (`runs/20260924-14/sac-audit`, non-author): all nine load-bearing items of the master's SHARED-ANGLE/SAC17 package are **SOUND**, and all controls pass. There are wording notes N1-N5 only.

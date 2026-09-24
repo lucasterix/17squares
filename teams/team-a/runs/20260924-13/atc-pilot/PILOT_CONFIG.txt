@@ -1,0 +1,36 @@
+PILOT CONFIGURATION (predeclared before the pilot run; worker atc-pilot, Team A run 20260924-13)
+
+Fixed by BRIEF.md (experiment gate): target si12 (0102,0102;-,-), T-only ATC model, strip |m_i - M0| <= 1/32
+intersected with [r3, M], M0 = 497689/1280000, M = 41422/100000, r3 = 110276394/2^32 (inactive: strip low end
+457689/1280000 > r3); tilt boxes of side >= 1/256; <= 2 CPU-hours in total; <= 2 processes; STOP at the first
+1/256 box that cannot be refuted; no escalation.
+
+Fixed here (before the pilot run, after the labelled discovery runs listed below):
+- Tilt grid: I_j = [M0 - 1/32 + j/256, min(M0 - 1/32 + (j+1)/256, M)], j = 0..14 (I_14 = [527689/1280000,
+  20711/50000] is clipped at M and contains sqrt2 - 1).  Boxes I_i x I_j.  By label exchange (both squares in
+  the same cell with the same sign; the model is symmetric) only i <= j is processed: 120 boxes.  No coarser
+  tilt box is attempted (discovery: the enclosure loss is already the binding difficulty at 1/256).
+- Order: rings of increasing Chebyshev distance from the witness node (M0, M0) (dist(i) = 7-i for i<=7, i-8
+  for i>=8), then by dist(i)+dist(j), then (i,j).
+- Line set: exactly the 328 lines of tp_point.py (41 per band and axis; R_LINES = 40 plus two near-end lines),
+  Fix tokens of H = {(0,1),(1,2)} with anchors [ls+d, (l+1)s], slots E_i/S_i as in tp_point.py.
+- Enclosures: Lemma OCT octagon K(I) = kappa R_th0 Q cap kappa R_th1 Q, kappa = (1+cos Delta)/2; typing box
+  Z(I) with f_lb(I) = f(w_up), w_up = w(m_hi) / w(m_lo) / 3363/2378 (> sqrt 2).
+- Centre quadtree per tilt interval (shared by all boxes that use the interval; kept sets only shrink, so
+  earlier pair certificates remain valid): start depth 5, max centre depth 18.
+- Pair test: aggregate 16-normal condition, exact.
+- Caps: per box 1200 CPU-s; pilot lane total 6300 CPU-s; 1 compute process for the pilot lane, a second
+  process only for controls/checker.  Each invocation checkpoints after 840 s wall (between boxes) and is
+  re-run to continue (WORKER_RULES: single runs about 20 minutes or less).
+- STOP rule: a box whose refinement reaches an involved kept box at centre depth 18, or exceeds its CPU cap,
+  is "not refuted": the pilot stops, the failing box and all unprocessed boxes are reported as uncovered,
+  and a bounded (<= 600 CPU-s) exact search for a T-only-ATC-feasible point inside the failing box follows.
+
+Discovery runs before this file (labelled DISCOVERY, disc/, not evidence; total about 150 CPU-s, counted
+against the 2 CPU-hour budget):
+- disc/try_point.py at the degenerate interval [M0,M0]: reproduces TP POINT EXCLUDED (--) with the same
+  round-by-round kept counts as tp_point.py (187, 229, 255, 355, 504).
+- [M0 - 1/256, M0]^2: refuted at max centre depth 12.  [M0, M0 + 1/256]^2: NOT refuted at max centre depth 12
+  (the aggregate excess shrank from 0.177 at depth 10 to 0.042 at depth 12), refuted with max depth 16
+  (centre boxes to depth 15) in 44 CPU-s.  Point tilts M0 + k/1280 (k = 1..4), M0 + 1/128, and three
+  off-diagonal point pairs: all refuted.  Hence max centre depth 18 is fixed here (not 12).
