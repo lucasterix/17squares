@@ -1,0 +1,97 @@
+PROOF of the box certificate TEAM-A-R13-ATCBOX77 (worker atc-pilot, Team A run 20260924-13)
+Plain text mathematics; no TeX engine or Lean was run.  Candidate, not master-accepted.
+Bounds unchanged: 461300/99853 < s_17 <= U.  G and OPT unresolved.  E1 is an actual packing (k = 7, outside C14).
+
+0. Conventions and quantifiers
+- V = 11689/2500, s = 3937/4000, d = V - 4s = 3693/5000, gamma = V - 4, Q = [-1/2,1/2]^2.  An admissible
+  packing at L <= V: seventeen closed unit squares, pairwise disjoint interiors, inside [0,L]^2 subset [0,V]^2;
+  boundary contact allowed.  Chords are OPEN intersections of axis lines with interiors.
+- m = tan(t/2), c = (1-m^2)/(1+m^2) = cos t, a = 2m/(1+m^2) = sin t.  A T square of sign sigma = -1 is
+  z + R_theta Q with theta = -t; its edge normals are n(theta + j pi/2), n(phi) = (cos phi, sin phi).
+- Class: C14^c(H), H = {(0,1),(1,2)} (orbit si12): fourteen squares of unsigned tilt <= 1/64 with the
+  constant hole set H (Fix: token (k,l) has core corner p in [ks, ks+d], q in [ls, ls+d]) and three
+  exceptional (T) squares.  Cell 0102: the typing lemma puts A_i = (x_i - f_i/2, x_i + f_i/2) into the live
+  x-component J_x = [0, EX], EX = 172481/64000, with sub-label 1, and A'_i into the live y-component
+  J_y = [7937/8000, EY], EY = 147339/40000, with sub-label 2 (f_i = w_i - gamma(w_i^2 - 1),
+  w_i = cos t_i + sin t_i).  By C14X rows B2/B3 this gives x_i - f_i/2 >= s, x_i + f_i/2 <= EX,
+  y_i - f_i/2 >= 2s, y_i + f_i/2 <= EY.  (C14-FOUND, accepted-master-audited at 708739c.)
+- I_7 = [492689/1280000, 497689/1280000] (side 1/256 in m; t in [42.1047 deg, 42.4942 deg]).
+- Lines: the 328 rational lines of tp_point.py (pinned sha256 c9fc5f86...): for each axis and band
+  C_k = (ks+d, (k+1)s), k = 0..3, the lines lo + (hi-lo) r/40 (r = 1..39) and lo + (hi-lo)/10^6,
+  hi - (hi-lo)/10^6.  On a band-k vertical line the Fix tokens (k,l), (k,l) not in H, have guaranteed open
+  cores meeting the line and anchors G_l = [ls+d, (l+1)s]; transposed for horizontal lines.
+
+THEOREM ATCBOX77 (CONDITIONAL on Lemma ATC = TEAM-A-R08-ATC; uses C14-FOUND).
+No admissible packing at L <= V in C14^c(H) has two T squares T_0, T_1, both of sign -1, both typed in cell
+0102, with m_0, m_1 in I_7 (closed).  Equivalently: the T-only ATC model is empty on the closed tilt box
+I_7 x I_7 for (0102,0102;-,-).
+
+1. Lemma OCT (inner octagon).  Let th0 < th1, Delta = th1 - th0 < pi/2, kappa in (0, cos(Delta/2)].  Then
+   K = kappa R_th0 Q  cap  kappa R_th1 Q  is contained in R_theta Q for every theta in [th0, th1].
+   Proof.  R_phi (kappa Q) = {p : <p, n(phi + j pi/2)> <= kappa/2, j = 0..3}.  Fix j and theta; put
+   e_0 = n(th0 + j pi/2), e_1 = n(th1 + j pi/2), e = n(theta + j pi/2).  The identity
+   sin(Delta) e = sin(th1 - theta) e_0 + sin(theta - th0) e_1 holds (check at theta = th0, th1; both sides are
+   solutions of y'' = -y in theta).  So e = alpha e_0 + beta e_1 with alpha, beta >= 0 and
+   alpha + beta = (sin(th1-theta) + sin(theta-th0))/sin Delta = cos(theta - (th0+th1)/2)/cos(Delta/2)
+   <= 1/cos(Delta/2).  For p in K: <p, e> = alpha <p,e_0> + beta <p,e_1> <= (alpha+beta) kappa/2 <= 1/2.
+   This holds for j = 0..3, hence p in R_theta Q.  []
+   Used with kappa = (1 + cos Delta)/2 = cos^2(Delta/2) <= cos(Delta/2) (cos(Delta/2) in (0,1]).  For
+   rational endpoints m, cos Delta = c0 c1 + a0 a1 is rational, so K is cut out by 8 exact rational
+   half-planes n.p <= kappa/2 with n = n(sigma t_e + j pi/2), e in {lo, hi}.  (For sigma = -1 the angle
+   interval is [-t_hi, -t_lo]; the lemma is symmetric in the endpoints.)
+   Consequence: for every tilt in I and centre z, int(z + K) subset int T, and every open chord of
+   int(z + K) is contained in the corresponding chord of T.
+
+2. Lemma TY (typing over a tilt interval).  On m in [0, 1), w(m) = cos t + sin t increases for
+   m < sqrt2 - 1 and decreases after; f(w) = w - gamma(w^2-1) has f'(w) = 1 - 2 gamma w < 0 for w >= 1.
+   With w_up >= max_{m in I} w (here w_up = w(m_hi) since m_hi < sqrt2 - 1: (m_hi + 1)^2 < 2), every T
+   square of cell 0102 with m in I has f >= f_lb := f(w_up), so its centre lies in
+   Z(I) = [s + f_lb/2, EX - f_lb/2] x [2s + f_lb/2, EY - f_lb/2].  []
+
+3. Lemma CH (chord enclosure over a centre box).  Let B = [x0,x1] x [y0,y1] and l = {x = t}.  In the frame of
+   K the line has offset u = t - x in [u0, u1] = [t - x1, t - x0].  The open chord of int K at offset u is
+   (lo(u), hi(u)) with lo = max of affine functions (half-planes with n_y < 0), hi = min of affine functions
+   (n_y > 0); no n_y is 0.  If lo(u_e) < hi(u_e) at both ends, the chord is non-empty on all of [u0,u1]
+   (projection of int K is an interval), lo is convex and hi concave, so for every centre in B and every tilt
+   in I the chord of T on l exists and contains (y + lo(u), y + hi(u)); in particular its lower end is
+   <= a_max := y1 + max(lo(u0), lo(u1)) and its upper end is >= b_min := y0 + min(hi(u0), hi(u1)).
+   Horizontal lines: transpose.  []
+
+4. Lemma SL (slot refutation; ATC(a) exact decision).  On a band line with anchors G_1 < ... < G_n
+   (tokens guaranteed by Fix), ATC(a) gives closed intervals J_1..J_n of length >= 1, J_r containing G_r,
+   inside [0,V], pairwise interior-disjoint and interior-disjoint from the open T chord (a,b).  Each J_r lies
+   entirely below a or above b, and (anchors ordered) the tokens below form an initial segment 1..i.  Stacking
+   greedily, this needs E_i <= a and b <= S_i (E_i = greedy top of tokens 1..i from 0, S_i = greedy bottom of
+   tokens i+1..n from V).  If for every i, a_max < E_i or b_min > S_i, then by Lemma CH (a <= a_max,
+   b >= b_min) no split works: every centre of B with every tilt in I violates ATC(a) on that line.  []
+   (Soundness of this decision is part of the audited TEAM-A-R08-ATC-TP method; the checker re-derives it with a
+   direct greedy "fits below a_max / fits above b_min" for every split index.)
+
+5. Lemma PR (aggregate pair test).  K_0, K_1 are convex, centrally symmetric, with non-empty interior.
+   int(z_0 + K_0) meets int(z_1 + K_1) iff z_1 - z_0 in int(K_0 + (-K_1)) = int(K_0 - K_1), iff
+   n.(z_1 - z_0) < h_K0(n) + h_K1(n) for every outward edge normal n of K_0 - K_1; these normals are among
+   the outward edge normals of K_0 and K_1.  For sets A_0, A_1 of centre boxes, the condition holds for all
+   z_0 in union A_0, z_1 in union A_1 iff for every such n: max_{A_1} n.z - min_{A_0} n.z < h_K0(n) + h_K1(n)
+   (a conjunction over n and over pairs; linear, so extremes at box corners).  If it holds, then (Lemma OCT)
+   int T_0 and int T_1 intersect for all centres in the boxes and all tilts in the intervals.  []
+
+6. Proof of Theorem ATCBOX77.  Suppose T_0, T_1 exist.  By Lemma TY both centres lie in Z(I_7).  The
+   certificate's quadtree partitions Z(I_7) into 4756 closed dyadic leaves (depth <= 12): 2668 leaves are
+   each refuted on a named line (Lemmas CH + SL + ATC(a)), so no T centre lies in a refuted leaf (the
+   refutation holds for every point of the closed leaf, including shared boundaries); hence both centres lie
+   in the union of the 2088 kept leaves.  The aggregate condition of Lemma PR holds exactly for the kept
+   leaves against themselves and all 8 distinct outward normals of K(I_7) (the normal sets of the two
+   squares coincide, both intervals being I_7).  So int T_0 meets int T_1, contradicting admissibility.  []
+   The other T square(s), the third T square and all token-token rows are not used: omitting constraints only
+   weakens the model, so the exclusion is valid for every admissible packing of the stated class.
+
+7. Replay (exact).  /opt/homebrew/bin/python3 atcbox_check.py  (does not import atcbox.py): recomputes the
+   W14 bounds and X4 components (J_x = [0, EX], J_y = [7937/8000, EY]), the 328 lines and anchors, kappa and
+   the octagon as a clipped polygon, Z(I_7), decodes the quadtree, re-verifies all 2668 refutations with the
+   polygon chord and a greedy decision, and the pair condition with integer linear forms over all 2088 kept
+   leaves and the polygon edge normals -> ATCBOX CHECK PASS.
+
+8. What is NOT proved.  The strip is not covered: box I_7 x I_8 was not refuted within the predeclared limits
+   (pilot STOP), and 118 further boxes (i <= j) were not processed.  No statement about other signs, other
+   cells, other same-cell types, si4, si138, C13 or k >= 4.  The T-only ATC model is a relaxation: its
+   emptiness is a sufficient condition for exclusion, never a feasibility statement.
