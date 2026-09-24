@@ -272,7 +272,168 @@ Lemma~\ref{lem:d4} this is (a).
 \texttt{VERIFIED} with 2048/2048 tasks complete and exactly the node counts of the accepted replay
 (749\,512 nodes, 374\,871 closed, 909 empty, 373\,732 splits).
 
-%PILOT%
+% ---- pilot section (spliced from pilot_section.tex) ----
+\section{Pilot: point weights versus mixed point/2-of-3 charges on an identical domain}\label{sec:pilot}
+
+\paragraph{Scope.} The pilot target is the domain
+\[
+\mathcal D(L)=\{(c,\theta):P(c,\theta)\subseteq[0,L]^2\},\qquad
+L=\tfrac{1180}{256}=\tfrac{75520}{2^{14}}=4.609375,\quad N=17,
+\]
+with \emph{every} centre and \emph{every} angle; certificates of both methods use $h=\frac12$
+(closed whole squares, conclusion $s_{17}\ge L$ by Theorem~\ref{thm:excl}). $L$ lies between the
+accepted WP147 ($147/32=1176/256$) and the accepted external bound $461300/99853\approx4.61976$
+(EXT461). \textbf{Nothing in this section improves the known lower bound}; it is a bounded
+method/implementation comparison. A secondary probe at $L=1184/256=4.625$ is reported in
+\S\ref{sec:1184}.
+
+\paragraph{Common inputs.} $\Sigma_P$ = the $653$ $D_4$-orbits ($5172$ sites on the lattice
+$\frac1{1024}\ZZ^2$) of Team~B's \texttt{wpoint} discovery state \texttt{C1180X\_it2} that were
+active there or in our first point-only run; both methods use exactly these point orbits
+(\texttt{--noscan 1}, checked: identical orbit sets in \texttt{M1180\_P4} and \texttt{M1180\_T7}).
+The mixed method may in addition use 2-of-3 features whose members are lattice sites (members
+outside $\Sigma_P$ carry point weight $0$). Discovery is floating point
+(\texttt{discovery/mdisc.js}: $D_4$-symmetric row/column generation, float branch-and-bound
+placement oracle at resolution $0.005$, strict discovery core $h_{\rm disc}=0.4999$) and is
+\emph{not} part of any proof. Exact tools: \texttt{thr\_verify.py} (continuum box tree),
+\texttt{pdual\_check.py} (LP duality on explicit legal rational poses, option \texttt{--mixed}),
+\texttt{survivor\_check.py} (exact charge at explicit legal rational poses).
+
+\subsection{Numerical record (discovery only)}
+\begin{center}\small
+\begin{tabular}{llll}
+\toprule
+run & method & LP budget$/W_0$ & float oracle (last round)\\
+\midrule
+\texttt{M1180\_P4} & points on $\Sigma_P$ & $16.9047$ & $18$ violated, min $0.9989$\\
+\texttt{M1180\_T7} & $\Sigma_P$ $+$ $509$ 2-of-3 orbits & $16.6839$ & $77$ violated, min $0.9914$\\
+\texttt{X1184\_P0} & points, $L=\frac{1184}{256}$ & $17.1080$ (2 rounds) & min $0.776$\\
+\texttt{X1184\_T6} & mixed, $L=\frac{1184}{256}$ & $16.8751$ & $166$ violated, min $0.959$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $1180/256$ the features lower the numerical LP budget by $0.221\,W_0$ ($1.31\%$); the mixed LP
+puts $9.60\,W_0$ of $16.68\,W_0$ on features. These are float values on finite pose pools.
+
+\subsection{Exact results at $L=1180/256$}
+
+\begin{proposition}[finite-relaxation separation on identical sites and poses]\label{prop:sep}
+Let $\Sigma_7$ be the $7576$ sites ($949$ orbits) of \texttt{certs/T1180\_it4.txt} (points of
+$\Sigma_P$ with positive weight and all feature members), and let $\mathcal S_7$ be the $1580$
+legal rational poses listed by \texttt{discovery/runs/dualx\_Q7h.json} ($198$ poses and their
+$D_4$ images, rounded to $2^{-40}$ in $c$ and $\tau=\tan\frac\theta2$, clamped into the legal set,
+legality checked on the four vertices). With closed cores $h=\frac12$:
+\begin{enumerate}
+\item[(i)] every $w:\Sigma_7\to[0,\infty)$ with point charge $\ge W_0$ at all poses of $\mathcal S_7$
+has $\sum w\ge\beta_7W_0$, $\beta_7=\frac{74248729672616}{4398051342773}\approx16.882188$;
+\item[(ii)] the mixed scheme of \texttt{T1180\_it4} (points and 2-of-3 features on $\Sigma_7$), multiplied
+by $W_0/c_7$ with $c_7=1016406848$ its minimum exact charge on $\mathcal S_7$, has charge $\ge W_0$ at
+every pose of $\mathcal S_7$ and budget ratio $\frac{1062035205}{63525428}\approx16.718269<\beta_7$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) LP duality with an explicit measure: masses $x_j\ge0$ on $\mathcal S_7$ with
+$\sum x_j=\sigma$ and exact maximal depth $D=\max_{p}\sum_jx_j\mathbf 1[p\in Q_{1/2}(c_j,\theta_j)]$;
+then $D\sum_pw(p)\ge\sum_jx_j\sum_{p\in Q_j}w(p)\ge\sigma W_0$ and $\beta_7=\sigma/D$. Membership is
+decided in integers by \eqref{eq:member} with $\cos\theta=\frac{1-\tau^2}{1+\tau^2}$,
+$\sin\theta=\frac{2\tau}{1+\tau^2}$. For $h<\frac12$ the depth can only decrease, so (i) holds for
+every $h\le\frac12$. (ii) Exact evaluation of $C(Q_{1/2})$ at the same $1580$ poses.
+Both: \texttt{python pdual\_check.py certs/T1180\_it4.txt discovery/runs/dualx\_Q7h.json --mixed}.
+\end{proof}
+
+\noindent Proposition~\ref{prop:sep} isolates the effect of the \emph{thresholds}: the point-only
+side may use every feature member as a weighted point. It is a statement about a finite
+relaxation only.
+
+\begin{proposition}[named survivors]\label{prop:surv}
+Each certificate below violates hypothesis (a) of Theorem~\ref{thm:excl}: at the listed legal
+rational pose ($c,\tau$ in units of $2^{-40}$) its exact core charge is $<W_0$.
+\begin{center}\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+\toprule
+certificate (source run) & budget$/W_0$ & pose $(c_x,c_y,\tau)\cdot2^{40}$ & exact charge$/W_0$\\
+\midrule
+\texttt{P1180\_it2} (points, \texttt{P4}) & $16.989252$ & $(1980010840272,2528978046920,443823590445)$ & $0.999906145$\\
+\texttt{T1180\_it2} (mixed, \texttt{T6}) & $16.993241$ & $(2526297758720,1993322306560,445869074048)$ & $0.996872335$\\
+\texttt{T1180\_it3} (mixed, \texttt{T7}) & $16.867434$ & same & $0.994865932$\\
+\texttt{T1180\_it4} (mixed, \texttt{T7}) & $16.992563$ & $(2526027011971,1993630961711,445832880432)$ & $0.998387292$\\
+\texttt{T1180\_it4s} ($W_0'=999570000$) & $16.999873$ & same & $0.998816783$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular the \texttt{T7} mixed weights cannot be rescaled into a certificate at
+$1180/256$: any rescaling needs the budget ratio
+\[
+\frac{M}{\min C}\ \ge\ \frac{16992563280}{998387292}=\frac{202292420}{11885563}\approx17.0200>17 .
+\]
+\end{proposition}
+\begin{proof}
+Exact \texttt{Fraction} evaluation after an exact legality check of the four vertices
+(script \texttt{survivor\_check.py}, outputs \texttt{logs/surv\_*.json}). The ratio bound: a rescaled
+scheme with charge $\ge W_0'$ everywhere must have $W_0'\le$ the charge at the survivor.
+\end{proof}
+
+\paragraph{Mechanism.} In every failing box of \texttt{thr\_verify.py} the box lower bound equals
+the exact charge at a pose located next to it (e.g.\ $999612103$ for \texttt{T1180\_it4},
+$999906145$ for \texttt{P1180\_it2}), so the failures are genuine and the kernel's bounds are tight
+there. The mixed survivors are at $\theta\approx44.1^\circ$ and are caused by a 2-of-3 feature
+($W=0.0229\,W_0$) whose second member $(2.8896484375,1.9208984375)$ leaves through an edge; at the
+first mixed survivor eleven features of total weight $0.167\,W_0$ are one member short.
+Heuristically (not a proof): a 2-of-3 feature with exactly two members inside loses its whole
+weight when \emph{either} of them leaves, so per unit of budget it has more exit events than a
+point, and the mixed optimum puts $58\%$ of its budget on features; observed continuum deficits
+were $2.2\%$ (mixed, \texttt{T6} weights) against $0.5\%$ (points, \texttt{P4} weights). The point survivor is a pinched pose:
+three sites of total weight $0.0141\,W_0$ leave through three edges within a sliver of width about
+$10^{-7}$. The float oracle (resolution $0.005$) does not see such slivers.
+
+%VERIFYP%
+
+\subsection{Probe at $L=1184/256=4.625$ (above EXT461)}\label{sec:1184}
+\begin{proposition}[exact point-only obstruction on fixed sites]\label{prop:1184}
+Let $\Sigma'$ be either (a) the $5172$ sites of $\Sigma_P$ rescaled by $1184/1180$ and rounded
+to $\frac1{1024}\ZZ^2$ (\texttt{discovery/runs/S1184\_P653\_allsites.txt}) or (b) the $6536$ sites of
+the mixed scheme \texttt{discovery/runs/X1184\_T6\_scheme.txt}. For every $h\le\frac12$, every
+$W_0>0$ and every $w:\Sigma'\to[0,\infty)$ with point core charge $\ge W_0$ at all legal poses in
+$[0,\frac{1184}{256}]^2$, $\sum w\ge\beta'W_0$ with
+(a) $\beta'=\frac{75457305603292}{4398051331891}\approx17.156986$,
+(b) $\beta'=\frac{149587932396776}{8796102654223}\approx17.006160$.
+Hence no point-only certificate supported on $\Sigma'$ proves $s_{17}\ge1184/256$.
+\end{proposition}
+\begin{proof}
+As in Proposition~\ref{prop:sep}(i) with the dual measures \texttt{dualx\_1184\_P0h.json}
+($1208$ poses) and \texttt{dualx\_1184\_Q6h.json} ($1682$ poses); since $\beta'>17$, hypothesis (b)
+of Theorem~\ref{thm:excl} cannot hold.
+\end{proof}
+\noindent This is an obstruction for these two \emph{fixed} site sets, not a point-weight ceiling.
+It does not show that threshold features succeed at $1184/256$: the unconverged mixed scheme
+\texttt{X1184\_T6} (float LP $16.875$) has, at the $1682$ poses of (b), exact minimum charge
+$0.9648\,W_0$, i.e.\ budget ratio $17.4899$ there, so on that finite pose set it is \emph{worse}
+than the point-only bound $17.006$.
+
+\subsection{What the comparison shows}\label{sec:compare}
+\begin{enumerate}
+\item \textbf{Finite relaxations: yes, thresholds are strictly stronger.} On identical sites and
+identical poses at $1180/256$ the mixed scheme needs $16.718\,W_0$ while every point weighting
+needs $\ge16.882\,W_0$ (Proposition~\ref{prop:sep}, exact), consistent with the float LP gap
+$16.684$ vs.\ $16.905$.
+\item \textbf{Continuum certificates: no demonstrated strength.} With complete centre/angle
+coverage, no mixed certificate at $1180/256$ was obtained: all four mixed certificates are refuted
+by named survivors, and the final mixed weights need ratio $\ge17.020$ on the continuum
+(Proposition~\ref{prop:surv}), whereas the finite-pose value was $16.718$. For the point
+weights the best continuum bound known from survivors is $16.99085<17$.
+%COMPARE%
+\item \textbf{Largest side certified in this pilot.} Mixed: none ($1180/256$ failed). Points:
+WP147 ($1176/256$, accepted) and Team~B's \texttt{wpoint} candidate at $1178/256$ (not
+master-accepted); $1180/256$ see item~2.
+\item \textbf{Interpretation.} The finite-relaxation advantage of 2-of-3 features ($\approx1\%$
+of the budget, about one step $\frac4{256}$ in side) is smaller than the continuum penalty caused
+by feature cliffs in this pipeline ($\approx2\%$). Turning the advantage into continuum
+certificates needs a placement oracle that resolves thin slivers where several members cross
+edges (e.g.\ an exact or verifier-driven oracle, as in \texttt{wpoint}'s \texttt{vorcl.js}), or
+cores with a catalogue orientation as in K17, where membership does not depend on the parent angle
+inside a catalogue interval. Neither was attempted here (no new rounds at $1180/256$).
+\end{enumerate}
+
 
 \section{Credit and relation to the public releases}\label{sec:credit}
 The counting lemma, strict parent cores, threshold features (2-of-3, 2-of-5 with capacity two,
