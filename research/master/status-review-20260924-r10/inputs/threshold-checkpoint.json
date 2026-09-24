@@ -1,0 +1,51 @@
+{
+ "worker": "thresh",
+ "task": "B-20260924-007 rev 1 (threshold-feature charging pilot) + rev8-notes section 'thresh'",
+ "status": "in progress (relaunch 3, 13:30 local; rev9-notes section thresh applies: finish and deliver, NO new round at 1180/256)",
+ "updated": "2026-09-24 (checkpoint 8, ~14:10 local)",
+ "done": [
+  "read prompt, worker rules, addenda, master brief/REPORT/METHODS/SOURCES; K17/K11/R17/R11 read via WebFetch (see SOURCES.md)",
+  "thr_verify.py v1 written (exact box tree, mixed point / k-of-m features, core half side h)",
+  "regression: tests/wp147_as_thr1.txt (WP147 cert converted, h=1/2) VERIFIED with identical node counts 749512/374871/909/373732 (logs/regress_wp147.json, 109.9 s, 3 procs)",
+  "SOURCES.md written",
+  "discovery/tdisc.js written; calibration run P1176a (point-only, fresh 1/256 lattice, strict core 0.4997, L=1176/256): 20 min, LP 16.834, NOT converged (placement oracle minw 0.878) -> fresh point generation too slow; switch to wpoint's frozen 1180 point set",
+  "discovery/mdisc.js (tdisc + --wpstate/--wpbasis/--noscan, basis save/restore), make_thr_cert.py, failscan.py, tests/make_controls.py written",
+  "full 2867-orbit LP: point-only warm run M1180_P1: LP 16.9019 after 5 rounds (4.5 min/round); mixed LP with triples stalled in lp2 (>45 min in round 1) -> stopped own process",
+  "reduced seed runs/R1180_seed.json (653 orbits active in wpoint C1180X_it2 or M1180_P1; 823 placements): point-only M1180_P2 38 rounds LP 16.9039 (viol 47, minw 0.991); mixed M1180_T2 11 rounds LP 16.667 (T-budget 7.52, 138 active triple orbits, viol 173, minw 0.94) -- not converged",
+  "certs/P1180_it0.txt (point-only, budget 16.9715) and certs/T1180_it0.txt (mixed, 16.7336) built with margin 0.004",
+  "point-only 1180 loop: P2->P3->P4 (LP 16.9047, float oracle viol 18 minw 0.9989); certs/P1180_it1.txt failscan minw1e-6: 8/2048 tasks fail, min 0.99699 (runs/fail_P1180_it1f.json); certs/P1180_it2.txt (margin 0.005, budget 16.98925) built, not yet verified",
+  "mixed 1180: T2..T4 (triple generation) LP ~16.637 with 770 triple orbits; T5 fixed-triple phase LP rising 16.641->16.657 (viol 99, minw 0.986)",
+  "exploratory mixed 1184/256 (rescaled seed): X1184_T0/T1 (triple generation) LP 16.853; X1184_T2 fixed triples: 16.857->16.890 (viol 90, minw 0.985)",
+  "tests/test_leaf_charges.py: exact rational-pose check of verifier leaf lower bounds on certs/T1180_it0.txt: 6017 leaves, 17811 poses ALL OK; --mutant (weight added at k-1) caught immediately",
+  "(after checkpoint 4, found on relaunch) official thr_verify on certs/P1180_it2.txt (procs 1, 14114 s): NOT VERIFIED, failing box charge 0.999906 at x~1.8008 y~2.3001 tau~0.40366 (1663/2048 tasks complete, stopped at maxfail 1) -> logs/ver_P1180_it2.{txt,json}",
+  "thr_verify on certs/T1180_it1.txt: NOT VERIFIED (fail 0.99908); failscan T1180_it1f: 16/2048 tasks fail, 75 boxes, min 0.9762",
+  "M1180_T6 (T5 + 75 fail placements): LP 16.6764 (viol 99, minw 0.9805); certs/T1180_it2.txt built from T6 (budget 16.993241, margin ~1.9%); its first failscan was interrupted",
+  "X1184_T3..T6 (mixed 1184 exploration): LP 16.875..16.909, viol 84..166, minw 0.946..0.990, not converged; X1184_P0 (point-only 1184, same rescaled set) LP 17.108 after r1 (>17, rising) then crashed on an EPERM rename (fixed in mdisc.js saveState retry)",
+  "rev8 master note: 1180/256 is below EXT461 -> bounded same-domain method comparison only; more rounds only for new strength / stronger bound / structural certificate",
+  "relaunch 3: read rev9 note (no new round at 1180; deliver the same-domain comparison)",
+  "exact point-only dual bound (pdual_check.py) on Sigma_P = all 5172 sites of the 653 frozen point orbits (discovery/runs/S1180_P653_allsites.txt), h=1/2: dual from HD=0.4999 LP gives only 11.84 (boundary sites; max depth 1.43) -> re-solved the point-only LP once at HD=0.5000001 on P4's pool (runs/D1180_P4h.json, dualx_P4h.json): EXACT beta_P = 148434120987304/8796102654289 = 16.874987346 (logs/pdual_P653_P4h.json)",
+  "survivor_check.py written (exact charge at rational legal poses)",
+  "T1180_it2 REFUTED: 7 legal rational poses with exact charge < W0, min 199374467/200000000 = 0.996872335 at c~(2.297654427,1.812916077), tau~0.405515561 (logs/surv_T1180_it2.json)",
+  "P1180_it2 REFUTED: box-centre charge 1.014 but a pinched survivor exists: three sites (1.6796875,2.8779296875),(1.9296875,2.88671875),(1.9365234375,1.736328125) leave through three edges; 4 legal rational poses with exact charge 199981229/200000000 = 0.999906145 < 1 (logs/surv_P1180_it2_named.json)",
+  "T7 finished at its time limit: r7 LP 16.6839184 (P653/T509, T-budget 9.6024, viol 77, minw 0.991399); no further discovery rounds (rev9)",
+  "certs/T1180_it3.txt (T7, margin 0.011, budget 16.867434 < beta_P): REFUTED by named survivor, exact 248716483/250000000 = 0.994865932 at the same pose as T1180_it2 (logs/surv_T1180_it3_known.json)",
+  "certs/T1180_it4.txt (T7, margin 0.0185, budget 16.992563, sha256 4cdfa05a...): exact charge at all 180 known fail poses >= 1.002246 (logs/surv_T1180_it4_known.json); official thr_verify --procs 3 started 13:46 -> logs/ver_T1180_it4.{txt,json}",
+  "negative controls generated: tests/controls_T1180_it4/ (neg_k3, neg_k1, neg_nofeat, neg_W0up, neg_featW1, neg_d4break, neg_move, neg_E1)",
+  "pilot_section.tex drafted (to be spliced into THRESHOLD_LEMMA.tex at %PILOT%; placeholders %VERIFY% %COMPARE%)",
+  "official thr_verify certs/T1180_it4.txt: NOT VERIFIED (2021/2048 tasks complete, 26 cancelled; fail box lb 0.999612103 at x~2.29737 y~1.81320 tau~0.405527; 1150 s) -> logs/ver_T1180_it4.{txt,json}, logs/ver_T1180_it4_fail.json",
+  "T1180_it4 REFUTED by named survivor: one 2-of-3 feature (W=0.0229 W0) loses member site (2.8896484375,1.9208984375) through the right edge; 4 legal rational poses, exact charge 999612103/1000000000 (logs/surv_T1180_it4_named.json, poses discovery/runs/surv_T1180_it4_cand.json)",
+  "certs/T1180_it4s.txt = T1180_it4 with W0 lowered to 999570000 (pure rescaling, no new LP; budget 16992563280 < 17*999570000 = 16992690000); named/known poses all >= 1.000042 W0'"
+ ],
+ "in_progress": [
+  "thr_verify certs/T1180_it4s.txt --procs 3 (background, started ~14:09) -> logs/ver_T1180_it4s.txt"
+ ],
+ "next_steps": [
+  "when verification ends: if VERIFIED run the controls (thr_verify each, 3 procs) and write claim.json; if NOT VERIFIED locate a named survivor near the failing box",
+  "1184 exact point-only obstruction: node mdisc.js --L 1184/256 --lat 1024 --hd 0.5000001 --resume runs/X1184_P0.json(.tmp r1 state) --rounds 1 --dumpx; make all-sites file; pdual_check -> beta_1184 (>17 => exact LP obstruction for points on the rescaled site set)",
+  "splice pilot_section.tex, compile in %TEMP%, final reply with the full report"
+ ],
+ "open_questions": [],
+ "replay_commands": [
+  "python thr_verify.py tests/wp147_as_thr1.txt --procs 3 --log logs/regress_wp147.json  -> VERIFIED, nodes 749512"
+ ]
+}
