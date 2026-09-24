@@ -1,5 +1,18 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 03:40: A-019 rev 2 delivered: UNIT-CHORD-FENCE audited SOUND
+
+- **chord-audit** (`runs/20260925-04/chord-audit`, non-author): UNIT-CHORD-FENCE is **SOUND** on all 5 items. This covers the unit chords, the central and wide bands on the same full line, owner removal and generic phases, the controls, and wide-only inactivity on the 13.5-deg roots.
+  - Scope note: the four-square control lies at ~44.8 deg, outside C13.
+- **Proved additions:**
+  - The combined-rule violations are exactly the patterns c = 4, c = 2 and c = 0.
+  - **RED-C:** the c = 4 branch is logically redundant on all C13 tilts (it contradicts FOLD-SUM).
+- **Bounded comparison:**
+  - Root scan: 0 of 3,750 x-projections fire, and the auditor proved why.
+  - **Undecided:** the c = 2 branch against the actual FOLD-HM node rows. There is an exact x-only witness where only the pair branch fires.
+- **Decision proposal:** no consumer on the 13.5-deg roots. Reopen only with a c = 2 escape proof, or for a domain C13 does not close.
+- **Status:** all open Team A queue items are delivered, and no worker is running.
+
 ## UPDATE 2026-09-25 03:10: MULTI-NOTCH and FULL-COLUMN-FENCE admitted; queue revision 30 receipt (run 20260925-04)
 
 - Admitted after our audits: **MULTI-NOTCH** (with R1-R4) and **FULL-COLUMN-FENCE** (with O1-O3 and R5). A-018 is complete.
