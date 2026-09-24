@@ -38,9 +38,13 @@ except Exception:  # pragma: no cover
 
 
 class StructureBreak(Exception):
-    def __init__(self, tau_star, msg=''):
-        super().__init__(f'structure changes near tau = {tau_star!r} ({msg})')
-        self.tau_star = tau_star
+    """raised when an affine quantity p + q*sigma changes sign inside the current piece; carries the
+    exact root sigma_star = -p/q (relative to the left end of the piece)."""
+
+    def __init__(self, sigma_star, msg=''):
+        s = f'{float(sigma_star):.6g}' if sigma_star is not None else 'None'
+        super().__init__(f'structure changes at sigma = {s} ({msg})')
+        self.sigma_star = sigma_star
 
 
 EPS_FLOAT = 1e-12   # discovery only
@@ -56,8 +60,44 @@ def base_sign(x):
     if isinstance(x, float):
         return (x > EPS_FLOAT) - (x < -EPS_FLOAT)
     if K is not None and isinstance(x, K):
-        return x.sign()
+        return ksign(x)
     raise TypeError(type(x))
+
+
+_FAST = {}
+
+
+def _fast_pows(k):
+    """[a^i * 2^(k(17-i))]_i for a = floor(2^k t0) (t0 in [a/2^k, (a+1)/2^k]; the bracket is the
+    truncation of kfield's bisection bracket at higher precision, which it contains)."""
+    if k not in _FAST:
+        import kfield
+        R = kfield.ROOT_T0
+        R.refine(k)
+        a = R.A >> (R.k - k)
+        D = kfield.DEG
+        _FAST[k] = [a ** i << (k * (D - 1 - i)) for i in range(D)]
+    return _FAST[k]
+
+
+def ksign(x):
+    """exact sign of a K element (rigorous).  Fast path: for t0 in [a/2^k, (a+1)/2^k] (subset of
+    [0, 1]),  |N(t0) - N(a/2^k)| <= 2^-k * sum_i i|n_i|  (mean value theorem), i.e. with
+    M = 2^(17k) N(a/2^k):  |2^(17k) N(t0) - M| <= S 2^(16k).  If |M| > S 2^(16k) the sign of M is
+    the sign of N(t0) (the denominator is positive).  Otherwise kfield's own routine decides."""
+    n = x.n
+    if not any(n):
+        return 0
+    S = sum(i * abs(c) for i, c in enumerate(n))
+    for k in (64, 160):
+        P = _fast_pows(k)
+        M = 0
+        for c, p in zip(n, P):
+            if c:
+                M += c * p
+        if abs(M) > S << (k * 16):
+            return 1 if M > 0 else -1
+    return x.sign()
 
 
 def is_zero_base(x):
@@ -69,45 +109,52 @@ def is_zero_base(x):
 
 
 class Jet:
-    """p + q*tau on (0, tau0] (exactly affine family)."""
-    __slots__ = ('p', 'q', 'tau0')
+    """p + q*sigma on a piece  sigma in (0, sigma0]  (ropen=False)  or  (0, sigma0)  (ropen=True);
+    the family is EXACTLY affine in sigma.  sign(): lexicographic sign at 0+; asserted to be the sign
+    at every point of the piece (checked at the right end: equal sign, or zero if the right end is
+    open), else StructureBreak(root)."""
+    __slots__ = ('p', 'q', 'tau0', 'ropen')
 
-    def __init__(self, p, q, tau0):
+    def __init__(self, p, q, tau0, ropen=False):
         if isinstance(p, int):
             p = Fr(p)
         if isinstance(q, int):
             q = Fr(q)
         assert not isinstance(p, float) and not isinstance(q, float), 'float inside a Jet'
-        self.p, self.q, self.tau0 = p, q, tau0
+        self.p, self.q, self.tau0, self.ropen = p, q, tau0, ropen
+
+    def _mk(self, p, q):
+        return Jet(p, q, self.tau0, self.ropen)
 
     def _co(self, o):
         if isinstance(o, Jet):
-            assert o.tau0 == self.tau0, 'two different tau intervals'
+            assert o.tau0 is self.tau0 or o.tau0 == self.tau0, 'two different pieces'
+            assert o.ropen == self.ropen
             return o
-        return Jet(o, 0, self.tau0)
+        return self._mk(o, 0)
 
     def __add__(self, o):
         o = self._co(o)
-        return Jet(self.p + o.p, self.q + o.q, self.tau0)
+        return self._mk(self.p + o.p, self.q + o.q)
 
     __radd__ = __add__
 
     def __neg__(self):
-        return Jet(-self.p, -self.q, self.tau0)
+        return self._mk(-self.p, -self.q)
 
     def __sub__(self, o):
         o = self._co(o)
-        return Jet(self.p - o.p, self.q - o.q, self.tau0)
+        return self._mk(self.p - o.p, self.q - o.q)
 
     def __rsub__(self, o):
         return self._co(o) - self
 
     def __mul__(self, o):
         if isinstance(o, Jet):
-            assert o.tau0 == self.tau0
+            o = self._co(o)
             assert is_zero_base(self.q) or is_zero_base(o.q), 'product of two tau-dependent factors'
-            return Jet(self.p * o.p, self.p * o.q + self.q * o.p, self.tau0)
-        return Jet(self.p * o, self.q * o, self.tau0)
+            return self._mk(self.p * o.p, self.p * o.q + self.q * o.p)
+        return self._mk(self.p * o, self.q * o)
 
     __rmul__ = __mul__
 
@@ -115,7 +162,7 @@ class Jet:
         if isinstance(o, Jet):
             assert is_zero_base(o.q), 'division by a tau-dependent quantity'
             o = o.p
-        return Jet(self.p / o, self.q / o, self.tau0)
+        return self._mk(self.p / o, self.q / o)
 
     def sign(self):
         sp = base_sign(self.p)
@@ -123,18 +170,18 @@ class Jet:
         if s0 == 0:
             return 0
         s1 = base_sign(self.p + self.q * self.tau0)
-        if s1 != s0:
-            raise StructureBreak(self.p / self.q if not is_zero_base(self.q) else None, 'sign change')
-        return s0
+        if s1 == s0 or (self.ropen and s1 == 0):
+            return s0
+        raise StructureBreak(-self.p / self.q, 'sign change inside the piece')
 
-    def at(self, tau):
-        return self.p + self.q * tau
+    def at(self, sigma):
+        return self.p + self.q * sigma
 
     def __float__(self):
         return float(self.p)
 
     def __repr__(self):
-        return f'Jet({float(self.p):.12g} {float(self.q):+.6g}*tau)'
+        return f'Jet({float(self.p):.12g} {float(self.q):+.6g}*sigma)'
 
 
 def sgn(x):
@@ -238,6 +285,12 @@ def octagon(ob, b):
     return out
 
 
+def num_key(x):
+    if isinstance(x, Jet):
+        return ('J', repr_key(x.p), repr_key(x.q))
+    return repr_key(x)
+
+
 def facet_key(nx, ny):
     return (repr_key(nx), repr_key(ny))
 
@@ -275,16 +328,32 @@ def in_closed(fac, p):
 
 
 # ----------------------------------------------------------------------------- chords
-def chord(fac, y):
+def chord_forms(fac):
+    """per facet: ('h', ny, d) for a horizontal facet (nx = 0), else (sx, A0, B) with the facet's
+    x-bound  x = A0 - B*y  (A0 = d/nx, B = ny/nx; B = None if ny = 0), sx = sign(nx): x < bound if sx > 0, x > bound if
+    sx < 0 (strict: open octagon)."""
+    out = []
+    for (nx, ny, d) in fac:
+        sx = sgn(nx)
+        if sx == 0:
+            out.append(('h', ny, d))
+        else:
+            ix = inv(nx)
+            B = ny * ix
+            out.append((sx, d * ix, None if sgn(B) == 0 else B))
+    return out
+
+
+def chord(forms, y):
     """open interval (lo, hi) of the open octagon on the horizontal line at height y, or None."""
     lo = hi = None
-    for (nx, ny, d) in fac:
-        sx = sgn(nx) if not isinstance(nx, Jet) else sgn(nx)
-        if sx == 0:
-            if not lt(ny * y, d):
+    for f in forms:
+        if f[0] == 'h':
+            if not lt(f[1] * y, f[2]):
                 return None
             continue
-        val = (d - ny * y) * inv(nx)
+        sx, A0, B = f
+        val = A0 if B is None else A0 - B * y
         if sx > 0:
             hi = val if hi is None or lt(val, hi) else hi
         else:
@@ -339,21 +408,25 @@ def msort(vals):
 
 # ----------------------------------------------------------------------------- the region
 class Region:
-    """E_b for obstacles `obs` in [0, L]^2, axis-parallel cores of side b.  Precomputes the facets
-    and the facet/facet crossing points lying on the boundary of both closed octagons."""
+    """E_b for obstacles `obs` in [0, L]^2, axis-parallel cores of side b.  Precomputes the facets,
+    the x-ranges of the octagons, and the facet/facet crossing points of different octagons lying
+    on the boundary of both closed octagons."""
 
     def __init__(self, obs, L, b):
         self.obs, self.L, self.b = obs, L, b
         self.facs = [octagon(o, b) for o in obs]
+        self.forms = [chord_forms(f) for f in self.facs]
         self.lo = half(b)
         self.hi = L - half(b)
-        # vertex heights of the octagons (superset: obstacle vertex y +- b/2)
-        self.vy = []
-        self.vx = []
+        # vertex coordinates of each octagon (superset: obstacle vertex coordinate +- b/2)
+        self.vy, self.vx = [], []
         for o in obs:
+            ys, xs = [], []
             for (px, py) in o.verts():
-                self.vy += [py - half(b), py + half(b)]
-                self.vx += [px - half(b), px + half(b)]
+                ys += [py - half(b), py + half(b)]
+                xs += [px - half(b), px + half(b)]
+            self.vy.append(ys)
+            self.vx.append(xs)
         # crossing points of facets of different octagons, on both closed octagons
         self.cross = []
         n = len(self.facs)
@@ -369,22 +442,55 @@ class Region:
                         except StructureBreak:
                             keep = True       # generous: an extra critical level is harmless
                         if keep:
-                            self.cross.append(p)
+                            self.cross.append((i, j, p))
 
-    def critical_heights(self, xa, xb):
+    def relevant(self, xa, xb):
+        """indices of octagons whose open interior may meet the closed strip [xa, xb] x R (exact:
+        min_x < xb and max_x > xa; generous on a structure change).  The others have every chord
+        inside an open interval disjoint from [xa, xb], so they never cover a point of the strip."""
+        out = []
+        for j in range(len(self.facs)):
+            xs = self.vx[j]
+            try:
+                mn = mx = xs[0]
+                for x in xs[1:]:
+                    mn = x if lt(x, mn) else mn
+                    mx = x if lt(mx, x) else mx
+                keep = lt(mn, xb) and lt(xa, mx)
+            except StructureBreak:
+                keep = True
+            if keep:
+                out.append(j)
+        return out
+
+    def critical_heights(self, xa, xb, rel):
+        """a finite set of heights containing: lo, hi; every vertex height of a relevant octagon;
+        every height where a boundary point of a relevant octagon lies on x = xa or x = xb; every
+        height of a common boundary point of two relevant octagons with x in [xa, xb].  Between two
+        consecutive such heights the order of all chord end points and xa, xb is constant."""
         H = [self.lo, self.hi]
-        cand = list(self.vy)
-        for fac in self.facs:
+        cand = []
+        for j in rel:
+            cand += self.vy[j]
+            fac = self.facs[j]
             for (nx, ny, d) in fac:
                 if sgn(ny) != 0:
                     for x in (xa, xb):
-                        cand.append((d - nx * x) * inv(ny))
-        for (px, py) in self.cross:
-            try:
-                if le(xa, px) and le(px, xb):
+                        y = (d - nx * x) * inv(ny)
+                        try:
+                            keep = in_closed(fac, (x, y))
+                        except StructureBreak:
+                            keep = True
+                        if keep:
+                            cand.append(y)
+        rs = set(rel)
+        for (i, j, (px, py)) in self.cross:
+            if i in rs and j in rs:
+                try:
+                    if le(xa, px) and le(px, xb):
+                        cand.append(py)
+                except StructureBreak:
                     cand.append(py)
-            except StructureBreak:
-                cand.append(py)
         for y in cand:
             try:
                 if lt(self.lo, y) and lt(y, self.hi):
@@ -396,11 +502,21 @@ class Region:
     def projection(self, x0, x1):
         """vertical projection of E_b intersected with the closed strip [x0, x1] x R:
         list of closed intervals [a, b] (a == b allowed: isolated point), sorted, disjoint.
-        Returns (intervals, witness) where witness maps each interval to one free point per cell."""
+        Returns (intervals, witness) where witness maps each interval to one free point per cell.
+        Memoised on the exact strip end points."""
+        key = (num_key(x0), num_key(x1))
+        memo = self.__dict__.setdefault('_memo', {})
+        if key not in memo:
+            memo[key] = self._projection(x0, x1)
+        return memo[key]
+
+    def _projection(self, x0, x1):
         xa, xb = xmax(x0, self.lo), xmin(x1, self.hi)
         if lt(xb, xa) or lt(self.hi, self.lo):
             return [], []
-        H = self.critical_heights(xa, xb)
+        rel = self.relevant(xa, xb)
+        facs = [self.forms[j] for j in rel]
+        H = self.critical_heights(xa, xb, rel)
         # every level must lie in [lo, hi]
         assert eq(H[0], self.lo) and eq(H[-1], self.hi)
         n = len(H)
@@ -408,25 +524,23 @@ class Region:
         out = []
         # Y = union of the closures of the free open cells, plus the free critical points
         for k in range(n):
-            x = line_free_point(self.facs, xa, xb, H[k])
+            x = line_free_point(facs, xa, xb, H[k])
             if x is not None:
                 wit.append(('point', H[k], x))
                 out.append((H[k], H[k]))
             if k + 1 < n:
                 ym = half(H[k] + H[k + 1])
-                xm = line_free_point(self.facs, xa, xb, ym)
+                xm = line_free_point(facs, xa, xb, ym)
                 if xm is not None:
                     wit.append(('cell', H[k], H[k + 1], ym, xm))
                     out.append((H[k], H[k + 1]))
         # consistency (exact types only): the closure of a free open cell consists of free points
         if not isinstance(self.b, float):
-            fp = {id(w[1]) for w in wit if w[0] == 'point'}
             pts = [w[1] for w in wit if w[0] == 'point']
             for w in wit:
                 if w[0] == 'cell':
                     for e in (w[1], w[2]):
                         assert any(eq(e, p) for p in pts), 'closure of a free cell not free'
-            del fp
         # merge overlapping/touching closed intervals (input sorted by left end)
         merged = []
         for (a, b2) in out:
@@ -516,8 +630,9 @@ def max_flow(cap_v, cap_h, edges):
 
 def strips(alpha, b, lo, hi):
     """half-open strips [alpha + k b, alpha + (k+1) b) meeting [lo, hi]; returns list of (k, x0, x1)."""
-    # smallest k with alpha + (k+1) b > lo
-    k = math.floor(float((lo - alpha) / b) if not isinstance(lo, float) else (lo - alpha) / b) - 2
+    # a starting index safely below the first strip meeting [lo, hi] (float estimate, then exact
+    # tests below decide which strips are listed; starting 2 strips early is harmless)
+    k = math.floor((float(lo) - float(alpha)) / float(b)) - 2
     out = []
     while True:
         x0 = alpha + k * b
