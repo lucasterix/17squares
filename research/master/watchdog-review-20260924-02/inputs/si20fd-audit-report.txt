@@ -1,0 +1,242 @@
+# xaudit-c14-si20-freedisk: non-author adversarial audit of TEAM-A-R02-SI20FD
+
+The harness refused a REPORT.md write, so this file is the report; REPORT.md only points here.
+
+- Auditor: Team A run 20260924-01, worker xaudit-c14-si20-freedisk. I did not author the audited claim.
+- Object: teams/team-a/runs/20260924-01/c14-si20-freedisk/ (read-only).
+  - Its files are not committed in this worktree; only BRIEF.md is, at 950e8d9.
+  - The audit is pinned by the producer's MANIFEST_SHA256.txt. I re-checked all 32 hashes OK, including the eight
+    certificate files run/r{0,1,2,3}/certs_{0,1}.jsonl.gz.
+  - The stress inputs are pinned in out/stress_inputs.sha256.
+- Inherited inputs:
+  - MASTER_LEMMAS.tex and H16_v2.tex (Theorem R3), read with git show f2ed548:research/master/h16-c14-review-20260923/...;
+  - C14X.md, byte-identical at f2ed548 and in teams/team-a/runs/20260923-01/c14-struct-decide/.
+- Independence: all evidence comes from my own code (xa_*.py), which imports nothing from the producer. For
+  information only, I also ran the producer's fd_mutations.py on a copy (producer_copy/, hashes equal to the
+  manifest). That run is not used as evidence.
+
+## 1. Verdicts
+
+| label | producer status | verdict |
+|---|---|---|
+| SI20FD | CONDITIONAL (C14X typing) | SOUND as a CONDITIONAL statement. The C14X label is correct; O1 shows the rows follow from accepted material. |
+| SI20FD-CERT | COMPUTED_RIGOROUS | SOUND. My own exact replay of all 469 p-boxes and all 17,321 trees gives identical counts, 0 failures. |
+| SL/SYM/RC/CL/SAT/ROT | PROVED | SOUND. Each is re-derived in s.2, with exact constant checks and randomized exact tests. |
+| STRESS9 | COMPUTED_RIGOROUS | SOUND. My replay uses a different acceptance criterion and gets the same bounds. Wording remark W1 (s.4). |
+| witness: centre box | - | SOUND. 460 jobs = T1 102+102 and T2 128+128 strips, each union exactly [R, MMAX]; all 460 trees re-checked. |
+| witness: verifier mutations | - | Replayed for information: 9/9 rejected. My own verifier rejects 13/13 of my own corruptions. |
+
+Findings:
+- F1: a latent unsound T-T bound in fd_core. The certificate does not use it, so there is no impact.
+- O1: the C14X dependency can be discharged for si 20. This is an observation.
+- W1: a wording remark on STRESS9.
+- There is no objection against SI20FD.
+
+## 2. Own derivations (from the definitions and the accepted foundations)
+
+Conventions: closed unit squares, pairwise disjoint interiors, boundary contact allowed; D an open disk of radius
+1/2; chords are open. V = 11689/2500, s = 3937/4000, d = V-4s, gam = V-4, iota = (1-s)/2, EL = s+iota,
+ER = 3s+d-iota = V-EL, m = tan(t/2), w = cos t + sin t, f = w - gam(w^2-1).
+
+2.0 Class K and Lemma 0. In a C14^c(H) packing (H = {(1,1),(2,2)}) with T1 of cell 0101, T2 of cell 0202 and a
+third T square T3, the open inscribed disk of T3 lies in int T3, so it misses every other interior and lies in
+[0,V]^2. T tilts lie in (1/64, pi/4], so m lies in (tan(1/128), sqrt2-1], inside [MMIN, MMAX] (tan x > x;
+MMAX^2 + 2 MMAX > 1 exactly). Every orientation is sigma*t mod pi/2, and both signs are covered. SOUND.
+
+2.1 Fix, W1, W2, W+ (master-accepted, MASTER_LEMMAS at f2ed548). Fix is C14-TOK (c),(e),(g) as proved there. I
+re-derived: the chain bound p_b - p_a >= s + n (the n unit chords fit between the two core chords on a horizontal
+line through all cores of the row; such a line exists because every q of the row lies in [ls, ls+d] and d < s); the
+wall counts p >= #left and p + s <= V - #right; and W2 (p_b - p_a >= sigma0 = 1 - d/64, from S1 with |dY| <= d). My
+own Bellman-Ford fixpoint of this difference system (xa_geom.wplus) gives the A-centre boxes of my verifier, and
+the producer's certificates pass with them (s.3). SOUND.
+
+2.2 Typing rows (the producer's CONDITIONAL dependency). They are exactly C14X (B2)+(B3) for the single live
+component [EL, ER] of si 20: sub-label 1 gives x + f/2 <= 2s + d, sub-label 2 gives x - f/2 >= 2s (k = 1, g = 2s),
+the same in y; B1 is containment.
+OBSERVATION O1 (not an objection): for si 20 these rows follow from accepted material alone.
+- For x in (d, EL), every column-0 core contains x (Fix gives p <= d, W1 gives p >= iota). So the four unit chords
+  force every T chord on that line to be <= gam, i.e. x is not in the fat interval A_i. (A_i is the set where the
+  vertical chord exceeds gam. By the MASTER_LEMMAS chord formula, the chord exceeds gam iff
+  |e| < w/2 - gam sin t cos t = f/2.) The same holds on (ER, 4s) with column 3.
+- A_i is an open interval of length f >= sqrt2 - gam > d ((d+gam)^2 < 2 exactly), while [0,d] and [4s,V] have
+  length d. Hence A_i is contained in [EL, ER].
+- Label 1 (A_i misses C_2 = (2s+d, 3s)) leaves [EL, 2s+d] or [3s, ER]; the second has length d - iota < f, so
+  A_i is contained in [EL, 2s+d]. Label 2 is symmetric. Labels 1, 2 and B are exhaustive by definition.
+So the rows of K, and "T square of cell 0101/0202", need only Fix, W1 and the chord formula; the C14X candidate
+supplies only the cell nomenclature. Whether to drop the CONDITIONAL label is the master's decision. Keeping it is
+correct and conservative.
+
+2.3 Lemma SL. For x in (d, EL), the vertical line meets the four column-0 A squares in pairwise disjoint open
+chords of length >= 1 inside (0,V): the line passes through each open core, so the chord lemma applies. If
+|x - p_x| < 1/2, the open chord of D lies in (0,V), is disjoint from those four chords and has length
+2 sqrt(1/4 - (x-p_x)^2). So 4 + 2 sqrt(1/4 - (x-p_x)^2) <= V, i.e. |x - p_x| >= e* = sqrt(1-gam^2)/2, and p_x is
+not in (d - e*, EL + e*). Since p_x >= 1/2 > d - e*, this gives p_x >= EL + e* >= EL + 1843/5000 = LAM. Exact:
+(1-gam^2) - (2*1843/5000)^2 = 1.008e-4 > 0. Column 3 on (ER, 4s) and rows 0 and 3 (all full for this H) give the
+other three sides (4s + e* > V - 1/2). SOUND.
+
+2.4 Lemma SYM.
+- Reflection (x,y) -> (y,x): cells (k,l) -> (l,k), H is fixed, the 0101 and 0202 rows are symmetric in x and y,
+  Fix is preserved, and unsigned tilts are preserved (signs flip; all signs are covered).
+- Half-turn: (k,l) -> (3-k,3-l), and H is fixed as a set. Fix is preserved (V - ks - s - d = (3-k)s,
+  V - ks - s = (3-k)s + d). The 0101 rows of T1 become 0202 rows (V - (2s+d) = 2s, V - EL = ER; exact in
+  xa_lemmas.constants). Orientation is preserved; relabel T1 <-> T2.
+- The group {id, D, H, DH} maps every p into F = {x <= y, x+y <= V}: if x > y apply D, then if x+y > V apply DH.
+  [LAM, V-LAM]^2 is invariant.
+SOUND.
+
+2.5 Lemma RC. H16-R3 is Theorem R3 of H16_v2 at f2ed548 (master-accepted): 16 unit squares with disjoint
+interiors in [0,L]^2, L <= V, each of width <= 5479/5000, leave no open radius-1/2 disk in [0,L]^2 missing all
+interiors. In K the A widths are <= 1 + 1/64 < W0. If m1, m2 <= R, then w(m_i) <= w(R) < W0 (w is increasing on
+[0, sqrt2-1] and R^2 + 2R < 1, exact), contradicting D. So [MMIN, R]^2 is excluded. SOUND.
+
+2.6 Lemma CL (clearance) and circle cones. dist(P,Q)^2 = max(|a|-1/2,0)^2 + max(|b|-1/2,0)^2, with
+a = u.(P-c) and b = v.(P-c).
+- If |b| <= 1/2, then |a| >= 1/2 + rho (4 edge options).
+- If both exceed 1/2, then w = (sa a - 1/2, sb b - 1/2) >= 0 and |w| >= rho, and w lies in one of 6 closed
+  rational cones [e_j, e_{j+1}] of the quarter (e_0 = (1,0), e_6 = (0,1)). The rows are det(e_j, w) >= 0,
+  det(w, e_{j+1}) >= 0 and b_j.w >= rho kappa_j, with kappa_j = min(e_j.b_j, e_{j+1}.b_j) > 0. Here b_j is
+  inside the arc, and e.b_j is a cosine, monotone on each side of b_j.
+I expanded every row's (n0, c0) and they match the producer's constructors. Circle: 24 cones cover the plane, with
+b.(P-z) >= r kappa. The options are exhaustive. SOUND.
+
+2.7 Lemma SAT and the S2 bound W. Disjoint interiors <=> 0 is not in int(P - Q). The Minkowski difference of two
+squares has its edge normals among the four normals, so some normal n and sign g give
+g n.(z2 - z1) >= h1(n) + h2(n) = 1/2 + (|n.u_o| + |n.v_o|)/2 = 1/2 + phi(Delta)/2.
+For T vs A, Delta = sigma t - psi with |psi| <= 1/64. If sin t0 > 1/64 (hence t0 > 1/64), then |Delta| lies in
+[t0 - eps, t1 + eps], a subset of (0, pi/2) because 2 atan(MMAX) + 1/64 < pi/2. There
+phi = sqrt2 sin(|Delta| + pi/4) is concave, so its minimum is at an end:
+- phi(t0 - eps) = (c0+a0) cos eps + (a0-c0) sin eps;
+- phi(t1 + eps) = (c1+a1) cos eps + (c1-a1) sin eps.
+Both are bounded below using cos eps >= 1 - eps^2/2 and 0 <= sin eps <= eps; otherwise W = 1. K = (1+W)/2 is
+valid, and A vs A uses K = 1. SOUND for every row family that the certificate uses.
+FINDING F1 (latent; the certificate does not use it):
+- The T vs T bound fd_core.phi_rel_low is unsound for opposite signs when both tilt boxes reach past sqrt2 - 1.
+  There D = t1 + t2 can cross pi/2 inside the box, where |cos| + |sin| has its minimum 1, but the corner minimum
+  is > 1.
+- Exact counterexample (xa_ttlatent.py): boxes [41/100, MMAX] with signs (+,-) give the bound 1.0000219..., but
+  m1 = m2 = 828427/2000000 < sqrt2 - 1 (actual tilts in (1/64, pi/4]) give |cos D| + |sin D| = 1.0000002... .
+- The final certificate has NO pair-tilt job (checked, s.3), so SI20FD is unaffected. However, fd_verify.py would
+  accept pair-tilt jobs that rely on this bound.
+- Repair: also return 1 when cos D takes both signs over the four corners (D crosses pi/2), just as the code
+  already does when sin D changes sign (D crosses 0).
+
+2.8 Lemma ROT (box realisation). theta = theta_c + phi and R_theta n0 = cos(phi) n1 + sin(phi) J n1, with
+n1 = R_{theta_c} n0. So (R_theta n0).D = cos(phi) X + sin(phi) Y, where X = n1.D and Y = (J n1).D are affine in
+the variables. On the box:
+- cos(phi) X <= X + (1 - cmin) max(0, -Xl) (if X >= 0, cos phi <= 1; if X < 0, -X <= -Xl);
+- sin(phi) Y <= smax |Y| <= smax L(Y), where L is the chord of the convex |.| over [Yl, Yh] (or +-Y).
+The implied linear row holds for every configuration in the box and every admissible phi. Frames: A squares have
+theta_c = 0, sin|psi| <= 1/64 and 1 - cos psi <= 1/8192. T squares have theta_c = sigma t(m_c) and
+|phi| <= max(t1 - t_c, t_c - t0) < pi/2, with exact sines and cosines of these differences. SOUND.
+My dead-leaf test first tries the cruder sufficient bound
+cos(phi)X + sin(phi)Y <= Xh + (1-cmin) max(0,-Xl) + smax max(|Yl|,|Yh|) < c0, and otherwise the chord row.
+
+2.9 Job semantics and closure. Take a configuration of K with p in the p-box B and tilts in the job's boxes. It
+follows the tree to a leaf all of whose rows it satisfies (rows realised on the leaf box are valid there):
+- at a branch it satisfies some option of an exhaustive disjunction;
+- at a split its value lies in one closed half.
+The leaf is a Farkas leaf (y >= 0 and min over the box of sum y_i a_i . v > sum y_i rhs_i), a dead option or an
+empty box; each is a contradiction. Dropping squares (clusters) only removes rows. A T1-only job's system does not
+mention T2, so it excludes its (sign, m1-strip) for every T2. For the disk: D free and |p - P| <= h give
+dist(P, Q) >= 1/2 - h = rho for every square, and the inscribed disks give |P - z_i| >= 1 - h = 1/2 + rho and
+dist(z_i, A) >= 1/2. SOUND.
+
+2.10 Author's weakest steps, answered one by one.
+(1) ROT and the chord of |Y|: s.2.8 SOUND.
+(2) CL cone rows and kappa: s.2.6 SOUND.
+(3) Tilt._wlow and its test sin t0 > 1/64: s.2.7 SOUND.
+(4) Symmetry and the typing rows under the half-turn: s.2.4 SOUND.
+(5) Tilt coverage: own sweep algorithm, all 469 p-boxes x 4 sign pairs covered (s.3).
+(6) Slab constant: margin 1.008e-4 (s.2.3).
+(7) Fix is exactly the accepted C14-TOK (c),(e),(g). The typing rows are exactly C14X B2/B3 with the 0101 and
+    0202 labels (s.2.2), and are derivable from accepted material (O1).
+
+## 3. Replays (own code; nothing imported from the producer)
+
+Run everything from teams/team-a/runs/20260924-01/xaudit-c14-si20-freedisk/ with python3 = /opt/homebrew/bin/python3.
+
+| command | output (this run) |
+|---|---|
+| `python3 xa_lemmas.py` | constants OK (SL margin 1.008e-4); no counterexample in CL (4000 cases), circle (3000), W/frames (3000 tilt boxes), SAT (1253 disjoint pairs), ROT + dead test (3000); XA LEMMAS PASS |
+| `python3 xa_verify.py cover ../c14-si20-freedisk/run/r*/certs_*.jsonl.gz` | 469 p-boxes, 17,321 jobs (T1 strip 16,792; T2 strip 368; all-tilt 161; pair-tilt 0); F' covered; radius condition and tilt coverage (4 sign pairs) hold; XA COVER PASS |
+| `sh run_trees.sh r2/certs_0 r3/certs_0` and `sh run_trees.sh r2/certs_1 r3/certs_1`; r0 and r1 through `python3 xa_verify.py trees out/t_rK_certs_J.jsonl <file>` | one ok line per job in out/t_r*_certs_*.jsonl; each python run is limited to 1150 s and resumes |
+| `python3 xa_verify.py summary <certfile>=<outfile>` (8 pairs, see out/trees_summary.log) | 469 records, 17,321 jobs, 2,413,019 Farkas leaves, 15,279,793 dead-option leaves, 0 empty, 0 missing, 0 failures; XA TREES PASS |
+| `python3 xa_centre.py` | centre record (r3/certs_1, idx 23): 460 jobs; T1 +/-: 102 strips each, T2 +/-: 128 strips each, every union exactly [R, MMAX] with no gaps. Its trees: 207,678 Farkas and 1,053,749 dead-option leaves, all PASS |
+| `python3 xa_stress.py` | all nine configurations are actual 16-square packings; none has a free radius-1/2 disk; certified bounds 3/25 (4 files), 3/10 (4), 1/5 (1); relaxation rows hold on the actual data; XA STRESS PASS |
+| `python3 xa_mutations.py ../c14-si20-freedisk/run/r2/certs_0.jsonl.gz 0` | MY verifier rejects 13 of 13 corruptions; XA MUTATIONS PASS |
+| `git show 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json \| python3 xa_e1.py` | E1 and its rational copy at V: 7 tilts > 1/64 and only 10 near-axis squares; XA E1 PASS |
+| `python3 xa_ttlatent.py` | exact counterexample for finding F1 |
+
+The totals are identical to the producer's (its 32 logs sum to 469 / 17,321 / 2,413,019 / 15,279,793). The whole
+replay took about 7,000 s of per-job wall time on a shared machine. My replay also removes the producer's own
+caveat: its r0-r2 tree logs predate two fd_core edits, but I checked the final certificate bytes with independent
+code.
+
+My verifier's semantics (xa_verify.py):
+- Branch nodes must list every option of my own disjunction; a disjunction cannot be reused on one path.
+- A split value must lie inside the box, and the two children are the closed halves.
+- Every row named in a Farkas leaf must be a base row or a row of an option chosen on the path. Its realisation
+  on the leaf box is my own (xa_geom.realise), and the leaf test is exact with y >= 0.
+- A dead leaf must follow a branch, and some row of the chosen option must be infeasible on the box: first my
+  cruder bound, then the chord row.
+- Tilt coverage uses my own slab sweep. The cover of F' uses my own slab test with the exact requirement [a, V-a]
+  on each x-slab.
+- There are no floats in any decision.
+
+## 4. Findings
+
+F1 (latent defect; no impact on this certificate). fd_core.phi_rel_low overstates the T-T support bound for
+opposite signs near 45 deg (derivation and exact counterexample in s.2.7 and xa_ttlatent.py). No certificate job
+has two tilted T squares, so the SI20FD claim is unaffected. Since fd_verify.py would accept such jobs, any
+future pair-tilt certificate needs the one-line repair given in s.2.7.
+
+O1 (observation). For si 20 the typing rows used in K are consequences of Fix, W1 and the chord formula, all
+master-accepted (s.2.2). Keeping the CONDITIONAL label is correct; the master may drop it.
+
+W1 (wording, STRESS9). exact_pp_rplus.json has its second square at m = 1/128, i.e. tilt 2 atan(1/128) < 1/64.
+It meets the 0202 typing rows but is not a T square, so that file is a 15-near-axis configuration rather than a
+"(0101,0202) packing". The statement "no free radius-1/2 disk at the nine configurations" is true for all nine
+(xa_stress.py also checks exactly that all nine are actual packings in [0,V]^2).
+
+Scope note. The theorem is stated for the representative H = {(1,1),(2,2)}. The other member of the si-20 orbit,
+{(1,2),(2,1)}, follows by the reflection x -> V - x with the corresponding relabelling of cells; that transfer is
+a coverage-map step, not part of this claim.
+
+Counterexample attempts:
+- Randomized and adversarial exact tests of every disjunction family against actual geometry: none found
+  (boundary points with |beta| = 1/2 exactly, vertex neighbourhoods, contact distances).
+- The relaxation-direction test on the nine actual packings: every non-disk row family admits them, and the disk
+  rows admit their actual largest free disks.
+- A full independent replay.
+No exact counterexample to any load-bearing step was found.
+
+## 5. Negative controls
+
+- E1 (U < V) and Team B's exact rational E1 at L = V are actual packings. Each has 7 unsigned tilts > 1/64 and only
+  10 squares of tilt <= 1/64, so neither lies in C14 or contains an element of K. SI20FD does not exclude E1.
+- Packing implies relaxation, tested on actual data: for the nine exact 16-square packings, the W+ boxes, the
+  typing boxes, the chain rows and a true option of every tc/aa/tz/zz disjunction all hold. Its box realisation
+  holds too.
+- My verifier is not vacuous: 13/13 corruptions are rejected (dropped or halved or negative multipliers, a dropped
+  option, a renamed disjunction, fake dead and empty leaves, a split outside the box, rho +1/1000, a p-box grown by
+  1/64, a dropped job, a widened tilt box, a flipped sign).
+
+## 6. Coverage gained and remaining gap
+
+- Gained: SI20FD holds as stated (CONDITIONAL on the C14X typing, or, by O1, only on accepted foundations) together
+  with H16-R3.
+- Corollary: no C14^c({(1,1),(2,2)}) packing at L <= V has T squares of both cells 0101 and 0202. This excludes
+  the 9 cell multisets that contain both.
+- Remaining for si 20 (not part of this claim): the multisets without that pair, in particular (0101)^3 and
+  (0202)^3 given orbit20-2's single-type closures (candidate). Also the transfer to the second orbit
+  representative.
+- G is unresolved: 147/32 <= s_17 <= U.
+
+## 7. Files (this directory)
+
+- Own code: xa_geom.py, xa_verify.py, run_trees.sh, xa_lemmas.py, xa_stress.py, xa_mutations.py, xa_e1.py,
+  xa_centre.py, xa_ttlatent.py.
+- Outputs: out/t_r*_certs_*.jsonl (one line per job), out/trees_summary.log, out/cover.log, out/lemmas.log,
+  out/stress.log, out/mutations.log, out/e1.log, out/centre.log, out/ttlatent.log, out/stress_inputs.sha256.
+- For information only: out/producer_mutations_info.log and producer_copy/.
+- VERDICTS.json.
