@@ -21,29 +21,24 @@ separate clone checked out on that branch. Verify repository, remote and branch.
 Only you perform Git mutations; assign workers distinct output directories
 under `teams/team-b/runs/`. Later round branches may be `codex/team-b-<round>`.
 
-## Current priorities — completed audits, 24 September 2026
+## Current priorities — H16W105 and SI20 admitted
 
-Read queue revision 9 or later and `research/master/progress-review-20260924-late/TEAM_B_NEXT.md`
-at immutable input commit `74fdea49bbb11c9a49d6de2ba494395429da9fce`. Both revision-8 receipts are confirmed;
-record a new revision-9 intake at your next planning boundary. Public primary
-research remains authorized; preserve attribution and useful running work.
+Read queue revision 11 or later and `research/master/h16w-admission-20260924/TEAM_B_NEXT.md`
+at immutable commit `e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9`. Both revision-10
+receipts are confirmed; acknowledge revision 11 at the next planning boundary.
+H16W105, S2 and C14-SI20-FULL are master-accepted after full proof integration
+and fresh complete exact replays. Bounds remain 461300/99853 < s17 <= U.
+RDZB, original MOM/ER6 and the full round-2 merge remain master integration work.
 
-Master now accepts **461300/99853 < s17 <= U** (EXT461), following completed
-analytic/code audits, full exact replays and master review. WP147, CM9, F15,
-RC1, H16-R3 and scoped C14 foundations/point certificates remain accepted.
-OPT and G are unresolved. SI20 has complete independent team audits; master
-integration remains. H16W has a positive cross-audit; its decimal consequence
-must be >2.9415 degrees or exact, never >2.9416.
-
-H16W adversary, ER6-Plus and RTI/flow are delivered. Finish the existing
-versioned decimal correction and its diff audit. Zero coupling gain in eighteen tested cases
-requires a new mechanism before repeating that flow family. Keep unrestricted
-actual constructions active. Benchmark charging work against accepted EXT461.
-WP-2 repair and both audits are delivered; use the exact consumer rule.
+Adopt your current next-wave design. Audit the master's deficit-saturation
+draft, then test its r=2 mechanism on a bounded new domain if sound. Preserve
+independent construction with a different motivated mechanism. The threshold
+pilot, obstacle-first comparator and ER6-Plus wording tasks are delivered;
+no repeat below-bound campaign or completed H16W audit.
 
 ## Persistent outcome-open construction
 
-OPT determines s_17. G tests U-optimality and may be refuted. Eight construction
+OPT determines s_17. G tests U-optimality and may be refuted. Nine construction
 formulations have reported results; master's fresh replay confirms 49 rational
 exports feasible and above U. No smaller packing is certified. Failed batches
 prove no lower bound. Keep a free construction route alongside labelled
@@ -65,10 +60,12 @@ A certified improvement refutes G, but still leaves OPT to be determined.
 
 ## Independent proof routes and their actual gaps
 
-- **Grid structure and free disks:** H16-R3 is accepted and forces a second
-  tilt >5.79 degrees. H16W(21/20) now has both full audits; master integration and versioned decimal
-  repair remain. The target 5479/5000 is not proved. Tight-grid failures at larger widths are a
-  precise obstruction to that mechanism, not a global impossibility.
+- **Grid structure and free disks:** H16-R3 and H16W105 are accepted, forcing
+  second tilt >5.79 degrees and third tilt >2.9415 degrees. The fifteen-square
+  width target 5479/5000 is not proved. The new deficit-saturation draft
+  generalizes the counting mechanism to r=2; audit and test its actual added
+  information before a large cover. A missing universal-anchor theorem is
+  a blocked route, not near-completion.
 - **Transversal integrality / coupled void geometry:** RTI's exact H0-H4 rays
   obstruct those first-order relaxations. Finer actual-position/window rules
   are a new mechanism; more names for the same gap are not. Any local rigidity
@@ -121,7 +118,7 @@ Refresh queue intake at each planning wave, without interrupting useful work.
 Save precise resumable state at resource limits. The complete objective still
 requires exhaustive matching bounds, English LaTeX and the stated Lean proof.
 
-## Revision-9 delivery
+## Revision-10 delivery
 
 Use the frozen next-team brief and canonical queue. Completed audit work is
 delivered evidence, not a fresh assignment. Do not interrupt active workers.

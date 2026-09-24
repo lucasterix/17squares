@@ -47,26 +47,36 @@ authorized GitHub identity; a branch or prompt does not grant account access.
 
 ## Evidence and verification
 
-- [Late audit/release deliveries](research/master/progress-review-20260924-late/REPORT.md):
-  WP-2 cross-review and both H16W audits complete; ER6-Plus/flow formally released.
-- [Latest progress and EXT461 acceptance](research/master/progress-review-20260924/REPORT.md):
-  stronger external lower bound admitted; SI20/H16W audits delivered, final
-  master integration pending; next-team briefs and queue revision 9.
+- [H16W105 admission](research/master/h16w-admission-20260924/REPORT.md):
+  **accepted** after two fresh complete exact replays and master proof review;
+  at L<=4.6756 the third-largest unsigned tilt exceeds 2.9415 degrees.
+- [SI20 admission](research/master/si20-admission-20260924/REPORT.md):
+  **accepted** exclusion of the specified C14 constant-hole orbit; 4854 records,
+  7732624 exact leaves and complete closed angle coverage freshly checked.
+- [New grid-deficit draft](research/master/h16w-admission-20260924/DEFICIT_SATURATION.tex):
+  a general conditional containment lemma, assigned for independent audit;
+  no new global exclusion is claimed. Queue revision 11 gives both teams
+  concrete next steps.
+- [EXT461 acceptance](research/master/progress-review-20260924/REPORT.md):
+  the strict unrestricted lower bound 461300/99853, with external attribution
+  and complete audited evidence.
+- [Prior delivery review](research/master/status-review-20260924-r10/REPORT.md):
+  historical pre-admission H16W/SI20 status and independently audited RDZB candidate.
 
 - [Comprehensive evening review](research/master/state-review-20260923/REPORT.md):
   accepted results, actual searches, remaining cases and next-team briefs.
 - [WP147 acceptance](research/master/wp-master-audit-20260923/REPORT.md):
-  improved unrestricted lower bound **147/32**, two fresh complete replays;
-  separate optional-resume defect WP-2 documented and repair queued.
+  weaker valid unrestricted lower bound **147/32**, two fresh complete replays;
+  separate optional-resume defect WP-2 documented and subsequently repaired.
 - [Fifteen-core exclusion F15](research/master/fifteen-review-20260923/REPORT.md):
   **accepted** via Route I-X; at L<=4.6756 at least three tilts exceed 1/64 rad.
 - [Nine-degree theorem CM9](research/master/chain-chord-mass-20260922/NINE_DEGREE_THEOREM.tex):
   **accepted** after independent audits and master review; mixed angles remain.
 - [Construction campaign](research/master/open-search-20260923/PLAN.md):
-  RC1 analytic lemma accepted; admission hardening queued. Four formulations
-  ran; all 49 frozen exact exports pass master replay and lie strictly above U.
-- [Current handoff](control/MASTER_HANDOFF.md): H16-R3 cross-audit delivered,
-  C14 conditional/partial; RP/MP audits delivered without repeat assignments.
+  RC1 analytic lemma accepted; all 49 original frozen exact exports pass master
+  replay and lie strictly above U. Nine formulations now report no improvement.
+- [Current handoff](control/MASTER_HANDOFF.md): accepted theorems, remaining
+  integration work, current team receipts and revision-11 assignments.
 - [Claim registry](control/claims.json): exact scopes, inherited audits, fresh replay and gaps.
 - [Evidence archive](archive/README.md): prior proofs, certificates, reports and retractions.
 - [Verification scope](verification/README.md): what the fast checks do and do not prove.
@@ -76,8 +86,8 @@ python3 verification/run_checks.py
 ```
 
 Requires Python 3.10+ and its standard library only. Checks metadata, snapshot
-integrity, thirty rational parameter certificates using two kernels, and exact
-packing-admission controls, new audit-package integrity and 49 exact exports. It does
+integrity, scoped rational parameter certificates, exact packing-admission
+controls, 49 exact exports, full-run record identities and SI20 closed angle unions. It does
 not install packages, fetch mathematical sources, compile Lean, or certify the
 analytic proof. Green CI is not a global optimality proof. The historical
 manuscript is retained as a working manuscript, not a final solution.

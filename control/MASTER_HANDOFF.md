@@ -1,47 +1,35 @@
-# Master handoff — 24 September 2026, external bound admitted
+# Master handoff — two proof integrations completed
 
-Frozen review **b760269d84779ebb5941976a3aed8ae8702f8a67** at `research/master/progress-review-20260924/`.
-Read REPORT.md, MASTER_CHECKS.json, PROVENANCE.json, and both next-team briefs.
-A snapshot 31b6b264, B d7cda023, separately labelled B WIP 138ec9f1.
+Frozen admissions: **e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9**.
+- `research/master/h16w-admission-20260924/`: complete analytic review,
+  two fresh 113923-leaf exact replays, Bernstein check, nineteen mutants.
+- `research/master/si20-admission-20260924/`: S2 and kernel review, fresh
+  4854-record / 7732624-leaf independent sweep, complete closed-domain union.
 
-## Canonical decision
+Canonical claims H16W105, S2 and C14-SI20-FULL are accepted. No change to
+461300/99853 < s17 <= U. OPT/G unresolved; no better packing accepted.
+The new GRID-DEFICIT draft is not independently audited or an exclusion.
 
-**461300/99853 < s17 <= U. EXT461 accepted after complete audit.** This is an
-external computer-assisted result with source credit. Fresh r2 covers all 7853
-rows with both engines; A's different implementation also covers all rows.
-Master inspected proof/code, reconciled all raw results and ran three fresh rows.
-No fresh full master sweep. Extra adversary cover was partial and is not counted.
-Complete independent raw row records are now durably preserved here.
+## Next root work
 
-## Next master work
+RDZB foundations/sixty-profile certificate integration first; then remaining
+MOM/ER6/ER6-Plus and the round-2 C14 merge when its coverage audit returns.
+Do not rerun accepted H16W/SI20 or ask teams for already delivered audits.
+The record-only CI is deliberately distinguished from the full geometric
+replays frozen in the admission packages.
 
-1. Integrate SI20's completed independent kernel/closed-union certificates.
-   Team audits are done: 4854 records, 7732624 leaves; no repeat assignment.
-2. Inspect H16W's exact theorem and final B ledger. A cross-audit is positive;
-   all twenty retained files transfer byte-for-byte from preview to release.
-   Repair >2.9416 to >2.9415 degrees or the exact threshold before promotion.
-3. Integrate original MOM/ER6 delivered audits. Review ER6-Plus normal release
-   when published: specified three/four-obstacle cases broaden restricted scope.
-4. Consume WP-2 A cross-review and production admission release; preserve original
-   accepted fresh WP147. No repeated old proof campaigns.
+## Teams and delivery
 
-RTI/flow's eighteen family/mode cases are filled in WIP, with zero coupling gain
-beyond strip bounds. Candidate constructions still give no reported below-U result.
-Do not mistake broadened local domains for a global bridge or a matching bound.
+A 65af1e69 and B 68175c9d are the consumed snapshots. Both revision-10
+receipts at 8425ba23 are frozen in H16W's inputs/dispatch. Revision 11 is
+published with distinct next-run briefs; receipt is not assumed until read.
 
-## Dispatch
+A: apply the third-angle cut to actual residual boxes, adopt ongoing C14
+round-2 coverage audit/ledger and C13. Reported post-SI20 residuals: si12
+28 multisets, moving si4 2, si138 11; full merge remains pending admission.
+Admission v1.1 and ZB consolidation are delivered, not new repair tasks.
 
-Both revision-8 receipts are frozen and confirmed. Revision 9 is published now;
-receipt is unconfirmed until each team commits it. A consumes completed audits
-and advances C14 residuals; B repairs H16W wording, releases ER6-Plus/flow and
-benchmarks charging against accepted EXT461 while keeping construction search.
-Read durable queues at every planning boundary. Preserve active workers, no
-third spawner, no PR auto-merge and no fixed family quotas.
-
-## Late deliveries (supersedes operational pending wording above)
-
-Read `research/master/progress-review-20260924-late/REPORT.md` at 74fdea49bbb11c9a49d6de2ba494395429da9fce.
-WP-2 A cross-review, H16W B final audit and A release transfer are delivered.
-ER6-Plus/RTIFLOW are normal releases at 55fc5129/32500312. Inflation comparator
-at 2617990a reports no improvement. Adopt current H16W wording/diff and admission
-v1.1 workers; no repeated audit. Threshold pilot remains unfinished.
+B: audit DEFICIT_SATURATION.tex, then bounded r=2 pilot if sound; preserve
+independent construction. Threshold pilot and cons-obst comparisons are
+completed negative results. ER6-Plus wording repair is released normally.
+No repeat below-bound pilot, duplicate audit, third spawner or automatic merge.

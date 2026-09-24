@@ -41,7 +41,7 @@ The construction package's original admission controls check 68 vertices,
 136 pairs, contact equality, violations of size 10^-30 and exact Sturm comparison.
 The reference polynomial is matched to archived literal data. RC1's analytic
 lemma and the geometry/comparison kernel have independent audits; consolidated
-production guard/reference repairs remain queued. Fast CI additionally replays
+production v1.1 and its audit are delivered; final tool integration is separate. Fast CI additionally replays
 49 frozen exact construction exports, rejecting ambiguous square data and
 pinning the reference/checker hashes. All are feasible and strictly above U.
 This wrapper reuses the geometry kernel; it is not an independent implementation.
@@ -56,3 +56,13 @@ the old lower-bound computation, every archived script or the conditional C14
 large computation. Analytic audits and the explicitly documented full replays
 are separate evidence. Do not download external mathematical sources or invoke
 legacy dependency-fetching commands to reproduce a claim.
+
+## H16W105 and SI20 admissions (24 September 2026)
+
+The two `*-admission-20260924` packages freeze full fresh master geometric
+replays and complete code/proof reviews. H16W105: two 113923-leaf traversals
+and 60864 Bernstein checks. SI20: 4854 records, 7732624 leaves and all twenty
+closed angle unions. The fast suite binds all recorded results to pinned
+inputs, rechecks rational cuts and freshly recomputes the SI20 closed-domain
+union. It does not rerun either full geometric traversal. Follow each
+package's REPORT.md for that separate replay. Keep Python assertions enabled.

@@ -1,0 +1,271 @@
+# xaudit-b-h16w: Team A cross-audit of Team B H16W(21/20) (queue A-20260924-011)
+
+(The harness refused a REPORT.md write, so this REPORT.txt is the report. The structured output
+carries the same text.)
+
+- **Claim ID / family:** TEAM-B-R02-H16W (Team B, family B-CM9X count extension), status candidate.
+- **Auditor:** Team A worker xaudit-b-h16w, run 20260924-04, queue revision 8 (8aa475b), task
+  A-20260924-011. I authored none of the object. Non-author, cross-team audit; NOT master acceptance.
+- **Audited bytes (immutable preview):** b80738a23fd4fdd0af763ee730b789c2cbc9fa22 (WIP snapshot on
+  origin/codex/team-b-wip, base 47b91f8), teams/team-b/runs/20260923-01/h16w/. sha256:
+  - H16W.tex dafaaa52...456815; H16W_lemmas.tex e3928843...d73e44; H16W_rules.tex a017d966...0fd5b996;
+    H16W_cert.tex 7193429c...c612; H16W_results.tex 0c6a6587...d98a2; H16W_limits.tex d7654075...38fe9;
+  - cert/cert_w1050.json.gz f8f5c465de87acb48c1de8fa2024731e46e202509a9e29b7b8fd58c355a64df5;
+  - cert/partial_w1050.json.gz 452b1bf4...001c18; claim.json 41ca0d77...328f66 and checkpoint.json
+    1204e07c...0fe0fd (both byte-identical to the master's copies in 180c04d inputs/b-wip/);
+  - h16w_certificate.py 470a117f...1ac4e (read for the FORMAT only; never imported, copied or run).
+- **Scope audited:** Theorem H16W(21/20) (fifteen closed unit squares of width |cos|+|sin| <= 21/20 plus
+  one closed unit square Z of arbitrary orientation, disjoint interiors, in [0,L]^2, L <= V = 11689/2500,
+  leave no open disk of radius 1/2 inside [0,L]^2 disjoint from the sixteen interiors), Corollary M3
+  (>= 3 widths > 21/20 at L <= V), Corollary H16-1, the rule system, the packing-to-rule theorem, the
+  grafted 113,923-leaf certificate. NOT the unreached width 5479/5000, NOT mixed-width extensions.
+- **Dependencies of the object:** H16.tex at 370fcae Lemma A (chord), Lemma B (interval hitting), the
+  T_k/A_k entry characterisation (Sec. 3), first half of the proof of Lemma C, Lemma E; master-accepted
+  with H16-R3 (eb7d432). I re-derived each of these below anyway. No use of CM9, F15, RP3/RP4, MP6/MP7,
+  WP147, RC1, STRUCT, RP4O1, fifteen-core closure, TKPG, TA1, SC1 (checked in the text and my replay).
+- **Dependencies of this audit:** none beyond PROBLEM.tex definitions; own code only.
+
+## VERDICT TABLE
+
+| # | Item | Verdict |
+|---|---|---|
+| 1a | Exact quantified statement (Thm H16W, M3, H16-1) | SOUND |
+| 1b | Grid lemmas O, comp, P, G, K, W, FL; Prop. RS (V1, V2, H1, H2) | SOUND |
+| 1c | New rules: Lemma CL (catch rectangles), Lemma FLL (full-line rectangles), Lemma EN, Prop. RS+ (O, K, E) | SOUND |
+| 1d | Packing-to-rule Theorem PR (a) L -> V and D4 normalisation, (b) M3 reduction, (c) H16-1 | SOUND |
+| 1e | Disk implication (inscribed disk of the 17th square; open/closed conventions) | SOUND |
+| 1f | Boundary cases: contact, walls, width exactly 21/20, Z at +-45 deg and beyond, face points of cells | SOUND |
+| 1g | Lemmas NC, DC (declared unused) | NC re-derived SOUND; DC not load-bearing, not audited |
+| 2 | Whole-domain grafted certificate, OWN full exact replay | SOUND: own checker PASS on all 113,923 leaves; tree covers the root exactly; graft provenance consistent |
+| 3 | Corollary width -> third tilt | Theorem-level SOUND (tau_3 > t(21/20) = 2 arctan((20-sqrt359)/41)); GAP in one displayed rounding: "tau_3 > 2.9416 deg" is UNSAFE (t = 2.941575 deg); exact repair: tau_3 > 2.9415 deg (or > 0.05134 rad) |
+| 4 | Controls (E1, E1V, FCUB, nine pack16, own random 15+Z, method-limit witness) | CONSISTENT; one pack16 packing is a NON-VACUOUS instance of H16-1/H16W and its conclusion is confirmed exactly |
+| 5 | Final release bytes | No release commit on origin/codex/team-b; newest WIP 846535b identical under h16w/; audited bytes = b80738a. Any later release must be diffed (UNVERIFIED until then) |
+
+**Load-bearing objections against Theorem H16W(21/20) / M3:** none. **Gap (presentation, exact
+repair):** the unsafe rounding in item 3. Minor notes N1-N6 at the end.
+
+## 1. Statement, rules, disk implication, boundary cases (task 1)
+
+Conventions (checked in the text): squares closed; int Q its interior; D open disk of radius 1/2 with
+D inside [0,L]^2 (centre in [1/2, L-1/2]^2); interiors pairwise disjoint; contact allowed. Width of a
+unit square w = |cos t| + |sin t| in [1, sqrt2]; orientation represented by theta in (-pi/4, pi/4],
+half-angle h = tan(theta/2), w(h) = (1 - h^2 + 2|h|)/(1 + h^2). Since D, int Z are open and Q is the
+closure of int Q, D cap int Q = empty implies D cap Q = empty (used for Lemma EN's conclusion).
+
+Constants at w1 = 21/20, L = V (own_constants.py, exact): A = 799/800, ell = 379/400,
+delta = 2A + 3 ell - V = 411/2500 > 0, ell > delta, A, ell <= 1, 4 < V < 5. T_k = (V - A - (4-k) ell,
+A + (k-1) ell), A_k = (V - 5 + k, k).
+
+**Lemma O / Cor. comp (re-derived).** H16.tex defines x1<x2<x3<x4 tight iff x1 < A, x4 > L - A, gaps < ell.
+Tight implies x_k < A + (k-1) ell and x_k > L - A - (4-k) ell, so x_k in T_k; x_{k+1} - x_k < ell is
+sigma(x_{k+1}) < sigma(x_k) with sigma(x) = x - (k-1) ell. Conversely, offsets in T_1 = (a_1, b_1)
+(length delta) strictly decreasing give gaps ell + (sigma_{k+1} - sigma_k) in (ell - delta, ell), positive
+since ell > delta, and x1 < b_1 = A, x4 > a_4 = L - A. Loose: same with ell -> 1, delta -> 5 - L. Two
+points with labels (k,m) != (k',m') lie in a common grid iff the order relation holds in each
+coordinate (equal label index needs equal offset); sufficiency by filling the other offsets strictly
+monotonically inside the OPEN ranges (possible because every sample offset is interior). SOUND.
+
+**Lemma P (first half of Lemma C).** For a narrow N (w <= 21/20) with centre c: N inside [0,L]^2 gives
+w/2 <= c_x <= L - w/2; J_N = (c_x - ell(w)/2, c_x + ell(w)/2) has right end >= A(w) >= A (A'(w) = 1 - w <= 0),
+left end <= L - A, length ell(w) >= ell (ell'(w) = 1 - 2w < 0), so Lemma B gives x_a in J_N; Lemma A
+(re-derived: chord length (w/2 - |v|)/(s c) >= 1 iff |v| <= ell(w)/2, and 1/c >= 1 on the central part)
+gives an open chord of length >= 1 inside (0,L), and Lemma B gives y_b in it. Width exactly 21/20 is
+included (equalities A(w1) = A, ell(w1) = ell; the strictness comes from the quadruple). SOUND.
+
+**Lemma G (defect budget).** Fifteen distinct grid points in the fifteen disjoint narrow interiors; a grid
+point in D or int Z is in no narrow interior; a grid has 16 points; so at most one point of each grid lies
+in D cup int Z. SOUND.
+
+**Lemma W, FL, Prop. RS.** (i) n(xi) <= 4: chords of length >= 1, disjoint, in (0,L), L < 5. (ii) every
+window contains an entry of a tight quadruple, so sum_a n(x_a) >= 15. (iii) n >= 3 on T-lines,
+(iv) two compatible lines cannot both have n <= 3 (3 + 3 + 4 + 4 = 14 < 15). FL: at a full line the ordered
+chords (e_i, f_i) satisfy e_i >= i - 1 and f_i <= L - 4 + i, hence contain A_i, and the free part has length
+<= L - 4. (V1): three narrow chords leave <= L - 3 for the disjoint chords of D and int Z (both inside
+(0,L) because D and int Z lie in (0,L)^2). (V2): a forced line (chord sum > L - 4, or a D/Z chord meeting
+some open A_m) is not full; two compatible forced lines contradict W(iv). (H1),(H2) by reflection in the
+diagonal (preserves widths, container, exchanges TL and LT). SOUND.
+
+**Lemma CL (new; attacked first as B asked).** For a closed offset box B = [s0,s1] x [r0,r1] with
+Pi_lambda(B) inside O in {D, int Z} and mu != lambda, take P' = Pi_mu(o') with o' in I1 x I2. The partner
+o1 = o1' (k' = k), s1 (k' > k: then o1' < s1 as I1 = (inf Omega1, s1)), s0 (k' < k: o1' > s0) satisfies
+the order relation; same for o2; so P = Pi_lambda(o) in Pi_lambda(B) inside O and P, P' lie in a common grid
+g. The fifteen narrow grid points of g are distinct and differ from P (P in O, O disjoint from narrow
+interiors), so they are exactly g minus {P}, and P' (distinct label, distinct point) is in some narrow
+interior. The open rectangle R_mu(B) is connected and covered by disjoint open sets, so it lies in one
+int N; its closure in N. SOUND. (Code-level: the certificate's 0-based labels and I1/I2 cases agree with
+the lemma; my checker rebuilds them from the lemma.)
+
+**Lemma FLL (new).** Forced xi0 is not full (as in V2). For k > k0 every xi in T_k with sigma(xi) <
+sigma(xi0) (so I = (a_k, sigma(xi0) + (k-1) ell), nonempty since sigma(xi0) > a_1), and for k < k0 every xi
+with sigma(xi) > sigma(xi0), is compatible with xi0, hence full by W(iv) and W(i); by FL its m-th long
+chord contains A_m, so I x A_m lies in the union of the narrow interiors, and by connectedness in one.
+Horizontal version by the diagonal reflection. SOUND.
+
+**Lemma EN and rule (E).** q = (P.u)u + (P'.u')u' has q.u = P.u in [alpha, alpha+1] and q.u' = P'.u' in
+[beta, beta+1], so q in N; I re-expanded the displayed coordinates (exact identity checked on 300 random
+rational instances, own_selftest.py [2]). Width <= 21/20 implies |h_N| <= h1 = 25677/1000000 because w(h) is
+strictly increasing on [0, sqrt2-1] and w(h1) - 21/20 = 48358511/20013186166580 > 0, h1 < sqrt2 - 1.
+Rectangles whose open versions chain-overlap lie in ONE narrow interior (disjointness). Hence for every
+pair of corners, q at the TRUE orientation of N lies in N, so not in D cup int Z; a witness giving, for each
+of the four tilt subintervals of [-h1, h1] (0 an endpoint), a corner pair whose q lies in D (or int Z) for
+the whole subinterval and cell contradicts the configuration. SOUND.
+
+**Rules (O), (K), S.** Inscribed open disk of Z is in int Z, disjoint from D, so |p - c| >= 1; OQ exhibits a
+point in D and in int Z. (K): Z's axis projections have length w_Z, so c in [w_Z/2, L - w_Z/2]^2; the
+minimum of w(t) over a t-interval in [0,1) is at an endpoint because dw/dt = 2(1 - 2t - t^2)/(1+t^2)^2
+(increasing then decreasing). S: p_x > p_y is outside the fundamental domain. SOUND.
+
+**Theorem PR (packing-to-rule).** (a) A configuration in [0,L']^2, L' <= V, lies in [0,V]^2; the composition
+of x -> V - x, y -> V - y and the diagonal swap is an isometry of [0,V]^2 preserving unit squares, widths,
+open disks and interiors, and puts p in Phi = {1/2 <= p_x <= p_y <= V/2}; c in [w_Z/2, V - w_Z/2]^2 inside
+[1/2, V-1/2]^2; theta_Z in (-pi/4, pi/4] gives h in (-(sqrt2-1), sqrt2-1] inside [-HM, HM] with
+HM = 4143/10000 (HM^2 + 2HM - 1 = 24449/10^8 >= 0). The rules are derived for the normalised configuration
+itself; no symmetry of the rule system is assumed. (b) M3: with at most two widths > 21/20 pick two squares
+containing all wide ones, one as Z, the inscribed open disk of the other as D (inside its interior, hence
+inside [0,L]^2 and disjoint from the other sixteen interiors); the remaining fifteen are narrow. (c)
+H16-1: choose the wide square (if any) as Z. SOUND.
+
+**Disk implication.** H16W is about an open disk, weaker than a 17th square: the square statement follows
+through the inscribed disk. Conversely the disk cannot replace Z: the exact relaxation witness (A)
+(15 axis squares + TWO disjoint free unit-diameter disks at L = 467/100 < U) is re-verified with my own
+code (own_controls.py [C]); so the certificate must and does use Z's actual body (Zs tests, OQ, K). SOUND.
+
+**Boundary cases.** Contact: only interiors are disjoint; all memberships used are strict for open sets
+(D, int Z, chords, A_m, open rectangles) and closed for narrow squares (EN), consistent with contact.
+Walls: int N, D, int Z lie in (0,L)^2; (K) is closed. Width exactly 21/20: narrow (<=) and included by
+|h_N| <= h1; M3 counts widths strictly > 21/20. Z orientation: any theta (h beyond sqrt2 - 1 up to HM is
+redundant coverage, harmless; w(h) = |cos|+|sin| for |h| < 1). Cell faces: leaves are closed cells whose
+union is the closed root; a face point lies in several leaves, each excluded. SOUND.
+
+**Comparison with H16-R3's Lemmas A-F.** A, B used as is; C: only the per-square half (Lemma P) - the
+bijection is unavailable because Z need not contain a grid point, and is replaced by the defect budget G;
+D (structure: T_k x A_j cup A_k x T_j in one square) is NOT used and is replaced by the two labelled-rectangle
+families CL and FLL, which are proved from G, W, FL alone; E = EN; F (junctions) is not used (only in a
+remark). New: O, comp, G, K (unused by the certificate), W, FL, RS, CL, FLL, RS+, PR, NC, DC (NC, DC
+unused). Lemma NC re-derived: SOUND. Lemma DC: unused, not audited in depth.
+
+## 2. Whole-domain grafted certificate: own full replay (task 2)
+
+**Own checker `own_h16w_verify.py`** (written from the TeX; producer verifier read for the format only):
+- Rebuilds every cell from the root p in [1/2, V/2]^2, c in [1/2, V-1/2]^2, h in [-HM, HM] by exact
+  midpoint bisections in pre-order (lower child first), consumes all 227,845 codes and 113,923 witnesses
+  exactly, and checks that the exact sum of leaf volumes equals the root volume.
+- int Z membership over a cell decided EXACTLY (no cos/sin interval enclosures): for each c-box corner and
+  each of the four half-planes, a quadratic in h, (1/2 +- al) h^2 -+ 2 be h + (1/2 -+ al) > 0, is tested on
+  the closed h-interval (endpoints + vertex); inscribed-disk test only as a sufficient shortcut. So every
+  point the producer's Zd/Zs enclosures accept, mine accepts, and mine is exact.
+- Lemma-E point enclosed by the PARALLELOGRAM of the four (s^2, sc)-box corner images (q is affine in
+  (s^2, sc)); vertices tested exactly (targets convex for each fixed parameter). Tighter than the
+  producer's axis box. Mode --quartic adds, for D targets, an independent kernel: exact Bernstein
+  positivity of (1+h^2)^2 (1/4 - |q(h) - v|^2) at the four p-box corners v.
+- JSON decimals read as exact decimal rationals (json parse_float=Fraction).
+
+**Result (own_verify_w1050.log):** OWN H16W VERIFY PASS: 113,923 leaves; witness counts E 58,907,
+V2 30,202, G 14,517, O 6,975, S 1,872, OQ 940, K 477, V1 33 (equal to the producer's claim); 348,212
+catch rectangles (C) and 71,360 full-line rectangles (F) rebuilt; exact leaf-volume sum = root volume;
+295.5 s at 2 processes. Second run with --quartic (own_verify_w1050_quartic.log): PASS again, and all
+60,864 D-target Lemma-E corner pairs (15,216 E witnesses x 4 tilt intervals) are ALSO certified by the
+independent Bernstein quartic kernel (319.2 s).
+
+**Self-tests / mutations (own_selftest.py, OWN SELFTEST PASS):** exact int-Z test never contradicted by
+dense float sampling (170 of 400 random cases accepted); Lemma-E formula identity (300 exact); (s^2, sc)
+box contains 4,200 exact curve samples; 19 mutations all rejected (w1 -> 5479/5000 or 1.06, L > V,
+h1 too small, HM < tan(pi/8), O/K/S witnesses transplanted, G swapped/relabelled, V2 order reversed, pt
+reason on a loose-set endpoint, E target/corners/tilt count changed, E transplanted, OQ moved, first split
+letter changed, last witness removed).
+
+**Grafting (own_graft_provenance.py, informational; soundness rests on the root replay):** the partial
+tree has 113,301 leaves and 13 residual f-cells of exact share 985059/2^46 (about 1.4e-8, as claimed); each
+of the 13 grafted subtrees has the same header, zero failures and a subpath equal to exactly one f-path;
+replacing each f by its subtree reproduces the final code string and witness list exactly (113,301 + 622 =
+113,923). No seams exist: the final file is one binary bisection tree from the root, verified from the root.
+
+## 3. Width -> third tilt corollary (task 3)
+
+M3: every admissible packing at L <= V has at least three squares of width > 21/20. Width = cos tau + sin tau
+is strictly increasing in the unsigned tilt tau in [0, pi/4], so tau_3 > t1 where cos t1 + sin t1 = 21/20.
+Exact angle: t1 = 2 arctan(m*), m* = (20 - sqrt359)/41 (root of 41 m^2 - 40 m + 1 = 0), equivalently
+t1 = arcsin(21/(20 sqrt2)) - pi/4. Rigorous bracket (own_constants.py: Machin pi, alternating series):
+t1 in (0.0513401678, 0.0513401679) rad = (2.94157493, 2.94157494) deg; cross-checked by cos + sin < 21/20
+at 2.9415 deg and > 21/20 at 2.9416 deg.
+- SAFE statements: tau_3 > 2.9415 deg; tau_3 > 0.05134 rad; tau_3 > 2.94 deg; C14 half-angle m_i > r3 =
+  110276394/2^32 (w(r3) < 21/20 <= w(r3 + 2^-32), exact) for all three exceptional squares.
+- **GAP (unsafe rounding, exact repair):** H16W_results.tex, "combined accepted-plus-candidate necessary
+  conditions ... tau_3 > 2.9416 deg": since t1 = 2.941575 deg < 2.9416 deg, this excludes the unproved band
+  tau_3 in (t1, 2.9416 deg]. Repair: "tau_3 > 2.9415 deg" or "tau_3 > t(21/20)". The "approx 2.9416"
+  wordings elsewhere and "0.051340 rad" are correct approximations / safe.
+- M3 contains F15's conclusion: cos(1/64) + sin(1/64) <= 1.0155023 < 21/20 (exact bracket).
+
+## 4. Controls (task 4; own_controls.py)
+
+- E1 (legacy 60-digit decimals, L = U < V): 7 of 17 widths > 21/20 (min |w - 21/20| = 0.0500; unit-norm
+  defect < 1e-50). M3 satisfied; H16W/H16-1 never apply (never 15 narrow).
+- E1V (Team B, 49d4f23, exact at L = V): admissible by my exact SAT (136 pairs); 7 widths > 21/20.
+- FCUB best_forced (exact, L = V + 0.0315220 > V): admissible, exactly 2 widths > 21/20: M3's conclusion
+  FAILS just above V, so the hypothesis L <= V is essential; if M3 holds, the least L admitting <= 2 widths
+  > 21/20 lies in (V, 4.7071220].
+- FCUB P_h (analytic, L = 4 + 1/sqrt2 > V): one 45-deg square + 16 axis squares; deleting an axis square
+  gives an ACTUAL H16W configuration at 4 + 1/sqrt2; H16W claims nothing there.
+- Nine master pack16 packings (180c04d): all admissible at L = V by my exact SAT (120 pairs each, duplicate
+  control rejected). Eight have 2 widths > 21/20 (H16W/H16-1 inapplicable). **mp_rplus_m64_rot180.json has
+  exactly ONE width > 21/20 (1.0958) and 15 narrow squares (14 axis, one of width 1.03075): H16-1 and H16W
+  APPLY.** My exact box certificate (distance to a convex set is convex; 16 boxes) proves it has NO free
+  open disk of radius 1/2, as the theorem predicts (float discovery: largest free radius about 0.131).
+  The same actual configuration (Z = the 1.0958-wide square) is also fed to the lemma tests below:
+  180 CL and 528 FLL rectangles, each in exactly one narrow square, EN holds.
+- 31 exact 15-narrow + Z configurations at L = V (the actual pack16 one + 30 random: rows/columns of
+  independent 1-D packings, Z of any orientation): Lemma P (248 quadruple checks), W (124), CL (5,580
+  rectangles, each in exactly one narrow square), EN (5,580; q in the host, not in int Z) and FLL (16,368)
+  hold exactly on the certificate's sample grids; the loose-set mutation (+3/100) is detected in 9 of 10.
+- Method-limit witness (A) re-verified exactly (see 1, disk implication).
+
+## 5. Release bytes (task 5)
+
+`git log origin/codex/team-b -- teams/team-b/runs/20260923-01/h16w/` is empty (origin/codex/team-b =
+47b91f8, which holds only prompts/h16w.md and a master-input checkpoint). The newest WIP snapshot 846535b
+has no diff under h16w/ against b80738a. Audited bytes: b80738a (hashes above). When B pushes a formal
+release, diff it against b80738a; the verdicts here transfer only to identical theorem/certificate bytes.
+
+## Reproduction (from the worktree root; python3 = /opt/homebrew/bin/python3 (3.14 stdlib, never -O); git = /Library/Developer/CommandLineTools/usr/bin/git; TMP = any scratch directory)
+
+    D=teams/team-a/runs/20260924-04/xaudit-b-h16w
+    mkdir -p $TMP/h16w/sub
+    git show b80738a:teams/team-b/runs/20260923-01/h16w/cert/cert_w1050.json.gz > $TMP/h16w/cert_w1050.json.gz
+    git show b80738a:teams/team-b/runs/20260923-01/h16w/cert/partial_w1050.json.gz > $TMP/h16w/partial_w1050.json.gz
+    for i in $(seq 1 13); do git show b80738a:teams/team-b/runs/20260923-01/h16w/cert/sub/w1050_r1_$i.json.gz > $TMP/h16w/sub/w1050_r1_$i.json.gz; done
+    python3 $D/own_h16w_verify.py $TMP/h16w/cert_w1050.json.gz --jobs 2            # OWN H16W VERIFY PASS (~5 min)
+    python3 $D/own_h16w_verify.py $TMP/h16w/cert_w1050.json.gz --jobs 2 --quartic  # OWN H16W VERIFY PASS
+    python3 $D/own_constants.py                                                    # OWN H16W CONSTANTS PASS
+    python3 $D/own_selftest.py $TMP/h16w/cert_w1050.json.gz                        # OWN SELFTEST PASS
+    python3 $D/own_controls.py 30                                                  # OWN CONTROLS PASS
+    python3 $D/own_graft_provenance.py $TMP/h16w/cert_w1050.json.gz $TMP/h16w/partial_w1050.json.gz $TMP/h16w/sub  # GRAFT PROVENANCE CONSISTENT
+Logs: own_verify_w1050.log, own_verify_w1050_quartic.log, own_constants.log, own_selftest.log,
+own_controls.log, own_graft_provenance.log. Continuum coverage: the certificate covers the whole closed
+parameter box; nothing is sampled except the (legitimate) choice of sample grid points inside the
+witnesses. Enclosure directions: all tests are exact rational sufficient conditions for membership in the
+open sets D, int Z for EVERY parameter of the cell (convexity in p and c, exact quadratics in h,
+parallelogram hull in (s^2, sc)).
+
+**Disclosure.** I read h16w_certificate.py, graft_subtrees.py and the master's check_updates.py for data
+formats only. I did not import, copy or run any Team B code. Float code (freedisk discovery) is
+labelled discovery and not evidence.
+
+## Coverage gained and exact remaining gap
+
+If master accepts: at L <= V, tau_3 > t(21/20) (> 2.9415 deg; previously > 1/64 rad by F15). New relative to
+accepted CM9/F15/H16-R3/C14 pair-rank: the profiles tau_1 > 9 deg, tau_2 > t(5479/5000), 1/64 rad < tau_3 <=
+t(21/20), inside C14 (third exceptional square) and outside. Open: H16W(w1) for w1 in (21/20, 1.0958768)
+(the design target 5479/5000 is not reached); the grid mechanism is void for w1 >= 1.0958768; packings with
+tau_3 > t(21/20) untouched; G and the Lean objective unresolved; interval 147/32 <= s_17 <= U unchanged.
+
+## Minor notes (not load-bearing)
+
+- N1 (limits/gap wording): "packings with ... tau_3 > 2.94 deg ... are untouched" understates coverage
+  (tau_3 in (2.94, t1] is excluded); write tau_3 > t(21/20).
+- N2: Prop. RS+ (E) says "for every h_N in [-h1,h1] ... at theta_N = 2 arctan h_N equal to the true
+  orientation"; the lemma is only used at the true orientation (the witness logic is right).
+- N3: the producer's verifier reads JSON floats as binary Fractions; my replay reads them as decimal
+  rationals; both exact, all leaves pass under the decimal reading.
+- N4: graft_subtrees.py strips a CRLF '\r' from subpaths; irrelevant to soundness (root replay).
+- N5: Lemma K (catching criterion) and Lemmas NC, DC are not used by the certificate.
+- N6: the abstract's "M3 ... tau_3 > t(21/20) approx 2.942 deg" is fine as an approximation.

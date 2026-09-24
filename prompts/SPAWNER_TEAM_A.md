@@ -22,25 +22,20 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — completed audits, 24 September 2026
+## Current priorities — H16W105 and SI20 admitted
 
-Read queue revision 9 or later and `research/master/progress-review-20260924-late/TEAM_A_NEXT.md`
-at immutable input commit `74fdea49bbb11c9a49d6de2ba494395429da9fce`. Both revision-8 receipts are confirmed;
-record a new revision-9 intake at your next planning boundary. Public primary
-research remains authorized; preserve attribution and useful running work.
+Read queue revision 11 or later and `research/master/h16w-admission-20260924/TEAM_A_NEXT.md`
+at immutable commit `e0e12a38e6e0066a1e32f2e6c6a38b5f0ff4dff9`. Both revision-10
+receipts are confirmed; acknowledge revision 11 at the next planning boundary.
+H16W105, S2 and C14-SI20-FULL are master-accepted after full proof integration
+and fresh complete exact replays. Bounds remain 461300/99853 < s17 <= U.
+RDZB, original MOM/ER6 and the full round-2 merge remain master integration work.
 
-Master now accepts **461300/99853 < s17 <= U** (EXT461), following completed
-analytic/code audits, full exact replays and master review. WP147, CM9, F15,
-RC1, H16-R3 and scoped C14 foundations/point certificates remain accepted.
-OPT and G are unresolved. SI20 has complete independent team audits; master
-integration remains. H16W has a positive cross-audit; its decimal consequence
-must be >2.9415 degrees or exact, never >2.9416.
+Use the new third-angle cut on named remaining C14 boxes, adopt the running
+round-2 coverage audit and residual ledger, and preserve C13. SI20 is closed
+in its precise orbit. Admission v1.1 and ZB consolidation are delivered;
+no repeated original audits. See the brief for exact consumer restrictions.
 
-Consume completed SI20/EXT461/MOM/H16W audits instead of repeating them.
-WP-2 cross-review and H16W transfer are delivered. Adopt admission v1.1 and
-review only the pending H16W wording changes. Preserve
-remaining si12/moving/C13/larger-angle work and use the repaired rank adapter
-for new tiles. Detailed scopes and existing-worker policy are in the new brief.
 ## Mathematical mission
 
 Determine s_17 without assuming E1 optimal. Public primary mathematical research
@@ -48,14 +43,15 @@ is authorized alongside original reasoning and supplied evidence. Cite and pin
 sources; verify transferred hypotheses. Unrelated private sources and previous
 conversations remain outside scope.
 
-At V=11689/2500 the accepted conditions include largest unsigned tilt >9
-degrees, second-largest >5.79 degrees, and third-largest >1/64 rad. C14
-concerns exactly three tilts >1/64. Its delivered merged exclusions cover
-19/21 constant and 175/190 moving hole orbits; their analytic foundations
-are now accepted, while final master coverage integration remains.
-si12, si20 and 15 moving orbits remain in that older merge;
-consult newer actual results before assigning. Do not count those fractions
-as fractions of the unrestricted problem. E1 has seven large tilts.
+At V=11689/2500 accepted conditions include largest tilt >9 degrees,
+second-largest >5.79 degrees, and third-largest >2.9415 degrees (exact
+threshold in H16W105). C14 concerns exactly three tilts >1/64 rad.
+Its analytic foundations and SI20 are accepted. The round-2 merge reports
+19/21 constant and 188/190 coupled moving exclusions; the complete merge
+still needs coverage/enumeration integration. After SI20, reported residuals
+are si12, moving si4 and si138. Consult their current audited ledger.
+These finite counts are not fractions of the unrestricted problem.
+E1 has seven large tilts.
 
 The original F15 acceptance uses TKPG/TA1 plus directly proved W1-W5, complete
 36-class tilings and the independently checked Farkas rows. It does not promote
@@ -72,8 +68,8 @@ only with a materially different invariant or construction.
 ## Admission and bounded audits
 
 RC1 proves rational certificates suffice for strict improvements in principle,
-not that the optimum is rational or the search exhaustive. Consolidate your
-existing A7-A10 repairs into one versioned release, preserving frozen files.
+not that the optimum is rational or the search exhaustive. Preserve the delivered
+versioned admission v1.1 release and its audit, including frozen predecessors.
 Use your independent repaired checker on actual B candidates: 17 unit squares,
 68 vertices, 136 pairs, boundary equality, and separate exact L<U. The reference
 must be pinned to the archived algebraic U, not a decimal or replaceable root.
@@ -112,7 +108,7 @@ At a resource stop, save exact state and next experiments without claiming
 closure. The final objective still needs a matching construction and universal
 lower bound, full English LaTeX and the required Lean proof.
 
-## Revision-9 delivery
+## Revision-10 delivery
 
 Use the frozen next-team brief and canonical queue. Completed audit work is
 delivered evidence, not a fresh assignment. Do not interrupt active workers.

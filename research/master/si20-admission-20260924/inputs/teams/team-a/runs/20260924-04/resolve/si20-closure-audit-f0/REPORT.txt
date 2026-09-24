@@ -1,0 +1,216 @@
+# Objection resolution: si20-closure-audit, item "Reconciliation with accepted C14-FOUND" (finding F1)
+(The harness refused a REPORT.md write, so this REPORT.txt is the report. The structured output carries the same text.)
+
+RESOLUTION: REPAIR. Severity: cosmetic.
+The disputed reconciliation step is mathematically correct. The object's dependency list is stale, as the auditor says,
+and needs a wording repair. I supply that repair below in exact form. It is F1 plus three refinements: R2 (the
+premise and sub-claims stay named), R3 (the H1 -> H0 transfer is named) and R4 (the other SI20-internal steps are named). I prove that the repaired
+list is exactly right: every statement the SI20 certificates and closure use is in the accepted C14-FOUND, or is Lemma S2,
+or is the computational premise, or is an SI20-internal step with a written proof. Nothing changes the truth or the
+scope of SI20. The list as written over-declares candidates, which is conservative, never unsound.
+Labels: PROVED (mapping, sec. 3) + COMPUTED_RIGOROUS (rc_check.py, exact).
+
+- Resolver: resolve/si20-closure-audit-f0 (Team A run 20260924-04). I wrote neither the object nor the audit.
+- Object: teams/team-a/runs/20260923-04/c14-orbit20-2/ at immutable commit 431e83c: claim_si20.json, claim_singles.json,
+  claim_tile2.json and PROOF_SI20.txt, plus 34 jobs with 4854 records.
+- Auditor's evidence: teams/team-a/runs/20260924-04/si20-closure-audit/REPORT.txt, sec. 7 and F1 (sec. 10).
+- Accepted reference:
+  - control/claims.json at 8aa475b: C14-FOUND, accepted-master-audited.
+  - research/master/h16-c14-review-20260923/ at f2ed548: MASTER_LEMMAS.tex, REPORT.md, and the frozen inputs C14X.md,
+    DERIVATION.md and o20_verify.py.
+
+## 1. The disputed step
+
+Auditor's detail (summarising its sec. 7): "All foundations used except S2 are master-accepted: TOK (a-e,g)/Fix, W14, X14 typing and B1-B3, the
+pk/tt/tc/ch/lc/hc rows, S1, W+. C14X section 4 is not used. The object's list calling these candidates is stale."
+Proposed repair F1: cite C14-FOUND as accepted and keep only S2 as a candidate.
+
+The object's lists as written (claim_si20.json; SINGLES and TILE2 are the same):
+- "TEAM-A-R02-C14-TOK (e),(g) [candidate]"
+- "C14X.md sections 1-4"
+- "coupled rows ... [candidate]"
+- "Lemma W+", "Lemma S1", "Lemma S2"
+- SINGLES and TILE2
+remaining_gap: "Candidate dependencies (C14-TOK, coupled rows)".
+
+To decide the step I need: (A) the exact set of statements SI20 uses; (B) for each, whether it lies inside the accepted
+scope; (C) whether C14X sec. 4 is used.
+
+## 2. (A) What SI20 actually uses: exact inventory (rc_check.py C1-C3)
+
+- C1, kernel identity. The SI20 kernel o20_verify.py has sha256 72f6a5986e5edd24e6f2cc4ebb140b30c21d511d6042c92e15831608a607b7bd.
+  - It is byte-identical in the working tree, at the object commit 431e83c, and in the master-reviewed frozen copy
+    f2ed548:research/master/h16-c14-review-20260923/inputs/c14/orbit20/o20_verify.py.
+  - PROVENANCE.json at f2ed548 names that copy's source as teams/team-a/runs/20260923-03/c14-orbit20/o20_verify.py.
+    The object's COPIED_FROM_c14-orbit20_SHA256.txt records the same sha256, so the kernel was copied unchanged.
+  - So the implementation of every row that the master reviewed is exactly the one that SI20 runs.
+- C2, pinning. All 68 files of the 34 jobs (9 computed + 25 images) equal their git blobs at 431e83c.
+- C3, inventory, over every header and every record:
+  - Headers use only the keys {job, si, holes, cells, signs, init, depth, sym01, half, seeds, strong, aa_pairs,
+    ta_cores, derived_from}. There are no rank_cut or s1_reduced fields.
+  - holes = {(1,1),(2,2)}; si = 20; the cells lie in {1,2,B}^2; signs are +-1; strong is a subset of {wl, aa, ta}.
+  - Every box satisfies 1/128 <= m0 <= m1 <= 41422/100000.
+  - Leaf-row families: ta 3,750,148; tt 2,246,620; pk 1,576,960; tc 941,356; aa 816,240; ch 11,480.
+  - pk parts: lo 616,522; hi 616,522; np 181,644; p 112,768; lc 24,752; hc 24,752.
+  - Branch families: ta 282,222; tt 250,592; pk 181,488; aa 110,324; tc 108,936.
+  - 426,924 spatial splits; no empty-box leaves. No rk, rkclip, ad or other family occurs.
+  - These totals equal the auditor's (sec. 5), which I recomputed with my own code.
+- C8, information. 1644 of the 4854 records use no ta row. Their union closes NO single type and NO pair type.
+  So S2 is load-bearing for all 20 closed types, and SI20 is genuinely conditional on S2.
+
+## 3. (B) Mapping each used statement to the accepted scope (own derivation from the definitions)
+
+Setting (exact): V = 11689/2500, s = 3937/4000, d = V - 4s, gamma = V - 4, iota = (1-s)/2, sigma0 = 1 - d/64,
+eps = 1/64.
+- Closed unit squares, pairwise disjoint interiors, in [0,L]^2 with L <= V, hence in [0,V]^2.
+- Boundary contact is allowed. Chords are open. Generic phases avoid all core projection endpoints mod s.
+- Class: exactly three unsigned tilts lie in (1/64, pi/4] (the T squares); the fourteen A squares have tilt <= eps; the
+  hole set is constant, H0 = {(1,1),(2,2)} or H1 = {(1,2),(2,1)}.
+
+1. Cores, tokens, generic phases, monotonicity, Fix.
+   - Cores: l(eps) > s, so each A square has a centred open core of side s with unit chords.
+   - Tokens: distinct cells, at most four per probe line; indices monotone.
+   - "Constant column index k <=> p in [ks, ks+d]" (let a -> d+ and a -> s- in p < a + ks < p + s), and
+     "constant K => all indices constant".
+   Source: MASTER_LEMMAS.tex "Cores and tokens", in full. SI20 needs only these (Fix = C14-TOK (e),(g) with
+   prerequisites). The registry wording (a,b,c,d,e,g) and the note's "(c),(e),(g)" differ only in parts SI20 does not use.
+   ACCEPTED.
+2. W1 walls (p >= iota), W2 (|dy| <= d => |dx| >= sigma0), W14 longest-path bounds.
+   Source: MASTER_LEMMAS ("these are exactly the valid difference constraints used for W14") and C14X sec. 1.
+   The kernel's w14_bounds implements lo = max(ks, iota), hi = min(ks+d, V-s-iota) and edges sigma0.
+   ACCEPTED.
+3. X14 guaranteed coverage, X4, the typing lemma (A_i lies in one closed component; f >= sqrt2 - gamma > d), and
+   B1 container, B2 typing, B3 sub-labels 1/2/B (exhaustive; necessary, not equivalences).
+   Source: C14X secs. 2-3; master REPORT "For X14 ...".
+   - Kernel B3: label '1' gives x <= g + d - f_lo/2; label '2' gives x >= g + f_lo/2; label 'B' gives
+     g + d - f_hi/2 <= x <= g + f_hi/2, with g = 2s.
+   - These are the weakest forms of C14X (B3), because f_lo <= f <= f_hi.
+   ACCEPTED.
+   The H0 instance is arithmetic on accepted definitions; my own longest paths give it (C10):
+   - X4 = (d, s+iota) u (3s+d-iota, 4s) on both axes.
+   - The complement has components [0,d], J = [7937/8000, 147339/40000] and [4s,V].
+   - [0,d] and [4s,V] are dead: length d < 141421356/10^8 - gamma <= sqrt2 - gamma.
+   - J is the unique live component, with hole bands C_1 and C_2. C_0 and C_3 lie in X4.
+   - So the 9 cells {1,2,B}^2 and 2 signs (18 types) exhaust every T square.
+4. pk np/p/lo/hi (poke windows, extreme-vertex normals, the limit through one of five windows).
+   Source: C14X sec. 3 (P); master REPORT "At a strict poke ...". ACCEPTED.
+   Over a tilt box the normal signs are constant: c >= C(MMAX) > 0 and a >= A(1/128) > 0. So extreme_normals is exact
+   for every tilt in the box.
+5. pk lc/hc (linked windows, same window index, four ordered covering cores).
+   Source: C14X coupled mode and DERIVATION.md sec. 4; master "linked-core rows use the same window index". ACCEPTED.
+6. tt: g n.(z_j - z_i) >= 1/2 + (|n.u_o| + |n.v_o|)/2. Source: C14X (TT). ACCEPTED.
+7. tc (coupled), with the core centre as a variable:
+   - axis options x_i - X_c >= (w+s)/2, and so on;
+   - normal options +-n.(C - z) >= 1/2 + s w/2 (the core half-width along n = u or v is s(c+a)/2 = s w/2).
+   Source: C14X coupled TC and DERIVATION.md sec. 3. ACCEPTED.
+8. ch: X_b - X_a >= sigma0, under the kernel-asserted guard (the union of the other-axis boxes has length <= d and the
+   own-axis boxes are ordered). Source: C14X ch rows and DERIVATION.md sec. 2 (W2). ACCEPTED.
+9. aa: the kernel row cx(X_b - X_a) + cy(Y_b - Y_a) >= 1, with (cx,cy) = (s1, s2 eps) or (s2 eps, s1).
+   - These are exactly the 8 signed forms of S1: max(|dx| + eps|dy|, |dy| + eps|dx|) >= 1.
+   - The variables are core centres, which equal square centres (the cores are centred).
+   - S1 holds for EVERY pair of near-axis squares, so using it beyond the 11 aa_pairs listed in the header is valid.
+   Source: MASTER_LEMMAS, Lemma "Near-axis separation". ACCEPTED.
+10. wl: lo >= nb, hi <= V - s - na, gaps >= s + (#between), within one column (or row).
+    - This is W+ exactly (q >= b, q + s <= V - a, q_up - q_low >= s + n).
+    - W+ needs constant holes, and SI20 has them.
+    Source: MASTER_LEMMAS (W+). ACCEPTED.
+11. Tilt-box enclosures (weakest form over non-degenerate boxes).
+    Source: C14X sec. 3 "Enclosures on a tilt box (direction)"; master REPORT "weakest box directions".
+    Re-verified exactly (C4):
+    - c' = -4m/(1+m^2)^2 and a' = 2(1-m^2)/(1+m^2)^2, so c decreases and a increases on [0,1].
+    - w' = -2(m^2+2m-1)/(1+m^2)^2: w is unimodal with its maximum at sqrt2 - 1 < MMAX < 1.
+    - f'(w) = 1 - 2 gamma w < 0 on w >= 1.
+    - The kernel's tilt() takes exactly these ends.
+    ACCEPTED.
+12. Certificate logic (branches list all options, rows on the path only, spatial splits, exact centred Farkas with
+    interval coefficients). Source: C14X sec. 3 "Certificates"; master REPORT. ACCEPTED (same bytes, C1).
+13. ta = Lemma S2 (T square versus a full A square, 12 options, K = (1+W)/2).
+    The master explicitly excluded "S2/ta" from the accepted review. CANDIDATE. The auditor finds it SOUND; I do not
+    re-audit it here.
+
+Scope conditions of C14-FOUND, checked:
+- Constant holes (for W+): yes.
+- Fourteen A squares of tilt <= 1/64 at L <= V: yes.
+- T tilts: the SI20 class drops C14's "t_max > 8.03 deg". This is inside scope: C14X sec. 0 states that none of its
+  results use t_max > 8.03 deg or t_mid > 1.28 deg, and the token facts concern only the fourteen near-axis squares.
+- Tilt domain: t in (1/64, pi/4] implies m = tan(t/2) in (tan(1/128), sqrt2 - 1], which lies in [1/128, 41422/100000]
+  (MMAX^2 + 2 MMAX - 1 > 0).
+- The registry's exclusions ("not ... a program-specific exhaustive orbit list, all merged tilings, or completion of
+  C14") are not used: SI20 is stated for its own hole orbit and covers its own domain.
+
+## 4. (C) C14X section 4 is not used (C5, C6)
+
+C14X sec. 4 builds pair jobs on products of F-domains, which are the open leaves of the single jobs. SI20 uses no
+F-domain. With my own coordinate-compression cover test over the FULL closed domain (C5):
+- the method: every elementary open cell must have its midpoint in a closed certified box, oriented by its own header;
+  same-type pairs also get their label-exchanged copy; self-tests detect 1e-30 gaps and 1e-40 shortfalls;
+- 14 single types are closed on [1/128, 41422/100000]: 0102, 0201, 010B, 0B01, 020B, 0B02, 0B0B, each with sign +-;
+- 6 pair types are closed on [1/128, 41422/100000]^2: (0101+,0101+), (0101+,0101-), (0101-,0101-), (0202+,0202+),
+  (0202+,0202-), (0202-,0202-). This tested 14,418 elementary cells.
+C6: of the 1140 multisets of three of the 18 types, 0 contain no closed single and no closed pair.
+The pigeonhole therefore needs only whole-domain closedness. The phrase "C14X sections 1-4" should read "sections 1-3".
+
+## 5. Omissions in the object's list and in F1, and why they are cosmetic
+
+- R2. "Keep only S2 as a candidate" must be read as applying only to the analytic foundations. SI20 also rests on:
+  - the computational premise (each of the 4854 records is a valid certificate for its own header; the non-author
+    si20-kernel-check is pending);
+  - its same-producer sub-claims SINGLES and TILE2 (candidates).
+  The auditor's sec. 7 says so; the repaired text must keep them.
+- R3. The orbit transfer H1 -> H0 is used but named nowhere: PROOF_SI20.txt treats H = {(1,1),(2,2)} only, and all
+  certificates have holes {(1,1),(2,2)}. Own proof:
+  - Take a packing in C14^c(H1) at L <= V. Apply R(x,y) = (V-x, y).
+  - The image lies in [0,V]^2, and unsigned tilts are preserved (reflection negates the angle), so it has exactly three
+    T squares.
+  - A column-k core with p in [ks, ks+d] (Fix) maps to p' = V - p - s in [(3-k)s, (3-k)s + d]. By the accepted
+    equivalence this is a constant column index 3-k; rows are unchanged.
+  - Hence the image hole set is {(3-k, l) : (k,l) in H1} = {(2,2),(1,1)} = H0, again constant.
+  - So the image lies in C14^c(H0) viewed in [0,V]^2, which is exactly the domain the H0 certificates exclude.
+  - Exact identities (C9): R maps C_k -> C_{3-k}, G_k -> G_{4-k}, Fix ranges to Fix ranges, H1 -> H0; V - 4s - d = 0.
+  The auditor proves the same in sec. 4. It is an SI20-internal elementary step, neither C14-FOUND nor S2.
+- R4. Also SI20-internal (audited SOUND in si20-closure-audit secs. 3-6): the H0 typing instance, same-type label
+  exchange, checked images (each verified under its own header, so no equivariance is assumed), the whole-domain union
+  and the 1140 closure.
+
+## 6. The repair (exact replacement text for claim_si20.json; the same for SINGLES and TILE2 minus their own ids)
+
+"dependencies": [
+ "C14-FOUND [master-ACCEPTED, 8aa475b registry; MASTER_LEMMAS.tex, C14X.md secs. 1-3, DERIVATION.md at f2ed548]: token facts and Fix (C14-TOK (e),(g) with prerequisites), W1/W2/W14, X14 with typing and sub-labels B1-B3, rows pk (np,p,lo,hi,lc,hc), tt, coupled tc, ch, S1 (aa), W+ (wl), tilt-box enclosures and certificate logic of kernel o20_verify.py sha256 72f6a598... (byte-identical to the master-reviewed copy)",
+ "Lemma S2 (ta rows) [CANDIDATE; load-bearing in all 14 singles and 6 pairs; non-author audit SOUND in si20-closure-audit sec. 2; master acceptance pending]",
+ "Computational premise: the 4854 records (34 jobs, pinned at 431e83c) are valid certificates for their own headers [CANDIDATE; non-author kernel check si20-kernel-check pending]",
+ "TEAM-A-R04-C14O20-SINGLES, TEAM-A-R04-C14O20-TILE2 [candidates, same producer]",
+ "SI20-internal steps with written proofs: H0 typing instance (J unique live component), same-type label exchange, H1 -> H0 reflection transfer, whole-domain union, 1140-multiset closure"
+]
+"remaining_gap": "S2 and the computational premise await master acceptance and the non-author kernel check; si12, the moving-hole orbits and all other classes of G remain."
+Drop "C14X.md sections 1-4" (sec. 4 is unused) and every "[candidate]" tag on C14-TOK, the coupled rows, W+ and S1.
+
+Why the repair suffices: secs. 2-5 show that the repaired list contains every statement SI20 uses (C3 inventory plus
+the SI20-internal steps) and labels each correctly. Why the change is cosmetic: every relabelled item moves from
+candidate to accepted, so no conclusion was drawn from a missing dependency. The only item the old list failed to name
+(R3) has a complete elementary proof (sec. 5 and the audit, sec. 4).
+
+## 7. Negative control
+
+E1 is an actual packing at U < V and is never excluded here. Team B's exact E1 at V (49d4f23) and the legacy 60-digit E1
+each have 7 unsigned tilts > 1/64. This is certified with tan(1/64) <= 1/64 + 4/64^3 (tan x - x = int_0^x tan^2 <=
+x(2x)^2 on [0,1]) and exact ratios min(|sin|,|cos|)/max. The other 10 squares are exactly axis-parallel. So E1 lies
+outside the exactly-three class, and SI20 (repaired or not) makes no statement about it. No exclusion is claimed here.
+
+## 8. Reproduction
+
+- Command: /opt/homebrew/bin/python3 teams/team-a/runs/20260924-04/resolve/si20-closure-audit-f0/rc_check.py
+- Run it from the worktree root, never with python -O (the script refuses). It takes about 80 s.
+- Expected lines: C1 ... C10, then "RC CHECK PASS". Log: rc_check.log. Summary: rc_check.json. Hashes: MANIFEST_SHA256.txt.
+- Independence: standard library and Fraction only. It imports and runs no producer, auditor or other worker code, and
+  it created no __pycache__.
+- Git use: read-only (show, ls-tree, via subprocess). I read the producer's o20_verify.py (row semantics),
+  PROOF_SI20.txt, the claim files, and the auditor's REPORT.txt/BRIEF.md.
+- Writes: only this directory.
+
+## 9. Remaining gap
+
+Unchanged by this resolution:
+- SI20 stays CONDITIONAL on Lemma S2 (candidate) and on the computational premise;
+- master acceptance of C14-SI20-FULL;
+- si12, the moving-hole orbits, all other classes of G, and the Lean objective.
+147/32 <= s_17 <= U.

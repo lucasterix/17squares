@@ -1,0 +1,37 @@
+{
+ "status": "in_progress",
+ "done": [
+  "control_run: master verifier control PASS/exit0, --require-improvement exit1; retention negative control all_ok (control_run/retention_control_v1.json)",
+  "comparator/ verbatim cons-free 1908b1a copies (hash-identical)",
+  "lib/core_v1.js smoke bit-identical to cons-free energy; lib/capacity_v1.js positive control E1V -> 10",
+  "obstacles/sets_v1.json: 684 sets (a1 99, a2 54, a3 24, a4 30, a5 10, b1 95, b2 136, b3 68, c 168), 1 repair failure (c0624)",
+  "screen/screen_v1.jsonl (146 s): b=1 pass 0/683 at both targets; b=64/65 pass 21; b=0.923 pass 224 (U-1e-4)",
+  "screen/crosscheck_capacity_v1.json: 28 sets x 3 phases x 2 dirs vs exact er6_lib: 0 mismatches",
+  "screen/probe_e1_capacity_v1.json: E1 cluster b=1 capacity 10 at L>=U, drops to 3 (flow) for L<U with fixed scaled obstacles",
+  "place/jobs_v1.json pre-registered: P1 21, P2 203, P0 60 (control)",
+  "smoke placement a0098 (E1 cluster) -> 4.675530093604556 (U level, positive control); c0650 -> 4+1/sqrt2",
+  "place_v2.js written (anchored variant, paired seeds), tools/exact_admit_v1.py, tools/pool_v1.js, tools/make_campaign_v1.py written (not yet run)",
+  "OBST1 done: place/place_v1_p{0,1,2}.jsonl (284 records), summary place/summary_obst1_v1.json: 164 <4.70, 128 U-level, 0 below U; FROZEN 284 phase-B end states, NEAR_U 183"
+ ],
+ "in_progress": "OBST2 placement (place_v2.js anchored) 3 procs -> place/place_v2_p*.jsonl (resumable)",
+ "next_steps": [
+  "wait OBST1 (place/place_v1_p*.jsonl) to finish (284 jobs)",
+  "run OBST2 = place_v2.js on same jobs -> place/place_v2_p*.jsonl",
+  "pool: node tools/pool_v1.js OBST place/pool_...",
+  "comparator CMP1: comparator/cons_free_search.js --mode cont --moveset v1 --L0 4.90 --slpBelow 4.70, seeds 4601 uniform/4602 grid/4603 insert, N starts per family = ceil((evals OBST1+OBST2)/(3*893014)) (BM1 baseline mean evals/start)",
+  "post-hoc retention of comparator outputs",
+  "exact admission of FROZEN, NEAR_U, pool reps",
+  "campaign records",
+  "report"
+ ],
+ "open_questions": [],
+ "replay_commands": [
+  "node tools/smoke_core_v1.js",
+  "node tools/smoke_capacity_v1.js",
+  "node gen_obstacles_v1.js obstacles/sets_v1.json",
+  "node screen_v1.js obstacles/sets_v1.json screen/screen_v1.jsonl",
+  "python tools/crosscheck_capacity_v1.py 25",
+  "python tools/select_jobs_v1.py",
+  "node place_v1.js obstacles/sets_v1.json place/jobs_v1.json P 3 place/place_v1_pP.jsonl"
+ ]
+}

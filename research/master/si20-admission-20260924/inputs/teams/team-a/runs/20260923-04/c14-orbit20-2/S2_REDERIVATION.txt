@@ -1,0 +1,35 @@
+S2_REDERIVATION.txt -- worker c14-orbit20-2: own re-derivation of Lemma S2 (T square vs full A square), which
+becomes load-bearing in this run (rows 'ta:i:K:opt' of o20_verify.py / o20_strong.py).  Direction: an actual
+pair (T square, A square) with disjoint interiors satisfies one of the 12 options.
+
+Data.  T square: centre z, tilt t with m = tan(t/2) in a box [m0, m1] within [1/128, 41422/100000], sign sigma;
+c = cos t, a = sin t, w = c + a; frame u = (c, sigma a) = (cos(sigma t), sin(sigma t)), v = (-sigma a, c).
+A square: centre C, rotation angle theta with dist(theta, (pi/2)Z) <= eps = 1/64; choose the representative
+tau of theta mod pi/2 with |tau| <= eps; its frame is (cos tau, sin tau), (-sin tau, cos tau).  D = C - z.
+
+Step 1 (separating axis).  Two closed squares with disjoint interiors are weakly separated by a line parallel to
+an edge of one of them (0 is not in the interior of the difference polygon, whose edges are parallel to theirs).
+So for some edge normal n of T or of A: |n.D| >= h_T(n) + h_A(n), where h_X(n) is the half-width of X along n.
+
+Step 2 (half-widths).  For unit squares with frame angles phi_1, phi_2, the half-width of one along a normal of
+the other is wt(phi_1 - phi_2)/2 with wt(alpha) = |cos alpha| + |sin alpha| (pi/2-periodic, even).  The relative
+angle is sigma t - tau; wt(sigma t - tau) = wt(t - tau'), tau' = sigma tau, |tau'| <= eps.  alpha = t - tau' lies
+in [2 atan(1/128) - eps, pi/4 + eps], inside (-pi/2, pi/2), where cos alpha > 0, so
+wt(alpha) >= cos alpha + sin alpha = (c + a) cos tau' + (a - c) sin tau' >= w (1 - eps^2/2) - |c - a| eps
+(cos tau' >= 1 - tau'^2/2, |sin tau'| <= |tau'| <= eps, w > 0).  Over the tilt box, w >= w_lo and |c - a| <= |c - a|_hi
+(interval magnitude), hence wt(alpha) >= W := w_lo (1 - eps^2/2) - |c - a|_hi eps.
+
+Step 3 (options).  If n is a T normal (+-u, +-v): h_T = 1/2, h_A >= W/2, so +-u.D >= K or +-v.D >= K with
+K = (1 + W)/2 (4 options).  If n is an A normal: h_A = 1/2, h_T >= W/2, and |n.D| <= |D_x| + |sin tau||D_y|
+<= |D_x| + |D_y|/64 for n = +-(cos tau, sin tau), respectively |D_y| + |D_x|/64 for the other normal; with
+s_x = sign D_x, s_y = sign D_y this gives s_x D_x + s_y D_y/64 >= K or s_y D_y + s_x D_x/64 >= K (8 options:
+x s1 s2 and y s1 s2 over s1, s2 in {+,-}; the options with the other sign choices are extra alternatives,
+and a disjunction with extra alternatives is still implied).  So one of the 12 options holds.  QED.
+
+Check against the code (o20_verify.py, Inst.ta and tilt()['W']): W = wl_*(1 - EPS^2/2) - imag(isub(c, a))*EPS with
+wl_ = min(w(m0), w(m1)) (w unimodal on the box: the minimum is at an endpoint) and imag(c - a) the magnitude of
+the interval c - a (an upper bound of |c - a| over the box); K = (1 + W)/2; option u+: coefficients
+{C_X: -n0, C_Y: -n1, X: n0, Y: n1}, right-hand side n.(zeta_C - zeta_z) - K, i.e. n.(C - z) >= K in centred
+variables; options x s1 s2: s1 (C_x - x) + (s2/64)(C_y - y) >= K; y s1 s2: s1 (C_y - y) + (s2/64)(C_x - x) >= K.
+The A centre is the core centre (FOURTEEN Lemma core: the open core of side s is centred at the A centre), so in
+coupled mode the same variable is used for the core rows (tc) and for the full-square rows (ta).
