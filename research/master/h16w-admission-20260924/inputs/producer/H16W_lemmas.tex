@@ -1,0 +1,198 @@
+% Lemma section of H16W.tex (included by H16W.tex; revised at the rev-4 resume).  Team B worker h16w, run 20260923-01.
+\section{Conventions, inputs and standing hypotheses}\label{sec:conv}
+Conventions are those of H16.tex (producer commit \texttt{370fcae}); lemma letters A--F refer to
+the compiled PDF of that file: A chord, B interval hitting, C grid covering, D structure,
+E combined point, F junctions. A \emph{unit square} is closed; its width is
+$w=|\cos\theta|+|\sin\theta|\in[1,\sqrt2]$. An \emph{H16W configuration} at level $L$ and width
+bound $w_1$ is a family $N_1,\dots,N_{15},Z$ of unit squares in $[0,L]^2$ with pairwise disjoint
+interiors (boundary contact allowed), $w(N_i)\le w_1$ for all $i$ and $Z$ of arbitrary
+orientation, together with an open disk $D$ of radius $\frac12$, $D\subseteq[0,L]^2$, disjoint
+from all sixteen interiors (a \emph{free disk}). Since $D$ and $\operatorname{int}Z$ are open and
+every square is the closure of its interior, $D\cap\operatorname{int}Q=\emptyset$ implies
+$D\cap Q=\emptyset$, and $\operatorname{int}Z\cap\operatorname{int}N=\emptyset$ implies
+$\operatorname{int}Z\cap N=\emptyset$.
+
+A configuration in $[0,L]^2$ with $L\le V$ is also one in $[0,V]^2$; hence we fix $L=V$
+throughout the proofs. With $A=A(w_1)=w_1-\frac{w_1^2-1}2$, $\ell=\ell(w_1)=1+w_1-w_1^2$ put
+\[
+ \T_k=(a_k,b_k),\ a_k=L-A-(4-k)\ell,\ b_k=A+(k-1)\ell;\qquad
+ \Aa_k=(\alpha_k,\beta_k)=(L-5+k,\,k);\qquad \delta=2A+3\ell-L=b_k-a_k .
+\]
+\emph{Standing hypotheses (H)}, checked exactly by every script: $4<L<5$; $\delta>0$ (all
+$\T_k\neq\emptyset$); $\ell>\delta$; ($A\le1$, $\ell\le1$ hold for $w_1\ge1$). Lemmas~F and~NC
+below additionally use that the $\T$-gaps $[0,a_1],[b_k,a_{k+1}],[b_4,L]$ are shorter than $1$.
+
+Dependencies (all pinned at \texttt{370fcae}; internal adversary SOUND \texttt{15ace68}; Team A
+cross-audit SOUND \texttt{ef27daf}; H16-R3 including these grid lemmas master-accepted after full
+proof review at \texttt{eb7d432}, queue revision~5; each use is still stated explicitly):
+Lemma~A (chord), Lemma~B (interval hitting), the characterisation of $\T_k$ and $\Aa_k$ as the
+sets of $k$-th entries of tight/loose quadruples (H16.tex \S3), the per-square half of the
+proof of Lemma~C, and Lemma~E (combined point; a two-line identity, re-proved in
+Lemma~\ref{lem:EN} below). Nothing else of R3 is used: no bijection (second half of Lemma~C),
+no Lemma~D (structure), no Lemma~F (junctions) and no R3 certificate. Lemma~F is quoted only in
+Remark~\ref{rem:caseI}. No use of CM9, F15, RP, MP, TKPG, TA1 or SC1.
+
+\section{Grid lemmas without a bijection}\label{sec:lemmas}
+\begin{lemma}[offset description; script name O]\label{lem:O}
+For $x\in\T_k$ put $\sigma(x)=x-(k-1)\ell\in\T_1$ and for $y\in\Aa_m$ put $\rho(y)=y-(m-1)\in\Aa_1$.
+Under (H), $x_1<\dots<x_4$ is tight iff $x_k\in\T_k$ for all $k$ and
+$\sigma(x_1)>\sigma(x_2)>\sigma(x_3)>\sigma(x_4)$; it is loose iff $x_k\in\Aa_k$ for all $k$ and
+$\rho(x_1)>\dots>\rho(x_4)$.
+\end{lemma}
+\begin{proof}
+If $x$ is tight, $x_k\in\T_k$ (H16.tex \S3) and $x_{k+1}-x_k<\ell$ is $\sigma(x_{k+1})<\sigma(x_k)$.
+Conversely, if $x_k\in\T_k$ with strictly decreasing offsets then $x_{k+1}-x_k=\ell+\sigma(x_{k+1})
+-\sigma(x_k)\in(\ell-\delta,\ell)\subseteq(0,\ell)$ (as $\ell>\delta$), $x_1<b_1=A$ and
+$x_4>a_4=L-A$. The loose case is identical with $\ell$ replaced by $1$ and $\delta$ by $5-L<1$.
+\end{proof}
+
+A \emph{grid} is the set of the sixteen points $(x_k,y_m)$ of a tight $x$ and a loose $y$
+(family TL) or of a loose $x$ and a tight $y$ (family LT); $(k,m)$ is the \emph{label} of
+$(x_k,y_m)$. In family TL the points with label $(k,m)$ fill exactly the open rectangle
+$\T_k\times\Aa_m$, in family LT exactly $\Aa_k\times\T_m$ (entries of the two quadruples are
+chosen independently).
+\begin{corollary}[exact compatibility; comp]\label{cor:comp}
+Two points $P=(x,y)$, $P'=(x',y')$ of family TL with labels $(k,m)\neq(k',m')$ lie in a common
+grid of family TL iff
+\[
+ [k<k',\ \sigma(x)>\sigma(x')]\ \text{or}\ [k>k',\ \sigma(x)<\sigma(x')]\ \text{or}\ [k=k',\ x=x'],
+\]
+and the same with $(m,\rho(y))$, $(m',\rho(y'))$. Equivalently, for $k<k'$: $0<x'-x<(k'-k)\ell$;
+for $m<m'$: $0<y'-y<m'-m$. Family LT: exchange the roles of $\sigma$ and $\rho$. Two distinct
+points with the same label never lie in a common grid.
+\end{corollary}
+\begin{proof}
+Necessity is Lemma~\ref{lem:O}. Sufficiency: fill the two remaining offsets of each coordinate
+with any strictly decreasing values in the open intervals that the order requires (the offset
+ranges $\T_1$, $\Aa_1$ are open intervals, so this is possible), and apply Lemma~\ref{lem:O}.
+$0<x'-x$ is automatic for $k<k'$ since $x'-x>(k'-k)\ell-\delta>0$.
+\end{proof}
+
+\begin{lemma}[per-square grid point, first half of Lemma~C; P]\label{lem:P}
+Every unit square $N\subseteq[0,L]^2$ of width $w\le w_1$ contains in its interior a point of
+every grid of either family.
+\end{lemma}
+\begin{proof}
+This is the first paragraph of the proof of Lemma~C: the window
+$J_N=(c_x-\ell(w)/2,c_x+\ell(w)/2)$ has length $\ge\ell$, right end $\ge A(w)\ge A$ and left end
+$\le L-A$, so by Lemma~B it contains some $x_a$ of a tight $x$; by Lemma~A the open vertical chord
+of $N$ at $x_a$ is an open interval $(e,f)\subseteq(0,L)$ of length $\ge1$, and Lemma~B gives a
+$y_b\in(e,f)$ of the loose $y$. Family LT by reflection in the diagonal.
+\end{proof}
+
+\begin{lemma}[defect budget; G]\label{lem:G}
+In an H16W configuration, for every grid $g$ the set $\operatorname{int}Z\cup D$ contains at most
+one point of $g$; i.e.\ it contains no two compatible points.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:P} each $\operatorname{int}N_i$ contains a point of $g$; these fifteen points
+are distinct because the interiors are pairwise disjoint. A point of $g$ in
+$\operatorname{int}Z\cup D$ lies in no $\operatorname{int}N_i$. Hence at most $16-15=1$ such point.
+\end{proof}
+
+\begin{lemma}[catching criterion; K]\label{lem:K}
+An open set $O\subseteq\mathbb R^2$ contains a point of some grid iff $O$ meets
+$\bigcup_{k,m}O_{km}$, $O_{km}=(\T_k\times\Aa_m)\cup(\Aa_k\times\T_m)$.
+\end{lemma}
+\begin{proof}
+The points of all grids are exactly the points of the rectangles $\T_k\times\Aa_m$ (family TL)
+and $\Aa_k\times\T_m$ (family LT).
+\end{proof}
+
+\begin{lemma}[window count; W]\label{lem:W}
+For a narrow square $N$ let $J_N$ be its window (Lemma~\ref{lem:P}) and for $\xi\in(0,L)$ let
+$n(\xi)$ be the number of narrow squares with $\xi\in J_N$. Then (i) $n(\xi)\le4$; (ii) for every
+tight quadruple $x$, $\sum_{a=1}^4n(x_a)\ge15$; hence (iii) $n(\xi)\ge3$ for every
+$\xi\in\bigcup_k\T_k$ and (iv) no two compatible tight abscissae ($\xi\in\T_k$,
+$\xi'\in\T_{k'}$, $k<k'$, $\sigma(\xi)>\sigma(\xi')$) both have $n\le3$.
+\end{lemma}
+\begin{proof}
+(i) For $\xi\in J_N$ the open chord $\gamma_N(\xi)=\{y:(\xi,y)\in\operatorname{int}N\}$ is an open
+interval of length $\ge1$ in $(0,L)$ (Lemma~A); chords of different squares are disjoint; $L<5$.
+(ii) Each of the fifteen windows contains an entry of $x$ (proof of Lemma~\ref{lem:P}).
+(iii),(iv): extend $\xi$ (resp.\ $\xi,\xi'$) to a tight quadruple (Lemma~\ref{lem:O},
+Corollary~\ref{cor:comp}); the other entries contribute at most $4$ each.
+\end{proof}
+Call $\xi$ \emph{full} if $n(\xi)=4$.
+\begin{lemma}[full lines; FL]\label{lem:FL}
+If $\xi$ is full, the four long chords, ordered upwards, contain $\Aa_1,\dots,\Aa_4$ respectively,
+and $[0,L]$ minus their union has total length $\le L-4$.
+\end{lemma}
+\begin{proof}
+Let the chords be $(e_i,f_i)$, $f_i-e_i\ge1$, $0\le e_1$, $f_i\le e_{i+1}$, $f_4\le L$. Then
+$e_i\ge i-1$ and $f_i\le L-4+i$, hence $e_i\le f_i-1\le L-5+i=\alpha_i$ and
+$f_i\ge e_i+1\ge i=\beta_i$. The union has length $\ge4$.
+\end{proof}
+
+\begin{proposition}[basic rule system; RS]\label{prop:RS}
+Let $(N_1,\dots,N_{15},Z,D)$ be an H16W configuration at $L=V$ and width bound $w_1$ satisfying (H).
+For an open set $O$ and $\xi\in\mathbb R$ let $\gamma_O(\xi)=\{y:(\xi,y)\in O\}$ (vertical chord)
+and $|\cdot|$ its length. Then:
+\begin{itemize}
+\item[(C)] $D\subseteq[0,L]^2$, $Z\subseteq[0,L]^2$, $D\cap\operatorname{int}Z=\emptyset$;
+\item[(G)] $\operatorname{int}Z\cup D$ contains no two compatible points (either family);
+\item[(V1)] $|\gamma_D(\xi)|+|\gamma_{\operatorname{int}Z}(\xi)|\le L-3$ for every $\xi\in\bigcup_k\T_k$;
+\item[(V2)] call $\xi\in\bigcup_k\T_k$ \emph{forced} if $|\gamma_D(\xi)|+|\gamma_{\operatorname{int}Z}(\xi)|>L-4$
+ or $\gamma_D(\xi)\cup\gamma_{\operatorname{int}Z}(\xi)$ meets $\bigcup_m\Aa_m$; then no two
+ compatible tight abscissae are both forced;
+\item[(H1),(H2)] the statements (V1), (V2) for horizontal chords and tight ordinates.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+(C) by definition; (G) is Lemma~\ref{lem:G}. The chords $\gamma_D(\xi)$ and
+$\gamma_{\operatorname{int}Z}(\xi)$ are disjoint open intervals, disjoint from the chords of the
+narrow interiors. (V1): for $\xi\in\bigcup\T_k$ at least three disjoint narrow chords of length
+$\ge1$ lie in $(0,L)$ (Lemma~\ref{lem:W}(iii)). (V2): on a full line the free part has length
+$\le L-4$ and misses $\bigcup\Aa_m$ (Lemma~\ref{lem:FL}); so a forced abscissa has $n\le3$, and
+Lemma~\ref{lem:W}(iv) applies. (H1),(H2): reflect the configuration in the diagonal $x=y$, which
+preserves unit squares, widths, $[0,L]^2$, and exchanges the two families.
+\end{proof}
+Every rule is \emph{monotone}: if it is violated for $(D,Z')$ with $Z'\subseteq Z$ open (e.g.\ the
+inscribed open disk of $Z$), it is violated for $(D,\operatorname{int}Z)$.
+
+\begin{lemma}[non-catching localisation; NC]\label{lem:NC}
+Assume in addition that all $\T$-gaps are shorter than $1$. If $\operatorname{int}Z$ meets no
+$O_{km}$ then $\ell(w_Z)\le L-4$, i.e.\ $w_Z\ge\frac{1+\sqrt{21-4L}}2$ ($\approx1.25789$ at $L=V$,
+tilt $\gtrsim17.79^\circ$), and the centre of $Z$ lies in a junction $G_i\times G_{i'}$ where
+$G_0=[0,L-4]$, $G_k=[k,L-4+k]$ $(k=1,2,3)$, $G_4=[4,L]$.
+\end{lemma}
+\begin{proof}
+For $\xi$ in the window $J_Z$ (length $\ell(w_Z)>0$ since $w_Z\le\sqrt2$) the open chord of
+$\operatorname{int}Z$ is an open interval of length $\ge1$ in $(0,L)$ (Lemma~A holds for every
+unit square); it cannot lie in a closed $\T$-gap, so it meets some $\T_m$. If moreover
+$\xi\in\Aa_k$, $\operatorname{int}Z$ meets $\Aa_k\times\T_m\subseteq O_{km}$. Hence the open interval
+$J_Z$ misses $\bigcup\Aa_k$ and lies in one of the closed, pairwise disjoint intervals $G_i$, of
+length $L-4$; its midpoint $c_x$ lies in $G_i$. $1+w-w^2\le L-4$ is $w^2-w-(5-L)\ge0$. The same
+holds for $c_y$ by reflection.
+\end{proof}
+
+\begin{lemma}[every free disk catches; DC]\label{lem:DC}
+Let $\rho_0=\frac12\sqrt{1-(L-4)^2}$. If the interior $\T$-gaps satisfy $L-2A-2\ell<2\rho_0$ and
+$a_1<\frac12+\rho_0$, then every open disk $D$ of radius $\frac12$ in $[0,L]^2$ contains a point of
+a TL grid and a point of an LT grid.
+\end{lemma}
+\begin{proof}
+Let $p$ be the centre, $I=(p_x-\rho_0,p_x+\rho_0)\subseteq(0,L)$. For $\xi\in I$ the chord
+$\gamma_D(\xi)$ has length $2\sqrt{\frac14-(\xi-p_x)^2}>2\sqrt{\frac14-\rho_0^2}=L-4$. If $I$ missed
+$\bigcup\T_k$ it would lie in a closed $\T$-gap: an interior one is too short; $I\subseteq[0,a_1]$
+would force $p_x\le a_1-\rho_0<\frac12$; $I\subseteq[b_4,L]$ is the mirror case ($L-b_4=a_1$).
+So some $\xi\in I\cap\T_k$; its chord is longer than the closed intervals $G_i$, hence meets some
+$\Aa_m$, and $D\ni(\xi,y)\in\T_k\times\Aa_m$. LT by reflection.
+\end{proof}
+At $w_1=\frac{1029}{1000}$: $L-2A-2\ell\approx0.736123<2\rho_0\approx0.737269$ and
+$a_1\approx0.765543<\frac12+\rho_0\approx0.868634$ (exact in \texttt{h16w\_lemmas\_check.py}). The
+first condition, $3w_1^2-4w_1+(L-3)<2\rho_0$, holds exactly for $w_1<w_*\approx1.029527$.
+
+\begin{remark}[the case split of the design is not used]\label{rem:caseI}
+\emph{Case I} of the design ($\operatorname{int}Z$ holds a point of every grid of both families)
+forces, by Lemma~\ref{lem:G}, that $D$ holds no grid point; for $w_1<w_*$ this contradicts
+Lemma~\ref{lem:DC}, so Case~I is empty there. For $w_1\ge w_*$ an R3-type argument (full
+bijection, Lemma~D with $Z$ as one labelled square, $D$ in a junction by Lemma~F) would be one
+way to treat it. \emph{Neither case is used in the proofs below.} The covering certificate of
+\S\ref{sec:cert} applies the complete rule system (Proposition~\ref{prop:RSp}) to every
+parameter $(p,c,h)$ of a pair $(D,Z)$ directly, whatever $w_1$ is (in particular for
+$w_1=\frac{21}{20}>w_*$). So no localisation lemma for uncovered plus-region points, no
+connectedness on restricted families, no enumeration of staircase patterns and no bijection
+is used; Lemmas~\ref{lem:NC} and~\ref{lem:DC} are structural by-products (proved, not used by
+the certificate).
+\end{remark}
