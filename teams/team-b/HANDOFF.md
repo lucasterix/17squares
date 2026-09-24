@@ -20,7 +20,7 @@
   fifteen closed unit squares of width <= 21/20 plus one closed unit square Z of
   any orientation leave no open disk of radius 1/2 in [0,L]^2 disjoint from all
   sixteen interiors. Corollary M3: every packing with L <= V has at least three
-  widths > 21/20 (tau3 > t(21/20) = 2.941575 deg; safe decimal 2.9415 deg). Uses only Lemmas A, B, the first half of C
+  widths > 21/20 (tau3 > t(21/20), t(21/20) in (2.94157, 2.94158) deg; safe decimal 2.9415 deg). Uses only Lemmas A, B, the first half of C
   and E of the accepted H16-R3. Certificate `runs/20260923-01/h16w/cert/cert_w1050.json.gz`
   (113,923 leaves; sha256 `f8f5c465…a64df5`), replay
   `python teams/team-b/runs/20260923-01/h16w/h16w_certificate.py teams/team-b/runs/20260923-01/h16w/cert/cert_w1050.json.gz`
