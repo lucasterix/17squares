@@ -1,5 +1,14 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 04:10: C13-T135 master-admitted (Team A partial theorem); queue revision 31 receipt (run 20260925-05)
+
+- **C13-T135 is ADMITTED.** At L <= V there is no packing with exactly four tilts > 1/64 rad and all four tilts <= 13.5 deg.
+  - The master read the full analytic and kernel chain and freshly closed all 8 roots: 1,466,316 nodes, 0 open leaves.
+  - Source: Team A c13-t14 (run 20260924-06), built on c13-residual-2 / T12-RC, with its independent xaudit certifier.
+  - **A-007 is complete.** C13-PIN17 is retained for its broader normal-form scope. There is no 14-degree campaign.
+- **A-019 rev 2** (chord-audit) is delivered.
+- **Status:** no worker is running. Waiting for the master.
+
 ## UPDATE 2026-09-25 03:40: A-019 rev 2 delivered: UNIT-CHORD-FENCE audited SOUND
 
 - **chord-audit** (`runs/20260925-04/chord-audit`, non-author): UNIT-CHORD-FENCE is **SOUND** on all 5 items. This covers the unit chords, the central and wide bands on the same full line, owner removal and generic phases, the controls, and wide-only inactivity on the 13.5-deg roots.
