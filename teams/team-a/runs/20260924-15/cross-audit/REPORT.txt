@@ -1,0 +1,296 @@
+cross-audit: non-author audit of master candidate ATC-CROSS and of the sac-decision lemmas
+Team A run 20260924-15, task A-20260924-015 revision 2 (queue revision 19, origin/main b90787a). Worker: cross-audit.
+The harness refused a REPORT.md write, so this report is REPORT.txt. Plain-text mathematics; no TeX engine, no Lean.
+I am NOT an author of ATC-CROSS, SHARED-ANGLE, Lemma ATC, or any sac-decision lemma.
+
+======================================================================
+0. PINS, STATUS, CONVENTIONS, INDEPENDENCE
+======================================================================
+Status source: control/claims.json at b90787a ONLY.
+- ATC-CROSS: master-proof-audit-pending (object 1). Dependencies listed there: ATC, SHARED-ANGLE.
+- ATC: accepted-master-audited (scope of ATC_ADMISSION.md, including the N1 horizontal sign).
+- SHARED-ANGLE: master-proof-audit-pending. (Its non-author audit sac-audit, run 14, commit 179d77b1, reports
+  SOUND; the b90787a registry entry predates that delivery.)
+- S2, EXT461, C14-FOUND: accepted-master-audited (context only; C14-FOUND is used only by MP-SI12, not audited here).
+- E1: inherited-exact. G, OPT: unresolved.
+- The sac-decision lemmas (Team A id TEAM-A-R14-SADEC, claim.json in run 14): NOT in the registry at b90787a;
+  Team A candidate (object 2).
+Inputs (copied with git show, sha256 pinned in the checkers):
+- inputs/SAC17_POSES.json   d8223b64...33834f  (b90787a, identical in shared-angle-20260924/ and the watchdog inputs/)
+- inputs/e1v.json           80517f41...bddc70  (b90787a shared-angle inputs; byte-identical to Team B 49d4f23 e1_rational_at_V.json)
+- inputs/e1_candidate_data.json 3928c7e5...96f53 (b90787a archive/legacy_workspace/candidate_data.json)
+- inputs/CROSS_MODEL_CHECKS.master.json 63cbc890...a81b (master output, compared as DATA only)
+- inputs/sd_results.author.json 2c43c2a9...981e8f (author output at 179d77b1, compared as DATA only)
+- Producer files read at immutable commits: master b90787a (CROSS_COMPARISON.md, check_cross_model.py,
+  CROSS_MODEL_CHECKS.json, ATC_ADMISSION.md, SHARED_ANGLE.tex); sac-decision at 179d77b1 (working tree equal: git diff empty).
+Independence: I READ check_cross_model.py and sd_check.py; neither is imported or run. All checks use my own
+modules ca_geom.py (vertex-projection separation, exact chords, polygon clipping), ca_kernel.py (own eight-branch
+common-sine test with walls), ca_cross.py, ca_sacdec.py. The master's and author's numbers are compared as data.
+Conventions: closed unit squares, disjoint interiors, boundary contact allowed; chords are OPEN intervals
+l cap int Q; eps=1/64, c*=8191/8192, s=3937/4000, V=11689/2500, rho=1e-8 (SAC17), eta=1e-6. A near-axis
+square has signed tilt |tau|<=eps. Sampled checks are labelled as such and are never used as proofs.
+
+======================================================================
+1. OBJECT 1: MASTER CANDIDATE ATC-CROSS
+======================================================================
+Audited statement (CROSS_COMPARISON.md). Domain D0: all 17 SAC17 centres within rho per coordinate of the table;
+the seven tilted squares (0,3,4,5,7,8,13) have genuine unit frames within rho per coordinate of F or H; the ten
+near squares (1,2,6,9,10,11,12,14,15,16) are given angle 0. Claim: at EVERY point of D0, on EVERY vertical or
+horizontal line meeting the OPEN axis core (side s) of a near square i, the conclusions (i)-(v) of ATC hold for
+Q_i with tau_i=0 against the FULL other squares; the tilted squares are pairwise disjoint and all squares are
+contained. SHARED-ANGLE excludes every actual realization on D0 x [-eps,eps]^10. Hence the ATC core-line model
+is strictly weaker; the missing information is in the omitted corner regions. No all-chord / TLS / global claim.
+
+A.1 Coverage (PROVED). At angle 0, Q_i=[x_i+-1/2]x[y_i+-1/2]. For |t-x_i|<s/2<1/2 the chord on x=t is
+{t}x(y_i-1/2,y_i+1/2), which lies in int V_i, V_i=[x_i+-s/2]x[y_i+-1/2]; the union over all such t is exactly
+int V_i. Horizontal lines: int H_i. It has length 1=sec 0, contains the closed core chord, slope 0 in both
+directions (one consistent tau_i=0). Exact spot checks at lines rho^2 inside both strip edges (ca_cross A).
+
+A.2 Separation implies chord disjointness (PROVED). If gap_n(V_i,Q_j)>0 for one unit n, the closed sets V_i and
+Q_j are disjoint; the closed chord of Q_i on any core line lies in V_i, hence misses Q_j and a fortiori the open
+chord of Q_j. Positive (not merely nonnegative) gaps make the open/closed strip question moot: even the lines
+|t-x_i|=s/2 through the core edges would be covered, although ATC needs only the open strips.
+Containment: every closed chord lies in Q_i, which lies in [0,V]^2.
+
+A.3 The 320 certificates (COMPUTED_RIGOROUS). Own SAT (vertex projections, max over the 8 directed edge normals of
+bar and full square): all 10 x 2 x 16 = 320 gaps are positive; every value equals the master's recorded gap
+exactly; minimum 299/20000000 at (V_2, Q_6). The other squares are FULL unit squares, near ones included. The four
+i=15 table values are equal to the fixed-normal closed forms along n3=(S,-C), n7=(P,Q):
+  V_15|Q_3 = S(1-s)/2-eta, H_15|Q_3 = C(1-s)/2-eta, V_15|Q_7 = P(1-s)/2-eta, H_15|Q_7 = Q(1-s)/2-eta,
+and along the same normals the full-square margin is exactly -eta (defining equations of a checked exactly).
+
+A.4 Perturbation over D0 (PROVED; genuine unit frames). Vertices of a tilted square are c'+(a u'+b Ju')/2,
+a,b in {+-1}. With |c'-c|_inf<=rho and |u'-u|_inf<=rho: each coordinate of (a(u'-u)+b J(u'-u))/2 is at most
+(rho+rho)/2=rho, so every vertex moves at most 2 rho per coordinate. Bars and near squares (angle 0 kept) move
+by at most rho per coordinate. For a FIXED unit n, max over vertices of <n,.> rises by at most |n|_1*delta_A and
+the min over B's vertices falls by at most |n|_1*delta_B, so gap_n decreases by at most |n|_1(delta_A+delta_B);
+|n|_1^2 = 1+2|n_x n_y| <= 2 < 9/4. Loss bound: <= (3/2)(rho+2rho) = 4.5 rho (bar vs tilted), 3 rho (bar vs near),
+6 rho strictly (tilted vs tilted, since |n|_1<3/2 and the recorded gaps exceed 6 rho). Per-row exact loss bounds
+give min uniform gap 1493/100000000; the master's conservative 6 rho gives 1489/100000000; both positive.
+Containment loss <= 2 rho < 187/25000000 (reference wall margin, checked). A fixed normal need not be an edge
+normal after perturbation: separation along any fixed direction suffices. Genuine frames are not needed for the
+vertex bound; they are needed so that the perturbed objects are unit squares and for Lemma inner in SHARED-ANGLE.
+Sampled control (NOT proof): 12 random rational poses of D0 with genuine rational unit frames: all 320 bar tests,
+containment and tilted pairs pass exactly; the two angle-0 conflicts persist.
+
+A.5 Where the missing information is (COMPUTED_RIGOROUS). With all near angles 0, exactly (3,15) and (7,15)
+overlap, each with SAT margin exactly -eta; all other 134 full pairs are uniformly disjoint (min
+187271975535131/12530477884825000000 at (3,13)). Since the bars are uniformly disjoint from Q_3, Q_7,
+int Q_15 cap int Q_j lies in the four closed corner squares of side (1-s)/2=63/8000; three of them are uniformly
+separated from Q_j, so int(Q_15 cap Q_3) lies in the lower-right (LR) corner and int(Q_15 cap Q_7) in the
+upper-right (UR) corner, uniformly on D0 (reference overlap polygons computed exactly: depth about 1e-6).
+
+A.6 Strengthening E-X (COMPUTED_RIGOROUS, new): the stronger "all chords on core lines" model also passes.
+On every line meeting ANY near square's open core, at every point of D0, ALL squares' chords are pairwise
+disjoint (not only the owner's chord): the other 134 pairs are disjoint in full, and no near core strip meets
+the LR/UR corners of Q_15 (smallest distance 2.41e-5, for the vertical strips of 1, 2, 6; >2 rho). So the
+master's phrase "retaining all exact full chord information on lines through the guaranteed cores" holds even
+in its strongest reading.
+
+A.7 Strengthening, larger cores (COMPUTED_RIGOROUS, new). Every axis square contained in all rotations |tau|<=eps
+has side <= 1/(cos eps+sin eps) < 65/66 (exact: cos eps+sin eps >= 8191/8192+1/64-1/1572864 > 66/65). With bars
+of side 65/66 instead of s, all 320 tests still pass uniformly (min 1493/100000000). So no enlargement of the
+guaranteed axis core removes the example. The four critical fixed-normal margins stay positive for bar side
+sigma < 1-2eta/min(C,S,P,Q) = 27976084278437667/27976178070400000 (about 0.99999665, reference pose).
+
+A.8 Lines outside the ATC strips DO see the conflict (COMPUTED_RIGOROUS at the reference pose). The LR vertex of
+Q_15 has depth exactly eta=1e-6 in Q_3, so it lies in the fixed inner square P_3=Q(p_3,u_3,1-6rho) of the
+tilted square 3 (Lemma inner). On the vertical line x=t0=a_x+1/2-1e-7, which lies outside every near core strip,
+the open chords of Q_15 and Q_3 overlap (length about 1.44e-6). Hence "guaranteed cores" in ATC-CROSS must mean
+the ATC axis cores of the ten NEAR squares: a model that also used lines through the tilted squares' guaranteed
+inner squares with pairwise chord disjointness would remove the angle-0 witness. This is exactly consistent with
+the master's disclaimer (not an all-chord ceiling); it makes it concrete.
+
+A.9 Dependency re-derivation: SHARED-ANGLE exclusion of {3,7,15} (PROVED given the checked bounds). With
+n3=(S,-C) (w3=C+S, b3=S-C>0) and n7=(P,Q) (w7=P+Q, b7=Q-P<0), d_i=p_i-a, ell=1-6rho,
+K_i=(1+ell(w_i c*-|b_i|eps))/2, I recomputed exactly: |b_i|c*-w_i eps; K_i-|d_ix|-eps|d_iy|-(1+eps)rho;
+K_i-|d_iy|-eps|d_ix|-(1+eps)rho; (1+ell)/2-|<Jn_i,d_i>|-w_i rho; <n_i,d_i>-w_i rho; eta-(3+w_i)rho. Every value
+is >= the paper's rounded bound (1/10,1/25,2/3,13/20,6/5,9e-7 for 3; 9/50,1/4,2/5,9/10,119/100,9e-7 for 7), all >0.
+My derivation: Lemma inner (0<rho<1/6; unit frames) puts P_i=Q(p_i,u_i,ell) in int T_i. SAT for (A,P_i): the
+two moving axes are excluded because |<R_alpha e,p_i-a>| <= |d_ix|+eps|d_iy|+(1+eps)rho (resp. swapped) < K_i
+<= 1/2 + ell h_A(u_i) = required sum (support of P_i along a moving axis equals ell times A's support along u_i,
+both being ell(|cos beta|+|sin beta|)/2 with beta the angle between that axis and u_i, and the corner bound gives h_A(u_i) >= (w c*-|b|eps)/2); both obstacle
+tangents need |<Jn,p-a>| >= (1+ell)/2 (inscribed disks); -n needs <n,p-a> <= 0 < <n,d>-w rho. So n_i is forced:
+h_A(n_i) <= <n_i,d_i>+w rho-ell/2 = w/2-eta+(3+w)rho < w/2. Theorem 2 (f(alpha)=w cos+b sin is strictly
+monotone on [-eps,eps] since |b|c*>w eps; 2h_A(n) >= f(alpha) by the corner v=(sgn n_x,sgn n_y)/2) gives
+b_i alpha<0: alpha<0 from 3, alpha>0 from 7. Contradiction on all of D0 x [-eps,eps]^10. Own kernel at the
+reference pose: 15 vs {3,7} nonempty at pass 1 with exactly the audited outer interval, empty at pass 2 (control).
+Pairwise feasibility (136 pairs, pair-specific angle -phi for (3,15), +phi for (7,15), phi=2atan(1/50000), 0
+otherwise): every margin > 1e-6 (min about 1.5616e-6) and > its own uniform loss bound; containment
+>= 187/25000000 including the two rotated copies of 15.
+
+Verdicts, object 1:
+- X1 quantifiers (every line, every pose): SOUND.
+- X2 strict strip boundaries: SOUND (strict separation; open strips only needed).
+- X3 full geometry of the other squares: SOUND, strengthened by E-X (A.6).
+- X4 fixed-normal perturbation bound with genuine frames: SOUND (my bound 4.5 rho <= master's 6 rho).
+- X5 scope of the inferred method limitation: SOUND with scope notes N-X1..N-X3 (below). Conditional on
+  SHARED-ANGLE (master-proof-audit-pending), whose exclusion step I re-derived (A.9).
+- ATC-CROSS overall: SOUND (conditional on SHARED-ANGLE for the "yet excluded" half).
+
+Scope notes (no repair of validity needed):
+- N-X1 "guaranteed cores" = ATC axis cores of the ten near squares only (A.8 gives an exact line outside them,
+  through the inner square of tilted square 3, that sees the conflict).
+- N-X2 The separation survives the strongest line reading (all pairwise chords, A.6) and every guaranteed axis
+  core size (A.7). Suggested amendment to the ATC-CROSS statement: record both.
+- N-X3 Distance to an actual packing: SAC17 equals E1V except square 15, shifted by (2.41e-5, -7.3e-7) into
+  squares 3 and 7 (E1V margins there 1.80e-5, 1.79e-5). E1V lies outside D0 (square-15 offset > rho), and E1
+  (candidate_data, 60-digit rationals) lies outside every isometric image of D0: in D0 centres 2 and 14 differ by
+  > L_E1-1 in both coordinates, while all E1 centres lie in [1/2, L_E1-1/2]^2.
+
+======================================================================
+2. OBJECT 2: SAC-DECISION LEMMAS (run 14, commit 179d77b1)
+======================================================================
+BS (b-sign). Statement: an edge normal n in {+-u,+-Ju} of a unit frame with signed tilt theta in (-pi/4,pi/4)\{0}
+has w=cos|theta|+sin|theta|, b=-sgn(theta)(cos|theta|-sin|theta|). Re-derivation: for n_x n_y != 0,
+b(-n)=(-n_y)sgn(-n_x)-(-n_x)sgn(-n_y)=b(n); b(Jn)=n_x sgn(-n_y)+n_y sgn(n_x)=b(n); evaluate at (cos theta,
+sin theta) (theta>0: b=sin-cos; theta<0: b=sin+cos=cos|theta|-sin|theta|). Consequence (a): Theorem 2 gives
+b alpha<0, i.e. sgn(alpha)=sgn(theta). Boundary: theta=0 excluded (zero coordinates, b sign-ambiguous);
+theta=+-pi/4 gives b=0 for either representative. Checks: all four normals of 828 rational frames
+(m=k/1000, 0<|k|<=414, |m|<sqrt2-1 checked exactly); SAC17 F (demand alpha<0) and H (alpha>0) agree with the
+audited demands; corner bound 2h_A(n) >= w cos alpha+b sin alpha on random exact instances, including BOTH sign
+selections at zero-coordinate normals. VERDICT: SOUND.
+BS consequence (b). If every fixed-frame obstacle has nonzero signed tilt of ONE sign, all b_i share a sign,
+|B|=sum lambda_i|b_i|, so (weighted) is the lambda-sum of single rows, (sine) has no cross conditions and is
+feasible iff each row is (t=-sgn(b)eps satisfies all), and Theorem 2 has no opposite pair. VERDICT: SOUND as
+stated. Scope note W1 (certified counterexample to the natural EXTENSION, not to (b)): zero-coordinate rows
+(walls, axis-parallel neighbours) are NOT inert in Theorem 1; both corner rows (b=+1 and b=-1) are valid. Exact
+instance: A centre (1/2,5/2) at the wall x=0, obstacle P with frame F (one sign), <n,p-a>=(1+w)/2-1/2000.
+P alone: sine set nonempty; walls alone: nonempty; together: empty; the cross condition r_P + b r_wall =
+-26061607476277/32078023385152000 < 0 with both rows individually feasible; geometrically alpha=0 overlaps P by
+1/2000 while alpha=-2atan(1/200) misses P but leaves the container. So the exception sentence should read:
+"zero-coordinate rows take both b signs; they give no strict Theorem-2 deficit, but in Theorem 1 they can combine
+with a one-sign family into a contradiction". Consumer consequence: MP-SI12 (P-c) "Theorems 1-2 add nothing"
+is correct for the T0/T1 rows among themselves; with wall tokens, axis-parallel or opposite-tilt near-axis
+neighbours of the token, corner rows can add information.
+
+VS (vertex sign). R_alpha n0 = cos alpha n0 + sin alpha Jn0, so the separation row is X cos+Y sin >= 1/2. With
+X<1/2 and cos in (0,1]: X>=0 gives 1/2-X cos >= 1/2-X > 0; X<0 gives 1/2-X cos >= 1/2. Hence Y sin>0,
+sgn(alpha)=sgn(sin)=sgn(Y) (|alpha|<pi/2), |sin| >= (1/2-max(X,0))/|Y|. Boundary: alpha=0 makes the hypothesis
+contradictory (row forces X>=1/2); Y=0 is excluded by the conclusion. 2200 exact random instances.
+VERDICT: SOUND.
+
+VS-R (robust forcing). Re-derivation: int A misses P0 (P0 in int T by Lemma inner, needs 0<rho<1/6 and a genuine
+frame), so SAT gives a separating directed edge normal of A or P0. Obstacle-owned n: needs <n,q-a> >= h_A(n)+
+ell/2 (h_P0(n)=ell/2 for its own edge normal); <n,q-a> <= <n,q-a0>+rho|n|_1 and h_A(n) >= (w c*-|b|eps)/2, so
+(F-O) excludes it (at zero-coordinate n, |b|=1 for either sign; the bound stays valid). Other moving normals
+R_alpha n1: need <n1,z-a>cos+<Jn1,z-a>sin >= 1/2 at every vertex z of P0; <n1,z-a> <= A_hi and the sup of
+X cos over cos in [c*,1] is X (X>=0) or c*X (X<0), bounded by the (F-M) expression, and |sin| <= eps; one vertex
+with strict < excludes it. Only R_alpha n0 remains; VS at the (D) vertex, with X <= <n0,z-a0>+rho < 1/2 and
+|Y-Y0| <= rho < |Y0|, gives sgn(alpha)=sgn(Y0), alpha != 0. Own exact recomputation on the VS3-R fixture:
+(F-O) min 16320239673727259621/96568030244915200000 (about 0.169), (F-M) min about 0.969 / 0.906, (D) deficit
+89364485616771/94304717036050000 (about 9.48e-4) at exactly one vertex; demands T0: alpha<0, T1: alpha>0.
+Sampled control (NOT proof): 400 random poses of the rho=1e-5 domain; the 138 (T0) and 160 (T1) disjoint pairs
+found all have the demanded sign. VERDICT: SOUND.
+
+Signed TS2. From ATC (i),(iv),(v) (accepted) and the TS2 ordering hypotheses: sup(T on t) <= y_B(t),
+inf(T' on t') >= y_T(t'), and y_T(t')-y_B(t) = sec tau+(t'-t)tan tau. g<1 then gives (t'-t)tan tau < 1-sec tau
+<= 0, so t'!=t and sgn(tau)=-sgn(t'-t), and |tan tau||t'-t| >= sec tau-g >= 1-g. Horizontal (N1 slope -tan tau):
+x_R(t')-x_L(t) = sec tau-(t'-t)tan tau, so g<1 forces sgn(tau)=+sgn(t'-t). Exact checks: chord endpoints of
+random rational near-axis squares on both line families equal the ATC(v)/N1 formulas; 2948 exact checks
+(chord formulas plus random and targeted sandwiches with exactly interior-disjoint obstacles) all pass; the sign rule fired 99
+(vertical) and 83 (horizontal) times, always correctly. Minor note: the proof also uses ATC (i) (anchor), not
+only (ii),(iv),(v). Dependency now accepted (ATC accepted-master-audited at b90787a). VERDICT: SOUND.
+
+Identity (claim.json item (5)): for |<Jn0,z-a>| < s/2 the line through z parallel to n0 meets the open core, and
+the moving-owned row <n0,z-a>cos+<Jn0,z-a>sin >= 1/2 is equivalent to z lying (weakly) beyond the n0-side chord
+endpoint (all four n0 derived by hand: +e_x: z_x >= a_x-(z_y-a_y)tan+sec/2 = x_R (N1 sign); -e_x: z_x <= x_L;
++e_y: z_y >= y_T; -e_y: z_y <= y_B; cos>0). 600 exact random instances, all four n0. VERDICT: SOUND.
+Identity, REPORT.txt section 1.2 third bullet ("if z lies in the closure of the obstacle's chord on that line,
+then ATC with tau=alpha implies the row"): as written it lacks the side condition. Exact counterexample: A the
+axis unit square at 0, T the axis unit square at (-11/10,0) (disjoint, gap 1/10), line y=0, z=(-3/5,0) in the
+closure of T's chord (-8/5,-3/5): row(+e_x) fails (-3/5 < 1/2); ATC gives only row(+e_x) OR row(-e_x).
+REPAIR (proved): if z is in the closure of an obstacle chord on that line and <n0,z-a> >= 0, then row(n0) holds
+(the chord of A contains the core chord, hence the point with <n0,.-a>=0, and misses z; so z is beyond the
+n0-side endpoint). Checked on the random instances. Its use in E-C/VS3 satisfies the side condition (T0's vertex
+has <-e_x,z0-a>=0.499>0; T1's has <e_y,z1-a>=0.499>0). VERDICT for this sentence: REPAIRABLE (wording).
+
+E-A. Replayed inside ca_cross part A with my code: only (3,15),(7,15) overlap (margin exactly -1/10^6 each); the
+other 134 pairs have margin >= 187271975535131/12530477884825000000 and exceed their uniform loss bounds; wall
+margin 187/25000000; the four bar margins of 15 are exactly S(1-s)/2-eta, C(1-s)/2-eta, P(1-s)/2-eta,
+Q(1-s)/2-eta. So ATC (i)-(v), ATC(a) with actual anchors, ATC(b), TS2 and signed TS2 hold at angle 0 on all of D0,
+the audited pair realizations hold, and SHARED-ANGLE excludes D0. Note W2: in E-A the pair realizations use
+angles -phi/+phi for square 15 while the ATC conclusions use angle 0; "ATC plus pairwise feasibility" is thus the
+DECOUPLED conjunction. If one angle per square had to serve both, the (3,15),(7,15) tests at that single angle are
+exactly the shared-angle problem and fail. E-A is independent of, and consistent with, ATC-CROSS (smaller
+certificate: all full pairs plus four bars). Dependency: SHARED-ANGLE (pending; re-derived in A.9). VERDICT: SOUND.
+
+VS3 / VS3-R fixture. Rebuilt from the text (frame u(m0,-), m0=497689/1280000; T0 rightmost vertex
+(-1/2+1/1000,1/4); T1 lowest vertex (-1/4,1/2-1/1000)); my centres equal the author's recorded q0,q1. Pair
+realizations (A at -phi, T0), (A at +phi, T1) with phi=2atan(1/200): margins exactly 59001/40001000 (> 4.5 rho,
+uniform); T0,T1 disjoint (about 0.352); angle 0 overlaps both. Both frames have one b>0 (Theorems 1-2 silent).
+Own kernel: empty after one pass; each obstacle alone nonempty; unique surviving branches M-x (t<0) for T0 and
+M+y (t>0) for T1. VS-R hypotheses verified (above). Controls: no E1V frame (any quarter-turn representative)
+within rho of u or of its mirror image (min distance about 0.0353). VERDICT: SOUND.
+
+======================================================================
+3. CONTROLS (all exact)
+======================================================================
+- E1V (L=V): all 136 pairs interior-disjoint, all squares contained; its ten axis-parallel squares keep t=0 in
+  every pass of my kernel with walls included. E1V is outside D0; E1 (60-digit rationals) is outside every
+  isometric image of D0 (N-X3). Nothing audited here excludes E1 or E1V.
+- Prop. 3 fixture (rho=1/8192): projection bounds 9525391/327680000 and 86875279/327680000, contradiction
+  margin 973/1024000, pair realizations >= 2123/3277000 at +-2atan(1/128); own kernel empty at pass 1.
+- SAC17: 136 pair tests pass uniformly (A.9), and the shared-angle argument fails every point (A.9); own kernel
+  at the reference: nonempty then empty.
+
+======================================================================
+4. OBJECTIONS AND RESOLUTIONS
+======================================================================
+No load-bearing objection to ATC-CROSS or to BS, VS, VS-R, signed TS2, the identity (equivalence), E-A, VS3-R.
+- W1 (BS exception clause; consumer P-c): resolved by the exact wall instance (section 2) and the stated rewording.
+- W2 (E-A decoupled angles): wording; resolved by the stated clarification.
+- W3 (identity third bullet): certified counterexample to the unsided reading; repaired by the side condition
+  <n0,z-a> >= 0 (proved); the actual use satisfies it.
+- W4 (signed TS2 proof cites (ii),(iv),(v)): also uses (i); no change in validity.
+- W5 (ATC-CROSS wording): "guaranteed cores" must be read as the near squares' ATC axis cores (A.8).
+- Author dependency label stale: sac-decision cites ATC as "not registered at 7e38957"; at b90787a ATC is
+  accepted-master-audited, so signed TS2 and the identity now rest on an accepted lemma.
+
+======================================================================
+5. REPLAY (from teams/team-a/runs/20260924-15/cross-audit/; Python 3.14 stdlib; never -O; 1 process each)
+======================================================================
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 ca_cross.py    -> last line: CA-CROSS EXACT CHECKS PASS 6760   (about 6 s)
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 ca_sacdec.py   -> last line: CA-SACDEC EXACT CHECKS PASS 29541 (about 15 s)
+Logs: ca_cross.log, ca_sacdec.log. Results: ca_cross_results.json, ca_sacdec_results.json. Summary: AUDIT.json.
+Hashes: SHA256SUMS.txt. Random instances use fixed seeds (deterministic).
+
+======================================================================
+6. LABELS
+======================================================================
+- A.1, A.2, A.4, the A.9 derivation, BS, (b), VS, VS-R, signed TS2, identity and its repair: PROVED.
+- A.3, A.5, A.6 (E-X), A.7, A.8, E-A, VS3-R, controls: COMPUTED_RIGOROUS (exact rationals plus the proved
+  fixed-normal bound; A.8 is at the reference pose only).
+- Sampled pose checks (A.4, VS-R): COMPUTED (controls only).
+- ATC-CROSS's exclusion half and E-A: CONDITIONAL on SHARED-ANGLE (master-proof-audit-pending).
+
+======================================================================
+7. REMAINING GAP AND ATTACK POINTS
+======================================================================
+- No residual, box, class or bound is closed by anything audited here.
+- ATC-CROSS and SHARED-ANGLE need master admission; the corner information still needs an actual residual
+  consumer (the ATC pilot comparison waits for the pilot's adversary, per PLAN).
+- Attack points for a further adversary: (1) whether E-X should be folded into the ATC-CROSS statement; (2) the
+  A.7 bound sigma_max < 65/66 uses sin eps >= eps-eps^3/6; (3) the W1 wall instance vs MP-SI12 (P-c) for wall
+  tokens in si12; (4) the A.9 moving-axis support identity h_P(R_alpha e)=ell h_A(u).
+
+======================================================================
+8. RELEVANCE
+======================================================================
+Validity stage:
+- ATC-CROSS: master candidate, now with a delivered non-author audit (this report): SOUND, conditional on
+  SHARED-ANGLE (master-proof-audit-pending; non-author audited SOUND in run 14). Not accepted.
+- sac-decision lemmas BS, VS, VS-R, signed TS2, identity (equivalence), E-A, VS3-R: independently audited
+  candidates (SOUND), with wording repairs W1-W4. Not in the registry at b90787a.
+Exact gain against ACCEPTED scopes: none. Bounds unchanged: 461300/99853 < s_17 <= U (EXT461, E1). No excluded
+set in any residual; D0 is a rho=1e-8 box 2.4e-5 from E1V, used as a model separation, not coverage.
+Contribution (proposed; master decides): ATC-CROSS = method obstruction (Nachgewiesene Grenze eines Ansatzes)
+for the near-core-line model, now shown to hold for the all-chord reading and every guaranteed axis core size;
+sac-decision lemmas = proof ingredients (Fortschritt in Aufgabe P2, candidate); this audit = verification
+(Absicherung).
+Remaining gap: master admission of SHARED-ANGLE and ATC-CROSS; a consumer that uses corner information (lines
+through corners or tilted inner squares, or SHARED-ANGLE/VS-R rows) in a real residual; universal coverage;
+the k>=4 complement including k=7.
+Proposed decision: admit ATC-CROSS with the scope notes N-X1..N-X3 and the strengthenings A.6/A.7; record the
+sac-decision lemmas as audited ingredients with repairs W1 and W3; no dense-line or new compute campaign; take
+the corner-information comparison with the ATC pilot at the next boundary after the pilot's adversary.

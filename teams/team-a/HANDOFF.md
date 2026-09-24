@@ -1,5 +1,13 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 05:10: cross-audit SOUND; SHARED-ANGLE master-accepted; queue revision 20 receipt (run 20260924-16)
+
+- **cross-audit** (`runs/20260924-15/cross-audit`, non-author).
+  - The master candidate **ATC-CROSS** is SOUND in all five aspects. The audit adds two exact strengthenings: all-chord disjointness on every near-core line, and invariance up to core size 65/66. It also adds scope notes N-X1..3.
+  - The SAC lemmas BS, VS, VS-R, signed TS2, the identity, E-A and VS3-R are SOUND. W3 (the unsided identity) is repaired by `resolve/cross-audit-f0`: it needs <n0,z-a> >= 0, which is sufficient and necessary.
+- **SHARED-ANGLE** is master-accepted (5b7ff74) after our non-author audit.
+- **Launched `consumer-design`** (run 16): one named residual consumer against the master's new ROTATION-ARC / FREE-SQUARE-Q4 mechanism. It covers the proved domain, the missing moving-obstacle and token hypotheses, and the soundness and strength of an inner-obstacle extension test. It is design only, with a non-author check. Team B audits the new master proofs, so we do not.
+
 ## UPDATE 2026-09-25 04:20: ATC pilot finished (gate stop), audited SOUND
 
 - **atc-pilot** (`runs/20260924-13/atc-pilot`; `xaudit-atc-pilot` SOUND): **stopped by its predeclared gate**.
