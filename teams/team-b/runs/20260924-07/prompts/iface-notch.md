@@ -81,3 +81,21 @@ proposed implication.
 - Do not treat the known construction as an exhaustive template.
 - Return the explicit new mathematical information, its applicability and its
   unproved complement.
+
+## Queue revision 24 addendum (spawner, 2026-09-25; B-20260924-011 rev 4)
+
+This addendum was added before stage 2 started.
+
+FULL-COLUMN-FENCE is a master CANDIDATE with a Team A audit queued:
+- `research/master/full-column-fence-20260925/FULL_COLUMN_FENCE.tex`;
+- `research/master/full-column-fence-20260925/REPORT.md` and `TEAM_B_NEXT.md`.
+
+Its scope:
+- It forces suitable lines for A >= 13.
+- It handles the entire strip.
+- It does NOT force A = 10.
+
+Compare with it only after your independent mechanism, which is already recorded
+in stage 1. State whether your mechanism reaches the A = 10 complement or merely
+recovers the smaller regime. Do not use FULL-COLUMN-FENCE as a dependency. Do not
+duplicate the master's C13 replay.
