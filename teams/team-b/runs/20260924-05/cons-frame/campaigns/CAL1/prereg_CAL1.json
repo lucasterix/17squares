@@ -1,0 +1,76 @@
+{
+ "prereg": "cons-frame calibration gate CAL1 (step 3), written BEFORE the calibration runs",
+ "written_utc": "2026-09-24T16:51:32.310728+00:00",
+ "runner": "fe_search_v2.js",
+ "runner_sha256": "60e37909518096ce0b8d9211010a17eaaa681c99865100c923a9be619efbe480",
+ "runner_deps_sha256": {
+  "comparator/cons_free_search.js": "bd7db178c637b1aaf19339aec5746079fbb0d574a7b6939c3be764164986a1e0",
+  "comparator/slp_polish.js": "6ed316675ef98826f8336b6b34e039d29aa8b158d5aaf5507967457ce40c132b",
+  "lib/retain_v1.js": "da33fc54c174fe91dabd8afbffc868b6303cb01f4881946faa9abe878340fd83"
+ },
+ "development_history": "fe_search_v1 pilot 0 (seeds 990-992, 25 starts each, smoke/pilot0_*): E1-vector stratum 0/50 below 4.70, all ended in the 4.7071 structure with axis core squares; L2 stratum 1/25 at 4.6776483. fe_search_v2 adds the large-angle core band (penalty, >= 20 deg) and band-drawn core angles; pilot 1 (seeds 993-995, smoke/pilot1_*): E1 stratum feu 7/25 U-level (23.2M evals), fei 1/25 (28.2M evals), L2 stratum feu 3/25 at 4.6776483. The family choice feu below is TUNED on pilot 1 (fresh seeds are used for the gate). Pilot CPU (counted against the 30 CPU-min cap): about 9.2 CPU-min.",
+ "labels": {
+  "restriction": "restricted: frame squares exactly axis and wall-flush during the search; core fold >= 20 deg (penalty band); count vectors near E1 unless labelled otherwise; excludes nothing",
+  "uses_E1_geometry": {
+   "S_E1": "E1 count vector only (combinatorial: 2,1,1,2 non-corner per wall, 4 corners); no E1 coordinates or angles; random E1-independent core starts",
+   "S_L2": "4.6776483 count vector only; no E1 data"
+  }
+ },
+ "arms": {
+  "FE": {
+   "strata": {
+    "S_E1": {
+     "stratum": "2,1,1,2/1111",
+     "canonical": "10:B4R4T3L3/c1111",
+     "family": "feu",
+     "seed": 5101,
+     "starts": [
+      0,
+      130
+     ]
+    },
+    "S_L2": {
+     "stratum": "2,2,2,1/1111",
+     "canonical": "11:B4R4T4L3/c1111",
+     "family": "feu",
+     "seed": 5102,
+     "starts": [
+      0,
+      130
+     ]
+    }
+   },
+   "params": "B1-equivalent: L0 4.90, delta0 0.03, deltaMin 2e-5, mbh 40/12, maxMin 1500, maxIter 3000, etol 1e-20, polish below 4.76, SLP (verbatim, 300 it) below 4.70, core band 20 deg",
+   "processes": [
+    "P1: S_E1 starts 0-86",
+    "P2: S_E1 starts 87-129 then S_L2 starts 0-43",
+    "P3: S_L2 starts 44-129"
+   ],
+   "retention": "in-run, lib/retain_v1.js, base calibration/ret"
+  },
+  "COMPARATOR": {
+   "source": "CMP1 of teams/team-b/runs/20260924-04/cons-obst (pinned cons-free runner bd7db178 + slp 6ed31667, B1 settings, seeds 4601/4602/4603, E1-independent starts, same host)",
+   "matching": "deterministic interleaved prefix uniform k, grid k, insert k (k = 0, 1, ...) of the committed CMP1 records, cut at the first record where the cumulative evaluation-equivalents reach the FE target budget",
+   "replay_check": "bit-identical replay of CMP1 uniform start 0 and grid start 1 on this host (L_repaired, L_slp, evals)"
+  }
+ },
+ "accounting": "evaluation-equivalents = energy evaluations (L-BFGS, both runners count identically) + FE overhead (1 per Lemma-FE reframe) + C_SLP * SLP calls, C_SLP = mean CPU ms of one verbatim polishSLP(300 it) call / mean CPU ms of one energy+gradient evaluation, both measured once by tools/bench_v1.js on this host (same constant for both arms). CPU-ms per arm also reported.",
+ "hit_definitions": {
+  "U_level": "|L - 4.675530093604551| <= 1e-9 with L = L_slp if present else L_repaired (as CMP1 stats)",
+  "L2_level": "|L - 4.6776483| <= 1e-7"
+ },
+ "gate": {
+  "G1_primary": "U-level hits per 1e8 evaluation-equivalents of S_E1 >= 3 x comparator U-level hits per 1e8 evaluation-equivalents on the prefix matched to the S_E1 budget (point estimates; if the comparator prefix has 0 hits the ratio is infinite)",
+  "G2": "at least one L2-level hit anywhere in the FE arm",
+  "PASS": "G1 and G2",
+  "secondary_reported_not_gating": [
+   "pooled FE arm (S_E1 + S_L2) U rate vs comparator matched to the pooled budget (strict reading)",
+   "exact conditional binomial 90% interval of the rate ratio",
+   "CPU-time-matched ratio",
+   "U hits verified as E1 by trimmed D4+relabelling distance (lib/ptcore_v2_d40d7d5.js) < 0.06"
+  ]
+ },
+ "on_fail": "stop, record the negative efficiency result, run the FALLBACK (<= 1 CPU-h pinned cons-lpx runners on the unsearched same-sign (9;7;1) and (8;8;1) strata), then stop",
+ "on_pass": "bounded census (step 4) with a budget fixed before running, including >= 1 stratum independent of E1's vector; scale/stop decision from the pilot only",
+ "cap": "calibration total <= 30 CPU-min including pilots, bench and replay"
+}

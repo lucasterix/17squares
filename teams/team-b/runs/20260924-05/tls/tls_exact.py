@@ -238,6 +238,8 @@ def min_capacity(polys, L, w0=W0_DESIGN, want_witness=True):
     A, l, T = consts(L, w0)
     if not T > 0:
         raise ValueError('T <= 0: no tight quadruples')
+    if not T < l:
+        raise ValueError('T >= l: the offset parametrisation needs T < l')
     tops = [A + b * l for b in range(4)]
     ev_s = []
     for b in range(4):
@@ -272,7 +274,13 @@ def min_capacity(polys, L, w0=W0_DESIGN, want_witness=True):
             if dp[b - 1][c] < best:
                 best, arg = dp[b - 1][c], c
     m = min(dp[3])
-    res = {'min': m, 'ncells': n, 'T': T, 'A': A, 'l': l,
+    # loss area (search guidance only): sum over windows of the measure of offsets weighted by 4 - cap
+    area = 0
+    for b in range(4):
+        for ci, (is_open, rep, (a, bb)) in enumerate(cells):
+            if is_open:
+                area += (bb - a) * (4 - capw[b][ci])
+    res = {'min': m, 'ncells': n, 'T': T, 'A': A, 'l': l, 'loss_area': area / (4 * T),
            'window_min': [min(capw[b]) for b in range(4)],
            'window_max': [max(capw[b]) for b in range(4)]}
     if want_witness:

@@ -198,7 +198,7 @@ function lbfgs(z, L, r, maxit, tol) {
   const g = new Float64Array(nv), gn = new Float64Array(nv), d = new Float64Array(nv), zn = new Float64Array(nv);
   const sList = [], yList = [], rho = [];
   let E = energy(z, L, r, g);
-  let it = 0;
+  let it = 0, Echk = E;
   const alpha = new Float64Array(Mm);
   while (it < maxit) {
     if (E < tol) return { z, E, it, reason: 'feasible' };
@@ -259,6 +259,12 @@ function lbfgs(z, L, r, maxit, tol) {
       if (sList.length > Mm) { sList.shift(); yList.shift(); rho.shift(); }
     }
     if (it > 50 && Eold - E <= 0 && E > tol) return { z, E, it, reason: 'stalled' };
+    // slow-progress exit (deterministic): every 250 iterations the energy must at least halve while it is
+    // still far above the feasibility tolerance; otherwise the relaxation is declared infeasible
+    if (it % 250 === 0) {
+      if (it >= 500 && E > 1e-16 && E > 0.5 * Echk) return { z, E, it, reason: 'slow' };
+      Echk = E;
+    }
   }
   return { z, E, it, reason: E < tol ? 'feasible' : 'maxit' };
 }
@@ -291,16 +297,45 @@ function feasibleAtV(z, L0, it0) {
   }
   if (!ok) return null;
   let step = 0.03, nsteps = 0;
-  while (L > V && nsteps < 4 * MAXSTEPS && step > 1e-7 && budgetLeft(it0)) {
+  while (L > V && nsteps < 4 * MAXSTEPS && step > 1e-4 && budgetLeft(it0)) {
     nsteps++;
     const Lt = Math.max(V, L - step);
     let res = relax(scaleZ(z, Lt / L), Lt, R0);
     let good = res.E < TOL;
-    for (let t = 0; !good && t < SHAKES; t++) { res = relax(shake(scaleZ(z, Lt / L)), Lt, R0); good = res.E < TOL; }
+    for (let t = 0; !good && t < 3 * SHAKES; t++) { res = relax(shake(scaleZ(z, Lt / L)), Lt, R0); good = res.E < TOL; }
     if (good) { z = res.z; L = Lt; step = Math.min(step * 1.6, 0.1); } else step *= 0.5;
   }
+  FEAS_L = L;
   return L === V ? z : null;
 }
+let FEAS_L = 0;
+// alternative feasible start: at L = V, grow the square half side HS from 0.35 to 1/2 (squares shrunk, then
+// inflated back by continuation; a Lubachevsky-Stillinger-like compression).  Returns z at HS = 1/2 or null.
+let FEAS_HS = 0;
+function growHSAtV(z, L0, it0) {
+  let y = scaleZ(z, V / L0);
+  let hs = 0.35;
+  HS = hs;
+  let res = relax(y, V, R0);
+  for (let t = 0; res.E >= TOL && t < 3 * SHAKES; t++) res = relax(shake(y), V, R0);
+  if (res.E >= TOL) { HS = 0.5; FEAS_HS = 0; return null; }
+  y = res.z;
+  let step = 0.02, nsteps = 0;
+  while (hs < 0.5 && step > 1e-4 && nsteps < 4 * MAXSTEPS && budgetLeft(it0)) {
+    nsteps++;
+    const ht = Math.min(0.5, hs + step);
+    HS = ht;
+    let r2 = relax(y, V, R0);
+    let good = r2.E < TOL;
+    for (let t = 0; !good && t < 3 * SHAKES; t++) { r2 = relax(shake(y), V, R0); good = r2.E < TOL; }
+    if (good) { y = r2.z; hs = ht; step = Math.min(step * 1.6, 0.05); } else step *= 0.5;
+  }
+  HS = 0.5;
+  FEAS_HS = hs;
+  JAMMED = y;
+  return hs === 0.5 ? y : null;
+}
+let JAMMED = null;
 
 // radius continuation at L = V
 function growR(z, r, it0) {
@@ -474,7 +509,30 @@ function famE1V() {            // E1V: one tilted square -> the disk, (m or fewe
   });
   return { sq, disk: [all[diskIdx].x, all[diskIdx].y], L0: V };
 }
-function famRandom() {
+function famRandom(idx) {
+  if (idx % 2 === 1) {          // random row-structured start: 14 narrow squares in 4 rows with random counts
+    const counts = (rnd() < 0.5 ? [4, 4, 4, 2] : [4, 4, 3, 3]);
+    for (let i = 3; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = counts[i]; counts[i] = counts[j]; counts[j] = t; }
+    const gy = gaps(V - 4);
+    const tr = rnd() < 0.5;
+    const sq = [];
+    let yacc = 0;
+    const slots = [];
+    for (let row = 0; row < 4; row++) {
+      yacc += gy[row];
+      const yc = yacc + row + 0.5;
+      const k = counts[row];
+      const gx = gaps(V - 4).slice(0, 5);
+      // positions of 4 slots; k of them get narrow squares, the others are free slots
+      const xsRow = []; let xacc = 0; for (let i = 0; i < 4; i++) { xacc += gx[i]; xsRow.push(xacc + i + 0.5); }
+      const perm = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
+      perm.forEach((p, q) => { if (q < k) sq.push({ x: xsRow[p] + jit(0.02), y: yc + jit(0.02), th: (2 * rnd() - 1) * tW, pref: 0 }); else slots.push([xsRow[p], yc]); });
+    }
+    for (let f = 0; f < 2; f++) { const sl = slots[f % slots.length]; sq.push({ x: sl[0] + jit(0.1), y: sl[1] + jit(0.1), th: randFreeTh(), pref: 1 }); }
+    const disk = [0.6 + rnd() * (V - 1.2), 0.6 + rnd() * (V - 1.2)];
+    if (tr) { sq.forEach(e => { const t = e.x; e.x = e.y; e.y = t; e.th = -e.th; }); }
+    return { sq, disk: tr ? [disk[1], disk[0]] : disk, L0: V };
+  }
   const L0 = 6.0;
   const sq = [];
   for (let i = 0; i < 16; i++) sq.push({ x: 0.6 + rnd() * (L0 - 1.2), y: 0.6 + rnd() * (L0 - 1.2), th: (i >= 14) ? randFreeTh() : (2 * rnd() - 1) * tW, pref: i >= 14 ? 1 : 0 });
@@ -489,7 +547,7 @@ function makeStart(family, idx) {
   if (family === 'cross') return famCross(idx);
   if (family === 'diag') return famDiag();
   if (family === 'e1v') return famE1V();
-  if (family === 'random') return famRandom();
+  if (family === 'random') return famRandom(idx);
   throw new Error('unknown family ' + family);
 }
 function toZ(st) {
@@ -538,10 +596,11 @@ function perturb(z) {
   return y;
 }
 
-function exportZ(z, r) {
+function exportZ(z, r, L) {
+  if (L === undefined) L = V;
   const sq = [];
   for (let i = 0; i < NSQ; i++) sq.push({ x: z[3 * i].toPrecision(17), y: z[3 * i + 1].toPrecision(17), theta: theta(z, i).toPrecision(17), role: i < NN ? 'narrow' : 'free' });
-  return { L: V.toPrecision(17), r: r.toPrecision(17), squares: sq, disk: { x: z[3 * NSQ].toPrecision(17), y: z[3 * NSQ + 1].toPrecision(17) }, residuals: residuals(z, V, r) };
+  return { L: L.toPrecision(17), r: r.toPrecision(17), squares: sq, disk: { x: z[3 * NSQ].toPrecision(17), y: z[3 * NSQ + 1].toPrecision(17) }, residuals: residuals(z, L, r) };
 }
 
 // ------------------------------------------------------------------ L continuation after a hit (r = RCAP)
@@ -581,8 +640,74 @@ function gradcheck() {
   console.log('gradcheck worst relative error ' + worst.toExponential(3) + (worst < 1e-4 ? ' OK' : ' SUSPICIOUS (kinks can cause isolated mismatches)'));
 }
 
+// export polish (engineering step before the exact check): relax a stored float configuration with
+// squares inflated to half side 1/2 + eta and the disk radius r_p, at its own L.  The exact checker then
+// decides the rounded rational configuration with unit squares; the inflation provides the rounding margin.
+// usage: node fd_search.js polish <m> <w> <in.json> <eta> <r_p> <out.json>
+function polish() {
+  const cfg = JSON.parse(fs.readFileSync(FAMILY, 'utf8'));
+  const eta = parseFloat(FROM_S), rp = parseFloat(TO_S);
+  const L = parseFloat(cfg.L);
+  const z = new Float64Array(NV);
+  const narrow = cfg.squares.filter(e => e.role === 'narrow'), free = cfg.squares.filter(e => e.role !== 'narrow');
+  if (narrow.length !== NN || free.length !== M) throw new Error('role counts do not match m');
+  narrow.concat(free).forEach((e, i) => {
+    z[3 * i] = parseFloat(e.x); z[3 * i + 1] = parseFloat(e.y);
+    const th = parseFloat(e.theta);
+    if (i < NN) { let q = th / tW; q = Math.max(-1, Math.min(1, q)); z[3 * i + 2] = Math.asin(q); } else z[3 * i + 2] = th;
+  });
+  z[3 * NSQ] = parseFloat(cfg.disk.x); z[3 * NSQ + 1] = parseFloat(cfg.disk.y);
+  HS = 0.5 + eta;
+  const res = lbfgs(Float64Array.from(z), L, rp, 50000, 1e-26);
+  const out = { note: 'export polish (floats, DISCOVERY): squares inflated to half side 1/2+eta, disk radius r_p', eta, r_p: rp, E: res.E, reason: res.reason, feasible: res.E < 1e-26 };
+  const ex = exportZ(res.z, rp, L);
+  ex.residuals_inflated = ex.residuals;
+  HS = 0.5;
+  ex.residuals_unit = residuals(res.z, L, rp);
+  Object.assign(out, ex);
+  fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + String.fromCharCode(10));
+  console.log('polish: E = ' + res.E.toExponential(3) + ' (' + res.reason + '), feasible = ' + out.feasible + ', unit residuals ' + JSON.stringify(ex.residuals_unit));
+}
+
+// 'continue in L' for a near miss: scale a stored configuration to L0 = 4.8, put the disk at radius RCAP and
+// decrease L by continuation (with shakes); prints the smallest float L reached with r = 1/2 (+2e-6).
+// usage: node fd_search.js lneed <m> <w> <in.json> <seed> 0 <out.json>
+function lneed() {
+  const cfg = JSON.parse(fs.readFileSync(FAMILY, 'utf8'));
+  rnd = mulberry32(parseInt(FROM_S));
+  const L0 = parseFloat(cfg.L), Lstart = 4.8;
+  const z = new Float64Array(NV);
+  const narrow = cfg.squares.filter(e => e.role === 'narrow'), free = cfg.squares.filter(e => e.role !== 'narrow');
+  narrow.concat(free).forEach((e, i) => {
+    z[3 * i] = parseFloat(e.x); z[3 * i + 1] = parseFloat(e.y);
+    const th = parseFloat(e.theta);
+    if (i < NN) { let q = th / tW; q = Math.max(-1, Math.min(1, q)); z[3 * i + 2] = Math.asin(q); } else z[3 * i + 2] = th;
+  });
+  z[3 * NSQ] = parseFloat(cfg.disk.x); z[3 * NSQ + 1] = parseFloat(cfg.disk.y);
+  let y = scaleZ(z, Lstart / L0);
+  let res = relax(y, Lstart, RCAP);
+  for (let t = 0; res.E >= TOL && t < 3 * SHAKES; t++) res = relax(shake(y), Lstart, RCAP);
+  if (res.E >= TOL) { console.log('lneed: no feasible start at L = 4.8'); return; }
+  let best = { z: res.z, L: Lstart }, step = 0.01, nsteps = 0;
+  while (step > 1e-7 && nsteps < 4 * MAXSTEPS) {
+    nsteps++;
+    const Lt = best.L - step;
+    let r2 = relax(scaleZ(best.z, Lt / best.L), Lt, RCAP);
+    let good = r2.E < TOL;
+    for (let t = 0; !good && t < SHAKES; t++) { r2 = relax(shake(scaleZ(best.z, Lt / best.L)), Lt, RCAP); good = r2.E < TOL; }
+    if (good) { best = { z: r2.z, L: Lt }; step = Math.min(step * 1.6, 0.05); } else step *= 0.5;
+  }
+  const ex = exportZ(best.z, RCAP, best.L);
+  ex.note = 'DISCOVERY: continue in L at disk radius 1/2 + 2e-6 from ' + path.basename(FAMILY);
+  ex.iters = ITERS;
+  fs.writeFileSync(OUT, JSON.stringify(ex, null, 1) + String.fromCharCode(10));
+  console.log('lneed: smallest float L with r = 1/2 reached from this start: ' + best.L.toFixed(9) + ' (iters ' + ITERS + ')');
+}
+
 function main() {
   if (CAMPAIGN === 'gradcheck') { gradcheck(); return; }
+  if (CAMPAIGN === 'lneed') { lneed(); return; }
+  if (CAMPAIGN === 'polish') { polish(); return; }
   const from = parseInt(FROM_S), to = parseInt(TO_S);
   const out = fs.openSync(OUT, 'a');
   for (let idx = from; idx < to; idx++) {
@@ -592,9 +717,22 @@ function main() {
     const st = makeStart(FAMILY, idx);
     const z0 = toZ(st);
     const rec = { campaign: CAMPAIGN, m: M, w: W_S, family: FAMILY, idx, seed, tool: 'fd_search.js (DISCOVERY ONLY)' };
-    const zf = feasibleAtV(z0, st.L0, it0);
+    let zf = feasibleAtV(z0, st.L0, it0);
+    rec.start_method = 'L-continuation';
     if (!zf) {
-      rec.result = 'no feasible start at L = V within budget'; rec.iters = ITERS - it0;
+      rec.L_continuation_jammed_at = FEAS_L;
+      JAMMED = null;
+      zf = growHSAtV(z0, st.L0, it0);
+      rec.start_method = 'half-side growth at V';
+    }
+    for (let rep = 0; !zf && rep < 4 && budgetLeft(it0) && JAMMED; rep++) {
+      // repair: perturb the jammed half-side configuration (hop moves) and grow the half side again
+      rec.half_side_jams = (rec.half_side_jams || []).concat([FEAS_HS]);
+      zf = growHSAtV(perturb(perturb(JAMMED)), V, it0);
+      rec.start_method = 'half-side growth at V after ' + (rep + 1) + ' repair perturbation(s)';
+    }
+    if (!zf) {
+      rec.result = 'no feasible start at L = V within budget'; rec.half_side_reached = FEAS_HS; rec.iters = ITERS - it0;
       fs.writeSync(out, JSON.stringify(rec) + '\n'); continue;
     }
     // first: grow from the family's own disk position; second: from the float best spot
@@ -619,7 +757,7 @@ function main() {
     if (rec.hit) {
       const c = continueL(best.z);
       rec.L_min_at_r_half = c.L;
-      rec.hit_config_at_Lmin = exportZ(c.z, RCAP); rec.hit_config_at_Lmin.L = c.L.toPrecision(17);
+      rec.hit_config_at_Lmin = exportZ(c.z, RCAP, c.L);
     }
     rec.iters = ITERS - it0;
     rec.best_config = exportZ(best.z, best.r);

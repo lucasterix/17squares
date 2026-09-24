@@ -1,0 +1,93 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\title{TLS: tight-line slot capacity with actual obstacle squares\\
+(queue task B-20260924-009, session 1)}
+\author{Team B worker \texttt{tls}, run 20260924-05}
+\date{24 September 2026}
+\begin{document}
+\maketitle
+
+%% ---------------------------------------------------------------------------------------------
+\section{Experiment gate (written before the float scan)}\label{sec:gate}
+This section was written after the exact controls (E1 in its number field, E1V, mutation tests,
+Team~A's actual 14+2 packings) and before any float scan was run.
+
+\paragraph{Target.} Fix $L\in\{\frac{461300}{99853},\ U_-=\frac{4675530093}{10^9},\ V=\frac{11689}{2500}\}$
+and $w_0=w_{\rm test}=\frac{2031}{2000}$. An \emph{evader} is a set $O$ of four closed unit squares,
+each of width $>\frac{2539}{2500}$ (so each tilt exceeds $1/64$\,rad), with pairwise disjoint interiors,
+contained in $[0,L]^2$, such that the true capacity (Definition~\ref{def:cap}) of \emph{every} tight
+quadruple of horizontal lines and of \emph{every} tight quadruple of vertical lines is $\ge13$.
+Question: for which maximal tilts do evaders exist, and what is (empirically) the smallest maximal
+tilt? Because the tight quadruples for $w_{\rm test}$ contain those for every
+$w_0\ge\cos\frac1{64}+\sin\frac1{64}>w_{\rm test}$ (Lemma~\ref{lem:mono}), an evader at $w_{\rm test}$
+is an evader for every admissible $w_0$.
+
+\paragraph{Purpose.} Decide whether Lemma~TLS can add coverage in the count class C13 ($k=4$
+tilts $>1/64$\,rad) above what is accepted or proposed by Team~A, and assess $k=7$ (E1-like
+clusters). Relation to E1 at equality: with $F$ the ten axis squares, E1 attains the minimum capacity
+exactly $10=|F|$ (TLS is tight on E1; loss $6$ from seven obstacles), so no statement of this
+section can touch E1; E1 lies in $k=7$, outside C13.
+
+\paragraph{Added information versus accepted scopes.} Accepted (master, queue 14): EXT461
+($s_{17}>461300/99853$), CM9 ($\tau_1>9^\circ$), H16-R3 ($\tau_2>5.79^\circ$), H16W105
+($\tau_3>2.9415^\circ$), F15 ($\tau_3>1/64$), FC1-RANK ($L\ge2+1/w_{(1)}+1/w_{(2)}+1/w_{(3)}$), SI20
+and scoped C14 (which concern $k=3$, not C13). Team~A's T12-RC (C13 with all tilts $\le12^\circ$) is a
+\emph{candidate} with a SOUND non-author audit, not master-admitted; T14 is in progress; PIN' is valid
+only up to $17.45^\circ$; HOME ($\tau_1>28^\circ$) is undecided. TLS uses floor capacities on four
+discrete tight lines with actual obstacle bodies and their $x$-positions in both directions; its
+comparison with the union of the accepted exclusions on C13 is unknown in advance.
+Scan configurations are constrained to satisfy the accepted necessary conditions
+($\tau_1>9^\circ$, $\tau_2>5.79^\circ$, $\tau_3>2.9415^\circ$, FC1-RANK), so that any evader lies in
+the region that the accepted results leave open.
+
+\paragraph{Cheap rejection (done before the scan).} Exact controls: E1 in $K$ and E1V give minimum
+capacity exactly $10\ge10$ in both directions at $w_0\in\{1,\frac{2031}{2000},\frac{2539}{2500}\}$;
+Team~A's five actual exact 14+2 packings give exactly $14\ge14$; mutation tests pass; the empty box gives
+$16$. Symmetries: the dihedral group of the box maps tight quadruples to tight quadruples
+($y\mapsto L-y$ sends window $b$ to window $5-b$ and offset $s$ to $T-s$), so the scan does not
+reduce by symmetry but the exact check is invariant.
+
+\paragraph{Pilot limit (fixed before execution).} Float discovery (\texttt{tls\_scan.js}, Node,
+three processes, one per value of $L$): nine maximal-tilt caps
+$h\in\{12,14,17.45,21,24.5,28,32,36.64,45\}$ degrees (all four tilts in $[1^\circ,h]$, accepted
+necessary conditions enforced as penalties); six start families (random, two edge-adjacent pairs,
+perpendicular pairs, hole-placed, gap slivers, E1V four-subsets); 16 starts per family and cap;
+4000 annealing steps per start; 160 sample offsets per window; pinned seeds. Total
+$3\times9\times6\times16\times4001\approx1.04\cdot10^7$ evaluations. Exact re-check
+(\texttt{tls\_evader.py}) of at most the five lowest-tilt apparent evaders per $(L,h)$.
+One pre-registered refinement pass with the same budget at three caps strictly between the lowest cap
+with an exact evader and the cap below it. Independently, an exact structured family search
+(\texttt{tls\_families.py}, Fractions only): families two-dominoes ($38$--$45^\circ$), perpendicular
+dominoes, hole-placed seeds ($9$--$30^\circ$) and anti-monotone gap slivers, three values of $L$, six
+pinned seeds per family and $L$, at most 250 exact evaluations per seed (18000 in total).
+No further escalation.
+
+\paragraph{Success.} (i) An exact evader: an exact obstruction of the TLS relaxation at that obstacle
+placement; its maximal tilt bounds the reach of TLS on C13 from above. (ii) If none is found below some
+cap: discovery-only evidence (no claim) and a concrete proposal for a session-2 exact cover.
+(iii) Proved lemmas (TLS, event/degeneracy, deep band) as reusable necessary conditions.
+
+\paragraph{Stop rule and scale decision.} If exact evaders exist with $\tau_1\le14^\circ$ and the
+accepted necessary conditions, TLS adds no coverage beyond Team~A: deliver only the lemmas and the
+obstruction. Otherwise report the lowest exact-evader cap $h^*$ and propose (not run) a session-2 exact
+cover of C13 with $\tau_1\in(\text{Team~A threshold},h_-)$, with the 2D coupling stated as the missing
+lemma; this needs a queue entry and Team~A coordination.
+
+\paragraph{Reopening condition.} A new rule beyond single-line floor capacity that the exact evaders
+violate (for example a coupling between the horizontal and vertical line families through the
+$F$-squares' positions, or a count of $F$-chords per line compatible with a 2D grid labelling).
+
+%% ---------------------------------------------------------------------------------------------
+\section{Conventions}\label{sec:conv}
+(Filled below.)
+
+\end{document}

@@ -59,6 +59,14 @@ def width_of_t(t):
     return abs(c) + abs(s)
 
 
+def narrow_tan_ok(t, w):
+    """|t| <= t_w := (1 - sqrt(2 - w^2))/(1 + w) for 1 <= w < sqrt2, decided exactly: width_of_t is strictly
+    increasing in |t| on [0, tan(pi/8)] (derivative numerator 2 - 4|t| - 2t^2 > 0 there) and tan(pi/8) =
+    sqrt2 - 1 > 41/100, so for |t| <= 41/100 one has |t| <= t_w  <=>  width_of_t(t) <= w."""
+    t, w = F(t), F(w)
+    return abs(t) <= F(41, 100) and width_of_t(t) <= w
+
+
 def sq(x, y, c=F(1), s=F(0)):
     return (F(x), F(y), F(c), F(s))
 

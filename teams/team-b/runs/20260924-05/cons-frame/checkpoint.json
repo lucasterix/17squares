@@ -7,22 +7,31 @@
  "done": [
   "inputs copied from ba22bc4 (verifier f81c4eab...904a, reference_U 5442c892...fa47, control 80517f41...dc70); control geometry exit 0, --require-improvement exit 1 (control_run/)",
   "census_v1 run complete (census/census_v1.json, lib frame_geom_v1 sha256 ae36f26b...b340): 11590 files, 50463 configs, 6382 kept feasible <4.70; pre-registered premise HOLDS (min hitting set size 1: 9:B4R3T3L3/c1111; fmax reading size 2); representative union 25",
-  "controls_v1 (tools/controls_v1.py -> controls/controls_v1.json): all_pass. C1 E1 in K: exact greedy frame reproduces all 10 E1 frame squares exactly, full config admissible in K, ref poly vanishes at L in K -> L=U, not improvement. C2 E1V core+greedy frame at V: own exact feasible, verifier exit 0 / require-improvement exit 1. C3 S001 (4.6776483) 6-core + greedy 11-frame: feasible, verifier exit 0 / exit 1. C4 numerical instance: E1 core scaled to U_r-1e-9 fails frame condition (but the scaled core itself is already infeasible, weak), U_r+1e-9 passes"
+  "controls_v1 (tools/controls_v1.py -> controls/controls_v1.json): all_pass. C1 E1 in K: exact greedy frame reproduces all 10 E1 frame squares exactly, full config admissible in K, ref poly vanishes at L in K -> L=U, not improvement. C2 E1V core+greedy frame at V: own exact feasible, verifier exit 0 / require-improvement exit 1. C3 S001 (4.6776483) 6-core + greedy 11-frame: feasible, verifier exit 0 / exit 1. C4 numerical instance: E1 core scaled to U_r-1e-9 fails frame condition (but the scaled core itself is already infeasible, weak), U_r+1e-9 passes",
+  "fe_search_v1 pilot0 (smoke/pilot0_*): E1 stratum 0/50 (4.7071 attractor with axis core squares), L2 stratum 1/25 L2",
+  "fe_search_v2 (core band 20 deg) pilot1 (smoke/pilot1_*): E1 feu 7/25 U (23.2M evals), fei 1/25 (28.2M), L2 feu 3/25 L2",
+  "C5 numerical rigidity (controls/C5_numerical_rigidity.json): E1 at U+1e-9 feasible, U-1e-9 E_end 1.2e-18 > 1e-20",
+  "retention control v2 all_ok (control_run/retention_v2/)",
+  "CAL1 prereg written (campaigns/CAL1/prereg_CAL1.json sha d048735f...), calibration launched 18:51 (3 procs; calibration/S_E1_p1, S_E1_p2 then S_L2_p2, S_L2_p3)"
  ],
  "in_progress": [
-  "Lemma FE note; FE runner fe_search_v1.js"
+  "CAL1 calibration runs (background node processes; if interrupted: check starts.jsonl line counts vs prereg and resume missing starts with --first)"
  ],
  "next_steps": [
-  "LEMMA_FE.tex + compile",
-  "fe_search_v1.js (frame 1-DOF sliding, core free, greedy re-frame move; verbatim SLP), retention control, C5 runner rigidity check from E1 at U+-1e-9 (numerical)",
-  "calibration prereg + run vs CMP1 prefix",
-  "SOURCES.md"
+  "after CAL1: tools/bench_v1.js (C_SLP), CMP1 replay check (uniform 0, grid 1), gate analysis tools/gate_v1.py",
+  "LEMMA_FE.tex",
+  "SOURCES.md",
+  "exact admission of retained records (tools/exact_admit_v1.py)",
+  "step 4 or fallback"
  ],
  "open_questions": [],
  "replay_commands": [
   "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json  (exit 0)",
   "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json --require-improvement (exit 1)",
-  "python tools/controls_v1.py controls   (all_pass True, ~2 s)"
+  "python tools/controls_v1.py controls   (all_pass True, ~2 s)",
+  "node fe_search_v2.js --stratum 2,1,1,2/1111 --family feu --seed 5101 --first K --starts 1 --out DIR  (CAL1 S_E1 start K)",
+  "node fe_search_v2.js --stratum 2,2,2,1/1111 --family feu --seed 5102 --first K --starts 1 --out DIR (CAL1 S_L2 start K)",
+  "node tools/retention_control_v2.js"
  ],
  "resume_log": [
   "2026-09-24 relaunch after usage limit (rev14 notes P6 applied)"

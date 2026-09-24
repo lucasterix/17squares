@@ -639,7 +639,6 @@ def decide_with_target(groups_idx, k, s):
         if not (p <= s <= q):
             return False
     gl[k] = (s, s)
-    items = [(AX, False, BX, False)]   # sentinel-free: ranges enforced below
     items = []
     for g in sorted(gl):
         p, q = gl[g]
@@ -729,8 +728,6 @@ def check_BA(rng):
     greedy = {3: groups[3][0]}
     greedy[2] = max(groups[2][0], greedy[3] + eps)
     req(greedy[2] > s, "literal greedy exceeds s")
-    alt = {2: max(groups[2][0], s - eps), 3: max(groups[3][0], s - 2 * eps)}
-    req(alt[3] >= alt[2] or alt[2] > w[2] or True, "")
     req(decide_with_target(groups, 1, s), "target is nevertheless feasible")
     minmax_construction(groups, w, 1, s)
     log(f"[5b] BA explicit form (sanity, exact decision with infinitesimals): {feas} feasible and {infeas} "
@@ -869,7 +866,9 @@ def check_CAP(rng):
         cnt += 1
     for _ in range(4000):
         a = F(rng.randint(0, 46755), 10000)
-        b = a + F(rng.randint(1, 30000), 10000)
+        b = min(a + F(rng.randint(1, 30000), 10000), V)     # O-chord clipped to (0,V)
+        if not a < b:
+            continue
         c = capacity([(a, b)])
         if b - a > V - 4:
             req(c <= 3, "long chord cap")
