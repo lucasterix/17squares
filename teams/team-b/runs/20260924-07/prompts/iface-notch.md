@@ -45,3 +45,39 @@ Final reply: under ~700 words, plus the full REPORT_STAGE2 text, ending with 'FI
 ## RESUME NOTE (append when relaunching)
 
 You are resuming stage 2: read checkpoint.json first; never overwrite stage-1 files.
+
+## Queue revision 23 addendum (spawner, 2026-09-25; B-20260924-011 rev 3)
+
+This addendum is added before stage 2 starts. It supersedes the NOTCH inputs named
+above.
+
+**NOTCH version.** Use the ADMITTED NOTCH version:
+- `research/master/notch-admission-20260925/NOTCH_AND_CENTRES_V2.tex`;
+- `research/master/notch-admission-20260925/REPORT.md` and `TEAM_B_NEXT.md`.
+
+**What changed in NOTCH.**
+- Positive dimensions suffice. Common-edge truncation needs only a transverse
+  projection overlap of positive length between the two cores.
+- The old 1/sqrt(2) minimum width is unnecessary.
+- Four cores of height >= 4809/5000 in height V satisfy the at-most-one gap
+  budget, provided the remaining stack/centre premises hold. This replaces the
+  3937/4000 statement in task 2.
+- A count of four nearly aligned squares alone does not prove those premises.
+
+**MULTI-NOTCH is not a dependency.** MULTI-NOTCH (`MULTI_NOTCH.tex`, the
+common-angle theorem) is a master CANDIDATE with a Team A audit queued. You may
+compare with it, but do not use it as a dependency.
+
+**NX scope.** The consumer's NX converse was too strong. Only the forward
+redundancy implication is valid, and only for rectangles contained in larger
+obstacles. Logical redundancy of exact same-angle rows does not prove
+computational uselessness. No speed gain has been demonstrated; make no speed
+claim.
+
+**Target.** One proved availability/aggregation statement on a precisely stated
+unresolved class, especially k = 7, or an exact counterexample to a specified
+proposed implication.
+- Do not rename the unproved global availability claim as a lemma.
+- Do not treat the known construction as an exhaustive template.
+- Return the explicit new mathematical information, its applicability and its
+  unproved complement.
