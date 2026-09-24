@@ -1,5 +1,24 @@
 # Team B handoff
 
+## UPDATE 2026-09-25 — RETRO delivered (construction calibration)
+
+- **RETRO `2c9ec41a` (B-004, verification/infrastructure, zero exclusion content):**
+  - From random starts, the pinned free route (cons-free/cons-obst kernel)
+    rediscovered the December 2025 n = 28 record (Ellsworth, "starting from
+    randomness") in 1 of 300 preregistered starts.
+  - Exact L = 420359160719393/72171543964209 < 3 + 2√2. That is 1.9e-14 above
+    the published value, so it is a rediscovery, not an improvement; nothing is
+    posted.
+  - Normalised rate: 0.0114 of the n = 17 E1 rate (95% CI 0.0003-0.064). n = 29:
+    0 hits.
+  - Non-author check CONSISTENT, with five minor defects.
+  - Reading: the route CAN find a recent random-start record, but at roughly 1% of
+    its n = 17 E1 rate. A single hit is weak evidence. It does not calibrate the
+    n = 17 null as complete. The next step is a master decision.
+- Queue revisions 23-24: B-011 NOTCH (admitted) and FULL-COLUMN-FENCE (candidate)
+  updates were added to the stage-2 prompt only, after stage 1 had recorded its
+  mechanism.
+
 ## UPDATE 2026-09-24 (late night; queue revisions 18-22) — B-010 audits delivered, wave 14 running
 
 - **B-010 (master proofs and software), all delivered with non-author checks:**
@@ -380,7 +399,7 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Wave 14 (`runs/20260924-07/PLAN.md`, `wf_2f641b79-9ed`): iface stage 1 -> iface-adv -> iface stage 2 -> iface-notch-adv; bit-audit -> bit-audit-check. Wave 13 RETRO (`runs/20260924-06/prompts/retro.md`, `wf_5dc58da1-f5f`). Resume: relaunch each worker with its prompt plus the RESUME NOTE.
+Wave 14 (`runs/20260924-07/PLAN.md`, `wf_2f641b79-9ed`): iface stage 1 -> iface-adv -> iface stage 2 -> iface-notch-adv; bit-audit -> bit-audit-check. Resume: relaunch each worker with its prompt plus the RESUME NOTE.
 
 ## Exact remaining gap
 
