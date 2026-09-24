@@ -1,3 +1,29 @@
+# Current research checkpoint — A24 / B22
+
+Frozen proof/review: **8ef362099fcfcba5bf77ce6e6ea7a9f33b52163e**, `research/master/centre-stars-20260924/REPORT.md` (RR-049--052).
+Read released A through 34c56c2d and B through a370306a. A23/B19 are the
+last confirmed receipts; A24/B22 are new next-run instructions.
+
+**New author candidate NOTCH:** exact two-rectangle/shared-angle criterion,
+a uniform all-angle three-square centre cylinder, and a collective gap budget.
+Four suitable common-edge cores at height V admit at most one centre in the
+adjacent half-unit strip. A-017 adversarial audit is queued; the required
+rectangle arrangement is not assumed available in every packing.
+
+**CENTRE-STARS is useful but capped:** all angles of the incircle relaxation
+can be eliminated exactly; a rational 4.6743 combined-model witness survives
+it. NOTCH excludes that witness for every orientation, although all three
+relevant pairs are individually feasible. No improved actual packing.
+
+**SHORT-NEIGHBOUR is admitted** after complete non-author analytic review and
+unchanged exact replay. C13 T135 is delivered as an independently audited
+candidate; foundation/master integration remains, and no 14-degree restart
+is authorized. Existing consumer-v2, independent B interface design and RETRO
+continue. No global breakthrough or scalar-bound change:
+**461300/99853 < s17 <= U**.
+
+## Earlier checkpoints
+
 # Current watchdog checkpoint — A23 / B21
 
 Frozen review/release: **ee1c7a9b13e08411ae03cfffd7565c946de5a9fb**, `research/master/watchdog-review-20260924-06/REPORT.md` (RR-045--048).

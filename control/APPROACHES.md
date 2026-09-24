@@ -1,3 +1,22 @@
+# Current families — A24 / B22
+
+- **Shared notch geometry (new, author audit pending):** exact angle elimination
+  against two forced rectangles, all-angle centre cylinder and aggregate gap
+  budget. Audit A-017; actual input availability remains the global bridge.
+- **Independent square/incircle stars:** complete cheap centre projection
+  candidate, but a 4.6743 witness caps even its union with the earlier joint
+  model. Do not scale this model alone; notch geometry distinguishes it.
+- **Short-neighbour skeleton:** now admitted with E1-E5 clarification. Original
+  audit closed; no census, area-minimization restart or duplicate sample.
+- **C13 four-tilt folded geometry:** T135 candidate delivered with non-author
+  full run; master foundations pending. No automatic extension to 14 degrees.
+- **Independent interfaces/construction:** preserve B's own interface mechanism
+  before cross-pollination and keep RETRO. Existing H16W107/TLS/FD2 stops remain.
+
+See `research/master/centre-stars-20260924/REPORT.md` at 8ef362099fcfcba5bf77ce6e6ea7a9f33b52163e. Bounds unchanged.
+
+## Earlier family decisions
+
 # Current update — A23 / B21
 
 - Fixed-obstacle one-body exact geometry: software now admitted with R1 cap-stop
