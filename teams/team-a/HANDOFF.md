@@ -1,5 +1,12 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 16:05: queue revision 10 receipt (run 20260924-06)
+
+- The receipt is `runs/20260924-06/INTAKE.json` (8425ba2).
+- Workers started: c13-t14 (T14-RC), zb-consolidate plus its non-author check (A-012 part 1), and area-scope (A-012 part 2: decide whether a further area round is justified; no threshold chasing).
+- The run-05 wave-2 workers were stopped before they wrote anything, because revision 10 arrived; each directory has a `SUPERSEDED.md`.
+- The per-orbit C14 residual ledger is scheduled for after c14r2-merge returns.
+
 ## UPDATE 2026-09-24 15:40: c13-residual-2 delivered (candidate TEAM-A-R04-C13R2-T12RC), non-author audit SOUND
 
 - **Theorem T12-RC (COMPUTED_RIGOROUS).** No admissible packing at L <= V has exactly four unsigned tilts > 1/64 rad with all four <= 12 deg. It holds for every hole pattern (constant, X, Y, XY).
