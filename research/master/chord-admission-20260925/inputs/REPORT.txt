@@ -1,0 +1,100 @@
+chord-audit (A-20260925-019 rev 2): non-author audit of UNIT_CHORD_FENCE + bounded C13 comparison
+(REPORT.md write was refused by the harness; this REPORT.txt is the report.)
+
+Worker: Team A run 20260925-04 chord-audit (NOT an author). Object pinned at main 61ef939:
+research/master/interface-integration-20260925/{UNIT_CHORD_FENCE.tex, chord_check.py, CHORD_CHECKS.json,
+FULL_COLUMN_FENCE_V2.tex, REPORT.md, TEAM_A_NEXT.md}. chord_check.py was read, not imported, not run.
+All checks use my own exact code chord_audit_check.py (Fractions only). Wall ~10 min, CPU ~1.2 s, 1 process.
+
+Dependencies (control/claims.json at 61ef939): UNIT-CHORD-FENCE = master-proof-audit-pending (object);
+FULL-COLUMN-FENCE, C13-PIN17, F15, CM9, WP147, H16-R3, NOTCH, MULTI-NOTCH = accepted-master-audited;
+C13-T135 = candidate-master-integration-pending. FOLD-SUM / HM / FOLD-HM are lemmas of the C13 certifier
+text teams/team-a/runs/20260923-03/c13-residual-2/C13_RESIDUAL2.txt Sec. 5 (inside candidate C13-T135).
+
+Conventions: closed unit squares, disjoint interiors, contact allowed, container [0,L]^2 in [0,V]^2,
+L <= V = 11689/2500; chords OPEN; central band closed (<= d/2), wide band open (< 1/2); generic phase a in
+(d,s) = no core-projection endpoint on a+sZ.
+
+ITEM VERDICTS
+1. Unit chords through near-axis cores: SOUND. Own derivation: rotation t in (0,pi/4], c=cos t, z=sin t,
+   w=c+z; top edge spans x in [-w/2,(c-z)/2]; chord = min(1/c,(w/2-u)/(cz)) for 0<=u<w/2 (plateau, then
+   corner triangle (w/2-u)(z/c+c/z)); verified exactly against polygon clipping at 500 rational pairs.
+   2cz=w^2-1 gives chord > 1/(w+1) >= sqrt2-1 for u<1/2 (strict). Core: chord>=1 iff u<=(w-2cz)/2 and
+   w-2cz >= 1-t-t^2/2-t^3/6 > s at t<=1/64 (margin 451/196608000). Core inside square: s(1+eps)<1.
+   Signs: even in u and tilt sign; contacts harmless (open chords). General bound: second term
+   (w-2u)/(w^2-1), w-derivative numerator -(w-2u)^2+4u^2-1<0, so >= sqrt2-2u; plateau >=1:
+   chord >= min(1,sqrt2-2u) (also checked on the grid).
+2. Bands and the shared line: SOUND. Empty band: 4+sqrt2-d>V iff sqrt2>7071/5000 (2-(7071/5000)^2 =
+   959/25000000). Wide band: 8-(V-2)^2 = 5257279/6250000 > 0. Both lemmas have the single hypothesis
+   "line meets four near-axis cores", so the SAME full line satisfies both. Existence: lines a+ks, k=0..3
+   are the only lattice lines in (0,V); each open core projection meets exactly one at generic a; <=4 cores
+   per line (5s>V); 13>12. Exceptional squares are never owners. Counting only the four exceptional
+   centres is a valid subcount.
+3. Owner removal, box test, generic phases, six patterns: SOUND. N_jk, W_jk = phases with |x-a-ks|<d/2
+   (<1/2) for all x in the box; all open, so a nonempty intersection in (d,s) contains a generic phase.
+   Strict d/2 only weakens. Corollary (2) re-derived. Six patterns re-derived (2s>1; 8 incidences; C(4,2)).
+   Own addition (PROVED): the combined rule's violation patterns are exactly c=4 (each column has its own
+   centre within d/2), c=2 (two central columns + adjacent pair k,k+1 holding the other two centres in both
+   wide bands) and c=0 (six wide-only patterns); a central centre is >s-d/2>1/2 from other lines; c=3, c=1
+   fail incidence counting.
+4. Controls: SOUND as stated, with a scope remark. Four-square control rebuilt: in [0,V]^2, pair SAT gap
+   3361/8450, 64 band-box SAT gaps min 37627/1690000 (match). Cylinder margin 311/40000 confirmed.
+   Projected-x control fires (phase 34457/40000) only with the central band; it is a c=4 pattern.
+   Scope remark: the four-square control has unsigned tilt ~44.8 deg, w=239/169, w*d>1: OUTSIDE every C13
+   tilt range; for tilts <=13.5 deg the central band forces a probe (RED-C), so this control does not
+   separate the chord rule from probe-based FOLD inside C13. Neither control is a packing or a full-model
+   root. E1 negative control: E1 at V has exactly 10 unsigned tilts <=1/64 (exact sine comparison both
+   ways), so the 13-core hypothesis fails for E1; nothing here excludes E1.
+5. Wide-band-only inactivity on the 13.5-deg roots: SOUND. Checked exactly that root top tan(t/2) =
+   32533944237/2^38 gives r*w <= R = 59055/524288 (margin ~1.04e-6, float label of an exact positive
+   difference), h+2R<s-delta, h-2R-delta = 757441/163840000 >= 0; argument re-derived (same site in a
+   pair, index shift 2, spread >= h-2R >= delta vs open interval of length delta). Does not cover the
+   central/combined rule.
+
+BOUNDED COMPARISON WITH C13 FOLD/HM (no tree, no search, no LP)
+Data: root-{0..7}.json at research/master/c13-foundation-20260924/inputs (all share e in [-R,R]^2 and
+the tilt top; sites free in {-1..3}); FOLD-SUM/HM/FOLD-HM statements (C13_RESIDUAL2.txt Sec. 5, p3fold.py,
+read only). 20260924-06/c13-t14 stores ledgers/closure records but no sub-box leaves (n_leaves=0), so a
+node-level comparison would need a tree replay (forbidden).
+(a) Root level (COMPUTED_RIGOROUS): combined test on all 6 kappa_x assignments x 625 site tuples = 3750
+    root x-projections (y identical by transposition): 0 rejections. PROVED reason: pair branches need an
+    x-box narrower than delta < 2R; the c=4 branch needs a > (d+s)/2+e_j for kappa=d centres and
+    a < (d+s)/2+e_j for kappa=s centres, i.e. max e(d) < min e(s), impossible uniformly on [-R,R].
+(b) RED-C (PROVED): redundancy of the c=4 branch against FOLD-SUM. If w(t) < 1/d (tilt below ~28.8 deg;
+    exact w*d<1 at the 13.5-deg root top) and the line x=a+ks is within u<d/2 of T's centre, then
+    chord > min(1,(w-d)/(w^2-1)) and (w-d)/(w^2-1)-d = w(1-dw)/(w^2-1) > 0, so chord > d. The complement of
+    the probe windows (d+ls,s+ls), l=0..3, in (0,V) is five closed intervals of length exactly d, so the
+    open chord meets a window: some generic b puts a probe in int T, sup_b count_k >= 1. A c=4 violation
+    at generic a then gives sum_k sup_b count_k >= 4, contradicting LEMMA FOLD-SUM. The c=4 branch
+    (containing the author's projected-x control) is logically implied by FOLD-SUM on the whole C13 tilt
+    range; c=0 is inactive by item 5. Logical implication says nothing about which implemented node
+    (inner-rectangle lower bounds) rejects first.
+(c) SPECIFIC UNDECIDED COMPARISON: branch c=2. Exact projected-x witness in the root range (x only):
+    kappa_x=(d,d,s,s), sites (0,0,1,2), e_x=(1/1000,1/1000,0,0), phase 59443/80000 fires only through the
+    pair branch. Pair offset 7819/16000 in (s-1/2,1/2); at the tilt top the pair corner chord is < d
+    (exact), so chord length alone forces no probe in the pair columns. Undecided: whether every C13
+    configuration in the 13.5-deg roots realising c=2 (two exceptional squares with equal kappa_x and
+    equal x-site i, offsets from lines i and i+1 in (s-1/2,1/2) at one generic a; the other two within d/2
+    of the remaining lines) already has need_i+need_(i+1) >= 2 from probe counts/HM (full redundancy), or
+    some sub-box is rejected by the c=2 rule and not by P3/FOLD-HM/SITES at that node. Needs a proof on the
+    y-positions of the pair chords vs probe windows, or a bounded instrumented node replay; neither done.
+    Conditional on C13-T135 closing all 8 roots, no coverage gain on those roots is possible anyway.
+Optional repair (sound, same argument): per column need_k := max(probe count, 2 if HM, 1 if chord
+condition), reject when sum_k need_k >= 4 at one generic a. All are lower bounds of mult_k(K(a)) at the
+same a; this dominates both FOLD-HM and the master's combined test.
+
+REPLAY
+  cd teams/team-a/runs/20260925-04/chord-audit && /opt/homebrew/bin/python3 chord_audit_check.py
+  expected: PASS 500 chord checks; root scan 3750 tested 0 fired; sha256(json)= 3b70be24aea42587
+
+RELEVANCE
+- Validity stage: independent non-author analytic audit of UNIT-CHORD-FENCE (master-proof-audit-pending):
+  items 1-5 SOUND, no repair required. Master acceptance open.
+- Exact gain against ACCEPTED scopes: none. No class excluded; bounds unchanged 461300/99853 < s_17 <= U.
+  Contribution: verification + proved redundancy RED-C of the c=4 branch vs FOLD-SUM (inside candidate
+  C13-T135) + exact root-level null scan.
+- Remaining gap: c=2 branch vs actual FOLD-HM node rows (undecided); FOLD-SUM is candidate-level;
+  k=7 and tilts above 13.5 deg untouched.
+- Proposed decision: admit UNIT-CHORD-FENCE as a proof ingredient with the scope note that the probe-only
+  control lies outside the C13 tilt range; do NOT launch a consumer on the 13.5-deg roots. Reopen only
+  with a proof that c=2 configurations escape FOLD-HM, or for a domain where C13 is not closed.
