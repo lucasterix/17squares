@@ -1,5 +1,15 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 00:40: GM-v2 delivered; queue revision 17 receipt (run 20260924-12)
+
+- **GM-v2** (`runs/20260924-11/global-map-v2`; non-author check SOUND, except for one non-load-bearing display bracket, corrected in `ERRATA.md`).
+  - The master-accepted FC1-RANK removes a nonempty profile set beyond RANK in every class k = 3..17 at every L in (L0, V]. It closes no class.
+  - It does not reject U1, TP0 or TP1 as whole orthants. E1 and E1V pass.
+  - Compared with the candidates (RDZB + T12-RC), it gains over the full L range only for k >= 7.
+  - The sorted-upper-width consumer is sound: it is not fooled by label traps.
+- The master's FC1 comparison on the 339 cut3 points found no rejection. We do not repeat it.
+- **Launcher RULES:** the canonical text is in `teams/team-a/LAUNCH_RULES.md`. The obsolete candidate labels are gone, and status comes from the pinned registry.
+
 ## UPDATE 2026-09-24 23:55: queue revision 16 receipt (run 20260924-11); FC1-RANK accepted by master
 
 - The master accepted **FC1-RANK**: L >= 2 + 1/w_(1) + 1/w_(2) + 1/w_(3), with the widths sorted over all squares. The master also accepted **AREA-M1X-S**, the area-scope obstruction for one period and separable measures.
