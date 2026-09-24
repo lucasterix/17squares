@@ -139,3 +139,15 @@ Run from the worktree root with /opt/homebrew/bin/python3:
 - L1 plus the cut does not remove the coupled-row dependency of si 111, 120 or 185.
 - All C14 exclusions remain CONDITIONAL on C14-TOK/C14X (+CPL, TRI).
 - G is unresolved; 461300/99853 < s_17 <= U is unchanged.
+
+---
+
+## Erratum (spawner, queue revision 14; master watchdog review RR-20260924-008 at df64c1f)
+
+**Terminology.** In this RESULT.md and in the Team A HANDOFF, the "1,017 exact witnesses" or "exact relaxation witnesses" are **uncovered angle-box points**. Each is an exact rational tilt point that lies inside the cut domain and inside open (unresolved) leaves of the pinned cff8876f keyed certificate collection.
+
+Membership in an open or unresolved certificate leaf does **not** prove that the point satisfies every geometric or LP constraint of the full relaxation. So these points are neither packings nor established feasible points of the whole relaxation. They must be kept distinct from the separate 23 constructed relaxation controls.
+
+**Scope of the no-gain statement.** It holds only for the cff8876f keyed certificate collection under its closure rule; this is the F0 repair. It does not extend to later live si-4 work, other closure rules, stronger certificates or deeper tiling. Pausing the retiling of the 149 reduced boxes is a resource decision, not an impossibility theorem.
+
+**Count correction.** There are nine summary-only jobs, not eight (see the non-author audit).

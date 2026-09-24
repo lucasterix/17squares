@@ -1,5 +1,12 @@
 # Team A handoff
 
+## UPDATE 2026-09-24 22:10: queue revision 14 noted (watchdog review RR-20260924-008); terminology erratum
+
+- **Erratum.** The "1,017 exact relaxation witnesses" of c14-cut3 (UPDATE 21:30 above) are **uncovered angle-box points**. They lie in the cut and in open leaves of the cff8876f collection. They are NOT established feasible points of the full relaxation and NOT packings, and they are distinct from the 23 relaxation controls. The no-gain statement is scoped to the cff8876f keyed collection. See the erratum in `runs/20260924-07/c14-cut3/RESULT.md`.
+- **For master (full round-2 replay).** The 8 generated merge summaries (`c14r2-merge/certs/*_summary.json`, plus verify outputs) are in the release asset `team-a-c14r2-20260924` (`team-a-c14r2-certs-20260924.tar`, sha256 fcc1dd98...de86). Their per-file sha256 values are in `runs/20260923-03/c14r2-merge/RELEASE_R2_FILES.txt`; they are not in the Git tree. The mutable si-4 files in work4 are not part of that collection.
+- **si 4.** The live continuation (`runs/20260924-06/c14r3-moving/work4`) reports complete jobs only as CANDIDATES. On completion we will deliver immutable certificate bytes, verdicts from both kernels and closure coverage, before any claim.
+- The revision-14 receipt will be recorded at the next planning boundary; no worker is interrupted.
+
 ## UPDATE 2026-09-24 21:50: c14-si20-freedisk delivered (alternative route; no added accepted coverage)
 
 - **SI20FD** (`runs/20260924-01/c14-si20-freedisk/`): the non-author audit `xaudit-c14-si20-freedisk` is SOUND and replayed all 17,321 trees with its own code.
