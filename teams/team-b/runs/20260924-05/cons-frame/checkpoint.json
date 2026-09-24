@@ -1,27 +1,35 @@
 {
  "worker": "cons-frame",
  "task": "B-20260923-004 rev 8 (queue revision 17; prompt teams/team-b/runs/20260924-06/prompts/cons-frame-fix.md): reuse repairs",
- "status": "in_progress",
+ "status": "complete",
  "started_utc": "2026-09-24",
  "rule": "no rerun of the completed census, no re-check of the 666 exports; never edit files used by completed batches (new versioned files only)",
  "done": [
-  "lib/capcache_v1.py: permutation-safe capacity cache (canonical labelling, computation on canonical labelling, exact-float key, exact permutation verification -> PermutationMismatch)",
-  "census/census_v2.py: repaired census driver for reuse (uses capcache_v1; rows record labelling); NOT run as a census; smoke test on 80 cons-lpx files only (repair_v1/census_v2_smoke.json, labelled partial)",
-  "tools/perm_control_v1.py -> repair_v1/perm_control_v1.json: PASS (9 configs x 9 relabellings: physical capacity/row invariant, identical cache hits, cached = fresh, mismatched/stale/cross-config/corrupted-cache permutations detected; v1 emulation reproduces the defect in 65 lookups incl. V2a-S971 inheriting S971P's core)",
-  "tools/exact_levels_v3.py -> repair_v1/exact_levels_v3/: V2a-S971 realised exactly as L3 with the physically correct core [9,11,12,13,14,15,16] (exact T capacity 2; literal census_v1 core gives 1); S971P, S005, S006 also PASS (verifier exit 0 / require-improvement exit 1, own cmp U greater)",
-  "tools/capcache_scope_scan_v1.py -> repair_v1/capcache_scope_scan_v1.json (dry scan, no capacity recomputation): rescan reproduces census_v1 rows; 238 shared keys, 1411 non-owner rows inherited blocks (all physically different from the owner, max dev 9.3e-4); 90 relabelled; 80 rows with literal cached core indices naming wrong physical squares (U 79, L3 1)"
+  "lib/capcache_v1.py: permutation-safe capacity cache (canonical labelling, computation on canonical labelling, exact-float key, exact permutation verification -> PermutationMismatch, unknown result fields raise)",
+  "census/census_v2.py: repaired census driver for reuse (capcache_v1; rows record labelling); NOT run as a census; driver smoke test on 80 cons-lpx files only (repair_v1/census_v2_smoke.json, labelled partial)",
+  "tools/perm_control_v1.py -> repair_v1/perm_control_v1.json: PASS (9 configs x 9 relabellings; P1-P5 invariance, identical cache hits, cached = fresh; M1 81/81, M2 72/72, M3, M3b, M4 detected; v1 emulation reproduces the defect in 65/81 lookups incl. V2a-S971 inheriting S971P's core)",
+  "tools/exact_levels_v3.py -> repair_v1/exact_levels_v3/: V2a-S971 realised exactly at L3 with the physically correct core [9,11,12,13,14,15,16] (exact caps B1R2T2L1; literal census_v1 core gives T1); S971P, S005, S006 PASS; verifier geometry exit 0 / require-improvement exit 1; own cmp U greater",
+  "tools/capcache_scope_scan_v1.py -> repair_v1/capcache_scope_scan_v1.json (dry rescan, no capacity recomputation): reproduces 6382 census rows; 3646 keys, 238 shared by 1649 rows; 1411 inherited blocks (all physically different, max dev 9.3e-4); 90 relabelled; 80 rows with wrong physical core indices (U 79, L3 1; 5 with wrong relocatable = checker proxy)",
+  "lib/retain_v2.js + fe_search_v4.js (--compat v1|v2|v3, mandatory lineage retention, finishStart) + comparator/cons_free_search_ret_v1.js (pinned comparator, only main changed)",
+  "retention control (repair_v1/retention_control_v4/): injections A-E through both runners' finishStart; A U-1e-12 FROZEN, B U+5e-7 NEAR_U, C residual-only NEAR_U, D nothing, E production FROZEN; raw stages bit-identical to injections; v1-v3 call-site emulation downgrades A to NEAR_U and loses C; fixedTest path retains FROZEN at U-1e-9; lineage_check all_ok (9 records)",
+  "replay regression (repair_v1/replay_v4/): 7 recorded starts (pilot0 v1, pilot1 v2, CAL1 104, K4 75, K6 99 v3, CMP1 uniform0/grid1) bit-identical except timing/retention fields; all now retained with raw originals; both runners exit 2 without retention base; lineage_check all_ok (7 records)",
+  "pins_v2.json (new executables, unchanged deps, N5 omissions exact_levels_v2.py 3c819005..., ledger_v1.py 09a5976f..., 36 outputs)",
+  "REPORT_CORRECTIONS_v2.md write blocked by harness; full text returned in the final reply (corrections C1 misdiagnosis -> index mapping; C2 3x not established, ratio 4.6 CI [2.23,10.50]; C3 EXT461 admitted, gap 461300/99853 < s17 <= U; C4 retention scope; C5 minor N5/N8)"
  ],
- "in_progress": [
-  "retain_v2 + fe_search_v4 + cons_free_search_ret_v1 + retention control",
-  "REPORT_CORRECTIONS_v2"
+ "in_progress": [],
+ "next_steps": [
+  "master decision: rerun census_v2 only if the census premise is to be reused (decides whether the 1411 inherited capacity blocks change any feasible-vector set)"
  ],
- "next_steps": [],
- "open_questions": [],
+ "open_questions": [
+  "label-free capacity fields of the 1411 inherited census_v1 rows are not recomputed (census rerun not requested)"
+ ],
  "replay_commands": [
+  "sh tools/run_repair_v1.sh   (regenerates repair_v1/; repair_v1 must not exist; ~1 min; scope scan needs local census/census_v1.json)",
   "python tools/perm_control_v1.py repair_v1/perm_control_v1.json  (pass True)",
   "python tools/exact_levels_v3.py repair_v1/exact_levels_v3  (all_exports_realised True)",
-  "python tools/capcache_scope_scan_v1.py repair_v1/capcache_scope_scan_v1.json  (~25 s; needs local census/census_v1.json)",
-  "python census/census_v2.py repair_v1/census_v2_smoke.json --sources 20260923-01/cons-lpx --max-files 80  (driver smoke test only)"
+  "python tools/capcache_scope_scan_v1.py repair_v1/capcache_scope_scan_v1.json",
+  "node fe_search_v4.js --retentionControl repair_v1/retention_control_v4/injections_v1.json --out DIR",
+  "python tools/replay_regress_v1.py OUTDIR  (all_ok True)"
  ],
  "previous_task": {
   "worker": "cons-frame",
@@ -74,5 +82,6 @@
   "resume_log": [
    "2026-09-24 relaunch after usage limit (rev14 notes P6 applied)"
   ]
- }
+ },
+ "base_head": "465dd414"
 }
