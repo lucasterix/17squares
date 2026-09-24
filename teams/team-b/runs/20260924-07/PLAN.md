@@ -29,3 +29,4 @@ Not launched (queue): the H16W*(107/100) prefix census and its 1150 s replacemen
 Ten formulations, no L < U. RETRO (n = 28 known-answer calibration) is running.
 Its first attempt stalled for about 1.5 h inside a built-in-browser call while the
 browser pane was hidden, and resumed after a spawner browser action. No blocker.
+Launched as workflow run `wf_2f641b79-9ed`.
