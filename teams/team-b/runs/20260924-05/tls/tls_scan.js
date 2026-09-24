@@ -33,6 +33,8 @@ const A = W0 - (W0 * W0 - 1) / 2, ELL = 1 + W0 - W0 * W0, T = 2 * A + 3 * ELL - 
 const TOPS = [0, 1, 2, 3].map(b => A + b * ELL);
 const DEG = Math.PI / 180;
 const MARGIN = 2e-6;
+const NOB = +arg('nobs', 4);                  // number of obstacles (4 = C13; 7 = positive control at the E1 level)
+const KMAX = NOB - 1;                         // an evader loses at most NOB - 1 per direction
 
 function mulberry32(a) {
   return function () {
@@ -54,10 +56,10 @@ function chord(cx, cy, c, s, y) {           // horizontal chord of the closed sq
   if (lo > hi) return null;
   return [cx + lo, cx + hi];
 }
-const buf = new Float64Array(16);
+const buf = new Float64Array(2 * NOB + 2);
 function capLine(sq, y, transpose) {           // sum of floor of free components of (0,L) x {y}
   let n = 0;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < NOB; i++) {
     const q = sq[i];
     const ch = transpose ? chord(q.y, q.x, q.c, -q.s, y) : chord(q.x, q.y, q.c, q.s, y);
     if (ch) { buf[2 * n] = ch[0]; buf[2 * n + 1] = ch[1]; n++; }
@@ -105,10 +107,10 @@ function verts(q) {
 function geoPenalty(sq) {
   let p = 0;
   const V = sq.map(verts);
-  for (let i = 0; i < 4; i++) for (const [x, y] of V[i]) {
+  for (let i = 0; i < NOB; i++) for (const [x, y] of V[i]) {
     p += Math.max(0, MARGIN - x) + Math.max(0, MARGIN - y) + Math.max(0, x - L + MARGIN) + Math.max(0, y - L + MARGIN);
   }
-  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+  for (let i = 0; i < NOB; i++) for (let j = i + 1; j < NOB; j++) {
     const axes = [[sq[i].c, sq[i].s], [-sq[i].s, sq[i].c], [sq[j].c, sq[j].s], [-sq[j].s, sq[j].c]];
     let pen = Infinity;
     for (const [nx, ny] of axes) {
@@ -134,22 +136,22 @@ function tiltPenalty(sq, cap) {               // accepted necessary conditions +
 // pilot 2 objective (--objective bad): fraction of sampled non-decreasing index quadruples whose total
 // loss is >= 4 (DP over accumulated loss capped at 4); zero iff the sampled max loss is <= 3.
 const OBJ = arg('objective', 'area');
-const cntA = [0, 1, 2, 3, 4].map(() => new Float64Array(NS)), cntB = [0, 1, 2, 3, 4].map(() => new Float64Array(NS));
+const cntA = Array.from({ length: NOB + 1 }, () => new Float64Array(NS)), cntB = Array.from({ length: NOB + 1 }, () => new Float64Array(NS));
 function badFraction() {                     // uses lossBuf of the last dirLoss call
-  for (let a = 0; a <= 4; a++) for (let k = 0; k < NS; k++) cntA[a][k] = 0;
-  for (let k = 0; k < NS; k++) cntA[Math.min(4, lossBuf[0][k])][k] = 1;
+  for (let a = 0; a <= NOB; a++) for (let k = 0; k < NS; k++) cntA[a][k] = 0;
+  for (let k = 0; k < NS; k++) cntA[Math.min(NOB, lossBuf[0][k])][k] = 1;
   for (let b = 1; b < 4; b++) {
-    const pre = [0, 0, 0, 0, 0];
-    for (let a = 0; a <= 4; a++) for (let k = 0; k < NS; k++) cntB[a][k] = 0;
+    const pre = new Array(NOB + 1).fill(0);
+    for (let a = 0; a <= NOB; a++) for (let k = 0; k < NS; k++) cntB[a][k] = 0;
     for (let k = 0; k < NS; k++) {
-      for (let a = 0; a <= 4; a++) pre[a] += cntA[a][k];
+      for (let a = 0; a <= NOB; a++) pre[a] += cntA[a][k];
       const ls = lossBuf[b][k];
-      for (let a = 0; a <= 4; a++) cntB[Math.min(4, a + ls)][k] += pre[a];
+      for (let a = 0; a <= NOB; a++) cntB[Math.min(NOB, a + ls)][k] += pre[a];
     }
-    for (let a = 0; a <= 4; a++) for (let k = 0; k < NS; k++) cntA[a][k] = cntB[a][k];
+    for (let a = 0; a <= NOB; a++) for (let k = 0; k < NS; k++) cntA[a][k] = cntB[a][k];
   }
   let bad = 0, tot = 0;
-  for (let a = 0; a <= 4; a++) for (let k = 0; k < NS; k++) { tot += cntA[a][k]; if (a === 4) bad += cntA[a][k]; }
+  for (let a = 0; a <= NOB; a++) for (let k = 0; k < NS; k++) { tot += cntA[a][k]; if (a === NOB) bad += cntA[a][k]; }
   return bad / tot;
 }
 function evaluate(sq, cap) {
@@ -158,8 +160,8 @@ function evaluate(sq, cap) {
   const bh = OBJ === 'bad' ? badFraction() : 0;
   const [mv, av] = dirLoss(sq, true);
   const bv = OBJ === 'bad' ? badFraction() : 0;
-  const J = OBJ === 'bad' ? 60 * g + bh + bv + 0.2 * (Math.max(0, mh - 3) + Math.max(0, mv - 3))
-    : 60 * g + Math.max(0, mh - 3) + Math.max(0, mv - 3) + 0.05 * (ah + av);
+  const J = OBJ === 'bad' ? 60 * g + bh + bv + 0.2 * (Math.max(0, mh - KMAX) + Math.max(0, mv - KMAX))
+    : 60 * g + Math.max(0, mh - KMAX) + Math.max(0, mv - KMAX) + 0.05 * (ah + av);
   return { J, g, mh, mv, ah, av, bh, bv };
 }
 function mk(x, y, ph) { return { x, y, ph, c: Math.cos(ph), s: Math.sin(ph) }; }
@@ -174,7 +176,12 @@ try {
 function randTilt(r, cap) { const t = (1 + (cap - 1) * Math.sqrt(r())) * DEG; return r() < 0.5 ? t : -t; }
 function init(fam, r, cap) {
   const lo = 0.75, hi = L - 0.75, U = () => lo + (hi - lo) * r();
-  if (fam === 'random') return [0, 1, 2, 3].map(() => mk(U(), U(), randTilt(r, cap)));
+  if (fam === 'random') return Array.from({ length: NOB }, () => mk(U(), U(), randTilt(r, cap)));
+  if (fam === 'e1jitter' && E1V && NOB === E1V.length) {   // positive control: E1V's tilted squares, jittered
+    return E1V.map(q => { let ph = Math.atan2(q.s, q.c); while (ph > Math.PI / 4) ph -= Math.PI / 2; while (ph <= -Math.PI / 4) ph += Math.PI / 2;
+      const rr = 0.35 * Math.sqrt(r()), an = 2 * Math.PI * r();
+      return mk(q.x + rr * Math.cos(an), q.y + rr * Math.sin(an), ph + (2 * r() - 1) * 3 * DEG); });
+  }
   if (fam === 'domino' || fam === 'perp') {
     const out = [];
     for (let p = 0; p < 2; p++) {
@@ -208,7 +215,7 @@ function init(fam, r, cap) {
       return mk(E1V[k].x * L / (11689 / 2500), E1V[k].y * L / (11689 / 2500), Math.sign(ph) * t);
     });
   }
-  return [0, 1, 2, 3].map(() => mk(U(), U(), randTilt(r, cap)));
+  return Array.from({ length: NOB }, () => mk(U(), U(), randTilt(r, cap)));
 }
 
 // ---------------------------------------------------------------- annealing
@@ -217,7 +224,7 @@ function run(fam, cap, r) {
   let cur = evaluate(sq, cap), best = { ...cur, sq: sq.map(q => ({ ...q })) };
   for (let it = 0; it < STEPS; it++) {
     const frac = it / STEPS, temp = 0.3 * Math.pow(0.003, frac), sc = 0.15 * Math.pow(0.02, frac) + 0.002;
-    const i = Math.floor(4 * r());
+    const i = Math.floor(NOB * r());
     const q = sq[i];
     let nx = q.x, ny = q.y, nph = q.ph;
     const mode = r();
@@ -245,7 +252,7 @@ if (arg('evalfile', null)) {                 // cross-check mode: evaluate given
   console.log(JSON.stringify(res));
   process.exit(0);
 }
-const out = { tool: 'tls_scan.js (DISCOVERY ONLY)', objective: OBJ, Lname, L, W0, NS, STARTS, STEPS, SEED, CAPS, FAMS, results: [] };
+const out = { tool: 'tls_scan.js (DISCOVERY ONLY)', objective: OBJ, nobs: NOB, Lname, L, W0, NS, STARTS, STEPS, SEED, CAPS, FAMS, results: [] };
 const t0 = Date.now();
 let nev = 0;
 for (let ci = 0; ci < CAPS.length; ci++) {
@@ -255,7 +262,7 @@ for (let ci = 0; ci < CAPS.length; ci++) {
       const r = mulberry32((SEED ^ (LNAMES.indexOf(Lname) * 1000003) ^ (ci * 7919) ^ (fi * 104729) ^ (st * 15485863)) >>> 0);
       const b = run(FAMS[fi], cap, r);
       nev += STEPS + 1;
-      const ok = b.g === 0 && b.mh <= 3 && b.mv <= 3;
+      const ok = b.g === 0 && b.mh <= KMAX && b.mv <= KMAX;
       out.results.push({ cap, family: FAMS[fi], start: st, apparent_evader: ok, J: +b.J.toFixed(6), geo: b.g, lossH: b.mh, lossV: b.mv,
         areaH: +b.ah.toFixed(5), areaV: +b.av.toFixed(5), badH: +(b.bh || 0).toFixed(6), badV: +(b.bv || 0).toFixed(6),
         tilts_deg: b.sq.map(q => +(Math.abs(q.ph) / DEG).toFixed(4)),

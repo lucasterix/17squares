@@ -82,9 +82,30 @@ after pilot~2 in this session.
 
 \paragraph{Method control (added after pilot~1, before running it).} To show that the search can find
 evaders when they exist, the same code is run outside the target range at $L\in\{4.70,4.72\}$, where
-$\sqrt2-\delta<g$ (Lemma~ef{lem:W} fails; its threshold is $L=(4+\sqrt2+2A+2l)/2pprox4.6913$ for
-$w_{m test}$): cap $45^\circ$, families random, sliver, perpendicular pairs, 4 starts, 2000 steps,
+$\sqrt2-\delta<g$ (Lemma~
+ef{lem:W} fails; its threshold is $L=(4+\sqrt2+2A+2l)/2pprox4.6913$ for
+$w_{
+m test}$): cap $45^\circ$, families random, sliver, perpendicular pairs, 4 starts, 2000 steps,
 both objectives, seed $20260926$. This is a control of the method, not a scan of the target.
+
+\paragraph{Positive control of the search (added after the method control found no apparent evader at
+$L\in\{4.70,4.72\}$, before running it).} The code is generalised to $N$ obstacles (identical output
+for $N=4$, checked) with target loss $\le N-1$. (a) $N=7$, $L=V$, target loss $\le6$ (the level that
+E1 attains, so such configurations exist): families random and \emph{e1jitter} (E1V's seven tilted
+squares, each centre moved by a random vector of length $\le0.35$ and each angle by $\le3^\circ$),
+8 starts each, 4000 steps, both objectives, seed $20260927$. (b) $N=4$ at $L=4.9$ (families random,
+sliver, perpendicular pairs, 4 starts, 2000 steps, objective \emph{bad}). Purpose: calibrate whether
+the search rediscovers sub-additive configurations; not a target scan.
+
+\paragraph{Exact local refinement (added after pilot~2 and the positive control, before running it).}
+Pilot~2's near-misses are worse in exact arithmetic (the float grid misses slivers) and the positive
+control showed that the float search does not rediscover thin sub-additive configurations. Therefore
+one exact local refinement (	exttt{tls\_refine.py}): starts = the pilot-2 near-misses that are
+admissible after rationalisation and the eight E1V four-subsets of smallest exact loss; objective
+(exact) = total excess of the maximal loss over $3$, then the exact $4$-dimensional volume of the
+offset quadruples with loss $\ge4$ (both directions); moves of one square by $k/2000$ in position or
+$k/5000$ in $t$ ($|k|\le12$); 400 exact evaluations per start; pinned seeds. No further search in this
+session.
 
 \paragraph{Success.} (i) An exact evader: an exact obstruction of the TLS relaxation at that obstacle
 placement; its maximal tilt bounds the reach of TLS on C13 from above. (ii) If none is found below some
@@ -101,3 +122,460 @@ lemma; this needs a queue entry and Team~A coordination.
 violate (for example a coupling between the horizontal and vertical line families through the
 $F$-squares' positions, or a count of $F$-chords per line compatible with a 2D grid labelling).
 
+
+%% ---------------------------------------------------------------------------------------------
+\section{Conventions and constants}\label{sec:conv}
+A \emph{unit square} is a closed square of side $1$; its orientation is given by
+$\theta\in(-\frac\pi4,\frac\pi4]$ with edge normals $u=(\cos\theta,\sin\theta)$,
+$u'=(-\sin\theta,\cos\theta)$; its \emph{tilt} is $|\theta|$ and its \emph{width} is
+$w=\cos\theta+|\sin\theta|\in[1,\sqrt2]$ (the length of both coordinate projections).
+A \emph{packing} in $[0,L]^2$ is a finite family of unit squares contained in $[0,L]^2$ with pairwise
+disjoint interiors (contact with each other and with the walls is allowed). Throughout,
+$4.5<L<5$ and $\delta:=L-4\in(\frac12,1)$; the values used are $L\in\{\frac{461300}{99853},
+U_-=\frac{4675530093}{10^9},V=\frac{11689}{2500}\}$ (all $<5$; $U_-<U<V$ is checked exactly against E1
+in its number field). For $w\in[1,\sqrt2]$ put (as in H16)
+\[
+ \ell(w)=1+w-w^2,\qquad A(w)=w-\tfrac{w^2-1}2=\tfrac{w+\ell(w)}2 ;
+\]
+both are strictly decreasing on $[1,\sqrt2]$ ($\ell'=1-2w<0$, $A'=1-w\le0$ with equality only at
+$w=1$) and $\ell(1)=A(1)=1$. Fix $w_0\in[1,\sqrt2)$, write $A=A(w_0)$, $l=\ell(w_0)$ and
+\[
+ T=2A+3l-L,\qquad \mathrm{top}_b=A+(b-1)l\ (b=1,\dots,4),\qquad W_b=(\mathrm{top}_b-T,\ \mathrm{top}_b).
+\]
+We always assume $0<T<l$. Then the \emph{windows} $W_b$ are disjoint open intervals of length $T$,
+the \emph{gaps} between consecutive windows are the closed intervals $[\mathrm{top}_b,\mathrm{top}_{b+1}-T]$
+of length $g=l-T=L-2A-2l$, and the two \emph{margins} are $(0,m]$ and $[L-m,L)$ with
+$m=A-T=L-A-3l$. Numerical values (exact values are rational):
+
+\begin{center}\small
+\begin{tabular}{lcccccccc}
+$L$ & $w_0$ & $A$ & $l$ & $T$ & $g$ & $m$ & $\sqrt2-\delta$ & $\theta_D(L)$\\\hline
+$461300/99853$ & $2031/2000$ & 0.999880 & 0.984260 & 0.332748 & 0.651512 & 0.667132 & 0.794422 & $38.124^\circ$\\
+$U_-$ & $2031/2000$ & 0.999880 & 0.984260 & 0.277009 & 0.707251 & 0.722871 & 0.738683 & $36.643^\circ$\\
+$V$ & $2031/2000$ & 0.999880 & 0.984260 & 0.276939 & 0.707321 & 0.722941 & 0.738614 & $36.641^\circ$\\
+$V$ & $2539/2500$ & 0.999878 & 0.984157 & 0.276627 & 0.707530 & 0.723252 & 0.738614 & $36.641^\circ$
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Choice of $w_0$.} For C13 the relevant value is $w_0^*=\cos\frac1{64}+\sin\frac1{64}$:
+a square has tilt $>1/64$\,rad iff its width exceeds $w_0^*$ (width is increasing in the tilt on
+$[0,\frac\pi4]$). Exactly, $w_{\rm test}=\frac{2031}{2000}<w_0^*<w_{\rm design}=\frac{2539}{2500}$:
+indeed $\sin x\ge x-x^3/6$ and $\cos x\ge1-x^2/2$ give $w_0^*>1.0155022>\frac{2031}{2000}$, and
+$\sin x\le x$, $\cos x\le1-x^2/2+x^4/24$ give $w_0^*<1.0155030<\frac{2539}{2500}$ ($x=1/64$).
+
+%% ---------------------------------------------------------------------------------------------
+\section{Tight quadruples}\label{sec:tight}
+\begin{definition}[H16]\label{def:tight}
+A quadruple $y_1<y_2<y_3<y_4$ of reals is \emph{tight} (for $L,w_0$) if $y_1<A$, $y_4>L-A$ and
+$y_{b+1}-y_b<l$ for $b=1,2,3$. A tight quadruple of horizontal lines is the set of lines
+$\mathbb R\times\{y_b\}$; vertical lines are defined by transposition $(x,y)\mapsto(y,x)$.
+\end{definition}
+
+\begin{lemma}[offset parametrisation]\label{lem:param}
+Assume $0<T<l$. A quadruple $y$ is tight if and only if $y_b=\mathrm{top}_b-s_b$ $(b=1,\dots,4)$ with
+$0<s_1<s_2<s_3<s_4<T$. In particular each $y_b$ lies in the window $W_b$, every point of $W_b$ is the
+$b$-th entry of some tight quadruple, and the offsets of a tight quadruple strictly increase
+(the ``monotone coupling'').
+\end{lemma}
+\begin{proof}
+Let $y$ be tight and $s_b=\mathrm{top}_b-y_b$. Then $s_1=A-y_1>0$; $s_{b+1}-s_b=l-(y_{b+1}-y_b)$ lies
+in $(0,l)$ because $0<y_{b+1}-y_b<l$; and $s_4=A+3l-y_4<A+3l-(L-A)=T$. Conversely, if
+$0<s_1<\dots<s_4<T$ then $y_1=A-s_1<A$, $y_4=A+3l-s_4>A+3l-T=L-A$, and
+$y_{b+1}-y_b=l-(s_{b+1}-s_b)\in(l-T,l)\subseteq(0,l)$ because $0<s_{b+1}-s_b<T<l$. For the last
+claims take $s_b=s\in(0,T)$ and choose the other offsets strictly monotone in $(0,T)$ around $s$.
+\end{proof}
+
+\begin{lemma}[monotonicity in $w_0$]\label{lem:mono}
+If $1\le w_0\le w_0'<\sqrt2$, every quadruple that is tight for $(L,w_0')$ is tight for $(L,w_0)$.
+\end{lemma}
+\begin{proof}
+$A(w_0')\le A(w_0)$ and $\ell(w_0')\le\ell(w_0)$, so the three defining strict inequalities for
+$w_0'$ imply those for $w_0$.
+\end{proof}
+Consequently a minimum of any function over the tight quadruples for $w_{\rm test}$ is $\le$ the minimum
+over those for every $w_0\ge w_{\rm test}$, in particular for $w_0^*$ and $w_{\rm design}$.
+
+%% ---------------------------------------------------------------------------------------------
+\section{Chords, hitting, and Lemma TLS}\label{sec:tls}
+\begin{lemma}[chord; H16 Lemma~C at 370fcae, transposed]\label{lem:chord}
+Let $Q$ be a unit square with centre $(c_x,c_y)$ and width $w$. For every $y$ with
+$|y-c_y|<\ell(w)/2$ the open horizontal chord $\{x:(x,y)\in\operatorname{int}Q\}$ is an open interval of
+length $\ge1$.
+\end{lemma}
+\begin{proof}
+This is H16's Lemma~C (vertical chords) applied to the image of $Q$ under $(x,y)\mapsto(y,x)$, which
+is a unit square of the same width. We recall the computation because Lemma~\ref{lem:deep} uses it.
+After a reflection let $\theta\in[0,\frac\pi4]$, $c=\cos\theta\ge s=\sin\theta$, $v=y-c_y$. For
+$\theta=0$ the chord has length $1$ for $|v|<\frac12=\ell(1)/2$. For $\theta>0$ the horizontal chord
+has length $1/c$ for $|v|\le\frac{c-s}2$ and length $(w/2-|v|)/(sc)$ for $\frac{c-s}2\le|v|\le\frac w2$
+(the line crosses one edge of each normal direction and the length is affine in $|v|$ with slope
+$-(c/s+s/c)=-1/(sc)$, vanishing at $|v|=w/2$). Since $w^2=1+2sc$, $(w/2-|v|)/(sc)\ge1$ iff
+$|v|\le\ell(w)/2$, and $\ell(w)/2\ge(c-s)/2$ because $s(1-c)\ge0$. The open chord has the same length
+as the closed chord at a height strictly inside the square's vertical extent.
+\end{proof}
+
+\begin{remark}[endpoint, cf.\ GDEF-ENDPOINT-01]
+For $\theta>0$ the chord at $|v|=\ell(w)/2$ has length \emph{exactly} $1$; only the sufficient
+implication ``$|v|<\ell(w)/2\Rightarrow$ length $\ge1$'' is used below.
+\end{remark}
+
+\begin{lemma}[interval hitting; H16 Lemma~I]\label{lem:hit}
+If $(e,f)$ is an open interval and $x_1<x_2<x_3<x_4$ satisfy $x_1<f$, $x_4>e$ and
+$x_{i+1}-x_i<f-e$, then some $x_i\in(e,f)$.
+\end{lemma}
+
+\begin{lemma}[every narrow square is cut by a tight line]\label{lem:narrowhit}
+Let $Q\subseteq[0,L]^2$ be a unit square of width $w\le w_0$ and $y$ a tight quadruple. Then
+$|y_b-c_y|<\ell(w)/2$ for some $b$; hence the open chord of $Q$ on $\mathbb R\times\{y_b\}$ is an open
+interval of length $\ge1$.
+\end{lemma}
+\begin{proof}
+$J=(c_y-\ell(w)/2,c_y+\ell(w)/2)$ has length $\ell(w)\ge\ell(w_0)=l$. Containment gives
+$w/2\le c_y\le L-w/2$, so $\sup J\ge(w+\ell(w))/2=A(w)\ge A>y_1$ and $\inf J\le L-A(w)\le L-A<y_4$.
+The gaps of $y$ are $<l\le|J|$. Apply Lemma~\ref{lem:hit}, then Lemma~\ref{lem:chord}.
+\end{proof}
+
+\begin{definition}[true capacity]\label{def:cap}
+Let $O$ be a finite family of closed unit squares in $[0,L]^2$ and $y\in(0,L)$. For $R\in O$ let
+$R_y=\{x:(x,y)\in R\}$ (a closed interval or empty) and $G_y=(0,L)\setminus\bigcup_{R\in O}R_y$, an open
+subset of $\mathbb R$ with finitely many components $\sigma$ (open intervals). The \emph{true capacity}
+is $\mathrm{cap}_O(y)=\sum_\sigma\lfloor|\sigma|\rfloor$, and the \emph{loss} is $4-\mathrm{cap}_O(y)$
+(note $\mathrm{cap}_O(y)\le\lfloor L\rfloor=4$). For vertical lines use the transposed family.
+\end{definition}
+Removing members of $O$ can only increase $\mathrm{cap}_O(y)$: each old component lies in a new one and
+$\sum\lfloor a_i\rfloor\le\lfloor\sum a_i\rfloor$.
+
+\begin{theorem}[Lemma TLS]\label{thm:tls}
+Let $P$ be a packing in $[0,L]^2$, $w_0\in[1,\sqrt2)$ with $0<T<l$, $F=\{Q\in P:\ w(Q)\le w_0\}$ and
+$O=P\setminus F$. Then for every tight quadruple $y$ (Definition~\ref{def:tight})
+\[
+ |F|\ \le\ \sum_{b=1}^4\mathrm{cap}_O(y_b),
+\]
+and the same inequality holds for every tight quadruple of vertical lines (with vertical chords).
+The statement holds verbatim with $O$ replaced by any subfamily of $P\setminus F$.
+\end{theorem}
+\begin{proof}
+For $Q\in F$ choose $b(Q)$ by Lemma~\ref{lem:narrowhit} and let
+$I_Q=\{x:(x,y_{b(Q)})\in\operatorname{int}Q\}$, an open interval of length $\ge1$. Since
+$\operatorname{int}Q\subseteq(0,L)^2$, $I_Q\subseteq(0,L)$. If $x\in I_Q$ and $(x,y_{b(Q)})\in R$ for some
+$R\in O$, then the open set $\operatorname{int}Q$ contains a point of $R=\overline{\operatorname{int}R}$ and
+hence meets $\operatorname{int}R$, contradicting disjoint interiors; so $I_Q\subseteq G_{y_{b(Q)}}$, and
+being connected, $I_Q$ lies in one component $\sigma$. For $Q\ne Q'$ with $b(Q)=b(Q')$ the intervals
+$I_Q,I_{Q'}$ are disjoint (disjoint interiors). A component $\sigma$ containing $n_\sigma$ pairwise
+disjoint open intervals of length $\ge1$ has $n_\sigma\le|\sigma|$, hence $n_\sigma\le\lfloor|\sigma|\rfloor$.
+Summing over the components of the four lines gives $|F|\le\sum_b\mathrm{cap}_O(y_b)$. The vertical
+statement is the horizontal one for the transposed packing (transposition preserves widths).
+\end{proof}
+
+\begin{remark}[relation to other lemmas]
+Theorem~\ref{thm:tls} is the $r=3$, no-disk case of the line-deficit mechanism of the master's
+\texttt{DEFICIT\_SATURATION.tex} (under separate audit; cited, not used) and uses only H16's Lemmas~C
+and~I (admitted with H16-R3/H16W105). It is not presented as a new general principle; the new content of
+this report is the exact computation (Section~\ref{sec:exact}), the deep-band lemma, and the
+C13 evader analysis.
+\end{remark}
+
+\begin{corollary}[TLS test for C13]\label{cor:c13}
+Let $P$ be a 17-square packing in $[0,L]^2$ with exactly thirteen tilts $\le1/64$\,rad and take
+$w_0=w_0^*$. Then $F$ consists of the thirteen near-axis squares and $O$ of the four others, and every
+tight quadruple for $w_0^*$ (in particular, by Lemma~\ref{lem:mono}, every tight quadruple for
+$w_{\rm design}$) has capacity $\ge13$ in both directions. Hence if the four exceptional squares of
+$P$ admit a tight quadruple (horizontal or vertical, for any $w_0\ge w_0^*$) of capacity $\le12$, $P$
+does not exist. Conversely, a configuration of four exceptional squares that passes the test for
+$w_{\rm test}$ (an \emph{evader}) passes it for every admissible $w_0$.
+\end{corollary}
+
+%% ---------------------------------------------------------------------------------------------
+\section{Exact computation: events, degeneracies and the monotone DP}\label{sec:exact}
+\begin{lemma}[events]\label{lem:events}
+Let $O$ be a finite family of closed convex polygons in $[0,L]^2$ with pairwise disjoint interiors and
+let $(a,b)\subseteq(0,L)$ be an open interval containing no \emph{vertex height} (the $y$-coordinate of a
+vertex of a member of $O$). Then there are affine functions $g_0,\dots,g_n$ on $(a,b)$ with
+$g_i\ge0$ and $\mathrm{cap}_O(y)=\sum_i\lfloor g_i(y)\rfloor$ for $y\in(a,b)$. Consequently
+$\mathrm{cap}_O$ is constant on every open subinterval of $(a,b)$ free of the finite \emph{integer events}
+$\{y:\ g_i(y)\in\mathbb Z\text{ for some }i\}$ (a nonconstant affine $g_i$ has finitely many integer
+values on a bounded interval; a constant one has none that matter).
+\end{lemma}
+\begin{proof}
+Each $R\in O$ has its $y$-range $[\min,\max]$ bounded by vertex heights, so on $(a,b)$ either
+$R_y=\emptyset$ throughout or $R_y=[\alpha_R(y),\beta_R(y)]$ throughout, with $\alpha_R<\beta_R$ and
+both endpoints on fixed edges (no vertex height is crossed), hence affine. For distinct $R,R'$ with
+nonempty chords, $R_y\cap R'_y$ has at most one point: a common point is not interior to either polygon
+(otherwise the interiors meet, as in the proof of Theorem~\ref{thm:tls}), so a common segment of
+positive length would be a horizontal segment in $\partial R\cap\partial R'$, i.e.\ part of a
+horizontal edge, which lies at a vertex height. So the chords are ordered by their left ends, and
+the order is constant on $(a,b)$: if it changed, by continuity two left ends would coincide at some
+$y^*\in(a,b)$ where both chords have positive length, giving a common segment. With the chords
+$[\alpha_1,\beta_1],\dots,[\alpha_n,\beta_n]$ in this order, $G_y$ is the union of the open intervals
+$(0,\alpha_1),(\beta_1,\alpha_2),\dots,(\beta_n,L)$ (empty ones allowed), whose lengths
+$g_0=\alpha_1$, $g_i=\alpha_{i+1}-\beta_i$, $g_n=L-\beta_n$ are affine and $\ge0$; an empty interval
+contributes $\lfloor0\rfloor=0$. (Chords never leave $[0,L]$ since $R\subseteq[0,L]^2$.)
+\end{proof}
+
+\begin{proposition}[exact minimum]\label{prop:dp}
+Let $O$ be as in Lemma~\ref{lem:events} and $0<T<l$. Let $E\subseteq(0,T)$ be the finite set of offsets
+$s$ such that for some $b$ the height $\mathrm{top}_b-s$ is a vertex height or an integer event of the
+vertex-free segment containing it. Order the \emph{cells} of $(0,T)$ (the points of $E$ and the open
+components of $(0,T)\setminus E$) from left to right. Then for each $b$, $s\mapsto\mathrm{cap}_O(\mathrm{top}_b-s)$
+is constant on each cell, and
+\[
+ \min_{y\ \text{tight}}\ \sum_b\mathrm{cap}_O(y_b)\;=\;\min\Bigl\{\sum_b c_b(C_b):\ C_1\preceq C_2\preceq C_3\preceq C_4,\
+ C_b=C_{b+1}\text{ only if }C_b\text{ is open}\Bigr\},
+\]
+where $c_b(C)$ is the constant value on the cell $C$; the minimum is attained. The same holds for vertical
+lines.
+\end{proposition}
+\begin{proof}
+Constancy is Lemma~\ref{lem:events} (the vertex heights and integer events of window $b$ are
+among the points $\mathrm{top}_b-E$). By Lemma~\ref{lem:param} tight quadruples correspond to
+$0<s_1<\dots<s_4<T$; the cells containing $s_1,\dots,s_4$ form a sequence as on the right (a point cell
+contains one offset only), and conversely every such cell sequence is realised by choosing distinct
+increasing offsets inside the open cells that are repeated.
+\end{proof}
+
+\paragraph{Implementation (\texttt{tls\_exact.py}).} Exact in \texttt{fractions.Fraction} (or in the
+number field of E1 via \texttt{kfield.K}). Squares are built from rational $t=\tan(\theta/2)$,
+$(\cos,\sin)=(\frac{1-t^2}{1+t^2},\frac{2t}{1+t^2})$, with an exact check $c^2+s^2=1$. For every window
+the vertex heights are collected; on each vertex-free segment the gap functions are evaluated at two
+interior points (asserting a constant chord order and nonnegative gaps, which would fail for
+overlapping squares) and extended affinely to find all integer events. The four windows' offsets are
+merged, capacities are evaluated at every point cell and at the midpoint of every open cell, and the
+dynamic programme of Proposition~\ref{prop:dp} returns the minimum with an explicit witness quadruple,
+which is re-checked for tightness and value. Admissibility of configurations is checked exactly
+(containment of all vertices; separating-axis test with weak inequalities, i.e.\ contact allowed).
+Degeneracies covered: vertex heights at window ends (windows are open; such points are not lines);
+touching chords (zero gaps); chords touching the walls; horizontal edges (only at vertex heights,
+evaluated directly); repeated offsets (open cells only).
+
+%% ---------------------------------------------------------------------------------------------
+\section{Deep bands and the one-body corollary}\label{sec:deep}
+\begin{lemma}[deep band]\label{lem:deep}
+Let $\delta\in(0,1)$ and let $Q$ be a unit square with centre $(c_x,c_y)$ and tilt $\theta\in[0,\frac\pi4]$;
+put $\lambda(\theta)=\cos\theta+\sin\theta-\delta\sin2\theta$.
+\begin{enumerate}
+\item[(a)] If $\theta>0$: the closed horizontal chord $Q_y$ has length $>\delta$ iff
+$|y-c_y|<\lambda(\theta)/2$; at $|y-c_y|=\lambda(\theta)/2$ its length is exactly $\delta$. If
+$\theta=0$: length $>\delta$ iff $|y-c_y|\le\frac12$.
+\item[(b)] If $\delta>\frac12$, $\lambda$ is strictly decreasing on $[0,\frac\pi4]$, so
+$\lambda(\theta)\ge\lambda(\frac\pi4)=\sqrt2-\delta$.
+\item[(c)] If $\delta=L-4$ and $Q\in O$ and the chord condition of (a) holds at $y$, then
+$\mathrm{cap}_O(y)\le3$.
+\end{enumerate}
+The same holds for vertical chords and $|x-c_x|$.
+\end{lemma}
+\begin{proof}
+(a) With the chord profile recalled in Lemma~\ref{lem:chord}: for $|v|\le(c-s)/2$ the length is
+$1/c\ge1>\delta$; for $(c-s)/2\le|v|\le w/2$ it is $(w/2-|v|)/(sc)$, which is $>\delta$ iff
+$|v|<w/2-\delta sc=\lambda/2$; and $\lambda/2\ge(c-s)/2$ because $\lambda-(c-s)=2s(1-\delta c)>0$.
+Beyond $w/2$ the chord is empty. For $\theta=0$ the chord is the full edge of length $1$ for $|v|\le\frac12$.
+(b) $\lambda'(\theta)=\cos\theta-\sin\theta-2\delta\cos2\theta=(\cos\theta-\sin\theta)(1-2\delta(\cos\theta+\sin\theta))<0$
+on $(0,\frac\pi4)$ since $2\delta(\cos\theta+\sin\theta)\ge2\delta>1$.
+(c) $G_y\subseteq(0,L)\setminus Q_y$ has total length $<L-\delta=4$, so
+$\sum\lfloor|\sigma|\rfloor\le\lfloor\sum|\sigma|\rfloor\le3$.
+\end{proof}
+
+\begin{lemma}[every obstacle costs somewhere, in each direction]\label{lem:W}
+Assume $0<T<l$, $\delta=L-4>\frac12$ and $\sqrt2-\delta>g=l-T$. Then for every unit square
+$Q\subseteq[0,L]^2$ (any tilt) there is a tight quadruple $y$ and an index $b$ with
+$\mathrm{cap}_O(y_b)\le3$ for every family $O\ni Q$. The same holds for vertical lines.
+\end{lemma}
+\begin{proof}
+Let $B=(c_y-\lambda/2,c_y+\lambda/2)$ (for $\theta=0$ let $B=(c_y-\frac12,c_y+\frac12)$, $\lambda=1$).
+By Lemma~\ref{lem:deep}(b) $|B|\ge\sqrt2-\delta>g$. By containment $c_y\ge w/2$, so
+$\sup B\ge(w+\lambda)/2=w-\delta\frac{w^2-1}2=:\varphi(w)$; $\varphi$ is concave with $\varphi(1)=1$ and
+$\varphi(\sqrt2)=\sqrt2-\delta/2>1$, so $\sup B\ge1>A-T=m$; symmetrically $\inf B\le L-1<L-m$. An open
+interval disjoint from all windows lies in one component of $(0,L)\setminus\bigcup_bW_b$, i.e.\ in
+$(0,m]$, in a gap of length $g$, or in $[L-m,L)$ -- impossible for $B$. So $B\cap W_b$ is a nonempty open
+interval for some $b$; pick $y^*$ in it and a tight quadruple with $y_b=y^*$ (Lemma~\ref{lem:param});
+then $\mathrm{cap}_O(y^*)\le3$ by Lemma~\ref{lem:deep}(c).
+\end{proof}
+The outer margin is therefore never binding (as the judges noted): the band of a wall-touching square
+reaches height $\ge1>m$.
+
+\begin{corollary}[one-body control; not a new claim]\label{cor:onebody}
+If $0<T<l$ and $\sqrt2-\delta>g(w_0)$, every packing $P$ of $17$ unit squares in $[0,L]^2$ has at least
+two squares of width $>w_0$. Here $g(w_0)=3w_0^2-4w_0+L-3$, so the condition reads
+$w_0<w^*(L)=\frac{2+\sqrt{25-6L+3\sqrt2}}3$.
+\end{corollary}
+\begin{proof}
+If $O=\emptyset$ every line has capacity $4$ and Theorem~\ref{thm:tls} gives $17\le16$. So $O\ne\emptyset$;
+by Lemma~\ref{lem:W} some tight quadruple has capacity $\le15$, so $|F|\le15$ and $|O|\ge2$.
+\end{proof}
+Exact brackets (\texttt{tls\_onebody.py}, exact comparison with $\sqrt2$):
+$w^*(V)\in(1.030143,1.030145)$, $w^*(U_-)\in(1.030207,1.030209)$,
+$w^*(\frac{461300}{99853})\in(1.078153,1.078155)$. This confirms the judges' recomputation
+($\approx1.0301$, not $1.02997$), and differs from H16's Proposition~R2 width $1029/1000$, which is a
+free-disk statement with a different mechanism (numerical proximity only). The corollary is much weaker
+than the accepted H16-R3 and H16W105 (three widths $>21/20$) and is a control only. Sharpness of the
+mechanism: at $w_0=w^*+10^{-4}$ (bracket end), a rational square of tilt $44.9999^\circ$ centred at
+$(L/2,\,\text{middle-gap centre})$ has no window line with chord $>\delta$ (exact) and in fact minimum
+horizontal capacity $16$; at the lower bracket end the same square gives $12$.
+
+%% ---------------------------------------------------------------------------------------------
+\section{The domino threshold (heuristic only)}\label{sec:domino}
+Two squares of common orientation sharing an edge form a $1\times2$ rectangle with long axis at tilt
+$\theta$; its maximal horizontal and vertical chords are $\min(2/\cos\theta,1/\sin\theta)$ and $1/\cos\theta$.
+Both are $<L-3=1+\delta$ iff $\theta>\theta_D(L)=\arcsin\frac1{L-3}$ ($38.124^\circ$ at
+$\frac{461300}{99853}$, $36.643^\circ$ at $U_-$, $36.641^\circ$ at $V$). Above $\theta_D$ a domino
+\emph{could} cost only one unit on a line. This is a heuristic and not a lemma: whether the loss on a line
+is $1$ also depends on the $x$-positions of the chord ends (Section~\ref{sec:evaders} shows that the
+position constraint is what defeats the naive domino count), and a domino's loss-$1$ band is longer than
+a window period. E1's lone square ($36.624^\circ$) lies $0.02^\circ$ below $\theta_D(U)$ (suggestive only).
+
+%% ---------------------------------------------------------------------------------------------
+\section{Exact controls}\label{sec:controls}
+All exact; replay commands in Section~\ref{sec:replay}.
+\begin{enumerate}
+\item \emph{E1 in its number field} (\texttt{kfield.py} copied verbatim from
+\texttt{2781838:teams/team-b/runs/20260923-01/rti/kfield.py}, worker rti): E1 re-verified exactly at
+$L=U$ (29 exact containment zeros, 136 separated pairs, 24 contacts); $F$ = the ten axis squares,
+$O$ = the seven tilted squares. Minimum capacity exactly $10=|F|$ horizontally and vertically for
+$w_0\in\{1,\frac{2031}{2000},\frac{2539}{2500}\}$; per-window minima horizontal $[4,2,1,3]$ (constant
+on each window), vertical $[4,1,1,3]$ (maxima $[4,2,2,3]$; the DP minimum is $10$ because of the
+monotone coupling). TLS is tight on E1: loss $6$ from seven obstacles.
+\item \emph{E1V} (exact rational packing at $V$, \texttt{1184c11:research/master/new-routes-20260924/inputs/e1v.json}):
+identical fingerprint and minimum $10$ in both directions.
+\item \emph{Team~A's actual 14+2 packings} (five exact files,
+\texttt{cbf9cf18:teams/team-a/runs/20260924-01/adversary-rks1/pack16/}): re-verified exactly;
+$F$ = the fourteen near-axis squares, $O$ = the two tilted squares ($14.25^\circ$--$16.12^\circ$, one file
+$1.79^\circ/5.79^\circ$): minimum capacity exactly $14=|F|$ in both directions, per-window minima
+$[4,3,3,4]$. TLS is tight on these actual packings too.
+\item \emph{Mutations}: removing any E1V obstacle never lowers the minimum; enlarging a lone obstacle by
+$\frac{11}{10}$ never raises it; an off-window quadruple is rejected; a square placed on a window
+centre is detected (loss $2$); the empty box gives $16$; a grid of tight quadruples gives an upper
+bound $\ge$ the exact minimum.
+\item \emph{One-body control}: Corollary~\ref{cor:onebody} with the exact brackets above.
+\item \emph{Float/exact agreement} (sanity, not proof): on 60 random admissible rational four-square
+configurations the float evaluator agrees with the exact minimum in 57 cases and is optimistic
+(misses a sliver) in 3; it is never pessimistic.
+\end{enumerate}
+
+%% ---------------------------------------------------------------------------------------------
+\section{The evader test and the scans}\label{sec:evaders}
+\paragraph{Results.} No exact evader was found; hence \textbf{no exact obstruction} of TLS on C13 is
+produced in this session, and the stop rule (evaders with $\tau_1\le14^\circ$) is not triggered.
+\begin{enumerate}
+\item \emph{Exact structured families} (\texttt{tls\_families.py}; dominoes $38$--$45^\circ$,
+perpendicular dominoes, hole-placed seeds, anti-monotone slivers; three $L$; 63 searches of $\le250$
+exact evaluations): best exact losses $(4,4)$ (perpendicular pairs at $12$--$20^\circ$, hole-placed at
+$12$--$24^\circ$), dominoes and slivers $\ge(4,5)$. Nine hole-placed searches had no admissible start
+inside the accepted-open region.
+\item \emph{E1-derived}: all 35 four-subsets of E1V's tilted squares lose $\ge4$ in both directions
+(best $12/12$); pairs of E1V's tilted squares together with their images under $y\mapsto L-y$,
+$x\mapsto L-x$, the half-turn or the transposition (18 admissible configurations): best $12/12$.
+\item \emph{Float pilot~1} ($1.04\cdot10^7$ evaluations, objective max-loss plus loss area): no
+apparent evader at any cap $12,\dots,45^\circ$, any family, any $L$. The typical optimum is loss exactly
+$4$ in both directions with loss $1$ on every line of every window.
+\item \emph{Float pilot~2} ($1.04\cdot10^7$ evaluations, objective = fraction of monotone quadruples
+with loss $\ge4$): no apparent evader. Up to cap $32^\circ$ essentially every sampled quadruple loses
+$\ge4$ in both directions (best objective $2.4$ = both fractions $1$); at caps $36.64^\circ$ and $45^\circ$
+near-misses appear (E1-like tilts $39$--$44^\circ$, sampled bad fractions $\approx1\%$). Their exact
+re-check gives \emph{larger} losses (e.g.\ float $(4,4)$, exact $(4,6)$): the missed slivers carry the
+extra loss.
+\item \emph{Method control} at $L\in\{4.70,4.72\}$ (where Lemma~\ref{lem:W} fails): no apparent evader
+either.
+\item \emph{Positive control -- FAILED.} With seven obstacles at $L=V$ and target loss $\le6$ (the E1
+level, which E1V's seven tilted squares attain), the float search found at best loss $(7,7)$ from random
+starts and $(8,9)$ from jittered E1V starts. E1V's cluster itself is extremely thin: scaling it about its
+centroid by $1.001$ raises its float loss from $(6,6)$ to $(8,9)$, and its sub-additive sharing line in
+the top window carries two chords of total length $0.846+0.827=1.673$ against the limit
+$1+\delta=1.6756$.
+\item \emph{Exact local refinement}: \emph{Exact local refinement} (	exttt{tls\_refine.py}, 16 admissible starts: eight pilot-2 near-misses and the eight E1V four-subsets of smallest loss; 400 exact evaluations each): no evader. Best: exact losses $(4,4)$ at $V$ with tilts $39.9$--$44.3^\circ$ and exact bad volume $4.26\cdot10^{-6}$ (about $1.7\%$ of the offset simplex volume $T^4/24$, summed over both directions); the E1V four-subsets stay at $(4,4)$ or worse.
+\end{enumerate}
+
+\paragraph{Assessment.} Because the search failed its positive control, the absence of evaders is
+\textbf{inconclusive}: it is discovery-only evidence that evaders, if they exist, are thin (like E1's
+sub-additivity) and not reached by random or annealing search. No statement ``TLS excludes C13 up to
+$\theta^*$'' is made. The smallest maximal tilt of an evader is \emph{unknown}; no evader is known at
+any tilt.
+
+\paragraph{What an evader must do (structural analysis; heuristic unless stated).} By
+Lemma~\ref{lem:W} each obstacle forces loss in some window in each direction, so four obstacles can
+evade only through \emph{sub-additivity}: (i) \emph{co-linear sharing}: one window line carries deep
+chords ($>\delta$) of two obstacles whose total plus the fractional waste is $\le1+\delta$, so the two
+cost one unit; (ii) \emph{window conflicts}: two obstacles whose loss regions lie in the same window at
+disjoint offset ranges, or anti-monotone offset ranges in different windows. Mechanism (ii) needs thin
+slivers: a loss region that meets only one window covers at least $\lambda(\theta)-g$ of it, and two
+regions in disjoint offset ranges need $2(\lambda-g)\le T$, i.e.\ tilts $\gtrsim20.2^\circ$ at $V$
+(computed from Lemma~\ref{lem:deep}; not a proved bound on evaders, because fragmentation losses are
+ignored). For (i), an equal-height pair of $45^\circ$ squares has the set $\{c_1+c_2>\delta\}$ of
+length $\sqrt2-\delta/2\approx1.076>l$, and the chord sum is $\le1+\delta$ only for $|v|\ge0.288$, a
+range of length $0.25<T$ inside that set: such a pair costs $\ge2$ in its own direction. E1's
+sharing uses two squares of different tilts ($39.80^\circ$, $36.62^\circ$) and slightly different
+heights, tuned to within $0.003$ of the limit, inside a dense seven-square cluster whose other windows
+absorb the fragmentation. This explains why the random search does not find such configurations and
+indicates where an exact constructive search (session~2) must look: sharing lines with chord sums at the
+limit $1+\delta$ and chord ends at integer distances from the walls (the positions that axis squares
+would enforce in an actual packing).
+
+%% ---------------------------------------------------------------------------------------------
+\section{Assessment for $k=7$ and why the B-DTL no-go does not transfer}\label{sec:k7}
+\paragraph{$k=7$.} For a packing with exactly seven tilts $>1/64$\,rad, Theorem~\ref{thm:tls} with
+$w_0=w_0^*$ requires capacity $\ge10$ for every tight quadruple in both directions. E1 attains exactly
+$10$ in both directions (and E1V at $V$): TLS is \emph{tight} on E1. Consequently (a) TLS gives no
+uniform margin near E1 and cannot exclude any neighbourhood of E1 in its class; (b) any TLS-based
+statement about $k=7$ must exempt configurations whose seven wide squares form E1-like clusters that
+lose exactly $6$; (c) E1 passing with ten narrow squares is a control, not $k=7$ coverage; (d) what TLS
+\emph{can} say for $k=7$ is a necessary condition: the seven wide squares must lose at most $6$ on every
+tight quadruple of both directions, which requires sub-additivity; among E1V's own subclusters only the
+full seven-square cluster is sub-additive in both directions (exact: no six- or five-square subcluster is sub-additive in both directions -- two six-square and one
+five-square subcluster are sub-additive in one direction -- and all 35 four-square subclusters lose $\ge4$ in
+both). Nothing here assumes that E1 is the only
+optimum, and nothing bears on the conjecture G.
+
+\paragraph{B-DTL.} The blocked single-direction transversal count (certified no-go: universal parameters
+cannot certify $L>1+\sqrt{19/2}\approx4.0822$) concerns a count that must hold for \emph{every} tilt
+profile, including profiles in which most squares are wide. TLS is not universal: its unit slots come
+only from the thirteen squares of width $\le w_0^*$ (Lemma~\ref{lem:narrowhit}, which fails for wide
+squares -- tight quadruples exist only for $w_0<1.0959$), and the four wide squares enter with their
+actual bodies and chord positions, not as counted incidences. The no-go witnesses therefore lie outside
+the hypotheses of Corollary~\ref{cor:c13}. TLS is still single-direction per inequality; the evader
+definition asks both directions, but no coupling between them is used.
+
+%% ---------------------------------------------------------------------------------------------
+\section{Gain, remaining gap and proposed decision}\label{sec:gain}
+\paragraph{(a) Exact gain versus accepted scopes.} No new packing coverage. Accepted scopes: EXT461,
+WP147, CM9, F15, RC1, H16-R3, H16W105, SI20, scoped C14, FC1-RANK, AREA-M1X-S (scoped). Team~A's
+admitted exclusions touching C13 are only those implied by CM9 ($\tau_1\le9^\circ$), H16-R3,
+H16W105 and FC1-RANK; T12-RC ($\tau_1\le12^\circ$ in C13) is a candidate with a SOUND non-author audit,
+not admitted; T14 is in progress; PIN' is valid to $17.45^\circ$. This report adds: (i)
+Theorem~\ref{thm:tls} (a restatement of the line-deficit mechanism with self-contained proof from H16's
+admitted Lemmas C/I; candidate); (ii) Lemma~\ref{lem:events} and Proposition~\ref{prop:dp}: the TLS
+condition is \emph{exactly decidable} for any rational (or number-field) obstacle configuration, with
+full event and degeneracy coverage, implemented and controlled; (iii) the deep-band lemma and
+Lemma~\ref{lem:W} with exact constants (candidate); (iv) the one-body threshold $w^*(L)$ exactly (control
+only). None of these is an exclusion.
+\paragraph{(b) Remaining gap.} Whether four obstacle squares can evade TLS at $L\le V$ (and at which
+tilts) is open. The proposed \emph{TLS-4 conjecture} -- every configuration of four unit squares of width
+$>w_0^*$ with disjoint interiors in $[0,L]^2$, $L\le V$, has a tight quadruple (horizontal or vertical,
+$w_0=w_0^*$) of capacity $\le12$ -- would exclude C13 entirely (Corollary~\ref{cor:c13}); it is
+\emph{not} supported by a calibrated search (the positive control failed) and has no proof.
+\paragraph{(c) Proposed next decision.} Continue only with new information: a session-2 \emph{exact
+constructive} evader search seeded by aligned sharing structures (chord ends at integer distances from
+the walls, sharing lines at chord sum $1+\delta$), calibrated first on the positive control (rediscover a
+seven-obstacle loss-$6$ configuration); if it finds an evader, record the exact obstruction and stop TLS
+on C13 at that tilt; if it passes calibration and finds none, attempt a per-direction proof of
+TLS-4 via the pair-sharing analysis of Section~\ref{sec:evaders}, starting at tilts above Team~A's
+thresholds. Otherwise stop (classification: inconclusive). Needs a master queue entry and Team~A
+coordination on C13.
+
+%% ---------------------------------------------------------------------------------------------
+\section{Replay}\label{sec:replay}
+From \texttt{teams/team-b/runs/20260924-05/tls/} (Python~3.12 standard library; Node for discovery only):
+\begin{verbatim}
+python tls_exact.py               # TLS_EXACT SELFTEST PASS
+python tls_controls.py --e1       # C1 E1V, C2 E1 in K, C3 mutations -> TLS CONTROLS PASS
+python tls_evader.py --pack16     # Team A 14+2 packings: min cap 14 -> TLS EVADER CHECK DONE
+python tls_onebody.py             # exact w*(L) brackets -> TLS ONEBODY DONE
+python xcheck_scan.py             # float vs exact sanity -> XCHECK DONE
+python tls_families.py dom,perp; python tls_families.py hole; python tls_families.py sliver
+python tls_refine.py              # exact refinement -> TLS REFINE DONE
+python tls_evader.py nearmiss/nm_V_0.json   # any candidate JSON: EVADER / NOT-EVADER / INVALID
+node tls_scan.js --Lname V --out scan/scan_V.json                               # pilot 1 (discovery)
+node tls_scan.js --Lname V --objective bad --seed 20260925 --out scan/scan2_V.json  # pilot 2
+\end{verbatim}
+(and the same for \texttt{EXT461}, \texttt{U\_BELOW}; method and positive controls as listed in
+\texttt{scan/method\_control/} and \texttt{scan/positive\_control/}). LaTeX is compiled in a temporary
+directory; no build products are kept.
+
+\end{document}

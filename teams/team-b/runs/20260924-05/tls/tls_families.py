@@ -42,7 +42,7 @@ def trange(lo_deg, hi_deg):
 
 
 def accepted_ok(L, obst):
-    ts = sorted((abs(o['t']) for o in obst), reverse=True)
+    ts = sorted((EV.t_eff(o['t']) for o in obst), reverse=True)
     if not (ts[0] > T9 and ts[1] > T579 and ts[2] > T29415):
         return False
     ws = [EV.width_of(o) for o in obst]

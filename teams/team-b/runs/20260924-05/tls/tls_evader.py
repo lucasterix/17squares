@@ -66,17 +66,30 @@ def tan_half_deg_bounds(deg):
     return s_lo / c_hi, s_hi / c_lo
 
 
+def t_eff(t):
+    """exact tan(tilt/2) of the unsigned tilt in [0, 45 deg] of the square with rotation
+    theta = 2 atan(t) (orientations are defined mod 90 deg).  Exact: theta <= 45 deg iff
+    (|t|+1)^2 <= 2, theta <= 90 deg iff |t| <= 1; reductions theta -> 90 - theta (t -> (1-t)/(1+t))
+    and theta -> theta - 90 (t -> (t-1)/(1+t))."""
+    t = abs(Fr(t))
+    for _ in range(4):
+        if (t + 1) ** 2 <= 2:
+            return t
+        t = (1 - t) / (1 + t) if t <= 1 else (t - 1) / (1 + t)
+    raise AssertionError('t_eff did not converge')
+
+
 def certify_tilt_le(t, deg):
-    """True iff certified: the tilt 2*atan(|t|) is <= deg degrees."""
-    return abs(Fr(t)) <= tan_half_deg_bounds(deg)[0]
+    """True iff certified: the unsigned tilt (in [0, 45] deg) is <= deg degrees."""
+    return t_eff(t) <= tan_half_deg_bounds(deg)[0]
 
 
 def certify_tilt_gt(t, deg):
-    return abs(Fr(t)) > tan_half_deg_bounds(deg)[1]
+    return t_eff(t) > tan_half_deg_bounds(deg)[1]
 
 
 def tilt_deg(t):
-    return 2 * math.degrees(math.atan(abs(float(t))))
+    return 2 * math.degrees(math.atan(float(t_eff(t))))
 
 
 # ----------------------------------------------------------------------------- evader check
@@ -132,7 +145,7 @@ def check_config(D, want_design=True, verbose=True):
             raise AssertionError('monotonicity in w0 violated: BUG')
     tilts = sorted((tilt_deg(o['t']) for o in obst), reverse=True)
     out['tilts_deg_float'] = [round(x, 4) for x in tilts]
-    tmax = max(abs(o['t']) for o in obst)
+    tmax = max(t_eff(o['t']) for o in obst)
     # certified integer-degree ceiling of the max tilt
     d = 1
     while not certify_tilt_le(tmax, d):
@@ -140,7 +153,7 @@ def check_config(D, want_design=True, verbose=True):
     out['max_tilt_certified_le_deg'] = d
     out['fc1_rank_ok'] = fc1_rank_ok(L, ws)
     # accepted exclusions touching C13 profiles (sorted tilts tau1 >= tau2 >= tau3 >= tau4)
-    ts = sorted((abs(o['t']) for o in obst), reverse=True)
+    ts = sorted((t_eff(o['t']) for o in obst), reverse=True)
     out['accepted_region'] = {
         'CM9_tau1_gt_9': certify_tilt_gt(ts[0], 9),
         'H16R3_tau2_gt_5.79': certify_tilt_gt(ts[1], Fr(579, 100)),
