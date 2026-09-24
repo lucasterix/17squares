@@ -167,3 +167,17 @@ POSIX string. Every earlier check in `run_checks.py` passes on this machine.
 P9 RESOLVED (queue revision 5, master `eb7d432`): a new master-owned portable 49-candidate wrapper; the frozen files are unchanged; no further team patch.
 
 P8 RESOLVED: H16-R3 accepted by master at queue revision 5 (`eb7d432`).
+
+## P10 — Windows path bug in the SI20 admission check (2026-09-24, queue revision 11)
+
+`verification/run_checks.py` fails on Windows (Python 3.12.10) at
+`si20-admission-20260924 admission evidence check`: the pinned kernel
+`research/master/si20-admission-20260924/inputs/teams/team-a/runs/20260924-04/si20-kernel-check/sk_closure.py`
+compares `os.path.relpath(...)` (backslash separators on Windows) with the POSIX
+keys of `INPUTS_SHA256.txt`, so every job reports "pinned bytes changed". Team B
+re-ran the unchanged kernel with `os.path.relpath` wrapped to return `/`
+separators: `records 4854, PASS 4854, FAIL 0, UNSUPPORTED 0, MISSING 0, leaves
+7732624`; 14 closed singles, 6 closed pairs, 0 of 1140 open triples — i.e. the
+check passes. Proposed fix (master/Team A owned bytes, so only in a new version):
+normalise `relh`/`reld` with `.replace(os.sep, '/')` (or `Path(...).as_posix()`)
+before the pin lookup. All other `run_checks.py` items pass on this machine.
