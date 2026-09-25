@@ -1,5 +1,21 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 06:10: queue revision 33 receipt (run 20260925-07); A-020/021/022 assignments closed
+
+- **Closed by master:** the assignments A-020, A-021 and A-022. Closing an assignment is not mathematical admission.
+- **Citation repairs to apply whenever these results are cited:**
+  - A-021: the T3 example is rejected; Lemma W is sharp only for v in (1/2, sqrt2/2].
+  - A-022: the ORDER-TRANSFER and C2 repairs; in SEP-CONE, use nonzero directions for the open-half-plane statement.
+- **Reopening gates:**
+  - A-021: proved input incidence in a named unresolved class, beyond its current model.
+  - A-022: a named interval input with an actual order cycle or a pose-linked cross-stack contradiction.
+- **Master assessment** (`progress-assessment-20260925`). Accepted: 461300/99853 < s_17 <= U, gap ~0.0557. Coverage by k:
+  - k <= 2: fully excluded.
+  - k = 3: partially excluded (C14 foundations, SI20).
+  - k = 4: excluded up to 13.5 deg (C13-T135, from Team A).
+  - k >= 5, including k = 7 (the class of E1): no class coverage.
+- **Status:** no worker is running.
+
 ## UPDATE 2026-09-25 05:30: A-020, A-021 and A-022 delivered (run 20260925-06), each with non-author review
 
 - **A-020 budget-audit.** CORE-BUDGET-SCOPE is **SOUND** (5/5), with documentation repairs.
