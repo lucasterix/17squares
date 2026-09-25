@@ -39,3 +39,4 @@ Ten formulations plus the RETRO calibration, and no L < U. SN-REDOCK is a new mo
 space: rigid re-docking of short-neighbour groups. This pilot tests only the
 functionality of the engine on known E1V pieces. A pass authorizes nothing further;
 the master decides about Stage W.
+Launched as workflow run `wf_8ba9ab06-0ef` (hard gate: the pilot runs only on `VERDICT: PASS`).
