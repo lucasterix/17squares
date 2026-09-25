@@ -1,5 +1,18 @@
 # Team B handoff
 
+## UPDATE 2026-09-25 (queue revision 35) — B-015 delivered; nothing running
+
+- The master closed B-014 (Z-cut theorem and calibration admitted).
+- **B-015 (run `runs/20260925-05`; `be275f36`, `73468a4a`, adversary `56c98358`):**
+  - Audit of the master's `thm:stripcut` and strip-capacity lemma: SOUND.
+  - Cap deficit: the reduction D_cap <= F is proved, and F < 1/64 is proved on
+    θ = 0, θ = π/4, region I and the region-II main case (exact degree-12 Sturm
+    certificate). P1-P3 are open, and no violating point is known.
+  - The one-shift proof route fails at an exact point.
+  - The consumer (a one-to-one charge) is missing.
+  - The adversary CONFIRMED everything, with two repairs in `ERRATUM_v3.md`.
+  - Resources: about 22 min and about 20 CPU-s, within the shared caps.
+
 ## UPDATE 2026-09-25 (queue revision 34) — B-014 delivered; nothing running
 
 - The master admitted BOUNDARY-TRANSFER and our BOUNDARY-APEX (S2-i / S2-ii) and
