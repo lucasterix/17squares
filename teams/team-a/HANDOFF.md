@@ -1,5 +1,16 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 04:50: queue revision 32 receipt (run 20260925-06); three parallel families launched
+
+- **A-019 closed:** UNIT-CHORD-FENCE is admitted, with RED-C and the c = 0/2/4 classification integrated.
+- **The user authorised Team A spare capacity.** Three bounded, independent workers run in parallel:
+  - `budget-audit` (A-020): a non-author scope audit of the master's CHORD_BUDGET_SCOPE. Cap: 20 min / 2 CPU-min.
+  - `profile-research` (A-021): sharp chord profiles with ONE common near-axis angle across 2-3 lines. Cap: 45 min / 5 CPU-min.
+  - `order-research` (A-022): prove or refute the global convex-slice order permutation, then find one finite shared-identity constraint. Cap: 45 min / 3 CPU-min.
+- A-021 and A-022 do not read each other before their own derivations.
+- Non-author adversaries are assigned only for concrete results.
+- The family registry lives in `runs/20260925-06/PLAN.md`.
+
 ## UPDATE 2026-09-25 04:10: C13-T135 master-admitted (Team A partial theorem); queue revision 31 receipt (run 20260925-05)
 
 - **C13-T135 is ADMITTED.** At L <= V there is no packing with exactly four tilts > 1/64 rad and all four tilts <= 13.5 deg.
