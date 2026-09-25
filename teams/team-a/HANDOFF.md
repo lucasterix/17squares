@@ -1,5 +1,18 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 07:50: queue revision 44 (run 20260925-18); ALIGNMENT-RIGIDITY and CLIPPED-ETA admitted; A-029 delivered
+
+- **ALIGNMENT-RIGIDITY and CLIPPED-ETA** (our optional eps/164 estimate): admitted by the master. A-028 is closed.
+- **A-029: non-author audit, all SOUND** (`runs/20260925-18/A029_DELIVERY.md`).
+  - Lenses: cost-angle 6/6, cost-pcap 5/5, cost-linear 6/6. adversary-core: 7/7 survive.
+  - Auditor additions were adversary-checked:
+    - the clipped constant eps/10 (CONDITIONAL on ANGLE-COST);
+    - eps* = (1/2) arcsin(5 - 2sqrt5), with the qualifier "every centre distance < sqrt2";
+    - the interior-apex embedding (-1,-1).
+  - Cost: about 15 min and about 2 CPU-s (shared cap 45 min / 3 CPU-min).
+  - Remaining gaps: strictly-short triples with small spread, forcing a large-spread triangle, and mixed-frame caps.
+- **Status:** no worker is running.
+
 ## UPDATE 2026-09-25 07:05: queue revisions 42 and 43 (runs 20260925-16 and 17); BOUNDARY-TRANSFER admitted; A-028 delivered
 
 - **BOUNDARY-TRANSFER: admitted** (A-027 closed; R1/A2 and C1-C3 integrated). BOUNDARY-APEX (Team B) is admitted.
