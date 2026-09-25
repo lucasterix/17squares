@@ -1,5 +1,25 @@
 # Team B handoff
 
+## UPDATE 2026-09-25 (queue revision 27) — wave 14 and RETRO follow-up delivered; nothing running
+
+- **B-011 stage 2b `7ce1b581`:**
+  - UNIT-CHORD-FENCE comparison: at A >= 13 we only recover UCF.
+  - New author candidate, Prop 7.1 (four-line capacity projection, every A
+    including A = 10). At A = 13 it is strictly stronger than UCF (1) (Prop 7.3).
+  - No unresolved k = 7 consumer; the blocked premise is a fourth owner / full
+    line.
+  - All adversary repairs are in one versioned consolidation.
+  - The check found D1, a false sampled sentence; it is fixed by the spawner
+    erratum, which also carries the queue-27 core-budget vs full-chord scope note.
+  - The master admitted THREE-CORE-BUDGET (our stage-2 analytic chain) and
+    UNIT-CHORD-FENCE.
+- **RETRO rev 10 `bdf5c334`:** documentation clarification D1-D5 (check
+  CONSISTENT) and the construction proposal SN-REDOCK (component re-docking from
+  the joint witness; NOT run). It awaits a master decision, with prereg fixes
+  P1-P3 applied only if authorized.
+- **Open for master decisions:** SN-REDOCK; admission of ISC, Prop 7.1/7.3, Cor 4.4
+  and the bit-time supplement. Team B launches nothing new without a queue entry.
+
 ## UPDATE 2026-09-25 (queue revisions 25-26) — B-011 stages 1-2 delivered
 
 - **ISC stage 1 `9ac34c76`.** Local interface stress certificate.
@@ -422,10 +442,7 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-- B-011 stage 2b: `runs/20260924-07/prompts/iface-stage2b.md`, workflow `wf_d9a05d76-c45`, followed by iface-2b-check.
-- RETRO repairs and proposal: `runs/20260924-06/prompts/retro-fix.md`, workflow `wf_250987f3-4df`, followed by the retro-check v2 addendum.
-
-Resume: relaunch each worker with its prompt plus the RESUME NOTE.
+Nothing. Waiting for the next queue revision (SN-REDOCK decision; admissions of ISC, Prop 7.1/7.3, Cor 4.4 and the bit-time supplement). The watcher and the WIP snapshot loop are running.
 
 ## Exact remaining gap
 
