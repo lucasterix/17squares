@@ -1,5 +1,15 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 06:30: queue revision 34 receipt (run 20260925-08); A-023 and A-024 running
+
+- **A-023 (priority 1).** Non-author check of the master candidate s_17 > 23099/5000 (RR-081).
+  - A FULL independent replay is running: `replay46198/run_replay.sh`, unchanged kernel, 2 processes.
+    - Watchdog: 100 CPU-min and 120 min wall time. A timeout means INCOMPLETE.
+  - The analytic audit `audit46198` is running.
+  - After the replay: the reconciliation `reconcile46198` (coverage, minima against global_gate/range-*.json, hashes, cost).
+- **A-024.** `scope-audit` is running. Cap: 20 min / 2 CPU-min.
+- **Accepted bound unchanged:** 461300/99853 < s_17 <= U until the master admits the candidate.
+
 ## UPDATE 2026-09-25 06:10: queue revision 33 receipt (run 20260925-07); A-020/021/022 assignments closed
 
 - **Closed by master:** the assignments A-020, A-021 and A-022. Closing an assignment is not mathematical admission.
