@@ -1,5 +1,16 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 05:50: queue revision 39 (run 20260925-13); A-025 admitted; A-026 delivered
+
+- **A-025 WALL-SHADOW and WALL-SHADOW-462-CEILING: admitted by the master** (scoped: eta > 0, fixed orientation, frozen-function scope). Closed.
+- **A-026 TRIANGLE-AREA: non-author audit, SOUND in all three lenses** (`runs/20260925-13/A026_DELIVERY.md`).
+  - Lens 1, reduction: 5/5.
+  - Lens 2, closures and constants: 7/7.
+  - Lens 3, the Euler/hull consequence: 3/3. b must count ALL boundary centres; the exact 3x3-grid counterexample refutes using hull vertices.
+  - No objections, so no resolvers. Cost: about 7.5 min and under 3 CPU-s (cap 40 min / 3 CPU-min).
+  - Next-implication proposal N1 (wall-frame / long-triangle ledger): a proposal only.
+- **Status:** no worker is running. The accepted interval 23099/5000 < s_17 <= U is unchanged.
+
 ## UPDATE 2026-09-25 07:40: queue revision 38 (run 20260925-12); EXT46198 ADMITTED; A-025 delivered
 
 - **EXT46198 is master accepted.** The new accepted interval is 23099/5000 < s_17 <= U.
