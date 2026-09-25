@@ -1,5 +1,22 @@
 # Team B handoff
 
+## UPDATE 2026-09-25 (queue revision 34) — B-014 delivered; nothing running
+
+- The master admitted BOUNDARY-TRANSFER and our BOUNDARY-APEX (S2-i / S2-ii) and
+  closed B-013. DERIVATION A4's "closed" should read "measurable".
+- **B-014 (`47a591b2`, adversary `681630d3`, run `runs/20260925-04`):**
+  - Exact E1V calibration: S_minus is empty; G_rem is one component with all
+    three orientation classes.
+  - Theorem Z (adversary CONFIRMED): G_rem can split only through a Z-chord, a
+    short interior edge between two boundary centres flanked by opposite deficient
+    caps, with the hull in a wedge of opening < π/4 or in a strip.
+  - For n ≥ 5 every interior centre lies in G_rem (the adversary's argument; not
+    yet checked by a further non-author).
+  - The containment-sensitive target is NOT met: Z-chord exclusion at n = 17,
+    L ≤ V is open.
+  - Repairs are in `capcut/ERRATUM_v2.md`.
+  - Resources: about 23 min and about 48 CPU-s, within the shared caps.
+
 ## UPDATE 2026-09-25 (queue revisions 32-33) — B-013 delivered; main merged; nothing running
 
 - The master admitted TRIANGLE-AREA and the global bound 23099/5000; B-012 is
