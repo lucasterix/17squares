@@ -12,8 +12,14 @@ Your ONLY writable directory: C:\Users\Lucas\Documents\Programmieren\17squares-t
 Rules:
 - WORKER_RULES.md; no git mutations and no `git fetch`.
 - Own exact code only (Fractions), explicit raises, never -O, newline='\n', checkpoint.json.
-- Budget: at most 1 aggregate CPU minute and 15 elapsed minutes.
-- Do NOT re-run the extension call. The only exception is when the worker's single call returned a positive witness and a <= 30 CPU-s deterministic replay of exactly that call is needed to confirm bytes. Say explicitly if you do this.
+- **Budget (queue revision 31 guard; replaces the earlier budget lines):**
+  - The original B-012 totals of 30 elapsed minutes, 2 CPU minutes and <= 2 processes cover the author, the runners AND this check.
+  - You get only the remaining allowance in `../RESOURCES_CUMULATIVE.json`: at most 100 CPU-s and a HARD elapsed deadline of 2026-09-25T03:06:12Z (UTC). Check the clock (`date -u`) at the start and before every step.
+  - At most 2 processes.
+  - Measure and record your own CPU and elapsed time in your checkpoint.
+  - If the allowance runs out, checkpoint what exists and list the remaining independent checks as PENDING. Never claim a completed check from an incomplete run.
+- **NO solver call of any kind.** The assignment's single Q4 extension call has already happened. Check the returned pose directly with your own exact frame, wall and pair-separation arithmetic. Checking the returned pose/certificate is not a second solver search; name each check and its scope precisely.
+- An earlier launch of this check (02:45:57–02:46:40Z, old prompt) was stopped by the spawner before doing any work. See `../RESOURCES_CUMULATIVE.json`; do not reuse anything from it.
 
 Challenge the following:
 1. **The extracted instance** (`../q4repair/INSTANCE.json`).
@@ -33,7 +39,7 @@ Challenge the following:
 3. **The reported outcome.**
    - Positive: re-check the added square exactly against the container and every obstacle.
    - Impossible: a complete certificate is present; otherwise the verdict must be INCOMPLETE.
-   - The budget and the single-call rule were respected. Check the CPU, elapsed and process records.
+   - The budget and the single-call rule were respected. Check the CPU, elapsed and process records, including `../RESOURCES_CUMULATIVE.json`. Report the recorded operational deviation separately from mathematical validity.
 4. **The conclusion.** One of three is justified: a new constructive move is demonstrated, fixed anchors must change, or nothing was learned within the cap. Nothing is overclaimed: no 17-square packing and no theorem.
 
-Verdict: CONSISTENT, or a list of defects. Write CHECK.md, or put the full text in your final reply, under 400 words, ending with 'FILES:' and sha256.
+Verdict: CONSISTENT, or a list of defects, or INCOMPLETE with the pending checks listed. Write CHECK.md, or put the full text in your final reply, under 400 words, ending with 'FILES:' and sha256.
