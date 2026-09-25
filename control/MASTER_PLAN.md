@@ -1,3 +1,31 @@
+# Complete triangle-area author proof; independent audit queued — A39 / B32
+
+Frozen **df82e8c38c80cc55556a0ab5f4a7336617d1ff7e**, `research/master/triangle-ports-20260925/REPORT.md`, **RR-097**.
+**TRIANGLE-AREA is a complete author proof candidate, not yet admitted:**
+three interior-disjoint unit squares with all centre distances <=sqrt(2)
+have centre-triangle area >=1/2, with arbitrary orientations and contacts.
+The eight-branch reduction and all branch closures are analytic. Own exact
+formula/constant controls and clean LaTeX compilation are complete.
+A-026 independently attacks the proof under one shared 40-minute / 3-CPU-minute
+cap. No new global mesh or scalar-bound campaign. New queue receipt unconfirmed.
+
+The conditional Euler consequence is n <= (L-1)^2 + b/2 + 1 when a full centre
+triangulation has all edges <=sqrt(2); b counts EVERY boundary centre, including
+collinear ones. The triangulation and small-b premises are not globally proved.
+No full k=7 class, matching lower bound or optimality claim follows.
+
+**WALL-SHADOW and WALL-SHADOW-462-CEILING are admitted** after independent
+analytic audits and fresh exact replays; A-025 closes. **B-012 closes** after
+its full independent diagnostic audit and master replay: an exact thirteen-square
+corner extension, no seventeen-square gain, no further solver call or campaign.
+See `research/master/wall-shadow-admission-20260925/REPORT.md`, **RR-095--096**.
+Latest read A **71fb7842cdc00110c1e2069d140cde00e4dcfd6b**, B **304861175e8210cc5321da036b09eee580fb2b10**. A38 and B31 received;
+A39/B32 receipts unconfirmed. All older master integrations, including SI4, remain.
+
+Accepted interval unchanged: **23099/5000 < s17 <= U**. OPT and G unresolved.
+
+## Earlier checkpoints
+
 # A38/B30 received; B31 preserves one-call/shared-budget guard
 
 Frozen **9e7b31e1ff402e39cc5e1d67cd88b9b3ad067d31**, `research/master/watchdog-guard-20260925/REPORT.md`, **RR-094**.

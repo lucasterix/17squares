@@ -1,3 +1,21 @@
+# Triangle-area route reopened by a complete analytic mechanism — A39 / B32
+
+Frozen **df82e8c38c80cc55556a0ab5f4a7336617d1ff7e**, `research/master/triangle-ports-20260925/REPORT.md`.
+The earlier numerical triangle-area idea now has a complete author proof:
+two strict short edges force adjacent ports, eight separation-owner systems
+exhaust the geometry, and shared-angle/determinant inequalities close all eight.
+This belongs to the existing short-neighbour/planar-centre family; do not count
+it as an unrelated new family or as admitted before A-026's non-author audit.
+Its global triangulation and hull-boundary hypotheses remain real gaps.
+
+Wall-shadow geometry and its scoped frozen-weight obstruction are admitted;
+close A-025 and stop that particular 4.62 application. B-012's completed
+one-square diagnosis gives only thirteen squares; close it without expanding
+the campaign. Preserve independent construction and all old reopening gates.
+No automatic global tiling follows from the new local theorem. Bounds unchanged.
+
+## Earlier family decisions
+
 # Fresh admission and an outer-charging route with a concrete ceiling — A38 / B30
 
 `research/master/collective-charge-20260925/REPORT.md` at 45b213a4b5513740a688906064354b85c23d5c3a.
