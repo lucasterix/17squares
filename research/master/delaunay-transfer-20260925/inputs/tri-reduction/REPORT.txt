@@ -1,0 +1,173 @@
+tri-reduction: A-20260925-026 revision 1, lens 1 (reduction to the eight systems)
+(REPORT.md write was refused by the harness; this is REPORT.txt per the rules.)
+
+Worker: Team A tri-reduction, NON-AUTHOR. Run 20260925-13, queue revision 39, origin/main pin 36ab10e.
+Start date -u: 2026-09-25 03:36:42 UTC. End date -u: 2026-09-25 03:41:58 UTC (about 5.3 elapsed minutes).
+
+Object audited: git show 36ab10e:research/master/triangle-ports-20260925/TRIANGLE_PORTS.tex
+(465 lines; sha256 of the blob output 592a67382bf3ed00932f8d8b2c1a7c7174c1c44523bce23c3b72b30e401a68de),
+together with REPORT.md (RR-097). I read the proof first. I did NOT read or run the author's
+check_formulas.py or CHECKS.json. No author checker is used as evidence.
+
+Dependency status (from control/claims.json at 36ab10e only):
+- TRIANGLE-AREA: master-proof-audit-pending (the object under audit).
+- SHORT-NEIGHBOUR: accepted-master-audited (cited only for comparison with lem:ports; not needed,
+  since lem:ports is re-proved below).
+- EXT46198: accepted-master-audited (accepted interval 23099/5000 < s_17 <= U; unaffected).
+
+Conventions: unit square = closed square of side 1; packing = pairwise disjoint interiors; boundary
+contact allowed; all separating-axis (SAT) inequalities are weak (>=); "short" means centre distance
+strictly < sqrt5/2; "counterexample" means three interior-disjoint unit squares, all three centre
+distances <= sqrt2, triangle area strictly < 1/2; orientations arbitrary.
+
+VERDICT SUMMARY (label PROVED -> SOUND)
+1. thm:main statement, sharpness example ..... SOUND (PROVED; example checked exactly)
+2. lem:ports, lem:two (strict sqrt5/2) ....... SOUND (PROVED; re-derived; consistent with SHORT-NEIGHBOUR)
+3. two short edges, adjacent distinct ports ... SOUND (PROVED)
+4. thm:reduction and eq:domain (both directions) SOUND (PROVED; four editorial gaps G1-G4, each closed
+   below in one line; none changes a statement, constant or the list of systems)
+5. escaping configurations .................... SOUND (PROVED: none exists)
+Overall lens-1 verdict: SOUND. No FAILED or REPAIRABLE finding. No resolver needed for lens 1.
+
+ITEM 1. thm:main
+Statement (tex l.21-24): for all triples of interior-disjoint unit squares, arbitrary orientations,
+all pairwise centre distances <= sqrt2 (weak), the centre triangle has area >= 1/2 (weak).
+Contacts and equality included. Non-degeneracy: collinear centres with pairwise distances >= 1
+have an outer pair at distance >= 2 > sqrt2, so the triangle is never degenerate.
+Sharpness example (0,0),(1,0),(1/2,1), axis-parallel (exact, own code): pairwise interior-disjoint
+by weak SAT (contacts along y=1/2 and x=1/2); squared distances 1, 5/4, 5/4 <= 2; area exactly 1/2.
+It lies OUTSIDE the counterexample domain in two independent ways, as it must: only one edge is
+strictly short (two equal sqrt5/2), and in normal form D = xt - yz = 1, not < 1. This confirms
+the strict thresholds in lem:two and eq:domain are the right ones. PROVED.
+
+ITEM 2. lem:ports and lem:two
+lem:ports, own derivation.
+(a) The open radius-1/2 disk about a centre lies in that square's interior, so the other open disk
+misses the first square's interior; hence dist((x,y),[-1/2,1/2]^2) >= 1/2, i.e.
+(|x|-1/2)_+^2 + (|y|-1/2)_+^2 >= 1/4 (a closer point of the closed square is a limit of interior
+points, which would lie in the open disk).
+(b) If |x|,|y| < 1, both brackets are < 1/2, so both must be positive; with a,b in (0,1/2),
+a^2+b^2 >= 1/4 and a+b >= sqrt(a^2+b^2) >= 1/2, so x^2+y^2 = a^2+b^2+a+b+1/2 >= 5/4.
+Under x^2+y^2 < 5/4: some |coordinate| >= 1 (WEAK; x = 1 is a contact and allowed), the other
+|.| < 1/2 (STRICT), and not both >= 1.
+(c) Uniqueness per port: the cap x >= 1, x^2+y^2 <= R^2 (R < sqrt5/2) lies in the disk about (1,0)
+of radius sqrt(R^2-1) < 1/2 since (x-1)^2+y^2 <= R^2+1-2x <= R^2-1; two centres there would be
+< 1 apart, contradicting distinct centres >= 1 apart.
+(d) Angle: along any of the four edge normals the support sum is 1/2 + (|cos d|+|sin d|)/2, so a
+weak separator forces distance >= (1+cos d+sin d)/2 for the reduced difference d in [0,pi/4];
+cos v >= 1-v^2/2, sin v >= v-v^3/6 give cos(3/10)+sin(3/10) >= 2501/2000, and
+(4501/2000)^2 = 20259001/4000000 > 5, so distance < sqrt5/2 forces d < 3/10 (monotone on [0,pi/4]).
+All four assertions hold exactly as stated with the strict sqrt5/2 threshold, consistent with the
+admitted SHORT-NEIGHBOUR content (strict sqrt5/2, four injective side-direction ports). The angle
+bound (-3/10,3/10) is proved in the note itself, so no extra import is needed.
+SAT (tex l.72-77): for centrally symmetric convex polygons, int A, int B disjoint iff 0 not in
+int(A-B); A-B is a polygon whose facet normals are edge normals of the summands; so disjoint
+interiors iff some edge normal n of either square has |n.(c1-c2)| >= h1(n)+h2(n). Correct, weak form.
+lem:two, own derivation. Squared lengths a <= b <= c in [1,2] (a >= 1 since centres >= 1 apart).
+16 Delta^2 = 4ab-(a+b-c)^2 = 2(ab+bc+ca)-a^2-b^2-c^2. Negation of the conclusion is b >= 5/4.
+Then d/dc = 2(a+b-c) >= 2(b-1) > 0 on [b,2], minimum at c=b: 4ab-a^2, increasing in a on [1,b]
+(derivative 4b-2a > 0), so 16 Delta^2 >= 4b-1 >= 4, area >= 1/2. Hence area < 1/2 forces
+a,b < 5/4: two STRICTLY short edges. PROVED.
+
+ITEM 3. Two short edges at a shared square use adjacent, distinct ports
+Any two triangle edges share a vertex; fix that square as [-1/2,1/2]^2 by a rigid motion. Both
+other centres are strictly short neighbours, so each lies in a port region. Same port: impossible
+by (c). Opposite ports (x >= 1, x' <= -1): distance >= 2 > sqrt2. Hence adjacent. The adjacent
+pairs {E,N},{N,W},{W,S},{S,E} are images of {E,N} under quarter turns fixing the central square;
+name P the east centre, R the north centre. (The paper's "possibly a reflection" is superfluous
+here and harmless: reflections preserve every hypothesis and the conclusion.) If all three edges
+are short, any shared vertex works; the third edge is never required to be long. PROVED.
+
+ITEM 4. thm:reduction and eq:domain
+Necessity (counterexample -> some system on eq:domain).
+Normal form: P=(x,y), R=(z,t), x,t >= 1, |y|,|z| < 1/2, x^2+y^2 < 5/4, z^2+t^2 < 5/4; hence
+x,t < sqrt5/2 < 9/8.
+Area deficit identity: D := det(P,R) = xt - yz >= 1 - 1/4 > 0, so D = 2*area exactly (G1: the
+paper asserts positivity without this line). Counterexample: D < 1 strictly.
+Offsets: xt >= 1 and D < 1 give yz > xt-1 >= 0, so y,z nonzero with a common sign. Zero offsets
+(y=0 or z=0, including the equality example) give D = xt >= 1: not counterexamples, correctly
+outside the domain. Both negative: x-z > 1 and t-y > 1, squared distance > 2, contradiction.
+So 0 < y,z < 1/2. Triangle orientation is irrelevant: P,R are labelled by position and (0,P,R) is
+always counterclockwise.
+Angles: by lem:ports, frame representatives alpha (P), beta (R) in (-3/10,3/10) relative to the
+central frame (1,0). q = tan(alpha/2), r = tan(beta/2): tan v <= v/(1-v^2/2) gives
+|q|,|r| < tan(3/20) <= 120/791 < 4/25 (3000 < 3164). Frames (c_q,s_q),(c_r,s_r) exactly.
+Same angle at both contacts: q enters A_i and C_k, r enters B_j and C_k; each square carries one
+frame throughout; the three pair tests are not decoupled. Verified.
+Central vs P (all 8 directed normals): +-e2: |y| < 1/2 < 1 <= support sum. P's vertical
++-(-s_a,c_a): |-x s_a + y c_a| <= x|sin a| + |y| < (9/8)(3/10)+1/2 = 67/80 < 1. Negative
+horizontal directions: x > 0 and x c_a + y s_a > 191/200 - 3/20 > 0. Remaining: +e1 with support
+sum 1/2+(|c_q|+|s_q|)/2 = (1+|q|)/(1+q^2) (uses 1-q^2 > 0) is exactly A_0; +(c_q,s_q) gives
+x c_q + y s_q >= (1+|q|)/(1+q^2), exactly A_1. Central vs R symmetric: +e2 gives B_0,
++(-s_r,c_r) gives -z s_r + t c_r >= (1+|r|)/(1+r^2), exactly B_1.
+P vs R: with y,z > 0, 1/2 < x-z < 9/8 and 1/2 < t-y < 9/8. For any axis angle g in (-3/10,3/10):
+horizontal projection > (1/2)(191/200) - (9/8)(3/10) = 191/400 - 135/400 > 0; vertical projection
+-(x-z)sin g + (y-t)cos g < 135/400 - 191/400 < 0 (G2: this is "the analogous estimate"; it uses
+y,z > 0, proved earlier in the same proof). Only +horizontal and -vertical of each outer square can
+separate. Support sum S = (1+|cos(b-a)|+|sin(b-a)|)/2, |b-a| < 3/5 < pi/4 so cos(b-a) > 0.
+Own algebra: (1+q^2)(1+r^2)+(1-q^2)(1-r^2)+4qr = 2+4qr+2q^2r^2 = 2(1+qr)^2, so
+cos(b-a) = [2(1+qr)^2-(1+q^2)(1+r^2)]/((1+q^2)(1+r^2)), sin(b-a) = 2(r-q)(1+qr)/((1+q^2)(1+r^2)),
+and with 1+qr > 0: S(1+q^2)(1+r^2) = (1+qr)(1+qr+|r-q|). The P-horizontal row times
+(1+q^2)(1+r^2) is exactly C_q; the R-horizontal row is exactly C_r.
+Reflection: sigma(X,Y) = (Y,X) fixes the central square, maps P to the north port and R to the
+east port. Renamed x'=t, y'=z, z'=y, t'=x; a frame at angle a becomes one at -a
+(sigma(c,s) = (s,c), sigma(-s,c) = (c,-s)), so q'=-r, r'=-q (G4: not written out in the paper).
+Own check: domain rows map to domain rows (x'^2+y'^2 = t^2+z^2, P-R distance symmetric,
+D' = tx - zy = D); B_0 <-> A_0', B_1 <-> A_1' (t(1-r^2)-2zr = x'(1-q'^2)+2y'q'); the
+P-vertical-negative row becomes C_r', the R-vertical-negative row becomes C_q'. The image is again
+a normalised counterexample whose P'-R' separator is horizontal-positive, so A_i, B_j, C_k hold for
+it by the preceding paragraphs. Hence every counterexample (after sigma if needed) solves one of the
+2x2x2 = 8 systems. Exactly eight arise; none is lost: all 8 directed normals of each pair are
+accounted for.
+Sufficiency (solution on the enlarged box -> counterexample). Take closed unit squares at 0, P, R
+with frames (1,0),(c_q,s_q),(c_r,s_r) (exact unit vectors). On |q|,|r| <= 4/25: 1-q^2 > 0 (so the
+A/B support sums are exactly (1+|q|)/(1+q^2), (1+|r|)/(1+r^2)); 1+qr >= 609/625 > 0; and
+(1-q^2)(1-r^2)+4qr >= (609/625)^2 - 64/625 = 330881/390625 > 0, so |cos| = cos and
+|sin| = 2|r-q|(1+qr)/((1+q^2)(1+r^2)). Hence every displayed row is literally a weak SAT inequality
+for the named normal (absolute values in the support sums are correct); the chosen three rows give
+pairwise interior disjointness. |P|,|R| < sqrt5/2 <= sqrt2, |P-R| <= sqrt2, area = D/2 < 1/2
+(D > 3/4 > 0). The 3/10 angle bound is not used in this direction, so the enlarged box is safe.
+PROVED.
+Editorial gaps (non-blocking; closed above): G1 positivity of D; G2 the P-R sign estimate needs
+y,z > 0 and x,t < 9/8, and "analogous" = 135/400 - 191/400 < 0; G3 "possibly a reflection" in the
+port normalisation is superfluous; G4 the reflection's action on frames (a -> -a, q'=-r, r'=-q)
+and the swap A <-> B are not written out.
+
+ITEM 5. Escaping configurations
+None exists. The necessity argument uses only the counterexample hypotheses and covers every case
+split: (i) shared vertex (any), (ii) the four adjacent port pairs (quarter turns), (iii) all offset
+signs (zero and negative excluded, including y=0, z=0 and D=1), (iv) all 8 directed normals for
+each of the three pairs (four excluded by magnitude, the rest by sign; survivors are the 2+2+4
+rows), (v) vertical-owner P-R branches (sigma), (vi) contacts/equalities (rows weak; D < 1 strict,
+matching the strict negation of the weak conclusion). No exact counterexample to the reduction
+exists. (Infeasibility of the eight systems is lens 2 and is not audited here.)
+
+EXACT CONTROL (COMPUTED, finite; not a continuum proof)
+Own script check_reduction.py (standard library, Fraction only; does not import the author's
+checker). Replay from the worktree root:
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260925-13/tri-reduction/check_reduction.py
+Expected output (saved in check_reduction.out): identities_bad 0; necessity bookkeeping on 1332
+random rational configurations (seed 20260925, |q|,|r| <= 3/20, port box, D<1 not imposed):
+excluded_normal_separates 0, A_mismatch 0, B_mismatch 0, PR_mismatch 0, reflection_mismatch 0
+(105 fully interior-disjoint); sharp example disjoint, squared distances 1, 5/4, 5/4, area 1/2,
+not in domain; owner control disjoint, 61/50, 61/50, 2, area 3/5; E1 negative control
+(archive/legacy_workspace/candidate_data.json, 60-digit decimals as exact rationals): 12 triples
+with all squared distances <= 2, zero with area < 1/2 (minimum prints 0.5 as a float, label only).
+Runtime 1.17 CPU-s, one process, under a 40 s alarm. sha256: check_reduction.py
+d09b05938a29d91080322146482d0a0c907c36d27ff36bcc86e639f96e171754, check_reduction.out
+837d6da0a07d3d66df1a803b143e3180fe9eeb1e09c452a70e8b758840087a34. Besides this single process,
+three trivial JSON-inspection one-liners (< 1 CPU-s total) were run.
+
+RELEVANCE
+- Validity stage: independently audited candidate for lens 1 only (thm:reduction, lem:ports,
+  lem:two, eq:domain): SOUND (PROVED). Branch closures (lens 2) and the global Euler/hull
+  consequence (lens 3) are not audited here; TRIANGLE-AREA stays master-proof-audit-pending until
+  all lenses report.
+- Exact gain against ACCEPTED scopes (23099/5000 < s_17 <= U; EXT46198 accepted-master-audited):
+  none. The reduction is a local three-square statement: no scalar bound changes, no packing class
+  is excluded. E1 (an actual packing at V > U) is not excluded; its 12 qualifying triples all
+  satisfy area >= 1/2.
+- Remaining gap: infeasibility of all eight systems (lens 2); the triangulation-with-edges-<=sqrt2
+  and b <= 4 premises of prop:global (lens 3; not proved globally).
+- Proposed decision: accept lens 1 (reduction to the eight systems) as SOUND, adding G1-G4 as
+  one-line insertions; no resolver needed for lens 1.
