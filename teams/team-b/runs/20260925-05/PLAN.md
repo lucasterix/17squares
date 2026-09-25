@@ -15,3 +15,22 @@ and the repaired Z-cut theorem.
 - Shared caps for all roles: 45 elapsed min counted from 05:31:00Z (the author
   has until 06:00:00Z, the adversary until 06:15:00Z), 3 CPU-min, <= 2 processes.
 - Resource ledger: `RESOURCES.json`.
+
+## Delivery (2026-09-25)
+
+- **`capdef` (`be275f36` and continuation `73468a4a`).**
+  - Stripcut audit SOUND (8/8 items, exact constants).
+  - Reduction D_cap <= F proved.
+  - F < 1/64 proved on θ = 0, on θ = π/4, on region I, and on the region-II
+    main case (exact degree-12 Sturm certificate).
+  - Exact obstruction: the one-shift route fails at t = 2/7. This is not an F
+    violation.
+  - P1-P3 open.
+  - Consumer: the missing one-to-one charge is named.
+- **`capdef-adv`** (non-author): all five checks CONFIRMED, with its own exact
+  polynomial and Sturm run. Two NEEDS-REPAIR points (the obstruction wording;
+  the P1 plan fails where y > 1/2), applied in `capdef/ERRATUM_v3.md`.
+- **Resources:** 05:31-05:53Z, about 20 CPU-s (conservative), within the
+  shared caps.
+- **Proposed:** continue P1-P3 only under a new queue entry. The local result
+  is a proof ingredient for a relaxation; the consumer charge is missing.
