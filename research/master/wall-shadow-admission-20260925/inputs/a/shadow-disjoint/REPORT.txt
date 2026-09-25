@@ -1,0 +1,52 @@
+REPORT: shadow-disjoint (A-20260925-025 rev 1, lens 2 of 2). NON-AUTHOR audit of WALL-SHADOW / WALL-SHADOW-462-CEILING
+Start 2026-09-25 02:34:39 UTC; end 02:38 UTC (see END line). Checker CPU 0.10 s, one process, Fraction only.
+Object: 0f87e23:research/master/collective-charge-20260925/WALL_SHADOWS.tex, read before any author control. I did not
+import or run check_shadows.py. lem:chord is a black box (audited by shadow-chord).
+Registry (control/claims.json at 0f87e23): WALL-SHADOW master-proof-audit-pending (no deps); WALL-SHADOW-462-CEILING
+master-proof-audit-pending (dep EXT-462-FIXED-CHARGE-CEILING, accepted-master-audited); EXT46198 accepted-master-audited.
+
+ITEM 1 shadow vs parent / other cores: PROVED (conditional on lem:chord). Bottom wall WLOG; p=(x,y) in shadow_i and in closed
+P_j (j!=i). P_j lies in y>=0, 0<=y<=h<=A/2, so lem:chord gives q=(z,h) in P_j with |z-x|<=beta(h-y)<e (strict since eta>0).
+q lies on [v-,v+], inside K_i by convexity, so q in int P_i; q is in the closure of int P_j, so int P_i meets int P_j:
+contradiction. Hence no shadow meets another parent (boundary included), so none meets another core. Wall uniqueness unused.
+
+ITEM 2 shadow vs shadow, ties: PROVED. The unique wall and test pair depend only on (p,L,h,eta,A); a common p would put v+
+in K_i and K_j, which are disjoint. This covers two squares at one wall. The tie set is exactly the diagonals x=y, x+y=L
+(corners and centre included); tie sites are never in a shadow and are charged only through at most one core. Uniqueness is
+needed: at (1/10,1/10) (h=1/5, eta=1/100, A=1) the bottom pair {(9/200,1/5),(31/200,1/5)} and left pair
+{(1/5,9/200),(1/5,31/200)} differ. S_i need not be closed in site space; nothing requires that.
+
+ITEM 3 D4 and counting: PROVED. v(p)=p+(h-d)n +- e t is wall-intrinsic; a symmetry g preserves distances and unique
+nearest walls, maps n to the new inward normal and t to +-tangent, so it maps the unordered pair of p to that of g(p). The
+bottom-wall stabilizer {id, x->L-x} swaps v+/v-, so the per-wall definition is well defined. A preferred wall at ties
+would break x<->y; omission preserves invariance. Illustration: 8 symmetries x 41x41 rational grid, L=3, 0 mismatches.
+Counting uses only pairwise disjointness plus nonnegative weights: a site in at most one S_i; two 2-subsets of a 3-set
+intersect, so a triple is charged at most once; sum C(S_i)<=M. Closedness is not needed.
+
+ITEM 4 finite formulation: PROVED within scope (fixed rectangle shape AND fixed orientation, variable centre a).
+Ordinary capture p-R; shadow capture (only if p is assigned with d<=h, independent of a) is (v- - R) cap (v+ - R), an
+intersection of parallel slabs: a same-orientation closed rectangle, possibly degenerate or empty. So there are at most two
+closed rectangles. C(a) is a nonnegative sum of indicators of closed sets (triples: union over pairs of intersections), so it
+is usc; a lower bound on the dense open generic cells of a closed convex domain with nonempty interior extends by usc.
+Degenerate captures only add charge (safe direction). Conventions are consistent. Varying orientation is outside the claim.
+
+ITEM 5 positive control: PROVED (fresh exact). K strictly in int P, P in [0,3]^2, beta=1/4, p=(3/2,0) has unique nearest
+wall bottom, e=3/50, test points (72/50,1/5),(78/50,1/5) in K, p not in P. C(S)=1, and every parent-contained core has 0.
+
+ITEM 6 ceiling containment: PROVED analytically for all 0<h<=A/2, eta>0, K in int P (convexity not needed).
+l=3614629/10^6, r=4613159/10^6, b=1/10^6, t=998531/10^6, L=23066043/5000000, legal. Left line x=h<=A/2<l misses P; top
+line y=L-h>=L-A/2>t misses P. Bottom: x in (l+e,r-e), y<=h<=A/2<t. Right: y in (b,t), x>=L-h>=L-A/2>l. K in P in E.
+E is exactly the resolver's rectangle (resolve_item2_check.py line 146: cx-h<=x<=N, 0<=y<=cy+h, h=A/2 scaled by 10^8),
+recorded charge 589901223 = C(P) (reused). C(S)<=C(E) by monotonicity; M-17*589901223=6970106565>0.
+
+OBJECTIONS: none mathematical. Cosmetic: state that S_i need not be closed; say "fixed orientation" in the formulation.
+E1: no exclusion is claimed; E1 is untouched.
+REPLAY: /opt/homebrew/bin/python3 teams/team-a/runs/20260925-12/shadow-disjoint/disjoint_check.py
+Expected: PASS 3/50 1 0 0 3614629/1000000 998531/1000000 <cpu>
+
+RELEVANCE
+- Validity stage: non-author lens-2 audit; items 1-6 PROVED (item 1 conditional on lem:chord).
+- Exact gain against ACCEPTED scopes: zero. 23099/5000 < s_17 <= U (EXT46198, accepted-master-audited) is unchanged.
+- Remaining gap: the lem:chord audit; no augmented sweep exists; the ceiling blocks only this frozen weight system.
+- Proposed decision: admit WALL-SHADOW (given a lem:chord PASS) and WALL-SHADOW-462-CEILING as stated, with the cosmetic notes.
+END Fri Sep 25 02:37:42 UTC 2026
