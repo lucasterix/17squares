@@ -1,0 +1,86 @@
+xfer-clip REPORT (A-20260925-027 rev 1, lens 1: lem:clip and prop:localq)
+(REPORT.md write refused by harness; this is REPORT.txt per run rules.)
+
+Worker: xfer-clip, NON-AUTHOR. Run 20260925-14, queue revision 40, pinned 9f56007.
+Start date -u: Fri Sep 25 04:06:56 UTC 2026. End date -u: see last line.
+Object: git show 9f56007:research/master/delaunay-transfer-20260925/BOUNDARY_TRANSFER.tex
+(sha256 a14c3c99f8005a9567767c3f5309e6e431f23d9795e393d328043ac314393eb3), section
+"A clipped cotangent inequality" (lem:clip, prop:localq), read before any author code.
+The author's check_transfer.py / TRANSFER_CHECKS.json were NOT run and NOT used as evidence.
+
+Dependencies (status from control/claims.json at 9f56007):
+- TRIANGLE-AREA: accepted-master-audited (thm:main; used only in the all-short branch).
+- SHORT-NEIGHBOUR: accepted-master-audited (dependency of TRIANGLE-AREA; not used directly).
+- BOUNDARY-TRANSFER (object of audit): master-proof-audit-pending.
+Compute: one exact process (check_clip.py), 0.44 CPU-s user (cap 40 CPU-s). No floats in certificates.
+
+CONVENTIONS
+Closed unit squares, interiors disjoint, boundary contact allowed, arbitrary orientations. T nondegenerate
+(non-collinear centres). a<=b<=c squared side lengths (WLOG: N and q are relabelling-invariant).
+alpha_e in (0,pi); cot is SIGNED. (u)_+ = max(u,0). At l_e^2 = 2, (l_e^2-2)_+ = 0.
+
+ITEM 1. NORMALIZATION -- PROVED
+Cosine rule a = b+c-2 sqrt(bc) cos alpha_a and 2 Delta = sqrt(bc) sin alpha_a give
+cot alpha_a = (b+c-a)/(4 Delta) (factor four confirmed). With X_a=b+c-a etc., exact identity
+a X_a + b X_b + c X_c = H := 2(ab+bc+ca)-a^2-b^2-c^2 = 16 Delta^2 (Heron). So Delta = (1/4) sum l^2 cot.
+Since l^2-(l^2-2)_+ = min(l^2,2): q = (1/4) sum min(l^2,2) cot = N/(16 Delta),
+N = min(a,2)X_a + min(b,2)X_b + min(c,2)X_c -- exactly the proof's expression.
+With 8 Delta = 2 sqrt(H): q >= 1/2 <=> N >= 2 sqrt(H) <=> (N>0 and N^2 >= 4H). Equivalence, not just sufficiency.
+Signs: identity valid for every nondegenerate triangle with signed cot (obtuse included).
+Independent control: on 6394 exact rational-coordinate triangles, q from the DEFINITION
+(signed cot = dot/|cross|) equals N/(16 Delta) exactly.
+
+ITEM 2. lem:clip -- PROVED (three cases exhaustive; every decomposition verified coefficientwise)
+Exhaustive: a>=1, c>=2. b<=2 -> case 1; b>=2>=a -> case 2; a>=2 -> case 3. Endpoints in two cases agree
+(e.g. (1,2,2): 21 from both). min(.,2) correct in each case including equality at 2.
+Case 1 (c=2+t, t>=0, s=a+b, d=a-b, H0=4s-4-d^2): N = H0+(s-2)t; H = H0+2(s-2)t-t^2;
+N^2-4H = H0(H0-4)+2(s-2)(H0-4)t+((s-2)^2+4)t^2 (all exact). Domain needs H0>=4, s>=2, t>=0.
+Own certificate: a=1+x, b=1+y, x,y in [0,1]: H0-4 = 4x+4y-(x-y)^2 >= 3(x+y) >= 0, zero only at x=y=0.
+Author's partials 4-2d, 4+2d (>=2) also verified. N >= H0 >= 4 > 0. Equality iff a=b=1, c=2.
+Case 2 (s=b+c=4+t, N0=a(8-a)): N = a(s-a+4) = N0+at; H = 2as-a^2-(b-c)^2; exactly
+N^2-4H = N0(N0-4)+2a(N0-4)t+a^2t^2+4(b-c)^2. N0-7 = (a-1)(7-a) >= 0 on [1,2], so >= 21 > 0 strictly; N >= 7.
+Case 3 (s=a+b+c): N = 2s; H = s^2-2(a^2+b^2+c^2); s^2/3-H = (2/3)[(a-b)^2+(b-c)^2+(c-a)^2];
+N^2-4H = (8/3)s^2+(8/3)[pair squares] > 0; N >= 12.
+Equality clause PROVED: only (1,1,2) (right isosceles, q = 1/2 exactly). Inequalities hold on whole
+closed boxes; only H>0 (nondegeneracy) is used for Delta = sqrt(H)/4.
+
+ITEM 3. EDGE CASES -- PROVED (q >= 1/2 is claimed and true in each)
+- Threshold l = sqrt2: p = 0; covered by lem:clip (c>=2 includes c=2) and, if all <= sqrt2, by thm:main.
+- Long edges: t unbounded in cases 2/3; decompositions have nonnegative coefficients. Flat triangles
+  with base up to 49 checked exactly.
+- Obtuse: negative cot makes p negative, which only increases q; the proof never uses a sign of cot.
+- Nearly degenerate: N >= 4 in the lemma region, so q >= 1/(4 Delta) -> +infinity. Checked exactly on
+  (0,0),(2,0),(1,10^-k), k<=199 (squared sides 1+eps^2, 1+eps^2, 4).
+- Counterexample attempt (sides >= 1, one >= sqrt2, q<1/2): impossible by the proof; 6303 exact
+  hypothesis triangles give min q = 1/2 exactly, only at (0,0),(1,0),(0,1).
+- Necessity control (not a packing): (0,0),(1,0),(1/2,7/8), squared sides 1,65/64,65/64 in [1,2),
+  q = Delta = 7/16 < 1/2. The all-short branch genuinely needs TRIANGLE-AREA.
+
+ITEM 4. prop:localq -- PROVED (conditional only on TRIANGLE-AREA, accepted-master-audited)
+Distance >= 1: each square contains the closed radius-1/2 disk about its centre; centres at distance <1
+would put the midpoint in both open disks, hence both interiors. Split "some edge >= sqrt2" (lem:clip) /
+"all edges < sqrt2" is exhaustive. In the second branch p = 0, q = Delta, and thm:main needs only
+"all three centre distances AT MOST sqrt2" (weaker than <), same object class as the registry domain.
+Non-collinear assumed. Weak/strict conventions match. "No upper bound on edge lengths" correct.
+
+OBJECTIONS: none blocking. Editorial (optional): (i) case 2 could show the dropped 4(b-c)^2 term;
+(ii) case 1 could cite H0-4 = 4x+4y-(x-y)^2 >= 3(x+y); (iii) note q >= 1/(4 Delta) in the lemma region.
+
+REPLAY: /opt/homebrew/bin/python3 teams/team-a/runs/20260925-14/xfer-clip/check_clip.py
+(sha256 8f495c310b0172e3b7bd9efffeed571e66bd195578f82760aa47d2693cd6256e). Expected: 21 PASS lines,
+"min q over hypothesis triangles: 1/2", final "ALL PASS" (saved in check_clip.out). Part A = exact
+polynomial identities (proof steps); part B = finite exact control, not a continuum proof.
+
+NEGATIVE CONTROL (E1): pointwise inequalities with no exclusion at any L; cannot exclude E1. No E1 sweep run.
+
+RELEVANCE
+- Validity stage: lem:clip PROVED; prop:localq PROVED conditional on TRIANGLE-AREA
+  (accepted-master-audited). Lens-1 verdict SOUND. BOUNDARY-TRANSFER remains master-proof-audit-pending.
+- Exact gain vs ACCEPTED scopes: none on the scalar interval; 23099/5000 < s_17 <= U unchanged.
+  Structural: every packed centre triangle (any edge lengths) has q(T) >= 1/2, removing the old
+  all-interior-edges-<=sqrt2 premise at the triangle level.
+- Remaining gap: lem:del sign/pairing, Euler identity, E/I/B (lenses 2/3); wall-frame/boundary (Team B);
+  the global boundary estimate near U. No scalar bound, k=7 closure or optimality follows.
+- Proposed decision: record lem:clip and prop:localq as independently audited SOUND (lens 1);
+  keep BOUNDARY-TRANSFER pending until lenses 2, 3 and B013 arrive.
+End date -u: Fri Sep 25 04:10:27 UTC 2026
