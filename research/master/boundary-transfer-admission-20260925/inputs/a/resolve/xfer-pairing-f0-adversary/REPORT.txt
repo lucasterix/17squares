@@ -1,0 +1,53 @@
+A-027 ADVERSARY on resolver xfer-pairing-f0 (finding R1). Team A, NON-AUTHOR (not xfer-pairing, not the resolver, not master).
+Start date -u: Fri Sep 25 04:16:36 UTC 2026. End: see END.txt. One process, ~0.02 CPU-s. Pinned 9f56007.
+Read: WORKER_RULES.md, PLAN.md, resolve/xfer-pairing-f0/REPORT.txt, xfer-pairing/REPORT.txt (R1), BOUNDARY_TRANSFER.tex l.600-757.
+Did not run the resolver's check_r1.py or the author's check_transfer.py; my own exact checks: adv_check.py -> adv_check.out.
+
+RESOLUTION: proof-step-valid (repair survives), with ONE cosmetic wording amendment (A2 below). Severity for admission: cosmetic.
+
+ATTACKS AND OUTCOMES
+(1) Hypothesis of eq:hullonly. The theorem text says exactly "consecutive boundary centres all at distance <= sqrt2". B's summand
+    (l^2-2)_+ cot alpha vanishes iff l <= sqrt2, and the boundary edges of any triangulation using all of P are exactly the pairs of
+    consecutive boundary centres, collinear ones included (b counts them, |T| = 2n-b-2). So resolver's SB = the theorem's hypothesis. SURVIVES.
+(2) Collinear/degenerate boundary points in b. The polygon p1..pb (cyclic, collinear points kept) is weakly convex, star-shaped from p1;
+    the fan triangles p1 p_i p_{i+1} tile K, degenerate ones having area 0. Perimeter = sum |p_i p_{i+1}| also with collinear points.
+    Centres are distinct (distance >= 1). SURVIVES.
+(3) Fan bounds. b=3: <=1. b=4: two triangles each with two SB sides meeting at a vertex, <=1 each. b=5: p1p2p3 <=1, p1p4p5 <=1,
+    middle p1p3p4 <= (1/2)|p1p3||p3p4| <= (1/2)(2sqrt2)(sqrt2) = 2 (triangle inequality; sin<=1). |K| <= 1,2,4; H gives n <= 7/2, 5, 15/2. SURVIVES.
+(4) Threshold arithmetic. Rejection iff 17 > (L-1)^2+b/2+1 iff b < 32-2(L-1)^2 (correct algebra). At L0=23099/5000: exactly
+    144852398/25000000 in (5,6); it decreases in L for L>1, so for L >= L0 only b <= 5 is rejected. At V: in (4,5], rejects b <= 4,
+    which reproduces the manuscript's "at most four" sentence. (L0-1)^2 > 13 and > 23/2 exactly. |K| <= (L-1)^2 via inscribed discs
+    (centres in [1/2,L-1/2]^2, convex). SURVIVES.
+(5) Isoperimetry (c). per <= b sqrt2, |K| <= per^2/(4pi) < b^2/6; g(b)=b^2/6+b/2+1 is strictly increasing for b>0 (checked exactly
+    b=1..20; analytically g' = b/3+1/2 > 0); g(8)=47/3 < 17 and g(9)=19 >= 17, so "b >= 9" is the correct cut of this bound. SURVIVES.
+(6) "fails for E1" vs "impossible". Replacement text says BOTH: impossible for seventeen squares (from (a)) and in particular fails for E1.
+    Not an overstatement. Stronger: (a) and (d) hold WITHOUT H: the 17 inscribed discs of radius 1/2 are disjoint and lie in K+B(1/2),
+    so 17pi/4 <= |K| + per(K)/2 + pi/4 (Steiner formula, classical). For b <= 5 with SB, |K| <= 4 and per <= 5sqrt2, giving
+    RHS < 8.33 < 13.35 < LHS (exact rational enclosures 3.1415<pi<3.1416, sqrt2<1.4143 in adv_check.py). So the sentence
+    "impossible for seventeen squares and fails for E1" does not even depend on lenses 1-2. E1 is never excluded (the class is empty).
+(7) Overstatement search in the replacement text.
+    A1 (minor, acceptable in context): "yields no exclusion at any L >= 23099/5000" means no exclusion beyond the L-independent facts
+       stated in the two preceding sentences; the resolver itself asked R1 to say so. Suggested: "yields no exclusion beyond these
+       L-independent facts at any L >= 23099/5000 (indeed at any L >= 1+sqrt(23/2))".
+    A2 (cosmetic, SHOULD be applied): "Any gain along this route NEEDS a container-aware estimate for |K|+b/2 strictly stronger than
+       (L-1)^2+b/2 ..., together with control of B" is not proved as a necessity (the resolver concedes this in its sufficiency note).
+       eq:transfer is n = |K|+b/2+1-E-I-B; a gain could also come from positive lower bounds on the discarded E or I. Proposed wording:
+       "Any gain needs an ingredient beyond eq:hullonly and |K| <= (L-1)^2, for example a container-aware estimate for |K|+b/2 stronger
+       than (L-1)^2+b/2 (such as the wall-frame bound audited separately) or positive lower bounds on the discarded terms E and I,
+       together with control of the signed term B when a boundary edge exceeds sqrt2."
+    Everything else in the replacement text is exactly (a)-(d) or the unchanged accepted interval.
+(8) Non-collinearity: 17 centres in [1/2,L-1/2]^2 at mutual distance >= 1 cannot be collinear for L <= V (at most 6 fit on a segment
+    of length sqrt2(L-1) < 5.2), so the theorem's hypothesis is automatic in the relevant range. No gap.
+
+NO COUNTEREXAMPLE FOUND. No claim is broken; A2 is a wording fix, not a mathematical defect of (a)-(d).
+
+REPLAY: /opt/homebrew/bin/python3 teams/team-a/runs/20260925-14/resolve/xfer-pairing-f0-adversary/adv_check.py
+ expected last line "ALL ADVERSARY CHECKS PASS" (12 PASS lines). Arithmetic only; geometric steps are analytic above.
+
+RELEVANCE
+- Validity stage: R1 repair survives non-author adversarial review; (a),(b),(d) elementary, (c) + classical isoperimetry; (a),(d)
+  additionally unconditional via Steiner/disc packing. H itself remains conditional on lenses 1-2. Not master acceptance.
+- Exact gain against accepted scopes (23099/5000 < s_17 <= U, EXT46198): NONE. No scalar bound, no k=7 claim. E1 (actual packing at U<V)
+  is never excluded.
+- Remaining gap: none for R1; apply A2 (and optionally A1) when the master edits lines 744-752. Global boundary estimate: Team B scope.
+- Proposed decision: severity cosmetic; BOUNDARY-TRANSFER admission may proceed subject to lenses 1-2 with the amended relevance text.

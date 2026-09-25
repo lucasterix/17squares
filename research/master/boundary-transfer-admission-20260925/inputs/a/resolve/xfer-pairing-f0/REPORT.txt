@@ -1,0 +1,101 @@
+A-20260925-027, resolver xfer-pairing-f0: finding R1 (item 4, relevance) of worker xfer-pairing
+(REPORT.md write was refused by the harness; this REPORT.txt is the report.)
+
+Resolver: Team A, NON-AUTHOR (neither xfer-pairing nor the master author). Run 20260925-14, queue rev 40, pinned 9f56007.
+Start date -u: Fri Sep 25 04:11:58 UTC 2026. End date -u: recorded in END.txt. One process, about 0.05 CPU-s in total.
+Object: git show 9f56007:research/master/delaunay-transfer-20260925/BOUNDARY_TRANSFER.tex, thm:transfer
+(lines 619-652) and the relevance paragraph (lines 744-752). Evidence I read: xfer-pairing/REPORT.txt.
+I did not read, import or run the author's check_transfer.py or TRANSFER_CHECKS.json, or xfer-pairing's script.
+
+RESOLUTION: repair (the finding is mathematically CORRECT; I sharpen the wording repair and prove it sufficient).
+SEVERITY for admission of BOUNDARY-TRANSFER: cosmetic. Neither the theorem statement nor its proof changes. Only the
+relevance paragraph overstates what the result does and names a premise that can never be proved.
+
+DEPENDENCIES (status from control/claims.json at 9f56007)
+- BOUNDARY-TRANSFER: master-proof-audit-pending. This is the object; eq:hullonly is used as a hypothesis H.
+- TRIANGLE-AREA: accepted-master-audited (enters only through prop:localq, E >= 0).
+- EXT46198: accepted-master-audited (accepted interval 23099/5000 < s_17 <= U).
+- Classical: the planar isoperimetric inequality |K| <= per(K)^2/(4 pi), used ONLY in part (c) below.
+  Parts (a), (b) and the repair's key claim are elementary and do not need it.
+- Not used: thm:wallframe or the edge penalty (Team B; out of scope).
+
+CONVENTIONS
+Closed unit squares, any orientation, interiors disjoint (boundary contact allowed), inside [0,L]^2.
+P is the set of n = 17 centres, not collinear; K = conv P; b = |P cap dK| counts all boundary centres, including
+collinear ones; p_1..p_b are the boundary centres in cyclic order. "Short boundary" (SB) means |p_i p_{i+1}| <= sqrt2
+for all i, indices mod b. H := eq:hullonly: under SB, n <= |K| + b/2 + 1.
+
+CLAIM (a), PROVED given H: for every L, no 17-square packing satisfies SB with b <= 5.
+Proof. Fan K from p_1. The polygon p_1..p_b is weakly convex and in cyclic order, so |K| is the sum of the
+nonnegative fan-triangle areas. Use Area(xyz) <= |xy||yz|/2.
+- b=3: |K| <= |p1p2||p2p3|/2 <= 1.
+- b=4: triangles p1p2p3 and p1p3p4 each have two SB sides, so |K| <= 2.
+- b=5: p1p2p3 <= 1 and p1p4p5 <= 1. For p1p3p4, |p1p3| <= 2 sqrt2 by the triangle inequality and |p3p4| <= sqrt2,
+  so its area is <= (1/2)(2 sqrt2)(sqrt2) = 2. Hence |K| <= 4.
+H then gives n <= 7/2, 5 and 15/2 respectively, all < 17. This does not depend on L. []
+
+CLAIM (b), PROVED given H: for every L >= 23099/5000, H together with |K| <= (L-1)^2 excludes NO 17-square packing
+beyond claim (a). In particular, it excludes none that exist.
+Proof. |K| <= (L-1)^2 holds because each square contains the radius-1/2 disc about its centre, so P lies in
+C = [1/2, L-1/2]^2, which is convex, so K is contained in C. The combined test rejects a configuration iff
+17 > (L-1)^2 + b/2 + 1, that is, iff b < 32 - 2(L-1)^2. For L >= 23099/5000, (L-1)^2 >= 327573801/25000000 > 13, so
+32 - 2(L-1)^2 < 6. Only classes with b <= 5 are rejected, and by (a) these are already empty for every L.
+(At L = 23099/5000 the threshold is exactly 144852398/25000000, which lies in (5,6].) []
+Remark. The same argument gives zero added exclusion for every L >= 1 + sqrt13, which is less than 23099/5000.
+
+CLAIM (c), PROVED given H and the classical isoperimetric inequality: every 17-square packing satisfying SB has b >= 9,
+for every L. Consequently the combined test adds nothing for L >= 1 + sqrt(23/2).
+Proof. Under SB, per(K) = sum |p_i p_{i+1}| <= b sqrt2. So |K| <= 2b^2/(4 pi) < b^2/6, using pi > 3 and per > 0.
+H gives n < b^2/6 + b/2 + 1, which is <= 47/3 < 17 for b <= 8, since the bound increases in b.
+For b >= 9: (L-1)^2 + 9/2 + 1 >= 17 iff (L-1)^2 >= 23/2. []
+This confirms xfer-pairing's R1 statement ("b >= 9", "(18099/5000)^2 > 23/2"). Parts (a) and (b) show that the
+admission-relevant conclusion does not need isoperimetry.
+
+CLAIM (d), PROVED given H: the "boundary population condition" in the manuscript cannot hold for E1.
+E1 is an actual 17-square packing at U < V (never excluded). If E1 satisfied SB with b <= 4, (a) would give 17 <= 5.
+So E1 has b >= 5 or a long boundary edge. Under SB it has b >= 6 (elementary) and b >= 9 (by (c)).
+The manuscript sentence "neither this boundary population condition ... has been proved for all candidate packings"
+therefore names a premise that is FALSE for an actual packing at L <= V. The premise is not merely unproved.
+
+CHECK OF xfer-pairing's R1 (each part)
+- "true but vacuous": CONFIRMED. At L = V the combined test rejects exactly b <= 4 (threshold 32 - 2(V-1)^2 lies in (4,5]).
+  That class is empty at every L by (a), with n <= 5.
+- "b >= 9 for all b <= 8 via isoperimetry": CONFIRMED as (c). It is conditional on H and uses the classical inequality.
+- "(18099/5000)^2 = 327573801/25000000 > 23/2": CONFIRMED exactly.
+- "E1 at U must have b >= 9 or a long boundary edge": CONFIRMED given H and (c).
+- The proposed repair wording is CORRECT but incomplete: it does not correct the "boundary population condition" sentence (d),
+  and "no exclusion" should say "no exclusion beyond an L-independent consequence of H".
+
+REPAIR (replacement text for lines 744-752 of BOUNDARY_TRANSFER.tex; to be applied in a scratch copy by the master, not by me)
+  "For seventeen squares, eq:hullonly alone shows (for every L) that no packing whose consecutive boundary centres are all
+  within sqrt2 has at most five boundary centres. Together with the isoperimetric inequality it shows that such a packing has
+  at least nine. Combined with |K| <= (L-1)^2, eq:hullonly therefore yields no exclusion at any L >= 23099/5000, and indeed
+  at any L >= 1 + sqrt(23/2). In particular, a boundary population condition 'b <= 4 with short boundary edges' is
+  impossible for seventeen squares and fails for E1 at U. Any gain along this route needs a container-aware estimate for
+  |K| + b/2 that is strictly stronger than (L-1)^2 + b/2 (for example the wall-frame bound audited separately), together with
+  control of the signed term B when a boundary edge exceeds sqrt2. The general signed boundary term must not be silently
+  dropped. The accepted interval therefore remains 23099/5000 < s_17 <= U."
+Sufficiency: every factual sentence of the replacement is (a), (b), (c) or (d) above. The last sentence is the unchanged
+accepted interval (EXT46198). "Needs a stronger estimate" is proved only in this limited sense: with exactly H and (L-1)^2,
+(b) shows zero gain. It is NOT a proof that a stronger estimate exists or would suffice.
+
+REPLAY
+/opt/homebrew/bin/python3 teams/team-a/runs/20260925-14/resolve/xfer-pairing-f0/check_r1.py
+The expected last line is "ALL R1 CHECKS PASS" (21 PASS lines; the output is saved in check_r1.out).
+sha256(check_r1.py) = 4e5b102df4fa8eb25d57f93818889fb72b0046d6aace4cb4228d617ae5dba990.
+It covers: the exact thresholds, fan bounds b=3..5, the isoperimetric table b=3..9, the L=V threshold and a 2x2-grid control.
+The geometric steps (fan decomposition, triangle inequality, disc containment) are analytic; the script checks the arithmetic only.
+
+REMAINING GAP
+None for R1. H itself remains CONDITIONAL on the lens-1 verdict (lem:clip, prop:localq) and the lens-2 verdict (lem:del).
+BOUNDARY-TRANSFER is still master-proof-audit-pending. The global boundary estimate is out of scope (Team B).
+
+RELEVANCE
+- Validity stage: R1 is resolved by proof (repair). Claims (a), (b) and (d) are elementary; (c) uses the classical
+  isoperimetric inequality. All four are conditional on eq:hullonly, i.e. on lenses 1-2. Non-author resolver verdict, not master acceptance.
+- Exact gain against ACCEPTED scopes (23099/5000 < s_17 <= U, EXT46198 accepted-master-audited): NONE. The combination
+  eq:hullonly + |K| <= (L-1)^2 excludes nothing at L >= 23099/5000 beyond L-independent facts. No scalar bound, no k=7 claim.
+  E1 is an actual packing at U and is never excluded; (d) shows that the manuscript's named boundary premise fails for it.
+- Remaining gap: a container-aware estimate stronger than (L-1)^2 + b/2, plus control of the signed B (Team B scope).
+- Proposed decision: severity cosmetic. Admission of BOUNDARY-TRANSFER can proceed, subject to lenses 1-2, with the
+  replacement relevance text above (or an equivalent one) and a zero-scalar-gain record. R1 is closed by this repair.
