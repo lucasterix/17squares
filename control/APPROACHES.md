@@ -1,3 +1,22 @@
+# Audited shortcut limits and pending global numeric admission — A37 / B29
+
+`research/master/global-candidate-audit-20260925/REPORT.md` at 388cef88fc7cdd96c1496387ec865be12fbce9d7.
+
+- Fixed weighted charging: 4.6198 analytic audit integrated, full independent
+  numerical admission pending. Correct frozen A verified; unsafe reuse default
+  repaired. The exact 4.62 parent-contained-core ceiling is now admitted.
+- Short-neighbour topology: axis-parallel C5 admitted; general bipartiteness is
+  false. No assertion about seventeen-square extension near U.
+- Clearance transfer: conditional D4/clamping theorem admitted; present g=1e-12
+  yields negligible gain. No campaign and no dependence of EXT46198 on it.
+
+Preserve outcome-open construction, unresolved geometry and all prior STOP gates.
+New weights, relative sites, non-contained disjoint charging sets and collective
+arguments are outside the narrow fixed-functional obstruction. This is not a
+claim that those routes already supply a new proof mechanism.
+
+## Earlier family decisions
+
 # Named chord-budget ceiling admitted — A35 / B29
 
 `research/master/core-budget-admission-20260925/REPORT.md` at 296890bf8ab41f30f29fc867e75e4d28c3928ec4.

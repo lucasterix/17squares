@@ -1,3 +1,30 @@
+# Global-candidate analytic audit integrated; three scoped admissions — A37 / B29
+
+Frozen **388cef88fc7cdd96c1496387ec865be12fbce9d7**: `research/master/global-candidate-audit-20260925/REPORT.md`, **RR-087--090**.
+**4.6198 remains a candidate.** Full non-author analytic audit and resolver are
+read and integrated; fresh independent small data/gate checks agree exactly.
+The primary scanner had an unsafe inherited --A default for reuse. Both frozen
+main runs explicitly used the correct A, verified from data flow, commands and
+outputs. Guarded scanner now derives A from the certificate and rejects conflicting
+A or malformed rational L. No full primary repeat; full independent sweep and
+reconciliation remain pending. Added TeX centre-domain/boundary/compactness proofs.
+
+**SHORT-C5**, **EXT-462-FIXED-CHARGE-CEILING** and **CLEARANCE-TRANSFER** are now
+master accepted in their exact scopes. C5 refutes only unrestricted bipartiteness;
+the 4.62 ceiling concerns exactly the frozen function and parent-contained cores.
+Its source-only file has a refuted minimum field and an uncertified target field;
+this does not disprove s17>4.62. Clearance transfer is conditional, with only
+about 1e-12 clearance in current data. None closes a near-U packing class.
+
+A-024 closes (rev2). A-023 rev2 continues the SAME full new independent run and
+reconciliation under its original inputs, paths and resource caps; no duplicate
+rows, analyst or budget reset. A36 receipt confirmed at
+**69c7e7bc3ecc9c718bae25e0c53e235441334c62**; A37 receipt is unconfirmed.
+B29 and B-004 rev11 unchanged. Older SI4 and other master integrations retained.
+Accepted bounds remain **461300/99853 < s17 <= U**; optimality unresolved.
+
+## Earlier checkpoints
+
 # SI4 original bytes and initial domains bound; no new theorem — A36 / B29
 
 Frozen **9701ac30b70e9ab01746b30015df61b8b236b8a4**:
