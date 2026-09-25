@@ -32,6 +32,7 @@ usage: python sn_admit_v1.py RECORD.json OUTDIR [--force] [--diagnose]
 Writes OUTDIR/<id>_sn_decision.json and prints a one-line summary.
 """
 import argparse, hashlib, importlib.util, json, math, os, subprocess, sys, time, traceback
+sys.dont_write_bytecode = True  # keep pinned directories free of __pycache__
 from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -35,6 +35,7 @@ usage (from anywhere):
       (Stage-0 controls only; refuses the real ledger; test plans run engine starts without admission)
 """
 import argparse, datetime, hashlib, json, math, os, platform, subprocess, sys, time, uuid
+sys.dont_write_bytecode = True  # keep pinned directories free of __pycache__
 from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -55,6 +56,7 @@ PREREG = os.path.join(HERE, 'prereg.json')
 PREREG_SHA_FILE = os.path.join(HERE, 'prereg.sha256')
 FINAL_LIMITS = os.path.join(HERE, 'prereg_final_limits.json')
 NODE = 'node'
+TASK_ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
 
 
 def sha_bytes(b):
@@ -166,7 +168,7 @@ class Ledger:
 class Meter:
     def __init__(self):
         self.jobs = []
-        self.cpu0 = time.process_time()
+        self.cpu0 = 0.0          # the controller's whole process CPU (imports included) is counted
         self.w0 = time.monotonic()
 
     def new_job(self, backstop=None):
@@ -265,7 +267,7 @@ def run_task(ctx, job, task_id, args, budgets, logdir, kill_after=None):
             return {'status': 'not_started_cap', 'cap': b.name}
     try:
         with open(out_p, 'wb') as fo, open(err_p, 'wb') as fe:
-            p = job.spawn(args, cwd=HERE, stdout=fo, stderr=fe)
+            p = job.spawn(args, cwd=HERE, stdout=fo, stderr=fe, env=TASK_ENV)
     except OSError as e:
         res = {'status': 'spawn_failed', 'error': str(e), 'exit': None, 'cpu_s': 0.0, 'wall_s': time.monotonic() - w0}
         ctx.log(dict({'event': 'task_end', 'task': task_id}, **res))
@@ -328,13 +330,24 @@ def load_prereg():
     return pr, h
 
 
-def git_head():
+def aux_run(meter, args):
+    """Read-only helper subprocess (git rev-parse/status, node --version) inside a metered job, so its CPU counts."""
+    j = meter.new_job()
     try:
-        p = subprocess.run(['git', '-C', HERE, 'rev-parse', 'HEAD'], capture_output=True, text=True, timeout=20)
-        q = subprocess.run(['git', '-C', HERE, 'status', '--porcelain', '--', '.'], capture_output=True, text=True, timeout=20)
-        return {'head': p.stdout.strip() or None, 'dirty_entries_in_worker_dir': len([x for x in q.stdout.splitlines() if x.strip()])}
+        p = j.spawn(args, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=TASK_ENV)
+        out, _ = p.communicate(timeout=60)
+        return out.decode('utf-8', 'replace').strip()
     except Exception as e:
-        return {'head': None, 'error': str(e)}
+        return 'ERROR ' + str(e)
+    finally:
+        j.close()
+
+
+def git_head(meter):
+    head = aux_run(meter, ['git', '-C', HERE, 'rev-parse', 'HEAD'])
+    st = aux_run(meter, ['git', '-C', HERE, 'status', '--porcelain', '--', '.'])
+    return {'head': head, 'dirty_entries_in_worker_dir': len([x for x in st.splitlines() if x.strip()]),
+            'note': 'read-only git; the source commit of the pinned code is the first commit containing these bytes'}
 
 
 # --------------------------------------------------------------- starts ----
@@ -517,7 +530,12 @@ def run_one_start(ctx, job, stage, st, budgets, stage_dir, admission, pins_meta,
                 break
         successes.append((sid, bst, Lc))
     arm = st['arm']
-    key = (0 if outcome == 'SUCCESS' else 1, float(Fraction(Lx)) if Lx else Lc, float(rec['best']['E']))
+    # best candidate: a success beats every failure; successes by smaller exact side, then smaller tight side;
+    # failures by smaller final energy, then smaller container side
+    if outcome == 'SUCCESS':
+        key = (0, float(Fraction(Lx)), float(rec['best']['tight_side']))
+    else:
+        key = (1, float(rec['best']['E']), Lc)
     prev = best.get(arm)
     if prev is None or key < tuple(prev['key']):
         ev_b = ctx.log({'event': 'best_update', 'stage': stage, 'arm': arm, 'id': sid, 'key': list(key), 'record': rel(recfile),
@@ -597,7 +615,7 @@ def plan_starts(pr, section, limits=None):
         d = dict(st)
         d['pieces'] = pr['pieces']['path']
         d['pieces_sha256'] = pr['pieces']['sha256']
-        d['L'] = pr['search_L']
+        d['L'] = pr['target']['search_L']
         if limits is not None and st.get('caps') == 'FINAL':
             d['caps'] = {'max_evals': limits['max_evals'], 'max_steps': limits['max_steps'], 'max_local_iter': limits['max_local_iter']}
         out.append(d)
@@ -684,6 +702,21 @@ def gate(counts, thresholds):
     return out
 
 
+def compute_final_limits(rule, c_eval, c_start, c_adm, cum_total_cpu, cum_elapsed):
+    """The preregistered final-limit formula (pure function of COST numbers; see prereg.json final_limits_rule)."""
+    n = rule['n_starts']
+    B_P = min(CAPS['stageP'], TOTAL_CPU_CAP - cum_total_cpu, rule['elapsed_fraction'] * (ELAPSED_CAP - cum_elapsed))
+    b = (rule['use_fraction'] * B_P - n * (c_start + c_adm)) / n
+    max_evals = min(rule['max_evals_ceiling'], int(math.floor(b / c_eval))) if b > 0 else 0
+    run_P = max_evals >= rule['min_evals_to_run']
+    if max_evals == rule['max_evals_ceiling']:
+        max_steps = rule['max_steps_ceiling']
+    else:
+        max_steps = max(1, int(math.floor(rule['max_steps_ceiling'] * max_evals / rule['max_evals_ceiling'])))
+    return {'B_P_s': B_P, 'per_start_budget_s': b, 'max_evals': max_evals, 'max_steps': max_steps,
+            'max_local_iter': rule['max_local_iter'], 'stageP_run': run_P}
+
+
 def do_freeze(ctx, pr, cum):
     """Final per-start limits from smoke COST only (formula preregistered in prereg.json['final_limits_rule'])."""
     if os.path.exists(FINAL_LIMITS):
@@ -702,19 +735,13 @@ def do_freeze(ctx, pr, cum):
     c_eval = tot_cpu / tot_ev
     c_start = max(c_start_s)
     c_adm = rule['admission_factor'] * max(adm)
-    n = rule['n_starts']
-    B_P = min(CAPS['stageP'], TOTAL_CPU_CAP - cum['total_cpu'], rule['elapsed_fraction'] * (ELAPSED_CAP - cum['elapsed']))
-    b = (rule['use_fraction'] * B_P - n * (c_start + c_adm)) / n
-    max_evals = min(rule['max_evals_ceiling'], int(math.floor(b / c_eval))) if b > 0 else 0
-    run_P = max_evals >= rule['min_evals_to_run']
-    max_steps = rule['max_steps_ceiling'] if max_evals == rule['max_evals_ceiling'] else max(1, int(math.floor(rule['max_steps_ceiling'] * max_evals / rule['max_evals_ceiling'])))
-    out = {'tool': VERSION, 'written_utc': now(), 'prereg_sha256': sha_file(PREREG), 'rule': rule,
-           'inputs_cost_only': {'c_eval_s_per_eval': c_eval, 'smoke_ceiling_engine_cpu_s': tot_cpu, 'smoke_ceiling_evals': tot_ev,
-                                'c_start_s': c_start, 'c_start_samples': c_start_s, 'c_adm_s': c_adm, 'admission_samples_s': adm,
-                                'cum_total_cpu_before_s': cum['total_cpu'], 'cum_elapsed_before_s': cum['elapsed']},
-           'B_P_s': B_P, 'per_start_budget_s': b, 'max_evals': max_evals, 'max_steps': max_steps,
-           'max_local_iter': rule['max_local_iter'], 'stageP_run': run_P,
-           'statement': 'Derived by the preregistered formula from smoke COST measurements only; no smoke outcome enters.'}
+    lim = compute_final_limits(rule, c_eval, c_start, c_adm, cum['total_cpu'], cum['elapsed'])
+    max_evals, max_steps, run_P = lim['max_evals'], lim['max_steps'], lim['stageP_run']
+    out = dict({'tool': VERSION, 'written_utc': now(), 'prereg_sha256': sha_file(PREREG), 'rule': rule,
+                'inputs_cost_only': {'c_eval_s_per_eval': c_eval, 'smoke_ceiling_engine_cpu_s': tot_cpu, 'smoke_ceiling_evals': tot_ev,
+                                     'c_start_s': c_start, 'c_start_samples': c_start_s, 'c_adm_s': c_adm, 'admission_samples_s': adm,
+                                     'cum_total_cpu_before_s': cum['total_cpu'], 'cum_elapsed_before_s': cum['elapsed']},
+                'statement': 'Derived by the preregistered formula from smoke COST measurements only; no smoke outcome enters.'}, **lim)
     h = write_json_new(FINAL_LIMITS, out)
     with open(FINAL_LIMITS + '.sha256', 'x', encoding='utf-8', newline='\n') as f:
         f.write(h + '  prereg_final_limits.json\n')
@@ -740,9 +767,9 @@ def real_run(which):
     ctx = Ctx(ledger)
     cum = cumulative(ledger.events)
     pins_meta = {'engine': next(p['sha256'] for p in pr['pins'] if p['path'] == 'sn_redock_v1.js'),
-                 'core': next(p['sha256'] for p in pr['pins'] if p['path'] == 'inputs/core_v1.js'), 'git': git_head()}
+                 'core': next(p['sha256'] for p in pr['pins'] if p['path'] == 'inputs/core_v1.js'), 'git': git_head(ctx.meter)}
     ctx.log({'event': 'invocation_start', 'command': which, 'argv': sys.argv, 'pid': os.getpid(), 'python': sys.version,
-             'platform': platform.platform(), 'node': subprocess.run([NODE, '--version'], capture_output=True, text=True).stdout.strip(),
+             'platform': platform.platform(), 'node': aux_run(ctx.meter, [NODE, '--version']),
              'prereg_sha256': prh, 'pins_verified': len(pr['pins']), 'git': pins_meta['git'], 'cumulative_before': cum,
              'controller_sha256': sha_file(os.path.abspath(__file__))})
     st = stage_status(ledger.events)

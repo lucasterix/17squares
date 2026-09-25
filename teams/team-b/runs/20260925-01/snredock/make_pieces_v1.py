@@ -12,6 +12,7 @@ Doubles are written with repr() (shortest round-trip decimal), so node's parseFl
 usage: python make_pieces_v1.py   (writes pieces_E1V_v1.json next to this file)
 """
 import hashlib, json, math, os, sys
+sys.dont_write_bytecode = True  # keep pinned directories free of __pycache__
 from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
