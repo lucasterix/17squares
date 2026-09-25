@@ -1,3 +1,31 @@
+# Global proof gap assessed; A32 and B-011 deliveries closed — A33 / B29
+
+Frozen assessment **91daf3bebb7cd8b182741fe527b190b5d868e2a0**:
+`research/master/progress-assessment-20260925/REPORT.md`, reviews **RR-077--080**.
+Read A through **da99f4fa256101f55eb6d0561d4f8b8f12dee9e5**, B through
+**bffeecc93db148d74bb5e5e5e8903d12869c69af**. A32's three research/audit deliveries
+and B-011 stage 2b are complete, with non-author reports. Their team assignments
+close; master mathematical admission remains separate. No fresh geometry replay
+or new theorem admission is claimed in this report-triage checkpoint.
+
+Profiles need the T3-example rejection and corrected Lemma-W sharpness;
+orders need the documented boundary/transfer/control precision. Neither supplies
+a new unresolved-domain exclusion. The capacity projection is already implied
+by full per-line budgets. Stop unchanged application/densification campaigns;
+reopen only with proved input hypotheses and new information in a named open class.
+CORE-BUDGET-SCOPE is now candidate-master-integration-pending, with ATC dependency.
+
+**461300/99853 < s17 <= U** remains unchanged. C13-T135 is a genuine restricted
+partial theorem; larger-angle k=4 and the many-tilt complement remain. No complete
+terminating route to the exact optimum is proved. Extra nodes are not a progress
+percentage. Pending older integrations remain pending and must not be lost.
+
+B28 intake confirms SN-REDOCK start; no pilot result is delivered at this pin.
+Preserve B-004 rev11 unchanged, including all caps. No Stage W authorization.
+New A33/B29 instructions await their own receipts; do not infer reception from push.
+
+## Earlier checkpoints
+
 # A32 started; corrected construction pilot dispatched — B28
 
 Review **RR-075--076**, frozen at **4928896bb4cda4305dc205116f782ef5bd16b678**:
