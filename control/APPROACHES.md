@@ -1,3 +1,22 @@
+# Alignment/excess mechanism and boundary-cap accounting — A42 / B34
+
+Freeze 2ff7fb35787febe4eca7a7df5cd747b38581218c; RR-101--103, `research/master/boundary-transfer-admission-20260925/REPORT.md`.
+
+- Centre-triangulation family: BOUNDARY-TRANSFER admitted; coarse hull/low-b
+  application has a proved zero-gain ceiling in the accepted interval. New
+  ALIGNMENT-RIGIDITY is an author candidate, with full equality classification,
+  compactness margin and residual cap lemma. A028 audits; no numerical claim.
+- Boundary geometry within this family: BOUNDARY-APEX admitted. S2 spends E_T;
+  reuse requires E_rem, not full E. General residual connectivity is refuted
+  by a side-eight six-square control. B014 seeks a genuinely containment-sensitive
+  cut restriction, beginning with one exact 17-square control. Distinct local
+  questions, not two independent global proof families.
+- Weighted, contact/angle, independent construction and all other families keep
+  their old evidence levels and STOP/reopening gates. No old campaign revived.
+- No scalar gain, full k7 closure or OPT completion. All master backlog retained.
+
+## Earlier family decisions
+
 # Local triangle admitted; long-edge transfer mechanism — A40 / B33
 
 Freeze 663c7194abd7386e95450ec46929da86c9ed51c9; RR-098--099; see `research/master/delaunay-transfer-20260925/REPORT.md`.

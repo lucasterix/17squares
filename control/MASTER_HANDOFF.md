@@ -1,3 +1,35 @@
+# Boundary transfer admitted; new alignment-rigidity candidate — A42 / B34
+
+Frozen **2ff7fb35787febe4eca7a7df5cd747b38581218c**, `research/master/boundary-transfer-admission-20260925/REPORT.md`, **RR-101--103**.
+**BOUNDARY-TRANSFER and BOUNDARY-APEX are admitted** after complete analytic
+review, non-author audits, exact unchanged replays and versioned corrections.
+A027/B013 close. The earlier coarse short-boundary/low-b near-U application
+adds no new exclusion: its rejected b<=5 cases are impossible at every L.
+
+**ALIGNMENT-RIGIDITY is a new complete master author proof, audit pending.**
+Equality q(T)=1/2 forces one common frame and a unit pair with a sliding third
+square. Zero total E aligns all frames; fixed angular spread and bounded
+diameter force positive but unevaluated excess. A028 independently audits it.
+
+S2 cancellation spends its incident E_T; only E_rem may be charged again.
+The new cap lemma preserves every interior centre for n>=5, hence at least
+three at n17,L<=V. Unrestricted residual connectivity is false (exact six-square,
+side-eight control). B014 tests containment-sensitive cuts on an existing exact
+17-square control, then seeks one quantified restriction or in-domain obstruction.
+Each new assignment has one shared 45 elapsed minute / 3 CPU minute / 2-process
+cap, including adversaries and resolvers. No mesh or construction solver call.
+
+Latest read: A **6ccbe98de62742795768328ac1a79b9cda996512**;
+B **31f656578951500b1870f426357d154db7d8516b**. A41/B33 received;
+new A42/B34 receipt and launch unconfirmed. All older master integrations,
+including SI4, and outcome-open construction STOP/reopening gates are preserved.
+
+Accepted interval unchanged: **23099/5000 < s17 <= U**. No new scalar bound,
+complete k7 exclusion or optimality theorem. The new rigidity result is a
+candidate proof ingredient, not an admitted global breakthrough.
+
+## Earlier checkpoints
+
 # Complete triangle-area author proof; independent audit queued — A39 / B32
 
 Frozen **df82e8c38c80cc55556a0ab5f4a7336617d1ff7e**, `research/master/triangle-ports-20260925/REPORT.md`, **RR-097**.
