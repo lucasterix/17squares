@@ -1,3 +1,15 @@
+# Construction move family added without changing the proof portfolio — B28
+
+`research/master/construction-gate-20260925/REPORT.md` at 4928896bb4cda4305dc205116f782ef5bd16b678.
+SN-REDOCK moves fixed initial groups by finite rigid motions and exchanges.
+This is an E1-derived collective construction route, not a new proof family,
+not invariant in k, and not an exhaustive search. Only implementation and
+functionality controls are authorized; use measured evidence before Stage W.
+The A32 algebraic profiles and independent interval-order route continue with
+their existing caps and dynamic adversaries. No new global bound this checkpoint.
+
+## Earlier family decisions
+
 # Current family gate and expanded A capacity — A32 / B27
 
 See `research/master/chord-admission-20260925/REPORT.md` at 2617da7212351f83ad6da6e8c07275ae228a3923.

@@ -1,3 +1,25 @@
+# A32 started; corrected construction pilot dispatched — B28
+
+Review **RR-075--076**, frozen at **4928896bb4cda4305dc205116f782ef5bd16b678**:
+`research/master/construction-gate-20260925/REPORT.md`. A32's budget audit, shared-angle profile and
+independent slice-order tasks are actually running (A **76dbc8d21772ed865aa0bd986882b323c2edfd02**).
+B27 receipt is confirmed at **5fc15c111865dc14a653091003429231ff5a5e0a**; preserve its existing stage-2b
+non-author check. Start/receipt messages are not mathematical results.
+
+RETRO D1-D5 clarification is delivered. Four CRLF-only Git repairs are directly
+reconciled against their manifests. SN-REDOCK is a new construction proposal;
+its k=7 invariance claim is false under allowed group rotations (exact contained
+search state changes k=7 to k=11, not a packing). New **B28 / B-004 rev11**
+authorizes versioned implementation and checked Stage0/smoke/P functionality
+controls only, <=50 aggregate CPU minutes and <=60 elapsed minutes. Stage W
+remains unstarted; no automatic larger campaign or completeness inference.
+
+No new global mathematical progress this checkpoint. Bounds remain
+**461300/99853 < s17 <= U**. UNIT, THREE-CORE and C13-T135 admissions stand;
+CORE-BUDGET-SCOPE remains under A's independent audit.
+
+## Earlier checkpoints
+
 # Chord admissions and a precise information gate — A32 / B27
 
 Frozen proof/review: **2617da7212351f83ad6da6e8c07275ae228a3923**, `research/master/chord-admission-20260925/REPORT.md` (RR-071--074).

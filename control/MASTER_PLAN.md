@@ -1,3 +1,43 @@
+# A32 started; corrected construction pilot dispatched — B28
+
+Review **RR-075--076**, frozen at **4928896bb4cda4305dc205116f782ef5bd16b678**:
+`research/master/construction-gate-20260925/REPORT.md`. A32's budget audit, shared-angle profile and
+independent slice-order tasks are actually running (A **76dbc8d21772ed865aa0bd986882b323c2edfd02**).
+B27 receipt is confirmed at **5fc15c111865dc14a653091003429231ff5a5e0a**; preserve its existing stage-2b
+non-author check. Start/receipt messages are not mathematical results.
+
+RETRO D1-D5 clarification is delivered. Four CRLF-only Git repairs are directly
+reconciled against their manifests. SN-REDOCK is a new construction proposal;
+its k=7 invariance claim is false under allowed group rotations (exact contained
+search state changes k=7 to k=11, not a packing). New **B28 / B-004 rev11**
+authorizes versioned implementation and checked Stage0/smoke/P functionality
+controls only, <=50 aggregate CPU minutes and <=60 elapsed minutes. Stage W
+remains unstarted; no automatic larger campaign or completeness inference.
+
+No new global mathematical progress this checkpoint. Bounds remain
+**461300/99853 < s17 <= U**. UNIT, THREE-CORE and C13-T135 admissions stand;
+CORE-BUDGET-SCOPE remains under A's independent audit.
+
+## Earlier checkpoints
+
+## Current strategic assessment
+
+The admitted restricted theorems are real progress, but our program has not
+proved an exhaustive reduction or a terminating complete route to OPT. No
+percentage of the global space is certified by node counts or angle-case counts.
+O4 remains partly open; O5 is closed only through the precise admitted
+C13-T135 scope; O6 (including k=7) and the global O7 bridge remain unresolved.
+A complete solution still needs either a universal matching inequality or
+proved complete confinement plus exact lower bounds on every retained family.
+
+Evaluate each new A result against the union of admitted domains. A new formula
+or an exclusion of an already rejected model is a proof ingredient or scope
+check, not a new covered class. Before another production search, name the
+additional geometry, its actual input hypotheses, and the unresolved domain.
+Preserve the existing two-no-gain-review family stopping rule. Construction
+pilots remain separate: a known-target functionality pass does not establish
+power against unknown improved packings or refute them after a null run.
+
 # Chord admissions and a precise information gate — A32 / B27
 
 Frozen proof/review: **2617da7212351f83ad6da6e8c07275ae228a3923**, `research/master/chord-admission-20260925/REPORT.md` (RR-071--074).
