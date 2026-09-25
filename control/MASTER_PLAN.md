@@ -1,3 +1,38 @@
+# Complete new global-bound candidate: 4.6198; independent audit dispatched — A34 / B29
+
+Frozen master research **2e21b78750e89364c4732a165f48946c8369411a**:
+`research/master/global-geometry-20260925/REPORT.md`, reviews **RR-081--084**.
+**EXT46198 is a candidate, not admitted.** A fresh exact primary sweep covers
+all 7,853 orientation rows at target **23099/5000** with minimum charge
+1,000,020,517, mass 16,998,427,356 and counting surplus 1,921,433.
+All ranges complete, no timeout/frontier. Seven fresh independent-kernel checks
+agree; full new independent replay and non-author proof audit remain pending.
+Candidate improvement over EXT461: **4447/499265000**, about 0.00000890709.
+External weights/catalogue and method attribution are preserved explicitly.
+
+**A-023 (priority 1):** complete new independent replay and analytic admission
+audit. At most two CPU processes, 100 aggregate CPU minutes / 120 elapsed minutes;
+no duplicate benchmark, old-data replay or higher-target campaign.
+**A-024:** small non-author audit of exact SHORT-C5, frozen charge ceiling at
+4.62 and conditional CLEARANCE-TRANSFER. Full frozen brief: `TEAM_A_NEXT.md`.
+The exact parent-charge witness blocks refinement-only 4.62 attempts for this
+one functional, not every weight method. The C5 refutes general bipartiteness;
+no extension to seventeen squares near U is asserted. Clearance gain alone is
+microscopic. None is an optimality breakthrough.
+
+The admitted interval remains **461300/99853 < s17 <= U**. No global lower-bound
+field is changed before the new audit. The near-U complement remains unresolved.
+B-004 rev11 and the entire B29 queue are unchanged; no Stage W authorization.
+All older pending master integrations and STOP/reopening gates are preserved.
+
+Latest team pushes contain receipts only: A33 received at
+**bae5148db97c3ec1273c932eab538003e09cf975**, B29 received at
+**f90b7b1e6953bf10a6665c488ae0659407641ca0**. Full intake/plan read: A reports
+no active worker; B reports continued SN-REDOCK under original caps. No new team
+mathematical result at those pins. **A34 receipt is still unconfirmed.**
+
+## Earlier checkpoints
+
 # Global proof gap assessed; A32 and B-011 deliveries closed — A33 / B29
 
 Frozen assessment **91daf3bebb7cd8b182741fe527b190b5d868e2a0**:

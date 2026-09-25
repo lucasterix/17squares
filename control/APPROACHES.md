@@ -1,3 +1,25 @@
+# Global charging candidate and exact shortcut limits — A34 / B29
+
+Frozen `global-geometry-20260925` at 2e21b78750e89364c4732a165f48946c8369411a.
+Distinct families remain distinct:
+
+- **Global weighted sites/triples:** complete primary candidate at 4.6198;
+  independent admission audit A-023. This uses inherited external weights.
+  Stop finer-core-only 4.62 attempts after the exact contained-parent obstruction.
+- **Short-neighbour topology:** exact axis-parallel C5 refutes general bipartiteness;
+  small A-024 audit. No false-lemma retry; no seventeen-square extension asserted.
+- **Translation clearance:** conditional D4-invariant transfer proof; A-024 audit.
+  Existing slack is about 1e-12, so no substantial target campaign follows.
+- **Acute centre-triangle area/alignment:** still lacks a new proof mechanism;
+  numerical evidence is not a theorem and does not reopen the missing assertion.
+- **Slice/order/interface and construction:** preserve existing independent work,
+  completed delivery stops and B-004 rev11 pilot without resetting budgets.
+
+Accepted bounds remain unchanged pending the new audit. No matching global
+bound, global structural cover or termination guarantee near U has emerged.
+
+## Earlier family decisions
+
 # Construction move family added without changing the proof portfolio — B28
 
 `research/master/construction-gate-20260925/REPORT.md` at 4928896bb4cda4305dc205116f782ef5bd16b678.
