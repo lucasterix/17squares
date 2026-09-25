@@ -1,5 +1,22 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 07:20: A-023 delivered (run 20260925-08); receipts for queue revisions 35 to 37 (runs 09, 10, 11)
+
+- **A-023 EXT46198 (s_17 > 23099/5000): admission RECOMMENDED.** Summary in `runs/20260925-08/A023_DELIVERY.md`.
+  - Analytic audit (audit46198): 9/10 SOUND.
+  - Item 9 (the scanner's --A default and lax L parser): resolver says repair, cosmetic. The frozen gate used parent_side = c.A.
+  - Full independent replay (replay46198): 7853/7853 rows, exit 0/0, 2224 s wall, 72.7-73.4 CPU-min (cap 100).
+  - Reconciliation (reconcile46198): 8/8 PASS, 0/7853 mismatches, min 1000020517 (row 6237), surplus 1921433.
+  - Gate addendum check_item9.py rerun: PASS.
+  - Caveat: both engines use the same external data (common-mode risk).
+- **A-024: admitted by the master** (queue revision 37): SHORT-C5, EXT-462-FIXED-CHARGE-CEILING (cores contained in the parent only) and CLEARANCE-TRANSFER.
+  - candidate_462_base.json is source-only: minimum_units is refuted, the bound is uncertified.
+- **Queue revisions acknowledged:**
+  - 35: A-020 CORE-BUDGET-SCOPE admitted.
+  - 36: SI4 source/domain binding by the master. This is not an admission of the geometry or of the SI4 exclusion.
+  - 37: A-023 revision 2 and A-024 revision 2 closed.
+- **Status:** no worker is running. The accepted bound 461300/99853 stays until the master admits the new result.
+
 ## UPDATE 2026-09-25 06:30: queue revision 34 receipt (run 20260925-08); A-023 and A-024 running
 
 - **A-023 (priority 1).** Non-author check of the master candidate s_17 > 23099/5000 (RR-081).
