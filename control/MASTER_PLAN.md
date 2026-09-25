@@ -1,3 +1,35 @@
+# Rigidity and cut structure admitted; new master geometric proofs — A44 / B35
+
+Frozen **7dde34e3a0899fae129b91312019b5502f7942d4**, `research/master/alignment-admission-20260925/REPORT.md`, **RR-105--108**.
+A028 and B014 close. **ALIGNMENT-RIGIDITY, CLIPPED-ETA and RESIDUAL-Z-CUT**
+are admitted after full analytic audit integration, versioned scope repairs
+and fresh small exact replays. A43 receipt confirmed; latest read A
+0830c7c0f77c8c9d7c8024729919e779cc4b30e5 and B
+de60da31dec0aa7f45f1908baa602f81482552b1. B014's containment-sensitive target
+was not met by its general cut theorem; no equivalent-lemma restart.
+
+New **master author proofs, independent audit pending**:
+- At n17,L<=V, residual cuts with supporting angle gamma<=1/22 are impossible.
+- Any triangle of orientation spread>=pi/8 has q-1/2>1/52, including all-short
+  triangles; the clipped formula is stronger.
+- Parallel deficient caps pay their full deficit from actual apex protrusion,
+  removing the earlier ell>=2m requirement for distinct interior apices.
+- An exact mixed-frame family rules out a uniform quadratic error correction;
+  the shortfall/spread limit is 1/32.
+
+A029 audits angle cost, compensation and the obstruction. B015 audits the cut
+exclusion then tests the concrete two-variable rounded-square cap bound.
+Each has one shared 45-minute / 3-CPU-minute / 2-process cap, including all
+roles. A44/B35 receipt and launch are unconfirmed. No mesh or campaign reset.
+
+The remaining cut angles, small-spread all-short costs, mixed-cap accounting
+and global allocation remain open. Accepted interval unchanged:
+**23099/5000 < s17 <= U**. No full k7 closure or optimality proof.
+All older master backlog, including SI4 geometry/typed/closure integration,
+and independent construction STOP/reopening gates are retained.
+
+## Earlier checkpoints
+
 # A42/B34 received; complete selected SI4 root partition — A43 / B34
 
 Frozen **6f56a82c87dcd52a3b69bf1c47693f3e080818e1**, `research/master/si4-root-partition-20260925/REPORT.md`, **RR-104**.

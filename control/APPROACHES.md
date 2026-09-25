@@ -1,3 +1,23 @@
+# Explicit costs, cap compensation and residual cuts — A44 / B35
+
+Freeze 7dde34e3a0899fae129b91312019b5502f7942d4; RR-105--108, `research/master/alignment-admission-20260925/REPORT.md`.
+
+- The centre-triangle/boundary family now has admitted rigidity, clipped eta
+  and Z-cut structure. Its new author candidates are explicit angle cost,
+  parallel cap compensation and a near-parallel cut exclusion. These are
+  related mechanisms, not three independent global proof families.
+- Unrestricted residual connectivity remains blocked. The new strip-capacity
+  mechanism excludes gamma<=1/22 at author-proof level; the rest stays open.
+- Mixed cap compensation cannot have a uniform quadratic angular repair:
+  exact author family, independent audit queued. B015 instead tests actual
+  rounded-square sections and a uniform cap-deficit bound, with a named
+  unconsumed-cost consumer and explicit no-double-charge gap.
+- Weighted charging, contact/angle certificates, independent construction and
+  other families retain their previous evidence and STOP/reopening conditions.
+  No global proof, scalar improvement or full k7 closure is claimed.
+
+## Earlier family decisions
+
 # Alignment/excess mechanism and boundary-cap accounting — A42 / B34
 
 Freeze 2ff7fb35787febe4eca7a7df5cd747b38581218c; RR-101--103, `research/master/boundary-transfer-admission-20260925/REPORT.md`.
