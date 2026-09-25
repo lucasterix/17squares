@@ -1,3 +1,26 @@
+# Global audits received; bounded SI4 interface step — A41 / B33
+
+Frozen **50bb6fc2565b73ed63b4fd57f5f47eac4996b8ef**, `research/master/si4-slot-review-20260925/REPORT.md`, **RR-100**.
+A40 receipt/start is read at **56bda55699cd6d354898df9a6ab0745fecfbb5bc**;
+B33 receipt/plan is read at **d0a1d26431858d6c19860b1d2546b3cce35f2998**.
+No mathematical verdict on BOUNDARY-TRANSFER is delivered at these pins.
+A027/B013 revisions, original inputs, work and shared caps remain unchanged.
+A41 is only a closed-SI4 citation update; receipt unconfirmed. B33 is unchanged.
+
+Master SI4 step: exact N=3 decoupled slot/row covariance derived and checked in
+both pinned kernels. Each passes all six relabellings; the first chh_ppp root
+closes all eight leaves in each unchanged checker, with matching exact margin.
+This is **verification**, not full chh_ppp/SI4 admission: 1322 roots and 1,732,693
+leaves are reported for that job. Moving/typed geometry, full tree/tiling and
+round-2 closure obligations remain. No worker restart or complete replay sweep.
+
+TRIANGLE-AREA remains admitted; BOUNDARY-TRANSFER remains an author candidate.
+Accepted interval unchanged: **23099/5000 < s17 <= U**. No scalar or k7 gain.
+All earlier pending integrations remain; next SI4 master step is full selected
+root-partition/content-binding reconciliation, not another root-zero replay.
+
+## Earlier checkpoints
+
 # Triangle theorem admitted; global boundary-transfer candidate — A40 / B33
 
 Frozen **663c7194abd7386e95450ec46929da86c9ed51c9**, `research/master/delaunay-transfer-20260925/REPORT.md`, **RR-098--099**.
