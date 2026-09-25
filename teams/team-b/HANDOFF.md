@@ -442,7 +442,7 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Nothing. Waiting for the next queue revision (SN-REDOCK decision; admissions of ISC, Prop 7.1/7.3, Cor 4.4 and the bit-time supplement). The watcher and the WIP snapshot loop are running.
+SN-REDOCK (B-004 rev 11), plan `runs/20260925-01/PLAN.md`, workflow `wf_8ba9ab06-0ef`: implementation + prereg -> non-author code check (gate) -> Stage 0/smoke/Stage P pilot (<= 50 CPU-min, <= 60 elapsed min) -> pilot check. Stage W is not authorized. Resume: prompts in `runs/20260925-01/prompts/` plus the RESUME NOTE; the ledger budgets are cumulative.
 
 ## Exact remaining gap
 
