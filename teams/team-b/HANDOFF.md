@@ -1,5 +1,19 @@
 # Team B handoff
 
+## UPDATE 2026-09-25 (queue revisions 30-31) — B-012 delivered; nothing running
+
+- The master admitted the global lower bound 23099/5000: the interval is now
+  23099/5000 < s_17 <= U. B-004 was closed under S2 (SN-REDOCK stopped).
+- **B-012 `781fb222` + check `33f1163d`:**
+  - One frozen-state Q4 repair diagnosis on the failed P2-019 state.
+  - 12 exact anchors; one admitted Q4 v2 call returned feasible, but only a
+    trivial corner square (13 of 17); no information about s_17.
+  - Non-author check CONSISTENT.
+  - Cumulative resources: about 14 CPU-s and 15 min, within the original caps.
+  - The first checker launch used an outdated prompt; it was stopped with no
+    work done and is recorded as an operational deviation.
+  - A localized centre-box design is proposed as text only.
+
 ## UPDATE 2026-09-25 (queue revisions 28-29) — SN-REDOCK pilot delivered: P2 FAIL (S2 stop)
 
 - **SN-REDOCK `76525b12`** (B-004 rev 11; run `runs/20260925-01`).
@@ -459,7 +473,7 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-Nothing. Awaiting the master decision on the SN-REDOCK pilot (P2 FAIL; stop proposed). The watcher and the WIP snapshot loop are running.
+Nothing. Awaiting the next queue revision. The watcher and the WIP snapshot loop are running.
 
 ## Exact remaining gap
 
