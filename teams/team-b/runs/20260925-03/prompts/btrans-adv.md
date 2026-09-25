@@ -14,7 +14,7 @@ Rules:
 - Write AUDIT.md if allowed, else put the full text in your final reply.
 
 HARD LIMITS, the remainder of the shared assignment cap:
-- Elapsed deadline **2026-09-25T04:56:00Z**. Check `date -u` at the start and before every step.
+- Elapsed deadline **2026-09-25T04:54:00Z** (the shared clock started at 04:09:56Z, when the author was launched). Check `date -u` at the start and before every step.
 - At most 60 CPU-seconds.
 - At most 2 processes.
 - If the deadline hits, checkpoint and list the unfinished checks as PENDING.
