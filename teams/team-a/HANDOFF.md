@@ -1,5 +1,17 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 07:40: queue revision 38 (run 20260925-12); EXT46198 ADMITTED; A-025 delivered
+
+- **EXT46198 is master accepted.** The new accepted interval is 23099/5000 < s_17 <= U.
+  - Team A's replay (9a0428b0) and reconciliation (e9bb30fe) were the last obligation.
+  - A-023 is closed, with no rerun.
+- **A-025 WALL-SHADOW and WALL-SHADOW-462-CEILING: non-author audit, SOUND** (`runs/20260925-12/A025_DELIVERY.md`).
+  - Lens 1 (chord lemma, all orientations): 3/3.
+  - Lens 2 (disjointness, ties, D4, rectangle formulation, positive control, all-parameter shadow-in-E with the reused E charge 589901223): 6/6.
+  - No objections, so no resolvers. Cost: under 5 min and under 2 CPU-s (cap 20 min / 2 CPU-min).
+  - Recommendation: admit in the stated scope. STOP on shadow sweeps and 4.62 campaigns stays in force.
+- **Status:** no worker is running.
+
 ## UPDATE 2026-09-25 07:20: A-023 delivered (run 20260925-08); receipts for queue revisions 35 to 37 (runs 09, 10, 11)
 
 - **A-023 EXT46198 (s_17 > 23099/5000): admission RECOMMENDED.** Summary in `runs/20260925-08/A023_DELIVERY.md`.
