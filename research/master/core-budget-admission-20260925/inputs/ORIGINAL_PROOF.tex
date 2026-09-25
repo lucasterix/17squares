@@ -1,0 +1,166 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{What the available chord budgets retain and what they lose}
+\author{Master research candidate: independent scope audit pending}
+\date{25 September 2026}
+\begin{document}\maketitle
+This is a precise limitation of specified necessary conditions, together
+with a stronger control that escapes it. It is not an impossibility result
+for chord methods. Set
+\[
+ V=11689/2500,\quad s=3937/4000,\quad d=V-4s,\quad
+ \varepsilon=1/64.
+\]
+There are $A=17-k$ designated near-axis squares of unsigned tilt at most
+$\varepsilon$ and $k$ exceptional squares. The container side is $L\le V$.
+Interiors must be disjoint and contacts are allowed. All chord lengths
+refer to intersections with the square interiors; a tangent edge has zero
+interior chord.
+
+\section*{A budget without a forced full line}
+For a generic phase $a\in(d,s)$, let $r_i$ count the near-axis cores meeting
+$X_i=a+is$, $0\le i\le3$. Each core has side $s$ and belongs to exactly
+one such column. Hence $\sum_i r_i=A$ and $0\le r_i\le4$.
+Let $S_i$ be the sum of all exceptional interior chord lengths on that line.
+Each core owner has chord at least one, so
+\[
+ r_i+S_i\le L\le V.
+\]
+Writing $H_i=4-r_i$, an immediate consequence is
+\begin{equation}\label{eq:phase}
+ \sum_{i=0}^3 \max\{0,\lceil4-V+S_i\rceil\}\le k-1.
+\end{equation}
+Each summand must also be at most four. This formula needs no full column,
+so applies in particular to $k=7$. It is a necessary condition, not a
+certificate of realizability. Its proof only uses disjoint open intervals
+on a segment and the generic core count.
+
+To retain some of the other near-axis contributions too, put
+\[
+ g(u)=\begin{cases}\min(1,\sqrt2-2u),&0\le u<1/2,\\0,&u\ge1/2,\end{cases}
+ \qquad
+ b(u)=\begin{cases}1,&0\le u<s/2,\\g(u),&u\ge s/2.\end{cases}
+\]
+For every vertical line of any actual packing one has the stronger budget
+\begin{equation}\label{eq:hybrid}
+ \sum_{j\text{ exceptional}}\ell_j(X)
+       +\sum_{j\text{ near-axis}}b(|x_j-X|)\le L.
+\end{equation}
+Indeed a near-axis core owner contributes at least one; any other square
+with centre offset less than $1/2$ contributes at least $g$ by the exact
+unit-square chord formula. All these contributions are disjoint parts of
+the line. The horizontal analogue holds as well.
+
+This budget dominates the band bounds obtained by taking any subset of
+the core owners and any subset of the exceptional squares as owners and
+using the band lower bound for the other squares. It does not account for
+the full chord of a near-axis square outside its core projection.
+
+\section*{An existing model passes all of these budgets}
+The admitted original COREBAR-CEILING certificate supplies seventeen
+explicit rational square poses at $L_0=2337/500=4.674<U$. Its ten near-axis
+frames are exactly zero. All full squares are contained. Every near-axis
+vertical and horizontal core bar is interior-disjoint from every other
+full square, and the seven exceptional full squares are pairwise
+interior-disjoint. The full collection is not a packing.
+The immutable rational input is copied as \texttt{inputs/COREBAR\_WITNESS.json};
+the original table and separating-axis certificate are in the admitted
+\texttt{coreline-ceiling-20260924} package. We inherit that admission rather
+than repeating its separation checks.
+
+\begin{lemma}[An analytic inherited consequence]
+This model satisfies \eqref{eq:phase} at every generic phase in both axes.
+\end{lemma}
+\begin{proof}
+For its zero-angle near-axis squares, the chord on a core line is a unit
+interval inside the corresponding core bar. The bar conditions make all
+selected owner chords disjoint from one another and from every exceptional
+chord; the exceptional chords are also mutually disjoint. All lie in
+$[0,L_0]$. Thus $r_i+S_i\le L_0\le V$ simultaneously, not merely for
+separately chosen positions. The near-axis cores are disjoint and contained,
+so their generic phase counts sum to ten. Now apply the derivation of
+\eqref{eq:phase}.
+\end{proof}
+
+\begin{theorem}[A stronger, exact all-line check]
+At these same immutable poses, \eqref{eq:hybrid} holds for every vertical
+and horizontal line, with uniform slack greater than $1/100$ relative
+to $L_0$. Consequently adding all the stated budgets to this admitted
+core-bar model still cannot prove $L\ge U$.
+\end{theorem}
+\begin{proof}
+Here is a finite rational certificate and its continuum reduction. Set
+$q=707107/500000$, so $q^2>2$, $q>0$, and $q-s<1$. Replace $b$ by
+\[
+ \bar b(u)=\begin{cases}
+ 1,&0\le u\le s/2,\\
+ \min(1,q-2u),&s/2<u\le1/2,\\
+ 0,&u>1/2.
+ \end{cases}
+\]
+Then $\bar b\ge b$. Use the exact exceptional chord formula
+\[
+ \ell_j(X)=\max\left(0,\min\left(1/c_j,
+       \frac{(c_j+z_j)/2-|X-x_j|}{c_jz_j}\right)\right),
+\]
+where $c_j\ge z_j>0$ are the absolute frame coordinates sorted in decreasing
+order. These coordinates are rational for the inherited poses.
+
+The sum with $\bar b$ is affine on each open interval between the following
+rational events: $0,L_0$; for each near-axis square,
+$x_j\pm s/2$, $x_j\pm1/2$, $x_j\pm(q-1)/2$; and for each exceptional square,
+$x_j\pm(c_j+z_j)/2$, $x_j\pm(c_j-z_j)/2$.
+Discard events outside $[0,L_0]$. Its value at an event dominates both
+one-sided limits: the exceptional chords are continuous, while the closed
+near-axis endpoint values were chosen as the larger limits.
+An affine function on each intervening interval cannot exceed both endpoint
+limits. Therefore evaluating just this complete event set is a continuum
+certificate, not a grid sample. Apply the same rule to the $y$ coordinates.
+
+The accompanying standard-library rational checker evaluates every event
+from the pinned data, storing every value in
+\texttt{BUDGET\_SCOPE\_CHECKS.json}. It gives
+\[
+ \max_X\!\left(\sum_T\ell_j(X)+\sum_A\bar b(|x_j-X|)\right)
+     <L_0-1/50,
+\]
+\[
+ \max_Y\!\left(\sum_T\ell_j(Y)+\sum_A\bar b(|y_j-Y|)\right)
+     <L_0-1/100.
+\]
+The separating-axis certificate already established $L_0<U$ and full-square
+overlap. Thus the model and these additional necessary inequalities together
+still admit a nonpacking configuration below $U$.
+\end{proof}
+
+This is an extension of the existing model ceiling, not a new independent
+research family. It does not assert that the witness passes the union of
+all accepted constraints: wall-adaptive and other stronger tests already
+exclude it. Any consequence of the specified model alone must retain this
+witness. Additional placement or orientation information is a different model.
+
+\section*{A control preventing an overbroad stopping decision}
+The sum of the \emph{full} seventeen interior chord lengths in this same
+model satisfies the exact inequalities
+\[
+ \sum_{j=1}^{17}\ell_j(1)>L_0+1/125\quad\hbox{on a vertical line},
+ \qquad
+ \sum_{j=1}^{17}\ell_j(1837/500)>L_0+1/125\quad\hbox{on a horizontal line}.
+\]
+They are evaluated with open-interior conventions by the same checker.
+Thus even scalar full-chord sums escape this particular ceiling. At least
+one contribution lost by the hybrid bound belongs to a near-axis square
+whose core does not meet the line. Full interval positions and common-angle
+constraints can retain still more information.
+
+These controls reject only an already excluded model. They do not provide a
+new global bound, a new complete residual class, or an unresolved-domain
+consumer. The justified next step is an independent check of this precise
+scope distinction. A new computation needs a named unresolved domain and
+an inequality using the additional geometry; repeatedly densifying the
+already capped budgets is not such a step.
+\end{document}
