@@ -1,3 +1,29 @@
+# Current family gate and expanded A capacity — A32 / B27
+
+See `research/master/chord-admission-20260925/REPORT.md` at 2617da7212351f83ad6da6e8c07275ae228a3923.
+
+- **Long-chord/core counts:** UNIT and analytic THREE-CORE-BUDGET admitted.
+  Core-budget densification has a new precisely scoped ceiling candidate;
+  A-020 audits it. This extends COREBAR, not an independent family.
+- **Algebraic shared-angle slice profiles:** new bounded A-021, keeping the
+  full chord outside a near-axis core and one angle across several lines.
+  Compare ATC/ATC-CROSS before asserting novelty; no global centre cover assumed.
+- **Order compatibility of convex slices:** independent bounded A-022 checks
+  pair-order constancy, interval-overlap cycles and a finite common-identity
+  consequence. No permutation census; existing branch-formulation overlap
+  must be stated. Keep this initial derivation independent from A-021.
+- **Local interface stress:** no new global availability; B stage2b repairs
+  continue. Do not revive torque LP or box expansion on local reference frames.
+- **Outcome-open construction:** B RETRO repairs and new structural proposal
+  remain independent; no automatic numerical campaign or completeness inference.
+
+Use extra A slots dynamically for concrete non-author challenges; do not funnel
+all authors into one attractive reduction. C13's admitted class is not rerun.
+Full-chord sums and positional/shared-angle information escape the narrow
+hybrid model, but an actually unresolved consumer is still required.
+
+## Earlier family decisions
+
 # Completed C13 admission; independent coupling families retained — A31 / B26
 
 C13-T135 exact-four class through 13.5 degrees is admitted. Complete master

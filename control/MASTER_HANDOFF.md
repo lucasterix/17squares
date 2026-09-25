@@ -1,3 +1,27 @@
+# Chord admissions and a precise information gate — A32 / B27
+
+Frozen proof/review: **2617da7212351f83ad6da6e8c07275ae228a3923**, `research/master/chord-admission-20260925/REPORT.md` (RR-071--074).
+**UNIT-CHORD-FENCE** is admitted after complete independent analytic/code
+review and unchanged exact replay. **THREE-CORE-BUDGET** is admitted analytically:
+at k=7 every generic phase has a full line or at least two three-core lines,
+with explicit capacities. Neither result closes a new complete residual class.
+C13-T135 remains admitted; no repeat or fourteen-degree extension.
+
+**CORE-BUDGET-SCOPE is a new candidate**, extending the existing COREBAR model
+ceiling: all-line hybrid budgets pass its below-U nonpacking witness, whereas
+full seventeen-chord sums reject it. The independent scope audit is A-020;
+do not infer a ceiling for all chord geometry or the accepted union.
+
+Read A through **b348eabba09e792cc98f8977d27e9aac94cd399f**, B through **6be341cdf803042f4eb9938292fe0a5847e5c99f**; A31/B26 receipts confirmed.
+Under the user's explicit spare-capacity instruction, A32 adds independent
+A-021 common-angle chord profiles and A-022 convex-slice order compatibility,
+with dynamic non-author adversaries after concrete results. No fixed worker
+quota or duplicate research family. B27 preserves running stage-2b repairs and
+RETRO's independent construction proposal. B computational controls and ISC
+remain separately pending. Bounds unchanged: **461300/99853 < s17 <= U**.
+
+## Earlier checkpoints
+
 # C13 through 13.5 degrees admitted — A31 / B26
 
 **C13-T135 is admitted**, RR-20260925-067 at **4d7e1058bccf8a20249b3326e1a798cd0f2761b1**,
