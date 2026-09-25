@@ -1,3 +1,28 @@
+# A42/B34 received; complete selected SI4 root partition — A43 / B34
+
+Frozen **6f56a82c87dcd52a3b69bf1c47693f3e080818e1**, `research/master/si4-root-partition-20260925/REPORT.md`, **RR-104**.
+A42 receipt/start read at **a15a4aa0ddad7269ecd1ad88bf5443659ba2905d**;
+B34 receipt/start read at **2f5f2fa6313b1915adef748cdb20190d607b37af**.
+These pins contain plans/launch material, no new mathematical verdict.
+A028/B014 task revisions, inputs, original paths and cumulative caps are unchanged.
+A43 is only a closed-SI4 citation update; its receipt is unconfirmed.
+
+All **1322** roots of the selected SI4 chh_ppp job now exactly tile its **64**
+initial boxes. Complete syntax counts (1,732,693 leaves; 12,262 spatial splits)
+and the earlier complete A execution record match the same released bytes.
+This is **verification**, not a new full Farkas replay or whole SI4 admission.
+The next master step is packing-to-pattern/typed/closure reconciliation;
+no repeat root-zero, root-partition or all-member sweep.
+
+RR101--103 obligation tags are corrected from O3/O4 to **O6/O7**, with retained
+metadata history. Their proofs, evidence stages and zero-bound-gain assessment
+are unchanged. ALIGNMENT-RIGIDITY remains an unaudited master candidate.
+
+Accepted interval unchanged: **23099/5000 < s17 <= U**. No full k7 closure.
+All old pending/deferred work and construction STOP/reopening gates are retained.
+
+## Earlier checkpoints
+
 # Boundary transfer admitted; new alignment-rigidity candidate — A42 / B34
 
 Frozen **2ff7fb35787febe4eca7a7df5cd747b38581218c**, `research/master/boundary-transfer-admission-20260925/REPORT.md`, **RR-101--103**.
