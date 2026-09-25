@@ -1,3 +1,22 @@
+# Local triangle admitted; long-edge transfer mechanism — A40 / B33
+
+Freeze 663c7194abd7386e95450ec46929da86c9ed51c9; RR-098--099; see `research/master/delaunay-transfer-20260925/REPORT.md`.
+
+- Short-neighbour / centre-triangle family: TRIANGLE-AREA now accepted. New
+  clipped-cotangent/Delaunay transfer candidate handles all interior long edges
+  with nonnegative paired contributions. This is the same geometric family,
+  not a second independent portfolio entry. A027 audits the actual proof.
+- Boundary geometry: the signed boundary correction and actual square wall-frame
+  masses remain. B013 independently audits these exact formulas and attempts
+  one quantified local boundary implication, retaining common square identities.
+  No blanket short-hull or small-b assumption and no numerical census.
+- Weighted charging and completed one-square diagnosis retain their STOP gates.
+  Independent improved-packing construction stays outcome-open; no automatic
+  revival of B012, old scans or target ladders.
+- Earlier SI4/integration backlog retained; no admitted scalar change or full k7.
+
+## Earlier family decisions
+
 # Triangle-area route reopened by a complete analytic mechanism — A39 / B32
 
 Frozen **df82e8c38c80cc55556a0ab5f4a7336617d1ff7e**, `research/master/triangle-ports-20260925/REPORT.md`.

@@ -1,3 +1,30 @@
+# Triangle theorem admitted; global boundary-transfer candidate — A40 / B33
+
+Frozen **663c7194abd7386e95450ec46929da86c9ed51c9**, `research/master/delaunay-transfer-20260925/REPORT.md`, **RR-098--099**.
+**TRIANGLE-AREA is admitted** after all three full non-author analytic audits,
+master review, exact unchanged replays and versioned editorial clarifications.
+A-026 closes; no repeat audit. Contacts and all rotations remain included.
+
+**BOUNDARY-TRANSFER is a new complete author proof, not yet admitted.**
+Clipped cotangent corrections pair nonnegatively across Delaunay interior edges.
+Interior edges may be arbitrarily long, and triangles may have area below 1/2.
+The global formula keeps an explicit signed boundary term B. If all hull boundary
+edges are <=sqrt(2), the previous counting bound follows without ANY short-interior
+triangulation assumption. A rational four-square packing demonstrates this strict
+weakening; the 3x3 grid is sharp. New wall-frame and edge-penalty formulas are explicit.
+
+A-027 audits clipping/Delaunay transfer; B-013 independently audits the wall/edge
+part and may derive one bounded boundary implication. A40/B33 receipts unconfirmed.
+Read A39 at dab44a84, A026 release ca458e44, B32 at 56ac6445. No other team task
+or earlier master integration is restarted. SI4 full admission remains pending.
+
+Accepted interval unchanged: **23099/5000 < s17 <= U**. The new mechanism removes
+an interior-edge application gap at author-proof level, but uniform quantitative
+boundary control and its independent audit are still missing. No full k=7 closure,
+scalar-bound improvement, matching lower bound or final formalization is claimed.
+
+## Earlier checkpoints
+
 # Complete triangle-area author proof; independent audit queued — A39 / B32
 
 Frozen **df82e8c38c80cc55556a0ab5f4a7336617d1ff7e**, `research/master/triangle-ports-20260925/REPORT.md`, **RR-097**.
