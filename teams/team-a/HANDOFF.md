@@ -1,5 +1,17 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 07:05: queue revisions 42 and 43 (runs 20260925-16 and 17); BOUNDARY-TRANSFER admitted; A-028 delivered
+
+- **BOUNDARY-TRANSFER: admitted** (A-027 closed; R1/A2 and C1-C3 integrated). BOUNDARY-APEX (Team B) is admitted.
+- **A-028 ALIGNMENT-RIGIDITY: non-author audit, SOUND** (`runs/20260925-16/A028_DELIVERY.md`).
+  - Lenses: rig-eq-geom (first reader) SOUND; rig-eq-branches 5/5; rig-compact 4/4; rig-cap 5/5.
+  - adversary-core: 5/5 conclusions survive.
+  - Editorial: O-1 (the scope "triangulation of conv P" is necessary; exact two-component counterexample), O-2, N1, and the charged-triangle wording.
+  - **Optional estimate** ETA-A1/A2/A3/B: q - 1/2 >= eps/164 on the clipped subdomain, no D needed. Worker-proved and adversary-checked; the master decides.
+  - Cost: about 14 min and under 2 CPU-s (shared cap 45 min / 3 CPU-min).
+- **Queue revision 43:** the SI4 selected root partition is checked by the master (metadata/domain; not an admission). Acknowledged.
+- **Status:** no worker is running.
+
 ## UPDATE 2026-09-25 06:25: queue revisions 40 and 41 (runs 20260925-14 and 15); TRIANGLE-AREA admitted; A-027 delivered
 
 - **TRIANGLE-AREA: admitted by the master** (A-026 closed). N1 from tri-global was adopted into the wall-frame part of BOUNDARY-TRANSFER, with attribution.
