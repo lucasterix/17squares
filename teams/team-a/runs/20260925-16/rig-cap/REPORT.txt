@@ -1,0 +1,133 @@
+rig-cap: A-20260925-028 revision 1, lens 3 (items 3-5 of TEAM_A_NEXT) -- NON-AUTHOR audit
+(REPORT.md write was refused by the harness; this REPORT.txt is the report.)
+
+Worker: rig-cap, Team A run 20260925-16, queue revision 42 at origin/main 2a892cb.
+date -u start: Fri Sep 25 04:45:32 UTC 2026    date -u end: see last line.
+Object: git show 2a892cb:research/master/boundary-transfer-admission-20260925/ALIGNMENT_SECTION.tex
+  (sha256 of that blob 1b2e5ee4...81af), section "Candidate accounting lemma after
+  cancellation of deficient caps": lem:capangle, the b<=14 paragraph, the G_rem paragraph,
+  and the six-square proposition; read with BOUNDARY_APEX_SECTION.tex (thm:apex),
+  ALIGNMENT_RIGIDITY.tex lines 475-512 (definitions of p, q, N) and TEAM_A_NEXT.md.
+check_alignment.py and ALIGNMENT_CHECKS.json were NOT opened. The written analysis of
+items 1-3 and 5 was finished (draft at 04:49 UTC) before my one exact process ran.
+
+DEPENDENCIES (status from git show 2a892cb:control/claims.json only)
+- BOUNDARY-APEX: accepted-master-audited (thm:apex; exact identity E_{T_e}+B_e = Delta(T_e)-1/2).
+- BOUNDARY-TRANSFER: accepted-master-audited (p(T,e), q(T)=N/(16 Delta), lem:clip, H_0>=4).
+- TRIANGLE-AREA: accepted-master-audited. EXT46198: accepted-master-audited (23099/5000 < s_17).
+- ALIGNMENT-RIGIDITY: master-proof-audit-pending. Its thm:rigidity / thm:uniform are used
+  below ONLY as named conditional inputs to the G_rem paragraph (lenses 1-2 audit them).
+
+CONVENTIONS. Unit squares, interiors pairwise disjoint, boundary contact allowed, in [0,L]^2.
+Centres pairwise >= 1 apart (inscribed discs of radius 1/2). K = convex hull of the centres
+(non-collinear). A full centre triangulation is a straight edge-to-edge triangulation of K
+with vertex set = all n centres; so every centre on dK, including a centre in the relative
+interior of a hull side (collinear boundary centre), is a boundary vertex and boundary edges
+join consecutive boundary centres. Interior centre = centre in int K. Deficient boundary cap:
+the unique triangle T_e of a boundary edge e with c=l_e^2>2, other squared sides a,b<=2
+(hence a,b in [1,2]) and Delta(T_e)<1/2. S may be any subset of such edges; all statements
+below are proved for the set of ALL deficient caps, hence for every subset.
+
+ITEM 1 (lem:capangle, obtuse apex). Verdict: PROVED.
+Claim: for all a,b in [1,2], c>2 forming a nondegenerate triangle with Delta<1/2, c>a+b,
+i.e. the angle opposite the boundary side is STRICTLY obtuse.
+Own proof: if c<=a+b, H(c)=2(ab+bc+ca)-a^2-b^2-c^2 has dH/dc=2(a+b-c)>=0 on [2,a+b]
+(nonempty, a+b>=2), so 16Delta^2 >= H(a,b,2) = 4(a+b)-4-(a-b)^2. With s=a+b in [2,4],
+d=|a-b| <= min(s-2,4-s): for s<=3, 4s-8-d^2 >= (s-2)(6-s) >= 0; for s>=3,
+4s-8-d^2 >= -s^2+12s-24 >= 3 > 0 (concave; 3 at s=3, 8 at s=4). So Delta>=1/2, contradiction.
+Endpoints: c=a+b (right angle) is inside the contradiction; H(a,b,2)=4 only at a=b=1, which
+gives Delta=1/2, not deficient. No Delaunay hypothesis used. Agrees with the author's proof
+(I re-derived H_0>=4 rather than citing lem:clip). Exact grid control (not proof) True.
+
+ITEM 2 (preservation, n>=5). Verdict: PROVED.
+Claim: every full centre triangulation of a packing with n>=5 centres, every interior centre
+is a vertex of some triangle that is not a deficient boundary cap; thus V(G_rem) contains
+all interior centres for every choice of S.
+Own proof: if all triangles at interior v are caps, v is not an endpoint of any boundary edge
+(boundary edges lie in dK), so v is each cap's apex and each angle at v exceeds pi/2 (item 1).
+Angles at an interior vertex sum to 2pi with k>=3 triangles; k*pi/2<2pi forces k=3. The link
+is a 3-cycle x,y,z and xy,yz,zx are the caps' boundary edges. The boundary edges of a full
+triangulation form one simple cycle (through all boundary centres, collinear ones included);
+a proper edge subset of a cycle graph is acyclic, so {xy,yz,zx} is the whole boundary,
+K=triangle xyz, the three triangles tile K, and no further face or vertex exists: n=4.
+Boundary cycles: collinear boundary centres have angle sum pi; the lemma makes no claim about
+any boundary centre, and the text says so. Small n: n<=3 has no interior centre; n=4 (hull
+triangle, degree-3 interior centre, three deficient caps) is the unique case the argument
+leaves open; its realizability by unit squares is NOT decided here and is not needed.
+Objections: none.
+
+ITEM 3 (b<=14 at n=17, L<=V). Verdict: PROVED; correctly scoped.
+Claim: every packing of 17 unit squares in [0,L]^2 with L<=V=11689/2500 has b<=14 boundary
+centres (collinear ones counted), so >=3 interior centres, all in G_rem by item 2.
+Own proof: centres lie in [1/2,L-1/2]^2. Non-collinear: 17 unit-separated collinear points
+have diameter >=16, and 256 > 2(V-1)^2 = 84437721/3125000. For convex K, x is weakly
+unimodal along dK, so sum|dx|=2w, sum|dy|=2h; each edge length <= |dx|+|dy|; perimeter
+<= 2(w+h) <= 4(L-1) <= 4(V-1) = 9189/625 = 14.7024 < 15. Each of the b boundary edges has
+length >=1, so b<=14 and n-b>=3. Scope: the text ("It does not align them or put them in
+one connected component") and REPORT.md RR-103 ("does not prove that their frames differ
+or connect them") are not misstated. (Holds for every L<19/4, so it uses nothing of the
+accepted interval.)
+
+ITEM 4 (six-square control; own exact code). Verdict: PROVED (every stated fact
+verified exactly; no failure found).
+Replay: /opt/homebrew/bin/python3 teams/team-a/runs/20260925-16/rig-cap/six_square_control.py
+(sha256 5a413c68...fd89b8; output six_square_control.out sha256 2fd1d997...89b8;
+0.02 CPU-s user, one process). Results, all exact Fractions:
+- disjoint interiors: every pair has max(|dx|,|dy|)>=1 (in fact |dx|>=1): True.
+- translation (7/2,13/20): all squares in [0,8]^2, min coord 0, max coord 8. The union has
+  x-extent exactly 8, so side 8 is forced for this configuration (not a 17-square, not a
+  near-U object).
+- boundary cycle (0,1,3,5,4,2): every cycle edge is a supporting line (all points left or
+  on), no centre inside an open cycle edge, 4 strict turns; collinear boundary centres 3
+  (on 1-5) and 2 (on 4-0). All six centres on dK; hull area 1/4.
+- triangles (0,1,2),(2,1,3),(2,3,4),(3,5,4): ccw areas 3/40,1/20,1/20,3/40 (sum 1/4 = hull),
+  pairwise interior-disjoint (exact separating-edge test), boundary edges once, interior
+  edges (1,2),(2,3),(3,4) twice, all vertices used: a full centre triangulation.
+- Delaunay: own in-circle determinants (rows p_r-p_v, |p_r-p_v|^2, ccw) all strictly negative,
+  equal to the author's table entry by entry (-3603/4000,-1203/800,-1803/400; -3603/4000,
+  -201/500,-1203/800; -1203/800,-201/500,-3603/4000; -1803/400,-1203/800,-3603/4000);
+  cot sums 1201/20, 201/5, 1201/20. Strict emptiness => this is THE Delaunay triangulation.
+- caps: boundary edges (1,3) and (2,4) have c=401/100, other sides 101/100 and 1, area 1/20:
+  exactly these two are deficient caps, both strictly obtuse at the apex (consistent with
+  item 1). Edges (0,1),(0,2),(3,5),(4,5) are not in S (each incident outer triangle has a
+  second side of squared length >2: 1601/400 or 3609/400).
+- G_rem: triangles (0,1,2),(3,5,4); components {0,1,2} and {3,4,5}, disjoint vertex sets.
+- extra (mine): sign(q-1/2)=+1 on all four triangles (N^2>4H exactly), although all frames
+  are aligned: aligned frames do NOT imply E=0 (thm:alignment asserts no converse), and here
+  E_rem>0. The control refutes only UNRESTRICTED residual connectivity; it is no
+  counterexample to any stated claim, to n=17, or to anything near U. It does not bear on
+  item 2 since it has no interior centre.
+
+ITEM 5 (no double charging; G_rem connectivity). Verdict: PROVED (accounting is exact);
+one non-load-bearing wording clarification.
+Own check: thm:apex is an exact regrouping -E-B = -E_rem - sum_{e notin S} B_e
++ sum_{e in S}(1/2-Delta(T_e)), using E_{T_e}+B_e = Delta(T_e)-1/2 and distinct T_e for
+distinct e in S (each T_e has exactly one long side). Each consumed E_{T_e} appears exactly
+once, inside (1/2-Delta(T_e)); a short second boundary edge of T_e stays in sum_{e notin S}
+B_e, not double counted. The new section applies rigidity only to E_rem: E_rem=0 aligns each
+component of G_rem; a component containing a pair at orientation distance >=delta gives
+E_rem >= eta(D,delta/(n-1)) (conditional on thm:uniform, lens 2). The full-E bound of
+thm:uniform (line 198) and the full-graph connectivity of thm:alignment (line 181, true for a
+triangulation of convex K) are never combined with the cancelled inequality. No place (TeX
+lines 245-350, REPORT.md RR-103, TEAM_A_NEXT) assumes G_rem connected; lines 290 and 299
+explicitly disclaim it, and item 4 shows it can fail.
+Clarification (not an objection): in the G_rem path argument the charged triangle must be an
+UNCONSUMED triangle incident to the path edge; it exists because G_rem edges are by
+definition edges of unconsumed triangles. Suggest saying so explicitly.
+
+RELEVANCE
+- Validity stage: items 1-5 independently audited by a non-author (this lens): PROVED /
+  SOUND, no objection, one wording clarification. ALIGNMENT-RIGIDITY remains
+  master-proof-audit-pending pending lenses 1-2 (equality classification, eta compactness).
+- Exact gain against ACCEPTED scopes: zero. Accepted interval unchanged: 23099/5000 < s_17 <= U.
+  No new exclusion, no scalar bound, no packing; E1 (actual packing at U<V) is untouched and
+  never excluded; outcome remains open.
+- Remaining gap: no effective eta; no proof that the >=3 preserved interior centres (or any
+  pair in one G_rem component) have orientation distance >= delta; G_rem connectivity under
+  the n=17, L<=V containment (Team B B014); signed sum_{e notin S} B_e; realizability of the
+  n=4 exception (irrelevant for n>=5).
+- Proposed decision: accept lem:capangle, the n>=5 preservation, the b<=14 consequence and the
+  six-square proposition as a scoped proof ingredient (category: proof ingredient), subject to
+  lenses 1-2 for the rigidity theorems they feed; adopt the one-sentence clarification in the
+  G_rem path argument. No resolver or adversary needed for this lens.
+Fri Sep 25 04:50:41 UTC 2026
