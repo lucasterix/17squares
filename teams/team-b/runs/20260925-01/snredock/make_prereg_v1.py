@@ -19,7 +19,7 @@ NEW_EXEC = ['sn_redock_v1.js', 'sn_classify_v1.py', 'sn_exact_expand_v1.py', 'sn
             'controls/stage0_m4_v1.py', 'controls/stage0_c1_rigid_v1.py', 'controls/stage0_c2_admission_v1.py',
             'controls/stage0_c3_retention_v1.py', 'controls/c4_probe_v1.py', 'controls/stage0_c4_verify_v1.py']
 NEW_DATA = ['pieces_E1V_v1.json', 'controls/c3_plan_v1.json', 'controls/c4_plan_cap_v1.json', 'controls/c4_plan_kill_v1.json',
-            'inputs/INPUTS.json', '.gitattributes', '.gitignore', 'unit_tests/UNIT_TESTS_v1.json']
+            'inputs/INPUTS.json', 'unit_tests/UNIT_TESTS_v1.json']
 
 
 def sha(p):
