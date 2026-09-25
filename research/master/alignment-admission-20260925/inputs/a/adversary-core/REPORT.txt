@@ -1,0 +1,212 @@
+ADVERSARY-CORE REPORT -- run 20260925-16, task A-20260925-028 rev 1
+Role: NON-AUTHOR ADVERSARY on the material conclusions of the four A-028 lenses
+(rig-eq-geom, rig-eq-branches, rig-compact, rig-cap). I am none of those auditors
+and I am not the master author.
+Start: date -u = Fri Sep 25 04:52:17 UTC 2026.   End: see the last line.
+Computation: NONE. Exact hand arithmetic only. No process was run. I did not open
+check_alignment.py, ALIGNMENT_CHECKS.json or any lens checker.
+
+HEAD / pinned commit: origin/main 2a892cb (queue revision 42).
+Object: git show 2a892cb:research/master/boundary-transfer-admission-20260925/ALIGNMENT_SECTION.tex
+(= ALIGNMENT_RIGIDITY.tex from line 862). Base up to about line 861 is ADMITTED, per the
+WORKER_RULES amendment for run 20260925-16. I cite it and do not re-audit it.
+Dependency status, read from control/claims.json at 2a892cb:
+  EXT46198            accepted-master-audited  (23099/5000 < s_17 <= U)
+  TRIANGLE-AREA       accepted-master-audited  (Delta >= 1/2 when all sides <= sqrt2)
+  BOUNDARY-TRANSFER   accepted-master-audited
+  BOUNDARY-APEX       accepted-master-audited
+  ALIGNMENT-RIGIDITY  master-proof-audit-pending  (the object; used only as the thing attacked)
+Conventions: squares are closed unit squares; a packing has pairwise disjoint interiors and
+allows boundary contact. Orientation is taken mod pi/2, and d_o lies in [0,pi/4]. The base
+triangulation convention (ALIGNMENT_RIGIDITY.tex l.558-561) is a straight, edge-to-edge
+triangulation of conv P with vertex set exactly P, and no edge passes through another point
+of P. Squared side lengths are a, b, c. q(T) = Delta - sum_e (l_e^2-2)_+ cot(alpha_e)/4 (base l.483-484).
+
+======================================================================
+ITEM 1. rig-eq-branches, lem:closedbranches.   RESULT: SURVIVES.
+Domain: x,t >= 1; 0 < y,z < 1/2; x^2+y^2, z^2+t^2 < 5/4; (x-z)^2+(t-y)^2 <= 2; D = xt-yz <= 1.
+(a) Is x - z > 0 available at the endpoint? Yes. It follows from the hypotheses alone:
+    x >= 1 > 1/2 > z, so x - z > 1/2 > 0. This holds on the whole domain, so in particular
+    at y = 21/50, f = 0.
+(b) Is a = -q > 0 strict in every branch that reaches the endpoint? Yes.
+    - With e = x-1 and f = t-1, D <= 1 is equivalent to e+f+ef <= yz. Since e,f >= 0, this
+      gives e <= yz < z/2 (y < 1/2, z > 0). Hence x - z < 1 - z/2 < 1, strictly, because z > 0.
+    - A nonnegative owner sine bounds the outer projection by (x-z)c <= x-z < 1 <= h. So C_q
+      forces q < 0 strictly, and a > 0.
+    - At the endpoint itself: t = 1 and D = 1 give x = 1 + (21/50)z. Then x - z = 1 - (29/50)z < 1.
+    - Only A_0C_q reaches the endpoint: the y <= 1/K split exists only there. Every C_q
+      branch has q < 0. The C_r branches have no y = 21/50 split (see (c)).
+    - Exact tightness check. With K = 50/21, t - y = 29/50 and K(t-y) = 29/21, we get
+      e{1+K(t-y)} = (21/50)z * (50/21) = z. The identity
+      z - e{1+K(t-y)} = (1-Ky)(z-e) + K(t-D) evaluates to 0 + K*0 = 0.
+      So the weak identity is exactly tight there, and strictness MUST come from elsewhere.
+    - It does come from elsewhere. Outer separation gives (x-z)c_q + (t-y)|s_q| >= h >= 1.
+      Because c_q = (1-a^2)/(1+a^2) < 1 and x - z > 1/2, we get
+      (x-z) - (x-z)c_q = 2a^2(x-z)/(1+a^2) > 0. With |s_q| <= Ke this gives
+      z - e < (t-y)Ke, that is z < e{1+K(t-y)} STRICTLY. This contradicts the value 0 above.
+(c) Did any branch's strictness come only from D < 1? No. Each strictness source:
+    - A_1C_q: D >= t + z(t-y)/(2t+1) > 1, strict because z > 0 and t - y > 0 (repeated-owner
+      bound, from the admitted base). This contradicts D <= 1.
+    - A_0C_q, y <= 21/50: strictness from c_q < 1 with a > 0 and x - z > 0 (see (b)).
+    - A_0C_q, y > 21/50: z < 3/4 - y < 33/100. B_0 gives f >= 4|r|/5 and B_1 gives
+      f >= (1-2z)|r| > 17|r|/50. Then z <= 2e + (30/17)f <= 2(e+f) <= 2yz < z,
+      strict because y < 1/2 and z > 0.
+    - B_0C_r, y <= 1/3: z <= e + (5/2)(t-y)f <= (14/5)(e+f) <= (14/15)z < z. The middle step
+      uses t - y < t < sqrt5/2 < 28/25. Strict because z > 0.
+    - B_0C_r, y > 1/3: z <= (7/4)(e+f) <= (7/4)yz < (7/8)z < z. Strict because z > 0.
+    - B_1C_r: r < 0 gives V_R >= (1+c+s)/2 > 1 with s > 0.
+      If U_R >= 0, then D = G V_R + U_R H >= V_R > 1 (G >= 1, H > 0).
+      Otherwise g(1-H+d) + d <= K(b^2/4)d < (50/21)(5/16)d = (125/168)d < d with d > 0,
+      while the left side is >= d (g >= 0, H <= 1). Strict because d > 0.
+    Every contradiction uses only D <= 1 plus strict inequalities from z > 0, y < 1/2,
+    x^2+y^2 < 5/4, a > 0 or d > 0.
+Gap: none within scope. The support constants (K, 4/5, 17/50, eq:roughq, |s_q| <= Ke) belong
+to the admitted base; I did not re-derive them.
+
+======================================================================
+ITEM 2. rig-eq-geom, lem:unittriangle.   RESULT: SURVIVES.
+Set-up: centres (0,0), (1,0), (u,1) with 0 <= u <= 1. The domino is
+K = O u P = [-1/2,1/2]x[-1/2,1/2] u [1/2,3/2]x[-1/2,1/2]. The third square has angle
+representative theta with 0 < |theta| <= pi/4.
+- Lowest vertex. Rotating the offset (s1/2, s2/2) by theta gives a vertical offset of
+  (s1 sin theta + s2 cos theta)/2. This is minimised uniquely by s2 = -1, s1 = -sgn(theta),
+  with value -(cos theta + |sin theta|)/2. The matching horizontal offset is
+  -sgn(theta)(cos theta - |sin theta|)/2.
+- "Near pi/4, two lowest vertices appear": false. At theta = +-pi/4 the two representatives
+  describe the same square. Its unique lowest vertex has offset (0, -sqrt2/2). Two vertices
+  tie for lowest only at theta = 0, and theta = 0 is excluded. The vertex is unique for every
+  admissible theta.
+- Height: (cos theta + |sin theta|)/2 lies in (1/2, sqrt2/2] for 0 < |theta| <= pi/4. So the
+  vertex height lies in [1 - sqrt2/2, 1/2): strictly below 1/2 and strictly above -1/2.
+- Horizontal offset: (cos theta - |sin theta|)/2 lies in [0, 1/2). So the vertex x-coordinate
+  lies in (u - 1/2, u + 1/2), a subset of (-1/2, 3/2), for u in [0,1].
+  Case w = u = 0: x lies in (-1/2, 1/2); for theta > 0 it lies in (-1/2, 0], strictly
+  greater than -1/2.
+  Case u = 1: x lies in (1/2, 3/2), strictly less than 3/2.
+  So the vertex v lies in the open rectangle int R = (-1/2,3/2)x(-1/2,1/2).
+- Landing exactly on x = 1/2 is possible. Example: u = 1/2, theta = pi/4 gives
+  v = (1/2, 1 - sqrt2/2). The argument does not need v to avoid that line:
+  int R \ {x = 1/2} = (-1/2,1/2)x(-1/2,1/2) u (1/2,3/2)x(-1/2,1/2) = int O u int P, exactly.
+  The point v lies in the closed convex third square Q, which has nonempty interior, so v is
+  in the closure of int Q. A small open ball B around v inside int R meets int Q in a nonempty
+  open set. Removing the null closed line x = 1/2 leaves a nonempty open set inside
+  int Q n (int O u int P). The interiors therefore overlap, which contradicts packing.
+Gap: none. The contradiction is pointwise in theta, and no uniformity is claimed.
+
+======================================================================
+ITEM 3. rig-compact, thm:uniform.   RESULT: SURVIVES.
+(a) Delta >= 1/4 on {q <= 1}. If every side is <= sqrt2, TRIANGLE-AREA
+    (accepted-master-audited) gives Delta >= 1/2. Otherwise the base lem:clip (l.504-537)
+    gives q = N/(16 Delta) in three cases:
+    - Case 1: N = H_0 + (s-2)t >= H_0 >= 4, since s >= 2, t >= 0, and H_0 >= 4 on [1,2]^2.
+      Hand check: with a = 1+alpha, b = 1+beta and alpha,beta in [0,1],
+      H_0 = 4s - 4 - d^2 = 4 + 4(alpha+beta) - (alpha-beta)^2 >= 4, because
+      (alpha-beta)^2 <= max(alpha,beta)^2 <= 4 max(alpha,beta).
+    - Case 2: N = N_0 + at >= N_0 = a(8-a) >= 7 on [1,2]. It is increasing there, equal to
+      7 at a = 1 and 12 at a = 2.
+    - Case 3: N = 2(a+b+c) >= 12 when all squared sides are >= 2.
+    In every case q <= 1 implies Delta >= N/16 >= 1/4. At a side exactly sqrt2 (t = 0) both
+    descriptions agree.
+(b) Continuity. cot(alpha_e) = (sum of the two adjacent squared sides - opposite squared side)/(4 Delta)
+    is continuous wherever Delta > 0. (l^2-2)_+ is continuous; it has a kink at l^2 = 2 but
+    no jump. So q is continuous on the closed set {Delta >= 1/4}.
+(c) Closedness.
+    - Nonoverlap: for each pair of squares, a finite disjunction of weak separating-axis
+      inequalities over the four edge normals. Each is continuous in the centres and in the
+      frames. The normal set is invariant under theta -> theta + pi/2, so it is well defined
+      on the quotient R/(pi/2)Z.
+    - Diameter <= D is closed.
+    - Spread >= eps is closed, because max pairwise d_o is continuous on the compact torus of
+      frames.
+    - After translating one centre to 0, the set {packed, diam <= D, spread >= eps,
+      Delta >= 1/4, q <= 1} is closed and bounded, hence compact. By (a) it equals the q <= 1 set.
+(d) Positivity. q >= 1/2 holds on all packed non-collinear triples (base proposition).
+    q = 1/2 forces a common frame by thm:rigidity, which gives spread 0 < eps. So the minimum
+    of q - 1/2 on the compact set is > 0.
+(e) Path step. A simple path has <= n-1 edges, and d_o obeys the triangle inequality on the
+    circle quotient. Also delta/(n-1) <= pi/4, so eta is evaluated inside its domain.
+Gap: eta is existential and is not evaluated. The paper says this itself.
+
+======================================================================
+ITEM 4. rig-compact, O-1.   RESULT: THE LENS CONCLUSION SURVIVES, WITH ONE NUMERIC SLIP.
+The example:
+- Squares 1-3 are axis-parallel at (0,0), (1,0), (0,1).
+- Squares 4-6 have frame (cos, sin) = (4/5, 3/5), at (10,0), (10+4/5, 3/5), (10-3/5, 4/5).
+  This is the rigid image (rotation by arctan(3/4), then translation) of the first triple.
+Checks:
+- Each triple packs. The first triple has squared sides 1, 1, 2. By the converse part of
+  thm:rigidity (u = 0), or by the lem:clip equality case a = b = 1, c = 2, q = 1/2 for each.
+- Rigid motions preserve packing and q.
+- d_o = arctan(3/4) is in (0, pi/4), because 0 < 3/4 < 1.
+- SLIP: the lens says the inter-group centre distance is ">= 9". The exact minimum is
+  |(1,0) - (47/5, 4/5)| = sqrt((42/5)^2 + (4/5)^2) = sqrt(1780)/5, which is about 8.44 and
+  less than 9. The correct bound is > 42/5 > sqrt2 (circumradius sqrt2/2 each). Interiors are
+  still disjoint, so the conclusion is unaffected.
+- Two disjoint triangles form an edge-to-edge triangulation of their disconnected union, with
+  vertex set exactly P. So E = 0 while the spread is > 0. The unscoped reading of
+  thm:alignment is false, as the lens says.
+Does thm:alignment inherit the base convention? Only by reading. The base l.558-561 says
+"We use an edge-to-edge straight triangulation of the two-dimensional convex hull ...".
+thm:alignment says "any straight edge-to-edge triangulation using all centres". The word
+"any" can be read as widening that convention. Its proof does assert "the triangulation graph
+is connected", which holds only for the convex-hull reading. Also, "full centre triangulation"
+(thm:uniform, lem:capangle) is NOT defined in the base (grep of ALIGNMENT_RIGIDITY.tex at
+2a892cb finds no definition).
+Repair (editorial, REPAIRABLE, no mathematics changes): write "triangulation of conv P" in
+thm:alignment and thm:uniform, and define "full centre triangulation" as the l.558-561 object.
+Under the convex-hull convention the proof holds. The closed triangles cover the connected set
+conv P, the dual graph is connected, adjacent triangles share an edge, and every point of P is
+a vertex. So the vertex graph is connected, and alignment propagates.
+
+======================================================================
+ITEM 5. rig-cap, preservation for n >= 5.   RESULT: SURVIVES.
+Attack: collinear boundary centres inside the "3-cycle of boundary edges".
+- Let v be an interior centre all of whose incident triangles are deficient caps.
+- Each cap angle at v is strictly obtuse. Otherwise c <= a+b, and Heron monotonicity on
+  [2, a+b] gives 16 Delta^2 >= H(a,b,2) = 4(a+b) - 4 - (a-b)^2 >= 4, contradicting Delta < 1/2.
+  So v has at least 3 and fewer than 4 incident triangles: exactly 3, with neighbours a, b, c.
+- The cap boundary sides avoid v (v is interior), so they are ab, bc and ca. These are
+  triangulation edges on the boundary of K.
+- Collinear centres. Under the l.558-561 convention no triangulation edge passes through
+  another point of P. A collinear boundary centre d on the open segment ab would split the
+  hull side, so ab would not be an edge. Hence no centre lies in the open edges ab, bc, ca.
+- The closed polygon ab u bc u ca is homeomorphic to a circle and lies inside the Jordan curve
+  boundary of K. A subset of S^1 homeomorphic to S^1 is all of S^1, so boundary of K equals
+  triangle abc and K = conv{a,b,c}.
+- The three faces vab, vbc, vca cover K. Any further centre would lie in a closed face without
+  being one of its vertices, which is impossible in an edge-to-edge triangulation with vertex
+  set P. So n = 4.
+Therefore n >= 5 preserves every interior centre. Collinear boundary centres cannot hide in
+the 3-cycle; they only add to the hull cycle when n > 4.
+Side check of the seventeen-square count: 4(L-1) <= 4 * 9189/2500 = 36756/2500 < 15, so
+b <= 14 and there are >= 3 interior centres. Non-collinear: 17 unit-separated collinear points
+have diameter >= 16, while the diagonal is sqrt2 (L-1) < 6.
+Gap: none within scope. As the paper states, G_rem connectivity is not claimed.
+
+======================================================================
+NEGATIVE CONTROL (E1)
+E1, the actual packing at U < V, is not excluded by anything here. The attacked results are:
+- an equality classification;
+- the existence of an unevaluated eta;
+- a structural cap lemma.
+None of them states an exclusion at any L. Nothing here assumes that E1 is optimal.
+
+======================================================================
+RELEVANCE
+- Validity stage: non-author adversarial check of the four lens conclusions for A-028. All
+  five attacked conclusions survive. Item 4 adds the lens's numeric slip (">= 9" should read
+  "> 42/5") and a second wording point: "full centre triangulation" is undefined. Both are
+  editorial.
+- Exact gain against ACCEPTED scopes: ZERO. The accepted interval stays
+  23099/5000 < s_17 <= U (EXT46198, accepted-master-audited). ALIGNMENT-RIGIDITY stays
+  master-proof-audit-pending until the master decides. It yields no numerical bound.
+- Remaining gap, stated in the paper and unchanged here:
+  - eta is not evaluated;
+  - no forced orientation spread for candidate packings;
+  - the signed boundary term B;
+  - connectivity of G_rem and whether an angularly different pair lies in one component.
+- Proposed decision: admit ALIGNMENT-RIGIDITY in its scoped form, subject to the O-1 wording
+  repair: "of conv P", plus a definition of "full centre triangulation" as the l.558-561
+  triangulation. No mathematical repair is needed from this adversary. The final decision is
+  the master's.
+End: date -u = Fri Sep 25 04:55:57 UTC 2026

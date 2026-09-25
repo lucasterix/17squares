@@ -1,0 +1,1666 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=25mm]{geometry}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\title{Square packing rigidity, explicit orientation costs, and cap compensation}
+\author{Master research, with independent Team A and Team B audits}
+\date{25 September 2026}
+\begin{document}\maketitle
+The triangle-area, clipping, Delaunay-transfer, wall-frame and edge-penalty
+results below have passed non-author analytic audits, integrated by the
+master. Their complete proofs are retained with versioned clarifications.
+The previous low-boundary-population application is corrected explicitly. This is not a proof of
+the optimum container for seventeen squares. No global triangulation with
+all edges at most $\sqrt2$ is assumed. All contacts are allowed.
+\begin{theorem}[Triangle area]\label{thm:main}
+If three interior-disjoint unit squares have all three centre distances at
+most $\sqrt2$, their centre triangle has area at least $1/2$.
+\end{theorem}
+The constant is sharp, even for squares with a common orientation.
+
+\section{Elementary short-edge facts}
+Represent a unit square by its centre and a unit frame $(u,Ju)$, where $J$
+is counterclockwise rotation through $\pi/2$. It contains the closed disk
+of radius $1/2$ about its centre. Thus distinct packed centres are at least
+one unit apart.
+
+\begin{lemma}\label{lem:ports}
+Fix one packed square as $[-1/2,1/2]^2$. If another centre $(x,y)$ has
+distance less than $\sqrt5/2$ from its centre, precisely one signed coordinate
+is at least $1$, and the absolute value of the other coordinate is less than
+$1/2$. At most one such centre occupies each of the four resulting regions.
+The orientation difference modulo $\pi/2$ has a representative in
+$(-3/10,3/10)$.
+\end{lemma}
+\begin{proof}
+The other square's open centre disk misses the first square's interior.
+Consequently
+\[
+ (|x|-1/2)_+^2+(|y|-1/2)_+^2\ge1/4.
+\]
+If both $|x|,|y|<1$, both must exceed $1/2$. Writing
+$a=|x|-1/2$, $b=|y|-1/2$ gives
+$a^2+b^2\ge1/4$ and $a+b\ge1/2$. Then
+$x^2+y^2=a^2+b^2+a+b+1/2\ge5/4$, a contradiction.
+The other assertions about coordinates follow from $x^2+y^2<5/4$.
+For the east region, two proposed centres belong to a closed circular cap
+$x\ge1$, $x^2+y^2\le R^2$ for some $R<\sqrt5/2$.
+This cap lies in the disk about $(1,0)$ of radius $\sqrt{R^2-1}<1/2$,
+since $(x-1)^2+y^2\le R^2-1$. Its diameter is less than one, a contradiction.
+
+For orientation distance $\delta\in[0,\pi/4]$, the separating-axis criterion
+gives centre distance at least $(1+\cos\delta+\sin\delta)/2$.
+Indeed a separating edge normal of either square has support radii
+$1/2$ and $(\cos\delta+\sin\delta)/2$.
+The function $\cos\delta+\sin\delta$ increases on this interval, whereas
+\[
+ \cos(3/10)+\sin(3/10)
+ \ge1-\frac{(3/10)^2}{2}+\frac3{10}-\frac{(3/10)^3}{6}
+ =\frac{2501}{2000}>\sqrt5-1.
+\]
+The last comparison follows from $(4501/2000)^2>5$.
+This proves the angle assertion. The elementary sine and cosine estimates
+follow by successive integration of $\cos v\le1$ for $v\ge0$ in this range.
+\end{proof}
+For completeness, the separating-axis criterion used here follows by taking
+the Minkowski difference of the two centred squares. It is a convex polygon
+whose edge normals are edge normals of the summands. A centre difference
+outside its interior satisfies one of its weak facet inequalities. Conversely
+each such inequality separates the two square interiors.
+
+\begin{lemma}\label{lem:two}
+If all three centre distances are at most $\sqrt2$ and their triangle has
+area less than $1/2$, at least two distances are less than $\sqrt5/2$.
+\end{lemma}
+\begin{proof}
+Write the squared distances in order as $a\le b\le c$. They lie in $[1,2]$.
+Heron's identity is
+\[
+ 16\Delta^2=2(ab+bc+ca)-a^2-b^2-c^2.
+\]
+If $b\ge5/4$, the right side increases with $c\in[b,2]$, since its
+derivative is $2(a+b-c)>0$. Its minimum there is $4ab-a^2$, which increases
+with $a\in[1,b]$. Therefore $16\Delta^2\ge4b-1\ge4$, a contradiction.
+\end{proof}
+
+\section{Eight geometric branches, with exact rational formulas}
+For real $q$ define
+\[
+ c_q=\frac{1-q^2}{1+q^2},\qquad s_q=\frac{2q}{1+q^2}.
+\]
+Use six real variables $x,y,z,t,q,r$ and the domain
+\begin{align}
+ x,t&\ge1,&0<y,z&<1/2,& |q|,|r|&\le4/25,\label{eq:domain}\\
+ x^2+y^2&<5/4,&z^2+t^2&<5/4,&(x-z)^2+(t-y)^2&\le2,\nonumber\\
+ D:=xt-yz&<1.&&&&\nonumber
+\end{align}
+Define the following alternative inequalities:
+\begin{align*}
+ A_0 &: x(1+q^2)\ge1+|q|,\\
+ A_1 &: x(1-q^2)+2yq\ge1+|q|,\\
+ B_0 &: t(1+r^2)\ge1+|r|,\\
+ B_1 &: t(1-r^2)-2zr\ge1+|r|,\\
+ C_q &: [(x-z)(1-q^2)+2(y-t)q](1+r^2)
+       \ge(1+qr)(1+qr+|r-q|),\\
+ C_r &: [(x-z)(1-r^2)+2(y-t)r](1+q^2)
+       \ge(1+qr)(1+qr+|r-q|).
+\end{align*}
+There are eight choices $A_i\wedge B_j\wedge C_k$, where
+$i,j\in\{0,1\}$ and $k\in\{q,r\}$.
+
+\begin{theorem}[Exact counterexample reduction]\label{thm:reduction}
+Theorem~\ref{thm:main} fails if and only if at least one of those
+eight systems, together with \eqref{eq:domain}, has a real solution.
+\end{theorem}
+\begin{proof}
+Suppose first that a counterexample packing exists. The two short edges in
+Lemma~\ref{lem:two} meet at a centre. Fix its square as $[-1/2,1/2]^2$.
+Their ports cannot coincide by Lemma~\ref{lem:ports}, nor be opposite:
+opposite ports put their other endpoints at distance at least $2$.
+After a quarter turn and labelling, the other centres are
+$P=(x,y)$ in the east port and $R=(z,t)$ in the north port.
+Initially $|y|,|z|<1/2$ and $x,t\ge1$. The determinant satisfies $D=xt-yz>1-1/4=3/4>0$ and
+$D=2\Delta<1$, so $yz>0$. If both $y,z$ were negative, the squared
+distance from $P$ to $R$ would exceed $2$. Thus $y,z>0$.
+
+The two outer square frames have angles $\alpha,\beta\in(-3/10,3/10)$.
+Their half-angle parameters satisfy $|q|,|r|<4/25$, since
+\[
+ \tan(3/20)\le\frac{3/20}{1-(3/20)^2/2}=\frac{120}{791}<\frac4{25}.
+\]
+For the central square versus $P$, only the two normals near the positive
+horizontal direction can separate. A normal near the vertical direction
+has absolute projection less than
+$1/2+(9/8)(3/10)=67/80<1$, while the required support sum is at least one.
+The relevant horizontal projections are positive: for example
+$xc_\alpha+ys_\alpha>191/200-3/20>0$.
+The two surviving branches are $A_0,A_1$. Similarly $B_0,B_1$ exhaust
+separation from $R$.
+
+For $P-R=(x-z,y-t)$ the horizontal component is positive and the vertical
+one negative. Its projections on axes with angles in $[-3/10,3/10]$ have
+these same signs, since $1/2<x-z,t-y<9/8$. For example the positive horizontal projection is greater
+than $(191/200)/2-(9/8)(3/10)>0$; the analogous estimate handles the vertical
+one. There are thus four remaining normals: the positive horizontal and
+negative vertical axes of each outer square. If a negative vertical one
+separates, reflect by $(X,Y)\mapsto(Y,X)$ and exchange the names $P,R$.
+Explicitly the new variables are
+$(x',y',z',t',q',r')=(t,z,y,x,-r,-q)$.
+The domain is preserved, the central $A$ and $B$ rows are exchanged,
+and that branch becomes positive horizontal.
+Thus there are just the two owner alternatives $C_q,C_r$ after this symmetry.
+
+The support sum along the first outer square's normal is
+\[
+ \frac{1+\cos(\beta-\alpha)+|\sin(\beta-\alpha)|}{2}.
+\]
+Here $|\beta-\alpha|<3/5<\pi/4$, so the cosine is positive. Substitution
+of the half-angle formulas gives precisely $C_q$; the other owner gives
+$C_r$. In particular the simplification of the numerator uses
+\[
+ (1+q^2)(1+r^2)+(1-q^2)(1-r^2)+4qr=2(1+qr)^2.
+\]
+This proves necessity.
+
+Conversely any system solution specifies genuine unit squares at centres
+$0,P,R$ and frames $(1,0),(c_q,s_q),(c_r,s_r)$.
+On the rational parameter box, $1+qr>0$ and
+$\cos(2\arctan r-2\arctan q)>0$; the latter also follows directly from
+$(1-q^2)(1-r^2)+4qr\ge(609/625)^2-64/625>0$.
+Hence all displayed rows are exact weak separating-axis inequalities.
+The chosen three rows give pairwise interior disjointness. The domain
+gives the required distance bounds and area $D/2<1/2$.
+This proves sufficiency without assuming that the enlarged rational box
+itself imposes the original angular bound.
+\end{proof}
+
+Splitting into the six closed sign/order sectors
+$q\le r\le0$, $r\le q\le0$, $q\le0\le r$, $r\le0\le q$,
+$0\le q\le r$, $0\le r\le q$ removes all absolute values.
+Thus these are at most forty-eight polynomial systems, with rational
+coefficients and total degree at most five. Shared sector boundaries are
+included. We will exclude these systems analytically, without a polynomial
+solver or a numerical search.
+
+\section{An actual exclusion with a quantitative margin}
+\begin{proposition}[Repeated-owner inequality]\label{prop:owner}
+Suppose $x,t\ge1$, $0<y,z<1/2$, $x>z$, $t>y$, and $c=\cos\alpha>0$.
+Suppose the square at $P$ owns both a positive horizontal separator from
+the central square and a positive horizontal separator from $R$.
+Then
+\[
+ D\ge t+\frac{z(t-y)}{2t+1}>1.
+\]
+In particular both systems $A_1\wedge B_j\wedge C_q$ are infeasible on
+\eqref{eq:domain}, independently of $B_j$.
+\end{proposition}
+\begin{proof}
+If $\sin\alpha\ge0$, outer separation, whose required support sum is at
+least one, gives
+\[
+ 1\le(x-z)c+(y-t)\sin\alpha\le x-z.
+\]
+Consequently $D\ge t+z(t-y)$, a stronger bound.
+If $\sin\alpha=-s<0$, the central separation says
+\[
+ xc-ys\ge\frac{1+c+s}{2}.
+\]
+Using $c\le1$ gives $(y+1/2)s\le x-1$.
+The other separator therefore gives
+\[
+ 1\le(x-z)c+(t-y)s
+ \le x-z+(t-y)\frac{x-1}{y+1/2}.
+\]
+Rearrangement yields $(x-1)(t+1/2)\ge z(y+1/2)$.
+It follows that
+\[
+ xt-yz\ge t+\frac{tz(y+1/2)}{t+1/2}-yz
+ =t+\frac{z(t-y)}{2t+1}>1.
+\]
+No relation between the two outer orientations was discarded unsafely:
+only the universally valid lower support sum one was used.
+\end{proof}
+
+\begin{proposition}[Additional necessary signs for the remaining systems]
+On \eqref{eq:domain}, $C_q$ forces $q<0$, and $C_r$ forces $r<0$.
+Moreover every remaining $C_r$ solution must satisfy
+\[
+ z(1-r^2)+2tr<0.\tag{*}
+\]
+\end{proposition}
+\begin{proof}
+Since $D<1$ and $t\ge1$, $x<1+yz$, hence $x-z<1$.
+A nonnegative owner's sine makes its horizontal projection at most $x-z$,
+less than the required support sum one. This proves the first assertions.
+
+For $C_r$, put $u=-r\in(0,4/25]$, $c=c_r$, $s=-s_r>0$ and
+\[
+ U_R=zc-ts,\quad V_R=zs+tc,\quad U_P=xc-ys,\quad V_P=xs+yc.
+\]
+Both possible central separators imply $V_R\ge1$.
+For $B_1$ this follows directly from its support sum.
+For $B_0$, $t\ge(1+c+s)/2$, and
+\[
+ \frac{c(1+c+s)}2-1
+ =\frac{u(1-3u-u^2-u^3)}{(1+u^2)^2}\ge0.
+\]
+The last polynomial is positive for $0<u\le4/25$, by substitution at
+$4/25$ in its decreasing factor. Also
+\[
+ V_R-V_P=(t-y)c-(x-z)s
+ >\frac12\frac{609}{641}-\frac98\frac{200}{641}
+ =\frac{159}{1282}>0.
+\]
+Outer separation gives $U_P-U_R\ge1$. If $U_R\ge0$, rotational
+invariance of the determinant gives
+\[
+ D=(U_P-U_R)V_R+U_R(V_R-V_P)\ge1,
+\]
+a contradiction. Thus $U_R<0$, equivalent to (*).
+\end{proof}
+
+\section{Exclusion of the other six branches}
+In this section suppose, for contradiction, that one of the systems has a
+solution. Put $e=x-1\ge0$, $f=t-1\ge0$. The determinant condition gives
+\begin{equation}\label{eq:budget}
+ e+f+ef<yz,\qquad e+f<yz<z/2.
+\end{equation}
+For $0\le v\le4/25$ we shall use
+\begin{equation}\label{eq:constants}
+ \frac{1-v}{1+v^2}\ge\frac45,
+ \qquad \frac{2}{1-v}\le\frac{50}{21}=:K.
+\end{equation}
+Both follow by substitution at the right endpoint in decreasing or
+increasing functions, respectively. The derivative numerator of the first
+is $v^2-2v-1<0$ on this interval; the derivative of the second function
+is $2/(1-v)^2>0$.
+Also $h_{v,0}-1=|v|(1-|v|)/(1+v^2)\ge0$. For two parameters $q,r$ in the
+parameter box, their support sum $h$ satisfies
+\begin{equation}\label{eq:relative}
+ h-1=
+ \frac{|q-r|(1+qr-|q-r|)}{(1+q^2)(1+r^2)}
+ \ge\frac35|q-r|.
+\end{equation}
+Indeed the coefficient is at least
+$255625/410881>3/5$, by $qr\ge-16/625$, $|q-r|\le8/25$ and
+$(1+q^2)(1+r^2)\le(641/625)^2$.
+
+\subsection*{The two remaining Cq branches}
+Proposition~\ref{prop:owner} disposed of $A_1C_q$, so assume $A_0C_q$.
+We know $q<0$; put $a=-q>0$. From $A_0$ and \eqref{eq:constants},
+\[
+ e\ge\frac45a,\qquad |s_q|\le Ke.
+\]
+The second bound uses the exact ratio
+$|s_q|/(h_{q,0}-1)=2/(1-a)$, where
+$h_{q,0}=(1+c_q+|s_q|)/2$.
+Outer separation and $c_q\le1$ give
+\begin{equation}\label{eq:roughq}
+ z\le e+(t-y)|s_q|\le e\{1+K(t-y)\}.
+\end{equation}
+If $y\le21/50=1/K$, the exact identity
+\[
+ z-e\{1+K(t-y)\}=(1-Ky)(z-e)+K(t-D)>0
+\]
+contradicts \eqref{eq:roughq}. Here $z-e>0$ follows from
+\eqref{eq:budget}, and $t-D>0$ from $t\ge1>D$.
+
+It remains that $y>21/50$. The outer pair has centre distance at least one.
+Using the two strict short-edge bounds gives
+\[
+ 1\le(x-z)^2+(t-y)^2
+ <5/2-2(xz+ty)\le5/2-2(y+z).
+\]
+Thus $z<3/4-21/50=33/100$. Either central separator for $R$ now gives
+\[
+ f\ge\frac{17}{50}|r|.
+\]
+For $B_0$ this follows from \eqref{eq:constants}; for $B_1$ it follows
+from $f\ge|r|+2zr+tr^2\ge(1-2z)|r|$.
+Combining \eqref{eq:relative}, $|q-r|\ge a-|r|$, and $|s_q|\le2a$
+with outer separation yields
+\[
+ z\le e+\{2(t-y)-3/5\}a+(3/5)|r|.
+\]
+The coefficient in braces is positive and less than $4/5$, since
+$t<\sqrt5/2<28/25$ and $21/50<y<1/2$.
+Consequently
+\[
+ z\le2e+\frac{30}{17}f\le2(e+f)<2yz<z,
+\]
+a contradiction. This excludes all $C_q$ branches.
+
+\subsection*{The B0--Cr branches}
+The projection of $P-R$ on a normal of angle
+$\theta\in[-2\arctan(4/25),2\arctan(4/25)]$
+is strictly decreasing with $\theta$. Its derivative is
+$-(x-z)\sin\theta+(y-t)\cos\theta<-159/1282<0$, using
+$\cos\theta\ge609/641$, $|\sin\theta|\le200/641$,
+$t-y>1/2$ and $x-z<9/8$. Both possible owners have the same
+required support sum. Therefore $C_r$ and $q\le r$ would imply $C_q$,
+already excluded. Hence $q>r$. Also $r<0$; put $a=-r>0$.
+Under $B_0$, $f\ge(4/5)a$.
+
+If $y\le1/3$, outer separation, with support sum at least one, gives
+\[
+ z\le e+2a(t-y)
+ \le e+\frac52(t-y)f
+ \le\frac{14}{5}(e+f)
+ <\frac{14}{5}yz\le\frac{14}{15}z,
+\]
+where $t-y<28/25$ was used.
+
+If $y>1/3$, use $|q-r|=a+q$ in \eqref{eq:relative}. Whenever $q<0$,
+either $A_0$ or $A_1$ implies $e\ge(4/5)|q|$:
+for $A_1$, in fact $e\ge(1+2y)|q|+xq^2$.
+For $q\ge0$ the inequality $-(3/5)q\le(3/4)e$ is automatic.
+Thus in every case
+\begin{align*}
+ z&\le e+\{2(t-y)-3/5\}a-(3/5)q\\
+  &\le\frac74e+\frac{73}{60}f
+  \le\frac74(e+f)<\frac74yz<\frac78z.
+\end{align*}
+Here $2(t-y)-3/5<73/75$ follows from $t<28/25$ and $y>1/3$.
+This is again a contradiction, excluding both $B_0C_r$ branches.
+
+\subsection*{The last two branches, B1--Cr}
+Use the coordinates $U_R,V_R,U_P,V_P$ from the preceding proposition.
+Set
+\[
+ a=-U_R>0,\quad b=V_R,\quad G=U_P-U_R,\quad H=V_R-V_P.
+\]
+Then $G\ge1$, $H>0$, $G^2+H^2\le2$, so $H\le1$.
+Moreover $a^2+b^2<5/4$ and
+\[
+ b\ge\frac{1+c+s}{2}>1,
+ \qquad c=c_r,\quad s=-s_r>0.
+\]
+The latter is exactly $B_1$; strictness follows from $r<0$.
+Since $b-1$ is at least this support sum minus one, \eqref{eq:constants}
+gives $s\le K(b-1)$.
+
+The original east-port inequality $x\ge1$, expressed in these coordinates,
+is
+\[
+ 1\le x=(G-a)c+(b-H)s
+ \le G-a+K(b-H)(b-1).
+\]
+The last inequality uses $G-a=U_P>0$ and $b-H=V_P>0$.
+They follow directly from
+$U_P=xc-ys>(609-100)/641>0$ and $V_P=xs+yc>0$.
+Thus
+$a\le G-1+K(b-H)(b-1)$.
+On the other hand, $D=Gb-aH<1$. Write $g=G-1\ge0$, $d=b-1>0$.
+Combining the last two inequalities yields
+\[
+ g(1-H+d)+d<KH(b-H)d.
+\]
+Its left side is at least $d$, because $H\le1$. Its right side is at most
+\[
+ K\frac{b^2}{4}d<\frac{50}{21}\frac5{16}d
+ =\frac{125}{168}d<d.
+\]
+This final contradiction excludes both branches, independently of the
+owner of the central--$P$ separator.
+
+All eight systems are infeasible. By Theorem~\ref{thm:reduction} this
+completes the proof of Theorem~\ref{thm:main}.
+
+\section{A conditional global counting consequence}
+\begin{proposition}\label{prop:global}
+Let $n$ unit squares pack in $[0,L]^2$ with non-collinear centres.
+Suppose their centres admit an edge-to-edge
+straight-line triangulation of their convex hull using all centres as
+vertices, with every edge of length at most $\sqrt2$.
+Let $b$ count \emph{all centres on the hull boundary}, including collinear
+boundary centres. Then
+\[
+ n\le (L-1)^2+\frac b2+1.
+\]
+In particular at $L\le11689/2500$, seventeen squares cannot satisfy both
+the triangulation hypothesis and $b\le4$.
+\end{proposition}
+\begin{proof}
+Every triangular face has area at least $1/2$ by Theorem~\ref{thm:main}.
+Euler's formula and edge--face counting give $2n-b-2$ bounded triangular
+faces. Their interiors are disjoint. All centres lie in $[1/2,L-1/2]^2$,
+since every square's coordinate width is at least one. Therefore
+\[
+ (2n-b-2)/2\le\operatorname{area}(\operatorname{conv}\{p_i\})
+ \le(L-1)^2.
+\]
+For the numerical corollary, $(11689/2500-1)^2
+=84437721/6250000<14$. If $n=17$ and $b\le4$, the left-hand lower
+bound on hull area is at least $14$, a contradiction.
+\end{proof}
+The numerical corollary is valid but gives no new exclusion in the
+seventeen-square interval: the boundary conditions with $b\le4$ already
+preclude seventeen squares at every container size, as proved below.
+In particular they are not universal hypotheses awaiting a proof.
+Four extreme hull vertices do not imply $b=4$ when other centres lie
+on its edges. This earlier proposition supplies only its stated
+conditional inequality. The later sections remove its
+assumption on interior edge lengths, while retaining explicit boundary terms.
+
+\section{Controls and scope}
+The bound is sharp. Axis-parallel squares at centres
+\[
+ (0,0),\qquad(1,0),\qquad(1/2,1)
+\]
+are interior-disjoint, have centre-triangle area $1/2$ and all centre
+distances at most $\sqrt2$.
+
+The repeated-owner proposition is nonvacuous: take axis-parallel squares at
+\[
+ (0,0),\qquad(11/10,1/10),\qquad(1/10,11/10).
+\]
+They are interior-disjoint, their two
+central squared distances are $61/50<5/4$, their other squared distance is
+$2$, and $D=6/5\ge181/160$, the proposition's right side.
+
+The short-port facts are an elementary restatement of the project's admitted
+short-neighbour ingredient. The new work here is the finite reduction and
+the analytic exclusion of every branch. An earlier numerical search near
+area $1/2$ proved none of these assertions and supplies no premise.
+A finite arithmetic control checks the formulas, not their universally
+quantified implications. The continuum proof is the argument above.
+The conditional triangulation consequence covers exactly its stated
+hypotheses. No improved unrestricted scalar bound follows from it. The local and global geometric proofs have passed separate non-author
+audits, integrated by the master. No claim of priority over the mathematical literature is made.
+\section{A clipped cotangent inequality}
+The following results have passed independent analytic audit. They use
+Theorem~\ref{thm:main}, but do not assume a triangulation with short edges.
+
+For a nondegenerate triangle $T$, let $\Delta(T)$ be its area. For an edge
+$e$ of $T$, write $\ell_e$ for its length and $\alpha_{T,e}\in(0,\pi)$
+for its opposite angle. Put $u_+=\max\{u,0\}$ and define
+\[
+ p(T,e)=\frac{(\ell_e^2-2)_+}{4}\cot\alpha_{T,e},
+ \qquad q(T)=\Delta(T)-\sum_{e\subset T}p(T,e).
+\]
+The quantity $p(T,e)$ can be negative. It must not be replaced by its
+absolute value, and obtuse angles must not be discarded.
+
+\begin{lemma}[Metric clipping]\label{lem:clip}
+Suppose all sides of $T$ are at least one and at least one side is at
+least $\sqrt2$. Then $q(T)\ge1/2$.
+Equality holds precisely when the squared side lengths are $1,1,2$.
+\end{lemma}
+\begin{proof}
+Let $a\le b\le c$ be the squared side lengths, and write
+\[
+ H=2(ab+bc+ca)-a^2-b^2-c^2=16\Delta(T)^2>0.
+\]
+The cosine rule and $2\Delta=\sqrt{bc}\sin\alpha_a$ give
+$\cot\alpha_a=(b+c-a)/(4\Delta)$, and similarly for the other angles.
+Consequently
+\[
+ \Delta=\frac14\sum_e\ell_e^2\cot\alpha_{T,e},\qquad
+ q(T)=\frac{N}{16\Delta},
+\]
+where
+\[
+ N=\min(a,2)(b+c-a)+\min(b,2)(a+c-b)
+        +\min(c,2)(a+b-c).
+\]
+It suffices to prove $N>0$ and $N^2\ge4H$, because $8\Delta=2\sqrt H$.
+There are three cases, including their endpoints.
+
+First suppose $1\le a\le b\le2\le c$. Set
+$s=a+b$, $d=a-b$, $t=c-2\ge0$ and $H_0=4s-4-d^2$.
+On the square $1\le a,b\le2$ the two partial derivatives of $H_0$
+are $4-2(a-b)>0$ and $4+2(a-b)>0$. Hence $H_0\ge4$, with equality
+only at $a=b=1$. Direct expansion gives
+\[
+ N=H_0+(s-2)t>0,\qquad H=H_0+2(s-2)t-t^2,
+\]
+and therefore
+\[
+ N^2-4H=H_0(H_0-4)+2(s-2)(H_0-4)t
+                 +\bigl((s-2)^2+4\bigr)t^2\ge0.
+\]
+Equality requires $t=0$ and $H_0=4$, precisely $a=b=1,c=2$.
+
+Next suppose $1\le a\le2\le b\le c$. Put $s=b+c=4+t$ with
+$t\ge0$ and $N_0=a(8-a)\ge7$. Then
+\[
+ N=a(s-a+4)=N_0+at>0,\qquad
+ H=2as-a^2-(b-c)^2\le N_0+2at.
+\]
+It follows that
+\[
+ N^2-4H\ge N_0(N_0-4)+2a(N_0-4)t+a^2t^2>0.
+\]
+Finally, if $2\le a\le b\le c$, let $s=a+b+c$. Now $N=2s>0$ and
+\[
+ H=s^2-2(a^2+b^2+c^2)\le s^2/3.
+\]
+Thus $N^2-4H>0$. These cases prove the assertion and its equality statement.
+\end{proof}
+
+\begin{proposition}[Every packed centre triangle]\label{prop:localq}
+For any three interior-disjoint unit squares with non-collinear centres,
+the triangle $T$ of their centres satisfies $q(T)\ge1/2$.
+There is no upper bound on its edge lengths.
+\end{proposition}
+\begin{proof}
+Centre distances are at least one. If some edge is at least $\sqrt2$,
+apply Lemma~\ref{lem:clip}. Otherwise all correction terms vanish,
+and Theorem~\ref{thm:main} gives $q(T)=\Delta(T)\ge1/2$.
+\end{proof}
+
+\section{Transfer through a Delaunay triangulation}
+We use an edge-to-edge straight triangulation of the two-dimensional
+convex hull of a finite set $P$, with vertex set exactly $P$.
+In particular, no edge passes through another point of $P$; all collinear
+points on the hull boundary are included as separate boundary vertices.
+
+\begin{lemma}[Choice of triangulation]\label{lem:del}
+Every finite, non-collinear set of distinct planar points has such a
+triangulation for which the two angles opposite any interior edge have
+sum at most $\pi$.
+\end{lemma}
+\begin{proof}
+Lift each point $p=(x,y)$ to $(x,y,x^2+y^2)$ and take the convex hull
+of these lifted points. Its two-dimensional nonvertical lower supporting faces project to a
+subdivision of $K=\operatorname{conv}P$; vertical faces project only to
+boundary segments. The coplanar case is treated separately below. To see that these projections cover $K$,
+minimize the last coordinate in the vertical fibre above each point of
+$K$; such a fibre is a nonempty compact interval. The resulting lower
+boundary is the graph of a convex piecewise affine function. Distinct projected faces have disjoint interiors and intersect, if at
+all, in a common edge or vertex.
+
+Every lifted point is exposed from below: the plane
+$z=2p\cdot(x,y)-|p|^2$ meets the lifted set only at $p$, since its
+vertical difference at another point $r$ is $|r-p|^2>0$.
+Thus all original points are vertices of this subdivision, including
+collinear boundary points. A nonvertical lower supporting plane has
+the form $z=2o\cdot(x,y)+k$. Its projected face vertices lie on the
+circle $|p-o|^2=k+|o|^2$, and all other points are on or outside that
+circle. Such a circle contains at most two collinear points.
+Triangulate each projected polygonal face by noncrossing diagonals.
+If all lifted points are coplanar, they lie on one circle and the same
+construction is simply a triangulation of its inscribed convex polygon.
+Each resulting triangle has an empty open circumdisk.
+
+For adjacent triangles sharing $AB$, their third vertices $C,D$ lie
+on opposite sides of the line $AB$: otherwise their interiors would
+overlap close to an interior point of that edge. The empty circumdisk condition
+implies $\operatorname{ang}(A,C,B)+\operatorname{ang}(A,D,B)\le\pi$. Here is a direct check,
+also covering a nonconvex union of the two triangles. Write
+$A=(0,0)$, $B=(l,0)$, $C=(x,h)$, $D=(y,-k)$ with $h,k>0$.
+The circle through $A,B,C$ has equation
+$X^2+Y^2-lX+vY=0$, where $v=(lx-x^2-h^2)/h$.
+That $D$ is outside or on this circle says
+\[
+ \frac{x^2+h^2-lx}{lh}+
+ \frac{y^2+k^2-ly}{lk}\ge0.
+\]
+These two terms are the cotangents of the two opposite angles.
+For angles $\alpha,\beta\in(0,\pi)$ their sum is
+$\sin(\alpha+\beta)/(\sin\alpha\sin\beta)$; its nonnegativity
+is equivalent to $\alpha+\beta\le\pi$.
+\end{proof}
+
+Fix a triangulation $\mathcal T$ as in Lemma~\ref{lem:del} and write
+\begin{align*}
+ I&=\frac14\sum_{e\text{ interior}}(\ell_e^2-2)_+
+       (\cot\alpha_e+\cot\beta_e),\\
+ B&=\frac14\sum_{e\text{ boundary}}(\ell_e^2-2)_+
+       \cot\alpha_e,\\
+ E&=\sum_{T\in\mathcal T}\bigl(q(T)-1/2\bigr).
+\end{align*}
+There is just one incident triangle in the definition of a boundary angle.
+Both $I$ and $E$ are nonnegative. No sign is asserted for $B$.
+
+\begin{theorem}[Boundary transfer]\label{thm:transfer}
+Let $P$ be the non-collinear centres of $n$ interior-disjoint unit squares
+with arbitrary orientations in the plane. Let $K=\operatorname{conv}P$,
+and let $b=|P\cap\partial K|$ count all boundary centres. Then
+\begin{equation}\label{eq:transfer}
+ |K|=n-\frac b2-1+E+I+B,
+ \qquad
+ n\le |K|+\frac b2+1-I-B.
+\end{equation}
+In particular, if consecutive boundary centres are all at distance at
+most $\sqrt2$, then
+\begin{equation}\label{eq:hullonly}
+ n\le |K|+\frac b2+1.
+\end{equation}
+No restriction on interior edge lengths, triangle angles or square
+orientations is required.
+\end{theorem}
+\begin{proof}
+Euler's formula and counting triangle-edge incidences give
+$|\mathcal T|=2n-b-2$. By the definition of $q$,
+\[
+ |K|=\sum_{T\in\mathcal T}\Delta(T)
+ =\frac{|\mathcal T|}{2}+E+I+B.
+\]
+Proposition~\ref{prop:localq} gives $E\ge0$.
+For each interior edge, Lemma~\ref{lem:del} gives
+$\cot\alpha_e+\cot\beta_e\ge0$, hence $I\ge0$.
+This proves the identity and inequality. If all boundary edges are short,
+$B=0$, regardless of the lengths of any interior edges.
+\end{proof}
+
+This replaces the earlier assumption that \emph{every triangulation edge}
+is short by an assumption only about consecutive \emph{hull boundary}
+centres. More generally, \eqref{eq:transfer} applies without even that
+assumption, by retaining the explicit boundary term $B$.
+
+\section{The container boundary and an explicit edge penalty}
+For squares contained in $[0,L]^2$, set
+$C=[1/2,L-1/2]^2$ and let $F=[0,L]^2\setminus C$.
+Boundary inclusion choices in $F$ do not affect any area.
+For a boundary centre $p$, put $f_p=|Q_p\cap F|$.
+
+\begin{theorem}[Wall-frame form]\label{thm:wallframe}
+Under the hypotheses of Theorem~\ref{thm:transfer}, with containment
+in $[0,L]^2$,
+\[
+ n\le (L-1)^2+1+
+       \sum_{p\in P\cap\partial K}\min\{1/2,f_p\}-I-B.
+\]
+In particular, when all boundary edges are at most $\sqrt2$,
+the right side is at most
+$(L-1)^2+1+\sum_{p\in P\cap\partial K}\min\{1/2,f_p\}$.
+\end{theorem}
+\begin{proof}
+Each square has both horizontal and vertical projection width at least
+one, so $K\subseteq C$. A supporting line to $K$ through a boundary
+centre $p$ bisects its centrally symmetric square. Therefore
+$|Q_p\setminus K|\ge1/2$ and
+\[
+ |(Q_p\setminus K)\cap C|\ge(1/2-f_p)_+.
+\]
+These sets have pairwise intersections of area zero, and are contained
+in $C\setminus K$. Consequently
+\[
+ |C\setminus K|\ge\sum_{p\in P\cap\partial K}(1/2-f_p)_+.
+\]
+Insert this into \eqref{eq:transfer}, discard $E\ge0$, and use
+$1/2-(1/2-f_p)_+=\min\{1/2,f_p\}$.
+\end{proof}
+
+The wall-frame step develops the independent A-026 global auditor's N1
+proposal. The new clipping and transfer arguments remove N1's sum of
+negative areas over \emph{interior} long triangles; only $B$ can contribute
+an adverse edge correction.
+
+\begin{proposition}[Penalty for a boundary edge shorter than two]
+For a boundary edge with squared length $2<c<4$,
+\[
+ \frac{c-2}{4}\cot\alpha_e
+ \ge-\frac{(c-2)^2}{4\sqrt{c(4-c)}}.
+\]
+Thus, if every boundary edge is shorter than two, either global inequality
+remains valid after replacing $-B$ by the sum of these nonnegative
+penalties over its edges longer than $\sqrt2$.
+\end{proposition}
+\begin{proof}
+Only an obtuse opposite angle can give a negative term. Let $a,b\ge1$
+be the other squared side lengths. In this case $a+b<c<4$.
+The cosine of the opposite angle is
+$(a+b-c)/(2\sqrt{ab})$. Its derivatives with respect to $a,b$ are
+positive when $a+b<c$, because their numerators are respectively
+$a-b+c$ and $b-a+c$. Decreasing $a,b$ to one stays in this region;
+moreover these intermediate triangles are nondegenerate, since
+$a,b\ge1$ and $c<4$ imply $H=4ab-(c-a-b)^2>0$ whenever $a+b<c$.
+It follows that this angle is no larger than the angle of the triangle
+with squared sides $1,1,c$. Since cotangent decreases on $(0,\pi)$,
+\[
+ \cot\alpha_e\ge\frac{2-c}{\sqrt{c(4-c)}}.
+\]
+Multiply by $(c-2)/4>0$. For nonobtuse angles the claimed bound is automatic.
+\end{proof}
+
+\section{Exact controls and the unresolved optimality question}
+The following four axis-parallel unit squares are an exact control. Their
+centres, in hull order, are
+\[
+ O=(0,0),\quad P=(1,-1/10),\quad D=(6/5,6/5),\quad R=(-1/10,1).
+\]
+They are pairwise interior-disjoint: every centre difference has an
+absolute coordinate at least one. Translation by $(3/5,3/5)$ puts
+all four squares inside $[0,23/10]^2$.
+The hull edges have squared lengths $101/100,173/100,173/100,101/100$,
+all below two. Both diagonals are longer than $\sqrt2$, with squared
+lengths $121/50$ and $72/25$. Hence \emph{no} triangulation of these
+four centres has every edge at most $\sqrt2$.
+
+The diagonal $PR$ is Delaunay: its opposite cotangents are $-20/99$
+and $52/165$, respectively. Their sum is positive.
+The incident triangle $OPR$ has area $99/200<1/2$; the other triangle
+has area $33/40$. Thus individual triangle area deficits really occur.
+The boundary-transfer theorem still applies. The exact identities and
+all six nonoverlap tests are checked by the accompanying control script.
+This example demonstrates a strict weakening of the old \emph{hypothesis};
+it is not an improved packing of seventeen squares.
+
+\begin{proposition}[The coarse near-optimum application adds no exclusion]
+Suppose seventeen packed unit squares have all consecutive hull boundary
+distances at most $\sqrt2$. Then they have at least six boundary centres,
+independently of container size. Combining \eqref{eq:hullonly} only with
+$|K|\le(L-1)^2$ adds no exclusion for $L\ge23099/5000$ beyond these
+already impossible cases.
+\end{proposition}
+\begin{proof}
+For $b=3,4,5$, fan triangulation of the convex hull gives respectively
+$|K|\le1,2,4$. For a triangle the area is at most half the product of
+two consecutive side lengths, at most one. A quadrilateral splits into
+two such triangles. For a pentagon the two outer fan triangles each
+have area at most one; the middle triangle has an edge at most $\sqrt2$
+and an adjacent diagonal at most $2\sqrt2$, hence area at most two.
+These arguments allow collinear boundary vertices and zero-area fan faces.
+Equation~\eqref{eq:hullonly} would then give
+$n\le7/2,5,15/2$, respectively, never seventeen.
+
+The coarse container combination rejects seventeen only if
+$b<32-2(L-1)^2$. At $L_0=23099/5000$ we have
+$(L_0-1)^2=327573801/25000000>13$, so this threshold is less than six
+and decreases with $L\ge L_0$. Only the already impossible cases
+$b\le5$ can be rejected by this combination.
+\end{proof}
+
+This relevance correction does not invalidate the transfer formula.
+A stronger use must retain information lost by the coarse combination:
+for example a quantitative wall estimate, or positive lower bounds for
+$E$ or $I$, together with control of $B$ when long boundary edges occur.
+The general signed boundary term must not be silently dropped. The accepted interval therefore remains
+\[
+ \frac{23099}{5000}<s_{17}\le U\simeq4.67553009360455.
+\]
+This manuscript supplies a geometric proof ingredient, not a matching
+lower bound, an optimality theorem, or a completed Lean formalization.
+
+\section{Audited boundary cancellation and apex protrusion}
+This section records the independently checked S2-i and S2-ii arguments
+of Team B. The original author and non-author audit are pinned in the
+accompanying provenance record. The following formulation retains the
+unused excess explicitly so that it cannot be counted twice.
+
+Let $S$ be any subset of the boundary edges $e$ with $\ell_e>\sqrt2$
+whose unique incident triangle $T_e$ has both other edges at most $\sqrt2$.
+Then $\sqrt2<\ell_e<2\sqrt2$. Distinct edges in $S$ have distinct
+incident triangles, since each such triangle has exactly one long edge.
+Write $E_T=q(T)-1/2$ and
+\[
+ E_{\rm rem}=\sum_{T\notin\{T_e:e\in S\}}E_T\ge0.
+\]
+Choose $J\subseteq S$ so that the opposite vertices $q_e$ are interior
+centres and are pairwise distinct. Let $h_e>0$ be the distance of $q_e$
+from the line of $e$, and put
+\[
+ m_e=\frac1{\max\{|\cos\phi_e|,|\sin\phi_e|\}},
+\]
+where $\phi_e$ is the angle between $e$ and an edge direction of the
+actual square centred at $q_e$. Thus $1\le m_e\le\sqrt2$.
+
+\begin{theorem}[Joint boundary and apex accounting]\label{thm:apex}
+With the notation and containment hypotheses above,
+\begin{align*}
+ n\le{}&(L-1)^2+1+
+ \sum_{p\in P\cap\partial K}\min\{1/2,f_p\}-I
+ -\sum_{e\ \mathrm{boundary},\ e\notin S}B_e-E_{\rm rem}\\
+ &+\sum_{e\in S}\bigl(1/2-\Delta(T_e)\bigr)
+ -\sum_{e\in J}(1/2-m_eh_e-f_{q_e})_+.
+\end{align*}
+For $e\in J$ its combined contribution is
+\[
+ \min\{1/2-\Delta(T_e),\ f_{q_e}+h_e(m_e-\ell_e/2)\}.
+\]
+In particular it is at most $f_{q_e}$ when $\ell_e\ge2m_e$.
+\end{theorem}
+\begin{proof}
+The two short edges contribute zero to $q(T_e)$, so exactly
+\[
+ E_{T_e}+B_e=\Delta(T_e)-1/2.
+\]
+Summing over the distinct triangles gives the exact regrouping
+\[
+ -E-B=-E_{\rm rem}-\sum_{e\notin S}B_e
+       +\sum_{e\in S}(1/2-\Delta(T_e)).
+\]
+All sums over $e\notin S$ in this section concern boundary edges.
+
+The line through $q_e$ parallel to $e$ bisects its square.
+Every chord parallel to $e$ has length at most $m_e$: its parameter
+interval is bounded by both coordinate inequalities of that square's
+unit frame. The strip between this bisector and the supporting line
+of $e$ consequently has intersection area at most $m_eh_e$.
+The square has area at least $1/2-m_eh_e$ beyond that supporting line,
+and therefore outside $K$. Subtracting its area in $F$ gives
+\[
+ |(Q_{q_e}\setminus K)\cap C|\ge(1/2-m_eh_e-f_{q_e})_+.
+\]
+These are measurable sets. The chosen apex squares are distinct from
+one another and from all boundary-centred squares. Their intersections
+have area zero. Thus the wall-frame proof strengthens to
+\[
+ |C\setminus K|\ge\sum_{p\in P\cap\partial K}(1/2-f_p)_+
+          +\sum_{e\in J}(1/2-m_eh_e-f_{q_e})_+.
+\]
+Insert this and the exact regrouping in the transfer identity.
+Finally use $x-y_+=\min\{x,x-y\}$ and
+$\Delta(T_e)=\ell_eh_e/2$ to obtain the per-edge expression.
+\end{proof}
+
+The admitted Team B inequality discards $E_{\rm rem}\ge0$; retaining it
+here is the same proved accounting identity, not another exclusion.
+The consumed values $E_{T_e}$ cannot also be used as an independent
+positive excess in this bound. Shared interior apices can be used for
+one selected incident edge; they cannot be charged repeatedly.
+Edges outside $S$, wall-flush boundary populations and any quantitatively
+useful lower bound for $E_{\rm rem}$ remain unresolved.
+
+\section{Audited equality classification}
+The rigidity and cap-structure results in this section and the following
+sections have now passed the independent A028 analytic audits. The precise
+convex-hull and non-collinearity conventions are made explicit below.
+
+An orientation is regarded modulo $\pi/2$. Write $d_{\rm o}$ for the
+geodesic distance on $\mathbb R/(\pi/2)\mathbb Z$, taking values in
+$[0,\pi/4]$. Thus two squares have orientation distance zero exactly when
+their sides are parallel.
+
+\begin{lemma}[A unit centre distance]\label{lem:unitdistance}
+If two packed unit squares have centre distance one, their orientations
+agree, and their centre difference is a unit edge normal of both squares.
+\end{lemma}
+\begin{proof}
+Let $\delta\in[0,\pi/4]$ be their orientation distance. A separating axis
+has required support sum $(1+\cos\delta+\sin\delta)/2\ge1$.
+Its centre projection is at most the centre distance, which is one.
+Consequently $\cos\delta+\sin\delta=1$, whence $\delta=0$.
+Equality in the projection inequality makes that axis parallel to the
+centre difference. Separating axes are edge normals, proving the claim.
+\end{proof}
+
+\begin{lemma}[A unit pair in an equality triangle]\label{lem:unittriangle}
+Suppose a packed centre triangle has area $1/2$, all edges at most
+$\sqrt2$, and an edge of length one. Up to a rigid motion and relabelling,
+its centres are
+\[
+ (0,0),\quad(1,0),\quad(u,1),\qquad 0\le u\le1,
+\]
+and all three squares have sides parallel to these coordinate axes.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{lem:unitdistance} puts the first two squares in the stated
+positions with a common coordinate frame. The area fixes the third
+centre height to one after reflection. The two remaining edge bounds give
+$u^2\le1$ and $(u-1)^2\le1$, hence $u\in[0,1]$.
+The first two squares fill the rectangle
+$[-1/2,3/2]\times[-1/2,1/2]$.
+
+If the third square has nonzero orientation distance from this frame,
+choose its angle representative $\theta$ with $0<|\theta|\le\pi/4$.
+Its lowest vertex has height
+$1-(\cos\theta+|\sin\theta|)/2<1/2$ and horizontal displacement from
+its centre of absolute value
+$(\cos\theta-|\sin\theta|)/2<1/2$.
+This vertex is strictly inside the displayed rectangle: its height is
+also greater than $-1/2$, and $0\le u\le1$ controls its horizontal
+coordinate. A small part of the third square's interior consequently
+lies inside this rectangle and, away from the common edge of its two
+constituent squares, inside one of their interiors. This contradicts
+packing. The third square must have the common orientation.
+\end{proof}
+
+\begin{lemma}[Closing the strict-area branches]\label{lem:closedbranches}
+In the notation of the eight-branch reduction, there is no packed
+configuration with
+\[
+ x,t\ge1,\quad 0<y,z<1/2,\quad x^2+y^2,z^2+t^2<5/4,
+ \quad (x-z)^2+(t-y)^2\le2,\quad D=xt-yz\le1.
+\]
+\end{lemma}
+\begin{proof}
+The port and separating-axis arguments preceding
+Theorem~\ref{thm:reduction} still apply. They did not use $D<1$ once
+$y,z>0$ were established. They give $|q|,|r|\le4/25$ and, after the
+same reflection if needed, one of $A_iB_jC_k$.
+Set $e=x-1$, $f=t-1$. We now have the weak budget
+\[
+ e+f+ef\le yz,\qquad e+f\le yz<z/2.
+\]
+In particular $x-z<1$, so $C_q$ implies $q<0$ and $C_r$ implies $r<0$.
+The constants $K=50/21$ and the support bounds
+\eqref{eq:constants}--\eqref{eq:relative} remain unchanged.
+
+The repeated-owner inequality still gives $D>1$ for $A_1C_q$.
+For $A_0C_q$, put $a=-q>0$. Then $e\ge4a/5$ and
+$|s_q|\le Ke$. The strict inequality $c_q<1$, together with $x-z>0$,
+strengthens the outer projection estimate to
+\[
+ z<e\{1+K(t-y)\}.
+\]
+If $y\le1/K$, the exact identity already used in the strict-area proof is
+\[
+ z-e\{1+K(t-y)\}=(1-Ky)(z-e)+K(t-D)\ge0.
+\]
+Here $z-e>0$, and $t-D\ge0$; this contradicts the strict projection
+estimate even when both terms on the right vanish.
+If $y>21/50$, the centre-distance estimate still gives $z<33/100$.
+The same support estimates give $f\ge17|r|/50$ and
+\[
+ z\le2e+\frac{30}{17}f\le2(e+f)\le2yz<z.
+\]
+This excludes every $C_q$ branch, including $D=1$.
+
+The outer projection is strictly decreasing in the owner angle on the
+parameter box, as calculated earlier. Thus $C_r$ now forces $q>r$.
+For the two $B_0C_r$ branches put $a=-r>0$, so $f\ge4a/5$.
+If $y\le1/3$, the earlier estimates, with the weak budget substituted,
+give
+\[
+ z\le e+\tfrac52(t-y)f\le\tfrac{14}{5}(e+f)
+ \le\tfrac{14}{5}yz\le\tfrac{14}{15}z<z.
+\]
+If $y>1/3$, they instead give
+\[
+ z\le\tfrac74e+\tfrac{73}{60}f
+ \le\tfrac74(e+f)\le\tfrac74yz<\tfrac78z<z.
+\]
+Neither contradiction requires a strict determinant budget.
+
+It remains to consider $B_1C_r$. Use $U_R,V_R,U_P,V_P$ as defined above.
+Here $V_R\ge(1+c+s)/2>1$, since $r<0$.
+Also $G=U_P-U_R\ge1$ and $H=V_R-V_P>0$.
+If $U_R\ge0$, the determinant formula
+$D=GV_R+U_RH>1$ contradicts our hypothesis. Thus $a=-U_R>0$.
+Put $b=V_R$, $g=G-1\ge0$, and $d=b-1>0$.
+As before, $H\le1$, $b^2<5/4$, and
+$a\le G-1+K(b-H)(b-1)$.
+Combining this with $D=Gb-aH\le1$ gives
+\[
+ g(1-H+d)+d\le KH(b-H)d
+ \le K\frac{b^2}{4}d<\frac{125}{168}d<d.
+\]
+The left side is at least $d$, a final contradiction.
+All eight branches have been excluded with the weak determinant condition.
+\end{proof}
+
+\begin{theorem}[Complete equality classification]\label{thm:rigidity}
+For three packed unit squares with non-collinear centres, $q(T)=1/2$
+if and only if, up to a rigid motion and relabelling, the three squares
+have a common coordinate frame and their centres are
+\[
+ (0,0),\quad(1,0),\quad(u,1),\qquad u\in[0,1].
+\]
+In particular every equality triangle has a unit centre edge and a common
+square orientation. The rows may slide; no integer lattice is asserted.
+\end{theorem}
+\begin{proof}
+If one side is at least $\sqrt2$, the equality statement of
+Lemma~\ref{lem:clip} gives squared side lengths $1,1,2$.
+Lemma~\ref{lem:unitdistance}, applied to both unit edges, then gives
+the stated form with $u=0$ or $u=1$.
+
+Suppose all sides are less than $\sqrt2$. Then $q(T)=\Delta(T)=1/2$.
+Write the squared sides as $a\le b\le c<2$.
+If $b\ge5/4$, the exact monotonicity estimates from Lemma~\ref{lem:two}
+give
+\[
+ 4=16\Delta^2\ge4ab-a^2\ge4b-1\ge4.
+\]
+Equality throughout forces $a=1$, $b=c=5/4$. Indeed, the derivative
+of Heron's polynomial in $c$ is $2(a+b-c)\ge1/2$ on this
+domain, and the derivative of $4ab-a^2$ in $a$ is $4b-2a\ge2b>0$.
+Lemma~\ref{lem:unittriangle} applies.
+
+Otherwise $b<5/4$, so two strict short edges meet at a centre.
+The port argument puts the other two centres at $(x,y)$ and $(z,t)$,
+where $x,t\ge1$ and $|y|,|z|<1/2$. The positive determinant equals one.
+Hence $yz=xt-1\ge0$. Both $y,z$ cannot be negative, since that would
+make the outer squared distance greater than two. If $yz>0$, then
+$y,z>0$, contradicting Lemma~\ref{lem:closedbranches}.
+Thus $yz=0$ and $x=t=1$. At least one of the two central edges has
+length one, so Lemma~\ref{lem:unittriangle} again applies.
+
+Conversely the displayed three squares pack, their centre area is $1/2$,
+and all three squared distances are at most two. Every correction term
+vanishes, so $q(T)=1/2$.
+\end{proof}
+
+\section{Consequences for the total excess}
+A \emph{full centre triangulation} means a straight edge-to-edge
+triangulation of $\operatorname{conv}P$ whose vertex set is exactly $P$,
+including every collinear boundary centre. No edge passes through another
+centre. All uses below have non-collinear $P$.
+
+\begin{theorem}[Zero excess forces global alignment]\label{thm:alignment}
+For any straight edge-to-edge triangulation of $\operatorname{conv}P$
+whose vertex set is exactly the non-collinear set $P$ of all $n$ packed
+centres, put
+$E=\sum_T(q(T)-1/2)$. If $E=0$, all $n$ squares have the same
+orientation modulo $\pi/2$. No Delaunay assumption is needed for this
+implication. Its converse is not asserted.
+\end{theorem}
+\begin{proof}
+Every summand is nonnegative. If their sum is zero, each is zero, and
+Theorem~\ref{thm:rigidity} aligns the three frames at each triangle.
+Every triangulation edge belongs to a triangle, and the triangulation
+graph is connected. Equality of orientations therefore propagates to all
+vertices.
+\end{proof}
+
+\begin{theorem}[Uniform positive excess at fixed angular spread]
+\label{thm:uniform}
+Fix $D<\infty$ and $\varepsilon\in(0,\pi/4]$. There is a number
+$\eta(D,\varepsilon)>0$ such that every nondegenerate packed centre triangle of diameter
+at most $D$ whose three square orientations have maximum pairwise
+distance at least $\varepsilon$ satisfies
+\[
+ q(T)-1/2\ge\eta(D,\varepsilon).
+\]
+Consequently, if the non-collinear centres of $n$ squares have diameter at most $D$
+and the maximum pairwise orientation distance is at least $\delta>0$,
+every full centre triangulation of their convex hull satisfies
+\[
+ E\ge\eta\bigl(D,\delta/(n-1)\bigr)>0.
+\]
+This theorem gives existence of a positive margin, not an evaluated
+numerical margin.
+\end{theorem}
+\begin{proof}
+Translate one centre to zero. The positions of the other two then lie in
+a compact disk of radius $D$, and the three frames belong to the compact
+orientation circle. Nonoverlap is closed: it is a finite disjunction of
+weak separating-axis inequalities, continuous in positions and frames.
+Pair distances are at least one.
+
+On the sublevel $q\le1$, areas are bounded away from zero. If every side
+is at most $\sqrt2$, the triangle-area theorem gives $\Delta\ge1/2$.
+Otherwise the three cases in Lemma~\ref{lem:clip} give $N\ge4$:
+in its first case $N\ge H_0\ge4$, in its second $N\ge N_0\ge7$,
+and in its third $N=2(a+b+c)\ge12$.
+Thus $1\ge q=N/(16\Delta)$ gives $\Delta\ge1/4$.
+
+It follows that the set of these packings with $q\le1$ and orientation
+spread at least $\varepsilon$ is compact; it can be defined inside the
+closed area condition $\Delta\ge1/4$, where $q$ is continuous.
+If this set is empty, take $\eta=1/2$.
+Otherwise its minimum value of $q-1/2$ is strictly positive by
+Theorem~\ref{thm:rigidity}. The smaller of this minimum and $1/2$ is a
+valid $\eta$, also covering triangles with $q>1$.
+
+For the second assertion choose two vertices with orientation distance
+at least $\delta$ and a simple edge path between them. It has at most
+$n-1$ edges. By the triangle inequality for $d_{\rm o}$, one edge has
+orientation distance at least $\delta/(n-1)$ between its endpoints.
+A triangle incident to this edge contributes at least the displayed
+$\eta$; every other summand is nonnegative.
+\end{proof}
+
+The audited mechanism concerns the previously discarded term $E$, independently
+of whether a useful bound on the signed boundary term $B$ is available.
+For a Delaunay triangulation the wall-frame proof can retain this term:
+\[
+ n\le (L-1)^2+1+\sum_{p\in P\cap\partial K}\min\{1/2,f_p\}-E-I-B.
+\]
+Theorems~\ref{thm:rigidity}--\ref{thm:uniform} do not evaluate a margin
+large enough to close this inequality for seventeen squares. Nor do they
+prove that every candidate packing has a specified positive orientation
+spread. Those two global questions and the signed boundary contribution
+remain unresolved. The accepted numerical bounds are unchanged.
+
+\section{Audited accounting after cancellation of deficient caps}
+To combine the two mechanisms without spending the same excess twice,
+choose in Theorem~\ref{thm:apex} only edges for which
+$\Delta(T_e)<1/2$. Call their incident triangles deficient boundary caps.
+
+\begin{lemma}\label{lem:capangle}
+Every deficient boundary cap has an obtuse angle at its opposite vertex.
+If a full centre triangulation has $n\ge5$ vertices, every interior
+centre belongs to a triangle that is not a deficient boundary cap.
+\end{lemma}
+\begin{proof}
+Write $a,b\in[1,2]$ for the squared short sides of a cap and $c>2$ for
+its squared boundary side. If its opposite angle were nonobtuse,
+$c\le a+b$. The Heron polynomial $H=2(ab+bc+ca)-a^2-b^2-c^2$ increases
+with $c$ on $[2,a+b]$, so
+\[
+ 16\Delta^2=H(a,b,c)\ge H(a,b,2)
+ =4(a+b)-4-(a-b)^2\ge4.
+\]
+The last inequality is the $H_0\ge4$ calculation of the clipping lemma.
+This contradicts $\Delta<1/2$.
+
+Suppose all triangles at an interior vertex $v$ were such caps.
+Their boundary edges cannot contain $v$, so $v$ is the opposite vertex
+of each, and all their angles at $v$ exceed $\pi/2$.
+An interior vertex in a triangulation has at least three incident
+triangles, whose angles sum to $2\pi$. Hence it has exactly three.
+Writing its cyclic neighbours as $a,b,c$, each of $ab,bc,ca$ must be
+a boundary edge of $K$. They form the entire hull boundary: a simple
+polygonal boundary cycle cannot contain a separate three-edge cycle.
+Moreover these are triangulation edges and contain no other centre.
+The three incident triangles fill $K$, leaving room for no other vertex.
+Thus $n=4$, a contradiction.
+\end{proof}
+
+For seventeen squares in a container with $L\le11689/2500$, there are
+at least three interior centres. Indeed the centres lie in a square of
+side $L-1$. On the convex hull boundary, the sum of absolute horizontal
+increments is twice its horizontal width, and similarly vertically.
+Thus its Euclidean perimeter is at most $4(L-1)<15$.
+Every consecutive boundary-centre distance is at least one, so $b\le14$.
+The centres cannot all be collinear: seventeen pairwise unit-separated
+points on a line have diameter at least sixteen, exceeding the container
+diagonal. Lemma~\ref{lem:capangle} therefore preserves at least three
+interior centres in the unconsumed graph. It does not align them or put
+them in one connected component.
+
+Let $G_{\rm rem}$ have the edges and vertices belonging to the unconsumed
+triangles. By the equality classification, $E_{\rm rem}=0$ forces one
+orientation on each connected component of $G_{\rm rem}$.
+If one component contains two centres with orientation distance at least
+$\delta$, the same path argument as in Theorem~\ref{thm:uniform} gives
+$E_{\rm rem}\ge\eta(D,\delta/(n-1))$.
+Lemma~\ref{lem:capangle} shows that every interior centre participates for
+$n\ge5$. It does not show that $G_{\rm rem}$ is connected, that all
+boundary centres participate, or that an angularly different pair must
+belong to one component. These are distinct structural questions.
+
+\begin{proposition}[An obstruction to unrestricted residual connectivity]
+There is a packing of six unit squares with a Delaunay triangulation such
+that deleting all deficient boundary caps leaves two nonempty components
+with disjoint vertex sets. This example uses a container of side eight;
+it makes no assertion about seventeen squares near the accepted bound.
+\end{proposition}
+\begin{proof}
+Use axis-parallel squares at centres, in index order,
+\begin{gather*}
+ p_0=(-3,-3/20),\quad p_1=(-1,-1/10),\quad p_2=(0,0),\\
+ p_3=(1,0),\quad p_4=(2,1/10),\quad p_5=(4,3/20).
+\end{gather*}
+Every pair differs by at least one in its horizontal coordinate, so the
+square interiors are disjoint. Translation by $(7/2,13/20)$ puts all
+squares in $[0,8]^2$.
+The boundary cycle, including collinear centres, is $(0,1,3,5,4,2)$.
+Triangulate by the counterclockwise faces
+\[
+ (0,1,2),\quad(2,1,3),\quad(2,3,4),\quad(3,5,4).
+\]
+These form the four consecutive pieces of the hull strip. Their areas
+are $3/40,1/20,1/20,3/40$, respectively, summing to the hull area $1/4$.
+The cotangent sums across the interior edges $(1,2),(2,3),(3,4)$ are
+$1201/20,201/5,1201/20$, all positive; direct circle determinants also
+show that each open circumdisk is empty. Specifically, for a counterclockwise
+triple $t=(i,j,k)$ and a test index $v$, take the determinant with rows
+$(p_{r,x}-p_{v,x},p_{r,y}-p_{v,y},|p_r-p_v|^2)$ for $r=i,j,k$.
+Nonpositive determinant means outside or on the circumcircle. The three
+test indices in each row below are the omitted indices in increasing order:
+\[
+\begin{array}{c|ccc}
+t&\multicolumn{3}{c}{\text{circle determinants}}\\ \hline
+(0,1,2)&-3603/4000&-1203/800&-1803/400\\
+(2,1,3)&-3603/4000&-201/500&-1203/800\\
+(2,3,4)&-1203/800&-201/500&-3603/4000\\
+(3,5,4)&-1803/400&-1203/800&-3603/4000
+\end{array}
+\]
+These exact signs prove the empty-circle assertion directly.
+
+The middle two triangles have long boundary edges of squared length
+$401/100$, with other squared sides $1$ and $101/100$; they are precisely
+the deficient boundary caps. Each outer triangle has two sides longer
+than $\sqrt2$ and is not a cap of the specified type.
+The unconsumed triangles have vertex sets $\{0,1,2\}$ and $\{3,4,5\}$,
+which are disjoint. All six centres are on the hull boundary, so this
+does not contradict Lemma~\ref{lem:capangle}.
+\end{proof}
+
+\section{Audited explicit estimate on the clipped domain}
+This section records Team A's optional estimate and its separate non-author
+audit, with the two stated wording and constant-comparison repairs.
+Order the squared sides as $1\le a\le b\le c$, with $c\ge2$.
+
+\begin{theorem}[Clipped-domain estimates]\label{thm:clipestimate}
+If $b\le2$, put $\sigma=a+b-2$ and $t=c-2$. Then
+\[
+ q(T)-1/2\ge\frac{3\sigma+t^2}{8(10+t)}.
+\]
+If $a\le2\le b$, then $q(T)\ge\sqrt7/4$, with equality attainable
+by packed squares. If $a\ge2$, then $q(T)\ge\sqrt3/2$.
+For every nondegenerate packed centre triangle with some edge at least
+$\sqrt2$ and orientation spread at least $\varepsilon\in(0,\pi/4]$,
+\[
+ q(T)-1/2\ge\frac{3(\sqrt2-1)}{64\pi}\varepsilon
+               \ge\frac{\varepsilon}{164}.
+\]
+\end{theorem}
+\begin{proof}
+In the first case put $d=a-b$ and $H_0=4(a+b)-4-d^2$.
+The clipping identities give
+\begin{align*}
+ N&=H_0+\sigma t,& H&=H_0+2\sigma t-t^2,\\
+ N^2-4H&=H_0(H_0-4)+2\sigma(H_0-4)t+(\sigma^2+4)t^2.
+\end{align*}
+Here $q=N/(4\sqrt H)$. Since $|d|\le1$ and $|d|\le\sigma$,
+$H_0\ge4+3\sigma$. Thus $N^2-4H\ge12\sigma+4t^2$.
+Also $0\le\sigma\le2$, $\sqrt H\le\sigma+2\le4$ and
+$N\le12+2t$. Rationalising $q-1/2$ proves the first inequality.
+
+In the second case set $b+c=4+t$, $N_0=a(8-a)\ge7$, and
+$X=N_0+2at$. Then $N=N_0+at=(X+N_0)/2$ and $H\le X$.
+The function $(X+N_0)/(8\sqrt X)$ is nondecreasing for $X\ge N_0$,
+so $q\ge\sqrt{N_0}/4\ge\sqrt7/4$.
+The parallel squares at $(0,0),(1,0),(1/2,\sqrt7/2)$ attain it:
+their squared distances are $1,2,2$ and their interiors are disjoint.
+In the third case $N=2(a+b+c)$ and
+$H\le(a+b+c)^2/3$, proving the stated estimate.
+
+For the orientation claim in the first case, the two sides with squares
+$a,b$ form a path through all three vertices. The orientation metric
+therefore gives one of them orientation distance at least $\varepsilon/2$.
+The separating-axis bound and the concavity of $\cos v+\sin v$ give
+\[
+ a+b-2\ge\frac{2(\sqrt2-1)}\pi\varepsilon.
+\]
+Nondegeneracy gives $c<(\sqrt a+\sqrt b)^2\le8$, hence $t<6$.
+The first inequality now gives the asserted coefficient.
+In the other two cases the excess is greater than $4/25$, while
+$3(\sqrt2-1)\varepsilon/(64\pi)\le3(\sqrt2-1)/256<4/25$.
+Finally $\sqrt2>141/100$ and $\pi<22/7$ give
+$3(\sqrt2-1)/(64\pi)>861/140800>1/164$.
+\end{proof}
+
+This explicit estimate does not cover all-short triangles. The following
+new author section, when present, is a separate extension awaiting audit.
+
+
+In any use of a path in $G_{\mathrm{rem}}$, charge an unconsumed
+triangle incident to its chosen edge. Such a triangle exists by the
+definition of this graph. A consumed triangle is not charged again.
+
+\section{Audited residual cut structure}
+This section gives the versioned formulation of Team B's Theorem Z,
+independently audited in B014. Its hypotheses concern a pairwise
+unit-separated, non-collinear point set $P$ and a full centre triangulation
+of $K=\operatorname{conv}P$. A deficient boundary cap has one boundary
+side longer than $\sqrt2$, its other sides at most $\sqrt2$, and area
+less than $1/2$. Delete all these caps; let $\mathcal R$ be the remaining
+triangles and $G_{\mathrm{rem}}$ the union of their vertices and edges.
+
+\begin{theorem}[Residual cut]\label{thm:zcut}
+If $G_{\mathrm{rem}}$ has at least two components, then there is an interior
+triangulation edge $uv$, with $u,v\in\partial K$ and
+$1\le|uv|\le\sqrt2$, whose two incident triangles are deficient caps
+$uvw$ and $vuw_2$, on opposite sides of $uv$. Their apices are $u$ and $v$,
+respectively, and their long hull edges are $vw$ and $uw_2$.
+The whole hull lies in the intersection of the supporting half-planes
+of these two long edges. The distance of $u$ from the first line and
+of $v$ from the second line is less than $1/\sqrt2$.
+The lines make an angle $\gamma<\pi/4$; parallel lines give a strip of
+width less than $1/\sqrt2$.
+Each closed side of the chord $uv$ contains a remaining triangle and at
+least four centres, counting $u,v$ on both sides. Thus each has at least
+two centres off the chord. The remaining triangles on the two sides can
+be chosen in different components.
+\end{theorem}
+\begin{proof}
+Take a simple path in the dual graph of the triangulated convex polygon,
+from a remaining triangle in one component $C_1$ to a remaining triangle
+in another component. The dual graph is connected: a path in the hull
+between two face interiors can be perturbed to avoid the finitely many
+vertices and to cross edges transversely.
+After the last remaining triangle on this path belonging to $C_1$, take
+the next remaining triangle. The intervening faces are caps. Each is
+entered and exited through its two short sides, because its long side
+is a hull edge. The first cap apex is in $C_1$ and the last is not, so
+some consecutive cap apices differ. Their shared side consequently
+joins those two apices: each is an endpoint of the other's long hull
+edge. They are boundary centres $u,v$. The shared edge is interior
+and short, and the two caps lie on its opposite sides.
+
+Both apex angles are obtuse by the deficient-cap angle calculation.
+With $u=(0,0)$ and $v=(d,0)$, after reflection if necessary write
+$w=(-a,h)$ and $w_2=(d+b,-k)$, where $a,b,h,k>0$.
+The two supporting lines have slopes $-\tan\alpha$ and $-\tan\beta$,
+where the acute angles at $v$ and $u$ obey
+\[
+ \sin\alpha=\frac{2\Delta(uvw)}{|uv|\,|vw|}<1/\sqrt2,
+ \qquad \sin\beta<1/\sqrt2.
+\]
+Thus $\alpha,\beta<\pi/4$ and $\gamma=|\alpha-\beta|<\pi/4$.
+The distance assertions follow from twice area divided by the long side.
+If the lines are parallel, that distance is the strip width.
+
+Finally an edge-to-edge path from one side of the chord to the other
+must cross $uv$ itself; no other triangulation edge is contained in its
+relative interior. A simple dual path crosses this edge once. The chosen
+remaining triangles are therefore on opposite sides. Each is different
+from the incident cap on its side and must use at least one additional
+centre, giving four on each closed side. All centre vertices on $uv$
+are its endpoints by the full triangulation convention.
+\end{proof}
+
+The contrapositive gives at most one component in the absence of such a
+chord. To call the graph connected also requires that it is nonempty.
+For seventeen squares in the present container range, the previously
+proved three surviving interior centres provide nonemptiness.
+This theorem uses no container bound. It does not itself exclude its
+chord configuration. The interior-centre preservation statement overlaps
+the already audited rigidity package and is not a second new result.
+
+\section{New author proof: a containment-sensitive cut exclusion}
+The results from this section onward are new master author proofs awaiting
+independent audit. They are distinct from the admitted preceding results.
+
+\begin{lemma}[Strip capacity]\label{lem:stripcapacity}
+Let $n$ points be pairwise at distance at least one, lie in a strip of
+width $w<1$, and have diameter at most $D$. Then
+\[
+ (n-1)\sqrt{1-w^2}\le D.
+\]
+\end{lemma}
+\begin{proof}
+Order their projections along the strip. Any two points have normal
+separation at most $w$, so distinct longitudinal projections differ by
+at least $\sqrt{1-w^2}$. Sum this lower bound over consecutive points.
+The total longitudinal span is at most the diameter $D$.
+\end{proof}
+
+\begin{theorem}[Near-parallel cuts are excluded]\label{thm:stripcut}
+For seventeen packed unit squares in a square of side
+$L\le V=11689/2500$, every chord supplied by Theorem~\ref{thm:zcut}
+has supporting-line angle
+\[
+ \gamma>1/22.
+\]
+In particular, the parallel-strip case is impossible in this domain.
+\end{theorem}
+\begin{proof}
+All centres lie in $[1/2,L-1/2]^2$, so their diameter is at most
+$D=\sqrt2(L-1)<26/5$. Use the two half-planes in Theorem~\ref{thm:zcut}.
+Choose unit normals $n_1,n_2$ with
+\[
+ n_1\cdot(p-u)\le h_0,\qquad n_2\cdot(p-u)\ge0
+ \quad(p\in K),
+\]
+where $0<h_0<1/\sqrt2$ and $n_1\cdot n_2=\cos\gamma>0$.
+In the coordinates in that theorem these are the normal to the upper
+line, directed upward, and the upward normal to the lower line.
+Resolving $n_1$ along $n_2$ and a perpendicular unit vector shows
+$n_1\cdot(p-u)\ge-D\sin\gamma$.
+Hence $K$ is contained in a strip of width
+$w=h_0+D\sin\gamma$.
+
+If $\gamma\le1/22$, then
+\[
+ w<\frac{99}{140}+\frac{13}{55}<\frac{189}{200}<1.
+\]
+Here $1/\sqrt2<99/140$ and $\sin\gamma\le\gamma$.
+Lemma~\ref{lem:stripcapacity} would give
+\[
+ D\ge16\sqrt{1-w^2}>\frac{2\sqrt{4279}}{25}>26/5,
+\]
+a contradiction. The rational comparisons are strict, so all boundary
+contacts and the endpoint $\gamma=1/22$ are covered.
+\end{proof}
+
+This is an exclusion of the complete range $0\le\gamma\le1/22$
+inside the stated seventeen-square domain. Chords with
+$1/22<\gamma<\pi/4$ remain unresolved. It neither proves residual
+connectivity nor changes the unrestricted scalar bound.
+
+\section{New author proof: an explicit orientation bound}
+The results from this section onward are new master author proofs and await
+a non-author analytic audit. They are not included in the admission of the
+preceding rigidity result. All angles below are in radians.
+
+Put
+\[
+ m(v)=\frac{1+\cos v+\sin v}{2},\qquad f(v)=m(v)^2
+ \quad(0\le v\le\pi/4).
+\]
+For a packed non-collinear triple let $\varepsilon$ be its maximum pairwise
+orientation distance, modulo $\pi/2$.
+
+\begin{theorem}[Explicit orientation cost]\label{thm:anglecost}
+Every such triple satisfies
+\[
+ q(T)\ge\frac{\sqrt{4f(\varepsilon)-1}}4.
+\]
+Together with the already proved $q(T)\ge1/2$, this gives the larger of the
+two lower bounds. If at least one centre distance is at least $\sqrt2$, then
+the stronger estimate
+\[
+ q(T)\ge\frac{\sqrt{1+3f(\varepsilon)}}4
+\]
+holds. In particular, on the whole domain, including the all-short domain,
+\[
+ \varepsilon\ge\pi/8\quad\Longrightarrow\quad q(T)-1/2>1/52.
+\]
+There is no diameter restriction.
+\end{theorem}
+\begin{proof}
+The separating-axis argument gives squared centre distance at least
+$f(v)$ for a pair at orientation distance $v$. Direct differentiation of
+\[
+ f(v)=\tfrac12+\tfrac12(\cos v+\sin v)+\tfrac14\sin(2v)
+\]
+shows that $f$ is increasing and concave on $[0,\pi/4]$; indeed
+$f''(v)=-(\cos v+\sin v)/2-\sin(2v)<0$.
+Also $f(0)=1$ and $f(\pi/4)=(3+2\sqrt2)/4<3/2$.
+If $\varepsilon>0$, the chord bound for concavity gives
+\[
+ f(v)\ge1+(f(\varepsilon)-1)v/\varepsilon
+ \qquad(0\le v\le\varepsilon).
+\]
+The orientation metric satisfies the triangle inequality. Thus the two
+orientation distances on any two sides of the centre triangle have sum at
+least $\varepsilon$. Their corresponding $f$-values have sum at least
+$1+f(\varepsilon)$. The same statement is immediate when $\varepsilon=0$.
+
+First suppose every squared side lies in $[1,2]$. Heron's polynomial
+\[
+ H(a,b,c)=2(ab+bc+ca)-a^2-b^2-c^2=16\Delta^2
+\]
+is nondecreasing in each variable on this cube, since
+$\partial H/\partial a=2(b+c-a)\ge0$, and similarly for the other variables.
+Replace each squared side by the smaller corresponding $f$-value.
+Write these three values as $x,y,z$, where $z=f(\varepsilon)$ is the largest.
+Then $x+y\ge1+z$ and $|x-y|\le z-1$, so
+\[
+ H(a,b,c)\ge 2z(x+y)-z^2-(x-y)^2\ge4z-1.
+\]
+Here $q=\Delta$, proving the first estimate on this domain.
+
+Next order the squared sides as $1\le a\le b\le c$, with $c\ge2$.
+If $b\le2$, put $\sigma=a+b-2$, $t=c-2$, and
+$H_0=4(a+b)-4-(a-b)^2$. The clipping calculation gives
+\[
+ q=\frac{H_0+\sigma t}{4\sqrt{H_0+2\sigma t-t^2}}.
+\]
+For fixed $a,b$, this is nondecreasing in $t\ge0$ wherever the
+denominator is positive: its derivative has the sign of
+$t(H_0+\sigma^2)$. The whole interval from zero to the actual $t$ is
+nondegenerate, since $H_0>0$ and this concave quadratic remains positive
+between two positive values. Consequently $q\ge\sqrt{H_0}/4$.
+The orientation observation above gives $\sigma\ge f(\varepsilon)-1$.
+Since $|a-b|\le1$ and $|a-b|\le\sigma$,
+\[
+ H_0=4+4\sigma-(a-b)^2\ge4+3\sigma
+       \ge1+3f(\varepsilon).
+\]
+If $a\le2\le b$, the preceding clipped-domain estimate gives
+$q\ge\sqrt7/4$. If $a\ge2$, it gives $q\ge\sqrt3/2$.
+Both exceed $\sqrt{1+3f(\varepsilon)}/4$ because $f(\varepsilon)<3/2$.
+This proves the second estimate. It also implies the first because
+$1+3f(\varepsilon)\ge4f(\varepsilon)-1$.
+
+Finally $1/\sqrt2>707/1000$ and
+$(653/500)^2<1707/1000$. Therefore
+\[
+ \cos(\pi/8)+\sin(\pi/8)
+ =\sqrt{1+1/\sqrt2}>653/500,
+ \qquad m(\pi/8)>1153/1000.
+\]
+The exact rational comparison
+$4(1153/1000)^2-1>(27/13)^2$ now gives
+$q>27/52=1/2+1/52$ whenever $\varepsilon\ge\pi/8$.
+\end{proof}
+
+For example, if $k\ge1$ distinct unconsumed triangles have orientation
+spread at least $\pi/8$, then $E_{\mathrm{rem}}>k/52$.
+This assertion does not guarantee that even one such triangle exists in
+an arbitrary seventeen-square packing. Small-spread all-short triangles
+remain outside this explicit positive estimate. Combining the compactness
+theorem on diameter $\sqrt2$ with the clipped-domain estimate does, however,
+give a positive diameter-independent margin for every fixed positive spread;
+that observation alone does not evaluate the missing small-spread margin.
+
+\section{New author proof: exact compensation for parallel caps}
+For a deficient boundary cap with apex $o$ and opposite side $pr$, let
+$A_o$ be the area of the actual apex square on the far side of the line
+$pr$, away from $o$. This is an actual area, not the earlier linear
+strip estimate $1/2-mh$.
+
+\begin{theorem}[Parallel cap compensation]\label{thm:parallelcap}
+Suppose the three unit squares at $o,p,r$ are interior-disjoint and have
+parallel sides. Suppose
+\[
+ 1\le |p-o|,|r-o|\le\sqrt2,
+ \qquad |p-r|>\sqrt2,
+ \qquad 0<\Delta(opr)<1/2.
+\]
+Then
+\[
+ \Delta(opr)+A_o\ge1/2.
+\]
+The inequality is sharp and does not require $|p-r|\ge2m$.
+\end{theorem}
+\begin{proof}
+Translate $o$ to zero and use the common frame, so its square is
+$Q=[-1/2,1/2]^2$. Nonoverlap of translates means
+$p,r\notin\operatorname{int}(2Q)$.
+Let $h>0$ be the distance to the line $pr$, let $\ell=|p-r|$, and choose
+the unit normal $n$ toward that line. Then
+$h=2\Delta/\ell<1/\sqrt2$.
+The deficient-cap angle lemma proves that the angle at zero is obtuse.
+Thus the perpendicular foot from zero lies in the relative interior of
+the segment $pr$. The foot lies in $\operatorname{int}(2Q)$, since that
+square contains the open unit disk. Hence $p,r$ bracket the entire section
+of $2Q$ by this line. If $w(t)$ is the length of the section of $Q$ at
+$n\cdot x=t$, we obtain
+\[
+ \ell\ge2w(h/2),\qquad \Delta\ge h w(h/2).
+\]
+
+We first show that the line cuts $Q$. By the symmetries of $Q$, write
+$n=(c,s)$ with $c\ge s\ge0$ and $c^2+s^2=1$, and put $a=(c+s)/2$.
+The section length is $w(t)=1/c$ for $0\le t\le(c-s)/2$; for $s>0$
+and $(c-s)/2\le t\le a$ it is $w(t)=(a-t)/(cs)$.
+Suppose $h\ge a$. We still have $h<1/\sqrt2\le c$ and $h\ge a\ge s$.
+If $h\le c-s$, then $\Delta\ge h/c\ge1/2$.
+Otherwise $s>0$, and
+\[
+ \Delta\ge\frac{h(c+s-h)}{2cs}\ge\frac12,
+ \quad h(c+s-h)-cs=(h-s)(c-h)\ge0.
+\]
+Both alternatives contradict deficiency. Therefore $0<h<a$.
+
+The displayed section function is concave on $[0,a]$; it is first
+constant and then linear with nonpositive slope. Concavity, paired at
+$t$ and $h-t$ and integrated, yields
+\[
+ \int_0^h w(t)\,dt\le h w(h/2)\le\Delta.
+\]
+Central symmetry and area one give
+$A_o=1/2-\int_0^h w(t)\,dt$. This proves the claim, including contacts.
+For sharpness take $p=(1,-v)$ and $r=(-v,1)$, $0<v<1$.
+These three parallel squares pack; their area is $(1-v^2)/2$ and
+$A_o=v^2/2$. Here $\ell=\sqrt2(1+v)<2\sqrt2=2m$.
+\end{proof}
+
+\begin{proposition}[Consumer with no repeated area charge]
+In the joint boundary and apex accounting theorem, choose distinct
+interior apices as before. For every selected deficient cap whose three
+squares are parallel, its combined contribution is at most $f_o$, with
+no additional condition on its long edge.
+\end{proposition}
+\begin{proof}
+The part of the apex square beyond the supporting line lies outside $K$.
+Its part in $C$ has area at least $(A_o-f_o)_+$. It can replace the earlier
+lower bound for this same apex; it is not added as a second charge.
+Distinct interior apices give disjoint area charges and do not coincide
+with boundary-centred squares. Thus the contribution is
+\[
+ 1/2-\Delta-(A_o-f_o)_+
+ \le1/2-\Delta-A_o+f_o\le f_o.
+\]
+As before, $E_{T_e}$ has already been consumed in cancelling $B_e$;
+only $E_{\mathrm{rem}}$ is available elsewhere.
+\end{proof}
+
+There is an actual strict improvement over the former strip estimate.
+Use four parallel squares at
+$(0,0),(1,-1/2),(-1/2,1),(-1,-1)$.
+They pack in $[0,3]^2$ after translation by $(3/2,3/2)$.
+The origin is strictly inside the centre hull and has $f_o=0$.
+Its cap has $\Delta=3/8$, $A_o=1/8$, whereas
+$(1/2-mh)_+=0$. The new bound removes its entire $1/8$ contribution.
+This is a four-square local control, not an exclusion for seventeen squares.
+
+\section{Why the parallel hypothesis cannot be dropped}
+The next exact family prevents an unsupported extension of the last theorem
+and rules out a quadratic error in small orientation spread.
+
+For $0<t\le1/10$, set
+\[
+ c_t=\frac{1-t^2}{1+t^2},\quad s_t=\frac{2t}{1+t^2},\quad
+ x_t=\frac{2-t}{2(1-t^2)},\quad v=3/4.
+\]
+Use the axis-parallel square at zero, the square at $p=(x_t,-v)$
+with frame angle $-\delta$, and the square at $r=(-v,x_t)$ with frame
+angle $\delta$, where $\delta=2\arctan t$.
+Their frame coordinates are $(c_t,-s_t)$ and $(c_t,s_t)$.
+
+The normal $(c_t,-s_t)$ separates the first pair exactly, since
+\[
+ x_t c_t+v s_t=(1+c_t+s_t)/2.
+\]
+The normal $(-s_t,c_t)$ similarly separates the pair at zero and $r$.
+Also $19/20\le x_t<1$, so $|p-r|=\sqrt2(x_t+v)>\sqrt2$;
+the two circumdisks therefore have disjoint interiors. The three squares
+really pack. Their short squared sides are $x_t^2+9/16<2$, and their
+centre area and cap area are
+\[
+ \Delta=\frac{x_t^2-v^2}{2},\qquad
+ A_o=\frac{(1-x_t+v)^2}{2}.
+\]
+Thus they form a deficient cap and
+\[
+ \frac12-\Delta-A_o=(1-x_t)(x_t-v)>0.
+\]
+In particular parallel cap compensation is false for unrestricted frames.
+Rational $t$ gives rational centres and rational unit frames, so any such
+example has an exact certificate.
+
+The maximum orientation distance is $\varepsilon_t=2\delta=4\arctan t$
+on this parameter interval: it is below $\pi/4$, so no quotient wrap occurs.
+Since $(1-x_t)/t\longrightarrow1/2$ and $x_t-v\longrightarrow1/4$,
+\[
+ \lim_{t\downarrow0}
+ \frac{1/2-\Delta-A_o}{\varepsilon_t}=\frac1{32}.
+\]
+Consequently no fixed finite constant $M$ can give
+$1/2-\Delta-A_o\le M\varepsilon^2$ for all such caps of sufficiently
+small spread. A uniform linear estimate, if true, must have coefficient
+at least $1/32$. None is asserted here.
+
+The new results give explicit local orientation costs and a proved author
+mechanism for cancelling parallel interior-apex caps. Their independent
+audit and the global counting and charging implications remain outstanding.
+They do not change $23099/5000<s_{17}\le U$ or prove optimality.
+
+\end{document}

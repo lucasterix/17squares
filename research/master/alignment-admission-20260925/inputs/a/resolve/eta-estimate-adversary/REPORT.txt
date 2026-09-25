@@ -1,0 +1,81 @@
+eta-estimate adversary (A-028, optional step). Team A, run 20260925-16, origin/main 2a892cb.
+Role: non-author adversary. Start 04:56:58 UTC. End about 04:59 UTC.
+No computation, no web access, no MCP tools. Git was read-only.
+
+VERDICT
+- proof-step-valid.
+- Severity: cosmetic (P1 and P2 below).
+- PROVED -> SOUND, for this optional estimate only.
+
+DEPENDENCIES (status from control/claims.json at 2a892cb)
+- BOUNDARY-TRANSFER: accepted-master-audited.
+  - Supplies the definition of q and lem:clip.
+  - Source: research/master/boundary-transfer-admission-20260925/ALIGNMENT_RIGIDITY.tex, lines 474-544.
+- ALIGNMENT-RIGIDITY: master-proof-audit-pending.
+  - Used only as the reference statement of thm:uniform (lines 1046-1085). It is not a premise.
+- TRIANGLE-AREA, BOUNDARY-APEX, SHORT-NEIGHBOUR: accepted-master-audited. None is used.
+
+CONVENTIONS
+- Closed unit squares with disjoint interiors. Boundary contact is allowed.
+- T is nondegenerate, with squared sides a <= b <= c.
+- H = 16 Delta^2 and q = N/(4 sqrt H).
+- d_o is the quotient metric on R/(pi/2)Z, with values in [0, pi/4].
+
+ATTACKS
+I re-derived every step by hand. Each attack failed.
+
+A1 (1 <= a <= b <= 2 <= c)
+- The identities hold by hand expansion:
+  - N = H0 + sigma t
+  - H = H0 + 2 sigma t - t^2
+  - N^2 - 4H = H0(H0-4) + 2 sigma(H0-4) t + (sigma^2+4) t^2
+- d^2 <= sigma:
+  - |d| <= max(a-1, b-1) <= sigma, and |d| <= 1.
+  - So d^2 = |d| |d| <= 1 * sigma.
+- Hence H0 - 4 >= 3 sigma, and N^2 - 4H >= 12 sigma + 4t^2.
+- H <= (sigma+2)^2, because 2 sigma t - t^2 <= sigma^2. So sqrt H <= 4.
+- N <= 12 + 2t, and the denominator is <= 32(10+t).
+- Rationalising: q - 1/2 = (N^2-4H)/(4 sqrt H (N + 2 sqrt H)). The constant is correct.
+
+A2 (1 <= a <= 2 <= b <= c)
+- N = N0 + at = (X+N0)/2, and H <= X.
+- g is increasing, and N0 >= 7.
+- Sharpness at (1,2,2): N = H = 7. The triple with centres (0,0), (1,0), (1/2, sqrt7/2) really packs:
+  - the first two squares touch along x = 1/2;
+  - the top square's bottom edge is at 0.82 > 1/2.
+- The bound 7 > 4356/625 holds.
+
+A3 (2 <= a)
+- N = 2s and H <= s^2/3.
+- The three cases exhaust the domain.
+
+Corollary B
+- (1) Separating-axis half-width: (|cos| + |sin|)/2. It has period pi/2 and is even, so m(delta) is correct and m >= 1.
+- (3) d_o is a metric, so the triangle inequality holds and gives a short edge with d_o >= eps/2. Ties do not matter.
+- (4) The chord bound for the concave f is valid on [0, pi/4]. m^2 - 1 >= f - 1. So sigma >= 2(sqrt2-1) eps/pi.
+- (5) sqrt c < sqrt a + sqrt b <= 2 sqrt2, so t < 6. The bound 3 sigma/128 follows. It is D-free.
+- (6) sqrt2 - 1 > 41/100 and 1/pi > 7/22. 861*164 = 141204 > 140800. The rounding is safe.
+- Nothing is an unevaluated infimum or a sampled value.
+- The hypotheses match thm:uniform (lines 1046-1085), restricted to the subdomain where some side >= sqrt2.
+
+COSMETIC POINTS
+- P1. Step (2) compares 4/25 with eps/164, not with the stated larger intermediate.
+  - Repair: 3(sqrt2-1) eps/(64 pi) <= 3(sqrt2-1)/256 < 4/25.
+- P2. The ETA-B JSON statement omits "nondegenerate".
+  - Collinear packed centres such as (0,0), (1,0), (2,0) leave q undefined.
+  - Add the word.
+
+REPLAY
+- None: this verdict is a hand derivation.
+- I did not run the author's check_eta.py, and it is not evidence here.
+
+RELEVANCE
+- Stage: proof-step-valid, with cosmetic points P1 and P2. This is worker level and not a registry claim.
+- Gain against ACCEPTED scopes: none. The interval stays 23099/5000 < s_17 <= U.
+  - The explicit, D-free bound eta = eps/164 on the clipped subdomain is internal to ALIGNMENT-RIGIDITY (master-proof-audit-pending).
+- E1 is untouched. The estimate excludes no packing.
+- Remaining gap:
+  - the all-short subdomain;
+  - global edge selection;
+  - the unbounded boundary term B.
+- Decision: record SOUND (optional refinement) after edits P1 and P2. No change to the registry or to the interval.
