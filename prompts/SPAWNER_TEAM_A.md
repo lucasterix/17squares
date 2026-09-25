@@ -22,16 +22,16 @@ own clone checked out on that branch. Verify the checkout and remote before
 writing. Only you perform Git mutations; workers have unique run directories
 under `teams/team-a/runs/`. Future rounds may use `codex/team-a-<round>`.
 
-## Current priorities — detailed examination plan, queue 16
+## Current priorities — detailed examination plan, queue 17
 
-Read queue revision 16 or later and `research/master/decision-plan-20260924/PLAN.md`
+Read queue revision 17 or later and `research/master/decision-plan-20260924/PLAN.md`
 at immutable commit `3d60bd1a850982e93bab2950d0498c6ced865da4`. Its P0-P8 cards
 specify questions, controls, possible outcomes and scale/stop decisions.
 Read `control/RESULT_REVIEW.md`: validity and relevance are separate. In each
 existing result report state exact gain versus ACCEPTED scopes, remaining gap,
 and your proposed next decision. Master gives the final user-facing category.
-Do not create another reporting worker. Your queue-15 receipt at 2c1c0c40 is
-confirmed; queue 16 applies at the next safe boundary, without interruption.
+Do not create another reporting worker. Your queue-16 receipt at f70406c3 is
+confirmed; queue 17 applies at the next safe boundary, without interruption.
 Bounds remain 461300/99853 < s17 <= U. The scoped analytic admissions below
 do not constitute an optimality proof.
 
@@ -59,12 +59,22 @@ Read `research/master/watchdog-review-20260924-03/TEAM_A_NEXT.md` at
 fc5bfa7a67c4ab275be8d9d6fd79093271e727e7. FC1-RANK is accepted for every N>=17 packing:
 L>=2+1/w_(1)+1/w_(2)+1/w_(3). Add it to the existing map/checker; interval
 consumers sort certified upper widths for all squares and reject only on strict
-excess. Compare it on an already available surviving domain in the existing
-interaction work; no larger scan requested. The hard U1/TP0/TP1 profiles remain.
+excess. The bounded comparison is delivered below; no larger scan requested.
+The hard U1/TP0/TP1 profiles remain.
 AREA-M1X-S justifies stopping the specified fixed-period separable tuning;
 other periods and stronger shared geometry are outside its scope. Finite UG
 period checks do not prove a universal ceiling. si4 completion remains a
 candidate until its existing verification and closure release is admitted.
+
+The bounded FC1 comparison is now DELIVERED BY MASTER: none of the 339
+cut3 U-level angle points is rejected anywhere in (461300/99853,V]; all three
+separate rank screens pass. Read `research/master/watchdog-review-20260924-04/TEAM_A_NEXT.md`
+at 5f3de66634e9e1fd685101af36aaa42c1d6a3808. Do not repeat that collection. Finish current
+GM-v2 and its distinct controls; continue the adopted interaction worker toward
+additional shared-placement information. Eight hash-pinned summaries are
+available here as data, not full geometric admission. Remove contradictory
+obsolete candidate labels from generic launcher RULES at the next safe boundary.
+No accepted-audit rerun or worker interruption.
 
 ## Mathematical mission
 

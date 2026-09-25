@@ -1,0 +1,548 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array,longtable}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\R}{\mathbb R}
+\title{Shared orientation constraints for square packing\\
+An exact separation from pairwise orientation feasibility}
+\author{Master research draft}
+\date{24 September 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove necessary constraints that retain the same orientation of a square
+against different neighbours. We give an elementary three-square example and
+an explicit example with seventeen squares in a container of side
+$11689/2500$. In the latter example every pair admits a contained, disjoint
+realization with the prescribed centres and with each of ten squares allowed
+to rotate through $[-1/64,1/64]$. Nevertheless, there is no simultaneous
+realization. Both assertions persist throughout an explicit neighbourhood
+of the centres and the other seven orientations. Thus even exact pairwise
+orientation feasibility loses information needed by this packing problem.
+The result is a necessary-constraint and relaxation-separation theorem. It
+does not determine the optimum container side for seventeen squares.
+The manuscript and its exact arithmetic have been checked by the author;
+an independent analytic audit is pending.
+\end{abstract}
+
+\section{Geometry and the quantifiers}
+
+Write $J(x,y)=(-y,x)$ and $R_\alpha=\cos\alpha\,I+\sin\alpha\,J$.
+A square of side $l>0$, centre $p$, and unit frame $u,Ju$ is
+\[
+ Q(p,u,l)=p+\{l(au+bJu)/2:-1\leq a,b\leq1\}.
+\]
+All squares and containers are closed; disjointness means disjoint interiors,
+so boundary contact is allowed. The centred support function is
+\[
+ h_{u,l}(n)=\frac l2\bigl(|\ip n u|+|\ip n{Ju}|\bigr).
+\]
+Two squares with centres $p,q$ are interior-disjoint if and only if
+\begin{equation}\label{eq:sat}
+ \ip n{q-p}\geq h_{u,l}(n)+h_{v,k}(n)
+\end{equation}
+for a directed unit normal from the eight choices
+$\pm u,\pm Ju,\pm v,\pm Jv$.
+For completeness, subtracting one square from the other gives a convex
+polygon, and the interiors intersect exactly when the origin is in its
+interior. A supporting edge of a Minkowski sum is the sum of supporting
+faces of the summands. If this sum is an edge, at least one summand face is
+an edge parallel to it. Consequently every edge normal of the difference
+polygon is an edge normal of one of the squares. The closed supporting
+half-planes of that polygon give precisely the test above, including contacts.
+
+The distinction at issue is between one angle satisfying all pair conditions
+and separate angles satisfying the conditions one pair at a time. We never
+assume that an arbitrary separating direction is forced. It must either be
+one branch of the complete disjunction \eqref{eq:sat}, or all other branches
+must have been excluded.
+
+\section{Two shared-angle constraints}
+
+Let $0<\eps<1$, $c_*=1-\eps^2/2$, and let
+$A=a+R_\alpha[-1/2,1/2]^2$ with $|\alpha|\leq\eps$.
+For a nonzero vector $n=(n_x,n_y)$ put
+\[
+ w(n)=|n_x|+|n_y|,\qquad
+ b(n)=n_y\operatorname{sgn}(n_x)-n_x\operatorname{sgn}(n_y),
+\]
+where either sign may be selected at a zero coordinate, consistently in the
+following argument. Selecting the corner
+$v=(\operatorname{sgn}(n_x),\operatorname{sgn}(n_y))/2$ gives
+\begin{equation}\label{eq:corner}
+ h_A(n)\geq\ip n{R_\alpha v}
+       =\tfrac12\{w(n)\cos\alpha+b(n)\sin\alpha\}.
+\end{equation}
+Here and below $h_A$ denotes support relative to the centre of $A$.
+
+\begin{theorem}[Weighted shared-angle inequality]\label{thm:weighted}
+Suppose valid separation branches imply $h_A(n_i)\leq g_i$ for
+$1\leq i\leq d$. For any $\lambda_i\geq0$, set
+$W=\sum_i\lambda_i w(n_i)$ and $B=\sum_i\lambda_i b(n_i)$. Then
+\begin{equation}\label{eq:weighted}
+ 2\sum_i\lambda_i g_i\geq Wc_*-|B|\eps.
+\end{equation}
+The necessary relaxation retaining a common variable $t$,
+\begin{equation}\label{eq:sine}
+ -\eps\leq t\leq\eps,\qquad b_i t\leq r_i:=2g_i-w_i c_*\quad(1\leq i\leq d),
+\end{equation}
+is feasible if and only if
+\[
+ r_i\geq-|b_i|\eps\quad\hbox{for all }i,
+ \qquad (-b_j)r_i+b_i r_j\geq0
+ \quad\hbox{whenever }b_i>0>b_j.
+\]
+Thus the common-sine relaxation can be imposed without adding a search
+dimension, by adding the displayed inequalities to the individual ones.
+\end{theorem}
+\begin{proof}
+Sum \eqref{eq:corner}, and use $W\geq0$, $\cos\alpha\geq c_*$ and
+$|\sin\alpha|\leq\eps$. This proves \eqref{eq:weighted}, and also proves
+that $t=\sin\alpha$ satisfies \eqref{eq:sine}. A positive $b_i$ imposes the
+upper bound $r_i/b_i$ on $t$, and a negative $b_j$ imposes the lower bound
+$r_j/b_j$. The first set of inequalities compares these bounds with the
+two endpoints of $[-\eps,\eps]$, and handles $b_i=0$. The second compares
+every lower bound with every upper bound. These comparisons are sufficient
+because intervals on the real line have a common point when their largest
+lower bound does not exceed their smallest upper bound.
+\end{proof}
+
+Separate minimization would give only
+$2\sum\lambda_i g_i\geq Wc_*-\eps\sum\lambda_i|b_i|$.
+Cancellation of opposite $b_i$ therefore supplies an explicit improvement.
+The sine relaxation is necessary, not sufficient: it has relaxed the
+relation between sine and cosine.
+
+\begin{theorem}[Opposite sign demands]\label{thm:sign}
+Suppose $h_A(n)\leq g<w(n)/2$ and
+\begin{equation}\label{eq:monotone}
+ |b(n)|c_*>w(n)\eps.
+\end{equation}
+Then $b(n)\alpha<0$. In particular, two valid separation requirements
+with strict support deficits, satisfying \eqref{eq:monotone}, and with
+opposite signs of $b$, are incompatible.
+\end{theorem}
+\begin{proof}
+Let $f(\alpha)=w\cos\alpha+b\sin\alpha$. Its derivative is
+$-w\sin\alpha+b\cos\alpha$. On $[-\eps,\eps]$ this is positive when
+$b>0$ and negative when $b<0$, by \eqref{eq:monotone}.
+But \eqref{eq:corner} and the hypothesis give $f(\alpha)<w=f(0)$.
+The conclusion follows by strict monotonicity. In particular $\alpha=0$
+does not satisfy either strict deficit.
+\end{proof}
+
+\section{A complete disjunctive implementation at fixed centres}
+
+This section describes a general necessary test, without assuming forced
+branches. Let $p,u,l$ describe a fixed obstacle and let $a$ be the moving
+unit square's fixed centre. For a fixed obstacle-owned directed normal $n$,
+separation is equivalent to the four inequalities
+\[
+ \ip n{p-a}-l/2-\ip n v\cos\alpha-\ip n{Jv}\sin\alpha\geq0,
+ \qquad v\in\{-1/2,1/2\}^2.
+\]
+For a moving-square-owned direction $R_\alpha n_0$ with
+$n_0\in\{\pm(1,0),\pm(0,1)\}$, it is equivalent to
+\[
+ \ip{n_0}{z-a}\cos\alpha+\ip{Jn_0}{z-a}\sin\alpha-1/2\geq0
+ \qquad(z\hbox{ a vertex of the obstacle}).
+\]
+Each row has the form $a_0\cos\alpha+b_0\sin\alpha+d_0\geq0$.
+If $c\leq\cos\alpha\leq1$, a necessary row is
+\[
+ d_0+a_0\begin{cases}1,&a_0\geq0,\\c,&a_0<0\end{cases}
+       +b_0t\geq0,\qquad t=\sin\alpha.
+\]
+Intersect the four closed row intervals and $[-\eps,\eps]$ on each of
+the eight branches; take their union for each obstacle, and intersect
+these unions over all obstacles. Every admissible common sine lies in
+the resulting set $S$. An empty set proves impossibility.
+
+There is a further exact contraction. If $S$ is nonempty and
+$T=\max\{|t|:t\in S\}$, then
+\begin{equation}\label{eq:contract}
+ \cos\alpha
+ =1-\frac{\sin^2\alpha}{1+\cos\alpha}
+ \geq1-\frac{T^2}{1+c}.
+\end{equation}
+Replace $c$ by the maximum of this bound and its previous value, and
+repeat. All coefficients and interval endpoints are rational when the
+input is rational. Every finite sequence ending with $S=\varnothing$
+is a sound certificate. No claim about convergence, feasibility of a
+nonempty result, or complete global coverage is made.
+
+\begin{lemma}[At most eight relevant neighbours]\label{lem:degree}
+For fixed centres that admit an interior-disjoint realization of each
+unit-square pair separately, any one centre has at most eight other
+centres at distance less than $\sqrt2$. More distant centres impose no
+orientation constraint on that square. Thus the local common-angle test
+need consider at most eight neighbours, whenever the remaining neighbours'
+poses are fixed. This bound also applies to actual packings.
+\end{lemma}
+\begin{proof}
+The inscribed disks show that all pairwise centre distances are at least
+one. Every unit square is contained in its concentric disk of radius
+$1/\sqrt2$, so distances at least $\sqrt2$ give disjoint interiors
+regardless of both orientations.
+
+Fix a centre at the origin. Relevant neighbour radii lie in
+$[1,\sqrt2)$. If two such neighbours have radii $r,s$ and smaller angular
+separation $\theta$, their mutual distance being at least one gives
+\[
+ \cos\theta\leq\frac{r^2+s^2-1}{2rs}\leq\frac34.
+\]
+For the second inequality, the expression is increasing in each variable
+on $[1,\sqrt2]^2$: its derivative in $r$ is
+$(r^2-s^2+1)/(2r^2s)\geq0$, and similarly for $s$.
+Its value at $(\sqrt2,\sqrt2)$ is $3/4$.
+Let $\beta=\arccos(3/4)$. Then $0<\beta<\pi/3$ and
+$\cos(3\beta)=-9/16<-1/2$, so $\beta>2\pi/9$.
+If there were at least nine relevant neighbours, two consecutive polar
+angles would differ by at most $2\pi/9$, a contradiction.
+\end{proof}
+
+The degree bound concerns each fixed centre configuration. A union of
+possible neighbour graphs over a large interval box need not have this
+degree bound. It cannot be used to discard possible edges of that union.
+Taking unions of the eight branch intervals for one fixed neighbour and
+then intersecting with the current sine set avoids enumerating all tuples
+of branch choices. This is a bounded local test, not a global completion
+or scalability theorem.
+
+\section{Robustly fixing separating branches}
+
+\begin{lemma}[A fixed inner square]\label{lem:inner}
+Let a unit square have centre within $\rho$ in each coordinate of $p$, and
+its cosine and sine within $\rho$ of a reference unit frame $u$.
+If $0<\rho<1/6$, it contains the reference square
+$P=Q(p,u,1-6\rho)$ in its interior.
+\end{lemma}
+\begin{proof}
+Every unit vector has sum of absolute coordinates at most
+$\sqrt2<3/2$. Along either actual edge normal, the displacement of the
+centres contributes at most $3\rho/2$. Its scalar products with the two
+reference frame vectors have absolute values at most $1+3\rho/2$ and
+$3\rho/2$, respectively. Consequently every point of $P$ projects within
+distance
+\[
+ \frac{3\rho}2+\frac{1-6\rho}2(1+3\rho)
+ =\frac{1-18\rho^2}2<\frac12
+\]
+of the actual centre along both actual axes. This proves the assertion.
+\end{proof}
+
+For the rest of the paper fix $\eps=1/64$ and $c_*=8191/8192$.
+Suppose $p,a_0$ are reference centres, $n$ is a reference obstacle normal,
+$d=p-a_0$, $w=|n_x|+|n_y|$, and $b=b(n)$. Write $\ell=1-6\rho$ and
+\[
+ K=\frac{1+\ell(wc_*-|b|\eps)}2.
+\]
+If $A$ has centre $a$ within $\rho$ of $a_0$ in each coordinate,
+then its own axes cannot separate it from $Q(p,n,\ell)$ provided
+\begin{equation}\label{eq:forceA}
+ K>|d_x|+\eps|d_y|+(1+\eps)\rho,\qquad
+ K>|d_y|+\eps|d_x|+(1+\eps)\rho.
+\end{equation}
+Indeed the right sides bound the absolute centre projections. The sum
+of the two half-widths along either moving axis is at least $K$:
+the moving square contributes $1/2$, and the other contributes at least
+$\ell(wc_*-|b|\eps)/2$ by the corner bound, applied to the rotated
+reference frame. Both obstacle tangent directions are excluded if
+\begin{equation}\label{eq:forceT}
+ |\ip{Jn}d|+w\rho<(1+\ell)/2,
+\end{equation}
+since each square contains a concentric disk of half its side. Finally
+$\ip n d>w\rho$ excludes the direction $-n$. Conditions
+\eqref{eq:forceA}--\eqref{eq:forceT} thus exhaust the other seven directed
+branches. If the squares are disjoint, the branch directed along $n$
+is forced.
+
+If in addition
+\begin{equation}\label{eq:deficit}
+ \ip n d=(1+w)/2-\eta,\qquad \eta>(3+w)\rho,
+\end{equation}
+this forced branch implies
+\[
+ h_A(n)\leq\ip n{p-a}-\ell/2
+ \leq w/2-\eta+(3+w)\rho<w/2.
+\]
+Together with \eqref{eq:monotone}, this gives a robust strict angle-sign
+demand. Only two such demands with opposite signs are needed.
+
+\section{An elementary three-square separation}
+
+\begin{proposition}\label{prop:three}
+Put $c=4/5$, $s=3/5$, $D=1199/1000$, and $\rho=1/8192$.
+The following three pose neighbourhoods cannot be realized by
+interior-disjoint unit squares:
+\begin{itemize}
+\item a square with centre in $[-\rho,\rho]^2$ and angle in $[-\eps,\eps]$;
+\item a square with centre within $\rho$ coordinatewise of $(Dc,Ds)$,
+and cosine and sine within $\rho$ of $(c,s)$;
+\item a square with centre within $\rho$ coordinatewise of $(-Dc,Ds)$,
+and cosine and sine within $\rho$ of $(c,-s)$.
+\end{itemize}
+At the reference centres, however, each pair admits the prescribed squares,
+with a suitable individual choice of the first square's angle.
+\end{proposition}
+\begin{proof}
+Replace each obstacle by its fixed inner square of side $\ell=1-6\rho$
+using Lemma~\ref{lem:inner}. Their directed normals toward the obstacles
+from the moving square are $n_+=(c,s)$ and $n_-=(-c,s)$.
+For either moving axis the absolute centre projection is at most one of
+\[
+ D(c+\eps s)+(1+\eps)\rho,\qquad
+ D(s+\eps c)+(1+\eps)\rho.
+\]
+Both are strictly smaller than $(1+\ell)/2$: the exact differences are
+\[
+ \frac{9525391}{327680000}\quad\hbox{and}\quad\frac{86875279}{327680000}.
+\]
+The obstacle tangent projection is at most $(c+s)\rho<(1+\ell)/2$,
+and the wrong normal has negative projection because $D>(c+s)\rho$.
+Thus only $n_+$ and $n_-$, respectively, can separate.
+
+They have the same $w=c+s=7/5$ and opposite $b$ values. Adding their
+separation inequalities and using \eqref{eq:corner} yields
+\[
+ 2D-2s a_y\geq\ell+w\cos\alpha\geq\ell+w c_*.
+\]
+But $|a_y|\leq\rho$ and
+\[
+ w c_*-(2D-\ell+2s\rho)=\frac{973}{1024000}>0,
+\]
+a contradiction.
+
+Let $\phi=2\arctan(1/128)<\eps$. Its cosine and sine are
+$16383/16385$ and $256/16385$. The angle $+\phi$ separates the moving
+square from the right obstacle, and $-\phi$ separates it from the left.
+In either case the normal separation margin is exactly $2123/3277000>0$.
+The obstacles themselves are disjoint because their horizontal centre
+separation $2Dc$ exceeds their width $c+s$.
+All these pair realizations fit in $[0,4]^2$ after translation by $(2,1)$.
+\end{proof}
+
+The independent support lower bound
+$\{1+w c_*-|c-s|\eps\}/2$ also passes at this point, with margin
+$1327/2048000$. A fixed axis-parallel core of side $3937/4000$ at the
+moving centre is disjoint from both obstacles. More generally, any fixed
+set contained in every allowed realization of that moving square is
+contained in each of the two displayed pair realizations; it therefore
+misses both obstacle interiors. Packing only such fixed inner pieces
+cannot detect the contradiction. This statement concerns conditions
+valid for those pieces alone, not all constraints using other information
+about the original unit squares.
+
+\section{A uniform seventeen-square example}
+
+We now give all constants for a full example. The numbering starts at zero.
+Define the two unit frames
+\[
+ \begin{aligned}
+ C&=\frac{320868544865}{501219115393},&
+ S&=\frac{385050618168}{501219115393},\\
+ P&=\frac{376373021103}{468959811665},&
+ Q&=\frac{279761780704}{468959811665}.
+\end{aligned}
+\]
+Direct squaring gives $C^2+S^2=P^2+Q^2=1$.
+The symbol $0$ denotes frame $(1,0)$, $F$ denotes $(C,S)$, and $H$
+denotes $(P,Q)$. All squares have side one. Set
+\[
+ L=\frac{11689}{2500},\qquad \eta=\frac1{10^6},\qquad\rho=\frac1{10^8}.
+\]
+The reference centres and frames are as follows.
+\begin{center}\small
+\begin{tabular}{rlll}
+index&$x$&$y$&frame\\\hline
+0&$323953503/100000000$&$338809409/100000000$&$F$\\
+1&$12500187/25000000$&$104389813/25000000$&$0$\\
+2&$12500187/25000000$&$12500187/25000000$&$0$\\
+3&$20605337/12500000$&$105527819/50000000$&$F$\\
+4&$155200601/50000000$&$209517403/100000000$&$F$\\
+5&$99284683/25000000$&$270424259/100000000$&$F$\\
+6&$12500187/25000000$&$150002243/100000000$&$0$\\
+7&$143047777/100000000$&$337254429/100000000$&$H$\\
+8&$29837341/12500000$&$279681897/100000000$&$F$\\
+9&$150002243/100000000$&$12500187/25000000$&$0$\\
+10&$29103001/12500000$&$104389813/25000000$&$0$\\
+11&$104389813/25000000$&$12500187/25000000$&$0$\\
+12&$317557757/100000000$&$12500187/25000000$&$0$\\
+13&$58752181/25000000$&$13904737/10000000$&$F$\\
+14&$104389813/25000000$&$104389813/25000000$&$0$\\
+15&$a_x$&$a_y$&$0$\\
+16&$104389813/25000000$&$150002243/100000000$&$0$
+\end{tabular}
+\end{center}
+Here $p_i$ denotes the tabulated centre of square $i$, and $a$ is defined
+by the nonsingular rational system
+\begin{equation}\label{eq:definea}
+ \ip{(S,-C)}{p_3-a}=(1+C+S)/2-\eta,\qquad
+ \ip{(P,Q)}{p_7-a}=(1+P+Q)/2-\eta.
+\end{equation}
+For an explicit expression, put $u=(S,-C)$, $v=(P,Q)$,
+$r_3=\ip u{p_3}-(1+C+S)/2+\eta$ and
+$r_7=\ip v{p_7}-(1+P+Q)/2+\eta$. Then
+\[
+ a=\left(\frac{Qr_3+Cr_7}{SQ+CP},
+          \frac{Sr_7-Pr_3}{SQ+CP}\right).
+\]
+The denominator is positive. Approximately, $a=(0.5000316141,2.6134984812)$;
+these decimals are not used as inputs or in any inequality.
+
+\begin{theorem}[Uniform separation of pairwise and common feasibility]
+\label{thm:seventeen}
+Allow each of the seventeen centres to vary by at most $\rho$ in each
+coordinate from the preceding table. For each of the seven $F,H$ squares,
+allow its cosine and sine to vary by at most $\rho$ from its reference
+frame, always retaining a genuine unit rotation frame. The other ten
+squares may choose angles in $[-\eps,\eps]$.
+At every point of this domain the following statements hold.
+\begin{enumerate}
+\item For each of the $136$ pairs separately, there are allowed choices
+of the near-axis angles for that pair such that the two squares are
+contained in $[0,L]^2$ and have disjoint interiors.
+\item There is no choice of one angle for each of the ten near-axis
+squares that gives seventeen interior-disjoint squares. In fact squares
+$3,7,15$ alone cannot be realized simultaneously, regardless of the
+container or the remaining squares.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof of the exclusion]
+Use Lemma~\ref{lem:inner} to replace squares $3$ and $7$ by fixed
+reference inner squares of side $\ell=1-6\rho$. Put
+$n_3=(S,-C)$ and $n_7=(P,Q)$, always directed from square $15$ toward
+the respective obstacle. Then
+\[
+ w_3=C+S,\ b_3=S-C>0,\qquad
+ w_7=P+Q,\ b_7=Q-P<0.
+\]
+For each $i\in\{3,7\}$ put $d_i=p_i-a$ and
+$K_i=\{1+\ell(w_i c_*-|b_i|\eps)\}/2$.
+The following strictly positive lower bounds follow by direct rational
+substitution from the displayed constants and \eqref{eq:definea}.
+They are deliberately rounded down to simple rational numbers.
+\begin{center}\small
+\begin{tabular}{p{93mm}cc}
+quantity&$i=3$&$i=7$\\\hline
+$|b_i|c_*-w_i\eps$&$1/10$&$9/50$\\
+$K_i-|d_{i,x}|-\eps|d_{i,y}|-(1+\eps)\rho$&$1/25$&$1/4$\\
+$K_i-|d_{i,y}|-\eps|d_{i,x}|-(1+\eps)\rho$&$2/3$&$2/5$\\
+$(1+\ell)/2-|\ip{Jn_i}{d_i}|-w_i\rho$&$13/20$&$9/10$\\
+$\ip{n_i}{d_i}-w_i\rho$&$6/5$&$119/100$\\
+$\eta-(3+w_i)\rho$&$9/10^7$&$9/10^7$
+\end{tabular}
+\end{center}
+The two middle projection bounds rule out both moving axes and the
+obstacle tangent. The next bound rules out the wrong normal direction.
+Thus every separating branch has been accounted for, and $n_i$ is forced.
+Equations \eqref{eq:definea} and the last bound now give the strict support
+deficit of \eqref{eq:deficit}. The first bound permits
+Theorem~\ref{thm:sign} to be applied. Obstacle $3$ requires the angle of
+square $15$ to be negative, whereas obstacle $7$ requires it to be
+positive. This is a contradiction, valid throughout the stated domain.
+\end{proof}
+
+\begin{proof}[Proof of pairwise feasibility, including its neighbourhood]
+At the reference data, use angle zero for the ten near-axis squares
+except in these two pair tests:
+\[
+ (3,15):\quad\alpha_{15}=-\phi,\qquad
+ (7,15):\quad\alpha_{15}=+\phi,\qquad
+ \phi=2\arctan(1/50000)<\eps.
+\]
+The cosine and sine of $\phi$ are rational, namely
+$(1-m^2)/(1+m^2)$ and $2m/(1+m^2)$ with $m=1/50000$.
+For these choices, every vertex is at least $187/25000000$ from every
+container edge. The following table is a compact rational separation
+certificate for all pairs. In row $i$, entries refer in order to
+$j=i+1,\ldots,16$. The letters \texttt{r} and \texttt{c} choose the frame
+of the row square $i$ or column square $j$ in that pair test; \texttt{u}
+and \texttt{v} choose its first or second axis, and the last sign orients
+that axis from $i$ to $j$. Substitute this $n$ in
+\[
+ \Delta_{ij}=\ip n{p_j-p_i}
+    -\tfrac12(|\ip n{u_i}|+|\ip n{Ju_i}|)
+    -\tfrac12(|\ip n{u_j}|+|\ip n{Ju_j}|).
+\]
+Every one of the following entries gives $\Delta_{ij}>1/10^6$.
+This is a finite list of explicit rational inequalities; unit frame
+identities, vertex containment, and these inequalities are checked simply
+by multiplying positive denominators. No rounded coordinates or
+floating-point comparisons enter the certificate.
+\begin{center}\scriptsize
+\begin{tabular}{r>{\ttfamily}l}
+0 & cu-, ru-, ru-, ru-, rv-, ru-, cu-, ru-, ru-, rv+, cv-, cv-, ru-, ru+, cu-, rv- \\
+1 & rv-, cv-, cv-, cv-, rv-, cv-, cv-, rv-, ru+, rv-, rv-, cv-, ru+, rv-, ru+ \\
+2 & cu+, cu+, cu+, rv+, rv+, cu+, ru+, rv+, ru+, ru+, cu+, rv+, rv+, ru+ \\
+3 & rv-, ru+, ru-, cv+, ru+, cv-, cv+, rv-, rv-, rv-, ru+, rv+, cu+ \\
+4 & ru+, cu-, rv+, rv+, ru-, cv+, rv-, cv-, ru-, ru+, cu-, rv- \\
+5 & cu-, rv+, rv+, ru-, rv+, cv-, cv-, ru-, cv+, cu-, cv- \\
+6 & rv+, cu+, rv-, rv+, ru+, ru+, ru+, ru+, rv+, ru+ \\
+7 & cv-, cv-, ru+, rv-, rv-, rv-, cu+, ru-, rv- \\
+8 & ru-, cv+, rv-, cv-, ru-, ru+, cu-, rv- \\
+9 & rv+, ru+, ru+, cu+, rv+, rv+, ru+ \\
+10 & rv-, rv-, rv-, ru+, ru-, rv- \\
+11 & ru-, cv+, rv+, ru-, rv+ \\
+12 & cv+, rv+, ru-, rv+ \\
+13 & ru+, rv+, cu+ \\
+14 & ru-, rv- \\
+15 & ru+ 
+\end{tabular}
+\end{center}
+Now perturb the centres and fixed frames as allowed in the theorem, while
+retaining exactly the same pair-specific near-axis angles. Each vertex
+of a tilted square moves by at most $2\rho$ per coordinate, and each
+vertex of a near-axis square by at most $\rho$. Keep each certificate
+normal fixed at its reference value; it need not remain an edge normal,
+because separation along any direction suffices. The projection of a
+vertex changes by at most $3\rho$, since a unit normal has coordinate
+absolute sum less than $3/2$. Each pair separation margin therefore
+decreases by at most $6\rho<1/10^6$. Each containment margin decreases
+by at most $2\rho<187/25000000$. All pair realizations remain valid,
+proving the first assertion throughout the whole domain.
+\end{proof}
+
+\section{Consequences and precise limitations}
+
+For ten near-axis squares, a fixed axis-parallel square of side
+$s_0=3937/4000$ about each centre is contained at every allowed angle:
+\[
+ s_0(|\cos\alpha|+|\sin\alpha|)
+ \leq s_0(1+\eps)<1.
+\]
+Theorem~\ref{thm:seventeen}(1) therefore implies that all these fixed
+cores and the seven full tilted squares are mutually interior-disjoint
+and contained, throughout the neighbourhood. The same reasoning applies
+to any specified mandatory inner sets contained in every allowed
+realization. Conditions valid only for packings of those pieces cannot
+exclude this neighbourhood. Pairwise necessary conditions, including
+the separate near-axis and near/tilted support tests, also pass, since
+we supplied actual contained unit-square realizations for every pair.
+
+In the seventeen-square example the initial common-sine relaxation of
+Section 3 is nonempty. Its exact outer interval is approximately
+$[-0.000819332,0.001326996]$. Applying \eqref{eq:contract} once and
+repeating the complete eight-branch test gives the empty set. These
+decimals describe the exact rational computation; the analytic exclusion
+above does not rely on them. The elementary example, by contrast, is
+already excluded by the weighted linear inequality.
+
+The two shared-angle theorems apply to any number of squares, provided
+their separating-branch hypotheses are established. The uniform example
+uses seven tilted squares, and therefore tests information relevant
+beyond the three-tilt regime. It does not establish that every unresolved
+packing has this local pattern. It supplies no improved unrestricted
+lower bound, no better construction, no complete class closure, and no
+optimality proof. Its exact new content is a usable common-orientation
+constraint and an explicit neighbourhood that even exact independent
+pairwise orientation tests fail to exclude.
+
+\end{document}

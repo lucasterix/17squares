@@ -1,0 +1,33 @@
+shadow-chord REPORT (A-20260925-025 rev 1, lens 1; NON-AUTHOR)
+Start date -u: Fri Sep 25 02:34:38 UTC 2026.  End date -u: Fri Sep 25 02:37:10 UTC 2026 (report written; final stamp below).
+Object: git show 0f87e23:research/master/collective-charge-20260925/WALL_SHADOWS.tex (Lemma lem:chord and its only use, Theorem thm:shadow), RR-092, TEAM_A_NEXT.md.
+Registry (control/claims.json @0f87e23): WALL-SHADOW = master-proof-audit-pending (no deps); WALL-SHADOW-462-CEILING = master-proof-audit-pending (lens 2, not audited here); EXT46198 = accepted-master-audited (23099/5000 < s_17 <= U). The theorem was analysed BEFORE reading check_shadows.py. (.md write refused by harness; this .txt is the report.)
+
+ITEM 1. Lemma lem:chord, every orientation -- PROVED
+Statement: for every A>0, every closed square Q of side A (any orientation/position) with Q in {y>=0}, every 0<h<=A/2, every (x,y) in Q with 0<=y<=h, there is (z,h) in Q with |z-x| <= beta(h-y), beta=h/(A-h). Boundary: Q closed; vertices, boundary points, b=0 (wall contact), y=b, y=h allowed.
+Derivation: (r,b) lowest vertex, b>=0. Orientation theta in [0,pi/2); reflection x->-x maps edge directions (c,s),(-s,c) to (-c,s),(s,c), i.e. theta -> pi/2-theta, so theta in [0,pi/4] is WLOG. Reflection preserves heights and horizontal distances and the conclusion (distance from x to chord at h <= beta(h-y)) is reflection-invariant, so the WLOG covers BOTH endpoints (for theta>pi/4 it is the LEFT endpoint that moves inward, same bound).
+- Heights: b<=y<=h so t=height-b <= h <= A/2 < A/sqrt2 <= Ac; chord at h nonempty since top = b+A(c+s) >= A > h.
+- Left end l(b+t)=r-(s/c)t nonincreasing: l(h)<=l(y)<=x (moves outward; author's l(h)<=l(y)+beta(h-y) weaker but true).
+- Right end u = r+(c/s)t on [0,As], r+Ac-(s/c)(t-As) on [As,As+Ac]; continuous at the transition t=As. Over [y,h], u drops by at most (s/c)(h-y), and only if the turning height b+As<=h, which gives s<=h/A, s/c <= h/sqrt(A^2-h^2) <= h/(A-h) (A^2-h^2-(A-h)^2=2h(A-h)>=0). Otherwise u(h)>=u(y).
+- s=c: turning height b+A/sqrt2 > h, never met. s=0 (deferred case): Q=[r,r+A]x[b,b+A], chords constant [r,r+A], z=x. Tiny s>0: chord at y=b is {r}, formulas agree.
+- So l(h)<=x and x-u(h) <= u(y)-u(h) <= beta(h-y); nearest point of [l(h),u(h)] works. QED.
+Counterexample attempt: impossible by the proof. Exact Fraction spot check (own code): 15 Pythagorean orientations incl. 0 and 90 deg and both sides of 45 deg, both mirror frames, random rational b in [0,1/5], h in (0,1/2], y in {b,h,random}, x in {chord ends, midpoint}: 32796 checks, max(dist-bound)=0 (only at y=h), 0.63 CPU-s. An initial assertion failure was a vertex bug in MY mirror-frame construction (not a square); fixed and disclosed.
+Replay: /opt/homebrew/bin/python3 teams/team-a/runs/20260925-12/shadow-chord/chord_spot.py  -> "checks 32796 max(dist-bound) 0".
+
+ITEM 2. Correct side/direction -- PROVED (used correctly)
+Only the endpoint past its turning point moves inward (right in canonical frame, left in mirrored frame); the other moves outward. The shadow proof needs the chord of P_j at height h to meet the OPEN symmetric window (x-e,x+e), e=beta(h-y)+eta, with both v_+/- in K_i required; the two-sided distance form of the lemma is exactly what is needed. The lemma is applied to P_j (the OTHER square) in the frame of p's assigned wall, with y>=0 from p in [0,L]^2 and y<=h from the shadow definition.
+
+ITEM 3. Augmentation implication -- PROVED
+For every n, every family of closed squares P_1..P_n of common side A with pairwise disjoint interiors in [0,L]^2, every compact convex K_i in int P_i (strict core), every 0<h<=A/2, every eta>0: if p has a unique nearest wall, lies within h of it, and v_-(p),v_+(p) in K_i, then p not in P_j for all j != i. P_j need NOT touch the wall; only P_j in the closed half-plane of that wall (automatic) is used.
+Proof: move the wall to the bottom. If p=(x,y) in P_j, the lemma gives q=(z,h) in P_j with |z-x|<=beta(h-y)<e; convexity gives q in [v_-,v_+] in K_i in int P_i; a disc around q in int P_i meets int P_j (q is a limit of interior points of the nondegenerate closed P_j): int P_i and int P_j meet, contradiction. Hence shadow_i misses P_j and K_j; shadow_i and shadow_j are disjoint since the unique wall gives identical v_+/- in K_i and K_j (in disjoint interiors); K_i, K_j disjoint. All pair types covered.
+Load-bearing: strict core (a core touching boundary of P_i could put q on a shared boundary), convexity, h<=A/2 with common A (mixed sides: suffices h<=A_j/2 and h/(A_j-h)<=beta, e.g. A_j>=A), unique nearest wall (shadow-vs-shadow only). Remark, not an objection: eta>0 is superfluous for disjointness (|z-x|<=e already puts q in the CLOSED segment [v_-,v_+]).
+
+SANITY vs author controls (read after analysis; not re-run, not imported as evidence): check_shadows.py lines 63-100, exact edge intersection for 5 angles (u in {0,1/1000,1/20,1/5,2/5}, all <=45 deg), h in {1/1000,1/10,1/2}, bottoms {0,h/3,h}, both reflections: 630 checks. Consistent with my derivation; finite, not a proof.
+
+OBJECTIONS: none load-bearing. Presentation notes: (a) the reflection step is best justified by reflection-invariance of the conclusion; (b) eta>0 is not needed in thm:shadow.
+
+RELEVANCE
+- Validity stage: lem:chord and its use in thm:shadow (shadow-vs-parent, shadow-vs-shadow, core disjointness) PROVED by independent non-author derivation (lens 1 only). Not audited here: D4 invariance details, thm:charge, union-of-rectangles/semicontinuity formulation, positive control, prop:stop (WALL-SHADOW-462-CEILING).
+- Exact gain against ACCEPTED scopes: none. Accepted interval stays 23099/5000 < s_17 <= U (EXT46198, accepted-master-audited). WALL-SHADOW is a charging tool; it excludes no packing; E1 (actual packing at U<V) untouched.
+- Remaining gap: lens-2 items; any application needs new weights/sites plus a certified sweep; 4.62 frozen application obstructed per the pending author proposition.
+- Proposed decision: lens 1 SOUND for WALL-SHADOW (lem:chord + thm:shadow disjointness); keep status master-proof-audit-pending until lens 2 closes.

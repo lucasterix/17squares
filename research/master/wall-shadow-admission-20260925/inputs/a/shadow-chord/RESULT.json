@@ -1,0 +1,40 @@
+{
+  "summary": "Lens-1 audit of WALL_SHADOWS.tex at commit 0f87e23 (WALL-SHADOW is master-proof-audit-pending; EXT46198 is accepted-master-audited). I derived Lemma lem:chord and its only use in Theorem thm:shadow myself before reading the author's controls. All three items are PROVED and none of my objections affects the result. An exact Fraction spot check gave 32796 checks with a maximum excess of 0, using 0.63 CPU-s. Work ran from 02:34:38 to 02:37:34 UTC. The harness refused the REPORT.md write, so the report is in REPORT.txt.\n\nFULL REPORT TEXT:\nStart 02:34:38 UTC, end 02:37:34 UTC. Registry: WALL-SHADOW is master-proof-audit-pending with no dependencies. WALL-SHADOW-462-CEILING is also master-proof-audit-pending and is lens 2, not checked here. EXT46198 is accepted-master-audited (23099/5000 < s_17 <= U).\n\nITEM 1. lem:chord: PROVED for every orientation.\n- Statement. For every A>0, every closed square Q of side A with Q in {y>=0}, every 0<h<=A/2 and every (x,y) in Q with 0<=y<=h, there is a point (z,h) in Q with |z-x|<=beta(h-y), where beta=h/(A-h). Vertices, b=0, y=b and y=h are all allowed.\n- Frame. Reflecting x to -x sends theta to pi/2-theta. The conclusion does not change under this reflection, so the WLOG covers both the left and the right endpoint.\n- Heights. The heights used satisfy t <= h <= A/2 < A/sqrt2 <= Ac. The chord at height h is nonempty because the top of Q is at b+A(c+s) >= A > h.\n- Left endpoint. It is nonincreasing, so it moves outward.\n- Right endpoint. It is continuous at the edge transition t=As. It can fall only if b+As<=h. In that case s<=h/A and s/c <= h/sqrt(A^2-h^2) <= h/(A-h).\n- Special angles. When s=c the turning point is never reached. When s=0 all chords are constant, so z=x. Every case therefore gives x - u(h) <= beta(h-y).\n- Counterexample search. None can exist, given the proof. The replay found 0 violations. My first run failed an assertion, but the cause was a vertex bug in my own mirror-frame construction, not a counterexample. I fixed it and noted it in the report.\n\nITEM 2. Direction: PROVED, and the lemma is used correctly.\n- Only the endpoint past its turning point moves inward.\n- The proof applies the lemma to the other square P_j, in the frame of the wall assigned to p. It needs P_j's chord at height h to meet the open symmetric window (x-e, x+e), with e = beta(h-y)+eta. The two-sided distance form of the lemma gives exactly that.\n\nITEM 3. Augmentation step: PROVED.\n- Statement. Take any closed squares of common side A with disjoint interiors in [0,L]^2, any compact convex strict cores K_i inside int P_i, any 0<h<=A/2 and any eta>0. Suppose p has a unique nearest wall, is within h of it, and both v_+ and v_- lie in K_i. Then p lies in no other P_j.\n- Wall contact. P_j does not need to touch the wall; lying in the closed half-plane of that wall is enough.\n- Proof. The lemma gives q in P_j with |z-x|<e. By convexity q lies in [v_-, v_+], which is inside K_i and hence inside int P_i. So int P_i meets int P_j, a contradiction.\n- Load-bearing hypotheses: the strict core, convexity of K_i, h<=A/2 with a common side A, and wall uniqueness (used only for shadow against shadow).\n- Remark: eta>0 is not needed for disjointness.\n\nSanity check. I read the author's 630 exact controls only after the analysis. They cover 5 angles, all at most 45 degrees, and agree with my derivation. They are finite checks, not a proof, and I did not re-run them.\n\nRELEVANCE\n- Validity stage: lens 1 PROVED. Lens 1 did not check the D4 details, thm:charge, the semicontinuity formulation, the positive control or prop:stop.\n- Exact gain against accepted scopes: none. The interval stays 23099/5000 < s_17 <= U, and E1 is untouched.\n- Remaining gap: the lens-2 items, plus new weights and a certified sweep for any application.\n- Proposed decision: lens 1 SOUND. WALL-SHADOW stays pending until lens 2 closes.",
+  "verdicts": [
+    {
+      "item": "1. lem:chord |z-x|<=(h/(A-h))(h-y) for every orientation (transitions t=As, s=c, s=0, reflection, vertices/boundary, h<=A/2<A/sqrt2<=Ac)",
+      "verdict": "SOUND",
+      "detail": "PROVED by my own derivation. The left endpoint is monotone outward. The right endpoint is continuous at t=As, and when it falls, s/c<=h/sqrt(A^2-h^2)<=h/(A-h). s=c never reaches the turning point; s=0 gives constant chords. The reflection covers both endpoints because the conclusion does not change under it. The exact Fraction spot check found 0 violations in 32796 checks.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-12/shadow-chord/REPORT.txt",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-12/shadow-chord/chord_spot.py"
+      ],
+      "repair_or_gap": "None. Presentation only: justify the reflection step by the invariance of the conclusion."
+    },
+    {
+      "item": "2. Correct side/direction of the inward loss in the shadow argument",
+      "verdict": "SOUND",
+      "detail": "PROVED. The lemma is applied to the other square P_j, in the frame of p's assigned wall. The shadow proof needs P_j's chord at height h to meet the open symmetric window (x-e, x+e). The two-sided distance bound gives exactly that, whichever endpoint moves inward.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-12/shadow-chord/REPORT.txt"
+      ],
+      "repair_or_gap": "None."
+    },
+    {
+      "item": "3. Augmentation implication: both raised test points in one strict core imply that no other square covers the site",
+      "verdict": "SOUND",
+      "detail": "PROVED for every n, common side A, strict compact convex core, 0<h<=A/2 and eta>0. P_j need not touch the wall. Then q=(z,h) lies in P_j and in [v_-,v_+], which is inside K_i and hence inside int P_i, so the interiors overlap. Shadow against shadow is excluded by wall uniqueness. eta>0 is superfluous.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-12/shadow-chord/REPORT.txt"
+      ],
+      "repair_or_gap": "Lens 1 did not audit the D4 invariance details, thm:charge, the semicontinuity sweep formulation, the positive control or prop:stop."
+    }
+  ],
+  "overall": "SOUND (lens 1): I proved Lemma lem:chord and its use in the thm:shadow disjointness argument myself. WALL-SHADOW stays master-proof-audit-pending until lens 2 closes. There is no gain against the accepted interval 23099/5000 < s_17 <= U (EXT46198).",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-12/shadow-chord/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-12/shadow-chord/chord_spot.py"
+  ],
+  "adversary_should_attack": "Lens 2: prop:stop's set inclusion S in E=[l,L]x[0,t] for the right-wall and corner sites; the D4 invariance when ties are omitted; and whether the union-of-rectangles description with upper semicontinuity really extends a generic-cell bound to a closed domain.",
+  "excluded_domains_if_sound": "None. WALL-SHADOW is a charging tool and excludes no packing. E1, an actual packing at U<V, is not affected."
+}

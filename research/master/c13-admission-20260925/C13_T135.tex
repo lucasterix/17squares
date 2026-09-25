@@ -1,0 +1,1075 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\eps}{\varepsilon}
+\title{A computer-assisted exclusion for four exceptional squares through 13.5 degrees}
+\author{Master integration of the independently audited C13 proofs and checker}
+\date{25 September 2026}
+\font\codefont=ec-lmtt10 at 7pt
+\makeatletter\def\verbatim@font{\codefont}\makeatother
+\begin{document}
+\maketitle
+All squares are closed unit squares with pairwise disjoint interiors.
+Boundary contacts are allowed. An unsigned tilt is the distance of the
+orientation from an axis-parallel orientation, modulo $\pi/2$.
+Set
+\[
+ V=\frac{11689}{2500},\quad s=\frac{3937}{4000},\quad
+ d=V-4s=\frac{3693}{5000},\quad h=s-d=\frac{4913}{20000},
+ \quad \eps=\frac1{64},\quad D=[d,s]^2.
+\]
+The corners below are corners of a domain of lattice phases, not corners
+of the container and not prescribed physical obstacle edges.
+
+\begin{theorem}\label{main}
+Suppose seventeen such squares are contained in $[0,L]^2$, $L\le V$.
+Exactly four squares $T_j$ have unsigned tilt greater than $\eps$, and
+each of these tilts is at most $17$ degrees. Write their centres as $c_j$,
+their signed tilts as $\sigma_jt_j$, and
+\[
+ w_j=\cos t_j+\sin t_j,\qquad r_j=\frac{s w_j-1}{2},
+ \quad
+ F_j=\{e:|e\cdot n_{j1}|\le r_j,
+              |e\cdot n_{j2}|\le r_j\},
+\]
+where $n_{j1}=(\cos t_j,\sigma_j\sin t_j)$ and
+$n_{j2}=(-\sigma_j\sin t_j,\cos t_j)$.
+Then all four tilts exceed $9/10$ degree. There is a bijection from
+the four squares to the four corners $\kappa_j$ of $D$, such that
+\[
+ c_j=\kappa_j+(s/2,s/2)+e_j+s(i_j,l_j),\qquad
+ e_j\in F_j,\qquad |e_j|_\infty\le r_jw_j,
+ \quad i_j,l_j\in\{-1,0,1,2,3\}.
+                                                        \tag{1}
+\]
+The four pairs $(i_j,l_j)$ are distinct. In a common interval of
+unsigned tilts, one may label squares by their corners, make the sign
+at $(d,d)$ positive by interchanging coordinates, and retain exactly
+eight sign cases for the other three corners. This is a necessary
+reduction, not a proof that these cases are empty.
+\end{theorem}
+
+\section*{Elementary numerical bounds}
+Here all the bounds can be verified by rational arithmetic. Put
+\[
+ x=3/10,\quad C_-=1-x^2/2,\quad C_+=C_-+x^4/24,
+ \quad S_+=x-x^3/6+x^5/120,
+\]
+\[
+ W=C_++S_+=\frac{5003431}{4000000},\qquad
+ \rho=(sW-1)/2,\qquad R=\rho W.
+\]
+The familiar bound $\pi<22/7$ follows, for example, from
+\[
+ 0<\int_0^1\frac{u^4(1-u)^4}{1+u^2}\,du=\frac{22}{7}-\pi;
+\]
+the identity follows by polynomial division and integration.
+Thus $17$ degrees is less than $x$, and $9/10$ degree is less
+than $11/700$. Alternating Taylor bounds and monotonicity give, for
+$0<t\le17$ degrees,
+\[
+ \cos t-\sin t\ge C_- -x>\frac32-\frac1s>
+ \sqrt2-\frac1s,
+ \qquad w(t)\le W.                                    \tag{2}
+\]
+To bound the mixed expression, note that
+$(d\cos t+s\sin t)'\ge sC_- -dx>0$ on $[0,x]$.
+The following strict rational inequalities complete the estimates:
+\[
+\begin{gathered}
+ dC_++sS_+<1,\qquad 2\rho<h,\qquad
+ s^2>2(2\rho+h)^2,\\
+ R<s/2,\qquad 2(h+2R)^2<1,\qquad
+ s(1+11/700)<1,\qquad s^2>1/2.                       \tag{3}
+\end{gathered}
+\]
+For example, the margins in the first and sixth inequalities are
+\[
+ \frac{56350663}{16000000000}\quad\text{and}\quad\frac{793}{2800000}.
+\]
+The accompanying \texttt{check.py} records a positive rational margin
+for every inequality.
+
+\section*{Phases with no interior lattice point}
+For a square $T$ of centre $c$ and tilt $0<t\le17$ degrees, put
+\[
+ N_T(z)=\#((z+s\mathbb Z^2)\cap\operatorname{int}T),
+ \qquad \mathcal F_T=\{z:N_T(z)=0\}.
+\]
+Define $F$ as in the theorem, declaring it empty if $r<0$.
+
+\begin{lemma}\label{free}
+The zero-count phase set is
+\[
+ \mathcal F_T=c-(s/2,s/2)+F+s\mathbb Z^2.              \tag{4}
+\]
+\end{lemma}
+\begin{proof}
+Choose a centre $c_0$ of a cell of the phase lattice so that
+$e=c-c_0\in[-s/2,s/2]^2$. A lattice point other than the four
+corners of this cell differs from $c$ in some coordinate by at least
+$s>1/\sqrt2$, so it cannot lie in $T$.
+
+For positive sign, let $u=e\cdot n_1$, $v=e\cdot n_2$ and
+\[
+ A=\tfrac s2(\cos t+\sin t),\qquad
+ B=\tfrac s2(\cos t-\sin t),\qquad r=A-\tfrac12.
+\]
+The four corners, in the frame of $T$ and relative to its centre, are
+\[
+ (A,B)-(u,v),\quad(-B,A)-(u,v),\quad
+ (-A,-B)-(u,v),\quad(B,-A)-(u,v).
+\]
+By (2), $|u|,|v|\le s/\sqrt2<1/2+B\le1/2+A$.
+The four strict conditions for being in the square interior are,
+respectively,
+\[
+\begin{array}{ll}
+ u>r, v>B-1/2;&u<1/2-B, v>r;\\
+ u<-r, v<1/2-B;&u>B-1/2, v<-r.
+\end{array}
+\]
+If $|u|,|v|\le r$, none holds. Conversely, suppose no corner is
+inside and $u>r$. The first condition then forces $v\le B-1/2$.
+Since $A+B=s\cos t<1$, we have $B-1/2<-r$; also $r>B-1/2$
+because $A>B$. The fourth corner is therefore inside, a contradiction.
+Rotating this argument through the four frame directions yields
+$u,-u,v,-v\le r$. This also shows that avoidance is impossible
+when $r<0$. Negative sign follows by reflection.
+
+We have proved the claim for a nearest lattice cell. Conversely,
+an offset in $F$ satisfies $|e|_\infty\le rw\le R<s/2$, so it
+is an offset in such a cell. Translating cells and using $F=-F$
+gives (4).
+\end{proof}
+
+\section*{Proof of the reduction}
+\begin{proof}[Proof of Theorem \ref{main}]
+Every one of the thirteen near-axis squares contains its concentric
+axis-parallel open square of side $s$. Indeed its support in its own
+edge-normal directions is at most
+$s(\cos t+\sin t)/2\le s(1+\eps)/2<1/2$.
+This observation is independent of the number of squares.
+
+Take phases $z=(a,b)\in(d,s)^2$ avoiding the finitely many core
+projection endpoints modulo $s$. Each open core contains exactly
+one point of $z+s\mathbb Z^2$. These thirteen points are distinct.
+There are exactly sixteen points of this lattice in $(0,V)^2$,
+with indices $0,1,2,3$ in each coordinate. Every interior lattice
+point of a $T_j$ must use one of the remaining three positions,
+and the $T_j$ interiors are disjoint. Thus
+\[
+ \sum_{j=1}^4N_{T_j}(z)\le3.                          \tag{5}
+\]
+At least one count is zero. Each $\mathcal F_{T_j}$ is closed,
+because its complement is the union of the open sets corresponding
+to an interior lattice point. Generic phases are dense, so (5)
+implies $D\subseteq\bigcup_{j=1}^4\mathcal F_{T_j}$.
+
+A translate of $F_j$ has diameter $2\sqrt2 r_j$ when nonempty.
+Different translates in (4) are separated by at least
+$s-2\sqrt2 r_j>\sqrt2 h$, by (3). Thus only one translate for
+each square can meet $D$. Such a translate cannot contain two
+adjacent corners: their difference has a frame coordinate of
+magnitude $h\cos t_j$, and
+\[
+ h\cos t_j-2r_j=1-d\cos t_j-s\sin t_j>0.
+\]
+It cannot contain opposite corners either: one frame coordinate
+of their difference has magnitude $h(\cos t_j+\sin t_j)\ge h>2r_j$.
+Each of the four zero-count sets therefore contains at most one
+corner. Their union contains all four corners. This forces a
+bijection, and in particular $r_j\ge0$ for every square.
+
+Since $s w(9/10\text{ degree})\le s(1+11/700)<1$ and $w$ is
+increasing in this range, each $t_j>9/10$ degree. Applying (4)
+at its assigned corner gives (1), and the support of $F_j$ in
+either coordinate is $r_jw_j$.
+
+If an index $i_j\le-2$, its centre coordinate is at most
+$s+s/2+R-2s=R-s/2<0$. If $i_j\ge4$, it is at least
+$d+s/2-R+4s=V+s/2-R>V$. Thus the stated five indices suffice,
+and the actual square containment conditions may further filter them.
+Two squares with the same index pair would have centre-coordinate
+differences at most $h+2R$, and hence squared centre distance at
+most $2(h+2R)^2<1$. Their open inscribed radius-$1/2$ disks would
+intersect, which is impossible. The site pairs are therefore distinct.
+
+Finally label squares by their assigned corners. Interchanging the
+coordinates preserves the packing and phase lattice, fixes $(d,d)$,
+and reverses every orientation sign. It makes that corner's sign
+positive if needed. The other three signs have eight possibilities.
+No rank order is imposed in this symmetric-interval enumeration.
+\end{proof}
+
+\section*{Exact exclusion of the eight roots}
+\begin{theorem}\label{closure}
+There is no packing in $[0,L]^2$, $L\le V$, of seventeen unit squares
+with exactly four unsigned tilts greater than $1/64$ radian, all four
+of which are at most $27/2$ degrees.
+\end{theorem}
+
+This section gives a computer-assisted proof. The complete rational
+checker and its trigonometric enclosure module are printed below.
+The reported finite tree exhausts continuous configuration boxes;
+it is not verification of a finite list of angle or centre samples.
+
+\paragraph{Root domains.}
+The preceding reduction covers the case in question. The half-angle
+parameter $\tau=\tan(t/2)$ is enclosed by
+\[
+ a_*={2158930423\over274877906944},\qquad
+ b_*={32533944237\over274877906944}.
+\]
+All four copies of $\tau$ range over $[a_*,b_*]$. Each offset coordinate
+ranges over $[-R_*,R_*]$, where $R_*=59055/524288$.
+These enclosures contain the closed angle interval from $9/10$ to
+$27/2$ degrees and every pinned offset. The sign at corner $(d,d)$
+is positive; the other signs run independently through $+,-$.
+No ordering of the four angles is imposed.
+
+The enclosed rotations are exact rational functions
+\[
+ c(\tau)={1-\tau^2\over1+\tau^2},\qquad
+ z(\tau)={2\tau\over1+\tau^2}.
+\]
+The module brackets $\pi$ using
+$\pi/4=\arctan(1/2)+\arctan(1/3)$ and brackets each arctangent
+between consecutive alternating-series partial sums. Monotonicity
+then proves the outward endpoint comparisons. Floating-point tangent
+values only propose starting integers; rational inequalities certify
+every returned endpoint. The root offset bound is rounded upward
+and checked against $r_{\max}w_{\max}$ in exact arithmetic.
+
+\paragraph{Uniform geometric predicates.}
+For one option box, let $m$ be its canonical centre midpoint and let
+$n_1,n_2$ be the frame at the midpoint of its $\tau$ interval. Let
+$r_A,r_B$ be the support radii of the centre box in these directions.
+For any actual angle, its difference $\Delta$ from the reference obeys
+$|\sin\Delta|\le S_D$ and $\cos\Delta\ge C_M>0$; the extrema are
+computed exactly from the endpoint and reference rational rotations.
+
+For a proposed point $p$, write $A=(p-m)\cdot n_1$, $B=(p-m)\cdot n_2$.
+The two strict inequalities
+\[
+ |A|+S_D|B|<1/2-r_A-S_Dr_B,\qquad
+ |B|+S_D|A|<1/2-r_B-S_Dr_A
+\]
+put $p$ in every square interior of the option. This follows by
+expanding its projections in the actual frame, using
+$|\cos\Delta|\le1$, and bounding the centre errors by their supports.
+
+The free-offset square is contained in the octagon
+\[
+ |e_x|,|e_y|\le r_{\max}w_{\max},\qquad
+ |e\cdot n_1|,|e\cdot n_2|\le r_{\max}(1+S_D).
+\]
+Strict separation of the entire offset box from one slab therefore
+proves absence from the free set. The corner reduction's inequalities
+and $s>h+2R_*$ ensure that the other periodic translates cannot be
+mistaken for this translate. Also $h+R_*<s/2$, so only the four
+nearest lattice-cell corners can occur.
+
+There are corresponding side-attribution tests. For example let $L_1,L_2$
+be the projections of $m-(s/2,s/2)-(a,b)$ in the reference frame.
+If
+\[
+ C_M(L_1-r_A)-S_D(|L_2|+r_B)>r_{\max},
+\]
+the actual first projection exceeds its free-square radius, forcing
+an interior lattice point in canonical column 1. The analogous
+negative or transposed inequality attributes it to column 0 or a row.
+The positive displayed test forces $L_1-r_A>0$, which justifies
+multiplication by the lower cosine bound. Attribution follows from
+the four-corner inequalities in the preceding proof, for either sign.
+Tests at the assigned free corner which contradict its zero count
+invalidate an option. Necessary container centre bounds filter its
+integer site indices, retaining every possible actual site.
+
+\paragraph{The hole-count inequalities.}
+At a generic phase, the thirteen near-axis cores occupy thirteen
+distinct lattice positions, leaving exactly three holes among the
+sixteen positions. Thus four certain exceptional lattice points,
+counting multiplicity across the disjoint exceptional squares,
+are impossible. This is the P3 test.
+
+Fix a generic horizontal phase $a$. The number of cores in each
+column is independent of the vertical phase $b$, so the hole budget
+$H_k(a)$ in column $k$ is also independent of $b$, with
+$\sum_{k=0}^3H_k(a)=3$. For each column one may therefore maximize
+its proved exceptional count over a different choice of $b$ and
+then sum these four lower bounds. A sum of at least four is
+impossible. This is the FOLD test; columns and rows are both used.
+
+An additional lower bound of two holes follows when an exceptional
+square contains a lattice point of row $l+1$ at phase $b_1$ and one
+of row $l$ at phase $b_2>b_1$, in the same column. Indeed with just
+one hole, the other three rows are occupied by three cores. As $b$
+increases each occupied row index is nonincreasing, hence the
+unoccupied row index is nondecreasing. It cannot go from $l+1$ to
+$l$. This is the HM test. Zero holes are already impossible from
+the first point. The same reasoning works after transposition.
+
+Only a finite collection of rational phases is needed to exhibit
+these contradictions uniformly over a configuration box. Every
+used interior/separation inequality is strict. A witness phase
+which happens to be nongeneric for particular cores may be perturbed
+to a generic one, retaining the inequalities and the order of the
+finitely many phases. In a FOLD witness choose one common nearby
+generic $a$ and suitable generic $b$ values for its columns.
+Thus genericity is not silently assumed at a fixed rational phase.
+
+\paragraph{Coverage and rejection discipline.}
+Each node consists of four closed angle/offset boxes and surviving
+horizontal and vertical integer-site tuples. A node is rejected only
+by an invalid option, P3, FOLD/HM, container-site filtering, or the
+absence of a compatible pair of site tuples with four distinct
+site pairs. All these tests are necessary for an actual packing.
+When a tuple is removed, its exclusion is uniform on the parent
+box and remains valid on each child. A surviving node is bisected
+in one coordinate into two closed children whose union is the parent.
+Boundary contacts and subdivision endpoints are retained.
+
+Floating masks merely select proposed witnesses. Every actual
+count used in a rejection is recomputed by the rational predicates.
+A wrong proposal therefore cannot supply a false exclusion. A missed
+witness can only leave a node unresolved. An unresolved node at the
+resolution limit is recorded as an open leaf; a time limit preserves
+the live stack. Neither is an exclusion. The run is CLOSED only
+when there is no live stack and no open leaf.
+
+\paragraph{Completed exact computation.}
+With grid A, offset resolution $2^{-9}$ and half-angle resolution
+$1/16000$, the eight roots have the following complete node counts:
+\[
+\begin{array}{c|rrrrrrrr}
+\text{root}&0&1&2&3&4&5&6&7\\\hline
+\text{nodes}&152355&58563&56595&152171&71793&182513&715513&76813.
+\end{array}
+\]
+Every root is CLOSED, with zero open leaves. The total is
+$1,466,316$ nodes. The independent certifier was freshly run on
+all eight roots from initially absent output files; resumptions
+used only the checkpoints produced by this fresh run. The terminal
+records, root inputs, source hashes and complete rejection totals
+were reconciled with the independently archived run. The compact
+terminal JSON records are summaries, not themselves leaf certificates:
+the evidence is the complete execution of the audited checker below.
+
+\begin{proof}[Proof of Theorem~\ref{closure}]
+Any putative packing lies in one of the eight root domains, by
+Theorem~\ref{main} and the outward root enclosures. At each step
+its parameters remain in a surviving node unless a necessary
+packing condition is contradicted. Bisection cannot discard them.
+The completed computation leaves no surviving node or open leaf in
+any root. This contradicts the existence of the packing.
+\end{proof}
+
+\paragraph{Scope.}
+The theorem closes precisely this four-exceptional-square class.
+It does not handle larger exceptional angles, all other tilt counts,
+or the seven-exceptional-square construction. It does not change
+the unrestricted lower or upper bound, nor constitute a Lean proof.
+It is a computer-assisted restricted theorem, not a determination
+of the optimal seventeen-square packing.
+
+\appendix
+\section*{Complete computation sources}
+The two files below use Python's standard library. Keep assertions
+enabled. For each root number $r=0,\ldots,7$, use an initially absent
+output file and invoke \texttt{xc\_cert.py} with the angle specification
+\texttt{9/10:27/2,9/10:27/2,9/10:27/2,9/10:27/2}, root $r$, that output
+path, a time budget, mode \texttt{fold}, and grid \texttt{A}.
+Set \texttt{XC\_MINEXP=9} and \texttt{XC\_TMIN=1/16000}.
+A CHECKPOINT is resumed with the same arguments; OPEN is not a proof.
+The separate wrapper in the evidence package refuses to start a fresh
+admission from an old completed file. This statement does not certify
+arbitrary externally supplied checkpoint data.
+
+\subsection*{xc\_trig.py}
+{
+\begin{verbatim}
+"""xc_trig.py -- exact trigonometric enclosures for the non-author audit xaudit-c13-residual-2.
+Own code (no import of the producer's code).  Standard library, fractions.Fraction only.
+Never run with python -O (assertions are checks).
+
+* atan_bounds(x): rationals lo <= atan(x) <= hi for rational 0 < x <= 1, from the alternating series
+  sum (-1)^k x^(2k+1)/(2k+1) (terms decrease in absolute value because 0 < x <= 1, so consecutive
+  partial sums bracket the limit).
+* PI_LO < pi < PI_HI from Euler's identity pi/4 = atan(1/2) + atan(1/3)
+  (tan(atan(1/2)+atan(1/3)) = (1/2+1/3)/(1-1/6) = 1 and both angles lie in (0, pi/4)).
+* tau_upper(deg) / tau_lower(deg): dyadic rationals tau with tau >= tan(deg*pi/360) (resp. <=),
+  certified through atan_bounds and the pi enclosure (atan is increasing).
+* rot(tau): exact cos, sin of the rotation angle 2*atan(tau) (rational parametrisation).
+* sincos_bounds(x): enclosures of sin x, cos x for rational 0 <= x <= 1 (alternating Taylor series).
+"""
+from fractions import Fraction as Fr
+import math
+
+V = Fr(11689, 2500); s = Fr(3937, 4000); d = V - 4 * s; h = s - d
+
+def atan_bounds(x, terms=80):
+    x = Fr(x); assert 0 < x <= 1
+    S = Fr(0); term = x; k = 0; parts = []
+    while k < terms:
+        S += term / (2 * k + 1) if k % 2 == 0 else -term / (2 * k + 1)
+        parts.append(S); k += 1; term *= x * x
+    a, b = parts[-2], parts[-1]
+    return min(a, b), max(a, b)
+
+def _pi():
+    l2, u2 = atan_bounds(Fr(1, 2)); l3, u3 = atan_bounds(Fr(1, 3))
+    lo, hi = 4 * (l2 + l3), 4 * (u2 + u3)
+    assert Fr(3141592, 1000000) < lo < hi < Fr(3141593, 1000000)
+    return lo, hi
+
+PI_LO, PI_HI = _pi()
+
+def tau_upper(deg, den=2 ** 40):
+    """dyadic tau with atan(tau) >= deg*pi/360, i.e. tau >= tan(deg deg / 2)."""
+    deg = Fr(deg); assert 0 < deg < 90
+    g = math.tan(float(deg) * math.pi / 360)
+    k = math.ceil(g * den) + 4
+    while True:
+        tau = Fr(k, den); lo, _ = atan_bounds(tau)
+        if lo >= deg * PI_HI / 360:
+            return tau
+        k += 4
+
+def tau_lower(deg, den=2 ** 40):
+    """dyadic tau with atan(tau) <= deg*pi/360."""
+    deg = Fr(deg); assert 0 < deg < 90
+    g = math.tan(float(deg) * math.pi / 360)
+    k = math.floor(g * den) - 4
+    while True:
+        tau = Fr(k, den); _, hi = atan_bounds(tau)
+        if hi <= deg * PI_LO / 360:
+            return tau
+        k -= 4
+
+def rot(tau):
+    tau = Fr(tau); q = 1 + tau * tau
+    return (1 - tau * tau) / q, 2 * tau / q
+
+def sincos_bounds(x, terms=40):
+    """x rational in [0,1]: (slo, shi, clo, chi)."""
+    x = Fr(x); assert 0 <= x <= 1
+    S = Fr(0); t = x; ps = []
+    for k in range(terms):
+        S += t if k % 2 == 0 else -t
+        ps.append(S); t = t * x * x / ((2 * k + 2) * (2 * k + 3))
+    C = Fr(0); t = Fr(1); pc = []
+    for k in range(terms):
+        C += t if k % 2 == 0 else -t
+        pc.append(C); t = t * x * x / ((2 * k + 1) * (2 * k + 2))
+    return min(ps[-2:]), max(ps[-2:]), min(pc[-2:]), max(pc[-2:])
+
+if __name__ == '__main__':
+    print('pi in', float(PI_LO), float(PI_HI))
+    for dg in (Fr(9, 10), 12, 17, Fr(286, 10)):
+        lo, hi = tau_lower(dg), tau_upper(dg)
+        assert lo < hi
+        print('tilt', dg, 'deg: tau in', float(lo), float(hi), 'float tan(t/2) =', math.tan(float(dg) * math.pi / 360))
+    print('XC_TRIG OK')
+
+\end{verbatim}
+}
+
+\subsection*{xc\_cert.py}
+{
+\begin{verbatim}
+"""xc_cert.py -- INDEPENDENT certifier written by the non-author auditor (xaudit-c13-residual-2) for the
+statements T12-RC (P3 + FOLD-SUM/HM/SIDE + distinct sites + container on the pinned domain) and BOX-A
+(P3 only).  It does NOT import the producer's code; it implements the auditor's own formulation:
+
+  * tilt interval t = 2 atan(tau), tau in [tau0, tau1] (exact rational rotations); reference angle phi at
+    the tau midpoint; SD = max |sin(t - phi)| and CM = min cos(t - phi) over the interval, both exact
+    (sin/cos of differences of rational rotations);
+  * CERTAIN-INSIDE test for a point p (auditor's Lemma X1, NOT the producer's inner rectangle K2):
+      with q = p - m (m the midpoint of the centre box of the canonical square), A = q.n1(phi),
+      B = q.n2(phi), rA/rB the supports of the centre box along n1/n2:
+      p in int T for every configuration of the option if
+      |A| + SD|B| < 1/2 - rA - SD rB   and   |B| + SD|A| < 1/2 - rB - SD rA;
+  * FREE-SET exclusion (auditor's Lemma X2): F_t is contained in the octagon
+      Oct = {|q.n1(phi)| <= rmax (1 + SD), |q.n2(phi)| <= rmax (1 + SD), |q_x| <= rmax w1, |q_y| <= rmax w1};
+      a box missing one of these slabs misses F_t;
+  * SIDE attribution (auditor's Lemma X3): u = p.n1(t) >= CM min(p.n1(phi)) - SD max|p.n2(phi)| etc.;
+  * P3, FOLD-SUM + HM (same square), distinct sites, container (necessary centre bounds), exactly as
+    stated in C13_RESIDUAL2.txt; all counted memberships are re-verified in Fractions; floats only propose.
+
+A node is (four options, surviving x-site tuples XS, surviving y-site tuples YS); refuted nodes are closed;
+unrefuted nodes are split (adaptive rule) until a resolution limit; unsplittable unrefuted nodes are
+LEAVES and are reported (never excluded).  Checkpointing: the DFS stack is written to a JSON file when the
+time budget is exhausted and the run can be resumed.
+
+usage: python3 xc_cert.py BOXSPEC ROOT OUT.json [budget_s] [mode] [grid]
+  BOXSPEC  e.g. 9/10:12,9/10:12,9/10:12,9/10:12 (degrees; identical intervals = symmetric box)
+  ROOT     root index (symmetric box: 0..7; ranked box: 0..47)
+  mode     'fold' (default, T12 mathematics) or 'p3' (P3 only, BOX-A)
+  grid     'A' (auditor grid, default) or 'P' (the producer's sample values, typed in by hand)
+If OUT.json exists with status CHECKPOINT, the run resumes from it.  Never run with python -O.
+"""
+from fractions import Fraction as Fr
+import math, sys, json, time, itertools, os, hashlib
+from bisect import bisect_left, bisect_right
+from xc_trig import V, s, d, h, rot, tau_lower, tau_upper
+
+HALF = Fr(1, 2)
+CORNERS = [(d, d), (d, s), (s, d), (s, s)]
+SF = float(s)
+
+def make_grid(name):
+    if name == 'A':
+        edge = [Fr(1, 300), Fr(1, 100), Fr(1, 40)]
+        qs = set(edge + [1 - q for q in edge] + [Fr(2 * i + 1, 44) for i in range(22)])
+    elif name == 'P':
+        edge = [Fr(1, 512), Fr(1, 128), Fr(1, 64), Fr(1, 32)]
+        qs = set(edge + [1 - q for q in edge] + [Fr(2 * i + 1, 40) for i in range(20)])
+    else:
+        raise ValueError(name)
+    qs = sorted(qs); assert all(0 < q < 1 for q in qs)
+    return qs
+
+GRID = None; PH = None; PHF = None; NQ = 0; FULL = 0
+def set_grid(name):
+    global GRID, PH, PHF, NQ, FULL
+    GRID = make_grid(name); PH = [d + h * q for q in GRID]; PHF = [float(x) for x in PH]
+    NQ = len(PH); FULL = (1 << NQ) - 1
+set_grid('A')
+
+MARG = 1e-9
+
+def mask_open(lo, hi):
+    lo += MARG; hi -= MARG
+    if not lo < hi:
+        return 0
+    i0 = bisect_right(PHF, lo); i1 = bisect_left(PHF, hi)
+    if i1 <= i0:
+        return 0
+    return ((1 << i1) - 1) ^ ((1 << i0) - 1)
+
+def interval(cons):
+    """cons: list of (alpha, beta, K) meaning alpha + beta*y < K; returns open interval (lo, hi) or None."""
+    lo = -1e18; hi = 1e18
+    for al, be, K in cons:
+        if abs(be) < 1e-15:
+            if not al < K:
+                return None
+            continue
+        x = (K - al) / be
+        if be > 0:
+            hi = min(hi, x)
+        else:
+            lo = max(lo, x)
+    return (lo, hi) if lo < hi else None
+
+def halfline_mask(al, be, K):
+    """mask of grid values y with alpha + beta y < K (float proposal)."""
+    itv = interval([(al, be, K)])
+    return mask_open(itv[0], itv[1]) if itv else 0
+
+class TiltD:
+    __slots__ = ('t0', 't1', 'cp', 'sp', 'SD', 'CM', 'w0', 'w1', 'rmax', 'rmin', 'Rp', 'rho', 'f')
+    def __init__(self, t0, t1):
+        self.t0 = Fr(t0); self.t1 = Fr(t1)
+        assert 0 <= self.t0 < self.t1 <= Fr(2, 5)          # tilts < 43.6 deg
+        c0, s0 = rot(self.t0); c1, s1 = rot(self.t1); cp, sp = rot((self.t0 + self.t1) / 2)
+        self.cp, self.sp = cp, sp
+        sa = s1 * cp - c1 * sp; sb = sp * c0 - cp * s0          # sin(t1 - phi), sin(phi - t0)
+        assert sa >= 0 and sb >= 0
+        self.SD = max(sa, sb)
+        self.CM = min(c1 * cp + s1 * sp, cp * c0 + sp * s0)     # cos(t1 - phi), cos(phi - t0)
+        assert self.CM > 0
+        self.w0 = c0 + s0; self.w1 = c1 + s1
+        self.rmax = (s * self.w1 - 1) / 2; self.rmin = (s * self.w0 - 1) / 2
+        self.Rp = self.rmax * self.w1 if self.rmax > 0 else Fr(0)
+        self.rho = self.rmax * (1 + self.SD)
+        self.f = tuple(float(x) for x in (cp, sp, self.SD, self.CM, self.rmax, self.Rp, self.rho))
+    def split(self):
+        m = (self.t0 + self.t1) / 2
+        return tcache(self.t0, m), tcache(m, self.t1)
+
+_TC = {}
+def tcache(t0, t1):
+    k = (t0, t1)
+    T = _TC.get(k)
+    if T is None:
+        if len(_TC) > 200000:
+            _TC.clear()
+        T = _TC[k] = TiltD(t0, t1)
+    return T
+
+class Opt:
+    __slots__ = ('T', 'sg', 'ci', 'E', 'n1', 'n2', 'mx', 'my', 'rx', 'ry', 'rA', 'rB', 'K1', 'K2', 'KS1',
+                 'KS2', 'valid', 'xs', 'ys', 'fl', 'built', 'cache',
+                 'IN0', 'IN1', 'SV', 'SH', 'RV', 'lv', 'pc', 'pr')
+    def __init__(self, T, sg, ci, E):
+        self.T = T; self.sg = sg; self.ci = ci; self.E = E
+        ex0, ex1, ey0, ey1 = E
+        kx, ky = CORNERS[ci]
+        self.n1 = (T.cp, sg * T.sp); self.n2 = (-sg * T.sp, T.cp)
+        self.mx = kx + s / 2 + (ex0 + ex1) / 2; self.my = ky + s / 2 + (ey0 + ey1) / 2
+        self.rx = (ex1 - ex0) / 2; self.ry = (ey1 - ey0) / 2
+        n1, n2 = self.n1, self.n2
+        self.rA = self.rx * abs(n1[0]) + self.ry * abs(n1[1])
+        self.rB = self.rx * abs(n2[0]) + self.ry * abs(n2[1])
+        SD, CM = T.SD, T.CM
+        self.K1 = HALF - self.rA - SD * self.rB
+        self.K2 = HALF - self.rB - SD * self.rA
+        self.KS1 = T.rmax + CM * self.rA + SD * self.rB
+        self.KS2 = T.rmax + CM * self.rB + SD * self.rA
+        self.cache = {}; self.built = False
+        self.valid = self._valid()
+        self.xs = self._sites(kx, ex0, ex1) if self.valid else ()
+        self.ys = self._sites(ky, ey0, ey1) if self.valid else ()
+        if not self.xs or not self.ys:
+            self.valid = False
+    # ---------------- exact predicates ----------------
+    def inside(self, px, py):
+        """px, py exact: True only if (px,py) lies in int T for EVERY configuration of the option (X1)."""
+        qx = px - self.mx; qy = py - self.my
+        A = self.n1[0] * qx + self.n1[1] * qy; B = self.n2[0] * qx + self.n2[1] * qy
+        SD = self.T.SD
+        return abs(A) + SD * abs(B) < self.K1 and abs(B) + SD * abs(A) < self.K2
+    def side(self, a, b, kind):
+        """X3: kind 'c1' u>r (canonical column 1), 'c0' u<-r (column 0), 'r1' v>r (row 1), 'r0' (row 0)."""
+        if self.T.rmax < 0:
+            return False
+        pcx = self.mx - s / 2 - a; pcy = self.my - s / 2 - b
+        L1 = pcx * self.n1[0] + pcy * self.n1[1]; L2 = pcx * self.n2[0] + pcy * self.n2[1]
+        SD, CM = self.T.SD, self.T.CM
+        if kind == 'c1':
+            return CM * L1 - SD * abs(L2) > self.KS1
+        if kind == 'c0':
+            return -CM * L1 - SD * abs(L2) > self.KS1
+        if kind == 'r1':
+            return CM * L2 - SD * abs(L1) > self.KS2
+        if kind == 'r0':
+            return -CM * L2 - SD * abs(L1) > self.KS2
+        raise ValueError(kind)
+    def sep(self, cx, cy):
+        """X2: the box [cx +- rx] x [cy +- ry] (values of p) misses the octagon containing F_t."""
+        T = self.T; Rp = T.Rp; rho = T.rho
+        if cx - self.rx > Rp or cx + self.rx < -Rp or cy - self.ry > Rp or cy + self.ry < -Rp:
+            return True
+        L1 = cx * self.n1[0] + cy * self.n1[1]; L2 = cx * self.n2[0] + cy * self.n2[1]
+        return L1 - self.rA > rho or L1 + self.rA < -rho or L2 - self.rB > rho or L2 + self.rB < -rho
+    def reach(self, a, b):
+        """zeta = (a,b) lies outside Free_T for every configuration (then N_T(zeta) >= 1)."""
+        return self.sep(self.mx - s / 2 - a, self.my - s / 2 - b)
+    def _valid(self):
+        T = self.T
+        if T.rmax < 0:
+            return False
+        kx, ky = CORNERS[self.ci]
+        if self.sep(self.mx - s / 2 - kx, self.my - s / 2 - ky):     # e must lie in F_t
+            return False
+        for M in (0, 1):                                              # kappa must be free
+            for N in (0, 1):
+                if self.inside(kx + M * s, ky + N * s):
+                    return False
+        for kind in ('c1', 'c0', 'r1', 'r0'):
+            if self.side(kx, ky, kind):
+                return False
+        return True
+    def _sites(self, kap, e0, e1):
+        w0 = self.T.w0
+        return tuple(i for i in range(-3, 6)
+                     if kap + s / 2 + e1 + i * s >= w0 / 2 and kap + s / 2 + e0 + i * s <= V - w0 / 2)
+    # exact counts at grid phase (ia, ib), cached
+    def ex_in(self, ia, ib, M, N):
+        key = ('i', ia, ib, M, N)
+        r = self.cache.get(key)
+        if r is None:
+            r = self.cache[key] = self.inside(PH[ia] + M * s, PH[ib] + N * s)
+        return r
+    def ex_side(self, ia, ib, kind):
+        key = ('s', ia, ib, kind)
+        r = self.cache.get(key)
+        if r is None:
+            r = self.cache[key] = self.side(PH[ia], PH[ib], kind)
+        return r
+    def ex_lb(self, ia, ib):
+        c = sum(1 for M in (0, 1) for N in (0, 1) if self.ex_in(ia, ib, M, N))
+        if c == 0:
+            if (self.reach(PH[ia], PH[ib]) or any(self.ex_side(ia, ib, k) for k in ('c1', 'c0', 'r1', 'r0'))):
+                c = 1
+        return c
+    def ex_col(self, ia, ib, M):
+        """exact lower bound of #points of T^0 in canonical column M at phase (a_ia, b_ib)."""
+        c = sum(1 for N in (0, 1) if self.ex_in(ia, ib, M, N))
+        if c == 0 and self.ex_side(ia, ib, 'c%d' % M):
+            c = 1
+        return c
+    def ex_row(self, ia, ib, N):
+        c = sum(1 for M in (0, 1) if self.ex_in(ia, ib, M, N))
+        if c == 0 and self.ex_side(ia, ib, 'r%d' % N):
+            c = 1
+        return c
+    # ---------------- float proposals ----------------
+    def build(self):
+        if self.built:
+            return
+        self.built = True
+        cp, sp, SD, CM, rmax, Rp, rho = self.T.f
+        sg = self.sg
+        n1x, n1y = cp, sg * sp; n2x, n2y = -sg * sp, cp
+        mx, my = float(self.mx), float(self.my)
+        rx, ry, rA, rB = float(self.rx), float(self.ry), float(self.rA), float(self.rB)
+        K1, K2, KS1, KS2 = float(self.K1), float(self.K2), float(self.KS1), float(self.KS2)
+        kx, ky = (float(x) for x in CORNERS[self.ci])
+        ox = mx - SF / 2; oy = my - SF / 2        # kappa + e_mid
+        def inside_cons(A0, A1, B0, B1):
+            cons = []
+            for sa in (1, -1):
+                for sb in (1, -1):
+                    cons.append((sa * A0 + SD * sb * B0, sa * A1 + SD * sb * B1, K1))
+                    cons.append((sb * B0 + SD * sa * A0, sb * B1 + SD * sa * A1, K2))
+            return cons
+        # vertical lines x = a + M s (masks over b), horizontal lines y = b + N s (masks over a)
+        IN0 = {(M, N): [0] * NQ for M in (0, 1) for N in (0, 1)}
+        IN1 = {(M, N): [0] * NQ for M in (0, 1) for N in (0, 1)}
+        for i, u in enumerate(PHF):
+            for M in (0, 1):
+                qx = u + M * SF - mx
+                itv = interval(inside_cons(n1x * qx - n1y * my, n1y, n2x * qx - n2y * my, n2y))
+                if itv:
+                    for N in (0, 1):
+                        IN0[(M, N)][i] = mask_open(itv[0] - N * SF, itv[1] - N * SF)
+            for N in (0, 1):
+                qy = u + N * SF - my
+                itv = interval(inside_cons(n1y * qy - n1x * mx, n1x, n2y * qy - n2x * mx, n2x))
+                if itv:
+                    for M in (0, 1):
+                        IN1[(M, N)][i] = mask_open(itv[0] - M * SF, itv[1] - M * SF)
+        SV = {k: [0] * NQ for k in ('c1', 'c0', 'r1', 'r0')}
+        SH = {k: [0] * NQ for k in ('r1', 'r0', 'c1', 'c0')}
+        RV = [0] * NQ
+        for i, u in enumerate(PHF):
+            # vertical line a = u, variable b: L1 = P1 - n1y b, L2 = P2 - n2y b
+            P1 = (ox - u) * n1x + oy * n1y; P2 = (ox - u) * n2x + oy * n2y
+            if rmax >= 0:
+                for kind, sgn, Pm, bm, Po, bo, KK in (('c1', 1, P1, n1y, P2, n2y, KS1), ('c0', -1, P1, n1y, P2, n2y, KS1),
+                                                      ('r1', 1, P2, n2y, P1, n1y, KS2), ('r0', -1, P2, n2y, P1, n1y, KS2)):
+                    # sgn*CM*(Pm - bm b) - SD*|Po - bo b| > KK  <=>  two linear constraints alpha + beta b < K
+                    cons = []
+                    for so in (1, -1):
+                        # -(sgn CM (Pm - bm b) - SD so (Po - bo b)) < -KK
+                        cons.append((-(sgn * CM * Pm - SD * so * Po), (sgn * CM * bm - SD * so * bo), -KK))
+                    itv = interval(cons)
+                    SV[kind][i] = mask_open(*itv) if itv else 0
+            # reach: union of half-lines
+            m = 0
+            if (ox - u) - rx > Rp or (ox - u) + rx < -Rp:
+                m = FULL
+            else:
+                # pcy = oy - b
+                m |= halfline_mask(-(oy - ry), 1.0, -Rp)       # oy - b - ry > Rp
+                m |= halfline_mask(oy + ry, -1.0, -Rp)         # oy - b + ry < -Rp
+                m |= halfline_mask(-(P1 - rA), n1y, -rho)      # P1 - n1y b - rA > rho
+                m |= halfline_mask(P1 + rA, -n1y, -rho)        # P1 - n1y b + rA < -rho
+                m |= halfline_mask(-(P2 - rB), n2y, -rho)
+                m |= halfline_mask(P2 + rB, -n2y, -rho)
+            RV[i] = m
+            # horizontal line b = u, variable a: L1 = Q1 - n1x a, L2 = Q2 - n2x a
+            Q1 = ox * n1x + (oy - u) * n1y; Q2 = ox * n2x + (oy - u) * n2y
+            if rmax >= 0:
+                for kind, sgn, Pm, bm, Po, bo, KK in (('r1', 1, Q2, n2x, Q1, n1x, KS2), ('r0', -1, Q2, n2x, Q1, n1x, KS2),
+                                                      ('c1', 1, Q1, n1x, Q2, n2x, KS1), ('c0', -1, Q1, n1x, Q2, n2x, KS1)):
+                    cons = []
+                    for so in (1, -1):
+                        cons.append((-(sgn * CM * Pm - SD * so * Po), (sgn * CM * bm - SD * so * bo), -KK))
+                    itv = interval(cons)
+                    SH[kind][i] = mask_open(*itv) if itv else 0
+        self.IN0 = IN0; self.IN1 = IN1; self.SV = SV; self.SH = SH; self.RV = RV
+        # P3 levels along vertical lines
+        lv = []
+        for i in range(NQ):
+            ms = [IN0[(M, N)][i] for M in (0, 1) for N in (0, 1)]
+            one = ms[0] | ms[1] | ms[2] | ms[3] | SV['c1'][i] | SV['c0'][i] | SV['r1'][i] | SV['r0'][i] | RV[i]
+            two = 0; three = 0
+            for x, y in itertools.combinations(ms, 2):
+                two |= x & y
+            for x, y, z in itertools.combinations(ms, 3):
+                three |= x & y & z
+            four = ms[0] & ms[1] & ms[2] & ms[3]
+            lv.append((one, two, three, four))
+        self.lv = lv
+        # FOLD profiles: pc[i][M] = (m1, m2, hm) on vertical line i (columns); pr[i][N] on horizontal line i
+        pc = []; pr = []
+        for i in range(NQ):
+            dc = {}
+            for M in (0, 1):
+                a0 = IN0[(M, 0)][i]; a1 = IN0[(M, 1)][i]
+                m1 = a0 | a1 | SV['c%d' % M][i]; m2 = a0 & a1
+                hm = None
+                if a1 and a0:
+                    lo1 = (a1 & -a1).bit_length() - 1; hi0 = a0.bit_length() - 1
+                    if lo1 < hi0:
+                        hm = (lo1, hi0)
+                if m1:
+                    dc[M] = (m1, m2, hm)
+            pc.append(dc)
+            dr = {}
+            for N in (0, 1):
+                a0 = IN1[(0, N)][i]; a1 = IN1[(1, N)][i]
+                m1 = a0 | a1 | SH['r%d' % N][i]; m2 = a0 & a1
+                hm = None
+                if a1 and a0:
+                    lo1 = (a1 & -a1).bit_length() - 1; hi0 = a0.bit_length() - 1
+                    if lo1 < hi0:
+                        hm = (lo1, hi0)
+                if m1:
+                    dr[N] = (m1, m2, hm)
+            pr.append(dr)
+        self.pc = pc; self.pr = pr
+    def split_e(self, axis):
+        ex0, ex1, ey0, ey1 = self.E
+        if axis == 0:
+            m = (ex0 + ex1) / 2
+            return [Opt(self.T, self.sg, self.ci, (ex0, m, ey0, ey1)), Opt(self.T, self.sg, self.ci, (m, ex1, ey0, ey1))]
+        m = (ey0 + ey1) / 2
+        return [Opt(self.T, self.sg, self.ci, (ex0, ex1, ey0, m)), Opt(self.T, self.sg, self.ci, (ex0, ex1, m, ey1))]
+    def split_t(self):
+        return [Opt(T2, self.sg, self.ci, self.E) for T2 in self.T.split()]
+    def ser(self):
+        return [str(self.T.t0), str(self.T.t1), self.sg, self.ci] + [str(x) for x in self.E]
+
+def deser(o):
+    return Opt(tcache(Fr(o[0]), Fr(o[1])), o[2], o[3], tuple(Fr(x) for x in o[4:8]))
+
+# ---------------- node tests ----------------
+def p3_refutes(node):
+    for i in range(NQ):
+        b0 = b1 = b2 = 0
+        for o in node:
+            for x in o.lv[i]:
+                c0 = b0 & x; b0 ^= x; c1 = b1 & c0; b1 ^= c0; b2 |= c1
+        cand = b2
+        while cand:
+            low = cand & -cand; ib = low.bit_length() - 1; cand ^= low
+            if sum(o.ex_lb(i, ib) for o in node) >= 4:
+                return True
+    return False
+
+def _best(contribs):
+    """contribs: list of (m1, m2); max over bits of sum (1 + [bit in m2]) and the argmax bit."""
+    allb = 0
+    for m1, _ in contribs:
+        allb |= m1
+    best = 0; arg = None
+    while allb:
+        low = allb & -allb; allb ^= low
+        c = 0
+        for m1, m2 in contribs:
+            if m1 & low:
+                c += 2 if m2 & low else 1
+        if c > best:
+            best = c; arg = low.bit_length() - 1
+    return best, arg
+
+def fold_tuple_refuted(node, t, axis):
+    """FOLD-SUM + HM along axis (0: vertical lines a, columns; 1: horizontal lines b, rows) for site tuple t."""
+    # (i) a certain point whose actual index lies outside 0..3
+    for j, o in enumerate(node):
+        prof = o.pc if axis == 0 else o.pr
+        for i in range(NQ):
+            for m, (m1, m2, hm) in prof[i].items():
+                if 0 <= m + t[j] <= 3:
+                    continue
+                ib = (m1 & -m1).bit_length() - 1
+                c = o.ex_col(i, ib, m) if axis == 0 else o.ex_row(ib, i, m)
+                if c >= 1:
+                    return True
+    # (ii) FOLD-HM
+    for i in range(NQ):
+        ub = 0
+        for j, o in enumerate(node):
+            prof = (o.pc if axis == 0 else o.pr)[i]
+            for m, (m1, m2, hm) in prof.items():
+                if 0 <= m + t[j] <= 3:
+                    ub += 2 if (m2 or hm) else 1
+        if ub < 4:
+            continue
+        wit = []; tot = 0
+        for k in range(4):
+            contribs = []; who = []; hmw = None
+            for j, o in enumerate(node):
+                m = k - t[j]
+                e = (o.pc if axis == 0 else o.pr)[i].get(m)
+                if e is None:
+                    continue
+                contribs.append((e[0], e[1])); who.append(j)
+                if e[2] is not None and hmw is None:
+                    hmw = (j, m, e[2])
+            c, arg = _best(contribs)
+            need = max(c, 2 if hmw else 0)
+            if need:
+                tot += need; wit.append((k, arg, who, hmw))
+        if tot < 4:
+            continue
+        etot = 0
+        for k, ib, who, hmw in wit:
+            ec = 0
+            if ib is not None:
+                for j in who:
+                    m = k - t[j]
+                    ec += node[j].ex_col(i, ib, m) if axis == 0 else node[j].ex_row(ib, i, m)
+            if ec < 2 and hmw is not None:
+                j, m, (v1, v2) = hmw
+                o = node[j]
+                if v1 < v2:
+                    if axis == 0:
+                        ok = o.ex_in(i, v1, m, 1) and o.ex_in(i, v2, m, 0)
+                    else:
+                        ok = o.ex_in(v1, i, 1, m) and o.ex_in(v2, i, 0, m)
+                    if ok:
+                        ec = 2
+            etot += ec
+        if etot >= 4:
+            return True
+    return False
+
+def sites_ok(XS, YS):
+    for xt in XS:
+        for yt in YS:
+            if len(set(zip(xt, yt))) == 4:
+                return True
+    return False
+
+class Search:
+    def __init__(self, mode, ranked, minw, tmin):
+        self.mode = mode; self.ranked = ranked; self.minw = minw; self.tmin = tmin
+        self.nodes = 0; self.leaves = []; self.stat = {'invalid': 0, 'order': 0, 'p3': 0, 'fold': 0}
+    def refute(self, node, XS, YS):
+        for o in node:
+            if not o.valid:
+                self.stat['invalid'] += 1; return True, XS, YS
+        if self.ranked:
+            for i in range(3):
+                if node[i].T.t1 < node[i + 1].T.t0:
+                    self.stat['order'] += 1; return True, XS, YS
+        for o in node:
+            o.build()
+        if p3_refutes(node):
+            self.stat['p3'] += 1; return True, XS, YS
+        if self.mode == 'p3':
+            return False, XS, YS
+        XS = tuple(t for t in XS if all(t[j] in node[j].xs for j in range(4)))
+        YS = tuple(t for t in YS if all(t[j] in node[j].ys for j in range(4)))
+        XS = tuple(t for t in XS if not fold_tuple_refuted(node, t, 0))
+        if XS:
+            YS = tuple(t for t in YS if not fold_tuple_refuted(node, t, 1))
+        if not XS or not YS or not sites_ok(XS, YS):
+            self.stat['fold'] += 1; return True, XS, YS
+        return False, XS, YS
+    def split(self, node):
+        best = None
+        for j, o in enumerate(node):
+            ex0, ex1, ey0, ey1 = o.E
+            wd = max(ex1 - ex0, ey1 - ey0)
+            if wd > self.minw:
+                c = (wd / 2, j, 'e', 0 if ex1 - ex0 >= ey1 - ey0 else 1)
+                if best is None or c[0] > best[0]:
+                    best = c
+            T = o.T
+            if T.t1 - T.t0 > self.tmin:
+                c = (T.rho - max(T.rmin, Fr(0)), j, 't', None)
+                if best is None or c[0] > best[0]:
+                    best = c
+        if best is None:
+            return None
+        _, j, kind, axis = best
+        ch = node[j].split_e(axis) if kind == 'e' else node[j].split_t()
+        return [node[:j] + [c] + node[j + 1:] for c in ch]
+
+def all_sites(node, axis):
+    return tuple(itertools.product(*[(o.xs if axis == 0 else o.ys) for o in node]))
+
+def roots(tls):
+    same = all(t == tls[0] for t in tls)
+    perms = [(1, 2, 3)] if same else list(itertools.permutations([1, 2, 3]))
+    out = []
+    for perm in perms:
+        for sgs in itertools.product((1, -1), repeat=3):
+            node = []
+            for j, (t0, t1) in enumerate(tls):
+                T = tcache(t0, t1)
+                R = Fr(math.ceil(T.Rp * 2 ** 20) + 1, 2 ** 20)    # dyadic R >= rmax w1 >= |e|_inf
+                assert R >= T.Rp
+                node.append(Opt(T, 1 if j == 0 else sgs[j - 1], 0 if j == 0 else perm[j - 1], (-R, R, -R, R)))
+            out.append(node)
+    return out, same
+
+def code_hash():
+    here = os.path.dirname(os.path.abspath(__file__))
+    return {f: hashlib.sha256(open(os.path.join(here, f), 'rb').read()).hexdigest() for f in ('xc_cert.py', 'xc_trig.py')}
+
+def parse_box(spec):
+    tls = []
+    for p in spec.split(','):
+        a, b = (Fr(x) for x in p.split(':'))
+        assert 0 < a < b <= 17
+        tls.append((tau_lower(a), tau_upper(b)))
+    return tls
+
+if __name__ == '__main__':
+    spec = sys.argv[1]; ri = int(sys.argv[2]); out = sys.argv[3]
+    budget = float(sys.argv[4]) if len(sys.argv) > 4 else 900
+    mode = sys.argv[5] if len(sys.argv) > 5 else 'fold'
+    gname = sys.argv[6] if len(sys.argv) > 6 else 'A'
+    minexp = int(os.environ.get('XC_MINEXP', '7')); tmin = Fr(os.environ.get('XC_TMIN', '1/4000'))
+    set_grid(gname)
+    tls = parse_box(spec)
+    rts, same = roots(tls)
+    S = Search(mode, not same, Fr(1, 2 ** minexp), tmin)
+    t0 = time.time()
+    prev = None
+    if os.path.exists(out):
+        prev = json.load(open(out))
+        assert prev['box'] == spec and prev['root'] == ri and prev['mode'] == mode and prev['grid'] == gname
+        assert prev['minexp'] == minexp and prev['tmin'] == str(tmin)
+        if prev['status'] != 'CHECKPOINT':
+            print('ALREADY', prev['status'], prev['nodes']); sys.exit(0)
+        assert prev['code'] == code_hash(), 'code changed since checkpoint'
+        S.nodes = prev['nodes']; S.stat = prev['stat']; S.leaves = prev['leaves']
+        stack = [([deser(o) for o in e[0]], tuple(tuple(x) for x in e[1]), tuple(tuple(x) for x in e[2]))
+                 for e in prev['stack']]
+        elapsed0 = prev['elapsed']
+    else:
+        node = rts[ri]
+        stack = [(node, all_sites(node, 0), all_sites(node, 1))]
+        elapsed0 = 0.0
+    status = None
+    while stack:
+        if time.time() - t0 > budget:
+            status = 'CHECKPOINT'; break
+        nd, XS, YS = stack.pop(); S.nodes += 1
+        ok, XS, YS = S.refute(nd, XS, YS)
+        if ok:
+            continue
+        ch = S.split(nd)
+        if ch is None:
+            S.leaves.append([o.ser() for o in nd])
+            continue
+        for c in ch:
+            stack.append((c, XS, YS))
+    if status is None:
+        status = 'CLOSED' if not S.leaves else 'OPEN'
+    J = {'box': spec, 'root': ri, 'n_roots': len(rts), 'mode': mode, 'grid': gname, 'minexp': minexp,
+         'tmin': str(tmin), 'status': status, 'nodes': S.nodes, 'stat': S.stat, 'n_leaves': len(S.leaves),
+         'leaves': S.leaves[:200], 'elapsed': elapsed0 + time.time() - t0, 'code': code_hash(),
+         'root_node': [o.ser() for o in rts[ri]]}
+    if status == 'CHECKPOINT':
+        J['stack'] = [[[o.ser() for o in e[0]], [list(x) for x in e[1]], [list(x) for x in e[2]]] for e in stack]
+    tmp = out + '.tmp'
+    json.dump(J, open(tmp, 'w')); os.replace(tmp, out)
+    print('XC_CERT', spec, 'root', ri, mode, gname, status, 'nodes', S.nodes, 'stat', S.stat, 'leaves',
+          len(S.leaves), 'elapsed %.1f' % J['elapsed'], flush=True)
+
+\end{verbatim}
+}
+\end{document}

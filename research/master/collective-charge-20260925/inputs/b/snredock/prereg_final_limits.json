@@ -1,0 +1,43 @@
+{
+ "tool": "pilot_controller_v1",
+ "written_utc": "2026-09-25T01:31:37.543340+00:00",
+ "prereg_sha256": "ae0d62fa31e8b0ceb58a575cfe4fe9f52ca9872f06509ebde2f49ad0a4389435",
+ "rule": {
+  "n_starts": 200,
+  "max_evals_ceiling": 200000,
+  "max_steps_ceiling": 200,
+  "max_local_iter": 1000,
+  "admission_factor": 2.0,
+  "use_fraction": 0.9,
+  "elapsed_fraction": 0.9,
+  "min_evals_to_run": 1000,
+  "formula": "c_eval = (sum engine CPU of the 10 ceiling smoke starts) / (sum of their evaluations); c_start = max CPU of the 2 minimal starts; c_adm = 2 x max CPU of the 3 fixed admissions of SMOKE-ID-000; B_P = min(1800, 3000 - CPU used so far, 0.9 x (3600 - elapsed so far)); b = (0.9 B_P - 200 (c_start + c_adm)) / 200; max_evals = min(200000, floor(b / c_eval)); max_steps = 200 if max_evals = 200000 else max(1, floor(200 max_evals / 200000)); max_local_iter = 1000; Stage P runs only if max_evals >= 1000.",
+  "ceiling_reason": "the ceilings are the proposal's Stage-W per-start caps (200 steps, 2e5 evaluations), so Stage P tests the engine at the effort a later W would use; the smoke can only lower them",
+  "frozen_in": "prereg_final_limits.json (+ .sha256, ledger event final_limits_frozen) before any Stage-P CPU"
+ },
+ "inputs_cost_only": {
+  "c_eval_s_per_eval": 4.239303416429489e-06,
+  "smoke_ceiling_engine_cpu_s": 3.953125,
+  "smoke_ceiling_evals": 932494,
+  "c_start_s": 0.09375,
+  "c_start_samples": [
+   0.09375,
+   0.046875
+  ],
+  "c_adm_s": 1.0,
+  "admission_samples_s": [
+   0.421875,
+   0.5,
+   0.4375
+  ],
+  "cum_total_cpu_before_s": 24.0,
+  "cum_elapsed_before_s": 28.32800000000134
+ },
+ "statement": "Derived by the preregistered formula from smoke COST measurements only; no smoke outcome enters.",
+ "B_P_s": 1800.0,
+ "per_start_budget_s": 7.00625,
+ "max_evals": 200000,
+ "max_steps": 200,
+ "max_local_iter": 1000,
+ "stageP_run": true
+}

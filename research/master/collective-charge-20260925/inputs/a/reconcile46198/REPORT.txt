@@ -1,0 +1,115 @@
+reconcile46198: non-author reconciliation of the full independent replay (A-20260925-023 rev 1)
+(Text fallback: the harness refused the REPORT.md write.)
+
+Worker: reconcile46198, Team A run 20260925-08. I did not author the certificate (the master did) and I did not run the replay (the spawner did).
+Object: teams/team-a/runs/20260925-08/replay46198/, committed at HEAD 9a0428b0. The working tree has no diff against HEAD for that directory.
+Primary outputs: git show a0672b0:research/master/global-geometry-20260925/global_gate/{range-0-3926,range-3926-7853,RUN,*.run}.json and GLOBAL_CANDIDATE_CHECKS.json.
+Compute: one process, 0.19 s wall time. No re-sweep. No kernel or producer code was imported; the checker only reads records.
+
+REGISTRY STATUS (control/claims.json at a0672b0; unchanged at 0e57358, queue rev 35)
+- EXT46198: master-proof-audit-pending. This is the object.
+- EXT461: accepted-master-audited. It supplies the admitted independent kernel indep_sweep.py, sha256 46da3547...
+- E1: inherited-exact (s_17 <= U).
+- G: unresolved.
+- global_lower_bound: 461300/99853.
+
+REPLAY COMMAND (from the worktree root)
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260925-08/reconcile46198/reconcile.py
+- Expected output: seven PASS lines and "OVERALL ALL_PASS", exit code 0.
+- Full details go to reconcile46198/reconcile.out.json.
+- All comparisons use exact integers or Fractions.
+
+1. HASHES: PASS
+- Local certificate sha256 = 55bd4599a2b343456f375b977f82bac71fa1800d5803b4139f33e7036b610056. This equals the sha of the blob a0672b0:.../candidate_46198.json, and the bytes are identical.
+- Local kernel sha256 = 46da35473a7ca416e60ea60ac40dc6fb5af11f9192dfcb1a3bbdebd476a049df. This equals the admitted EXT461 kernel blob a0672b0:research/master/progress-review-20260924/inputs/a/ext461-indep/indep_sweep.py, and the bytes are identical. PROVENANCE.json there pins the same sha, with source commit 31b6b264.
+- run_meta.txt records both hashes.
+- The certificate sha is the same in all four places: both range outputs, RUN.json and GLOBAL_CANDIDATE_CHECKS.json. The independent_kernel_sha256 field in GLOBAL_CANDIDATE_CHECKS.json is 46da3547...
+- Row records: 7853 of 7853 carry the prefix 55bd4599a2b34345. The kernel computes this prefix from the bytes it actually loaded (kernel lines 506 and 524). There are 0 mismatches.
+
+2. INVOCATION: PASS
+- run_replay.sh runs "rm -f out/fullA.jsonl out/fullB.jsonl" before either launch.
+- The two commands are exactly "--range 0 3927 --spot 0 --out out/fullA.jsonl" and "--range 3927 7853 --spot 0 --out out/fullB.jsonl".
+- "-O" appears only in the comment on line 3 ("Never python -O."). No command line uses it. run_meta records Python 3.14.6.
+- Range semantics are half-open.
+  - Kernel line 499 is "--range nargs=2 type=int" and line 510 is "rows = list(range(*args.range))".
+  - So A covers 0..3926 (3927 rows) and B covers 3927..7852 (3926 rows). Together they partition 0..7852 exactly.
+  - The primary scanner is also half-open (scan_bounded_L.js line 35, i<stop). Its split is 0..3925 and 3926..7852. The split point differs from the replay's, and both are exact partitions.
+- Cache and resume.
+  - The kernel does have a resume path (lines 511-517): it skips rows that are already in --out. rm -f neutralises it.
+  - There is no other cache.
+  - Independent evidence that every row was computed in this run: the kernel prints one log line only when it computes a row (line 527). The logs have exactly 7853 lines, and all of them agree with the records.
+
+3. COVERAGE: PASS
+- The certificate has 7853 entries, and there are 7853 records.
+- There are 7853 distinct row ids, covering exactly {0..7852}.
+- Duplicates 0, gaps 0, extra ids 0, malformed lines 0.
+- fullA holds rows 0..3926 in order. fullB holds rows 3927..7852 in order.
+
+4. PER-ROW VALIDITY: PASS (0 of 7853 rows with a problem)
+For every row, all of the following hold:
+- argmin_verified is True. Kernel line 393: the argmin cell's exact interior point is re-evaluated by direct_charge, over ALL sites and triples in the physical frame, and it equals min_units.
+- witness_agree is True (line 391).
+- witness_fail_locate == 0.
+- witnesses == 1. With --spot 0 only the argmin witness exists.
+- containment_min_quadratic_positive is True. This is the hard-coded field at line 400, reached only after need(cmin > 0) at line 213. A failure would have raised SystemExit, and both exit codes are 0.
+- min_units is an int, and slabs_meeting_D > 0.
+The logs contain no FAIL and no Traceback.
+Caveat: argmin_verified confirms that the reported minimum is attained, which is the upper direction. The lower direction, that no queried cell is smaller, rests on the sweep and the cell selection. That is the kernel's analytic content, inherited from the EXT461 admission and not redone here.
+
+5. EXACT AGREEMENT: PASS (0 mismatches out of 7853)
+- The independent min_units equals the primary minimum_units by integer equality for every row.
+- The primary files are also self-consistent:
+  - Row ids are exactly 0..7852, with no duplicates.
+  - The histogram and minimum can be recomputed from the row lists.
+  - Status is PASS_EXACT_MOVABLE_SUPPORT_SCAN, complete is true, escape_rows is empty, and range equals requested range.
+  - parent_side = 99853/100000 = cert.A in both files.
+  - RUN.json exit codes are 0 and 0, with no timeout.
+- All seven selected rows in GLOBAL_CANDIDATE_CHECKS agree with both sweeps: 0, 1948, 1962, 2474, 6237, 6512 and 7852.
+- Cross-guard for audit46198 item 9a. The kernel reads A from the certificate (line 68). Its row-by-row equality with the primary is therefore an exact, recorded check that the frozen primary used parent side c.A in effect.
+
+6. THRESHOLD: PASS
+- The certificate gives Gamma = 999907492 and M = 16998427356. M equals the primary budget_units, and the kernel re-derives M (line 98).
+- Rows below Gamma: 0.
+- 17*Gamma - M = 8.
+- The global minimum is 1000020517, attained only at row 6237. The next distinct value is 1000026556.
+- 17*1000020517 - M = 1921433, which equals counting_surplus_units.
+- L = 2306504447/500000000, A = 99853/100000, and L/A = 23099/5000 = bound exactly.
+
+7. TERMINATION AND COST: PASS
+- exitA=0, exitB=0.
+- "CAP REACHED" does not appear in run_meta.txt or progress.log.
+- Rows 3927 + 3926.
+- Wall time: 2224 s, against a cap of 7200 s.
+- Aggregate CPU: 4364 s = 72.7 CPU-min. This is the sum of the last ps samples, so it is a lower bound. The upper estimate is 4404 s = 73.4 CPU-min.
+- As a consistency check, the kernel's self-reported per-row seconds sum to 4369.0 s. The cap is 6000 CPU-s.
+- progress.log has 111 samples, and both elapsed time and CPU increase monotonically.
+- The run is complete, not a prefix.
+
+8. SCOPE
+Shows (COMPUTED_RIGOROUS, exact integers): two separately written exact implementations produce identical per-row minima on the same finite catalogue of 7853 rows for certificate 55bd4599. They are:
+- the master's JS scan_bounded_L.js, which is the audited b145b1eb body with interface changes;
+- Team A's Python kernel 46da3547, which uses a different sweep axis, union-of-pairs triples, sqrt-blocks and exact witnesses.
+Every row is >= Gamma, with 17*Gamma > M. The replay is complete, fresh, within budget and hash-bound.
+
+Does NOT show:
+(a) The analytic reduction from packings to the rows. This covers the scaling by A, the D4 reduction, the row cover, strict core-in-parent containment, the charge lemma, generic/boundary cells and the changed container. These items are audited in ../audit46198 (no blocking analytic defect; admission conditional on replay + reconcile + 9a repair or a recorded check) and ../resolve/audit46198-item9 (repair, cosmetic). I did not redo them.
+(b) Independence of the input data. Both engines consume the same external weights, triples and format conventions (D4 orbit indexing, two-of-three charge). A common-mode error in the certificate or its interpretation would not be detected.
+(c) A fresh audit of the kernel's lower-direction correctness for this certificate. That rests on the EXT461 admission plus the audit46198 interface audit.
+(d) Anything near U or beyond L = 23099/5000, and any formalisation.
+
+Negative control (E1): the claim excludes only L <= 23099/5000 = 4.6198, and 4.6198 < 4.6755 < U. E1 at U is untouched, so there is no conflict.
+
+REMAINING GAP
+- Master integration.
+- The 9a hardening, now covered for the frozen run by the check 5 cross-guard.
+- The near-U complement (23099/5000, U). G is unresolved.
+
+RELEVANCE
+- Validity stage: independently audited candidate. The full independent replay is reconciled, with 7 of 7 checks PASS. Category: verification / Absicherung. If admitted, the result becomes global_bound / Schrankenfortschritt, and it is not a breakthrough.
+- Exact gain against ACCEPTED scopes (461300/99853): 23099/5000 - 461300/99853 = 4447/499265000, about 8.907e-6. That is 0 gain until master admission.
+- Remaining gap: U - 23099/5000 lies in (0.0557, 0.0558).
+- Proposed decision: RECOMMEND admission of EXT46198 (s_17 > 23099/5000), under three conditions:
+  1. The master integrates the audit46198 verdict and the item-9 repair (assert parent_side == c.A, or record this cross-guard).
+  2. Evidence records keep the shared-input caveat 8(b).
+  3. The scope-audit R2a/R2b notes for EXT-462 are handled separately. They do not block EXT46198.
+  No further compute is needed for A-023.
