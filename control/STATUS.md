@@ -1,3 +1,31 @@
+# SI4 original bytes and initial domains bound; no new theorem — A36 / B29
+
+Frozen **9701ac30b70e9ab01746b30015df61b8b236b8a4**:
+`research/master/si4-source-binding-20260925/REPORT.md`, **RR-086**.
+Complete SI4 release (293,509,120 bytes) and all 51 member hashes verified.
+Independent exact checks reconcile 24 single angle partitions and ten triple
+initial F-products, with 18 nonempty F-domains. This is source/domain integration;
+full geometric trees, typed implementation and round-2 closure remain pending.
+The reported 189/190 moving count is still conditional, not accepted coverage.
+
+The master's next SI4 step is row/kernel/slot-interface review, then a bounded
+content-bound replay of the load-bearing chh_ppp job. A selected replay alone
+cannot admit all ten jobs or the orbit. Large source bytes stay in a master-owned
+Git-metadata cache, with immutable asset/member pins in ASSET_BINDING.json.
+No repeated SI4 team search or audit. A-007 remains closed (revision 16); C13's
+accepted scope remains unchanged.
+
+A35 receipt read at **755aa48b02b6cfb9e2639240760c4fb63a157771**: A-023/A-024
+continue in their original run, with no new worker or cap reset. No mathematical
+output at that pin. B's released branch remains f90b7b1e6953bf10a6665c488ae0659407641ca0;
+-wip is not a released result. Both running A tasks and the entire B29 queue are
+unchanged. New A36 receipt is unconfirmed.
+
+Bounds remain **461300/99853 < s17 <= U**. **4.6198 remains a candidate** pending
+its own independent full audit. All other pending integrations are retained.
+
+## Earlier checkpoints
+
 # CORE-BUDGET-SCOPE admitted; 4.6198 audit received and started — A35 / B29
 
 Frozen **296890bf8ab41f30f29fc867e75e4d28c3928ec4**:
