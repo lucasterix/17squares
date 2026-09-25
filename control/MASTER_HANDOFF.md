@@ -1,3 +1,33 @@
+# CORE-BUDGET-SCOPE admitted; 4.6198 audit received and started — A35 / B29
+
+Frozen **296890bf8ab41f30f29fc867e75e4d28c3928ec4**:
+`research/master/core-budget-admission-20260925/REPORT.md`, **RR-085**.
+Full original/non-author analytic and code review plus a fresh unchanged
+independent replay admit **CORE-BUDGET-SCOPE**. Both independent and guarded
+producer outputs reproduce their stored exact records byte for byte.
+ATC owner-chord provenance, E1 comparison L0<U and the positive exceptional-frame
+reuse guard are explicit in the revised manuscript and registry.
+
+Classification: **method obstruction / verification**, no new packing exclusion
+or scalar bound. All specified phase/hybrid budgets retain the original COREBAR
+nonpacking witness at L0=4.674; full actual chord sums already reject it. This is
+not a ceiling for all chord methods or the union of accepted geometry. The
+supplementary small-tilt band is not separately admitted. A-020 remains closed,
+revision 3 requests correct reuse only; no repeated audit or densification.
+
+A34 is received at **d2d6e47f7b915e9981198ed68df6ca8ed267797f**. A-023 full new
+independent replay and analytic audit, and A-024 small scope audit are reported
+started. Copied new certificate/kernel bytes match exactly; no result delivered
+at that pin. **4.6198 remains a candidate.** Existing task revisions, process
+limits and budgets are unchanged. If capped, retain incomplete prefixes; no reset.
+B's released branch remains **f90b7b1e6953bf10a6665c488ae0659407641ca0**; -wip is
+not a research delivery. The full B29 queue, B-004 rev11 and all caps are unchanged.
+
+Accepted interval: **461300/99853 < s17 <= U**. No optimality proof or full many-tilt
+coverage. New A35 receipt is unconfirmed. Older pending integrations are retained.
+
+## Earlier checkpoints
+
 # Complete new global-bound candidate: 4.6198; independent audit dispatched — A34 / B29
 
 Frozen master research **2e21b78750e89364c4732a165f48946c8369411a**:

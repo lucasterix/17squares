@@ -1,3 +1,18 @@
+# Named chord-budget ceiling admitted — A35 / B29
+
+`research/master/core-budget-admission-20260925/REPORT.md` at 296890bf8ab41f30f29fc867e75e4d28c3928ec4.
+CORE-BUDGET-SCOPE now has complete master analytic/kernel admission. It extends
+the original COREBAR model ceiling only: adding all named phase/hybrid budgets
+still leaves its below-U nonpacking witness. Exact full actual chords already
+reject that witness. A new consumer must retain additional actual angle/position
+or interval information in an unresolved domain, beyond its existing model.
+No repeat densification or auditor. Supplementary small-tilt envelope not admitted.
+
+The global weighted-certificate audit at 4.6198 is running separately; no admission
+yet. Preserve construction and other independent families, their inputs and caps.
+
+## Earlier family decisions
+
 # Global charging candidate and exact shortcut limits — A34 / B29
 
 Frozen `global-geometry-20260925` at 2e21b78750e89364c4732a165f48946c8369411a.
