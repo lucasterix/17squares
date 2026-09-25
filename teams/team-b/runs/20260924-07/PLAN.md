@@ -100,3 +100,33 @@ Next: stage 2b (`prompts/iface-stage2b.md`). It covers the UNIT-CHORD-FENCE
 comparison and one versioned consolidation of R1-R3 (including R3a) with the
 iface-notch-adv repairs W1, W2, C1-C3, N1 and N2. A light non-author check follows.
 Stage 2b launched as workflow run `wf_d9a05d76-c45` (iface stage 2b -> iface-2b-check).
+
+## Delivery: iface stage 2b and iface-2b-check (2026-09-25)
+
+**UNIT-CHORD-FENCE comparison.**
+- At A >= 13 our mechanism only recovers UCF (Cor 4.2 = UCF Lemmas 2-3).
+- New author candidate, Prop 7.1 (capacity projection): it couples the four
+  lattice lines of one phase and holds for every A, including A = 10.
+- Prop 7.3: at A = 13 it is strictly stronger than UCF condition (1), shown by an
+  exact centre-only counterexample to the converse.
+- At A = 10 / k = 7 there are only weaker necessary conditions. There is no
+  unresolved consumer, and a fourth owner / full line remains the blocked premise.
+- Linewise and simultaneous choices, and logical gain and evaluation savings,
+  are kept separate.
+
+**Consolidation.** One versioned consolidation (`CONSOLIDATION_v2.md`,
+`AVAILABILITY_v2.tex`, `INTERFACE_v3.tex`) carries every repair: R1-R3 (incl. R3a),
+W1, W2, C1-C3, N1 and N2.
+
+**Check.** `iface-2b-check`: CONSISTENT except for one factual defect, D1. "Slack
+exactly 1 at all 84 phases" is false; nine column phases have slack 2. Also M2
+(attribution timing) and M5 (the blocked-premise wording).
+- The spawner confirmed D1 from CHECKS_2b.json and wrote the versioned
+  `iface/ERRATUM_2b_D1.md`.
+- That file also attaches the queue-27 scope note on core-budget versus
+  full-chord: CHORD_BUDGET_SCOPE.tex is a master candidate under Team A's audit,
+  not a dependency.
+- Stage 2b was not relaunched, as the brief instructs.
+
+Spawner replays: `check_2b.py` PASS (CHECKS_2b.json byte-identical) and
+`check_iface_2b.py` PASS. REPORT_STAGE2B.md and CHECK.md were transcribed.
