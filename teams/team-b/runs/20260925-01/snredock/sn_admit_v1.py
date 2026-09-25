@@ -137,7 +137,7 @@ def ea_summary(rec, retro_dir):
     for key in ('raw', 'dilated'):
         r = rec.get(key)
         if r:
-            out[key] = {'file': os.path.normpath(os.path.join(retro_dir, r['file'])), 'sha256': r['sha256'], 'L': r['L'],
+            out[key] = {'file': rel(os.path.normpath(os.path.join(retro_dir, r['file']))), 'sha256': r['sha256'], 'L': r['L'],
                         'own_feasible': r['own_feasible'], 'own_cmp': r['own_cmp'], 'own_worst_pair': r['own_worst_pair'],
                         'own_min_pair_float': r['own_min_pair'], 'own_min_wall_float': r['own_min_wall'],
                         'verifier_geometry': r['verifier']['geometry'], 'verifier_comparison': r['verifier']['comparison'],
@@ -145,6 +145,14 @@ def ea_summary(rec, retro_dir):
             if key == 'dilated':
                 out[key]['k'] = r['k']
     return out
+
+
+def rel(p):
+    return os.path.relpath(p, HERE).replace(os.sep, '/')
+
+
+def absp(r):
+    return os.path.join(HERE, *r.split('/'))
 
 
 def feasible_file(s):
@@ -185,19 +193,21 @@ def decide(record_path, outdir, force=False, diagnose=False):
         s = ea_summary(ea, retro_dir)
         out['exact_admit_V'] = s
         if diagnose and s.get('raw') and not s['raw']['own_feasible']:
-            out['raw_all_conflicts'] = all_conflicts(s['raw']['file'])
+            out['raw_all_conflicts'] = all_conflicts(absp(s['raw']['file']))
         key, r = feasible_file(s)
         if r is None:
             decision = 'FAILURE_NOT_EXACTLY_FEASIBLE'
         else:
-            out['exact_file'] = {'stage': key, 'file': os.path.relpath(r['file'], HERE).replace(os.sep, '/'), 'sha256': r['sha256']}
-            mv = master_verify(r['file'])
+            out['exact_file'] = {'stage': key, 'file': r['file'], 'sha256': r['sha256']}
+            if sha_file(absp(r['file'])) != r['sha256']:
+                raise RuntimeError('exact file changed after exact_admit_n_v2 wrote it')
+            mv = master_verify(absp(r['file']))
             out['master_verifier'] = mv
             Lx = F(r['L'])
             out['L_exact'] = str(Lx)
             out['L_exact_float'] = float(Lx)
             out['L_exact_le_V'] = Lx <= V
-            data = json.load(open(r['file']))
+            data = json.load(open(absp(r['file'])))
             Lc, rows = C.exact_rows(data)
             cls = C.classify_exact(rows)
             out['classification_exact'] = cls
@@ -219,7 +229,7 @@ def decide(record_path, outdir, force=False, diagnose=False):
             else:
                 decision = 'FAILURE_SIDE_ABOVE_V'
             if mv['geometry'] == 'PASS' and mv['comparison_to_reference_U'] == 'less':
-                out['improvement_route'] = improvement(r['file'])
+                out['improvement_route'] = improvement(absp(r['file']))
         # tight-side route (only meaningful for a zero-overlap state)
         tight, mx, my = float_tight(cfg)
         out['float_tight_side'] = repr(tight)
@@ -237,7 +247,7 @@ def decide(record_path, outdir, force=False, diagnose=False):
             out['tight_route'] = {'config': os.path.relpath(tpath, HERE).replace(os.sep, '/'), 'exact_admit_U': sU}
             k2, r2 = feasible_file(sU)
             if r2 is not None and r2['own_cmp'] == 'less':
-                out['tight_route']['improvement_route'] = improvement(r2['file'])
+                out['tight_route']['improvement_route'] = improvement(absp(r2['file']))
         for route in (out.get('improvement_route'), (out.get('tight_route') or {}).get('improvement_route')):
             if route:
                 if route['all_agree_less']:
