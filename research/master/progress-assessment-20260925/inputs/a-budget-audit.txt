@@ -1,0 +1,131 @@
+A-20260925-020 rev. 1 -- non-author scope audit of CORE-BUDGET-SCOPE
+(Team A run 20260925-06, worker budget-audit, queue revision 32, main 7250a76). NON-AUTHOR.
+Object: research/master/chord-admission-20260925/ at 7250a76: CHORD_BUDGET_SCOPE.tex,
+check_budget_scope.py (read, NOT imported or run), SCOPE_INPUTS.json, BUDGET_SCOPE_CHECKS.json
+(only stored maxima compared), REPORT.md (RR-074). Wall ~10 min; CPU < 2 s; one process.
+No SAT replay, tree, LP, census or densification.
+
+DEPENDENCIES (status from control/claims.json at 7250a76)
+- CORE-BUDGET-SCOPE: master-proof-audit-pending (the object).
+- COREBAR-CEILING: accepted-master-audited (original c73df17a witness; containment, 320 bar
+  checks, 21 T-T pairs, overlaps; inherited, not replayed).
+- ATC: accepted-master-audited (chord sec(tau)>=1 on lines meeting the open core, |tau|<=1/64);
+  also re-derived below.
+- THREE-CORE-BUDGET: accepted-master-audited (Team B's independently derived theorem; attribution
+  kept; not re-audited).
+- JOINT-CEILING: accepted-master-audited; only as the witness that must NOT be used here.
+- EXT461: accepted-master-audited; bounds 461300/99853 < s_17 <= U. E1 (actual packing at U<V)
+  is not excluded by anything here.
+Conventions: container [0,L], L<=V=11689/2500; interiors disjoint, contacts allowed; chords are
+line intersections with OPEN interiors (tangent edge = 0); s=3937/4000; tilt eps=1/64 rad;
+d=V-4s=3693/5000; generic phase a in (d,s) minus the finitely many a putting a core endpoint on a+sZ.
+
+REPLAY
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/budget-audit/audit_budget_scope.py
+Expected: per axis event count (x 61, y 53), exact hybrid sup (x ~4.649579221, y ~4.661081167),
+tilt-aware supplement lines, then PASS; writes audit_budget_scope.json.
+sha256(py)=f6e77b5f383f884841791cb2536b6b019e8b1dcbef0bf6ebc648c70d16c9d509
+sha256(json)=e93e34711a0742fd8d20b140ba97f33eeba758c4ae5c0c640fd31fed07199cf8
+Witness read via git show 7250a76:.../inputs/COREBAR_WITNESS.json and
+c62907d:research/master/coreline-ceiling-20260924/WITNESS_SIMPLE.json; byte equality and pinned
+sha256 316506e1...7e28 asserted.
+
+S1. Generic-phase budget (eq. phase) -- SOUND (PROVED; necessary condition only)
+Quantifiers: every admissible packing, L<=V, A=17-k designated squares with tilt<=1/64 rad,
+every generic phase, lines X_i=a+is, 0<=i<=3.
+Proof (own): near centres satisfy x_j in [1/2,L-1/2] (projection half-width (c+z)/2>=1/2), so the
+open core projection (x_j-s/2,x_j+s/2) of length s lies in (0,L); at a generic phase it contains
+exactly one lattice point, necessarily X_m with 0<=m<=3 since X_{-1}=a-s<0 and X_4=a+4s>d+4s=V>=L.
+So sum r_i=A (core disjointness not needed). An owner has |X-x_j|<s/2<=(cos t-sin t)/2 because
+cos t-sin t>=1-1/8192-1/64=8063/8192>3937/4000=s for t<=1/64 (exact), so its open chord is
+sec t>=1 (=ATC). Distinct squares give disjoint open subintervals of (0,L): r_i+S_i<=L<=V.
+r_i integer => r_i<=floor(V-S_i) => H_i=4-r_i>=ceil(4-V+S_i); H_i>=0; sum H_i=16-A=k-1;
+each summand <=H_i<=4.
+Checked: empty chords (S_i=0 gives ceil(4-V)=0); contacts (the open convention is required --
+closed chords of two axis-parallel squares abutting along the line would overlap); k=7 (sum<=6,
+no full column used); used only as a necessary condition.
+Minor repair (non-load-bearing): the tex says the proof only uses disjoint open intervals and the
+generic core count; it also uses ATC (owner chord>=1). Add ATC to the registry dependencies of
+CORE-BUDGET-SCOPE (currently only COREBAR-CEILING).
+
+S2. Inherited lemma (witness satisfies eq. phase simultaneously) -- SOUND
+Input is byte-identical to the ORIGINAL COREBAR witness WITNESS_SIMPLE.json at c62907d, the file
+loaded by coreline-ceiling check.py; it differs from coreline-ceiling WITNESS.json and is not the
+JOINT-CEILING (1a66aa9b) witness. Ten near frames are exactly (1,0) (checked); containment checked
+exactly. With zero tilt, a core-line chord of square j is the open unit interval inside closed bar
+V_j, strictly separated from every other full square (inherited margin 337/125000000); exceptional
+pairs inherited disjoint; hence simultaneous r_i+S_i<=L0. Independent confirmation without the bar
+argument: the exact hybrid sup of S3 dominates r(X)+S(X) for every X and is < L0-1/100 on both axes.
+Minor wording repair: "the separating-axis certificate already established L0<U" -- L0<U comes
+from the inherited E1 enclosure 2337/500<9351/2000<U (COREBAR EXACT_CHECK.json below_U_via).
+
+S3. Hybrid budget (eq. hybrid) for actual packings and all-line certificate -- SOUND
+Validity (own proof): for a unit square with c=max(|cos|,|sin|), z=min, p=c+z in [1,sqrt2], the
+open chord at offset u<p/2 is min(1/c,(p-2u)/(p^2-1)) (z>0), [u<1/2] (z=0). d/dp of
+(p-2u)/(p^2-1) has numerator -p^2+4up-1<=-(p-1)^2<=0 for u<1/2, so chord>=min(1,sqrt2-2u)=g(u).
+Owners get 1 (S1). All chords are disjoint open subintervals of (0,L). Dominance over band budgets
+(any owner subset, bands for the rest; includes THREE-CORE's line budget) holds termwise.
+Envelope: q=707107/500000, q^2>2 => b<=b-bar; at u=s/2, b=sqrt2-s<1=b-bar; q-s<1 makes the
+(q-1)/2 events superfluous but harmless.
+Event completeness (own derivation): near breakpoints u=s/2,1/2 (b constant 1 on [0,s/2), no kink
+at x_j); exceptional (all seven have z>0, frames F,H) breakpoints x_j+-(c-z)/2, x_j+-(c+z)/2 (x_j
+itself only if c=z, then listed). Affine between events; closed b-bar endpoint values dominate
+both limits; exceptional chords continuous. A genuine continuum certificate.
+Independent arithmetic: instead of relying on endpoint domination I computed the EXACT supremum
+with the true b in Q(sqrt2) (exact sign test), using event values and both one-sided limits by
+exact affine extrapolation from two interior points (a third point confirms affinity on every
+interval):
+ x: sup=315038957401695974330951516852277892831094298452078741/
+        67756444700788541503517220711027962978092020000000000 ~4.649579221
+    (left limit at X=248031587/250000000=x_near+s/2); slack ~0.024421>1/50.
+ y: sup=71984940233548626275282084556343/15443828943866861513415000000000 ~4.661081167;
+    slack ~0.012919>1/100.
+The author's b-bar maxima in BUDGET_SCOPE_CHECKS.json equal these identically; maximizers agree;
+my own envelope q=99/70 gives the same maxima. Event counts differ (mine 61/53, author 66/54)
+only by the superfluous (q-1)/2 events and my extra x_j points.
+Latent checker remark (not load-bearing): author's full_chord is discontinuous for an exceptional
+square with z=0, where the closed value would NOT dominate the inner limit. The tex restricts to
+z_j>0 and this witness satisfies it. Repair if reused: assert z>0 for exceptional rows.
+
+S4. "Adding the stated budgets to the model cannot prove L>=U" -- SOUND in stated scope
+Capped implication: [original COREBAR rows at the fixed k=7 designation (ten near, seven
+exceptional at the witness frames)] AND [eq. phase at every generic phase, both axes] AND
+[eq. hybrid on every vertical and horizontal line, hence THREE-CORE line budgets and owner
+budgets] => L>=U. The witness satisfies the antecedent at L0=2337/500<U; the implication is false
+and cannot even give L>L0.
+Supplement (one exact evaluation, no search): the cap persists with the tilt-aware band
+b_eps(u)=min(1,(p_eps-2u)/(p_eps^2-1)) for u<1/2 (valid by the monotonicity above;
+p_lo=1+e-e^2/2-e^3/6<=p_eps gives an upper envelope): certified sup ~4.649594 (x), ~4.661089 (y)
+< L0. So the escape is not "tilt<=1/64" but the actual angle/offset coupling of near squares near
+their own edges.
+
+S5. Full-chord controls -- SOUND; escape identified exactly
+At X=1 and Y=1837/500 all chords are open-interior; no square has offset exactly 1/2 (asserted);
+exceptional chords continuous. Sums exceed L0+1/125 (excess ~0.0080343 and ~0.0080370; exact
+rationals in JSON; 1/125=0.008).
+ALL of the hybrid loss at these lines comes from near squares whose cores miss the line: at X=1
+squares 1,2,6,15 (x=125000337/250000000, u=124999663/250000000=1/2-337/250000000 in [s/2,1/2));
+at Y=1837/500 squares 1,10,14. Each has interior chord 1 in the model but hybrid value
+sqrt2-2u~0.41422 (tilt-aware ~0.496). The escaping information is the angle-specific chord of
+zero-tilt near squares within 337/250000000 of their own edges; an actual-packing argument needs
+that angle-position coupling (cf. A-021). The control rejects only an already excluded model
+(COREBAR's own scope checker found an all-chord overlap; wall-adaptive rows reject it).
+NOT claimed: a ceiling for all chord methods, arbitrary near-square owner chords, or the union of
+accepted conditions.
+
+OBJECTIONS: none load-bearing. Two documentation repairs (ATC dependency; L0<U attribution) and
+one latent checker remark (z=0 exceptional rows). No counterexample to any statement.
+
+RELEVANCE
+- Validity stage: independently audited candidate (non-author analytic re-derivation plus
+  independent exact Q(sqrt2) supremum certificate). Master acceptance is the master's decision.
+- Exact gain against ACCEPTED scopes: none in coverage. method_obstruction / verification
+  extending COREBAR-CEILING's family; named necessary budgets (phase, hybrid, and by dominance
+  Team B's THREE-CORE line budget) cannot close k=7 below L0. No new k=7 exclusion; bounds
+  unchanged: 461300/99853 < s_17 <= U.
+- Remaining gap: information beyond angle-free and tilt-uniform bands (near-square angle-offset
+  coupling, interval placement, common angles) tied to a named unresolved domain outside admitted
+  exclusions.
+- Proposed decision: admit CORE-BUDGET-SCOPE with the two wording repairs (dependencies
+  COREBAR-CEILING, ATC); stop densifying these budgets on this model; any consumer must use the
+  escaping angle-position information on a new domain.
