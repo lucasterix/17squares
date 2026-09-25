@@ -1,5 +1,16 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 06:25: queue revisions 40 and 41 (runs 20260925-14 and 15); TRIANGLE-AREA admitted; A-027 delivered
+
+- **TRIANGLE-AREA: admitted by the master** (A-026 closed). N1 from tri-global was adopted into the wall-frame part of BOUNDARY-TRANSFER, with attribution.
+- **A-027 BOUNDARY-TRANSFER: non-author audit, SOUND** (`runs/20260925-14/A027_DELIVERY.md`).
+  - Lens 1, clip: 4/4. Lens 2, Delaunay: 3/3. Lens 3, identity and four-square control: 3/3.
+  - The relevance finding R1 (the manuscript's class exclusion "b <= 4" is vacuous; zero exclusion at L >= 23099/5000) was resolved by repair (cosmetic) and survived a non-author adversary (wording A2).
+  - Cost: about 12.5 min and under 2 CPU-s (cap 40 min / 3 CPU-min).
+  - Remaining boundary problem: the signed B for long boundary edges, and the container-aware estimate (Team B, B-013).
+- **Queue revision 41:** the master's SI4 checkpoint (three-slot covariance plus one root) is acknowledged. It is not an admission.
+- **Status:** no worker is running.
+
 ## UPDATE 2026-09-25 05:50: queue revision 39 (run 20260925-13); A-025 admitted; A-026 delivered
 
 - **A-025 WALL-SHADOW and WALL-SHADOW-462-CEILING: admitted by the master** (scoped: eta > 0, fixed orientation, frozen-function scope). Closed.
