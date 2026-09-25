@@ -1,0 +1,183 @@
+\section*{Exact exclusion of the eight roots}
+\begin{theorem}\label{closure}
+There is no packing in $[0,L]^2$, $L\le V$, of seventeen unit squares
+with exactly four unsigned tilts greater than $1/64$ radian, all four
+of which are at most $27/2$ degrees.
+\end{theorem}
+
+This section gives a computer-assisted proof. The complete rational
+checker and its trigonometric enclosure module are printed below.
+The reported finite tree exhausts continuous configuration boxes;
+it is not verification of a finite list of angle or centre samples.
+
+\paragraph{Root domains.}
+The preceding reduction covers the case in question. The half-angle
+parameter $\tau=\tan(t/2)$ is enclosed by
+\[
+ a_*={2158930423\over274877906944},\qquad
+ b_*={32533944237\over274877906944}.
+\]
+All four copies of $\tau$ range over $[a_*,b_*]$. Each offset coordinate
+ranges over $[-R_*,R_*]$, where $R_*=59055/524288$.
+These enclosures contain the closed angle interval from $9/10$ to
+$27/2$ degrees and every pinned offset. The sign at corner $(d,d)$
+is positive; the other signs run independently through $+,-$.
+No ordering of the four angles is imposed.
+
+The enclosed rotations are exact rational functions
+\[
+ c(\tau)={1-\tau^2\over1+\tau^2},\qquad
+ z(\tau)={2\tau\over1+\tau^2}.
+\]
+The module brackets $\pi$ using
+$\pi/4=\arctan(1/2)+\arctan(1/3)$ and brackets each arctangent
+between consecutive alternating-series partial sums. Monotonicity
+then proves the outward endpoint comparisons. Floating-point tangent
+values only propose starting integers; rational inequalities certify
+every returned endpoint. The root offset bound is rounded upward
+and checked against $r_{\max}w_{\max}$ in exact arithmetic.
+
+\paragraph{Uniform geometric predicates.}
+For one option box, let $m$ be its canonical centre midpoint and let
+$n_1,n_2$ be the frame at the midpoint of its $\tau$ interval. Let
+$r_A,r_B$ be the support radii of the centre box in these directions.
+For any actual angle, its difference $\Delta$ from the reference obeys
+$|\sin\Delta|\le S_D$ and $\cos\Delta\ge C_M>0$; the extrema are
+computed exactly from the endpoint and reference rational rotations.
+
+For a proposed point $p$, write $A=(p-m)\cdot n_1$, $B=(p-m)\cdot n_2$.
+The two strict inequalities
+\[
+ |A|+S_D|B|<1/2-r_A-S_Dr_B,\qquad
+ |B|+S_D|A|<1/2-r_B-S_Dr_A
+\]
+put $p$ in every square interior of the option. This follows by
+expanding its projections in the actual frame, using
+$|\cos\Delta|\le1$, and bounding the centre errors by their supports.
+
+The free-offset square is contained in the octagon
+\[
+ |e_x|,|e_y|\le r_{\max}w_{\max},\qquad
+ |e\cdot n_1|,|e\cdot n_2|\le r_{\max}(1+S_D).
+\]
+Strict separation of the entire offset box from one slab therefore
+proves absence from the free set. The corner reduction's inequalities
+and $s>h+2R_*$ ensure that the other periodic translates cannot be
+mistaken for this translate. Also $h+R_*<s/2$, so only the four
+nearest lattice-cell corners can occur.
+
+There are corresponding side-attribution tests. For example let $L_1,L_2$
+be the projections of $m-(s/2,s/2)-(a,b)$ in the reference frame.
+If
+\[
+ C_M(L_1-r_A)-S_D(|L_2|+r_B)>r_{\max},
+\]
+the actual first projection exceeds its free-square radius, forcing
+an interior lattice point in canonical column 1. The analogous
+negative or transposed inequality attributes it to column 0 or a row.
+The positive displayed test forces $L_1-r_A>0$, which justifies
+multiplication by the lower cosine bound. Attribution follows from
+the four-corner inequalities in the preceding proof, for either sign.
+Tests at the assigned free corner which contradict its zero count
+invalidate an option. Necessary container centre bounds filter its
+integer site indices, retaining every possible actual site.
+
+\paragraph{The hole-count inequalities.}
+At a generic phase, the thirteen near-axis cores occupy thirteen
+distinct lattice positions, leaving exactly three holes among the
+sixteen positions. Thus four certain exceptional lattice points,
+counting multiplicity across the disjoint exceptional squares,
+are impossible. This is the P3 test.
+
+Fix a generic horizontal phase $a$. The number of cores in each
+column is independent of the vertical phase $b$, so the hole budget
+$H_k(a)$ in column $k$ is also independent of $b$, with
+$\sum_{k=0}^3H_k(a)=3$. For each column one may therefore maximize
+its proved exceptional count over a different choice of $b$ and
+then sum these four lower bounds. A sum of at least four is
+impossible. This is the FOLD test; columns and rows are both used.
+
+An additional lower bound of two holes follows when an exceptional
+square contains a lattice point of row $l+1$ at phase $b_1$ and one
+of row $l$ at phase $b_2>b_1$, in the same column. Indeed with just
+one hole, the other three rows are occupied by three cores. As $b$
+increases each occupied row index is nonincreasing, hence the
+unoccupied row index is nondecreasing. It cannot go from $l+1$ to
+$l$. This is the HM test. Zero holes are already impossible from
+the first point. The same reasoning works after transposition.
+
+Only a finite collection of rational phases is needed to exhibit
+these contradictions uniformly over a configuration box. Every
+used interior/separation inequality is strict. A witness phase
+which happens to be nongeneric for particular cores may be perturbed
+to a generic one, retaining the inequalities and the order of the
+finitely many phases. In a FOLD witness choose one common nearby
+generic $a$ and suitable generic $b$ values for its columns.
+Thus genericity is not silently assumed at a fixed rational phase.
+
+\paragraph{Coverage and rejection discipline.}
+Each node consists of four closed angle/offset boxes and surviving
+horizontal and vertical integer-site tuples. A node is rejected only
+by an invalid option, P3, FOLD/HM, container-site filtering, or the
+absence of a compatible pair of site tuples with four distinct
+site pairs. All these tests are necessary for an actual packing.
+When a tuple is removed, its exclusion is uniform on the parent
+box and remains valid on each child. A surviving node is bisected
+in one coordinate into two closed children whose union is the parent.
+Boundary contacts and subdivision endpoints are retained.
+
+Floating masks merely select proposed witnesses. Every actual
+count used in a rejection is recomputed by the rational predicates.
+A wrong proposal therefore cannot supply a false exclusion. A missed
+witness can only leave a node unresolved. An unresolved node at the
+resolution limit is recorded as an open leaf; a time limit preserves
+the live stack. Neither is an exclusion. The run is CLOSED only
+when there is no live stack and no open leaf.
+
+\paragraph{Completed exact computation.}
+With grid A, offset resolution $2^{-9}$ and half-angle resolution
+$1/16000$, the eight roots have the following complete node counts:
+\[
+\begin{array}{c|rrrrrrrr}
+\text{root}&0&1&2&3&4&5&6&7\\\hline
+\text{nodes}&152355&58563&56595&152171&71793&182513&715513&76813.
+\end{array}
+\]
+Every root is CLOSED, with zero open leaves. The total is
+$1,466,316$ nodes. The independent certifier was freshly run on
+all eight roots from initially absent output files; resumptions
+used only the checkpoints produced by this fresh run. The terminal
+records, root inputs, source hashes and complete rejection totals
+were reconciled with the independently archived run. The compact
+terminal JSON records are summaries, not themselves leaf certificates:
+the evidence is the complete execution of the audited checker below.
+
+\begin{proof}[Proof of Theorem~\ref{closure}]
+Any putative packing lies in one of the eight root domains, by
+Theorem~\ref{main} and the outward root enclosures. At each step
+its parameters remain in a surviving node unless a necessary
+packing condition is contradicted. Bisection cannot discard them.
+The completed computation leaves no surviving node or open leaf in
+any root. This contradicts the existence of the packing.
+\end{proof}
+
+\paragraph{Scope.}
+The theorem closes precisely this four-exceptional-square class.
+It does not handle larger exceptional angles, all other tilt counts,
+or the seven-exceptional-square construction. It does not change
+the unrestricted lower or upper bound, nor constitute a Lean proof.
+It is a computer-assisted restricted theorem, not a determination
+of the optimal seventeen-square packing.
+
+\appendix
+\section*{Complete computation sources}
+The two files below use Python's standard library. Keep assertions
+enabled. For each root number $r=0,\ldots,7$, use an initially absent
+output file and invoke \texttt{xc\_cert.py} with the angle specification
+\texttt{9/10:27/2,9/10:27/2,9/10:27/2,9/10:27/2}, root $r$, that output
+path, a time budget, mode \texttt{fold}, and grid \texttt{A}.
+Set \texttt{XC\_MINEXP=9} and \texttt{XC\_TMIN=1/16000}.
+A CHECKPOINT is resumed with the same arguments; OPEN is not a proof.
+The separate wrapper in the evidence package refuses to start a fresh
+admission from an old completed file. This statement does not certify
+arbitrary externally supplied checkpoint data.

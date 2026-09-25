@@ -1,0 +1,169 @@
+MULTI-NOTCH: non-author adversarial analytic audit (Team A, run 20260925-02, A-018)
+(REPORT.md write was refused by the harness; this REPORT.txt is the report.)
+
+Worker: multinotch-audit. NON-AUTHOR. Object: research/master/notch-admission-20260925/MULTI_NOTCH.tex
+at origin/main 712d8a2 (blob sha256 325485bf5debaa4a50ebcbbb1622782dbc63a6c852775c9954434bc91934e2d7).
+Also read: NOTCH_AND_CENTRES_V2.tex, REPORT.md, TEAM_A_NEXT.md, CHECKS.json, check.py (read only; NOT imported,
+copied or run), and SHARED_ANGLE.tex sections 1-3 for the overlap comparison.
+Bounds: 461300/99853 < s_17 <= U (EXT461, accepted-master-audited). Outcome-open: E1 is not assumed optimal.
+
+DEPENDENCIES (status from control/claims.json at 712d8a2)
+- NOTCH: accepted-master-audited. Used: the per-angle equivalence proved inside Theorem 1 of
+  NOTCH_AND_CENTRES_V2.tex (its equation (2), before c,s are eliminated), for positive-size rectangles.
+- MULTI-NOTCH (the object): master-proof-audit-pending.
+- Compared for overlap only: SHARED-ANGLE, ROTATION-ARC, FREE-SQUARE-Q4, WALL-ADAPTIVE-CORE, ATC and CENTRE-STARS,
+  all accepted-master-audited.
+
+CLAIM AUDITED (exact quantifiers)
+The claim covers m >= 1 notches around ONE prescribed centre p. Each notch comes from the normal form by a rigid
+motion whose linear part is a rotation by k_j*pi/2. In normal form the rectangles are [-w_j^-,0]x[-b_j-h_j^-,-b_j]
+and [-w_j^+,0]x[a_j,a_j+h_j^+], and the centre is (d_j,0). All widths and heights are > 0, 0<d_j<1/2, a_j,b_j>=0
+and a_j+b_j<1. Objects are closed; avoidance means disjoint interiors, so contact is allowed.
+Claim: an orientation of the unit square at p that avoids all 2m rectangles exists iff
+dist(0, conv V) >= 1/2, with V = {(a_j,d_j),(d_j,b_j)}. Equivalently, every segment [v,w] with v,w in V (v=w
+allowed) has distance >= 1/2 from the origin. Infeasibility then has a rational two-vector certificate
+|tv+(1-t)w|^2 < 1/4 with t in [0,1].
+
+VERDICTS
+
+1. Common frame under quarter turns: SOUND.
+   Derivation. Let theta in [0,pi/2) be the world orientation mod pi/2, and u=(cos theta, sin theta). The rigid
+   motion g_j has linear part R(k_j pi/2). It maps the square with frame u to the square with frame R(k_j pi/2)u.
+   That square's orientation is theta + k_j pi/2, which equals theta mod pi/2, so it has the SAME closed-quadrant
+   representative u. The two axial representatives (1,0) and (0,1) describe the same square. Both violate (1)
+   because d_j<1/2: at (1,0) the (d_j,b_j) row fails, and at (0,1) the (a_j,d_j) row fails. No reflection is
+   used. A rotation fixes which rectangle is the upper one, so (a_j,b_j) is determined.
+   Cardinal table (centre at the origin; alpha = clearance on the +y side for W/E and on the +x side for S/N;
+   beta = the other clearance):
+     W (edge x=-d)                  : {(alpha,d),(d,beta)}
+     E (edge x=+d, rotate by pi)    : {(beta,d),(d,alpha)}
+     S (edge y=-d, rotate by -pi/2) : {(beta,d),(d,alpha)}
+     N (edge y=+d, rotate by +pi/2) : {(alpha,d),(d,beta)}
+   Pitfall confirmed. A reflection x -> -x maps theta to pi/2-theta, which swaps c and s. Reducing the E notch
+   through a reflection without swapping gives {(alpha,d),(d,beta)}, which is WRONG: it disagrees with direct
+   geometry in 372 cases of the sample below. The tex correctly avoids reflections.
+   Exact SAMPLE (COMPUTED, not a proof): 27720 world configurations (4 directions x 5 values of d x 28 clearance
+   pairs, including clearance 0, x 2 size profiles, including size 1/100, x 21 rational Pythagorean frames,
+   including both axial frames). In every case, direct exact separating-axis geometry agrees with inequalities (1)
+   under the table. There are also 4 exact equality-contact cases, one per direction. In each, the contact
+   configuration is feasible, and shrinking one clearance by 1/1000 creates interior overlap.
+
+2. Positivity: SOUND. Since a_j,b_j>=0 and d_j>0, V lies in the closed quadrant with coordinate sum
+   >= min d_j > 0. So conv V is compact and does not contain 0. The minimiser z is nonzero and nonnegative, and
+   u=z/|z| is an admissible quadrant frame. When |z|>=1/2, c,s>0 holds automatically; otherwise a row fails, as
+   in item 1.
+
+3. Convex hull and the nearest supporting face: SOUND.
+   The variational inequality (v-z).z >= 0 for all v in C is the standard property of the unique nearest point of
+   a compact convex set.
+   - If |z|>=1/2, then v.u >= |z| >= 1/2 for all v in V. So u satisfies every (1) and, by the if-direction of
+     NOTCH's per-angle equivalence, avoids every rectangle.
+   - Conversely, a feasible u satisfies all (1) by the only-if direction of that equivalence. Then z.u >= 1/2
+     by convexity, and |z| >= 1/2 by Cauchy-Schwarz.
+   The step needs NOTCH's per-angle equivalence, not the projected NOTCH statement. The projected single-notch
+   criterion alone cannot give the common-angle claim; the control shows exactly this.
+   Face step (own proof). H={x: x.z=|z|^2} is a supporting line of C. Write z = sum lambda_i v_i with v_i in V,
+   lambda_i>0 and sum lambda_i = 1. Each v_i.z >= |z|^2 and their weighted average equals |z|^2, so every v_i lies
+   in H. Hence z is in conv(V cap H). V cap H lies on a line, so z is on a segment between two members of V
+   (possibly equal). Therefore the minimum over segments equals |z|.
+
+4. Degenerate hulls: SOUND (the text is terse). The averaging argument in item 3 covers single points,
+   collinear sets and repeated vectors in one step. The tex sentence "For a degenerate hull the same statement
+   follows directly" is true but should be replaced by that argument (repair R2, wording only).
+   The clamp formula t = clamp(-w.(v-w)/|v-w|^2) is the exact minimiser of the convex quadratic |w+t(v-w)|^2 on
+   [0,1]. The case v=w is handled separately.
+   Exact SAMPLE: 400 rational instances with m=1..4, including repeated vectors, collinear points on a ray
+   through 0, and the single vector with a=d=b. In every instance:
+   - the minimum over all pairs equals the minimum over the edges of an independently computed exact convex hull;
+   - the minimiser z satisfies x.z >= |z|^2 for all x in V and is nonzero and nonnegative;
+   - every sampled frame satisfying all (1) occurs only with dist^2 >= 1/4 (55 hits).
+
+5. Two-vector certificate, strict versus weak: SOUND.
+   For a feasible u, 1/2 <= (tv+(1-t)w).u <= |tv+(1-t)w|. So a STRICT |.|^2 < 1/4 is a certificate. Rational
+   input gives a rational t and an exact comparison. Existence of a certificate follows from item 3.
+   Weak equality |z|^2 = 1/4 is NOT a certificate: then u = 2z is a rational feasible contact frame. Checked:
+   v=(7/30,9/20), w=(9/20,23/80), z=(3/10,2/5), u=(3/5,4/5), and both rows equal 1/2. This is consistent with
+   the theorem's ">= 1/2" feasibility and "< 1/4" certificate.
+
+6. Contacts: SOUND. Objects are closed and avoidance is interior-disjoint. Condition (1) is closed (>=). NOTCH's
+   proof covers a_j=0 or b_j=0 through the positive-size corner argument S1. Equality instances are retained
+   (item 1 cases and item 5). Rectangles of different notches may overlap or coincide: the claim is a conjunction
+   of per-notch conditions at one angle and needs no disjointness between notches.
+
+7. Strict four-rectangle control, recomputed exactly: SOUND.
+   - Hypotheses: a=7/30, b=23/80, d=451/1000. Then a+b=25/48<1 and d<1/2, and the rectangles have size 1/100.
+   - The four printed rectangles coincide with my W and E normal forms and have pairwise disjoint interiors.
+   - Margins: the left notch at (3/5,4/5) has 1/1250 and 3/5000; the right notch at (4/5,3/5) has 3/5000 and
+     1/1250.
+   - The cross midpoint (2053/6000,2053/6000) has squared norm 4214809/18000000 < 1/4 (strict margin
+     285191/18000000). It is also the exact hull minimiser, with hull pair (7/30,451/1000),(451/1000,7/30).
+   - Own second route: the rows (a,d).u>=1/2 and (d,a).u>=1/2 add to (a+d)(c+s)>=1. This is impossible, since
+     c+s<=sqrt2 and 2(a+d)^2 = 4214809/4500000 < 1.
+   - Direct geometry at the displayed frames (sample): (3/5,4/5) avoids the left notch but overlaps a right
+     rectangle; (4/5,3/5) does the opposite.
+   Scope is correctly stated: these are rectangles, not packed unit squares.
+
+8. Overlap with admitted theorems, stated precisely:
+   - NOTCH (accepted-master-audited): the case m=1 is exactly NOTCH. NOTCH does not state the case m>=2, but that
+     case is a short corollary of two things: NOTCH's per-angle equivalence (2), and the same nearest-point
+     argument NOTCH's proof uses for its segment. The only new steps are replacing the segment by conv V and the
+     face reduction (item 3).
+   - SHARED-ANGLE (accepted-master-audited): same class of mechanism (nonnegative combinations of rows that share
+     one angle), but a different object. SHARED-ANGLE works near the axis (|alpha|<=eps) with a relaxed sine
+     variable and square obstacles, and it is necessary only. MULTI-NOTCH is exact, covers the full angle range,
+     and concerns rectangles in notch position. Neither result includes the other.
+   - ROTATION-ARC / FREE-SQUARE-Q4 (accepted-master-audited): for FIXED rational SQUARE obstacles at a prescribed
+     centre, these already decide common feasibility exactly. When the rectangles are subsets of such fixed
+     squares, the feasible set against the squares is contained in the feasible set against the rectangles
+     (NX forward direction). So MULTI-NOTCH adds no exclusion there, at most a cheaper evaluation. A genuine gain
+     can only come where the rectangles are all that is guaranteed. Examples are cores supplied uniformly over
+     obstacle uncertainty by ATC or WALL-ADAPTIVE-CORE (both accepted-master-audited). These two are sources of
+     rectangles, not overlapping claims.
+   - CENTRE-STARS (accepted-master-audited): an incircle model with different obstacles; no overlap.
+   The tex's own scope paragraph (no information beyond an exact same-angle model) is correct.
+
+Optional corollary for uniform centre boxes (PROVED here, not load-bearing).
+Hypotheses:
+- the hypotheses of every notch hold at every centre of a box B, and for every obstacle pose considered;
+- A_j, B_j, D_j are upper bounds of a_j, b_j, d_j over B;
+- v-bar and w-bar are vectors built from these upper bounds;
+- there is one fixed t in [0,1] with |t v-bar + (1-t) w-bar|^2 < 1/4.
+Conclusion: every centre in B is excluded, for every orientation.
+Proof: all coordinates are nonnegative, and the actual vectors are componentwise <= the barred ones. The squared
+norm of a nonnegative combination is nondecreasing in each component.
+
+REQUIRED REPAIRS (all wording or scope; none load-bearing)
+- R1: cite the per-angle equivalence as "NOTCH_AND_CENTRES_V2, Theorem 1, proof equation (2)" and state it as
+  the lemma being used. The projected NOTCH statement in the registry is not sufficient by itself.
+- R2: replace the degenerate-hull sentence with the averaging argument of item 3.
+- R3: state that u is the world orientation mod pi/2, and include the four-direction table. Keep "no
+  reflections", because a reflection swaps c and s.
+- R4 (scope): non-cardinal (tilted) notch rectangles are not covered, because folding into the quadrant breaks
+  linearity.
+
+REPLAY
+  cd /Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-02/multinotch-audit
+  /opt/homebrew/bin/python3 audit_check.py      # never with -O; about 5 s of CPU
+Expected last line: "PASS multinotch audit checks". The full output is stored in audit_check.out.
+sha256 audit_check.py  dc4d340f38d29204319cebfcab4211342da14d45b6414a71bae592a218a9547c
+sha256 audit_check.out 20823e6ac304921518ce5da91e97999b228c1bfd58254be4a73cf03bb44a8219
+Independence: the code is my own. The master's check.py was read but not imported or run. Samples are labelled
+COMPUTED; all proofs are the analytic derivations above. No search, no LP. CPU used: about 6 seconds.
+
+NEGATIVE CONTROL
+No exclusion at any L is claimed, so E1 (an actual packing at U < V) is untouched. The theorem concerns
+rectangles around one prescribed centre, and its hypotheses are never asserted for E1 or any packing.
+
+RELEVANCE
+- Validity stage: independently audited candidate. This non-author audit rates all eight items SOUND;
+  repairs R1-R4 concern wording and scope only. Master acceptance is pending.
+- Exact gain against ACCEPTED scopes: for m=1 the result duplicates NOTCH. For m>=2 it gives a new exact
+  common-angle projection and a rational two-vector certificate. Logically this is a short corollary of NOTCH's
+  proof, and it is strictly stronger than separate per-notch NOTCH tests (shown by the control).
+  It adds zero new 17-square coverage: no domain is excluded and no bound changes. It gives no gain over exact
+  same-angle models, or over ROTATION-ARC/FREE-SQUARE-Q4 on fixed square obstacles.
+- Remaining gap: a named, genuinely unresolved input in which only notch rectangles are guaranteed, each notch
+  separately passes, and the shared angle fails (the task of multinotch-apply). Global availability of notches
+  is also still open.
+- Proposed decision: admit MULTI-NOTCH as an analytic proof ingredient after the R1-R3 wording repairs. No
+  campaign. Reopen only if such a named consumer appears.

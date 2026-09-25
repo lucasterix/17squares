@@ -50,10 +50,11 @@ their scope; any apparent contradiction triggers an evidence-based audit.
 A failed search batch proves no excluded region and does not strengthen a
 lower bound. A successful local-optimality proof still leaves its complement.
 
-Current accepted interval is `461300/99853 < s_17 <= U`. EXT461 is now
-admitted as an external computer-assisted result after complete proof/code
-review and exact full runs; preserve credit and exact source pins. Our previous
-WP147 result remains valid. See `research/master/progress-review-20260924/REPORT.md`.
+Current accepted interval is `23099/5000 < s_17 <= U`. EXT46198 extends
+the externally sourced weighting with a complete new enlarged-domain certificate,
+independent full replay and analytic audit. Preserve external credit and exact
+source pins. EXT461 and WP147 remain valid weaker results. See
+`research/master/collective-charge-20260925/REPORT.md`.
 
 Nine construction formulations have reported outcomes across successive
 rounds; earlier 49 exports were master-replayed, all feasible and above U.

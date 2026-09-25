@@ -1,0 +1,175 @@
+xaudit-interaction: non-author adversarial audit of worker `interaction` (Team A run 20260924-08)
+(REPORT.txt because the harness refused REPORT.md; the same text is in the structured output.)
+
+Auditor: Team A non-author adversary (queue A-20260924-014 part 2). Plain-text mathematics; no TeX engine
+and no Lean were run. Bounds are unchanged: 461300/99853 < s_17 <= U. G is unresolved. E1 (k = 7) is an
+actual packing at U < V, and nothing below excludes it.
+
+Audited files: interaction/ as frozen by its own out/SHA256SUMS.txt. All 18 listed hashes verify unchanged
+at the start and at the end of this audit. The logs, run_tp_general.sh and BRIEF.md were hashed separately.
+The worker's code was read and never imported. One worker script (ts_obstruction.py) was run for
+information only. It ran as a copy in the scratchpad with a patched RUNS path, and its output matched the
+committed out/ts_obstruction.json byte for byte ("0 witnesses are one-direction consistent"). Every
+verdict rests on my own Fraction code (xa_*.py).
+
+VERDICTS
+- TEAM-A-R08-ATC (Lemma ATC, ATC(a), ATC(b), TS2): SOUND (PROVED, elementary). It was re-derived and the
+  numerics are exact. Precision note N1 concerns the transposed formula.
+- ATC-CUTS: SOUND (COMPUTED_RIGOROUS). All 24 certificates were replayed by my own code, and the witness
+  parses were validated against the witnesses' own rows. The W-H row carries the named dependency N2.
+- TEAM-A-R08-ATC-TP: SOUND (COMPUTED_RIGOROUS; conditional only on master acceptance of Lemma ATC). An
+  independent algorithm excludes all 12 labelled instances, including (-,+) run directly. The positive and
+  negative controls pass. Labelling note N3.
+
+No objection is load-bearing. Notes N1-N5 are precision and labelling repairs.
+
+== BOUNDS ==
+No change. Nothing here is a class exclusion, a new lower bound or a packing.
+
+== NEW COVERED SETS OR PROOF INGREDIENTS ==
+1. Lemma ATC, re-derived.
+   (a) Flat zone. Let A be near-axis with signed tau, |tau| <= 1/64. The near-horizontal edges are
+       C + R_tau(u, -/+1/2) with |u| <= 1/2. Their x-projections contain
+       [C_x - (c-|sn|)/2, C_x + (c-|sn|)/2]. Here c - |sn| >= 1 - eps^2/2 - eps = 8063/8192 > s = 3937/4000,
+       with margin 96/32768000.
+   (b) Chord. The vertex offsets are +-(c +- |sn|)/2. So a line with |t - C_x| < s/2 meets no
+       near-vertical edge and no vertex, and it meets each near-horizontal edge at one interior point.
+       Eliminating u gives y = C_y + (x - C_x) tan tau -/+ 1/(2 cos tau). Hence the chord is exactly
+       (y_B, y_B + 1/cos tau).
+   (c) Anchor (i). The support half-width of the core along an edge normal is
+       (s/2)(c + |sn|) <= 51181/102400 < 1/2.
+   (d) Slope. tan eps <= eps/(1 - eps^2/2) = 128/8191 < 1/63.
+   (e) TS2. T's chord is connected, disjoint from J(t) and has a point below C_y + s/2 < y_T. So
+       sup T <= y_B(t). Symmetrically inf T' >= y_T(t'). Then
+       y_T(t') - y_B(t) = 1/cos tau + (y_B(t') - y_B(t)) >= 1 - |t-t'|/63. Using 1/63 is the safe
+       direction.
+   (f) ATC(a) counting. J's interior is connected, misses the open chords and contains int G. The
+       component ends confine J. Interior-disjoint J with g_i < g_j are ordered, and equal g forces
+       overlapping interiors. So sup J_1 >= max(f+1, h_1) = B + 1, and inductively B + r <= e and
+       B + r - 1 <= g_r. Any anchor-ordered subsequence works.
+   (g) Range anchors. G = [Q1, Q0+s] lies in [q, q+s] for all q, on the strict strip (P1, P0+s). The
+       closed slider band contains MASTER_LEMMAS' open band, which is the safe direction.
+   (h) ATC(b). A generic side-s core contains exactly one point of b + sZ, with b - s < 0 and
+       b + 4s > V.
+   xa_lemma.py checks these exactly: F1-F5, and 400 random rational squares with |m| <= 1/128 on 2400
+   lines per axis (formula (v), anchor, length and slope). It also checks an actual rational configuration
+   that nearly realises TS2 (margin 3.65e-4 >= 0).
+2. EXTENSION (auditor's own, xa_extra.py). Three further committed exact round-1 witnesses also violate
+   ATC(a) (T-only, Fix). They are not among the 23, and their parse was validated against their own rows.
+   - si12 decoupled pair wit_12_0102-0102_mm: deficit 0.012125 on x = 4897691/2492500.
+   - si12 decoupled TRIPLE wit_12_0001-0002-0102_pmp (named in the brief): deficit 0.603300 on
+     x = 2443001/2492500. It is also cut by TS2, with margin -0.603566 (token (0,2) between T0 and T1).
+   - si15 coupled pair wit_15_c_0x02-1x02_pp: deficit 0.015967 on x = 3378121/1246250.
+   Every exact committed C14 relaxation witness located (26), plus W-H, is cut by ATC(a). These are point
+   cuts, not job closures.
+
+== OBSTRUCTIONS ==
+- E1 at V: the bytes equal git show 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json
+  (sha256 80517f41...). It is an exact packing with k = 7. The tilt class was decided exactly via
+  sin t = min(|c|,|a|) against [eps - eps^3/6, eps].
+  - ATC(a) with actual anchors holds on all 996 grid lines.
+  - TS2 has 24 applicable instances on 40-line grids, with minimum margin 0.006248 >= 0.
+  So ATC is active and near-tight in E1, and no ATC consequence can exclude k = 7. This agrees with the
+  worker.
+- The nine actual 16-square cross-pair packings:
+  - they are exact packings;
+  - their 14 A squares satisfy Fix bijectively onto the si20 cells;
+  - they have 0 ATC(a) range-form violations;
+  - each T centre lies in its own typing box, is refuted on none of the 328 TP lines, and forms a
+    compatible pair.
+  So T-only ATC cannot close cross pairs at those tilts, and the 17th square is required there. This
+  agrees with the worker.
+- Point cuts are not job closures. The TP exclusions are measure-zero tilt points.
+
+== VERIFICATION / INFRASTRUCTURE ==
+Witness parse (weakest step 6). Conventions were read from c14x_verify (Inst, tilt): T variables come
+first, coupled core variables follow in sorted key order, and the frame is u = (c, g a), v = (-g a, c).
+The parse was validated against each witness's own relaxation:
+- B1 containment and exact T-T SAT;
+- each recorded tt option;
+- each recorded tc option (28-42 per witness), with the decoupled ones at the most favourable centre of
+  my own W14 core box or the pattern file's box;
+- for the coupled constant witnesses, each core centre inside its W14 box and exact SAT of every T
+  against every closed core. This includes the two mapped witnesses, which have no options.
+Result: 24 of 24 parse checks pass. The moving token lists were derived independently from the chains
+(Lemma M) and equal w14_patterns.json.
+
+ATC-CUTS replay (xa_cuts.py).
+- All 24 worker counting certificates re-verify with my chords (two routines of different construction
+  that must agree), my anchors and my arithmetic. The deficits equal the worker's exactly: C14 in
+  [0.006937, 0.703381], W-H 0.147954.
+- All 7 TS2 records re-verify (margins -0.0041 to -0.7264). W-H TS2 at the stated lines has margin
+  -0.241306.
+- My own grid (V r/997) cuts 24 of 24, each with a re-checked certificate.
+
+Typing (weakest step 5). xa_w14.py recomputes W14 by the closed form and the live components:
+- si12: x [0, 172481/64000] (bands 0,1) and y [7937/8000, 147339/40000] (bands 1,2);
+- si20: x = y = [7937/8000, 147339/40000].
+These match the verifier's w14_struct.json, dead components included, and the sub-label boxes equal the
+worker's. Scope: master REPORT at f2ed548 (decision 2 and the X14 paragraph) accepts the fat interval
+lying in one closed complementary component and the necessary sub-label inequalities. So typing is inside
+the accepted C14-FOUND.
+
+TP replay (xa_tp.py, a different algorithm).
+Method: bisection; refutation from half-plane envelopes (convex lower and concave upper, so the worst
+values are at the offset ends); a partner-pruning fixpoint with the invariant that every admissible pair
+lies in the current A x B union. It uses the same 41 lines per band and axis, with Fix slots derived by
+me. The worker's steps were re-derived:
+- skipping a box when its chord may vanish;
+- necessity of the slot test (an initial segment below the chord; E_i a lower bound, S_i an upper bound);
+- dropping the other T square;
+- the SAT need 1/2 + h_other(n) in the other square's own frame;
+- the corner maximum of |n.D|.
+
+Results:
+- si12 0102, m = 497689/1280000 twice: signs --, ++, +-, -+ all EXCLUDED (92, 55, 130, 142 s).
+- si20 0101 and 0202, m = (8490713/25600000, 1828193/5120000) with ++ and --, and m = 2163319/6400000
+  twice with +- and -+: all 8 EXCLUDED (17-19 s each).
+- (-,+) was run directly, and its counts equal (+,-).
+- The instance data equal the eight distinct C14-O20-POINT instances (certs_point at f2ed548). The four
+  'wl' certificates repeat the pp/mm instances.
+
+Controls:
+- Positive control (xa_tp_poscontrol.py): the same search code, localised to half-side 1/400 around the
+  nine actual cross-pair T pairs at their own tilts, gives NOT EXCLUDED 9/9. The search therefore does not
+  over-exclude. An unrestricted positive control was stopped after 4 rounds (quadratic pair test); this is
+  logged.
+- Mutation: core-level chords of length s make the si12 certificate line feasible. The unit chord is
+  therefore the operative datum.
+
+NOTES (precision and labelling; none is load-bearing)
+- N1 (ATC, transposed). In the original frame, x_L(t) = C_x - (t - C_y) tan tau - 1/(2 cos tau), so the
+  slope sign flips. "Transposed" is correct when read for the reflected packing, whose signed tilt is -tau.
+  The rigidity bound and TS2 are unaffected (exact test in xa_lemma.py).
+- N2 (W-H dependency). The W-H cut uses Fix for the constant C13 class (holes (0,0),(1,1),(2,2)). The
+  MASTER_LEMMAS constant-pattern argument is count-independent, and I re-derived it:
+  - distinct tokens occupy distinct cells;
+  - the sum of the column indices is 24 - Sum K(a), with |K| = 3;
+  - each index is nonincreasing, so constant K gives constant indices;
+  - the per-token equivalence gives p in [ks, ks+d].
+  It is not master-accepted at k = 4, so name it on the W-H row (claim.json's domain already does; see
+  also candidate C13-TOK (e),(g) / Lemma TOK-eg). The C14 rows depend only on the accepted C14-FOUND.
+- N3 (TP label). The only non-master-accepted dependency is Lemma ATC. Cite C14-FOUND for typing, not
+  "C14X as used by C14-SI20-FULL". TP(ii) adds no coverage, because C14-O20-POINT and C14-SI20-FULL are
+  accepted. TP(i) is new but measure zero.
+- N4 (wording). "strictly stronger than R14^X14 there" holds pointwise only. The T-only model lacks the
+  B1, poke and TC rows, and no general inclusion is proved.
+- N5. "TS2 is not applicable to the constant coupled witnesses" (LEMMA_ATC s.5) is a 64-line grid
+  observation and is unused.
+
+Parent obligation and k >= 5: correct as stated. ATC and ATC(b) hold for any k. The range forms need token
+ranges (C14-FOUND, or Fix for constant patterns). E1 blocks any ATC-only k = 7 exclusion.
+
+REPLAY (from this directory; expected final line in brackets):
+  /opt/homebrew/bin/python3 xa_lemma.py            [XA LEMMA PASS]
+  /opt/homebrew/bin/python3 xa_w14.py              [XA W14 PASS]
+  /opt/homebrew/bin/python3 xa_cuts.py             [XA CUTS PASS]            (about 10 s)
+  /opt/homebrew/bin/python3 xa_controls.py         [XA CONTROLS PASS]
+  /opt/homebrew/bin/python3 xa_extra.py            (see out/xa_extra.log)
+  /opt/homebrew/bin/python3 xa_tp_poscontrol.py    [XA TP POSCONTROL PASS]   (about 31 s)
+  zsh run_xa_tp.sh                                 [11 x XA TP EXCLUDED in out/xa_tp_*.log]
+  /opt/homebrew/bin/python3 xa_tp.py si12_0102 497689/1280000 497689/1280000 -1 -1   [XA TP EXCLUDED]
+replay_all.sh runs all of these. Hashes are in SHA256SUMS.txt. At most 2 compute processes were used.
+
+REMAINING GAP. ATC closes no job, orbit or class. Tilt intervals need chord enclosures, which the
+worker's proposed pilot is for. C14 residuals si 12, si 4 and si 138, C13 and k >= 5 are untouched.

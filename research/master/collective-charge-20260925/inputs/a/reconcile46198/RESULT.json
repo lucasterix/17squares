@@ -1,0 +1,83 @@
+{
+  "summary": "reconcile46198 (Team A run 20260925-08, queue A-20260925-023 rev 1). I did not author the certificate or run the replay. I reconciled the spawner's full fresh independent replay (replay46198, committed at HEAD 9a0428b0, no working-tree diff) against the master primary global gate at a0672b0, using exact integers only. Compute was one process, 0.19 s, with no re-sweep and no imported producer or kernel code.\n\nRegistry (claims.json at a0672b0; unchanged at 0e57358):\n- EXT46198: master-proof-audit-pending\n- EXT461: accepted-master-audited\n- E1: inherited-exact\n- G: unresolved\n- global_lower_bound: 461300/99853\n\nResult: 8 of 8 checks PASS, with 0 mismatches over 7853 rows.\n- Global minimum is 1000020517, at row 6237 only.\n- 17*1000020517 - M = 1921433.\n- 17*Gamma - M = 8, with Gamma = 999907492.\n- Wall time 2224 s; CPU 4364-4404 s, within the 6000 CPU-s / 7200 s caps.\n- Exact gain over the accepted bound if admitted: 4447/499265000.\n\nRecommendation: admit EXT46198, conditional on the master integrating the audit46198 verdict and the item-9 repair.\n\nReplay command: /opt/homebrew/bin/python3 teams/team-a/runs/20260925-08/reconcile46198/reconcile.py (from the worktree root). Expected output: seven PASS lines and OVERALL ALL_PASS. Check 8 (scope) is argued in REPORT.txt, not scripted.\n\nThe full report text is in overall, and in reconcile46198/REPORT.txt (the .md write was refused).",
+  "verdicts": [
+    {
+      "item": "1 Hashes",
+      "verdict": "SOUND",
+      "detail": "PASS on all hash comparisons.\n- Certificate: the local file's sha256 is 55bd4599a2b343456f375b977f82bac71fa1800d5803b4139f33e7036b610056. It matches the a0672b0 blob byte for byte.\n- Kernel: the local file's sha256 is 46da35473a7ca416e60ea60ac40dc6fb5af11f9192dfcb1a3bbdebd476a049df. It matches the admitted EXT461 kernel blob research/master/progress-review-20260924/inputs/a/ext461-indep/indep_sweep.py byte for byte.\n- run_meta.txt records both hashes.\n- The certificate sha is the same in the primary range files, RUN.json and GLOBAL_CANDIDATE_CHECKS.json.\n- All 7853 of 7853 row records carry the sha prefix 55bd4599a2b34345; 0 mismatch.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/reconcile46198/reconcile.py",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/reconcile46198/reconcile.out.json"
+      ]
+    },
+    {
+      "item": "2 Invocation and range semantics",
+      "verdict": "SOUND",
+      "detail": "PASS.\n- run_replay.sh runs rm -f on both outputs before launch.\n- Both commands use --spot 0.\n- -O appears only in a comment; no command uses it. Python is 3.14.6.\n- Range semantics are half-open. Kernel lines 499 and 510 build the row list with list(range(*args.range)), so A covers 0..3926 (3927 rows) and B covers 3927..7852 (3926 rows). This is an exact partition.\n- The primary scanner is also half-open (scan_bounded_L.js line 35). Its split is 0..3925 and 3926..7852, which is a different but exact partition.\n- The kernel has a resume path (lines 511-517) that the rm -f neutralises. There is no other cache.\n- The logs have exactly 7853 computed-row lines. Line 527 prints only for rows actually computed, so every row was computed fresh.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/replay46198/run_replay.sh",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/replay46198/inputs/indep_sweep.py"
+      ]
+    },
+    {
+      "item": "3 Coverage",
+      "verdict": "SOUND",
+      "detail": "PASS.\n- 7853 records against 7853 certificate entries.\n- 7853 distinct row ids, exactly {0..7852}.\n- Duplicates 0, gaps 0, extra 0, malformed 0.\n- A holds rows 0..3926 in order; B holds rows 3927..7852 in order.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/replay46198/out/fullA.jsonl",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/replay46198/out/fullB.jsonl"
+      ]
+    },
+    {
+      "item": "4 Per-row validity",
+      "verdict": "SOUND",
+      "detail": "PASS: 0 of 7853 rows have a problem.\n- Every row has argmin_verified True (line 393), witness_agree True (line 391), witness_fail_locate 0, witnesses 1 (spot 0) and containment_min_quadratic_positive True.\n- The containment field is set at line 400. It is reached only after need(cmin>0) at line 213; both exits were 0.\n- The logs contain no FAIL or Traceback, and all 7853 log lines match the records.\n- Caveat: argmin_verified only proves that the minimum is attained. The lower direction rests on the kernel analysis admitted under EXT461.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/reconcile46198/reconcile.out.json"
+      ]
+    },
+    {
+      "item": "5 Exact agreement with primary",
+      "verdict": "SOUND",
+      "detail": "PASS: 0 mismatches over 7853 rows, by integer equality.\n- The primary files are self-consistent: histograms and minima recompute from their row lists, status is PASS, complete is true, escape_rows is empty, and exit codes are 0/0 with no timeout.\n- parent_side is 99853/100000 = cert.A.\n- All 7 selected rows agree with both engines: 0, 1948, 1962, 2474, 6237, 6512 and 7852.\n- The kernel reads A from the certificate (line 68). Its full agreement with the primary is therefore an exact recorded cross-guard for audit46198 item 9a.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/reconcile46198/reconcile.out.json"
+      ]
+    },
+    {
+      "item": "6 Threshold",
+      "verdict": "SOUND",
+      "detail": "PASS.\n- Gamma = 999907492 and M = 16998427356. M matches the primary and is re-derived by the kernel at line 98.\n- 0 rows fall below Gamma.\n- 17*Gamma - M = 8.\n- The global minimum is 1000020517, at row 6237 only; the next distinct value is 1000026556.\n- 17*1000020517 - M = 1921433, which equals counting_surplus_units.\n- L/A = 2306504447/500000000 / (99853/100000) = 23099/5000 exactly.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/reconcile46198/reconcile.out.json"
+      ]
+    },
+    {
+      "item": "7 Termination and cost",
+      "verdict": "SOUND",
+      "detail": "PASS.\n- exitA=0, exitB=0. No CAP REACHED line.\n- Rows: 3927 + 3926.\n- Wall time 2224 s, against a cap of 7200 s.\n- Aggregate CPU 4364 s (72.7 CPU-min), a lower bound from sampling; the upper estimate is 4404 s (73.4 CPU-min). The kernel's per-row seconds sum to 4369.0 s.\n- The CPU cap is 6000 s.\n- The 111 progress samples are monotone.\n- The run is complete, not a prefix.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/replay46198/out/run_meta.txt",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/replay46198/out/progress.log"
+      ]
+    },
+    {
+      "item": "8 Scope",
+      "verdict": "SOUND",
+      "detail": "Shown: two separately written exact implementations produce identical per-row minima on the same finite 7853-row catalogue for certificate 55bd4599. They are the master's JS scanner (the b145b1eb body) and Team A's Python kernel 46da3547.\n\nNot shown:\n(a) The analytic reduction: scaling, D4, row cover, strict containment, charge lemma, boundary cells and the new container. This is audited in ../audit46198 and ../resolve/audit46198-item9; I did not redo it.\n(b) Independence of the input data. Both engines use the same external weights and conventions, so a common-mode error would go undetected.\n(c) A fresh audit of the kernel's lower-direction correctness.\n(d) Anything near U.\n\nE1 at U is not excluded, since 23099/5000 < 4.6755 < U.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/audit46198/REPORT.txt",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/resolve/audit46198-item9/REPORT.txt"
+      ],
+      "repair_or_gap": "The shared-input caveat (b) should stay in the admission record. The 9a hardening (assert parent_side == c.A) is recommended; for the frozen run, the check 5 cross-guard covers it."
+    }
+  ],
+  "overall": "reconcile46198: non-author reconciliation of the full independent replay (A-20260925-023 rev 1). The .md write was refused, so the report is in REPORT.txt.\n\nWorker: reconcile46198, Team A run 20260925-08. I did not author the certificate (the master did) and did not run the replay (the spawner did).\n- Object: replay46198/, committed at HEAD 9a0428b0, with no working-tree diff.\n- Primary: a0672b0:research/master/global-geometry-20260925/global_gate/{range-0-3926,range-3926-7853,RUN,*.run}.json and GLOBAL_CANDIDATE_CHECKS.json.\n- Compute: one process, 0.19 s, with no re-sweep and no imported producer or kernel code.\n\nREGISTRY (claims.json at a0672b0; unchanged at 0e57358)\n- EXT46198: master-proof-audit-pending (the object)\n- EXT461: accepted-master-audited (supplies kernel 46da3547)\n- E1: inherited-exact\n- G: unresolved\n- global_lower_bound: 461300/99853\n\nREPLAY: from the worktree root, run /opt/homebrew/bin/python3 teams/team-a/runs/20260925-08/reconcile46198/reconcile.py. Expected output: seven PASS lines and \"OVERALL ALL_PASS\", exit code 0. Details are in reconcile.out.json. Check 8 is argued below, not scripted.\n\n1. HASHES: PASS\n- Certificate: local sha is 55bd4599...0056, equal to the a0672b0 blob, byte-identical.\n- Kernel: local sha is 46da3547...49df, equal to the admitted EXT461 kernel blob progress-review-20260924/inputs/a/ext461-indep/indep_sweep.py, byte-identical.\n- run_meta.txt lists both hashes.\n- The certificate sha is the same in the primary range files, RUN.json and CHECKS. CHECKS lists the independent kernel sha as 46da3547.\n- Row records: 7853 of 7853 carry the prefix 55bd4599a2b34345; 0 mismatch.\n\n2. INVOCATION: PASS\n- rm -f runs before launch.\n- The commands are --range 0 3927 --spot 0 and --range 3927 7853 --spot 0.\n- -O appears only in a comment. Python is 3.14.6.\n- Ranges are half-open. Kernel lines 499 and 510 use rows=list(range(*args.range)), so A covers 0..3926 and B covers 3927..7852, an exact partition.\n- The primary is also half-open (scan_bounded_L.js line 35), split at 3926. The split differs from the replay's, and both are exact partitions.\n- The kernel's resume path (lines 511-517) is neutralised by the rm, and there is no other cache.\n- The 7853 log lines (line 527 prints only computed rows) show that every row was computed fresh.\n\n3. COVERAGE: PASS\n- 7853 records, 7853 distinct ids, exactly {0..7852}, matching the 7853 certificate entries.\n- Duplicates, gaps, extra ids and malformed lines: 0 each. Both parts are in order.\n\n4. PER-ROW VALIDITY: PASS, with 0 problem rows.\n- argmin_verified (line 393) is True in every row.\n- witness_agree (line 391) is True in every row.\n- witness_fail_locate is 0 and witnesses is 1 in every row.\n- containment_min_quadratic_positive is True. It is set at line 400, reached only after need(cmin>0) at line 213, and both processes exited 0.\n- The logs have no FAIL or Traceback and match the records.\n- Caveat: argmin_verified proves only that the minimum is attained. The lower direction is the kernel analysis admitted under EXT461.\n\n5. EXACT AGREEMENT: PASS, with 0 mismatches over 7853 rows (integer equality).\n- The primary is self-consistent: histogram and minimum recompute from its rows, status is PASS, complete is true, escape_rows is empty, exit codes are 0/0 and there was no timeout.\n- parent_side = 99853/100000 = cert.A.\n- All 7 selected rows agree with both engines.\n- The kernel reads A from the certificate (line 68). Its full agreement with the primary is therefore an exact recorded cross-guard for audit46198 item 9a.\n\n6. THRESHOLD: PASS\n- Gamma = 999907492 and M = 16998427356.\n- 0 rows fall below Gamma. 17*Gamma - M = 8.\n- The global minimum is 1000020517, at row 6237 only.\n- 17*1000020517 - M = 1921433, which equals CHECKS.\n- L/A = 23099/5000 exactly.\n\n7. TERMINATION: PASS\n- Exit codes 0 and 0. No CAP REACHED line.\n- Wall time 2224 s, against a cap of 7200.\n- CPU 4364 s (lower bound, from sampling) to about 4404 s (upper estimate); the per-row sum is 4369 s. The cap is 6000.\n- The run is complete, not a prefix.\n\n8. SCOPE\nShown: two separately written exact engines (the JS scanner with the b145b1eb body, and the Python kernel 46da3547) produce identical per-row minima on the same 7853-row catalogue for certificate 55bd4599.\nNot shown:\n(a) The analytic reduction: scaling, D4, row cover, containment, charge lemma, boundary cells and the new container. See ../audit46198 (no blocking defect; conditional) and ../resolve/audit46198-item9 (repair, cosmetic). I did not redo these.\n(b) Independence of the input data. Both engines use the same external weights and conventions, so a common-mode error would go undetected.\n(c) A fresh audit of the kernel's lower direction.\n(d) Anything near U.\nE1 is untouched: 23099/5000 < 4.6755 < U.\n\nRELEVANCE\n- Validity stage: independently audited candidate; the full replay is reconciled with every check PASS. Category: verification. If admitted, the result becomes global_bound; it is not a breakthrough.\n- Exact gain against ACCEPTED (461300/99853): 23099/5000 - 461300/99853 = 4447/499265000, about 8.907e-6. It is 0 until admission.\n- Remaining gap: U - 23099/5000 lies in (0.0557, 0.0558). The near-U complement is open and G is unresolved.\n- Proposed decision: RECOMMEND admission of EXT46198, under three conditions:\n  1. The master integrates the audit46198 verdict and the item-9 repair (assert parent_side == c.A, or record this cross-guard).\n  2. The shared-input caveat 8(b) is kept in the admission record.\n  3. The scope-audit R2a/R2b notes for EXT-462 are handled separately; they do not block this.\n- No further A-023 compute is needed.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/reconcile46198/reconcile.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/reconcile46198/reconcile.out.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-08/reconcile46198/REPORT.txt"
+  ],
+  "adversary_should_attack": "1. The kernel's lower-direction correctness for the new certificate: does its cell selection include every open cell meeting int(D)? Check the lohi floor/ceil and the kink handling at the new L.\n2. Common-mode interpretation shared by both engines: the D4 orbit indexing of sorted(set(d4)) and the two-of-three logical charge.\n3. Whether the changed-container scaling interface in audit46198 matches what both engines compute.",
+  "excluded_domains_if_sound": "If this is admitted with the analytic audit, every admissible packing of 17 unit squares in [0,L]^2 with L <= 23099/5000 is excluded. Packings with L in (23099/5000, U) remain open."
+}

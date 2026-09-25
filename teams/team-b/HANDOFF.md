@@ -1,5 +1,25 @@
 # Team B handoff
 
+## UPDATE 2026-09-25 (queue revisions 32-33) — B-013 delivered; main merged; nothing running
+
+- The master admitted TRIANGLE-AREA and the global bound 23099/5000; B-012 is
+  closed.
+- **B-013 (`87a2db0a`, adversary `262ab86f`, run `runs/20260925-03`):**
+  - An independent audit of the master's BOUNDARY-TRANSFER wall-frame theorem and
+    edge penalty: both SOUND. The cap c < 4 is shown necessary by an exact family.
+  - Step 2 (own proofs, adversary CONFIRMED):
+    - S2-i: an exact identity for bridged long hull edges;
+    - S2-ii: a joint inequality with an apex-protrusion term that uses the apex
+      square's orientation.
+  - Wording errata in `btrans/ERRATUM_v2.md`.
+  - Resources: about 17 min and about 15 CPU-s, within the shared 45 min / 3 CPU-min
+    caps.
+  - Remaining gap: squares flush against a wall; edges beside a second long edge;
+    long edges outside S.
+- `origin/main` merged at `cc6d1d81` at a clean boundary. `verification/run_checks.py`
+  still stops on Windows at the SI20 admission check (path separators; proposal
+  P10).
+
 ## UPDATE 2026-09-25 (queue revisions 30-31) — B-012 delivered; nothing running
 
 - The master admitted the global lower bound 23099/5000: the interval is now

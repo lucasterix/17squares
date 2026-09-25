@@ -1,0 +1,256 @@
+xaudit-atc-pilot: non-author adversarial audit of worker atc-pilot (Team A run 20260924-13)
+(REPORT.md was refused by the harness, so this file is the report; the same text is in the structured output.)
+
+Auditor: Team A non-author adversary of atc-pilot (queue revision 17 at origin/main 708739c; A-20260924-014 P2).
+Plain-text mathematics; no TeX engine and no Lean were run.  Bounds unchanged: 461300/99853 < s_17 <= U.  OPT and
+G are unresolved.  E1 (k = 7) is an actual packing at U < V; nothing below excludes it (checked, section 5).
+
+Inputs: atc-pilot/ as frozen by its SHA256SUMS.txt.  All 31 listed hashes verify unchanged at the start and at the
+end of this audit (out/INPUT_SHA256_start.txt = out/INPUT_SHA256_end.txt).  Certificate canonical content sha256
+f14abee56905cd552e6eb8a244b651cd25b4b733e07c997c53c60c6b04501ba7 (as reported).  The producer's code was READ but
+never imported and never run.  Every verdict below rests on my own Fraction code (xa_*.py, standard library).
+Git was used read-only (show, ls-tree).  At most two processes ran at any time.  My CPU use: about 9 CPU-minutes.
+
+Dependency status, read from control/claims.json at 708739c (not from older reports):
+- C14-FOUND: accepted-master-audited (Fix token ranges, W14 bounds, X4/Y4 components, typing lemma, C14X B2/B3).
+- H16W105: accepted-master-audited (only the domain cut m in [r3, M]; inactive on I_7).
+- C14-SI20-FULL, C14-O20-POINT, S2, EXT461: accepted-master-audited (scope comparison only; not used).
+- TEAM-A-R08-ATC (Lemma ATC, corollary ATC(a)): NOT in claims.json at 708739c.  Team A candidate; non-author audit
+  xaudit-interaction (run 20260924-08) SOUND.  It is the only non-accepted dependency.
+- TEAM-A-R13-ATCBOX77: not registered (the candidate under audit).
+
+======================================================================================================================
+VERDICTS
+- TEAM-A-R13-ATCBOX77: SOUND (COMPUTED_RIGOROUS; CONDITIONAL on TEAM-A-R08-ATC).  Every lemma re-derived; the
+  certificate replayed exactly by my own checker; the box also refuted by my own DIFFERENT algorithm (pairwise
+  partner pruning) without the producer's tree; controls pass; the counterexample hunt found nothing.  Notes N1-N4
+  are wording/infrastructure repairs, none load-bearing.
+- LEMMA-OCT: SOUND (PROVED).  Re-derived; exact spot checks; a kappa = 1 mutation is caught (the shrink is needed).
+- FEAS-7-8-GRID: SOUND (COMPUTED_RIGOROUS, measure-zero points).  My independent algorithm excludes all 25 points.
+- Witness "cross-pair positive control": SOUND.  Re-run with my own machinery on three interval families.
+- Witness "si12 coupled witness": SOUND as a consistency check (both centres in refuted leaves).
+- Witness "mutations M1-M7": not re-run (producer code); my own checker rejects 8 of 8 corrupting mutations and
+  accepts the unmutated and a semantically neutral rewrite.
+- Rule compliance (author's step 7): no escalation and no post-STOP certification; one disclosed procedural
+  deviation (per-box cap overshoot 1412 > 1200 CPU-s), without effect on any result (note N4).
+- Job implication (producer REPORT section 4): SOUND as stated; quantified against candidate job data in section 7.
+No objection is load-bearing.  No exact counterexample exists in my searches.
+
+======================================================================================================================
+1. RE-DERIVATION OF THE BOX EXTENSION (author's weakest steps 1-6)
+
+Conventions: V = 11689/2500, s = 3937/4000, d = V - 4s, gamma = V - 4, Q = [-1/2,1/2]^2, m = tan(t/2),
+c = (1-m^2)/(1+m^2), a = 2m/(1+m^2).  Sign -1 means orientation theta = -t, frame u = (c,-a), v = (a,c).  This is
+exactly the C14X frame u_i = (c_i, sigma_i a_i) with sigma = -1, so "sign -1" in the claim is the "m" of the job
+name cpairs_12_0102-0102_mm and of the witness (signs [-1,-1]).  Closed squares, disjoint interiors, contact
+allowed; chords are open.
+
+(1) Lemma OCT.  Let th0 < th1, Delta = th1 - th0 in (0, pi/2), e_j = n(th_j + k pi/2), e = n(theta + k pi/2) with
+theta in [th0, th1].  Both theta -> e(theta) and theta -> [sin(th1-theta) e_0 + sin(theta-th0) e_1]/sin Delta solve
+y'' = -y and agree at th0 and th1; their difference vanishes at two points at distance Delta < pi, so it is 0.
+Hence e = alpha e_0 + beta e_1 with alpha, beta >= 0 and, by sum-to-product,
+alpha + beta = cos(theta - (th0+th1)/2)/cos(Delta/2) <= 1/cos(Delta/2).  For p in K = kappa R_th0 Q cap kappa R_th1 Q:
+<p,e> = alpha<p,e_0> + beta<p,e_1> <= (alpha+beta) kappa/2 <= 1/2 when kappa <= cos(Delta/2).  kappa = (1+cos Delta)/2
+= cos^2(Delta/2) <= cos(Delta/2) because 0 < cos(Delta/2) <= 1.  For sign -1 the angle interval is [-t_hi, -t_lo]
+(symmetric roles).  cos Delta = c_lo c_hi + a_lo a_hi is rational.  CORRECT.
+Exact exercise (xa_lemmas.py): 1000 rational tilts of I_7: every octagon vertex satisfies |n.v| <= 1/2 for the four
+actual normals (worst 1/2 - 2.886e-6); the decomposition identity holds exactly at 200 tilts with alpha, beta >= 0
+and (alpha+beta)^2 (1 + cos Delta) <= 2.  Mutation kappa = 1: a vertex leaves R_theta Q by 2.886e-6 at the mid
+tilt, so the check is sensitive and the shrink is load-bearing (kappa = cos(Delta/2) would already suffice;
+cos^2 costs 1.15e-5, harmless).
+
+(2) Lemma TY.  w(m) = (1 + 2m - m^2)/(1 + m^2); w'(m) has the sign of 1 - 2m - m^2, positive for m < sqrt2 - 1;
+m_hi = 497689/1280000 and (m_hi + 1)^2 < 2 (exact).  f'(w) = 1 - 2 gamma w < 0 for w >= 1 since 2 gamma > 1.  So
+f >= f_lb = f(w(m_hi)) on I_7 and the B2/B3 rows give the centre box
+Z(I_7) = [s + f_lb/2, EX - f_lb/2] x [2s + f_lb/2, EY - f_lb/2], f_lb = 0.739844181 (exact rational in the code).
+CORRECT.  Exact exercise: w <= w(m_hi) and f(w) >= f_lb at 1000 rational tilts.
+
+(3) Lemma CH.  In the frame of K the vertical line x = t has offset u = t - x in [t - x1, t - x0].  No edge normal
+has a zero component (a, c > 0), so the open chord of int K is (lo(u), hi(u)), lo = max of affine (convex),
+hi = min of affine (concave).  If the chord is non-empty at both offset ends it is non-empty in between (the
+projection of int K is an interval).  Then for every centre (x,y) of the closed box and every tilt of I_7 the
+actual chord contains (y + lo(u), y + hi(u)) (by OCT), so a <= y1 + max(lo(u0), lo(u1)) = a_max and
+b >= y0 + min(hi(u0), hi(u1)) = b_min.  Horizontal lines: transposed (lower/upper in x, offset t - y).  CORRECT.
+Exact exercise: 2000 random offset triples: midpoint convexity/concavity and inclusion of the octagon chord in the
+actual chord of a random rational tilt; my two chord constructions (polygon edges vs half-plane envelopes) agree
+exactly on 400 certificate lines.
+
+(4) Lemma SL (slot decision) -- my own derivation.  On a vertical band-k line (t strictly inside C_k =
+(ks+d, (k+1)s)) every Fix token (k,l) not in H has p in [ks, ks+d], so p < t < p + s: the line meets its open core
+and by ATC(i) its closed chord J_l contains the core chord, which contains the anchor G_l = [ls+d, (l+1)s].  The
+J's are closed, of length >= 1 (ATC(ii)), in [0,V], pairwise interior-disjoint, interior-disjoint from the open T
+chord (a,b), a < b.  Interior-disjoint intervals containing ordered disjoint anchors are ordered.  An interval of
+length >= 1 whose interior misses (a,b) lies in (-inf, a] or [b, inf), so the tokens below the chord form an
+initial segment 1..i.  Induction: sup J_r >= max(inf J_r + 1, h_r) >= max(sup J_{r-1} + 1, h_r), hence
+sup J_i >= E_i with E_0 = 0, E_r = max(E_{r-1} + 1, h_r); symmetrically inf J_{i+1} <= S_i with S_n = V,
+S_{r-1} = min(S_r - 1, g_r).  So a split i is possible only if E_i <= a <= a_max and S_i >= b >= b_min; the box is
+refuted on the line if every i has a_max < E_i or b_min > S_i.  The producer's slot test and its checker's greedy
+"fits below a_max / fits above b_min" are this same necessary condition.  Omitting the other T squares and all
+non-guaranteed squares only weakens it.  CORRECT.
+My slot windows (E_i, S_i) for H = {(0,1),(1,2)}: v band 0 (tokens l = 0,2,3): (0, .7386) (1, 2.6756)
+(2.95275, 3.6756) (3.95275, V); v band 1 (l = 0,1,3): (0, .72285) (1, 1.72285) (2, 3.6756) (3.937, V); v bands 2, 3
+and h bands 0, 3: (j, j + gamma), j = 0..4; h band 1 (a = 1,2,3): (0, 1.6756) (1.9685, 2.6756) (2.9685, 3.6756)
+(3.9685, V); h band 2 (a = 0,2,3): as v band 0.
+
+(5) Lemma PR.  For convex bodies with non-empty interior int(z0 + K0) meets int(z1 + K1) iff
+z1 - z0 in int K0 + int(-K1) = int(K0 - K1); K1 = -K1.  For a polygon, v is in the interior iff n.v < h(n) for
+every outward facet normal n; the facet normals of K0 - K1 are among those of K0 and K1, and extra valid normals
+do not change the criterion.  The aggregate condition max_{union A1} n.z - min_{union A0} n.z < h_K0(n) + h_K1(n)
+for every such n is sufficient for all pairs (linear, extremes at box corners).  For (7,7) both covers are the same
+(same cell, sign and interval), K0 = K1 = K, K - K = 2K, and the condition is: the kept union has width < 2 h_K(n)
+along each facet normal of K.  I use the facets of the exactly clipped polygon and h_K from its vertices, so a
+redundant half-plane could not inflate the right-hand side (all 8 half-planes are in fact facets).  Closed leaves:
+a point on a shared boundary of a refuted leaf is excluded by that leaf (the refutation holds on the closed leaf);
+every other point of Z lies in a kept closed leaf.  CORRECT.
+
+(6) Typing box of cell 0102 inside C14-FOUND.  My own W14 code (Fix, W1, row/column chains with sigma0 = 1 - d/64,
+closed forms of C14X section 1) and X4 = {c_g >= 4}: x-components of [0,V] minus X4 are [0, 172481/64000] (live),
+[11811/4000, 147339/40000] and [1261187/320000, V] (dead: length + gamma < sqrt2); y-components [0, 3693/5000]
+(dead), [7937/8000, 147339/40000] (live), [3937/1000, V] (dead).  J_x contains bands C_0, C_1 (B3 with k = 0,
+g = s: label 1 gives x - f/2 >= s); J_y contains C_1, C_2 (k = 1, g = 2s: label 2 gives y - f/2 >= 2s); right
+ends give x + f/2 <= EX, y + f/2 <= EY; the left end of J_x is the wall and the left end of J_y is dominated.
+Z(I_7) recomputed equals the certificate root exactly.  The cell naming 0102 = (x component 0, label 1; y component
+0, label 2) matches the xaudit-interaction parse.  This is an instance of the accepted C14-FOUND.  CORRECT.
+
+All steps are uniform over the closed tilt box: the octagon, f_lb and the slot data do not depend on the tilt.
+
+======================================================================================================================
+2. INDEPENDENT EXACT REPLAY OF THE CERTIFICATE (xa_boxcheck.py; imports only xa_geom.py)
+K1 W14/X4 components as above; K2 the 15-interval grid equals the certificate, I_7 = [492689/1280000,
+497689/1280000], sign -1, refuted boxes [(7,7)]; K3 Z(I_7) = [1.354172, 2.325094] x [2.338422, 3.313553] exact
+match; K4 octagon 8 facets, kappa = 1 - 1.154449e-5; K5 preorder decodes to a complete quadtree: 4756 leaves (2668
+refuted, 2088 kept), max depth 12, exact tiling of Z(I_7); K6 all 2668 refuted leaves re-decided exactly on their
+named lines with MY slots and MY polygon chords (chord existence at both offset ends checked); K7 aggregate pair
+condition over the 2088 kept leaves on the 8 facet normals:
+  normal (unit)          kept width    2 h_K       unit slack
+  +-(0.73735,-0.67551)   0.999329     0.999988    6.599e-4   (binding: the edge normal u of the m_hi square)
+  +-(0.74192,-0.67049)   0.998951     0.999988    1.037e-3
+  +-(0.67551, 0.73735)   0.804115     0.999988    1.959e-1
+  +-(0.67049, 0.74192)   0.803649     0.999988    1.963e-1
+-> XA BOXCHECK PASS (0.7 CPU-s).  The slack is small but exact and positive.
+Mutations of MY checker (xa_mutations.py): accepted the unmutated copy and a semantically neutral rewrite (four
+kept siblings merged into their parent: the kept union is unchanged); rejected: kept leaf relabelled refuted on
+line 0; refuted leaf moved to the other axis; root Z widened by 1/1000; sign +1; truncated preorder; all refuted
+leaves relabelled kept; refuted leaves of depth <= 7 relabelled kept (pair condition fails); I_7 shifted by
+1/2560000.  XA MUTATIONS PASS.
+
+3. A DIFFERENT ALGORITHM (xa_indep.py; does not read the producer's tree)
+Covers built from scratch (float prefilter chooses a line, every drop decided exactly), then an exact partner-
+pruning fixpoint: a leaf a is dropped when, for every facet normal n of K0 and K1, max_{union B} n.z1 -
+min_{a} n.z0 < h_K0(n) + h_K1(n) (every centre of a overlaps every centre of the other cover); survivors are split.
+- Box I_7 x I_7: EXCLUDED at depth 12 (surviving 65/108/140/290/469/339/50 leaves at depths 5..11), 14 CPU-s.
+- FEAS-7-8-GRID: all 25 tilt pairs of the 5x5 grid of I_7 x I_8 EXCLUDED (point mode: K = the actual square,
+  kappa = 1), 101 CPU-s.  XA INDEP GRID PASS.
+I deliberately did NOT run this algorithm on (7,8) or on any other box: the gate stopped the pilot, and processing
+further boxes is an escalation decision for the spawner/master, not for the adversary.
+
+4. COUNTEREXAMPLE HUNT WITH ACTUAL SQUARES (xa_counter.py, xa_extreme.py; exact decisions)
+- Part A: every refuted leaf x 4 corners x tilts {m_lo, m_mid, m_hi, random rational}: the ACTUAL square's chord
+  on the named line exists and violates ATC(a): 42688 exact tests, 0 failures.
+- Part C: 2 random rational interior points x 2 random rational tilts per refuted leaf: 10672 exact tests pass.
+- Part B (grid 200 over Z(I_7), float prefilter, every retained point decided exactly with the actual typing box and
+  the actual chords on all 328 lines): 3115 / 3102 / 3081 exactly single-square-feasible grid points at m_lo /
+  m_mid / m_hi; NONE lies in a refuted leaf, all lie in kept leaves; 72 extreme pairs along the 8 normals overlap
+  (exact SAT).
+- Part D (4769 exactly feasible samples in the kept leaves nearest the extremes): 8 extreme pairs overlap; sampled
+  feasible widths >= 0.856-0.871 along +-u, +-(0.742,-0.670) against kept widths 0.999; largest separation margin
+  found -0.1296 (DISCOVERY; a pair needs margin >= 0).
+- Why the certificate's slack is only 6.6e-4 (DISCOVERY, xa_probe_tip.py, out/xa_probe_tip.log): the tip of the kept union along +u
+  consists of small leaves (sizes 9.5e-4 to 3.8e-3) whose sampled points are all infeasible but refuted only by
+  different lines (81, 121, 285) for different points/tilts, plus unsplit depth-5 leaves; the refinement stops as
+  soon as the aggregate condition holds.  The tightness is enclosure/partition loss, not proximity to a feasible
+  pair.
+No T-only-ATC-feasible point was found in I_7 x I_7; the lemmas forbid one, and the tests are consistent with that.
+
+5. CONTROLS (xa_control.py, xa_e1.py; own code)
+- Positive control: the nine actual 16-square cross-pair packings (si20, cells 0101/0202) were re-verified by me
+  as exact packings (containment, pairwise exact SAT, 14 near-axis A squares with |m_A| <= 1/128 on the 14 non-hole
+  cells with Fix).  For each T square and every 1/256 interval of three families containing its m (dyadic k/256
+  grid, the pilot-style grid offset M0 - 1/32 + j/256, and [m - 1/512, m + 1/512]): the actual centre lies in its
+  actual typing box and in Z(I); every closed dyadic box of Z(I) containing it at depths 0..18 (up to 4 per depth
+  on shared boundaries) is refuted on NONE of the 328 si20 lines: 1197 box searches; the octagon pair test never
+  certifies overlap of the depth-18 boxes (all interval combinations).  XA CONTROL PASS.  (This controls the box
+  machinery; the si12 0102 model itself has no known actual packing.)
+- si12 coupled witness wit_12_c_0102-0102_mm (relaxation point, not a packing; sha256 81a14bd8...): T0 at
+  (2.32251, 2.33857) lies in refuted leaf (depth 7, line 81), T1 at (1.35432, 3.29951) in refuted leaf (depth 8,
+  line 286).  Consistent with the producer's control.log.
+- E1 at V (git show 49d4f23:..., sha256 80517f41...): exact admissible packing, 7 unsigned tilts > 1/64 (decided
+  with sin(1/64) in [e - e^3/6, e]); outside C14 (exactly three), hence outside the domain.  XA E1 PASS.
+
+6. THE FAILED BOX (7,8) (DISCOVERY only, xa_disc78.py; no refinement run, no certificate)
+Single-square feasible sets sampled on a 140-grid at 3 tilts of I_7 and 3 of I_8 (about 1500 exactly feasible
+points each); 144 extreme pairs over the 9 tilt pairs all overlap (exact SAT); largest separation margin found
+-0.1214.  Together with FEAS-7-8-GRID this supports the producer's reading that the STOP is a cost/enclosure
+failure, not a model obstruction, but sampling proves nothing.  (7,8) remains uncovered.
+
+7. IMPLICATION FOR THE si12 JOB (checked)
+Implied (conditional on TEAM-A-R08-ATC): no admissible packing at L <= V in C14^c({(0,1),(1,2)}) has two T squares
+of sign -1, both typed in cell 0102, with both m in the closed I_7 (any centres, any third T square).  In the
+pigeonhole framework this removes I_7 x I_7 from the (0102-,0102-) pair domain only.
+Candidate context (round-2 merge pairs_summary.json, candidate data, NOT master-admitted): the decoupled job
+pairs_12_0102-0102_mm leaves 192 open boxes; I_7 x I_7 lies inside ONE open box
+[1162941/3200000, 20711/50000]^2.  Within [r3, M]^2 the open area is 2.188e-2; I_7 x I_7 is 0.070% of it and the
+whole pilot strip 14.7%.  So even full strip success would not have closed this sign class of the pair type, and
+the producer's statement "no job, orbit or class is closed" is correct.  The witness point (M0, M0) is a corner of
+I_7 x I_7; the three neighbouring boxes (7,8), (8,7), (8,8) also contain it and are not covered.
+
+8. NOTES (precision, labelling, infrastructure; none is load-bearing)
+- N1 (degree display).  2 atan(492689/1280000) = 42.104756 deg and 2 atan(497689/1280000) = 42.494107 deg.  The
+  displayed "t in [42.1047, 42.4942] degrees" (claim domain, PROOF.txt, REPORT) strictly CONTAINS the certified
+  interval at both ends.  The exact m-statement governs, but displayed roundings of a certified domain must be
+  inward (cf. STATUS corrections 8 and 11).  Repair: "t in [42.1048, 42.4941] deg (inward rounding)" or
+  "t = 2 atan m, m in I_7".
+- N2 ("Equivalently").  Emptiness of the T-only ATC model on I_7 x I_7 IMPLIES the packing statement; the converse
+  is false in general (the model is a relaxation).  Repair: "proved via: the T-only ATC model ... is empty".
+- N3 (replay mutates evidence).  The claim's replay (make_cert.py) rewrites cert/atcbox_cert.json.gz in place with a
+  new gzip header mtime (current bytes 5966b56a), so the file-level sha256 in SHA256SUMS.txt changes on every replay;
+  only the canonical content hash f14abee5... is stable.  Repair: regenerate into a scratch path and compare the
+  content hash, or write gzip with mtime = 0.  (I did not run make_cert.py: it writes into the producer directory.)
+- N4 (step 7, cap).  The per-box cap (1200 CPU-s) was enforced only between refinement rounds; the worker killed the
+  process at about 1412 CPU-s and counted (7,8) as not refuted, as the STOP rule requires.  No refutation was
+  obtained after the cap, the whole pilot stayed well under 2 CPU-h, at most 2 processes ran, and nothing was
+  certified after the STOP: make_cert.py deterministically regenerated the in-lane (7,7) result (same 8 rounds,
+  2088 kept); feas_search.py was the predeclared bounded point search (51 s); disc/margin.py ran on (7,8) at depths
+  <= 14 < 18 as a labelled post-STOP float diagnostic (not predeclared, disclosed, HEURISTIC only).  The centre depth
+  18 was fixed in PILOT_CONFIG.txt after labelled discovery and before the lane, pinned by PRE_RUN_SHA256.txt
+  (hashes equal SHA256SUMS.txt).  Repair for future pilots: enforce CPU caps with an external alarm.
+
+9. REPLAY (from teams/team-a/runs/20260924-13/xaudit-atc-pilot; expected last line in brackets)
+  /opt/homebrew/bin/python3 xa_boxcheck.py                   [XA BOXCHECK PASS]            ~1 s
+  /opt/homebrew/bin/python3 xa_lemmas.py                     [XA LEMMAS PASS]              ~1 s
+  /opt/homebrew/bin/python3 xa_mutations.py <scratch dir>    [XA MUTATIONS PASS]           ~3 s
+  /opt/homebrew/bin/python3 xa_control.py                    [XA CONTROL PASS]             ~15 s
+  /opt/homebrew/bin/python3 xa_e1.py                         [XA E1 PASS]                  <1 s
+  /opt/homebrew/bin/python3 xa_indep.py box 492689/1280000 497689/1280000 492689/1280000 497689/1280000 18 600
+                                                             [XA INDEP BOX EXCLUDED]       ~15 s
+  /opt/homebrew/bin/python3 xa_indep.py grid                 [XA INDEP GRID PASS]          ~100 s
+  /opt/homebrew/bin/python3 xa_counter.py 200                [XA COUNTER PASS]             ~120 s
+  /opt/homebrew/bin/python3 xa_extreme.py 2 6 1/50           [XA EXTREME PASS]             ~60 s
+  /opt/homebrew/bin/python3 xa_disc78.py 140                 DISCOVERY: margin -0.121429   ~75 s
+  /opt/homebrew/bin/python3 xa_probe_tip.py                  DISCOVERY: per-leaf tip table ~40 s
+  zsh replay_all.sh runs all of them.  Logs in out/; hashes in SHA256SUMS.txt.
+
+======================================================================================================================
+RELEVANCE (control/RESULT_REVIEW.md; master assigns the final category)
+- Validity stage: TEAM-A-R13-ATCBOX77 is now an independently audited candidate (this non-author audit: SOUND,
+  COMPUTED_RIGOROUS, with an exact own-code replay and a second, different exact algorithm).  Not master-reviewed.
+  Conditional on TEAM-A-R08-ATC, which is not registered in control/claims.json at 708739c (Team A candidate, audit
+  SOUND in run 08); C14-FOUND is accepted-master-audited.  LEMMA-OCT: PROVED, audited SOUND.  FEAS-7-8-GRID:
+  COMPUTED_RIGOROUS, audited SOUND, measure-zero.
+- Exact gain against ACCEPTED scopes: one closed tilt box I_7 x I_7 (area 1/65536 in the (m_0,m_1) plane; t in
+  [42.1048, 42.4941] deg rounded inward) of the si12 same-cell pair type (0102,0102;-,-), all centres, any third T
+  square.  No accepted scope covers it (C14-SI20-FULL and C14-O20-POINT are si20; H16W105 only cuts m < r3; EXT461
+  is scalar).  It upgrades the measure-zero point exclusion TEAM-A-R08-ATC-TP (i) (--) to a positive-measure box
+  with that point as a corner.  No bound, job, multiset, orbit or class changes.  Against candidate data it is
+  0.070% of the open area of the round-2 decoupled job for this sign class.
+- Remaining gap: 119 of 120 strip boxes (7,8 failed; 118 unprocessed), the rest of the (-,-) pair domain (about
+  85% of the candidate job's open area lies outside the strip), the (+,+) and (+,-) classes, the other five si12
+  same-cell types, si4, si138, C13, k >= 4.  E1 is untouched.
+- Proposed decision: keep the pilot STOPPED as the gate requires (the stop was triggered correctly; no escalation).
+  Forward TEAM-A-R13-ATCBOX77 to master as a scoped candidate: "Kandidat fuer einen Fortschritt in Aufgabe P2
+  (proof_ingredient, winzig); Pruefung offen", plus method_obstruction of THIS pilot configuration (cost, not a
+  model counterexample; FEAS-7-8-GRID and my sampling found no obstruction).  Apply wording repairs N1-N3.  Do not
+  reopen box processing without an explicit spawner/master decision: per the gate, a cheaper refinement (for example
+  my pairwise partner pruning, which refuted (7,7) in 14 CPU-s) is not "new information beyond ATC(a)"; and any
+  scale-up must be costed against the whole F-domain of the six si12 same-cell types and all sign classes, not the
+  strip.

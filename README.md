@@ -2,7 +2,7 @@
 
 Two research teams, one master responsible for mathematical scope, adversarial
 review, and integration. The exact unrestricted optimum is **not proved by the
-current project**. The recorded bounds are `461300/99853 < s_17 <= U`, where
+current project**. The recorded bounds are `23099/5000 < s_17 <= U`, where
 `U ≈ 4.67553009360455` has an exact algebraic construction.
 
 The objective is to determine `s_17`; equality with U is a testable conjecture.
@@ -46,6 +46,10 @@ Clone separately for the other team. This private repository requires an
 authorized GitHub identity; a branch or prompt does not grant account access.
 
 ## Evidence and verification
+
+- [EXT46198 admission](research/master/collective-charge-20260925/REPORT.md):
+  **accepted** strict unrestricted bound **4.6198**, complete new primary and
+  independent sweeps plus analytic audit; exact gain 4447/499265000 over EXT461.
 
 - [H16W105 admission](research/master/h16w-admission-20260924/REPORT.md):
   **accepted** after two fresh complete exact replays and master proof review;

@@ -75,12 +75,32 @@ def verify_records(root):
         assert row['geometry'] == 'PASS' and row['comparison_to_U'] == 'greater'
         assert row['pairs_checked'] == 136 and row['vertices_checked'] == 68
     registry = read('control/claims.json')
-    assert registry['global_lower_bound'] == '461300/99853'
+    assert registry['global_lower_bound'] == '23099/5000'
     assert registry['global_lower_bound_strict'] is True
     assert registry['global_optimality_proved'] is False
     claims = {c['id']: c for c in registry['claims']}
-    for name in ('WP147', 'F15', 'CM9', 'RC1', 'H16-R3', 'C14-FOUND', 'C14-O20-POINT', 'EXT461'):
+    for name in ('WP147', 'F15', 'CM9', 'RC1', 'H16-R3', 'C14-FOUND', 'C14-O20-POINT', 'EXT461', 'EXT46198'):
         assert claims[name]['status'] == 'accepted-master-audited'
+    # A new unrestricted bound requires its own complete new-domain evidence.
+    # This checks recorded execution integrity; it does not rerun the sweeps.
+    admitted = 'research/master/collective-charge-20260925/'
+    for row in read(admitted + 'MANIFEST.json')['files']:
+        assert digest(row['path']) == row['sha256'], row['path']
+    for row in read(admitted + 'PROVENANCE.json')['copies']:
+        assert digest(admitted + row['copy']) == row['sha256'], row['copy']
+    new_replay = read(admitted + 'RECONCILIATION_REPLAY.json')
+    assert new_replay['overall'] == 'ALL_PASS'
+    assert all(v['pass'] is True for k, v in new_replay.items() if k != 'overall')
+    assert new_replay == read(admitted + 'inputs/a/reconcile46198/reconcile.out.json')
+    coverage = new_replay['3_coverage']['detail']
+    assert coverage['records'] == coverage['distinct_rows'] == 7853
+    assert coverage['n_gaps'] == coverage['n_duplicates'] == coverage['n_malformed'] == 0
+    assert new_replay['5_exact_agreement']['detail']['n_mismatches'] == 0
+    threshold = new_replay['6_threshold']['detail']
+    assert threshold['n_below'] == 0 and threshold['global_min_replay'] == 1000020517
+    assert threshold['17*global_min - M'] == 1921433
+    assert Fraction(threshold['bound']) == Fraction(23099, 5000)
+    assert Fraction(threshold['gain_over_EXT461']) == Fraction(4447, 499265000)
     assert claims['OPT']['status'] == claims['G']['status'] == 'unresolved'
     new = 'research/master/new-routes-20260924/'
     moment = read(new + 'moment_replay.json')
@@ -193,4 +213,4 @@ def verify_records(root):
         assert receipt['source_queue_revision'] == 10
         assert receipt['source_queue_commit'] == '8425ba2318e4814f75456848a4508ed10caf7ed5'
     print(f'Master review: {len(PACKAGES)} package manifests, exact records and scoped claim consistency PASS.')
-    print('EXT461 accepted from completed audited executions; fast CI reconciles records, not all geometric sweeps.')
+    print('EXT46198 accepted from completed new audited executions; fast CI reconciles records, not geometric sweeps.')

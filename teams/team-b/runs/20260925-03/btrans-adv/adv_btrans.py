@@ -323,6 +323,13 @@ def main():
     out["R2_rotated_apex"] = analyse("R2", Fr(7, 2), cents, [ax, ax, ax, rt],
                                      [(0, 1, 3), (1, 2, 3), (2, 0, 3)],
                                      {0: (0, 1), 1: (0, 1), 2: (2, 0)}, [(0, 1, 3)])
+    # R3: R2 translated by (1,1) in L = 9/2: rotated apex off the wall, apex term active
+    cents = [(x + 1, y + 1) for (x, y) in cents]
+    out["R3_rotated_apex_offwall"] = analyse("R3", Fr(9, 2), cents, [ax, ax, ax, rt],
+                                             [(0, 1, 3), (1, 2, 3), (2, 0, 3)],
+                                             {0: (0, 1), 1: (0, 1), 2: (2, 0)}, [(0, 1, 3)])
+    req(Fr(out["R3_rotated_apex_offwall"]["rhs_s2ii"]) < Fr(out["R3_rotated_apex_offwall"]["rhs_s2i"]),
+        "R3 apex term inactive")
     # C4 family: legal, B_e = (d^2-1)/(4d)
     fam = []
     for d in (Fr(1, 2), Fr(1, 10), Fr(1, 1000)):
