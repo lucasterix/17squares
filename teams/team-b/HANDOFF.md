@@ -1,5 +1,22 @@
 # Team B handoff
 
+## UPDATE 2026-09-25 (queue revisions 28-29) — SN-REDOCK pilot delivered: P2 FAIL (S2 stop)
+
+- **SN-REDOCK `76525b12`** (B-004 rev 11; run `runs/20260925-01`).
+  - Implementation and immutable prereg (P1-P3 and M4 applied; 39 pins).
+  - Non-author code check: PASS.
+  - Pilot: 153 CPU-s of the 50-minute cap.
+    - Stage 0: 11/11.
+    - P1 mild: 100/100, but only one distinct packing (E1V) and no basin-hopping
+      steps used.
+    - P2 scramble: 0/100, a FAIL. S2 applies: no demonstrated re-docking
+      functionality and no Stage-W recommendation.
+  - Pilot check: CONSISTENT. All 106 successes were re-admitted exactly; there is
+    no evidence of an implementation fault.
+  - Proposed: stop SN-REDOCK; reopen only with a new mechanism. The master decides.
+- The master closed B-011 (rev 8) and B-010 (rev 6). Admissions of ISC,
+  Prop 7.1/7.3, Cor 4.4 and the bit-time audit are master steps.
+
 ## UPDATE 2026-09-25 (queue revision 27) — wave 14 and RETRO follow-up delivered; nothing running
 
 - **B-011 stage 2b `7ce1b581`:**
@@ -442,7 +459,7 @@ next actions, environment quirks). Unreviewed worker files are backed up every
 
 ## Still running
 
-SN-REDOCK (B-004 rev 11), plan `runs/20260925-01/PLAN.md`, workflow `wf_8ba9ab06-0ef`: implementation + prereg -> non-author code check (gate) -> Stage 0/smoke/Stage P pilot (<= 50 CPU-min, <= 60 elapsed min) -> pilot check. Stage W is not authorized. Resume: prompts in `runs/20260925-01/prompts/` plus the RESUME NOTE; the ledger budgets are cumulative.
+Nothing. Awaiting the master decision on the SN-REDOCK pilot (P2 FAIL; stop proposed). The watcher and the WIP snapshot loop are running.
 
 ## Exact remaining gap
 
