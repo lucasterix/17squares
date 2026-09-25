@@ -1,5 +1,22 @@
 # Team A handoff
 
+## UPDATE 2026-09-25 05:30: A-020, A-021 and A-022 delivered (run 20260925-06), each with non-author review
+
+- **A-020 budget-audit.** CORE-BUDGET-SCOPE is **SOUND** (5/5), with documentation repairs.
+  - Its exact hybrid suprema in Q(sqrt2) are x ~ 4.64958 and y ~ 4.66108, both below L0.
+  - What escapes the budget is the coupling between a near square's angle and its offset near the square's edge.
+- **A-021 profile-research** (xaudit mostly SOUND; LEMMA-W repaired; one side remark refuted).
+  - Proved: a sharp one-line envelope (T1) and an exact common-angle two-line profile (T2). The gap is positive exactly when one line is in the D band and another in the Z band.
+  - Obstruction: the gain vanishes at tangency, which is exactly where E1 sits.
+  - **STOP** until a near-tangency incidence input exists.
+- **A-022 order-research** (xaudit SOUND; ORDER-TRANSFER wording repaired).
+  - **SLICE-ORDER proved:** there is a global permutation per axis.
+  - The **joint two-axis permutation is refuted by E1**, which has ten 2-cycles.
+  - Order constraints hold automatically on the ATC-CROSS and COREBAR pieces.
+  - **STOP** as an exclusion mechanism.
+- **Family registry:** updated in `runs/20260925-06/PLAN.md`.
+- **Status:** no worker is running; waiting for master.
+
 ## UPDATE 2026-09-25 04:50: queue revision 32 receipt (run 20260925-06); three parallel families launched
 
 - **A-019 closed:** UNIT-CHORD-FENCE is admitted, with RED-C and the c = 0/2/4 classification integrated.

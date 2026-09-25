@@ -1,0 +1,102 @@
+{
+  "summary": "A-022 order-research: global order of convex slices. This is the full report; the file is REPORT.txt because the .md write was refused.\n\nClaim: TEAM-A-R06-SLICE-ORDER (candidate), family \"slice order / interval-graph compatibility\". Worker: Team A order-research, run 20260925-06, queue revision 32, origin/main 7250a76.\n\nStatus:\n- PROVED: SLICE-ORDER, SEP-CONE, ORDER-TRANSFER, CROSS-STACK and BAND. These are author proofs; a non-author audit is still pending.\n- REFUTED: the JOINT statement, that one permutation refines both the x-order and the y-order. The counterexample is the exact admissible packing E1.\n- No exclusion is demonstrated. Against both accepted witnesses this is a proved method obstruction.\n- Cost: under 1 CPU second, 1 process. No census, tree, LP or enumeration.\n\nDependencies, with status from control/claims.json at 7250a76:\n- ATC (accepted-master-audited): used only for the near-axis form of CROSS-STACK.\n- ATC-CROSS, COREBAR-CEILING, SHARED-ANGLE (all accepted-master-audited): used only in the comparison.\n- CORE-BUDGET-SCOPE (master-proof-audit-pending): mentioned only.\n- The main theorem depends on no project claim.\n- Input: E1 rational packing at L=V, read with git show 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json (sha256 80517f41...dc70). I re-verified it exactly.\n\n0. Setting\n- K_i are compact convex sets with nonempty interiors and pairwise disjoint interiors. Boundary contact is allowed.\n- P_K = (l_K, r_K) is the OPEN x-projection.\n- For x in P_K the slice is {x} x [a_K(x), b_K(x)]. Here a_K is convex, b_K is concave, a_K < b_K, and both are continuous on P_K. For polygons they are continuous on the closed projection.\n- Fact O: U_K = {x in P_K, a_K < y < b_K} is open, so it lies in int K.\n- A pair is oriented iff I_ij = P_i \u2229 P_j is nonempty.\n- i<j means b_i(x) <= a_j(x) for all x in I_ij. A(x) is the set of sets active at x.\n\n1. SLICE-ORDER (PROVED)\nStatement:\n- (a) Each oriented pair has exactly one of i<j and j<i, and the relation is constant on I_ij.\n- (b) The relation < restricted to A(x) is the strict order of the slices at x.\n- (c) The directed graph of < has no cycle.\n- (d) Any topological order sigma orders every vertical slice. sigma is not unique.\n\nBoundary conventions:\n- (e) OPEN projections are necessary. [0,1]^2 and [1,2]x[0,1] have identical slices at x=1 (control C1). Pairs whose open projections are disjoint or only touch are not oriented.\n- (f) For polygons, at an endpoint of I_ij the weak inequality b_i <= a_j holds by continuity.\n\nProof of (a):\n1. If the relative interiors of the slices met, the common point would lie in U_i \u2229 U_j, which is inside int K_i \u2229 int K_j. That contradicts disjoint interiors.\n2. Both orders cannot hold at once.\n3. The sets where each order holds are closed, disjoint, and cover the connected interval I_ij, so one of them is empty.\n\nProof of (c):\n1. Take a minimal directed cycle, of length k >= 3. Length 2 is excluded by (a).\n2. Let m be the cycle vertex with the smallest right endpoint r_m. Its neighbours are p<m<n.\n3. l_p, l_n and l_m are all < r_m, and r_p, r_n >= r_m. So some x in (max l, r_m) has p, m and n all active.\n4. By (b) and (a), p<n.\n5. The shorter cycle p->n contradicts minimality.\n\nScope:\n- The proof uses only three facts: slices are nondegenerate on open activity intervals, they are continuous, and they are disjoint where two sets are active.\n- So it holds for any such positioned bands. This is BAND.\n- It does not use the box, the unit side length, or n=17.\n\nThe transposed statement is PROVED by the reflection (x,y)->(y,x).\n\nJOINT is REFUTED:\n- Take the union relation: below-with-x-overlap together with left-with-y-overlap.\n- In E1, 21 pairs overlap on both axes. Ten of them are of NW/SE type, which gives 2-cycles, for example (3,7) and (0,5).\n- Minimal exact example C4: frame (3/5,4/5), centres (0,0) and (4/5,-3/5).\n\n2. SEP-CONE (PROVED)\nStatement:\n- C_ij = {u : h_{K_i}(u) + h_{K_j}(-u) <= 0} is a closed, convex, nonzero, pointed cone.\n- If the open x-projections overlap, C_ij avoids \u00b1e_x and lies in one open half-circle. Then i<j iff u_y > 0 there.\n- If the pair overlaps on both axes, C_ij lies in one open quadrant.\n\nProof:\n1. C_ij = {h_{K_i-K_j} <= 0}, the sublevel set of a sublinear function.\n2. It is nonzero by the separation theorem.\n3. It is pointed because K_i-K_j has interior.\n4. e_x in C_ij would mean r_i <= l_j.\n5. If u_y > 0, then u.(x,b_i) <= u.(x,a_j) gives b_i <= a_j.\n\nConsequence: the order bit is sign(n_y) of any valid branch of SHARED-ANGLE eq. (sat). The pairwise order is therefore a lossy rewriting of the 8-branch disjunction. E1 check: the normal signs agree on all 56 x-pairs and 51 y-pairs.\n\n3. ORDER-TRANSFER, three named squares A, B, C (PROVED)\nHypotheses:\n- x1 is in P_A \u2229 P_B, and x2 is in P_B \u2229 P_C.\n- b_A(x1) <= a_B(x1) and b_B(x2) <= a_C(x2).\n\nConclusion, exactly one of:\n- (i) P_A \u2229 P_C is empty, so |x_A - x_C| >= (w_A + w_C)/2 >= 1.\n- (ii) b_A <= a_C on the whole of P_A \u2229 P_C, including lines where B is absent.\n\nA vertical order observed anywhere therefore forces a horizontal separation.\nProof: (a) and (c).\n\n4. CROSS-STACK (PROVED)\nSetting: the packing lies in [0,L]^2.\n- Bset: squares B with x1 in P_B and B<M.\n- Cset: squares C with x2 in P_C and M<C.\n- These orders may be inferred on any line.\n\nConclusion:\nsum_B l_B(x1) + b_M(x2) - a_M(x1) + sum_C l_C(x2) <= L.\n\nProof: the B slices at x1 lie disjointly in [0, a_M(x1)], and the C slices at x2 lie disjointly in [b_M(x2), L].\n\nPose link: for an ATC near-axis M, b_M(x2) - a_M(x1) >= 1 - |x2-x1|/63. For a general unit square it is >= -1.\n\nBinding case B1, B2 < M < C1, C2:\n- The constraint reads 2 + 2 + (1 - small) <= L, which fails at every L <= V.\n- Per-line sums give only 3 <= L. They miss staircase configurations.\n\n5. Controls (COMPUTED_RIGOROUS)\nC2, abstract data at L=V:\n- Line x1: B1=[0,1], B2=[1,2], M=[2,3].\n- Line x2: M=[0,1], C1=[1,2], C2=[2,3].\n- Each line passes its length sum and positioned disjointness. The CROSS-STACK left side is 5 > V.\n- No poses disjoint on both lines realise it, because CROSS-STACK follows from positioned pose-linked disjointness. Only length-only data or overlapping poses can realise it.\n\nC3, a pair flip:\n- The per-line sums pass, but constancy fails.\n- For fixed poses, any order violation implies a pairwise overlap. So with fixed poses the rule is never stronger than pairwise overlap checks.\n\nEvery abstract 3-cycle needs a line where all three squares are active. Of the three witness points, the middle one lies in all three intervals.\n\nE1 negative control, passed:\n- Exact containment and 8-branch SAT on all 136 pairs.\n- x-order: 56 pairs, 504 exact samples, acyclic. sigma = 2,6,9,11,12,13,3,15,16,4,5,8,0,7,1,10,14.\n- y-order: 51 pairs, acyclic.\n- The samples are sanity checks only; the proof is the theorem.\n\n6. Comparison\nBAND (PROVED): pairwise interior-disjoint positioned model pieces satisfy all of the above automatically.\n\nATC-CROSS/SAC17:\n- By the 320 exact margins, V_i is disjoint from every full Q_j.\n- So {V_i} \u222a {tilted Q_j} is pairwise disjoint, and core chords lie in V_i and H_i.\n- Hence every order and cross-stack constraint holds on the SAC17 model data. The corner information cannot come from order.\n\nCOREBAR-CEILING:\n- Conditions 2 and 3 make the same argument work, so the witness at 2337/500 passes on the model pieces.\n- On its overlapping full squares, the order check is just overlap detection.\n- Full-chord sums already reject that witness (CORE-BUDGET-SCOPE, pending).\n\nFixed-angle branch LP: every feasible point is a packing, so the cycle rule is implied and serves only as a pre-filter.\n\nActing before centres are fixed: with order bits and angle intervals, transfer propagation and cross-stack are valid angle-free cuts. Extracting exclusions from them would need an order census, which is forbidden and not proposed.\n\n7. Replay\nCommand: /opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/order-research/order_check.py\nExpected: ALL_EXPECTED.\nsha256: checker 1669eb0b...4047; output 75cee87a...ca22.\nArithmetic is Fraction only, and no producer checker was imported.\n\n8. Relevance\nValidity: author-proved; audit pending. JOINT is refuted and the controls are rigorous.\n\nGain against ACCEPTED scopes: none as an exclusion. The bounds 461300/99853 < s_17 <= U are unchanged.\n- Proved obstruction: by BAND, order holds on the model pieces of ATC-CROSS and COREBAR-CEILING.\n- The pairwise order coarsens SHARED-ANGLE.\n- The cycle rule is implied by the fixed-angle joint LP.\n- Its only advantage is over length-only budgets.\n\nGap: a census-free consumer with angle intervals. None is known. The global order is proved, not missing.\n\nDecision:\n- Record SLICE-ORDER, SEP-CONE, ORDER-TRANSFER, CROSS-STACK and the JOINT refutation after audit, as a proof_ingredient plus method_obstruction record.\n- STOP the slice-order family as an exclusion mechanism.\n- Reopen only for a named angle-interval consumer in which pairwise contraction leaves either a projection-forced order-cyclic triangle or a CROSS-STACK staircase.",
+  "status": "partial",
+  "exact_statements": [
+    {
+      "label": "SLICE-ORDER",
+      "statement": "Let the K_i be compact convex sets with nonempty, pairwise disjoint interiors; boundary contact is allowed. Orient each pair whose OPEN x-projections overlap by vertical slice order. Then the orientation is constant on the whole overlap, the resulting digraph is acyclic, and any topological order restricts on every vertical line to the bottom-to-top order of the sets active there. The closed-projection version is false. The transposed statement holds separately.",
+      "domain": "any finite interior-disjoint convex family, in particular admissible unit-square packings at any L",
+      "status": "PROVED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/REPORT.txt"
+      ],
+      "replay_command": "analytic proof; sanity check: /opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/order-research/order_check.py"
+    },
+    {
+      "label": "SEP-CONE",
+      "statement": "The separating-direction set C_ij = {u : h_Ki(u) + h_Kj(-u) <= 0} is a closed, pointed, nonzero convex cone. If the open x-projections overlap, C_ij lies in one open half-plane, and i<j iff that half-plane is u_y>0; if both projections overlap, C_ij lies in one open quadrant. Hence the order bit equals sign(n_y) of any valid SHARED-ANGLE eight-branch normal.",
+      "domain": "interior-disjoint convex pairs",
+      "status": "PROVED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/REPORT.txt"
+      ]
+    },
+    {
+      "label": "JOINT-REFUTED",
+      "statement": "Define the union relation (below with x-overlap, or left with y-overlap). It is not antisymmetric, so no single permutation refines both slice orders. Witnesses: E1 at L=V, with ten 2-cycles such as pairs (3,7) and (0,5); and the minimal example of frame (3/5,4/5) with centres (0,0) and (4/5,-3/5).",
+      "domain": "actual admissible packings",
+      "status": "REFUTED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/order_check.py",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/order_check_output.json.txt"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/order-research/order_check.py"
+    },
+    {
+      "label": "ORDER-TRANSFER",
+      "statement": "For squares A, B, C with x1 in P_A\u2229P_B, x2 in P_B\u2229P_C, A below B at x1 and B below C at x2: either P_A\u2229P_C is empty, so that |x_A - x_C| >= (w_A + w_C)/2 >= 1, or A is below C on all of P_A\u2229P_C.",
+      "domain": "admissible packings; open projections",
+      "status": "PROVED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/REPORT.txt"
+      ]
+    },
+    {
+      "label": "CROSS-STACK",
+      "statement": "In [0,L]^2, with x1 and x2 in P_M, Bset below M and active at x1, and Cset above M and active at x2 (orders inferable on any line): sum over Bset of l_B(x1) + b_M(x2) - a_M(x1) + sum over Cset of l_C(x2) <= L. For an ATC near-axis M, b_M(x2) - a_M(x1) >= 1 - |x2 - x1|/63. The inequality is stronger than per-line length sums (control C2) and implied by positioned pose-linked per-line disjointness.",
+      "domain": "admissible packings; the ATC corollary needs |tau_M| <= 1/64 and x1, x2 in M's open core projection",
+      "status": "PROVED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/REPORT.txt"
+      ]
+    },
+    {
+      "label": "BAND-OBSTRUCTION",
+      "statement": "Order, ORDER-TRANSFER and CROSS-STACK constraints hold automatically on any pairwise interior-disjoint positioned model pieces. In particular they hold on the ATC-CROSS/SAC17 pieces {V_i or H_i} \u222a {tilted Q_j} and on the COREBAR-CEILING pieces, by those accepted claims' exact margin conditions. They therefore cannot separate either accepted witness.",
+      "domain": "model pieces of ATC-CROSS (accepted-master-audited) and COREBAR-CEILING (accepted-master-audited)",
+      "status": "PROVED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/REPORT.txt"
+      ]
+    },
+    {
+      "label": "E1-CONTROL",
+      "statement": "The E1 rational packing at L=V is exactly admissible: containment, and 8-branch SAT on all 136 pairs. Its x-order (56 pairs) and y-order (51 pairs) are acyclic and constant at 9 exact samples per pair, and every separating normal sign agrees with the order bit.",
+      "domain": "E1 at L=11689/2500",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/order_check_output.json.txt"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/order-research/order_check.py"
+    }
+  ],
+  "witnesses": [
+    {
+      "name": "E1 union 2-cycles",
+      "what_it_shows": "An actual admissible packing refutes the joint x/y single-permutation assertion (10 NW/SE pairs).",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/order_check_output.json.txt"
+      ]
+    },
+    {
+      "name": "C1 shared-edge squares",
+      "what_it_shows": "A closed-slice order does not exist; only open projections can be oriented."
+    },
+    {
+      "name": "C2 staircase control",
+      "what_it_shows": "Abstract per-line data pass length sums and positioned disjointness, but violate CROSS-STACK (5 > V). No disjoint poses realise these data."
+    },
+    {
+      "name": "C4 (3/5,4/5) edge pair",
+      "what_it_shows": "Minimal exact 2-cycle of the union relation."
+    }
+  ],
+  "remaining_gap": "No census-free consumer is known in which order bits act with angle intervals before centres are fixed. At fixed angles the exact joint branch LP already implies the order rule, and on the accepted witnesses' model pieces it holds automatically. The route is proposed STOP as an exclusion mechanism. The bounds 461300/99853 < s_17 <= U are unchanged, and a non-author audit of the proofs is pending.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/claim.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/order_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/order-research/order_check_output.json.txt"
+  ],
+  "adversary_should_attack": "Priority targets:\n- Step (c) of SLICE-ORDER: choosing the minimal right endpoint, and the existence of a common active line for p, m and n.\n- Fact O: that the open-slice region lies in int K.\n- The BAND application to ATC-CROSS and COREBAR: does every model chord lie in V_i or H_i, and are the tilted and T squares pairwise disjoint?\n- The claim that the fixed-angle joint LP implies the cycle rule.\n- The general bound b_M(x2) - a_M(x1) >= -1."
+}

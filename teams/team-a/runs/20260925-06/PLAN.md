@@ -16,8 +16,8 @@ A-021 and A-022 do not read each other before their own derivations.
 ## Family registry (updated as results arrive)
 | Family | Exact added predicate | Accepted-scope overlap | Controls | Current gap | Stop decision |
 | --- | --- | --- | --- | --- | --- |
-| chord-budget (COREBAR family) | all-line hybrid budget | COREBAR, UNIT-CHORD-FENCE, THREE-CORE (Team B) | original core-bar witness; full-chord controls | pending audit | - |
-| shared-angle profiles | common angle over several lines | ATC, ATC-CROSS, SHARED-ANGLE | COREBAR witness (control only) | pending | - |
-| slice order | global permutation of convex slices | separating-branch / ATC-CROSS (to compare) | abstract vs realisable controls | pending | - |
+| chord-budget (COREBAR family) | all-line hybrid budget | COREBAR, UNIT-CHORD-FENCE, THREE-CORE (Team B) | original core-bar witness; full-chord controls | angle-offset coupling near the edge escapes | audited SOUND; stop densifying |
+| shared-angle profiles | common angle over several lines (T1-T3, Lemma W) | ATC, ATC-CROSS, SHARED-ANGLE; novelty vs WALL-ADAPTIVE unknown | COREBAR (control), E1 | needs a near-tangency incidence lemma; gain vanishes at tangency (E1) | STOP at checkpoint |
+| slice order | per-axis global permutation (SLICE-ORDER); joint two-axis refuted | automatic on ATC-CROSS/COREBAR pieces; implied by the fixed-angle branch LP | E1 (ten 2-cycles) | needs a consumer acting on angle intervals before centres are fixed | STOP as an exclusion mechanism |
 
 No consumer, tree, LP, probe densification, C13 restart or global-availability assignment.

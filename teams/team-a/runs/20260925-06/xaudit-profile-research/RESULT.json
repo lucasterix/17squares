@@ -1,0 +1,69 @@
+{
+  "summary": "I audited profile-research as the non-author adversary at 7250a76, pinned to the control/claims.json registry at that commit. Dependency status:\n- accepted-master-audited: ATC, ATC-CROSS, SHARED-ANGLE, FREE-SQUARE-Q4, COREBAR-CEILING, UNIT-CHORD-FENCE, THREE-CORE-BUDGET, CM9, F15;\n- master-proof-audit-pending: CORE-BUDGET-SCOPE (used only for comparison).\n\nI wrote my own exact checker; the author's code was not imported. It passes in about 2 CPU-seconds, with one process.\n\n**Verdicts**\n- **SOUND:** T1, T2, the T3 formula, OBSTRUCTION-P and C1.\n- **GAP:** Lemma W. The word \"sharp\" is false for v in (sqrt2/2, 1); the exact repair is below.\n- **REFUTED:** the T3 side illustration, by an exact certificate. It is not one of the claimed statements.\n\n**Key checks**\n- **T2(c) endpoint argument.** The derivative numerator of K is -S^2+4ubar*S-1. When its roots are real, their product is 1, so the smaller root is at most 1. K therefore increases and then decreases on S>=1, so its minimum on [2v, S_eps] is at an endpoint.\n- **Taylor enclosures.** They run in the correct direction.\n- **C1.** Its event set with closed-upper values is a complete continuum certificate. My independent numbers match the author's exactly.\n\nNo bound or excluded domain changes. E1 is confirmed to sit exactly at the tangency obstruction and is not excluded.\n\nThe full report text is:\n\nNon-author adversarial audit of profile-research (A-021 rev1, Team A run 20260925-06)\n\nPinned 7250a76. Dependency status is taken from control/claims.json@7250a76:\n- accepted-master-audited: ATC, ATC-CROSS, SHARED-ANGLE, FREE-SQUARE-Q4, COREBAR-CEILING, UNIT-CHORD-FENCE, THREE-CORE-BUDGET, CM9, F15;\n- master-proof-audit-pending: CORE-BUDGET-SCOPE (used only for comparison).\n\nBounds: 461300/99853 < s_17 <= U. E1 and U are not assumed optimal.\n\nReplay: /opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_check.py (PASS). The witness is read from git 7250a76 and is byte-identical to the author's copy.\n\nConventions:\n- l(u,t) = max(0, min(1/c, (S/2-u)/(cz))) for t>0.\n- l(u,0) = [u<1/2].\n- l(1/2,t) tends to 1/2 as t tends to 0+, but l(1/2,0) = 0.\n\n(M): the numerator of the derivative is q(S) = -S^2+4wS-1.\n- If w<1/2, q<0, so h is decreasing.\n- If w>=1/2, the roots multiply to 1, so r1<=1. Then h is increasing and then decreasing on [1, inf), and quasi-concave on every subinterval.\n\n**T1: SOUND.**\n- m(u) = min(1, h_u(S_eps)) for u<1/2, and 0 for u>=1/2.\n- The value at 1/2 is attained only at t=0.\n- m_- = 1/(1+S_eps), about 0.4961542.\n- The gain has infimum m_- - (sqrt2-1) >= 0.0819402 > 0.0819 (exact).\n\n**T2: SOUND.**\n- (a) and (b) re-derived; sec(eps)-1 < 1.2209e-4.\n- (c) Split the tilt range at S_v = 2v.\n  - For S <= S_v, the Z chord is 0, so the sum is at least min(a, a*h_u(S_v)).\n  - For S > S_v, h_v <= 1/c, so the sum is at least min(a, K(S)).\n  - K is quasi-concave, so its minimum is at an endpoint.\n  - Attainment is checked, and the case v=1/2 is checked.\n- The gap iff-condition holds.\n- Float discovery: 120 cases, 24 with the middle term binding; error 2.2e-14.\n\n**T3 formula: SOUND.** Inactive lines contribute h <= 0, so K_A >= K_full. K_full is decreasing under the mean condition.\n\n**T3 illustration: REFUTED.**\n- m=1/2 and l(v,eps)=1/4 force u+v1+v2, about 1.50763, which exceeds 3/2. The example is outside T3's hypothesis.\n- Take u = 24997/50000 and v = 251923/500000. At S=2v the exact sum is 2(v-u)/(4v^2-1), about 0.50585.\n- The formula value is > 0.99993.\n- The true triple gap is <= 0.00586, not 1/2.\n- Repair: delete the example.\n\n**Lemma W: GAP (exact repair).**\n- The bound 2/(2v+1) is valid for all tilts.\n- It is sharp only for v in (1/2, sqrt2/2].\n- For v in (sqrt2/2, 1), the exact minimum is min(1, sqrt2-2+2v). For example, v=4/5 gives the bound 10/13, but the true minimum is 1.\n- The tangent case v=1/2 gives 0, correctly.\n\n**OBSTRUCTION-P: SOUND.**\n- The argument is elementary.\n- E1 (decimal data read exactly, COMPUTED): the wall squares have tilt 0 and wall offsets exactly 1/2. E1 is not excluded.\n\n**C1: SOUND (COMPUTED_RIGOROUS, recomputed independently).**\n- Upper envelope: mbar = min(1, (S_hi/2-u)/cz_lo), with the left limit at u=1/2.\n- Breakpoint: u' = S_hi/2 - cz_lo, which is rational.\n- The event set is complete, and the sum is affine between events.\n- Results:\n  - max - L0 = -0.024405563 on x (54 events) and -0.012911328 on y (46 events);\n  - Lemma W sums - L0 = 0.0080289 and 0.0080329, both greater than 1/125.\n- Label nit: the author's \"separate ... upper_estimate\" field uses the lower envelope. My upper-envelope values agree to 1e-13.\n\nRemaining gap:\n- There is no exclusion.\n- A near-tangency incidence lemma in an unresolved class is missing.\n- Novelty against the accepted wall-adaptive tests is unknown.\n- The T3 pair reduction is still a conjecture.\n\nRelevance:\n- **Validity stage:** independently audited candidate (not master-accepted).\n- **Exact gain against accepted scopes:** none.\n  Against the pending CORE-BUDGET-SCOPE, its band improves by more than 0.0819 per near non-owner square. The COREBAR witness still passes.\n- **Remaining gap:** as above.\n- **Proposed decision:** proof_ingredient (candidate) plus method_obstruction. The author should fix the Lemma W wording and delete the T3 illustration. Do not start a consumer or a scan.",
+  "verdicts": [
+    {
+      "statement_label": "T1",
+      "verdict": "SOUND",
+      "detail": "Re-derived: for u<1/2 and t>0 the chord is l=min(1/c,h_u(S)), where 1/c>=1 and h_u decreases in S. So m=min(1,h_u(S_eps)), attained at t=eps for u>=u* and at t=0 otherwise. The tangent case: m(1/2)=0 is attained only at t=0. The left limit is m_- = 1/(1+S_eps). The gain over g is at least 0.0819402 (exact Fraction bound). The ordering s/2<u0<u*<1/2<U1 is checked exactly.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_check.py",
+        "teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_checks.json"
+      ]
+    },
+    {
+      "statement_label": "T2",
+      "verdict": "SOUND",
+      "detail": "The quasi-concavity of K is confirmed. The derivative numerator -S^2+4ubar*S-1 has roots with product 1, so the smaller root is at most 1, and K increases then decreases on S>=1. Its minimum on [2v,S_eps] is therefore at an endpoint. Attainment is checked, including the omitted middle term at v=1/2. The D+F bound and the iff gap condition hold. Float discovery (not evidence) gives error 2.2e-14 over 120 cases, 24 of them with the middle term binding.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_check.py"
+      ]
+    },
+    {
+      "statement_label": "T3",
+      "verdict": "SOUND",
+      "detail": "The proved formula holds: inactive Z lines contribute h<=0, so K_A>=K_full, and K_full is decreasing when ubar<=1/2. The weight-split conjecture keeps its CONJECTURED label. A separate side illustration in the REPORT is wrong; see the T3-illustration entry.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_check.py"
+      ]
+    },
+    {
+      "statement_label": "T3-illustration (REPORT side remark: m=1/2, l(v,eps)=1/4, triple gap 1/2 vs 1/4 per pair)",
+      "verdict": "REFUTED",
+      "detail": "The example's parameters force u+v1+v2\u22481.50763, which exceeds 3/2, so it lies outside T3's hypothesis. There the true common minimum is attained at the breakpoint S=2v and is far below the formula value.",
+      "repair_or_counterexample": "Take u=24997/50000 and v1=v2=251923/500000. At S=2v both Z chords are tangent (0) and the exact sum is 2(v-u)/(4v^2-1)\u22480.50585. The formula gives a value >0.99993. The true triple gap is <=0.00586, not 1/2. Repair: delete the illustration.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_checks.json"
+      ]
+    },
+    {
+      "statement_label": "LEMMA-W",
+      "verdict": "GAP",
+      "detail": "The bound 2/(2v+1) is valid for all tilts, including 2v>sqrt2, because h_{1-v} is decreasing on all of (1,inf). The unqualified word 'sharp' is false for v in (sqrt2/2,1). The tangent convention at v=1/2 is correct.",
+      "repair_or_counterexample": "Counterexample: v=4/5 gives the bound 10/13, but the exact minimum is 1. Repair: the bound is sharp (square touching the wall at S=2v) only for v in (1/2,sqrt2/2]. For v in (sqrt2/2,1) the exact minimum is min(1,sqrt2-2+2v), which equals 1 for v>=(3-sqrt2)/2.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_check.py"
+      ]
+    },
+    {
+      "statement_label": "OBSTRUCTION-P",
+      "verdict": "SOUND",
+      "detail": "The proof is elementary: all terms are >=0, both chords vanish at t=0 when u=v=1/2, and the gain is always >=0. E1 check (60-digit decimals read as exact rationals, COMPUTED): the wall squares have tilt 0 and wall offsets exactly 1/2, so E1 sits at the obstruction and is not excluded.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/xaudit-profile-research/REPORT.txt"
+      ]
+    },
+    {
+      "statement_label": "C1",
+      "verdict": "SOUND",
+      "detail": "Independent exact recomputation. The upper envelope is mbar=min(1,(S_hi/2-u)/cz_lo), using the left limit at u=1/2. Its breakpoint is rational. The Taylor partial sums bound in the correct direction. The event set is complete, and the closed-upper values dominate both one-sided limits, so the certificate covers the continuum. Results: max-L0 = -0.024405563 on x and -0.012911328 on y. The Lemma W sums exceed L0 by 0.0080289 and 0.0080329, both more than 1/125. Label nit: the author's 'separate ... upper_estimate' field is computed with the lower envelope, but my upper values agree to 1e-13.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_checks.json"
+      ]
+    }
+  ],
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/xaudit-profile-research/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_checks.json"
+  ]
+}
