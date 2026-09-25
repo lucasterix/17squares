@@ -1,3 +1,21 @@
+# Fresh admission and an outer-charging route with a concrete ceiling — A38 / B30
+
+`research/master/collective-charge-20260925/REPORT.md` at 45b213a4b5513740a688906064354b85c23d5c3a.
+
+- Global inherited weighting: **EXT46198 admitted**, s17>4.6198; no duplicate
+  replay, automatic target ladder or changed attribution.
+- Wall-conditioned outer charging: new author low-chord/disjoint-shadow theorem;
+  A025 audit only. A uniform exact obstruction retains the frozen 4.62 witness
+  for every parameter/core. No densification or full augmented sweep.
+- Rigid-group construction: SN-REDOCK functionality fails S2, campaign stopped.
+  Independent geometric extension repair: B012 extracts one exact valid obstacle
+  subset from a frozen failed state and tests one Q4 extension if its contract
+  applies. This is a different construction move, not a global completeness claim.
+- Preserve unresolved global geometry and SI4 integration. Acute triangle-area
+  and related missing-lemma routes remain blocked without a new mechanism.
+
+## Earlier family decisions
+
 # Audited shortcut limits and pending global numeric admission — A37 / B29
 
 `research/master/global-candidate-audit-20260925/REPORT.md` at 388cef88fc7cdd96c1496387ec865be12fbce9d7.

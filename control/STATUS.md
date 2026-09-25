@@ -1,3 +1,29 @@
+# Global lower bound 4.6198 admitted; new wall-shadow mechanism tested — A38 / B30
+
+Frozen **45b213a4b5513740a688906064354b85c23d5c3a**: `research/master/collective-charge-20260925/REPORT.md`, **RR-091--093**.
+The accepted interval is now **23099/5000 < s17 <= U**. The new bound is
+unrestricted and strict. Complete independent 7853-row replay, separate analytic
+audit and master reconciliation are finished; zero row mismatches. Exact gain
+over EXT461: **4447/499265000**. External weights/method attribution is retained.
+This is a small global bound improvement, not a matching lower bound or a
+near-U structural breakthrough. Close A-023; no repeated full sweep.
+
+**WALL-SHADOW** is a new author proof: wall containment permits disjoint outer
+augmentations of strict cores, with quadratic small-height inward loss.
+Its positive control escapes parent-contained charging, but the actual frozen
+4.62 parent still defeats this construction for EVERY admissible h/core.
+The new proof and scoped obstruction await A-025's small independent audit.
+No shadow implementation/full sweep or 4.62 production campaign is authorized.
+
+**SN-REDOCK** failed the scrambled functionality gate (0/100); mild 100/100
+reached one E1V outcome without discrete moves. Close B-004 under S2; no Stage W.
+B-012 separately diagnoses one constructive geometric repair using the admitted
+one-square extension tool, with exact valid obstacles and a single capped call.
+A38/B30 receipts are unconfirmed. Latest read A62fb43cb and B0e7193ef; A37/B29
+are received. Existing SI4 and other pending master integrations remain.
+
+## Earlier checkpoints (historical bounds/status)
+
 # Global-candidate analytic audit integrated; three scoped admissions — A37 / B29
 
 Frozen **388cef88fc7cdd96c1496387ec865be12fbce9d7**: `research/master/global-candidate-audit-20260925/REPORT.md`, **RR-087--090**.
