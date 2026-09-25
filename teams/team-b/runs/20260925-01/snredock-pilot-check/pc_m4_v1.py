@@ -36,7 +36,8 @@ L = F(W['L'])
 rows = [[F(s['x']), F(s['y']), F(s['cos']), F(s['sin'])] for s in W['squares']]
 G = [2, 6, 9, 15]
 rc, rs = F(3, 5), F(4, 5)
-assert rc * rc + rs * rs == 1
+if rc * rc + rs * rs != 1:
+    raise ValueError("non-unit rotation")
 
 
 def k_of(rs_):

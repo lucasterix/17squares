@@ -40,3 +40,28 @@ space: rigid re-docking of short-neighbour groups. This pilot tests only the
 functionality of the engine on known E1V pieces. A pass authorizes nothing further;
 the master decides about Stage W.
 Launched as workflow run `wf_8ba9ab06-0ef` (hard gate: the pilot runs only on `VERDICT: PASS`).
+
+## Delivery (2026-09-25): SN-REDOCK functionality pilot — P2 FAIL, stop (S2)
+
+- **Code check** `snredock-codecheck`: VERDICT PASS, with non-blocking notes N1-N5.
+  It asked for a commit of `snredock/` before the pilot. That did not happen,
+  because the workflow ran straight on. Every byte was bound by 39/39 prereg pins
+  and 1729 manifest entries, and the pilot check re-verified all of them.
+  Process note: in future gates the spawner commits between the check and the pilot.
+- **Pilot:** one controller invocation, 153 CPU-s (2.55 min), 174 s elapsed, <= 3
+  processes, no cap events and no unrun starts.
+  - Stage 0: 11/11 controls pass.
+  - Smoke: limits frozen at 200000 evals / 200 steps / 1000 local iterations.
+  - Stage P, P1 mild: 100/100, but only 1 distinct packing (E1V) and no
+    basin-hopping steps used. PASS as a functionality count.
+  - Stage P, P2 scramble: 0/100, best residual 0.0248. FAIL.
+  - S2: no demonstrated re-docking functionality. No Stage-W recommendation.
+  - All 106 admitted files are E1V re-docked at side <= V (all > U). No S3/S4.
+- **Pilot check** `snredock-pilot-check`: CONSISTENT.
+  - Ledger hash chain and ordering verified; all 106 successes re-admitted exactly
+    with its own code; M4 reproduced.
+  - Determinism: 2 random starts replay identically.
+  - P2 diagnosis: no evidence of an implementation fault. The best P2 states sit on
+    non-smooth rotation kinks, at least 0.53 from E1V.
+- **Proposed decision (the master decides):** stop SN-REDOCK at this pilot; reopen
+  only with a new mechanism.

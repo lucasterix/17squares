@@ -1,20 +1,53 @@
 {
  "worker": "snredock-pilot-check",
- "task": "non-author verdict on executed SN-REDOCK pilot (prompts/snredock-checks.md section snredock-pilot-check)",
- "status": "started",
- "done": [],
- "in_progress": [
-  "reading prereg, ledger, controller"
+ "task": "non-author verdict on the executed SN-REDOCK pilot (B-20260923-004 rev 11; prompts/snredock-checks.md section snredock-pilot-check)",
+ "status": "complete: CONSISTENT (non-blocking notes P1-P4); CHECK text delivered in the final reply (report .md writes not allowed for this agent)",
+ "object_checked": {
+  "dir": "../snredock/",
+  "ledger_sha256": "8a0d6d58493a304153c7ef6b5e5280d9d7fefa2e49a98f0dab29c562af221e55",
+  "prereg_sha256": "ae0d62fa31e8b0ceb58a575cfe4fe9f52ca9872f06509ebde2f49ad0a4389435",
+  "final_limits_sha256": "dbd86172372675f7819fc9030e9b8537fb6a3ed5733741b5441c49c201abbf0b",
+  "git_head_read_only": "f90b7b1e6953bf10a6665c488ae0659407641ca0",
+  "snredock_committed": false
+ },
+ "done": [
+  "ledger chain/order/caps/limits/recount (pc_ledger_audit_v1)",
+  "own exact re-admission of all 106 successes + 12 controls (pc_exact_admit_v1)",
+  "duplicate rule (pc_duplicates_v1)",
+  "Stage-0 execution evidence (pc_controls_v1)",
+  "own M4 rerun (pc_m4_v1)",
+  "determinism reruns P1-074, P2-073 (pc_determinism_v1)",
+  "P2 fault diagnostics (pc_p2_diag_v1, pc_fd_grad_v1/v2)",
+  "scope checks S1J-78, WALL-ADAPTIVE-CORE (pc_scopes_v1)",
+  "pins/documents/manifest (pc_pins_manifest_v1)",
+  "report numbers (pc_report_claims_v1)"
  ],
+ "in_progress": [],
  "next_steps": [
-  "ordering",
-  "caps",
-  "recounts",
-  "exact re-admission",
-  "M4 rerun",
-  "determinism reruns",
-  "reporting"
+  "spawner: save the CHECK text, commit snredock/ and this directory, verify committed blobs against MANIFEST_pilot_v1.json (python pc_pins_manifest_v1.py after checkout)"
  ],
- "open_questions": [],
- "replay_commands": []
+ "open_questions": [
+  "MULTI-NOTCH, FULL-COLUMN-FENCE, UNIT-CHORD-FENCE, THREE-CORE-BUDGET not encoded (no claim depends on them)"
+ ],
+ "cpu_used_s": {
+  "determinism_reruns_node": 0.859,
+  "fd_expand_node": 0.109,
+  "exact_admit": 0.67,
+  "other_scripts_upper_estimate": 3.0
+ },
+ "replay_commands": [
+  "python pc_ledger_audit_v1.py",
+  "python pc_exact_admit_v1.py",
+  "python pc_duplicates_v1.py",
+  "python pc_controls_v1.py",
+  "python pc_m4_v1.py",
+  "node ../snredock/sn_redock_v1.js start ../snredock/stages/stageP/jobs/<ID>.json rerun/<ID>.rerun.json (ID in pc_determinism_selection_v1.json)",
+  "python pc_determinism_v1.py 0.046875 0.8125",
+  "python pc_p2_diag_v1.py",
+  "node ../snredock/sn_redock_v1.js expand fd/fd_spec_P2-019.json fd/fd_out_P2-019.json; python pc_fd_grad_v1.py (expected exit 1: kinks)",
+  "node ../snredock/sn_redock_v1.js expand fd/fd_spec2.json fd/fd_out2.json; python pc_fd_grad_v2.py",
+  "python pc_scopes_v1.py",
+  "python pc_pins_manifest_v1.py",
+  "python pc_report_claims_v1.py"
+ ]
 }
