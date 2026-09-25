@@ -1,0 +1,56 @@
+adversary-core REPORT: A-20260925-029 rev 1, non-author adversary on the three lens conclusions
+(REPORT.md write was refused by the harness; this REPORT.txt is the report, per the run rules.)
+
+Worker: adversary-core (Team A, run 20260925-18, queue revision 44, pinned 8e161af). NOT a lens auditor (cost-angle, cost-pcap, cost-linear), NOT the master author.
+date -u start: Fri Sep 25 05:38:57 UTC 2026. End: Fri Sep 25 05:42:55 UTC 2026 (elapsed ~4 min).
+Computation: NONE (exact hand arithmetic only). No Python, no checker, no REPLAY.json. Git read-only (show).
+Read: lens REPORT.txt files (cost-angle, cost-pcap, cost-linear; RESULT.json/control.out as data only); object git show 8e161af:research/master/alignment-admission-20260925/NEW_GEOMETRY_SECTION.tex lines 62-311; thm:apex (GEOMETRIC_CONTINUATION.tex lines 782-852) and the thm:clipestimate statement (lines 1226-1232) at 8e161af.
+Out of scope: strip-cut (lem:stripcapacity, thm:stripcut), Team B.
+
+DEPENDENCIES (status from control/claims.json at 8e161af)
+- TRIANGLE-AREA: accepted-master-audited (q >= 1/2; E_rem >= 0).
+- CLIPPED-ETA (thm:clipestimate): accepted-master-audited (q >= sqrt7/4 if a<=2<=b; q >= sqrt3/2 if a>=2; present at lines 1231-1232).
+- BOUNDARY-TRANSFER (lem:clip identities): accepted-master-audited.
+- BOUNDARY-APEX (thm:apex): accepted-master-audited.
+- ALIGNMENT-RIGIDITY (lem:capangle, d_o convention): accepted-master-audited.
+- RESIDUAL-Z-CUT: accepted-master-audited. EXT46198: accepted-master-audited.
+- Objects: ANGLE-COST, PARALLEL-CAP, CAP-LINEAR-OBSTRUCTION: master-proof-audit-pending.
+
+CONVENTIONS: closed unit squares, interiors pairwise disjoint, contact allowed; d_o = geodesic distance on R/(pi/2)Z in [0,pi/4]; eps = max pairwise d_o; a,b,c squared centre distances; H = 16 Delta^2; q as in lem:clip (signed cotangent). Every claim is local: for EVERY packed triple / cap meeting the stated hypotheses. None is a seventeen-square exclusion.
+
+A. ANGLE-COST (lens cost-angle: PROVED -> SOUND)
+A1 Concavity direction: SURVIVES. f = 1/2 + (cos v + sin v)/2 + sin(2v)/4; f' = (cos v - sin v)/2 + cos(2v)/2 >= 0 on [0,pi/4]; f'' = -(cos v + sin v)/2 - sin 2v < 0. Concave f lies ABOVE its chord from (0,1) to (eps,f(eps)). Only the lower chord bound for v in [0,eps] is used, and v <= eps holds for every pair by maximality. Attack "chord used outside [0,eps]": impossible. Attack "f(eps)-1 < 0 flips the sum step": impossible, f is increasing and f(0)=1.
+A2 Orientation triangle inequality at the right pairs: SURVIVES. Any two sides of the centre triangle are two pairs sharing a square. The third pair's d_o is at most their sum, and eps is attained by one of the three pairs. If the eps-pair is among the two, the sum is >= eps trivially; otherwise the triangle inequality gives sum >= eps. So EVERY two sides have v1+v2 >= eps, and f(v1)+f(v2) >= 2 + (f(eps)-1)(v1+v2)/eps >= 1+f(eps). Ties are included.
+A3 Simultaneous Heron lowering: SURVIVES. On [1,2]^3, dH/da = 2(b+c-a) >= 0, and symmetrically. Lowered values f(d_o) lie in [1,(3+2sqrt2)/4], inside [1,2], and each is <= its actual squared side (SAT on a side normal of either square). The coordinatewise path stays in the box, so H(a,b,c) >= H(x,y,z). With z = f(eps) the largest, x+y >= 1+z (A2 on the other two sides) and |x-y| <= z-1. Then H(x,y,z) = 2z(x+y) - z^2 - (x-y)^2 >= 4z-1. Attack "lowered point is not a triangle": irrelevant, H is only a polynomial on the box. Attack "all-short but q != Delta": every (l^2-2)_+ = 0 there.
+A4 Clipped branch: SURVIVES. I re-derived lem:clip from q = Delta - t cot(gamma)/4 and cot gamma = (a+b-c)/(4 Delta). The g' numerator is t(H0+sigma^2) >= 0. D is concave and positive at both ends, so it is positive between them. H0 = 4+4sigma-d^2 with d^2 <= |d| <= sigma, so H0 >= 4+3sigma >= 1+3f(eps). This uses a+b >= 1+f(eps) (A2 for sides a,b). CLIPPED-ETA's sqrt7/4 and sqrt3/2 exceed sqrt(1+3f)/4 since 1+3f < 11/2 < 7. The closed case split covers every c >= 2.
+A5 Exact pi/8 -> 1/52 constant: SURVIVES. (707/1000)^2 = 499849/10^6 < 1/2. (653/500)^2 = 426409/250000 < 1707/1000. Hence m(pi/8) > 1153/1000. 4(1153/1000)^2 - 1 = 4317636/10^6 > 729/169 (729680484 > 729000000). So q > 27/52 = 1/2 + 1/52, strictly. The bound is monotone in eps, and every rounding is on the safe side.
+A6 All-short coverage: SURVIVES. The first estimate is proved directly on the all-short box (A3), not transferred from the clipped branch, and no diameter bound is used. The consumer "E_rem > k/52" holds because E_rem is a sum of E_T >= 0 (TRIANGLE-AREA). Existence of such a triangle is correctly NOT claimed. The lens extras also survive. At eps* we have f(eps*) = 5/4, where sqrt(4f-1)/4 = 1/2. The clipped corollary q - 1/2 > eps/10 has coefficient 38388/22000/17.4 = 0.1002... > 1/10. It is tight but correct. It is an auditor corollary, not part of the object.
+
+B. PARALLEL-CAP (lens cost-pcap: PROVED -> SOUND)
+B1 Perpendicular foot: SURVIVES. Suppose c <= a+b, with a,b in [1,2] and c in (2,a+b]. Then H(a,b,c) >= H(a,b,2) >= 4+4d-d^2 >= 4, which contradicts Delta < 1/2. So the apex angle is strictly obtuse and the foot lies in the OPEN segment (p,r). Editorial: cite "the metric part of lem:capangle".
+B2 Bracketing of the section of 2Q: SURVIVES. h = 2Delta/l < 1/sqrt2 < 1, so F lies in int(2Q) = (-1,1)^2 ("that square" means 2Q, not Q). The points of the line inside int(2Q) form an open interval containing F. p and r lie outside it (parallel non-overlap) and on opposite sides of F. So the section [A,B] lies in [p,r], and l >= 2w(h/2).
+B3 h < support; concavity at the kink: SURVIVES. w = min{1/c, (a-t)/(cs)} on [0,a]. The two pieces agree at the kink, and a minimum of affine functions is concave. In the case s = 0 we have h < 1 = c-s. Both h >= a sub-cases give Delta >= 1/2; I re-expanded (h-s)(c-h) = h(c+s-h) - cs. Pairing at the midpoint on [0,h], inside [0,a], gives int_0^h w <= h w(h/2) <= Delta, and A_o = 1/2 - int_0^h w exactly.
+B4 Sharpness: SURVIVES. Take p = (1,-v) and r = (-v,1). The sup-norms are 1, 1 and 1+v. Delta = (1-v^2)/2 and A_o = v^2/2 (the corner with legs v), so the sum is exactly 1/2, with l < 2m. The four-square control is the case v = 1/2: old per-edge value min{1/8, h(m-l/2)} = 1/8, new value <= 0. This is local only.
+B5 Consumer no-double-charge: SURVIVES, checked against the accepted thm:apex text. The J-term of thm:apex is a lower bound on |(Q_{q_e} \ K) cap C|. The new (A_o - f_o)_+ bounds the SAME set: R = Q_o beyond the hull edge pr, which lies outside K, with |R cap C| >= |R| - f_o. It REPLACES the old term and dominates it: max w = 1/c = m, so int_0^h w <= mh. Distinct interior apices (J) and boundary-centred squares are interior-disjoint. The regrouping E_{T_e} + B_e = Delta - 1/2 is untouched. The contribution is <= 1/2 - Delta - A_o + f_o <= f_o. K subset C is trivial because C is convex, so no wall-frame citation is needed.
+
+C. CAP-LINEAR-OBSTRUCTION (lens cost-linear: PROVED -> SOUND)
+C1 Non-overlap for ALL t in (0,1/10]: SURVIVES. For (o,p): cx + sv = (2-t)/(2(1+t^2)) + 3t/(2(1+t^2)) = (1+t)/(1+t^2) = (1+c+s)/2, so the contact is exact along the normal u1 (an axis of S_p) for every t. For (o,r): the mirror (X,Y) -> (Y,X) maps S_p to S_r. For (p,r): |p-r| = sqrt2(x+v) > sqrt2 (the sum of the circumradii) whenever x > 1/4. Also x_t < 1 for t < 1/2, and x_t is decreasing on (0, 2-sqrt3) (numerator -1+4t-t^2 < 0). x_{1/10} = 95/99 >= 19/20. No t escapes.
+C2 Cap hypotheses: SURVIVES. |p|^2 = |r|^2 = x^2+9/16 lies in [1.465, 1.5625), inside [1,2]. |p-r|^2 > 2 and Delta = (x^2-v^2)/2 lies in (0.17, 7/32). The apex is obtuse (p.r = -2xv < 0). Only parallelism fails: p lies in int(2Q), so step B2 is exactly the step that breaks.
+C3 Shortfall and the 1/32 limit: SURVIVES. A_o = (1-x+v)^2/2 and 1/2 - Delta - A_o = (1-x)(x-v), which I re-expanded. 1-x_t = t(1-2t)/(2(1-t^2)), and eps_t = 4 arctan t <= 2/5 < pi/4, so there is no wrap. S/eps = 1/32 - t/8 + O(t^2), which tends to 1/32 FROM BELOW. So no bound M eps^2 holds, and any linear K must satisfy K >= 1/32. Adversarial note (not a defect): this family is COMPATIBLE with S <= eps/32. It proves K >= 1/32, not K > 1/32; the object's wording "at least 1/32" is correct. The constant is per MAXIMUM pairwise d_o; per apex-relative delta it is 1/16.
+
+OBJECTIONS: none. Every attacked step survives for the exact reason given. I found no counterexample and no gap in the load-bearing chain. Editorial items: cite the metric part of lem:capangle; name the spread measure alongside 1/32; state the p-r separating normal.
+Negative control: none of the results is an exclusion. E1 (an actual packing at U < V) is untouched, and E1 is never assumed optimal.
+REPLAY (no program): git show 8e161af:research/master/alignment-admission-20260925/NEW_GEOMETRY_SECTION.tex | sed -n 62,311p ; git show 8e161af:research/master/alignment-admission-20260925/GEOMETRIC_CONTINUATION.tex | sed -n 782,852p ; then follow A1-C3.
+
+RELEVANCE
+- Validity stage: a non-author adversarial pass on all three lens conclusions. All load-bearing steps SURVIVE. ANGLE-COST, PARALLEL-CAP (with its consumer) and CAP-LINEAR-OBSTRUCTION are PROVED -> SOUND. The registry status stays master-proof-audit-pending until master acceptance.
+- Exact gain against ACCEPTED scopes: none on the scalar interval 23099/5000 < s_17 <= U. The gains are local only:
+  - q - 1/2 > 1/52 for every packed triple with eps >= pi/8 (all-short included);
+  - parallel interior-apex deficient caps contribute at most f_o in thm:apex;
+  - a mixed-frame obstruction: no quadratic repair exists, and any linear coefficient must be >= 1/32.
+- Remaining gap:
+  - all-short triangles with eps in (0, eps*] have no explicit margin;
+  - nothing yet forces a large-spread unconsumed triangle or a parallel cap to exist;
+  - mixed-frame caps, boundary apices and shared apices remain open, as does the global allocation of E_rem;
+  - strip-cut is Team B's.
+- Proposed decision: ADMIT all three as stated (proof_ingredient, zero scalar gain), with the editorial notes. Do not extend PARALLEL-CAP to mixed frames. Mixed-frame work should target linear-in-eps estimates.
