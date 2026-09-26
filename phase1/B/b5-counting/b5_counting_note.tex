@@ -1,0 +1,235 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=2.3cm]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\title{B5: Does counting ``see the chain but not the pocket''?\\
+\large A structural test of fractional packing witnesses for $s(17)$}
+\author{17squares-solo, phase 1, strand B (label b5-counting-hypothesis)}
+\date{25 September 2026 (90-minute probe)}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status labels.} BEWIESEN = complete human proof below; VERIFIZIERT-EXAKT = exact
+integer computation re-checked; FLOAT = floating-point evidence (never a bound); VERMUTUNG;
+WIDERLEGT. Every numerical statement in Sections~4--5 is FLOAT unless labelled otherwise.
+
+\section{Hypotheses and conventions}
+\begin{itemize}
+\item A \emph{unit square} is a closed square of side $1$. A \emph{packing} of $n$ unit squares in
+$[0,L]^2$ is a family of $n$ unit squares contained in $[0,L]^2$ with pairwise disjoint
+interiors; boundary contact is allowed. $s(17)=\min L$.
+\item A \emph{pose} is $(c,\varphi)$, $c\in\mathbb R^2$ the centre, $\varphi\in\mathbb R/(\pi/2)\mathbb Z$
+the \emph{signed} orientation of the sides. $D_4$ (symmetries of the container) acts on poses;
+a reflection maps $\varphi\mapsto-\varphi$. All fractional measures below are $D_4$-invariant and
+are stored as full $D_4$-orbits with each image carrying its own signed angle. We never fold
+angles per square. The \emph{tilt} $\tau(\varphi)=\min(\varphi,\pi/2-\varphi)\in[0,\pi/4]$
+(representative $\varphi\in[0,\pi/2)$) is used only as a descriptive histogram statistic.
+\item A \emph{fractional packing} at side $L$ is a finite measure $\mu=\sum_Q x_Q\delta_Q$ on poses of
+unit squares inside $[0,L]^2$ with pointwise depth $\sum_Q x_Q[p\in\operatorname{int}Q]\le 1$ for all
+$p$; $\nu^*(L)$ is the supremum of its mass. Point-weight (``counting'') certificates are the
+LP duals.
+\end{itemize}
+
+\section{The chain function and the numerical coincidence}
+Let $f(\theta)=\dfrac{3+2\cos\theta+3\sin\theta}{\cos\theta+\sin\theta}$ (the diagonal chain of E1
+and Burns: $L(\cos\theta+\sin\theta)=3+2\cos\theta+3\sin\theta$, $\theta$ the block direction).
+
+\begin{lemma}[BEWIESEN; comparisons VERIFIZIERT-EXAKT]\label{lem:f45}
+$f(\pi/4)=\tfrac52+\tfrac{3}{\sqrt2}=4.62132034\ldots$, and
+\[
+\tfrac{461300}{99853}<\tfrac{23099}{5000}<\tfrac{231001}{50000}<f(\pi/4)<\tfrac{149}{32}.
+\]
+(FLOAT, not used as a bound: $\min_{(0,\pi/2)} f=4.5615528\ldots$ at $\theta\approx31.367^\circ$.)
+\end{lemma}
+\begin{proof}
+$f(\pi/4)=(3+5/\sqrt2)/\sqrt2=3/\sqrt2+5/2$. For rational $x>5/2$: $x<f(\pi/4)\iff
+2(x-\frac52)^2<9$. Integer evaluation (\texttt{code/exact\_numbers.py}, output in
+\texttt{data/exact\_numbers.txt}):
+$2(\frac{423335}{199706})^2=\frac{179212522225}{19941243218}<9$ (Kleddamag),
+$2(\frac{10599}{5000})^2=\frac{112338801}{12500000}<9$ (repo),
+$2(\frac{106001}{50000})^2=\frac{11236212001}{1250000000}<9$ (R052),
+$2(\frac{69}{32})^2=\frac{4761}{512}>9$ (W1192 cap $149/32$). The order of the three rationals
+is elementary.
+\end{proof}
+So the claimed counting frontier $231001/50000$ lies $0.0013003$ below $f(45^\circ)$, the
+externally re-checked one ($461300/99853$) $0.0015293$ below. This is the coincidence under test.
+
+\section{Conditioned counting: the only rigorous ingredient}
+\begin{lemma}[BEWIESEN; conditioned weak duality / piercing]\label{lem:pierce}
+Let $F=\{F_1,\dots,F_k\}$ be unit squares in $[0,L]^2$ with pairwise disjoint interiors. Call a
+unit square $Q\subset[0,L]^2$ \emph{free} if $\operatorname{int}Q\cap\operatorname{int}F_i=\emptyset$
+for all $i$. Let $P\subset[0,L]^2$ be finite with weights $y_p\ge0$ such that
+$\sum_{p\in P\cap\operatorname{int}Q}y_p\ge 1$ for every free $Q$. Then every packing in $[0,L]^2$
+that contains $F$ has at most $k+\sum_p y_p$ squares. In particular, if $y\equiv1$ on a set $P$
+of $m$ points meeting the interior of every free square, such packings have at most $k+m$
+squares.
+\end{lemma}
+\begin{proof}
+Let $Q_1,\dots,Q_r$ be the squares of the packing not in $F$. Each $Q_j$ is free. Interiors of
+distinct $Q_j$ are disjoint, so every $p$ lies in at most one $\operatorname{int}Q_j$. Hence
+$r\le\sum_j\sum_{p\in\operatorname{int}Q_j}y_p\le\sum_p y_p$.
+\end{proof}
+\begin{remark}
+Adding valid clique rows (2-of-3 and 3-of-5 threshold groups, Kleddamag/Guzhou) can only lower
+the conditioned LP value, so every exclusion obtained below with pure points holds a fortiori
+for threshold counting.
+\end{remark}
+
+\section{Measurements (FLOAT)}
+\subsection{Test design}
+\begin{enumerate}
+\item[(T1)] \emph{Orientation decomposition}: $\mu$-mass per tilt band
+$[0,2^\circ],(2,15],(15,34),[34,43),[43,45]$.
+\item[(T2)] \emph{Diagonal alignment}: share of the tilted mass ($\tau\ge34^\circ$) whose centre lies
+within $0.3$ of a main diagonal, against the uniform baseline for $45^\circ$ squares.
+\item[(T3)] \emph{Chain motifs}: mass of tilted squares ($\tau\ge30^\circ$) whose boundary passes
+within $0.02$ of a 2-stack outer corner $(\pm(L/2-1),\pm(L/2-2))$ (and transposes) with the corner
+outside the interior (STACK), or of a corner square's inner corner $(\pm(L/2-1),\pm(L/2-1))$
+(INNER); corner and 2-stack-partner axis mass.
+\item[(T4)] \emph{Pocket motif}: mass within $0.12$ (centre) and $2.5^\circ$ (signed angle) of the
+$D_4$ images of E1's square 7 (the pocket square), scaled to $L$.
+\item[(T5)] \emph{Converse (conditioned LP)}: fix an integral chain $F$ (6 squares) and compute the
+fractional capacity of the free region with exact vertex-probe depth rows (no symmetry). A
+\emph{sampled dual check} (independent code \texttt{dualprobe.py}: own separating-axis test and
+charge) evaluates $\min_Q\sum_{p\in\operatorname{int}Q}y_p$ over $3\cdot10^6$--$1.6\cdot10^7$ random
+free poses. Only runs whose dual passes this check give an (sampled, FLOAT) upper bound; primal values
+alone are lower bounds of an unconverged column generation.
+\end{enumerate}
+Chains used in (T5), in $[0,L]^2$ coordinates: 2-stack $[0,1]^2\cup[0,1]\times[1,2]$, corner square
+$[L-1,L]^2$, three squares at angle $\theta$ with $u\cdot c_k=u\cdot(1,2)+\tfrac12+k$,
+$u=(\cos\theta,\sin\theta)$.
+\emph{chain45-A}: $\theta=45^\circ$, offsets $w\cdot(c_k)$ relative to the diagonal
+$(0.2072,0,0)$ (centred on the diagonal; the stack corner $(1,2)$ then meets the first tilted
+square at a vertex, the extreme admissible contact). \emph{E1-type}($\theta$): offsets
+$w\cdot(c_k-(1,2))=(-0.427366,-0.555417,-0.831844)$, $w=(-\sin\theta,\cos\theta)$, i.e.\ E1's own
+chain squares 2,6,3,8,0,14 rotated about the stack corner to block direction $\theta$, with
+$L=f(\theta)+0.002$.
+
+\subsection{Forward test: structure of the fractional witnesses (T1--T4)}
+Masses are $D_4$-expanded; ``near-diag'' is the share of the tilted mass ($\tau\ge34^\circ$) with
+centre within $0.3$ of a main diagonal, uniform baseline in brackets.
+\begin{center}\small
+\begin{tabular}{lrrrrcrrr}
+\toprule
+witness & $L$ & mass & $\tau\le2$ & $34\le\tau<43$ & $43\le\tau$ & near-diag & STACK/INNER & pocket\\
+\midrule
+W1192 (pure point, exact depth) & 4.65625 & 17.087 & 9.81 & 2.36 & 1.46 & 0.36 (0.46) & 1.07/1.12 & 0.08\\
+polished 4.645 (exact rows) & 4.645 & 16.33 & 8.49 & 2.89 & 0.64 & 0.46 (0.46) & -- & 0.58\\
+band LP axis+$[35,45]$ (witnu\_0-9) & $U$ & 16.50 & 11.92 & 2.14 & 2.45 & 0.36 (0.45) & 0.91/0.37 & 0\\
+E1 profile 10+7 (witlam\_0-10\_8-7) & $U$ & 16.99 & 10.01 & 6.98 & 0 & 0.28 (0.45) & 1.73/1.66 & 0.66\\
+profile 12+5 (witlam\_0-12\_9-5) & $U$ & 17.00 & 12.01 & 2.85 & 2.14 & 0.34 (0.45) & 1.25/0.29 & 0\\
+\midrule
+E1 ($D_4$-average) & $U$ & 17 & 10 & 7 & 0 & 0.43 (0.45) & 3/2 & 1\\
+Burns (polished, $D_4$-avg.) & 4.67765 & 17 & 11 & 5 & 1 & 0.33 (0.45) & 2/2 & 0\\
+45$^\circ$ chain, 6 squares ($D_4$-avg.) & $f(45^\circ)$ & 6 & 3 & 0 & 3 & 1.00 (0.46) & 1/1 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+W1192 in words (FLOAT, from \texttt{data/analyze\_noraster.log}, \texttt{data/motifs.json}):
+corner squares at all four corners with weight $0.826$ each; 2-stack partners on all eight wall
+slots next to the corners (total $3.90$); wall-middle squares; tilted mass mostly on the
+\emph{medians} of the container (orbit of centre $(0.943,0.003)$ in centred coordinates, tilt
+$40.1^\circ$, orbit mass $0.45$, whose face touches a 2-stack outer corner at the face midpoint)
+and on the diagonals at $|u|\approx1.37$ (tilt $37.7$--$44.9^\circ$, touching the inner corner of
+the corner square). The tilted tilt histogram is broad: $30$--$33^\circ$: 0.29, $33$--$36$: 0.54,
+$36$--$39$: 0.76, $39$--$42$: 0.97, $42$--$45$: 1.88.
+So the witness contains both chain \emph{ends} (STACK and INNER motifs, at a third to a half of
+E1's level) but no assembled diagonal run of $45^\circ$ squares: its $43$--$45^\circ$ mass is
+$1.46$ against $3$ for a chain, and its tilted mass is depleted, not enriched, near the diagonals
+($0.36$ vs $0.46$). The near-diag statistic does not separate E1 ($0.43$) from the baseline either; it tests only the
+literal $45^\circ$ chain ($1.00$). The raster-row LP solutions at $4.605$--$4.66$ (depth $1.73$--$2.2$, hence not
+valid witnesses) show the same depletion ($0.37$--$0.39$ vs $0.46$). Pocket-pose mass is not zero:
+$0.08$ in W1192, $0.58$ in the exact-row $4.645$ solution, $0.66$ in the E1-profile witness at $U$.
+
+\subsection{Converse test: 45-degree chain plus fractional rest (T5)}
+\begin{center}\small
+\begin{tabular}{llrrrl}
+\toprule
+chain & $L$ & primal residual & dual value & sampled min charge & status\\
+\midrule
+chain45-A (first run) & 4.625 & 9.000 & 9 (9 unit points) & 1.000 ($5\cdot10^6$, $3\cdot10^6$ indep.), \textbf{0.000} at $1.2\cdot10^7$ & hole found\\
+chain45-A (deep pricing) & 4.625 & 9.000 & 9 (9 unit points) & 1.000 ($1.6\cdot10^7$; $1.2\cdot10^7$ indep.) & converged: total $\le 15$\\
+E1-type($45^\circ$) & $f(45^\circ)+0.002$ & 9.000 & 9 (9 unit points) & 1.000 ($5\cdot10^6$; $4\cdot10^6$, $1.2\cdot10^7$ indep.) & converged: total $\le 15$\\
+E1-type($45^\circ$) (deep) & $f(45^\circ)+0.002$ & 9.000 & 9 (9 unit points) & 1.000 ($1.6\cdot10^7$; $1.2\cdot10^7$ indep.) & converged: total $\le 15$\\
+chain45-B, $v=(0.707,0.354,0)$ & 4.625 & 8.25 & 8.5 & 0.50 & not converged\\
+E1-type($47.5^\circ$) & $f(47.5^\circ)+0.002$ & 9.00 & 9.0 & 0.00 & not converged\\
+E1-type($50.195^\circ$) (control) & $U+0.002$ & 9.75 & 9.81 & 0.00 & not converged; true $\ge11$\\
+E1 chain at $U$ (control) & $U$ & 9.76 & 9.80 & 0.50 & not converged; true $\ge11$\\
+chain45-A & $U$ & 9.000 & 9 (103 points) & 1.000 ($5\cdot10^6$, $3\cdot10^6$ indep.), 0.50 at $1.2\cdot10^7$ & not certified\\
+E1-type($45^\circ$) & $149/32$ & 9.000 & 9 (9 unit points) & 1.000 ($5\cdot10^6$; $3\cdot10^6$, $1.2\cdot10^7$ indep.) & converged: total $\le 15$\\
+E1-type($45^\circ$) & $U$ & 9.000 & 9 (9 unit points) & 1.000 internal, \textbf{0.000} indep. & \textbf{not certified} (hole)\\
+E1-type($45^\circ$) (deep) & $U$ & 9.000 & 9.031 & 0.80 & not certified (bound $11.29$)\\
+chain45-A (deep) & $U$ & 9.000 & 9.000 & 0.00 & not certified\\
+\bottomrule
+\end{tabular}
+\end{center}
+Negative control of the dual probe (\texttt{data/dropcheck\_chain45A.log}): deleting any one of
+the nine dual points of chain45-A exposes a free square of charge $0$, so the probe detects holes
+and all nine points are needed. Controls at E1's own angle produced no false certificate (their
+sampled duals are infeasible, as they must be, since E1 contains that chain plus 11 squares); they
+also show that the unconditioned-symmetry (TRIV) column generation does not converge within
+$300$\,s on harder instances, so only runs with a passing dual check are used.
+
+Sampled dual checks are fragile. A $1.2\cdot10^7$-sample independent probe found a thin hole in the
+first chain45-A dual: a free square at centre $\approx(1.2462,3.0974)$, angle $25.7^\circ$, slips
+between two dual points with margins of order $10^{-4}$. Re-running with $1.2\cdot10^7$-sample
+fallback pricing (``deep'') again converged at exactly $9$ with a new 9-point dual, which passes
+$1.6\cdot10^7$ internal and $1.2\cdot10^7$ independent samples. Removing any one of its points
+exposes a charge-0 free square (\texttt{data/dropcheck\_e1type45\_deep.log}).
+The independent probe also found a free square of charge $0$ for E1-type($45^\circ$) at $L=U$ (centre
+$(2.427,0.707)$, angle $41.4^\circ$) although the internal $5\cdot10^6$-sample check had passed; this
+run is therefore not certified, and it shows the fragility of sampled dual checks. An exhaustive
+float-interval branch-and-bound over $(\theta,c_x,c_y)$ (\texttt{code/pierce\_bb.py}) was started for
+chain45-A and aborted after $1.7\cdot10^7$ boxes ($3.7$\,GB): breadth-first splitting explodes along
+the boundaries between the overlap regions of different fixed squares (a box inside the infeasible
+set is only closed if it overlaps \emph{one} fixed square throughout). A depth-first version with a
+union-of-overlaps test (exact octagon arithmetic per $\theta$-cell, as in the repo's sweep kernels)
+is the concrete next step.
+
+By Lemma~\ref{lem:pierce} (with $k=6$, $m=9$) the two converged runs say, at FLOAT level (the
+piercing property is sampled, not proved): no packing in $[0,L]^2$ containing chain45-A
+($L=4.625$) or the E1-type $45^\circ$ chain ($L=f(45^\circ)+0.002$ and $L=149/32$) has more than $15$
+squares;
+pure point counting excludes these chain configurations with a margin of two squares, and threshold
+counting a fortiori.
+
+
+\section{Verdict}
+\textbf{The hypothesis is not supported. In its operational form it is refuted at FLOAT level.}
+\begin{enumerate}
+\item The only exact-depth fractional witness near the frontier (W1192 at $149/32$), the exact-row
+$4.645$ solution and the band witnesses at $U$ are not $45^\circ$ diagonal chains. They carry the
+chain \emph{end} motifs (a 2-stack corner or a corner square's inner corner against a tilted face),
+but the $45^\circ$ band holds only $1.46$ (chain: 3), the tilted mass is depleted near the
+diagonals, and pocket-pose mass is present ($0.08$--$0.66$). They look like smeared E1/Burns
+mixtures, not like ``chain without pocket''.
+\item Converse: a $45^\circ$ chain with the other 11 squares placed only fractionally does not
+reach 17 near $f(45^\circ)$. For both tested placements the conditioned point LP converges to exactly
+$9$ (a piercing set of 9 unit points) at $L\approx f(45^\circ)$, and stays at $9$ (certified by sampling) up to $149/32$ for the E1-type placement. At $L=U$ the
+primal is still $9$ for both placements, but the duals did not pass the $1.2\cdot10^7$-sample
+probe. So the total is at most $15$ (FLOAT) at $L\approx f(45^\circ)$ and at $149/32$. Counting therefore does
+\emph{see} the $45^\circ$ chain and kills it with two squares to spare. The stall of global
+counting at $\approx4.620$ cannot be caused by $45^\circ$-chain configurations.
+\item VERMUTUNG: the numerical proximity $231001/50000\approx f(45^\circ)$ ($\Delta=0.0013$) is a
+coincidence. The counting frontier is set by fractional smearing (interleaving of half-weighted
+squares near walls and corners), not by a single rigid structure.
+\end{enumerate}
+\textbf{Unfinished.} (i) The piercing property of the two 9-point sets is sampled, not exact. An
+exact 3-dimensional interval branch-and-bound over $(\theta,c_x,c_y)$ (prune: outside the
+container, overlapping a fixed square on all four separating axes, or containing a dual point in
+the interior for the whole box) would upgrade both to VERIFIZIERT-EXAKT. (ii) Only 2 of the 3-parameter
+family of $45^\circ$ chain placements (offsets $v_1,v_2,v_3$ and end slack) are decided; chain45-B
+and the E1-type chains at $47.5^\circ$ and $50.195^\circ$ did not converge. (iii) No fresh
+exact-depth witness at $4.62$--$4.63$ was computed (not cheap: \texttt{polish2} needs more than
+$770$\,s and still stops at $16.90$ at $4.625$). (iv) No threshold (R1) primal witness exists
+yet; the forward test used pure-point witnesses only.
+
+
+\section{Files}
+All under \texttt{phase1/B/b5-counting/}: \texttt{code/analyze.py}, \texttt{code/motifs.py},
+\texttt{code/cond\_chain.py}, \texttt{code/dualprobe.py}, \texttt{code/exact\_numbers.py};
+data and logs in \texttt{data/}; hashes in \texttt{MANIFEST.json}.
+\end{document}

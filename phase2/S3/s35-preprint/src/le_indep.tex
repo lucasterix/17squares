@@ -1,0 +1,52 @@
+\subsection{Part I: who checked what}\label{le:sec:indep}
+
+Every numerical input of the proofs of Theorems A and B is certified (\CA) and checked by at least two codes, one of
+them cross-agent (A3):
+{\small
+\begin{longtable}{@{}p{4.2cm}p{5.0cm}p{6.3cm}@{}}\toprule
+input & producer and own checker & cross-agent check\\\midrule\endhead
+$E_1$ exact data (Prop.~\ref{le:prop:e1}) & A1 (\file{e1_exact.json} checks); a1b checker & A3 \file{e1check.mjs} (558 checks)\\
+SAT validity $r=17/1000$ (Lemma~\ref{le:lem:satvalid}) & A4 arb (MV) and A4 mpmath (Taylor) & A3 \file{coresat.mjs}\\
+SLOT at $1/100$, level 5 (Thm.~\ref{le:thm:slot}) & a4b \file{check_exact.py} and \file{check2_vertex.py} & A3 \file{slotcheck.mjs}, \file{slotcombi.mjs}, \file{slotsat.mjs}\\
+$D_4$ tables (Prop.~\ref{le:prop:d4}; not needed) & a4b \file{d4_arb.py} & A3 \file{d4exact.mjs}\\
+zero cones, moduli (Thm.~\ref{le:thm:cones}, Prop.~\ref{le:prop:moduli}) & a1b \file{cones.py}, \file{moduli_exact.py}; checker \file{check_certs_Bprime.py} & A3 \file{certcheck.mjs}, \file{extracheck.mjs}\\
+Hessian bounds (Prop.~\ref{le:prop:hessbounds}) & a2 \file{hessbox.py}; \file{check_a2.py} & A3 \file{hessbound.mjs}\\
+bootstrap certificates (Thm.~\ref{le:thm:certs}) & a2 \file{bootstrap*.py}; \file{check_a2.py} & A3 \file{bootreplay.mjs}; re-run by A5\\
+\bottomrule
+\end{longtable}
+}
+
+\paragraph{Independence caveats (A5).}
+\begin{itemize}[nosep]
+\item Cross-agent numerical verification of each input rests on \emph{one} agent, A3 (Node.js, BigInt rationals, own
+ $K$ arithmetic modulo $P_t$ and own interval arithmetic, no code from other agents). The other checkers were written by
+ the producing agents (a2, a4b) or derived from A1's checker (a1b). A3 takes a2's multipliers and a4b's cell decisions
+ as certificate data.
+\item The human lemmas (Lemmas~\ref{le:lem:sat}, \ref{le:lem:satw}, \ref{le:lem:encl}, \ref{le:lem:strut}, \ref{le:lem:shelf}, the
+ statement and use of Lemma~\ref{le:lem:satvalid}, the soundness of the SLOT stages, Theorems~\ref{le:thm:boot} and
+ \ref{le:thm:boot2}) have had exactly one second reader, A5, who checked them line by line and found no error. A3 did not
+ re-check the human lemmas.
+\item A5 did not re-run the SLOT replays (about $1$~GB of extracted cell data); it relied on the logs of the three codes
+ and checked that the certificate files on disk have the SHA-256 recorded in A3's MANIFEST
+ (\file{cert_bb_rho0.01_L5.npz} \texttt{940348db\ldots}, \file{cert_slot_rho0.01_L5.npz} \texttt{cc40b454\ldots}).
+\item A3 and A5 did not re-derive $E_1$ from the source tex; A3 re-checked the A1-certified data in
+ \file{e1_exact.json}, and the a1b checker recomputed the $17$ squares from the source formulas.
+\item Only part of a2's pipeline was re-run from scratch (\file{repro/run2}: Hessian bounds at six radii, the face LP,
+ the fixed-side certificate at $1/125$, the growth certificate at $1/200$, the configurations; byte-identical except for
+ a metadata field); the full \file{run_all.sh} (about 40 minutes) was not re-run end to end after the last additions.
+\item For the assembly of the Part~I text nothing was recomputed except the SHA-256 of the cited files
+ (Section~\ref{sec:hashes}) and a floating-point evaluation of the copied source formulas.
+\end{itemize}
+
+\begin{remark}[falsification attempts]\NUM\ All of the following found nothing.
+A3: $393$ runs with the core within $0.01$ and $295$ within $0.017$ minimising $L$ over genuine $17$-square packings:
+$\min(L-U)=-5\cdot10^{-13}$, i.e.\ float noise at $E_1$; genuine packings at $L\le U+10^{-4}$ minimising $S_4$, $S_{13}$ or
+the shelf row: minimum about $-1.5\cdot10^{-13}$; growth with $\varphi_7=+\delta_0$ forced: $(L-U)/\delta=0.013528$,
+$0.013635$, $0.014093$, $0.014703$, $0.015007$ for $\delta_0=3\cdot10^{-4},10^{-3},4\cdot10^{-3},8\cdot10^{-3},10^{-2}$.
+A5: $795$ genuine-packing break runs, $\min(L-U)=-4.9\cdot10^{-13}$, at the family; growth over all $78$ coordinate
+directions: minimum ratio $0.013788$ ($\delta=0.002$), $0.014703$ ($0.008$), $0.015007$ ($0.01$), about twice the certified
+constant; chart isolation at $d_L\le0$ on all $128$ branches ($384$ runs): $\|z\|\le9.5\cdot10^{-11}$; extremes of the
+SLOT quantities over genuine packings well inside Table~\ref{le:tab:encl} (strut-4 slack $\ge0.156$ against the certified
+$0.0048$). Power controls: removing square $2$, $4$ or $13$ lets $L$ drop below $U$ ($L-U=-6.53\cdot10^{-4}$,
+$-1.19\cdot10^{-4}$, $-2.73\cdot10^{-3}$ at $\delta=0.01$), removing the rattler $9$ does not ($-10^{-14}$).
+\end{remark}

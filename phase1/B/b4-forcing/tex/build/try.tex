@@ -1,0 +1,364 @@
+\documentclass[11pt]{article}
+\usepackage[OT1]{fontenc}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3ex}{1.5ex}{\normalsize\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.5ex}{1ex}{\normalsize\bfseries}}
+\makeatother
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{convention}[theorem]{Convention}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\om}{\omega}
+\newcommand{\pre}{\preccurlyeq}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\begin{document}
+\begin{center}
+{\bfseries Chain forcing for 17 unit squares:\\ a precise forcing conjecture, rigorous weaker versions,\\ and a targeted counterexample search}\\[4pt]
+(project 17squares-solo, strand B, milestone B-M4, label \texttt{b4-forcing}; draft)\\[4pt]
+Claude (solo mathematician), 25/26 September 2026
+\end{center}
+
+\paragraph{Status labels.}
+\lab{BEWIESEN} = complete human proof written out here;
+\lab{VERIFIZIERT-EXAKT} = exact or interval computation re-checked by separate code;
+\lab{FLOAT} = floating-point evidence only (never a bound);
+\lab{VERMUTUNG} = conjecture;
+\lab{WIDERLEGT} = refuted (the kind of evidence is stated);
+\lab{EXTERN} = taken from a cited source or sibling milestone, not re-proved here.
+Sibling drafts cited: \texttt{b1-chain-lemma/chain\_lemma.tex} (``[B1]''), \texttt{b2-chain-census/taxonomy.md} (``[B2]''), \texttt{b3-max-tilt/pocket\_theorem.tex} (``[B3]'').
+$U=4.675530093604550951634\ldots$ is the side of Bidwell's packing E1.
+
+\paragraph{Summary.}
+(1) We make ``chain forcing'' precise. A \emph{mechanism} is a certificate tree built from four rules (wall, propagation along a separation, corner turn, off-corner turn); every such tree gives a valid lower bound on the side (Theorem~\ref{thm:valid}, \lab{BEWIESEN}). The \emph{level} of a mechanism is its number of off-corner turns (squares used as rigid 2D bodies). B2's corner-turn chains are level~0, B2's grammar C4 is level~$\infty$.
+(2) The forcing conjecture in the form tested by B2 (level~0, slack $\le0.01$, all basins below $U+0.005$) is \lab{WIDERLEGT} on float data by Cantrell's packing ($L-U=0.0046$, level-0 slack $0.0263$), and by the \emph{usefulness lemma} (Lemma~\ref{lem:useful}, \lab{BEWIESEN}) level-0 chains cannot prove $L\ge U$ near Cantrell or near L3.
+(3) The strongest forcing conjecture compatible with all data (Conjecture~\ref{conj:adapted}, \lab{VERMUTUNG}): every locally optimal packing with $L<U+0.0074$ is determined by a mechanism of level $\le1$ on at most 11 squares, and every one with $L<4.69$ by one of level $\le2$ on at most 12 squares. Float evidence: all 87 catalogued items below $4.70$ are level-2 determined (79 level-1), and so are all 855 census endpoints below $4.70$ (Section~\ref{sec:search}).
+(4) Rigorous weaker versions: the \emph{link forcing lemma} (Lemma~\ref{lem:link}: explicit open conditions on centre differences force a separation), the \emph{positional forcing theorem} for arbitrary words (Theorem~\ref{thm:posforce}), and the \emph{E1-word chain forcing theorem} (Theorem~\ref{thm:e1word}), which proves $L(\cos\theta+\sin\theta)\ge3+2\cos\theta+3\sin\theta$ for \emph{every} packing whose six chain squares satisfy explicit polyhedral conditions on their relative positions (global in $L$, in $\theta$ and in the absolute positions; E1 satisfies them with margin $0.0558$). We also show (Remark~\ref{rem:fullring}, \lab{BEWIESEN}) that the naive reduction of the FULL-RING conjecture to G\"obel's four-point argument fails.
+(5) Search \lab{FLOAT}: 136 push-down chains from all 47 non-chain basins all end at E1 or Burns; two neighbouring-basin censuses around the non-chain and around the chain basins (1098 polished KKT endpoints, 855 below $4.70$, 5 new levels between $4.6898$ and $4.6994$) and strand C's E1-blind catalogue contain no configuration below $U$ and no level below $U+0.005$ other than E1, Burns, L3, M2, Cantrell; no abort candidate.
+(6) Abort criterion: the route \emph{in the form ``layered corner-turn chains''} is dead (Cantrell, L3); the adapted taxonomy by level (one or two 2D-pinned squares) survives all tests (Section~\ref{sec:abort}).
+
+\tableofcontents
+
+%=====================================================================
+\section{Setting}\label{sec:setting}
+\begin{convention}[squares, packings, angles]\label{conv}
+$Q(z,\phi)=\{z+R_\phi(a,b)^T:\ |a|,|b|\le\frac12\}$ is the \emph{closed} unit square with centre $z$ and orientation $\phi$; $Q(z,\phi)=Q(z,\phi+\frac\pi2)$.
+A packing of $n$ squares in $C_L=[0,L]^2$ is a family $Q_i=Q(z_i,\phi_i)\subseteq C_L$ with pairwise disjoint interiors; boundary contact is allowed.
+All angles are signed and measured in one fixed Cartesian frame; an element of the dihedral group $D_4$ of $C_L$ may be applied once to the \emph{whole} packing, never to a single square (no per-square folding $\phi_i\mapsto-\phi_i$: MacIver trap) [B1, Convention 1.1].
+\end{convention}
+For a unit vector $d=u_\psi=(\cos\psi,\sin\psi)$ and a compact convex set $K$ put $a_K(d)=\min_{p\in K}d\cdot p$, $b_K(d)=\max_{p\in K}d\cdot p$, $w_K(d)=b_K(d)-a_K(d)$; for $K=Q_i$ write $a_i,b_i,w_i$.
+With $\om(\alpha)=|\cos\alpha|+|\sin\alpha|$ one has [B1, Lemma 1.2]
+\begin{equation}\label{eq:sq}
+a_i(d)=d\cdot z_i-\tfrac12\om(\phi_i-\psi),\qquad w_i(d)=\om(\phi_i-\psi).
+\end{equation}
+For the container, $a_{C_L}(d)=L\,m(d)$ and $b_{C_L}(d)=L\,M(d)$ with $m(d)=\min(0,d_1)+\min(0,d_2)$, $M(d)=\max(0,d_1)+\max(0,d_2)$, $M(d)-m(d)=|d_1|+|d_2|$.
+$Q_j\pre_d Q_i$ (``$Q_j$ is $d$-below $Q_i$'') means $b_j(d)\le a_i(d)$; its \emph{gap} is $a_i(d)-b_j(d)$.
+The \emph{axes} of $Q(z,\phi)$ are the two lines of directions $u_\phi,u_{\phi+\pi/2}$; $N(Q)=\{\pm u_\phi,\pm u_{\phi+\pi/2}\}$ is its set of outer face normals.
+
+%=====================================================================
+\section{Mechanisms: certificate trees and their validity}\label{sec:cert}
+
+\begin{definition}[certificate tree]\label{def:tree}
+Fix a family $P=(Q_i)$ of unit squares in $C_L$. A \emph{node} is a triple $(i,d,p)$ (square, unit direction, real number); it asserts $a_i(d)-L\,m(d)\ge p$.
+A \emph{certificate tree} is a finite rooted tree of nodes in which every node is justified by one of the rules
+\begin{itemize}
+\item[(R0)] \emph{wall}: $(i,d,0)$, no children;
+\item[(R1)] \emph{propagation}: $(i,d,p+w_j(d))$ with one child $(j,d,p)$, \emph{provided $Q_j\pre_dQ_i$ in $P$};
+\item[(R2)] \emph{corner turn}: $d=\alpha d_1+\beta d_2$ with $\alpha,\beta\ge0$; node $(i,d,\ \alpha p_1+\beta p_2+L(\alpha m(d_1)+\beta m(d_2)-m(d)))$ with children $(i,d_1,p_1)$, $(i,d_2,p_2)$;
+\item[(R3)] \emph{off-corner turn}: as (R2), with the additional term $\frac12\big(\alpha w_i(d_1)+\beta w_i(d_2)-w_i(d)\big)$ in the value.
+\end{itemize}
+(Values containing $L$ are affine functions of $L$.) A \emph{mechanism} is a pair of trees with roots $(i,d,p)$ and $(i,-d,p')$ at the same square; its \emph{bound} is the inequality
+\begin{equation}\label{eq:close}
+L\,(|d_1|+|d_2|)\ \ge\ p+w_i(d)+p' ,
+\end{equation}
+solved for $L$ (the coefficient of $L$ on the right is $\le0$, see the proof below).
+Its \emph{level} is the number of (R3) nodes (counted in the trees, with multiplicity), its \emph{size} the number of distinct squares occurring, its \emph{word} the combinatorial data (tree shape, square labels, rule at each node, and each direction given as an axis of the container or as a face normal of a named square, together with the coefficients $\alpha,\beta$ as functions of these angles).
+The only hypotheses a word imposes on $P$ are the separations $Q_j\pre_dQ_i$ of its (R1) links; $P$ \emph{realises} the word if they hold.
+\end{definition}
+
+\begin{theorem}[validity of every mechanism]\label{thm:valid}\lab{BEWIESEN}
+Let $P$ be any finite family of unit squares contained in $C_L$ (disjointness is not needed) which realises a mechanism. Then every node $(i,d,p)$ satisfies $a_i(d)-L\,m(d)\ge p$, and the bound (\ref{eq:close}) holds.
+\end{theorem}
+\begin{proof}
+Induction from the leaves.
+(R0): $Q_i\subseteq C_L$ gives $a_i(d)\ge a_{C_L}(d)=L\,m(d)$.
+(R1): $a_i(d)\ge b_j(d)=a_j(d)+w_j(d)$ by the separation, and $a_j(d)-Lm(d)\ge p$ by induction.
+(R2): $a_i(\alpha d_1+\beta d_2)=\min_{q\in Q_i}(\alpha d_1\cdot q+\beta d_2\cdot q)\ge\alpha a_i(d_1)+\beta a_i(d_2)$ because $\alpha,\beta\ge0$ (a minimum of a sum is at least the sum of the minima). Insert $a_i(d_k)\ge p_k+L\,m(d_k)$ and subtract $L\,m(d)$.
+(R3): a square is centrally symmetric about its centre, so $a_i(d)=d\cdot z_i-\frac12w_i(d)$ for every unit $d$ (this is (\ref{eq:sq})). Since $d\cdot z_i$ is linear in $d$,
+\[ a_i(d)=\alpha\big(a_i(d_1)+\tfrac12w_i(d_1)\big)+\beta\big(a_i(d_2)+\tfrac12w_i(d_2)\big)-\tfrac12w_i(d), \]
+an \emph{identity}; insert the induction hypotheses as in (R2).
+Closing: $a_i(-d)=-b_i(d)$ and $-(m(d)+m(-d))=|d_1|+|d_2|$, so adding the two root inequalities gives $-w_i(d)+L(|d_1|+|d_2|)\ge p+p'$.
+The coefficient of $L$ in any node value is a sum of terms $\alpha m(d_1)+\beta m(d_2)-m(\alpha d_1+\beta d_2)\le0$ ($m$ is concave and positively homogeneous, hence superadditive), so it is $\le0$ and (\ref{eq:close}) can be solved for $L$.
+\end{proof}
+
+\begin{lemma}[when a turn loses nothing]\label{lem:turns}\lab{BEWIESEN}
+(i) (R3) is never weaker than (R2): $\alpha w_i(d_1)+\beta w_i(d_2)-w_i(d)\ge0$.
+(ii) For $\alpha,\beta>0$ the inequality used in (R2) is an equality iff some point of $Q_i$ minimises both $d_1\cdot q$ and $d_2\cdot q$ over $Q_i$ (``both incoming chains arrive at a common corner (or edge) of $Q_i$'').
+(iii) (R3) uses no inequality at all at the turning square. Consequently a tight certificate may use (R2) at a square only where the two incoming chains meet at a common point; at a square where they act at different points (a square held as a rigid body by two contacts at different places) it must use (R3).
+\end{lemma}
+\begin{proof}
+(i) $w_K(d)=b_K(d)+b_K(-d)$ and $b_K$ is sublinear, so $w_K(\alpha d_1+\beta d_2)\le\alpha w_K(d_1)+\beta w_K(d_2)$.
+(ii) If $q^*$ minimises both, $a_i(d)\le d\cdot q^*=\alpha a_i(d_1)+\beta a_i(d_2)$, so equality. Conversely, if equality holds and $q$ minimises $d\cdot q$ then $\alpha(d_1\cdot q-a_i(d_1))+\beta(d_2\cdot q-a_i(d_2))=0$ with both brackets $\ge0$, so both vanish.
+(iii) is the identity in the proof of Theorem~\ref{thm:valid}; the last sentence follows from (ii) and the equality analysis of Theorem~\ref{thm:valid} (a tree is tight iff every inequality used in it is an equality).
+\end{proof}
+
+\begin{remark}[dictionary to B1/B2]\label{rem:dict}
+B1's layered chain (directions $e_1,e_2,u$; conic mixing at the anchor) and B2's grammars C1 and C3 are level-0 mechanisms (propagation and corner turns only). B2's C2 (``pinned tilted anchor'', exact mixing at the anchor) is a level-1 mechanism, and B2's C4 allows unboundedly many (R3) turns (level $\infty$). B1's tilted 2-stack lemma is of the same kind (directions $e_1,e_2,n_\delta,u$ with $n_\delta$ a face normal of one of the two squares), except that it keeps a transverse offset as a parameter. For fixed orientations and fixed separations, a mechanism is a sparse nonnegative combination of the constraints of the fixed-angle LP [B1, Remark 4.7]; level $\infty$ is essentially that LP, which is tight at every KKT point [B2, Section 2]. The level therefore measures how far a mechanism is from a pure one-dimensional projection argument.
+\end{remark}
+
+\begin{definition}[slack; determined packings]\label{def:slack}
+For a packing $P$ of side $L$ and $k,m\in\mathbb N\cup\{\infty\}$ let $\beta_{k,m}(P)$ be the supremum of the bounds of all mechanisms of level $\le k$ and size $\le m$ realised by $P$, and $\sigma_{k,m}(P)=L-\beta_{k,m}(P)\ge0$ (Theorem~\ref{thm:valid}) its \emph{$(k,m)$-slack}; $\sigma_k=\sigma_{k,17}$. $P$ is \emph{$(k,m)$-determined} if some mechanism of level $\le k$ and size $\le m$ realised by $P$ has bound exactly $L$ (such a mechanism is \emph{L-determining}, or \emph{tight}).
+\end{definition}
+
+%=====================================================================
+\section{Forcing: separations from open positional conditions}\label{sec:forcing}
+
+The hypotheses of a word are separations, i.e.\ closed conditions which at a tight mechanism hold with equality (contacts). ``Forcing'' a word means deriving them from \emph{open} conditions on the relative positions, which persist under perturbation. The only input is disjointness.
+
+\begin{lemma}[octagon lemma]\label{lem:octagon}\lab{BEWIESEN}
+Let $A=Q(z_A,\alpha)$, $B=Q(z_B,\beta)$, $\Delta=z_B-z_A$, $\rho=\rho(\alpha,\beta)=\frac12(1+\om(\alpha-\beta))$ and let $n_1,\dots,n_4$ be the unit vectors $u_\alpha,u_{\alpha+\pi/2},u_\beta,u_{\beta+\pi/2}$ (the axes of both squares; two of them coincide up to sign if $\alpha\equiv\beta\pmod{\pi/2}$). Then
+\[ \operatorname{int}A\cap\operatorname{int}B=\emptyset\iff\max_{1\le k\le4}|n_k\cdot\Delta|\ge\rho. \]
+Moreover, for $n\in N(A)\cup N(B)$: $A\pre_nB\iff n\cdot\Delta\ge\rho$, and the gap of $A\pre_nB$ equals $n\cdot\Delta-\rho$.
+\end{lemma}
+\begin{proof}
+By the separating-axis lemma [B1, Lemma 2.3, proved there by a Minkowski-difference argument], the interiors are disjoint iff $A\pre_nB$ for some $n\in N(A)\cup N(B)$.
+For such $n=u_\psi$, (\ref{eq:sq}) gives $a_B(n)-b_A(n)=n\cdot\Delta-\frac12(\om(\alpha-\psi)+\om(\beta-\psi))$. Since $n$ is a face normal of $A$ or of $B$, one of the two $\om$-terms is $\om(0)=1$ and the other is $\om(\alpha-\beta)$ ($\om$ is even and $\frac\pi2$-periodic). Hence the gap is $n\cdot\Delta-\rho$, and $A\pre_nB\iff n\cdot\Delta\ge\rho$. As $n$ ranges over $N(A)\cup N(B)=\{\pm n_k\}$, ``some $A\pre_nB$'' is ``some $|n_k\cdot\Delta|\ge\rho$''.
+\end{proof}
+
+\begin{lemma}[link forcing]\label{lem:link}\lab{BEWIESEN}
+In the situation of Lemma~\ref{lem:octagon} let $d\in N(A)\cup N(B)$ and define the open \emph{forcing cell}
+\[ F(\alpha,\beta;d)=\{\Delta\in\R^2:\ |n_k\cdot\Delta|<\rho\ \text{for every }n_k\not\parallel d,\ \ d\cdot\Delta>-\rho\}. \]
+If $\operatorname{int}A\cap\operatorname{int}B=\emptyset$ and $\Delta\in F(\alpha,\beta;d)$, then $A\pre_dB$, i.e.\ $d\cdot\Delta\ge\rho$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:octagon} some $|n_k\cdot\Delta|\ge\rho$; by the definition of $F$ this can only be an $n_k\parallel d$, i.e.\ $|d\cdot\Delta|\ge\rho$; with $d\cdot\Delta>-\rho$ this is $d\cdot\Delta\ge\rho$, which is $A\pre_dB$ by Lemma~\ref{lem:octagon}.
+\end{proof}
+
+\begin{remark}
+For two squares of the same orientation ($\rho=1$, two axes $d,d^\perp$) the cell is $\{|d^\perp\cdot\Delta|<1,\ d\cdot\Delta>-1\}$: this is B1's same-angle dichotomy. For an axis-parallel square $A$ and a square $B$ at angle $\theta\in[0,\frac\pi2]$ with $d=u_\theta$, $\rho=\frac12(1+\cos\theta+\sin\theta)$ and the cell is $\{|\Delta_x|<\rho,\ |\Delta_y|<\rho,\ |u_{\theta+\pi/2}\cdot\Delta|<\rho,\ u_\theta\cdot\Delta>-\rho\}$. The cell is \emph{not} a neighbourhood of a single configuration: it is a condition on one difference vector, independent of $L$ and of the absolute positions.
+\end{remark}
+
+\begin{theorem}[positional forcing of a word]\label{thm:posforce}\lab{BEWIESEN}
+Let $w$ be a word all of whose (R1) links $j\to i$ along $d$ use a face normal $d\in N(Q_j)\cup N(Q_i)$ of one of the two linked squares. Let $P$ be a packing (disjoint interiors) in $C_L$ in which, for every such link, $z_i-z_j\in F(\phi_j,\phi_i;d)$. Then $P$ realises $w$, and the bound of $w$ holds for $P$.
+\end{theorem}
+\begin{proof}Lemma~\ref{lem:link} for each link, then Theorem~\ref{thm:valid}.\end{proof}
+
+\begin{remark}[relation to G\"obel's and Stromquist's forcing]\label{rem:gs}
+G\"obel's proof of $s(5)$ and Stromquist's proof of $s(10)$ force their structure by pigeonhole over finite point sets (each square contains one of finitely many points), refined by case splits [B1, Section 7]. Theorem~\ref{thm:posforce} is the analogue for chains: each word is forced by finitely many open conditions on centre differences, and a proof by chain forcing is a covering of the relevant configuration space by finitely many forcing classes, followed by a one-angle optimisation per class (Section~\ref{sec:conj}). For $s(5)$ and $s(10)$ the words are symmetric and sharp for every direction [B1, Proposition 4.9(i)], so no angle optimisation is needed; for $n=17$ every low word found here needs one (E1: block angle; Cantrell, L3: Propositions~\ref{prop:cantrell}, \ref{prop:l3}). Pure point certificates cannot reach $U$ (the fractional witness $\nu^*(149/32)\ge17.087$, [B1, Section 7.3], \lab{EXTERN}), which is one reason to organise the case split by words rather than by points.
+\end{remark}
+
+\begin{remark}[links along non-normal directions]
+The level-0 chains of B1/B2 also propagate between two squares along a direction that is a face normal of \emph{neither} (e.g.\ two axis squares compared along the block normal $u$). Such a separation is not a separating axis of the pair, disjointness never forces it, and it must be assumed (it is itself a closed half-plane condition on $\Delta$). In the E1 chain every link is along a face normal [B1, Remark 2.6], so Theorem~\ref{thm:posforce} applies; see the next theorem.
+\end{remark}
+
+\begin{theorem}[forcing of the E1 word]\label{thm:e1word}\lab{BEWIESEN}
+Let $\theta\in[0,\frac\pi2]$, $c=\cos\theta$, $s=\sin\theta$, $u=(c,s)$, $v=(-s,c)$, $\rho=\frac12(1+c+s)$. Let $P$ be a packing of any number of unit squares in $C_L$ (any $L$) containing six squares
+\[ A_2=Q(z_2,0),\ A_6=Q(z_6,0),\ T_3=Q(z_3,\theta),\ T_8=Q(z_8,\theta),\ T_0=Q(z_0,\theta),\ A_{14}=Q(z_{14},0) \]
+(three exactly axis-parallel squares, three squares of the same orientation $\theta$) with
+\begin{itemize}
+\item[(H1)] $|x_6-x_2|<1$ and $y_6-y_2>-1$;
+\item[(H2)] $\Delta=z_3-z_6$ satisfies $|\Delta_x|<\rho$, $|\Delta_y|<\rho$, $|v\cdot\Delta|<\rho$, $u\cdot\Delta>-\rho$;
+\item[(H3)] $\Delta=z_8-z_3$ and $\Delta=z_0-z_8$ satisfy $|v\cdot\Delta|<1$, $u\cdot\Delta>-1$;
+\item[(H4)] $\Delta=z_{14}-z_0$ satisfies $|\Delta_x|<\rho$, $|\Delta_y|<\rho$, $|v\cdot\Delta|<\rho$, $u\cdot\Delta>-\rho$.
+\end{itemize}
+Then
+\begin{equation}\label{eq:e1chain}
+L\,(\cos\theta+\sin\theta)\ \ge\ 3+2\cos\theta+3\sin\theta,\qquad\text{i.e.}\qquad L\ge f(\theta):=\frac{3+2c+3s}{c+s},
+\end{equation}
+with equality (for $0<\theta<\frac\pi2$) iff $A_2$ touches the floor, $A_6$ touches the left wall, $A_{14}$ touches the right and the top wall, and the five separations below have gap $0$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:link}: (H1) gives $A_2\pre_{e_2}A_6$ ($\rho(0,0)=1$, axes $e_1,e_2$), i.e.\ $y_6\ge y_2+1$; (H2) gives $A_6\pre_uT_3$, i.e.\ $u\cdot z_3\ge u\cdot z_6+\rho$; (H3) gives $T_3\pre_uT_8\pre_uT_0$, i.e.\ $u\cdot z_8\ge u\cdot z_3+1$, $u\cdot z_0\ge u\cdot z_8+1$; (H4) gives $T_0\pre_uA_{14}$, i.e.\ $u\cdot z_{14}\ge u\cdot z_0+\rho$.
+Containment: $y_2\ge\frac12$, $x_6\ge\frac12$, $x_{14}\le L-\frac12$, $y_{14}\le L-\frac12$. As $c,s\ge0$,
+\[ (L-\tfrac12)(c+s)\ \ge\ u\cdot z_{14}\ \ge\ u\cdot z_6+2\rho+2\ \ge\ \tfrac c2+\tfrac{3s}2+(1+c+s)+2 , \]
+using $u\cdot z_6=cx_6+sy_6\ge\frac c2+s(y_2+1)\ge\frac c2+\frac{3s}2$. Rearranging gives $L(c+s)\ge3+2c+3s$.
+Equality holds iff every inequality used is an equality: $y_2=\frac12$, $x_6=\frac12$ (when $c,s>0$), $y_6=y_2+1$, the three $u$-gaps and the two anchor gaps vanish, $x_{14}=y_{14}=L-\frac12$.
+\end{proof}
+
+\begin{corollary}[E1 lies in the interior of the forcing class]\label{cor:e1}\lab{VERIFIZIERT-EXAKT}
+In the numbering of \texttt{SOLUTION\_20260922\_2045.tex}, E1 with $\theta=\theta_0=50.1950410202^\circ$ satisfies (H1)--(H4). The certified minimal slacks are $1$ (H1), $0.0557998465\ldots$ (H2, binding: $\rho-|x_3-x_6|$), $0.8719480735\ldots$ and $0.7235732331\ldots$ (H3), $0.2681586616\ldots$ (H4); the five separation gaps enclose $0$ and so does $L(c+s)-(3+2c+3s)$ (width $<10^{-68}$).
+Two independent code paths: [B1, Proposition 6.3] (\texttt{local\_forcing.py}, candidate-relation gaps) and \texttt{code/e1word\_margins.py} here ($t_0=\tan\frac{\theta_0}2$ enclosed in a rational interval of width $2\cdot10^{-70}$ on which the degree-18 polynomial $P_t$ changes sign, checked exactly with rational arithmetic; every slack evaluated by mpmath interval arithmetic from the exact rational-function coordinates; exit code 0). Negative control: moving square 3 by $+0.06$ in $x$ (more than the margin $0.0558$) makes (H2) fail (exit code 1).
+Consequently the \emph{forcing class}
+\[ \Pi_{E1}=\{P:\ P \text{ contains six squares with the angle pattern of Theorem~\ref{thm:e1word} satisfying (H1)--(H4)}\} \]
+is, for each fixed $\theta$, an open condition on the five difference vectors, contains E1 and every configuration obtained from E1 by moving the chain squares so that each of the five difference vectors moves by less than its margin (in the norm defining its cell), and on $\Pi_{E1}$ the inequality $L\ge f(\theta)$ holds, with equality along E1's one-parameter family.
+\end{corollary}
+\begin{remark}[what Theorem~\ref{thm:e1word} adds to B1's local lemma]
+[B1, Theorem 6.4] forces the E1 chain in a ball (centres within $\rho$, angles within $a$, $2\rho+a(|d|+1)<m$). Theorem~\ref{thm:e1word} replaces the ball by the exact open polyhedral conditions (H1)--(H4) on relative positions: no condition on $L$, on $\theta$ or on absolute positions, and no Lipschitz loss. It still requires the exact angle pattern; tilts of the axis squares and relative rotations of the block squares are handled by [B1, Lemma 2.7 and Theorem 6.4(ii)] with an explicit first-order loss. Burns's chain is the same word after one global $D_4$ element (the half-turn $\sigma$, possibly composed with the reflection exchanging the axes, depending on the frame of the data file) [B1, Section 5.2; B2, Section 4.2], so Theorem~\ref{thm:e1word} applies to it verbatim (with its own margins, binding $0.127$ at the block pair 14--1 [B1, Remark 6.6], \lab{FLOAT}).
+Theorem~\ref{thm:e1word} is the \emph{forcing half} of ``chain + pocket'': combined with a MAX-TILT statement $\theta\ge\theta_0$ on $\Pi_{E1}$ (proved in [B3] only under the stronger hypotheses of E1's chain-tight combinatorial type) it would give $L\ge f(\theta_0)=U$ on $\Pi_{E1}$; since $f$ is increasing on $[31.37^\circ,90^\circ]$ [B1, Proposition 4.9]. We do not claim this combination: the hypotheses of [B3] are not implied by (H1)--(H4).
+\end{remark}
+
+\begin{remark}[the Cantrell and L3 words; level 1]\label{rem:cantrell}
+The same scheme applies to level-1 words. The level-1 mechanisms found by the census (Section~\ref{sec:search}, file \texttt{runs/cert\_trees\_B006\_B004.txt}; all numbers \lab{FLOAT}) are:
+\emph{Cantrell} ($L=4.680125311$, $d=45^\circ$, 8 squares): the left-wall square 4, at height $\ge1$ above the floor row (the tree uses the floor square 9; the square 10 below 4 would do as well), turns at its lower-left corner into the diagonal and pushes the two $45^\circ$ squares 8 and 2; from the top-right, the corner square 11 pushes along the normal $232.95^\circ$ of the $\pm37.05^\circ$ squares into square 15, and square 13 ($-37.05^\circ$) is held by the right wall at one vertex and by the axis column 9, 3 below it at another vertex (the single off-corner turn, $e_1^-$ and $e_2$ into $142.95^\circ$); square 15 combines both by corner turns into $225^\circ$ and closes against square 2. This is B2's ``arch''.
+\emph{L3} ($L=4.678574827$, $d=49.59^\circ$, 10 squares): two parallel diagonal chains from the top-right cluster $\{8,14,15\}$: chain A $15\to1\to7\to5$ (pocket square $36.14^\circ$) closes against the corner square 10; chain B $14\to6\to0\to11$ ends at the floor square 11, which is held by the floor and by chain B at different points (the single off-corner turn) and pushes the pocket square 5 along its second normal $126.14^\circ$. This is B2's ``two coupled parallel chains''.
+\end{remark}
+
+\begin{proposition}[the Cantrell word]\label{prop:cantrell}\lab{BEWIESEN; closed form simplified with sympy}
+Let $\varphi\in[\frac\pi4,\frac\pi2)$, $c=\cos\varphi$, $s=\sin\varphi$, $n_1=u_\varphi$, $n_2=u_{\varphi+\pi/2}$, $u=u_{\pi/4}$. Let $P$ be a packing in $C_L$ containing axis-parallel squares $Q_9,Q_4,Q_3,Q_{11}$, squares $Q_8,Q_2$ of orientation $\frac\pi4$ and squares $Q_{13},Q_{15}$ of orientation $\varphi$ with the separations
+\[ Q_9\pre_{e_2}Q_4,\ Q_4\pre_uQ_8,\ Q_8\pre_uQ_2,\ Q_9\pre_{e_2}Q_3,\ Q_3\pre_{e_2}Q_{13},\ Q_{13}\pre_{n_2}Q_{15},\ Q_{11}\pre_{-n_1}Q_{15},\ Q_{15}\pre_{-u}Q_2 . \]
+Then $L\ge F_C(\varphi)$, where
+\[ F_C(\varphi)=\frac{2\big(\sqrt2\,s^2\sin(\varphi+\frac\pi4)+2s^2+2s+2\sin2\varphi-c+2\sqrt2+2\big)}{3-\sqrt2\cos(2\varphi+\frac\pi4)} . \]
+Every separation is along a face normal of one of the two squares involved, so by Lemma~\ref{lem:link} each is implied by an open condition on the corresponding centre difference (Theorem~\ref{thm:posforce}).
+\end{proposition}
+\begin{proof}
+We evaluate the certificate tree of Remark~\ref{rem:cantrell} with the rules of Definition~\ref{def:tree} and apply Theorem~\ref{thm:valid}.
+Lower part: $\pi_4(e_1)=0$ (R0), $\pi_9(e_2)=0$, $\pi_4(e_2)=1$ (R1, $w_9(e_2)=1$); corner turn $u=\frac1{\sqrt2}e_1+\frac1{\sqrt2}e_2$ at 4 (all $m$-terms vanish in the first quadrant): $\pi_4(u)=\frac1{\sqrt2}$; $\pi_8(u)=\frac1{\sqrt2}+w_4(u)=\frac1{\sqrt2}+\sqrt2$; $\pi_2(u)=\frac1{\sqrt2}+\sqrt2+1$.
+Column: $\pi_3(e_2)=1$, $\pi_{13}(e_2)=2$, $\pi_{13}(-e_1)=0$. Off-corner turn at 13: $n_2=s(-e_1)+c\,e_2$; $L$-term $s\,m(-e_1)+c\,m(e_2)-m(n_2)=-s+0+s=0$; extra term $\frac12(s\,w_{13}(-e_1)+c\,w_{13}(e_2)-w_{13}(n_2))=\frac12((s+c)(c+s)-1)=sc$ (as $w_{13}(\pm e_k)=\om(\varphi)=c+s$, $w_{13}(n_2)=1$); so $\pi_{13}(n_2)=2c+sc$ and $\pi_{15}(n_2)=2c+sc+1$.
+Corner square: $\pi_{11}(-n_1)=0$, $\pi_{15}(-n_1)=w_{11}(-n_1)=c+s$.
+Corner turn at 15 into $-e_1=c(-n_1)+s\,n_2$ with $L$-term $c\,m(-n_1)+s\,m(n_2)-m(-e_1)=-c(c+s)-s^2+1=-cs$: $\pi_{15}(-e_1)=c(c+s)+s(2c+sc+1)-L\,cs$.
+Corner turn at 15 into $-u=\alpha(-e_1)+\beta(-n_1)$ with $\beta=\frac1{\sqrt2\,s}$, $\alpha=\frac{1-c/s}{\sqrt2}\ge0$ (as $\varphi\ge\frac\pi4$) and $L$-term $-\alpha-\beta(c+s)+\sqrt2=0$: $\pi_{15}(-u)=\alpha\,\pi_{15}(-e_1)+\beta(c+s)$; then $\pi_2(-u)=\pi_{15}(-u)+w_{15}(-u)=\pi_{15}(-u)+\om(\varphi-\frac\pi4)$.
+Closing at 2 in direction $u$: $L\sqrt2\ge\pi_2(u)+w_2(u)+\pi_2(-u)=\frac1{\sqrt2}+\sqrt2+2+\pi_2(-u)$. The right side is affine in $L$ with coefficient $-\alpha cs\le0$; solving gives $L\ge F_C(\varphi)$ (the displayed closed form is sympy's simplification of this expression, \texttt{code/cantrell\_word.py}).
+\end{proof}
+
+\noindent\lab{FLOAT} $F_C(\varphi_{\rm data})=L_{\rm Cantrell}=4.6801253113$ to $10^{-15}$ at the exact data angle $\varphi=52.95411031^\circ$ (the tree was read correctly), $F_C$ is increasing with slope $0.394$ per radian there, and $F_C(\varphi)=U$ at $\varphi=52.2895^\circ$, i.e.\ at tilt $37.711^\circ$ instead of Cantrell's $37.046^\circ$. Exactly as for E1 (chain value $f$ increasing in the block angle, the pocket bounding the tilt), the Cantrell word alone does not give $L\ge U$: a MAX-TILT statement ``the $\pm37^\circ$ squares cannot tilt by more than $37.71^\circ$'' is needed. This is the level-1 analogue of the E1 endgame, with an angular margin of $0.665^\circ$ (for comparison, E1 versus Burns: $0.173^\circ$).
+
+\begin{proposition}[the L3 word]\label{prop:l3}\lab{BEWIESEN}
+Let $0<\gamma<\theta<\frac\pi2$, $c=\cos\theta$, $s=\sin\theta$, $c_g=\cos\gamma$, $s_g=\sin\gamma$, $u=u_\theta$, $p_1=u_\gamma$, $p_2=u_{\gamma+\pi/2}$. Let $P$ be a packing in $C_L$ containing axis-parallel squares $Q_8,Q_{15},Q_{14},Q_{10},Q_{11}$, squares $Q_1,Q_7,Q_6,Q_0$ of orientation $\theta$ and a square $Q_5$ of orientation $\gamma$ with the separations
+\[ Q_8\pre_{-e_1}Q_{15},\ Q_8\pre_{-e_2}Q_{14},\ Q_{15}\pre_{-u}Q_1\pre_{-u}Q_7\pre_{-u}Q_5,\ Q_{14}\pre_{-u}Q_6\pre_{-u}Q_0\pre_{-u}Q_{11},\ Q_{10}\pre_{p_1}Q_5,\ Q_{11}\pre_{p_2}Q_5 . \]
+Then $L\ge F_{L3}(\theta,\gamma)$ with
+\[ F_{L3}(\theta,\gamma)=\frac{\sin(\theta-\gamma)\Big[\frac{(c_g+s_g)^2}{c_g}+s_g\big(1+3\tan\theta+\frac2c\big)\Big]+\frac{c\,(c_g+s_g)}{c_g}+\om(\theta-\gamma)+2c+s+2}{c+s+s_g\sin(\theta-\gamma)(1+\tan\theta)} . \]
+All separations are along face normals of one of the two squares involved (Theorem~\ref{thm:posforce} applies).
+\end{proposition}
+\begin{proof}
+Node values (Definition~\ref{def:tree}; $m$-terms vanish unless stated). Chain A: $\pi_{15}(-e_1)=1$, $\pi_{15}(-e_2)=0$, corner turn $-u=c(-e_1)+s(-e_2)$: $\pi_{15}(-u)=c$; then $\pi_1(-u)=c+\om(\theta)=2c+s$, $\pi_7(-u)=2c+s+1$, $\pi_5(-u)=2c+s+2$.
+Chain B: $\pi_{14}(-e_1)=0$, $\pi_{14}(-e_2)=1$, $\pi_{14}(-u)=s$, $\pi_6(-u)=c+2s$, $\pi_0(-u)=c+2s+1$, $\pi_{11}(-u)=c+2s+2$.
+Off-corner turn at the floor square 11: $-e_1=\tan\theta\,e_2+\frac1c(-u)$, $L$-term $\tan\theta\,m(e_2)+\frac1c m(-u)-m(-e_1)=-\frac{c+s}c+1=-\tan\theta$, extra term $\frac12(\tan\theta\cdot1+\frac1c(c+s)-1)=\tan\theta$; with $\pi_{11}(e_2)=0$: $\pi_{11}(-e_1)=1+3\tan\theta+\frac2c-L\tan\theta$.
+Corner turn at 11: $p_2=s_g(-e_1)+c_g e_2$ ($L$-term $-s_g+s_g=0$): $\pi_{11}(p_2)=s_g\pi_{11}(-e_1)$; $\pi_5(p_2)=\pi_{11}(p_2)+\om(\gamma)$; $\pi_5(p_1)=\pi_{10}(p_1)+\om(\gamma)=\om(\gamma)$.
+Corner turn at 5: $e_2=s_gp_1+c_gp_2$ with $L$-term $c_g\,m(p_2)=-s_gc_g$: $\pi_5(e_2)=\om(\gamma)^2+c_gs_g(1+3\tan\theta+\frac2c)-L\,c_gs_g(1+\tan\theta)$.
+Corner turn at 5: $u=\frac{\sin(\theta-\gamma)}{c_g}e_2+\frac c{c_g}p_1$ (coefficients $\ge0$ as $\theta>\gamma$): $\pi_5(u)=\frac{\sin(\theta-\gamma)}{c_g}\pi_5(e_2)+\frac{c}{c_g}\om(\gamma)$.
+Closing at 5 in direction $u$: $L(c+s)\ge\pi_5(u)+\om(\theta-\gamma)+\pi_5(-u)$; collecting the $L$-terms gives the formula. (The formula was also re-derived by sympy in \texttt{code/l3\_word.py}; both agree.)
+\end{proof}
+\noindent\lab{FLOAT} At B004's angles ($\theta=49.593710043^\circ$, $\gamma=36.138563400^\circ$) $F_{L3}=4.67857482711989=L_{\rm L3}$ (difference $2\cdot10^{-16}$). $\partial F_{L3}/\partial\gamma=-0.306$ and $\partial F_{L3}/\partial\theta=-0.055$ per radian; at fixed $\theta$, $F_{L3}=U$ at $\gamma=36.7057^\circ$, i.e.\ the pocket square 5 would have to turn by $0.567^\circ$ more. Again: word $+$ MAX-TILT (here on the pocket square), angular margin $0.567^\circ$.
+
+\begin{remark}[forcing of the level-1 words]
+Every (R1) link of the Cantrell word is along a face normal of at least one of the two linked squares (the $u_{45}$-links along normals of the $45^\circ$ squares 8 and 2, the links into 15 along normals of 15, the $e_2$-links between axis squares and from the axis square 3 into 13); the same holds for the L3 word (block normals, the two normals of the pocket square 5, axes). Hence Theorem~\ref{thm:posforce} applies to every link: both level-1 words are forced by open positional conditions, exactly like the E1 word.
+\end{remark}
+
+%=====================================================================
+\section{The forcing conjecture}\label{sec:conj}
+
+\begin{lemma}[usefulness: slack must not exceed the margin]\label{lem:useful}\lab{BEWIESEN}
+Let $P^*$ be a packing of side $L^*$, $\mathcal N$ a set of packings containing $P^*$, and $w$ a word realised by every $P\in\mathcal N$, with bound $L\ge\beta_w(P)$. Suppose an argument proves $L(P)\ge U$ for all $P\in\mathcal N$ by proving $\beta_w(P)\ge U$ for all $P\in\mathcal N$. Then $L^*-\beta_w(P^*)\le L^*-U$, i.e.\ the slack of $w$ at $P^*$ is at most the margin of $P^*$.
+\end{lemma}
+\begin{proof}$\beta_w(P^*)\ge U$ is the claim at $P^*$; subtract from $L^*$.\end{proof}
+
+\noindent
+So a mechanism is useful near a basin only if its slack there is below the basin's margin $L^*-U$. This is the correct replacement for B2's convention ``slack $\le0.01$'': near U the margins are $0.0021$ (Burns), $0.0030$ (L3), $0.0034$ (M2), $0.0046$ (Cantrell).
+
+\begin{conjecture}[forcing, level 0: the form tested by B2]\label{conj:c3}\lab{WIDERLEGT, FLOAT evidence}
+Every locally optimal packing of 17 unit squares with $L<U+0.005$ has level-0 slack $\sigma_0\le0.01$ (and, for usefulness, $\sigma_0\le L-U$).
+\end{conjecture}
+\noindent
+\emph{Status.} Cantrell's packing ($L-U=0.00460$) has $\sigma_0=0.0263$ and L3 ($L-U=0.00304$) has $\sigma_0=0.0101$ [B2; re-computed here with the slop-free level-0 grammar: $0.0263$ and $0.0101$, \texttt{runs/tb.json}]. Both numbers exceed the float error ($<10^{-8}$) by six orders of magnitude, but they are float computations on float configurations (the two packings are not certified here), hence \lab{WIDERLEGT} only with \lab{FLOAT} evidence. A second limitation: the dynamic programme searches level-0 mechanisms whose directions lie in the finite set $D(P)$ (axes and both face normals of every tilt group), and straight chains over all directions (B2's C1/C2 scan); a level-0 mechanism using a direction outside $D(P)$ in a multi-direction tree is not excluded by the computation (tight links along such directions need vertex--vertex contacts, Lemma~\ref{lem:turns} and [B1, Theorem 4.5], but near-tight ones are not excluded). By Lemma~\ref{lem:useful}, no argument that bounds the side through a level-0 mechanism alone can prove $L\ge U$ near Cantrell or near L3.
+
+\begin{conjecture}[forcing, strongest form compatible with the data]\label{conj:adapted}\lab{VERMUTUNG}
+(a) Every locally optimal (KKT) packing of 17 unit squares with $L<U+0.0074$ is $(1,11)$-determined: its side equals the bound of a mechanism with at most one off-corner turn on at most 11 squares.
+(b) Every locally optimal packing with $L<4.69$ is $(2,12)$-determined.
+(c) (Forcing, proof form.) There is a finite list $W$ of words of level $\le2$ and size $\le12$ such that every packing with $L<U+0.0074$ (not only KKT points) realises, up to relabelling and one global $D_4$ element, some $w\in W$.
+(d) (MAX-TILT per word.) For every $w\in W$, every packing realising $w$ has $L\ge U$, with equality only on the E1 family.
+\end{conjecture}
+\noindent
+\emph{Evidence} \lab{FLOAT} (Section~\ref{sec:search}; directions = axes and all exact face normals): (a) holds for all 15 items below $U+0.0074$ (E1 exact and catalogued, Burns$\times3$ and the rational BurnsF2, L3, M2, Cantrell, $4.681690\times2$, $4.681980$, $4.681990$, B2's new level $4.682461$, $4.682716$; certificates on 6--10 squares) and for all census endpoints below $U+0.0074$ (certificates found by the DP on at most 11 squares; the DP does not minimise the size); it fails first at $4.682975$ (B012: level-1 slack $1.5\cdot10^{-3}$, level-2 tight). (b) holds for all 43 items below $4.69$ (B2's list with E1exact and BurnsF2, and X000) and all census endpoints below $4.69$ (at most 12 squares); in fact every catalogued item below $4.70$ is $(2,12)$-determined and every census endpoint below $4.70$ is level-2 determined (at most 13 squares, at $4.698754$).
+Parts (c) and (d) together would prove $s_{17}=U$; (c) is the forcing conjecture proper (Theorem~\ref{thm:posforce} reduces membership in a word's class to open positional conditions), (d) is the MAX-TILT half ([B3] proves it for E1's word under additional combinatorial hypotheses and derives Burns's quintic from Burns's word; Propositions~\ref{prop:cantrell} and \ref{prop:l3} reduce it for the Cantrell and L3 words to one angle bound each). The data support (a) and (b) only; (c) and (d) are untested beyond KKT points.
+The number $0.0074$ is where the data change (B012), not a structural constant.
+
+\begin{conjecture}[large-margin classes, from the BERICHT]\label{conj:far}\lab{VERMUTUNG}
+FULL-RING: if 12 axis-parallel squares each have a full side on $\partial C_L$ (four corner squares and two more on each wall), then $L\ge4+\frac1{\sqrt2}$.
+SIX-TILT: a packing of 17 unit squares with at most 5 squares of unsigned tilt $>20^\circ$ has $L\ge4+\frac1{\sqrt2}$.
+Both bounds are attained (ring $+$ an $s(5)$-packing of the inner square of side $2+\frac1{\sqrt2}$).
+\end{conjecture}
+
+\begin{proposition}[FULL-RING without protrusions]\label{prop:ringnoprot}\lab{BEWIESEN, given $s(5)=2+\frac1{\sqrt2}$ EXTERN}
+In the setting of FULL-RING (12 axis-parallel squares, each with a full side on $\partial C_L$: the four corner squares and two more on each wall), assume in addition that the five remaining squares lie in the inner square $[1,L-1]^2$. Then $L\ge4+\frac1{\sqrt2}$.
+\end{proposition}
+\begin{proof}
+The five squares are unit squares with pairwise disjoint interiors in a square of side $L-2$, so $L-2\ge s(5)=2+\frac1{\sqrt2}$ [EXTERN: G\"obel 1979, in the form of Friedman, DS7, Thm.~2].
+\end{proof}
+\noindent
+Without the extra assumption, a remaining square may protrude into a \emph{slot} between two ring squares of the same wall (the four ring squares of a wall have total length 4, so the slots of a wall have total width $L-4<\frac1{\sqrt2}$). The next remark shows that this is a genuine obstacle for the four-point argument.
+
+\begin{remark}[FULL-RING does not reduce to G\"obel's four points]\label{rem:fullring}\lab{BEWIESEN}
+Let $4<L<4+\frac1{\sqrt2}$, $g=L-4$, and let the bottom row of the ring be $[0,1]^2$, $[1,2]\times[0,1]$, $[2+g,3+g]\times[0,1]$, $[3+g,4+g]\times[0,1]$ (the slot $(2,2+g)\times[0,1]$ between the middle squares). The inner square $[1,L-1]^2$ has side $L-2<2+\frac1{\sqrt2}$, and G\"obel's argument for $s(5)$ [EXTERN: Friedman, DS7, Thm.~2] would use the four points $(2,2),(2+g,2),(2,2+g),(2+g,2+g)$ at distance 1 from the inner walls. The $45^\circ$ unit square $S=\{p:|p_x-x_c|+|p_y-y_c|\le\frac1{\sqrt2}\}$ with $x_c=2+\frac g2$, $y_c=1-\frac g2+\frac1{\sqrt2}$ (lowest vertex at depth $g/2$ inside the slot)
+(i) lies in $C_L$ and meets no ring square in an interior point;
+(ii) contains none of the four points if $g>\sqrt2-1$, i.e.\ for $3+\sqrt2<L<4+\frac1{\sqrt2}$ (in particular at $L=U$).
+Proof. (i) For $p\in S$ with $p_y<1$: $|p_x-x_c|\le\frac1{\sqrt2}-(y_c-p_y)=p_y-1+\frac g2<\frac g2$, so $p_x\in(2,2+g)$, outside both bottom ring squares; points with $p_y\ge1$ are not interior to a bottom ring square. $S\subseteq[x_c-\frac1{\sqrt2},x_c+\frac1{\sqrt2}]\times[1-\frac g2,1-\frac g2+\sqrt2]$ and, as $0<g<\frac1{\sqrt2}$, $x_c-\frac1{\sqrt2}>1$, $x_c+\frac1{\sqrt2}<3+g=L-1$, $1-\frac g2+\sqrt2<L-1$, $1-\frac g2>0$: $S\subseteq C_L$ and $S$ meets no square of the left, right or top row in an interior point.
+(ii) $\|(2,2)-(x_c,y_c)\|_1=\frac g2+1+\frac g2-\frac1{\sqrt2}=1+g-\frac1{\sqrt2}>\frac1{\sqrt2}$ iff $g>\sqrt2-1$; the point $(2+g,2)$ is symmetric, and the two upper points are farther. $\square$\\
+Hence a FULL-RING proof must treat slot squares separately (they are exactly the squares that the ``slot depth $\le g/2$'' bound of the BERICHT describes). We did not attempt the case analysis.
+\end{remark}
+
+%=====================================================================
+\section{Targeted counterexample search (all \lab{FLOAT})}\label{sec:search}
+Code in \texttt{code/}, raw data in \texttt{runs/}, SHA-256 in \texttt{MANIFEST.json}. Strand C's E1-blind engine (overlap-energy L-BFGS, monotone basin hopping, SLSQP polish; \texttt{phase1/C/code}) and B2's chain code were imported read-only.
+
+\paragraph{Grammar by level (\texttt{turnbudget.py}, \texttt{run\_tb.py}, \texttt{run\_tb\_exactdirs.py}).}
+A dynamic programme over potentials $\pi^b_i(d)$ with $b\le k$ off-corner turns and rules (R0)--(R3), with slop-free propagation ($p+w_j(d)-\max(0,b_j(d)-a_i(d))$, exactly valid for the stored configuration; admission tolerance $10^{-7}$) and off-corner turns restricted to pairs at angle in $[30^\circ,150^\circ]$ (as B2's C4). It computes the best tree (max-plus), not a minimal one.
+\emph{Direction sets.} The first run used B2's direction set (axes and both normals of every tilt group, a group being represented by its \emph{mean} angle). This misses tight links whenever the squares of a group differ in angle by $\sim10^{-3}$ degrees: along the mean direction the tight gaps become $\approx-10^{-6}$ and are rejected by the tolerance. The corrected set $D^+(P)$ adds every exact face normal. Counts of tight items ($\sigma\le10^{-6}$) among the 87 items below $4.70$:
+group means 32 / 76 / 84 / 85 (levels 0/1/2/3); exact normals 33 / 79 / 87 / 87. With $D^+$, B024 ($4.688090$, flagged by B2 for vertex--vertex disjunctions) is level-0 tight, B072 and B081 ($4.698576$, not C4-tight in B2) are level-1 tight (8 and 11 squares), and every item below $4.70$ is level-2 tight with at most 12 squares. Level 0 reproduces B2's C3 slack wherever B2's best chain was C1 or C3 (Cantrell $0.0263$, L3 $0.0101$ with both sets). Below $U+0.005$ every item is level-1 tight; below $4.69$ the items that are not level-1 tight are B012 ($1.5\cdot10^{-3}$), B035 ($1.6\cdot10^{-3}$) and B038 ($1.9\cdot10^{-4}$). All counts are upper bounds for the true level (the DP sees only directions in $D^+$).
+Checks (\texttt{tb\_checks.py}): see Section~\ref{sec:checks}.
+
+\paragraph{Push-down from non-chain basins (\texttt{search\_push.py}).}
+Seeds: the 47 catalogued basins below $4.70$ of B2 class N or n (no tight level-0 chain), including L3, Cantrell and $4.693989$. From each seed: shaken compression (energy MBH at $L(1-r)$, $r$ from $0.004$ resp.\ $0.02$ halved on failure) then monotone basin hopping (accept iff feasible strictly below the current side, stop after 400 failures), SLSQP polish, classification. RESULTS: see Section~\ref{sec:res}.
+
+\paragraph{Neighbouring-basin census (\texttt{search\_local.py}).}
+Push-down cannot find chain-free minima because descent funnels. Here each sample perturbs one seed (local jiggle, cluster rotation, orientation copy/exchange, weak global jiggle), restores feasibility with the overlap energy at a side $\le L(1+0.004)\cdot1.01^5$, squeezes, polishes and classifies; there is no monotone descent, so the endpoints sample the local minima adjacent to the non-chain basins.
+
+\subsection{Results}\label{sec:res}
+All numbers \lab{FLOAT}; aggregated by \texttt{code/analyze.py} into \texttt{runs/summary.json}.
+\begin{itemize}
+\item \textbf{Push-down funnels into the chain basins.} 136 push-down chains from the 47 non-chain seeds (102 in mode \emph{push}, 34 in mode \emph{wide}; every seed used) all ended, after polishing, at E1 (95) or at Burns (41); the first test chain from Cantrell reached E1 in 15 s. No endpoint had side $<U$ (minimum $=U$ to $10^{-15}$). So every catalogued basin without a level-0 mechanism lies above E1 or Burns in the monotone basin-hopping order: descent from it reaches a straight-chain basin.
+\item \textbf{Neighbouring-basin census} (non-chain seeds, no monotone descent): 692 samples, 689 polished to feasible KKT points, 531 below $4.70$ in 71 distinct levels. Minimum side $U$; the only levels below $U+0.005$ are E1, Burns, L3, M2 and Cantrell. Four levels are not in B2's list (distance to the nearest catalogued level $9\cdot10^{-6}$--$5\cdot10^{-4}$): $4.689876$ (level-0 slack $7.8\cdot10^{-3}$, level-1 $1.3\cdot10^{-3}$, level-2 tight), $4.694315$, $4.697256$, $4.699374$ (level-1 tight, 8--10 squares). B2's new level $4.682461$ (X000) was re-found and is level-1 tight (10 squares). Tightness over the 531 endpoints: level 0: 61, level 1: 463, level 2: 531 (with $D^+$; the group-mean set gave 453 and 521, the difference being the artefact described above). Levels below $4.69$ that are not level-1 tight: $4.682975$, $4.688649$, $4.689622$, $4.689876$ (all level-2 tight, $\le12$ squares); above $4.69$ five more levels need level 2, the largest certificate has 13 squares ($4.698754$).
+\item \textbf{Chain-breaking census} (seeds = the 24 chain-tight catalogued basins below $4.69$, perturbation scale doubled): 411 samples, 409 polished, 324 below $4.70$ in 35 levels, one new level ($4.693240$, distance $8\cdot10^{-5}$ to the catalogue). Minimum side $U$; below $U+0.005$ only E1, Burns, L3 and M2. Tightness: level 0: 281, level 1: 323, level 2: 324 of 324; the only level below $4.69$ that is not level-1 tight is again $4.682975$. Breaking a chain by a random perturbation followed by polishing mostly returns to a level-0 basin (281 of 324).
+\item \textbf{Strand C's E1-blind catalogue} (read-only, 383 entries at 00:10, \texttt{runs/classify\_C.json}): its 17 distinct levels below $4.70$ (E1, Burns, L3, M2, Cantrell, $4.682716$, $4.683028$, $4.683484$, $4.683831$, $4.687236$, $4.688103$, $4.688437$, $4.688469$, $4.689857$, $4.691336$, $4.692442$, $4.694610$) are all level-1 tight with at most 10 squares.
+\item \textbf{Abort candidates} (endpoint with $L<U+0.005$, level-0 slack $>0.01$ and not level-1 tight): none in any run.
+\end{itemize}
+
+
+\subsection{Checks and negative controls}\label{sec:checks}
+\begin{itemize}
+\item \textbf{Validity on non-optimal packings} (\texttt{tb\_checks.py}, VAL): 83 random feasible packings (catalogue basins scaled to $L'\in[1.005,1.05]L$, centres perturbed by $N(0,0.05)$, each tilt group rotated by $N(0,0.05)$ rad, overlap energy minimised to zero, SAT-feasible), 249 evaluations at levels 0, 1, 2: the bound never exceeds the side ($\max(\text{bound}-L')=-0.0027$).
+\item \textbf{Negative controls}: NC1 (off-corner term doubled, an invalid rule): bound $>L$ for 87 of 87 catalogue items (the invalid rule creates positive cycles, the DP diverges); NC2 (propagation admitted with tolerance $0.05$ without the overlap correction): bound $>L$ for 87 of 87 (up to $+0.12$); NC3 (catalogue items declared to live in a container of side $L-10^{-3}$): the level-1 bound exceeds the fake side for 79 of 87 (all tight and near-tight items). Exit code 0 (\texttt{runs/tb\_checks.json}).
+\item \textbf{Independent re-derivation of the two level-1 words} (\texttt{verify\_words.py}, vertex projections, no DP): at the B006 and B004 data every separation of Propositions~\ref{prop:cantrell} and \ref{prop:l3} holds with $|\text{gap}|\le5\cdot10^{-15}$, and the hand-derived closed forms give $L-F_C=-9\cdot10^{-16}$, $L-F_{L3}=0$ (exit code 0).
+\item \textbf{E1 word}: \texttt{e1word\_margins.py} (interval arithmetic, exact sign change of $P_t$) certifies (H1)--(H4) at E1; its negative control fails as it must (Corollary~\ref{cor:e1}).
+\item \textbf{Consistency with B2}: level 0 reproduces B2's C3 slack wherever B2's best chain was C1 or C3 (e.g.\ Cantrell $0.0263$, L3 $0.0101$, B010 $0.0185$); B2's C2-tight basins (B040, B049, B063, B065, B070) have level-0 slack $4\cdot10^{-3}$--$8\cdot10^{-3}$ and are level-1 tight, as predicted by Remark~\ref{rem:dict}; the level-3 results agree with B2's C4 (both non-tight exactly at $4.688090$ and $4.698576$ among the catalogued levels below $4.70$). The group-mean direction set produced apparent non-tight cases (B072, $4.698576$, and census variants of $4.688103$ and $4.688469$ with slack up to $0.05$ even at level 3); all of them are level $\le1$ tight with exact face normals (\texttt{odd\_fix.py}, \texttt{census\_exactdirs.py}). This is why every statement above uses $D^+$; all level counts remain upper bounds for the true level.
+\end{itemize}
+
+
+%=====================================================================
+\section{Abort criterion and adapted taxonomy}\label{sec:abort}
+\paragraph{The criterion.} ``If a basin below $U+0.005$ has no chain of slack $\le0.01$ and no recognisable other mechanism of the taxonomy, the route in this form is dead.''
+
+\paragraph{Verdict for the route in its B1/B2 form (level-0 layered chains): dead} \lab{FLOAT evidence}.
+Cantrell's basin ($L-U=0.0046$) has level-0 slack $0.025$--$0.026$ in every variant (B2, this census, strand C's independent copies), and L3 ($L-U=0.0030$) has $0.0073$--$0.0101$ depending on the variant. In B2's taxonomy both are class N, which is the residual class (``no layered chain''), not a mechanism. By Lemma~\ref{lem:useful} the problem is not the threshold $0.01$ but the margin: a level-0 argument near a basin needs slack $\le L-U$, and Cantrell ($0.026>0.0046$) and L3 ($\ge0.0073>0.0030$) violate this for every variant. Hence no ``level-0 chain + pocket'' argument can prove $L\ge U$ in neighbourhoods of these two basins, and a proof strategy whose forcing step produces only level-0 chains is dead.
+
+\paragraph{Adapted taxonomy (proposal).} Classify a mechanism by its \emph{level} (number of off-corner turns = squares acting as rigid 2D bodies) and size:
+\begin{itemize}
+\item \textbf{L0} (straight, forked and multi-group corner-turn chains; B2's S via C1, B, G): E1, Burns, M2, $4.681690$, the $44.3^\circ$ and $38^\circ$ families; E1 and Burns are the E1 word of Theorem~\ref{thm:e1word}.
+\item \textbf{L1} (one pinned square): Cantrell (arch; pinned side square 13, Proposition~\ref{prop:cantrell}), L3 (two parallel chains; pinned floor square 11, Proposition~\ref{prop:l3}), B2's pinned-anchor (C2) basins, X000, $4.6820$--$4.6827$, and $4.698576$ (11 squares); sizes 6--11.
+\item \textbf{L2} (two pinned squares): below $4.69$ exactly $4.682975$, $4.688649$, $4.689622$ and the new $4.689876$; sizes $\le12$ (13 at $4.698754$).
+\end{itemize}
+No class ``D'' is needed: with exact face normals B2's vertex--vertex case B024 is level-0 tight (the vertex--vertex flag concerned B2's stress LP, not the existence of a mechanism).
+Data: every item and every census endpoint below $U+0.0074$ is L0 or L1 (at most 11 squares); everything below $4.69$ is L$\le$2 (at most 12 squares); no search endpoint contradicts this (Conjecture~\ref{conj:adapted}). The three lowest words share the E1 endgame structure ``explicit word bound, monotone in one angle, plus a MAX-TILT bound on that angle'': E1/Burns (block angle; Burns sits $0.173^\circ$ from E1), Cantrell (tilt of the $\pm37^\circ$ squares; $U$ would need $0.665^\circ$ more), L3 (pocket square; $0.567^\circ$ more).
+
+\paragraph{What the adapted route needs, and what speaks against it.}
+(1) A covering (forcing) statement, Conjecture~\ref{conj:adapted}(c): Theorem~\ref{thm:posforce} turns every word into open positional conditions, but no covering of the sublevel set $\{L<U+\varepsilon\}$ by finitely many forcing classes is proved or even tested beyond KKT points. (2) A MAX-TILT theorem per word ([B3] for E1's word under combinatorial hypotheses; open for Cantrell and L3). (3) Caveats: level $\infty$ is always tight at KKT points, so the level is informative only because levels 1--2 are \emph{not} always tight (68 of 531 and 1 of 324 census endpoints are not level-1 tight); the thresholds $0.0074$ and $4.69$ are where the data change; the catalogue is biased, but the E1-blind strand C catalogue and our census agree with it below $U+0.005$.
+
+
+%=====================================================================
+\section{What is proved, what is open}\label{sec:open}
+\begin{itemize}
+\item \lab{BEWIESEN}: Theorem~\ref{thm:valid} (validity of all mechanisms, any level), Lemma~\ref{lem:turns}, Lemma~\ref{lem:octagon}, Lemma~\ref{lem:link}, Theorem~\ref{thm:posforce}, Theorem~\ref{thm:e1word} (E1-word forcing, global), Propositions~\ref{prop:cantrell} and \ref{prop:l3} (the level-1 words of Cantrell and L3, closed forms), Lemma~\ref{lem:useful}, Proposition~\ref{prop:ringnoprot} (given $s(5)$, EXTERN), Remark~\ref{rem:fullring}.
+\item \lab{FLOAT}: the word bounds reproduce the sides of Cantrell and L3 to $10^{-15}$ (\texttt{verify\_words.py}); angular margins $0.665^\circ$ and $0.567^\circ$; all census and search statements of Section~\ref{sec:search}.
+\item \lab{VERIFIZIERT-EXAKT} (two code paths, B1 and \texttt{code/e1word\_margins.py}): E1 satisfies (H1)--(H4) with the stated margins (Corollary~\ref{cor:e1}).
+\item \lab{WIDERLEGT, FLOAT evidence}: Conjecture~\ref{conj:c3} (level-0 forcing below $U+0.005$).
+\item \lab{VERMUTUNG}: Conjectures~\ref{conj:adapted} and \ref{conj:far}.
+\item Open: the forcing half of Conjecture~\ref{conj:adapted}(c) for any class larger than a forcing cell (no covering statement is proved); MAX-TILT for the level-1 words of L3 and Cantrell; exact certification of Cantrell's and L3's packings (needed to upgrade the refutation of Conjecture~\ref{conj:c3} from \lab{FLOAT}); FULL-RING and SIX-TILT.
+\end{itemize}
+\end{document}

@@ -1,0 +1,576 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\core}{\mathcal{C}}
+\newcommand{\Fam}{\mathcal{F}}
+\title{LOCAL-E1: the human part\\[2pt]\large chart, equality family, STRUT, SHELF, SAT-branch validity,
+slot confinement, assembly\\[2pt]\normalsize (draft a4-lemmas, 2026-09-25)}
+\author{17squares-solo, phase 1, strand A}
+\date{}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We state the local optimality and isolation theorem LOCAL-E1 for Bidwell's 17-square packing E1 in an anchored,
+labelled chart, describe the equality family exactly, and prove the auxiliary lemmas that reduce LOCAL-E1 to a
+finite certificate problem on a 13-square chart (chart B). Every statement carries a status label:
+\st{BEWIESEN} (complete proof written here), \st{VERIFIZIERT-EXAKT} (interval/exact computation, re-checked by
+separate code, with exit codes and negative controls), \st{FLOAT}, \st{VERMUTUNG}, \st{OFFEN}.
+Two corrections to earlier drafts are made: (i) the SHELF rows ``both lower vertices of square~6 have
+$y\ge 1$'' are \emph{not} valid implied constraints once square~2 slides; the exact replacement is a single row at
+the \emph{midpoint} of the bottom edge of square~6 (Lemma~\ref{lem:shelf}), which keeps all first-order cones
+zero; (ii) in the coupled family square~2 slides up to $0.11124$, not $0.0376$ (Proposition~\ref{prop:family}).
+SLOT-CONFINEMENT, the one geometric lemma that was open, is established numerically at radius $0.005$ by a small
+branch and bound with rigorous first-order enclosures (float arithmetic); its interval replay remains to be done.
+\end{abstract}
+
+\section*{Status overview}
+\begin{center}
+\small
+\begin{tabular}{p{2.6cm}p{7.2cm}p{5.6cm}}
+\toprule
+item & statement & status\\
+\midrule
+Lemma \ref{lem:sat} & SAT for closed unit squares & \st{BEWIESEN} (standard)\\
+Lemma \ref{lem:label} & unique D4 image and matching for $\rho<1/(2\sqrt2)$ & \st{BEWIESEN} modulo a float table with margin $\ge 0.29$ \st{FLOAT}\\
+Prop.~\ref{prop:family} & structure of the equality family $\Fam$ & \st{BEWIESEN} given SLOT$(0)$ (Lemma~\ref{lem:slot}, \st{FLOAT}); ranges \st{FLOAT}/80 digits\\
+Lemma \ref{lem:strut} & STRUT-4/13, both branches, exact (no remainder) & \st{BEWIESEN} (+ sampling check \st{FLOAT})\\
+Lemma \ref{lem:shelf} & SHELF, midpoint form, exact & \st{BEWIESEN} (+ sampling check \st{FLOAT})\\
+Remark \ref{rem:vertexshelf} & vertex SHELF rows as implied constraints & \st{WIDERLEGT}\\
+Lemma \ref{lem:satvalid} & SAT-branch validity, $r_{\rm SAT}=17/1000$ & \st{BEWIESEN} + input \st{VERIFIZIERT-EXAKT}\\
+Lemma \ref{lem:satslot} & SAT-branch validity for slot squares & \st{FLOAT} (B\&B cells) + one arb box check\\
+Lemma \ref{lem:slot} & SLOT-CONFINEMENT at $\rho_s=0.005$ & \st{FLOAT} (B\&B with rigorous first-order enclosures; interval replay \st{OFFEN})\\
+Prop.~\ref{prop:chartB} & chart B (midpoint shelf): all cones zero, $c=0.0134820345$ & \st{FLOAT} (A1 has the vertex-shelf version exact)\\
+Theorem \ref{thm:main} & LOCAL-E1 (fixed side) & \st{OFFEN}: conditional on A1 (midpoint row, exact), A2 (radius), exact replay of SLOT\\
+Theorem \ref{thm:growth} & LOCAL-E1 (side growth, bootstrap) & \st{VERMUTUNG} (float radius $8\cdot10^{-3}$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Setting and conventions}\label{sec:setting}
+
+\paragraph{Squares.} A (closed unit) square with pose $(a,\theta)\in\R^2\times\R$ is
+$Q(a,\theta)=\{a+pu+qv:\ |p|,|q|\le \tfrac12\}$ with $u=(\cos\theta,\sin\theta)$, $v=(-\sin\theta,\cos\theta)$.
+Since $Q(a,\theta+\pi/2)=Q(a,\theta)$, a pose is an element of $\R^2\times(\R/\tfrac{\pi}{2}\mathbb Z)$; this is the
+exact symmetry of \emph{one} square and involves no reflection. Distances of angles are
+$|\theta-\theta'|_{\pi/2}=\min_{k\in\mathbb Z}|\theta-\theta'-k\pi/2|$. When edge or vertex \emph{labels} are used,
+the representative $\theta$ is the one within $\pi/4$ of the E1 value of the same labelled square (it is unique in all
+situations below). Vertices: $P_k=a+(\varepsilon_1u+\varepsilon_2v)/2$ with
+$(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$ for $k=0,1,2,3$. Edge normals:
+$n_0=u,\ n_1=v,\ n_2=-u,\ n_3=-v$; edge $m$ lies on the line $n_m\cdot(x-a)=\tfrac12$ and has the vertices
+$P_{m-1},P_m$ (indices mod 4; edge 3 has vertices $P_2,P_3$). $J(x,y)=(-y,x)$ is the rotation by $+\pi/2$, so
+$Ju=v$, $Jv=-u$. These are exactly the conventions of \texttt{a1-exact-cones/CHART.md}.
+
+\paragraph{Packings.} A packing of 17 unit squares in $[0,L]^2$ is a family of 17 closed unit squares contained in
+$[0,L]^2$ with pairwise disjoint interiors; boundary contact is allowed. $s_{17}$ is the least such $L$ (a minimum
+by compactness). Monotonicity: a packing in $[0,L]^2$ is a packing in $[0,L']^2$ for $L'\ge L$.
+
+\paragraph{Container symmetries.} $D_4$ acts on $[0,L]^2$ by the 8 isometries $g$ of the square. It acts on poses by
+$a\mapsto g(a)$ and $\theta\mapsto \det(g)\,\theta+k_g\pi/2$, \emph{simultaneously for all squares} (reflections
+change the sign of every angle; no angle of an individual square is ever folded to its absolute value).
+
+\paragraph{E1.} $K=\mathbb Q[t]/(P_t)$, $t_0=0.46838145952353194\ldots$ the root of $P_t$ in $[3/8,1/2]$,
+$U=(t_0+1)(t_0+5)/(1+2t_0-t_0^2)=4.675530093604550951634111270483\ldots$ (a root of $P_L$). The poses of E1 are those
+of \texttt{SOLUTION\_20260922\_2045.tex} (table reproduced by \texttt{e1.py}, 80 digits, and \texttt{e1\_arb.py},
+rigorous arb enclosures of radius $<10^{-59}$). Block angle $\theta_B=2\arctan t_0=50.1950410202^\circ$ for
+$i\in\{0,3,4,5,8,13\}$, $\theta_7=2\arctan w_0=36.6237863834^\circ$, all other squares axis-parallel. As signed
+representatives in $(-\pi/4,\pi/4]$: $\theta_B\equiv-39.80^\circ$ and $\theta_7\equiv+36.62^\circ$ have opposite signs.
+
+\paragraph{Core and non-core squares.} $\core=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$ (13 squares),
+$N=\{2,4,9,13\}$: square 2 (bottom-left corner, under 6), sliders 4 and 13, rattler 9.
+
+\paragraph{E1 contact data} (80 digits, \texttt{contacts.json}; identical to A1's exact inventory).
+29 wall vertex zeros; 22 contact pairs. The pairs among core squares are
+$(0,5),(0,8),(3,8),(11,12),(11,16)$ (two tight lines each), $(12,16)$ (four tight lines), and
+$(0,10),(0,14),(1,7),(3,6),(3,15),(5,16),(7,8),(7,10),(7,15)$ (one tight line each): $2^5\cdot4=128$ raw branches.
+Pairs involving $N$: $(2,6),(2,9),(6,9),(3,13),(4,8),(4,16),(12,13)$.
+Smallest positive gaps: $(4,5)$ $0.0231613$, $(4,13)$ $0.024$, $(9,13)$ $0.0240519$, $(3,7)$ $0.0394691$.
+
+\begin{lemma}[SAT]\label{lem:sat}\st{BEWIESEN}
+Two closed unit squares $Q_o,Q_q$ have disjoint interiors iff there are $o'\in\{o,q\}$ (the ``owner'', $q'$ the other)
+and $m\in\{0,1,2,3\}$ with $n_{o',m}\cdot(P_{q',k}-a_{o'})\ge\frac12$ for $k=0,1,2,3$.
+\end{lemma}
+\begin{proof}
+If the inequality holds, the closed half-plane $\{n_{o',m}\cdot(x-a_{o'})\le\frac12\}\supset Q_{o'}$ and the opposite
+closed half-plane contains $Q_{q'}$ (convex hull of its vertices), so the interiors are disjoint. Conversely let
+$D=Q_q-Q_o$ (Minkowski difference), a convex polygon whose outer edge normals are among
+$\{n_{q,m}\}\cup\{-n_{o,m}\}$ and whose support function is $h_D(n)=h_{Q_q}(n)+h_{Q_o}(-n)$. If
+$\operatorname{int}Q_o\cap\operatorname{int}Q_q=\emptyset$, the two open convex sets can be separated, hence $0\notin
+\operatorname{int}D$, hence $h_D(n_f)\le0$ for some outer normal $n_f$ of an edge of $D$. If $n_f=-n_{o,m}$ this reads
+$\max_{x\in Q_q}(-n_{o,m}\cdot x)\le\min_{y\in Q_o}(-n_{o,m}\cdot y)$, i.e.
+$n_{o,m}\cdot x\ge n_{o,m}\cdot a_o+\frac12$ on $Q_q$, which is the claim with owner $o$; if $n_f=n_{q,m}$ it reads
+$n_{q,m}\cdot a_q+\frac12=\max_{y\in Q_q}n_{q,m}\cdot y\le\min_{x\in Q_o}n_{q,m}\cdot x$, which is the claim with
+owner $q$ and edge $m$.
+\end{proof}
+For an ordered pair (owner $o$, edge $m$, other $q$, vertex $k$) write
+$g_{o,m,q,k}(z)=n_{o,m}\cdot(P_{q,k}-a_o)-\frac12$. The line $(o,m)$ is \emph{E1-tight} for a contact pair if
+$\min_k g_{o,m,q,k}=0$ at E1; its \emph{rows} are $g_{o,m,q,k}\ge0$ for the E1-zero vertices $k$.
+
+\section{The anchored labelled chart}\label{sec:chart}
+
+\begin{definition}[chart distance]
+Let $P$ be a packing of 17 squares in $[0,L]^2$, $g\in D_4$, and $\pi:\core\to P$ injective. Put
+\[
+\delta_{g,\pi}(P)=\max_{i\in\core}\max\bigl(|a(gQ_{\pi(i)})-a_i^{E1}|_\infty,\ |\theta(gQ_{\pi(i)})-\theta_i^{E1}|_{\pi/2}\bigr),
+\qquad \delta(P)=\min_{g,\pi}\delta_{g,\pi}(P).
+\]
+The \emph{core vector} of $P$ (for the minimising $(g,\pi)$) is $z(P)=(a_i,\theta_i)_{i\in\core}\in\R^{39}$ with
+$\theta_i$ the representative closest to $\theta_i^{E1}$. The container side is \emph{not} rescaled (anchored chart:
+the corner $(0,0)$ is fixed); for $L\neq U$ the E1 poses are compared in the same coordinates.
+\end{definition}
+
+\begin{lemma}[unique labelling]\label{lem:label}
+\st{BEWIESEN} modulo Table \texttt{d4\_unique.log} \st{FLOAT, margin $\ge0.29$}.
+If $\delta_{g,\pi}(P)\le\rho$ and $\delta_{g',\pi'}(P)\le\rho$ with $\rho<1/(2\sqrt2)$, then $g=g'$ and $\pi=\pi'$.
+\end{lemma}
+\begin{proof}
+For $g\ne\mathrm{id}$ let $d(g)=\max_{i\in\core}\min_{j\in\core}\mathrm{dist}(gQ_i^{E1},Q_j^{E1})$ with the pose
+distance of the definition. The computation \texttt{d4\_unique.py} gives $d(g)\ge 1.000$ for all 7 elements
+$g\ne\mathrm{id}$. If both $(g,\pi)$ and $(g',\pi')$ were within $\rho$, then $g'g^{-1}$ would map every E1 core
+square to within $2\rho<1$ of some E1 core square, i.e.\ $d(g'g^{-1})\le2\rho<1$, so $g=g'$. With $g=g'$, the squares
+$\pi(i)$ and $\pi'(i)$ have centres within $\sqrt2\rho$ of $a_i^{E1}$, hence within $2\sqrt2\rho<1$ of each other;
+two unit squares with disjoint interiors have centres at distance $\ge1$ (inscribed discs), so $\pi(i)=\pi'(i)$.
+\end{proof}
+
+\section{The equality family}\label{sec:family}
+
+Let $u_B=(\cos\theta_B,\sin\theta_B)$, $v_B=(-\sin\theta_B,\cos\theta_B)$ (the frame of the block squares 3, 8).
+Squares 4 and 13 sit against edge 3 of square 8 resp.\ 3 (outer normal $-v_B$) and touch the corners
+$P_{16,1}$ resp.\ $P_{12,1}$ with their own edge 3. Define the slide coordinates
+\[
+u_4:=u_B\cdot(a_4-a_8),\qquad u_{13}:=u_B\cdot(a_{13}-a_3),\qquad s_2:=x_2-\tfrac12 .
+\]
+At E1 (80 digits, \texttt{family\_gaps.py}): $u_4=-0.08$, $u_{13}=-0.104$ (both agree with $-2/25$, $-13/125$ to 80
+digits), $-v_B\cdot(a_4-a_8)=-v_B\cdot(a_{13}-a_3)=1$, $u_B\cdot(a_8-a_3)=1$, and the feet of the corners on the
+holder faces are $f_4:=u_B\cdot(P_{16,1}-a_8)=0.2128106681$, $f_{13}:=u_B\cdot(P_{12,1}-a_3)=-0.1955936433$.
+
+\begin{definition}[equality family]
+$\Fam$ is the set of packings of 17 unit squares in $[0,U]^2$, labelled so that the squares in $\core$ have
+\emph{exactly} their E1 poses. The equality set of LOCAL-E1 is $\bigcup_{g\in D_4}g\Fam$ (up to relabelling);
+its 8 pieces are pairwise far apart by Lemma~\ref{lem:label}.
+\end{definition}
+
+\begin{proposition}[structure of $\Fam$]\label{prop:family}
+\st{BEWIESEN} for (a)--(c) under the hypothesis SLOT$(0)$ of Lemma~\ref{lem:slot} (the non-core squares lie in their
+slot boxes when the core is exactly E1); ranges in (d) \st{FLOAT} (80-digit formulas, \texttt{pocket9.py}).
+Let $P\in\Fam$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item $\theta_4\equiv\theta_B$, $a_4=a_8-v_B+u_4u_B$, and $P_{16,1}$ lies on edge 3 of square 4
+ (4 is flush between the face of 8 and the corner of 16);
+\item $\theta_{13}\equiv\theta_B$, $a_{13}=a_3-v_B+u_{13}u_B$, and $P_{12,1}$ lies on edge 3 of 13;
+\item $\theta_2\equiv0$, $a_2=(\tfrac12+s_2,\tfrac12)$ with $s_2\ge0$;
+\item $(u_4,u_{13},s_2,a_9,\theta_9)$ lies in the semialgebraic set $\widehat\Fam$ cut out by
+ \[
+ u_{13}\le u_4\le u_4^+:=u_B\cdot(a_5-a_8)-1=-0.0568386969,\qquad s_2\ge0,
+ \]
+ and the conditions that $Q_9\subset[0,U]^2$ and $Q_9$ has interior disjoint from $Q_2,Q_3,Q_6,Q_{12},Q_{13}$
+ (each a finite disjunction of polynomial inequalities in $(a_9,\cos\theta_9,\sin\theta_9)$ by Lemma~\ref{lem:sat});
+ all other pair and wall constraints are then automatically satisfied. Conversely every point of $\widehat\Fam$ is a
+ member of $\Fam$.
+\end{enumerate}
+The inequality $u_{13}\le u_4$ is the $(4,13)$ contact (their $u_B$-offset is $1+u_4-u_{13}$), $u_4\le u_4^+$ is
+$(4,5)$; $(8,13)$ and $(0,4)$ give $u_{13}\le0$, $u_4\le0$ (inactive). For axis-parallel 9 with $P_{9,0}$ its
+upper right corner the $(9,13)$ constraint (separating line: edge 2 of 13) is
+$u_{13}\ge u_B\cdot(P_{9,0}-a_3)+\tfrac12$.
+Numerical ranges (80 digits unless marked): with 9 at its E1 pose
+$u_{13}\ge -0.1280519265$; hence $\Delta u_4:=u_4+0.08\in[-0.0480519,\,+0.0231613]$,
+$\Delta u_{13}\in[-0.0240519,\,+0.0471613]$ (coupled; the one-sided ranges with all other squares frozen are
+$[-0.024,+0.0231613]$ and $[-0.0240519,+0.024]$); the slide of square 2 satisfies
+$s_2\le(\gamma_{9,13}+\Delta u_{13})/\cos\theta_B$ with $\gamma_{9,13}=0.0240519265$, so
+$s_2\le 0.0375708$ with 13 frozen and $s_2\le 0.1112400$ in the coupled family (checked on the full 17-square
+configuration, \texttt{s2max\_check.log}). Rattler 9 (\texttt{pocket9.log}, \st{FLOAT}): with 2, 4, 13 frozen,
+$\theta_9\in\approx[-2.2^\circ,+1.85^\circ]$ and its centre moves by up to $\approx0.0376$ in $x$ and $0.031$ in $y$;
+with $\Delta u_4=+0.02316$, $\Delta u_{13}=+0.04716$, $\theta_9\in\approx[-7.6^\circ,+5.9^\circ]$.
+The coupled slide $0.0712=0.0240519+0.0471613$ of square 13 is jlevy's atlas value.
+\end{proposition}
+\begin{proof}
+(a),(b): the core is exact, so $h_4:=-v_8\cdot(P_{16,1}-a_8)=\frac32$. By SLOT$(0)$ square 4 satisfies the
+hypotheses of Lemma~\ref{lem:strut} with $\tan(|\varphi|/2)<\mu$; the equality clause of that lemma gives
+$\varphi=0$, $\alpha=\frac12$ and $-v_8\cdot(a_4-a_8)=1$, which is (a). Same for (b).
+(c): the core is exact, so the midpoint $M_6$ of edge 3 of square 6 has $y(M_6)=1$; by SLOT$(0)$ the hypotheses of
+Lemma~\ref{lem:shelf} hold, so $1=y(M_6)\ge1/\cos\theta_2$, hence $\theta_2\equiv0$, and the chain of inequalities
+in its proof forces $y_2=\frac12$; $x_2\ge\frac12$ is the left wall.
+(d): given (a)--(c), each remaining constraint is written in the slide coordinates using Lemma~\ref{lem:sat}.
+A translation of one square by $w$ changes every SAT value $g_{o,m,q,k}$ by at most $|w|$, and a rotation by $\omega$
+changes it by at most $|\omega|\,(|P_{q,k}-a_o|+\frac{\sqrt2}2)$. On $\widehat\Fam$ squares 4 and 13 move by
+$\le0.0481$ along $u_B$, squares 2 and 9 by $\le0.12$ and 9 turns by $\le8^\circ$; all E1 gaps of pairs other than
+$(4,5),(4,13),(9,13),(0,4),(8,13)$ and the contacts $(2,6),(2,9),(6,9)$ are $\ge0.39$ for pairs containing 2 or 9
+and $\ge0.128$ (pair $(3,4)$, a $v_B$-separation not affected by $u_B$-slides) otherwise; for each such pair the
+separating line at E1 moves by at most the displacement of the vertex realising the gap
+($\le0.12+0.14\cdot(1.1+\frac{\sqrt2}2)<0.39$ for pairs with 9, $\le0.0481$ for pairs with 4 or 13), so these pairs
+stay disjoint. The listed inequalities follow by projecting centre differences on $u_B$, e.g.\
+$u_B\cdot(a_4-a_{13})=u_B\cdot(a_8-a_3)+u_4-u_{13}=1+u_4-u_{13}$ (and $(4,13)$ can only be separated by
+$u_B$-lines because their $-v_B$ offset is $0.128052<1$); $u_B\cdot(a_0-a_8)=1$ and $u_B\cdot(a_8-a_3)=1$ exactly give
+$u_4\le0$ and $u_{13}\le0$ for $(0,4)$ and $(8,13)$.
+The converse is immediate from Lemma~\ref{lem:sat}.
+\end{proof}
+
+\begin{remark}[what ``family'' means for the proof]
+In chart B (Section~\ref{sec:assembly}) the whole family collapses to the single point $z=z_{E1}$: the core does not
+move along $\Fam$. Hence no quotient or family parametrisation is needed inside the certificate; the family is recovered
+afterwards from Proposition~\ref{prop:family}. Squares 2, 4, 9, 13 never enter the chart as variables.
+\end{remark}
+
+\section{STRUT-4/13}\label{sec:strut}
+
+Fix a \emph{holder} $H$, a \emph{slider} $S$ and a point $P$ (a vertex of a third square $K$):
+$(H,S,K)=(8,4,16)$ with $P=P_{16,1}$, or $(3,13,12)$ with $P=P_{12,1}$. Write
+$n:=n_{H,3}=-v_H$, $t:=Jn=u_H$, choose the representative of $\theta_S$ with
+$\varphi:=\theta_S-\theta_H\in(-\pi/4,\pi/4)$, and put $m:=n_{S,3}=-v_S=R(\varphi)n$. Define
+\[
+h:=n\cdot(P-a_H)\ \ (\text{strut value}),\quad \alpha:=m\cdot(P-a_S),\quad \beta:=Jm\cdot(P-a_S)=u_S\cdot(P-a_S),\quad
+f:=t\cdot(P-a_H).
+\]
+The strut row is $h-\frac32\ge0$ (row \texttt{strut:8:3:16:1} resp.\ \texttt{strut:3:3:12:1} of CHART.md).
+$\beta$ is the tangential offset of $P$ on edge 3 of $S$, $f$ the offset of the foot of $P$ on the line of edge 3 of $H$.
+
+\begin{lemma}[STRUT]\label{lem:strut}\st{BEWIESEN}
+Assume $(S,K)$ is separated by the line of edge 3 of $S$ (so $\alpha\ge\frac12$), and one of:
+\begin{enumerate}[label=(\Alph*)]
+\item \emph{(holder line)} the line of edge 3 of $H$ separates $S$: $n\cdot(P_{S,k}-a_H)\ge\frac12$ for $k=0,\dots,3$;
+\item \emph{(slider line)} the line of edge 1 of $S$ separates $H$:
+ $v_S\cdot(P_{H,k}-a_S)\ge\frac12$ for $k=2,3$ (the endpoints of edge 3 of $H$).
+\end{enumerate}
+Then:
+\begin{enumerate}[label=(\roman*)]
+\item In case (A): $\displaystyle h\ \ge\ \tfrac12+\cos\varphi+\bigl(\tfrac12-|\beta|\bigr)|\sin\varphi|$.
+ Consequently, if $|\beta|\le\frac12$ then $h-\frac32\ge-(1-\cos\varphi)+(\frac12-|\beta|)|\sin\varphi|\ge-\varphi^2/2$,
+ and $h\ge\frac32$ exactly as soon as $\tan(|\varphi|/2)\le\mu:=\frac12-|\beta|$.
+\item In case (B): if $|f|\le\frac12$ and $h\ge\frac12$ then $h\ge\frac32$ (no remainder, no angle condition).
+\item Equality $h=\frac32$ under (A) with $\tan(|\varphi|/2)<\mu$, or under (B), forces $\varphi=0$ and $\alpha=\frac12$,
+ and $n\cdot(a_S-a_H)=1$ (in (A)) resp.\ $m\cdot(a_S-Q)=\frac12$ for the edge points $Q$ (in (B)); i.e.\ $S$ is flush
+ between the face of $H$ and $P$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Basic identities: $v_H\cdot u_S=\sin\varphi$ and $v_H\cdot v_S=\cos\varphi$, hence $n\cdot u_S=-\sin\varphi$,
+$n\cdot v_S=-\cos\varphi$, $n\cdot m=\cos\varphi$, $n\cdot Jm=n\cdot u_S=-\sin\varphi$.
+
+(i) Since $P_{S,k}-a_S=(\varepsilon_1u_S+\varepsilon_2v_S)/2$,
+$n\cdot(P_{S,k}-a_S)=-(\varepsilon_1\sin\varphi+\varepsilon_2\cos\varphi)/2\ge-(|\sin\varphi|+\cos\varphi)/2$ with
+equality for a suitable $k$ (as $\cos\varphi>0$). Hypothesis (A) at that vertex gives
+$n\cdot(a_S-a_H)\ge\frac12+\frac12(\cos\varphi+|\sin\varphi|)$. Writing $P-a_S=\alpha m+\beta Jm$,
+$n\cdot(P-a_S)=\alpha\cos\varphi-\beta\sin\varphi\ge\frac12\cos\varphi-|\beta||\sin\varphi|$ (using $\alpha\ge\frac12$,
+$\cos\varphi>0$). Adding, $h=n\cdot(a_S-a_H)+n\cdot(P-a_S)\ge\frac12+\cos\varphi+(\frac12-|\beta|)|\sin\varphi|$.
+For the consequence: $1-\cos\varphi=2\sin^2(\varphi/2)$ and $|\sin\varphi|=2|\sin(\varphi/2)|\cos(\varphi/2)$, so
+$(\frac12-|\beta|)|\sin\varphi|-(1-\cos\varphi)=2|\sin(\varphi/2)|\cos(\varphi/2)\,(\mu-\tan(|\varphi|/2))$, which is
+$\ge0$ iff $\tan(|\varphi|/2)\le\mu$; and $1-\cos\varphi\le\varphi^2/2$.
+
+(ii) Hypothesis (B) reads $m\cdot(a_S-Q)\ge\frac12$ for $Q\in\{P_{H,2},P_{H,3}\}$ (as $v_S=-m$), hence by linearity for
+every $Q$ on edge 3 of $H$ (the segment $[P_{H,2},P_{H,3}]$). With $\alpha=m\cdot(P-a_S)\ge\frac12$:
+$m\cdot(P-Q)\ge1$ for all such $Q$. The foot $F:=P-(h-\frac12)n$ lies on the line of edge 3 of $H$ at tangential
+offset $t\cdot(F-a_H)=f\in[-\frac12,\frac12]$, so $F$ is on the edge, and
+$1\le m\cdot(P-F)\le|P-F|=|h-\frac12|=h-\frac12$.
+
+(iii) In (A) with $\tan(|\varphi|/2)<\mu$ the last factor is $>0$ unless $\varphi=0$, so $h=\frac32$ forces
+$\varphi=0$ and then every inequality in the chain of (i) is an equality: $\alpha=\frac12$ and
+$n\cdot(a_S-a_H)=1$. In (B), $h=\frac32$ forces $m\cdot(P-F)=|P-F|=1$, so $m=n$, $\varphi=0$, and
+$\alpha+m\cdot(a_S-F)=1$ with both terms $\ge\frac12$.
+\end{proof}
+
+\begin{corollary}[strut rows near E1]\label{cor:strut}
+For the E1 family the constants are (80 digits): $\beta_4=f_4-u_4\in[0.26965,0.34086]$, so $\mu_4\ge0.15914$ and
+$2\arctan\mu_4\ge 0.3155$ ($18.1^\circ$); $\beta_{13}=f_{13}-u_{13}\in[-0.13876,-0.06754]$, so $\mu_{13}\ge0.36124$
+and $2\arctan\mu_{13}\ge0.693$ ($39.7^\circ$); $|f_4|,|f_{13}|\le0.2129$ at E1. Hence the strut rows
+$h_4\ge\frac32$, $h_{13}\ge\frac32$ hold \emph{exactly} for every packing in which
+(1) the core is within $\rho\le0.03$ of E1 (so that $|f|\le\frac12$ and $h\ge\frac12$),
+(2) SAT-branch validity holds for the pairs $(S,H)$ and $(S,K)$ (only the E1-tight lines separate; Lemma~\ref{lem:satslot}),
+(3) $\tan(|\varphi_S|/2)\le\frac12-|\beta_S|$ for $S=4,13$ (delivered by Lemma~\ref{lem:slot}(ii),(iii); on the
+family itself $\varphi_S=0$ and $\frac12-|\beta_S|\ge0.159$).
+The row involves only core squares ($H$ and $K$); the slider is eliminated. \st{BEWIESEN} given (2),(3).
+\end{corollary}
+\begin{proof}
+Under (3) apply Lemma~\ref{lem:strut}(i) in case (A) and (ii) in case (B); (2) guarantees that one of the two
+cases occurs and that $\alpha\ge\frac12$. Case (B) needs $|f|\le\frac12$ and $h\ge\frac12$: $f$ and $h$
+depend only on the poses of $H$ and $K$, with $\|\nabla f\|_1,\|\nabla h\|_1\le2\sqrt2+\frac{\sqrt2}2+|P-a_H|\le5.2$
+on the $0.03$-box ($|P-a_H|\le1.53$); since $|f|\le0.2129$ and $h=\frac32$ at E1, $|f|\le0.2129+0.16<\frac12$ and
+$h\ge1.34$.
+\end{proof}
+Numerical check (\texttt{strut\_shelf\_check.py}, \st{FLOAT}): $2\cdot10^5$ random configurations in case (A), $40\,886$
+in case (B): no violation; the bound in (i) is attained up to $10^{-15}$. Negative controls: with
+$\tan(|\varphi|/2)>\mu+0.02$ the inequality $h\ge\frac32$ fails in $2389$ samples; with the foot outside the face
+it fails (explicit example). Without the strut rows the chart has first-order descent (Proposition~\ref{prop:chartB}).
+
+\section{SHELF}\label{sec:shelf}
+
+\begin{lemma}[SHELF, midpoint form]\label{lem:shelf}\st{BEWIESEN}
+Let $Q_2=Q(a_2,\varphi)$ and $Q_6=Q(a_6,\psi)$ with $|\varphi|,|\psi|<\pi/4$, $Q_2\subset\{y\ge0\}$ and disjoint
+interiors, separated either (A) by the line of edge 1 of $Q_2$, or (B) by the line of edge 3 of $Q_6$.
+Let $M_6:=a_6-\frac12v_6$ be the midpoint of edge 3 of $Q_6$. If
+\[
+|x(M_6)-x_2|\ \le\ \tfrac12(\cos\varphi-|\sin\varphi|),
+\]
+then $y(M_6)\ge1/\cos\varphi\ge1$. The row $y(M_6)-1=y_6-\frac12\cos\psi-1\ge0$ involves square 6 only.
+Equality forces $\varphi=0$ and $y_2=\frac12$.
+\end{lemma}
+\begin{proof}
+Let $\lambda(x):=y_2+\bigl(\tfrac12+(x-x_2)\sin\varphi\bigr)/\cos\varphi$ be the height of the line $\ell_A$ of edge 1
+of $Q_2$ (the line $v_2\cdot(p-a_2)=\frac12$, $v_2=(-\sin\varphi,\cos\varphi)$).
+\emph{Step 1.} $Q_2\subset\{y\ge0\}$ and its lowest vertex has height $y_2-\frac12(\cos\varphi+|\sin\varphi|)$, so
+$y_2\ge\frac12(\cos\varphi+|\sin\varphi|)$. For $|x-x_2|\le\frac12(\cos\varphi-|\sin\varphi|)$ we have
+$(x-x_2)\tan\varphi\ge-\frac12|\tan\varphi|(\cos\varphi-|\sin\varphi|)$, hence
+\[
+\lambda(x)\ \ge\ \tfrac12(\cos\varphi+|\sin\varphi|)+\tfrac{1}{2\cos\varphi}-\tfrac12|\sin\varphi|+\tfrac{\sin^2\varphi}{2\cos\varphi}
+=\tfrac{\cos^2\varphi+1+\sin^2\varphi}{2\cos\varphi}=\tfrac1{\cos\varphi}.
+\]
+\emph{Step 2 (case A).} All of $Q_6$ satisfies $v_2\cdot(p-a_2)\ge\frac12$, i.e.\ $y(p)\ge\lambda(x(p))$ (as
+$\cos\varphi>0$); take $p=M_6$.
+\emph{Step 3 (case B).} All of $Q_2$ satisfies $-v_6\cdot(q-a_6)\ge\frac12$, i.e.\ $y(q)\le\nu(x(q))$ where
+$\nu(x)=y_6+((x-x_6)\sin\psi-\frac12)/\cos\psi$ is the height of the line $\ell_B$ of edge 3 of $Q_6$; $M_6\in\ell_B$,
+so $y(M_6)=\nu(x(M_6))$. Edge 1 of $Q_2$ projects onto
+$[x_2-\frac12(\cos\varphi+\sin\varphi),\,x_2+\frac12(\cos\varphi-\sin\varphi)]\supseteq
+[x_2-\frac12(\cos\varphi-|\sin\varphi|),\,x_2+\frac12(\cos\varphi-|\sin\varphi|)]\ni x(M_6)$, so there is a point
+$q^*\in Q_2\cap\ell_A$ with $x(q^*)=x(M_6)$; then $y(M_6)=\nu(x(M_6))\ge y(q^*)=\lambda(x(M_6))\ge1/\cos\varphi$.
+\emph{Equality:} $1/\cos\varphi=1$ forces $\varphi=0$, and then Step 1 is an equality only if $y_2=\frac12$.
+\end{proof}
+
+\begin{corollary}[shelf row near E1]\label{cor:shelf}
+If the core is within $\rho\le0.03$ of E1 and square 2 satisfies $|\varphi_2|\le0.1$, $s_2=x_2-\frac12\in[-0.02,0.25]$,
+and the pair $(2,6)$ is separated by one of its E1-tight lines (Lemma~\ref{lem:satslot}), then $y(M_6)\ge1$.
+\st{BEWIESEN} (margin: $|x(M_6)-x_2|\le0.25+1.5\rho+O(\rho^2)\le0.3<0.44\le\frac12(\cos0.1-\sin0.1)$).
+\end{corollary}
+
+\begin{remark}[the vertex form is not an implied constraint]\label{rem:vertexshelf}\st{WIDERLEGT}
+Earlier drafts (arch-computer-assisted; \texttt{CHART.md} rows \texttt{shelf:6:2}, \texttt{shelf:6:3}) used
+$y(P_{6,2})\ge1$ and $y(P_{6,3})\ge1$. In case (A) the exact bound for a point $p$ of $Q_6$ is
+$y(p)\ge1/\cos\varphi-|\tan\varphi|\operatorname{dist}(x(p),I_2)$ with $I_2$ the interval of Lemma~\ref{lem:shelf};
+for the lower-left vertex with square 2 slid by $s_2$ the distance is $\approx s_2$, a \emph{first-order} defect
+$|\varphi|s_2$. Concretely (\texttt{vertexshelf\_counterexample.py}): start from the family member with $\Delta u_4=0.0231613$,
+$\Delta u_{13}=0.0471613$, $s_2=0.1$ and 9 axis-parallel flush with 2 (admissible by
+Proposition~\ref{prop:family}); (1) translate all squares by $(0.002,0)$; (2) rotate square 6 by $\psi=+0.002$ about
+the top-left corner of square 2; (3) translate all squares except $2,6,9$ by $(0.001,0.001)$. In the container of side
+$U+0.003$ this is a genuine packing (all SAT gaps $\ge-3\cdot10^{-16}$, i.e.\ touching up to rounding) with
+$\delta=0.003$, and $y(P_{6,2})=0.9998<1$ while $y(M_6)=1.0008$. So for the side-growth form the vertex row is false,
+and for the fixed-side form it cannot be justified without already knowing the conclusion. Hence a chart whose
+rows include the vertex shelf rows is \emph{not} a relaxation of the packing problem near the family; the midpoint
+row must be used instead. The first-order data are unaffected (Proposition~\ref{prop:chartB}). The random test in
+\texttt{strut\_shelf\_check.py} finds $8918$ samples violating the vertex row and none violating the midpoint row.
+\end{remark}
+
+\section{SAT-branch validity}\label{sec:sat}
+
+\begin{lemma}[SAT-branch validity for the core]\label{lem:satvalid}
+\st{BEWIESEN}, numerical input \st{VERIFIZIERT-EXAKT}.
+Let $r=r_{\rm SAT}:=17/1000$. If two E1-contact squares $i,j\in\core$ have poses with
+$|a-a^{E1}|_\infty\le r$ and $|\theta-\theta^{E1}|_{\pi/2}\le r$, then every edge line that separates them
+(Lemma~\ref{lem:sat}) is one of their E1-tight lines. The same holds for all 22 E1 contact pairs if all 17 squares are
+within $r$ of their E1 poses.
+\end{lemma}
+\begin{proof}
+Let $(o,m)$ be a line that is not E1-tight for the pair; then some vertex $k$ of the other square $q$ has
+$g_0:=g_{o,m,q,k}(z_0)<0$ at E1. Write $z-z_0=\Delta$ with all six relevant components ($a_o,\theta_o,a_q,\theta_q$)
+bounded by $r$. The gradient of $g=g_{o,m,q,k}$ is
+\[
+\partial_{a_q}g=n,\quad\partial_{a_o}g=-n,\quad\partial_{\theta_q}g=n\cdot J(P_{q,k}-a_q),\quad
+\partial_{\theta_o}g=Jn\cdot(P_{q,k}-a_o),
+\]
+and the only nonzero second derivatives are $\partial^2_{\theta_o}g=-n\cdot(P_{q,k}-a_o)$,
+$\partial^2_{\theta_q}g=-n\cdot(P_{q,k}-a_q)$, $\partial_{\theta_o}\partial_{\theta_q}g=Jn\cdot J(P_{q,k}-a_q)$,
+$\partial_{\theta_o}\partial_{a_q}g=Jn=-\partial_{\theta_o}\partial_{a_o}g$. With $|P_{q,k}-a_q|=\frac{\sqrt2}2$,
+$\|n\|_1,\|Jn\|_1\le\sqrt2$, Taylor's theorem gives
+\[
+g(z)\ \le\ g_0+r\,\Lambda_0+\tfrac{r^2}2\Bigl(|n\cdot(P_{q,k}-a_o)|_{\xi}+\tfrac{\sqrt2}2+\sqrt2+4\sqrt2\Bigr),
+\qquad \Lambda_0=\|\nabla g(z_0)\|_1,
+\]
+where $|n\cdot(P_{q,k}-a_o)|_\xi\le|n\cdot(P_{q,k}-a_o)|_{z_0}+r\bigl(|P_{q,k}-a_o|_{z_0}+3.6r+\tfrac{5\sqrt2}2\bigr)$
+at the intermediate point. If the right-hand side is $<0$ for some $k$, the line $(o,m)$ cannot separate. The
+computation below shows this for all 97 non-tight lines of the 15 core contact pairs (139 lines for all 22 pairs).
+The weakest case is pair $(7,8)$ with the line of edge 3 of square 7: $g_0=-0.0707088$, $\Lambda_0=3.95989$, bound
+$-0.00219<0$ at $r=0.017$.
+\end{proof}
+\paragraph{Certificates.} (1) \texttt{sat\_validity\_mv.py}: python-flint \texttt{arb} (200 bits), rigorous E1
+enclosures from \texttt{e1\_arb.py}, mean-value enclosure $g(z_0)+\nabla g(\mathrm{Box})\cdot[-r,r]^6$: 97/97 core
+(139/139 all) non-tight lines excluded at $r=17/1000$, exit 0; $r=0.0175$ fails at $(7,8)$ line $(7,3)$ (exit 1).
+(2) \texttt{sat\_validity\_lip.py}: independent code (mpmath, 80 digits) evaluating the explicit Taylor bound above:
+97/97 and 139/139 at $r=0.017$, exit 0; fails at $r=0.018$ (pair $(7,8)$). (3) Negative control in both: an
+E1-tight line is never excluded (23/23 core, 37/37 all). A naive interval evaluation (\texttt{sat\_validity\_arb.py})
+is too pessimistic at $0.017$ (3 lines undecided); it is kept only as a record.
+
+\begin{lemma}[SAT-branch validity for slot squares]\label{lem:satslot}\st{FLOAT} (per-cell B\&B, \texttt{slot\_step3c.py}) and one arb box check
+Let the core be within $0.01$ of E1 and let squares $2,4,13$ lie in the slot boxes of \texttt{slotbox\_eps0.01.json}
+(family ranges of Proposition~\ref{prop:family} enlarged by $0.01$ in position and $\pm0.05$ rad in angle; axis-parallel
+bounding boxes). Then the pairs $(2,6),(4,8),(4,16),(3,13),(12,13)$ are separated only by their E1-tight lines:
+32/32 non-tight lines excluded by the arb mean-value enclosure, exit 0, weakest margin $-0.0645$ (pair $(4,16)$, line
+$(16,2)$); no tight line excluded. On the cell sets produced by Lemma~\ref{lem:slot} the same
+statement is checked cell by cell (\texttt{slot\_step3c.py}; these cells extend beyond the boxes above; all
+cells pass, negative control passes).
+\end{lemma}
+
+\section{SLOT-CONFINEMENT}\label{sec:slot}
+
+\begin{lemma}[SLOT-CONFINEMENT]\label{lem:slot}
+\st{FLOAT} (branch and bound with rigorous first-order enclosures evaluated in double precision; an interval replay is
+\st{OFFEN}). Let $\rho_s=0.005$. For every packing $P$ in $[0,L]^2$, $L\le U+10^{-4}$, with
+$\delta_{\mathrm{id},\pi}(P)\le\rho_s$, the four squares of $P$ outside $\pi(\core)$ can be labelled $2,4,9,13$ so that
+\begin{enumerate}[label=(\roman*)]
+\item square 2: $x_2\in[0.5,0.7375]$, $y_2\in[0.5,0.5125]$, $|\theta_2|_{\pi/2}\le1.06^\circ$;
+\item square 13: $u_{13}\in[-0.1672,-0.0086]$, $-v_B\cdot(a_{13}-a_3)\in[0.976,1.033]$, $|\varphi_{13}|\le5.49^\circ$,
+ $\beta_{13}\in[-0.2052,0.0248]$;
+\item square 4: $u_4\in[-0.1957,-0.0347]$, $-v_B\cdot(a_4-a_8)\in[0.975,1.070]$, $|\varphi_4|\le10.21^\circ$,
+ $\beta_4\in[0.229,0.433]$, and on every surviving cell $\tan(|\varphi_4|/2)\le\frac12-|\beta_4|$ (minimal slack
+ $\mu_4\ge0.068$);
+\item square 9: centre in $[1.4875,1.7813]\times[0.5,0.8]$;
+\item the pairs $(2,6),(3,13),(12,13),(4,8),(4,16)$ are separated only by their E1-tight lines.
+\end{enumerate}
+(Here $\varphi$ includes the core perturbation of the holder angle and $\beta$ the displacement of the corner $P$.)
+SLOT$(0)$ denotes the case $\rho_s=0$, $L=U$ (contained in the above). The same chain also passes at
+$\rho_s=0.008$ (the bootstrap radius of Theorem~\ref{thm:growth}) with the slightly larger enclosures
+$x_2\le0.75$, $|\theta_2|\le1.76^\circ$; $u_{13}\in[-0.1672,-0.0039]$, $|\varphi_{13}|\le7.77^\circ$, $\mu_{13}\ge0.279$;
+$u_4\in[-0.1957,-0.0300]$, $|\varphi_4|\le10.39^\circ$, $\beta_4\in[0.216,0.445]$, per-cell STRUT-A slack $\ge0$,
+$\mu_4\ge0.056$ (\texttt{slot\_chain\_rho0.008.log}).
+\end{lemma}
+These outputs are exactly the hypotheses of Corollaries~\ref{cor:strut} (in the per-cell form
+$\tan(|\varphi|/2)\le\frac12-|\beta|$) and~\ref{cor:shelf} ($s_2\le0.2375$), and they contain the family ranges of
+Proposition~\ref{prop:family} ($u_4,u_{13}\in[-0.1281,-0.0568]$, $s_2\le0.1112$): the enclosures are consistent.
+
+\paragraph{Method and certificates} (all \st{FLOAT}; exit codes 0; files \texttt{slot\_*}).
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Single-square exclusion} (\texttt{slot\_bb.py}). Cells in $(x,y,\theta)\in[\frac12,U-\frac12]^2\times
+ [-\frac\pi4,\frac\pi4]$, refined $0.1\to0.00625$ (angles $0.098\to0.0061$ rad). A cell is discarded if a vertex is
+ certainly outside $[0,U+10^{-4}]^2$, or if for some core square (poses perturbed by $\rho_s$) the inscribed discs certainly
+ overlap or all eight SAT lines certainly fail. The enclosures are the mean value theorem with the sup of each partial
+ derivative over the cell (e.g.\ for a line of the core square $C$: $|\partial_{a_Q}g|\le|n_x|+\rho$,
+ $|\partial_{\theta_Q}g|\le\frac{\sqrt2}2$, $|\partial_{a_C}g|\le\|n\|_1+2\rho$, $|\partial_{\theta_C}g|\le|P-a_C|_{\max}$).
+ Result at $\rho_s=0.005$: 551\,704 cells kept, all with centre in the \emph{4-region} (centre bounding box
+ $[2.5125,3.1875]\times[1.4875,2.1313]$, diameter $0.933<1$) or in the \emph{pocket}
+ ($[0.5,2.4438]\times[0.5,1.4938]$). Same at $\rho_s=0.002$ and $0.01$; at $0.03$ the 4-region has diameter $1.088$
+ and the test fails. Negative control: removing core square 5 makes the test fail.
+\item \emph{Capacity.} Interior-disjoint unit squares have centres $\ge1$ apart. The 4-region holds at most one square
+ (diameter). The pocket's centre set is covered by 1107 grid cells of side $0.02$; no four of them can contain points
+ pairwise $\ge1$ apart (exhaustive clique search with the bound $|p-q|\le|c-c'|+0.02\sqrt2$). Since exactly four
+ squares are not in the core: one in the 4-region, three in the pocket.
+\item \emph{Clusters} (\texttt{slot\_step3.py}). Grid cells that belong to some triangle of the ``possibly $\ge1$
+ apart'' graph form exactly three clusters (centres $x\in[0.5,1.22]$; $[1.44,2.20]$; $[2.16,2.46]$), with no edge
+ inside a cluster; hence the three pocket squares occupy one cluster each. They are labelled 2, 9, 13 from left to
+ right, the square in the 4-region is labelled 4.
+\item \emph{Joint localisation} (\texttt{slot\_step3b.py}). The constraint graph of the four labelled squares is the
+ path $4-13-9-2$ (all other pairs are far apart). Cells are merged into boxes of $0.01\times0.01\times1^\circ$ and pruned
+ by arc consistency with a certain-overlap test between two uncertain squares; this converges in 4 sweeps and gives
+ (i)--(iv). Soundness: a cell is removed only if it certainly overlaps \emph{every} remaining cell of a neighbouring
+ square, so the cells containing the true poses are never removed (induction over the sweeps). Since the constraint
+ graph is a path, arc consistency is also as sharp as a joint search at the same discretisation.
+\item \emph{SAT-branch validity on the surviving cells} (\texttt{slot\_step3c.py}): every non-tight line of the pairs
+ in (v) certainly fails on every surviving cell; negative control: on the cell containing the E1 pose no tight line
+ is declared failing.
+\end{enumerate}
+\paragraph{Independent falsification test} (\texttt{slot\_mc\_check.py}, own SAT routine, no enclosures). (a) $3\cdot10^6$
+uniformly random poses of one square, each against its own random core perturbation of sup-size $\le\rho_s=0.005$:
+$33\,809$ are feasible and \emph{all} lie in kept cells of step (1). (b) 300 members of $\Fam$ (polytope corners
+where admissible, and random members with 9 near axis-parallel): the poses of 2, 4, 13 always lie in surviving cells
+of step (4). Negative control: with every second kept cell deleted (tampered certificate) the test finds 1329 feasible
+samples outside the cells and exits 1.
+
+\paragraph{What is missing for \st{VERIFIZIERT-EXAKT}.} The same computation in interval arithmetic (the enclosures are
+already worst-case; only the double-precision rounding of the centre values is uncontrolled, margins
+$10^{-9}$ are used), and a second, independently written checker. Expected cost: minutes. (A standard a-priori
+rounding bound already gives rigour in principle: every decided quantity is a sum of at most 30 products of numbers of
+modulus $\le10$ plus library $\cos/\sin$ values, so its absolute error is $<10^{-12}\ll10^{-9}$; we nevertheless keep
+the label \st{FLOAT} until an interval replay by separate code exists.)
+
+\section{Chart B and the assembly}\label{sec:assembly}
+
+\paragraph{Chart B$'$ (corrected).} Variables $z=(x_i,y_i,\theta_i)_{i\in\core}$ (39 numbers) and $L$. Rows: the 23
+wall rows of core squares at E1-zero vertices, the 15 core contact pairs with their E1-tight lines (128 raw branches),
+the strut rows $h_4-\frac32\ge0$, $h_{13}-\frac32\ge0$, and the \emph{single} shelf row
+$y_6-\frac12\cos\theta_6-1\ge0$ (Lemma~\ref{lem:shelf}) instead of the two vertex rows.
+
+\begin{proposition}[first-order data of chart B$'$]\label{prop:chartB}\st{FLOAT}
+(\texttt{chartB.py}, HiGHS.) The 128 raw branches have 32 derivative-distinct linearisations (same count as A1). In
+every branch the fixed-side first-order cone $\{d:\ \nabla g_r(z_0)\cdot d\ge0\ \forall r,\ d_L\le0\}$ is $\{0\}$ and
+the sup-norm sharpness is $c=0.013482034522$ (direction $\theta_7^+$), identical with the vertex-shelf version and with
+chart A. Negative controls (\texttt{chartB\_negctl.log}): without the shelf row $\min d_L=-0.0672$, without S4
+$-0.01348$, without S13 $-0.2733$, without struts $-0.3036$ (unit box). The fixed-side face-LP modulus
+(\texttt{kappa\_face.py}) is $\kappa_b=0.002767491$ (face $\theta_7^+$) on all 32 branches, identical for the vertex
+and the midpoint shelf (and equal to A1's float value). The exact version (stresses in $K$, all multipliers $>0$,
+rank 39) exists for the vertex-shelf chart (A1, \st{VERIFIZIERT-EXAKT}); it must be re-run with the midpoint row,
+which replaces the two linearised shelf rows $\mathrm{d}y_6\mp\frac12\mathrm{d}\theta_6\ge0$ by $\mathrm{d}y_6\ge0$
+(half their sum); an old stress transfers verbatim only if it puts equal weight on the two shelf rows, so the
+certificates must be recomputed. The float LP shows that they exist (\texttt{stress\_Bprime.py}): on every branch
+of chart B$'$ there is a stress $\lambda$ with $A_b^{\top}\lambda=0$, $\sum_r\lambda_r=1$ and $\min_r\lambda_r\ge1.485\cdot10^{-3}$,
+and $\operatorname{rank}A_b=39$ (the same value $1.485\cdot10^{-3}$ as for the vertex-shelf chart), which is the
+Stiemke-type certificate of a zero cone.
+\end{proposition}
+
+\begin{theorem}[LOCAL-E1, fixed-side isolation form]\label{thm:main}\st{OFFEN} (conditional)
+Let $\rho^*:=\min(r_{\rm SAT},\rho_s,\rho_{B})$ with $r_{\rm SAT}=0.017$, $\rho_s=0.005$, and $\rho_B$ the isolation radius of chart B$'$ (A2;
+float estimate $2\kappa_b/K\approx6\cdot10^{-4}$--$10^{-3}$). Let $P$ be a packing of 17 unit squares in $[0,U]^2$
+(for instance any packing in $[0,L]^2$ with $L\le U$), with $\delta(P)\le\rho^*$ ($D_4$ acting on $[0,U]^2$). Then
+$P\in g^{-1}\Fam$ for the unique $g$ of Lemma~\ref{lem:label}; in particular $P$ fits in no $[0,L]^2$ with $L<U$.
+\end{theorem}
+\begin{proof}[Assembly, assuming Lemma~\ref{lem:slot} and the chart-B$'$ isolation statement (A1+A2)]
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Normalise.} By Lemma~\ref{lem:label} fix $(g,\pi)$; replace $P$ by $gP$ (a packing in $[0,U]^2$) and label
+ the core by $\pi$. We work at the fixed side $U$.
+\item \emph{Branch.} By Lemma~\ref{lem:satvalid} ($\rho^*\le r_{\rm SAT}$) each core contact pair is separated by an
+ E1-tight line; choose one per pair: this is a raw branch $b$. The rows of $b$ (E1-zero vertices of the chosen lines)
+ hold for $P$; all other vertex inequalities and all non-contact pairs are dropped. Dropping constraints is a
+ relaxation.
+\item \emph{Eliminated squares.} By Lemma~\ref{lem:slot} the non-core squares are labelled 2, 4, 9, 13 and lie in their
+ boxes; by Lemma~\ref{lem:satslot} the pairs $(2,6),(4,8),(4,16),(3,13),(12,13)$ are separated by E1-tight lines. By
+ Corollary~\ref{cor:strut} the strut rows hold; by Corollary~\ref{cor:shelf} the shelf row holds. These rows involve
+ only core squares. Square 9 contributes no row: its only role is inside Lemma~\ref{lem:slot} (counting, and bounding
+ $s_2$). Hence $(z(P),U)$ is a solution of the branch-$b$ system $\Sigma_b$ of chart B$'$ with
+ $|z(P)-z_0|_\infty\le\rho^*$. This is the precise sense in which ``dropping 9'' (and replacing 2, 4, 13 by rows) is a
+ valid relaxation: every packing near E1 maps to a point of one of the 128 systems $\Sigma_b$.
+\item \emph{Isolation in the chart} (A1, A2; BC-240 template). For each branch, A1 supplies exact positive stresses in
+ $K$ and the fixed-side face-LP modulus $\kappa_b=\min_{|d|_\infty=1}\max_r\bigl(-\nabla g_r(z_0)\cdot d\bigr)>0$;
+ A2 supplies interval bounds $K_r$ on the Hessians of the rows on the box of radius $\rho^*$. If $z$ solves
+ $\Sigma_b$ and $d=z-z_0$, then $0\le g_r(z)\le\nabla g_r(z_0)\cdot d+\frac{K_r}2|d|_\infty^2$ for every row, hence
+ $\kappa_b|d|_\infty\le\max_r(-\nabla g_r(z_0)\cdot d)\le\frac K2|d|^2_\infty$, so $d=0$ or $|d|_\infty\ge2\kappa_b/K$.
+ With $\rho_B:=\min_b 2\kappa_b/K$ and $\rho^*\le\rho_B$ we get $z(P)=z_0$.
+\item \emph{Side and family.} $z(P)=z_0$ means the core is exactly E1's, so $P\in\Fam$ by definition and
+ Proposition~\ref{prop:family} (with SLOT$(0)$) describes $P$ explicitly; undoing $g$ gives $P\in g^{-1}\Fam$. Squares
+ 1, 10, 14 touch $y=U$ and 5, 11, 14, 16 touch $x=U$ (and 1, 6, 15 touch $x=0$, 11, 12 touch $y=0$), so no translate of
+ $P$ fits in $[0,L]^2$ with $L<U$.
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[LOCAL-E1, side-growth form]\label{thm:growth}\st{VERMUTUNG} (float evidence)
+With $\kappa:=c/2=0.00674101726$ and $r_{\rm boot}=8\cdot10^{-3}$: every packing $P$ in $[0,L]^2$ with
+$\delta(P)\le r_{\rm boot}$ satisfies $L-U\ge\kappa\,\delta(P)$.
+\end{theorem}
+\noindent\emph{Status and route.} Only $L\in[U,U+\kappa r_{\rm boot}]$ matters. In chart B$'$ with free $L$, for each
+branch and each target $(j,\sigma)$ a stress $\lambda\ge0$ with $\sum_r\lambda_r\nabla g_r(z_0)=e_L-c\,\sigma e_j$ gives
+$0\le\sum_r\lambda_rg_r(z)=d_L-c\,\sigma d_j+\frac12d^{\top}H_\lambda d+R_3$; a crude Taylor bound gives radius
+$\approx8\cdot10^{-4}$ (\st{FLOAT}, probe-local-e1, chart A), the per-certificate bootstrap $8\cdot10^{-3}$ on 46 of 256
+chart-A selections (\st{FLOAT}). The midpoint shelf row changes neither $c$ nor the Hessian structure in an essential
+way (its Hessian is $+\frac12\cos\theta_6$ in $\theta_6$); the bootstrap must be re-run in chart B$'$. The assembly is
+identical to Theorem~\ref{thm:main} with ``$L\le U$'' replaced by the growth inequality; SLOT must hold for
+$L\le U+\kappa r_{\rm boot}$.
+
+\section{What remains}\label{sec:remains}
+\begin{enumerate}[label=(\arabic*)]
+\item SLOT-CONFINEMENT (Lemma~\ref{lem:slot}): interval replay of \texttt{slot\_bb.py}, \texttt{slot\_step3*.py} and an
+ independent second checker; optionally $\rho_s=0.008$ for the side-growth form.
+\item A1: redo the exact stresses with the midpoint shelf row (Proposition~\ref{prop:chartB} is float).
+\item A2: interval Hessian bounds on the box and the radius $\rho_B$; the equality clause is Step (5).
+\item Exact values of the family constants in $K$ ($u_4^+$, $\gamma_{9,13}$, the rational E1 offsets $-2/25$,
+ $-13/125$) and an exact description of the pocket of 9 (currently float ranges).
+\item A second, independent interval code for Lemma~\ref{lem:satslot}.
+\end{enumerate}
+
+\section*{Files}
+All in \texttt{phase1/A/a4-lemmas/} (hashes in \texttt{MANIFEST.json}):
+\texttt{e1.py}, \texttt{geom.py}, \texttt{contacts.json} (copied from \texttt{work/probe-local-e1}),
+\texttt{e1\_arb.py}, \texttt{family\_gaps.py}, \texttt{pocket9.py}/\texttt{.log}, \texttt{s2max\_check.log},
+\texttt{chartB.py}, \texttt{chartB\_*.log}, \texttt{chartB\_negctl.py}/\texttt{.log},
+\texttt{sat\_validity\_mv.py}, \texttt{sat\_validity\_lip.py}, \texttt{sat\_validity\_arb.py},
+\texttt{sat\_*.log}, \texttt{slotbox\_eps0.01.json}, \texttt{strut\_shelf\_check.py}/\texttt{.log},
+\texttt{d4\_unique.py}/\texttt{.log}, \texttt{kappa\_face.py}/\texttt{.log}, \texttt{vertexshelf\_counterexample.py}/\texttt{.log},
+\texttt{slotmap.py}, \texttt{slot\_joint.py}, \texttt{cap4.py} (float grid evidence), \texttt{slot\_bb.py},
+\texttt{slot\_step3.py}, \texttt{slot\_step3b.py}, \texttt{slot\_step3c.py}, \texttt{run\_slot\_chain.sh} and their
+\texttt{.log}/\texttt{.json}/\texttt{.npz} outputs (SLOT chain), \texttt{make\_manifest.py}.
+\end{document}

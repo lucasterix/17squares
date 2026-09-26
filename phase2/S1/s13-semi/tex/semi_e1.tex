@@ -1,0 +1,337 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{mainC}{Theorem C (SEMI-E1, fixed side)}
+\newtheorem*{mainD}{Theorem D (SEMI-E1, side growth)}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\core}{\mathcal{C}}
+\newcommand{\Fam}{\mathcal{F}}
+\usepackage{url}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do\-\do/}\makeatother
+\DeclareRobustCommand{\file}[1]{\path{#1}}
+\input{numbers.tex}
+\title{SEMI-E1: isolation of Bidwell's packing of 17 unit squares\\ up to chart distance $3/100$}
+\author{17squares-solo project, phase 2, item S1.3 (agent p2-s13-semi)\thanks{Computer-assisted; draft for
+review. Directory \file{phase2/S1/s13-semi}. Builds on \file{phase2/S3/s3-tex/local_e1_v2.tex} (cited as [LE1]),
+\file{phase2/S1/s12b-types/tex/type_forcing_003.tex} ([TF]) and \file{phase2/S1/s12a-strut4/tex/strut4_lemma.tex}
+([S4]).}}
+\date{26--27 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Let $E_1$ be Bidwell's packing of $17$ unit squares in the square of side $U=4.675530093604550951634\ldots$ and let
+$\delta(P)$ be the anchored sup-norm chart distance of the $13$ core squares of a packing $P$ from $E_1$ ([LE1, Def.~`chart distance']). LOCAL-E1 ([LE1], Theorems~A, B) shows that every packing in $[0,U]^2$ with $\delta(P)\le1/100$ lies in the
+equality family of $E_1$. We extend the radius to $3/100$: every packing in $[0,U]^2$ with $\delta(P)\le3/100$ lies in the
+equality family (Theorem~C), and packings with $1/100<\delta(P)\le3/100$ satisfy $L-U>g_{\rm cert}(\delta(P))$ with an
+explicit step function $g_{\rm cert}$ (Theorem~D). The proof reduces to the chart $B'$ of [LE1] completed by the
+alternative separating lines of [TF], and closes it by a branch and bound over the four pose angles
+$(\varphi_0,\varphi_3,\varphi_8,\varphi_7)$ in which every node carries an exact certificate: a first-order Farkas
+combination of the rows at the node centre, a second-order remainder with interval Hessian bounds inflated by $5\%$, and
+per-coordinate bootstrap sweeps on the $35$ fibre coordinates. Theorems C and D are \st{BEWIESEN} modulo
+\st{VERIFIZIERT-EXAKT} computations and modulo the slot hypothesis \textbf{SLIDE-4} for square $4$ (Hypothesis~\ref{hyp:slide4},
+\st{OFFEN} at the time of writing), which enters only through the strut row $S_4$ ([S4]).
+\end{abstract}
+
+\tableofcontents
+
+\section*{Status labels}
+\begin{center}\small
+\begin{tabular}{@{}l p{12.2cm}@{}}
+\toprule
+\st{BEWIESEN} & complete human proof written out here\\
+\st{VERIFIZIERT-EXAKT} & exact/interval computation re-checked by two separate checkers (different code paths and
+arithmetic libraries), with integer counts, exit codes and negative controls\\
+\st{FLOAT} & floating-point evidence; never used as a bound\\
+\st{VERMUTUNG} / \st{WIDERLEGT} / \st{OFFEN} & conjecture / refuted / open\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Status overview}
+\begin{center}\small
+\begin{longtable}{@{}p{3.6cm}p{8.0cm}p{4.2cm}@{}}
+\toprule
+item & statement & status\\
+\midrule\endhead
+[LE1] Theorem A & LOCAL-E1, fixed side, radius $1/100$ & \st{BEWIESEN} mod.\ \st{VERIFIZIERT-EXAKT}\\
+[TF] Thm.~\ref{thm:inputs}(T1) & core SAT validity at $r=3/100$ & \st{VERIFIZIERT-EXAKT}\\
+[TF] Thm.~\ref{thm:inputs}(T2) & branch completion by the three alternative lines & \st{BEWIESEN} given (T1)\\
+[TF] Thm.~\ref{thm:inputs}(T3) & SLOT-CONFINEMENT at $\rho=3/100$, $L\le U+10^{-3}$, without $S_4$ & \st{VERIFIZIERT-EXAKT}\\
+[S4] Thm.~\ref{thm:inputs}(T5) & STRUT-4 row under the slider hypotheses of D03u18 & \st{VERIFIZIERT-EXAKT}\\
+Hypothesis~\ref{hyp:slide4} & SLIDE-4: square $4$ satisfies the D03u18 slider hypotheses & \textbf{\st{OFFEN}} (p2-s12c)\\
+Proposition~\ref{prop:red} & reduction of packings to the node systems & \st{BEWIESEN} given the inputs\\
+Lemma~\ref{lem:node} & node lemma (closure and bootstrap at a node centre) & \st{BEWIESEN}\\
+Theorem~\ref{thm:cert0} & node certificates at $d_L\le0$ (central box, $\NleavesMain$ annulus leaves) & \st{VERIFIZIERT-EXAKT}\\
+Theorem~\ref{thm:certg} & growth-level certificates & \st{VERIFIZIERT-EXAKT}\\
+\textbf{Theorem C} & SEMI-E1, fixed side, $\delta\le3/100$ & \textbf{\st{BEWIESEN} mod.\ \st{VERIFIZIERT-EXAKT}, given SLIDE-4}\\
+\textbf{Theorem D} & SEMI-E1, growth $L-U>g_{\rm cert}(\delta)$ on $(1/100,3/100]$ & \textbf{\st{BEWIESEN} mod.\ \st{VERIFIZIERT-EXAKT}, given SLIDE-4}\\
+Remark~\ref{rem:float} & $g_{\rm cert}/g_{\rm float}$, node-side radius beyond $3/100$ & \st{FLOAT}\\
+\bottomrule
+\end{longtable}
+\addtocounter{table}{-1}
+\end{center}
+
+%=====================================================================================================
+\section{Statements}\label{sec:statements}
+
+We use the conventions of [LE1, Section~`Conventions' and Def.~`chart distance'] without change: a packing of $17$ unit squares in
+$[0,L]^2$ is a family of $17$ closed unit squares contained in $[0,L]^2$ with pairwise disjoint interiors (boundary
+contact allowed, arbitrary rotations); $\core=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$; for $g\in D_4$ acting on $[0,L]^2$ and
+an injective labelling $\pi:\core\to P$, $\delta_{g,\pi}(P)$ is the anchored sup-norm distance of the core of $gP$ from
+the core of $E_1$ (centres in length units, angles modulo $\pi/2$ in radians), $\delta(P)=\min_{g,\pi}\delta_{g,\pi}(P)$;
+the \emph{core vector} $z=(x_i-x_i^{E_1},y_i-y_i^{E_1},\varphi_i)_{i\in\core}\in\R^{39}$ of $gP$ uses the signed angle
+$\varphi_i=\theta_i-\theta_i^{E_1}$ of the representative closest to $\theta_i^{E_1}$ in the \emph{one fixed labelled $E_1$
+frame} ($\theta^{E_1}_i=50.1950410202^\circ$ for $i\in\{0,3,5,8\}$, $36.6237863834^\circ$ for $i=7$, $0$ otherwise;
+never folded per square), so $\|z\|_\infty=\delta_{g,\pi}(P)$. $\Fam$ is the equality family [LE1, Def.~`equality family'] (core exactly
+at $E_1$). The container is never rescaled.
+
+\begin{mainC}
+Assume Hypothesis~\ref{hyp:slide4} (SLIDE-4). Let $P$ be a packing of $17$ closed unit squares in $[0,U]^2$ with
+$\delta(P)\le3/100$ ($D_4$ acting on $[0,U]^2$) and let $(g,\pi)$ attain $\delta(P)$. Then $gP\in\Fam$ with the core
+labelled by $\pi$; in particular $\delta(P)=0$. Consequently no packing of $17$ unit squares in a square of side
+$L<U$ has $\delta(P)\le3/100$ ($D_4$ acting on $[0,L]^2$ or on $[0,U]^2$).
+\end{mainC}
+
+\begin{mainD}
+Assume Hypothesis~\ref{hyp:slide4} (SLIDE-4, for containers with $L\le U+10^{-3}$). Let $P$ be a packing of $17$ closed
+unit squares in $[0,L]^2$ ($D_4$ acting on $[0,L]^2$) with $\frac1{100}<\delta(P)\le\frac3{100}$. Then
+$L-U>g_{\rm cert}(\delta(P))$, where $g_{\rm cert}$ is the step function of Table~\ref{tab:gcert}:
+$g_{\rm cert}(\delta)=G_k$ for $\delta_k\le\delta<\delta_{k+1}$ ($\delta_{k+1}:=3/100$ for the last level, which is
+included).
+\end{mainD}
+
+\begin{table}[h]\centering\small
+\GCERTTABLE
+\caption{Certified growth levels (Theorem~\ref{thm:certg}); $g_{\rm float}$ is the scout's NLP value
+(\st{FLOAT}, an upper bound of the true minimum, [S1.1]).}\label{tab:gcert}
+\end{table}
+
+\noindent\textbf{Status.} Theorems C and D are \st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations and modulo
+Hypothesis~\ref{hyp:slide4} (\st{OFFEN}). The node computations of this item do \emph{not} depend on SLIDE-4; it
+enters only through the strut row $S_4$ in Proposition~\ref{prop:red}. For $\delta(P)\le1/100$ the statements are
+[LE1, Theorems A and B], which do not need SLIDE-4 (there the slot step of [LE1, Thm.~`SLOT-CONFINEMENT'] at $\rho=1/100$ supplies
+$S_4$).
+
+%=====================================================================================================
+\section{Inputs and hypotheses}\label{sec:inputs}
+
+\begin{definition}[node systems]\label{def:systems}
+For a raw branch $b$ of chart $B'$ ([LE1, Def.~`chart $B'$']; $47$ rows, $2^5\cdot4=128$ raw branches) let $\Sigma_b$ be the set of
+$(z,d_L)\in\R^{39}\times\R$ with $g_p(z)+a_{L,p}d_L\ge0$ for all rows $p$ of $b$ ($a_{L,p}=1$ for the wall rows
+$x\le L$, $y\le L$, else $0$). Let $\mathrm{T}_3=\{\texttt{pair:3:2:6:0},\ \texttt{pair:3:1:15:3},\ \texttt{pair:8:1:7:3}\}$ be
+the tight rows of the pairs $(3,6)$, $(3,15)$, $(7,8)$ and, for $a\in\{6{:}0{:}3,\ 15{:}0{:}3,\ 7{:}3{:}8\}$, let $R_a$ be
+the four vertex rows of the alternative line $a$ ([TF, Def.~`completed branch set']):
+$u_6\cdot(P_{3,k}-a_6)-\frac12$, $u_{15}\cdot(P_{3,k}-a_{15})-\frac12$, $-v_7\cdot(P_{8,k}-a_7)-\frac12$, $k=0,\dots,3$.
+The \emph{alternative relaxation} $\Sigma_{b}^{a}$ has the rows of $b$ minus $\mathrm{T}_3$, plus $R_a$ ($48$ rows).
+\end{definition}
+
+\begin{theorem}[inputs]\label{thm:inputs}
+The following statements are used; their proofs are in the cited documents.
+\begin{enumerate}[label=(T\arabic*)]
+\item \emph{Core SAT validity at $r=3/100$} ([TF, Thm.~`core SAT validity'], \st{VERIFIZIERT-EXAKT}, two checkers). If the two squares of
+ one of the $15$ core contact pairs are within $3/100$ of their $E_1$ poses and have disjoint interiors, every separating
+ edge line is one of its $E_1$-tight lines, or, for $(3,6)$, $(3,15)$, $(7,8)$ only, the alternative line
+ $6{:}0|3$, $15{:}0|3$, $7{:}3|8$.
+\item \emph{Branch completion} ([TF, Thm.~`branch completion'], \st{BEWIESEN} given (T1)). Every packing whose core is within $3/100$
+ satisfies the pair rows of some $(b,A)$, $A\subseteq\{(3,6),(3,15),(7,8)\}$, where for $p\in A$ the tight row of $p$
+ is replaced by the four rows $R_a$ of its alternative line.
+\item \emph{SLOT-CONFINEMENT at $3/100$} ([TF, Thm.~`SLOT-CONFINEMENT at $3/100$' and Cor.~`chart rows at $3/100$'], \st{VERIFIZIERT-EXAKT}). If $P$ is a packing in
+ $[0,L]^2$ with $L\le U+10^{-3}$ that is $3/100$-close to $E_1$ via $\pi$, the four non-core squares can be labelled
+ $2,4,9,13$ so that the strut row $S_{13}\ge0$ and the midpoint shelf row hold; with (T2), all rows of some $(b,A)$
+ except $S_4$ hold.
+\item \emph{Labelling} ([TF, Prop.~`labelling']). For $\rho\le1/30$ the minimising pair is unique. \emph{Not used}: only the
+ existence of a minimising pair (a finite minimum) is used.
+\item \emph{STRUT-4} ([S4, Thm.~`STRUT-4 row, per configuration' and Cor.~`strut row for packings'], domain D03u18, \st{VERIFIZIERT-EXAKT}, two checkers). If the core is
+ within anchored chart distance $3/100$ of $E_1$ ($g=\mathrm{id}$) and the non-core square labelled $4$ satisfies
+ (H3) $a_4\in[\frac52,\frac{39}{10}]\times[\frac{27}{20},\frac{57}{20}]$ and $u_B\cdot(a_4-a_8^{E_1})\ge-\frac9{50}$, and
+ (H4) $\theta_4$ has a representative in $[\frac{13}{25},\frac{123}{100}]$, then $S_4=(-v_8)\cdot(P_{16,1}-a_8)-\frac32\ge0$.
+ No container bound is used.
+\item \emph{LOCAL-E1} ([LE1, Theorem~A], \st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT}).
+\end{enumerate}
+\end{theorem}
+
+\begin{hypothesis}[SLIDE-4; {[S4, Section `Scope, composition, open points']}]\label{hyp:slide4}
+\st{OFFEN} (item p2-s12c-slide4). Let $P$ be a packing of $17$ closed unit squares in $[0,L]^2$, $L\le U+10^{-3}$, whose
+core is within anchored chart distance $3/100$ of $E_1$ ($g=\mathrm{id}$), with the non-core squares labelled $2,4,9,13$ as
+in (T3). Then square $4$ satisfies (H3) with $u_{\min}=-\frac9{50}$ and (H4). (For Theorem~C only $L\le U$ is needed.)
+\end{hypothesis}
+
+\noindent\emph{Status of the interface} \st{FLOAT} ([S4], chain model): at $\delta=0.03$,
+$u_B\cdot(a_4-a_8^{E_1})\ge-0.1361$ and $\theta_4-\theta_B\in[-7.7^\circ,9.0^\circ]$, margins $0.044$ and $11^\circ$ to (H3), (H4).
+(T3) alone certifies only $u_B\cdot(a_4-a_8^{E_1})\ge-0.19164$ and $|\varphi_4|\le22.82^\circ$ ([TF], Table enclosures), which is
+weaker than (H3), (H4).
+
+\begin{proposition}[reduction]\label{prop:red}
+\st{BEWIESEN} given (T1)--(T3), (T5) and Hypothesis~\ref{hyp:slide4}. Let $P$ be a packing of $17$ closed unit squares
+in $[0,L]^2$ with $L\le U+10^{-3}$ and let $(g,\pi)$ satisfy $\delta_{g,\pi}(P)\le3/100$ ($g$ acting on $[0,L]^2$). Let $z$ be
+the core vector and $d_L=L-U$. Then either $(z,d_L)\in\Sigma_b$ for a raw branch $b$, or $(z,d_L)\in\Sigma_b^a$ for a raw
+branch $b$ and an alternative line $a$. Moreover $\|z\|_\infty=\delta_{g,\pi}(P)$.
+\end{proposition}
+\begin{proof}
+Replace $P$ by $gP$ (same container) and label its core by $\pi$. \emph{Walls:} all vertices lie in $[0,L]^2$, so the
+$23$ wall rows hold with $d_L=L-U$. \emph{Pair rows:} by (T1), (T2) there is $(b,A)$ whose pair rows hold. \emph{Non-core
+rows:} by (T3) the rows $S_{13}\ge0$ and the midpoint shelf row hold; by Hypothesis~\ref{hyp:slide4} square $4$ satisfies
+(H3), (H4), so (T5) gives $S_4\ge0$. Hence all rows of $(b,A)$ hold. If $A=\emptyset$ this is $\Sigma_b$. If $A\ne\emptyset$,
+pick $a\in A$: the rows $R_a$ hold, and every row of $b$ outside $\mathrm{T}_3$ holds; dropping rows is a relaxation, so
+$(z,d_L)\in\Sigma_b^a$. The last claim is [LE1, Def.~`chart distance'].
+\end{proof}
+
+%=====================================================================================================
+\section{The node lemma}\label{sec:node}
+
+Write $z=(p,w)$ with the \emph{pose} $p=(\varphi_0,\varphi_3,\varphi_8,\varphi_7)\in\R^4$ and the \emph{fibre}
+$w\in\R^{35}$ (all other chart coordinates). A \emph{node} is $N=B\times W$ with a pose box
+$B=\prod_{i=1}^4[\ell_i,u_i]\subseteq[-\frac3{100},\frac3{100}]^4$ and $W=[-D,D]^{35}$, $D=\frac3{100}$. Its centre is
+$z_0=(p_0,0)$, $p_0=(\ell+u)/2$, and $h=(u-\ell)/2$. Put $\beta^{(0)}_k=h_i/D$ for the pose coordinate $k$ of index $i$
+and $\beta^{(0)}_k=1$ for fibre coordinates, so that $|z_k-z_{0,k}|\le\beta^{(0)}_kD$ on $N$.
+
+\begin{definition}[Hessian weights]\label{def:hw}
+For a row $g_p$ let $\mathrm{Hd}_{p,a}\ge\sup_{B(r)}\max(\partial_a^2g_p,0)$ and $\mathrm{Ho}_{p,ab}\ge\sup_{B(r)}|\partial_a\partial_bg_p|$
+($a<b$) on $B(r)=\{\|z\|_\infty\le r\}$, $r=\frac3{100}$, and $q_p(\beta)=\sum_a\widehat{\mathrm{Hd}}_{p,a}\beta_a^2+2\sum_{a<b}
+\widehat{\mathrm{Ho}}_{p,ab}\beta_a\beta_b$ with the \emph{inflated} weights $\widehat{\ \ }=\frac{21}{20}\times$ (a $5\%$ Hessian
+reserve, required by the plan). For a system whose positions are shared by several raw branches (a first-order class,
+[LE1, Prop.~`branch counts']) the weights of a position are the maxima over the rows placed there.
+\end{definition}
+
+\begin{lemma}[node lemma]\label{lem:node}
+\st{BEWIESEN}. Let $\Sigma$ be a finite family of $C^2$ rows $g_p$, $p=1,\dots,m$, let $N$ be a node, and let
+$\gamma_p\ge g_p(z_0)$ and intervals $[G^-_{pk},G^+_{pk}]\ni\partial_kg_p(z_0)$ be enclosures, and $a_{L,p}\in\{0,1\}$.
+Let $d\in\R$ and suppose $z\in N$ satisfies $g_p(z)+a_{L,p}d\ge0$ for all $p$, and $|z_k-z_{0,k}|\le\beta_kD$ for all $k$,
+with $0\le\beta\le\beta^{(0)}$.
+\begin{enumerate}[label=(\alph*)]
+\item (target bound) For every $\lambda\in\R^m_{\ge0}$, every fibre index $j$ and $\sigma\in\{\pm1\}$,
+ \[\sigma\,w_j/D\ \le\ \Phi_{j,\sigma}(\lambda,\beta):=\tfrac1D\sum_p\lambda_p(\gamma_p+a_{L,p}d)+\sum_kE_k\beta_k+\tfrac D2\sum_p\lambda_pq_p(\beta),\]
+ where $E_k\ge\max\bigl(|\sum_p\lambda_pG^-_{pk}+\sigma\delta_{jk}|,\ |\sum_p\lambda_pG^+_{pk}+\sigma\delta_{jk}|\bigr)$.
+\item (closure) For every $\lambda\ge0$, $0\le\sum_p\lambda_p(\gamma_p+a_{L,p}d)+D\sum_kE^0_k\beta_k+\frac{D^2}2\sum_p\lambda_pq_p(\beta)=:\Psi(\lambda,\beta)$,
+ with $E^0_k$ as in (a) without the $\sigma$ term.
+\item (monotonicity) $\Phi$ and $\Psi$ are nondecreasing in $\beta$, $d$ and each $\gamma_p$.
+\end{enumerate}
+Consequently, if a finite sequence of \emph{Jacobi sweeps} $\beta^{(s+1)}_j=\min\bigl(\beta^{(s)}_j,\lceil\max_\sigma
+\Phi_{j,\sigma}(\lambda^{s,j,\sigma},\beta^{(s)})\rceil\bigr)$ (over some fibre targets $j$; other coordinates unchanged;
+$\lceil\cdot\rceil$ = rounding up to $2^{-40}\mathbb Z$) followed by a multiplier $\lambda^{\rm cl}$ gives
+$\Psi(\lambda^{\rm cl},\beta^{(S)})<0$, or some $\max_\sigma\Phi_{j,\sigma}<0$, then no $z\in N$ solves the system at $d$
+(\emph{closed node}). Otherwise every solution in $N$ satisfies $|w_j|\le\beta^{(S)}_jD$ (\emph{fibre bound}).
+\end{lemma}
+\begin{proof}
+Since $N$ is convex and $N\subseteq B(r)$, Taylor's formula with integral remainder along $[z_0,z]$ gives
+$g_p(z)\le g_p(z_0)+\nabla g_p(z_0)\cdot(z-z_0)+\frac12\sum_a\max(\partial^2_ag_p,0)(z_a-z_{0,a})^2+\sum_{a<b}|\partial_a\partial_bg_p|\,|z_a-z_{0,a}||z_b-z_{0,b}|$
+with the second derivatives at intermediate points of $B(r)$, hence
+$g_p(z)\le\gamma_p+\nabla g_p(z_0)\cdot(z-z_0)+\frac{D^2}2q_p(\beta)$ (the inflation only enlarges the bound).
+Multiply $g_p(z)+a_{L,p}d\ge0$ by $\lambda_p\ge0$ and add $-\sigma(z_j-z_{0,j})$ on both sides: since $z_{0,j}=0$ for fibre
+$j$,
+$\sigma w_j\le\sum_p\lambda_p(\gamma_p+a_{L,p}d)+e\cdot(z-z_0)+\frac{D^2}2\sum_p\lambda_pq_p(\beta)$ with
+$e=\sum_p\lambda_p\nabla g_p(z_0)+\sigma e_j$; $e_k$ lies in the interval of (a) (as $\lambda\ge0$), so
+$|e\cdot(z-z_0)|\le D\sum_kE_k\beta_k$. Dividing by $D$ gives (a); (b) is the same computation without the $\sigma$ term.
+(c) holds because every coefficient is nonnegative. For the sweeps: by induction on $s$ every solution satisfies
+$|z_k-z_{0,k}|\le\beta^{(s)}_kD$ (for the updated $j$ by (a) applied with $\beta^{(s)}$ and both signs; rounding up keeps the
+bound). If $\max_\sigma\Phi_{j,\sigma}<0$ then $w_j<0$ and $-w_j<0$, impossible; if $\Psi<0$, (b) is violated. Either way there
+is no solution. Otherwise the induction gives the fibre bound.
+\end{proof}
+
+\begin{remark}[first-order classes and hulls]\label{rem:hull}
+One certificate serves all raw branches of a first-order class: a checker places the rows of every member branch at
+the positions of the representative (any bijection), and uses as $\gamma_p$, $[G^-_{pk},G^+_{pk}]$ the hull over the rows
+placed at $p$ and as weights their maxima; the lemma then applies to every member. The alternative relaxations are
+treated the same way ($32$ classes $\times$ $3$ lines). Hence $128$ node systems cover all $128$ raw branches and all
+$3\times128$ relaxations.
+\end{remark}
+
+%=====================================================================================================
+\section{The certificates}\label{sec:certs}
+
+\paragraph{Domain decomposition.} The pose domain $[-\frac3{100},\frac3{100}]^4$ is cut at $\pm\frac9{1000}$ in every
+coordinate ($81$ boxes); box $40=[-\frac9{1000},\frac9{1000}]^4$ is the \emph{central box}. Deeper nodes bisect one
+coordinate; a leaf is named by its path. The producer (float LP search with HiGHS, \file{code/producer.py},
+\file{code/bb.py}) stores for every leaf and every node system the multipliers $\lambda$ (numerators on the grid $2^{-48}$,
+nonnegative) of all sweeps and of the closure; decisions in floating point are never used.
+
+\begin{theorem}[fixed-side node certificates]\label{thm:cert0}
+\st{VERIFIZIERT-EXAKT}. Let $D=\frac3{100}$, $d\le0$.
+\begin{enumerate}[label=(\roman*)]
+\item (central box) For every raw branch $b$, every solution $(z,d)$ of $\Sigma_b$ with $p\in[-\frac9{1000},\frac9{1000}]^4$ and
+ $\|w\|_\infty\le D$ satisfies $\|w\|_\infty\le\FibCentralA<\frac1{100}$. For every raw branch $b$ and alternative line
+ $a$, $\Sigma_b^a$ has no solution with $p$ in the central box and $\|w\|_\infty\le D$.
+\item (annulus) The $\NleavesMain$ leaves of \file{data/main0} tile $[-\frac3{100},\frac3{100}]^4$ minus the interior of the
+ central box. For every leaf $N$, every raw branch $b$ and every alternative line $a$, neither $\Sigma_b$ nor $\Sigma_b^a$
+ has a solution $(z,d)$ with $z\in N$.
+\end{enumerate}
+\end{theorem}
+\noindent\emph{Verification.} \CERTZEROTEXT
+
+\begin{theorem}[growth-level certificates]\label{thm:certg}
+\st{VERIFIZIERT-EXAKT}. For each level $(\delta_k,G_k)$ of Table~\ref{tab:gcert} the leaves of \file{data/g0XX} tile
+$[-\frac3{100},\frac3{100}]^4$ (central box included), and for every leaf $N$ and every node system (all raw branches and
+relaxations), either the system has no solution $(z,G_k)$ with $z\in N$ (closed), or $N$ lies in the open cube
+$(-\delta_k,\delta_k)^4$ and every such solution with $z\in N$ satisfies $\|w\|_\infty<\delta_k$ (inner).
+\end{theorem}
+\noindent\emph{Verification.} \CERTGTEXT
+
+%=====================================================================================================
+\section{Proofs of Theorems C and D}\label{sec:proofs}
+
+\begin{proof}[Proof of Theorem C]
+\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT}, given SLIDE-4. Let $(g,\pi)$ attain $\delta(P)\le3/100$ (a finite minimum).
+Here $L=U$, $d_L=0$. By Proposition~\ref{prop:red}, $(z,0)\in\Sigma_b$ or $(z,0)\in\Sigma_b^a$, with
+$\|z\|_\infty=\delta(P)\le\frac3{100}$; so $z$ lies in the central node or in a leaf of Theorem~\ref{thm:cert0}(ii). Leaves
+and relaxations have no solutions (Theorem~\ref{thm:cert0}), so $(z,0)\in\Sigma_b$ with $p$ in the central box, and by
+(i), $\|z\|_\infty\le\max(\frac9{1000},\FibCentralA)<\frac1{100}$. Thus $\delta(P)<\frac1{100}$ and [LE1, Theorem~A] gives
+$g'P\in\Fam$ and $\delta(P)=0$ for every minimising pair, in particular for $(g,\pi)$. The statement on smaller
+containers follows verbatim as in [LE1, proof of Theorem~A, step (8)], with $1/100$ replaced by $3/100$: a packing in
+$[0,L]^2$, $L<U$, with $\delta\le3/100$ would, by the above applied in $[0,U]^2$, have its core exactly at a $D_4$ image of the
+core of $E_1$, which touches all four sides of $[0,U]^2$ ([LE1, Prop.~`$E_1$ in exact arithmetic'(e)]); impossible inside $[0,L]^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem D]
+\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT}, given SLIDE-4. Let $\delta:=\delta(P)\in(\frac1{100},\frac3{100}]$ and let $k$ be
+the level with $\delta_k\le\delta$ maximal. If $L-U>10^{-3}$ the claim holds since $G_k<10^{-3}$. Otherwise take $(g,\pi)$
+attaining $\delta$; Proposition~\ref{prop:red} gives $(z,d_L)\in\Sigma_b$ or $\Sigma^a_b$ with $\|z\|_\infty=\delta$ and $d_L=L-U$.
+Suppose $d_L\le G_k$. By monotonicity in $d$ (Lemma~\ref{lem:node}(c)), $(z,G_k)$ also solves the system (the rows with
+$a_{L,p}=1$ only get larger), so $z$ lies in a leaf $N$ of level $k$ that is not closed; hence $N$ is inner, so every
+pose coordinate is $<\delta_k$ in modulus and $\|w\|_\infty<\delta_k$, i.e.\ $\|z\|_\infty<\delta_k\le\delta$, a contradiction.
+So $L-U>G_k=g_{\rm cert}(\delta)$.
+\end{proof}
+
+\begin{remark}[what the theorems do not say]
+They say nothing about the non-core squares beyond [LE1]. Theorem D is not sharp: see Remark~\ref{rem:float}. Nothing
+here uses the FLOAT growth values.
+\end{remark}
+
+%=====================================================================================================
+\section{Checkers, negative controls, numbers}\label{sec:checks}
+
+\CHECKTEXT
+
+\begin{remark}[FLOAT context]\label{rem:float}
+\FLOATTEXT
+\end{remark}
+
+%=====================================================================================================
+\section{Data availability}\label{sec:data}
+\DATATEXT
+
+\section*{References}
+\begin{itemize}[nosep]
+\item[{[LE1]}] \file{phase2/S3/s3-tex/local_e1_v2.tex}: Local optimality and isolation of Bidwell's packing of 17 unit
+squares (LOCAL-E1), phase 2 item S3.1.
+\item[{[TF]}] \file{phase2/S1/s12b-types/tex/type_forcing_003.tex}: type forcing to $0.03$ (item p2-s12b-types).
+\item[{[S4]}] \file{phase2/S1/s12a-strut4/tex/strut4_lemma.tex}: the STRUT-4 row per configuration (item p2-s12a-strut4).
+\item[{[S1.1]}] \file{phase2/S1/s1-scout/RESULT.md}: SEMI-E1 scouting (FLOAT).
+\end{itemize}
+\end{document}

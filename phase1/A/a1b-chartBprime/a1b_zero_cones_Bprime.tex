@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.4cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\QQ}{\mathbb{Q}}\newcommand{\RR}{\mathbb{R}}
+\title{Exact first-order rigidity of Bidwell's 17-square packing $E_1$\\ in the corrected chart $B'$ (midpoint shelf row), milestone A-M1$'$\\ \small DRAFT, computer-assisted, status labels in brackets}
+\author{a1b-chartBprime}
+\date{25 September 2026}
+\begin{document}
+\maketitle
+
+\section*{Status summary}
+\begin{itemize}
+\item Definition~\ref{def:chart} (chart $B'$): the chart $B$ of A1 with the two vertex shelf rows replaced by the single midpoint shelf row. The vertex rows are [WIDERLEGT] as implied constraints (A4, \texttt{local\_e1.tex} Remark~5.3; re-confirmed at FLOAT level by \texttt{relaxation\_control.py}, Remark~\ref{rem:relax}).
+\item Lemma~\ref{lem:stiemke} (Stiemke-type criterion): [BEWIESEN].
+\item Theorem~\ref{thm:cones} (zero first-order cones of $B'$, all $128$ branches, and the side-growth normalisation $\mu_r\ge0.007216894943$): [VERIFIZIERT-EXAKT] (32 exact certificates; independent checker, 23/23 negative controls rejected, exit code $0$).
+\item Proposition~\ref{prop:nec} (struts and the midpoint row are necessary; a single vertex row does not suffice): [VERIFIZIERT-EXAKT].
+\item Proposition~\ref{prop:moduli} ($\kappa_{B'}\ge0.002767491$, $c_{B'}\ge0.013482034521$, weakest face $\varphi_7^+$): [VERIFIZIERT-EXAKT].
+\item Section~\ref{sec:valid} (validity hypotheses of the rows for genuine packings): quoted from A4 with A4's labels; \emph{not} proved here. The strut and shelf lemmas are [BEWIESEN] (A4); SAT-branch validity for the core is [VERIFIZIERT-EXAKT] (A4); the confinement inputs (SLOT, SAT validity of slot pairs) are [FLOAT] (A4).
+\item NOT proved here: any isolation radius, any second-order statement, LOCAL-E1 itself.
+\end{itemize}
+
+\section{Hypotheses and conventions}
+\begin{enumerate}
+\item Squares are \emph{closed} unit squares $Q_i=\{a_i+pu_i+qv_i:\ |p|,|q|\le\frac12\}$, $u_i=(\cos\theta_i,\sin\theta_i)$, $v_i=(-\sin\theta_i,\cos\theta_i)$, $a_i=(x_i,y_i)$; interiors pairwise disjoint; boundary contact is allowed. Container $[0,L]^2$; $L=U$ is fixed unless the side-variable form is mentioned.
+\item Vertices $P_{i,k}=a_i+\frac12(\varepsilon_1u_i+\varepsilon_2v_i)$, $(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$ for $k=0,1,2,3$; edge normals $n_{i,0}=u_i$, $n_{i,1}=v_i$, $n_{i,2}=-u_i$, $n_{i,3}=-v_i$; edge $3$ is $[P_{i,2},P_{i,3}]$ with midpoint $M_i=a_i-\frac12v_i$.
+\item \textbf{One fixed $D_4$ normal form.} Labels and container orientation are those of Table ``tab:squares'' of \texttt{SOLUTION\_20260922\_2045.tex}. Angles are \emph{signed}: $\theta_i=\theta_i^{E_1}+\varphi_i$ with $\theta_i^{E_1}=2\arctan t_0\approx+50.195041^\circ$ for $i\in\{0,3,4,5,8,13\}$, $\theta_7^{E_1}=2\arctan w_0\approx+36.623786^\circ$, $0$ for the axis squares. A packing given in another frame is first mapped by the unique element of $D_4$ (acting on the whole configuration) and relabelled (A4 Lemma~2.2); this step is not part of this note.
+\item Exact data: $K=\QQ[t]/(P_t)$, $t_0\in(\frac38,\frac12)$ the unique root of $P_t$ there, $U=(t_0+1)(t_0+5)/(1+2t_0-t_0^2)=4.675530093604550951634111270483\ldots$; all $E_1$ coordinates are the elements of $K$ stored in \texttt{e1\_exact.json} (A1, [VERIFIZIERT-EXAKT]; re-verified by the checker of this note: irreducibility, Sturm counts, 17/17 squares recomputed from the source formulas, the full contact inventory 29/22/114).
+\end{enumerate}
+
+\section{The chart}
+\begin{definition}[chart $B'$]\label{def:chart}
+Let $R=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$ and $z=(x_i,y_i,\varphi_i)_{i\in R}\in\RR^{39}$, $z=0$ being $E_1$. The rows are the following functions $g(z)$, each with $g(0)=0$ exactly in $K$:
+\begin{itemize}
+\item $23$ wall rows (the $E_1$ wall equalities of squares in $R$, e.g.\ $x(P_{1,1})\ge0$, $U-y(P_{14,0})\ge0$);
+\item pair rows $n_{o,m}\cdot(P_{q,k}-a_o)-\frac12\ge0$ for the $E_1$-zero vertices $k$ of the chosen $E_1$-tight line (edge $m$ of square $o$) of each of the $15$ contact pairs inside $R$;
+\item strut rows $S_4$: $-v_8\cdot(P_{16,1}-a_8)-\frac32\ge0$ and $S_{13}$: $-v_3\cdot(P_{12,1}-a_3)-\frac32\ge0$;
+\item the \textbf{midpoint shelf row} $\ y(M_6)-1=y_6-\tfrac12\cos\varphi_6-1\ \ge0$ (square $6$ is axis-parallel in $E_1$, so $\theta_6=\varphi_6$).
+\end{itemize}
+A branch $b$ chooses one tight line for each of the multi-line pairs $(0,5),(0,8),(3,8),(11,12),(11,16)$ (two lines each) and $(12,16)$ (four lines): $2^5\cdot4=128$ branches with $m=47$ rows each. $A_b\in K^{47\times39}$ is the matrix of the gradients $\nabla g_r(0)$ and $C_b=\{v\in\RR^{39}:A_bv\ge0\}$ its first-order cone. The full row list with exact gradients is in \texttt{CHART\_Bprime.md}; exact values, gradients and Hessians of all $63$ rows occurring in some branch are in \texttt{rows\_exact\_Bprime.json}.
+\end{definition}
+The midpoint row has gradient $\mathrm dy_6$ at $E_1$ (its $\varphi_6$-coefficient $\frac12\sin\varphi_6$ vanishes) and Hessian $\partial^2_{\varphi_6}g=\frac12\cos\varphi_6=\frac12$; globally $g=\mathrm dy_6+\frac12(1-\cos\varphi_6)$ with $\mathrm dy_6=y_6-\frac32$, so $0\le g-\mathrm dy_6\le\varphi_6^2/4$. It is exactly the average of the two vertex rows $y(P_{6,2})-1$, $y(P_{6,3})-1$ of A1's chart $B$ (whose gradients are $\mathrm dy_6\mp\frac12\mathrm d\varphi_6$); a stress of chart $B$ transfers to $B'$ only if it puts equal weight on the two vertex rows, which holds for none of A1's $32$ stored stresses (checked exactly), so all certificates were recomputed.
+
+\begin{remark}[counts]
+Exactly $32$ of the $128$ matrices $A_b$ are distinct (the two lines of $(11,12)$ and of $(11,16)$ give identical gradient rows); at second order all $128$ branches are distinct. [VERIFIZIERT-EXAKT: producer and the checker's own enumeration, including an own second-order count.]
+\end{remark}
+
+\begin{remark}[the correction is necessary; FLOAT sanity]\label{rem:relax}
+A4's explicit genuine packing (side $U+0.003$, core chart distance $0.003$; Remark~5.3 of \texttt{local\_e1.tex}), re-implemented independently in \texttt{relaxation\_control.py} (50-digit mpmath), satisfies all $47$ rows of the branch $(0,0,0,0,0,0)$ of $B'$ in the side-variable form (minimum row value $-6\cdot10^{-60}$, i.e.\ touching), whereas in every branch of A1's chart $B$ the vertex row $y(P_{6,2})-1=-2.0\cdot10^{-4}<0$ fails. So chart $B$ is not a relaxation of the packing problem near $E_1$, and chart $B'$ is not contradicted by this example. [FLOAT]
+\end{remark}
+
+\section{Zero cones}
+\begin{lemma}[Stiemke-type criterion]\label{lem:stiemke}
+Let $A\in\RR^{m\times n}$ have rank $n$ and let $\lambda\in\RR^m$ with $\lambda_r>0$ for all $r$ and $A^{\top}\lambda=0$. Then $\{v:Av\ge0\}=\{0\}$.
+\end{lemma}
+\begin{proof}
+If $Av\ge0$ then $0=\lambda^{\top}Av=\sum_r\lambda_r(Av)_r$ is a sum of nonnegative terms, so $Av=0$, and $v=0$ by the rank condition.
+\end{proof}
+
+\begin{theorem}[zero first-order cones in chart $B'$]\label{thm:cones}
+For every one of the $128$ branches $b$ of chart $B'$: $\operatorname{rank}A_b=39$ and there is $\lambda^b\in K^{47}$ with $A_b^{\top}\lambda^b=0$ in $K$ and $\lambda^b_r(t_0)>0$ for all $47$ rows. Hence $C_b=\{0\}$. Moreover, with $s_L:=\sum_{r\in\mathcal L}\lambda^b_r$ ($\mathcal L$ = the $13$ rows $x\le L$, $y\le L$), $s_L>0$ and $\lambda^b_r\ge0.007216894943\,s_L$ for all $r,b$; equivalently, in the side-variable form, $\mu^b=\lambda^b/s_L$ satisfies $[A_b\,|\,a_L]^{\top}\mu^b=e_L$ with all $\mu^b_r\ge0.007216894943$.
+\end{theorem}
+\begin{proof}[Verification]
+It suffices to treat the $32$ distinct matrices. \texttt{certs\_Bprime.json} stores, per class, the $47$ rows, $\lambda^b$ as coefficient lists (heights $\le297$ bits) and a set $B$ of $39$ rows. The producer (\texttt{cones.py}) rounds $8$ multipliers of a floating LP to binary rationals and solves the remaining $39$ equations exactly over $K$ (all $39$ pivots are nonzero in the field $K$, so $A_{b,B}$ is invertible). The independent checker (\texttt{check\_certs\_Bprime.py}; no code shared with the producers; generated from A1's independent checker by asserted text replacements in \texttt{make\_checker.py}) re-derives $E_1$, the inventory, the chart rows (with its own formula $M_6=a_6-\frac12v_6$ for the midpoint, checked to equal $\frac12(P_{6,2}+P_{6,3})$ in $K$), the $128$ branches and the $32$ classes, and verifies per class: (a) $A_b^{\top}\lambda^b=0$ exactly in $K$; (b) $\lambda^b_r>0$, $s_L>0$ and $\lambda^b_r-c\,s_L>0$ by exact rational interval evaluation on isolating intervals of $t_0$; (c) $\det A_{b,B}\not\equiv0$ modulo $p=1000039$ under $t\mapsto908490$, a root of $P_t$ mod $p$ (a ring homomorphism on $\mathbb Z_{(p)}[t]/(P_t)\subset K$, $P_t$ monic), so $\det A_{b,B}\ne0$ in $K$. Counts: 32/32 classes, 128/128 raw branches covered; 954 checks in total (E1 data, inventory, certificates, moduli, rows file, controls), 0 failures, exit code $0$ (log \texttt{run\_check\_certs\_Bprime.log}). Negative controls, all rejected: tampered coefficient of $\lambda$; strut $S_4$ removed; midpoint row removed; midpoint row replaced by the vertex row $y(P_{6,2})\ge1$ resp.\ $y(P_{6,3})\ge1$ with the same multiplier; one multiplier negated; duplicated basis row; singular minor; inflated multiplier bound ($\times2$); certificate applied to another branch; zero-cone claims for the charts without $S_4$, without $S_{13}$, without the midpoint row; A1's vertex-shelf stresses transplanted to $B'$. Then Lemma~\ref{lem:stiemke} applies.
+\end{proof}
+
+\begin{proposition}[the reduction rows are necessary]\label{prop:nec}
+If $S_4$, or $S_{13}$, or the midpoint shelf row is removed from chart $B'$, then each of the $32$ distinct branches has a nonzero first-order cone; an exact direction $v\in K^{39}\setminus\{0\}$ with $A_bv\ge0$ is stored in \texttt{cones\_extra\_Bprime.json} and verified by the checker (32/32 for each of the three). The same holds if the midpoint row is replaced by only one of the two vertex rows ($y(P_{6,2})\ge1$ alone, or $y(P_{6,3})\ge1$ alone; 32/32 each). [VERIFIZIERT-EXAKT]
+\end{proposition}
+
+\begin{proposition}[first-order moduli of chart $B'$]\label{prop:moduli}
+For every branch $b$ and every $w\in\RR^{39}$, $\max_r(-(A_bw)_r)\ge\kappa_{B'}\|w\|_\infty$ with $\kappa_{B'}:=0.002767491$, and every first-order motion $(v,\mathrm dL)$ of the side-variable system ($A_bv+a_L\,\mathrm dL\ge0$) satisfies $\mathrm dL\ge c_{B'}\|v\|_\infty$ with $c_{B'}:=0.013482034521$. In every branch both minima over the $78$ faces of the sup-sphere are attained on the face $\varphi_7=+1$; LP values $0.0027674910001667$ and $0.0134820345218190$ [FLOAT], identical to A1's chart $B$ (the weakest face does not involve square $6$).
+\end{proposition}
+\begin{proof}[Verification]
+As in A1: for each branch and face $F=\{w_i=\sigma,\|w\|_\infty\le1\}$ a rational $y\ge0$ with $\sum_ry_r=1$ (resp.\ $a_L\cdot y=1$) is stored; $E_F=-\sigma z_i-\sum_{k\ne i}|z_k|$ with $z=A_b^{\top}y\in K^{39}$ is computed exactly using exact signs, and $E_F\ge\kappa_{B'}$ (resp.\ $c_{B'}$) is certified; faces without first-order motions carry Farkas certificates. Checker: $4992/4992$ face certificates; negative controls rejected: bound $\times1.01$; unnormalised $y$; claims $c\ge0.0135$ and $\kappa\ge0.00277$ on the face $\varphi_7^+$.
+\end{proof}
+
+\begin{remark}[independence of the slide family]
+The rows of $B'$ involve only squares of $R$ (the strut end points $P_{16,1},P_{12,1}$ and the midpoint $M_6$ are points of core squares). Hence Theorem~\ref{thm:cones} and Proposition~\ref{prop:moduli} hold verbatim at every member of the $E_1$ equality family (coupled slides of $2,4,13$, any admissible pose of $9$): the family is the single chart point $z=0$. [BEWIESEN]
+\end{remark}
+
+\section{What the chart assumes: validity hypotheses of the rows}\label{sec:valid}
+The certificates above are unconditional statements about the system $\{g_r\ge0\}$. To use chart $B'$ for genuine packings $P$ near $E_1$ one needs that $z(P)$ satisfies all rows of one branch. The following statements are A4's (\texttt{phase1/A/a4-lemmas/local\_e1.tex}); labels are A4's.
+\begin{enumerate}
+\item \emph{Walls}: exact for every packing in $[0,L]^2$ (fixed side $L=U$, or side-variable form). [BEWIESEN]
+\item \emph{Pair rows} (A4 Lemmas~1.1 and 6.1): two interior-disjoint closed unit squares are separated by an edge line of one of them; if every core square is within sup-distance $r_{\rm SAT}=17/1000$ of its $E_1$ pose (centre, and angle modulo $\pi/2$), every separating line of an $E_1$ contact pair of the core is $E_1$-tight, so the (exact) rows of one branch hold. [BEWIESEN, numerical input VERIFIZIERT-EXAKT]
+\item \emph{Strut rows} (A4 Lemma~4.1, Corollary~4.2), for $(H,S,K,P)=(8,4,16,P_{16,1})$ and $(3,13,12,P_{12,1})$, $h=-v_H\cdot(P-a_H)$, $\varphi=\theta_S-\theta_H\in(-\frac\pi4,\frac\pi4)$, $\beta=u_S\cdot(P-a_S)$, $f=u_H\cdot(P-a_H)$. Hypotheses: $(S,K)$ is separated by the line of edge $3$ of $S$; and either (A) edge $3$ of $H$ separates $S$ --- then $h\ge\frac12+\cos\varphi+(\frac12-|\beta|)|\sin\varphi|$, and $h\ge\frac32$ holds \emph{exactly} iff $\tan(|\varphi|/2)\le\frac12-|\beta|$ (in general $h-\frac32\ge-\varphi^2/2$ for $|\beta|\le\frac12$) --- or (B) edge $1$ of $S$ separates $H$ --- then $h\ge\frac32$ if $|f|\le\frac12$ and $h\ge\frac12$ (automatic for a core within $0.03$ of $E_1$). [Lemma BEWIESEN; the separation hypotheses for $(4,8),(4,16),(3,13),(12,13)$: A4 Lemma~6.2, FLOAT; the angle condition in case (A): SLOT-CONFINEMENT, A4 Lemma~7.1, FLOAT, minimal slack $\mu_4\ge0.068$ at $\rho_s=0.005$]
+\item \emph{Midpoint shelf row} (A4 Lemma~5.1, Corollary~5.2): if $Q_2\subset\{y\ge0\}$, $|\varphi_2|,|\theta_6|<\frac\pi4$, $(2,6)$ is separated by the line of edge $1$ of $Q_2$ or of edge $3$ of $Q_6$, and $|x(M_6)-x_2|\le\frac12(\cos\varphi_2-|\sin\varphi_2|)$, then $y(M_6)\ge1/\cos\varphi_2\ge1$, exactly. Sufficient: core within $0.03$ of $E_1$, $|\varphi_2|\le0.1$, $x_2-\frac12\in[-0.02,0.25]$, and $(2,6)$ separated by an $E_1$-tight line. [Lemma BEWIESEN; $x_2\le0.7375$, $|\theta_2|\le1.06^\circ$ and the separation of $(2,6)$: SLOT-CONFINEMENT and A4 Lemma~6.2, FLOAT]
+\item \emph{Square 9} is dropped: a pure relaxation. [BEWIESEN]
+\end{enumerate}
+
+\section{What remains}
+\begin{itemize}
+\item A2: interval Hessian bounds on the $\rho$-box for the $63$ rows (exact Hessians in \texttt{rows\_exact\_Bprime.json}; $128$ second-order-distinct branches), hence $\rho_{B'}=\min_b2\kappa_b/K$; the side-growth bootstrap in chart $B'$.
+\item An interval replay of SLOT-CONFINEMENT and a second code for A4 Lemma~6.2 (the FLOAT inputs of Section~\ref{sec:valid}).
+\end{itemize}
+
+\section*{Reproducibility}
+Directory \texttt{phase1/A/a1b-chartBprime}: \texttt{chart.py}, \texttt{cones.py}, \texttt{cones\_extra.py}, \texttt{moduli\_exact.py}, \texttt{hessian\_distinct.py}, \texttt{export\_rows.py}, \texttt{make\_chart\_md.py}, \texttt{make\_checker.py}$\to$\texttt{check\_certs\_Bprime.py}, FLOAT checks \texttt{fd\_check.py}, \texttt{kappa\_float.py}, \texttt{relaxation\_control.py}; certificates \texttt{certs\_Bprime.json}, \texttt{moduli\_Bprime.json}, \texttt{cones\_extra\_Bprime.json}, \texttt{rows\_exact\_Bprime.json}; verbatim A1 copies in \texttt{a1\_orig/}; hashes in \texttt{MANIFEST.json}. Command: \texttt{./run\_all.sh} (exit code $0$).
+\end{document}

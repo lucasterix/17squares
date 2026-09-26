@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Builds forcing_v2.tex from the phase-1 original (../orig/forcing.tex) by asserted replacements.
+Repairs of review rev-b1-b4-chain-forcing (B4 part), plan item S3.2.
+Numbering in the compiled original: Thm 3.7 (thm:e1word), Cor 3.8 (cor:e1), Prop 3.11 (prop:cantrell),
+Prop 3.12 (prop:l3; the review calls them 3.9/3.10), Lemma 4.1 (lem:useful), Conj 4.2 (conj:c3), Conj 4.3 (conj:adapted).
+Cross-references [B1, ...] are updated to the numbering of chain_lemma_v2.tex."""
+import hashlib
+SRC = '../orig/forcing.tex'; DST = 'forcing_v2.tex'
+s = open(SRC).read()
+R = []
+def rep(old, new, count=1):
+    n = s.count(old)
+    assert n == count, (n, old[:90])
+    R.append((old, new))
+
+rep(r"""\usepackage{amsmath,amssymb,amsthm}
+""", r"""\usepackage{amsmath,amssymb,amsthm}
+\emergencystretch=3em
+""")
+rep(r"""(project 17squares-solo, strand B, milestone B-M4, label \texttt{b4-forcing}; draft)\\[4pt]
+Claude (solo mathematician), 25/26 September 2026""",
+    r"""(project 17squares-solo, strand B, milestone B-M4, label \texttt{b4-forcing}; \textbf{version 2})\\[4pt]
+Claude (solo mathematician), 25/26 September 2026; version 2 (repairs after review rev-b1-b4-chain-forcing), 26 September 2026""")
+rep(r"""Sibling drafts cited: \texttt{b1-chain-lemma/chain\_lemma.tex} (``[B1]''),""",
+    r"""Sibling drafts cited: \texttt{chain\_lemma\_v2.tex} (``[B1]''; numbers refer to its version 2),""")
+# ---- Summary ----
+rep(r"""(2) The forcing conjecture in the form tested by B2 (level~0, slack $\le0.01$, all basins below $U+0.005$) is \lab{WIDERLEGT} on float data by Cantrell's packing ($L-U=0.0046$, level-0 slack $0.0263$), and by the \emph{usefulness lemma} (Lemma~\ref{lem:useful}, \lab{BEWIESEN}) level-0 chains cannot prove $L\ge U$ near Cantrell or near L3.""",
+    r"""(2) The forcing conjecture in the form tested by B2 (level~0, slack $\le0.01$, all basins below $U+0.005$; Conjecture~\ref{conj:c3}) is \emph{not} refuted (\lab{VERMUTUNG}/\lab{OFFEN}; version~1 declared it \lab{WIDERLEGT}). The version-1 level-0 slacks of Cantrell ($0.0263$) and L3 ($0.0101$) are artefacts of the finite direction set $D^+$ (axes and face normals): with one additional direction that is not a face normal, level-0 mechanisms reach slack $0.000677$ at Cantrell (margin $L-U=0.004595$) and $0.001975$ at L3 (margin $0.003045$) (\lab{FLOAT}, two independent code paths; review rev-b1-b4). The usefulness lemma (Lemma~\ref{lem:useful}, \lab{BEWIESEN}) therefore does \emph{not} exclude level-0 arguments near Cantrell or L3.""")
+rep(r"""(3) The strongest forcing conjecture compatible with all data (Conjecture~\ref{conj:adapted}, \lab{VERMUTUNG}): every locally optimal packing with $L<U+0.0074$ is determined by a mechanism of level $\le1$ on at most 11 squares, and every one with $L<4.69$ by one of level $\le2$ on at most 12 squares. Float evidence: all 87 catalogued items below $4.70$ are level-2 determined (79 level-1), and so are all 855 census endpoints below $4.70$ (Section~\ref{sec:search}).""",
+    r"""(3) A forcing conjecture by level (Conjecture~\ref{conj:adapted}, \lab{VERMUTUNG}): every locally optimal packing with $L<U+0.0074$ is determined by a mechanism of level $\le1$ on at most 11 squares, and every one with $L<4.69$ by one of level $\le2$ on at most 12 squares. Float evidence: all 87 catalogued items below $4.70$ are level-2 determined (79 level-1), and so are all 855 census endpoints below $4.70$ (Section~\ref{sec:search}). The thresholds were fitted post hoc to these data and the evidence consists of KKT points near a biased catalogue only.""")
+rep(r"""(6) Abort criterion: the route \emph{in the form ``layered corner-turn chains''} is dead (Cantrell, L3); the adapted taxonomy by level (one or two 2D-pinned squares) survives all tests (Section~\ref{sec:abort}).""",
+    r"""(6) Abort criterion: version~1 declared the route \emph{in the form ``layered corner-turn chains''} dead (Cantrell, L3). This verdict rested on the direction-set artefact of (2) and is \emph{withdrawn}. The taxonomy by level (one or two 2D-pinned squares) is kept as a description: its tightness counts are robust to a $10^\circ$ direction grid, but the slack magnitudes that motivated it are not (Section~\ref{sec:abort}).
+
+\paragraph{Changes in version 2 (review rev-b1-b4-chain-forcing).}
+(1) Conjecture~\ref{conj:c3} is no longer \lab{WIDERLEGT}; the application of Lemma~\ref{lem:useful} to Cantrell and L3 and the abort verdict ``dead in level-0 form'' are withdrawn (Sections~\ref{sec:conj}, \ref{sec:abort}).
+(2) $F_{L3}$ depends on two angles; its minimum over the whole domain is $4.5709$ (Proposition~\ref{prop:l3} and the text after it); ``one angle bound each'' is corrected.
+(3) The thresholds of Conjecture~\ref{conj:adapted} are post hoc and its evidence is KKT-only.
+(4) ``Level~$\infty$ is always tight at KKT points'' is at most \lab{FLOAT} (Remark~\ref{rem:dict}, Section~\ref{sec:abort}).
+(5) Corollary~\ref{cor:e1}: the equality is an identity of the parametrisation, not equality along a family of packings.
+(6) Caveat on back-pointer cycles of the DP (Section~\ref{sec:search}).
+Cross-references to B1 follow \texttt{chain\_lemma\_v2.tex}. No proved statement changed.""")
+# ---- Remark 2.4 dict: level infinity ----
+rep(r"""For fixed orientations and fixed separations, a mechanism is a sparse nonnegative combination of the constraints of the fixed-angle LP [B1, Remark 4.7]; level $\infty$ is essentially that LP, which is tight at every KKT point [B2, Section 2]. The level therefore measures how far a mechanism is from a pure one-dimensional projection argument.""",
+    r"""For fixed orientations and fixed separations, a mechanism is a sparse nonnegative combination of constraints valid at $P$ (of the fixed-angle LP, augmented by the relations admitted by the DP, [B1, Remark 4.8]); level $\infty$ is essentially that LP, whose optimum is attained at every KKT point [B2, Section 2]. \emph{Version 2:} version~1 concluded that level-$\infty$ mechanisms are tight at every KKT point; this is not proved: general LP duals need not be tree-shaped, and the grammar restricts off-corner turns to angle pairs in $[30^\circ,150^\circ]$. The statement is \lab{FLOAT} at most (it held at every KKT point tested). The level measures how far a mechanism is from a pure one-dimensional projection argument.""")
+# ---- Cor 3.8: identity of parametrisation ----
+rep(r"""is, for each fixed $\theta$, an open condition on the five difference vectors, contains E1 and every configuration obtained from E1 by moving the chain squares so that each of the five difference vectors moves by less than its margin (in the norm defining its cell), and on $\Pi_{E1}$ the inequality $L\ge f(\theta)$ holds, with equality along E1's one-parameter family.""",
+    r"""is, for each fixed $\theta$, an open condition on the five difference vectors, contains E1 and every configuration obtained from E1 by moving the chain squares so that each of the five difference vectors moves by less than its margin (in the norm defining its cell) --- in particular E1's slide family (square 2 sliding in $+x$), which the uniform ball of [B1, Theorem 6.4] excludes [B1, Remark 6.5] --- and on $\Pi_{E1}$ the inequality $L\ge f(\theta)$ holds, with equality exactly for chain-tight configurations (Theorem~\ref{thm:e1word}). \emph{Version 2:} version~1 said ``with equality along E1's one-parameter family''. The five chain relations and $L(c+s)=3+2c+3s$ are identities in $\mathbb Q(t)$ of the parametrisation of the SOLUTION file [B1, Proposition 5.1]; that parametrisation is \emph{not} a family of packings (the pocket fails for $t\ne t_0$), so this is an identity of the parametrisation, not equality along a family of packings.""")
+# ---- B1 cross-reference renumbering ----
+rep(r"""[B1, Proposition 4.9(i)]""", r"""[B1, Proposition 4.10(i)]""")
+rep(r"""since $f$ is increasing on $[31.37^\circ,90^\circ]$ [B1, Proposition 4.9].""",
+    r"""since $f$ is increasing on $[31.37^\circ,90^\circ]$ [B1, Proposition 4.10].""")
+rep(r"""binding $0.127$ at the block pair 14--1 [B1, Remark 6.6]""", r"""binding $0.127$ at the block pair 14--1 [B1, Remark 6.7]""")
+# ---- exact angle patterns caveat (Remark 3.9 end) ----
+rep(r"""Theorem~\ref{thm:e1word} is the \emph{forcing half} of ``chain + pocket'':""",
+    r"""All three word theorems of this section (E1, Cantrell, L3) are proved only for \emph{exact} angle patterns (axis squares exactly at $0$, block squares at an exactly common angle, $45^\circ$ squares exactly at $45^\circ$); any proof near these basins needs loss terms of the kind of [B1, Lemma 2.7] (version 2).
+Theorem~\ref{thm:e1word} is the \emph{forcing half} of ``chain + pocket'':""")
+# ---- after Prop L3: two angles ----
+rep(r"""$\partial F_{L3}/\partial\gamma=-0.306$ and $\partial F_{L3}/\partial\theta=-0.055$ per radian; at fixed $\theta$, $F_{L3}=U$ at $\gamma=36.7057^\circ$, i.e.\ the pocket square 5 would have to turn by $0.567^\circ$ more. Again: word $+$ MAX-TILT (here on the pocket square), angular margin $0.567^\circ$.""",
+    r"""$\partial F_{L3}/\partial\gamma=-0.306$ and $\partial F_{L3}/\partial\theta=-0.055$ per radian; at fixed $\theta$, $F_{L3}=U$ at $\gamma=36.7057^\circ$, i.e.\ the pocket square 5 would have to turn by $0.567^\circ$ more. \emph{Version 2:} $F_{L3}$ depends on \emph{two} angles and decreases in both near L3, so MAX-TILT for the L3 word is a two-angle problem (block angle $\theta$ and pocket angle $\gamma$), not a single angle bound: over the whole domain $0<\gamma<\theta<90^\circ$ the minimum of $F_{L3}$ is $4.5709$, at $(\theta,\gamma)\approx(58^\circ,57^\circ)$ (\lab{FLOAT}; review rev-b1-b4, \texttt{code/words\_check.py}, which also reproduces the closed forms $F_C$, $F_{L3}$ from the trees to $1.8\cdot10^{-40}$ and the crossings $37.7105^\circ$ and $\gamma=36.7057^\circ$).""")
+# ---- Conjecture 4.2 status ----
+rep(r"""\begin{conjecture}[forcing, level 0: the form tested by B2]\label{conj:c3}\lab{WIDERLEGT, FLOAT evidence}""",
+    r"""\begin{conjecture}[forcing, level 0: the form tested by B2]\label{conj:c3}\lab{VERMUTUNG / OFFEN; version 1: WIDERLEGT, withdrawn}""")
+rep(r"""\emph{Status.} Cantrell's packing ($L-U=0.00460$) has $\sigma_0=0.0263$ and L3 ($L-U=0.00304$) has $\sigma_0=0.0101$ [B2; re-computed here with the slop-free level-0 grammar: $0.0263$ and $0.0101$, \texttt{runs/tb.json}]. Both numbers exceed the float error ($<10^{-8}$) by six orders of magnitude, but they are float computations on float configurations (the two packings are not certified here), hence \lab{WIDERLEGT} only with \lab{FLOAT} evidence. A second limitation: the dynamic programme searches level-0 mechanisms whose directions lie in the finite set $D(P)$ (axes and both face normals of every tilt group), and straight chains over all directions (B2's C1/C2 scan); a level-0 mechanism using a direction outside $D(P)$ in a multi-direction tree is not excluded by the computation (tight links along such directions need vertex--vertex contacts, Lemma~\ref{lem:turns} and [B1, Theorem 4.5], but near-tight ones are not excluded). By Lemma~\ref{lem:useful}, no argument that bounds the side through a level-0 mechanism alone can prove $L\ge U$ near Cantrell or near L3.""",
+    r"""\emph{Status (version 2).} Version~1 reported, with the direction set $D^+(P)$ (axes and all exact face normals), level-0 slacks $\sigma_0=0.0263$ for Cantrell ($L-U=0.00460$) and $0.0101$ for L3 ($L-U=0.00304$) [B2; \texttt{runs/tb.json}] and declared the conjecture \lab{WIDERLEGT} (\lab{FLOAT}). Version~1 also named the limitation: a level-0 mechanism using a direction outside $D(P)$ in a multi-direction tree was not excluded. The review rev-b1-b4 showed that this limitation is decisive. By Definitions~\ref{def:tree} and \ref{def:slack}, $\sigma_0$ is the supremum over level-0 mechanisms with \emph{any} unit directions, and one additional direction that is not a face normal lowers the level-0 slack
+\begin{center}\begin{tabular}{lllll}
+\hline
+basin & margin $L-U$ & $\sigma_0$ with $D^+$ & extra direction & $\sigma_0$ with it\\\hline
+Cantrell (B006) & $0.004595$ & $0.026349$ & $27.5^\circ$ (link $6\to16$, gap $0.0185$) & $0.002428$\\
+Cantrell (B006) & $0.004595$ & $0.026349$ & $27.12^\circ$ (local refinement) & $0.000677$\\
+L3 (B004) & $0.003045$ & $0.010075$ & $132.5^\circ$ (link $13\to11$, gap $0.0144$) & $0.001975$\\\hline
+\end{tabular}\end{center}
+(\lab{FLOAT}; two independent code paths agreeing to $10^{-10}$: the b4 DP with a Dinkelbach re-selection, and an independent value-iteration DP with bisection; validity controls: the E1 bound equals $U$, and 10 dilated feasible packings give no violation; review files \texttt{tree\_B006\_27.12.txt}, \texttt{tree\_B006\_27.5.txt}, \texttt{tree\_B004\_132.5.txt}). Both slacks are $\le0.01$ and below the margins, so Cantrell and L3 do \emph{not} refute Conjecture~\ref{conj:c3}; its status is \lab{VERMUTUNG}/\lab{OFFEN}. Lemma~\ref{lem:useful} does not exclude level-0 arguments near these basins (the version-1 sentence ``no argument that bounds the side through a level-0 mechanism alone can prove $L\ge U$ near Cantrell or near L3'' is withdrawn). All numbers remain \lab{FLOAT} (float mechanisms on float configurations); a general-direction level-0 census finer than $10^\circ$ was not run.""")
+# ---- Conjecture 4.3 evidence: post hoc ----
+rep(r"""The number $0.0074$ is where the data change (B012), not a structural constant.""",
+    r"""The number $0.0074$ is where the data change (B012), not a structural constant. \emph{Version 2:} both thresholds, $U+0.0074$ and $4.69$, were fitted post hoc to the data (B012 $=U+0.00745$ is the first failure by construction); the evidence consists only of KKT points in neighbourhoods of a biased catalogue (the censuses sample neighbourhoods of catalogued basins, push-down funnels by design, strand~C is the only blind input), and parts (c) and (d) are untested. With a $10^\circ$ direction grid the tightness counts are unchanged (85 basins below $4.70$: level~0: 31, level~1: 77), but level-0 slacks drop by a median factor $0.37$ and by up to $100\times$ (\lab{FLOAT}, review rev-b1-b4, \texttt{census\_grid10\_summary.json}), so the slack magnitudes that motivated the conjecture are not robust.""")
+rep(r"""(d) is the MAX-TILT half ([B3] proves it for E1's word under additional combinatorial hypotheses and derives Burns's quintic from Burns's word; Propositions~\ref{prop:cantrell} and \ref{prop:l3} reduce it for the Cantrell and L3 words to one angle bound each).""",
+    r"""(d) is the MAX-TILT half ([B3] proves it for E1's word under additional combinatorial hypotheses and derives Burns's quintic from Burns's word; Proposition~\ref{prop:cantrell} reduces it for the Cantrell word to one angle bound, Proposition~\ref{prop:l3} for the L3 word to a bound in \emph{two} angles, $\theta$ and $\gamma$; all of this for exact angle patterns only).""")
+# ---- search section: DP caveat ----
+rep(r"""It computes the best tree (max-plus), not a minimal one.""",
+    r"""It computes the best tree (max-plus), not a minimal one.
+\emph{Caveat (version 2).} Back-pointers of the max-plus iteration can form cycles (observed with grid directions at Cantrell, node (layer 0, direction index 1, square 14); review rev-b1-b4); the memoised back-trace silently cuts them, so the reported certificate \emph{sizes} and \texttt{n\_exact} read-outs can be wrong, while the bounds themselves stay sound (least-fixed-point iterates of valid rules). The DP selects by value at $L$, which minimises $(w_{\rm fac}-P_1)\cdot$slack rather than the slack, so reported slacks are upper bounds. For the $D^+$ runs checked (B000--B015) the back-pointer graphs are acyclic and an independent re-evaluation matches to $10^{-15}$, and a Dinkelbach re-selection leaves B004 and B006 unchanged.""")
+rep(r"""\item \textbf{Abort candidates} (endpoint with $L<U+0.005$, level-0 slack $>0.01$ and not level-1 tight): none in any run.""",
+    r"""\item \textbf{Abort candidates} (endpoint with $L<U+0.005$, level-0 slack $>0.01$ and not level-1 tight): none in any run. \emph{Version 2:} this operationalisation already builds in the adapted taxonomy (``not level-1 tight''), so ``no abort candidate'' must not be read as ``criterion not triggered''; moreover the level-0 slacks were computed with $D^+$ only (Section~\ref{sec:conj}).""")
+# ---- abort section ----
+rep(r"""\paragraph{Verdict for the route in its B1/B2 form (level-0 layered chains): dead} \lab{FLOAT evidence}.
+Cantrell's basin ($L-U=0.0046$) has level-0 slack $0.025$--$0.026$ in every variant (B2, this census, strand C's independent copies), and L3 ($L-U=0.0030$) has $0.0073$--$0.0101$ depending on the variant. In B2's taxonomy both are class N, which is the residual class (``no layered chain''), not a mechanism. By Lemma~\ref{lem:useful} the problem is not the threshold $0.01$ but the margin: a level-0 argument near a basin needs slack $\le L-U$, and Cantrell ($0.026>0.0046$) and L3 ($\ge0.0073>0.0030$) violate this for every variant. Hence no ``level-0 chain + pocket'' argument can prove $L\ge U$ in neighbourhoods of these two basins, and a proof strategy whose forcing step produces only level-0 chains is dead.""",
+    r"""\paragraph{Verdict of version 1 (``the route in its B1/B2 form, level-0 layered chains, is dead''): withdrawn in version 2.}
+Version~1 based the verdict on level-0 slacks $0.025$--$0.026$ (Cantrell) and $0.0073$--$0.0101$ (L3), all computed with the finite direction sets of B2 and $D^+$, and on Lemma~\ref{lem:useful} (a useful level-0 argument needs slack $\le L-U$). Those slacks are artefacts of the direction sets: with one additional direction that is not a face normal they drop to $0.000677<0.004595$ (Cantrell) and $0.001975<0.003045$ (L3) (\lab{FLOAT}, Section~\ref{sec:conj}). The premise of the criterion (``no chain of slack $\le0.01$'') is therefore false for both basins, and Lemma~\ref{lem:useful} does not exclude a ``level-0 chain + pocket'' argument near them. The route in level-0 form is \emph{not} refuted; whether level-0 mechanisms with general directions suffice below $U+0.005$ is \lab{OFFEN}. (The criterion was applied openly in version~1, but on artefactual evidence.)""")
+rep(r"""Data: every item and every census endpoint below $U+0.0074$ is L0 or L1 (at most 11 squares); everything below $4.69$ is L$\le$2 (at most 12 squares); no search endpoint contradicts this (Conjecture~\ref{conj:adapted}). The three lowest words share the E1 endgame structure ``explicit word bound, monotone in one angle, plus a MAX-TILT bound on that angle'': E1/Burns (block angle; Burns sits $0.173^\circ$ from E1), Cantrell (tilt of the $\pm37^\circ$ squares; $U$ would need $0.665^\circ$ more), L3 (pocket square; $0.567^\circ$ more).""",
+    r"""Data: every item and every census endpoint below $U+0.0074$ is L0 or L1 (at most 11 squares); everything below $4.69$ is L$\le$2 (at most 12 squares); no search endpoint contradicts this (Conjecture~\ref{conj:adapted}; thresholds post hoc, KKT points only). The three lowest words share the E1 endgame structure ``explicit word bound plus a MAX-TILT bound'': E1/Burns (monotone in the block angle; Burns sits $0.173^\circ$ from E1), Cantrell (monotone in the tilt of the $\pm37^\circ$ squares; $U$ would need $0.665^\circ$ more), L3 (a bound in \emph{two} angles, block and pocket square; at fixed block angle the pocket square would need $0.567^\circ$ more; minimum over both angles $4.5709<U$, Proposition~\ref{prop:l3}). Version~1 said ``monotone in one angle'' for all three.""")
+rep(r"""(3) Caveats: level $\infty$ is always tight at KKT points, so the level is informative only because levels 1--2 are \emph{not} always tight""",
+    r"""(3) Caveats: level $\infty$ was tight at every KKT point tested (\lab{FLOAT} at most, not proved; Remark~\ref{rem:dict}), so the level is informative only because levels 1--2 are \emph{not} always tight""")
+# ---- what is proved ----
+rep(r"""\item \lab{WIDERLEGT, FLOAT evidence}: Conjecture~\ref{conj:c3} (level-0 forcing below $U+0.005$).
+\item \lab{VERMUTUNG}: Conjectures~\ref{conj:adapted} and \ref{conj:far}.""",
+    r"""\item \lab{VERMUTUNG}/\lab{OFFEN}: Conjecture~\ref{conj:c3} (level-0 forcing below $U+0.005$); version~1's \lab{WIDERLEGT} is withdrawn (direction-set artefact; with one extra direction the level-0 slacks of Cantrell and L3 are below their margins, \lab{FLOAT}).
+\item \lab{VERMUTUNG}: Conjectures~\ref{conj:adapted} (thresholds post hoc, KKT-only evidence) and \ref{conj:far}.
+\item \lab{FLOAT} at most: tightness of level-$\infty$ mechanisms at KKT points.""")
+rep(r"""MAX-TILT for the level-1 words of L3 and Cantrell; exact certification of Cantrell's and L3's packings (needed to upgrade the refutation of Conjecture~\ref{conj:c3} from \lab{FLOAT}); FULL-RING and SIX-TILT.""",
+    r"""MAX-TILT for the level-1 words of L3 (two angles) and Cantrell; a level-0 census with general directions; interval re-evaluation of the new level-0 certificates of Cantrell and L3; FULL-RING and SIX-TILT.""")
+
+rep(r"""contain no configuration below $U$ and no level below $U+0.005$ other than E1, Burns, L3, M2, Cantrell; no abort candidate.""",
+    r"""contain no configuration below $U$ and no level below $U+0.005$ other than E1, Burns, L3, M2, Cantrell; no abort candidate in the operationalised sense of Section~\ref{sec:res} (which presupposes the adapted taxonomy; version-2 caveat). Search bias: all seeds come from the (biased) catalogue, push-down funnels by design, the censuses sample neighbourhoods of catalogued basins; strand C is the only blind input.""")
+rep(r"""\begin{conjecture}[forcing, strongest form compatible with the data]\label{conj:adapted}\lab{VERMUTUNG}""",
+    r"""\begin{conjecture}[forcing by level; thresholds fitted post hoc]\label{conj:adapted}\lab{VERMUTUNG}""")
+
+for old, new in R:
+    s = s.replace(old, new)
+open(DST, 'w').write(s)
+print(f"{len(R)} replacements applied -> {DST}; sha256 {hashlib.sha256(s.encode()).hexdigest()}")

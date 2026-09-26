@@ -1,0 +1,374 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\title{S6 scouting (wave 0): SIX-TILT and FULL-RING with protrusions\\ statements, float evidence, exact pieces, route assessment (attempt 3)}
+\author{p2-s6-scout (17-square programme, phase 2)}
+\date{26 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\noindent Every claim carries one status label: \lab{BEWIESEN} (complete human proof written here or cited file),
+\lab{VERIFIZIERT-EXAKT}, \lab{FLOAT} (numerical evidence, never a bound), \lab{VERMUTUNG}, \lab{WIDERLEGT}, \lab{OFFEN}.
+Code, runs and hashes: directory \texttt{phase2/S6/s6-scout} (\texttt{MANIFEST.json}).
+
+\section{Setting and conventions}
+A \emph{packing} is a family of $17$ closed unit squares $Q_i=Q(z_i,\phi_i)$ with pairwise disjoint interiors in the
+container $C_L=[0,L]^2$; boundary contact (with each other and with $\partial C_L$) is allowed. The \emph{unsigned tilt}
+of $Q_i$ is $\tau_i=\operatorname{dist}(\phi_i,\frac\pi2\mathbb Z)\in[0,\frac\pi4]$; unsigned tilts enter only through the
+counts $k_\alpha$, which are invariant under the dihedral group $D_4$ of $C_L$, under quarter-turns of a single square
+and under relabelling; no statement here depends on a signed angle pattern. Where signed angles are used (the exact
+witness of Theorem~\ref{thm:wit}, the FULL-RING lemmas) they are the angles $\phi_i$ of the squares in the fixed frame
+of $C_L$, reduced once to $(-45^\circ,45^\circ]$ (witness) or $[0^\circ,90^\circ)$ (slot lemma). $U=4.67553009360455\ldots$
+(Bidwell), $V=11689/2500$ ($V-U=6.99\cdot10^{-5}$), $\omega(\tau)=\cos\tau+\sin\tau$ (width of a square of tilt $\tau$),
+$k_\alpha(P)=\#\{i:\tau_i>\alpha\}$.
+
+\section{Precise statements}
+\begin{definition}
+For $0\le\alpha<\frac\pi4$, $m\in\{0,\dots,17\}$ and $L_*>0$, SIX-TILT$(\alpha,m;L_*)$ is the statement: \emph{every
+packing of $17$ unit squares in a square container of side $L<L_*$ has $k_\alpha\ge m+1$}. We write SIX-TILT$(\alpha,m;V^+)$ for the version
+with $L\le V$.
+\end{definition}
+\noindent\emph{Principal form:} SIX-TILT$(\alpha,5;4+\frac1{\sqrt2})$ (``$\le5$ large tilts forces $L\ge4+\frac1{\sqrt2}$'').
+\emph{Weak form} (all a global proof needs): SIX-TILT$(\alpha,5;V^+)$.
+
+\begin{lemma}[monotonicity and the cross]\label{lem:mono}\lab{BEWIESEN}
+(i) If $\alpha'\le\alpha$, $m'\le m$ and $L'_*\le L_*$, then SIX-TILT$(\alpha,m;L_*)$ implies SIX-TILT$(\alpha',m';L'_*)$,
+because $k_{\alpha'}\ge k_\alpha$. (ii) The class $\{k_\alpha\le m\}$, $m\ge1$, contains the cross packing
+(Proposition~\ref{prop:eq}(i): $16$ axis-parallel squares and one at $45^\circ$, $k_\alpha=1$), so its infimum is
+$\le4+\frac1{\sqrt2}$ and the principal form is the strongest possible form with $L_*$ independent of $\alpha$.
+\end{lemma}
+
+\begin{theorem}[the principal form fails above $25.5^\circ$]\label{thm:wit}\lab{VERIFIZIERT-EXAKT}
+Let $\alpha_0=\frac12\arccos\frac{62932}{100000}=25.50001^\circ$. There is a packing of $17$ closed unit squares with
+pairwise disjoint interiors in $[0,L_c]^2$, $L_c=4.705946862\ldots$ rational, $L_c<4+\frac1{\sqrt2}$ (margin
+$0.00116$), with exactly five unsigned tilts $>\alpha_0$. Hence SIX-TILT$(\alpha,5;4+\frac1{\sqrt2})$ is false for every
+$\alpha\ge\alpha_0$ (Lemma~\ref{lem:mono}(i)).
+\end{theorem}
+\noindent Certificate \texttt{data/witness\_six\_tilt\_25p5.json}: rational centres, rotations encoded by rational
+$u_i=\tan(\theta_i/2)$ (so $\cos\theta_i=\frac{1-u_i^2}{1+u_i^2}$, $\sin\theta_i=\frac{2u_i}{1+u_i^2}$ exactly), threshold
+encoded by the rational $c_0=\cos2\alpha_0$: the unsigned tilt of $\theta$ exceeds $\alpha_0$ iff
+$(\cos^2\theta-\sin^2\theta)^2<c_0^2$ (no normalisation of $\theta$ needed). Checked by two independent exact programs:
+\texttt{code/make\_witness\_cert2.py} (Python \texttt{Fraction}; separating axes $(\cos,\sin)$ and $(-\sin,\cos)$) and
+\texttt{code/check\_witness2.mjs} (node, \texttt{BigInt} rationals; axes from edge vectors). Both: 136/136 pairs
+separated, $0$ containment violations, $5$ tilts $>\alpha_0$, $(L_c-4)^2<\frac12$, exit $0$. Negative controls
+(\texttt{data/neg25\_*.json}: $c_0$ lowered so that $\alpha_0<25.5^\circ$, which makes the clamped square a sixth large
+tilt; $L=4.7072$; container scaled by $0.9995$; one square shifted by $10^{-3}$ towards its neighbour): rejected by both
+programs for the stated reason. Shape (\lab{FLOAT} description): Burns' block with \emph{one} of its tilted squares
+clamped to $25.5^\circ$, the other five at $38.9^\circ$--$42.0^\circ$, eleven axis-parallel squares; found by the class search
+at $(28.5^\circ,5)$ from two Burns seeds and continued in $\alpha$ (Section 4).
+An earlier certificate for $\alpha_0=30^\circ$ (\texttt{data/witness\_six\_tilt\_30.json}, E1-derived, $L_c=4.704148$;
+checkers \texttt{code/make\_witness\_cert.py}, \texttt{code/check\_witness.mjs}, five negative controls) is subsumed.
+
+\begin{proposition}[the weak form fails near $40^\circ$]\label{prop:weakfail}\lab{VERIFIZIERT-EXAKT, inherited E1 data}
+SIX-TILT$(\alpha,5;V^+)$ is false for $\alpha\ge39.8049589798^\circ$: E1 has $L=U<V$ and $k_\alpha(\mathrm{E1})=0$.
+\lab{FLOAT}: it already fails for $\alpha\ge39^\circ$ (in-class witness $L=4.675590<V$ obtained by clamping one of E1's
+six block squares to $\alpha$), crossing $V$ at $\alpha_V\approx38.89^\circ$.
+\end{proposition}
+
+\begin{proposition}[SIX-TILT contains the repository's open tilt-count classes]\label{prop:repo}\lab{BEWIESEN}
+For every $\alpha\ge\frac1{64}$ rad, SIX-TILT$(\alpha,5;V^+)$ implies SIX-TILT$(\frac1{64},5;V^+)$, i.e.\ that no
+packing with $L\le V$ has exactly $3$, $4$ or $5$ tilts $>\frac1{64}$ rad. Of these classes the repository has closed only
+parts of $k=3$ (C14-SI20-FULL: one constant hole orbit; C14-O20-POINT: twelve pinned point-tilt instances) and of
+$k=4$ (C13-T135: all four tilts $\le13.5^\circ$); $k=5$ is untouched (claims registry \texttt{control/claims.json},
+26.09.). F15 is exactly SIX-TILT$(\frac1{64},2;V^+)$.
+\end{proposition}
+\begin{proof}Lemma~\ref{lem:mono}(i) with $\alpha'=\frac1{64}$.\end{proof}
+
+\begin{conjecture}[refined SIX-TILT]\lab{VERMUTUNG, FLOAT evidence Section 4}
+(a) SIX-TILT$(\alpha,5;4+\frac1{\sqrt2})$ holds for $\alpha\le25^\circ$ (FLOAT threshold $\alpha_*\approx25.19^\circ$; at
+$25^\circ$ the best non-cross in-class witness is only $7.6\cdot10^{-4}$ above the cross, at $20^\circ$ it is $0.023$ above);
+the class infimum is then $4+\frac1{\sqrt2}$, attained by the cross family. (b) SIX-TILT$(\alpha,5;V^+)$ holds for
+$\alpha\le37^\circ$ (FLOAT); FLOAT margins over $V$ (best witnesses found, Table~\ref{tab:alpha}): $0.0315$ ($\alpha\le25^\circ$), $0.0282$ ($26^\circ$), $0.0203$
+($28^\circ$), $0.0138$ ($30^\circ$), $0.0097$ ($32^\circ$), $0.0080$ ($35^\circ$), $0.0026$ ($37^\circ$); it fails
+(FLOAT witness) for $\alpha\ge39^\circ$.
+\end{conjecture}
+
+\begin{conjecture}[FULL-RING]\lab{VERMUTUNG}
+If $12$ of the $17$ squares are axis-parallel and each has a full side on $\partial C_L$ (the four corner squares and two
+further squares on each wall; the \emph{ring}), then $L\ge 4+\frac1{\sqrt2}$.
+FULL-RING-$V$ (weak form): under the same hypothesis $L>V$ (margin $\frac1{\sqrt2}-(V-4)=0.0315$ in the slot sum $g$).
+\end{conjecture}
+Without protrusions (the other five squares in $[1,L-1]^2$) FULL-RING follows from $s(5)=2+\frac1{\sqrt2}$
+[phase1 B4, Prop.~4.5, \lab{BEWIESEN} given EXTERN]; B4 Rem.~4.6 shows that G\"obel's four points fail when a square
+protrudes into a slot.
+
+\section{What each statement buys}
+\begin{itemize}
+\item The weak SIX-TILT$(\alpha,5;V^+)$ removes, at the root of a covering, every angle cell in which at least $12$
+angle windows lie in $[-\alpha,\alpha]$ modulo $90^\circ$: all near-axis grids with $\le5$ exceptional squares (the
+repository's classes $k_{1/64}\le5$, Proposition~\ref{prop:repo}), the cross family and all its perturbations. It does
+not touch E1 ($k_{20^\circ}=7$), Burns ($6$), S007 ($8$), so the word endgame (E1 pocket theorem, Burns word theorem,
+S4) is unaffected. For $\alpha$ between $30^\circ$ and $38^\circ$ the remaining region is essentially the
+neighbourhood of the E1/Burns/S007 families (at least six squares tilted by more than $30^\circ$). In S2 it would
+remove the far-field pattern ``cross'' (not S007, $k_{20^\circ}=8$).
+\item The principal form adds nothing for the global proof beyond the weak form; it is false for
+$\alpha\ge25.50001^\circ$ (Theorem~\ref{thm:wit}).
+\item FULL-RING removes the closed, lower-dimensional set of packings with an exactly flush 12-ring. In a covering it
+can only act as the \emph{word closure} of the cross type (S2 variant (b)); for that a robust version (ring squares
+within $\varepsilon$ of flush poses) is needed. It does not remove an open region by itself.
+\end{itemize}
+\begin{remark}[the exact cross pattern is already closed at $L\le V$]\label{rem:f15}\lab{BEWIESEN, given F15}
+The S2 far-field pattern ``16 axis-parallel squares $+$ one square at $45^\circ$'' has $k_{1/64}=1$; F15 (at $L\le V$
+every packing has $k_{1/64}\ge3$) excludes it, and every angle cell in which $15$ windows lie within $\frac1{64}$ rad
+of the axes. S2 may still measure its cost for calibration, but no new theorem is needed for the exact pattern.
+\end{remark}
+
+\section{Float evidence}
+\paragraph{Engine.} \texttt{code/core\_s6.py}, \texttt{engine\_s6.py}: the phase-1 octagon penetration energy with
+numba L-BFGS (copied from \texttt{phase1/C/code}), plus a tilt penalty $\max(0,\tau_i-\alpha)^2$ on $17-m$ designated
+squares (squares are unlabelled, so this encodes $k_\alpha\le m$ without loss) and wall pins; SLSQP polish with
+separating lines and angle bounds (\texttt{polish\_s6.py}); independent re-check by convex polygon clipping in
+50-digit arithmetic (\texttt{check\_s6.py}; 10/10 tampered configurations rejected).
+
+\paragraph{SIX-TILT class searches.} \lab{FLOAT} Seeds: catalogued basins in increasing $L$
+(\texttt{phase1/C/catalogue.jsonl}, \texttt{work/probe-structure/basins\_all.json}; in practice only E1 and Burns
+variants were reached) with the $m$ largest (or random) large tilts kept and the others clamped to $\alpha$, then in-class
+compression and monotonic basin hopping; plus blind in-class chains; $265$ chains, $2020$ CPU-s
+(\texttt{runs/t1\_class.jsonl}, \texttt{runs/t1\_summary.json}) and $60$ chains at $27.5^\circ,28.5^\circ$, $493$ CPU-s
+(\texttt{runs/t1\_class\_extra.jsonl}). The searches are incomplete near the tilt bound: at $30^\circ$ the campaign
+reported $4.704037$ while the continuation of the $28.5^\circ$ optimum gives $4.689442$.
+Table~\ref{tab:t1}. ``next level'' is the best end point that is not a cross-type configuration; the value
+$4.707658$ at $(25^\circ,5)$ is a stall of the penalty engine: SLSQP re-polish in the class drops it to
+$4+\frac1{\sqrt2}$ (\texttt{runs/alpha\_cont.jsonl}, family C25-noncross).
+
+\begin{table}[h]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{t1_table.tex}
+\caption{Best in-class end points of the searches for $\{k_\alpha\le m\}$ (FLOAT; upper bounds). ``cross'' $=4+\frac1{\sqrt2}=4.707106781$. $^{a}$ five squares
+at $41.60^\circ$, two clamped at $30^\circ$ (the subsumed $30^\circ$ certificate); superseded by the continuation
+(Burns with one clamped square: $4.689442$ at $30^\circ$, Table~\ref{tab:alpha}). $^{c}$ Burns' block with one tilted
+square clamped to $\alpha$ (additional searches, \texttt{runs/t1\_class\_extra.jsonl}). Seed chains used only E1 and
+Burns variants; other basins are covered by the clamp scan of Table~\ref{tab:alpha}. $^{b}$ penalty-engine stall; SLSQP re-polish
+gives $4+\frac1{\sqrt2}$. Margin $=$ class min
+$-U$; subtract $6.99\cdot10^{-5}$ for the margin over $V$. The rows with $m<5$ follow from the $m=5$ rows because the
+cross has $k_\alpha=1$.}\label{tab:t1}
+\end{table}
+
+\paragraph{Threshold map.} \lab{FLOAT} Continuation in $\alpha$ of constrained optima (warm-started SLSQP with the
+angle bounds): \texttt{code/alpha\_cont.py} (E1-derived and Burns-derived optima of the $(30^\circ,5)$ search, one
+$(25^\circ,5)$ end point), \texttt{code/e1\_clamp.py} (E1 with one of its six block squares clamped, all six choices),
+\texttt{code/alpha\_cont2.py} (Burns with \emph{one} tilted square clamped, from the $(28.5^\circ,5)$ search),
+\texttt{code/burns\_clamp.py} (one Burns variant, each tilted square clamped) and \texttt{code/basin\_clamp.py} (minimal
+clamps from the other catalogued basins below $4.70$, in increasing $L$, until a deadline). All witnesses are re-checked by
+\texttt{check\_s6.py} (exit 0). Table~\ref{tab:alpha} lists the smallest in-class witness per $\alpha$ (an upper bound for
+the class minimum; the cross value is always available). The Burns-clamp branch crosses $4+\frac1{\sqrt2}$ at
+$\alpha_*\approx25.19^\circ$ ($25^\circ$: $4.707867$, i.e.\ $7.6\cdot10^{-4}$ above the cross; $25.5^\circ$: $4.705836$) and
+lies $0.023$ above the cross at $20^\circ$; the E1-derived branch crosses at $29.15^\circ$. The weak form loses its margin
+fast above $25^\circ$ and fails (float witness below $V$) from $\approx38.9^\circ$ on (E1 with one clamped block square).
+The minimal-clamp scan (\texttt{runs/basin\_clamp.jsonl}, $33$ further basins with $4.6786\le L\le4.6904$, among them
+L3, M2, Cantrell and S007; $445$ in-class witnesses, $933$ CPU-s) found nothing below the cross for $\alpha\le28^\circ$
+(best $4.7372$ at $20^\circ$, $4.7218$ at $25^\circ$, $4.7114$ at $28^\circ$) and nothing below the Burns-clamp branch up to
+$32^\circ$. The Burns-variant scan (\texttt{runs/burns\_clamp.jsonl}, one variant, each tilted square clamped, stopped
+after $58$ witnesses) gave only higher branches ($4.7229$ at $25^\circ$). All clamp-scan witnesses pass
+\texttt{check\_s6.py} ($445+58+45$, exit 0). Limitation: only the five largest tilts of each basin were kept free and only
+one warm-started SLSQP path per choice was followed; the envelope is an upper bound, not a class minimum.
+\begin{table}[h]\centering\small
+\input{alpha_table.tex}
+\caption{Best in-class witness $L(\alpha)$ for $\{k_\alpha\le5\}$ along the continued branches (FLOAT upper bounds).}\label{tab:alpha}
+\end{table}
+
+\paragraph{FULL-RING.} \lab{FLOAT} 50 chains (random slot positions, random/$s(5)$-like/wall-hugging starts,
+compression, MBH, SLSQP polish with exact pins; $301$ CPU-s): all end at $4+\frac1{\sqrt2}$ within $10^{-9}$; none
+below. $28/50$ end configurations have protruding squares ($23$ with one, $5$ with two), protrusion depth up to
+$g/2=0.353553$, up to five tilted free squares. The equality set of FULL-RING is therefore large
+(Proposition~\ref{prop:eq}).
+
+\paragraph{Side observation (all tilts small).} \lab{FLOAT} In-class end points with \emph{no} tilt above $\alpha$ were
+found at $4.780206=4+1/\omega(20^\circ)$ ($\alpha=20^\circ$) and $4.806126$ ($\alpha=15^\circ$) (\texttt{runs/t1\_class.jsonl}).
+These are only upper bounds for the minimum of the class ``all tilts $\le\alpha$'' (the CM9 direction); that class was
+not searched systematically, so no margin is claimed for it.
+
+\section{Elementary lemmas for FULL-RING}
+Fix $4\le L<5$, $g=L-4$, and a ring as in FULL-RING. On the bottom wall the ring squares are $[0,1]\times[0,1]$,
+$[a,a+1]\times[0,1]$, $[b,b+1]\times[0,1]$, $[L-1,L]\times[0,1]$ with $a=1+g_1$, $b=2+g_1+g_2$, $g_1,g_2,g_3\ge0$,
+$g_1+g_2+g_3=g$; the \emph{slots} are the open intervals $\sigma_1=(1,1+g_1)$, $\sigma_2=(2+g_1,2+g_1+g_2)$,
+$\sigma_3=(3+g_1+g_2,3+g)$ (some may be empty). The other walls are analogous. Let $Q$ be one of the five other
+squares (a \emph{free} square), $\phi\in[0,\frac\pi2)$ its angle modulo $\frac\pi2$, and $d=1-\min_{p\in Q}p_y$ its
+\emph{depth} in the bottom strip.
+
+\begin{lemma}[slot lemma]\label{lem:slot}\lab{BEWIESEN}
+Suppose $d>0$. Then
+(i) $\phi\ne0$, i.e.\ $Q$ is not axis-parallel;
+(ii) there is a slot $\sigma_k$ with $Q\cap\{y<1\}\subseteq\sigma_k\times[0,1)$;
+(iii) $d\le\min(\sin\phi,\cos\phi)$ and the chord $Q\cap\{y=1\}$ has length $\ell=2d/\sin2\phi\le|\sigma_k|$, hence
+$d\le\frac{|\sigma_k|}{2}\sin2\phi\le\frac g2$;
+(iv) all slots lie in the windows $(1,1+g)$, $(2,2+g)$, $(3,3+g)$, and the \emph{bars} $[1+g,2]\times[0,1]$ and
+$[2+g,3]\times[0,1]$ are covered by ring squares for every choice of $g_1,g_2,g_3$;
+(v) (budget) if $Q_1,\dots,Q_r$ are free squares with positive depth whose caps lie in the same slot $\sigma_k$, then
+$\sum_j 2d_j/\sin2\phi_j\le|\sigma_k|$, and summed over the slots of one wall the total is $\le g$.
+\end{lemma}
+\begin{proof}
+The cap $K=Q\cap\{y<1\}$ is convex and, as $d>0$, has nonempty interior. Interior points of $K$ are interior points of
+$Q$ with $0<y<1$ (containment gives $y\ge0$), so they avoid the ring squares, i.e.\ have $x$-coordinate in a slot.
+(ii) If interior points $p,q\in K$ had $x$-coordinates in different slots, the segment $[p,q]\subseteq\operatorname{int}K$
+would cross the ring square between the two slots at a height in $(0,1)$, i.e.\ through its interior; contradiction.
+So $\operatorname{int}K$, hence $K$, lies over the closure of one slot.
+(iii),(i) Let $v$ be a lowest vertex of $Q$ ($v_y=1-d$). If $\phi=0$ the horizontal chords of $Q$ at heights in
+$(1-d,1)$ have length $1$; if $\phi\in(0,\frac\pi2)$ the two edges at $v$ rise with slopes $\tan\phi$ and
+$\cot\phi$, so the chord at height $z\le\min(\sin\phi,\cos\phi)$ above $v$ has length $z(\cot\phi+\tan\phi)=
+2z/\sin2\phi$, and for $z\in[\min(\sin\phi,\cos\phi),\max(\sin\phi,\cos\phi)]$ it has length $1/\max(\sin\phi,\cos\phi)
+\ge1$. The chords at heights in $(1-d,1)$ lie in one slot, whose length is $\le g<1$. Hence $\phi\ne0$,
+$d\le\min(\sin\phi,\cos\phi)$, and letting the height tend to $1$, $2d/\sin2\phi\le|\sigma_k|$.
+(iv) $\sigma_1\subseteq(1,1+g)$, $\sigma_2\subseteq(2,2+g)$, $\sigma_3\subseteq(3,3+g)$ since $0\le g_1,g_1+g_2\le g$;
+$[1+g,2]\subseteq[a,a+1]$ and $[2+g,3]\subseteq[b,b+1]$ for the same reason.
+(v) At a height $1-\varepsilon$ the chords of $Q_1,\dots,Q_r$ are pairwise disjoint open intervals inside $\sigma_k$
+(disjoint interiors); their lengths tend to $2d_j/\sin2\phi_j$ as $\varepsilon\to0$. Finally $\sum_k|\sigma_k|=g$.
+\end{proof}
+
+\begin{proposition}[the single-square slot bound is not enough]\label{prop:r0}\lab{BEWIESEN}
+Let R0 be the relaxation of FULL-RING that keeps the four corner squares and replaces the eight other ring squares by
+the condition of Lemma~\ref{lem:slot}(iii) with $|\sigma_k|$ replaced by $g$, separately for each free square and wall
+(no budget (v), no windows (iv)). R0 is feasible at $L=3+\sqrt2=4.41421<U$: the four corner squares and five
+squares at $45^\circ$ centred at $(\frac32,\frac32)$, $(L-\frac32,\frac32)$, $(\frac32,L-\frac32)$, $(L-\frac32,L-\frac32)$,
+$(\frac L2,\frac L2)$.
+\end{proposition}
+\begin{proof}
+Centres of the $45^\circ$ squares are at $\ell^1$-distance $\sqrt2$ from each other (touching) and at $\ell^1$-distance
+$1$ from the nearest corner-square vertex $(1,1)$ etc.\ ($>\frac1{\sqrt2}$, disjoint); the lowest vertex of the square at
+$(\frac32,\frac32)$ has depth $1-(\frac32-\frac1{\sqrt2})=\frac1{\sqrt2}-\frac12=\frac g2=\frac g2\sin(2\cdot45^\circ)$;
+the others are symmetric. Checked also in exact arithmetic (\texttt{code/exact\_examples.py}, exit 0).
+\end{proof}
+\noindent Consequence: any proof of FULL-RING (or of FULL-RING-$V$) must use the per-wall budget (v) and the windows (iv).
+R0 has float minimum $3+\sqrt2$ (\texttt{runs/test\_r0.jsonl}, \lab{FLOAT}).
+
+\begin{proposition}[equality configurations with protrusions]\label{prop:eq}\lab{BEWIESEN}
+At $L=4+\frac1{\sqrt2}$ ($g=\frac1{\sqrt2}$) the following are packings satisfying the FULL-RING hypothesis:
+(i) the cross family (ring with the single slot $(2,2+g)$ on every wall, inner axis squares $[1,2]^2$, $[L-2,L-1]\times[1,2]$,
+$[1,2]\times[L-2,L-1]$, $[L-2,L-1]^2$, a $45^\circ$ square centred at $(\frac L2,\frac L2)$);
+(iii) the \emph{corner protrusion}: bottom and left rings with the single slot $(1,1+g)$, top and right rings with the
+single slot $(3,3+g)$, a $2\times2$ block of axis squares $[1+g,3+g]^2$, and a $45^\circ$ square centred at
+$(1+\frac g2,1+\frac g2)$, which protrudes by exactly $\frac g2=\frac{\sqrt2}4$ into the bottom and into the left slot.
+\end{proposition}
+\begin{proof}
+(iii): the $45^\circ$ square $D=\{|x-c|+|y-c|\le\frac1{\sqrt2}\}$, $c=1+\frac g2$, touches the corner square at $(1,1)$,
+the block at its corner $(1+g,1+g)$ and the ring squares $[1+g,2+g]\times[0,1]$, $[0,1]\times[1+g,2+g]$ at $(1+g,1)$ and
+$(1,1+g)$ (all at $\ell^1$-distance $\frac1{\sqrt2}$ from $(c,c)$), and meets the strip $y<1$ only in
+$\{|x-c|<\frac g2\}\subseteq(1,1+g)$. The remaining contacts are between axis-parallel squares. Exact check:
+\texttt{code/exact\_examples.py} (with a tampered copy rejected).
+\end{proof}
+\noindent A third type (ii), a $45^\circ$ square protruding $g/2$ into a middle slot $(2,2+g)$ with the four inner axis
+squares in two columns, occurs among the float end points (\lab{FLOAT}, re-checked by \texttt{check\_s6.py}).
+All three types reach $4+\frac1{\sqrt2}$ through the same mechanism (a $45^\circ$ square in a cross-shaped hole of width
+$g$, which needs $g\ge\frac1{\sqrt2}$); a sharp proof of FULL-RING must therefore be exact on a flexible family with
+protrusions, and slack arguments of the type ``slot depth $\le g/2$'' cannot suffice.
+
+\begin{lemma}[strict G\"obel points, with margin]\label{lem:goebel}\lab{VERIFIZIERT-EXAKT}
+Let $s=V-2=\frac{6689}{2500}$ and $\eta=\frac1{100}$. Every closed unit square contained in $[0,s]^2$ contains one of the
+four points $P_1=(1-\eta,1-\eta)$, $P_2=(s-1+\eta,1-\eta)$, $P_3=(1-\eta,s-1+\eta)$, $P_4=(s-1+\eta,s-1+\eta)$ in its
+\emph{interior}.
+\end{lemma}
+\noindent Certificate: interval branch and bound over centre and angle $(x,y,t)\in[\frac12,s-\frac12]^2\times[0,\frac\pi2]$;
+a box is closed if containment fails for all its poses, or if for one $P_j$ both $|u\cdot(P_j-c)|$ and $|w\cdot(P_j-c)|$
+are $<\frac12$ on the whole box. Two independent implementations: \texttt{code/goebel\_cert.py} (python-flint
+\texttt{arb}, bisection; 10\,999 nodes, 2\,344 containment and 3\,156 point leaves, 0 unresolved, exit 0) and
+\texttt{code/goebel\_cert\_iv.py} (\texttt{mpmath.iv}, octree; 13\,129 nodes, 5\,864 $+$ 5\,624 leaves, exit 0).
+Negative controls, all rejected (exit 1): $s=\frac{68}{25}>2+\frac1{\sqrt2}$ (both codes), $\eta=\frac3{100}$, $\eta=0$
+(the closed G\"obel points lie on the boundary of a corner square), and dropping $P_4$. (A control that moves $P_4$ by
+$\frac1{10}$ is \emph{not} rejected: the lemma remains true for it.) Float scan: inclusion margin $0.0081$
+(\texttt{code/goebel\_check.py}).
+
+\begin{corollary}[at least one protrusion]\label{cor:prot}\lab{BEWIESEN, given Lemma~\ref{lem:goebel}}
+In a FULL-RING packing with $L\le V$ at least one free square meets the open strip of width $1$ along some wall
+(i.e.\ protrudes into a slot).
+\end{corollary}
+\begin{proof}
+The inner square $[1,L-1]^2$ is contained in $[1,V-1]^2$, a translate of $[0,s]^2$. A free square that meets none of the
+four strips lies in $[1,L-1]^2$ and, by Lemma~\ref{lem:goebel} (translated), contains one of the four fixed points
+$(1,1)+P_j$ in its interior. Interiors are disjoint, so distinct such squares contain distinct points; hence at most four
+free squares avoid the strips.
+\end{proof}
+
+
+\section{Route assessment}
+\paragraph{SIX-TILT (weak form, any $\alpha\ge\frac1{64}$ rad).}
+\begin{itemize}
+\item \emph{It contains the repository's open programme.} By Proposition~\ref{prop:repo}, a proof of
+SIX-TILT$(20^\circ,5;V^+)$ closes in particular the tilt-count classes $k_{1/64}\in\{3,4,5\}$. The repository spent
+$\approx10^7$ leaves on parts of $k=3,4$ (BERICHT 25.9, \S\S2--4) and has closed only parts of them (C14-SI20-FULL,
+C14-O20-POINT, C13-T135); $k=5$ is untouched. Any SIX-TILT proof is therefore at least a completion of that programme \lab{BEWIESEN (logic)}.
+\item \emph{Human routes.} FC1 (all tilts $\le\alpha$ $\Rightarrow$ $L\ge2+3/\omega(\alpha)$) gives $4.449$, $4.341$,
+$4.257$ at $15^\circ,20^\circ,25^\circ$ and treats only $m=0$; FC1-RANK ($L\ge2+\sum_{i\le3}1/w_{(i)}$) gives $\le2+3/\sqrt2
+=4.121$ as soon as three free squares are at $45^\circ$ \lab{BEWIESEN, arithmetic}. CM9 (four-line chord mass with a
+pinned five-chain) treats only $m=0$ (all widths $\le2289/2000$), a class that does not contain the cross, whereas the
+SIX-TILT class contains the cross family (sixteen axis squares and one $45^\circ$ square) at margin $0.0315$ over $V$: a
+mass or counting argument would have to be sharp to $0.7\%$ on it. Counting/charging certificates exclude only
+concentrated profiles at $L=U$ (BERICHT 25.9, \S3.2; B5: fractional capacity $9<11$ only with a fixed $45^\circ$ chain)
+\lab{FLOAT}. No human route found \lab{VERMUTUNG, assessment}.
+\item \emph{Repository lattice machinery} (TKPG, ATC, C13-PIN17, C13-T135, C14): rests on near-axis cores of side
+$3937/4000$ with at most four per row. Five axis cores of side $1/\omega(\tau)$ fit in a row of length $V$ as soon as
+$\omega(\tau)\ge5/V$, i.e.\ $\tau\ge4.127^\circ$ \lab{BEWIESEN, arithmetic}; at $20^\circ$ five fit, at $25^\circ$ six.
+The machinery cannot be pushed to $20^\circ$; C13-T135's $13.5^\circ$ concerns the \emph{four exceptional} squares,
+with the other $13$ still $\le\frac1{64}$ rad (TKPG hypothesis).
+\item \emph{Computational.} A covering of $\{k_\alpha\le5\}$: twelve angle windows in $[-\alpha,\alpha]$, five free
+squares; the class contains the flexible cross equality set (margin $0.0315$ over $V$), the Burns-clamp branch
+($7.6\cdot10^{-4}$ above the cross at $25^\circ$) and, for $\alpha\ge25.5^\circ$, configurations below the cross
+(Theorem~\ref{thm:wit}). No reason to expect it to be
+cheaper than the S2 far-field stage (PLAN v2: $10^{13}$--$10^{14}$ nodes extrapolated for stage 0).
+\end{itemize}
+Verdict: \textbf{no route within $\approx15$ CPU-h} (nor within the phase) \lab{VERMUTUNG, assessment}.
+
+\paragraph{FULL-RING-$V$ (the most provable S6 statement).}
+\begin{itemize}
+\item Done: slot lemma (Lemma~\ref{lem:slot}, \lab{BEWIESEN}), strict G\"obel points (Lemma~\ref{lem:goebel},
+\lab{VERIFIZIERT-EXAKT}), at least one protruding square (Corollary~\ref{cor:prot}), the single-square slot bound is not
+enough (Proposition~\ref{prop:r0}), exact equality configurations with protrusions (Proposition~\ref{prop:eq}).
+\item Remaining: a case split by protrusion pattern (which G\"obel points are used, which walls/windows the other squares
+protrude into; roughly $50$--$100$ cases modulo $D_4$) and an exact B\&B over the five free poses ($15$ dimensions,
+plus two slot parameters per wall) in each case.
+\item Cost (\texttt{code/bb\_ring\_*.py}, \texttt{runs/knuth\_strong.txt}, \lab{FLOAT}; the prototype never pruned any of
+$150$ boxes around known feasible configurations): Knuth estimates for an interval B\&B with G\"obel localisation,
+core-octagon pair tests and strong branching, at $L=V$: $10^{8.2}$ nodes for one protrusion (P0123:B), $10^{9.5}$--$10^{10}$
+for two or three, $10^{10.8}$--$10^{13.1}$ for four or five (heavy tails; medians $5\cdot10^{5}$--$1.5\cdot10^{7}$).
+Validation (\texttt{code/validate\_knuth.py}, \texttt{runs/knuth\_validation.jsonl}, \lab{FLOAT}): for P0123:B the
+complete strong-branching tree has $1.04\cdot10^5$, $1.86\cdot10^5$, $1.23\cdot10^6$, $4.86\cdot10^6$, $1.48\cdot10^7$
+nodes at $L=4.40,4.45,4.50,4.55,4.58$; Knuth means (3000 dives, three seeds) over exact count $0.75$--$1.06$,
+$0.82$--$1.06$, $0.86$--$2.5$, $1.06$--$10.3$, $0.55$--$0.78$ (unbiased but heavy-tailed). The complete trees grow by a
+factor $\approx3$ per $0.03$ in $L$ near $4.58$, which extrapolates to $3$--$5\cdot10^8$ nodes at $L=V$, consistent
+with the Knuth value $10^{8.2}$. The complete DFS runs at $\approx5\cdot10^4$ nodes per CPU-second, so the
+\emph{easiest} pattern alone costs $\approx2$--$3$ CPU-h. If all $\approx50$--$100$ patterns were as easy as P0123:B the total would be $1.5$--$5\cdot10^{10}$ nodes,
+i.e.\ $\approx80$--$280$ CPU-h; with the measured means of the multi-protrusion patterns it is $10^3$ CPU-h or more. The deep branches sit at the equality types of Proposition~\ref{prop:eq}. LP-grade node bounds (fixed
+angle boxes, linearised separations, centres by LP as in S2) are unmeasured here; they would have to gain a factor
+$\ge10^2$ on every pattern.
+\item Value for the global proof: low. FULL-RING removes a closed set of measure zero; the exact cross pattern is already
+closed at $L\le V$ by F15 (Remark~\ref{rem:f15}); to act as S2 word closure (variant (b)) a robust version (ring
+squares within $\varepsilon$ of flush poses) is needed, at similar or higher cost.
+\end{itemize}
+Verdict: \textbf{not feasible within 15 CPU-h} with the tools of wave 0, and of low value \lab{VERMUTUNG, assessment}.
+
+\paragraph{Plan if the lead nevertheless runs a wave-1 S6 attempt (FULL-RING-$V$, $\le15$ CPU-h).}
+\begin{enumerate}
+\item Go/no-go measurement ($\le1$ CPU-h): LP-grade node bound (HiGHS, threads $\le2$) on pattern P0123:B at $L=V$;
+complete tree (not an estimate), node count and time per node; then the S2-validated estimator on the two worst
+patterns (P03:BLT, P:BLTRB). Go only if the extrapolated total is $\le5\cdot10^7$ LP nodes.
+\item Human part (LaTeX): bad-square localisation lemma (a free square without a strict G\"obel point protrudes into a
+corner-window pair or a middle window, with depth $\ge\delta_0$), proved by a three-dimensional exact certificate as for
+Lemma~\ref{lem:goebel} (two checkers: \texttt{arb} and \texttt{mpmath.iv}); pattern enumeration modulo $D_4$ with an
+explicit count.
+\item Exact part: per-pattern B\&B; interval leaves in \texttt{arb}, LP leaves closed by rational Farkas certificates;
+tree and certificates replayed by an independent checker in a second language (node/Rust with exact rationals).
+\item Controls: at $L=4+\frac1{\sqrt2}+10^{-3}$ the cross, middle-protrusion and corner-protrusion configurations must
+survive (never certified infeasible); tampered leaves and a dropped pattern must be rejected.
+\end{enumerate}
+
+\paragraph{Abort assessment.} No S6 target has a route with viable margins within $\approx15$ CPU-h. SIX-TILT (any
+$\alpha\ge\frac1{64}$ rad) contains the repository's open $k\le5$ programme; FULL-RING-$V$ is a genuine five-square
+problem with margin $0.0315$ but estimated at $\ge80$ CPU-h even optimistically (interval bounds, estimator validated
+on complete trees for $L\le4.58$; $\ge10^3$ CPU-h with the measured means) and removes only a measure-zero set.
+Recommendation: wave 1 writes the FLOAT/VERMUTUNG note (this document plus a clean statement list, $\le1$ CPU-h),
+keeping the exact pieces (Theorem~\ref{thm:wit}, Lemma~\ref{lem:slot}, Lemma~\ref{lem:goebel},
+Propositions~\ref{prop:r0},~\ref{prop:eq},~\ref{prop:repo}), and releases the remaining S6 budget. For S2: the exact
+cross pattern needs no covering at $L\le V$ (F15); a meaningful far-field test is a \emph{perturbed} cross pattern
+(ring windows of a few degrees) or S007, and the threshold map (Table~\ref{tab:alpha}) says which $\alpha$ a root split
+``$\ge6$ tilts $>\alpha$'' could use if it were ever proved ($\alpha\le25^\circ$ keeps margin $0.0315$ over $V$; above
+$25^\circ$ the margin drops quickly).
+\end{document}

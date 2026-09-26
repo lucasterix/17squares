@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{Class-conditioned charging for SIX-TILT$(\alpha;T)$:\\ the reduction, and what the linear programme says}
+\author{g2-sixtilt-charge (17-squares programme, phase 2, wave G)}
+\date{26--27 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Attribution.} The charging technique (sites, weighted thresholds, pairwise-intersecting
+winning families, strict cores on rational half-angle intervals) and all imported site/rule data are due to
+Kleddamag and contributors, \emph{17-squares-certified-bound} v1.1.0 (commit 13821dd, MIT licence).
+The exact minimum engine is our own (S8, path A); nothing of the authors' code is executed.
+
+\section{Setting and conventions}
+
+\begin{definition}[Packings, orientation, tilt]
+A \emph{packing} of side $L$ is a family $P_1,\dots,P_{17}$ of \emph{closed} unit squares in $[0,L]^2$
+with pairwise disjoint interiors (boundary contact is allowed). Write $P=c+R(\varphi)[-\tfrac12,\tfrac12]^2$
+with centre $c$ and $R(\varphi)$ the rotation by $\varphi$. Since $P$ is invariant under $R(\pi/2)$, only
+$\bar\varphi:=\varphi \bmod \pi/2\in[0,\pi/2)$ is determined. The \emph{(unsigned) tilt} is
+$\tau(P):=\min(\bar\varphi,\pi/2-\bar\varphi)\in[0,\pi/4]$.
+\end{definition}
+
+\noindent\textbf{D4 normal form.} Let $\sigma(x,y)=(y,x)$ be the diagonal reflection of $[0,L]^2$.
+If $\bar\varphi>\pi/4$ then $\sigma P$ has orientation $\pi/2-\bar\varphi=\tau(P)\in(0,\pi/4)$
+(because $\sigma$ maps the edge direction $(\cos\varphi,\sin\varphi)$ to
+$(\sin\varphi,\cos\varphi)=(\cos(\pi/2-\varphi),\sin(\pi/2-\varphi))$). Put $P':=P$ if $\bar\varphi\le\pi/4$
+and $P':=\sigma P$ otherwise. Then $P'\subset[0,L]^2$ and the orientation of $P'$, reduced mod $\pi/2$, is
+exactly $\tau(P)\in[0,\pi/4]$. The tilt $\tau$ is invariant under all eight symmetries of the container.
+This is the only normal form used below; ``signed'' angles never occur.
+
+\begin{definition}[SIX-TILT$(\alpha;T)$]
+For $0\le\alpha<\pi/4$ and $T>0$: every packing of side $L\le T$ has at least six squares with
+$\tau(P_i)>\alpha$.
+\end{definition}
+
+\noindent Since a packing of side $L\le T$ is also a packing in $[0,T]^2$, it suffices to treat $L=T$.
+
+\section{Charging data}
+
+We use unit-parent coordinates: container $[0,T]^2$, parents are the unit squares themselves.
+\begin{itemize}
+\item \emph{Sites}: a finite set $\Sigma\subset[0,T]^2$ of rational points, invariant under the dihedral
+group $D_4$ of the container.
+\item \emph{Rule images} $\rho$ with integer weight $w_\rho\ge 0$ and a monotone Boolean function
+$f_\rho$ of the set of captured sites among its own sites $S_\rho\subset\Sigma$ ($f_\rho(\emptyset)=0$):
+(i) weighted threshold: $f_\rho(X)=1$ iff $\sum_{s\in X\cap S_\rho}a_s\ge k$ ($a_s\in\mathbb Z_{>0}$),
+budget $b_\rho=\lfloor\sum_s a_s/k\rfloor$; (ii) intersecting family: $f_\rho(X)=1$ iff $X$ contains one of
+the listed winning subsets, which pairwise intersect; budget $b_\rho=1$.
+Rule images come in orbits; each orbit is a $D_4$-invariant multiset of rule functions with one common weight.
+\item Charge of a closed set $K$: $F(K)=\sum_\rho w_\rho f_\rho(\Sigma\cap K)$; budget $M=\sum_\rho w_\rho b_\rho$.
+\item \emph{Intervals}: rationals $0=a_0<b_0=a_1<\dots<b_{N-1}$ with $b_{N-1}>\sqrt2-1$; interval
+$I_j=\{\theta: \tan(\theta/2)\in[a_j,b_j]\}$; midpoint $t_j=(a_j+b_j)/2$; core side
+$B_j=(1-10^{-11})/g_j$ with $g_j=\max_{u\in\{a_j,b_j\}}(\cos\delta_u+|\sin\delta_u|)$,
+$\delta_u=\theta(t_j)-\theta(u)$; envelope radius $r_j=\tfrac12\min_{u\in\{a_j,b_j\}}(c(u)+s(u))$,
+$c(u)=\frac{1-u^2}{1+u^2}$, $s(u)=\frac{2u}{1+u^2}$.
+\item Core of a centre $c$ on interval $j$: $K_j(c)=c+R(\theta(t_j))[-B_j/2,B_j/2]^2$;
+$m_j:=\min_{c\in[r_j,T-r_j]^2}F(K_j(c))$.
+\end{itemize}
+
+\begin{lemma}[core and envelope; Kleddamag, re-checked in S8 (W4, W5)]\label{lem:core}
+If a unit square $Q\subset[0,T]^2$ has centre $c$ and orientation $\varphi\in I_j$, then
+$K_j(c)\subset\operatorname{int}Q$ and $c\in[r_j,T-r_j]^2$, provided $|\delta_u|\le\pi/4$ at both ends
+(checked exactly).
+\end{lemma}
+
+\section{The class-conditioned reduction}
+
+\begin{lemma}[class-conditioned charging]\label{lem:class}
+Let $u_\alpha\in\mathbb Q$ with $u_\alpha\ge\tan(\alpha/2)$. Put $J_s=\{j:a_j\le u_\alpha\}$,
+$\Gamma_s=\min_{j\in J_s}m_j$ and $\Gamma_a=\min_j m_j$. If
+\[ 12\,\Gamma_s+5\,\Gamma_a>M, \]
+then SIX-TILT$(\alpha;T)$ holds.
+\end{lemma}
+
+\begin{proof}
+Suppose a packing of side $T$ has at most five squares with $\tau>\alpha$. For every square $P$ form $P'$
+(normal form above) and pick $j(P)$ with $\tau(P)\in I_{j(P)}$ (the intervals cover $[0,\pi/4]$ because
+$\theta(b_{N-1})>\pi/4$). If $\tau(P)\le\alpha$ then $a_{j(P)}\le\tan(\tau(P)/2)\le\tan(\alpha/2)\le u_\alpha$,
+so $j(P)\in J_s$. By Lemma~\ref{lem:core} applied to $P'$ (centre $c'$), $K:=K_{j(P)}(c')\subset
+\operatorname{int}P'$ and $c'$ lies in the envelope; put $K_P:=K$ if $P'=P$ and $K_P:=\sigma K$ otherwise, so
+$K_P\subset\operatorname{int}P$. Because $\Sigma$ and every rule orbit are $D_4$-invariant with equal weights,
+$F(gK)=F(K)$ for all $g\in D_4$; hence $F(K_P)=F(K)\ge m_{j(P)}$.
+The cores lie in pairwise disjoint open sets, so every site is captured by at most one core; for a
+threshold image the firing cores capture disjoint site sets, each of coefficient sum $\ge k$, so at most
+$b_\rho$ of them fire; for an intersecting family at most one core fires (two winning subsets inside two
+disjoint cores would be disjoint). Hence $\sum_P F(K_P)\le M$.
+On the other hand, with $n_s=\#\{P:\tau(P)\le\alpha\}\ge 12$ and $\Gamma_s\ge\Gamma_a$,
+\[\sum_P F(K_P)\ \ge\ n_s\Gamma_s+(17-n_s)\Gamma_a\ \ge\ 12\Gamma_s+5\Gamma_a\ >\ M,\]
+a contradiction.
+\end{proof}
+
+\begin{remark}[general counts]
+The same proof shows: if $n_s\Gamma_s+(17-n_s)\Gamma_a>M$ then every packing of side $\le T$ has at least
+$18-n_s$ squares with $\tau>\alpha$. We call this $(18-n_s)$-TILT$(\alpha;T)$; $n_s=12$ is SIX-TILT, $n_s=14$ is
+FOUR-TILT. With $\alpha=1/64$ rad, FOUR-TILT$(1/64;V)$ excludes exactly the repository class $k=3$
+(``exactly three unsigned tilts $>1/64$ rad''), because F15 already gives $k\ge3$.
+\end{remark}
+
+\begin{remark}[C4 reduction for the minimum]
+For fixed $j$ the four rotations $g$ of the container map $K_j(c)$ to $K_j(gc)$ (a square of orientation
+$\theta+\pi/2$ is the same set as one of orientation $\theta$), so $F(K_j(\cdot))$ is $C_4$-invariant and
+$m_j$ equals the minimum over the quarter $[r_j,T/2]^2$. The design loop uses this; final verification
+uses the full envelope.
+\end{remark}
+
+\begin{remark}[necessary conditions on any certificate]\label{rem:nec}
+Every \emph{actual} partial packing at side $T$ constrains every admissible weight vector: if it has $k$ squares
+with $\tau\le\alpha$ and $m$ with $\tau>\alpha$ then $k\Gamma_s+m\Gamma_a\le M$ (with $\Gamma_a\le\Gamma_s$).
+At $T=V=11689/2500$: the $4\times4$ axis grid gives $16\Gamma_s\le M$; E1 (ten axis squares, seven with
+$\tau\ge 36.6^\circ$) gives $10\Gamma_s+7\Gamma_l\le M$ for every $\alpha<36.6^\circ$. Together with the target
+$12\Gamma_s+5\Gamma_a>M$ this forces $17\Gamma_a/M\in(0.85,0.911)$ when $17\Gamma_s/M=17/16$.
+\end{remark}
+
+
+\begin{lemma}[complementary class]\label{lem:classB}
+Let $u'\in\mathbb Q$ with $u'\le\tan(\alpha/2)$, $J_\ell=\{j:b_j>u'\}$, $\Gamma_\ell=\min_{j\in J_\ell}m_j$.
+If $6\Gamma_\ell+11\Gamma_a>M$, then every packing of side $T$ has at most five squares with $\tau>\alpha$.
+Together with Lemma~\ref{lem:class} at the same $(\alpha,T)$ this would give $s(17)>T$.
+\end{lemma}
+\begin{proof}
+A square with $\tau>\alpha$ lies in an interval $I_j$ with $b_j\ge\tan(\tau/2)>\tan(\alpha/2)\ge u'$. Six such
+squares give $\sum_PF(K_P)\ge6\Gamma_\ell+11\Gamma_a>M$, contradicting the budget as before.
+For the last sentence: no packing of side $T$ exists, and a packing of side $s\le T$ is one of side $T$;
+compactness of the configuration space (closed conditions) gives $s(17)>T$.
+\end{proof}
+
+\begin{lemma}[LP-dual obstruction for a fixed orbit set]\label{lem:dual}
+Fix sites, rule orbits $o$ (budgets $M_o$, orbit charges $F_o$), intervals and the class as above. Let
+$p_1,\dots,p_N$ be admissible positions ($p_i=(j_i,c_i)$ with $c_i$ in the closed envelope of $I_{j_i}$) with masses
+$\mu_i\ge0$, $\sum_i\mu_i=17$, $\sum_{i:\,j_i\in J_s}\mu_i\ge12$, and put
+$\lambda:=\max_o \frac{1}{M_o}\sum_i\mu_iF_o(p_i)$. Then every weight vector $w\ge0$ on these orbits satisfies
+$12\Gamma_s(w)+5\Gamma_a(w)\le\lambda M(w)$. In particular, if $\lambda<1$ no class certificate with these orbits exists.
+\end{lemma}
+\begin{proof}
+$F_w(p)=\sum_ow_oF_o(p)$ and $M(w)=\sum_ow_oM_o$. Hence
+$\sum_i\mu_iF_w(p_i)=\sum_ow_o\sum_i\mu_iF_o(p_i)\le\lambda M(w)$. On the other hand $F_w(p_i)\ge\Gamma_s$ if
+$j_i\in J_s$ and $F_w(p_i)\ge\Gamma_a$ always; with $\Gamma_s\ge\Gamma_a$ and conditioned mass $\ge12$,
+$\sum_i\mu_iF_w(p_i)\ge12\Gamma_s+5\Gamma_a$.
+\end{proof}
+
+
+\begin{proposition}[universal cap at $T\ge U$]\label{prop:cap}
+Let $U\le T$, $10\le n_s\le 16$, and let $F$ be \emph{any} charge of the above kind (any sites, rules, weights,
+intervals). Then for every $\alpha\in[0,\pi/4)$
+\[ n_s\,\Gamma_s+(17-n_s)\,\Gamma_a\ \le\ \frac{102+n_s}{112}\,M , \]
+i.e.\ the caps $\tfrac{57}{56}$, $\tfrac{115}{112}$, $\tfrac{29}{28}$ for $n_s=12,13,14$. For $n_s\le10$ one has
+$n_s\Gamma_s+(17-n_s)\Gamma_a\le M$, so no certificate exists. For $T<U$ the grid alone gives only the cap $\tfrac{17}{16}$.
+\end{proposition}
+\begin{proof}
+E1 (side $U\le T$) and the $4\times 4$ grid of axis-parallel unit squares (side $4\le T$) are packings in
+$[0,T]^2$; their cores are pairwise disjoint, so the budget argument of Lemma~\ref{lem:class} gives
+$\sum_{\mathrm{E1}}F\le M$ and $\sum_{\mathrm{grid}}F\le M$. In E1 ten squares are axis-parallel ($\tau=0\le\alpha$,
+charge $\ge\Gamma_s$) and seven have charge $\ge\Gamma_a$; all sixteen grid squares have charge $\ge\Gamma_s$.
+With $a=(17-n_s)/7\in[0,1]$ and $b=17(1-a)/16$ we get $10a+16b=n_s$ and $7a=17-n_s$, hence
+$n_s\Gamma_s+(17-n_s)\Gamma_a\le a\sum_{\mathrm{E1}}F+b\sum_{\mathrm{grid}}F\le(a+b)M=\frac{102+n_s}{112}M$.
+For $n_s\le10$ use E1 alone and $\Gamma_s\ge\Gamma_a$.
+\end{proof}
+\begin{proof}
+E1 (side $U\le T$) and the $4\times 4$ grid of axis-parallel unit squares (side $4\le T$) are packings in
+$[0,T]^2$; their cores are pairwise disjoint, so the budget argument of Lemma~\ref{lem:class} gives
+$\sum_{\mathrm{E1}}F\le M$ and $\sum_{\mathrm{grid}}F\le M$. In E1 ten squares are axis-parallel ($\tau=0\le\alpha$,
+charge $\ge\Gamma_s$) and seven have charge $\ge\Gamma_a$; all sixteen grid squares have charge $\ge\Gamma_s$.
+Hence $\tfrac57(10\Gamma_s+7\Gamma_a)+\tfrac{17}{56}\,16\,\Gamma_s\le(\tfrac57+\tfrac{17}{56})M$, i.e.
+$12\Gamma_s+5\Gamma_a\le\tfrac{57}{56}M$.
+\end{proof}
+
+\begin{remark}
+So a class certificate at $T\in[U,V]$ must realise at least $56/57\approx 98.25\,\%$ of the cap. For comparison,
+Kleddamag's universal certificate at $4.640020<U$ has $17\Gamma/M=1.0000003$ against the cap $17/16$ of the
+same argument, i.e.\ $94.1\,\%$ (heuristic comparison only).
+\end{remark}
+
+
+\section{Computations}
+
+\noindent All linear programmes below are FLOAT design tools (HiGHS, one thread). Every number called \emph{exact}
+is an integer or rational computed with exact arithmetic and re-checked by a second code path.
+
+\subsection{Design space}
+Sites and rule shapes: the 1\,116 point orbits (8\,876 sites) and 546 rule orbits of Kleddamag v1.1.0, transported
+to the container $[0,T]^2$ in unit-parent coordinates by the D4-equivariant \emph{split map}
+$x\mapsto x/A_K$ for $x/A_K<T_K/2$ and $x\mapsto x/A_K+(T-T_K)$ for $x/A_K>T_K/2$ ($A_K=32950/33143$,
+$T_K=L_K/A_K$), rounded half-to-even to $10^{-12}$ (this keeps every distance to the nearest wall; a uniform
+rescaling collapses at the corners, as S8 observed). Weights are re-optimised. Column generation adds single-site
+orbits and $2$-of-$3$ triangle orbits (budget $1$ per image) priced by the LP dual. Intervals: Kleddamag's uniform
+half-angle chain ($2048$ intervals). Exact minima: the S8 path-A engine (copied, read-only), which reproduces
+Kleddamag's minima $998727933$ (interval 1207), $998797422$ (547), $1000000031$ (0) on the identity design.
+
+
+\subsection{Main exact result: FOUR-TILT$(1/64;V)$}
+
+\begin{theorem}[FOUR-TILT$(1/64\ \mathrm{rad};V)$]\label{thm:four}
+Let $V=11689/2500$. Every packing of $17$ closed unit squares with pairwise disjoint interiors (boundary contact
+allowed) in a square of side $L\le V$ has at least four squares whose unsigned tilt is strictly greater than
+$1/64$ radian. Equivalently, with $k$ the number of unsigned tilts $>1/64$ rad: $k\ge4$ for every such packing.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:class} in the form of the remark on general counts with $n_s=14$, $\alpha=1/64$ rad, applied to the
+certificate \texttt{certs/fourtilt\_164\_V.json} (SHA-256 \texttt{12173fff\ldots d7b8}): container $[0,V]^2$,
+unit parents, $10\,788$ sites in $1\,358$ point orbits ($1\,116$ transported from Kleddamag, $242$ new), and
+$84$ rule orbits with positive integer weight ($648$ images: $47$ single-site, $18$ two-of-three, $5$ three-of-five,
+$3$ weighted $(2,1,1,1)\ge3$, $11$ seven-site pairwise-intersecting families); $26$ of these orbits use new sites.
+Intervals: the $2048$ half-angle intervals; $u_\alpha=6137254964/781789865589$.
+The exact data are
+\[M=999\,999\,999\,664,\quad \Gamma_s=60\,894\,071\,276\ (\text{interval }18),\quad
+\Gamma_a=50\,726\,139\,634\ (\text{interval }1012),\]
+\[14\,\Gamma_s+3\,\Gamma_a-M=4\,695\,417\,102>0 .\]
+The rigorous ball-arithmetic check gives $u_\alpha>\tan(1/128)$, and the conditioned intervals are exactly
+$0,\dots,38$ ($a_{38}\le u_\alpha<a_{39}$).
+\end{proof}
+
+\begin{remark}[relation to the repository programme]
+The accepted F15 gives $k\ge3$ at $L\le V$; Theorem~\ref{thm:four} closes the whole class $k=3$ (``exactly three
+unsigned tilts $>1/64$ rad''), of which only the parts C14-SI20-FULL and C14-O20-POINT were closed before.
+The classes $k=4$ (partly closed by C13-T135) and $k=5$ remain open.
+\end{remark}
+
+% FOUR-TILT-VERIFICATION-PLACEHOLDER
+
+
+\subsection{SIX-TILT at $V$: what blocks}
+
+\noindent\textbf{Exact ceilings for the transported Kleddamag orbit set (Lemma~\ref{lem:dual}).} For each row,
+rational positions and masses were extracted from the LP dual and $\lambda$ was recomputed exactly by
+\texttt{dual\_cert.py} (Python fractions) and independently by \texttt{check\_dual.py} (own parser and transport,
+FLINT \texttt{fmpq}, direct rule evaluation); both agree and the checker exits $0$. Six tampered copies are rejected.
+\begin{center}
+\begin{tabular}{lllll}
+statement at $T=V$ & $\alpha$ & $n_s$ & exact $\lambda$ (no weights do better) & positions\\\hline
+FOUR-TILT & $1/64$ rad & 14 & $679294415/679999988=0.998962$ & 74\\
+FIVE-TILT & $1/64$ rad & 13 & $0.989345$ & 86\\
+SIX-TILT & $1/64$ rad & 12 & $667052681/679999984=0.980960$ & 102\\
+FOUR-TILT & $20^\circ$ & 14 & $55284986/56666669=0.975617$ & 125\\
+\end{tabular}
+\end{center}
+So with Kleddamag's orbits alone none of these statements can be certified at $V$, whatever the weights
+(VERIFIZIERT-EXAKT). FOUR-TILT$(1/64;V)$ became certifiable only after column generation (Theorem~\ref{thm:four}).
+
+\noindent\textbf{SIX-TILT with column generation (FLOAT).} At $V$, $\alpha=20^\circ$, $32$ sampled intervals:
+the converged LP value rose $0.9715\to0.9756\to0.9774\to0.9792\to0.9808$ over four rounds ($+160$ single-site
+orbits, $+40$ triangle orbits); gains per round fell from $0.0041$ to $0.0016$. The sampled value is an upper bound
+for the chosen orbits on all intervals, so the best SIX-TILT surplus found is $(12\Gamma_s+5\Gamma_a-M)/M\le-0.019$.
+
+\noindent\textbf{The fractional obstruction.} The dual measure at $V$ (SIX-TILT, $20^\circ$) puts its twelve
+conditioned units on axis-parallel cores at the corners and along the walls (corner $3.47$, wall $6.81$, interior
+$1.72$) and its five free units on cores tilted $40^\circ$--$44^\circ$ in the centre: an E1/Burns-like frame with a
+five-square tilted block. This matches the E1 control: with the class-optimised weights E1 itself uses $0.998\,M$.
+Proposition~\ref{prop:cap} explains the size of the difficulty: SIX-TILT needs $98.25\,\%$ of the universal cap
+$57/56$, FOUR-TILT only $96.55\,\%$ of $29/28$.
+
+\noindent\textbf{Threshold in $T$ (FLOAT, Kleddamag orbits, SIX-TILT at $20^\circ$).} Converged class value
+$0.99971$ at $T=4.645$ and $<0.999$ at $4.65$; universal value $<0.9989$ at $4.645$; the complementary class
+($\ge6$ tilts $>20^\circ$, $6\Gamma_\ell+11\Gamma_a$) behaves exactly like the universal LP. So the SIX-TILT class
+gains only $\approx0.004$ in $T$ over the universal bound, and splitting at $20^\circ$ gives no better lower bound
+for $s(17)$.
+
+% RESULTS-TABLES-PLACEHOLDER
+
+
+\end{document}

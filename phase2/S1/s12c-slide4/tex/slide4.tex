@@ -1,0 +1,286 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\file}[1]{\texttt{#1}}
+\title{SLIDE-4: per-configuration localisation of the slider square $4$\\ at chart radius $3/100$\\[2pt]
+\normalsize p2-s12c-slide4 (plan item S1.2c), 26 September 2026}
+\author{17squares-solo, phase 2, strand S1}
+\date{}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+The per-configuration STRUT-4 certificates of p2-s12a-strut4 (domains D03, D03u18 at chart radius $\delta=3/100$ and
+D02, D02u18 at $\delta=1/50$) assume the slide hypothesis (H3) and, at $3/100$, the angle window (H4) for the square
+labelled $4$. We prove these hypotheses for packings. Under the slot-confinement theorem T3 of p2-s12b-types
+(final bins of the non-core squares $2,9,13,4$ at $\rho=3/100$, $L\le U+10^{-3}$), a chain of three low-dimensional
+branch-and-bound lemmas shows: square $2$ contains the rectangle $R_2=[\frac12,\frac{499}{500}]\times[\frac1{10},\frac9{10}]$;
+square $13$ satisfies $u_{13}:=u_B\cdot(a_{13}-a_3^{E_1})\ge-\frac7{50}$; square $4$ satisfies
+$u_4:=u_B\cdot(a_4-a_8^{E_1})\ge-\frac4{25}$ and its angle has a representative in $[\frac{13}{25},\frac{123}{100}]$.
+Every leaf of the three certificates ($5\,555$, $864\,649$ and $579\,739$ leaves) is verified by two independent
+checkers (python-flint \texttt{arb}, support form; numpy outward-rounded intervals with MPFR trigonometry, vertex form).
+Hence the slider hypotheses of D03 (and a fortiori D03u18) hold at $3/100$, and those of D02 and D02u18 at $1/50$
+\st{VERIFIZIERT-EXAKT}; combined with s12a, the strut row $S_4\ge0$ holds for every such packing \st{BEWIESEN given the
+certificates}.
+\end{abstract}
+
+\section*{Status overview}
+\begin{center}\small
+\begin{tabular}{p{4.2cm}p{7.9cm}p{3.6cm}}
+\toprule
+item & statement & status\\
+\midrule
+Lemma~\ref{lem:encl} & enclosure and separation lemmas used by the leaf tests & \st{BEWIESEN}\\
+Lemma~\ref{lem:cert} & soundness of a certificate (tiling $+$ leaf codes $\Rightarrow$ lemma) & \st{BEWIESEN}\\
+Lemma~\ref{lem:R2} (stage S0) & square $2\supseteq R_2$ & \st{VERIFIZIERT-EXAKT}\\
+Lemma~\ref{lem:A} (stage SA) & $u_{13}\ge-\frac7{50}$ & \st{VERIFIZIERT-EXAKT}\\
+Lemma~\ref{lem:B} (stage SB) & $u_4\ge-\frac4{25}$ and window & \st{VERIFIZIERT-EXAKT}\\
+Theorem~\ref{thm:slide4} & SLIDE-4 at $\rho=\frac3{100}$: (H3) with $u_{\min}=-\frac4{25}$ and (H4) & \st{VERIFIZIERT-EXAKT}\\
+Corollary~\ref{cor:002} & SLIDE-4 at $\rho=\frac1{50}$: (H3) with $-\frac4{25}$ & \st{VERIFIZIERT-EXAKT}\\
+Corollary~\ref{cor:strut} & strut row $S_4\ge0$ for packings at $\frac3{100}$ and $\frac1{50}$ & \st{BEWIESEN} given s12a, s12b, this note\\
+margins & $u_4\ge-0.150$, $u_{13}\ge-0.135$ in the relaxed model & \st{FLOAT}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Setting and hypotheses}
+\paragraph{Squares.} A closed unit square with pose $(a,\theta)$ is $Q(a,\theta)=\{a+pu+qv:\ |p|,|q|\le\frac12\}$ with
+$u=(\cos\theta,\sin\theta)$, $v=(-\sin\theta,\cos\theta)$; vertices $P_k=a+\frac12(\varepsilon_1u+\varepsilon_2v)$ with
+$(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$ for $k=0,1,2,3$; edge normals $n_0=u,n_1=v,n_2=-u,n_3=-v$, edge
+$m$ on the line $n_m\cdot(x-a)=\frac12$. $Q(a,\theta)=Q(a,\theta+\frac\pi2)$; every $\theta$ below is a \emph{signed}
+representative (counter-clockwise positive) in the one fixed $D_4$ normal form $g=\mathrm{id}$; no angle is folded per
+square. We write $w(\phi)=\frac12(|\cos\phi|+|\sin\phi|)$ ($\ge\frac12$, $\frac\pi2$-periodic); the half-width of
+$Q(a,\theta)$ in a direction making the angle $\phi$ with $u$ is $w(\phi)$.
+
+\paragraph{E1.} $E_1$ is given exactly in $K=\mathbb Q[t]/(P_t)$ (\file{phase1/shared/e1\_exact.json}, SHA-256
+\texttt{c83fd451\ldots3f7b}, checked by both checkers). $\theta_B=2\arctan t_0$ is the angle of squares $0,3,4,5,8,13$;
+squares $6,12,16$ are axis-parallel. $u_B=(\cos\theta_B,\sin\theta_B)$ (both components positive).
+Slide coordinates (the one of square $4$ is exactly that of s12a, Theorem~1 (H3)):
+\[
+u_4:=u_B\cdot(a_4-a_8^{E_1}),\qquad u_{13}:=u_B\cdot(a_{13}-a_3^{E_1}).
+\]
+At $E_1$: $u_4=-0.0800$, $u_{13}=-0.1040$; on the $E_1$ equality family (A4) $u_{13}$ and $u_4$ reach $-0.1281$ \st{FLOAT} (13 pressed against the corner of 9, 4 against 13).
+
+\paragraph{Hypotheses.} Throughout, $\rho=\frac3{100}$ unless said otherwise, and:
+\begin{enumerate}[label=(P\arabic*)]
+\item $P$ is a packing of $17$ closed unit squares in $[0,L]^2$ with pairwise disjoint interiors (boundary contact
+ allowed) and $L\le U+\frac1{1000}$.
+\item The core of $P$ is within anchored chart distance $\rho$ of $E_1$ with $g=\mathrm{id}$ (local\_e1\_v2.tex, Def.~4.1):
+ for each core label $i\in\mathcal C=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$ the square labelled $i$ has
+ $|a_i-a_i^{E_1}|_\infty\le\rho$ and an angle representative with $|\theta_i-\theta_i^{E_1}|\le\rho$ (the chart
+ representative; $\theta_i^{E_1}\in\{0,\theta_B\}$ for the core squares used here: $0,3,5,8$ at $\theta_B$; $6,12,16$ at $0$).
+\item The four non-core squares carry the labels $2,4,9,13$ of p2-s12b-types, Theorem~T3 (SLOT-CONFINEMENT at
+ $3/100$, \st{VERIFIZIERT-EXAKT}; the labels come from its capacity step; by T4 the pair $(g,\pi)$ is unique for
+ $\rho\le\frac1{30}$), and T3(d) holds: for $s\in\{2,4,9,13\}$ and \emph{every} representative $\theta\in[-1,\frac58]$ of
+ the orientation of square $s$, the pose $(a_s,\theta)$ lies in a closed final bin of label $s$
+ (\file{s12b-types/data/final\_bins\_r0.03\_L4.npz}, SHA-256 \texttt{f3c85de9\ldots0888}, copied to \file{inputs/};
+ bin $(i,j,k)=[\frac i{128},\frac{i+1}{128}]\times[\frac j{128},\frac{j+1}{128}]\times[\frac k{128}-1,\frac{k+1}{128}-1]$,
+ side $\frac1{64}$ and offset $\frac k{64}-1$ for label $9$).
+\end{enumerate}
+\emph{What is used.} Only: the interior-disjointness of the pairs $(2,6)$, $(9,2)$, $(9,6)$, $(9,12)$, $(9,3)$, $(13,9)$,
+$(13,3)$, $(13,12)$, $(13,8)$, $(4,13)$, $(4,8)$, $(4,16)$, $(4,5)$, $(4,0)$, $(4,3)$; the walls $x\ge0$, $y\ge0$ for
+square $2$ and $y\ge0$ for square $9$; the $\rho$-boxes of the core squares $0,3,5,6,8,12,16$ (each core square
+independently anywhere in its box; no core--core constraint); and T3(d). No other square, no upper wall, no lower
+bound on $L$.
+
+\section{Statements}
+\begin{lemma}[stage S0]\label{lem:R2}\st{VERIFIZIERT-EXAKT}
+Under (P1)--(P3), the square labelled $2$ contains $R_2=[\frac12,\frac{499}{500}]\times[\frac1{10},\frac9{10}]$.
+\end{lemma}
+\begin{lemma}[stage SA]\label{lem:A}\st{VERIFIZIERT-EXAKT}
+Under (P1)--(P3), $u_{13}\ge-\frac7{50}$.
+\end{lemma}
+\begin{lemma}[stage SB]\label{lem:B}\st{VERIFIZIERT-EXAKT}
+Under (P1)--(P3), $u_4\ge-\frac4{25}$, and the orientation of square $4$ has a representative in
+$\Theta=[\frac{13}{25},\frac{123}{100}]$.
+\end{lemma}
+
+\begin{theorem}[SLIDE-4 at $\rho=3/100$]\label{thm:slide4}\st{VERIFIZIERT-EXAKT}
+Let $P$ satisfy (P1)--(P3) with $\rho=\frac3{100}$. Then the square labelled $4$ satisfies the slider hypotheses of
+s12a, Theorem~1, for the domain $\mathrm{D03}=(\frac3{100},-\frac4{25},[\frac{13}{25},\frac{123}{100}])$:
+\begin{enumerate}[label=(H\arabic*),start=3]
+\item $a_4\in[\frac52,\frac{39}{10}]\times[\frac{27}{20},\frac{57}{20}]$ and $u_B\cdot(a_4-a_8^{E_1})\ge-\frac4{25}$;
+\item $\theta_4$ has a representative in $[\frac{13}{25},\frac{123}{100}]$.
+\end{enumerate}
+In particular the slider hypotheses of D03u18 ($u_{\min}=-\frac9{50}<-\frac4{25}$, same window) hold as well.
+\end{theorem}
+\begin{proof}
+By T3(d) the centre of square $4$ lies in the union of the $xy$-projections of the final bins of label $4$, whose
+bounding box is $[\frac{383}{128},\frac{413}{128}]\times[\frac{252}{128},\frac{284}{128}]
+=[2.9922,3.2266]\times[1.9688,2.2188]\subset[\frac52,\frac{39}{10}]\times[\frac{27}{20},\frac{57}{20}]$ (exact integer
+comparison). The rest is Lemma~\ref{lem:B}.
+\end{proof}
+
+\begin{corollary}[SLIDE-4 at $\rho=1/50$]\label{cor:002}\st{VERIFIZIERT-EXAKT}
+If (P1), (P2) hold with $\rho=\frac1{50}$ (and (P3) with the labels of T3), then (H3) holds with $u_{\min}=-\frac4{25}$;
+hence the slider hypotheses of D02 and D02u18 hold ((H4) is void there, s12a Def.~2).
+\end{corollary}
+\begin{proof}
+(P2) with $\rho=\frac1{50}$ implies (P2) with $\rho=\frac3{100}$ (the boxes grow), so T3 at $3/100$ and
+Theorem~\ref{thm:slide4} apply. Independently, the three certificates were also produced and verified at
+$\delta=\frac1{50}$ (stages S0\_d02, SA\_d02\_c14, SB\_d02\_u16\_c14 without window; Table~\ref{tab:res}).
+\end{proof}
+
+\begin{corollary}[STRUT-4 row for packings]\label{cor:strut}\st{BEWIESEN} given the certificates
+Let $P$ satisfy (P1)--(P3) with $\rho\in\{\frac1{50},\frac3{100}\}$. Then the strut row $S_4:\ -v_8\cdot(P_{16,1}-a_8)-\frac32\ge0$
+of chart $B'$ holds.
+\end{corollary}
+\begin{proof}
+s12a, Theorem~1 (\st{VERIFIZIERT-EXAKT} for D02 and D03) with its Corollary: (H1), (H2) hold for every packing, (H3),
+(H4) by Theorem~\ref{thm:slide4} resp.\ Corollary~\ref{cor:002}.
+\end{proof}
+
+\begin{remark}[chain structure]
+The proof follows the rigid chain wall--$2$--$9$--$13$--$4$ of the $E_1$ family, but per configuration and link by
+link: square $2$ is pinned by the walls and square $6$ (Lemma~\ref{lem:R2}); square $9$ (the rattler) must avoid
+$R_2$, the floor, $6$, $12$, $3$, so it blocks the down-left slide of $13$ (Lemma~\ref{lem:A}); $13$ is held by
+$3,12,8$ and blocks the slide of $4$, which is held by $8,16,5,0,3$ (Lemma~\ref{lem:B}). Each lemma is a branch and
+bound over the joint pose of only two non-core squares (6 dimensions), with the previous lemma entering as a
+closing test; the core squares enter as uncertain obstacles. This is sound because in the relaxation the core poses
+are independent, and the union-type obstacle test is exact for a single non-core square against independent obstacles
+(Remark~\ref{rem:union}).
+\end{remark}
+
+\section{Proof of Lemmas \ref{lem:R2}--\ref{lem:B}}
+\begin{lemma}[enclosures and separation]\label{lem:encl}\st{BEWIESEN}
+(a) (SAT.) Two closed convex polygons have disjoint interiors iff some line parallel to an edge of one of them weakly
+separates them. For squares $A,B$: the line of edge $m$ of $A$ separates iff
+$G_{A,m}:=n_{A,m}\cdot(a_B-a_A)-\frac12-w(\theta_B-\theta_A)\ge0$ (support form) iff
+$n_{A,m}\cdot(P_{B,k}-a_A)\ge\frac12$ for $k=0,\dots,3$ (vertex form).
+(b) If $|a_A-a_B|<1$ the interiors meet (inscribed discs of radius $\frac12$).
+(c) (First-order box bound, s12a Lemma~2(a).) On pose boxes with centres $c$, radii $r$:
+$G_{A,m}\le n_{A,m}(\theta_A^c)\cdot d_c+|n_x|r_x+|n_y|r_y+r_{\theta_A}D-\frac12-w(\theta^c_B-\theta^c_A)
++\frac{\sqrt2}2(r_{\theta_A}+r_{\theta_B})$ with $d=a_B-a_A$, $r_{x}=r_{A,x}+r_{B,x}$ etc., $D=\max|d|$.
+(d) If $\operatorname{int}Q\cap R_2\neq\emptyset$ and $R_2\subseteq Q'$ ($Q'$ a closed square), then
+$\operatorname{int}Q\cap\operatorname{int}Q'\ne\emptyset$ (a point of $R_2$ in the open set $\operatorname{int}Q$ is a
+limit of interior points of $Q'$).
+(e) $Q(a,\theta)\subset\{y\ge0\}$ iff $a_y-w(\theta)\ge0$; $w$ is concave on each $[k\frac\pi2,(k+1)\frac\pi2]$, so on an
+interval containing no multiple of $\frac\pi2$ its minimum is attained at an endpoint, and $w\ge\frac12$ always.
+\end{lemma}
+
+\paragraph{Certificates.} Coordinates are integers in units of $2^{-20}$ (length and radians). A certificate of a
+stage consists of: a list of \emph{roots} (closed bins of the stage square $X$), a hard-coded box $Y_0$ for the second
+square $Y$ (none in S0), and \emph{leaves} $(k,B_X,B_Y,c)$ with $B_X\times B_Y\subseteq\text{root}_k\times Y_0$ and a
+code $c$. Stage data (all constants hard-coded in both checkers, compared with nothing in the certificate):
+\begin{center}\small
+\begin{tabular}{@{}lp{4.6cm}p{4.9cm}p{3.6cm}@{}}
+\toprule
+stage & $X$, roots & $Y$, $Y_0$ & obstacles ($\rho$-boxes) \\
+\midrule
+S0 & $2$; all $4918$ bins & -- & $X$: $6$\\
+SA & $13$; bins not certainly in $\{u_{13}\ge-\frac7{50}\}$ & $9$; bbox of its bins $\times[-1,\frac58]$ & $X$: $3,12,8$; $Y$: $6,12,3$\\
+SB & $4$; bins not certainly good & $13$; bbox of its bins $\times[-1,\frac58]$ & $X$: $8,16,5,0,3$; $Y$: $3,12,8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$Y_0$ for SA is $[\frac{94}{64},\frac{123}{64}]\times[\frac{32}{64},\frac{58}{64}]\times[-1,\frac58]$, for SB
+$[\frac{290}{128},\frac{321}{128}]\times[\frac{165}{128},\frac{198}{128}]\times[-1,\frac58]$ (recomputed from the bins by
+the checkers). Codes (each a statement about \emph{all} poses in the leaf and all obstacle poses in their boxes):
+\begin{center}\small
+\begin{tabular}{@{}p{1.4cm}p{9.6cm}p{4.2cm}@{}}
+\toprule
+code & claim on the leaf & contradiction with\\
+\midrule
+$1$ & conclusion: S0 $R_2\subseteq Q_2$; SA $u_{13}\ge-\frac7{50}$; SB $u_4\ge-\frac4{25}$ and $\theta\in\Theta$ or $\theta+\frac\pi2\in\Theta$ & (none: good)\\
+$3$ (S0) & $Q_2$ has a point with $x<0$ or $y<0$ & container (P1)\\
+$10{+}j$ & $\operatorname{int}Q_X\cap\operatorname{int}O_j\neq\emptyset$ for every pose of the $j$-th $X$-obstacle $O_j$ & (P1),(P2)\\
+$20{+}j$ & same for $Y$ and its $j$-th obstacle & (P1),(P2)\\
+$32$ (SA) & $Q_9$ has a point with $y<0$ & container\\
+$33$ (SA) & $\operatorname{int}Q_9\cap R_2\ne\emptyset$ & Lemma~\ref{lem:R2}, Lemma~\ref{lem:encl}(d), (P1)\\
+$30$ (SB) & $B_Y$ meets no closed bin of label $13$ & T3(d)\\
+$31$ (SB) & $u_{13}<-\frac7{50}$ on $B_Y$ & Lemma~\ref{lem:A}\\
+$40$ & $\operatorname{int}Q_X\cap\operatorname{int}Q_Y\ne\emptyset$ & (P1)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[soundness]\label{lem:cert}\st{BEWIESEN}
+Suppose (i) for every root $k$ the leaves with root $k$ partition $\text{root}_k\times Y_0$ (closed boxes, disjoint
+interiors); (ii) every leaf satisfies the claim of its code; (iii) every bin of $X$ that is not a root is certainly good
+(the conclusion holds on the whole bin). Then the conclusion of the stage holds for every packing with (P1)--(P3)
+(for SA assuming Lemma~\ref{lem:R2}, for SB assuming Lemma~\ref{lem:A}).
+\end{lemma}
+\begin{proof}
+Let $\theta_X,\theta_Y\in[-1,\frac58]$ be representatives of the orientations of the squares $X,Y$ of the packing
+(an interval of length $\frac{13}8>\frac\pi2$ contains one). By T3(d), $(a_X,\theta_X)$ lies in a bin $b$ of $X$. If $b$
+is not a root, the conclusion holds by (iii). Otherwise, $(a_Y,\theta_Y)\in Y_0$ (T3(d) for $Y$: the centre lies in
+the union of the bins of $Y$, contained in the bounding box), so by (i) the configuration lies in some leaf, whose code
+is not an infeasibility code by (ii) and the contradictions listed above; hence it is code $1$, and the conclusion holds.
+For SB the window part uses the representative $\theta_X$: code $1$ certifies $\theta_X+\frac\pi2\in\Theta$ or
+$\theta_X\in\Theta$ for every $\theta_X$ of the leaf. All other tests are invariant under $\theta\mapsto\theta+\frac\pi2$.
+\end{proof}
+
+\begin{remark}[union-type obstacles are harmless here]\label{rem:union}
+In the relaxation each core square has an independent pose in its box; the code $10{+}j$ asks that $Q_X$ overlaps
+\emph{every} pose of $O_j$. For a single non-core square against independent obstacles this is no loss: a pose of $X$
+is feasible in the relaxation iff for each $j$ some pose of $O_j$ avoids it. The two non-core squares of a stage share
+only the diagonal neighbours $8$, $12$ (and $3$), which is why the union-type treatment does not cost the margins
+below (in contrast to the strut row of s12a, whose \emph{conclusion} involves $8$ and $16$).
+\end{remark}
+
+\paragraph{Proof of Lemmas~\ref{lem:R2}--\ref{lem:B}.} The certificates \file{cert/S0\_d03.npz},
+\file{cert/SA\_d03\_c14.npz}, \file{cert/SB\_d03\_u16\_c14\_w.npz} satisfy (i)--(iii); this is verified by two
+independent checkers (Section~\ref{sec:checkers}, both exit $0$). Lemma~\ref{lem:cert} gives Lemma~\ref{lem:R2}, then
+Lemma~\ref{lem:A}, then Lemma~\ref{lem:B}. \qed
+
+\section{Certificates and checkers}\label{sec:checkers}
+\paragraph{Layer 1} (\file{code/search.py}, float64, proposes decisions only). Depth-first bisection of each
+$\text{root}\times Y_0$ at the floor-midpoint of the coordinate with the largest weighted width (weights $1,1,0.7$ for
+$x,y,\theta$ of each square), tests in the order of the code table with a float safety margin $10^{-9}$.
+
+\paragraph{Checker 1} (\file{code/check1.py}): python-flint \texttt{arb} at $256$ bits; $E_1$ from the $K$-elements
+evaluated at the isolating interval of $t_0$ (sign change of $P_t$ re-checked); support form with the first-order
+bounds of Lemma~\ref{lem:encl}(c); floor, wall and $R_2$ tests via Lemma~\ref{lem:encl}(e) with certified endpoint
+evaluation; $u$-tests exact in the box corners ($u_B>0$); window with \texttt{arb} $\pi$; code $30$ by an exact set lookup
+of bin indices; roots re-derived from the bins; tiling by a depth-first top-down reconstruction splitting at the
+floor-midpoint of the \emph{first} coordinate that no leaf crosses.
+
+\paragraph{Checker 2} (\file{code/check2.py}, imports neither of the above): own $E_1$ loader (exact
+\texttt{Fraction} interval Horner on the isolating interval, $\theta_B=2\arctan t_0$ by MPFR with directed rounding and
+cross-checked against the $K$-value of $\cos\theta_B$); numpy float64 interval arithmetic with outward rounding (each
+$+,-,\times$ widened by one ulp with \texttt{nextafter}, rigorous for IEEE round-to-nearest); $\cos,\sin$ at the dyadic
+leaf endpoints by MPFR (gmpy2) with directed rounding, extended to the leaf interval by monotonicity ($\sin$ increasing
+on $[-\frac32,\frac32]$, $\cos$ maximal at $0$); \emph{vertex} form of Lemma~\ref{lem:encl}(a) (a line is certainly
+non-separating if some vertex is certainly on the near side), floor/wall tests by a certainly negative vertex coordinate,
+$R_2$ tests by the 8-direction vertex form; code $30$ via an occupancy array; an undecided leaf is bisected (only in the
+coordinates its code depends on, depth $\le20$) and every part must satisfy the same code; tiling by a
+\emph{breadth-first} reconstruction splitting at the \emph{last} admissible coordinate plus the exact volume identity
+(Python integers).
+
+% RESULTS
+\input{results_table.tex}
+
+\section{Negative controls}\label{sec:neg}
+% NEGCTL
+\input{negctl_table.tex}
+
+\section{Margins, scope and open points}
+\begin{itemize}
+\item \emph{Margins} \st{FLOAT}. Stage SA closes at $c_{13}=-0.14$ and $-0.15$ ($296\,707$ leaves) but not at $-0.135$
+ (resolution exhausted); the chain model of s12a gives $\min u_{13}=-0.1326$ at $\delta=0.03$ (our relaxation replaces
+ square $2$ by $R_2$, which costs about $0.001$). Stage SB with $c_{13}=-0.14$ closes at $u_{\min}=-0.16$ but not at $-0.155$
+ or $-0.15$ within $6\cdot10^6$ nodes; s12a's interface study gives $\min u_4=c_{13}-0.0102=-0.150$. So the certified
+ bound $-\frac4{25}$ has a margin of about $0.01$, and $-\frac9{50}$ (D03u18) about $0.03$.
+\item \emph{Window.} Only $2$ bins of square $4$ reach outside $\Theta$ (folded angles down to $-21.1^\circ$ versus the
+ window edge $-20.40^\circ$); per configuration they are excluded by square $13$ (FLOAT extent with $13$ present:
+ $[-7.7^\circ,12.7^\circ]$, s12a).
+\item \emph{Dependencies.} T3 and T4 of p2-s12b-types (VERIFIZIERT-EXAKT there), the $E_1$ data, and s12a's Theorem~1 for
+ Corollary~\ref{cor:strut}. The bins file is used as given (hash-checked).
+\item \emph{Radius.} $\rho=\frac3{100}$ is the radius of T3; T3 also exists at $\frac{17}{500}$ (with a different bins file,
+ labelling uniqueness not proved there). Extending SLIDE-4 to $0.034$ or $0.05$ needs the corresponding bins and, at
+ $0.05$, s12a's certificate itself fails (FLOAT), so square $13$ must be carried in the strut branch and bound.
+\end{itemize}
+
+\end{document}

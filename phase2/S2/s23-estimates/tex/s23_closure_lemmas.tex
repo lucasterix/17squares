@@ -1,0 +1,161 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\title{S2.3 stage-0 pilot: soundness of the node closures (b) and (d)\\
+and unbiasedness of the live estimators}
+\author{p2-s23-estimates (Phase 2, wave 1)}
+\date{26 September 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Scope and status.} This note states, with all hypotheses, why the two closure rules used as node
+bounds in the S2.3 cost pilot are sound pruning rules, and why the live estimators (Knuth, Chen's heuristic
+sampling) sample the same tree as a complete search. It does \emph{not} turn any S2.3 number into a bound: the
+engine is a floating-point engine (float LPs with tolerances $10^{-9}$ to $10^{-7}$), node boxes are float
+FBBT boxes, and all tree sizes are estimates (FLOAT). Status of each ingredient is given where it is used.
+
+\section{Setting}
+\begin{definition}[Fixed-angle profile, packing]
+Let $n=17$, $L>0$ and fixed angles $a_1,\dots,a_n$, in the single normal form $a_i\in(-45^\circ,45^\circ]$
+(one fixed $D_4$ normal form for the whole profile; angles are never folded per square beyond reduction modulo
+$90^\circ$, which does not change the square). Square $i$ is the \emph{closed} unit square
+$Q_i=c_i+R(a_i)[-\frac12,\frac12]^2$ with centre $c_i=(x_i,y_i)$. A \emph{packing at side $L$} is a choice of
+centres with $Q_i\subseteq[0,L]^2$ for all $i$ and $\operatorname{int}Q_i\cap\operatorname{int}Q_j=\emptyset$
+for $i\ne j$; boundary contact is allowed.
+\end{definition}
+A node of the cell tree is a set $\mathcal N\subseteq\mathbb R^{2n}$ of centre vectors given by linear rows
+(one chosen Minkowski face for some pairs, symmetry rows) intersected with the container; the engine keeps an
+axis box $B=\prod_i[\ell_i,u_i]\times[\ell'_i,u'_i]\supseteq\mathcal N$ (FBBT box). A \emph{closure} is a rule
+that declares $\mathcal N$ free of packings. It is \emph{sound} if it never closes a node that contains a packing.
+
+\section{The open forcing cell}
+For squares $A,B$ with angles $\varphi_A,\varphi_B$ let $\omega(x)=|\cos x|+|\sin x|$,
+$N(A,B)$ the set of unit face normals of $A$ and of $B$ (8 vectors; 4 if $\varphi_A\equiv\varphi_B \pmod{90^\circ}$),
+and $\rho=\frac12(1+\omega(\varphi_A-\varphi_B))$ (so $\rho=1$ in the parallel case).
+
+\begin{lemma}[octagon lemma; phase~1 B4]\label{lem:oct}
+$S_A+S_B$, with $S_X=R(\varphi_X)[-\frac12,\frac12]^2$, equals $\{\Delta:\ m\cdot\Delta\le\rho\ \forall m\in N(A,B)\}$.
+Hence the interiors of $A=z_A+S_A$ and $B=z_B+S_B$ are disjoint iff $m\cdot(z_B-z_A)\ge\rho$ for some
+$m\in N(A,B)$.
+\end{lemma}
+\begin{proof}
+The Minkowski sum of two convex polygons is the polygon whose outer edge normals are the union of the edge
+normals of the summands, with support function $h_{S_A}+h_{S_B}$. For a normal $m$ of $A$,
+$h_{S_A}(m)=\frac12$ and $h_{S_B}(m)=\frac12\omega(\varphi_A-\varphi_B)$; symmetrically for normals of $B$.
+Interiors are disjoint iff $z_B-z_A\notin\operatorname{int}(S_A+S_B)$ (as $S_B=-S_B$), i.e.\ iff some face
+inequality holds with $\ge$.
+\end{proof}
+
+\begin{lemma}[open forcing cell]\label{lem:cell}
+Let $C\subseteq N(A,B)$ (``candidates'') and suppose $m\cdot\Delta<\rho$ for every $m\in N(A,B)\setminus C$,
+where $\Delta=z_B-z_A$. If the interiors of $A$ and $B$ are disjoint, then $n\cdot\Delta\ge\rho$ for some $n\in C$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:oct} some $m\in N(A,B)$ has $m\cdot\Delta\ge\rho$; by hypothesis $m\notin N\setminus C$.
+\end{proof}
+
+\section{Variant (b): word closure}
+\begin{definition}[word, word bound]
+A \emph{word} $W$ is a list of roles $k$ (each with an angle class) and links $(k,k',C_{kk'})$ with candidate
+sets $C_{kk'}\subseteq N(k,k')$. A number $\beta(W)$ is a \emph{word bound} if every placement of the role squares
+in $[0,L]^2$ (fixed angles) that satisfies, for every link, $n\cdot(z_{k'}-z_k)\ge\rho_{kk'}$ for at least one
+$n\in C_{kk'}$, has $L\ge\beta(W)$.
+\end{definition}
+
+\begin{lemma}[soundness of the word closure]\label{lem:word}
+Let $\beta(W)$ be a word bound and $L<\beta(W)$. Suppose there is an injective, class-respecting assignment
+$\pi$ of roles to squares such that for every link $(k,k',C)$ and every non-candidate $m\in N\setminus C$:
+$\max_{c\in B}\ m\cdot(c_{\pi(k')}-c_{\pi(k)})<\rho_{kk'}$. Then $\mathcal N$ contains no packing at side $L$.
+\end{lemma}
+\begin{proof}
+Let $c\in\mathcal N\subseteq B$ be a packing. For every link the hypothesis of Lemma~\ref{lem:cell} holds at
+$c$, so some candidate separation holds; thus the role squares $Q_{\pi(k)}$ satisfy the word, and
+$L\ge\beta(W)$, a contradiction.
+\end{proof}
+\noindent Implementation: the maximum over the box is the exact interval bound of a linear form; the rule
+requires it to be $\le\rho-10^{-9}$. Only one witness $\pi$ is needed; the search for $\pi$ (positional filter,
+backtracking over the four rotation images) affects only how often the rule fires, not its soundness.
+
+\paragraph{Word bounds used.} (i) \emph{Burns word} (11 links L1--L11 of S4, exact Burns angles, frame
+axis-parallel): $\beta=L_B=4.677648\ldots$ by the Burns word theorem (phase~1 B3/B4, BEWIESEN; S4 Prop.~2.4 gives
+$L\ge\max(f(b),h(b))$ at a common block angle $b$, $=L_B$ at $b=b_B$). (ii) \emph{E1 contact word} (all 20 contacts of
+E1 between the 16 non-rattler squares, candidates = tight faces): $\beta$ is taken as the value of the word LP,
+computed in floating point as $4.6755300936046$ ($=U$ to 13 digits): \textbf{FLOAT}. (For a proof one would need
+the exact LP value; it equals $U$ if $E1$ minimises $L$ on its own contact polyhedron, which follows from LOCAL-E1
+at fixed angles and convexity of the polyhedron. Not used here.)
+
+\section{Variant (c): ball closure (hypothetical)}
+The node is closed if the boxes of the 13 E1 core roles lie in the sup-norm balls of radius $r$ about the centres
+of a rotation image of E1 (centred in $[0,L]^2$). Sound for $r=\frac1{100}$ only under LOCAL-E1 and only after
+aligning its anchored chart distance with this embedding (open item from S2.1); \emph{hypothetical} for
+$r\in\{0.03,0.05\}$ (SEMI-E1 is not proved). Used only to measure the cost effect of such a theorem.
+
+\section{Variant (d): static charge table}
+\paragraph{Data and hypothesis (H$_K$).} Kleddamag v1.1.0 (MIT licence, Copyright (c) 2026 Kleddamag and
+contributors): container $[0,L_K]^2$, $L_K=4613/1000$, weight sites and rules with budget $M=16\,978\,369\,232$,
+2048 orientation intervals $I$ with cores of side $B_I(T)=(A_T-10^{-11})/g_I$, $A_T=L_K/T$. (H$_K$): for every
+packing of closed squares (\emph{parents}) of side $A_T$ in $[0,L_K]^2$, the sum over parents of the charges of
+their cores is at most $M$ (budget argument; independent of $T$ because only the core geometry changes).
+Status: the budget $M$, the $D_4$ closure and $\Gamma$ at $T=232001/50000$ are VERIFIZIERT-EXAKT by S8 (two own
+paths, negative controls); (H$_K$) itself is Kleddamag's budget lemma, re-derived by S8's checker for the
+certificate's rule classes.
+
+\begin{lemma}[scaling]\label{lem:scale}
+If $(c_i)$ is a packing of unit squares at side $L$, then $(s c_i)$ with $s=L_K/L$ is a packing of parents of
+side $A_T$ with $T=L$ and the same angles. A square of angle $-a$ has the same charge as the square of angle $a$
+whose centre is reflected by $x\mapsto L_K-x$ (the weight system is $D_4$-invariant).
+\end{lemma}
+\begin{proof}
+Homothety preserves containment and interior-disjointness. The reflection maps the square of angle $-a$ onto a
+square of angle $a$ and maps the weight system onto itself.
+\end{proof}
+
+\begin{lemma}[soundness of the sum test]\label{lem:charge}
+Assume (H$_K$). For square $i$ let $I_i$ be an interval containing $|a_i|$, and let $m_i$ be the minimum, over
+the grid cells of $I_i$'s envelope that meet the (scaled, for $a_i<0$ reflected) box of $c_i$, of the exact
+minimum of the core charge over the closed cell. If $\sum_i m_i>M$ then $\mathcal N$ contains no packing at side $L$.
+\end{lemma}
+\begin{proof}
+For a packing $c\in\mathcal N$, the scaled (reflected) centre of square $i$ lies in a cell counted for $m_i$, so
+its core charge is $\ge m_i$ (the core of interval $I_i$ lies inside every parent with orientation in $I_i$:
+certificate geometry, checked by S8). By Lemma~\ref{lem:scale} and (H$_K$), $\sum_i m_i\le\sum_i
+\mathrm{charge}_i\le M$.
+\end{proof}
+\noindent Control anchor: at $T=232001/50000$ every cell value is $\ge\Gamma=998\,727\,933$ and
+$17\Gamma-M=5629>0$, so the root closes for every profile (observed: excess $2.0$--$2.2\cdot10^7$ for all five
+profiles, test C1). Negative controls: E1 at $T_U\ge U$ (a genuine packing) gives $\sum_i m_i=0.554\,M\le M$,
+and every per-square table value is $\le$ S8's exact charge of that square (17/17); removing the reflection for
+negative angles produces 2 violations (the test has power). The implementation rounds box ends to cells with a
+$10^{-9}$ enlargement (conservative); the boxes themselves are float: the rule is a FLOAT node test.
+
+\section{Estimators}
+\begin{lemma}[same tree]\label{lem:tree}
+Node evaluation depends only on the path (the rows added, in order): the node LP is cold-started, so its vertex
+and hence the branching pair are functions of the rows. Therefore complete DFS, Knuth dives, subtree DFS and SS
+probes (which restore a node by re-adding its rows in the same order) all evaluate the same tree.
+\end{lemma}
+\noindent Checked, not proved (float engine): regression tests T23-1/2 (identical trees 10/1800/12\,548 nodes and
+30 identical $n=17$ dives against S2.1's engine), SS full-enumeration probes reproduce exact sizes 1800 and 12\,548.
+
+\begin{lemma}[unbiasedness]\label{lem:unb}
+(a) Knuth: $\mathbb E X=|T|$ (S2.1, Lemma 2a). (b) Chen's heuristic sampling with strata
+(depth, slack bucket) and a separate leaf stratum is unbiased: $\mathbb E(\text{total})=|T|$. (c) Markov:
+$\Pr[\min_r\bar X_r\ge k|T|]\le k^{-R}$ (S2.1, Lemma 2b).
+\end{lemma}
+\begin{proof}[Proof of (b)]
+Let $\mathcal R_\ell$ be the random set of representatives $(v,W)$ at level $\ell$ (only branch nodes are kept).
+Invariant: for every node $u$ at level $\ell$, $\mathbb E\big[\sum_{(v,W)\in\mathcal R_\ell}W\,\mathbf 1_{v=u}\big]=1$
+if $u$ is a branch node. It holds at the root ($W=1$). A child $c$ of $u$ is generated exactly when $u$ is a
+representative, and it is counted in the total with that representative's weight; so its expected contribution is
+$1$ by the invariant, and summing over all nodes gives $\mathbb E(\text{total})=|T|$. Propagation: conditional on
+level $\ell$, the children of the representatives form candidates $(c_j,w_j)$; inside a stratum the reservoir
+keeps $c_j$ with probability $w_j/\sum_i w_i$ and gives it weight $\sum_i w_i$, so
+$\mathbb E[W\mathbf 1_{\mathrm{rep}=c_j}\mid\text{level }\ell]=w_j$, and taking expectations yields the invariant
+at level $\ell+1$. The stratum of a child may depend on anything computed at that child (here: depth and the
+bucket of its max-margin LP slack); leaves need no representative because nothing lies below them.
+\end{proof}
+\end{document}

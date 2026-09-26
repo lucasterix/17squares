@@ -1,0 +1,419 @@
+\section{Setting and conventions}\label{ch:sec:setting}
+
+\begin{convention}[squares, packings, angles]\label{ch:conv}
+For $z\in\R^2$ and $\phi\in\R$ let $R_\phi$ be the rotation by $\phi$ and
+\[ Q(z,\phi)=\{\,z+R_\phi(a,b)^{T}:\ |a|\le\tfrac12,\ |b|\le\tfrac12\,\} \]
+the \emph{closed} unit square with centre $z$ and orientation $\phi$.
+Since $R_{\pi/2}$ maps $[-\frac12,\frac12]^2$ onto itself, $Q(z,\phi)=Q(z,\phi+\pi/2)$; hence $\phi$ matters only modulo $\pi/2$. This is a property of the \emph{set}, not a normalisation.
+A \emph{packing} of $n$ squares in the container $C_L=[0,L]^2$ is a family $Q_i=Q(z_i,\phi_i)$, $1\le i\le n$, with $Q_i\subseteq C_L$ and pairwise disjoint interiors; boundary contact is allowed.
+
+All angles are signed and measured in \emph{one} fixed Cartesian frame.
+A symmetry $g$ of $C_L$ (an element of the dihedral group $D_4$) may be applied \emph{once to the whole packing}; it acts on orientations by $\phi\mapsto\phi+k\pi/2$ for rotations and $\phi\mapsto-\phi+k\pi/2$ for reflections, simultaneously for all squares.
+We never replace a single $\phi_i$ by $-\phi_i$ (``folding'' one square); that changes the set $Q_i$ and is the MacIver trap.
+The only global normal forms used below are: the reflection $\rho:(x,y)\mapsto(L-x,y)$ (all $\phi_i\mapsto-\phi_i$) and the half-turn $\sigma:(x,y)\mapsto(L-x,L-y)$ (all $\phi_i$ unchanged).
+\end{convention}
+
+\paragraph{Notation.}
+For $\psi\in\R$ put $u_\psi=(\cos\psi,\sin\psi)$ and, when $\psi$ is fixed, $u=u_\psi$, $c=\cos\psi$, $s=\sin\psi$.
+Let
+\[ \om(\alpha)=|\cos\alpha|+|\sin\alpha| . \]
+$\om$ is even, $\pi/2$-periodic, $1\le\om\le\sqrt2$, $\om(\alpha)=1$ iff $\alpha\in\frac{\pi}{2}\mathbb Z$, $\om(\alpha)=\sqrt2\sin(\alpha+\frac{\pi}{4})$ on $[0,\frac{\pi}{2}]$ (concave there) and $\om$ is $1$-Lipschitz.
+For a compact set $K$ put $h_K(u)=\max_{x\in K}u\cdot x$ (support function), $\underline h_K(u)=\min_{x\in K}u\cdot x$, $w_u(K)=h_K(u)-\underline h_K(u)$.
+
+\begin{lemma}[projection of a unit square]\label{ch:lem:support}\lab{BEWIESEN}
+For $Q=Q(z,\phi)$ and $u=u_\psi$:
+$h_Q(u)=u\cdot z+\tfrac12\om(\phi-\psi)$, $\underline h_Q(u)=u\cdot z-\tfrac12\om(\phi-\psi)$, hence $w_u(Q)=\om(\phi-\psi)=|\cos(\phi-\psi)|+|\sin(\phi-\psi)|$.
+\end{lemma}
+\begin{proof}
+$u\cdot(z+R_\phi(a,b)^T)=u\cdot z+(R_{-\phi}u)\cdot(a,b)=u\cdot z+a\cos(\psi-\phi)+b\sin(\psi-\phi)$. Over $|a|,|b|\le\frac12$ the maximum is $u\cdot z+\frac12(|\cos(\psi-\phi)|+|\sin(\psi-\phi)|)$, the minimum the negative counterpart.
+\end{proof}
+
+\begin{lemma}[container anchors; task (c)]\label{ch:lem:container}\lab{BEWIESEN}
+$h_{C_L}(u_\psi)=L(\max(c,0)+\max(s,0))$, $\underline h_{C_L}(u_\psi)=L(\min(c,0)+\min(s,0))$ and $w_{u}(C_L)=L(|c|+|s|)=L\,\om(\psi)$.
+For $\psi\in[0,\pi/2]$ the projection of $C_L$ is $[0,L(c+s)]$, attained at the corners $(0,0)$ and $(L,L)$.
+For a square $Q=Q(z,\phi)\subseteq C_L$ and $\psi\in[0,\pi/2]$:
+$x\ge\frac12\om(\phi)$, $y\ge\frac12\om(\phi)$, $L-x\ge\frac12\om(\phi)$, $L-y\ge\frac12\om(\phi)$ for $z=(x,y)$, and consequently
+\[ h_Q(u)\ \ge\ \tfrac12(c+s)\,\om(\phi)+\tfrac12\om(\phi-\psi),\qquad L(c+s)-\underline h_Q(u)\ \ge\ \tfrac12(c+s)\,\om(\phi)+\tfrac12\om(\phi-\psi). \]
+For an axis-parallel corner square ($\phi\equiv0$) both right-hand sides equal $c+s$, with equality (for $0<\psi<\pi/2$) iff the square touches both walls at the corner.
+\end{lemma}
+\begin{proof}
+The first statements are the maximum/minimum of the linear function $cx+sy$ over the square $[0,L]^2$, attained at a vertex.
+$Q\subseteq C_L$ means $\underline h_Q(e_1)\ge0$ etc.; by Lemma~\ref{ch:lem:support} with $\psi=0$ and $\psi=\pi/2$ ($\om(\phi-\pi/2)=\om(\phi)$) this is $x-\frac12\om(\phi)\ge0$ etc.
+Then $h_Q(u)=cx+sy+\frac12\om(\phi-\psi)$ and $c,s\ge0$ give the first displayed bound; the second is the first applied to the half-turned packing $\sigma(P)$ (Convention~\ref{ch:conv}), which maps $L(c+s)-\underline h_Q(u)$ to $h_{\sigma Q}(u)$ and leaves $\phi$ unchanged.
+Equality for $\phi=0$ holds iff $x=y=\frac12$ (resp.\ $x=y=L-\frac12$).
+\end{proof}
+
+\begin{definition}[$u$-precedence]\label{ch:def:prec}
+For compact $A,B\subset\R^2$ and a unit vector $u$ write $A\pre_u B$ (``$A$ is $u$-below $B$'') if $h_A(u)\le\underline h_B(u)$, and put $g_u(A,B)=\underline h_B(u)-h_A(u)$ (the $u$-gap; $A\pre_uB\iff g_u(A,B)\ge0$).
+For squares $Q_i=Q(z_i,\phi_i)$, Lemma~\ref{ch:lem:support} gives
+\begin{equation}\label{ch:eq:gap}
+g_{u_\psi}(Q_i,Q_j)=u_\psi\cdot(z_j-z_i)-\tfrac12\big(\om(\phi_i-\psi)+\om(\phi_j-\psi)\big).
+\end{equation}
+\end{definition}
+
+%=====================================================================
+\section{Separation: what makes projections ordered (task (a))}\label{ch:sec:sep}
+
+\begin{lemma}[separating line $\Leftrightarrow$ ordered projections]\label{ch:lem:order}\lab{BEWIESEN}
+$A\pre_u B$ iff there is $\gamma\in\R$ with $A\subseteq\{u\cdot x\le\gamma\}$ and $B\subseteq\{u\cdot x\ge\gamma\}$.
+The relation is transitive and gaps add: if $A\pre_uB\pre_uC$ then $g_u(A,C)=g_u(A,B)+w_u(B)+g_u(B,C)$.
+\end{lemma}
+\begin{proof}
+Take $\gamma\in[h_A(u),\underline h_B(u)]$; conversely $h_A(u)\le\gamma\le\underline h_B(u)$. For the identity: $\underline h_C-h_A=(\underline h_C-h_B)+(h_B-\underline h_B)+(\underline h_B-h_A)$.
+\end{proof}
+
+\begin{lemma}[naive chain lemma]\label{ch:lem:naive}\lab{BEWIESEN}
+Let $u$ be a unit vector, $p,q\in\R^2$ and $K_1,\dots,K_m$ compact with $u\cdot p\le\underline h_{K_1}(u)$, $K_j\pre_u K_{j+1}$ $(1\le j<m)$ and $h_{K_m}(u)\le u\cdot q$. Then
+\[ u\cdot(q-p)=\sum_{j=1}^m w_u(K_j)+\sum_{j=1}^{m-1}g_u(K_j,K_{j+1})+(\underline h_{K_1}(u)-u\cdot p)+(u\cdot q-h_{K_m}(u))\ \ge\ \sum_{j=1}^m w_u(K_j), \]
+with equality iff all gaps and both end gaps vanish.
+With $p,q$ the $u$-extreme corners of $C_L$ and $K_j\subseteq C_L$: $L\,\om(\psi)\ge\sum_j w_u(K_j)$.
+\end{lemma}
+\begin{proof}Telescoping; all added terms are $\ge0$.\end{proof}
+
+\noindent
+The lemma is trivial; the content lies in (i) sufficient conditions for $\pre_u$ (this section), (ii) lower bounds for $w_u$ of \emph{clusters} which are not themselves $u$-ordered (Section~\ref{ch:sec:clusters}), and (iii) organising all of it into one computable bound (Section~\ref{ch:sec:chainvalue}).
+
+\begin{lemma}[separating axis for two squares]\label{ch:lem:sat}\lab{BEWIESEN}
+Let $A=Q(z,\phi)$, $B=Q(z',\phi')$ and $N=\{\pm u_{\phi},\pm u_{\phi+\pi/2},\pm u_{\phi'},\pm u_{\phi'+\pi/2}\}$ (the outer face normals of $A$ and $B$).
+Then $\operatorname{int}A\cap\operatorname{int}B=\emptyset$ iff $A\pre_n B$ for some $n\in N$.
+\end{lemma}
+\begin{proof}
+($\Leftarrow$) If $A\pre_nB$, the open half-planes $\{n\cdot x<\gamma\}\supseteq\operatorname{int}A$ and $\{n\cdot x>\gamma\}\supseteq\operatorname{int}B$ are disjoint.
+($\Rightarrow$) Let $D=B+(-A)=\{b-a\}$. $D$ is a convex polygon whose outer edge normals are among the outer edge normals of $B$ and of $-A$, i.e.\ among $N$ (the support function of a Minkowski sum is the sum of support functions, $h_D=h_B+h_{-A}$, and the normal fan of a Minkowski sum of polygons is the common refinement of the normal fans).
+For convex bodies $\operatorname{int}B-\operatorname{int}A=\operatorname{int}D$ (the left side is open, convex and dense in $D$, and an open convex set is the interior of its closure), so disjoint interiors give $0\notin\operatorname{int}D$.
+Since $D=\bigcap_{n}\{x:n\cdot x\le h_D(n)\}$ over its outer edge normals $n$ and $\operatorname{int}D=\bigcap_n\{n\cdot x<h_D(n)\}$, some edge normal $n\in N$ has $h_D(n)\le0$, i.e.\ $h_B(n)+h_{-A}(n)=h_B(n)-\underline h_A(n)\le0$, i.e.\ $B\pre_{n}A$, equivalently $A\pre_{-n}B$ with $-n\in N$.
+\end{proof}
+
+\begin{corollary}[same-angle dichotomy; face lines aligned with $u$]\label{ch:cor:sameangle}\lab{BEWIESEN}
+Let $A=Q(z,\phi)$, $B=Q(z',\phi)$, $u=u_\phi$, $v=u_{\phi+\pi/2}$. Then $w_u(A)=w_u(B)=w_v(A)=w_v(B)=1$ and
+\[ A\pre_u B\iff u\cdot(z'-z)\ge1,\qquad \operatorname{int}A\cap\operatorname{int}B=\emptyset\iff \max\big(|u\cdot(z'-z)|,\,|v\cdot(z'-z)|\big)\ge1. \]
+In particular, two disjoint same-angle squares whose projections onto $v$ overlap in an interval of positive length ($|v\cdot(z'-z)|<1$) are \emph{forced} to be ordered along $\pm u$.
+\end{corollary}
+\begin{proof}Lemma~\ref{ch:lem:support} gives the widths; (\ref{ch:eq:gap}) gives the first equivalence, and Lemma~\ref{ch:lem:sat} with $N=\{\pm u,\pm v\}$ the second.\end{proof}
+
+\begin{lemma}[vertex-on-face contact]\label{ch:lem:vertexface}\lab{BEWIESEN}
+Let $v$ be a vertex of a square $A$ and let $B$ be a square with $u\cdot v=\underline h_B(u)$ (i.e.\ $v$ lies on the face line of $B$ with outer normal $-u$; if moreover $v\in B$ this is a vertex-on-face contact).
+Then $A\pre_u B$ iff $u\cdot v=h_A(u)$, i.e.\ iff $v$ is a $u$-maximal vertex of $A$; then $g_u(A,B)=0$.
+If $A$ is axis-parallel and $0<\psi<\pi/2$, the $u$-maximal vertex is unique and is the upper-right vertex.
+\end{lemma}
+\begin{proof}$h_A(u)\ge u\cdot v=\underline h_B(u)$ always; equality is exactly $A\pre_uB$ (with zero gap). For $A=[x_0,x_0+1]\times[y_0,y_0+1]$ and $c,s>0$, $cx+sy$ is maximised only at $(x_0+1,y_0+1)$.\end{proof}
+
+\begin{remark}[what is and what is not forced]\label{ch:rem:forcing}
+Lemma~\ref{ch:lem:sat} is the \emph{only} ordering information that disjointness forces: for each pair one of at most eight relations $A\pre_nB$ / $B\pre_nA$, $n\in N$, holds, and which one is combinatorial data of the packing (its \emph{separation type}).
+Contacts pin it down locally: a face-face contact of same-angle squares with common face normal $u$ forces $\pre_u$ with gap $0$ (Corollary~\ref{ch:cor:sameangle}); a vertex-on-face contact at a $u$-extremal vertex forces $\pre_u$ with gap $0$ (Lemma~\ref{ch:lem:vertexface}).
+In E1 all five $u$-links of the chain are of these two kinds (Section~\ref{ch:sec:instances}), so the chain relations of E1 follow from its contact graph and orientation data alone.
+Forcing a chain \emph{globally} (in every packing with $L<U$ of a given class) is not a pairwise statement and is not claimed here; see Section~\ref{ch:sec:forcing}.
+\end{remark}
+
+\begin{lemma}[deviation of the separating normal; quantified loss]\label{ch:lem:deviation}\lab{BEWIESEN}
+Let $A\pre_nB$ for a unit vector $n$, let $m\perp n$ be a unit vector and $u=\cos\varepsilon\,n+\sin\varepsilon\,m$ with $|\varepsilon|\le\pi/2$. Put $T=\max_{a\in A,b\in B}|m\cdot(b-a)|$. Then
+\[ g_u(A,B)\ \ge\ \cos\varepsilon\; g_n(A,B)\;-\;|\sin\varepsilon|\;T . \]
+If $A\cap B\neq\emptyset$ (contact) then $T\le w_m(A)+w_m(B)$; for unit squares $T\le\om(\phi_A-\psi_m)+\om(\phi_B-\psi_m)\le2\sqrt2$, where $m=u_{\psi_m}$.
+Consequently, in Lemma~\ref{ch:lem:naive} a link $K_j\pre_{n_j}K_{j+1}$ separated along $n_j$ at angle $\varepsilon_j$ from $u$ contributes a gap $\ge\cos\varepsilon_j\,g_{n_j}-|\sin\varepsilon_j|T_j\ge-|\sin\varepsilon_j|T_j$: the $u$-chain bound loses at most $\sum_j|\sin\varepsilon_j|T_j$.
+\end{lemma}
+\begin{proof}
+For $a\in A,b\in B$: $u\cdot(b-a)=\cos\varepsilon\,n\cdot(b-a)+\sin\varepsilon\,m\cdot(b-a)\ge\cos\varepsilon\,g_n(A,B)-|\sin\varepsilon|\,|m\cdot(b-a)|$ because $n\cdot b\ge\underline h_B(n)$, $n\cdot a\le h_A(n)$ and $\cos\varepsilon\ge0$. Minimise over $a,b$.
+If $p\in A\cap B$: $|m\cdot(b-a)|\le|m\cdot(b-p)|+|m\cdot(p-a)|\le w_m(B)+w_m(A)$; Lemma~\ref{ch:lem:support} gives the square case.
+\end{proof}
+
+\begin{remark}\label{ch:rem:deviation}
+The loss is linear in $\varepsilon$, with the same order as the width gain $\om(\varepsilon)-1=|\sin\varepsilon|-(1-\cos\varepsilon)$ of a link tilted by $\varepsilon$ against $u$. Lemma~\ref{ch:lem:deviation} is therefore the right tool for \emph{robustness} statements (a chain survives small misalignments with an explicit $O(\varepsilon)$ loss), but it is not sharp.
+When the deviating separations are along a \emph{fixed} small set of directions (typically the two axes in a corner cluster), the loss-free tool is the conic-combination rule of Section~\ref{ch:sec:clusters}; this is how the E1 stack is handled.
+\end{remark}
+
+%=====================================================================
+\section{Clusters: bent chains, staircases and tilted 2-stacks (task (b))}\label{ch:sec:clusters}
+
+\begin{lemma}[bending by conic combination]\label{ch:lem:bend}\lab{BEWIESEN}
+If $d_1,\dots,d_r$ are vectors, $\mu_k\ge0$, $d_k\cdot z\ge\beta_k$ for all $k$, and $n=\sum_k\mu_kd_k$, then $n\cdot z\ge\sum_k\mu_k\beta_k$.
+In particular for $\psi\in[0,\pi/2]$: $x\ge a,\ y\ge b\ \Rightarrow\ u\cdot(x,y)\ge ca+sb$.
+\end{lemma}
+\begin{proof}Multiply by $\mu_k\ge0$ and add.\end{proof}
+
+\begin{lemma}[staircase lemma]\label{ch:lem:staircase}\lab{BEWIESEN}
+Let $\psi\in[0,\pi/2]$ and let $Q_b=Q(z_b,\beta)\subseteq C_L$ be the common last square of an $x$-chain $Q_{x_1}\pre_{e_1}Q_{x_2}\pre_{e_1}\dots\pre_{e_1}Q_{x_m}=Q_b$ and a $y$-chain $Q_{y_1}\pre_{e_2}\dots\pre_{e_2}Q_{y_l}=Q_b$ of squares $Q_{x_k}=Q(\cdot,\xi_k)$, $Q_{y_k}=Q(\cdot,\eta_k)$ contained in $C_L$. Then
+\begin{align*} h_{Q_b}(u)\ &\ge\ c\Big(\sum_{k=1}^{m}\om(\xi_k)-\tfrac12\om(\beta)\Big)+s\Big(\sum_{k=1}^{l}\om(\eta_k)-\tfrac12\om(\beta)\Big)+\tfrac12\om(\beta-\psi)\\
+&\ge\ c\,m+s\,l+\kappa'(\beta)\,|\sin\beta|-(c+s)(1-\cos\beta), \end{align*}
+where $\kappa'(\beta)=s$ for $\sin\beta\ge0$ and $\kappa'(\beta)=c$ for $\sin\beta<0$.
+For axis-parallel squares the bound is $cm+sl$, with equality (for $0<\psi<\pi/2$) iff the first squares of both chains touch their walls and all $m-1+l-1$ gaps vanish.
+Special cases: corner square $(m,l)=(1,1)$: $c+s$; vertical 2-stack $(1,2)$: $c+2s$; horizontal 2-stack $(2,1)$: $2c+s$; $2\times2$ staircase $(2,2)$: $2c+2s$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{ch:lem:container}, $x_{x_1}\ge\frac12\om(\xi_1)$; by (\ref{ch:eq:gap}) with $\psi=0$, each $e_1$-link adds $\frac12(\om(\xi_k)+\om(\xi_{k+1}))$ to the lower bound of the $x$-coordinate of the centre, so $x_b\ge\sum_k\om(\xi_k)-\frac12\om(\beta)$; likewise for $y_b$.
+Lemma~\ref{ch:lem:bend} and Lemma~\ref{ch:lem:support} give the first inequality.
+For the second, $\om\ge1$ for all squares except $Q_b$ gives $\sum_k\om(\xi_k)\ge m-1+\om(\beta)$ and $\sum_k\om(\eta_k)\ge l-1+\om(\beta)$, so the right-hand side is at least
+$c(m-1)+s(l-1)+\frac12(c+s)\om(\beta)+\frac12\om(\beta-\psi)$.
+Insert $\om(\beta)\ge\cos\beta+|\sin\beta|$ (equality) and $\om(\beta-\psi)\ge\cos(\psi-\beta)+\sin(\psi-\beta)=(c+s)\cos\beta+(s-c)\sin\beta$ (as $|x|\ge x$):
+the sum is $\ge c(m-1)+s(l-1)+(c+s)\cos\beta+\frac12[(c+s)|\sin\beta|+(s-c)\sin\beta]
+= cm+sl-(c+s)(1-\cos\beta)+\kappa'(\beta)|\sin\beta|$,
+because $\frac12[(c+s)+(s-c)]=s$ and $\frac12[(c+s)-(s-c)]=c$.
+The equality statement follows from Theorem~\ref{ch:thm:equality} below (all inequalities used are wall or gap inequalities).
+\end{proof}
+
+\noindent
+Separations inside a real cluster of slightly tilted squares are along a face normal of one of the two squares (Lemma~\ref{ch:lem:sat}), not along $e_2$. The next lemma handles the 2-stack exactly in that situation.
+
+\begin{lemma}[tilted 2-stack, exact form]\label{ch:lem:stack}\lab{BEWIESEN}
+Let $\psi\in[0,\pi/2]$, $A=Q((x_A,y_A),\alpha)$ and $B=Q((x_B,y_B),\beta)$ be contained in $C_L$, $|\delta|<\pi/2$, $n_\delta=(-\sin\delta,\cos\delta)$, and assume $A\pre_{n_\delta}B$ (``$B$ lies on top of $A$'' across a line of slope $\tan\delta$). Put $\Delta=x_A-x_B$. Then
+\[ h_B(u)\ \ge\ S:=\tfrac c2\om(\beta)+\tfrac s2\om(\alpha)+\frac{s\,(\om(\alpha-\delta)+\om(\beta-\delta))}{2\cos\delta}-s\,\Delta\tan\delta+\tfrac12\om(\beta-\psi). \]
+If $\delta\in\{\alpha,\beta\}$ (the separating line contains a face of $A$ or $B$, as Lemma~\ref{ch:lem:sat} provides), then $\om(\alpha-\delta)+\om(\beta-\delta)=1+\om(\alpha-\beta)$.
+For $\alpha=\beta=\delta=0$: $S=c+2s$.
+For $0<\psi<\pi/2$, equality $h_B(u)=S$ holds iff $A$ touches the floor ($y_A=\frac12\om(\alpha)$), $B$ touches the left wall ($x_B=\frac12\om(\beta)$) and $g_{n_\delta}(A,B)=0$.
+\end{lemma}
+\begin{proof}
+Write $y_B=(n_\delta\cdot z_B+\sin\delta\,x_B)/\cos\delta$. Then
+$u\cdot z_B=cx_B+sy_B=(c+s\tan\delta)x_B+\frac{s}{\cos\delta}\,n_\delta\cdot z_B$.
+By (\ref{ch:eq:gap}) in direction $n_\delta=u_{\delta+\pi/2}$ (note $\om(\alpha-\delta-\pi/2)=\om(\alpha-\delta)$):
+$n_\delta\cdot z_B\ge n_\delta\cdot z_A+\frac12(\om(\alpha-\delta)+\om(\beta-\delta))$ and $n_\delta\cdot z_A=-\sin\delta\,x_A+\cos\delta\,y_A$.
+Multiplying by $s/\cos\delta\ge0$ and inserting,
+$u\cdot z_B\ge (c+s\tan\delta)x_B-s\tan\delta\,x_A+sy_A+\frac{s}{2\cos\delta}(\om(\alpha-\delta)+\om(\beta-\delta))
+= c\,x_B-s\Delta\tan\delta+sy_A+\frac{s}{2\cos\delta}(\dots)$.
+Now $c\ge0$, $s\ge0$, $x_B\ge\frac12\om(\beta)$, $y_A\ge\frac12\om(\alpha)$ (Lemma~\ref{ch:lem:container}), and $h_B(u)=u\cdot z_B+\frac12\om(\beta-\psi)$.
+The only inequalities used are the two wall inequalities and the gap inequality, which gives the equality statement. For $\delta=\alpha$: $\om(0)+\om(\beta-\alpha)=1+\om(\alpha-\beta)$; similarly for $\delta=\beta$.
+\end{proof}
+
+\begin{corollary}[V-shape of the 2-stack bound; quantified tilts]\label{ch:cor:vshape}\lab{BEWIESEN}
+Assume the hypotheses of Lemma~\ref{ch:lem:stack} with $\delta\in\{\alpha,\beta\}$, $|\alpha|,|\beta|\le\pi/4$, and let $0<\eta\le\pi/2$ with $|\alpha|\le\eta$, $|\alpha-\beta|\le\eta$. Put
+$\kappa(\beta)=s$ if $\sin\beta\ge0$, $\kappa(\beta)=2c-s$ if $\sin\beta<0$, and $\chi(\eta)=(\cos\eta+\sin\eta-1)/\eta\in(0,1)$. Then
+\[ h_B(u)\ \ge\ c+2s+\tfrac12\big(\kappa(\beta)|\sin\beta|+s\,\chi(\eta)\,|\beta|\big)-\tfrac12(2c+s)(1-\cos\beta)-s\,\Delta\tan\delta . \]
+Hence, if $\Delta\tan\delta\le0$ (e.g.\ $\Delta=0$ or $\delta=0$), then $h_B(u)\ge c+2s$ whenever $|\sin\beta|\le(\kappa(\beta)+\chi(\eta)s)/(2c+s)$, and the first-order slopes of the bound in $\beta$ are $\frac12(s+\chi s)$ for $\beta>0$ and $\frac12(2c-s+\chi s)$ for $\beta<0$; as $\eta\to0$ ($\chi\to1$) they tend to $s$ and $c$, which are positive for every $0<\psi<\pi/2$: \emph{the 2-stack bound $c+2s$ is a strict local minimum in the tilts} (V-shape), for every chain direction.
+At the E1 direction $\psi=\theta_{E1}=50.195^\circ$ ($c=0.6402$, $s=0.7682$; numbers \lab{FLOAT}, for orientation only) and $\eta=15^\circ$ ($\chi=0.858$) the slopes are $0.714$ ($\beta>0$) and $0.586$ ($\beta<0$) per radian, and (if $\Delta\tan\delta\le0$) the bound $\ge c+2s$ holds for every $\beta$ admitted by the hypotheses, i.e.\ $|\beta|\le|\alpha|+|\alpha-\beta|\le2\eta=30^\circ$.
+\emph{(Version 2.)} Version~1 stated the bound for $\beta\in[-34.9^\circ,44.2^\circ]$: these are the values up to which the sufficient condition $|\sin\beta|\le(\kappa(\beta)+\chi(\eta)s)/(2c+s)$ holds, but they lie outside the hypotheses $|\alpha|\le\eta$, $|\alpha-\beta|\le\eta$ of the corollary, which bound $|\beta|$ by $2\eta=30^\circ$. On the larger range the inequality $S\ge c+2s$ is supported only numerically (\lab{FLOAT}: $401\times401$ grid, $\alpha\in[-15^\circ,15^\circ]$, $\beta\in[-34.9^\circ,44.2^\circ]$, $\delta\in\{\alpha,\beta\}$, $\Delta=0$: minimum of $S-(c+2s)$ equal to $0.00107$ at grid resolution, true minimum $0$ at $\beta=0$; review rev-b1-b4, \texttt{runs/b1\_checks.json}, check D); it is not claimed.
+If $\Delta\tan\delta>0$, the loss is at most $s|\Delta\tan\delta|$, first order in $\delta$ with coefficient $s|\Delta|$; with $\delta=\beta$, $\alpha=0$ it is compensated at first order in $\beta$ as long as $|\Delta|<(\kappa(\beta)+\chi s)/(2s)$ (e.g.\ $|\Delta|<0.76$ at E1 for $\beta<0$).
+\end{corollary}
+\begin{proof}
+Subtract $c+2s$ from $S$ and write the result as the sum of
+(i) $\frac c2(\om(\beta)-1)$, (ii) $\frac s2(\om(\alpha)-1)$, (iii) $s\big[\frac{1+\om(\alpha-\beta)}{2\cos\delta}-1\big]\ge\frac s2(\om(\alpha-\beta)-1)$ (as $0<\cos\delta\le1$ and the numerator is $\ge2$), (iv) $\frac12(\om(\beta-\psi)-\om(\psi))$, (v) $-s\Delta\tan\delta$; here $\om(\psi)=c+s$.
+Since $|\beta|\le\pi/2$, $\om(\beta)-1=|\sin\beta|-(1-\cos\beta)$; and $\om(\beta-\psi)\ge(c+s)\cos\beta+(s-c)\sin\beta$ because $|x|\ge x$. Hence
+(i)+(iv)$\ \ge\frac12[c|\sin\beta|+(s-c)\sin\beta]-\frac12(2c+s)(1-\cos\beta)=\frac12\kappa(\beta)|\sin\beta|-\frac12(2c+s)(1-\cos\beta)$.
+For (ii)+(iii) let $g(x)=\om(x)-1$; $g$ is even, $g(0)=0$ and $g(x)=\sqrt2\sin(x+\frac\pi4)-1$ is concave on $[0,\frac\pi2]$, so $g(x)/x$ is nonincreasing there and $g(x)\ge\chi(\eta)|x|$ for $|x|\le\eta$. Thus (ii)+(iii)$\ \ge\frac s2\chi(\eta)(|\alpha|+|\alpha-\beta|)\ge\frac s2\chi(\eta)|\beta|$.
+For the consequence use $|\beta|\ge|\sin\beta|$ and $1-\cos\beta=\sin^2\beta/(1+\cos\beta)\le\sin^2\beta$. The E1 numbers: $(\kappa_-+\chi s)/(2c+s)=(0.5121+0.6594)/2.0486=0.572$, $(\kappa_++\chi s)/(2c+s)=1.4276/2.0486=0.697$.
+\end{proof}
+
+\begin{remark}[the slide of square 2 in E1]
+In E1 the lower stack square $A$ (square 2) slides in $+x$ by up to $\approx0.0376$ \lab{FLOAT, from probe-local-e1}, i.e.\ $\Delta\in[0,0.0376]$, while $\alpha=\beta=0$. The term $-s\Delta\tan\delta$ vanishes for $\delta=0$, which is why the slide does not affect the chain (the certificate uses only $y_2$, never $x_2$).
+\end{remark}
+
+%=====================================================================
+\section{The chain value of a packing (task (e))}\label{ch:sec:chainvalue}
+
+Fix a packing $P=(Q_i)_{i\le n}$ in $C_L$, $Q_i=Q(z_i,\phi_i)$, $z_i=(x_i,y_i)$, a direction $\psi\in[0,\pi/2]$, $u=u_\psi$, and write $\om_i=\om(\phi_i)$ (the width in both axis directions) and $\om_i^u=\om(\phi_i-\psi)$.
+Fix a tolerance $0\le\tau<1$ (exact arithmetic: $\tau=0$).
+For a direction $d\in\{e_1,e_2,u\}$ call an ordered pair $(j,i)$ \emph{admitted} if $g_d(Q_j,Q_i)\ge-\tau$; its \emph{link value} is
+$\lambda_d(j,i)=\frac12(\om(\phi_j-\psi_d)+\om(\phi_i-\psi_d))+\min(0,g_d(Q_j,Q_i))$.
+
+\begin{definition}[potentials]\label{ch:def:pot}
+Define, by recursion along increasing (for $a,b,p$) resp.\ decreasing (for $a',b',p'$) values of $x_i$, $y_i$, $u\cdot z_i$:
+\begin{align*}
+a_i&=\max\big(\tfrac12\om_i,\ \max\{a_j+\lambda_{e_1}(j,i):(j,i)\text{ admitted in }e_1\}\big),\\
+a'_i&=\max\big(\tfrac12\om_i,\ \max\{a'_j+\lambda_{e_1}(i,j):(i,j)\text{ admitted in }e_1\}\big),\\
+b_i,\ b'_i&:\ \text{the same with }e_2\text{ in place of }e_1,\\
+p_i&=\max\big(c\,a_i+s\,b_i,\ \max\{p_j+\lambda_u(j,i):(j,i)\text{ admitted in }u\}\big),\\
+p'_i&=\max\big(c\,a'_i+s\,b'_i,\ \max\{p'_j+\lambda_u(i,j):(i,j)\text{ admitted in }u\}\big).
+\end{align*}
+(The recursion is well founded for $\tau<1$: an admitted pair $(j,i)$ has $d\cdot z_i-d\cdot z_j\ge1-\tau>0$, because both widths are $\ge1$.)
+The \emph{chain bound in direction $\psi$} is $B_\psi(P)=\max_i\,(p_i+p'_i)/(c+s)$, and the \emph{chain value} is
+\[ \mathrm{chain}(P)=\sup_{\psi\in[0,\pi/2]}\ \max\big(B_\psi(P),\,B_\psi(\rho P)\big), \]
+where $\rho$ is the global reflection of Convention~\ref{ch:conv} (it converts directions in the second quadrant into the first; the third and fourth quadrants give the same chains reversed).
+\end{definition}
+
+\begin{theorem}[layered-chain lemma]\label{ch:thm:chain}\lab{BEWIESEN}
+For every packing $P$ in $C_L$, every $\psi\in[0,\pi/2]$ and every $0\le\tau<1$:
+$x_i\ge a_i$, $y_i\ge b_i$, $L-x_i\ge a'_i$, $L-y_i\ge b'_i$, $u\cdot z_i\ge p_i$, $L(c+s)-u\cdot z_i\ge p'_i$ for all $i$, hence
+\[ L\,(\cos\psi+\sin\psi)\ \ge\ \max_i\,(p_i+p'_i),\qquad\text{and}\qquad \mathrm{chain}(P)\le L . \]
+\end{theorem}
+\begin{proof}
+Induction along the recursion order.
+Initial terms: $x_i\ge\frac12\om_i$ etc.\ by Lemma~\ref{ch:lem:container}; $u\cdot z_i=cx_i+sy_i\ge ca_i+sb_i$ by Lemma~\ref{ch:lem:bend} ($c,s\ge0$), and $L(c+s)-u\cdot z_i=c(L-x_i)+s(L-y_i)\ge ca'_i+sb'_i$.
+Link terms: by (\ref{ch:eq:gap}), $d\cdot z_i-d\cdot z_j=\frac12(\om(\phi_j-\psi_d)+\om(\phi_i-\psi_d))+g_d(Q_j,Q_i)\ge\lambda_d(j,i)$, an exact identity followed by $g\ge\min(0,g)$; so $d\cdot z_i\ge d\cdot z_j+\lambda_d(j,i)$ and the induction hypothesis for $j$ gives the claim for $i$. The upper potentials are the same statements for $\sigma(P)$.
+Finally $L(c+s)=u\cdot z_i+(L(c+s)-u\cdot z_i)\ge p_i+p'_i$ and $c+s=\om(\psi)>0$. The reflected packing $\rho P$ is a packing in $C_L$, so the same bound holds for it.
+\end{proof}
+
+\begin{remark}[why the admission rule matters]\label{ch:rem:tautology}
+The bound is valid for every set of admitted pairs because of the correction $\min(0,g)$. If \emph{all} pairs were admitted (unbounded $\tau$), the corrected link values would reproduce actual positions and $\mathrm{chain}(P)$ would collapse to the tautology ``$L\ge$ the $u$-extent of the packing''. With $\tau=0$ only genuinely ordered pairs are used, and every term of the bound is a wall or a nonnegative-gap inequality: the bound becomes a function of the orientations and of the combinatorial separation type only. For float catalogues $\tau\approx10^{-9}$ absorbs contact noise; the correction keeps the bound rigorous for the stored coordinates.
+Our negative controls (Section~\ref{ch:sec:numerics}) show that dropping the correction term for admitted overlapping pairs, or violating $Q_i\subseteq C_L$, does produce $\mathrm{chain}>L$.
+\end{remark}
+
+\begin{remark}[disjointness is not used]\label{ch:rem:nodisjoint}
+The proof of Theorem~\ref{ch:thm:chain} uses only $Q_i\subseteq C_L$ and the admitted orderings; it never uses that interiors are disjoint. The theorem therefore holds for arbitrary finite families of unit squares in $C_L$. Disjointness enters a proof of optimality only through the \emph{forcing} of orderings (Lemma~\ref{ch:lem:sat}, Corollary~\ref{ch:cor:sameangle}, Lemma~\ref{ch:lem:vertexface}); accordingly, overlapping random configurations are not a negative control for Theorem~\ref{ch:thm:chain} (and indeed never violated it in our tests).
+\end{remark}
+
+\begin{theorem}[equality; chain-tight packings]\label{ch:thm:equality}\lab{BEWIESEN}
+Let $\psi\in[0,\pi/2]$. In a certificate tree (a choice, at every node, of one maximising rule of Definition~\ref{ch:def:pot}, recursively down to wall rules) every inequality enters with a \emph{coefficient}, the product of the bent-node coefficients ($c$ for the $x$-branch, $s$ for the $y$-branch) on its path to the root; all coefficients are $\ge0$, and for $0<\psi<\pi/2$ they are all positive.
+$L(c+s)=p_i+p'_i$ holds iff there is a \emph{certificate tree} for $i$ in which every inequality used \emph{with positive coefficient} is an equality, namely:
+every such wall rule is a contact of the square with that wall ($x_k=\frac12\om_k$ etc.);
+every such link $(j,k)$ has $g_d(Q_j,Q_k)\le0$, i.e.\ (being admitted) $-\tau\le g_d\le0$; for exact arithmetic ($\tau=0$) this means $g_d=0$: abutting projections (a link with $g_d<0$ is exact because of its correction term).
+For $0<\psi<\pi/2$ this reads: every inequality used is an equality. For $\psi\in\{0,\pi/2\}$ the restriction to positive coefficients is necessary (Remark~\ref{ch:rem:eqcounter}).
+We call $P$ \emph{chain-tight} if $\mathrm{chain}(P)=L$.
+If a used $u$-link $(j,k)$ with $g_u=0$ is realised by a physical contact at a point $p$ which is a relative interior point of an edge of $Q_k$ (or of $Q_j$), then $\psi\equiv\phi_k$ (resp.\ $\phi_j$) $\pmod{\pi/2}$.
+\end{theorem}
+\begin{proof}
+Each potential is a maximum of expressions, each of which is a valid lower bound obtained by a finite chain of inequalities (proof of Theorem~\ref{ch:thm:chain}); unfolding the tree, $u\cdot z_i-p_i$ is a sum of the slacks of the inequalities used, each multiplied by its coefficient. If $u\cdot z_i=p_i$, this sum of nonnegative terms vanishes, so every inequality with positive coefficient is an equality, recursively (at a bent node, $c(x_k-a_k)+s(y_k-b_k)=0$ forces $x_k=a_k$ only if $c>0$ and $y_k=b_k$ only if $s>0$); conversely a tree whose inequalities with positive coefficient are tight gives $u\cdot z_i=p_i$ and $L(c+s)-u\cdot z_i=p'_i$.
+For the last claim: $u\cdot p=h_{Q_j}(u)=\underline h_{Q_k}(u)$, so the line $\{u\cdot x=u\cdot p\}$ supports $Q_k$ at $p$; a supporting line at a relative interior point of an edge is that edge's line, so $u$ is $\pm$ its normal.
+\end{proof}
+
+\begin{remark}[the restriction in Theorem~\ref{ch:thm:equality} is necessary; added in version 2]\label{ch:rem:eqcounter}
+Let $L=2$, $\psi=0$ ($c=1$, $s=0$), $Q_1=[0,1]\times[\frac12,\frac32]$, $Q_2=[1,2]\times[\frac12,\frac32]$. Then $p_2+p'_2=2=L(c+s)$, but every certificate tree for $p_2$ contains, at the bent node, the $y$-wall rule $b=\frac12$ while $y_2=1$: this inequality is not tight, and it enters with coefficient $s=0$. The version~1 statement (``every inequality used is an equality'') is therefore false at $\psi\in\{0,\pi/2\}$; the corrected statement holds for all $\psi\in[0,\pi/2]$. (Counterexample from the review rev-b1-b4, \texttt{runs/b1\_checks.json}, check C.)
+\end{remark}
+
+\begin{algorithm}[computing $\mathrm{chain}(P)$; input for B2]\label{ch:alg:dp}
+Input: centres, orientations (signed, one frame), $L$; tolerance $\tau$.
+\begin{enumerate}
+\item Directions: $\Psi(P)=\{\phi_i\bmod\frac\pi2\}\cup\{\text{grid }0,h,2h,\dots,\frac\pi2\}$ for $P$ and for $\rho P$; if a tight certificate contains a $u$-link realised by a face-face or vertex-on-face contact, then $\psi\in\{\phi_i\bmod\frac\pi2\}$ (Theorem~\ref{ch:thm:equality}), so equality is detected on the finite set; refine the best grid direction by golden-section search (any $\psi$ gives a valid bound).
+\item For each $\psi$: compute all gaps (\ref{ch:eq:gap}) in the three directions $e_1,e_2,u$ ($O(n^2)$), run the six longest-path recursions of Definition~\ref{ch:def:pot} in sorted order ($O(n^2)$), return $B_\psi$ and the argmax certificate tree (back-pointers).
+\item Output: $\mathrm{chain}(P)$, the defect $L-\mathrm{chain}(P)$, the maximising $\psi$, the certificate (walls, links, gaps) and its \emph{type} $(M_x,M_y,k)$: $M_x$ = number of squares in the two $x$-chains of the bent nodes, $M_y$ likewise, $k$ = number of squares strictly between the bent nodes on the $u$-chain. For axis-parallel bent chains and middle squares aligned with $u$ the certificate reads
+\begin{equation}\label{ch:eq:type}
+L(c+s)\ \ge\ M_x\,c+M_y\,s+k .
+\end{equation}
+\end{enumerate}
+Implementation: \texttt{chainlib.py} (float and mpmath); cost $O(|\Psi|n^2)$.
+\end{algorithm}
+
+\begin{remark}[relation to the fixed-angle LP; corrected in version 2]\label{ch:rem:lp}
+For fixed orientations and a fixed separation type, ``minimise $L$'' is a linear programme in $(z_1,\dots,z_n,L)$ whose constraints are the wall inequalities and the gap inequalities $g\ge0$ of the separating axes of the type. A certificate tree of Definition~\ref{ch:def:pot} is a nonnegative combination of wall inequalities and link relations $d\cdot(z_i-z_j)\ge\lambda_d(j,i)$ in which all centre variables cancel (at each node the incoming and outgoing ``forces'' balance: $s\,e_2+c\,e_1=u$ at a bent node). Two of its ingredients are \emph{not} constraints of the LP of the separation type: (i) the DP admits $u$-links between squares for which $u$ is a face normal of neither square (e.g.\ two axis-parallel squares compared along the block normal); such a relation is valid at $P$ but is not a separating-axis constraint of the pair (Lemma~\ref{ch:lem:sat}); (ii) for $\tau>0$ the link values contain the corrections $\min(0,g)$. Consequently the comparison $\mathrm{chain}(P)\le\mathrm{LP}(P)$ holds only for $\tau=0$ and for the LP \emph{augmented} by all relations admitted by the DP (they are valid at $P$); the chain is then a tree-shaped part of the dual of this augmented LP. (Version~1 claimed $\mathrm{chain}(P)\le\mathrm{LP}(P)$ for the LP of the separation type without these qualifications.)
+If $P$ is a local minimiser of $L$ among packings (e.g.\ a KKT basin of the catalogue), then $\mathrm{LP}(P)=L$ for the LP of its separation type: the LP's feasible points near $P$ are packings with the same orientations, so $P$ is a local and hence (convexity) a global LP minimiser. Thus \emph{every} locally optimal packing has an optimal dual certificate (a stress), and chain-tightness asks whether a \emph{tree-shaped} one exists. The statement ``on the float catalogue data L3, M2 and Cantrell have none (defects $0.010$--$0.049$, Section~\ref{ch:sec:numerics}, \lab{FLOAT})'' holds only for the three-direction grammar $\{e_1,e_2,u\}$ of Definition~\ref{ch:def:pot}: with the direction set $D^+$ of b4 (axes and all exact face normals) M2 is level-0 tight, and with one further direction that is not a face normal the level-0 slack of Cantrell drops to $0.000677$ (margin $L-U=0.004595$) and that of L3 to $0.001975$ (margin $0.003045$) (\lab{FLOAT}, two code paths; review rev-b1-b4, \texttt{runs/dag\_check.json}, \texttt{tree\_B006\_27.12.txt}, \texttt{tree\_B004\_132.5.txt}). E1, Burns and the $(4,4,1)$ family are chain-tight already in the three-direction grammar. The arch-structural LP (\texttt{e1lp.py}) reproduces $U$ at E1's angles; our DP reproduces it with a certificate supported on 6 of the 17 squares.
+\end{remark}
+
+\begin{remark}[more directions]\label{ch:rem:moredirs}
+Definition~\ref{ch:def:pot} uses the three directions $e_1,e_2,u$. The proof of Theorem~\ref{ch:thm:chain} works verbatim for any finite direction set $D$ with potentials $\pi_d(i)\le d\cdot z_i$ ($d\in D$), chain rules along each $d$, and conic rules $\pi_n(i)\ge\sum_k\mu_k\pi_{d_k}(i)$ whenever $n=\sum_k\mu_kd_k$, $\mu_k\ge0$ (Lemma~\ref{ch:lem:bend}); with $D$ = all face normals of $P$ this is the natural robust extension for clusters whose internal separations are along tilted faces (Lemma~\ref{ch:lem:stack} is of this kind with $D=\{e_1,e_2,n_\delta,u\}$, except that it keeps the transverse offset $\Delta$ as a parameter instead of eliminating it). Its value lies between $\mathrm{chain}(P)$ and the LP value.
+\end{remark}
+
+\begin{proposition}[chain types and their angle dependence]\label{ch:prop:types}\lab{BEWIESEN}
+Let $f_{M_x,M_y,k}(\psi)=(M_xc+M_ys+k)/(c+s)$ on $[0,\pi/2]$. Then
+\[ f'_{M_x,M_y,k}(\psi)=\frac{(M_y-M_x)+k(s-c)}{(c+s)^2}. \]
+(i) If $M_x=M_y=M$ and $k\ge1$: $f=M+k/(c+s)\ge M+k/\sqrt2$ with equality iff $\psi=\pi/4$. A type-$(M,M,k)$ certificate therefore gives $L\ge M+k/\sqrt2$ \emph{whatever the direction}.
+(ii) If $M_x\ne M_y$, $k\ge1$ and $|M_x-M_y|<k$: the unique critical point is at $\sin\psi-\cos\psi=(M_x-M_y)/k$; it is the minimum.
+(iii) For the E1/Burns type $(2,3,3)$: $f'=(1+3(s-c))/(c+s)^2$, minimum at $\psi_*=\frac\pi4-\arcsin\frac{1}{3\sqrt2}$ ($\approx31.37^\circ$), $f(\psi_*)=\frac52+\frac12\sqrt{17}\approx4.5616$; $f(\pi/4)=\frac52+\frac{3}{\sqrt2}\approx4.6213$; $f$ is strictly increasing on $[\psi_*,\pi/2]$.
+\end{proposition}
+\begin{proof}
+Differentiate: numerator $(M_yc-M_xs)(c+s)-(M_xc+M_ys+k)(c-s)=(M_y-M_x)(c^2+s^2)+k(s-c)$.
+(i) $c+s=\sqrt2\sin(\psi+\pi/4)\le\sqrt2$ with equality iff $\psi=\pi/4$.
+(ii) $s-c=\sqrt2\sin(\psi-\pi/4)$ is increasing, so the numerator changes sign once, from negative to positive.
+(iii) $s-c=-1/3$ gives $\sqrt2\sin(\psi-\pi/4)=-1/3$. With $s-c=-\frac13$ and $c^2+s^2=1$: $(c+s)^2=2-(s-c)^2=\frac{17}{9}$, $c+s=\frac{\sqrt{17}}3$, $c=\frac{\sqrt{17}+1}{6}$, $s=\frac{\sqrt{17}-1}{6}$, so $f=(2c+3s+3)/(c+s)=\big(\frac{5\sqrt{17}-1}{6}+3\big)\big/\frac{\sqrt{17}}{3}=\frac{5\sqrt{17}+17}{2\sqrt{17}}=\frac52+\frac{\sqrt{17}}2$.
+\end{proof}
+
+\begin{remark}[why $s(5)$, $s(10)$ need no pocket and $n=17$ does]\label{ch:rem:pocket}
+By (i), the symmetric types of $s(5)$, $(2,2,1)$, and $s(10)$, $(3,3,1)$, are sharp for \emph{every} $\psi$: once such a chain is forced, $L\ge2+1/\sqrt2$ resp.\ $3+1/\sqrt2$ follows with no information about the angle.
+The E1 type $(2,3,3)$ is asymmetric; the chain alone gives only $L\ge4.5616$ (at $31.37^\circ$), and $L\ge U$ needs in addition the angle bound $\psi\ge\theta_{E1}$ (``MAX-TILT'': block tilt $90^\circ-\psi\le39.805^\circ$), which is exactly the pocket. Also: $(4,4,1)$ gives $4+1/\sqrt2\approx4.7071>U$, so a packing with $L<4+1/\sqrt2$ contains \emph{no} type-$(4,4,1)$ certificate (with axis-parallel clusters and an aligned middle square); the large catalogue family at $4+1/\sqrt2$ is $(4,4,1)$-chain-tight (Section~\ref{ch:sec:numerics}, \lab{FLOAT}).
+By contrast $(3,3,2)$ gives only $3+2/(c+s)\ge3+\sqrt2\approx4.414$ (sharp at $45^\circ$), so a tight $(3,3,2)$ certificate near $U$ must sit at a direction far from $45^\circ$ ($c+s\approx1.17$, $\psi\approx11^\circ$ or $79^\circ$) or use tilted cluster squares.
+\end{remark}
+
+%=====================================================================
+\section{Instances (task (d))}\label{ch:sec:instances}
+
+\subsection{E1 (Bidwell), $L=U$}
+Numbering and exact data as in \texttt{SOLUTION\_20260922\_2045.tex}; $t=\tan(\theta/2)$ is the root of $P_t$ in $(\frac38,\frac12)$, $\theta=50.19504102023220494\ldots^\circ$, $c=\frac{1-t^2}{1+t^2}$, $s=\frac{2t}{1+t^2}$, $U=\frac{(t+1)(t+5)}{1+2t-t^2}$.
+The certificate found by the DP at $\psi=\theta$ (class $Q_1$, i.e.\ no reflection) is:
+
+\begin{center}\begin{tabular}{p{4.2cm}p{4.3cm}p{6.3cm}}
+\hline
+inequality & meaning & contact realising equality\\\hline
+$y_2\ge\frac12$ & square 2 above the floor & 2 on the floor (edge on $y=0$)\\
+$y_6-y_2\ge1$ & $Q_2\pre_{e_2}Q_6$ & face-face 2--6 (6 on top of 2)\\
+$x_6\ge\frac12$ & square 6 right of the left wall & 6 on the left wall\\
+bent node 6 & $p_6\ge c\cdot\frac12+s\cdot\frac32$ & (Lemma~\ref{ch:lem:bend})\\
+$g_u(Q_6,Q_3)\ge0$ & $Q_6\pre_uQ_3$ & vertex $(1,2)$ of 6 on the $-u$ face of 3 (Lemma~\ref{ch:lem:vertexface})\\
+$g_u(Q_3,Q_8)\ge0$ & $u\cdot(z_8-z_3)\ge1$ & face-face 3--8 (Corollary~\ref{ch:cor:sameangle})\\
+$g_u(Q_8,Q_0)\ge0$ & $u\cdot(z_0-z_8)\ge1$ & face-face 8--0\\
+$g_u(Q_0,Q_{14})\ge0$ & $Q_0\pre_uQ_{14}$ & vertex $(L-1,L-1)$ of 14 on the $+u$ face of 0\\
+$L-x_{14}\ge\frac12$, $L-y_{14}\ge\frac12$ & bent node 14 & 14 in the top-right corner\\\hline
+\end{tabular}\end{center}
+
+Summing (Theorem~\ref{ch:thm:chain}, type $(M_x,M_y,k)=(1+1,2+1,3)$ in (\ref{ch:eq:type})):
+\[ U(c+s)\ \ge\ \underbrace{(c+2s)}_{\text{stack 2,6}}+\underbrace{1+1+1}_{3,8,0}+\underbrace{(c+s)}_{14}=3+2c+3s . \]
+
+\begin{proposition}[E1 is chain-tight; the chain is a one-parameter family]\label{ch:prop:e1}\lab{VERIFIZIERT-EXAKT}
+All nine inequalities of the table are equalities at E1, so $U(c+s)=3+2c+3s$.
+Moreover, with the exact coordinates of squares 0, 3, 8 as rational functions of $t$ (from the SOLUTION file), the four $u$-link equalities
+$u\cdot z_3-\frac12=c+2s$, $u\cdot(z_8-z_3)=1$, $u\cdot(z_0-z_8)=1$, $u\cdot(U-1,U-1)=u\cdot z_0+\frac12$
+and the identity $U(c+s)=3+2c+3s$ hold \emph{identically in $\mathbb{Q}(t)$}, not merely modulo $P_t$.
+In other words, in the parametrisation of the SOLUTION file the chain equations are among the equations that express the coordinates of 0, 3, 8 (and $L$) through $t$ --- they hold for every $t$ --- and the value of $t$, hence $U$, is fixed by the remaining equations (the pocket around square 7, through $w$ and $P_t$). This is the exact form of the observation that E1 and Burns share the chain and differ only in the pocket.
+\end{proposition}
+\noindent\emph{Verification.} \texttt{check\_e1.py}: (1) sympy rational-function arithmetic: each numerator expands to the zero polynomial (and is $0\bmod P_t$); (2) independent 80-digit mpmath reconstruction (\texttt{work/probe-local-e1/e1.py}): all nine residuals $\le2.6\cdot10^{-80}$; (3) the DP of Algorithm~\ref{ch:alg:dp} at 60 digits finds exactly this certificate with defect $1.7\cdot10^{-80}$. The contacts are those listed in \texttt{contacts.json} (pairs 2--6 E-E, 3--6 V-E with vertex 0 of square 6, 3--8 E-E, 0--8 E-E, 0--14 V-E with vertex 2 of square 14; walls of 2, 6, 14).
+Note that square 2's $x$-coordinate does not enter: its one-sided slide is invisible to the chain.
+
+\subsection{Burns, $L_B=4.677648294965133\ldots$}
+$L_B$ is the root of $W^5-11W^4+41W^3-37W^2-81W+19$ near $4.6776$ \lab{EXTERN, re-evaluated to 40 digits}.
+On the rational data \texttt{burns\_F2\_exact.json} (a slightly dilated admissible packing, $L_{F2}-L_B=9.36\cdot10^{-12}$) the DP finds, at $\psi=50.368118772447^\circ$ (class $Q_1$ of the file's frame):
+corner square 3 in the bottom-left corner (bent node, $(1,1)$) $\to$ block squares $14\to1\to4$ (common orientation $\equiv\psi\pmod{90^\circ}$) $\to$ square 6 on the right wall, below square 8 which sits in the top-right corner (bent node 6 with $x$-chain $\{6\}$ and $y$-chain $\{6,8\}$, a vertical 2-stack hanging from the ceiling).
+Type $(M_x,M_y,k)=(1+1,1+2,3)$, the same identity $L(c+s)=3+2c+3s$ with the stack at the upper end.
+All used gaps are $\le2.4\cdot10^{-12}$, the defect is $L_{F2}-\mathrm{chain}=9.36\cdot10^{-12}=L_{F2}-L_B$ to all printed digits, and the direction forced by the identity at $L=L_B$ (solving $(L_B+1)t^2+(6-2L_B)t+(5-L_B)=0$) is $50.36811877244684^\circ$, equal to the file's block orientation to $10^{-13}$ degrees \lab{FLOAT}.
+\emph{Exact form} \lab{VERIFIZIERT-EXAKT relative to Burns's exact parametrisation, which is \lab{EXTERN}}: with $q=\cos\psi_B=\sin(90^\circ-\psi_B)$ the root near $0.6378526$ of $P_q=5q^5+5q^4+3q^3-3q^2-3q+1$ and $W=4+2/q-1/q^2$ (the parametrisation used in \texttt{work/judge/checks.py}), sympy shows that the numerator of $W^5-11W^4+41W^3-37W^2-81W+19$ and the numerator of $(3-W)^2(1-q^2)-(Wq-3-2q)^2$ both vanish modulo $P_q$; at the real root both sides of $(3-W)\sqrt{1-q^2}=Wq-3-2q$ equal $-1.29205\ldots$ (same sign), so $W(\cos\psi_B+\sin\psi_B)=3+2\cos\psi_B+3\sin\psi_B$ holds exactly, with $\psi_B=50.3681187724468378772\ldots^\circ$ (\texttt{burns\_exact\_identity.py}; this re-derives the judges' residual $6\cdot10^{-61}$ symbolically). The tightness of the individual certificate inequalities for Burns remains \lab{FLOAT} (F2 data).
+
+\subsection{$s(5)=2+\frac1{\sqrt2}$}
+Packing: four axis corner squares and $Q((\frac L2,\frac L2),\frac\pi4)$. Certificate at $\psi=\frac\pi4$: corner square $(1,1)$ $\to$ the $45^\circ$ square (width $1$) $\to$ corner square $(1,1)$: type $(2,2,1)$, $L\sqrt2\ge2\sqrt2+1$, i.e.\ $L\ge2+\frac1{\sqrt2}$, tight (vertex $(1,1)$ of the lower corner square on a face of the tilted square, and symmetrically) \lab{BEWIESEN for the certificate; FLOAT check in Section~\ref{ch:sec:numerics}}.
+By Proposition~\ref{ch:prop:types}(i) any type-$(2,2,1)$ certificate gives $L\ge2+1/\sqrt2$ for every $\psi$.
+
+\subsection{$s(10)=3+\frac1{\sqrt2}$}
+A packing realising $L=3+\frac1{\sqrt2}$ (constructed here, checked in Section~\ref{ch:sec:numerics}): axis squares with lower-left corners $(0,0),(0,1),(0,2)$, $(1,0),(1,1),(1,L-1)$, $(L-1,0),(L-1,1),(L-1,L-1)$ and the $45^\circ$ square centred at $(2+\frac1{2\sqrt2},\,2+\frac1{2\sqrt2})$, which touches the corners $(2,2)$, $(2,L-1)$, $(L-1,2)$, $(L-1,L-1)$ of four axis squares.
+Certificate at $\psi=\frac\pi4$: the square $[1,2]^2$ is a $(2,2)$ staircase node ($x$-chain from $[0,1]\times[1,2]$, $y$-chain from $[1,2]\times[0,1]$), its vertex $(2,2)$ lies on the lower face of the $45^\circ$ square, whose upper face contains the vertex $(L-1,L-1)$ of the corner square: type $(2+1,2+1,1)=(3,3,1)$, $L\sqrt2\ge3\sqrt2+1$ (the DP actually uses the diagonal neighbour $[0,1]^2$ as the first square of both the $x$- and the $y$-chain of the node $[1,2]^2$; Lemma~\ref{ch:lem:staircase} allows shared squares). A chain ``vertical 2-stack $+\,45^\circ$ square $+$ horizontal 2-stack'' has the same type $(1+2,2+1,1)$. By Proposition~\ref{ch:prop:types}(i) every type-$(3,3,1)$ certificate gives $L\ge3+1/\sqrt2$.
+
+%=====================================================================
+\section{Local forcing: the E1 chain in a neighbourhood of E1}\label{ch:sec:local}
+The chain relations of E1 were read off from its contacts. Here we show that near E1 they are \emph{forced by disjointness alone}, with an explicit radius, and derive a chain inequality valid for every packing near E1 (in fact for every packing that contains six squares near E1's chain squares; the other eleven squares play no role).
+
+\begin{lemma}[strict margins force a relation]\label{ch:lem:strict}\lab{BEWIESEN}
+Let $A,B$ be squares with disjoint interiors and let $\mathcal R$ be the eight candidate relations of Lemma~\ref{ch:lem:sat} ($A\pre_nB$ for the four outer face normals $n$ of $A$ and the four of $B$; $A\pre_{-n}B$ is $B\pre_nA$). If every relation outside a subset $\mathcal A\subseteq\mathcal R$ has negative gap, then some relation in $\mathcal A$ holds.
+\end{lemma}
+\begin{proof}Lemma~\ref{ch:lem:sat}: some relation of $\mathcal R$ holds; those outside $\mathcal A$ do not.\end{proof}
+
+\begin{lemma}[perturbation of a candidate gap]\label{ch:lem:pert}\lab{BEWIESEN}
+Let $R$ be the relation $A\pre_nB$ with $n=u_{\phi_X+k\pi/2}$ a face normal of $X\in\{A,B\}$ (the normal turns with $X$). If the centres of $A,B$ move by at most $\rho$ and their orientations by at most $a$, then the gap $g_n(A,B)$ changes by at most $2\rho+a(|z_B-z_A|+1)$, where $z_A,z_B$ are the unperturbed centres.
+\end{lemma}
+\begin{proof}
+By (\ref{ch:eq:gap}), $g=n\cdot d-\frac12(\om(\phi_A-\psi_n)+\om(\phi_B-\psi_n))$ with $d=z_B-z_A$, $\psi_n=\phi_X+k\frac\pi2$.
+$|n'\cdot d'-n\cdot d|\le|n'\cdot(d'-d)|+|(n'-n)\cdot d|\le2\rho+a|d|$, since $|n'-n|=2|\sin\frac{\delta\phi_X}2|\le a$.
+The term of $X$ is $\om(-k\frac\pi2)=1$ before and after; the argument of the other term changes by $\delta\phi_Y-\delta\phi_X$, $|\cdot|\le2a$, and $\om$ is 1-Lipschitz, so $\frac12\om(\cdot)$ changes by at most $a$.
+\end{proof}
+
+\begin{proposition}[margins at E1]\label{ch:prop:margins}\lab{VERIFIZIERT-EXAKT}
+In the numbering of the SOLUTION file, for the five chain pairs the chain relation has gap $0$ and every other candidate relation has gap $\le-m$, with
+\begin{center}\begin{tabular}{lllll}
+\hline
+pair & chain relation & $m$ & runner-up relation & $|z_B-z_A|$\\\hline
+2--6 & $2\pre_{e_2}6$ & $0.999999$ & $2\pre_{e_1}6$ & $1.0001$\\
+6--3 & $6\pre_{u}3$ ($u=u_\theta$, normal of 3) & $0.055799$ & $6\pre_{e_1}3$ & $1.3007$\\
+3--8 & $3\pre_{u}8$ & $0.871948$ & & $1.0082$\\
+8--0 & $8\pre_{u}0$ & $0.723573$ & & $1.0376$\\
+0--14 & $0\pre_{u}14$ ($u$ normal of 0) & $0.268158$ & $0\pre_{e_1}14$ & $1.2233$\\\hline
+\end{tabular}\end{center}
+($m$ rounded down, $|z_B-z_A|$ rounded up in the last digit shown; the computed enclosures give $m_{6\text{--}3}=0.0557998\ldots$, $m_{0\text{--}14}=0.2681586\ldots$). Computed with mpmath interval arithmetic on enclosures of radius $10^{-70}$ around the 80-digit E1 coordinates (\texttt{local\_forcing.py}); re-checked by independent float code using vertex projections instead of (\ref{ch:eq:gap}) (\texttt{margins\_float\_recheck.py}, all five margins agree to $10^{-15}$).
+The binding alternative is $6\pre_{e_1}3$: square 3 overlaps the $x$-range of square 6 by only $0.0558$.
+\end{proposition}
+
+\begin{theorem}[local chain lemma at E1]\label{ch:thm:local}\lab{BEWIESEN, given Proposition~\ref{ch:prop:margins}}
+Let $\rho,a\ge0$ with $2\rho+a(|z_B-z_A|+1)<m$ for all five pairs of Proposition~\ref{ch:prop:margins}; e.g.\ $(\rho,a)=(0,\,1.389^\circ)$, $(0.005,\,1.140^\circ)$, $(0.01,\,0.891^\circ)$, $(0.02,\,0.393^\circ)$; $\rho<0.0278$ in any case (computed from the rounded table values).
+Let $P'$ be a packing in $C_{L'}$ containing six squares $Q'_k=Q(z'_k,\phi'_k)$, $k\in\{2,6,3,8,0,14\}$, with $|z'_k-z_k|\le\rho$ and $|\phi'_k-\phi_k|\le a$, where $(z_k,\phi_k)$ are the E1 data ($\phi_k=0$ for $k=2,6,14$ and $\phi_k=\theta$ for $k=3,8,0$). Then:
+\begin{enumerate}
+\item[(i)] (forcing) $Q'_2\pre_{n}Q'_6$ with $n$ the upward face normal of $Q'_2$ or of $Q'_6$; $Q'_6\pre_{u'}Q'_3$ with $u'=u_{\phi'_3}$; $Q'_3\pre_nQ'_8$ with $n\in\{u_{\phi'_3},u_{\phi'_8}\}$; $Q'_8\pre_nQ'_0$ with $n\in\{u_{\phi'_8},u_{\phi'_0}\}$; $Q'_0\pre_{u_{\phi'_0}}Q'_{14}$.
+\item[(ii)] (local chain inequality) With $\psi'=\phi'_3$, $c'=\cos\psi'$, $s'=\sin\psi'$, $\varepsilon_8=\phi'_8-\phi'_3$, $\varepsilon_0=\phi'_0-\phi'_3$,
+\begin{align*}
+L'(c'+s')\ \ge\ &\min_{\delta\in\{\phi'_2,\phi'_6\}}S(\phi'_2,\phi'_6,\delta,x'_2-x'_6;\psi')\;+\;1+\om(\varepsilon_8)+\om(\varepsilon_0)\\
+&+\tfrac12(c'+s')\om(\phi'_{14})+\tfrac12\om(\phi'_{14}-\psi')\\
+&-|\sin\varepsilon_8|\,T_{38}-\max_{n}|\sin\angle(n,u')|\,T_{80}(n)-|\sin\varepsilon_0|\,T_{0,14},
+\end{align*}
+where $S$ is the function of Lemma~\ref{ch:lem:stack} (with $A=Q'_2$, $B=Q'_6$), $T_{AB}(n)=\max_{a\in Q'_A,b\in Q'_B}|m\cdot(b-a)|$ for the unit $m\perp n$ ($T\le|z'_B-z'_A|+\sqrt2$), $T_{38}=T_{38}(u_{\phi'_8})$, $T_{0,14}=T_{0,14}(u_{\phi'_0})$, and the maximum runs over the two admitted normals $n\in\{u_{\phi'_8},u_{\phi'_0}\}$.
+At E1 ($\rho=a=0$) all loss terms vanish and (ii) is the identity $U(c+s)=3+2c+3s$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Every candidate relation of each chain pair other than the chain relation(s) has gap $\le-m$ at E1 and, by Lemma~\ref{ch:lem:pert}, gap $\le-m+2\rho+a(|d|+1)<0$ at $P'$; the chain relation of E1 has, in $P'$, one version for each square owning the corresponding normal (two versions for same-angle pairs and for 2--6, one otherwise). Lemma~\ref{ch:lem:strict} gives the claim.
+(ii) Lemma~\ref{ch:lem:stack} with the realised $\delta$ bounds $h_{Q'_6}(u')$ from below by $S$ (hence by the minimum over both possibilities). $Q'_6\pre_{u'}Q'_3$ is exact. For the links $3\to8$, $8\to0$, $0\to14$ separated along an admitted $n$ at angle $\varepsilon$ from $u'$, Lemma~\ref{ch:lem:deviation} gives $g_{u'}\ge-|\sin\varepsilon|T(n)$ (zero if $n=u'$). The widths are $w_{u'}(Q'_3)=1$, $w_{u'}(Q'_8)=\om(\varepsilon_8)$, $w_{u'}(Q'_0)=\om(\varepsilon_0)$ (Lemma~\ref{ch:lem:support}), and $L'(c'+s')-\underline h_{Q'_{14}}(u')\ge\frac12(c'+s')\om(\phi'_{14})+\frac12\om(\phi'_{14}-\psi')$ (Lemma~\ref{ch:lem:container}; $\psi'\in[0,\pi/2]$ since $|\phi'_3-\theta|\le a$). Telescoping as in Lemma~\ref{ch:lem:naive}:
+$L'(c'+s')=[L'(c'+s')-\underline h_{14}]+g_{u'}(0,14)+w(0)+g_{u'}(8,0)+w(8)+g_{u'}(3,8)+w(3)+g_{u'}(6,3)+h_{6}(u')$, and each bracket is bounded as stated.
+\end{proof}
+
+\begin{remark}[scope of Theorem~\ref{ch:thm:local}; added in version 2]\label{ch:rem:localscope}
+The hypotheses of Theorem~\ref{ch:thm:local} form a \emph{uniform ball}: every one of the six squares within $\rho$ (centre) and $a$ (angle) of E1, with $\rho<0.0278$ in any case. This ball excludes most of E1's own optimal family: square~2 slides in $+x$ by up to $\approx0.0376$ at $L=U$ (Remark after Corollary~\ref{ch:cor:vshape}), which exceeds every admissible $\rho$; and for $\rho=0$ the wall squares 2, 6 and 14 cannot rotate in place without leaving the container (a square at angle $\phi\not\equiv0$ needs distance $\frac12\om(\phi)>\frac12$ from the walls), so the admissible set is thin (review rev-b1-b4, \texttt{adv\_t64b}: of 6000 ball-constrained samples only 0, 0, 2 and 15 were valid packings for the four $(\rho,a)$ cases, \lab{FLOAT}). The theorem is correct as stated, but per-square radii, or the polyhedral open conditions (H1)--(H4) on relative positions of b4 (\texttt{forcing\_v2.tex}, Theorem~3.7), which contain the whole slide family and impose no condition on $L$, $\theta$ or absolute positions, are the right form for forcing; for the exact angle pattern b4's Theorem~3.7 supersedes part (i).
+\end{remark}
+
+\begin{remark}[what the local lemma does and does not control]\label{ch:rem:local}
+With a common block angle ($\varepsilon_8=\varepsilon_0=0$) and $\phi'_2=\phi'_6=\phi'_{14}=0$, (ii) is exactly $L'\ge f_{2,3,3}(\psi')$, i.e.\ the chain side of the V (slope $\approx0.70$/rad in the block angle, Proposition~\ref{ch:prop:types}); tilts of the axis squares only increase the bound at first order (Corollary~\ref{ch:cor:vshape}, Lemma~\ref{ch:lem:container}).
+Relative rotations inside the block cost $|\sin\varepsilon|T$ with $T\approx1.13$--$1.28$ (\lab{FLOAT} at E1) and gain only $\om(\varepsilon)-1\approx|\varepsilon|$: the chain alone does not control relative block rotations at first order; that must come from the rest of the packing (the pocket), as in the LOCAL-E1 programme.
+Sanity checks \lab{FLOAT} (\texttt{local\_chain\_check.py}): for $(\rho,a)\in\{(0.005,0.0198),(0.01,0.0154),(0.02,0.0067)\}$ per-pair random perturbations produced 2\,594--10\,161 disjoint configurations per pair, with 0 relations outside the admitted set; at $(\rho,a)=(0.1,0.1)$ the forcing of $6\pre_{u}3$ fails in 4\,953 of 11\,099 cases (negative control: the margin $0.0558$ is real). Among 10\,940 valid perturbed six-square configurations generated by dilation about the origin ($\lambda\le1.03$) plus perturbation, the admitted relations held in 10\,863 (all of them for $\lambda\le1.01$), and inequality (ii) held in all 10\,863 (0 violations; minimal slack $0.0028$, at $\lambda=1.0008$).
+\end{remark}
+
+\begin{remark}[Burns, for comparison]\label{ch:rem:burnsmargins}
+The same computation for Burns's chain (F2 data, \texttt{burns\_margins.py}, \lab{FLOAT}) gives margins $0.266$ (3--14, runner-up $3\pre_{e_2}14$), $0.127$ (14--1, runner-up: the transverse separation of the two block squares, whose faces overlap only on a segment of length $0.127$), $0.866$ (1--4), $0.333$ (4--6, runner-up $4\pre_{e_1}6$) and $1.000$ (6--8); hence forcing radii $a<3.13^\circ$ at $\rho=0$ and $\rho<0.0635$ at $a=0$, about $2.3$ times those of E1. In E1 the fragile link is the stack--block contact (6--3), in Burns it is a block--block face contact (14--1).
+\end{remark}
+
+%=====================================================================

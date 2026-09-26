@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{longtable}
+\emergencystretch=3em
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\om}{\omega}
+\newcommand{\pre}{\preccurlyeq}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\begin{document}
+\begin{center}
+{\large\bfseries The M2 word for 17 unit squares:\\ a one-angle forked-chain bound above $U$, the h-word family,\\ and a scouting report for the open type}\\[4pt]
+(project 17squares-solo, phase 2, wave G, strand G4a, label \texttt{g4a-atlas-m2})\\[4pt]
+Claude (solo mathematician), 26/27 September 2026
+\end{center}
+
+\paragraph{Status labels.}
+\lab{BEWIESEN} = complete human proof written out here;
+\lab{VERIFIZIERT-EXAKT} = exact or interval computation re-checked by separate code (two code paths, integer counts, exit codes, negative controls);
+\lab{FLOAT} = floating-point evidence only (never a bound);
+\lab{VERMUTUNG} = conjecture; \lab{OFFEN} = open;
+\lab{EXTERN} = taken from a sibling milestone and not re-proved here.
+$U=4.675530093604550951634\ldots$ is the side of Bidwell's packing E1, $V=11689/2500=4.6756$.
+Sibling documents: [B1] \texttt{phase2/S3/s3-repairs/tex/chain\_lemma\_v2.tex}, [B3] \texttt{phase2/S3/s3-repairs/tex/pocket\_theorem\_v2.tex}, [B4] \texttt{phase2/S3/s3-repairs/tex/forcing\_v2.tex}, [S4] \texttt{phase2/S4/s4-burns-scout/tex/burns\_open.tex}.
+
+\input{sec_summary}
+
+\section{Setting and conventions}\label{sec:setting}
+All squares are \emph{closed} unit squares $Q(z,\varphi)=z+R_\varphi[-\tfrac12,\tfrac12]^2$ with centre $z\in\R^2$ and angle $\varphi\in\R$; the container is $C_L=[0,L]^2$. A \emph{packing} is a finite family of such squares contained in $C_L$ with pairwise disjoint interiors; boundary contact is allowed. For $\psi\in\R$ put $u_\psi=(\cos\psi,\sin\psi)$ and $\om(x)=|\cos x|+|\sin x|$. For a unit vector $d=u_\psi$ the support numbers of $Q=Q(z,\varphi)$ are
+\[ a_Q(d)=\min_{p\in Q}d\cdot p=d\cdot z-\tfrac12\om(\varphi-\psi),\qquad b_Q(d)=\max_{p\in Q}d\cdot p=d\cdot z+\tfrac12\om(\varphi-\psi). \]
+We write $A\pre_d B$ (``$B$ lies on the $d$-side of $A$'') if $b_A(d)\le a_B(d)$. Containment $Q\subset C_L$ means $a_Q(e_1),a_Q(e_2)\ge0$ and $b_Q(e_1),b_Q(e_2)\le L$, with $e_1=(1,0)$, $e_2=(0,1)$.
+
+\emph{Angle normal form.} Angles are absolute and signed, in one fixed frame (the frame of the catalogued M2 packing, Section~\ref{sec:m2}); a square with angle $\varphi\equiv0\pmod{\pi/2}$ is called axis-parallel. Nothing is folded per square. Every statement below is made in this frame; its images under the eight symmetries of $C_L$ (the dihedral group $D_4$) hold as well, by applying the symmetry to the packing.
+
+\section{The h-word and the bound $F$}\label{sec:hword}
+\begin{definition}[h-word, exact angle pattern]\label{def:hword}
+Let $b\in[0,\pi/2)$, $c=\cos b$, $s=\sin b$, $u=u_b$, $v=u_{b+\pi/2}=(-s,c)$. A packing $P$ in $C_L$ \emph{contains the h-word $W_h(b)$} if it has eight distinct squares $X,A_1,A_2,A_3,Y,B,Z,W$ such that
+\begin{itemize}
+\item[(H0)] $X,Y,Z,W$ are axis-parallel and $A_1,A_2,A_3,B$ have angle $\equiv b\pmod{\pi/2}$;
+\item[(H1)] $X\pre_{e_1}A_1$;
+\item[(H2)] $A_1\pre_u A_2\pre_u A_3\pre_u Y$;
+\item[(H3)] $Z\pre_v B\pre_v A_1$;
+\item[(H4)] $Z\pre_{e_1}W$.
+\end{itemize}
+\end{definition}
+In the catalogued M2 packing (Section~\ref{sec:m2}) $X,A_1,A_2,A_3,Y,B,Z,W$ are the squares $15,3,8,0,14,13,12,11$: the diagonal chain $3,8,0$ runs along $u$ into the top-right corner square $14$; its lower end $3$ is pushed horizontally from the left wall through $15$ and along $v$ from the bottom-right corner through $11,12,13$ (B2's ``forked diagonal chain''). All seven relations hold there with equality (contacts), and so do the four containment facts used in the proof ($x_{15}=y_{12}=\frac12$, $x_{11}=L-\frac12$, $b_{14}(u)=L(c+s)$).
+
+\begin{theorem}[forked-chain bound]\label{thm:F}\lab{BEWIESEN}
+If a packing $P$ in $C_L$ contains $W_h(b)$ with $b\in[0,\pi/2)$, then
+\[ L\ \ge\ F(b):=\frac{2+3c+2s+2cs+s^2}{1+cs}. \]
+Only containment of the eight squares and the relations (H0)--(H4) are used (disjointness enters only through (H1)--(H4)); the other squares of $P$ play no role.
+\end{theorem}
+\begin{proof}
+Write $z_Q=(x_Q,y_Q)$ for centres. By (H0), $\om(0-0)=1$ for $X$ in direction $e_1$, $\om(b-b)=1$ for the $A_i$ and $B$ in directions $u,v$, and $\om(0-b)=\om(0-b-\pi/2)=c+s$ for the axis-parallel squares in directions $u,v$ and for the $A_i$, $B$ in direction $e_1$.
+
+\emph{Left feed.} Containment of $X$ gives $x_X\ge\frac12$, so $b_X(e_1)=x_X+\frac12\ge1$; (H1) gives $a_{A_1}(e_1)=x_{A_1}-\frac{c+s}2\ge1$, i.e.
+\begin{equation}\label{eq:x3} x_{A_1}\ge1+\tfrac{c+s}2. \end{equation}
+\emph{Bottom-right feed.} Containment gives $x_W\le L-\frac12$ and $y_Z\ge\frac12$; (H4) gives $x_Z+\frac12\le x_W-\frac12$, so $x_Z\le L-\frac32$. Since $v=(-s,c)$ with $s,c\ge0$, $v\cdot z_Z=-s\,x_Z+c\,y_Z\ge -s(L-\frac32)+\frac c2$ and $b_Z(v)=v\cdot z_Z+\frac{c+s}2$. (H3) gives $v\cdot z_B-\frac12\ge b_Z(v)$ and $v\cdot z_{A_1}-\frac12\ge v\cdot z_B+\frac12$. Hence
+\begin{equation}\label{eq:v3} v\cdot z_{A_1}\ \ge\ -s\big(L-\tfrac32\big)+\tfrac c2+\tfrac{c+s}2+\tfrac32 . \end{equation}
+\emph{Turn at $A_1$.} For every $p\in\R^2$, $u\cdot p=\frac1c\,e_1\cdot p+\frac sc\,v\cdot p$ if $c>0$ (indeed $\frac1c(1,0)+\frac sc(-s,c)=(\frac{1-s^2}c,s)=(c,s)$). Apply this to $p=z_{A_1}$ and use \eqref{eq:x3}, \eqref{eq:v3} (the coefficients $\frac1c,\frac sc$ are $\ge0$):
+\begin{equation}\label{eq:u3} c\,u\cdot z_{A_1}\ \ge\ 1+\tfrac{c+s}2+s\Big(-s\big(L-\tfrac32\big)+\tfrac c2+\tfrac{c+s}2+\tfrac32\Big). \end{equation}
+\emph{Chain to the corner.} (H2) gives $u\cdot z_{A_2}\ge u\cdot z_{A_1}+1$, $u\cdot z_{A_3}\ge u\cdot z_{A_2}+1$ and $u\cdot z_Y-\frac{c+s}2\ge u\cdot z_{A_3}+\frac12$; containment of $Y$ gives $u\cdot z_Y+\frac{c+s}2=b_Y(u)\le\max_{p\in C_L}u\cdot p=L(c+s)$. Hence
+\begin{equation}\label{eq:chain} L(c+s)\ \ge\ u\cdot z_{A_1}+\tfrac52+(c+s). \end{equation}
+\emph{Elimination.} Multiply \eqref{eq:chain} by $c\ge0$ and insert \eqref{eq:u3}:
+\[ Lc(c+s)\ \ge\ \tfrac52c+c^2+cs+1+\tfrac{c+s}2+s\Big(\tfrac c2+\tfrac{c+s}2+\tfrac32\Big)-s^2\big(L-\tfrac32\big). \]
+Moving $-s^2L$ to the left gives $L(c^2+cs+s^2)=L(1+cs)$ on the left and, on the right,
+$3c+c^2+2cs+1+2s+2s^2=2+3c+2s+2cs+s^2$ (using $c^2+s^2=1$). As $1+cs>0$ this is $L\ge F(b)$. (Throughout, $b\in[0,\pi/2)$, so $c>0$ and $s\ge0$.)
+\end{proof}
+
+\begin{proposition}[$F$ is the mirrored Burns pocket, and $F>V>U$]\label{prop:Fmin}
+(a) \lab{BEWIESEN} $F(b)=h(\frac\pi2-b)$ for all $b$, where $h(b)=1+\frac{sc+s^2+3s+2c^2+2c}{1+cs}$ is the pocket function of [B3, Theorem ``burns''] (substitute $c\leftrightarrow s$ and use $c^2+2s^2+1=2+s^2$; sympy confirms $F(b)-h(\pi/2-b)\equiv0$).
+(b) \lab{VERIFIZIERT-EXAKT} $F(b)>V=\frac{11689}{2500}>U$ for every $b\in[0,\pi/2]$.
+(c) \lab{FLOAT} $\min_bF=F(b^\ast)=4.67565684022791\ldots$ at $b^\ast=36.5746307964^\circ$, i.e.\ $\min F-U=1.2675\cdot10^{-4}$ (the mirror image of [S4]'s $\min h=4.67565684$ at $53.425^\circ$).
+\end{proposition}
+\emph{Evidence for (b)} (\texttt{code/m2\_exact.py}, log \texttt{runs/m2\_exact.log}, exit code 0). Path 1 (sympy, rational arithmetic): with $t=\tan(b/2)\in[0,1]$, $(1+t^2)^2\cdot2500\,(F-V)(1+cs)$ is the integer polynomial $N(t)=-14189t^4+23378t^3-3378t^2-3378t+811$; Sturm's theorem gives $0$ real roots in $[0,1]$ and $N(1/2)>0$. Path 2 (python-flint \texttt{arb}, 200 bits, independent code, derivative written by hand): an adaptive partition of $[0,\pi/2]$ into 85 intervals on each of which the mean-value enclosure $F(m)+F'(I)\,(I-m)$ lies above $V$. Negative control: $K=4.6756569>\min F$ fails in both paths (2 roots in $[0,1]$; path 2 cannot close). Since $1+cs>0$ and $(1+t^2)^2>0$, (b) follows.
+
+\begin{corollary}[M2 word, exact angle pattern]\label{cor:m2}\lab{BEWIESEN (given Proposition \ref{prop:Fmin}(b))}
+No packing in $C_L$ with $L\le V$ (in particular none with $L\le U$) contains an h-word $W_h(b)$ with $b\in[0,\pi/2)$, in the frame fixed above or in any of its $D_4$ images. In particular every packing of the M2 word type with exact angle pattern (block squares $3,8,0,13$ at a common angle, frame squares $15,14,12,11$ axis-parallel, the seven relations of Definition~\ref{def:hword}) has $L\ge F(b)>V>U$, for \emph{every} block angle.
+\end{corollary}
+
+\begin{remark}[grammar]\label{rem:grammar}
+In the grammar of [B4] the h-word is a level-0 mechanism with two corner turns: at $Z$ the right-wall potential (through $W$) and the floor potential are mixed into direction $v$, and at $A_1$ the left-wall potential (through $X$) and the $v$-potential are mixed into $u$; this is B2's ``multi-angle chain with 2 corner turns, 8 squares'' (turns at squares 12 and 3 of M2). All mixing coefficients ($\frac1c,\frac sc$ at $A_1$; $s,c$ at $Z$) are nonnegative for $b\in[0,\pi/2)$, which is why the bound holds for every block angle.
+\end{remark}
+
+\begin{remark}[relation to Burns and E1]\label{rem:burns}
+Burns's pocket in [B3] (``the second block row (10 on 4, 4 on the corner of 9) must fit under the top row'') is an h-word in a $D_4$ image: the reflection $(x,y)\mapsto(L-y,L-x)$ in the anti-diagonal maps the top-right corner square of the M2 word to Burns's bottom-left corner square, the left-wall feed to Burns's top row, the bottom-right feed to Burns's strut at the right wall, and square angles $\varphi\mapsto-\varphi$, i.e.\ block angle $b\mapsto\frac\pi2-b\pmod{\pi/2}$. This is why [S4]'s exact fact ``$h>U$ for all $b$'' reappears here. E1 does \emph{not} contain an h-word (otherwise $U\ge F>V$).
+\end{remark}
+
+
+\input{sec_m2a}
+\input{sec_m2b}
+\input{sec_regionC}
+\input{sec_regionB}
+\input{sec_family}
+\input{sec_windows}
+\input{sec_nlp}
+\input{sec_plan}
+\input{sec_atlas_intro}
+\input{sec_atlas_table}
+\input{sec_atlas_results}
+\input{sec_barriers}
+\input{sec_conclusion}
+
+\end{document}

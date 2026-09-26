@@ -1,0 +1,216 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\om}{\omega}
+\newcommand{\pre}{\preccurlyeq}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\newcommand{\R}{\mathbb R}
+\begin{document}
+\begin{center}
+{\large\bfseries Open-type word theorems for L3 and Cantrell:\\ the pocket words beat $U$ alone (scouting G4b)}\\[4pt]
+(project 17squares-solo, phase 2, wave G, strand G4b, label \texttt{g4b-l3-cantrell}; draft, 26/27 September 2026)
+\end{center}
+
+\paragraph{Status labels.} \lab{BEWIESEN} complete human proof written here; \lab{VERIFIZIERT-EXAKT} exact or
+interval computation re-checked by a second code path with negative controls; \lab{FLOAT} numerical evidence only
+(never a bound); \lab{VERMUTUNG}; \lab{OFFEN}.
+Sibling documents: [B4] \texttt{phase2/S3/s3-repairs/tex/forcing\_v2.tex} (Propositions \emph{cantrell}, \emph{l3},
+octagon lemma, link forcing), [S4] \texttt{phase2/S4/s4-burns-scout/tex/burns\_open.tex} (the template),
+[S42] \texttt{phase2/S4/s42-burns/tex/burns\_s42.tex}.
+$U=4.675530093604550951634\ldots$ (E1), $L_{L3}=4.678574827120$, $L_C=4.680125311320$ (\lab{FLOAT}, the KKT
+basins B004 and B006 of the phase-1 catalogue); margins $L_{L3}-U=3.045\cdot10^{-3}$, $L_C-U=4.595\cdot10^{-3}$.
+
+%%SUMMARY%%
+
+%=====================================================================
+\section{Setting}\label{sec:setting}
+Squares are closed, $Q(z,\phi)=\{z+R_\phi(a,b)^T:|a|,|b|\le\frac12\}$; $Q(z,\phi)=Q(z,\phi+\frac\pi2)$.
+A packing of side $L$ is a finite family of such squares contained in $C_L=[0,L]^2$ with pairwise disjoint interiors;
+boundary contact is allowed. All angles are signed and measured in \emph{one fixed Cartesian frame}: for Cantrell the
+frame of the catalogue item B006 and for L3 that of B004 (file \texttt{basins\_all\_copy.json}, translated so that the
+packing lies in $C_L$). A $D_4$ element may be applied only to the whole packing, never to one square.
+$\om(\alpha)=|\cos\alpha|+|\sin\alpha|$, $u_\psi=(\cos\psi,\sin\psi)$, $e_1=u_0$, $e_2=u_{\pi/2}$.
+For $d=u_\psi$: $\min_{p\in Q(z,\phi)}d\cdot p=d\cdot z-\frac12\om(\phi-\psi)$ [B1, Lemma 1.2].
+$A\pre_nB$ means $\max_{p\in A}n\cdot p\le\min_{p\in B}n\cdot p$; for $n=u_\psi$ and $A=Q(z_A,\phi_A)$, $B=Q(z_B,\phi_B)$
+\begin{equation}\label{eq:sep}
+A\pre_nB\iff n\cdot(z_B-z_A)\ \ge\ \mathrm{sep}(\phi_A,\phi_B;\psi):=\tfrac12\big(\om(\phi_A-\psi)+\om(\phi_B-\psi)\big),
+\end{equation}
+and for a face normal $n$ of $A$ or $B$ the right side is $\rho(\phi_A,\phi_B)=\frac12(1+\om(\phi_A-\phi_B))$ [B4, octagon
+lemma]. Containment of $Q(z,\phi)$ in $C_L$ is $\frac12\om(\phi)\le x,y\le L-\frac12\om(\phi)$.
+
+\paragraph{Link forcing} [B4, Lemma \emph{link forcing}; S4, Lemma 2.2, disjunctive form] \lab{BEWIESEN}.
+For a link $j=(A\to B)$ with candidate normals $N_j\subseteq N(A)\cup N(B)$ and remaining axes $T_j$, put
+$\Delta_j=z_B-z_A$, $\rho_j=\rho(\phi_A,\phi_B)$ and
+$F_j=\{\Delta:\ |m\cdot\Delta|<\rho_j\ (m\in T_j),\ n\cdot\Delta>-\rho_j\ (n\in N_j)\}$.
+If $A,B$ have disjoint interiors and $\Delta_j\in F_j$, then $A\pre_nB$ for some $n\in N_j$.
+All separations used below are along a face normal of one of the two squares involved, so each of them is implied by
+an open cell condition on one centre difference.
+
+%=====================================================================
+\section{Cantrell: the chain word $F_C$ and the double arch $H_C$}\label{sec:cantrell}
+In B006 the squares $Q_{13},Q_{15}$ have signed angle $52.954^\circ\equiv-37.046^\circ$ and $Q_{14},Q_{16}$ have
+$-52.954^\circ\equiv37.046^\circ$ (mirror images under $x\mapsto L-x$); $Q_2,Q_7,Q_8$ are at $45^\circ$; $Q_1$ (top middle),
+$Q_3$ (right wall, on $Q_9$), $Q_4$ (left wall, on $Q_{10}$), $Q_9,Q_{10}$ (bottom corners) and $Q_{11},Q_{12}$ (top corners)
+are axis-parallel; $Q_0$ ($43.73^\circ$), $Q_5$ and $Q_6$ carry no stress.
+We write the orientation of $Q_{13},Q_{15}$ as $\frac\pi2-\tau_R$ and that of $Q_{14},Q_{16}$ as $\tau_L$ (tilts
+$\tau_R,\tau_L\in[0,\frac\pi2]$; Cantrell: $\tau_R=\tau_L=\tau_C=37.045889686^\circ$).
+
+\begin{proposition}[the Cantrell chain word, B4]\label{prop:FC}\lab{BEWIESEN, B4 Proposition \emph{cantrell}; forced form}
+Let $\varphi=\frac\pi2-\tau_R\in[\frac\pi4,\frac\pi2)$, $n_1=u_\varphi$, $n_2=u_{\varphi+\pi/2}$, $u=u_{\pi/4}$.
+If $P$ contains axis-parallel $Q_{10},Q_4,Q_9,Q_3,Q_{11}$, squares $Q_8,Q_2$ of orientation $\frac\pi4$ and
+$Q_{13},Q_{15}$ of orientation $\varphi$ with
+\[Q_{10}\pre_{e_2}Q_4,\ Q_4\pre_uQ_8\pre_uQ_2,\ Q_9\pre_{e_2}Q_3\pre_{e_2}Q_{13}\pre_{n_2}Q_{15},\ Q_{11}\pre_{-n_1}Q_{15}\pre_{-u}Q_2,\]
+then $L\ge F_C(\varphi)$ with $F_C$ as in [B4]. By mirror symmetry the same holds for the left arch
+($Q_9\pre_{e_2}Q_3\pre_uQ_7\pre_uQ_2$ etc.) with $\tau_L$.
+\end{proposition}
+\begin{remark}[correction to B4]\label{rem:corrFC}
+[B4] states the word with $Q_9\pre_{e_2}Q_4$ (the floor square on the \emph{right}); this separation holds at B006, but
+its forcing cell ($|x_4-x_9|<1$) does not contain B006 ($|x_4-x_9|=3.67$), so that version is not forced near the basin.
+The value of the tree is unchanged with $Q_{10}\pre_{e_2}Q_4$ ($\pi_4(e_2)=1$ either way), whose cell contains B006 with
+margin $0.992$ (\lab{FLOAT}). Proposition~\ref{prop:FC} uses the forced version.
+\end{remark}
+
+\begin{proposition}[the double arch]\label{prop:HC}\lab{BEWIESEN}
+Let $\tau_R,\tau_L\in[0,\frac\pi2]$, $(\tau_R,\tau_L)\ne(\frac\pi2,\frac\pi2)$, $c_R=\cos\tau_R$, $s_R=\sin\tau_R$,
+$c_L=\cos\tau_L$, $s_L=\sin\tau_L$, $\om_R=c_R+s_R$, $\om_L=c_L+s_L$, $n_R=u_{\pi-\tau_R}=(-c_R,s_R)$, $n_L=u_{\tau_L}=(c_L,s_L)$.
+Let $P$ be a packing in $C_L$ (any number of squares) containing axis-parallel squares $Q_9,Q_3,Q_1,Q_4,Q_{10}$
+(orientation $0$), squares $Q_{13},Q_{15}$ of orientation $\frac\pi2-\tau_R$ and squares $Q_{14},Q_{16}$ of
+orientation $\tau_L$ with the eight separations
+\[Q_9\pre_{e_2}Q_3\pre_{e_2}Q_{13}\pre_{n_R}Q_{15}\pre_{n_R}Q_1,\qquad Q_{10}\pre_{e_2}Q_4\pre_{e_2}Q_{14}\pre_{n_L}Q_{16}\pre_{n_L}Q_1.\]
+Then, with $S=\sin(\tau_R+\tau_L)$ and $K(\tau)=2+\frac12\cos\tau+\frac52\sin\tau+\sin\tau\cos\tau$,
+\[ L\ \ge\ H_C(\tau_R,\tau_L):=\frac{\frac12S+c_L\,K(\tau_R)+c_R\,K(\tau_L)}{S+c_Lc_R},\qquad
+H_C(\tau,\tau)=\frac{4+\cos\tau+6\sin\tau+2\sin\tau\cos\tau}{\cos\tau+2\sin\tau}. \]
+$e_2$ is a face normal of the axis-parallel squares, $n_R$ of $Q_{13},Q_{15}$ and $n_L$ of $Q_{14},Q_{16}$, so every
+separation is forced by an open cell condition.
+\end{proposition}
+\begin{proof}
+All separation values follow from (\ref{eq:sep}).
+Right side. Containment gives $y_9\ge\frac12$; $Q_9\pre_{e_2}Q_3$ gives $y_3\ge y_9+1$ (both axis-parallel,
+$\mathrm{sep}=1$); $Q_3\pre_{e_2}Q_{13}$ gives $y_{13}\ge y_3+\frac12(1+\om_R)$ (sep$=\frac12(\om(-\frac\pi2)+\om(-\tau_R))$).
+Hence $y_{13}\ge2+\frac12\om_R$. Containment gives $x_{13}\le L-\frac12\om_R$. As $c_R,s_R\ge0$,
+\[n_R\cdot z_{13}=-c_Rx_{13}+s_Ry_{13}\ \ge\ -c_RL+\tfrac12c_R\om_R+s_R(2+\tfrac12\om_R).\]
+$Q_{13}\pre_{n_R}Q_{15}$ gives $n_R\cdot z_{15}\ge n_R\cdot z_{13}+1$ ($n_R$ is a face normal of both, equal
+orientations), and $Q_{15}\pre_{n_R}Q_1$ gives $n_R\cdot z_1\ge n_R\cdot z_{15}+\frac12(1+\om_R)$
+($\om(0-(\pi-\tau_R))=\om_R$). Together
+\[ n_R\cdot z_1\ \ge\ -c_RL+K_R,\qquad K_R=\tfrac12c_R\om_R+s_R(2+\tfrac12\om_R)+1+\tfrac12(1+\om_R)=K(\tau_R)\]
+(expand $\om_R^2=1+2c_Rs_R$). Left side, identically but with the left wall $x_{14}\ge\frac12\om_L$ (no $L$-term):
+$n_L\cdot z_1\ge K(\tau_L)$.
+Top: $c_Ln_R+c_Rn_L=(0,\,c_Ls_R+c_Rs_L)=S\,e_2$ with $c_L,c_R\ge0$, so
+$S\,y_1=c_L\,n_R\cdot z_1+c_R\,n_L\cdot z_1\ge-c_Lc_RL+c_LK(\tau_R)+c_RK(\tau_L)$, and $y_1\le L-\frac12$. Hence
+$L(S+c_Lc_R)\ge\frac12S+c_LK(\tau_R)+c_RK(\tau_L)$. Finally $S+c_Lc_R=s_Rc_L+c_Rs_L+c_Rc_L\ge0$ with equality only
+if $c_R=c_L=0$, which is excluded. For $\tau_R=\tau_L=\tau$ divide numerator and denominator by $c$.
+\end{proof}
+The chain of inequalities is B4's mechanism calculus: (R1) links along $e_2$, $n_R$, $n_L$, an off-corner turn (R3)
+at $Q_{13}$ (right wall and $Q_3$ act at different vertices) and a corner turn (R2) at $Q_1$ (the two arches meet at the
+two lower vertices of $Q_1$, the top wall acts on its top face).
+
+\begin{proposition}[the double arch alone beats $U$]\label{prop:HCmin}\lab{VERIFIZIERT-EXAKT}
+Let $A=2\arctan\frac{23}{25}=85.2281^\circ$. For all $(\tau_R,\tau_L)\in[0,A]^2$: $S+c_Lc_R>0$ and
+$H_C(\tau_R,\tau_L)>\frac{46755301}{10^7}>U$. (\lab{FLOAT}: $\min H_C=4.678573510428$ at $\tau_R=\tau_L=32.93512^\circ$,
+margin $3.043\cdot10^{-3}$; $H_C\to5$ at the corners of $[0,\frac\pi2]^2$.)
+\end{proposition}
+\begin{proof}[Verification]
+Path 1 (exact): $t=\tan\frac{\tau_R}2$, $r=\tan\frac{\tau_L}2\in[0,\frac{23}{25}]$; sympy writes
+$(H_C-U_+)(S+c_Lc_R)$ and $S+c_Lc_R$ as quotients of integer polynomials whose denominators are products of powers of
+$1+t^2$, $1+r^2$ (checked by factorisation); both numerators (degree $(4,4)$ resp.\ $(2,2)$) have strictly positive
+Bernstein coefficients on each of 15 resp.\ 1 subboxes of $[0,\frac{23}{25}]^2$ (exact rational arithmetic, de Casteljau
+subdivision). Path 2 (independent): python-flint \texttt{arb} evaluation of the step-by-step chain inequalities (not the
+simplified closed form) on $1\,097\,320$ adaptively bisected angle boxes, all certainly positive.
+Negative control: with $U_{\rm bad}=\min H_C+2\cdot10^{-7}$ both paths fail (a Bernstein corner value $<0$ at
+$\tau\approx32.93^\circ$; a certainly negative point value at $32.959^\circ$). \texttt{code/exact\_pocket.py},
+\texttt{runs/exact\_pocket.log}, exit code 0.
+\end{proof}
+
+\begin{corollary}[Cantrell, exact angle pattern]\label{cor:C}
+(i) \lab{BEWIESEN from \ref{prop:HC}, \ref{prop:HCmin}} Every packing containing the double-arch configuration of
+Proposition~\ref{prop:HC} with tilts in $[0,A]^2$ has $L>U$. The Cantrell chain word (Proposition~\ref{prop:FC}) and the
+$45^\circ$ squares are not needed for $L>U$.
+(ii) \lab{FLOAT} With all sixteen contact links of B006 (the full word) and the exact pattern, the word LP equals
+$\max(F_C(\frac\pi2-\tau_R),F_C'(\tau_L),H_C(\tau_R,\tau_L))$ at every tested pair (difference $<2\cdot10^{-15}$);
+$F_C$ is increasing and $H_C$ increasing in the tilt near $\tau_C$ (slopes $-0.394$ and $+0.08$ per radian in the
+tilt, see Section~\ref{sec:numbers}); the minimum over all tilts is $L_C$, at the Cantrell angles.
+(iii) \lab{FLOAT} $F_C$ alone does not beat $U$: $F_C=U$ at tilt $37.7105^\circ$, $\min F_C=4.6213$ (tilt $45^\circ$).
+\end{corollary}
+
+%=====================================================================
+\section{L3: the chain word $F_{L3}$ and the pocket network $H_{L3}$}\label{sec:l3}
+In B004 the seven block squares $Q_0,Q_1,Q_2,Q_3,Q_4,Q_6,Q_7$ have signed angle $-40.406^\circ\equiv\theta=49.5937^\circ$,
+the pocket square $Q_5$ has $\gamma=36.1386^\circ$, and $Q_8$ (top-right corner), $Q_{10}$ (bottom-left corner),
+$Q_{11},Q_{13}$ (floor), $Q_{14}$ (right wall), $Q_{15}$ (top wall), $Q_{16}$ (left wall) are axis-parallel; $Q_9$ and $Q_{12}$
+carry no stress. $u=u_\theta$, $v=u_{\theta+\pi/2}$, $p_1=u_\gamma$, $p_2=u_{\gamma+\pi/2}$, $c,s,c_g,s_g$ the cosines and sines.
+
+\begin{proposition}[the L3 chain word, B4]\label{prop:FL3}\lab{BEWIESEN, B4 Proposition \emph{l3}}
+For $0<\gamma<\theta<\frac\pi2$ and the separations
+$Q_8\pre_{-e_1}Q_{15},\ Q_8\pre_{-e_2}Q_{14},\ Q_{15}\pre_{-u}Q_1\pre_{-u}Q_7\pre_{-u}Q_5,\ Q_{14}\pre_{-u}Q_6\pre_{-u}Q_0\pre_{-u}Q_{11},\
+Q_{10}\pre_{p_1}Q_5,\ Q_{11}\pre_{p_2}Q_5$: $L\ge F_{L3}(\theta,\gamma)$ (closed form in [B4]).
+\end{proposition}
+\begin{remark}
+At B004 the squares $Q_{14},Q_{15}$ touch vertex to vertex ($z_{15}-z_{14}=(-1,1)$), so a link $14\to15$ has cell
+margin $0$ and is not forced; the word above uses $8\to15$ and $8\to14$ (margins $1.0$). The full-contact word LP
+without $14\to15$ has the same value (\lab{FLOAT}).
+\end{remark}
+
+\begin{proposition}[the L3 pocket network]\label{prop:HL3}\lab{BEWIESEN}
+Let $\theta,\gamma\in[0,\frac\pi2]$, $(\theta,\gamma)\notin\{(0,\frac\pi2),(\frac\pi2,0)\}$. Let $P$ be a packing in $C_L$
+containing axis-parallel squares $Q_8,Q_{11},Q_{13},Q_{14},Q_{16}$, squares $Q_0,Q_1,Q_2,Q_3,Q_4,Q_6$ of orientation $\theta$
+and a square $Q_5$ of orientation $\gamma$ with the twelve separations
+\[ Q_{11}\pre_uQ_0\pre_uQ_6\pre_uQ_{14}\pre_{e_2}Q_8,\quad Q_{13}\pre_{e_2}Q_4\pre_vQ_6\pre_vQ_1\pre_vQ_3,\quad
+Q_{16}\pre_uQ_2\pre_uQ_3,\quad Q_{11}\pre_{p_2}Q_5\pre_{p_2}Q_{16}. \]
+Put $\rho=\frac12(1+c+s)$, $\rho_g=\frac12(1+c_g+s_g)$,
+\begin{align*}
+R&=\tfrac12\cos(\theta-\gamma)+s_g(2\rho+1)+2c\rho_g+s_g(\tfrac12c+\tfrac32s)+\tfrac12cs_g,\\
+K_3&=\tfrac12(c+s)+s(\tfrac12c+\rho+1)+\tfrac12cs(c+s)+\tfrac12c^2+c^2\rho+3c,\\
+D&=s^2s_g(c+s)+c\,c_g(1+cs).
+\end{align*}
+Then $L\,D\ge s^2R+c\,c_gK_3$, $D>0$, and so $L\ge H_{L3}(\theta,\gamma):=(s^2R+c\,c_gK_3)/D$.
+\end{proposition}
+\begin{proof}
+Separation values from (\ref{eq:sep}): block--block along a block normal $1$; block--axis along a block normal or
+axis--block along an axis normal $\rho$; axis--pocket along a pocket normal $\rho_g$.
+(1) $u$-chain: $u\cdot z_{14}\ge u\cdot z_{11}+\rho+1+\rho$. (2) $p_2$-chain: $p_2\cdot z_{16}\ge p_2\cdot z_{11}+2\rho_g$.
+(3) Off-corner turn at $Q_{11}$: $s_g u+c\,p_2=(0,\,s_gs+cc_g)=\cos(\theta-\gamma)\,e_2$ with $s_g,c\ge0$, so
+$s_g\,u\cdot z_{14}+c\,p_2\cdot z_{16}\ge\cos(\theta-\gamma)\,y_{11}+s_g(2\rho+1)+2c\rho_g$, and $y_{11}\ge\frac12$,
+$\cos(\theta-\gamma)\ge0$.
+(4) Upper bounds: $u\cdot z_{14}=cx_{14}+sy_{14}\le c(L-\frac12)+s(L-\frac32)$ (right wall; $y_{14}\le y_8-1\le L-\frac32$);
+$p_2\cdot z_{16}=-s_gx_{16}+c_gy_{16}\le-\frac12s_g+c_gy_{16}$ (left wall).
+(5) Height of $Q_{16}$: $v\cdot z_3\ge v\cdot z_4+3$ and $v\cdot z_4=-sx_4+cy_4\ge-s(L-\frac12\om(\theta))+c(\frac12+\rho)$
+(right wall, $y_4\ge y_{13}+\rho\ge\frac12+\rho$); $u\cdot z_3\ge u\cdot z_{16}+\rho+1$ and $u\cdot z_{16}\ge\frac12c+sy_{16}$
+(left wall). As $e_2=s\,u+c\,v$ with $s,c\ge0$ and $y_3\le L-\frac12\om(\theta)$ (top wall, $\om(\theta)=c+s$):
+$s^2y_{16}\le L(1+cs)-K_3$.
+(6) Insert (4) into (3), multiply by $s^2\ge0$ and use (5) with the factor $c\,c_g\ge0$:
+$L\,[s^2s_g(c+s)+c\,c_g(1+cs)]\ge s^2R+c\,c_gK_3$.
+$D=0$ needs ($s=0$ or $s_g=0$) and ($c=0$ or $c_g=0$), i.e.\ $(\theta,\gamma)\in\{(0,\frac\pi2),(\frac\pi2,0)\}$.
+\end{proof}
+$Q_6$ lies on two chains ($u$ and $v$); this is legitimate: the two separations it enters are separate hypotheses and
+$u\cdot z_6$, $v\cdot z_6$ cancel within each chain.
+
+\begin{proposition}[the pocket network alone beats $U$]\label{prop:HL3min}\lab{VERIFIZIERT-EXAKT}
+For all $(\theta,\gamma)\in[0,A]^2$ ($A=85.2281^\circ$): $D>0$ and $H_{L3}(\theta,\gamma)>\frac{46755301}{10^7}>U$.
+(\lab{FLOAT}: $\min H_{L3}=4.678407248769$ at $(\theta,\gamma)=(49.0401^\circ,34.1224^\circ)$, margin $2.877\cdot10^{-3}$.)
+\end{proposition}
+\begin{proof}[Verification]
+As for Proposition~\ref{prop:HCmin}: path 1 exact Bernstein positivity of the numerator (degree $(8,2)$ in
+$t=\tan\frac\theta2$, $r=\tan\frac\gamma2$) on 23 subboxes and of $D$ on 1 box; path 2 arb evaluation of the step-by-step
+inequalities on $3\,163\,112$ boxes; negative controls with $U_{\rm bad}=\min H_{L3}+2\cdot10^{-7}$ fail in both paths.
+\end{proof}
+
+\begin{corollary}[L3, exact angle pattern]\label{cor:L3}
+(i) \lab{BEWIESEN from \ref{prop:HL3}, \ref{prop:HL3min}} The pocket network forces $L>U$ for all
+$(\theta,\gamma)\in[0,A]^2$; the chain word $F_{L3}$ is not needed for $L>U$.
+(ii) \lab{FLOAT} The full word LP (seventeen forced contact links of B004) equals $\max(F_{L3},H_{L3})$ at all tested
+angle pairs; its minimum over $(\theta,\gamma)$ is $L_{L3}$ at the L3 angles, where $\nabla F_{L3}$ and $\nabla H_{L3}$ are
+antiparallel.
+(iii) \lab{FLOAT} $F_{L3}$ alone does not beat $U$ ($\min F_{L3}=4.5709$ [B4]; at fixed $\theta$, $F_{L3}=U$ at
+$\gamma=36.7057^\circ$).
+\end{corollary}
+
+%%OPENTYPE%%
+
+\end{document}

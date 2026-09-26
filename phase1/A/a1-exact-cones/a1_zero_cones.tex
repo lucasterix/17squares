@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\QQ}{\mathbb{Q}}\newcommand{\RR}{\mathbb{R}}
+\title{Exact first-order rigidity of Bidwell's 17-square packing $E_1$\\ in the strut/shelf chart (milestone A-M1)\\ \small DRAFT, computer-assisted, status labels in brackets}
+\author{a1-exact-cones}
+\date{25 September 2026}
+\begin{document}
+\maketitle
+
+\section*{Status summary}
+\begin{itemize}
+\item Theorem~\ref{thm:data} (exact data of $E_1$): [VERIFIZIERT-EXAKT] --- producer \texttt{e1\_exact.py} (flint), independent checker \texttt{check\_certs.py} (sympy/gmpy2).
+\item Proposition~\ref{prop:inv} (contact inventory): [VERIFIZIERT-EXAKT] producer \texttt{inventory.py}; the checker re-derives the full inventory with its own arithmetic (29 wall zeros, 22 contact pairs with identical tight lines, 114 inactive-gap lower bounds, 66 non-tight-line bounds; inside the chart: 23 wall zeros, 15 contact pairs).
+\item Lemma~\ref{lem:stiemke}: [BEWIESEN] (elementary, proof below).
+\item Theorem~\ref{thm:cones} (zero cones, chart B, all 128 branches): [VERIFIZIERT-EXAKT] (32 exact certificates, independent checker, 17/17 negative controls rejected).
+\item Proposition~\ref{prop:A} (chart A: cone $=$ ray of the $+x$ slide of square 2): [VERIFIZIERT-EXAKT] (producer and checker; all 32 distinct branches re-checked by the independent checker).
+\item Proposition~\ref{prop:nec} (struts and shelf are necessary): [VERIFIZIERT-EXAKT] (exact nonzero cone directions, 32/32 branches each, all re-checked by the independent checker).
+\item Proposition~\ref{prop:moduli} (first-order moduli of chart B: $\kappa_B\ge 0.002767491$, side growth $c_B\ge0.013482034521$, weakest face $\varphi_7^+$ in every branch): [VERIFIZIERT-EXAKT] (4992 face certificates, re-checked independently).
+\item NOT proved here: that genuine packings near $E_1$ satisfy the chart inequalities (STRUT/SHELF lemmas with remainders, SLOT-CONFINEMENT, SAT-branch validity radius), any isolation radius, any second-order statement.
+\end{itemize}
+
+\section{Hypotheses and conventions}
+\begin{enumerate}
+\item Squares are \emph{closed} unit squares $Q_i=\{a_i+pu_i+qv_i:\ |p|,|q|\le\frac12\}$, $u_i=(\cos\theta_i,\sin\theta_i)$, $v_i=(-\sin\theta_i,\cos\theta_i)$, $a_i=(x_i,y_i)$; interiors pairwise disjoint; boundary contact (with each other and with the container) is allowed.
+\item Container $[0,L]^2$. In this note $L=U$ is \emph{fixed} unless the ``side-variable form'' is mentioned.
+\item Vertices $P_{i,k}=a_i+\frac12(\varepsilon_1u_i+\varepsilon_2v_i)$ with $(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$ for $k=0,1,2,3$; edge normals $n_{i,0}=u_i$, $n_{i,1}=v_i$, $n_{i,2}=-u_i$, $n_{i,3}=-v_i$.
+\item \textbf{One fixed labelled frame (one $D_4$ normal form).} Squares carry the labels $0,\dots,16$ of Table ``tab:squares'' of \texttt{SOLUTION\_20260922\_2045.tex}; the container orientation is the one of that table. Each square $i$ has a \emph{signed} angle $\theta_i=\theta_i^{E_1}+\varphi_i$, where $\theta_i^{E_1}$ is the angle of the \emph{same labelled} square in $E_1$: $\theta=2\arctan t_0\approx50.195041^\circ$ for $i\in\{0,3,4,5,8,13\}$, $\theta_7=2\arctan w_0\approx 36.623786^\circ$, and $0$ for the axis squares. No angle is reduced modulo $\pi/2$ square by square; the local coordinates $\varphi_i$ are small signed rotations. (A packing given in another frame must first be mapped by ONE element of $D_4$ acting on the whole configuration and a relabelling; that step is not part of this note.)
+\end{enumerate}
+
+\section{Exact data}
+Let $P_t(t)=t^{18}+8t^{17}+\dots-4t-2$ and $P_L$ be the integer polynomials of the source file (listed in \texttt{shared/e1\_exact.json}), $K=\QQ[t]/(P_t)$, and $W(t)\in\QQ[t]$ the polynomial of degree 17 with denominator $4958176$.
+
+\begin{theorem}[exact data]\label{thm:data}
+(i) $P_t$ and $P_L$ are irreducible over $\QQ$; $P_t$ has exactly $4$ real roots and exactly one root $t_0$ in $(\frac38,\frac12]$; $P_L$ has exactly $4$ real roots and exactly one in $(4.6755,4.6756]$.
+(ii) With the rational numbers $a<b$ of \texttt{t0\_isolating\_interval} one has $b-a=2^{-140}<10^{-40}$, $\frac38<a<b<\frac12$ and $P_t(a)<0<P_t(b)$; hence $t_0\in(a,b)$.
+(iii) The element $L=(t+1)(t+5)/(1+2t-t^2)\in K$ satisfies $P_L(L)=0$ in $K$; $U:=L(t_0)$ lies in the stored interval $(c_U,d_U)$, $d_U-c_U=3\cdot2^{-140}$, on which $P_L$ changes sign; $U=4.67553009360455095163411127048314664876\ldots$
+(iv) All coordinates $x_i,y_i,\cos\theta_i,\sin\theta_i$ of $E_1$ are the stored elements of $K$; $\cos^2\theta_i+\sin^2\theta_i=1$ in $K$ for all $i$; they coincide with the independent transcription in the legacy file \texttt{kexact.py}, with a third recomputation from the source formulas inside the checker (own arithmetic, own inversion in $K$; 17/17 squares identical), and with the decimals of the source table.
+\end{theorem}
+\emph{Proof/verification.} Factorisation (flint; sympy in the checker), exact Sturm sequences, exact rational evaluation at the interval endpoints, exact reduction modulo $P_t$. Since $P_t$ is irreducible, $K$ is a field and $t\mapsto t_0$ is a field embedding $K\hookrightarrow\RR$; in particular $N\in\QQ[t]$, $\deg N<18$, satisfies $N(t_0)=0$ iff $N=0$. Signs of nonzero elements are certified by interval evaluation on rational isolating intervals (arb in the producer; exact rational interval Horner with bisection-refined intervals in the checker). \qed
+
+\section{Contact inventory}
+\begin{proposition}\label{prop:inv}
+In $E_1$ (side $U$): exactly $29$ of the $272$ wall inequalities are equalities (squares $1{:}4, 2{:}4, 5{:}1, 6{:}2, 9{:}2, 10{:}2, 11{:}4, 12{:}2, 14{:}4, 15{:}2, 16{:}2$), all others are $\ge 0.583284504683$ (certified lower bound). Exactly $22$ pairs have separating-axis gap $0$; for each of them the set of separating lines that are tight at $E_1$ (all four vertices of the other square on the closed outer side, at least one on the line) is: one line for the 9 corner-on-tilted-face contacts $(0,10),(0,14),(1,7),(3,6),(3,15),(4,16),(7,10),(7,15),(12,13)$, for $(5,16)$ and for $(7,8)$; two lines for $(0,5),(0,8),(3,8),(3,13),(4,8),(2,6),(2,9),(11,12),(11,16)$; four lines for $(6,9)$ and $(12,16)$ (hence $2^9\cdot4^2=8192$ selections). Every non-tight line of a contact pair has a vertex with certified negative value; the least negative ones are $-0.0558$ ($(3,6)$ via $6$'s edge $0$; $(3,15)$ via $15$'s edge $0$) and $-0.0707$ ($(7,8)$ via $7$'s edge $3$). The $114$ other pairs are strictly separated; the smallest certified gaps are $(4,5)\ \ge0.023161303129712$, $(4,13)=\frac{3}{125}$ exactly (line of $4$'s edge $2$; it depends on the free slider parameters of the source), $(9,13)\ \ge0.024051926456502$, $(3,7)\ \ge0.039469103927807$, $(0,4)\ \ge0.079999999999999$, $(8,13)\ \ge0.103999999999999$, $(6,15)\ \ge0.113460132512564$. This coincides exactly with the float inventory of probe-local-e1 (contacts.json).
+\end{proposition}
+
+\section{The chart}
+\begin{definition}[chart B]\label{def:chart}
+Let $R=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$ and $z=(x_i,y_i,\varphi_i)_{i\in R}\in\RR^{39}$, $z=0$ being $E_1$. The rows are the functions $g(z)$ below (each satisfies $g(0)=0$ exactly in $K$):
+\begin{itemize}
+\item 23 wall rows: the wall equalities of Proposition~\ref{prop:inv} for squares in $R$, e.g.\ $x(P_{1,1})\ge0$, $U-y(P_{14,0})\ge0$;
+\item pair rows $g=n_{o,m}\cdot(P_{q,k}-a_o)-\frac12\ge0$ for the E$_1$-zero vertices $k$ of the chosen tight line (edge $m$ of square $o$) of each of the $15$ contact pairs inside $R$;
+\item STRUT rows $S_4$: $n_{8,3}\cdot(P_{16,1}-a_8)-\frac32\ge0$ and $S_{13}$: $n_{3,3}\cdot(P_{12,1}-a_3)-\frac32\ge0$ (the feet of the perpendiculars lie at tangential offsets $0.2128106681$ and $-0.1955936433$ on the faces, i.e.\ interior);
+\item SHELF rows: $y(P_{6,2})-1\ge0$, $y(P_{6,3})-1\ge0$.
+\end{itemize}
+A \emph{branch} $b$ chooses one tight line for each of the six multi-line pairs $(0,5),(0,8),(3,8),(11,12),(11,16)$ (two lines each) and $(12,16)$ (four lines): $2^5\cdot4=128$ branches, each with $m=48$ rows. The full row list is in \texttt{CHART.md}. Let $A_b\in K^{48\times39}$ be the matrix of gradients $\nabla g_r(0)$ and $C_b=\{v\in\RR^{39}: A_bv\ge0\}$ its first-order cone. Chart A is the same with square $2$ kept (its four wall rows and the pair $(2,6)$) and without SHELF rows ($42$ variables, $256$ branches).
+\end{definition}
+
+\begin{remark}
+Exactly $32$ of the $128$ matrices $A_b$ are distinct (as sets of rows): for the axis--axis full-edge contacts $(11,12)$ and $(11,16)$ both tight lines produce identical gradient rows (the contact points are common vertices), whereas all $4$ lines of the corner--corner contact $(12,16)$ and both lines of $(0,5),(0,8),(3,8)$ give distinct rows. At second order (Hessians of the rows) all $128$ branches are distinct. The figure ``$128$ raw / $64$ derivative-distinct'' reported by arch-computer-assisted (script lost) is \emph{not reproduced}: first order gives $32$, second order $128$. [VERIFIZIERT-EXAKT for 32 and 128]
+\end{remark}
+
+\section{Zero cones}
+\begin{lemma}[Stiemke-type criterion]\label{lem:stiemke}
+Let $A\in\RR^{m\times n}$ have rank $n$ and let $\lambda\in\RR^m$ with $\lambda_r>0$ for all $r$ and $A^{\top}\lambda=0$. Then $\{v:Av\ge0\}=\{0\}$.
+\end{lemma}
+\begin{proof}
+If $Av\ge0$ then $0=\lambda^{\top}Av=\sum_r\lambda_r(Av)_r$ is a sum of nonnegative terms, so $(Av)_r=0$ for all $r$, i.e.\ $Av=0$, and $v=0$ by the rank condition.
+\end{proof}
+Conversely, $C_b=\{0\}$ forces rank $n$ and (Stiemke) the existence of such a $\lambda$; so the certificates below are necessary and sufficient data.
+
+\begin{theorem}[zero first-order cones in chart B]\label{thm:cones}
+For every one of the $128$ branches $b$ of chart B: $\operatorname{rank}A_b=39$ and there is $\lambda^b\in K^{48}$ with $A_b^{\top}\lambda^b=0$ in $K$ and $\lambda^b_r(t_0)>0$ for all $48$ rows. Hence $C_b=\{0\}$. Moreover, with $s_L:=\sum_{r\in\mathcal L}\lambda^b_r$ ($\mathcal L$ = rows $x\le L$, $y\le L$) one has $s_L>0$ and $\lambda^b_r\ge 0.007216894943\,s_L$ for all $r$ and $b$; equivalently, in the side-variable form, $\mu^b=\lambda^b/s_L$ satisfies $[A_b\,|\,a_L]^{\top}\mu^b=e_L$ with all $\mu^b_r\ge0.007216894943$.
+\end{theorem}
+\begin{proof}[Verification]
+It suffices to treat the $32$ distinct matrices. For each, the file \texttt{certs\_B.json} stores the $48$ rows, $\lambda^b$ as coefficient lists (heights $\le 291$ bits) and a set $B$ of $39$ rows. The producer (\texttt{cones.py}) obtains $\lambda^b$ by rounding $9$ multipliers of a floating LP to binary rationals and solving the remaining $39$ equations exactly over $K$ by Gaussian elimination (all $39$ pivots are nonzero elements of the field $K$, so $A_{b,B}$ is invertible and $\operatorname{rank}A_b=39$). The independent checker (\texttt{check\_certs.py}, no shared code) re-derives the chart rows from its own exact inventory, enumerates the 128 branches, groups them into 32 classes, and for each class verifies (a) $A_b^{\top}\lambda^b=0$ exactly in $K$ (own arithmetic modulo $P_t$), (b) $\lambda^b_r>0$ and $\lambda^b_r-c\,s_L>0$, $s_L>0$ by exact rational interval evaluation on rational isolating intervals of $t_0$, (c) $\det A_{b,B}\not\equiv0$ modulo a prime $p$ under $t\mapsto\rho$ with $P_t(\rho)\equiv0\pmod p$ ($p=1000039$, $\rho=908490$; the map $\mathbb Z_{(p)}[t]/(P_t)\to\mathbb F_p$ is a ring homomorphism and $\mathbb Z_{(p)}[t]/(P_t)\subset K$ since $P_t$ is monic, so $\det A_{b,B}\ne0$ in $K$). Counts: 32 classes checked, 32 passed, 128/128 branches covered; 1014 checks in total, 0 failures, exit code $0$. Negative controls, all rejected: tampered coefficient of $\lambda$; strut row $S_4$ removed; a shelf row removed; one multiplier negated; duplicated basis row; singular minor; inflated multiplier bound ($\times2$); certificate applied to another branch; zero-cone claims for the charts without $S_4$, without $S_{13}$, without shelf. Then Lemma~\ref{lem:stiemke} applies.
+\end{proof}
+
+\begin{proposition}[chart A]\label{prop:A}
+In chart A (square $2$ kept, no shelf), for each of the $256$ branches ($32$ distinct matrices) $C_b=\{s\,e_{x_2}: s\ge0\}$: the only first-order motion is the $+x$ slide of square $2$.
+\end{proposition}
+\begin{proof}[Verification]
+$e_{x_2}$ is in the kernel of every row except the two rows $x(P_{2,1})\ge0$, $x(P_{2,2})\ge0$ (coefficient $1$), so $s\,e_{x_2}\in C_b$ for $s\ge0$. Conversely the stored $\lambda\in K^{52}$ satisfies $A_b^{\top}\lambda=0$, vanishes exactly on those two rows and is certified positive on the other $50$; those $50$ rows have rank $41$ on the $41$ columns other than $x_2$ (nonzero minor), and zero entries in column $x_2$. If $Av\ge0$, the argument of Lemma~\ref{lem:stiemke} gives $(Av)_r=0$ on the 50 rows, hence $v\in\operatorname{span}(e_{x_2})$, and the two wall rows give $v_{x_2}\ge0$.
+\end{proof}
+
+\begin{proposition}[the reduction rows are necessary]\label{prop:nec}
+If $S_4$, or $S_{13}$, or both SHELF rows are removed from chart B, then in each of the $32$ distinct branches the first-order cone is nonzero; an exact direction $v\in K^{39}\setminus\{0\}$ with $A_bv\ge0$ is stored in \texttt{cones\_extra.json} (e.g.\ without $S_4$: squares $1,7,8$ move, $A_bv>0$ on 5 rows).
+\end{proposition}
+
+\begin{proposition}[first-order moduli of chart B]\label{prop:moduli}
+For every branch $b$ of chart B and every $w\in\RR^{39}$:
+\[ \max_{r}\bigl(-(A_bw)_r\bigr)\ \ge\ \kappa_B\,\|w\|_\infty,\qquad \kappa_B:=0.002767491 ,\]
+and for every first-order motion $(v,dL)$ of the side-variable system ($A_bv+a_L\,dL\ge0$):
+\[ dL\ \ge\ c_B\,\|v\|_\infty,\qquad c_B:=0.013482034521 .\]
+In every branch both minima over the $78$ faces of the sup-sphere are attained on the face $\varphi_7=+1$ (square 7 rotating counter-clockwise); the LP values are $0.0027674910001667$ and $0.0134820345218190$ (FLOAT), the latter agreeing with the value $0.01348203452181902968720\ldots$ of probe-local-e1 (chart A, excluding the $+x_2$ face) and the former with $\kappa_u=2.77\cdot10^{-3}$ of arch-computer-assisted.
+\end{proposition}
+\begin{proof}[Verification]
+For each branch and face $F=\{w_i=\sigma,\ \|w\|_\infty\le1\}$ a rational $y\ge0$ is stored with $\sum_ry_r=1$ (resp.\ $a_L\cdot y=1$). For $w\in F$: $\max_r(-(A_bw)_r)\ge -y^{\top}A_bw$ (resp.\ $dL\ge -y^{\top}A_bv$), and $\min_{w\in F}(-z\cdot w)=-\sigma z_i-\sum_{k\ne i}|z_k|=:E_F$ with $z=A_b^{\top}y\in K^{39}$; $E_F$ is computed exactly in $K$ using the exact signs of the $z_k$, and $E_F\ge\kappa_B$ (resp.\ $c_B$) is certified. Faces on which no first-order motion exists for any $dL$ carry a Farkas certificate ($y$ supported on rows without $L$, $E_F>0$). By homogeneity the bounds hold for all $w$. Checker: $4992/4992$ face certificates, negative controls (bound $\times1.01$; unnormalised $y$; claim $c_B\ge0.0135$) rejected.
+\end{proof}
+
+\begin{remark}[independence of the slide family]
+Chart B involves only the squares of $R$, the strut end points $P_{16,1},P_{12,1}$ and the lower vertices of square $6$; the positions of squares $2,4,9,13$ do not enter. Hence Theorem~\ref{thm:cones} and Proposition~\ref{prop:moduli} hold verbatim at every member of the $E_1$ equality family (coupled slides of $2,4,13$, any admissible pose of the rattler $9$), provided the $R$-part is that of $E_1$.
+\end{remark}
+
+\section{What remains (for A2--A4)}
+\begin{itemize}
+\item Validity of the chart: every packing whose labelled configuration is close to $E_1$ (in the fixed frame) must satisfy the chart rows up to explicit second-order remainders (STRUT lemma in both SAT branches of $(4,8)$/$(4,16)$ and $(13,3)$/$(13,12)$ over the \emph{coupled} slide family: $4$ slides in $[-0.024,+0.0232]$, $13$ in $[-0.024,+0.047]$; SHELF lemma for square $2$ over its slide $0\le s\le 0.0376$; SLOT-CONFINEMENT; rattler $9$ free in its pocket including rotations of several degrees).
+\item SAT-branch validity: only the tight lines of Proposition~\ref{prop:inv} can separate the contact pairs within an explicit radius (non-tight margins $\ge0.0558$ in value).
+\item Interval second-order constants (note: 128 Hessian-distinct branches, 32 first-order classes), caps, and the radius $\rho=\min(2\kappa/K,\dots)$; exact first-order moduli are provided by Proposition~\ref{prop:moduli}.
+\end{itemize}
+
+\section*{Reproducibility}
+Directory \texttt{phase1/A/a1-exact-cones}: \texttt{kfield.py}, \texttt{e1\_exact.py}, \texttt{inventory.py}, \texttt{chart.py}, \texttt{cones.py}, \texttt{cones\_extra.py}, \texttt{hessian\_distinct.py}, \texttt{moduli\_exact.py}, \texttt{check\_certs.py}; data \texttt{rows\_exact.json} (exact values, gradients and Hessians of all 72 chart rows, re-verified by the checker), \texttt{e1\_exact.json} (= \texttt{phase1/shared/e1\_exact.json}), \texttt{inventory.json}, \texttt{certs\_B.json}, \texttt{cones\_extra.json}, \texttt{moduli\_B.json}; hashes in \texttt{MANIFEST.json}. Command: \texttt{./run\_all.sh} (runs all producers, the float reconciliations and the checker; exit code $0$).
+\end{document}

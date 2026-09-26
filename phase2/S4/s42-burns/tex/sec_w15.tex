@@ -1,0 +1,37 @@
+%=====================================================================
+\section{A wider window $0.15^\circ$ (partial: gap $50.5^\circ<b<50.625^\circ$)}\label{sec:w15}
+\begin{theorem}[open-type Burns word theorem, window $0.15^\circ$, outside a gap]\label{thm:w15}\lab{BEWIESEN modulo VERIFIZIERT-EXAKT}
+Theorem~\ref{thm:main} holds verbatim with all five relative-angle bounds and all six frame-tilt bounds $0.1^\circ$ replaced
+by $0.15^\circ$, provided $\phi_4\in[45^\circ,50.5^\circ]\cup[50.625^\circ,58^\circ]$: every such packing has $L\ge U+10^{-5}$.
+For $\phi_4\in(50.5^\circ,50.625^\circ)$ the statement at window $0.15^\circ$ is \lab{OFFEN} (not attempted to the end within the
+wall-clock budget; see below).
+\end{theorem}
+\begin{proof}
+Put $\kappa'_{\rm bb}=26180\cdot10^{-7}\ge\sin(0.15^\circ)=0.00261799\ldots$ and $\kappa'_{\rm ff}=52360\cdot10^{-7}\ge
+\sin(0.3^\circ)=0.00523596\ldots$, and use these in Definition~\ref{def:lp}.
+\emph{Human part.} The proofs of Lemmas~\ref{lem:oct}, \ref{lem:force}, Proposition~\ref{prop:lp} and Section~\ref{sec:cert}
+go through verbatim: every block angle lies within $3\cdot0.15^\circ=0.45^\circ$ of $b\in[45^\circ,58^\circ]$, hence in
+$(0,\frac\pi2)$; every frame angle in $[-0.15^\circ,0.15^\circ]$; every bf difference in $[44.4^\circ,58.6^\circ]\subset(0,\frac\pi2)$;
+bb relative angles satisfy $|r_j|\le0.15^\circ$ and ff relative angles $|r_j|\le0.3^\circ$, so $\rho_j\le\bar\rho_j$ with the primed
+$\kappa$'s. Lemma~\ref{lem:slack} holds with the same constants: (W) $\om_\sigma\ge\cos0.15^\circ-\sin0.15^\circ>0.99738$, so
+$s\le4.677-0.99738<3.68$; (S) $\rho_\sigma\ge\frac12(1+\cos0.3^\circ-\sin0.3^\circ)>0.997$, so $s<5.2002-0.99<4.25$;
+(T) $2\bar\rho_j\le\max(1+\sqrt2,\,2+\kappa'_{\rm ff})<2.42$; (N) $s\le1.2072+5.2002<6.5$.
+\emph{Computation.} If $b\le50.5^\circ$ the pocket tree coordinates lie in one of the $22\cdot2^7=2816$ root boxes
+$[45^\circ+\frac s4,45^\circ+\frac{s+1}4]\times\prod_t\{[-0.15^\circ,0],[0,0.15^\circ]\}$; if $b\ge50.625^\circ$ the chain tree coordinates
+lie in one of the $59\cdot2^5=1888$ root boxes over the slabs $[50.625^\circ+\frac s8,50.625^\circ+\frac{s+1}8]$, $s=0,\dots,58$.
+Certificate trees for all of them with $T=U+10^{-5}$ (\texttt{cert\_w15/pocket.jsonl}, \texttt{cert\_w15/chain8.jsonl})
+were produced by the primary program and re-verified by the second checker compiled with the $0.15^\circ$ constants
+(\texttt{checker/check\_w.cpp}: the source of \texttt{check.cpp} with window, $\kappa$'s, handover and chain slab width as
+compile-time constants, binary \texttt{check\_w15gap}; the $\kappa$-check at start verifies $\kappa'\ge\sin$): \WNUMBERS{}
+Corollary~\ref{cor:tree} gives the claim.
+\end{proof}
+\paragraph{Why the gap.} At $0.15^\circ$ the chain LP has float minimum $G_{\rm chain}=U+5\cdot10^{-6}$ near $b=50.5^\circ$,
+$r_2=r_3=0.15^\circ$, $d_3=0$ (an interior point in $d_3$: the frame square $S_3$ has its smallest width at $d_3=0$) (\lab{FLOAT},
+\texttt{code/probe\_w15\_chain.py}); the chain run from $50.5^\circ$ indeed fails on the 8 orthants $r_2,r_3\ge0$ of the first slab
+(\texttt{runs/w15\_unused/}). On $[50.625^\circ,50.75^\circ]$ the chain's float minimum is $U+1.6\cdot10^{-3}$, and the pocket is
+float-safe on $[50.5^\circ,50.75^\circ]$ (smallest node-centre LP value in a 16-root test $U+2.3\cdot10^{-4}$), so the gap is
+closable by the pocket on the one extra slab $[50.5^\circ,50.625^\circ]\times2^7$ orthants (\lab{VERMUTUNG}, estimated
+$\approx1.5$ CPU-h, i.e.\ $3$--$4$\,h wall-clock at the machine load of 26 September; the checker variant with this
+extra slab, \texttt{check\_w15} with \texttt{-DPOCKETX\_HI=50.625}, is built and ready).
+
+\WCONTROLS

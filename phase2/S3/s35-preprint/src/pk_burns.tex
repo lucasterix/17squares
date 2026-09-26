@@ -1,0 +1,51 @@
+\section{Burns's word: a proof of Burns's two-certificate bound}\label{sec:burns}
+The statement of Theorem~\ref{pk:thm:burns} below, including both functions and both quintics, is due to
+Burns~\cite{BurnsNear2026} (\LIT); the proof with explicit hypotheses is new.
+In Burns's own frame (chain from the single corner square $S_3=[0,1]^2$ to the 2-stack $S_6,S_8$ at the
+top-right corner on the right wall; the image of E1's normal form under the half-turn), let the block
+$S_{14},S_1,S_4,S_{11},S_{10}$ have angle $\beta$, $\uu=(\cos\beta,\sin\beta)$, $\vv=(-\sin\beta,\cos\beta)$.
+Burns's type (its contact graph with E1-like separating lines, checked on the rational data
+\texttt{burns\_F2\_exact.json} of Burns's packing): (i) chain order $u_{14}\ge\uu\cdot(1,1)+\frac12$, $u_1\ge u_{14}+1$,
+$u_4\ge u_1+1$, $\uu\cdot(L-1,L-2)\ge u_4+\frac12$; (ii) $u_{11}\ge u_{14}+1$, $u_{10}\ge u_{11}+1$;
+(iii) $p_{10}\ge p_4+1$ ($S_{10}$ stacked on $S_4$); (iv) strut $S_9=[L-1,L]\times[1,2]$:
+$p_4-\frac12\ge\vv\cdot(L-1,2)$; (v) $S_{10}$ lies below the top-row square $S_{16}$: $\max_yS_{10}\le L-1$.
+\begin{theorem}[Burns word]\label{pk:thm:burns}
+Under (i)--(v) with $\beta\in(0,\frac\pi2)$: $L\ge\max(f(\beta),h(\beta))\ge L_B$, where
+$h(\beta)=1+\frac{sc+s^2+3s+2c^2+2c}{1+cs}$ and $L_B=4.67764829496513\ldots$ is the root of
+$L^5-11L^4+41L^3-37L^2-81L+19$. Equality forces $\beta=\beta_B=50.3681187724^\circ$,
+$t_B=\tan\frac{\beta_B}2$ a root of $t^5+2t^4-4t^3+4t^2+3t-2$.
+With the chain tight, (v) reads $L\cos^2\beta\ge1+2\cos\beta+2\cos2\beta$.
+\end{theorem}
+\begin{proof}
+(i) gives $L\ge f(\beta)$ (Lemma~\ref{pk:lem:chain} with the corner $(1,1)$ and end $(L-1,L-2)$).
+By (ii),(i) $u_{10}\ge\uu\cdot(1,1)+\frac52$; by (iii),(iv) $p_{10}\ge\vv\cdot(L-1,2)+\frac32$. The top vertex
+of $S_{10}$ has height $u_{10}s+p_{10}c+\frac{c+s}2\le L-1$ by (v); inserting the bounds ($s,c>0$) gives
+$(L-1)(1+cs)\ge sc+s^2+3s+2c^2+2c$, i.e.\ $L\ge h(\beta)$. Exactly (\texttt{burns\_general.py}):
+$f-h=\frac{-2t\,(t^5+2t^4-4t^3+4t^2+3t-2)}{(t^2-2t-1)(t^4-2t^3+2t^2+2t+1)}$; $f$ increases on
+$(31.37^\circ,90^\circ)$; $dh/dt$ has numerator $-4t(t^5+4t^3-8t^2-5t+4)$, no zero or pole in $(0,0.50323)$ and is negative at $t=0.47$, so $h$ decreases for $\beta<53.43^\circ$.
+Hence for $\beta\le\beta_B$: $\max\ge h(\beta)\ge h(\beta_B)$, for $\beta\ge\beta_B$: $\max\ge f(\beta)\ge f(\beta_B)$,
+and $f(\beta_B)=h(\beta_B)$. Eliminating $t$: $\operatorname{Res}_t(L(1+2t-t^2)-(t+1)(t+5),\ \text{numerator})
+=1088\,(L-5)(L^5-11L^4+41L^3-37L^2-81L+19)$ (\texttt{burns\_pocket.py}), and the root in the range is
+$L_B$, Burns's value~\cite{BurnsNear2026}. The chain-tight form uses $u_4=\uu\cdot(L-1,L-2)-\frac12$ instead.
+\end{proof}
+\begin{remark}[the pocket alone beats $U$]\label{rem:hmin}\CA\ For every $\beta\in[0,\frac\pi2]$: $h(\beta)>4.6755301>U$.
+Consequently, in Theorem~\ref{pk:thm:burns} the conclusion $L>U$ already follows from (ii)--(v) and the first part of (i)
+($u_{14}\ge\uu\cdot(1,1)+\frac12$); the links $14\to1\to4\to6/8$ of the chain are needed only for the margin
+($L_B-U=0.0021182$ instead of $1.2675\cdot10^{-4}$).
+\emph{Certificate and checks.} $t=\tan\frac\beta2\in[0,1]$; $h-\frac{46755301}{10^7}=N(t)/D(t)$ with integer polynomials.
+Path 1 (sympy, exact): $N$ and $D$ have no real root in $[0,1]$ and $N/D>0$ at $t=\frac12$.
+Path 2 (python-flint): the arb root enclosures of $N$ and $D$ exclude $[0,1]$, and an adaptive arb evaluation of
+$h-\frac{46755301}{10^7}$ over $[0,1]$ is positive on all 5504 boxes.
+Negative control: with $4.6756569>\min h$ in place of $4.6755301$ both paths fail (two roots in $[0,1]$; a point
+of certain negativity). Script \file{phase2/S4/s4-burns-scout/code/hmin_exact.py}, exit code 0, log
+\file{runs/hmin_exact.log} (SHA-256 in Section~\ref{sec:hashes}). \NUM: $\min h=4.67565684022791\ldots$ at
+$\beta=53.42537^\circ$.
+\end{remark}
+
+\begin{remark}[why $E_1$ wins]\NUM\ E1's pocket is a \emph{shallow} wall ($-0.098$/rad) built from the column and
+top-row gaps $g_2=\frac{2t^2}{1-t^2}$, $g_3=\frac{t(t+1)^2}{1+t^2}$ spanned by the single square $S_7$
+and closed by its vertex on $S_8$; it crosses the common chain curve $f$ $0.173^\circ$ earlier.
+Burns's pocket bound $h$ is shallow as well: $h'(\beta_B)=-0.0741$/rad. (An earlier version of this remark
+described Burns's pocket as a steep wall, $dg/d\beta=-2.149$/rad; that slope belongs to the chain-tight form $g$
+of condition (v), not to $h$. Correction from the work package s4-burns-scout.)
+\end{remark}

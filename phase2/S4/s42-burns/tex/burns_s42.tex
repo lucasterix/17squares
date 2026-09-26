@@ -1,0 +1,421 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\om}{\omega}
+\newcommand{\pre}{\preccurlyeq}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathcal T}
+\newcommand{\LP}{\mathrm{LP}}
+\input{numbers.tex}
+\input{numbers_w15.tex}
+\begin{document}
+\begin{center}
+{\large\bfseries The open-type Burns word theorem (S4.2):\\ window $0.1^\circ$, interval certificate and second checker}\\[4pt]
+(project 17squares-solo, phase 2, strand S4.2, label \texttt{p2-s42-burns}; 26 September 2026)
+\end{center}
+
+\paragraph{Status labels.} \lab{BEWIESEN}: complete human proof written here. \lab{VERIFIZIERT-EXAKT}: exact or
+interval computation, re-checked by a second, independently written program (other language, other interval
+arithmetic, other linear algebra) with integer counts, exit codes and negative controls. \lab{FLOAT}: numerical
+evidence only, never a bound. \lab{VERMUTUNG}, \lab{OFFEN}.
+Sibling documents: [B1] \path{phase1/B/b1-chain-lemma/chain_lemma.tex}; [B3]
+\path{phase1/B/b3-max-tilt/pocket_theorem.tex} (Theorem \emph{burns}); [B4] \path{phase1/B/b4-forcing/tex/forcing.tex}
+(octagon lemma, link forcing); [S4.1] \path{phase2/S4/s4-burns-scout/tex/burns_open.tex} (formalisation, loss rates, plan).
+
+\medskip
+$U=4.675530093604550951634\ldots$ (Bidwell's side), $L_B=4.67764829496513302\ldots$ (Burns; root of
+$L^5-11L^4+41L^3-37L^2-81L+19$), $b_B=50.3681187724468^\circ$ (Burns's block angle).
+
+\paragraph{Main result (Theorem~\ref{thm:main}).} Every packing (any number of closed unit squares in a square of any
+side $L$, disjoint interiors, boundary contact allowed) that contains the eleven squares of the Burns word in the open
+type $\T_B(W^*)$ of Definition~\ref{def:type}, with hub angle $b\in I_b=[45^\circ,58^\circ]$, relative angles across the five
+block links at most $w_{\rm rel}=0.1^\circ$ and frame tilts at most $w_{\rm fr}=0.1^\circ$, has
+\[ L\ \ge\ U+10^{-5}\ >\ U. \]
+\lab{BEWIESEN modulo VERIFIZIERT-EXAKT}: the human part (Sections~\ref{sec:setting}--\ref{sec:cert}) reduces the claim
+to finitely many interval inequalities; these were generated and checked by the primary program (python-flint/Arb)
+and re-verified leaf by leaf by an independent C++ checker (Section~\ref{sec:comp}):
+\PNroots{} pocket roots and \CNroots{} chain roots, \PNnodes{}+\CNnodes{} nodes, \PNcerts{}+\CNcerts{} node certificates,
+all verified by both programs; all negative controls behave (Section~\ref{sec:nc}).
+
+\tableofcontents
+
+%=====================================================================
+\section{Setting}\label{sec:setting}
+\paragraph{Squares and packings.} $Q(z,\phi)=\{z+R_\phi(a,b)^T:\ |a|,|b|\le\frac12\}$ is the \emph{closed} unit
+square with centre $z\in\R^2$ and orientation $\phi\in\R$; $Q(z,\phi)=Q(z,\phi+\frac\pi2)$, so $\phi$ is a
+representative of a class mod $\frac\pi2$. A packing of side $L$ is a finite family of such squares contained in
+$C_L=[0,L]^2$ with pairwise disjoint interiors; boundary contact (of squares with each other and with $\partial C_L$)
+is allowed.
+
+\paragraph{One fixed frame.} All angles are signed and measured in one fixed Cartesian frame, \emph{Burns's frame}
+(the frame of Burns's packing in \texttt{burns\_F2\_exact.json}: the corner square $S_3$ at the bottom-left
+corner, the 2-stack $S_6,S_8$ on the right wall at the top-right corner, the strut $S_9$ on $S_{13}$ at the right wall,
+$S_{16}$ in the top row; the block $S_{14},S_1,S_4,S_{11},S_{10}$ at the angle $-39.63^\circ$, i.e.\ at the representative
+$b_B=50.37^\circ$). The hypotheses of the theorem are stated in this frame. An element of the dihedral group $D_4$ of
+$C_L$ may be applied only to the \emph{whole} packing (to apply the theorem to a packing one tests its eight $D_4$
+images); angles are never folded per square.
+
+\paragraph{Notation.} $u(\psi)=(\cos\psi,\sin\psi)$; $\om(\alpha)=|\cos\alpha|+|\sin\alpha|$. For a direction
+$d=u(\psi)$: $\min_{p\in Q(z,\phi)}d\cdot p=d\cdot z-\frac12\om(\phi-\psi)$ and $\max_{p\in Q(z,\phi)}d\cdot p=d\cdot
+z+\frac12\om(\phi-\psi)$ [B1, Lemma 1.2]. Consequently
+\begin{equation}\label{eq:contain}
+Q(z,\phi)\subseteq C_L\iff \tfrac12\om(\phi)\le x,\,y\le L-\tfrac12\om(\phi)\qquad(z=(x,y)).
+\end{equation}
+The two \emph{axes} of $Q(z,\phi)$ (for the representative $\phi$) are $a^0=u(\phi)$ and $a^1=u(\phi+\frac\pi2)=(-\sin\phi,\cos\phi)$.
+
+%=====================================================================
+\section{The Burns word, forcing cells and the open type}\label{sec:word}
+\begin{definition}[labels, axes, links]\label{def:links}
+The Burns word consists of eleven labelled squares $S_q=Q(z_q,\phi_q)$,
+$q\in\{3,14,1,4,6,8,11,10,9,13,16\}$: the \emph{block} squares $14,1,4,11,10$ and the \emph{frame} squares
+$3,6,8,9,13,16$. For each label, $(q,0)$ and $(q,1)$ denote the axes $u(\phi_q)$, $u(\phi_q+\frac\pi2)$ of $S_q$
+for the representative $\phi_q$ fixed in Definition~\ref{def:type}. The eleven links $j=(A\to B)$, with candidate
+normals $N_j$ and transverse axes $T_j$ ($N_j\cup T_j$ is the set of all four axes of $S_A,S_B$, up to sign), are:
+\begin{center}\begin{tabular}{llllll}\toprule
+link & $A\to B$ & kind & $N_j$ & $T_j$ & meaning in Burns's packing\\\midrule
+L1 & $3\to14$ & bf & $(14,0)$ & $(14,1),(3,0),(3,1)$ & vertex of $S_3$ on the $-u$ face of $S_{14}$\\
+L2 & $14\to1$ & bb & $(14,0),(1,0)$ & $(14,1),(1,1)$ & block face contact\\
+L3 & $1\to4$ & bb & $(1,0),(4,0)$ & $(1,1),(4,1)$ & block face contact\\
+L4 & $4\to6$ & bf & $(4,0)$ & $(4,1),(6,0),(6,1)$ & corner of $S_6$ on the $u$ face of $S_4$\\
+L5 & $6\to8$ & ff & $(6,1),(8,1)$ & $(6,0),(8,0)$ & 2-stack\\
+L6 & $14\to11$ & bb & $(14,0),(11,0)$ & $(14,1),(11,1)$ & block\\
+L7 & $11\to10$ & bb & $(11,0),(10,0)$ & $(11,1),(10,1)$ & block\\
+L8 & $4\to10$ & bb & $(4,1),(10,1)$ & $(4,0),(10,0)$ & $S_{10}$ stacked on $S_4$\\
+L9 & $9\to4$ & bf & $(4,1)$ & $(4,0),(9,0),(9,1)$ & strut: corner of $S_9$ on the $-v$ face of $S_4$\\
+L10 & $13\to9$ & ff & $(13,1),(9,1)$ & $(13,0),(9,0)$ & $S_9$ on $S_{13}$\\
+L11 & $10\to16$ & bf & $(16,1)$ & $(16,0),(10,0),(10,1)$ & top vertex of $S_{10}$ under $S_{16}$\\\bottomrule
+\end{tabular}\end{center}
+(bb: block--block, ff: frame--frame, bf: block--frame.) For a link put $\Delta_j=z_B-z_A$ and
+$\rho_j=\frac12\big(1+\om(\phi_A-\phi_B)\big)$. The \emph{forcing cell} of $j$ is the open set
+\[F_j=\{\Delta\in\R^2:\ |m\cdot\Delta|<\rho_j\ (m\in T_j),\ \ n\cdot\Delta>-\rho_j\ (n\in N_j)\}.\]
+\end{definition}
+In Burns's packing $(q,0)$ of a block square is the face normal nearest to $u(50^\circ)$ and $(q,1)$ of a frame square
+is the one nearest to $e_2$; this is the table of [S4.1, Definition 2.1] with the normals written out explicitly.
+
+\begin{lemma}[octagon lemma, {[B4, Lemma 3.1]}]\label{lem:oct}\lab{BEWIESEN}
+Let $A=Q(z_A,\alpha)$, $B=Q(z_B,\beta)$, $\Delta=z_B-z_A$, $\rho=\frac12(1+\om(\alpha-\beta))$, and let $n_1,\dots,n_4$
+be the axes $u(\alpha),u(\alpha+\frac\pi2),u(\beta),u(\beta+\frac\pi2)$. Then $\operatorname{int}A\cap\operatorname{int}B
+=\emptyset$ iff $\max_k|n_k\cdot\Delta|\ge\rho$. Moreover, for a unit vector $n$ that is a face normal of $A$ or of $B$,
+$\max_An\cdot p\le\min_Bn\cdot p$ iff $n\cdot\Delta\ge\rho$.
+\end{lemma}
+\begin{proof}
+By the separating-axis theorem for convex polygons [B1, Lemma 2.3], the interiors are disjoint iff for some face normal
+$n=u(\psi)$ of $A$ or of $B$ one has $\max_An\cdot p\le\min_Bn\cdot p$. By the support formula this reads
+$n\cdot\Delta\ge\frac12(\om(\alpha-\psi)+\om(\beta-\psi))$. As $n$ is a face normal of one of the squares, one of the two
+$\om$-terms is $\om(0)=1$ or $\om(\pm\frac\pi2)=1$ and the other one is $\om(\alpha-\beta)$ ($\om$ is even and
+$\frac\pi2$-periodic), so the right side is $\rho$. The face normals are $\pm n_k$.
+\end{proof}
+
+\begin{lemma}[link forcing, disjunctive form]\label{lem:force}\lab{BEWIESEN}
+If $\operatorname{int}S_A\cap\operatorname{int}S_B=\emptyset$ and $\Delta_j\in F_j$, then $n\cdot\Delta_j\ge\rho_j$ for some
+$n\in N_j$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:oct} some axis $m$ of $S_A$ or $S_B$ has $|m\cdot\Delta_j|\ge\rho_j$. Up to sign the axes are
+$N_j\cup T_j$, and $|m\cdot\Delta_j|<\rho_j$ for $m\in T_j$; so $|n\cdot\Delta_j|\ge\rho_j$ for some $n\in N_j$, and
+$n\cdot\Delta_j>-\rho_j$ gives $n\cdot\Delta_j\ge\rho_j$.
+\end{proof}
+A \emph{branch} $\beta$ is a choice $n_j^\beta\in N_j$ for every link with $|N_j|=2$ (the seven parallel pairs L2, L3,
+L5, L6, L7, L8, L10); for the single-normal links $n_j^\beta$ is the element of $N_j$. By Lemma~\ref{lem:force} every
+packing satisfying the cell conditions \emph{realises} at least one branch: $n_j^\beta\cdot\Delta_j\ge\rho_j$ for all $j$.
+
+\begin{definition}[open Burns type in tree form]\label{def:type}
+Let $W=(I_b;w_{\rm rel},w_{\rm fr})$ with a closed interval $I_b$ of angles and $w_{\rm rel},w_{\rm fr}\ge0$.
+$\T_B(W)$ is the set of packings $P$ (any number of squares, any side $L$) which contain eleven distinct squares,
+labelled $S_q$ as in Definition~\ref{def:links}, together with real representatives $\phi_q$ of their orientations,
+such that
+\begin{itemize}\itemsep1pt
+\item[(T1)] \emph{hub angle:} $b:=\phi_4\in I_b$;
+\item[(T2)] \emph{relative angles across the five block links:} $r_j:=\phi_B-\phi_A$ satisfies $|r_j|\le w_{\rm rel}$ for
+$j=\mathrm{L2}\,(14\to1)$, $\mathrm{L3}\,(1\to4)$, $\mathrm{L6}\,(14\to11)$, $\mathrm{L7}\,(11\to10)$, $\mathrm{L8}\,(4\to10)$;
+\item[(T3)] \emph{frame tilts:} $|\phi_q|\le w_{\rm fr}$ for $q\in\{3,6,8,9,13,16\}$;
+\item[(T4)] \emph{cells:} $\Delta_j\in F_j$ for $j=1,\dots,11$ (with the axes of Definition~\ref{def:links} for these
+representatives).
+\end{itemize}
+No condition is imposed on $L$, on the absolute positions, or on the other squares of $P$. The main theorem uses
+$W^*=([45^\circ,58^\circ];\,0.1^\circ,0.1^\circ)$.
+\end{definition}
+
+\begin{remark}[what the type contains]\label{rem:contains}
+(a) \emph{Tree coordinates.} The five block links form a tree containing the hub $S_4$; the \emph{pocket}
+sub-word uses $p_{\rm P}=(b,r_6,r_7,r_8,d_3,d_9,d_{13},d_{16})$ with $\phi_{10}=b+r_8$, $\phi_{11}=\phi_{10}-r_7$,
+$\phi_{14}=\phi_{11}-r_6$, $d_q=\phi_q$; the \emph{chain} sub-word uses $p_{\rm C}=(b,r_2,r_3,d_3,d_6,d_8)$ with
+$\phi_1=b-r_3$, $\phi_{14}=\phi_1-r_2$. (Both expressions for $\phi_{14}$ hold simultaneously in a packing of the type;
+each sub-word only uses its own.) All block angles lie within $3w_{\rm rel}$ of $b$.
+(b) The type contains the \emph{absolute-window} type of [S4.1, Definition 2.3] with block angles within $w_{\rm rel}/2$ of a
+common $b'\in[45^\circ+\frac{w_{\rm rel}}2,58^\circ-\frac{w_{\rm rel}}2]$ and frame tilts $\le w_{\rm fr}$; and every configuration in
+which a single block square is rotated against an otherwise common block angle by at most $w_{\rm rel}$ (all per-direction
+tests of [S4.1]). (c) Every representative is unique: for $w\le0.1^\circ$ at most one representative of a class mod
+$\frac\pi2$ satisfies (T1)--(T3).
+\end{remark}
+
+%=====================================================================
+\section{The relaxed sub-word LPs and the split inequality}\label{sec:lp}
+Fix $W^*$ and put $\kappa_{\rm bb}=17454\cdot10^{-7}\ge\sin(0.1^\circ)=0.0017453283\ldots$ and
+$\kappa_{\rm ff}=34907\cdot10^{-7}\ge\sin(0.2^\circ)=0.0034906514\ldots$.
+\begin{definition}[relaxed sub-word LP]\label{def:lp}
+Let $X\in\{\text{pocket},\text{chain}\}$ with squares $Q_{\rm P}=\{3,14,11,10,4,9,13,16\}$, links $J_{\rm P}=\{\mathrm{L1},\mathrm{L6},
+\dots,\mathrm{L11}\}$, resp.\ $Q_{\rm C}=\{3,14,1,4,6,8\}$, $J_{\rm C}=\{\mathrm{L1},\dots,\mathrm{L5}\}$. For angles $\phi$ given by the
+tree coordinates $p$ of $X$ and a branch $\beta$ (of the parallel pairs of $J_X$), $\LP_X(p,\beta)$ is the minimum of $L$ over
+$(z_q)_{q\in Q_X}\in\R^{2|Q_X|}$, $L\in\R$ subject to the rows below ($\sigma\in\{+1,-1\}$; $c_q\in\{x_q,y_q\}$):
+\begin{itemize}\itemsep1pt
+\item[(W)] containment: block $q$: $\frac12(\cos\phi_q+\sin\phi_q)\le c_q\le L-\frac12(\cos\phi_q+\sin\phi_q)$;
+frame $q$, both $\sigma$: $\frac12(\cos\phi_q+\sigma\sin\phi_q)\le c_q\le L-\frac12(\cos\phi_q+\sigma\sin\phi_q)$;
+\item[(S)] separation along the branch normal $n=n_j^\beta$: bf links: $n\cdot\Delta_j\ge\frac12(1+\cos a_j+\sin a_j)$ with
+$a_j=\phi_{\rm block}-\phi_{\rm frame}$; bb and ff links, both $\sigma$: $n\cdot\Delta_j\ge\frac12(1+\cos r_j+\sigma\sin r_j)$ with
+$r_j=\phi_B-\phi_A$;
+\item[(T)] transverse cells: $\pm m\cdot\Delta_j\le\bar\rho_j$ for $m\in T_j$;\quad (N) candidate cells: $-n\cdot\Delta_j\le\bar\rho_j$
+for $n\in N_j$; where $\bar\rho_j=\frac12(1+\cos a_j+\sin a_j)$ (bf), $\frac12(1+\cos r_j+\kappa_{\rm bb})$ (bb),
+$\frac12(1+\cos r_j+\kappa_{\rm ff})$ (ff).
+\end{itemize}
+$G_X(p):=\min_\beta\LP_X(p,\beta)$. (Pocket: $17$ variables, $98$ rows, $16$ branches; chain: $13$ variables, $70$ rows,
+$8$ branches.) Every row is a $C^\infty$ function of $p$ on a neighbourhood of the whole domain.
+\end{definition}
+
+\begin{proposition}[LP bound and split inequality]\label{prop:lp}\lab{BEWIESEN}
+Let $P\in\T_B(W^*)$ have side $L$, tree coordinates $p_{\rm P},p_{\rm C}$ and a realised branch $\beta$
+(Lemma~\ref{lem:force}). Then $(z_q)_{q\in Q_X},L$ is feasible for $\LP_X(p_X,\beta|_X)$ for both $X$. Hence
+\[ L\ \ge\ \max\big(G_{\rm pocket}(p_{\rm P}),\,G_{\rm chain}(p_{\rm C})\big).\]
+\end{proposition}
+\begin{proof}
+Domain facts (for every $I_b\subseteq[10^\circ,80^\circ]$, in particular for $W^*$ and for the extension of
+Corollary~\ref{cor:far}): by (T1)--(T3) every block angle lies within $3w_{\rm rel}=0.3^\circ$ of $b$, hence in
+$[9.7^\circ,80.3^\circ]\subset(0,\frac\pi2)$, every frame angle in $[-0.1^\circ,0.1^\circ]$, every bf difference $a_j$ in
+$[9.6^\circ,80.4^\circ]\subset(0,\frac\pi2)$, every bb relative angle
+satisfies $|r_j|\le0.1^\circ$ (it is a tree coordinate) and every ff relative angle $|r_j|\le0.2^\circ$.
+Hence $\om(\phi_q)=\cos\phi_q+\sin\phi_q$ for block squares, $\om(\phi_q)=\max_\sigma(\cos\phi_q+\sigma\sin\phi_q)$ for frame
+squares, $\rho_j=\frac12(1+\cos a_j+\sin a_j)$ for bf links (as $\om$ is even) and $\rho_j=\max_\sigma\frac12(1+\cos r_j+\sigma\sin r_j)$
+for bb and ff links; and $\rho_j\le\bar\rho_j$ because $|\sin r_j|\le|r_j|\le0.1^\circ<\kappa_{\rm bb}$ (bb) resp.\ $\le0.2^\circ<\kappa_{\rm ff}$
+(ff). (W) is (\ref{eq:contain}). (S): $n_j^\beta\cdot\Delta_j\ge\rho_j$ (realised branch), and $\rho_j$ is the maximum of the
+$\sigma$-right sides. (T), (N): $\Delta_j\in F_j$ and $\rho_j\le\bar\rho_j$. The LP is a minimum, so $L\ge\LP_X\ge G_X$. The
+two sub-words use disjoint sets of the eleven cell conditions except L1 and are each a relaxation of the full word LP
+of [S4.1, Proposition 2.4] (constraints dropped), so the split inequality costs nothing in validity.
+\end{proof}
+
+\begin{lemma}[slack bounds]\label{lem:slack}\lab{BEWIESEN}
+Let $P$ be as in Proposition~\ref{prop:lp} with $L\le4.677$. Then for every row $i$ of $\LP_X(p_X,\beta)$ the slack
+$s_i=r_i-a_i\cdot(z,L)$ of $P$ satisfies $0\le s_i\le S_{t(i)}$ with $S_{\rm W}=3.68$, $S_{\rm S}=4.25$, $S_{\rm T}=2.5$,
+$S_{\rm N}=6.5$ ($t(i)$ the type of the row).
+\end{lemma}
+\begin{proof}
+$s_i\ge0$ is Proposition~\ref{prop:lp}. Every $\om\ge1$, so all centres lie in $[\frac12,L-\frac12]^2$ and
+$|\Delta_j|\le\sqrt2(L-1)\le\sqrt2\cdot3.677<5.2002$.
+(W): e.g.\ $c_q-\frac12\om_\sigma\le L-\frac12\om(\phi_q)-\frac12\om_\sigma\le L-\om_\sigma$ with
+$\om_\sigma=\cos\phi_q+\sigma\sin\phi_q\ge\cos0.1^\circ-\sin0.1^\circ>0.9982$ (frame) resp.\ $\om\ge1$ (block): $s\le4.677-0.9982<3.68$;
+the upper rows are symmetric. (S): $s=n\cdot\Delta_j-\rho_\sigma\le5.2002-0.99<4.25$ (every $\rho_\sigma\ge\frac12(1+\cos0.2^\circ-\sin0.2^\circ)>0.99$).
+(T): $|m\cdot\Delta_j|<\rho_j\le\bar\rho_j$, so $s\le2\bar\rho_j\le2\max\big(\frac{1+\sqrt2}2,\frac{2+\kappa_{\rm ff}}2\big)<2.415$. (N):
+$s=\bar\rho_j+n\cdot\Delta_j\le1.2072+5.2002<6.5$.
+\end{proof}
+
+%=====================================================================
+\section{Fixed-basis interval certificates}\label{sec:cert}
+Write the rows of $\LP_X(p,\beta)$ as $a_i(p)\cdot\zeta\le r_i(p)$, $\zeta=(z,L)\in\R^n$ ($n=17$ resp.\ $13$), and
+$e_L$ for the unit vector of $L$.
+\begin{lemma}[weak duality with slack penalty]\label{lem:wd}\lab{BEWIESEN}
+Let $R$ be a set of rows and $\lambda\in\R^R$ with $\sum_{i\in R}\lambda_ia_i(p)=-e_L$ (signs arbitrary). Then every
+packing as in Lemma~\ref{lem:slack} with tree coordinates $p$ and realised branch $\beta$ satisfies
+$L\ \ge\ -\sum_{i\in R}\lambda_ir_i(p)-\sum_{i\in R,\ \lambda_i<0}|\lambda_i|\,S_{t(i)}$.
+\end{lemma}
+\begin{proof}
+$-L=\big(\sum_i\lambda_ia_i\big)\cdot\zeta=\sum_i\lambda_i(r_i-s_i)$, so $L=-\sum_i\lambda_ir_i+\sum_i\lambda_is_i$ and
+$\lambda_is_i\ge-|\lambda_i|S_{t(i)}$ when $\lambda_i<0$, $\lambda_is_i\ge0$ otherwise (Lemma~\ref{lem:slack}).
+\end{proof}
+
+\begin{lemma}[slope enclosure on a box]\label{lem:slope}\lab{BEWIESEN}
+Let $\mathbf P=\prod_k[p_k^0-H_k,p_k^0+H_k]$ be a box of tree coordinates (radians), $\beta$ a branch and $R$ a set of $n$
+rows; $B(p)$ is the $n\times n$ matrix with rows $a_i(p)$, $i\in R$, and $r_R(p)$ the right sides. Let $\mathbf B$,
+$\partial_k\mathbf B$, $\partial_k\mathbf r$ be interval matrices/vectors containing $B(p)$, $\partial B/\partial p_k(p)$,
+$\partial r_R/\partial p_k(p)$ for all $p\in\mathbf P$. Let $\mathbf x^0\ni x^0=B(p^0)^{-1}r_R(p^0)$, $\boldsymbol\lambda^0\ni
+\lambda^0=-B(p^0)^{-T}e_L$, and let $\mathbf Y_{\cdot k}$ contain $M^{-T}S^T\lambda$ for all real $M\in\mathbf B$,
+$S\in\partial_k\mathbf B$, $\lambda\in\boldsymbol\lambda^0$ (in particular every $M\in\mathbf B$ is invertible). Put
+\[\boldsymbol\Lambda_i=\boldsymbol\lambda_i^0-\sum_k\mathbf Y_{ik}[-H_k,H_k],\qquad
+\mathbf D_{ik}=\partial_k\mathbf r_i-\sum_j\partial_k\mathbf B_{ij}\mathbf x^0_j,\qquad \boldsymbol\Gamma_k=-\sum_i\boldsymbol\Lambda_i\mathbf D_{ik}.\]
+Then for every $p\in\mathbf P$: $\lambda(p):=-B(p)^{-T}e_L\in\boldsymbol\Lambda$ and
+$g(p):=e_L^TB(p)^{-1}r_R(p)\ \ge\ \underline{g^0}-\sum_k|\boldsymbol\Gamma_k|H_k$, where $g^0=x^0_L$ and
+$|\boldsymbol\Gamma|=\max\{|\gamma|:\gamma\in\boldsymbol\Gamma\}$.
+\end{lemma}
+\begin{proof}
+Fix $p\in\mathbf P$. By the mean value theorem on the segment $[p^0,p]\subset\mathbf P$, entrywise
+$B(p)-B(p^0)=\sum_kS_k(p_k-p_k^0)$ and $r_R(p)-r_R(p^0)=\sum_k\sigma_k(p_k-p^0_k)$ with real $S_k\in\partial_k\mathbf B$,
+$\sigma_k\in\partial_k\mathbf r$ (one intermediate point per entry). From $B(p)^T\lambda(p)=-e_L=B(p^0)^T\lambda^0$:
+$\lambda(p)-\lambda^0=-B(p)^{-T}(B(p)-B(p^0))^T\lambda^0=-\sum_kB(p)^{-T}S_k^T\lambda^0\,(p_k-p^0_k)\in\boldsymbol\Lambda$. From
+$B(p)x(p)=r_R(p)$, $B(p^0)x^0=r_R(p^0)$: $B(p)(x(p)-x^0)=(r_R(p)-r_R(p^0))-(B(p)-B(p^0))x^0$, hence
+$g(p)-g^0=-\lambda(p)^T\sum_k(\sigma_k-S_kx^0)(p_k-p^0_k)\in\sum_k\boldsymbol\Gamma_k(p_k-p^0_k)$.
+\end{proof}
+
+\begin{theorem}[node certificate]\label{thm:node}\lab{BEWIESEN}
+In the situation of Lemma~\ref{lem:slope} suppose
+\[ \underline{g^0}-\sum_k|\boldsymbol\Gamma_k|H_k-\sum_{i\in R}\max\big(0,-\underline{\boldsymbol\Lambda_i}\big)S_{t(i)}\ \ge\ T\qquad(U<T\le4.677).\]
+Then every $P\in\T_B(W^*)$ whose tree coordinates of $X$ lie in $\mathbf P$ and which realises $\beta$ has $L\ge T$.
+\end{theorem}
+\begin{proof}
+Suppose $L<T$; then $L\le4.677$. Apply Lemma~\ref{lem:wd} with $\lambda=\lambda(p)$ (supported on $R$, exactly
+$\sum\lambda_ia_i(p)=-e_L$): $L\ge g(p)-\sum_{\lambda_i(p)<0}|\lambda_i(p)|S_{t(i)}\ge T$ by Lemma~\ref{lem:slope}, a contradiction.
+\end{proof}
+
+\begin{corollary}[certificate trees]\label{cor:tree}\lab{BEWIESEN}
+Let a finite binary tree be given whose root is a box $\mathbf P_0$ of tree coordinates of $X$, whose inner nodes bisect
+their box in one coordinate, and whose nodes carry certificates (branch, basis $R$) satisfying Theorem~\ref{thm:node}
+on their own box, such that on every root-to-leaf path every branch of $X$ is certified at some node. Then every
+$P\in\T_B(W^*)$ with tree coordinates of $X$ in $\mathbf P_0$ has $L\ge T$.
+\end{corollary}
+\begin{proof}
+The leaf boxes cover $\mathbf P_0$. Take a leaf box containing $p_X(P)$ and a branch realised by $P$; it is
+certified at a node on the path to that leaf, whose box contains the leaf box; apply Theorem~\ref{thm:node}.
+\end{proof}
+
+%=====================================================================
+\section{Main theorem}\label{sec:main}
+\begin{theorem}[open-type Burns word theorem, window $0.1^\circ$]\label{thm:main}
+\lab{BEWIESEN modulo VERIFIZIERT-EXAKT}
+Let $P$ be a packing of closed unit squares (any number) in $[0,L]^2$ with pairwise disjoint interiors (boundary
+contact allowed) which, in Burns's frame (Section~\ref{sec:setting}; no per-square folding), contains eleven distinct
+squares $S_3,S_{14},S_1,S_4,S_6,S_8,S_{11},S_{10},S_9,S_{13},S_{16}$ with representatives $\phi_q$ of their orientations such that
+\begin{itemize}\itemsep1pt
+\item $45^\circ\le\phi_4\le58^\circ$;
+\item $|\phi_1-\phi_{14}|,\ |\phi_4-\phi_1|,\ |\phi_{11}-\phi_{14}|,\ |\phi_{10}-\phi_{11}|,\ |\phi_{10}-\phi_4|\le0.1^\circ$;
+\item $|\phi_q|\le0.1^\circ$ for $q\in\{3,6,8,9,13,16\}$;
+\item the eleven open cell conditions $z_B-z_A\in F_j$ of Definition~\ref{def:links} hold.
+\end{itemize}
+Then $L\ge U+10^{-5}$; in particular $L>U$.
+\end{theorem}
+\begin{proof}
+$P\in\T_B(W^*)$. If $b=\phi_4\le50.5^\circ$, the pocket tree coordinates lie in
+$[45^\circ,50.5^\circ]\times[-0.1^\circ,0.1^\circ]^7$, which is the union of the $22\cdot2^7=2816$ root boxes
+$[45^\circ+\frac s4,45^\circ+\frac{s+1}4]\times\prod_t\{[-0.1^\circ,0],[0,0.1^\circ]\}$ ($s=0,\dots,21$). If $b\ge50.5^\circ$, the chain
+tree coordinates lie in the union of the $30\cdot2^5=960$ root boxes over $[50.5^\circ,58^\circ]$. For every root box the
+certificate file contains a tree as in Corollary~\ref{cor:tree} with $T=U+10^{-5}$; that every node certificate
+satisfies the inequality of Theorem~\ref{thm:node} and that the trees have the required structure was checked by two
+independent programs (Section~\ref{sec:comp}, \lab{VERIFIZIERT-EXAKT}). Corollary~\ref{cor:tree} gives $L\ge U+10^{-5}$.
+\end{proof}
+
+\begin{corollary}[far block angles]\label{cor:far}\lab{BEWIESEN modulo VERIFIZIERT-EXAKT}
+The conclusion of Theorem~\ref{thm:main} also holds when the first hypothesis is replaced by $10^\circ\le\phi_4\le80^\circ$.
+\end{corollary}
+\begin{proof}
+For $b\in[45^\circ,58^\circ]$ this is Theorem~\ref{thm:main}. Proposition~\ref{prop:lp}, Lemma~\ref{lem:slack} and
+Section~\ref{sec:cert} hold verbatim for $I_b\subseteq[10^\circ,80^\circ]$ (see the domain facts in the proof of
+Proposition~\ref{prop:lp}; the slack bounds do not depend on $b$). If $b\in[10^\circ,45^\circ]$ the pocket tree coordinates
+lie in one of the $35$ root boxes $[10^\circ+s,11^\circ+s]\times[-0.1^\circ,0.1^\circ]^7$ ($s=0,\dots,34$); if $b\in[58^\circ,80^\circ]$
+the chain tree coordinates lie in one of the $22$ root boxes $[58^\circ+s,59^\circ+s]\times[-0.1^\circ,0.1^\circ]^5$. Certificate
+trees for all of them (files \texttt{cert/pocketfar.jsonl}, \texttt{cert/chainfar.jsonl}) were checked by both programs
+(\lab{VERIFIZIERT-EXAKT}); apply Corollary~\ref{cor:tree}.
+\end{proof}
+Block angles $b\in(0^\circ,10^\circ)\cup(80^\circ,90^\circ)$ are not covered (\lab{OFFEN}; far from Burns's geometry; the
+second checker's trigonometric enclosures and domain assertions are written for block angles in $[0.1,1.5]$\,rad).
+
+\begin{remark}[what is load-bearing]
+The pocket certificate is needed for $b\le50.5^\circ$ and the chain certificate for $b\ge50.5^\circ$ (handover at
+$b_B+0.13^\circ$; [S4.1, Section 6]). Burns's packing itself lies in the type ($b=b_B$, all relative angles and tilts $0$,
+cell margins $\ge0.127$) and has $L=L_B=U+0.00212$; so the theorem is sharp up to $L_B-U-10^{-5}$ at $W^*$, and no
+target above $L_B$ can be certified (negative control NC2).
+\end{remark}
+
+%=====================================================================
+\section{Human parts: common angles, deviation bound, $h$-minimum}\label{sec:human}
+\begin{proposition}[common angles; {[B3, Theorem burns]} as a special case]\label{prop:common}\lab{BEWIESEN}
+At $r_j=0$ and $d_q=0$: $G_{\rm chain}\ge f(b)=\frac{3+2c+3s}{c+s}$ and $G_{\rm pocket}\ge h(b)=1+\frac{sc+s^2+3s+2c^2+2c}{1+cs}$
+($c=\cos b$, $s=\sin b$).
+\end{proposition}
+\begin{proof}
+The chain and pocket certificates of [B3, Theorem burns] (hypotheses (i) resp.\ (i, first part), (ii)--(v)) use only
+containment and the separations L1--L5 resp.\ L1, L6--L11 along the common normals $u(b)$, $v(b)=u(b+\frac\pi2)$,
+$e_2$, all of which are rows (W), (S) of $\LP_X$ at common angles ($\sigma$-rows with $\sigma=\pm$ coincide there).
+\lab{FLOAT}: equality $|G_X-f|,|G_X-h|<10^{-12}$ at $b_B+\{-1,-0.3,0,0.3,1\}^\circ$; our relaxed LP reproduces the full word
+LP of [S4.1] to $1.6\cdot10^{-6}$ at 16 random window points.
+\end{proof}
+
+\begin{proposition}[deviation bound with the cell as lever arm; {[S4.1, Lemma 3.1, Proposition 3.2]}]\label{prop:dev}\lab{BEWIESEN}
+Let $j=(A\to B)$ be a link, $P\in\T_B(W)$, $d=u(\psi)$. For $n=u(\psi_n)\in N_j$ let $\varepsilon_n=\psi-\psi_n$ and
+$\mathrm{sep}_j(n)=\frac12(\om(\phi_A-\psi_n)+\om(\phi_B-\psi_n))=\rho_j$. If $\cos\varepsilon_n\ge0$ for $n\in N_j$, then
+$d\cdot\Delta_j\ge D_j(d):=\min_{n\in N_j}\big(\cos\varepsilon_n\,\rho_j-|\sin\varepsilon_n|\,\rho_j\big)$. Consequently, with
+$c=\cos\psi$, $s=\sin\psi\ge0$, $\om_q=\om(\phi_q)$, $v_\psi=u(\psi+\frac\pi2)$:
+\begin{align*}
+\text{(chain)}\quad & L(c+s)\ \ge\ \tfrac12(c+s)\om_3+\textstyle\sum_{j=1}^4D_j(u_\psi)+\tfrac12c\,\om_6+s\big(\tfrac12\om_8+D_5(e_2)\big),\\
+\text{(pocket)}\quad & L(1+cs)\ \ge\ s\Big[\tfrac12(c+s)\om_3+D_1(u_\psi)+D_6(u_\psi)+D_7(u_\psi)\Big]\\
+&\qquad +c\Big[\tfrac12s\,\om_9+c\big(\tfrac12\om_{13}+D_{10}(e_2)\big)+D_9(v_\psi)+D_8(v_\psi)\Big]+\tfrac12\om_{16}+D_{11}(e_2),
+\end{align*}
+and at common angles with $\psi=b$ the right sides divided by $c+s$ resp.\ $1+cs$ are $f(b)$ and $h(b)$.
+\end{proposition}
+\begin{proof}
+$d=\cos\varepsilon_n\,n\pm\sin\varepsilon_n\,m_n$ with $m_n\perp n$ the other axis of the square owning $n$, and $m_n\in T_j$.
+For the realised $n$ (Lemma~\ref{lem:force}): $n\cdot\Delta_j\ge\rho_j$ and $|m_n\cdot\Delta_j|<\rho_j$ ($\Delta_j\in F_j$); so
+$d\cdot\Delta_j\ge\cos\varepsilon_n\rho_j-|\sin\varepsilon_n|\rho_j$. Chain: containment of $S_3$ gives $u_\psi\cdot z_3\ge\frac12(c+s)\om_3$,
+containment of $S_6,S_8$ and L5 give $u_\psi\cdot z_6\le c(L-\frac12\om_6)+s(L-\frac12\om_8-D_5(e_2))$; telescope
+$u_\psi\cdot(z_6-z_3)=\sum_{j\le4}u_\psi\cdot\Delta_j$. Pocket: $y_{10}=s\,u_\psi\cdot z_{10}+c\,v_\psi\cdot z_{10}$; the $u$-chain
+$3\to14\to11\to10$ bounds $u_\psi\cdot z_{10}$ from below; the $v$-chain $13\to9\to4\to10$ with containment of $S_9,S_{13}$ bounds
+$v_\psi\cdot z_{10}$ from below; $y_{10}\le L-\frac12\om_{16}-D_{11}(e_2)$ from L11 and containment of $S_{16}$; insert ($s,c\ge0$).
+At common angles every $\varepsilon=0$ and the identities of [S4.1, proof of Proposition 3.2] give exactly $f$ and $h$.
+\end{proof}
+Proposition~\ref{prop:dev} is fully explicit but loses $|\sin\varepsilon|\rho_j\approx|\varepsilon|$ per link; its common box is only
+$0.046^\circ$ [S4.1] (\lab{FLOAT}), which is why the theorem is proved with the LP certificate.
+
+\begin{proposition}[the pocket alone beats $U$ at common angles; {[S4.1, Proposition 3.3]}]\label{prop:hmin}\lab{VERIFIZIERT-EXAKT}
+$h(b)>4.6755301>U$ for every $b\in[0,\frac\pi2]$; $\min h=4.67565684022791\ldots$ at $b=53.42537^\circ$ (\lab{FLOAT} value).
+\end{proposition}
+\begin{proof}[Verification]
+$t=\tan\frac b2\in[0,1]$, $h-\frac{46755301}{10^7}=N(t)/D(t)$ with integer polynomials. Path 1 (sympy): $N$, $D$ have
+no real root in $[0,1]$, $N/D>0$ at $t=\frac12$. Path 2 (python-flint): arb root enclosures of $N$, $D$ exclude $[0,1]$;
+arb evaluation positive on $2000$ boxes. Negative control $4.6756569>\min h$ fails in both paths. Re-run for this
+report: \texttt{ref/hmin\_exact.py}, exit code 0 (\texttt{runs/hmin\_exact\_rerun.log}).
+\end{proof}
+
+\begin{remark}[far block angles]\label{rem:far}
+Outside $I_b=[45^\circ,58^\circ]$ the common-angle bounds have large margins: $h$ is decreasing on $(0,53.43^\circ)$, so
+$h(b)\ge h(45^\circ)=4.6902>U+0.0147$ for $b\le45^\circ$, and $f$ is increasing on $(31.37^\circ,90^\circ)$, so $f(b)\ge
+f(58^\circ)=4.7926$ for $b\ge58^\circ$ [B3]. \FARSTATUS
+\end{remark}
+
+%=====================================================================
+\input{sec_w15.tex}
+
+%=====================================================================
+\section{Computation}\label{sec:comp}
+\paragraph{Primary program} (\texttt{code/geom.py}, \texttt{code/flp.py}, \texttt{code/rig.py}, \texttt{code/bb.py}).
+Depth-first branch and bound over the root boxes of Theorem~\ref{thm:main}. At a node and for each pending branch:
+a float LP (HiGHS) at the box centre proposes the vertex basis $R$ (the parent's basis is tried first); the node
+test of Theorem~\ref{thm:node} is evaluated in Arb ball arithmetic (python-flint 0.9, 80 bits): $\mathbf x^0,\boldsymbol\lambda^0$
+by \texttt{arb\_mat.solve} (preconditioned) at the exact rational centre, $\mathbf B$, $\partial_k\mathbf B$, $\partial_k\mathbf r$ by
+forward differentiation over balls, $\mathbf Y$ by one preconditioned interval solve with $K$ right-hand sides; accepted iff
+the bound exceeds $T_1=U_{\rm hi}+2\cdot10^{-5}$ ($U_{\rm hi}=4675530093604551\cdot10^{-15}$) \emph{certainly}. Otherwise the
+box is bisected in the coordinate with the largest contribution to the loss. A node whose centre has float LP value
+$<T_1$ aborts its root (never happened at $W^*$).
+\paragraph{Second checker} (\texttt{checker/check.cpp}, C++17, written from Definitions~\ref{def:links}--\ref{def:lp}):
+own interval arithmetic on doubles (round to nearest, then one ulp outward with \texttt{nextafter}; FP contraction off),
+own $\sin$/$\cos$ enclosures (Taylor series with remainder bound, monotonicity), $\pi\in[\mathrm{fl}^-(\pi),\mathrm{fl}^+(\pi)]$, own
+dual numbers, own interval linear algebra (approximate inverse of the midpoint by Gauss--Jordan, residual form
+$e\in z+Me$ with $\|M\|_\infty<\frac12$, Krawczyk refinement). Rows are rebuilt from their names by the definitions
+(invalid names, duplicated rows, rows outside the sub-word or wrong axes are rejected). Domain (ranges, slab width
+$\frac14^\circ$, window $0.1^\circ$, orthant convention), $\kappa$'s, slack bounds and the target
+$T_2=\mathrm{fl}^+(\mathrm{fl}^+(U_{\rm hi})+10^{-5})$ are hard-coded; the tree of every hard-coded root is walked with the
+checker's own bisection, every node certificate is re-verified, every leaf must have all branches certified,
+missing/duplicate/trailing entries are rejected.
+\input{tables_comp.tex}
+
+\paragraph{Infeasible branches.} At no node of any root was a branch LP infeasible at the node centre (every pending
+branch was closed by a fixed-basis lower bound as in Theorem~\ref{thm:node}); hence no Farkas certificates were needed.
+(Had one occurred, the corresponding branch would have remained pending, and the checker rejects every leaf path on
+which some branch is not certified.)
+
+\paragraph{Float validation of the checker's enclosures} (\texttt{code/validate\_checker.py},
+\texttt{runs/validate\_checker.log}, \lab{FLOAT}, not load-bearing): for 200 random pocket and 100 random chain node
+certificates, $30$ points per box (4 vertices, 26 random) were sampled; at every point the float dual vector $\lambda(p)$
+lies in the checker's enclosure $\boldsymbol\Lambda$ and the float value $g(p)$ is above the checker's lower bound
+(minimal excess $1.3\cdot10^{-4}$); $0$ violations in $9000$ samples.
+
+\section{Negative and positive controls}\label{sec:nc}
+\input{tables_nc.tex}
+
+\section{Files, CPU, status}\label{sec:files}
+\input{tables_files.tex}
+
+\end{document}

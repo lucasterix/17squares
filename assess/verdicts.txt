@@ -1,0 +1,327 @@
+####################################################################################################
+AREA: History and prior claimed proofs: archive/ (packing17_proof_7pc6f5x7, legacy_workspace), the parent /Users/lucas/Documents/ChatGPT/maths (SOLUTION.tex, Square17 Lean, scripts), git history, retractions
+VERDICT: No complete optimality proof was ever claimed. The archived work (Phase 0 Lean, 17-19 Sep; Phase 1 clean-room spawner and workers, 19-22 Sep) is honest about that. The errors that did occur were all caught by internal adversarial audits before promotion:
+- the all-rotations-frozen MILP (big-M sign error, solver failures read as 0);
+- the invalid 44-multiplier stress (OR-as-AND);
+- the unsound endpoint sign test;
+- the 'VERIFIED' substring bug that produced fake bounds up to 4.668;
+- the B&B engine declaring a feasible 9-square packing INFEASIBLE through float underflow;
+- the PSLQ quartic;
+- quantifier slips and lower bounds rounded upward.
+None of the failures involved a Lean sorry or axiom. The Lean development is axiom-clean and faithful, but it proves only 4.46 ≤ s17 ≤ U + 1e-5, and it cannot currently be rebuilt because mathlib was deleted.
+
+As progress toward determining s17, the historical phase was weak:
+- the certified bound 4.5625 was below public bounds known at the start (4.59);
+- the upper bound U was never improved;
+- the extensive structural theory covers near-axis-parallel regimes that are irrelevant to the E1 regime and gives no scalar gain;
+- the local certificate has a useless radius of 6e-6.
+Across the whole project, the lower bound moved from 4.5625 to 4.6198. About 55% of that move is the in-house WP147 (+0.031), and 45% is an import of Kleddamag's external certificate. In-house work beyond public results adds about 0.004. The remaining gap is 0.0557.
+
+The genuinely valuable legacies are conceptual:
+- the fractional-ceiling theorem, which shows point-weight methods are capped below U, though its 4.64 input is unverified and the witness is lost;
+- the capacity-cut / conflict-graph framework, which was prematurely abandoned after an overgeneralised negative LP headline and is exactly the family that later produced the best bound;
+- the correct disjunctive local analysis at E1;
+- clean lemmas: the octagon oracle, five-chain counting, corner capacity.
+
+The main lesson: in AI-driven computer-assisted attempts, the dominant failure modes are verdict and harness logic, disjunction handling, and quantifier slips, not deep mathematics. The biggest strategic error was policy: clean-room isolation, plus effort spent on tractable but irrelevant subclasses.
+KEY NUMBERS:
+  - U = 4.675530093604550951634... (I recomputed it to 40 digits from P_t)
+  - Lean formal bounds: 223/50 = 4.46 ≤ s17 ≤ 233777/50000 = 4.67554 (= U + 9.9e-6)
+  - L1 = 73/16 = 4.5625: 436 points; my replay VERIFIED, 128004 nodes, 0.5 s
+  - WP147 = 147/32 = 4.59375; EXT461 = 461300/99853 = 4.6197911 (external); EXT46198 = 23099/5000 = 4.6198 (gain 4447/499265000 ≈ 8.9e-6)
+  - Remaining gap U − 4.6198 = 0.05573; U − 4.5625 = 0.11303; U − 4.64 (unverified point-weight ceiling) = 0.03553
+  - Share of the U − 4.5625 gap closed: WP147 27.6%, external import 23.0%, in-house re-centring 0.008%
+  - Classical 4+1/√2 = 4.70711 exceeds U by 0.03158
+  - Five-chain threshold at U: 7.45358°; pigeonhole threshold at U: 5.31162°
+  - E1: 22 contact pairs, 29 wall contacts, 8192 branch selections, 43 positive multipliers on 62 rows (rank 50)
+  - LOC local minimality radius: 6e-6 (l∞, 48 coordinates)
+  - B&B leaf estimate at n=17: about 7.9e45 at L=4.65
+  - Corner constant rho_2 = 0.8729246069128650... (degree 12; the claimed quartic's root is off by 4.55e-58, my check)
+  - Error catalogue: 10 formal instances by 22 Sep, plus several more in audits (harness, PSLQ, normalisation 3762×)
+RED FLAGS:
+  - The fractional-ceiling input ν*(4.64) > 17 is unverified and its witness file no longer exists (scratchpad/r4/ceiling is empty). Do not treat 4.64 as an established cap.
+  - SOLUTION.tex's numerical-search claims (36,905 minima, 0.56% hit rate, 4.67765 second-best, linear violation law 0.286δ) have no archived raw data (master audit 20 Sep).
+  - The Lean build is not reproducible in place: .lake/packages lacks mathlib after an audit's lake command.
+  - Of the current accepted lower bound, 4.6197911 is external (Kleddamag). The in-house contribution on top is 8.9e-6. Any statement that 'the project raised the bound to 4.6198' needs this attribution.
+  - Harness-level unsoundness recurred across phases, including WP-2 in Phase 2. Any newly reported INFEASIBLE, PROVED or VERIFIED from these tools needs independent exit-code and leaf-count checks.
+  - LOC local minimality lacks its written closure inequality chain (audit 5c accepted), and its radius of 6e-6 is practically unusable for a global complement.
+  - Coordinator-level logical slips occurred on the same day that rounds were promoted: 'both' vs 'at least one', and a sufficient condition treated as 'iff'. Promotions written by the coordinator from worker texts need a separate adversarial audit, as done for r3.
+####################################################################################################
+AREA: Classification by k (the number of unsigned tilts above 1/64 rad) and the related class exclusions (FC1, FC1-RANK, M1, F15, TKPG/TA1/SC1, FF1, RP3/RP4, MP6/MP7, CM9, H16-R3, H16W105, C14-FOUND, C14-O20-POINT, C14-SI20-FULL, ATCBOX77, S1J-78, C13-PIN17, C13-T135, RDZB, ER6, GRID-DEFICIT, AREA-M1X-S, S2)
+VERDICT: Validity: good. I re-verified FC1-RANK and CM9 in full, including every constant. The H16 grid chain and the C13 zero-count and pinning lemmas are correct at the proof-idea level and pass my numerical tests. The large certified computations (SI20, C13-T135, H16W105) are plausible, though checked only by AI auditors, and C13-T135 is admitted by executing its kernel rather than from a stored certificate.
+
+Relevance: low, and in part misallocated. The k-decomposition contributed nothing to the scalar gap: U − 4.6198 ≈ 0.0557 is unchanged by it. What it actually establishes at L <= V:
+- k <= 2 is impossible, and k <= 1 is trivial.
+- Some tilt exceeds 9°, a second exceeds 5.79° and a third exceeds 2.94°, plus a joint condition on the three largest widths.
+- For k = 3 only the si20 hole orbit and negligible slivers are admitted; the other orbits are closed only at team level.
+- k = 4 is excluded only when all four tilts are at most 13.5°.
+- For k >= 5 only the low-tilt corner (largest tilt below about 16°) is excluded.
+
+Bidwell's class (k = 7: six squares at 39.8°, one at 36.6°, ten axis-parallel) is completely untouched. It cannot be excluded at L <= V, since E1 exists at U < V, and no sub-U, equality-sharp machinery exists.
+
+Every engine has a proven or computed ceiling far below E1's tilts:
+- H16 grids stop at 5.8° per narrow square.
+- Corner pinning stops at 17°.
+- Band-lattice counting is blind from 28.2°.
+- Core and chord relaxations have non-packing witnesses below U.
+
+This decomposition can therefore plausibly finish k <= 4 and perhaps low-angle k = 5–6, but it cannot close the problem. The hardest region is packings with five or more squares tilted by about 28–45° near U, above all the E1 neighbourhood at L < U, which needs exact full-square geometry and a global bridge.
+
+About 10M+ certified leaves went into the easy small-k corner. Many results are superseded or vacuous: F15 by H16W105; FF1, RP3, RP4, MP6 and MP7 by CM9. The research is rigorous and honest in its bookkeeping, but it is mostly infrastructure plus a handful of elegant reusable lemmas, not substantive progress toward determining s17.
+KEY NUMBERS:
+  - U ≈ 4.67553009360455; V = 11689/2500 = 4.6756; V−U ≈ 7.0e-5; accepted lower bound 23099/5000 = 4.6198; gap ≈ 0.05573. The k-class work closed 0 of it.
+  - E1 (control at V): tilts 39.805° (×6) and 36.624° (×1); 10 squares at exactly 0°; widths 1.4084 and 1.3991; FC1-RANK value at E1 = 4.1301.
+  - Universal cuts at L<=V: τ(1) > 9° (CM9), τ(2) > 5.7912° (H16-R3), τ(3) > 2.94157° (H16W105), FC1 > 7.4516°; FC1-RANK extra removal only where τ(1) < 15.73°, τ(2) < 10.16°, τ(3) < 6.71°.
+  - CM9 decisive margin B−(4V−14) = 42136531/774700625 ≈ 0.0544 (re-verified exactly).
+  - Method ceilings: H16 grid w < 1.095877 (5.796°); C13 pinning <= 17°; C13-T135 closed to 13.5°; band-lattice blindness at w >= 1/d = 1.3540 (tilt 28.21°, my computation).
+  - s = 3937/4000, d = V−4s = 3693/5000; band side s−d = 0.2457; hole-pair orbits for k=3: 21 (verified).
+  - Certificate sizes: F15 755,924 leaves; SI20 7,732,624 leaves; C13-T135 1,466,316 nodes; H16W105 113,923 witnesses (+60,864 quartic checks); SI4 1,732,693 leaves (verification only).
+  - Lower-bound history (other areas): L1 4.5625 → WP147 4.59375 (+0.03125) → EXT461 4.619791 (external, +0.0260) → EXT46198 (+4447/499265000 ≈ 8.9e-6).
+RED FLAGS:
+  - The C14 round-2 counts (19/21 constant, 188/190 or 189/190 moving) circulate in docs but are not admitted. The si12, si4 and si138 residuals are open, so 'k=3 almost done' is not established.
+  - C13-T135's admission rests on executing one audited kernel (xc_cert/xc_trig) rather than on a standalone leaf certificate. Its registry dependency TKPG is 'inherited-audited, not newly audited during migration'.
+  - All 'independent' audits are by AI agents of the same system: correlated-error risk, with no human expert review and no formalisation.
+  - RP3/RP4/MP6/MP7 remain 'master-review-pending' although their hypotheses are vacuous after CM9. This is wasted backlog.
+  - Local exclusions (ATCBOX77, S1J-78, C14-O20-POINT, ER6) are registered as accepted theorems of the same status as class closures. Their measure is negligible, which can inflate perceived progress.
+  - A k=7 blanket exclusion at L<=V is impossible because E1 exists at U < V. Any k-based plan needs sub-U, equality-sharp arguments in k=7 (and in any other class whose optimum lies in (U,V)), and none exist.
+  - The repo itself notes (construction-gate M4) that k is not invariant under the rigid group motions used in its construction search.
+####################################################################################################
+AREA: External state of the art and literature (web): the parallel 2026 AI-assisted s(17) projects (Kleddamag, Guzhou0806/N17, Mira-acc, jlevy/squares, MacIver, Burns/Massaccesi, anabologyco), classical exact-value literature, proof techniques, and how the lucasterix/17squares repo compares
+VERDICT: On the scalar lower bound the repo trailed the external frontier the whole time. Its own weighted-point method reached 4.59375 while public certificates were at 4.613 to 4.6198. The frontier-level bound it holds is Kleddamag's 461300/99853, imported and properly replayed. Its only 'own' improvement, 4.6198, adds 8.9e-6 by translating Kleddamag's certificate into a slightly larger container. Guzhou R042 (4.619837) had already beaten that 1.6 days before it was produced, and Guzhou R052 (4.62002, 25 Sep) now leads. The repo's 24 Sep literature review missed R042 and R043 even though they were public the day before. It also missed MacIver's Lean-proved Center-Area Lemma, which contains the repo's newly admitted TRIANGLE-AREA as a special case. CLEARANCE-TRANSFER repeats Mira's recentering, and Team B's second basin repeats Burns's 4.677648. Measured against the external field, the repo's contribution to determining s(17) numerically is essentially zero.
+
+Where the repo may add real value is the n=17-specific tilt-profile exclusions at L ≤ V (k ≤ 2 closed; parts of k=3 and k=4). I found no external n=17 analogue, and this is the kind of 'far-region' ingredient that jlevy's more advanced n=11 program identifies as necessary. Even so, they close only classes far from Bidwell's k=7 configuration. That the repo's audit discipline is strong does not offset poor literature awareness and a disproportionate spend on tiny increments.
+
+For a solo optimality attempt, the external record points to three conclusions. Counting is saturating near 4.62 and can never reach U. The viable architecture is class- or profile-conditioned exclusion plus a certified local isolation theorem around Bidwell's packing, following the jlevy n=11 template. That program has not yet been started for n=17 by anyone, and its cost should be expected to be very large.
+KEY NUMBERS:
+  - U (Bidwell 1998) = 4.67553009360455, degree 18; tilt classes 0°, 39.80°, −36.62°; 10 axis-parallel squares
+  - Best claimed lower bound: 231001/50000 = 4.62002 (Guzhou R052, 2026-09-25); gap 0.05551
+  - Best independently replayed: 461300/99853 = 4.6197911 (Kleddamag, 2026-09-21); gap 0.05574
+  - Repo accepted: 23099/5000 = 4.6198 (+8.9e-6 over Kleddamag; below R042 4.6198374, R043 4.6198836, R050 4.6198883, R052 4.62002)
+  - Repo's own weighted-point bound WP147 = 147/32 = 4.59375 (23 Sep), below Mira 4.613 (7 Sep) and Kleddamag 4.61979 (21 Sep)
+  - Before 2026, published: Green (40√2+19)/17 = 4.4452; the 2026 AI wave closed 75.9% of the gap U − 4.4452 = 0.2303
+  - Nagamochi bound for N=17: 1+√10 = 4.1623
+  - jlevy fixed-net counting cap for n=17: 4.6710 (< U)
+  - Burns second basin: 4.677648294965 (11 axis-parallel + 6 at 39.63°), 0.0021 above U
+  - n=11 comparison: 31/8 = 3.875 < s(11) ≤ 3.8770836 (gap 0.0021); Stromquist 0°/45° bound 3.8856
+  - R052 counting surplus: 17×999426274093 − 16990246659579 = 2 (units of 1e-12)
+RED FLAGS:
+  - control/STATUS.md and claims.json present 23099/5000 as the accepted interval without noting that at least four stronger public bounds exist (Guzhou R042 4.619837, R043 4.6198836, R050 4.6198883, R052 4.62002).
+  - TRIANGLE-AREA's 'materially new mechanism' framing hides a priority problem: a strict generalisation with a formal proof was public (DRMacIver/square-packing-research, CenterAreaLemma/Reciprocal/Proof.lean).
+  - Guzhou's report of an unpublished Kleddamag 4.62001 is hearsay; do not cite it as a bound.
+  - R052's surplus is only 2 units at 1e-12, and no third party has replayed it. Treat 4.62002 as claimed until replayed; the independently verified value is still 461300/99853.
+  - jlevy's 4.6710 cap assumes a fixed 181-direction net and fixed shrink. It does not directly bound parent-core catalogue methods, so do not quote it as a universal counting ceiling.
+  - MacIver's 'witness-measure barrier at 4.5' contradicts later certificates. The repo did not rely on it, but anyone reading the MacIver repo should not.
+####################################################################################################
+AREA: Method obstructions, ceilings and model witnesses: COREBAR-CEILING, JOINT-CEILING, CENTRE-STAR-CEILING, ATC-CROSS, CORE-BUDGET-SCOPE, PAIR-WITNESS, S1J-WIT78, CAP-LINEAR-OBSTRUCTION, EXT-462-FIXED-CHARGE-CEILING, WALL-SHADOW-462-CEILING, and the orientation-path ceiling attempt, plus their reports.
+VERDICT: Everything in this area is mathematically valid where I checked it, but it is overwhelmingly self-inflicted and adds little that an expert would not predict. It moves no bound.
+
+The four core-bar ceilings (COREBAR, JOINT, CENTRE-STAR, CORE-BUDGET-SCOPE), plus ATC-CROSS at V > U, record one fact: Bidwell's configuration presses tilted squares against the corners of the axis-parallel wall squares. Nine of its ten axis–tilted contacts are such corner contacts. So any model that trims 0.0079-corners from near-axis squares loses about 0.0015 near U. This is visible from E1's contact list in minutes. The project instead rediscovered it via successive LPs, each after adding a condition that ignores corners. It then gave each version a full audit and admission; CORE-BUDGET-SCOPE is outright tautological.
+
+The two 4.62 charging ceilings only say that one frozen, imported weight function translated to a larger box fails at a corner-flush parent, and that wall shadows cannot help a flush parent. They are trivial, and they do not bound weighted charging with re-optimized weights. PAIR-WITNESS is obsolete, and S1J-WIT78 matters only for one sub-box of the k=3 case analysis.
+
+The most substantive item is CAP-LINEAR-OBSTRUCTION (verified): angular costs in area accounting are linear, with coefficient at least 1/32. Conversely, the project missed the strongest easy ceiling. Orientation-distance, wall and rank information is satisfied by common-frame circle packings at L ≈ 4.48, below even the proven 4.6198. Its own ceiling gate had banned the circle-packing data that would have shown this.
+
+The ceilings are local, near E1. They constrain only the final 'exactly U' step, not the far larger task of raising 4.62 toward U. Using them as stop signs partly conflated these two goals.
+
+Genuine value for a new proof: the exact local analysis near E1 must encode the corner vertex–edge contacts, via wall-adaptive cores or full squares, and multi-body angle coupling. Pure distance or 1D-budget information is provably too weak, and method-level (dual) ceilings should be computed before any campaign.
+KEY NUMBERS:
+  - U ≈ 4.67553009360455 (degree-18 root); V = 11689/2500 = 4.6756; accepted LB 23099/5000 = 4.6198 (EXT461 = 461300/99853 ≈ 4.6197911, imported); gap ≈ 0.05573; project's own unrestricted gain over EXT461 = 4447/499265000 ≈ 8.9e-6 (≈0.016% of gap); this area's contribution to any bound = 0
+  - COREBAR/JOINT witness L = 2337/500 = 4.674; discovery LP optimum 4.673987 for both (the 136 distance rows changed nothing); CENTRE-STAR L = 46743/10000 (LP 4.674254); U - 4.674 ≈ 0.00153
+  - Corner loss per near-axis square: (1-sigma)/2 = 63/8000 ≈ 0.0079 (sigma = 3937/4000, tilt tolerance 1/64 rad)
+  - Witness overlaps: 10 tilted–axis pairs, depth <= 0.0017, area <= 3e-6, total 1.7e-5 (COREBAR), 1.5e-5 (JOINT), 1.1e-5 (CENTRE-STAR); all centres within 0.037 of E1V, 14 of 17 within 0.0045
+  - E1V: 9 of 10 axis–tilted contacts in corner regions (bar gaps 4.7e-3 to 6.3e-3 vs full gap 1.8e-5); 1 edge contact; 6 tilted–tilted; 6 axis–axis; 15 wall contacts
+  - EXT-462: corner-flush parent charge 589,901,223 vs needed > M/17 ≈ 999,907,492 (59%); M = 16,998,427,356
+  - WALL-SHADOW-462: E \ P ≈ 5e-5 x 1e-6 sliver
+  - CAP-LINEAR: deficit (1-x_t)(x_t-3/4); deficit/spread = 0.0212, 0.0300, 0.0311 at t = 1/10, 1/100, 1/1000 -> 1/32
+  - Distance+wall+rank model: exact witnesses at L = 4.67 and L = 4.49; continuous ceiling ≈ 4.4773 < 4.6198
+  - 12 of 74 registry claims are obstructions/witnesses
+RED FLAGS:
+  - research/master/orientation-path-ceiling-20260924/REPORT.md calls the null 'inconclusive'. An exact witness of that exact model exists at L=467/100 (my wit_467.json), and even at L=449/100 < 4.6198 with frame (63/65,16/65). Understatement of weakness: the claim 'JOINT-CEILING already obstructs distance-only scaling' should read 'distance+wall+rank information is capped near 4.477'.
+  - CORE-BUDGET-SCOPE is presented as an 'accepted-master-audited' theorem although its main theorem is an automatic consequence of the model; its admission consumed a full non-author kernel audit.
+  - EXT-462-FIXED-CHARGE-CEILING and WALL-SHADOW-462-CEILING are labelled 'method obstruction' but only restrict a single translated external weight file whose own certificate fields were false; they do not limit weighted charging.
+  - ATC-CROSS is listed among ceilings but lives at V > U, so it cannot cap a proof of L>=U.
+  - Risk of misreading the ceilings as evidence that core/budget models are useless for raising the global lower bound: no global relaxation minimum was computed, and the witnesses all sit within 0.04 of E1.
+  - E1V is a scaled rational approximant; contact identification (gaps about 1.5e-5 to 1.8e-5) and 'E1 frames' in all witnesses are approximate, not the exact degree-18 algebraic E1.
+  - Process overhead: each of these obstructions went through author proof, non-author audit, master replay and admission report, many hours of agent effort for results derivable in minutes.
+####################################################################################################
+AREA: Research process and methodology critique: master/two-team architecture, governance (control/, prompts/, templates/, dispatch queues, receipts, watchdog, result reviews), strategy documents (decision-plan-20260924, proof-strategy-20260924, progress-assessment-20260925), git history on main and team branches (22–25 Sep 2026)
+VERDICT: This was real but marginal progress toward determining s_17. The research was not "deficient" in rigor. It was deficient in strategy and allocation. Nearly all universal lower-bound progress is imported. The public certificate 461300/99853 existed before the project began, and the project's own addition (EXT46198, a re-centred re-sweep of the external certificate) closes about 0.016% of the gap. The upper bound is unchanged.
+
+The genuine own contributions are:
+- a handful of global necessary conditions at L ≤ 4.6756 (at least three widths > 21/20, a tilt > 9°, FC1-RANK);
+- complete exclusions only in the small-tilt classes k ≤ 2, plus narrow slices of k = 3 and 4, all far from Bidwell's k = 7 structure;
+- a well-documented set of method obstructions;
+- a late, genuinely global centre-triangulation mechanism, whose constants are still roughly an order of magnitude too weak.
+
+The master + two-team + receipts architecture enforced excellent hygiene: exact certificates, candid labels, and real bug catches. But it consumed a large share of the binding LLM budget on coordination. About half of main's commits were dispatch/record, there were 179 task revisions, and Team A was turned into an audit service. Minute-level CPU caps then foreclosed exactly the computer-assisted work (weight-LP re-optimisation, large certified sweeps, construction search) that could move the numbers.
+
+Early directions followed what the machinery could certify, near-grid enumeration. Later work multiplied local lemmas without an integrating proof architecture, and the repo concedes this. Its self-assessments are honest and, if anything, slightly undersell the near-tightness of its relaxations.
+
+A strong human would have done five things differently:
+- read the literature on day 0;
+- fixed E1's local rigidity first;
+- attacked the E1-type structure directly, not the easy small-k classes;
+- re-optimised the imported weighting LP to find its true ceiling;
+- committed to one global scoring architecture sharp on E1, spending compute in CPU-days rather than CPU-minutes.
+
+For a solo optimality attempt, the reusable assets are the list of obstructions, the sharp local lemmas, and the E1 Delaunay budget: excess 2.51 with b = 10.
+KEY NUMBERS:
+  - U ≈ 4.67553009360455; accepted lower bound 23099/5000 = 4.6198; gap 0.05573
+  - Public SOTA at project start: 461300/99853 ≈ 4.6197911 (Kleddamag; jlevy review dated 21 Sep 2026)
+  - Own EXT46198 gain: 4447/499265000 ≈ 8.907e-6, i.e. 0.016% of the public gap
+  - From repo baseline 73/16 (gap 0.11303): 50.7% closed = WP147 27.6% (superseded) + EXT461 import 23.0% + EXT46198 0.016%
+  - Claims: 74 total = 48 accepted, 9 inherited, 15 pending, 2 unresolved (G, OPT)
+  - My split of the 48 accepted: 3 scalar bounds, 5 global necessary conditions, 7 restricted class exclusions (k ≤ 4), 24 lemmas, 9 model ceilings
+  - RESULT_REVIEWS: 108 reviews = 1 global_bound, 8 partial_theorem, 35 proof_ingredient, 15 method_obstruction, 27 verification, 16 no_demonstrated_gain, 6 infrastructure
+  - Main: 102 commits in 58.6 h, 47 dispatch/publish/record; since 24 Sep 16:00, 78 commits in about 15.5 h (33 dispatch/record)
+  - Team branches: A 150 commits (91 process-type subjects), B 196 (74)
+  - Dispatch: queue revisions A44 / B35; 44 tasks, 179 task revisions (A-007: 18, B-004: 12); about 24 of 29 A tasks were audits
+  - md+tex share on main (excluding archive): proof text 33%, report/audit prose 47%, governance/process 20%; Team A branch: proof 15.5%, reports 68%, process 16%
+  - Late compute caps: 45 min / 3 CPU-min / 2 processes; largest run 73 CPU-min (EXT46198 replay); construction search about 20 CPU-h total; at least five LLM usage-limit stops
+  - Audit durations: A-025 <5 min; A-026 about 7.5 min; A-028 about 14 min; A-029 about 15 min (three proofs)
+  - E1: tilts 39.805°×6, 36.624°, 0°×10 (k=7); waste U² − 17 = 4.8606; centre square area 13.5095 = hull area; b = 10; 22 Delaunay triangles; required excess 2.5095
+  - Relaxation ceilings: non-packing witnesses at 4.674 and 4.6743 (< U by about 0.0015)
+  - Frozen weight ceiling at 4.62: parent charge 589,901,223; deficit M − 17·C(P) = 6,970,106,565
+  - TRIANGLE-AREA numerical check (mine): min feasible area 0.50018 over 300 random restarts
+RED FLAGS:
+  - README and STATUS headlines ('accepted strict unrestricted bound 4.6198') can read as a project-made bound jump from 4.5625. In fact 99.98% of the jump past WP147 is the imported Kleddamag result, although the fine print is correct.
+  - 'accepted-master-audited' counts inflate the impression of progress. 9 of 48 accepted claims are ceilings about non-packings, and 24 are lemmas with no demonstrated additional coverage.
+  - 'Independent' audits are by same-model agents, sometimes under 5 to 15 minutes for multi-page analytic proofs (A-025 <5 min; A-026 about 7.5 min; A-028 about 14 min; A-029 about 15 min for three proofs), reported as 'SOUND n/n' tallies.
+  - Several recent master proofs are still author-only (Z-STRIP-CAPACITY, ANGLE-COST, PARALLEL-CAP, CAP-LINEAR-OBSTRUCTION). They should not be relied on yet.
+  - Possible underclaim or misreading: relaxation ceilings at 4.674 < U were treated purely as stop signals. They also show the relaxations are within 0.0015 of U in their classes, a reason to add local geometry at the phantoms rather than abandon the model.
+  - The policy text and actual practice diverge. The construction search is mandated as persistent, yet is STOP-gated with 'no solver call' caps.
+  - The pre-project E1 local certificate silently dropped out of the claim ledger instead of being repaired or explicitly retired.
+####################################################################################################
+AREA: The newest "global geometry" route (24–25 Sep 2026): TRIANGLE-AREA, the clipped-cotangent Delaunay identity (BOUNDARY-TRANSFER) with wall-frame and BOUNDARY-APEX accounting, ALIGNMENT-RIGIDITY, CLIPPED-ETA, ANGLE-COST, effective quadratic rigidity, PARALLEL-CAP, CAP-LINEAR-OBSTRUCTION, RESIDUAL-Z-CUT, Z-STRIP-CAPACITY, SHORT-NEIGHBOUR, SHORT-C5, SPATIAL-ELIM and WALL-SHADOW
+VERDICT: This route is mathematically sound but has not been relevant progress toward determining s17. Its main local lemma is good: TRIANGLE-AREA is correct, sharp and probably new. My own adversarial search (about 12,000 local optimisations) converged only to the axis-parallel equality family. The clipped-cotangent Delaunay transfer is an elegant exact identity, but it is a Pick/Oler-type reformulation: (L-1)^2 = 16 - b/2 + X. The bulk lemma is local density at most 1, which is trivially true for squares, and the boundary term reproduces the trivial perimeter/area trade-off.
+
+With X=0 the identity gives at most about 4.162 (exactly sqrt17 in the Oler P/2 form). Nothing is excluded in the accepted interval, as the repo's own audit eventually conceded. Reaching U needs X ≥ b/2 - 2.49 (2.51 at E1's b=10), and merely matching 4.6198 needs 2.10. The proven local excess constants are at most 0.049–0.079 per face (ANGLE-COST), 0.0048 (CLIPPED-ETA) and 1.9e-5 (quadratic rigidity). Even all 22 faces at maximal spread would not reach 2.10.
+
+In E1, 98% of the excess sits in mixed tilted/axis-parallel interface triangles, whose excess is far above any local minimum, plus one wall-gap cap that none of the cap lemmas covers. Even perfect local rotation costs (about 0.13ε by my numerics) would certify only about 40% of E1's excess. So this family cannot reach U without new, essentially global, container-coupled mechanisms. Realistically it can serve as a pruning cut or handle the low-b regime.
+
+Gap accounting: from sqrt17 to U the gap is 0.552. The external weighting certificate closed 89.9% of it, the repo's own rescaling added 8.9e-6, and this route added 0. The research is careful and self-correcting, but it overclaimed initially (the vacuous b ≤ 4 'exclusion'), ignored the directly relevant Oler/Folkman–Graham literature, and spent effort on sub-sub-case exclusions and far-too-weak constants. I would classify it as a partly useful infrastructure lemma set, not progress toward optimality.
+KEY NUMBERS:
+  - U = 4.67553009360455; (U-1)^2 = 13.50952; U^2 - 17 = 4.8606 (wasted area)
+  - sqrt17 = 4.12311; U - sqrt17 = 0.55242
+  - EXT461 (external Kleddamag) 461300/99853 = 4.6197911 closes 89.9% of the sqrt17→U gap; repo increment to 23099/5000 = 4447/499265000 ≈ 8.9e-6; remaining gap 0.05573
+  - Global-geometry route contribution to scalar bound: 0; complete classes closed: 0
+  - Pure identity L ≥ 1+sqrt(16-b/2): b=5 4.67423, b=6 4.60555, b=8 4.46410, b=10 4.31662, b=12 4.16228, b=14 4.0; b ≤ 5 impossible at every L; b ≤ 14 at L ≤ V
+  - Universal pure-identity bound (b ≤ floor(4(L-1)), B controlled): L ≥ 1+sqrt10 ≈ 4.1623; Oler-type P/2 form: exactly sqrt17; Oler disk form: 3.956
+  - Needed excess X at U: b/2 - 2.4905 (b=6: 0.51; 8: 1.51; 10: 2.51; 12: 3.51; 14: 4.51); at 4.6198: b/2 - 2.897 (b=10: 2.10)
+  - E1 (my computation): b=10, K=C, 22 Delaunay faces, E=6.271, I=0.391, B=-4.152, E+I+B=2.5095; boundary edge (14,16) length 2.6755, apex angle 162.5°, B_e=-4.084; 16 mixed faces carry 2.455 of 2.510 excess
+  - ANGLE-COST max per face: 0.0493 all-short / 0.0794 clipped at π/4; 0.0196 at π/8; CLIPPED-ETA ≤ 0.0048; quadratic ε^2/32768 ≤ 1.9e-5; path bound ≤ 1.2e-6
+  - My numerical true minimal q-1/2 at spread ε (upper bounds on the true minimum): 0.0027 (0.02), 0.0066 (0.05), 0.0127 (0.1), 0.046 (π/8), 0.069 (0.695), 0.073 (π/4); roughly 0.13ε
+  - CAP-LINEAR-OBSTRUCTION shortfall/ε: 0.021 (t=0.1), 0.026 (0.05), 0.030 (0.01) → 1/32 (verified)
+  - TRIANGLE-AREA adversarial search: min area 0.50000 over ~12k local optimisations; clipping lemma random min q = 0.5056 over 2e6 samples
+RED FLAGS:
+  - Overclaim at first publication: the triangle-ports REPORT called 'b<=4 at L<=11689/2500' a 'complete conditional exclusion'. It excludes an empty class; this was later corrected by the auditor.
+  - Naming inflation: 'global boundary inequality' and 'global geometry' for an exact identity whose unconditional consequence is at most about the trivial bound. Readers could mistake infrastructure for progress toward U.
+  - The effective rigidity constant ε^2/32768 is presented as 'explicit at every scale', but the true minimal cost appears linear (≈0.13ε by my numerics), and the constant is useless for any bound.
+  - The quantitative-rigidity-20260925 folder is untracked (uncommitted) work, not yet in claims.json.
+  - The coincidence 1+sqrt(13.5)=4.67423 ≈ U (b=5) must not be read as evidence; b ≤ 5 is impossible.
+  - The 4.6198 'global' bound is the imported external Kleddamag certificate (461300/99853) rescaled for a gain of 8.9e-6. The global-geometry route contributed nothing to it.
+  - Wasted effort: sub-case exclusions (Z-strip γ ≤ 1/22, residual connectivity) were pursued before showing that any consumer could turn them into a scalar gain.
+####################################################################################################
+AREA: Upper-bound / construction track: E1 (Bidwell 1997/98), RC1, the construction search campaign (open-search-20260923, construction-gate-20260925, Team B cons-* runs, RETRO, SN-REDOCK), and whether E1 is known to be a local optimum
+VERDICT: The construction side is competent verification, not progress. E1 was inherited from the pre-effort legacy workspace. It is Bidwell's 1997/98 packing, and its degree-18 algebraic value was already marked on Ellsworth's public list. The exact number-field certificate is correct: I rebuilt E1 independently at 120 digits and replayed the certificate in K. It is a useful rigorous record but not new mathematics.
+
+RC1 is correct and trivial. About 35 CPU-hours of search across roughly ten partly overlapping formulations found nothing below U, and every structure below 4.70 it found was already public (Burns, Cantrell, Göbel, Hämäläinen). Budgets were small, several runs were seeded from E1, and many runner defects were fixed after the fact. The track was closed after its re-docking pilot failed its own gate. As evidence that U is optimal it only mildly adds to the stronger external fact that 28 years of searches, including simulated annealing from random starts in 2025 that beat other n, have not beaten it. The upper bound did not move, so construction closed 0% of the gap.
+
+The most consequential omission is local optimality. The legacy phase had an almost-finished exact local certificate: it replays, but its closure chain was never written and its radius of 6e-6 is useless. The current ledger drops it, and Team B calls second order 'open'. My own linear programs indicate a cleaner route. Treat the two sliders as struts and replace them with point-to-face distance constraints. Then E1 is first-order sharp modulo one one-sided slide, with modulus about 0.013 and the weakest mode being the rotation of square 7. A standalone mathematician should turn this into an exact local-E1 lemma with an explicit radius. That lemma is a prerequisite for any global computer-assisted proof.
+
+My estimate is that s17 = U with probability about 0.85. The reasons are the sharp, heavily stressed local minimum, the easily found dominant basin, a next-best minimum 0.0021 higher, and long historical stability. None of this is proof-relevant beyond the local analysis.
+KEY NUMBERS:
+  - U = 4.675530093604550951634111270483…; t0 = 0.4683814595235319420…; w0 = 0.3309486747227399104…
+  - Tilts: 6 squares at 50.1950410202° (unsigned 39.8049589798°), square 7 at 36.6237863834°, 10 squares at 0°. k = 7.
+  - 22 contact pairs, 29 wall vertex zeros, 243 strict wall margins (min 0.58328), smallest nonzero pair gap 0.0231613 (squares 4,5).
+  - 8192 branch selections, 512 distinct linearisations; min dL = 0 in all (my independent LP).
+  - Stress: sum 5.2363655076, smallest positive multiplier 0.00498 (matches legacy exactly). 54/62 active constraints can carry stress.
+  - After strut elimination: 32 branches, critical cone = {+x slide of square 2}, sharpness constant ≈ 0.01348 (weakest: θ7).
+  - Archive LOC: 132 exact identities, 1024 branch assignments, radius η = 6e-6; replay PASS in 3.1 s.
+  - Chain identity: L(cos θ + sin θ) = 3 + 2cos θ + 3sin θ; dL/dθ ≈ 0.70 per rad.
+  - Next-best local minimum 4.6776482950 = U + 0.0021; Cantrell's symmetric 4.68012531; cons-frame's new structure 4.69656.
+  - Construction compute about 35 CPU-h in total: cons-free 3.5, cons-assembly 7.3, cons-sym 4.9, cons-pt 3.1, RETRO 2.1, cons-obst about 1.4, …
+  - Legacy (pre-effort) search: 36,905 local minima, 255,694 relaxations; falsification probe violation ≈ 0.286δ at L = U − δ.
+  - Gap U − 23099/5000 = 0.0557301 (1.19% of U); construction contribution to closing it: 0.
+  - My subjective P(s17 = U) ≈ 0.85.
+RED FLAGS:
+  - The E1 claim is listed as 'inherited; not newly audited during migration'. I replayed the exact certificate and it passes, but the repo itself never re-audited it during the effort.
+  - The legacy statement that every symmetry-restricted family bottoms out at 4+1/√2 is false: cons-sym found a symmetric 4.68039, and Ellsworth lists Cantrell's symmetric packing at 4.68012531. The cons-sym claim that 'no pool entry below 4.70 keeps an exact symmetry' is also questionable, since its 4.680125311320 equals Cantrell's symmetric value.
+  - The degree-18 exact specification is presented as a result, but Ellsworth's public page already marks the n=17 value with a degree-18 lock icon. Its novelty is only the independent certificate.
+  - Institutional-memory inconsistency: an exact local certificate (LOC) exists in the archive and replays, yet current documents treat local optimality as unexamined or open.
+  - 'Stage W' was never run, and the construction track was closed after a failed functionality gate, so the searches did not escalate into a large-scale search for better packings.
+  - There was a 'no web / external sources' rule for teams until the user lifted it on 24 Sep. Construction work before that could not use the literature, such as the Gensane–Ryckelynck procedures or published near-records, and partly rediscovered known values.
+  - Lower-bound context: of the current gap to 23099/5000, the effort's own contribution is 4447/499265000 ≈ 8.9e-6 (about 0.016% of the 0.0557 gap). The step from 4.59375 to 4.6198 was imported from external work (Kleddamag EXT461).
+####################################################################################################
+AREA: Universal (unrestricted) lower-bound track: L1 → WP147 → EXT461 (imported) → EXT46198, and the charging "ceilings" (EXT-462-FIXED-CHARGE-CEILING, WALL-SHADOW(-462-CEILING), CLEARANCE-TRANSFER)
+VERDICT: The track gives no substantive progress of the repo's own, but its admitted results are correct.
+
+**Where the bound came from.** Every accepted bound (L1, WP147, EXT461, EXT46198) is sound and was checked with good exact-arithmetic discipline. Almost all of the current bound's progress is imported:
+- EXT461 (Kleddamag, external) accounts for 99.98% of the rise from 4.5625 to 4.6198. It closes about half of the gap from L1 to U.
+- The project's own WP147 was below the external state of the art when it was made, and was superseded within hours of acceptance. The first literature search came only on day 3.
+- EXT46198 re-sweeps the external certificate on a slightly wider container, harvesting its margin. The gain is 8.9e-6, which is 0.016% of the remaining gap. It is valid but negligible, and methodologically adds nothing new.
+
+**The "ceilings" are mis-labelled.** EXT-462-FIXED-CHARGE-CEILING and WALL-SHADOW-462-CEILING only show, by trivial monotonicity, that the frozen translated weights fail at 4.62. CLEARANCE-TRANSFER is worth about 1e-12. None of them bounds re-optimised charging. The only rigorous method limit is Team B's pure point-weight bound nu*(149/32) >= 17.087, which I confirmed independently. The repo left it unreviewed. It shows point weights cannot pass 4.65625, and probably stall near 4.64.
+
+**No limit is known for triple charging.** I found an exact 2-of-3 violation (1.187·D) in that witness, so it does not bound site + triple charging. The repo's decision to stop re-weighting is therefore not backed by a ceiling result.
+
+**My estimate of the reach of static charging.**
+- Pure points: at most 4.656, likely about 4.64.
+- Sites plus 2-of-3 triples: plausibly 4.645–4.665 (a guess).
+- Realistically reachable: 4.63–4.645.
+- U itself: never, because strict certificates only exclude sizes below U.
+
+Charging can shrink the window, but an optimality proof must close [L0, U) structurally and establish local rigidity of E1.
+
+**Most reusable output.** The core/sweep machinery, the LP-duality view, the dual-witness structure (a ring of wall squares plus a fractional smear packing more than 5 squares into a central box smaller than the one 5 squares need), the brittleness insight, and the wall-shadow lemma.
+KEY NUMBERS:
+  - U = 4.675530093604551; L1 = 4.5625; initial gap g0 = 0.11303009
+  - WP147 = 4.59375 (+0.03125 = 27.6% of g0, own, superseded)
+  - Team B unadmitted pure-point certificate 1178/256 = 4.6015625 (4020 points)
+  - EXT461 = 4.6197910929 (external; 50.69% of g0 by itself; +0.026041 over WP147)
+  - EXT46198 = 4.6198; own gain 4447/499265000 ≈ 8.907e-6 = 0.016% of the remaining gap; the own share of progress over L1 is 0.016%
+  - Remaining gap U - 4.6198 = 0.05573009 (49.3% of g0)
+  - Kleddamag data: 8988 sites, 2008 triples (13.9% of mass), 7853 angle rows, M = 16,998,427,356, Gamma_min = 1,000,020,517, relative charge margin 1.13e-4
+  - At A·4.62 (+2.1e-4 physical), the corner parent charge is 589,901,223 = 0.59·M/17
+  - Point-weight ceiling: nu*(149/32) >= 17.086916 (independently re-verified by me), so pure points cannot pass 4.65625; the estimated true crossing is about 4.639
+  - Point witness vs 2-of-3: max overlap triangle 0.937·D, but a found triple has 2-of-3 mass 1.1869·D, so it does not bound triple charging
+  - Clearance g = 1e-12, giving an enlargement of about 7e-13 from CLEARANCE-TRANSFER
+RED FLAGS:
+  - The 'ceiling' vocabulary for EXT-462-FIXED-CHARGE-CEILING and WALL-SHADOW-462-CEILING suggests limits on the charging METHOD. In fact they only show that frozen, translated weights fail at 4.62, which follows from monotonicity and one evaluation. They must not be cited as evidence that charging cannot exceed 4.62.
+  - Team B's point-weight ceiling (<= 4.65625) does NOT transfer to site + triple charging. The witness violates a 2-of-3 constraint by 18.7% (my exact check). Any claim that 'weights cannot pass about 4.64 to 4.66' is proved only for pure points.
+  - EXT461 is still a computer-assisted result checked by implementations of the same method class on shared input data. That is acceptable, but it is not formally verified (no Lean).
+  - Wasted effort: about 1.5 days of the lower-bound track duplicated inferior bounds before external sources were consulted.
+  - The ceiling picture in the repo mixes a legacy value (4.64, sampled, data lost) with an unreviewed one (4.65625, exact). Neither is canonical, yet both inform strategy.
+####################################################################################################
+AREA: Adversarial red-team of the most consequential accepted claims: EXT46198, EXT461, WP147, F15, H16W105, CM9, C13-T135, C14-SI20-FULL, TRIANGLE-AREA, BOUNDARY-TRANSFER, FC1-RANK. Repo /Users/lucas/Documents/ChatGPT/maths/17squares at HEAD 8e161af9, read-only. All scratch work is in /private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/2738d2bd-fe5d-4145-8fbd-47cb8c86561e/scratchpad/redteam/.
+VERDICT: On validity the accepted claims hold up well. I found no fatal or serious error in any of the eleven, and no quantifier or scope mistake. Every replay I ran reproduced exactly: F15, H16W105, WP147, C13 roots 1–2, and 1,303 EXT46198 rows by my own exact reimplementation. The analytic proofs I re-derived hold: CM9, FC1-RANK, S2, the clipping/Delaunay identity, and the C13 reduction. TRIANGLE-AREA survived numerical attack. The only concrete defect is process-level: verification/run_checks.py fails at HEAD 8e161af9 on a bookkeeping assertion.
+
+On relevance the picture is poor. The accepted global lower bound comes essentially from an external AI-assisted certificate (EXT461, Kleddamag) that was public before the project began. The project's own bound gain is 8.9e-6, 0.016% of the remaining 0.0557 gap, obtained by rerunning that certificate in a slightly larger container. WP147 was dominated by public work when it was produced.
+
+The near-U class exclusions are real theorems, but they cover only small-tilt, few-tilt regimes: k ≤ 2, fragments of k=3, and k=4 up to 13.5°. The optimum candidate E1 has seven squares tilted at 37–40°, and no admitted exclusion or quantitative structural bound touches that regime or any k ≥ 5 class. The Delaunay/triangle framework is correct and elegant but quantitatively empty: on E1 it is dominated by a boundary cancellation of about 4, and the admitted excess constants are roughly 15× too weak.
+
+The research was rigorous and honest bookkeeping, not progress toward determining s17. Its lasting value is a toolkit (five-chain, chord mass, lattice-hole budget, triangle/Delaunay identity) and a list of relaxations shown too weak near U. Two gaps matter most for anyone continuing: the ceiling of the weighted-point/threshold methods was never computed by LP duality, and no rigorous local-optimality certificate for E1 exists.
+KEY NUMBERS:
+  - U = 4.675530093604551 (degree-18 root; my bisection confirms it); V = 11689/2500 = 4.6756
+  - Accepted LB 23099/5000 = 4.6198; gap to U = 0.0557301
+  - EXT46198 gain over EXT461 = 4447/499265000 ≈ 8.907e-6 = 0.016% of the gap
+  - EXT461 (external, public 2026-09-21) closes 50.7% of the L1 (4.5625) → U gap; WP147 (project) 27.6%, superseded
+  - EXT46198: minimum charge 1000020517, threshold M/17 = 999907491.53, surplus 1921433; my independent sweep matched 1,303/7,853 rows with 0 mismatches
+  - F15 replay: 36 classes, 755,924 Farkas leaves, PASS in 129 s
+  - H16W105 replay: 113,923 leaves plus 60,864 quartics, PASS in 106.6 s
+  - WP147 replay: 738,338 nodes, VERIFIED in 432 s; minimum leaf excess 996/1e9
+  - C13 roots 1 and 2: 58,563 and 56,595 nodes, CLOSED, identical to archive
+  - CM9 mechanism reachable width range about [1.121, 1.1448]; 9° is at its edge
+  - FC1-RANK on E1: 4.130 vs U = 4.6755
+  - E1: k = 7 (6×39.805°, 1×36.624°); Delaunay E = 6.271, I = 0.391, B = −4.152; U² − 17 = 4.861
+  - 108 result reviews: 1 global_bound, 8 partial_theorem, 35 proof_ingredient, 15 method_obstruction, 16 no_demonstrated_gain, 27 verification
+  - run_checks.py at HEAD: FAIL (bookkeeping assertion); patched: PASS in 20.9 s
+RED FLAGS:
+  - verification/run_checks.py fails at HEAD 8e161af9 (AssertionError on Z-STRIP-CAPACITY audit dispatch). 'Green CI' is not true at HEAD. Minor, process only.
+  - EXT46198 is recorded as global_bound progress, but it harvests slack in an external certificate. The same frozen function provably fails at 4.62.
+  - Timeline: EXT461 was public on 2026-09-21 and the project began 2026-09-22. WP147 (09-23) duplicated a weaker result, a consequence of the initial no-literature restriction.
+  - All three EXT46198 engines (primary JS, the team's Python kernel, my reimplementation) share one reading of the external rows, triples and orbits. Agreement confirms the arithmetic, not the reading. I checked that reading analytically, but it remains a common-mode risk.
+  - E1/U is 'inherited; not newly audited during migration'. The exactly verified rational packing in the repo is at V = 4.6756, not U. The U root matches the bisection value 4.675530093604551, but the construction realizing U relies on legacy code. Minor.
+  - F15's foundations (TKPG/TA1) are pre-migration AI audits, and the prior producer claims SC1/STRUCT were disputed. Moderate reliance risk, though the routes checked here avoid them.
+  - Many admitted 'ceilings' concern relaxations the team itself invented. They are dead ends counted as results.
+  - WP147's closed-leaf margin is only about 1e-6 relative to W0. That is valid, but it shows the point-weight family was saturated near 4.59–4.62.

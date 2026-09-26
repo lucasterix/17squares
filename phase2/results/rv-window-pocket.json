@@ -1,0 +1,134 @@
+{
+ "label": "rv-window-pocket",
+ "dir": "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket",
+ "gate_report": "verdict=accept with repairs, fatal=0, serious=0, minor=4 (+5 doc); key findings= (M1) check_window.py takes the theta-domain and the tree SHA-256 from the command line (TREES dict with sha256=None is dead code): the 'pinning' claimed in window_lemma.tex is by invocation/log, not hard-coded, and a sub-range tree would also print VERIFIED; (M2) code-flip tampers T1/T9 are meaningful only when the flipped obstacle does not also overlap (double overlaps are real, e.g. leaf 168: O15 and H3 both meet S7), unlike T4/T8 which pick FLOAT-false claims; (M3) S1.5 generator and checker are by the same author, checker arithmetic layer is v2's; (M4) Prop. red's identification Y^gen = max(3,1+T_3(P_3)) fails at t_Q = 0 (harmless; L-monotonicity holds from the formula). No mathematical or computational defect: the reviewer's OWN checker (absolute coordinates, direct definitional forms, own U, arb bisection) re-verifies ALL 1621 leaves / 1963 claims of treeWIN.json (0 refuted, 0 inconclusive; direct forms 115 s CPU and identity forms 63 s CPU), stored checkers reproduced (check_window relative exit 0; --v2abs md32 exit 0; check_tree_v2 on all 7 v2 trees exit 0, 3,175,940 leaves), (V') certified independently, theta-domains tile without gaps (2.2e-17 interval covered), E1 satisfies every hypothesis with the tex's slacks (P7b S3 0.041, band 0.727/1.067), own negative controls as required.",
+ "summary": "Adversarial review of (1) the window lemma closing theta in [fl(0.45), fl(0.65)] rad of the non-tight pocket theorem (phase2/S1/s15-window) and (2) pocket_theorem_v2.tex with check_tree_v2.py (phase2/S3/s3-repairs). Method: line-by-line reading of both texts against the code; re-derivation by hand of the reduction (Prop. red: d <= (L-f)(c+s), the direct forms of m_Q and m from the square geometry, Lemma ident (i),(ii), the L-monotonicity of Y^gen and X^cl, Lemma cells' iota map, Lemma Wcell's worst cases X = sup X^cl, Y = inf Y^gen, Lemma lp's W_2 formula, the SAT criterion incl. the non-emptiness guard, the generator's hand derivatives, the checker's AD rules, and check_tree_v2's trig enclosure at the extrema 0 and pi/2 that the phi-domain [-0.001, 1.5708] straddles); re-runs of every stored certificate (check_window.py relative: exit 0, 1102 + 519, 0 failed; --v2abs --maxdepth 32: exit 0, 59 + 1562; check_tree_v2.py on A, B3, C, D, NT_A, NT_B, NT_C: exit 0 each, 3,175,940 leaves; all hashes match the manifests, b3copy = B3 manifest); and an OWN independent checker (code/rv_geom.py + rv_spot.py: absolute coordinates, direct definitional forms of Y^gen/X^cl, no mean-value forms and no derivatives, U from the exact rational isolating interval in e1_exact.json, arb balls with adaptive bisection, own replay/K-parse/coverage/S >= Sigma with own f-unimodality), validated at E1 (O1, O15, O10, H8 tangent to 1e-16, W1 = W2 = 0, band slacks 0.727/1.067 as in the tex). The own checker verifies ALL 1621 leaves and ALL 1963 claims of treeWIN.json with 0 refuted and 0 inconclusive, both with the direct forms (114.6 s CPU) and with the identity forms (62.6 s CPU); a first pass without theta-refinement left 8 W cells inconclusive, diagnosed as the reviewer's own naive enclosure loss (naive X_r radius 0.065 on a theta-box of width 0.003, about 80x the true variation, confirming the authors' 60-fold figure), not a tree defect. Own (V') check certifies off_R < 1/2 on the window for L in [f, U] and d in [0, Sigma+] (FLOAT max -0.070). Own hypothesis check at E1: all 34 inequalities of (F),(B),(C'),(S),(P) hold under the stated sign conventions. Own negative controls: the -0.08-perturbed FLOAT-feasible configuration is never certified and its leaf 961 is not verifiable; a 1e-9 box around E1 is never certified; 73 FLOAT-false claims on 12 random leaves: 71 refuted, 2 inconclusive, 0 verified. Tree coverage: exact tiling of the pinned domain (volume identity 1.000000000000000), theta-ranges of NT_C, WIN, NT_A abut at fl(0.45) and fl(0.65), the 2.2e-17 interval [0.65, fl(0.65)) lies in WIN. Findings: no fatal or serious defect. Minor: M1 the S1.5 checker's domain/hash pinning is by command line (dead TREES dict), M2 the flip tampers T1/T9 are not false-by-construction (double overlaps exist), M3 same-author generator/checker with v2's arithmetic layer (mitigated by this review's independent reading), M4 a proof-hygiene slip at t_Q = 0 in Prop. red. Doc: pocket_theorem_v2's window status lines predate the addendum; the pinning sentence; two clarifying sentences. Verdict: accept with (minor) repairs; the window lemma is a valid, fully re-verified certificate and Theorem all is proved modulo the certified computations within the stated scope. CPU 0.13 h of the 2 h cap; all files, logs and hashes in the reviewer's directory (MANIFEST.json, 50 files). Not re-checked (outside the objects): the local lemma behind v2's R leaves; the FLOAT margins.",
+ "milestones": [
+  {
+   "name": "Hashes and stored certificates re-run",
+   "reached": true,
+   "detail": "treeWIN.json 5c8ad7eb.. = MANIFEST; check_tree_v2_pinned.py 9b9aebea.. byte-identical to S3; check_window relative exit 0 (1102+519, 0 failed, 1.1 s CPU); --v2abs --maxdepth 32 exit 0 (59+1562, 122 s CPU); check_tree_v2 on all 7 v2 trees exit 0 (3,175,940 leaves, 14 s CPU); b3copy hashes = B3 manifest; logs in logs/rerun_*.log, summaries in runs/rerun_*.json"
+  },
+  {
+   "name": "Proof reading: hypotheses, reduction, sign conventions, interval rigour",
+   "reached": true,
+   "detail": "Prop. red, Lemma ident, Lemma cells, Lemma Wcell, L-monotonicity, W_2 formula, SAT criterion, generator derivatives, checker AD, trig extrema handling all re-derived; own float check of all 34 hypothesis inequalities at E1 (code/rv_hyp_e1.py) and own model tangent to O1/O15/O10/H8 at E1 with W1=W2=0 (code/rv_geom.py)"
+  },
+  {
+   "name": "Own independent checker: full re-verification of treeWIN.json",
+   "reached": true,
+   "detail": "code/rv_spot.py: own replay/parse/coverage/S>=Sigma (0 problems on 1330 K leaves); all 1621 leaves, 1963 claims VERIFIED, 0 refuted, 0 inconclusive, with direct definitional forms (runs/rv_spot_full_direct.json, 114.6 s CPU) and identity forms (runs/rv_spot_full.json, 62.6 s CPU); own (V') certification (code/rv_validity.py)"
+  },
+  {
+   "name": "Own negative controls",
+   "reached": true,
+   "detail": "code/rv_nc.py: perturbed -0.08 feasible configuration never certified, leaf 961 not verifiable (exit 1); 1e-9 box around E1 never certified; 73 FLOAT-false claims: 71 REFUTED, 2 INCONCLUSIVE, 0 VERIFIED"
+  },
+  {
+   "name": "Findings list with severities and verdict",
+   "reached": true,
+   "detail": "RESULT.md: fatal 0, serious 0, minor 4 (M1-M4), doc 5 (D1-D5); verdict accept with repairs; MANIFEST.json with SHA-256 of 50 files"
+  }
+ ],
+ "claims": [
+  {
+   "claim": "treeWIN.json (sha256 5c8ad7ebba15e9cf17d92d9ef69ba80fb5cdc9113e483955c1d11b6a26c200dc) is a valid certificate of the window lemma: every one of its 1621 leaves and 1963 claims is re-verified by the reviewer's own checker (absolute coordinates, direct definitional forms of Y^gen/X^cl, no mean-value forms, own U from e1_exact.json, arb bisection, own replay/coverage/S>=Sigma), 0 refuted, 0 inconclusive, with the direct forms and with the identity forms.",
+   "status": "VERIFIZIERT-EXAKT",
+   "evidence": "runs/rv_spot_full_direct.json (1963/1963 VERIFIED, 114.6 s CPU), runs/rv_spot_full.json (1963/1963, 62.6 s CPU), logs/rv_spot_full*.log; own negative controls runs/rv_nc_*.json as required; own code validated at E1 (rv_geom.py exit 0).",
+   "files": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/code/rv_geom.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/code/rv_spot.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/runs/rv_spot_full_direct.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/runs/rv_spot_full.json"
+   ]
+  },
+  {
+   "claim": "The stored checkers reproduce their claimed results on the pinned files: check_window.py relative mode exit 0 (1102 direct + 519 subdivided, 0 failed); check_window.py --v2abs --maxdepth 32 exit 0 (59 + 1562, 0 failed); check_tree_v2.py on all seven v2 trees exit 0 (3,175,940 leaves, 0 failed); tree and code hashes match the manifests; b3copy/validity_lemma.py hash equals B3's manifest.",
+   "status": "VERIFIZIERT-EXAKT",
+   "evidence": "logs/rerun_check_window_rel.log, logs/rerun_check_window_v2abs_md32.log, logs/rerun_v2_tree*.log, runs/v2_exitcodes.txt, runs/b3copy_hashes.txt.",
+   "files": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/logs/rerun_check_window_rel.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/logs/rerun_check_window_v2abs_md32.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/runs/v2_exitcodes.txt"
+   ]
+  },
+  {
+   "claim": "Validity condition (V'): off_R < 1/2 for all theta in [fl(0.45), fl(0.65)], all L in [f(theta), U] and all d in [0, Sigma^+] (own formulas, arb, 9 theta-boxes); FLOAT maximum of off_R on the window is -0.070 (room 0.57).",
+   "status": "VERIFIZIERT-EXAKT",
+   "evidence": "code/rv_validity.py exit 0; agrees with v2's validity_cover (2000 pieces) and b3's validity_lemma.py (arb + mpmath.iv, logs in S1.5).",
+   "files": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/code/rv_validity.py"
+   ]
+  },
+  {
+   "claim": "Hand-checked mathematics: Prop. red (reduction to R(theta;a,b,d), d <= (L-f)(c+s)), Lemma ident (i),(ii), Lemma cells (iota map, ordered cells), Lemma Wcell (worst cases X = sup X^cl, Y = inf Y^gen), L-monotonicity of the general bounds, Lemma lp's W_2 = sigma(a_lo+1/2)+kappa(b_hi-1/2)-P_8-1/2, the SAT criterion with non-emptiness guard, gen_window._theta_derivs, check_window's AD rules, check_tree_v2.cos_sin's handling of the extrema at 0 and pi/2 are all correct.",
+   "status": "BEWIESEN",
+   "evidence": "Derivations in RESULT.md Section 'What was checked' items 1-3; cross-validated numerically at E1 (rv_geom.py, rv_hyp_e1.py).",
+   "files": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/RESULT.md"
+   ]
+  },
+  {
+   "claim": "Tree coverage: the leaves tile [fl(0.45), fl(0.65)] x [-0.001, 1.5708] x [0.5, 4.2]^2 exactly (bisection at float midpoints, own replay, volume identity 1.000000000000000); the theta-ranges of NT_C, WIN, NT_A abut at fl(0.45) and fl(0.65); the 2.2e-17 interval [0.65, fl(0.65)) lies in WIN and (0.45, fl(0.45)] in NT_C; no real theta with f(theta) <= U is uncovered.",
+   "status": "BEWIESEN",
+   "evidence": "rv_spot.py own replay; check_tree_v2.THEOREM_TREES domains (0.24,0.45), (0.65,0.75) as IEEE doubles; fl(0.45) = 0.45000000000000001110, fl(0.65) = 0.65000000000000002220.",
+   "files": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/code/rv_spot.py"
+   ]
+  },
+  {
+   "claim": "E1 satisfies all hypotheses (F),(B),(C'),(S),(P) under the stated sign conventions (34 inequalities, tolerance 1e-12; slacks P7b(S3) 0.0409, band 0.727/1.067, chain and struts tight to 4e-16), and in the reviewer's model E1 is exactly tangent to O1, O15, O10, H8 with W1 = W2 = 0; hence the type is non-vacuous and the signs of the reduction are right.",
+   "status": "FLOAT",
+   "evidence": "code/rv_hyp_e1.py exit 0; code/rv_geom.py exit 0. The authors' 60-digit check_hypotheses.py is the exact version (not re-run).",
+   "files": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/code/rv_hyp_e1.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/code/rv_geom.py"
+   ]
+  },
+  {
+   "claim": "The negative controls of S1.5 and of v2 are meaningful for soundness (perturbed relaxations with genuinely feasible poses are never certified; tampered trees rejected), with two caveats: the code-flip tampers T1/T9 are not false-by-construction (double overlaps exist: leaf 168 is certified by both O15 and H3), and the -0.08 perturbation is coarse (feasibility starts near -0.055 at theta = 0.65).",
+   "status": "VERIFIZIERT-EXAKT",
+   "evidence": "S1.5 logs/tamper_tests.log and logs/nc_perturb_-0.08.log reproduced from the stored logs; own controls runs/rv_nc_fakeflip.json (leaf 168 flipped claim rigorously VERIFIED), runs/rv_nc_perturb_leaf.json.",
+   "files": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/R/rv-window-pocket/code/rv_nc.py"
+   ]
+  },
+  {
+   "claim": "The local lemma behind v2's R leaves (local_lemma.py, rev_local.py) and the FLOAT margins -0.1536..-0.054 were not re-checked in this review.",
+   "status": "OFFEN",
+   "evidence": "Outside the review objects; noted in RESULT.md.",
+   "files": []
+  }
+ ],
+ "open_issues": [
+  "M1 repair not applied (read-only): hard-code the theta-domain (fl(0.45), fl(0.65)) and the SHA-256 in check_window.py and refuse other ranges outside --control; the dead TREES dict should go.",
+  "M2 repair not applied: make tamper_tests.py choose flip targets with a FLOAT violation (as T4/T8 do); optionally add a sharper perturbation control near -0.06.",
+  "M3: generator and checker of S1.5 are by one author; the arithmetic layer of the checker is v2's. This review supplies an independent reading; a further independent implementation by another model remains desirable for the final manuscript.",
+  "M4/D1-D5: text repairs (Prop. red at t_Q = 0; pocket_theorem_v2 window status lines; pinning sentence; two clarifying sentences).",
+  "The local lemma behind v2's R leaves was not re-checked here (rests on local_lemma.py and rev_local.py).",
+  "The reviewer's checker shares the arb ball library with the generator (only the library; all formulas, coordinates and enclosure techniques differ)."
+ ],
+ "cpu_hours_used": 0.13,
+ "key_numbers": [
+  "treeWIN.json: 3241 nodes, 1621 leaves (K1 1249, K1w 42, K4 37, K16 2, O1 276, C 15); all 42 W-cell leaves are N=1 with the single cell (0,0,0); S in [0.1462, 0.1716]",
+  "own full re-verification: 1621 leaves, 1963 claims VERIFIED, 0 REFUTED, 0 INCONCLUSIVE (direct forms 114.6 s CPU; identity forms 62.6 s CPU); structural checks on 1330 K leaves: 0 problems",
+  "stored checkers: check_window relative 1102+519/0 failed (1.1 s CPU); v2abs md32 59+1562/0 (122 s CPU); check_tree_v2 7 trees 3,175,940 leaves, 0 failed (14 s CPU)",
+  "(V') own: certified, FLOAT max off_R = -0.070 at theta 0.65, L = U, d = 0",
+  "E1 slacks (own): P7b S3 0.0409, band 0.727 / 1.067, (P15) 1.7e-3, (P10) 1.6e-3, (P7c) 8.8e-4 / 2.4e-3",
+  "naive X_r enclosure loss: radius 0.065 on a theta-box of width 0.003 (~80x the true variation), confirming the authors' 60-fold figure",
+  "own negative controls: 73 FLOAT-false claims -> 71 REFUTED, 2 INCONCLUSIVE, 0 VERIFIED; perturbed -0.08 feasible pose in leaf 961 never certified",
+  "CPU 0.13 h of 2 h; wall 20:01-22:28 of 300 min"
+ ],
+ "corrections_to_prior_work": [
+  "window_lemma.tex Sec. 5: the checker's theta-domain and tree hash are NOT hard-coded; they are command-line arguments (check_window.py --theta, --sha256; TREES dict unused). The stored logs show the correct invocation.",
+  "S1.5 tamper_tests.py: T1/T9 (flipped codes) are not guaranteed to produce false claims; double overlaps exist (leaf 168: O15 and H3 both meet S7 for all poses and all a), so these two controls are meaningful only by luck; T4/T8 are constructed correctly.",
+  "window_lemma.tex Prop. red ('From L to U'): 'Y^gen = max(3, 1+T_3(P_3))' fails at t_Q = 0 exactly; the monotonicity in L should be argued from the formula (it holds).",
+  "pocket_theorem_v2.tex still labels the window (0.45, 0.65) OFFEN/VERMUTUNG in the abstract, Theorem 17 and Section 11; superseded by window_lemma.tex (needs an errata line or v3)."
+ ],
+ "next_steps": [
+  "Apply M1 (hard-code domain and hash in check_window.py) and M2 (false-by-construction flip tampers; optional -0.06 control) and re-run the controls.",
+  "Issue an errata/v3 of pocket_theorem_v2.tex citing window_lemma.tex; fix the t_Q = 0 sentence in Prop. red.",
+  "Add the reviewer's rv_spot full re-verification to the certificate record of the window lemma (third independent geometry, direct definitional forms).",
+  "Commission an adversarial review of the local lemma (local_lemma.py / rev_local.py) with an independent implementation, since it carries the R leaves of trees B3 and NT_B."
+ ]
+}

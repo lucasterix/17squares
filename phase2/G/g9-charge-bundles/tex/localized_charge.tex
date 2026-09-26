@@ -1,0 +1,114 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\title{Localised charge tests for packings of unit squares\\(g9-charge-bundles)}
+\date{27 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Attribution.} The charging method (sites, threshold rules, budget, cores inside parents,
+half-angle interval chain) is that of Kleddamag/17-squares-certified-bound v1.1.0 (MIT licence,
+Copyright (c) 2026 Kleddamag and contributors), re-checked by us in S8. This note only records the
+\emph{localised} form used by the g9 bundles; all steps are the S8 steps W1--W8 with the centre region
+restricted to a cell.
+
+\section*{Setting and hypotheses}
+\begin{itemize}
+\item Container $C_T=[0,T]^2$, $T\in\mathbb{Q}$. A \emph{packing} is a finite family of closed unit squares
+  in $C_T$ with pairwise disjoint interiors (boundary contact allowed). The number of squares is arbitrary.
+\item Orientation of a square $P$: $\varphi_P\in[0,\pi/2)$, the angle of one side with the $x$-axis modulo
+  $\pi/2$. \emph{Fixed normal form}: if $\varphi_P\in[0,\pi/4]$ we use $P$ itself; if
+  $\varphi_P\in(\pi/4,\pi/2)$ we use $\sigma P$, $\sigma(x,y)=(y,x)$, which has orientation
+  $\pi/2-\varphi_P\in(0,\pi/4)$ and centre $\sigma(c_P)$.
+\item Bundle $\mathcal B$: a finite set $S\subset C_T$ of sites, closed under the dihedral group $D_4$ of
+  $C_T$; rule images $(X_\rho,f_\rho,w_\rho)$ with $X_\rho\subset S$, $f_\rho:2^{X_\rho}\to\{0,1\}$ monotone,
+  $f_\rho(\emptyset)=0$, integer weight $w_\rho\ge 0$ constant on $D_4$-orbits, and budget $b_\rho$:
+  $b_\rho=\lfloor\sum_j a_j/k\rfloor$ for a weighted threshold rule $\sum_{j\in Y}a_j\ge k$ ($a_j\ge1$),
+  $b_\rho=1$ for a pairwise intersecting winning family. $M=\sum_\rho w_\rho b_\rho$.
+\item Chain: intervals $I=[a,b]$ of the half-angle $u=\tan(\varphi/2)$ covering $[0,\tan(\pi/8)]$, midpoint $t$,
+  $\theta(u)=2\arctan u$, $g_{\max}(I)=\max_{u\in\{a,b\}}\big(\cos\delta(u)+|\sin\delta(u)|\big)$ with
+  $\delta(u)=\theta(t)-\theta(u)$, $|\delta|\le\pi/4$ at both ends (checked exactly), core side
+  $B_I=(1-10^{-11})/g_{\max}(I)$, envelope inset $r_I=\tfrac12\min_{u\in\{a,b\}}(\cos\theta(u)+\sin\theta(u))$.
+\item Core of a square $P$ in normal form with $\varphi_P\in\theta(I)$: the closed square $K_I(P)$ of side
+  $B_I$, orientation $\theta(t)$, centred at $c_P$. Charge $F(K)=\sum_\rho w_\rho f_\rho(X_\rho\cap K)$.
+\item Cells: $n\times n$ closed cells $Z_{ij}=[e_i,e_{i+1}]\times[e_j,e_{j+1}]$, $e_k=\tfrac12+k\,(T-1)/n$.
+\end{itemize}
+
+\begin{definition}
+For an interval $I$ and a cell $Z$ with $\operatorname{int}(Z\cap[r_I,T-r_I]^2)\ne\emptyset$ put
+$m_{\mathcal B}(I,Z)=\min\{F(K):K\text{ core of side }B_I,\text{ orientation }\theta(t),\text{ centre in }Z\cap[r_I,T-r_I]^2\}$.
+For a class $\kappa$ (a closed range of orientations in $[0,\pi/4]$) put
+$m_{\mathcal B}(\kappa,Z)=\min\{m_{\mathcal B}(I,Z): \theta(I)\cap\kappa\neq\emptyset\}$.
+\end{definition}
+
+\begin{lemma}[core containment, S8 W4]\label{l:core}
+If $\varphi_P\in\theta(I)$ then $K_I(P)\subset\operatorname{int}P$.
+\end{lemma}
+\begin{proof}
+$\delta=\theta(t)-\varphi_P$ lies between $\delta(a)$ and $\delta(b)$, so $|\delta|\le\pi/4$ and
+$\cos\delta+|\sin\delta|\le g_{\max}$ (the function is even and nondecreasing in $|\delta|$ on $[0,\pi/4]$).
+The half-extent of $K_I(P)$ along each axis of $P$ is $\tfrac{B_I}{2}(\cos\delta+|\sin\delta|)\le\tfrac{1-10^{-11}}{2}<\tfrac12$.
+\end{proof}
+
+\begin{lemma}[envelope, S8 W5]
+If $P\subset C_T$ has $\varphi_P\in\theta(I)$ then $c_P\in[r_I,T-r_I]^2$.
+\end{lemma}
+
+\begin{lemma}[budget, S8 W7]\label{l:budget}
+For every packing $\mathcal P$ in $C_T$ and any choice of intervals $I_P\ni$ (normal-form orientation of $P$),
+$\sum_{P}F(K_{I_P}(\tilde P))\le M$, where $\tilde P$ is the normal form of $P$ and the cores of squares
+reflected by $\sigma$ are reflected back, i.e.\ $K_P:=\sigma K_{I_P}(\sigma P)$ for $\varphi_P>\pi/4$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{l:core} the closed cores lie in the interiors of pairwise interior-disjoint squares, hence are
+pairwise disjoint, and every site is captured by at most one core. For a weighted threshold image the firing
+cores capture pairwise disjoint subsets, each of coefficient sum $\ge k$, so at most $\lfloor\sum a_j/k\rfloor$
+fire; for an intersecting winning family at most one fires. Summing with weights $w_\rho\ge0$ gives $\le M$.
+By $D_4$-invariance of $\mathcal B$ (sites, orbit weights), $F(\sigma K)=F(K)$ for every core $K$.
+\end{proof}
+
+\begin{lemma}[cell minimum, S8 W6]
+$m_{\mathcal B}(I,Z)$ equals the minimum of $F$ over the open cells of the capture arrangement (lines
+$u_p\pm B_I/2$, $v_p\pm B_I/2$ in the rotated frame) that meet $\operatorname{int}(Z\cap[r_I,T-r_I]^2)$.
+\end{lemma}
+\begin{proof}
+Capture sets are constant on open arrangement cells; at a boundary point the capture set contains that of
+every adjacent open cell, and all $f_\rho$ are monotone with $w_\rho\ge0$. The region is a closed convex set
+with nonempty interior, so every point has an adjacent open cell meeting its interior.
+\end{proof}
+
+\begin{proposition}[localised charge test]\label{p:test}
+Let $\mathcal P$ be a packing in $C_T$ and, for each $P\in\mathcal P$, let $Z_P$ be a closed cell containing
+the centre of the normal form of $P$ and $\kappa_P$ a class containing its normal-form orientation. Then
+\[\sum_{P\in\mathcal P} m_{\mathcal B}(\kappa_P,Z_P)\ \le\ M.\]
+Consequently an assignment $(Z_P,\kappa_P)_P$ with $\sum_P m_{\mathcal B}(\kappa_P,Z_P)>M$ is not realised by
+any packing in $C_T$, nor in $C_{T'}$ for $T'\le T$ with the same cells (a packing in $C_{T'}$ is one in $C_T$).
+\end{proposition}
+\begin{proof}
+Choose $I_P$ with $\varphi_P\in\theta(I_P)$ (normal form); then $\theta(I_P)\cap\kappa_P\ne\emptyset$ and the
+centre lies in $Z_P\cap[r_{I_P},T-r_{I_P}]^2$, so $F(K_P)\ge m_{\mathcal B}(I_P,Z_P)\ge m_{\mathcal B}(\kappa_P,Z_P)$.
+Sum and apply Lemma~\ref{l:budget}.
+\end{proof}
+
+\begin{remark}[symmetries used by the tables]
+Rotation $R$ by $\pi/2$ about the centre of $C_T$ preserves orientations modulo $\pi/2$ and maps cells to cells;
+$D_4$-invariance gives $m(I,RZ)=m(I,Z)$, so only the cells of one quadrant are computed. The diagonal
+reflection changes the sign of the tilt: a square with $\varphi_P\in(\pi/4,\pi/2)$ and centre in $Z_{ij}$ uses the
+entry of $Z_{ji}$ (normal form). If only the unsigned tilt is known, use $\min(m(\kappa,Z_{ij}),m(\kappa,Z_{ji}))$;
+if nothing is known about the orientation, use $\min_\kappa$ of that. Any entry may be replaced by $0$.
+Since cells have diameter $<1$, distinct squares have centres in distinct cells (a centre on a common
+boundary may be assigned to either cell).
+\end{remark}
+
+\begin{remark}[what is exact]
+The table entries are computed with exact integer arithmetic (S8 engine, path A); a sample is re-computed by
+an independent code path (S8 path B, extended to cells). The \emph{optimisation} of the weights is a floating
+point LP; it plays no role in validity: every nonnegative integer weight vector gives a valid test.
+\end{remark}
+\end{document}

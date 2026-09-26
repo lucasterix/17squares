@@ -1,0 +1,431 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\core}{\mathcal{C}}
+\newcommand{\R}{\mathbb{R}}
+\DeclareRobustCommand{\file}[1]{\path{#1}}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do\-\do/}\makeatother
+\title{Type forcing to chart distance $0.03$ near Bidwell's packing $E_1$\\
+\large (phase 2, item S1.2 without STRUT-4; agent p2-s12b-types)}
+\author{17squares-solo project}
+\date{26 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+This note supplies the \emph{type-forcing hypotheses} that the SEMI-E1 node test (item S1.3) uses at chart distance
+$\delta\le 3/100$, for packings in a container of side $L\le U+10^{-3}$. It extends the corresponding ingredients of
+LOCAL-E1 (radius $1/100$; manuscript \file{phase2/S3/s3-tex/local_e1_v2.tex}, cited as [LE1]) from $1/100$ to
+$3/100$: (1) separating-axis (SAT) branch validity for the $15$ core contact pairs; (2) an exhaustive branch set that
+adds three alternative separating lines; (3) slot confinement of the four non-core squares with the capacity test,
+the shelf hypothesis and the strut hypothesis for square $13$; (4) the $D_4$ labelling. The strut hypothesis of square
+$4$ (STRUT-4) is \emph{not} treated here (parallel item p2-s12a-strut4). Status labels as in [LE1]:
+\st{BEWIESEN}, \st{VERIFIZIERT-EXAKT}, \st{FLOAT}, \st{VERMUTUNG}, \st{WIDERLEGT}, \st{OFFEN}.
+\end{abstract}
+
+\section{Type forcing to $0.03$}\label{sec:tf}
+
+\subsection{Setting and hypotheses}\label{sec:setting}
+All conventions are those of [LE1, \S2 and \S4]; we repeat what is used.
+\begin{itemize}[leftmargin=*]
+\item \emph{Squares.} $Q(a,\theta)=\{a+pu+qv:\ |p|,|q|\le\frac12\}$, $u=(\cos\theta,\sin\theta)$, $v=(-\sin\theta,\cos\theta)$,
+  closed. Vertices $P_k=a+\frac12(\varepsilon_1u+\varepsilon_2v)$ with $(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$
+  for $k=0,\dots,3$; outer edge normals $n_0=u$, $n_1=v$, $n_2=-u$, $n_3=-v$; edge $m$ lies on
+  $n_m\cdot(x-a)=\frac12$.
+\item \emph{Packings.} A packing of $17$ unit squares in $[0,L]^2$ is a family of $17$ closed unit squares contained in
+  $[0,L]^2$ with pairwise disjoint interiors; boundary contact (with each other and with the container) is allowed;
+  rotations are arbitrary.
+\item \emph{Container bound.} Throughout, $L\le U+10^{-3}$, where $U=4.6755300936\ldots$ is the side of $E_1$. (This covers
+  side $\le U$, and it covers growth claims $L-U\ge g$ with $g\le10^{-3}$: if $L>U+10^{-3}$ there is nothing to prove.)
+  In the computations the rigorous upper bound $L_{\max}=U_{hi}+\frac1{1000}$ is used, $U_{hi}$ the upper end of the
+  exact isolating interval of $U$.
+\item \emph{One normal form.} All angles are signed (counter-clockwise positive) in the single labelled frame of $E_1$
+  of [LE1, Table~1]; $D_4$ acts on $[0,L]^2$ simultaneously on all squares ($\theta\mapsto\det(g)\theta+k_g\pi/2$). No
+  angle of an individual square is ever folded to its absolute value. Edge and vertex labels of a square use the angle
+  representative within $\pi/4$ of the $E_1$ angle of the same labelled square.
+\item \emph{Core and chart distance} [LE1, Def.~4.1]. $\core=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$. For $g\in D_4$ acting
+  on $[0,L]^2$ and an injective labelling $\pi:\core\to P$,
+  \[
+  \delta_{g,\pi}(P)=\max_{i\in\core}\max\bigl(|a(g\pi(i))-a_i^{E_1}|_\infty,\ |\theta(g\pi(i))-\theta_i^{E_1}|_{\pi/2}\bigr),
+  \qquad\delta(P)=\min_{g,\pi}\delta_{g,\pi}(P),
+  \]
+  positions in length units, angles in radians, $|\alpha|_{\pi/2}=\min_k|\alpha-k\pi/2|$; the container is \emph{not}
+  rescaled (anchored chart, corner $(0,0)$ fixed). A packing is \emph{$\rho$-close to $E_1$ via $\pi$} if
+  $\delta_{\mathrm{id},\pi}(P)\le\rho$.
+\item \emph{Separating axes.} For owner $o$, edge $m$, other square $q$ and vertex $k$,
+  $g_{o,m,q,k}=n_{o,m}\cdot(P_{q,k}-a_o)-\frac12$; the line $(o,m)$ \emph{separates} if $g_{o,m,q,k}\ge0$ for all $k$
+  (vertex form, [LE1, Lemma~2.1]); equivalently
+  $G_{o,m}:=n_{o,m}\cdot(a_q-a_o)-\frac12-w(\theta_q-\theta_o)\ge0$ with $w(\phi)=\frac12(|\cos\phi|+|\sin\phi|)$
+  (support form, [LE1, Lemma~2.2]; $G_{o,m}=\min_kg_{o,m,q,k}$). Two closed unit squares have disjoint interiors iff one of
+  their $8$ edge lines separates them.
+\item \emph{Enclosures} [LE1, Lemma~2.3]: over pose boxes (centre, half-widths),
+  $n_{o,m}(\theta_o)\cdot d\le n_{o,m}(t_o)\cdot d_c+|n_x|r_x+|n_y|r_y+h_oD$ and
+  $w(\theta_q-\theta_o)\ge w(t_q-t_o)-\frac{\sqrt2}2(h_o+h_q)$, with $d=a_q-a_o\in d_c\pm(r_x,r_y)$ and
+  $D=\bigl((|d_{c,x}|+r_x)^2+(|d_{c,y}|+r_y)^2\bigr)^{1/2}$; centres of interior-disjoint unit squares are at distance
+  $\ge1$.
+\end{itemize}
+Notation for lines: \texttt{o:m|q} is the edge line $m$ of owner $o$ tested against the other square $q$; a line is
+\emph{$E_1$-tight} for a contact pair if $\min_kg_{o,m,q,k}=0$ at $E_1$.
+
+\subsection{Core SAT branch validity at $r=3/100$}\label{sec:sat}
+
+\begin{theorem}[core SAT validity]\label{thm:sat}\st{BEWIESEN}, numerical input \st{VERIFIZIERT-EXAKT}.
+Let $r=\frac3{100}$. Let $(i,j)$ be one of the $15$ core contact pairs of $E_1$
+\begin{gather*}
+(0,5),(0,8),(3,8),(11,12),(11,16),(12,16),(0,10),(0,14),\\ (1,7),(3,6),(3,15),(5,16),(7,8),(7,10),(7,15),
+\end{gather*}
+and let the two squares have poses with $|a-a^{E_1}|_\infty\le r$ and $|\theta-\theta^{E_1}|_{\pi/2}\le r$ (nothing is
+assumed about the other squares or the container). If the two squares have disjoint interiors, then every edge line
+that separates them is
+\begin{enumerate}[label=(\roman*)]
+\item one of their $E_1$-tight lines, or
+\item for the three pairs $(3,6)$, $(3,15)$, $(7,8)$ only: the \emph{alternative line} \texttt{6:0|3}, \texttt{15:0|3},
+ \texttt{7:3|8} respectively.
+\end{enumerate}
+The same statement holds with $r=\frac7{100}$.
+\end{theorem}
+\begin{proof}
+The $15$ pairs have $8$ lines each; $23$ are $E_1$-tight, $3$ are the alternative lines, and the remaining $94$ lines have
+$G_{o,m}<0$ at $E_1$ (certified). For each of these $94$ lines the enclosure of \S\ref{sec:setting} over the full
+$6$-dimensional box (both poses within $r$) gives an upper bound of $G_{o,m}$ that is $<0$ (certificate below), so by
+the support form the line separates for no pose in the box. Since the squares are interior-disjoint, some line
+separates them (SAT), and it must be of kind (i) or (ii).
+\end{proof}
+\noindent\emph{Certificate.} (A) \file{code/satA.py}: python-flint \texttt{arb} ($200$ bits), $E_1$ from
+\file{phase1/shared/e1_exact.json} (SHA-256 \texttt{c83fd451\ldots7b}, exact isolating interval of $t_0$), support form
+and the enclosure above; all $94$ lines are excluded at the root box (no bisection); worst upper bound $-0.11075$
+(line \texttt{5:3|16}); the $23$ tight lines are never excluded; exit $0$ at $r=3/100$, $1/20$, $7/100$.
+(B) \file{code/satB.py}: independent code (\texttt{mpmath.iv}, $60$ digits; own loader of the same JSON file without
+forming angles; \emph{vertex} form with natural interval extension; own derivation of the contact inventory from $E_1$:
+$15$ core contact pairs, $23$ tight, $94$ non-tight, $3$ alternative lines); it re-verifies every leaf of certificate
+(A) and the completeness of its bisection trees: $94/94$, exit $0$. Checker B also verifies the certificates of (A) at $r=1/20$ ($97$ leaves) and $r=7/100$
+($226$ leaves), exit $0$.
+
+\noindent\emph{Negative controls.} Checker (A) fails at $r=3/40$ (line \texttt{5:3|16}) and at $r=2/25$ (also
+\texttt{15:0|7}); checker (B) in search mode fails at $r=2/25$ (\texttt{5:3|16}). These failures are genuine at $2/25$:
+\file{code/witness.py} certifies in \texttt{mpmath.iv} a rational pose of the pair $(5,16)$ within $2/25$ of $E_1$ at
+which \texttt{5:3|16} separates ($\min_kg\ge+0.01035$). A tampered certificate (\S\ref{sec:controls}) is rejected.
+
+\begin{remark}[the three alternative lines are genuine]\label{rem:alt}\st{VERIFIZIERT-EXAKT}
+At $r=3/100$ each alternative line separates its pair at some pair configuration within $r$ (pair only; other squares
+ignored): \file{code/witness.py} certifies rational poses with $\min_kg_{o,m,q,k}\ge+0.02377$ (\texttt{6:0|3}),
+$+0.02565$ (\texttt{15:0|3}), $+0.04903$ (\texttt{7:3|8}). Hence pairwise SAT forcing to the tight lines alone is
+\emph{false} at $0.03$ for exactly these three pairs (their pure-pair radii are about $0.021$, $0.021$, $0.018$
+\st{FLOAT}), and the branch set must be completed (Theorem~\ref{thm:branch}). In genuine packings with
+$L\le U+0.01$ the alternative lines were not observed below $\delta\approx0.048$ \st{FLOAT} (p2-s1-scout, (5a)).
+\end{remark}
+
+\subsection{Branch completion}\label{sec:branch}
+
+\begin{definition}[completed branch set]\label{def:branches}
+Let $b$ be a raw branch of chart $B'$ [LE1, Def.~6.1] ($128$ raw branches, $47$ rows). Let
+$\mathcal{A}=\{(3,6),(3,15),(7,8)\}$. For $A\subseteq\mathcal{A}$ the branch $(b,A)$ has the rows of $b$, except that
+for each $p\in A$ the single tight row of $p$ is replaced by the four vertex rows of the alternative line of $p$:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+pair & tight row removed & four rows added ($k=0,1,2,3$)\\
+\midrule
+$(3,6)$ & \texttt{pair:3:2:6:0}: $-u_3\cdot(P_{6,0}-a_3)-\frac12\ge0$ & \texttt{pair:6:0:3:k}: $u_6\cdot(P_{3,k}-a_6)-\frac12\ge0$\\
+$(3,15)$ & \texttt{pair:3:1:15:3}: $v_3\cdot(P_{15,3}-a_3)-\frac12\ge0$ & \texttt{pair:15:0:3:k}: $u_{15}\cdot(P_{3,k}-a_{15})-\frac12\ge0$\\
+$(7,8)$ & \texttt{pair:8:1:7:3}: $v_8\cdot(P_{7,3}-a_8)-\frac12\ge0$ & \texttt{pair:7:3:8:k}: $-v_7\cdot(P_{8,k}-a_7)-\frac12\ge0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+This gives $128\cdot2^3=1024$ raw branches. At $E_1$ exactly one of the four added rows of each alternative line is
+negative ($k=1$, $k=1$, $k=0$ respectively, value $-0.05580$, $-0.05580$, $-0.07071$; the other added rows are
+$\ge0.1639$) \st{VERIFIZIERT-EXAKT} (\texttt{mpmath.iv}), so every branch with $A\neq\emptyset$ is infeasible at $E_1$
+itself. (The rows \texttt{pair:6:0:3:k} and \texttt{pair:15:0:3:k} have equal values at $E_1$, since squares $6$ and
+$15$ are both axis-parallel with $x=\frac12$.)
+\end{definition}
+
+\begin{theorem}[branch completion]\label{thm:branch}\st{BEWIESEN} given Theorem~\ref{thm:sat}.
+Let $P$ be a packing in $[0,L]^2$ (any $L$) which is $\frac3{100}$-close to $E_1$ via $\pi$, and let $z$ be its core
+vector. Then there are a raw branch $b$ and $A\subseteq\mathcal{A}$ such that all \emph{pair rows} of $(b,A)$ hold at
+$z$. Together with the wall rows (valid for every packing in $[0,L]^2$ with $d_L=L-U$) and with the strut and shelf
+rows of Corollary~\ref{cor:rows}, $(z,d_L)$ satisfies all rows of $(b,A)$.
+\end{theorem}
+\begin{proof}
+For each of the $15$ core contact pairs choose a line that separates it (it exists by SAT since $P$ is a packing). By
+Theorem~\ref{thm:sat} the chosen line is $E_1$-tight or, for $p\in\mathcal{A}$, possibly the alternative line. Let $A$ be
+the set of $p\in\mathcal{A}$ whose chosen line is the alternative line, and let $b$ be the raw branch that picks, for
+each of the six multi-line pairs, the chosen tight line. By the vertex form of SAT a separating line satisfies all four
+of its vertex inequalities; in particular the rows of the chosen tight lines (at the $E_1$-zero vertices) and the four
+rows of every chosen alternative line hold. Non-contact pairs contribute no row (relaxation).
+\end{proof}
+
+\begin{remark}[how S1.3 may use it]
+(1) It suffices to close all $1024$ branches; equivalently, for each $A\ne\emptyset$ one may close the relaxed branch in
+which the rows of the pairs in $\mathcal{A}\setminus A$ are \emph{dropped} (dropping rows enlarges the feasible set),
+e.g.\ the three single-alternative branches with the other two pairs' rows dropped cover all $A\ne\emptyset$.
+(2) The first-order data of the added rows at $E_1$ are irrelevant for rigidity (the rows are strictly violated at
+$E_1$); the node test closes such branches by the constant terms. p2-s1-scout (5c) observed \st{FLOAT} that all three
+single-alternative branches close at the first LP at the central box and at the tested ring nodes, except
+\texttt{7:3|8} on the $\varphi_7^+$ side (11--12 bootstrap sweeps).
+\end{remark}
+
+\subsection{Slot confinement at $\rho=3/100$ (without STRUT-4)}\label{sec:slot}
+
+\begin{theorem}[SLOT-CONFINEMENT at $3/100$]\label{thm:slot}\st{VERIFIZIERT-EXAKT}
+Let $\rho=\frac3{100}$ and let $P$ be a packing of $17$ closed unit squares in $[0,L]^2$ with $L\le U+10^{-3}$ that is
+$\rho$-close to $E_1$ via $\pi$ (only the core squares are compared; they are not assumed disjoint from each other in the
+proof; no lower bound on $L$ is used). Then the four squares of $P$ outside $\pi(\core)$ can be labelled $2,4,9,13$ such
+that, for all admissible core poses:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(SAT validity for slot pairs)} the only edge lines that can separate $(2,6)$ are edge $1$ of $2$ and edge $3$ of
+ $6$; for $(3,13)$ edge $3$ of $3$ and edge $1$ of $13$; for $(12,13)$ edge $3$ of $13$; for $(4,8)$ edge $3$ of $8$ and
+ edge $1$ of $4$;
+\item \emph{(STRUT for $13$)} with $(S,H,K)=(13,3,12)$, $P_*=P_{12,1}$, $\varphi_{13}=\theta_{13}-\theta_3\in(-\pi/4,\pi/4)$,
+ $\beta_{13}=u_{13}\cdot(P_*-a_{13})$: $\tan(|\varphi_{13}|/2)\le\frac12-|\beta_{13}|$; moreover $|f_{13}|\le\frac12$ and
+ $h_{13}\ge\frac12$ with $f_{13}=u_3\cdot(P_*-a_3)$, $h_{13}=-v_3\cdot(P_*-a_3)$;
+\item \emph{(SHELF, midpoint form)} $|\varphi_2|<\pi/4$ and $|x(M_6)-x_2|\le\frac12(\cos\varphi_2-|\sin\varphi_2|)$,
+ $M_6=a_6-\frac12v_6$;
+\item \emph{(enclosures)} the poses of $2,4,9,13$ lie in the certified final bins (Table~\ref{tab:encl}).
+\end{enumerate}
+Not claimed: SAT validity of $(4,16)$ and the strut hypothesis of square $4$ (they fail in this union-type certificate,
+see Table~\ref{tab:margins}; item p2-s12a-strut4).
+\end{theorem}
+
+\begin{table}[ht]\centering\footnotesize
+\begin{tabular}{@{}lrllll@{}}
+\toprule
+label & final bins & $x$-range of centres & $y$-range of centres & angle & remark\\
+\midrule
+$2$ & $4918$ & $[0.5,0.8516]$ & $[0.5,0.5859]$ & $|\theta_2|\le5.82^\circ$ & shelf square\\
+$9$ & $7610$ & $[1.4688,1.9219]$ & $[0.5,0.9063]$ & free & rattler\\
+$13$ & $21\,992$ & $[2.2656,2.5078]$ & $[1.2891,1.5469]$ & $|\varphi_{13}|\le27.30^\circ$, $\beta_{13}\in[-0.3453,0.2172]$ & strut $(13,3,12)$\\
+$4$ & $17\,033$ & $[2.9922,3.2266]$ & $[1.9688,2.2188]$ & $|\varphi_4|\le22.82^\circ$, $\beta_4\in[0.0637,0.5864]$ & strut $(4,8,16)$\\
+\bottomrule
+\end{tabular}
+\caption{Enclosures at $\rho=0.03$ (checker A; bounding boxes of the certified final bins; bin $(i,j,k)$ of labels
+$2,13,4$ is $[\frac i{128},\frac{i+1}{128}]\times[\frac j{128},\frac{j+1}{128}]\times[\frac k{128}-1,\frac{k+1}{128}-1]$ in
+$(x,y,\theta)$; the angle domain of the cells is $[-1,\frac58]$ (length $>\frac\pi2$), and the enclosure holds for
+\emph{every} representative $\theta\in[-1,\frac58]$ of the orientation (exclusions are statements about squares, not
+about parametrisations); for label $9$ the side is $\frac1{64}$;
+$\varphi_S=\theta_S-\theta_H$). At $\rho=0.034$: \file{data/final_bins_r0.034_L4.npz}, ranges in
+\file{data/final_bin_ranges.json}.}\label{tab:encl}
+\end{table}
+
+\paragraph{Method.} As in [LE1, Thm.~10.1] (a4b pipeline; Layer~1 float search only proposes decisions, two interval
+checkers verify every decision), with three changes:
+\begin{enumerate}[label=(\arabic*)]
+\item $\rho=\frac3{100}$ for all core squares, container $[0,U_{hi}+\frac1{1000}]$, level-$4$ cells (leaf side $2^{-7}$);
+\item \emph{oblique 4-region.} Stage~2 uses the partition of the kept cells by their centre $c$:
+ 4-region $=\{16c_x+19c_y>71\ \text{and}\ c_y>\frac{27}{20}\}$ (a line roughly perpendicular to the slide direction
+ $u_B$ of squares $4$ and $13$), pocket $=$ the rest; any partition is sound;
+\item \emph{exact hull diameter.} The capacity test is: the union of the closed centre boxes of the 4-region cells has
+ diameter $<1$, checked exactly as the diameter of the convex hull of the (integer) box corners; then at most one
+ non-core square has its pose in a 4-region cell (centres of interior-disjoint unit squares are $\ge1$ apart).
+\end{enumerate}
+With the original partition $c_x>\frac52$ the bounding-box test fails at $0.03$ (a4b: diameter $1.1278$), and even the
+exact hull diameter is $1.0566$; splitting the pose of square $12$ into $27$ sub-boxes still leaves diameters
+$0.997$--$1.050$ \st{FLOAT} (\file{logs/explore_slot_r0.03_L4_n3.log}). The oblique partition makes the split of
+square $12$ unnecessary (hull diameter $0.9014$).
+
+Stages 3--5 are those of [LE1, Thm.~10.1]: pocket clusters (far graph on grid squares of side $\frac1{64}$, exactly
+three $8$-connected components of triangle squares, no inner edge), labels $2,9,13$ by increasing $x$ of the
+component and $4$ for the 4-region square; arc consistency on the path $4-13-9-2$ with octree witnesses; per-bin
+hypotheses. Stage~5b (new) refines the bins of square~$13$ whose strut slack is below $0.02$ (below).
+
+\paragraph{Certificate and counts.} Layer~1: \file{code/slot_search.py 3/100 4 1/1000 r0.03_L4} writes
+\file{data/cert_bb_r0.03_L4.npz} and \file{data/cert_slot_r0.03_L4.npz}. Both checkers verify every decision and exit $0$:
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+stage 1: cells visited / exclusions verified (container / core) & $1\,792\,860$ / $234\,440$ ($30\,560$ / $203\,880$)\\
+stage 1: kept cells, 4-region / pocket & $509\,385$ / $825\,515$\\
+stage 2: exact hull diameter of the 4-region centre set (hull vertices) & $0.90142$ ($15$)\\
+stage 3: cover squares / in triangles / components (sizes) & $2929$ / $2074$ / $3$ ($282$, $1317$, $475$)\\
+stage 3: candidate bins $2/9/13/4$ & $15\,759$ / $80\,309$ / $99\,717$ / $509\,385$\\
+stage 4: arc-consistency steps / removed bins / witness pairs verified & $9$ / $653\,617$ / $45\,356\,712$\\
+final bins $2/9/13/4$ & $4918$ / $7610$ / $21\,992$ / $17\,033$\\
+checker A (\file{check_slotA.py}): exit, wall time, CPU & $0$, $1168$\,s, $600$\,s\\
+checker B (\file{check_slotB.py}): exit, wall time, CPU & $0$, $2356$\,s, $1508$\,s\\
+\bottomrule
+\end{tabular}
+\end{center}
+Checker A is a4b's \file{check_exact.py} (arb, $128$ bits, support form of SAT, first-order enclosures, exact integer
+combinatorics) with the changes (1)--(3) and the claim set of Theorem~\ref{thm:slot}. Checker B is a4b's
+\file{check2_vertex.py} (own $E_1$ loader, vertex form of SAT with natural interval extension and $6$-D bisection, own
+subdivision, clusters, bins and Morton coverage) with its own implementation of (2)--(3) (extreme corners per column,
+Jarvis march, exact point-in-hull cross-check, brute-force diameter) and its own stage-5 formulas; it imports none of
+the modules of checker A. Stage~1 of checker B needed $12\,739$ bisections.
+
+\paragraph{Stage 5b: refinement of the strut test for square 13.} On the level-4 bins the smallest strut slack
+$\frac12-|\beta_{13}|-\tan(|\varphi_{13}|/2)$ (checker A's enclosure) is only $0.000462$, attained by a bin in which
+square $13$ is turned by about $16^\circ$ relative to square $3$. \file{code/refine_strut13.py} splits every final bin of
+$13$ with slack $<0.02$ into dyadic children (up to depth $3$) and discards a child if square~$13$ with its pose in the
+child certainly overlaps a core square (all core poses in their $\rho$-boxes) or leaves the container; this is sound
+since every pose of $13$ lies in a final bin and discarded children contain no feasible pose. Implementation A (checker
+A's primitives): $12$ bins refined, $73$ children discarded, minimum slack $0.02026$. Implementation B (checker B's
+primitives, natural interval extension): $4$ bins refined, $17$ discarded, minimum slack $0.02086$. Both exit $0$. The
+thin unrefined margin is therefore an artefact of the bin resolution, not of the union method. A third variant A2 (\file{code/refine_strut13_A2.py}: checker A's
+primitives, plus adaptive dyadic splitting, to depth $3$, of the $\rho$-box of the core square in the certain-overlap test)
+gives $12$ refined, $57$ discarded, minimum slack $0.02026$. Since refinement stops as soon as a leaf has slack $\ge0.02$,
+these minima only certify slack $\ge0.02$.
+Controls: a bin of square $13$ appended in the free region of square $9$ and turned by $0.5$ rad against square $3$
+(\texttt{TAMPER13\_BIN}) makes A, B and A2 fail (exit $1$, slack $\approx-0.32$); the depth-$4$ cells containing the
+$713$ genuine or equality-family poses of square $13$ (\S\ref{sec:controls}) are discarded by none of A, B, A2 (exit $0$).
+
+\begin{corollary}[chart rows at $3/100$]\label{cor:rows}\st{BEWIESEN} given Theorems~\ref{thm:sat}, \ref{thm:slot}.
+Under the hypotheses of Theorem~\ref{thm:slot}, the strut row $S_{13}=(-v_3)\cdot(P_{12,1}-a_3)-\frac32\ge0$ and the
+midpoint shelf row $y(M_6)-1=y_6-\frac12\cos\theta_6-1\ge0$ hold exactly; with Theorem~\ref{thm:branch}, all rows of
+some branch $(b,A)$ except the strut row $S_4$ hold. If in addition the STRUT-4 hypotheses (SAT validity of $(4,16)$ and
+$(4,8)$ plus case (A) or (B) of [LE1, Lemma~7.1] for $(S,H,K)=(4,8,16)$) are supplied (p2-s12a-strut4), then
+$S_4\ge0$ and $(z,d_L)$ solves $\Sigma_{b,A}$.
+\end{corollary}
+\begin{proof}
+[LE1, Cor.~7.2] for $S=13$ with Theorem~\ref{thm:slot}(a),(b); [LE1, Cor.~8.2] for the shelf with
+$|\theta_6|\le\rho<\pi/4$, $Q_2\subset[0,L]^2\subset\{y\ge0\}$ and Theorem~\ref{thm:slot}(a),(c). Square $9$ contributes no
+row. These rows involve core squares only.
+\end{proof}
+
+\subsection{The $D_4$ labelling at $0.03$}\label{sec:label}
+
+\begin{proposition}[labelling]\label{prop:label}\st{BEWIESEN} given [LE1, Prop.~4.2] (\st{VERIFIZIERT-EXAKT}, a4b and A3).
+(i) For every packing $P$ a pair $(g,\pi)$ with $\delta_{g,\pi}(P)=\delta(P)$ exists (finite minimum); only this is
+needed to apply Theorems~\ref{thm:sat}--\ref{thm:slot} to $gP$.
+(ii) If $L\le U+10^{-3}$ and $\delta_{g,\pi}(P)\le\rho$, $\delta_{g',\pi'}(P)\le\rho$ with $\rho\le\frac1{30}$, then
+$g=g'$ and $\pi=\pi'$. In particular the labelling is unique at $\rho=0.03$.
+\end{proposition}
+\begin{proof}
+(ii) Repeat [LE1, Lemma~4.3] with $10^{-4}$ replaced by $10^{-3}$: $|\pi(\core)\cap\pi'(\core)|\ge9$; square $14$ is in the
+core and touches $x=U$ in $E_1$, so $L\ge U-\rho$, hence $|L-U|\le\max(\rho,10^{-3})$; each common square gives
+$\operatorname{dist}(h_UQ_i^{E_1},Q_j^{E_1})\le2\rho+\max(\rho,10^{-3})=3\rho\le\frac1{10}$ for $\frac1{1000}\le\rho\le\frac1{30}$
+(and $\le2\rho+10^{-3}<\frac1{10}$ for $\rho<10^{-3}$); the certified table $N(h,\frac1{10})\le7<9$ forces $h=g'g^{-1}=\mathrm{id}$;
+then $2\sqrt2\rho<1$ forces $\pi=\pi'$. At $\rho=0.03$: $3\rho=0.09<0.1$ and $2\sqrt2\rho=0.0849<1$.
+\end{proof}
+
+\paragraph{How the chart distance is measured (for S1.3).} $\delta(P)$ is the sup-norm of the $39$-dimensional core vector
+$z=(x_i-x_i^{E_1},y_i-y_i^{E_1},\varphi_i)_{i\in\core}$ of $gP$ for the minimising $(g,\pi)$, with positions in length units
+and $\varphi_i$ the signed deviation of the angle representative closest to $\theta_i^{E_1}$ (radians), in the fixed
+labelled frame of $E_1$; $D_4$ acts on $[0,L]^2$; no rescaling. The pose coordinates $P_{13}=(\varphi_0,\varphi_3,\varphi_8,\varphi_7)$
+of S1.3 are components of this $z$.
+
+\subsection{Margins}\label{sec:margins}
+All numbers are lower/upper ends of certified enclosures unless marked \st{FLOAT}; ``margin'' is the distance to the
+threshold at which the statement would fail.
+\begin{table}[ht]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+statement & quantity & value at $\rho=0.03$ & threshold / margin\\
+\midrule
+Thm.~\ref{thm:sat} & $\max$ over $94$ lines of $\sup G$ on the root box & $-0.11075$ (\texttt{5:3|16}) & $<0$ / $0.1108$\\
+ & same at $r=7/100$ (max over bisection leaves) & $-0.00078$ (\texttt{15:0|7}) & $<0$\\
+ & first failure (checker A) & $r=3/40$ (\texttt{5:3|16}) & genuine at $2/25$\\
+Def.~\ref{def:branches} & added alternative rows at $E_1$ & $-0.05580,-0.05580,-0.07071$ & $<0$ (branch dead at $E_1$)\\
+Thm.~\ref{thm:slot} & exact hull diameter of 4-region centres & $0.90142$ & $<1$ / $0.0986$\\
+ & pocket components / inner edges & $3$ / none & $3$ / none\\
+ & SAT slot pairs $(2,6),(13,3),(13,12),(4,8)$ & $0$ undecided bins (A and B) & $0$\\
+ & STRUT-13 slack $\frac12-|\beta|-\tan\frac{|\varphi|}2$, level-4 bins & A $0.000462$, B $0.00881$ & $\ge0$\\
+ & same after stage 5b & A $0.02026$, B $0.02086$ & $\ge0$ / $0.020$\\
+ & STRUT-13 case-B data $f_{13}$, $h_{13}$ & $[-0.3494,-0.0416]$, $\ge1.3452$ & $|f|\le\frac12$, $h\ge\frac12$\\
+ & SHELF $\frac12(\cos\varphi_2-|\sin\varphi_2|)-|x(M_6)-x_2|$ & $0.06225$ & $\ge0$ / $0.062$\\
+Prop.~\ref{prop:label} & $3\rho$ vs.\ $\frac1{10}$; $2\sqrt2\rho$ vs.\ $1$ & $0.09$; $0.0849$ & $0.01$; $0.915$\\
+\midrule
+not claimed & SAT $(4,16)$: undecided bins & A $3478$, B $503$ of $17\,033$ & (p2-s12a-strut4)\\
+ & STRUT-4 slack: failing bins & A $2813$, B $2512$ of $17\,033$ & (p2-s12a-strut4)\\
+\bottomrule
+\end{tabular}
+\caption{Margins of the type-forcing statements at $\rho=0.03$.}\label{tab:margins}
+\end{table}
+Per core pair, the non-tight line with the largest upper bound of $G$ at $r=0.03$ (root box, checker A; $G_{E_1}$ is the
+value at $E_1$), and the largest upper bound over the bisection leaves of all non-tight lines of the pair at $r=0.07$:
+\begin{center}\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+pair & worst line & $G_{E_1}$ & $\sup G$, $r=0.03$ & $\sup G$, $r=0.07$\\
+\midrule
+$(0,5)$ & \texttt{0:2|5} & $-0.9432$ & $-0.78364$ & $-0.56302$\\
+$(0,8)$ & \texttt{0:1|8} & $-0.7236$ & $-0.56301$ & $-0.34110$\\
+$(0,10)$ & \texttt{10:0|0} & $-0.2929$ & $-0.15182$ & $-0.00312$\\
+$(0,14)$ & \texttt{14:2|0} & $-0.2682$ & $-0.12650$ & $-0.00116$\\
+$(1,7)$ & \texttt{1:0|7} & $-0.2691$ & $-0.12727$ & $-0.00137$\\
+$(3,6)$ & \texttt{6:1|3} & $-0.5937$ & $-0.44979$ & $-0.25031$\\
+$(3,8)$ & \texttt{3:3|8} & $-0.8719$ & $-0.71223$ & $-0.49135$\\
+$(3,15)$ & \texttt{15:3|3} & $-0.7013$ & $-0.55885$ & $-0.36148$\\
+$(5,16)$ & \texttt{5:3|16} & $-0.2764$ & $-0.11075$ & $-0.00133$\\
+$(7,8)$ & \texttt{7:0|8} & $-0.6792$ & $-0.51682$ & $-0.29263$\\
+$(7,10)$ & \texttt{10:2|7} & $-0.3018$ & $-0.16071$ & $-0.00209$\\
+$(7,15)$ & \texttt{15:0|7} & $-0.2691$ & $-0.12812$ & $-0.00078$\\
+$(11,12)$ & \texttt{11:1|12} & $-1.0000$ & $-0.86572$ & $-0.68061$\\
+$(11,16)$ & \texttt{11:0|16} & $-1.0000$ & $-0.86572$ & $-0.68061$\\
+$(12,16)$ & \texttt{12:2|16} & $-2.0000$ & $-1.85260$ & $-1.64815$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Extension to $\rho=17/500=0.034$}\label{sec:034}
+\begin{theorem}[types at $0.034$]\label{thm:034}\st{VERIFIZIERT-EXAKT}
+Theorems~\ref{thm:sat} and \ref{thm:branch} hold verbatim with $r=\frac{17}{500}$ (indeed with $r=\frac7{100}$), and
+Theorem~\ref{thm:slot} holds verbatim with $\rho=\frac{17}{500}$ (same container bound $L\le U+10^{-3}$, same claims (a)--(c),
+enclosures by the final bins of \file{data/final_bins_r0.034_L4.npz}); Corollary~\ref{cor:rows} holds at $\rho=\frac{17}{500}$.
+\end{theorem}
+\noindent\emph{Evidence.} Layer~1 \file{slot_search.py 17/500 4 1/1000 r0.034_L4}; exact 4-region hull diameter $0.91232$
+($17$ hull vertices); pocket components $313/1353/521$ (checker B), no inner edge; $240\,218$ stage-1 exclusions;
+$9$ arc-consistency steps with $56\,751\,321$ witness pairs; final bins $2/9/13/4=6212/8644/28\,233/21\,885$.
+Checker A: stages 1--4 PASS; stage 5: SAT slot pairs $0$ undecided, SHELF minimum margin $0.03987$; the level-4 STRUT-13
+test fails on $73$ bins (overall exit $1$, as expected), and stage 5b closes it: impl A2 exit $0$ ($239$ bins refined,
+$1526$ children discarded, slack $\ge0.02003$), impl B exit $0$ ($148$ refined, $897$ discarded, slack $\ge0.02001$).
+Impl A without the core-box split \emph{fails} ($10\,279$ undecided leaves): the first-order enclosure of the core
+$\rho$-box is too coarse at $0.034$. Checker B: stages 1--4 PASS ($240\,218$ exclusions re-verified with $18\,250$ bisections, all witness pairs
+re-verified, identical final bins); stage 5: SAT slot pairs $0$ undecided, SHELF $0.03987$, level-4 STRUT-13 test fails on
+$36$ bins (exit $1$, as expected; closed by stage 5b impl B); $1973$\,s wall, $1814$\,s CPU.
+Not claimed at $0.034$: SAT $(4,16)$ ($6592$ undecided bins, checker A), STRUT-4 ($4969$ failing bins, checker A).
+The labelling uniqueness of Proposition~\ref{prop:label}(ii) is proved only for $\rho\le\frac1{30}<0.034$; the extension
+uses only the existence part (i).
+
+
+
+\subsection{Certificates, checkers and negative controls}\label{sec:controls}
+All files are in \file{phase2/S1/s12b-types} with SHA-256 hashes in \file{MANIFEST.json}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.33\textwidth}p{0.62\textwidth}@{}}
+\toprule
+claim & certificate / checkers (exit codes)\\
+\midrule
+Thm.~\ref{thm:sat} & \file{data/satA_cert_r0.03.json}; \file{code/satA.py} (arb) exit $0$; \file{code/satB.py} (mpmath.iv, vertex form) exit $0$, $94/94$\\
+Rem.~\ref{rem:alt}, controls & \file{data/witness_r3_100.json}, \file{data/witness_r2_25.json} (mpmath.iv witnesses)\\
+Def.~\ref{def:branches} & \file{data/branch_completion.json} (rows, $E_1$ values in \texttt{mpmath.iv})\\
+Thm.~\ref{thm:slot} & \file{data/cert_bb_r0.03_L4.npz}, \file{data/cert_slot_r0.03_L4.npz}; \file{code/check_slotA.py} exit $0$, \file{code/check_slotB.py} exit $0$; final bins \file{data/final_bins_r0.03_L4.npz}\\
+stage 5b & \file{data/refine_strut13_A_r0.03_L4.json}, \file{\ldots_B\ldots}; both exit $0$\\
+Prop.~\ref{prop:label} & \file{data/d4_arb.json} (a4b \file{d4_arb.py} re-run) exit $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{Must-fail controls} (every one exits $1$, for the stated reason):
+\begin{enumerate}[label=(N\arabic*)]
+\item SAT: checker A at $r=3/40$ and $2/25$; checker B (search) at $2/25$; the failure at $2/25$ is genuine (witness).
+\item SAT tampered certificates, checker B: line dropped; $r$ changed to $2/25$; incomplete bisection tree; alternative
+ line added as ``excluded'' (structurally and at leaf level) --- $5/5$ rejected (\file{logs/exit_codes_negctl_sat.txt}).
+\item SLOT stage 1: the kept level-4 cell containing the $E_1$ pose of square $13$ marked as excluded by core square
+ $3$ --- rejected by A (twice: tampered file and in-memory flag) and by B.
+\item SLOT stage 4: the bin of square $4$ containing its $E_1$ pose added to the first removal step with a copied witness
+ cover --- rejected by A and B at the first unverifiable pair.
+\item SLOT invalid enclosure: Layer~1 with the Lipschitz and rotation terms dropped produces a certificate that A and B
+ reject at level $0$.
+\item SLOT capacity: with core square $5$ removed from the exclusion tests the 4-region hull diameter is $2.038$;
+ search, A and B fail (\file{logs/exit_codes_negctl.txt}).
+\end{enumerate}
+\emph{Must-not-exclude control} \st{FLOAT} (\file{code/negctl_genuine.py}, exit $0$): $113$ genuine packings from
+p2-s1-scout (growth and type-margin minimisers with $L-U\le10^{-3}$ and core distance $\le0.03$) and $600$ members of the
+$E_1$ equality family (as is and spread to side $U+10^{-3}$): none of the $4\cdot713$ non-core poses lies outside the
+kept stage-1 cells or outside the final bins of its label; a bin set with every second bin of square $13$ deleted is
+detected on $338$ records.
+
+
+\end{document}

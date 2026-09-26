@@ -1,0 +1,160 @@
+{
+ "area": "Universal (unrestricted) lower-bound track: L1 → WP147 → EXT461 (imported) → EXT46198, and the charging \"ceilings\" (EXT-462-FIXED-CHARGE-CEILING, WALL-SHADOW(-462-CEILING), CLEARANCE-TRANSFER)",
+ "detailed_summary": "CHRONOLOGY AND NUMBERS. U = 4.675530093604551. Git history: initial commit Sep 22 20:52; WP147 accepted Sep 23 23:18; the first literature search (research/master/literature-review-20260924, commit ed0775d, Sep 24 01:22) found the external Kleddamag certificate; EXT461 admitted Sep 24 12:53 (b760269d); EXT46198 candidate Sep 25 03:19 (2e21b787), admitted 04:28 (7f5a8224). Measured against the gap left by L1, g0 = U - 73/16 = 0.11303:\n- L1 = 73/16 = 4.5625, inherited from archive/legacy_workspace (436 weighted points; the old floating interval verifier myverify.c; Team B later replayed it in exact integer arithmetic).\n- WP147 = 147/32 = 4.59375, the project's own work (Team B `wpoint`). It closed 0.03125, 27.6% of g0.\n- EXT461 = 461300/99853 = 4.6197911, imported. It lies 0.026041 above WP147 and closes 50.69% of g0 on its own.\n- EXT46198 = 23099/5000, the project's own work. It gains 4447/499265000 ≈ 8.907e-6 over EXT461. That is 0.0079% of g0, or 0.016% of the gap remaining at EXT461.\n- Of the current lower-bound progress over L1 (0.0573), 99.984% is imported and 0.016% is the project's own. WP147 was superseded about 13 hours after its acceptance. A stronger own pure-point certificate, 1178/256 = 4.6015625 (4020 points, Team B, teams/team-b/runs/20260922-01/wpoint/certs/WP_L1178_256.txt on origin/codex/team-b), was never admitted. It was superseded too.\n- A web check I made (outside the repo; summariser output, so treat with care): the jlevy/squares README lists T-019: s17 >= 459/100 and T-032: s17 >= 461300/99999 = 4.61305 (Guzhou/Mira). Kleddamag v1.0.0 still claims 461300/99853 and nothing newer. The external state of the art was therefore at least 4.6198 before the project started. The repo's own work never exceeded it except by the 8.9e-6 margin harvest.\n\nMETHODS (enough to reproduce).\n(1) L1 and WP147: pure point weights. Take a finite D4-invariant set P with integer weights w and a threshold W0. Every closed unit square in [0,L']^2 must contain weight >= W0, and the total weight must be < 17 W0. Dilation lemma: a packing at L < L' gives 17 pairwise disjoint closed unit squares in [0,L']^2. They count each point at most once, which is a contradiction.\n- Reduction: centre in [0,L'/2]^2 and angle theta = 2 atan(tau) with tau in [0, sqrt2 - 1]. There cos and sin are monotone and rational in tau. Containment clip: c_x, c_y >= r(tau) = (cos + sin)/2.\n- Branch-and-bound over boxes in (c_x, c_y, tau). A point counts as \"surely in\" when four quadratics in tau are <= 0 at fixed box corners. WP147 decides this exactly in integers (research/master/state-review-20260923/inputs/b/WP147_PROOF_v2.tex). A box closes once its surely-in weight is >= W0.\n- WP147 data: 1848 points and W0 = 1e9, with total weight = 17 W0 - 26,353,088.\n- Weight discovery: LP column generation (min total weight such that every generated placement of a slightly shrunk square gets >= 1), with failing verifier boxes fed back in as new columns.\n(2) EXT461 (Kleddamag; lineage Levy/Guzhou/Mira): sites + 2-of-3 thresholds + strict cores + angle-interval catalogue + exact centre sweep.\n- Setup: parents of side A = 99853/100000 in a container of side 4613/1000. There are 8988 D4-invariant sites and 2008 triples, each of diameter < 0.39913, with total mass M = 16,998,427,356. Triples carry 13.9% of that mass.\n- Charge: C(K) = the weight of the sites in K, plus the weight of every triple with >= 2 of its points in K. For pairwise disjoint closed K_i, the sum of C(K_i) is <= M, because two 2-subsets of a 3-set intersect.\n- Orientation cover: 7853 half-angle rows [a,b], covering u up to 207107/500000 > sqrt2 - 1. Each row has a fixed core frame t and core side B. The rational quadratic vertex test B(|cos d| + |sin d|) < A holds on the whole interval, with margin >= 1e-12.\n- Centre domain: |c| <= L/2 - (A/2) min(f(a), f(b)); this is safe by concavity.\n- Sweep: each site's capture region is a B-square in core coordinates. Each triple enters by inclusion-exclusion (+w on each pair box, -2w on the triple box). An exact rational slab sweep with a segment tree gives the minimum over generic cells, and upper semicontinuity extends it to the closure.\n- Result: the minimum charge is 1,000,020,517, and 17·1,000,020,517 - M = 1,921,433 > 0. Rescaling plus compact attainment gives the strict bound.\n(3) EXT46198: the same weights, triples and 7853 rows. The sites are translated by (L' - L)/2 with L' = A·23099/5000, which preserves D4 invariance, and all rows were re-swept on the enlarged centre domain. 154 row minima changed; the global minimum did not. Two full, independent sweeps agree (collective-charge-20260925). This is harvesting of the existing surplus (relative margin 1.13e-4 in charge), not new weights.\n\nCEILINGS.\n- EXT-462-FIXED-CHARGE-CEILING: with the frozen, translated weights at A·4.62 (only 2.1e-4 wider physically), an axis-parallel corner parent carries charge 589,901,223, which is 0.59·M/17. Monotonicity then kills every core. This only says the frozen function is not a certificate at 4.62; it bounds nothing about re-optimised weights.\n- WALL-SHADOW-462-CEILING: the same parent, extended to its walls, has the same charge. Trivial, and just as narrow.\n- CLEARANCE-TRANSFER: correct, but the available clearance is 1e-12, so the gain is about 7e-13.\n- WALL-SHADOW itself: a valid new low-chord lemma (horizontal loss <= [h/(A-h)](h-y)) with disjoint wall-shadow augmentations. It is a genuine small tool, never applied.\n- The only real method ceilings concern pure point weights. The legacy result (archive/legacy_workspace/SOLUTION.tex) is nu*(4.64) >= 17.0048 by LP duality, but its depth bound was only sampled and its witness data (cert_h464.json) was not archived. Team B's witness gives nu*(149/32) >= 17.0869 by lattice domination (wp_results_ceiling_witness.tex on origin/codex/team-b). It was never reviewed or admitted, and APPROACHES.md says neither cap is canonically accepted.\n\nMY OWN COMPUTATIONS (scratchpad .../scratchpad/lowerbound/).\n(a) my_nu_check.py is independent code. It widens every float interval outward by 1e-9 and checks containment exactly with Fractions. Result on W1192_f3.json: 3220 squares, all contained; T = 17.086916275452; D' = 0.999999999908; T/D' = 17.0869 > 17. This confirms that no pure point-weight certificate, with or without cores, can prove s17 > 4.65625. Interpolating 17.0048 at 4.64 and 17.087 at 4.65625 puts the pure-point crossing at about 4.639.\n(b) tri4.py and verify_triple.py ask whether that witness also blocks site+triple charging. The heaviest overlap triangle weighs only 0.937·D. However, hill-climbing found the rational triple (14881/5000, 29263/10000), (5469/2000, 7439/2500), (7109/2500, 1953/625). Checked exactly, its interior \"at least 2 of 3\" mass is 1.1869·D > D. So the witness violates a 2-of-3 dual constraint, and no ceiling is known for EXT461-type charging. The violation sits in the central region, where the fractional family smears axis-parallel and roughly 45° squares. The witness is a ring of near-axis wall squares (corner squares carry mass 0.826) around a central box of side about 2.66, filled fractionally with more than 5 squares. Compare s5 = 2 + 1/sqrt2 = 2.707.",
+ "results": [
+  {
+   "id": "L1",
+   "statement": "s17 >= 73/16 = 4.5625 by 436 D4-invariant weighted points (legacy myverify.c)",
+   "relevance": "global-bound",
+   "validity_assessment": "Sound; Team B replayed it exactly with an integer verifier (wp_results_lower.tex). Standard weight principle plus dilation lemma.",
+   "importance_for_optimality_proof": "Historical; superseded. It demonstrates the basic point-weight infrastructure.",
+   "novelty_assessment": "Pre-project inherited work. The method is the standard weighted unavoidable set; external projects (jlevy T-019: 4.59) were in the same range.",
+   "repo_status": "inherited-certified"
+  },
+  {
+   "id": "WP147",
+   "statement": "s17 >= 147/32 = 4.59375 by 1848 weighted points, exact integer branch-and-bound over (c_x, c_y, tau)",
+   "relevance": "global-bound",
+   "validity_assessment": "High confidence: exact integer verifier, a non-author checker with a different grid, and master replays (749,512 and 738,338 nodes). The WP-1 and WP-2 acceptance-path defects were real software issues and were repaired.",
+   "importance_for_optimality_proof": "None today. It was superseded by EXT461 about 13 hours after acceptance and was already below the external state of the art (T-032 4.613, Kleddamag 4.6198) when produced.",
+   "novelty_assessment": "Own certificate, but a known method. Its numerical value was not new relative to the external record.",
+   "repo_status": "accepted-master-audited (obsolete numerically)"
+  },
+  {
+   "id": "EXT461",
+   "statement": "s17 > 461300/99853 = 4.6197911 via 8988 sites + 2008 2-of-3 triples, strict fixed-frame cores on 7853 half-angle intervals, and exact rational centre sweeps; surplus 1,921,433",
+   "relevance": "imported-external",
+   "validity_assessment": "High confidence. The analytic chain was independently rederived by Team A (ext461-analytic) with textual repairs O-1/O-2; complete fresh two-engine replay plus an independent Python sweep on the other axis; external jlevy review. Shared input data is the only common-mode risk, and it was checked separately (D4, containment, degeneracy).",
+   "importance_for_optimality_proof": "Currently the best global bound; defines a window [4.6198, U) of width 0.0557 that structural arguments must close.",
+   "novelty_assessment": "Entirely external (Kleddamag v1.0.0, lineage Levy/Guzhou/Mira). The repo's contribution is audit only, correctly attributed.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "EXT46198",
+   "statement": "s17 > 23099/5000 = 4.6198: same weights, triples and rows; sites translated to the centre of the container A·23099/5000; all 7853 rows re-swept; minimum 1,000,020,517; surplus 1,921,433",
+   "relevance": "global-bound",
+   "validity_assessment": "Valid (two complete independent sweeps agree; D4 invariance preserved by translation; the scanner's unsafe --A default was found and shown not to affect the frozen runs).",
+   "importance_for_optimality_proof": "Negligible: +8.907e-6, which is 0.016% of the remaining gap.",
+   "novelty_assessment": "Own, but mechanical harvesting of the external certificate's charge margin. No new weights, sites or method.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "POINT-CEILING-149/32 (Team B, not in claims.json)",
+   "statement": "nu*(149/32) >= 17.0869 by an explicit 3220-square fractional family, verified by lattice domination; hence pure point-weight certificates (with or without cores) cannot prove s17 > 4.65625",
+   "relevance": "method-limit",
+   "validity_assessment": "I re-checked it independently with my own code (float with 1e-9 outward widening plus exact containment): T = 17.086916, D' = 0.999999999908, T/D' > 17. The lattice-domination lemma and LP-duality ceiling theorem are correct. The legacy 4.64 version is unverifiable because its data was not archived and its depth bound was only sampled.",
+   "importance_for_optimality_proof": "The only rigorous method ceiling in the lower-bound track: pure point weights can never reach U, and the true crossing is probably about 4.639.",
+   "novelty_assessment": "LP duality for unavoidable sets is standard; the explicit exact witness is own work.",
+   "repo_status": "Unreviewed candidate on origin/codex/team-b (wp_results_ceiling_witness.tex); APPROACHES.md says it is not canonically accepted."
+  },
+  {
+   "id": "EXT-462-FIXED-CHARGE-CEILING",
+   "statement": "With the frozen, translated EXT461 weights at physical side A·4.62, one contained axis-parallel corner parent has charge 589,901,223 < M/17, so no parent-contained core can work",
+   "relevance": "method-limit",
+   "validity_assessment": "Trivially valid (one exact charge evaluation plus monotonicity).",
+   "importance_for_optimality_proof": "Almost none. It only shows the frozen function is not a certificate at 4.62 and says nothing about re-optimised weights, sites or triples. Calling it a 'ceiling' overstates it. Useful side insight: the certificate is brittle, since a 2.1e-4 enlargement drops the corner charge to 59% of the threshold (heavy sites sit at wall-tuned positions).",
+   "novelty_assessment": "Own; trivial.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "WALL-SHADOW",
+   "statement": "Low-chord lemma: for a square of side A above a wall and 0 < h <= A/2, any point at height y <= h is within [h/(A-h)](h-y) horizontally of the chord at height h. Consequently disjoint, D4-equivariant wall-shadow augmentations of strict cores keep site/2-of-3 counting valid, and charge can be placed outside the parent.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "I checked the proof: the edge-slope argument (s/c <= h/sqrt(A^2-h^2) <= h/(A-h)) and the disjointness argument are correct.",
+   "importance_for_optimality_proof": "A genuine, small, reusable tool for charging the wasted wall space next to tilted squares; never applied to a certificate.",
+   "novelty_assessment": "Appears new (own); modest.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "WALL-SHADOW-462-CEILING",
+   "statement": "For the frozen 4.62 corner parent, every shadow augmentation lies in its wall extension E, whose charge equals the parent's charge (< M/17)",
+   "relevance": "method-limit",
+   "validity_assessment": "Valid and trivial: the parent is axis-parallel and touches the walls, so shadows add nothing.",
+   "importance_for_optimality_proof": "None beyond EXT-462; the actual defect is site placement, not the charging rule.",
+   "novelty_assessment": "Own; trivial.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "CLEARANCE-TRANSFER",
+   "statement": "If cores have uniform projection clearance g inside parents, a D4-invariant certificate at L extends to L+d whenever sqrt2·d < g",
+   "relevance": "infrastructure",
+   "validity_assessment": "Valid (elementary clamping argument).",
+   "importance_for_optimality_proof": "Nil: g = 1e-12, so d is about 7e-13. It is not used by EXT46198.",
+   "novelty_assessment": "Own; elementary.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "MY-TRIPLE-TEST",
+   "statement": "The 149/32 point-dual witness violates a 2-of-3 dual constraint: at the rational triple (14881/5000, 29263/10000), (5469/2000, 7439/2500), (7109/2500, 1953/625) the exact interior 'at least 2 of 3' mass is 1.1869·D > D",
+   "relevance": "method-limit",
+   "validity_assessment": "Exact rational membership check (verify_triple.py). This is a negative result about transferring the ceiling, not a ceiling itself.",
+   "importance_for_optimality_proof": "Shows that no ceiling is known for EXT461-type (site + triple) charging. The repo's decision to stop re-weighting rests on frozen-function obstructions, not on a real ceiling.",
+   "novelty_assessment": "Own quick computation made for this review.",
+   "repo_status": "not in repo"
+  }
+ ],
+ "strengths": [
+  "Validity discipline is high: exact rational/integer verifiers, independent second implementations, analytic rederivations, hash-pinned provenance. I found no error in L1, WP147, EXT461 or EXT46198.",
+  "Attribution is honest: EXT461 is clearly labelled external, EXT46198's gain is stated exactly as 4447/499265000 and called small.",
+  "A real software defect was found and repaired: the scanner's default A would shrink the centre domain, and it could be reused unsafely.",
+  "WALL-SHADOW's low-chord lemma is a correct, clean new tool that allows disjoint charging outside the parent.",
+  "Team B produced an exact, checkable pure point-weight ceiling witness (nu*(149/32) >= 17.087), which my independent check confirms. This is the single most informative negative result on the lower-bound track.",
+  "The repo explicitly recognises that strict certificates cannot give s17 = U and that the near-U complement must be closed by other means."
+ ],
+ "weaknesses_and_deficiencies": [
+  "No literature search until day 3. WP147 and its heavy audit apparatus (WP-1, WP-2 repairs, three replays) reproduced a bound already below external results (T-032 4.613, Kleddamag 4.6198, both predating Sep 22).",
+  "Net own contribution to the current universal bound is 8.9e-6, about 0.016% of the remaining gap; everything else is imported.",
+  "The 'ceilings' admitted with full audit (EXT-462, WALL-SHADOW-462, CLEARANCE-TRANSFER) are trivial statements about one frozen weight function. The one meaningful ceiling (Team B's point-weight witness at 149/32) was left unreviewed and unadmitted, which inverts the priorities.",
+  "The legacy nu*(4.64) witness data (cert_h464.json) was never archived, so that ceiling is unverifiable.",
+  "The obvious next step for the charging track was never done: re-optimising sites, triples and cores at a larger L via column generation, or computing a dual (fractional family) ceiling for site + 2-of-3 charging. Team B's own threshold pilot at 1180/256 (below EXT461) failed. Stopping re-weighting was justified only by frozen-function obstructions.",
+  "EXT46198 is a slack harvest: same data, a translated site pattern, a re-run sweep. Presenting it as an 'own global bound' inflates its significance, although the text does call it small.",
+  "No attempt to add regional-capacity or k-of-m features (2-of-5, 3-of-5, known small-n packing numbers), which are exactly what the fractional dual witnesses exploit."
+ ],
+ "red_flags": [
+  "The 'ceiling' vocabulary for EXT-462-FIXED-CHARGE-CEILING and WALL-SHADOW-462-CEILING suggests limits on the charging METHOD. In fact they only show that frozen, translated weights fail at 4.62, which follows from monotonicity and one evaluation. They must not be cited as evidence that charging cannot exceed 4.62.",
+  "Team B's point-weight ceiling (<= 4.65625) does NOT transfer to site + triple charging. The witness violates a 2-of-3 constraint by 18.7% (my exact check). Any claim that 'weights cannot pass about 4.64 to 4.66' is proved only for pure points.",
+  "EXT461 is still a computer-assisted result checked by implementations of the same method class on shared input data. That is acceptable, but it is not formally verified (no Lean).",
+  "Wasted effort: about 1.5 days of the lower-bound track duplicated inferior bounds before external sources were consulted.",
+  "The ceiling picture in the repo mixes a legacy value (4.64, sampled, data lost) with an unreviewed one (4.65625, exact). Neither is canonical, yet both inform strategy."
+ ],
+ "reusable_insights_for_proof": [
+  "Weight principle plus dilation lemma: a packing at L < L' gives 17 pairwise disjoint CLOSED unit squares in [0,L']^2. Strict inequality follows from compact attainment of s17. Strict cores inside interior-disjoint parents are disjoint even when parents touch.",
+  "Single-square D4 reduction for D4-invariant weights: centre in the quarter, angle theta in [0, pi/4]. Half-angle u = tan(theta/2) makes cos and sin rational and monotone on [0, sqrt2 - 1]. The legal centre box [r, L-r]^2 with r = (A/2)(cos + sin) takes its minimum width at interval endpoints (concavity).",
+  "Fixed-frame core trick: over an orientation interval, a core square in frame t with side B satisfying B·max(f_t(a), f_t(b)) < A sits inside every parent. Capture regions become axis rectangles, so charge minimisation is an exact arrangement sweep, and upper semicontinuity extends generic-cell bounds to all centres.",
+  "Threshold features are clique and rank inequalities of the pose conflict graph. All poses containing >= 2 of 3 fixed points form a clique (capacity 1); 2-of-5 gives the C5 odd-hole rank inequality (capacity 2). The general capacity is floor(m/k).",
+  "LP duality: a point-weight certificate at L' exists only if nu*(L0) < 17 for all L0 < L'. The exact witness nu*(149/32) >= 17.087 (checked independently by me) makes 4.65625 a hard ceiling for pure points; the true crossing is probably about 4.639.",
+  "The dual witnesses reveal the bottleneck. The fractional family is a ring of near-axis wall squares around a central box of side about 2.66, holding more than 5 fractional squares even though s5 = 2 + 1/sqrt2 = 2.707. Stronger static certificates must encode local packing numbers (s5-type facts) or odd-hole/rank constraints.",
+  "Certificates are brittle. Kleddamag's charge margin is only 1.13e-4 relative; enlarging the container by 2.1e-4 drops a corner parent to 59% of the threshold. Heavy weights sit at wall-tuned positions (about distance A from the walls, the 'unit strip'). Progress requires full re-optimisation, not reuse.",
+  "Low-chord (wall-shadow) lemma: horizontal loss near a wall is quadratic in h, namely h^2/(A-h). This allows disjoint charging of wall waste outside the parent square.",
+  "A strict certificate proves only s17 > L for some L < U. Optimality needs a hybrid: global charging to L0, then a structural classification of all packings in [L0, U) plus local rigidity of E1 (U is algebraic of degree 18; E1 has 7 tilted squares)."
+ ],
+ "proof_approach_ideas": [
+  "Primal-dual cutting-plane loop for charging. Compute a fractional dual family at the target L (LP with pose column generation); separate violated threshold constraints (as my hill-climb did: a 2-of-3 violation of 18.7% at 149/32); add those features; re-optimise weights. This both raises the certificate and maps the true ceiling of each feature class, which the repo never did.",
+  "Regional capacity features: charge a pose when its parent (or core) lies in a box R, with capacity p(R) taken from proven small-n results (e.g. at most 4 squares in any box of side < s5 = 2.707; exact s_n known for n <= 10, Stromquist/Bentz-type). This directly attacks the 'more than 5 fractional squares in a 2.66 box' structure of the dual witness.",
+  "Add 2-of-5 and 3-of-5 features (as in Kleddamag's n=11 release) and wall-shadow augmentations to a re-optimised 17-square certificate. My estimate: a realistic target is 4.63 to 4.645 with heavy compute. Sites + 2-of-3 probably top out around 4.645 to 4.665, a guess since no ceiling is known.",
+  "Accept that static charging will not reach U. Use it to shrink the window [L0, U), then close the window structurally: prove every packing with L in [L0, U) has at least k tilted squares or a specific pattern (combining the FC1-RANK, CM9 and H16W-type width constraints), and reduce to neighbourhoods of E1 plus local rigidity.",
+  "Branching hybrid: condition on one square's pose in a box and compute the conditional fractional packing number of the remaining 16 (Team B's untested idea 2). Its ceiling can be strictly better than nu* when near-optimal fractional families contain no integral square.",
+  "Exploit the dual witness geometry: the ring of near-axis wall squares plus a smeared central region suggests a two-level proof. First prove wall-strip capacities (e.g. at most 4 squares touching each wall strip of width about 1); then treat the central box as a subproblem with known small-n packing numbers."
+ ],
+ "claims_needing_independent_check": [
+  "Team B's nu*(149/32) >= 17.0869 witness (teams/team-b/runs/20260922-01/wpoint/witness/W1192_f3.json on origin/codex/team-b). I confirmed it with float-conservative independent code; an exact-rational second check and master admission are still missing.",
+  "Legacy nu*(4.64) >= 17.0048: the witness data is missing and the depth bound was only sampled, so it is unverifiable as it stands.",
+  "My finding that the 149/32 witness violates a 2-of-3 constraint (exact rational triple, mass 1.1869·D); worth a second look.",
+  "The claim, implicit in the STOP gates, that further weight-based progress requires 'genuinely new information' has not been shown for re-optimised site + triple or k-of-m charging.",
+  "The external bounds T-019 (459/100) and T-032 (461300/99999) and their dates come from a web summariser, not the repo, and should be confirmed from the primary jlevy/squares source."
+ ],
+ "key_numbers": [
+  "U = 4.675530093604551; L1 = 4.5625; initial gap g0 = 0.11303009",
+  "WP147 = 4.59375 (+0.03125 = 27.6% of g0, own, superseded)",
+  "Team B unadmitted pure-point certificate 1178/256 = 4.6015625 (4020 points)",
+  "EXT461 = 4.6197910929 (external; 50.69% of g0 by itself; +0.026041 over WP147)",
+  "EXT46198 = 4.6198; own gain 4447/499265000 ≈ 8.907e-6 = 0.016% of the remaining gap; the own share of progress over L1 is 0.016%",
+  "Remaining gap U - 4.6198 = 0.05573009 (49.3% of g0)",
+  "Kleddamag data: 8988 sites, 2008 triples (13.9% of mass), 7853 angle rows, M = 16,998,427,356, Gamma_min = 1,000,020,517, relative charge margin 1.13e-4",
+  "At A·4.62 (+2.1e-4 physical), the corner parent charge is 589,901,223 = 0.59·M/17",
+  "Point-weight ceiling: nu*(149/32) >= 17.086916 (independently re-verified by me), so pure points cannot pass 4.65625; the estimated true crossing is about 4.639",
+  "Point witness vs 2-of-3: max overlap triangle 0.937·D, but a found triple has 2-of-3 mass 1.1869·D, so it does not bound triple charging",
+  "Clearance g = 1e-12, giving an enlargement of about 7e-13 from CLEARANCE-TRANSFER"
+ ],
+ "verdict": "The track gives no substantive progress of the repo's own, but its admitted results are correct.\n\n**Where the bound came from.** Every accepted bound (L1, WP147, EXT461, EXT46198) is sound and was checked with good exact-arithmetic discipline. Almost all of the current bound's progress is imported:\n- EXT461 (Kleddamag, external) accounts for 99.98% of the rise from 4.5625 to 4.6198. It closes about half of the gap from L1 to U.\n- The project's own WP147 was below the external state of the art when it was made, and was superseded within hours of acceptance. The first literature search came only on day 3.\n- EXT46198 re-sweeps the external certificate on a slightly wider container, harvesting its margin. The gain is 8.9e-6, which is 0.016% of the remaining gap. It is valid but negligible, and methodologically adds nothing new.\n\n**The \"ceilings\" are mis-labelled.** EXT-462-FIXED-CHARGE-CEILING and WALL-SHADOW-462-CEILING only show, by trivial monotonicity, that the frozen translated weights fail at 4.62. CLEARANCE-TRANSFER is worth about 1e-12. None of them bounds re-optimised charging. The only rigorous method limit is Team B's pure point-weight bound nu*(149/32) >= 17.087, which I confirmed independently. The repo left it unreviewed. It shows point weights cannot pass 4.65625, and probably stall near 4.64.\n\n**No limit is known for triple charging.** I found an exact 2-of-3 violation (1.187·D) in that witness, so it does not bound site + triple charging. The repo's decision to stop re-weighting is therefore not backed by a ceiling result.\n\n**My estimate of the reach of static charging.**\n- Pure points: at most 4.656, likely about 4.64.\n- Sites plus 2-of-3 triples: plausibly 4.645–4.665 (a guess).\n- Realistically reachable: 4.63–4.645.\n- U itself: never, because strict certificates only exclude sizes below U.\n\nCharging can shrink the window, but an optimality proof must close [L0, U) structurally and establish local rigidity of E1.\n\n**Most reusable output.** The core/sweep machinery, the LP-duality view, the dual-witness structure (a ring of wall squares plus a fractional smear packing more than 5 squares into a central box smaller than the one 5 squares need), the brittleness insight, and the wall-shadow lemma."
+}

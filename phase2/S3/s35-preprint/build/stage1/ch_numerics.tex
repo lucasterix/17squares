@@ -1,0 +1,33 @@
+\section{Numerical sanity checks}\label{ch:sec:numerics}
+All scripts and outputs are in the directory of this note (hashes in \texttt{MANIFEST.json}); all numbers here are \lab{FLOAT} unless marked.
+
+\begin{center}\small
+\begin{tabular}{p{1.1cm}p{6.2cm}p{7.2cm}}
+\hline
+check & statement tested & result \lab{FLOAT}\\\hline
+T1 & Lemma~\ref{ch:lem:sat} vs.\ an independent Sutherland--Hodgman overlap-area test, 60\,000 random pairs & 59\,992 agree, 0 disagree, 8 skipped as near-degenerate ($|$gap$|<10^{-7}$)\\
+T2 & Lemma~\ref{ch:lem:deviation}, 22\,287 separated random pairs, $|\varepsilon|\le0.4$ & 0 violations; minimal slack $2.4\cdot10^{-6}$\\
+T3 & Lemma~\ref{ch:lem:stack} and the $\chi$-free form of Corollary~\ref{ch:cor:vshape}, 60\,000 random configurations satisfying the hypotheses, all $\psi\in[0,\pi/2]$, $|\alpha|,|\beta|\le\pi/4$ & 0 violations of either; slack $=0$ (to $10^{-15}$) whenever the three hypotheses are tight\\
+T3b & Corollary~\ref{ch:cor:vshape} with the $\chi(\eta)$ term (\texttt{check\_vshape2.py}), 156\,764 random configurations, random $\eta\in[0.01,\pi/2]$ & 0 violations; minimal slack $8.1\cdot10^{-8}$\\
+T3q & $\min(S-(c+2s))$ at $\psi=\theta_{E1}$ over tilt boxes $|\alpha|,|\beta|\le\tau$, $\tau\in\{0.5^\circ,\dots,14^\circ\}$, $\delta\in\{\alpha,\beta\}$, $\Delta\in\{0,0.0376\}$ & $0$ in every box, attained at $\alpha=\beta=0$ (consistent with Cor.~\ref{ch:cor:vshape})\\
+T4 & Theorem~\ref{ch:thm:chain} on 299 random packings (3--9 squares, $L\in[2.5,4]$, exact $\tau=0$) & 0 violations; $\max(\mathrm{chain}-L)=-0.0178$\\
+T4c & Theorem~\ref{ch:thm:chain} on all 194 catalogue basins (\texttt{basins\_all.json}, $\tau=10^{-9}$) & 0 violations beyond float noise ($\max(\mathrm{chain}-L)=1.8\cdot10^{-15}$)\\
+T5 & negative controls: (a) correction term dropped, $\tau=0.2$; (b) E1 declared to live in $[0,U-10^{-3}]^2$; (c) one E1 square shifted by $0.3$ partly outside $C_U$ & (a) $\mathrm{chain}>L$ for 60/60 basins (up to $+0.63$); (b) bound $U>$ fake side; (c) $\mathrm{chain}>L$ in 14/15 shifted configurations. Overlapping (non-packing) random configurations never violated the bound, as predicted by Remark~\ref{ch:rem:nodisjoint}\\
+T6 & $s(5)$ and $s(10)$ packings of Section~\ref{ch:sec:instances} & feasible (min.\ pair gap $0$ resp.\ $-9\cdot10^{-16}$, wall margin $0$); $\mathrm{chain}=L$ (defect $0$, $-9\cdot10^{-16}$) at $\psi=45^\circ$, types $(2,2,1)$ and $(3,3,1)$\\
+T7 & Corollary~\ref{ch:cor:sameangle} (50\,000 random same-angle pairs vs.\ clipping; ordering criterion), Lemma~\ref{ch:lem:vertexface} (50\,000 random vertex-on-face placements), Lemma~\ref{ch:lem:staircase} (40\,000 random tilted chains, $m,l\le4$, tilts up to $45^\circ$) (\texttt{check\_more\_lemmas.py}) & 0 disagreements / 0 failures / 0 violations of either inequality (slack $\ge-2\cdot10^{-15}$)\\
+E1 & Proposition~\ref{ch:prop:e1} & \lab{VERIFIZIERT-EXAKT}: sympy identities in $\mathbb Q(t)$; 80-digit residuals $\le2.6\cdot10^{-80}$; DP defect $1.7\cdot10^{-80}$\\
+Burns & Section~\ref{ch:sec:instances} & defect $9.36\cdot10^{-12}=L_{F2}-L_B$; contact types 3$\to$14 V-E, 14$|$1 E-E (face overlap $0.127$), 1$|$4 E-E ($0.866$), 4$\to$6 V-E, 6$|$8 E-E, walls to $10^{-12}$\\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Preview for B2: chain types on the catalogue} \lab{FLOAT; catalogue biased, see BERICHT}.
+Among the 119 catalogue basins with $L<4.71$, 47 are chain-tight (defect $<10^{-8}$). Their certificate types (up to the $x\leftrightarrow y$ mirror $(M_x,M_y,k)\leftrightarrow(M_y,M_x,k)$, $\psi\leftrightarrow\frac\pi2-\psi$):
+$(2,3,3)$ or $(3,2,3)$: 18 basins, among them E1 ($U$, $\psi=50.195^\circ$), Burns (three copies, $\psi=39.632^\circ$, i.e.\ the mirror of $50.368^\circ$), $4.688103$ (four copies), $4.69008$, $4.69225$, \dots, $4.70867$;
+$(2,4,0)$ or $(4,2,0)$: 14 basins between $4.6872$ and $4.7057$ (directions within $3^\circ$ of an axis; e.g.\ at $4.687236$: a $44^\circ$ square in the corner, a $-37^\circ$ square, then two axis squares to the opposite wall; widths $\approx1.41,1.40,1,1$, so the simple formula (\ref{ch:eq:type}) does not apply and the general weights of Lemma~\ref{ch:lem:staircase} / Definition~\ref{ch:def:pot} are needed);
+$(4,4,1)$: 14 basins at $4+\frac1{\sqrt2}$ and slightly above (confirming the guess of Remark~\ref{ch:rem:pocket}); $(3,3,2)$: one basin at $4+\frac1{\sqrt2}$.
+Not chain-tight in the three-direction grammar of Definition~\ref{ch:def:pot}: L3 $4.678575$ (defect $0.0102$), M2/L4 $4.678926$ ($0.0117$), Cantrell $4.680125$ ($0.0486$), $4.681690$ ($3.1\cdot10^{-4}$), $4.681980$ ($7.9\cdot10^{-3}$), \dots\ (with larger direction sets these defects shrink or vanish; Remark~\ref{ch:rem:lp}).
+Full table: \texttt{results/negctl\_types.json}.
+
+
+%=====================================================================

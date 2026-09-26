@@ -1,0 +1,191 @@
+{
+ "area": "History and prior claimed proofs: archive/ (packing17_proof_7pc6f5x7, legacy_workspace), the parent /Users/lucas/Documents/ChatGPT/maths (SOLUTION.tex, Square17 Lean, scripts), git history, retractions",
+ "detailed_summary": "No complete proof that s_17 equals some value was ever claimed in the historical record. The record has three phases, which I reconstructed from file dates and prompts.\n\nPhase 0, about 17-19 Sep (parent folder maths/, Lean project, OpenAI-usage notes in RESEARCH.md). This phase produced Square17/*.lean. Geometry.lean models the problem faithfully: an arbitrary orthonormal frame, the closed body, a container, and pairwise-disjoint topological interiors. Bounds.lean proves `certified_point_bounds: (∀L, Feasible 17 L → 223/50 ≤ L) ∧ Feasible 17 (233777/50000)`. I grepped every file and found no sorry, axiom or native_decide. reports/stage5-verification.log shows all 35 audited theorems depend only on propext, Classical.choice and Quot.sound. The build is not reproducible today, though. A later master audit ran a lake command that deleted .lake/packages/mathlib, and mathlib is still missing. The formal lower bound 4.46 comes from 16 points of an external \"mira\" certificate, rescaled. It is weaker than bounds already known publicly at the time and listed in RESEARCH.md (jlevy 4.59, anabology 4.5705, MacIver about 4.4502). The formal upper bound is a perturbed Bidwell packing at U + 9.9e-6, not U itself.\n\nPhase 1, 19-22 Sep (archive/packing17_proof_7pc6f5x7). A \"clean-room\" spawner/coordinator ran worker subagents; the scratch paths are claude-501, so these were Claude Code sessions. A separate \"master\" wrote German-language audits. The spawner prompt forbade web search and told agents to \"assume a complete affirmative proof exists\". The main output is SOLUTION.tex (117 KB, identical copy in archive/legacy_workspace). Its abstract and §8 say explicitly \"We do not prove s_17 = L_B\".\n\nWhat SOLUTION.tex does contain:\n- E1: an exact degree-18 algebraic realisation of Bidwell's packing. I recomputed t0 and U = 4.67553009360455095163... to 40 digits.\n- L1: 4.5625 from 436 weighted points and an interval branch-and-bound (myverify.c). I compiled and replayed it: VERIFIED in 0.5 s, and a negative control with W0 raised to 1.02e8 correctly failed.\n- C1: a correct LP-duality \"ceiling\" implication. If ν*(L0) ≥ 17, no weighted point set proves any bound above L0.\n- C2: the numerical input ν*(4.64) > 17. This was never replayed on the continuum. The 2096-square witness lived in an ephemeral /private/tmp scratchpad (scratchpad/r4/ceiling). I checked: the directory is now empty, so the witness is lost.\n- A stress/KKT analysis at E1.\n- Structural theorems on near-axis-parallel packings (§6).\n\nWhat was retracted or downgraded in this phase, and why:\n1. \"All 17 rotations frozen\" (h2_milp.py). The comment says grad·d ≥ −M(1−z), but the code encodes grad·d + Mz ≥ M. Unselected branches were therefore infeasible, and failed solves were recorded as objective 0 (best=0 updated only if res.success). I confirmed both in the source. Square 9 has an explicit rotational motion (a rattler).\n2. The 44-multiplier stress. 155 of 276 \"active\" rows were vertices lying on non-separating edge lines (an OR-as-AND error). The contact count was also wrong: 30 pairs and more than 10^6 branch selections, versus the correct 22 and 8192.\n3. The exact sign routine took the sign of N(t0) from the signs at the interval endpoints. The counterexample (t−2/5)(t−49/100) breaks it. This routine was used for hundreds of inequalities behind E1; the results survived re-computation \"by luck\".\n4. A search driver tested whether the string \"VERIFIED\" occurred in the verifier output, and \"NOT VERIFIED\" contains it. The result was a sequence of worthless lower bounds rising to 4.668, caught by a monotonicity check.\n5. \"Positive ambient Hessian trace rules out second-order sufficiency\": an overclaim, since sufficiency only concerns the critical cone.\n6. The bnb-scope \"Theorem ENGINE\". An auditor exhibited an exactly admissible 9-square packing that the binary declared INFEASIBLE. The unresolved-volume accumulator 2^-depth underflowed to 0.0 beyond depth 1075. Its excluded-measure numbers were also off by a factor of 3762.\n7. The region-exclusion worker's PSLQ \"quartic\" for the corner constant rho_2. The residual 3.4e-46 was read as confirmation; the true minimal polynomial has degree 12. I confirmed this: the quartic's root differs from rho_2 by 4.55e-58. That worker also stated a false sharpness witness (two overlapping squares) and labelled Monte Carlo output COMPUTED_RIGOROUS. Its headline \"capacity cuts give EXACTLY ZERO improvement\" rested on 4 values of L, one grid and disc regions only (GAP).\n8. Coordinator inference slips: \"both tilts ≥ 13.83°\" when the result gives at least one; \"sufficient\" treated as \"iff\"; \"generic\" left undefined; closed-chord endpoint errors (#6, #9); certified lower bounds printed rounded upward (#10: 13.826°, 4.675658465, later 2.9416°).\n\nIn every case the adversarial audits caught the error before it reached a claimed theorem.\n\nThe accepted §6 structural results are:\n- FC1 five-chain: all tilts ≤ b implies L ≥ 2 + 3/w(b), which forces a tilt above 7.45°. I re-derived the proof and the threshold 7.45358°.\n- M1: at least two tilts above 1/64 rad.\n- ST1: at most 15 axis-parallel squares when L < 4+1/√2.\n- TA1/SC1: the fifteen-core class (15 squares within 1/64 rad of axis-parallel).\n- FF1: count-restricted exclusion up to 8.03°.\n\nThese are valid by several audits but concern near-axis classes far from E1, which has 7 squares tilted 36-40°. The registry itself says \"The complement is ... essentially the whole problem.\"\n\nThe local certificate LOC shows local minimality of E1 in an l∞ box of radius 6e-6 over 48 coordinates, with square 9 free. The master replayed it, but its closure chain was never written, and the task was retired. SOLUTION.tex also reports 36,905 local minima, a second-best minimum at 4.67765 and a symmetric-family floor at 4+1/√2. The master found no raw data for these.\n\nPhase 2, 22-25 Sep (the 17squares repo, with codex/team-a and team-b): outside my area except for provenance. The scalar lower bound moved as follows:\n- L1 4.5625, from Phase 1;\n- WP147 = 4.59375 (Team B weighted points, 23 Sep);\n- EXT461 = 461300/99853 = 4.6197911 (external Kleddamag release, imported 24 Sep after the source restriction was lifted);\n- EXT46198 = 4.6198, a re-centring of that external certificate with gain 8.9e-6.\n\nGap accounting (my computation), taking U − 4.5625 = 0.11303 as 100%:\n- WP147 closed 27.6%;\n- the external import closed 23.0%;\n- the in-house re-centring closed 0.008%.\n\nAgainst the public 4.59 known on 18 Sep, the project's own scalar gain is about 0.0038, which is 4.4% of the 0.0855 gap then. The remaining gap is 0.0557, and the unverified point-weight ceiling of 4.64 sits 0.0355 below U.\n\nThe clean-room restriction appears to have delayed the external import. Kleddamag's 4.6198 was already public: the external jlevy review of it is dated 21 Sep, and it was adopted only on 24 Sep.",
+ "results": [
+  {
+   "id": "H-NOCLAIM",
+   "statement": "No agent or round in archive/, the parent maths/ folder or the git history ever claimed a complete optimality proof. SOLUTION.tex (all snapshots in archive/.../reviews/coord_snapshot_20260922_r2/) states 'We do not prove s_17 = L_B'. Obligation G is OPEN throughout control/REGISTRY.md. The only 'near-complete' false outputs were the harness-generated lower bounds up to 4.668, caught before publication.",
+   "relevance": "other",
+   "validity_assessment": "Verified by grepping all SOLUTION.tex versions, registries, round reports and events.jsonl for optimality claims.",
+   "importance_for_optimality_proof": "Nothing to salvage from a failed complete proof. The history consists of partial results and caught errors.",
+   "novelty_assessment": "n/a",
+   "repo_status": "historical fact"
+  },
+  {
+   "id": "H-LEAN446",
+   "statement": "Lean 4 / mathlib (parent maths/Square17): certified_point_bounds proves ∀L, Feasible 17 L → 223/50 ≤ L, and Feasible 17 (233777/50000). The model uses free orthonormal frames, closed bodies and disjoint interiors. Also proved: the area bound √17 and the weighted interior-hitting exclusion principle with a dilation bridge from closed to interior hits.",
+   "relevance": "infrastructure",
+   "validity_assessment": "No sorry/axiom/native_decide found. The axiom log whitelists only propext, Classical.choice and Quot.sound for 35 theorems, and the definitions are faithful. Currently NOT rebuildable: the mathlib package was deleted by an audit's lake call and is still missing from .lake/packages.",
+   "importance_for_optimality_proof": "Reusable, trustworthy formal geometric model and counting lemmas (Geometry.lean, Hitting.lean, WeightedScaling.lean). The numerical bounds are weak.",
+   "novelty_assessment": "Possibly the first fully kernel-checked s17 lower bound; external projects formalised only algebra or used native_decide. The bound 4.46 itself is below published bounds, and the 16 points are rescaled from an external 'mira' certificate.",
+   "repo_status": "parent folder only; not in the 17squares repo; no later result formalised"
+  },
+  {
+   "id": "H-E1",
+   "statement": "E1: Bidwell's packing is realised exactly in K = Q[t]/(P_t), deg 18. U = (t+1)(t+5)/(1+2t−t^2) at the root t0 of P_t in [3/8,1/2]; U = 4.675530093604550951634...",
+   "relevance": "global-bound",
+   "validity_assessment": "I recomputed t0 and U with 130-digit Decimal bisection; they agree with the manuscript to 40+ digits. The original sign routine was unsound; the verdicts were re-derived with interval Horner, and the master confirmed the key algebraic identity independently.",
+   "importance_for_optimality_proof": "The exact upper endpoint is needed for any s17 = U proof.",
+   "novelty_assessment": "The configuration and its degree-18 polynomial are known (Bidwell 1997/98; Ellsworth and Friedman catalogues). The exact number-field verification is an engineering contribution.",
+   "repo_status": "inherited-exact (claims.json E1)"
+  },
+  {
+   "id": "H-L1",
+   "statement": "L1: s17 ≥ 73/16 = 4.5625, from 436 D4-invariant weighted points (W0=1e8, total 1699900220 < 17e8) and an outward-rounded interval branch-and-bound over (x,y,tan(θ/2)).",
+   "relevance": "global-bound",
+   "validity_assessment": "I read myverify.c for soundness and compiled it with an explicit SDK path; the replay prints VERIFIED (128004 nodes, 0.5 s). A negative control with W0=1.02e8 correctly prints NOT VERIFIED. The dn(L−r) upper clip is irrelevant because centres are restricted to [0,L/2].",
+   "importance_for_optimality_proof": "Superseded numerically (WP147, EXT46198). Shows that the point-weight family is easy to certify.",
+   "novelty_assessment": "Below the public 4.59 (jlevy) and 4.5705 (anabology) bounds known on 18 Sep.",
+   "repo_status": "inherited-certified; superseded"
+  },
+  {
+   "id": "H-C1C2",
+   "statement": "C1: if ν*(L0) ≥ 17 then no weighted unavoidable point set proves s17 ≥ L' for any L' > L0. ν* is the fractional packing number with interior-depth ≤ 1; the proof is LP duality plus a dilation that handles closed vs open squares. C2: ν*(4.64) > 17, via a 2096-square rational family with claimed depth max 4999999/5000000.",
+   "relevance": "method-limit",
+   "validity_assessment": "C1 is sound; I checked the proof and it is short. C2 is unverified: only containment, mass and sampled depth were replayed. The continuum depth maximum was never replayed, and the witness file (scratchpad/r4/ceiling/cert_h464.json) no longer exists; I checked and the directory is empty. An audit's finite-grid LP at L=4.6 gave values 16.8-18.2 depending on the grid, which suggests the point-weight ceiling is around 4.6-4.64.",
+   "importance_for_optimality_proof": "High conceptual value. One-square-at-a-time point charging almost certainly cannot reach U, so any proof needs constraints that are valid for integral but not fractional packings (k-of-m capacities, odd cycles, pair or triple geometry).",
+   "novelty_assessment": "A standard duality observation applied to this problem; the numerical cap would be new if verified.",
+   "repo_status": "C1 accepted; the 4.64 cap is explicitly not accepted (APPROACHES.md)"
+  },
+  {
+   "id": "H-RETRACT-FROZEN",
+   "statement": "Retracted: 'all 17 rotations frozen at E1' (h2_milp.py).",
+   "relevance": "other",
+   "validity_assessment": "I confirmed in the source: line 48 encodes grad·d + M z ≥ M, the opposite of the documented −M(1−z), and line 64 keeps best=0 when res.success is false. Square 9 has an exact rotating path (reviews/master_live_audit_20260920/check_square9.py).",
+   "importance_for_optimality_proof": "Local theory must allow for rattlers (square 9) and sliders (squares 4 and 13).",
+   "novelty_assessment": "n/a",
+   "repo_status": "retracted; listed in STATUS 'Corrections that must survive migration'"
+  },
+  {
+   "id": "H-LOCAL",
+   "statement": "Corrected local picture at E1: 22 contact pairs, 29 wall contacts, 8192 separating-branch selections (1024 with square 9 omitted); an exact stress with 43 positive multipliers on 62 genuine rows; min dL = 0 over the union of cones. LOC: local minimality in an l∞ box of radius 6e-6 over the 48 non-rattler coordinates (and its 8 images).",
+   "relevance": "structural-lemma",
+   "validity_assessment": "The stress is exact for one selection. Union-of-cones rigidity is floating-point MILP in SOLUTION.tex, but LOC was replayed by the master with exact identities (132 identities, 44 shared-cone expansions). The closure chain (audit objection 5c) was never written out. The abstract's 'admits no infinitesimal improvement' leans on this.",
+   "importance_for_optimality_proof": "A local theorem is a necessary half of any s17 = U proof, but radius 6e-6 is far too small for a global complement argument to reach. Insight: flat contacts create first-order 'cusp' costs |ψ|/2, so local rigidity is non-smooth and first-order. The positive trace of the weighted Hessian shows naive negative-semidefiniteness certificates fail.",
+   "novelty_assessment": "New and careful; the disjunctive (union-of-cones) treatment is the correct lesson.",
+   "repo_status": "retired from queue; 'Local stresses' secondary in APPROACHES.md"
+  },
+  {
+   "id": "H-HARNESS",
+   "statement": "Harness and verdict-predicate failures:\n(i) The string 'VERIFIED' was found inside 'NOT VERIFIED', producing fake lower bounds up to 4.668.\n(ii) The bnb engine's accumulator 2^-depth underflowed to 0.0, so a partial search printed INFEASIBLE for an exactly admissible 9-square packing.\n(iii) corner_bnb.c prints PROVED with up to 20 unresolved leaves.\n(iv) drop9.py printed success after a timeout with done<total.\n(v) A sentinel best=1e9 was printed as a passing adversarial control.\n(vi) In Phase 2 (WP-2), wp_adv_check --resume accepts a fabricated DONE summary.",
+   "relevance": "method-limit",
+   "validity_assessment": "Documented with reproductions in SOLUTION.tex §9, audits/a-bnb/AUDIT.md §2.3, audits/a-region/AUDIT.md §1c/§8 and research/master/wp-master-audit-20260923. I spot-checked the h2_milp analogue in the source.",
+   "importance_for_optimality_proof": "Any computer-assisted exclusion needs integer or exact accounting of unresolved leaves, exit-code discipline, negative controls, and a monotonicity-in-tolerance test.",
+   "novelty_assessment": "n/a (lesson)",
+   "repo_status": "all caught internally; policies adopted"
+  },
+  {
+   "id": "H-BNB-SCOPE",
+   "statement": "Measured scale of naive global interval branch-and-bound at n=17: about 7.9e45 leaves at L=4.65 and about 3e45 at U−1e-6 (tail-dominated underestimates), i.e. at least 1e34 years at the measured throughput. Excluded measure is a worthless progress metric: the trivial region 'centres <1 apart' already excludes 1−3e-6 of the domain.",
+   "relevance": "method-limit",
+   "validity_assessment": "The extrapolation is heuristic (Monte Carlo). The reduction lemmas SEP/ALG/CONT/R1-R3 were audited SOUND. The engine's success predicate was refuted, but its pruning logic is sound.",
+   "importance_for_optimality_proof": "Confirms that brute-force B&B over the 51-dimensional space is hopeless; the proof must use structure.",
+   "novelty_assessment": "Useful honest negative; not a theorem.",
+   "repo_status": "archive/.../responses/bnb-scope, audits/a-bnb"
+  },
+  {
+   "id": "H-CORNER",
+   "statement": "Local capacity lemmas:\n- L0': interior-disjoint unit squares at relative angle d have |c−c'| ≥ (1+cos d+sin d)/2. Equivalently, the exact test is max over the 4 edge normals of |⟨Δc,n⟩| ≥ (1+|cos d|+|sin d|)/2, because the Minkowski octagon has 8 equal facet offsets.\n- T1'': at most one square meets D(corner, 0.86); the exact threshold rho_2 = 0.87292460691... is algebraic of degree 12, not the claimed quartic.\n- Edge capacity: 2 for r < 1−√2/2.\n- Interior capacity: 4 for r < 1/(2 sin 36°) − √2/2.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "T1'' was proved independently at r=0.86 by an auditor with different code (147M boxes, 0 leaves). I confirmed with 220-digit arithmetic that the quartic's root differs from the degree-12 root by 4.55e-58. The 'radius 1/2 is optimal' witness was false (the squares overlap). The strict-endpoint use of T2/T3 in the LP had gaps.",
+   "importance_for_optimality_proof": "The octagon oracle is the cleanest exact disjointness test for any algorithm. The corner and edge capacities are candidate ingredients for capacity cuts.",
+   "novelty_assessment": "L0' and the octagon test are elementary and probably folklore. T1'' and rho_2 are probably new but minor.",
+   "repo_status": "archive only; not carried into claims.json"
+  },
+  {
+   "id": "H-NEARAXIS",
+   "statement": "Structural theorems proved for all packings with L ≤ 11689/2500:\n- FC1: all tilts ≤ b implies L ≥ 2+3/w(b), so some tilt exceeds 7.45°.\n- M1: two tilts exceed 1/64 rad.\n- ST1: at most 15 axis-parallel squares.\n- TA1/SC1: in the fifteen-core class, both exceptional tilts exceed 2.40° and one exceeds 18.19°.\n- FF1: count-restricted exclusion up to 8.03°.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "Multiple independent cross-audits, all SOUND after statement repairs. I re-derived FC1 (inscribed 1/w box, interval-graph perfection, AM-GM end terms) and its thresholds 7.4536° and 5.3116°.",
+   "importance_for_optimality_proof": "Low. They exclude near-axis-parallel regimes of negligible tilt-space measure (the registry itself cites about 1e-27 for M1), far from E1 (7 squares at 36-40°). No scalar bound gain. Useful only as early case splits.",
+   "novelty_assessment": "Probably new but narrow; the five-chain argument is an elegant, reusable counting device.",
+   "repo_status": "inherited-audited in claims.json; later strengthened by CM9 (tilt >9°), H16W105"
+  },
+  {
+   "id": "H-CAPCUT",
+   "statement": "Master proposal (reviews/master_20260920/NEXT_MATHEMATICS.md): capacity cuts beyond fractional depth. It includes a robust five-cycle of placements whose disjoint selection has size ≤ 2 while fractional mass is 5/2; the general lemma n ≤ Σ y_r κ_r; and sound finite conflict graphs with α(G) ≤ 16.",
+   "relevance": "method-limit",
+   "validity_assessment": "I verified the five-cycle exactly: adjacent max coordinate difference 4/5, non-adjacent ≥ 6/5, all inside [0,13/5]^2. The general lemma is correct.",
+   "importance_for_optimality_proof": "High. This is exactly the escape route from the point-weight ceiling. Kleddamag's external 2-of-3 threshold charging, now the accepted 4.6198, belongs to this family.",
+   "novelty_assessment": "Standard idea from integer programming (odd-cycle/clique inequalities) applied here. The archive abandoned it after the region-exclusion worker's overgeneralised 'EXACTLY ZERO improvement' headline, which an audit rated a GAP (4 L-values, one grid, discs only).",
+   "repo_status": "abandoned in archive; revived in Phase 2 only via external import"
+  },
+  {
+   "id": "H-GAPACCOUNT",
+   "statement": "Scalar lower-bound history: 4.1231 (area) → 4.46 (Lean, 19 Sep) → 4.5625 (L1, 20 Sep) → 4.59375 (WP147, internal, 23 Sep) → 4.6197911 (EXT461, external Kleddamag, 24 Sep) → 4.6198 (EXT46198, re-centring, +8.9e-6, 25 Sep). Upper bound U unchanged.",
+   "relevance": "global-bound",
+   "validity_assessment": "The arithmetic is mine (checks.py). Relative to U−4.5625 = 0.11303: WP147 closed 27.6%, the external import 23.0%, the re-centring 0.008%. The remaining gap is 0.05573, 49% of that baseline.",
+   "importance_for_optimality_proof": "The in-house net scalar gain over the public 4.59 is about 0.0038. Most real progress in the lower bound was imported.",
+   "novelty_assessment": "n/a",
+   "repo_status": "claims.json global_lower_bound 23099/5000"
+  }
+ ],
+ "strengths": [
+  "There was a strong adversarial-audit culture. Every major error I traced (big-M sign, OR-as-AND stress, unsound sign test, the 'VERIFIED' substring, f64 underflow, PSLQ misreading, quantifier slips, upward rounding) was caught internally before being promoted to a theorem.",
+  "SOLUTION.tex is honest: it never claims optimality, separates exact, interval and floating-point results, and documents its own errors (§9 'A caution about implementations').",
+  "The Lean model is faithful and axiom-clean (no sorry/axiom/native_decide; only the standard 3 axioms), including the correct closed-vs-interior dilation bridge.",
+  "The exact algebraic E1 realisation is correct; I recomputed U to 40 digits. The L1 certificate replays: I compiled and ran it, and a negative control fails as it should.",
+  "The fractional-ceiling theorem C1 and the capacity-cut/conflict-graph framework (NEXT_MATHEMATICS.md) correctly diagnose why point-weight methods cannot reach U.",
+  "The local analysis at E1 was put on the correct disjunctive footing: 22 contacts, 8192 branch unions, the rattler and sliders identified, the cusp mechanism explained."
+ ],
+ "weaknesses_and_deficiencies": [
+  "No global mechanism capable of reaching U was ever developed. Most accepted structural theorems address near-axis-parallel classes far from the E1 regime (7 squares tilted 36-40°), with zero scalar-bound gain.",
+  "The clean-room policy ('do not search', 'assume a complete affirmative proof exists') caused days of re-deriving or under-performing public results. Examples: the Lean 4.46 was built on external mira points while public bounds were 4.59; Kleddamag's 4.6198 was public by about 21 Sep but imported only on 24 Sep.",
+  "Evidence handling was fragile. The ν*(4.64) witness was kept in an ephemeral /tmp scratchpad and is now lost. The search statistics (36,905 minima, second-best 4.67765) have no raw data. lp460.log is not reproducible from the delivered code. The Lean build is broken because the mathlib package was deleted.",
+  "Verdict predicates in computational tools were repeatedly unsound: string matching, float-underflow completeness, tolerated unresolved leaves, timeouts reported as success, sentinel values printed as a pass, forgeable resume records.",
+  "Method-level impossibility claims were overstated repeatedly: second-order routes 'closed' by ambient trace; 'EXACTLY ZERO' capacity-cut gain; the 4.64 ceiling used to block families while unverified; 'no sharpening can ever feed the relaxation'.",
+  "Many agents were lost to usage and output limits (r2: 7 of 10 agents died; r3: families E and G exceeded the 64k output limit), wasting rounds.",
+  "The formal (Lean) side stopped at 4.46; 4.5625, WP147, EXT46198 and all structural theorems are unformalised.",
+  "Minor manuscript overclaim: the abstract says E1 'admits no infinitesimal improvement', while the body labels the union-of-cones result floating-point. Exact support exists only through the separate LOC certificate, whose closure chain is unwritten."
+ ],
+ "red_flags": [
+  "The fractional-ceiling input ν*(4.64) > 17 is unverified and its witness file no longer exists (scratchpad/r4/ceiling is empty). Do not treat 4.64 as an established cap.",
+  "SOLUTION.tex's numerical-search claims (36,905 minima, 0.56% hit rate, 4.67765 second-best, linear violation law 0.286δ) have no archived raw data (master audit 20 Sep).",
+  "The Lean build is not reproducible in place: .lake/packages lacks mathlib after an audit's lake command.",
+  "Of the current accepted lower bound, 4.6197911 is external (Kleddamag). The in-house contribution on top is 8.9e-6. Any statement that 'the project raised the bound to 4.6198' needs this attribution.",
+  "Harness-level unsoundness recurred across phases, including WP-2 in Phase 2. Any newly reported INFEASIBLE, PROVED or VERIFIED from these tools needs independent exit-code and leaf-count checks.",
+  "LOC local minimality lacks its written closure inequality chain (audit 5c accepted), and its radius of 6e-6 is practically unusable for a global complement.",
+  "Coordinator-level logical slips occurred on the same day that rounds were promoted: 'both' vs 'at least one', and a sufficient condition treated as 'iff'. Promotions written by the coordinator from worker texts need a separate adversarial audit, as done for r3."
+ ],
+ "reusable_insights_for_proof": [
+  "Exact disjointness oracle: two unit squares at relative angle δ have disjoint interiors iff max over the 4 edge normals n of |⟨c2−c1, n⟩| ≥ (1+|cos δ|+|sin δ|)/2 (octagonal Minkowski sum with equal facet offsets). Hence |c1−c2| ≥ (1+cos δ+sin δ)/2.",
+  "Five-chain counting (FC1): inscribed axis box of side 1/w(t), with w = |cos|+|sin|. Disjointness gives |dx| or |dy| ≥ half-sum of box sides. The x-projection interval graph is perfect, so there is a 5-chain in x or y. Cost: Σ 1/w_k + (w_first − 1/w_first)/2 + (w_last − 1/w_last)/2 ≤ L. This gives a clean tilt-profile case split: all tilts ≤ 7.45° is impossible below U.",
+  "Point-weight (fractional) arguments only use 'disjoint squares share no point'. The fractional packing relaxation likely admits mass >17 around 4.6-4.64 (grid LPs at 4.6 gave 16.8-18.2). Anything reaching U must add integral-only information: k-of-m capacities (floor(m/k)), odd-cycle or clique constraints on sound placement-cell conflict graphs, pair or triple geometry.",
+  "The structure of E1 is the template for the endgame: 10 axis-parallel squares, 6 at a common tilt of about 50.195° (39.8° mod 90), 1 at 36.624°; 22 contacts; square 9 a rattler, squares 4 and 13 sliders. The feasible set near E1 is a union of 8192 branch cones, not an intersection. Flat contacts give first-order cusp costs |ψ|/2, so local rigidity is non-smooth. Second-order KKT certificates are the wrong tool.",
+  "Symmetric families bottom out at 4+1/√2 (floating-point search, unlogged). The optimum is asymmetric, so symmetry reductions of the packing are unavailable; only the container's D4 acts on single-square placement space.",
+  "Corner capacity: at most one square meets D(corner, 0.8729...) (exact degree-12 algebraic constant). Corner stand-off: dist(corner, Q) ≥ sin(2t)/2. Boundary chords vanish on supporting lines; always exclude projection endpoints when using 'generic phase' chord arguments.",
+  "Computational hygiene that must be designed in: count unresolved leaves as integers; never infer success from strings; require exit 0 and done == total; run negative controls and a tolerance-monotonicity test; print certified lower bounds rounded down; store witnesses in the repo with hashes, never in /tmp."
+ ],
+ "proof_approach_ideas": [
+  "Two-part architecture, with realistic radii. (A) A quantitative local theorem around E1 and its 8 images, covering rattler and slider families, at radius δ ~ 1e-3 rather than 6e-6. Use robust branchwise LP stresses on boxes: the translation-affinity lemma plus explicit Lipschitz constants and cusp first-order terms. (B) A global exclusion of everything outside those neighbourhoods at L < U. The history shows (B) cannot be brute-force B&B (~1e45 leaves), so (B) must be a charging or capacity argument that is valid only for integral packings.",
+  "Strengthen charging beyond points. Partition single-square placement space (x, y, θ mod π/2) into cells with sound pairwise overlap certificates, then bound the independence number of the conflict graph via Lovász theta or Sherali-Adams level 2 with exact rational dual certificates. Start at 4.64-4.66 to test whether the escape from the fractional ceiling is quantitatively large. Kleddamag's 2-of-3 thresholds are the degree-1 prototype.",
+  "Area/Delaunay potential route (started in Phase 2 as TRIANGLE-AREA and BOUNDARY-TRANSFER). Write 17 = area(centre hull) + boundary terms − Σ waste(triangles), and prove waste lower bounds from orientation mismatch (ANGLE-COST: q ≥ √(4f−1)/4) and from wall/corner stand-offs. The target is a contradiction at L < U with slack concentrated only near E1. This is the only route in the record that is intrinsically global and not method-capped.",
+  "Use the tilt-profile case split as an organising principle rather than an end in itself. FC1/CM9 force some tilt >9°. Try to prove that any packing below U has at least k squares with tilt ≥ θ0 (E1 has 7 at ≥ 36°), then show each heavily tilted square costs quantifiable wall or corner area (stand-off sin 2t/2, corner capacity 0.873). Combine with an area budget.",
+  "Before investing in any capped family, compute its exact relaxation ceiling with an explicit rational witness (as FC4 and COREBAR-CEILING did). Keep and publish the witness, including a re-verification of ν*(L) for point weights, since the 4.64 witness is lost."
+ ],
+ "key_numbers": [
+  "U = 4.675530093604550951634... (I recomputed it to 40 digits from P_t)",
+  "Lean formal bounds: 223/50 = 4.46 ≤ s17 ≤ 233777/50000 = 4.67554 (= U + 9.9e-6)",
+  "L1 = 73/16 = 4.5625: 436 points; my replay VERIFIED, 128004 nodes, 0.5 s",
+  "WP147 = 147/32 = 4.59375; EXT461 = 461300/99853 = 4.6197911 (external); EXT46198 = 23099/5000 = 4.6198 (gain 4447/499265000 ≈ 8.9e-6)",
+  "Remaining gap U − 4.6198 = 0.05573; U − 4.5625 = 0.11303; U − 4.64 (unverified point-weight ceiling) = 0.03553",
+  "Share of the U − 4.5625 gap closed: WP147 27.6%, external import 23.0%, in-house re-centring 0.008%",
+  "Classical 4+1/√2 = 4.70711 exceeds U by 0.03158",
+  "Five-chain threshold at U: 7.45358°; pigeonhole threshold at U: 5.31162°",
+  "E1: 22 contact pairs, 29 wall contacts, 8192 branch selections, 43 positive multipliers on 62 rows (rank 50)",
+  "LOC local minimality radius: 6e-6 (l∞, 48 coordinates)",
+  "B&B leaf estimate at n=17: about 7.9e45 at L=4.65",
+  "Corner constant rho_2 = 0.8729246069128650... (degree 12; the claimed quartic's root is off by 4.55e-58, my check)",
+  "Error catalogue: 10 formal instances by 22 Sep, plus several more in audits (harness, PSLQ, normalisation 3762×)"
+ ],
+ "claims_needing_independent_check": [
+  "ν*(4.64) > 17 (C2): witness lost; the continuum depth maximum was never replayed",
+  "The numerical-search statistics in SOLUTION.tex §8 (36,905 minima; second-best 4.67764829; symmetric floor 4+1/√2; violation law 0.286δ): no raw data",
+  "LOC closure chain (audit objection 5c) and whether the 6e-6 box statement really yields L ≥ U, including the slider directions of squares 4 and 13",
+  "SOLUTION.tex abstract's 'admits no infinitesimal improvement': the body gives only floating-point MILP over 8192 cones",
+  "The Lean 4.46 build should be re-run after restoring mathlib v4.34.0 (commit 5ed2965...) from a local cache without network refetch",
+  "EXT461/EXT46198 continuum sweeps (external provenance; outside my area but load-bearing for the current bound)",
+  "Whether WP147 (4.59375) is independent of jlevy's public 4.59 point set (provenance says Team B produced it; RESEARCH.md shows 4.59 was known)"
+ ],
+ "verdict": "No complete optimality proof was ever claimed. The archived work (Phase 0 Lean, 17-19 Sep; Phase 1 clean-room spawner and workers, 19-22 Sep) is honest about that. The errors that did occur were all caught by internal adversarial audits before promotion:\n- the all-rotations-frozen MILP (big-M sign error, solver failures read as 0);\n- the invalid 44-multiplier stress (OR-as-AND);\n- the unsound endpoint sign test;\n- the 'VERIFIED' substring bug that produced fake bounds up to 4.668;\n- the B&B engine declaring a feasible 9-square packing INFEASIBLE through float underflow;\n- the PSLQ quartic;\n- quantifier slips and lower bounds rounded upward.\nNone of the failures involved a Lean sorry or axiom. The Lean development is axiom-clean and faithful, but it proves only 4.46 ≤ s17 ≤ U + 1e-5, and it cannot currently be rebuilt because mathlib was deleted.\n\nAs progress toward determining s17, the historical phase was weak:\n- the certified bound 4.5625 was below public bounds known at the start (4.59);\n- the upper bound U was never improved;\n- the extensive structural theory covers near-axis-parallel regimes that are irrelevant to the E1 regime and gives no scalar gain;\n- the local certificate has a useless radius of 6e-6.\nAcross the whole project, the lower bound moved from 4.5625 to 4.6198. About 55% of that move is the in-house WP147 (+0.031), and 45% is an import of Kleddamag's external certificate. In-house work beyond public results adds about 0.004. The remaining gap is 0.0557.\n\nThe genuinely valuable legacies are conceptual:\n- the fractional-ceiling theorem, which shows point-weight methods are capped below U, though its 4.64 input is unverified and the witness is lost;\n- the capacity-cut / conflict-graph framework, which was prematurely abandoned after an overgeneralised negative LP headline and is exactly the family that later produced the best bound;\n- the correct disjunctive local analysis at E1;\n- clean lemmas: the octagon oracle, five-chain counting, corner capacity.\n\nThe main lesson: in AI-driven computer-assisted attempts, the dominant failure modes are verdict and harness logic, disjunction handling, and quantifier slips, not deep mathematics. The biggest strategic error was policy: clean-room isolation, plus effort spent on tractable but irrelevant subclasses."
+}

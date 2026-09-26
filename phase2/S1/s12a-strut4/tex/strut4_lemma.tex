@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\file}[1]{\texttt{#1}}
+\title{STRUT-4 beyond the union method: a per-configuration certificate\\[2pt]
+\normalsize p2-s12a-strut4 (plan item S1.2, pilot for gate G1), 26 September 2026}
+\author{17squares-solo, phase 2, strand S1}
+\date{}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+LOCAL-E1 uses the strut row $S_4:\ h_4:=-v_8\cdot(P_{16,1}-a_8)-\frac32\ge0$ of chart $B'$, which involves only the core
+squares $8$ and $16$ and is justified by the STRUT lemma applied to the slider square $4$. Up to now its validity was
+certified by a union-over-cells enclosure (slot\_exact.tex), whose slack reaches $0$ near chart radius $0.011$. We prove
+the strut row per configuration by a $9$-dimensional branch and bound over the joint pose box of the holder $8$, the
+corner square $16$ and the slider, with the other slot walls ($5,0,12,3,11$) as uncertain obstacles. Every leaf is
+closed by one of four exact tests (hypothesis violated; $h_4\ge\frac32$ directly; certain overlap; STRUT hypotheses on
+the leaf). Two separately written interval checkers (python-flint \texttt{arb}: first-order support-form enclosures;
+and an independent vertex-form natural-interval-extension checker with its own exact $E_1$ loader) verify every leaf and
+the tiling. Result (\st{VERIFIZIERT-EXAKT}): the strut row holds at chart radius $\delta=1/50$ for all slider angles,
+with slide hypothesis $u_4\ge-4/25$ ($167\,908$ leaves) and $u_4\ge-9/50$ ($4\,956\,076$ leaves), and at $\delta=3/100$ under an angle window of about $\pm20.3^\circ$
+for the slider, with slide hypothesis $u_4\ge-4/25$ ($578\,403$ leaves) and, stronger, $u_4\ge-9/50$
+($3\,218\,308$ leaves). The \emph{slot hypotheses} (slide bound, window) are not proved here (\st{OFFEN}; FLOAT margins
+$0.044$ and $11^\circ$ at $\delta=0.03$ for D03u18; $0.045$ at $\delta=0.02$ for D02u18). Consequently the STRUT-4 statement \emph{for packings}
+is complete only modulo a per-configuration localisation of square~$4$ (``SLIDE-4'', Section~\ref{sec:open}); the
+union-over-bins localisation of slot\_exact.tex ($u_4\ge-0.1847$ at $\rho\le0.01$) is too weak for it.
+\end{abstract}
+
+\section*{Status overview}
+\begin{center}\small
+\begin{tabular}{p{3.6cm}p{8.1cm}p{3.9cm}}
+\toprule
+item & statement & status\\
+\midrule
+Lemma~\ref{lem:encl2} & first-order enclosures of $h$, $f$, $\beta$ & \st{BEWIESEN}\\
+Lemma~\ref{lem:leaf} & soundness of the four leaf tests & \st{BEWIESEN}\\
+Theorem~\ref{thm:s4}, $\delta=1/50$ & strut row $S_4\ge0$ under (H1)--(H3), all slider angles, $u_{\min}=-4/25$ (D02) and $-9/50$ (D02u18) & \st{VERIFIZIERT-EXAKT}\\
+Theorem~\ref{thm:s4}, $\delta=3/100$ & strut row under (H1)--(H4) (slider angle window $|\theta-\theta_B|\lesssim20.3^\circ$), $u_{\min}=-4/25$ (D03) and $u_{\min}=-9/50$ (D03u18) & \st{VERIFIZIERT-EXAKT}\\
+Remark~\ref{rem:sharp} & (H3) with $-9/50$ and no angle window: false at $\delta=3/100$ in the relaxed model & \st{VERIFIZIERT-EXAKT} (witness)\\
+slot hypothesis (H3) for the square labelled $4$ in a packing & & \st{OFFEN} (FLOAT: $u_4\ge-0.136$)\\
+angle window (H4) for the square labelled $4$ (needed at $\delta=3/100$) & & \st{OFFEN} (FLOAT: $|\theta_4-\theta_B|\le9.1^\circ$)\\
+STRUT-4 for packings without (H3), (H4) & & \st{OFFEN} (certified radius $0$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Setting}
+Conventions are those of \file{phase2/S3/s3-tex/local\_e1\_v2.tex}, Section~1, and of \file{slot\_exact.tex}.
+A closed unit square with pose $(a,\theta)$ is $Q(a,\theta)=\{a+pu+qv:\ |p|,|q|\le\frac12\}$, $u=(\cos\theta,\sin\theta)$,
+$v=(-\sin\theta,\cos\theta)$; vertices $P_k=a+(\varepsilon_1u+\varepsilon_2v)/2$ with
+$(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$ for $k=0,1,2,3$; edge normals $n_0=u$, $n_1=v$, $n_2=-u$,
+$n_3=-v$; edge $m$ lies on the line $n_m\cdot(x-a)=\frac12$. $Q(a,\theta)=Q(a,\theta+\frac\pi2)$; edge and vertex labels
+always refer to a stated \emph{representative} $\theta$. All angles are signed (counter-clockwise positive) in the one
+fixed $D_4$ normal form $g=\mathrm{id}$ of the anchored chart; no angle is ever folded.
+
+$E_1$ data are the exact elements of $K=\mathbb Q[t]/(P_t)$ in \file{phase1/shared/e1\_exact.json}
+(SHA-256 \texttt{c83fd451\ldots3f7b}, checked at load time by both checkers). $\theta_B=2\arctan t_0=50.195\ldots^\circ$
+is the $E_1$ angle of squares $0,3,4,5,8,13$; squares $11,12,16$ are axis-parallel. $u_B=(\cos\theta_B,\sin\theta_B)$.
+
+\paragraph{The strut row.} With the representatives $\theta_8\in\theta_B+[-\delta,\delta]$ and
+$\theta_{16}\in[-\delta,\delta]$ (the chart representatives),
+\[
+h:=n_{8,3}\cdot(P_{16,1}-a_8)=-v_8\cdot(P_{16,1}-a_8),\qquad f:=u_8\cdot(P_{16,1}-a_8),
+\]
+and the strut row is $S_4:=h-\frac32\ge0$ (row \texttt{strut:8:3:16:1}). For a slider $Q=Q(a,\theta)$ with
+$\varphi:=\theta-\theta_8\in(-\frac\pi4,\frac\pi4)$ put $\beta:=u_Q\cdot(P_{16,1}-a)$ and $\alpha:=-v_Q\cdot(P_{16,1}-a)$.
+
+\paragraph{STRUT lemma} (local\_e1\_v2.tex, Lemma~\emph{STRUT}, \st{BEWIESEN}). Holder $H=8$, slider $S=Q$,
+$P=P_{16,1}$. If $(Q,16)$ is separated by the line of edge $3$ of $Q$ (so $\alpha\ge\frac12$) and either (A) the line
+of edge $3$ of $8$ separates $Q$, or (B) the line of edge $1$ of $Q$ separates $8$, then: in case (A),
+$h\ge\frac12+\cos\varphi+(\frac12-|\beta|)|\sin\varphi|$, hence $h\ge\frac32$ whenever
+$\tan(|\varphi|/2)\le\frac12-|\beta|$; in case (B), $|f|\le\frac12$ and $h\ge\frac12$ imply $h\ge\frac32$.
+
+\section{The theorem}
+
+\begin{definition}[domains]\label{def:dom}
+A domain is a triple $(\delta,u_{\min},\Theta)$ with $\Theta=[\vartheta_-,\vartheta_+]$; the four certified domains are
+\begin{gather*}
+\mathrm{D02}=\bigl(\tfrac1{50},\,-\tfrac4{25},\,[\tfrac9{100},\tfrac{333}{200}]\bigr),\qquad
+\mathrm{D02u18}=\bigl(\tfrac1{50},\,-\tfrac9{50},\,[\tfrac9{100},\tfrac{333}{200}]\bigr),\\
+\mathrm{D03}=\bigl(\tfrac3{100},\,-\tfrac4{25},\,[\tfrac{13}{25},\tfrac{123}{100}]\bigr),\qquad
+\mathrm{D03u18}=\bigl(\tfrac3{100},\,-\tfrac9{50},\,[\tfrac{13}{25},\tfrac{123}{100}]\bigr).
+\end{gather*}
+For D02 and D02u18, $\Theta$ has length $1.575>\frac\pi2$, so every square has a representative in $\Theta$ and (H4)
+below is void. For D03 and D03u18, $\Theta=\theta_B+[-0.3561,\,0.3539]$ ($\approx\pm20.3^\circ$). D03u18 has the weaker slide
+hypothesis and therefore contains D03; it is the version to use downstream.
+\end{definition}
+
+\begin{theorem}[STRUT-4 row, per configuration]\label{thm:s4}
+\st{VERIFIZIERT-EXAKT} for $\mathrm{D02}$, $\mathrm{D02u18}$, $\mathrm{D03}$ and $\mathrm{D03u18}$. Let $(\delta,u_{\min},\Theta)$ be one
+of these domains.
+Assume
+\begin{enumerate}[label=(H\arabic*)]
+\item \emph{(core)} the seven core squares $C_i=Q(a_i,\theta_i)$, $i\in\{0,3,5,8,11,12,16\}$, satisfy
+ $|a_i-a_i^{E_1}|_\infty\le\delta$ and $|\theta_i-\theta_i^{E_1}|\le\delta$ for the representative $\theta_i$ closest to
+ $\theta_i^{E_1}$. Nothing else is assumed about them (they need not be pairwise disjoint, no container is involved);
+\item \emph{(slider)} $Q=Q(a,\theta)$ is a closed unit square whose interior is disjoint from the interior of each
+ of these seven squares;
+\item \emph{(slot hypothesis)} $a\in[\frac52,\frac{39}{10}]\times[\frac{27}{20},\frac{57}{20}]$ and
+ $u_B\cdot(a-a_8^{E_1})\ge u_{\min}$;
+\item \emph{(angle window)} $\theta$ has a representative in $\Theta$.
+\end{enumerate}
+Then $h\ge\frac32$, i.e.\ the strut row $S_4\ge0$ holds.
+\end{theorem}
+
+\begin{corollary}[strut row for packings]\label{cor:pack}
+Let $P$ be a packing of $17$ closed unit squares in $[0,L]^2$ (any $L$) whose core is within anchored chart distance
+$\delta$ of $E_1$ (identity labelling, $g=\mathrm{id}$), and suppose the non-core square labelled $4$ satisfies (H3)
+(and, for $\delta=3/100$, (H4)). Then $S_4\ge0$. This replaces Theorem~\emph{slot}(a),(b) plus Corollary~\emph{strut
+rows} of local\_e1\_v2.tex for the square $4$ at radius $\delta$; the hypotheses on square $4$ now enter only through
+(H3), (H4). \st{BEWIESEN} given Theorem~\ref{thm:s4}: (H1) and (H2) hold for every packing (the core squares of a
+packing are among the seven squares, and square $4$ is interior-disjoint from all of them).
+\end{corollary}
+
+\begin{remark}[what is and what is not claimed]\label{rem:sharp}
+(1) The conclusion is the strut row itself, which is all that chart $B'$ uses (local\_e1\_v2.tex,
+Table~\emph{validity}). The per-configuration STRUT \emph{hypothesis} ($\tan(|\varphi|/2)\le\frac12-|\beta|$ at every
+feasible configuration) is \emph{not} claimed: in the relaxed model of the theorem it fails at loose slots (FLOAT
+minimum $-0.0047$ at $\delta=0.03$, $u_{\min}=-0.16$, attained with $h=1.579$), where $h\ge\frac32$ holds directly.
+(2) Without the angle window (H4) the theorem is false at $\delta=3/100$ already for $u_{\min}=-9/50$: the configuration
+\file{data/witness\_d03u18.json} has all seven core squares within $3/100$ of $E_1$, $Q$ strictly interior-disjoint
+from them (all margins $\ge10^{-5}$), centre in the box, $u_B\cdot(a-a_8^{E_1})\ge-9/50$, slider angle
+$\varphi=27.77^\circ$, and $h=1.495130\ldots<\frac32$ (\st{VERIFIZIERT-EXAKT}, checked in \texttt{arb} with exact
+rational poses by \file{negctl.py}). With the window and $u_{\min}=-1/5$ it fails as well \st{FLOAT}: $h=1.4954$ at
+$\varphi=20.3^\circ$. In a packing this position is occupied by square $13$, which the relaxed model
+omits; the slot hypothesis (H3) and the angle window (H4) are exactly what replaces square $13$.
+\end{remark}
+
+\section{Proof}
+
+\paragraph{Parametrisation.} Put $z=(d_8,d_{16},a,\theta)\in\mathbb R^9$ with $(a_8,\theta_8)=(a_8^{E_1},\theta_B)+d_8$,
+$(a_{16},\theta_{16})=(a_{16}^{E_1},0)+d_{16}$. The root box is
+$R=[-\delta,\delta]^6\times[\frac52,\frac{39}{10}]\times[\frac{27}{20},\frac{57}{20}]\times\Theta$. Every configuration
+satisfying (H1)--(H4) is represented (after choosing the representative of $\theta$ in $\Theta$) by a point
+$z\in R$ together with poses of $C_5,C_0,C_{12},C_3,C_{11}$ in their $\delta$-boxes; call such points \emph{feasible}.
+
+\paragraph{Certificate.} A finite list of boxes (``leaves'') with dyadic integer coordinates: in coordinate $k$ the
+leaf is $R^-_k+[a_k,b_k]\,(R^+_k-R^-_k)/2^{40}$ with integers $0\le a_k<b_k\le2^{40}$, and a code
+$c\in\{1,2,3,10,\dots,16\}$. The domain constants are hard-coded in both checkers and compared with the certificate.
+
+\begin{lemma}[support form and enclosures]\label{lem:encl2}\st{BEWIESEN}
+(a) (slot\_exact.tex, Lemmas~1 and~2.) For squares $A$ (owner) and $B$,
+$G_{A,m}:=n_{A,m}\cdot(a_B-a_A)-\frac12-w(\theta_B-\theta_A)$, $w(\phi)=\frac12(|\cos\phi|+|\sin\phi|)$, is $\ge0$ iff
+the line $(A,m)$ separates $B$; on pose boxes with centres $c$ and radii $r$,
+$G_{A,m}\le n_{A,m}(\theta^c_A)\cdot d_c+|n_x|r_x+|n_y|r_y+r_{\theta_A}D-\frac12-w(\theta^c_B-\theta^c_A)
++\frac{\sqrt2}2(r_{\theta_A}+r_{\theta_B})$ with $d=a_B-a_A$, $r_x,r_y$ the sums of the position radii and
+$D$ the maximum of $|d|$ over the boxes. If $D<1$ or all eight such bounds are negative, the interiors intersect.
+
+(b) Write $\psi=\theta_8-\theta_{16}$ and $d=a_{16}-a_8$. Then
+\begin{gather*}
+h=n_8\cdot d-\tfrac12(\sin\psi+\cos\psi),\qquad f=u_8\cdot d+\tfrac12(\sin\psi-\cos\psi),\\
+\beta=u_Q\cdot(a_{16}-a)+\tfrac12(\sin\psi'-\cos\psi'),\qquad \psi'=\theta-\theta_{16},
+\end{gather*}
+with $n_8=-v_8=(\sin\theta_8,-\cos\theta_8)$. Consequently, on boxes (centres $c$, radii $r$),
+$h\ge h(c)-|n_{8,x}^c|r_x-|n_{8,y}^c|r_y-r_{\theta_8}D-\frac{\sqrt2}2(r_{\theta_8}+r_{\theta_{16}})$, and the same
+first-order bounds hold for $|f|$ and $|\beta|$ (with $u_8$, resp.\ $u_Q$ and the pair $(Q,16)$).
+\end{lemma}
+\begin{proof}
+(b) $P_{16,1}=a_{16}+\frac12(-u_{16}+v_{16})$, and $n_8\cdot u_{16}=\sin\psi$, $n_8\cdot v_{16}=-\cos\psi$,
+$u_8\cdot u_{16}=\cos\psi$, $u_8\cdot v_{16}=\sin\psi$, $u_Q\cdot u_{16}=\cos\psi'$, $u_Q\cdot v_{16}=\sin\psi'$. For a unit
+vector $e(\vartheta)$ rotating with $\vartheta$, $|e(\vartheta)-e(\vartheta^c)|\le|\vartheta-\vartheta^c|$, so
+$e(\vartheta)\cdot d\ge e(\vartheta^c)\cdot d_c-|e_x|r_x-|e_y|r_y-r_\vartheta D$; the functions
+$\frac12(\pm\sin\psi\pm\cos\psi)$ are $\frac{\sqrt2}2$-Lipschitz.
+\end{proof}
+
+\begin{lemma}[leaf tests]\label{lem:leaf}\st{BEWIESEN}
+Let $B\subset R$ be a leaf. Each code is a statement about all of $B$ (and all poses of the obstacles in their boxes):
+\begin{enumerate}[label=(T\arabic*),start=0]
+\item code $1$: $u_B\cdot(a-a_8^{E_1})<u_{\min}$ on $B$. Then $B$ contains no feasible point (H3).
+\item code $2$: $h\ge\frac32$ on $B$ ($h$ depends on $d_8,d_{16}$ only). Then the conclusion holds on $B$.
+\item code $10+j$: $Q$ certainly overlaps the obstacle $O_j$, $O=(8,16,5,0,12,3,11)$, where $8$ and $16$ carry the
+ leaf's sub-box and the others their full $\delta$-boxes. Then $B$ contains no feasible point (H2).
+\setcounter{enumi}{2}
+\item code $3$: on $B$: (i) $|\varphi|<\frac\pi4$; (ii) every line of the pair $(Q,16)$ except edge $3$ of $Q$ is
+ certainly non-separating; (iii) every line of $(Q,8)$ except edge $3$ of $8$ and edge $1$ of $Q$ is certainly
+ non-separating; (iv) unless edge $3$ of $8$ is certainly non-separating on $B$: $\frac12-|\beta|-\tan(|\varphi|/2)\ge0$
+ on $B$; (v) unless edge $1$ of $Q$ is certainly non-separating on $B$: $|f|\le\frac12$ and $h\ge\frac12$ on $B$.
+ Then $h\ge\frac32$ at every feasible point of $B$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Only (T3) needs an argument. By (i) the representative $\theta\in\Theta$ is the one with $\varphi\in(-\frac\pi4,\frac\pi4)$
+used by the STRUT lemma, so edge labels agree. At a feasible point the pairs $(Q,16)$ and $(Q,8)$ are interior-disjoint
+(H2), hence separated by some edge line (SAT lemma). By (ii) the separating line of $(Q,16)$ is edge $3$ of $Q$, so every
+vertex of $16$, in particular $P_{16,1}$, lies on its far side: $\alpha\ge\frac12$. By (iii) the pair $(Q,8)$ is in case
+(A) or (B). In case (A) edge $3$ of $8$ separates, so it is not certainly non-separating and (iv) gives
+$\tan(|\varphi|/2)\le\frac12-|\beta|$; the STRUT lemma (i) gives $h\ge\frac32$. In case (B), (v) and the STRUT lemma (ii)
+give $h\ge\frac32$.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:s4}.} The checkers verify that the leaves tile $R$ and that every leaf satisfies
+its code (Section~\ref{sec:cert}). A feasible point lies in some leaf; that leaf has code $2$ or $3$ by (T0), (T2); by
+(T1) or (T3), $h\ge\frac32$. \qed
+
+\section{Certificates and checkers}\label{sec:cert}
+\paragraph{Layer 1} (\file{code/search.py}, float, proposes decisions only): breadth-first bisection of $R$ at the
+midpoint of the coordinate with the largest weighted width (weights $2.2,2.2,2.0,2.2,2.2,1.6$ for $d_8,d_{16}$ and
+$1.4,1.4,1.3$ resp.\ $2.0,2.0,1.8$ for $(a,\theta)$), tests in the order T0, T1, T2 (obstacles $5,0,12,3,11,8,16$), T3.
+
+\paragraph{Checker 1} (\file{code/check1.py}): python-flint \texttt{arb} (256 bits), $E_1$ via \texttt{arb} evaluation of
+the $K$-elements at the exact isolating interval of $t_0$ (sign change of $P_t$ re-checked with \texttt{fmpq}); exact
+rational leaf data; the tests of Lemma~\ref{lem:leaf} with the enclosures of Lemma~\ref{lem:encl2}; tiling by a top-down
+reconstruction (split a node at the midpoint of the first coordinate that no leaf crosses; a terminal node must be
+exactly one leaf).
+
+\paragraph{Checker 2} (\file{code/check2.py}), imports nothing from the above: own $E_1$ loader by exact
+\texttt{Fraction} interval-Horner evaluation over the isolating interval, $\theta_B=2\arctan t_0$ (not
+$\operatorname{atan2}$); the \emph{vertex} form of the separating-axis criterion (a line separates iff all four
+vertices of the other square are on its far side), $h,f,\beta$ from the vertex $P_{16,1}$, all by natural interval
+extension in \texttt{arb} balls; an undecided leaf is bisected (depth $\le12$) and every part must satisfy the same
+code; tiling by exact volume sum plus a breadth-first top-down reconstruction that splits at the \emph{last}
+admissible coordinate.
+
+% RESULTS-TABLE
+\input{results_table.tex}
+
+\section{Negative controls}
+% NEGCTL
+\input{negctl_table.tex}
+
+\section{Scope, composition, open points}\label{sec:open}
+\begin{itemize}
+\item \emph{Container and other squares.} The theorem uses no container and no constraint among the core squares;
+ squares $1,6,7,10,14,15$ and the non-core squares $2,9,13$ are not used. Hence it holds for every side $L$, in
+ particular in the side-growth form of SEMI-E1.
+\item \emph{Slot hypothesis (H3), (H4)} \st{OFFEN}. For a packing it must be supplied by the slot-confinement step at
+ radius $\delta$ (S1.2b: capacity with a split of square $12$, labelling, localisation of $4$). FLOAT evidence
+ (\file{code/fl\_extent.py}, relaxed chain model with all $13$ core squares in independent $\delta$-boxes and the
+ non-core chain $4$--$13$--$9$--$2$): at $\delta=0.03$, $u_B\cdot(a_4-a_8^{E_1})\in[-0.1361,-0.0054]$ and
+ $\varphi_4\in[-7.7^\circ,9.0^\circ]$, i.e.\ margins $0.024$ and $11^\circ$ to (H3), (H4). Same model (8 starts per
+ extremum, \file{logs/fl\_extent2.log}): $\min u_4=-0.1350/-0.1361/-0.1374/-0.1387$ and
+ $\theta_4-\theta_B\in[-5.0,7.7]/[-7.7,9.0]/[-10.3,10.2]/[-12.9,11.2]$ degrees at $\delta=0.02/0.03/0.04/0.05$ \st{FLOAT}
+ (local optima: inner estimates of the true extent). \emph{Warning:} the
+ union-over-bins method of slot\_exact.tex certified only $u_4\ge-0.1847$ at $\rho=0.01$ (bin coarseness in the chain
+ $2$--$9$--$13$), which is \emph{weaker} than (H3); S1.2b therefore needs a sharper, per-configuration slide bound for
+ square $4$ (the chain wall--$2$--$9$--$13$--$4$ is rigid up to $O(\delta)$ because the walls are not perturbed).
+\item \emph{Target lemma SLIDE-4} (\st{OFFEN}, the missing step). \emph{Let $P$ be a packing of $17$ closed unit
+ squares in $[0,L]^2$, $L\le U+10^{-4}$, whose core is within anchored chart distance $\delta\le3/100$ of $E_1$
+ ($g=\mathrm{id}$), with the non-core squares labelled $2,9,13,4$ by the capacity step (square $4$ the unique non-core
+ square with centre in the $4$-region). Then square $4$ satisfies (H3) with $u_{\min}=-\frac9{50}$ and (H4), i.e.\ the
+ slider hypotheses of D03u18.} The natural proof is a
+ per-configuration version of the chain wall--$2$--$9$--$13$--$4$: a joint branch and bound over the poses of $13$ and
+ $4$ (with the core boxes of $3,12,8,16,5,0$ as uncertain obstacles) under a slide bound for $13$, and a second one over
+ $(9,13)$ (with $2$ and the walls) for that slide bound; the same two checkers extend to it. Composition with the
+ union-over-bins localisation instead would require certifying the present theorem with $u_{\min}\approx-0.19$, where
+ the FLOAT margin in $h$ is only about $0.01$--$0.02$ (next item).
+\item \emph{Interface through square $13$} \st{FLOAT} (\file{code/fl\_slide4.py}, \file{logs/fl\_slide4.log}; all $13$
+ core squares in independent $\delta$-boxes, squares $4$ and $13$ free, $9$ and $2$ replaced by the hypothesis
+ $u_B\cdot(a_{13}-a_3^{E_1})\ge c_{13}$): at $\delta=0.03$ and $c_{13}\in\{-0.14,-0.15,-0.16,-0.17\}$ one finds
+ $\min u_4=c_{13}-0.0102$ and $\theta_4-\theta_B\in[-7.7^\circ,12.7^\circ]$. Hence (H4) follows from the presence of
+ square $13$ with a margin of $7.6^\circ$, and (H3) with $u_{\min}$ needs $c_{13}\ge u_{\min}+0.0102$; the chain model
+ gives $u_{13}\ge-0.1326$ at $\delta=0.03$. For D03u18 ($u_{\min}=-0.18$) this asks for $c_{13}\ge-0.1698$, a margin
+ of $0.037$ to the chain model (for D03: $c_{13}\ge-0.1498$, margin $0.017$).
+\item \emph{Scaling in $\delta$.} Layer~1 (window, $u_{\min}=-\frac4{25}$) closes up to $\delta=0.035$ with growth factor
+ $\approx3.5$ per $0.005$ (table above); at $\delta=0.04$ it did not close within $10^7$ nodes ($5.99\cdot10^6$ leaves, queue
+ $4.09\cdot10^6$ and growing, $86$ CPU-s). The reason is geometric \st{FLOAT} (\file{code/fl\_umin\_ang.py},
+ \file{logs/fl\_umin\_ang2.log}): in the relaxed model of Theorem~\ref{thm:s4}, the minimum of $h$ over configurations
+ violating the STRUT hypothesis is $1.5457$ ($\delta=0.03$), $1.5182$ ($0.04$) and $1.4918<\frac32$ ($0.05$, at the window
+ edge $\varphi=20.3^\circ$). At $\delta=0.05$ the theorem also fails with window $15^\circ$ ($h=1.4965$) and with
+ $u_{\min}=-0.15$, window $13^\circ$ ($h=1.49993$); it holds only for $u_{\min}=-0.14$ ($h=1.5133$), which exceeds the
+ chain-model extent $-0.1387$ by only $0.0013$. \emph{So the square-$4$-alone interface does not scale to $0.05$}; there
+ the branch and bound must carry square $13$ (chain model with core squares $8,16,5,0,12,3,6,11$ in $\delta$-boxes and
+ $4,13,9,2$ free: minimal STRUT slack $0.023$ among configurations with $h\le\frac32$ at $\delta=0.05$, $0.077$ at $0.03$,
+ \file{logs/fl\_slack\_hcap.log}).
+\item \emph{Weaker slide bounds.} At $\delta=0.03$ with the window (H4), $u_{\min}=-0.18$ has FLOAT margin
+ $\min h=1.5229$ over configurations violating the STRUT hypothesis and is now certified (D03u18, with the
+ slider-heavier bisection weights); $u_{\min}=-0.20$ fails \st{FLOAT} ($h=1.4954$ at $\varphi=20.3^\circ$), and a
+ D03u18 certificate presented as D03u20 is rejected by both checkers.
+\end{itemize}
+
+\end{document}

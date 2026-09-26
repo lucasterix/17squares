@@ -1,0 +1,318 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\emergencystretch=3em
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\vv}{\mathbf v}
+\newcommand{\uu}{\mathbf u}
+\newcommand{\inter}{\operatorname{int}}
+\title{Closing the non-tight window $\theta\in[0.45,0.65]$ rad of the pocket theorem\\
+for Bidwell's 17-square packing E1\\[1ex]
+\large Addendum to pocket\_theorem\_v2.tex (phase2, plan item S1.5, label p2-s15-window, 26.09.2026)\\
+\large status labels as in the project rules}
+\author{17squares-solo, phase 2}
+\date{}
+\begin{document}
+\maketitle\sloppy
+
+\begin{abstract}
+Theorem~17 (\emph{E1's type without chain-tightness}) of \texttt{pocket\_theorem\_v2.tex} was proved for every block
+angle outside the window $(0.45,0.65)$ rad. We close the window. The relaxation used there is not feasible in the
+window: in floating point its best feasibility margin is between $-0.154$ and $-0.054$ (\textbf{FLOAT}; the
+infeasibility gap is therefore at least $0.054$). The earlier interval trees failed for two computational reasons.
+First, the naive interval enclosure of the slider bound $X_r$ is about $60$ times too wide on a $\theta$-box.
+Second, the chain slacks were treated as fuzzy intervals or as extra tree dimensions.
+We replace both: all $\theta$-only quantities are enclosed in mean-value form, and the three chain slacks are
+eliminated inside each leaf by a \emph{slack-cell certificate}. The certificate uses the order $a\le b\le d$ of the
+cumulative slacks and the fact that each obstacle depends on only one of them. With these changes the whole window
+closes with a tree of $3\,241$ nodes. An independent checker in a different arithmetic re-verifies the tree (exit
+code~0), and tampered trees and a perturbed, genuinely feasible relaxation are rejected. As a consequence,
+Theorem~17 holds for \emph{every} block angle $\theta\in(0,\frac\pi2)$ (\textbf{VERIFIZIERT-EXAKT}, computer-assisted;
+an adversarial review is still pending).
+\end{abstract}
+
+\section{Setting and hypotheses}\label{sec:setting}
+All notation is that of \texttt{pocket\_theorem\_v2.tex} (``v2'' below); we repeat what is used.
+A \emph{configuration of side $L$} is a family of $17$ \emph{closed} unit squares $S_0,\dots,S_{16}\subset Q_L=[0,L]^2$
+with pairwise disjoint interiors; boundary contact is allowed.
+
+\emph{Normal form.} One element of the dihedral group $D_4$ of $Q_L$ is fixed once for the whole configuration,
+never per square: E1 is placed as in \texttt{SOLUTION\_20260922\_2045.tex}. The orientation of a square is its
+counter-clockwise angle modulo $90^\circ$; no reflection is applied to individual squares. The six block squares
+$S_3,S_8,S_0,S_{13},S_4,S_5$ share the angle $\theta\in(0,\frac\pi2)$, and $S_7$ has angle $\varphi$.
+
+Write $c=\cos\theta$, $s=\sin\theta$, $\uu=(c,s)$, $\vv=(-s,c)$. For a block square with centre $C_k$ put
+$u_k=\uu\cdot C_k$ and $p_k=\vv\cdot C_k$. Further
+$f(\theta)=\frac{3+2c+3s}{c+s}$, $\Sigma(\theta)=(U-f(\theta))(c+s)$ and $u_3^t=\uu\cdot(1,2)+\frac12=c+2s+\frac12$.
+Here $U=4.6755300936\ldots$ is enclosed rigorously from an exact rational isolating interval of the root
+$t_0\in(\frac38,\frac12]$ of E1's polynomial $P_t$, via $U=(t_0+1)(t_0+5)/(1+2t_0-t_0^2)$.
+
+\textbf{Hypotheses} (Definition~2 of v2 with (C) replaced by the chain order (C$'$)):
+\begin{enumerate}[leftmargin=2.2em]
+\item[(F)] \emph{Frame, exactly axis-parallel:} $S_1=[0,1]\times[L-1,L]$, $S_6=[0,1]\times[1,2]$, $S_{14}=[L-1,L]^2$,
+$S_{12}=[L-2,L-1]\times[0,1]$, $S_{16}=[L-1,L]\times[1,2]$, $S_{15}=[0,1]\times[y_{15}-\frac12,y_{15}+\frac12]$ with
+$y_{15}\ge\frac52$, and $S_{10}=[x_{10}-\frac12,x_{10}+\frac12]\times[L-1,L]$.
+\item[(B)] \emph{Common block angle:} $S_3,S_8,S_0$ and \emph{every strut square} $S_{13},S_4,S_5$ have the angle $\theta$
+(load-bearing for $S_5$, v2 Section~11).
+\item[(C$'$)] \emph{Chain order:} $u_3\ge u_3^t$, $u_8\ge u_3+1$, $u_0\ge u_8+1$, $\uu\cdot(L-1,L-1)\ge u_0+\frac12$.
+\item[(S)] \emph{Struts:} with $K_{12}=(L-2,1)$, $K_{16}=(L-1,2)$: $p_{13}\le p_3-1$, $p_{13}-\frac12\ge\vv\cdot K_{12}$;
+$p_4\le p_8-1$, $p_4-\frac12\ge\vv\cdot K_{16}$; $p_5\le p_0-1$, $\max_xS_5\le L$, $\min_yS_5\ge2$.
+\item[(P)] \emph{Pocket separation types:} (P15) $y_{15}-\frac12\ge\max\{y:(x,y)\in S_3,\,0\le x\le1\}$;
+(P10) $x_{10}+\frac12\le\min\{x:(x,y)\in S_0,\,L-1\le y\le L\}$; (P7a) $S_7\subset\{u_3-\frac12\le\uu\cdot z\le u_0+\frac12\}$;
+(P7b) $S_7\cap\{|\uu\cdot z-u_k|\le\frac12\}\subset\{\vv\cdot z\ge p_k+\frac12\}$ for $k\in\{3,8,0\}$;
+(P7c) $S_7\cap([0,1]\times\mathbb R)\subset\{y\ge y_{15}+\frac12\}$ and $S_7\cap(\mathbb R\times[L-1,L])\subset\{x\le x_{10}-\frac12\}$.
+\end{enumerate}
+Squares $S_2,S_9,S_{11}$ are not used. E1 satisfies all hypotheses (v2, Section~3), so the class is not empty.
+
+\section{The window relaxation}\label{sec:relax}
+For a side $L$ define $P_3=-s(L-2)+c+\frac32$, $P_8=-s(L-1)+2c+\frac32$, $P_0=-sL+2c+\frac12(c+s)^2+1$,
+\[
+Y_q=1+\frac{P_3+\frac12+s}{c},\qquad X_r=\frac{c(L-1)-P_0-\frac12}{s}-1 ,
+\]
+and, for chain positions $u_3,u_0$ (v2, Remarks~5 and~6),
+\begin{itemize}[leftmargin=1.5em]
+\item $t_Q=\uu\cdot(1,Y_q-1)-u_3+\frac12$. If $t_Q>0$, let $m_Q=V_1(S_3(P_3))+\min(1,t_Q)\uu$ with
+$V_1(S_3(P_3))=u_3\uu+P_3\vv+\frac12(-\uu+\vv)$, and put $Y^{gen}=\max(3,1+y(m_Q))$; otherwise $Y^{gen}=3$.
+\item $\mathrm{off}_R=\uu\cdot(X_r+1,L-1)-u_0$, $m=V_1(S_0(P_0))+\max(0,\mathrm{off}_R+\frac12)\uu$, and $X^{cl}=x(m)-1$.
+\end{itemize}
+
+\begin{lemma}[two identities; BEWIESEN]\label{lem:ident}
+(i) If $0<t_Q\le1$ then $Y^{gen}=\max(3,Y_q)$. (ii) If $\mathrm{off}_R\le\frac12$ then
+$X^{cl}=\max\bigl(X_r,\ x(V_1(S_0(P_0)))-1\bigr)$ with $x(V_1(S_0(P_0)))=cu_0-sP_0-\frac{c+s}2$.
+\end{lemma}
+\begin{proof}
+(i) With $\min(1,t_Q)=t_Q$ we get $m_Q=(u_3+\mathrm{off}_Q)\uu+(P_3+\frac12)\vv$ with $\mathrm{off}_Q=t_Q-\frac12$, so
+$\uu\cdot m_Q=\uu\cdot q$ for $q=(1,Y_q-1)$. The definition of $Y_q$ is exactly $\vv\cdot q=-s+c(Y_q-1)=P_3+\frac12=\vv\cdot m_Q$.
+Hence $m_Q=q$ and $1+y(m_Q)=Y_q$.
+(ii) If $\mathrm{off}_R+\frac12\ge0$, the point $m$ is the point of the line $\vv\cdot z=P_0+\frac12$ with $y=L-1$, so $x(m)-1=X_r$. Moreover
+$x(m)\ge x(V_1)$ because $c>0$. If $\mathrm{off}_R+\frac12<0$, then $m=V_1$, and
+$X_r=x(V_1)-1+(\mathrm{off}_R+\frac12)c<x(V_1)-1$.
+\end{proof}
+
+\begin{definition}[window relaxation $\mathcal R(\theta;a,b,d)$]\label{def:R}
+Fix $L=U$, $\theta\in(0,\frac\pi2)$ and reals $a,b,d$. Put $u_3=u_3^t+a$, $u_8=u_3^t+1+b$, $u_0=u_3^t+2+d$. Evaluate
+$P_k,Y_q,X_r,Y^{gen},X^{cl}$ at $L=U$ with these $u_k$. The obstacles are
+\[
+O_1=[0,1]\times[U-1,U],\quad O_{15}=[0,1]\times(-\infty,Y^{gen}],\quad O_{10}=[X^{cl},\infty)\times[U-1,\infty),
+\]
+\[
+H_k=\{|\uu\cdot z-u_k|\le\tfrac12,\ \vv\cdot z\le P_k+\tfrac12\}\ (k=3,8,0),\quad
+B_L=\{\uu\cdot z\le u_3-\tfrac12\},\quad B_H=\{\uu\cdot z\ge u_0+\tfrac12\}.
+\]
+A pose $z=(\varphi,C)$ of the unit square $S_7$ is \emph{relaxed-feasible} if $S_7(z)\subset[0,U]^2$ and
+$\inter S_7\cap\inter O=\emptyset$ for every obstacle $O$.
+\end{definition}
+This is exactly the relaxation used by v2 for $\theta<0.65$ (tree NT\_C, mode \texttt{YQGEN=EXT=NONTIGHT=1}). The only
+difference is that the three chain slacks are explicit parameters instead of one common ``span''.
+
+\begin{proposition}[reduction; BEWIESEN, using the validity check (V$'$) below]\label{prop:red}
+Let a configuration of side $L\le U$ satisfy (F), (B), (C$'$), (S), (P) with $\theta\in[\theta_a,\theta_b]$. Put
+$a=u_3-u_3^t$, $b=u_8-u_3^t-1$, $d=u_0-u_3^t-2$. Then $0\le a\le b\le d\le\Sigma(\theta)$, and the pose of $S_7$ is
+relaxed-feasible in $\mathcal R(\theta;a,b,d)$.
+\end{proposition}
+\begin{proof}
+\emph{Slacks.} By (C$'$), $a\ge0$, $b-a=u_8-u_3-1\ge0$ and $d-b=u_0-u_8-1\ge0$. Moreover
+$d=u_0-u_3^t-2\le\uu\cdot(L-1,L-1)-\frac12-u_3^t-2=(L-f(\theta))(c+s)\le\Sigma(\theta)$, where
+$c+s>0$ and $L\le U$ are used.
+
+\emph{Struts} (v2, Lemma~3; uses (B), (S)): $p_k\ge P_k(L)$ for $k=3,8,0$.
+
+\emph{Sliders.} Take $Y^{gen},X^{cl}$ at the actual $L$ and $u_k$. v2, Remark~6 gives $y_{15}+\frac12\ge Y^{gen}$ without any validity
+condition. In short: $m_Q$ lies on the top face of $S_3(P_3)$ and has $x(m_Q)\le1$. The point $m_Q+(p_3-P_3)\vv$ lies in
+$S_3$, and $S_3\subset Q_L$ gives $x\ge0$, so (P15) applies; the bound $3$ comes from (F), $y_{15}\ge\frac52$.
+v2, Remark~5 gives $x_{10}-\frac12\le X^{cl}$ provided $\mathrm{off}_R\le\frac12$. This is the validity condition
+\begin{quote}
+(V$'$)\quad $\mathrm{off}_R<\frac12$ for all $\theta\in[\theta_a,\theta_b]$, all $L\in[f(\theta),U]$ and all $u_0\in[u_3^t+2,\,u_3^t+2+\Sigma^+]$,
+\end{quote}
+which is checked rigorously (Section~\ref{sec:verif}; v2's \texttt{validity\_lemma.py} checks the same statement on
+$[0.24,0.65]$). The proof of v2, Lemma~7 now applies verbatim with $Y^{gen},X^{cl}$ in place of the face-point bounds
+$Y_q,X_r$, exactly as in v2's proof of Theorem~17 on $[0.24,0.45]$. (P7c) together with the two slider bounds keeps
+$\inter S_7$ away from $\inter O_{15}$ and $\inter O_{10}$ (for $O_{10}$ one uses $S_7\subset\{y\le L\}$). (P7b) with
+$p_k\ge P_k$ keeps it away from $\inter H_k$, (P7a) away from the bands, and $O_1=S_1$ is a square of the configuration.
+So the pose of $S_7$ is relaxed-feasible for the obstacles evaluated at the actual $L$.
+
+\emph{From $L$ to $U$.} By v2, Lemma~16 (monotonicity in $L$ at fixed $u_3,u_8,u_0$), the pose stays relaxed-feasible
+when all obstacles are evaluated at $U\ge L$. The general bounds are covered by that lemma: $Y^{gen}=\max(3,1+T_3(P_3))$
+with $T_3$ the largest $y$ of $S_3(P_3)\cap\{x\le1\}$, and $X^{cl}=M_0(P_0)-1$ with $M_0$ the least $x$ of
+$S_0(P_0)\cap\{y\ge L-1\}$. Both move monotonically as $P_k$ decreases in $L$.
+\end{proof}
+
+\begin{lemma}[window lemma; VERIFIZIERT-EXAKT, computer-assisted]\label{lem:win}
+For every $\theta\in[\theta_a,\theta_b]$ and all reals $0\le a\le b\le d\le\Sigma(\theta)$, no pose of $S_7$ is relaxed-feasible
+in $\mathcal R(\theta;a,b,d)$.
+\end{lemma}
+Here $\theta_a=\mathrm{fl}(0.45)=0.450000000000000011\ldots$ and $\theta_b=\mathrm{fl}(0.65)=0.650000000000000022\ldots$ are the
+IEEE doubles nearest to $0.45$ and $0.65$. v2's tree NT\_C ends at exactly $\theta_a$ and NT\_A starts at exactly
+$\theta_b$, so the $\theta$-ranges fit together without a gap. \emph{Remark (correction to v2):} v2's Theorem~17 is
+stated for all $\theta\notin(0.45,0.65)$, but its trees do not contain the real numbers $\theta\in[0.65,\theta_b)$, an
+interval of length $2.2\cdot10^{-17}$. They lie in $[\theta_a,\theta_b]$ and are covered here.
+The certificate is described in Section~\ref{sec:cert}.
+
+\begin{theorem}[E1's type without chain-tightness, all block angles]\label{thm:all}
+Let a configuration satisfy (F), (B), (C$'$), (S), (P) with block angle $\theta\in(0,\frac\pi2)$ arbitrary. Then $L\ge U$,
+with equality only for the E1 family.
+\end{theorem}
+\begin{proof}
+Suppose $L\le U$. As in v2's proof of Theorem~17, $\theta\in[0.24292,\theta_0]$. The cases $\theta\in[0.24,\theta_a]$ (tree
+NT\_C, $\theta$-domain $[\mathrm{fl}(0.24),\theta_a]$) and $\theta\in[\theta_b,\theta_0]$ (trees NT\_A, NT\_B and the local lemma)
+lead to $L=U$ and the E1 family. Now let $\theta\in[\theta_a,\theta_b]$. Proposition~\ref{prop:red}
+gives slacks $0\le a\le b\le d\le\Sigma(\theta)$ and a relaxed-feasible pose in $\mathcal R(\theta;a,b,d)$. This
+contradicts Lemma~\ref{lem:win}. Hence $L>U$ for every configuration with $\theta\in[\theta_a,\theta_b]$.
+\end{proof}
+\noindent\textbf{Status.} Proposition~\ref{prop:red} and Lemma~\ref{lem:ident}: BEWIESEN (human; they re-use v2's
+BEWIESEN Lemmas~3, 7, 16 and Remarks~5, 6). Lemma~\ref{lem:win}: VERIFIZIERT-EXAKT (Section~\ref{sec:verif}).
+Theorem~\ref{thm:all}: proved modulo the certified computations of v2 and of this note. The scope limits are
+unchanged from v2, Section~11: exactly axis-parallel frame, strut squares at the block angle, E1's separation types,
+and the band hypothesis (P7a). Pending: an adversarial review.
+
+\section{The certificate}\label{sec:cert}
+\textbf{Tree.} The pose domain is
+$D=[0.45,0.65]\times[-0.001,1.5708]\times[0.5,4.2]^2\ni(\theta,\varphi,c_x,c_y)$. It contains every pose of $S_7$:
+$\varphi$ covers a full period of the orientation, and $S_7\subset[0,U]^2$ forces $C\in[\frac12,U-\frac12]^2$.
+The domain is split by bisection at float midpoints, and the tree is stored as a DFS token list. The chain slacks
+are \emph{not} tree dimensions. A leaf box $\beta=\Theta\times\Phi\times X\times Y$ carries one of three
+certificates:
+\begin{description}[leftmargin=1.2em]
+\item[C] $S_7(z)\not\subset[0,U]^2$ for every $z\in\beta$;
+\item[O1] $\inter S_7(z)\cap\inter O_1\neq\emptyset$ for every $z\in\beta$ ($O_1$ does not depend on the slacks);
+\item[K$(N,S,A,B,D,\mathcal W)$] (slack-cell certificate). Here $N\in\{1,4,16\}$; $S$ is a dyadic number with at most 24
+fractional bits and $S\ge\Sigma(\theta)$ on $\Theta$; the slack range $[0,S]$ is cut into the pieces
+$I_i=[\frac{iS}N,\frac{(i+1)S}N]$, $0\le i<N$. $A,B,D$ are words of length $N$, and $\mathcal W$ is a set of
+triples $(i,j,k)$ with $i\le j\le k$. The claims are:
+\begin{itemize}[leftmargin=1.2em]
+\item $A_i\in\{H_3,B_L,O_{15}\}$: that obstacle meets $\inter S_7(z)$ for every $z\in\beta$ and every $a\in I_i$;
+\item $B_j=H_8$: likewise for every $b\in I_j$;
+\item $D_k\in\{H_0,B_H,O_{10}\}$: likewise for every $d\in I_k$;
+\item $(i,j,k)\in\mathcal W$: the E1-branch test $W$ below holds for all $z\in\beta$, $a\in I_i$, $b\in I_j$, $d\in I_k$;
+\item \emph{coverage}: every triple $i\le j\le k$ has $A_i\ne\text{`--'}$, $B_j\ne\text{`--'}$, $D_k\ne\text{`--'}$ or $(i,j,k)\in\mathcal W$.
+\end{itemize}
+\end{description}
+Each obstacle depends on only one slack: $H_3,B_L,O_{15}$ on $a$, $H_8$ on $b$, and $H_0,B_H,O_{10}$ on $d$ (Lemma~\ref{lem:ident}).
+This is what makes the per-piece claims meaningful.
+
+\begin{lemma}[slack cells; BEWIESEN]\label{lem:cells}
+If a leaf $\beta$ carries a valid K-certificate, then no $z\in\beta$ is relaxed-feasible in $\mathcal R(\theta;a,b,d)$ for
+any $\theta\in\Theta$ and $0\le a\le b\le d\le\Sigma(\theta)$.
+\end{lemma}
+\begin{proof}
+Let $\iota(x)=\max(0,\lceil xN/S\rceil-1)$ be the smallest index of a piece containing $x\in[0,S]$. Then $x\in I_{\iota(x)}$,
+and $\iota$ is non-decreasing. Since $d\le\Sigma(\theta)\le S$, the triple $(i,j,k)=(\iota(a),\iota(b),\iota(d))$ satisfies
+$i\le j\le k$. By coverage, one of the four claims applies to this cell. The first three exhibit an obstacle of
+$\mathcal R(\theta;a,b,d)$ that meets $\inter S_7(z)$. The last one is handled by Lemma~\ref{lem:Wcell}.
+\end{proof}
+
+\textbf{Obstacle tests (SAT).} Unbounded obstacles are replaced by bounded rectangles contained in them:
+$O_{15}\cap\{y\ge-2\}$, $O_{10}\cap\{x,y\le U+2\}$, $H_k\cap\{\vv\cdot z\ge P_k+\frac12-8\}$, and bands truncated to
+rectangles. Overlap with a subset implies overlap with the obstacle. An interval enclosure of $Y^{gen}$ is used from
+below and one of $X^{cl}$ from above. For $Y^{gen}$ we use Lemma~\ref{lem:ident}(i) when $0<t_Q\le1$ is certain, the
+general formula when only $t_Q>0$ is certain, and otherwise the lower bound $3$. Smaller $Y$ and larger $X$ again give
+subsets of the obstacles. Overlap is certified by the separating-axis theorem: the projections of $S_7$ and of the
+rectangle onto all four edge normals (two of each) overlap \emph{strictly} for all parameters of the box and piece.
+Two convex polygons have disjoint interiors iff some line separates them, and that line can be taken parallel to
+an edge of one of them.
+
+\begin{lemma}[W on a cell; BEWIESEN, from v2 Lemmas~8, 9]\label{lem:Wcell}
+Let $Y\le Y^{gen}$ and $X\ge X^{cl}$, and put $P=(1,U-1)$, $Q=(1,Y)$, $R=(X,U-1)$. Suppose $\varphi-\theta\in(-\frac\pi2,0)$,
+so that $\sigma=\sin(\varphi-\theta)<0<\kappa=\cos(\varphi-\theta)$. Suppose further that the branch conditions (BV) of
+v2 hold for $z$ with these $P,Q,R$ and $u_8$. If $z$ is relaxed-feasible, then
+$W_1=(X-1)\cos\varphi+(U-1-Y)\sin\varphi-1\ge0$ and $W_2=\sigma(a_{lo}+\frac12)+\kappa(b_{hi}-\frac12)-P_8-\frac12\ge0$,
+where $a_{lo}=\cos\varphi+Y\sin\varphi+\frac12$ and $b_{hi}=(U-1)\cos\varphi-\sin\varphi-\frac12$.
+\end{lemma}
+\begin{proof}
+The obstacles $[0,1]\times(-\infty,Y]\subset O_{15}$ and $[X,\infty)\times[U-1,\infty)\subset O_{10}$ are subsets, so
+$z$ is relaxed-feasible for them as well. $P,Q,R$ are corners of $O_1$ and of these subsets, and the vertex $V_3$ of
+$S_7$ lies in the $\uu$-range of $H_8$ by (BV). v2, Lemma~8 now gives $g_P,g_Q,g_R,g_8\ge0$, and v2, Lemma~9
+(elimination of the centre) gives $W_1,W_2\ge0$.
+\end{proof}
+The test $W$ on a cell certifies (BV) and ``$W_1<0$ or $W_2<0$'' for all parameters of the cell. By
+Lemma~\ref{lem:Wcell} no pose in the cell is relaxed-feasible.
+
+\textbf{Enclosures.} Every $\theta$-only quantity is enclosed on a $\theta$-box $\Theta$ with midpoint $m$ by the naive
+form intersected with the mean-value form $g(m)+g'(\Theta)(\Theta-m)$. These quantities are $u_3^t$, $P_3$, $P_8$,
+$P_0$, $Y_q$, $X_r$, $\mathrm{off}_Q$ at $a=0$, and $x(V_1(S_0(P_0)))$ at $d=0$. This is essential. On
+$\Theta=[0.64,0.65]$ the naive enclosure of $X_r$ has radius $0.317$, while the true slope is $|X_r'|\le1.1$
+(FLOAT: $X_r'=1.10,\,0.83,\,0.63,\,0.49,\,0.38$ at $\theta=0.45,\dots,0.65$). This $60$-fold overestimation is why the
+earlier trees NT\_D and NT\_D7a/b did not close.
+
+The SAT tests use coordinates relative to the centre of $S_7$. The chain obstacles are anchored at their reference
+points: $\uu\cdot C-u_3^t$ and $\vv\cdot C-P_k=\vv\cdot(C-K)-\text{const}$ with $K=K_{12}$, $K_{16}$ or $(U,2)$. These
+too are enclosed in mean-value form in $\theta$, with the centre box as interval constants.
+
+\section{Verification}\label{sec:verif}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+tree & \texttt{runs/treeWIN.json}, $\theta\in[0.45,0.65]$, SHA-256 \texttt{5c8ad7eb\ldots c200dc}\\
+generator & \texttt{exact/gen\_window.py} (python-flint \texttt{arb}, 80 bits; hand-derived $\theta$-derivatives)\\
+size & $3\,241$ nodes, $1\,621$ leaves: K$_1$ $1\,249$, K$_1$ with $W$ cells $42$, K$_4$ $37$, K$_{16}$ $2$, O1 $276$, C $15$\\
+generator time & $1.7$\,s ($8\,382$ $W$ cells certified)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\emph{Independent checker} \texttt{exact/check\_window.py} (exit code 0, ``WINDOW TREE VERIFIED''):
+\begin{itemize}[leftmargin=1.5em]
+\item Arithmetic is numpy float64 interval arithmetic with outward rounding after every operation. $\sin$ and $\cos$
+are enclosed at every float endpoint with \texttt{mpmath.iv}, and $U$ from an own exact rational isolating interval.
+All of this comes from v2's second checker \texttt{check\_tree\_v2.py}, written by another agent and imported from a
+byte-identical copy whose SHA-256 is pinned (\texttt{9b9aebea\ldots da18}).
+\item $\theta$-derivatives come from forward-mode automatic differentiation on dual intervals, not from the
+generator's hand-written formulas.
+\item The checker has its own replay from the \emph{pinned} domain and its own slack-cell parsing and coverage check.
+It re-checks $S\ge\Sigma$ on every $\theta$-box and uses its own relative-coordinate SAT and $W$ tests.
+\item The validity condition (V$'$) is checked with v2's \texttt{validity\_cover} on $[0.45,0.65]$: 2\,000 pieces,
+$L\in[f,U]$, all shifts. In addition, b3's own \texttt{validity\_lemma.py} (byte-identical copy, SHA-256 as in b3's
+manifest) passes with \texttt{NONTIGHT=1 EXT=1} and with \texttt{YQGEN=1 NONTIGHT=1 EXT=1} on
+$[0.45,0.65]$ in both libraries, python-flint \texttt{arb} and \texttt{mpmath.iv} (4\,000 pieces each, exit code~0).
+\end{itemize}
+Result: $1\,102$ leaves verified directly and $519$ after checker-side bisection (the same claims on every piece);
+$0$ failed. Node count, leaf counts and the volume identity match.
+\emph{Third verification (v2 geometry):} the same checker with v2's own absolute-coordinate \texttt{sat\_overlap} and
+\texttt{w\_parts} (option \texttt{--v2abs}). These absolute-coordinate tests are looser, so more checker-side
+bisection is needed. With the default depth limit $24$ one leaf (a K$_4$ leaf in $\theta\in[0.64375,0.65]$) is not
+reached (\texttt{logs/check\_treeWIN\_v2abs.log}). With depth limit $32$ the whole tree verifies: $59$ leaves directly,
+$1\,562$ after bisection, $0$ failed, exit code~0, $129$\,s CPU (\texttt{logs/check\_treeWIN\_v2abs\_md32.log}); the
+critical leaf needs depth $31$ (\texttt{logs/retry\_leaf\_v2abs.log}). In this mode the perturbed relaxation (see below)
+is rejected as well ($772$ leaves fail, \texttt{logs/nc\_perturb\_v2abs\_-0.08.log}). The semantic tampers T1, T2, T3, T7, T9 are rejected in this mode too (exit code~1), and the valid re-encoding P1 is accepted (\texttt{logs/tamper\_tests\_v2abs.log}).
+
+\emph{Unit tests} (the geometry of both programs against an independent FLOAT model on random tiny boxes):
+generator $3\,000$ boxes and checker $4\,000$ boxes (also with a perturbation), $0$ rigor errors, $0$ misses. In addition,
+a FLOAT sample of $64\,840$ points in the leaves (pose and ordered slacks) always shows the claimed obstacle
+penetrating, or a negative margin for $W$ cells; the worst claimed gap is $-0.0081$.
+
+\emph{Negative controls} (all as required):
+\begin{itemize}[leftmargin=1.5em]
+\item Tampered trees are rejected with exit code 1. The tampers are: a flipped $a$-code, a dropped $W$ cell, $S$
+halved, O1 relabelled C, a widened header domain, a truncated token list, all $W$ cells removed, K relabelled O1, a
+flipped $d$-code, and a changed split dimension. A valid re-encoding ($N=1\to2$ with inherited codes) is accepted.
+\item All strut bounds are lowered by $0.08$, which enlarges the pocket. The perturbed relaxation then has a
+FLOAT-feasible pose at $\theta=0.64$ (margin $+0.016$). The checker in perturbed mode rejects the tree ($421$ leaves
+fail), including the leaf that contains the feasible pose, even after bisection. None of the checker's claims holds
+on a tiny box around the feasible configuration. The generator in perturbed mode cannot close a box around it
+(exit code 2), and the centre of its failure box is FLOAT-feasible (margin $+0.0148$).
+\end{itemize}
+
+\section{Floating-point evidence (FLOAT, never used as a bound)}
+Maximal feasibility margin of $\mathcal R(\theta;a,b,d)$ over pose and ordered slacks. The model is
+\texttt{float/model\_float.py}, written independently; at E1 it has margin $0$ with $O_1,O_{15},O_{10},H_8$ active.
+Each value comes from 800\,000 samples followed by Nelder--Mead and Powell refinement. They agree with the reviewer's
+independent values $-0.15355$ at $0.45$ and $-0.054025$ at $0.65$:
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}cccccccccccc@{}}
+\toprule
+$\theta$ & 0.45 & 0.47 & 0.49 & 0.51 & 0.53 & 0.55 & 0.57 & 0.59 & 0.61 & 0.63 & 0.65\\
+margin & $-.1536$ & $-.1400$ & $-.1274$ & $-.1156$ & $-.1049$ & $-.0950$ & $-.0857$ & $-.0770$ & $-.0689$ & $-.0612$ & $-.0540$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At every $\theta$ the best pose is E1's wedge: $O_1,O_{15},O_{10},H_8$ penetrate equally. The optimum is flat in the
+slacks, because these four obstacles do not depend on them in the face regimes of Lemma~\ref{lem:ident}.
+
+\end{document}

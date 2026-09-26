@@ -1,0 +1,157 @@
+"""(2) Face-LP radius (BC-240 style) and side-growth constants for chart B', all 128 branches (32 classes).
+
+Notation: class b (first-order class of raw branches), rows p = 1..47 with exact gradients a_p in K^39,
+side flag aL_p in {0,1}; Khat_p = max over the raw branches of the class of K_r (hess_bounds) for the row with
+that gradient at position p.  Face F = (i, sigma) = {w : w_i = sigma, |w|_inf <= 1}.
+
+(0) CRUDE (task formula): with kappa_B' (a1b, exact face duals): some row has a_p.z <= -kappa delta, so
+    0 <= g_p(z) <= -kappa delta + (delta^2/2) K_max  =>  delta >= 2 kappa / K_max.
+(1) FIXED SIDE, own duals.  For y >= 0 (rational) put w = A^T y (exact in K) and
+       E_F(y) = -sigma w_i - sum_{k != i} |w_k|    (exact signs of w_k)
+    If z != 0 is chart-feasible, delta = |z|_inf <= r_cap and z/delta in F, then
+       E_F(y) delta <= y.(-A z) <= y.R(z) <= (delta^2/2) y.Khat,   so   delta >= 2 E_F(y) / (y.Khat).
+    y from the LP  max E_F(y)  s.t.  y.Khat = 1  (float), rounded, renormalised exactly: rho_F = 2 E_F(y).
+    rho_fixed = min(r_cap, min_F rho_F) (rounded down).
+(2) SIDE GROWTH (L = U + dL, rows g_p(z) + aL_p dL >= 0), with a1b's certificates y (aL.y = 1, type C):
+       dL >= E_F delta - (y.Khat/2) delta^2   on face F;   type-F (Farkas: y = 0 on L rows, sum y = 1) faces
+    are infeasible for 0 < delta < 2 E_F/(y.Khat) for EVERY dL.
+Usage: radius_face.py hess_bounds_<..>.json  -> radius_face_<..>.json
+"""
+import sys, json, time
+import numpy as np
+from fractions import Fraction
+from scipy.optimize import linprog
+from a2common import *
+
+t_start = time.time()
+HPATH = sys.argv[1]
+HB, classes = build_classes(HPATH)
+R_CAP = Fraction(HB["r_cap"])
+n = NV
+print("classes: %d, raw branches covered: %d" % (len(classes), sum(len(c["members"]) for c in classes)), flush=True)
+KAPPA = Fraction(2767491, 10 ** 9)      # a1b: kappa_B' >= 0.002767491 (VERIFIZIERT-EXAKT)
+KMAX = Fraction(HB["K_max"])
+
+
+def exact_E(rep, y, i, sg):
+    """y: list of Fraction (len m).  returns E_F(y) in K (exact signs)"""
+    z = [ZERO] * n
+    for sid, yr in zip(rep, y):
+        if yr == 0:
+            continue
+        g, _ = GR[sid]
+        fy = fmpq(yr.numerator, yr.denominator)
+        for k, v in g.items():
+            z[k] = z[k] + v * fy
+    E = z[i] * (-sg)
+    for k in range(n):
+        if k == i:
+            continue
+        s_ = sign(z[k])
+        if s_ > 0:
+            E = E - z[k]
+        elif s_ < 0:
+            E = E + z[k]
+    return E
+
+
+def lp_fixed(A, Kf, i, sg):
+    m = A.shape[0]
+    others = [k for k in range(n) if k != i]
+    nv = m + len(others)
+    c = np.zeros(nv); c[:m] = sg * A[:, i]; c[m:] = 1.0
+    rows = []
+    for a, k in enumerate(others):
+        r1 = np.zeros(nv); r1[:m] = A[:, k]; r1[m + a] = -1; rows.append(r1)
+        r2 = np.zeros(nv); r2[:m] = -A[:, k]; r2[m + a] = -1; rows.append(r2)
+    Aeq = np.zeros((1, nv)); Aeq[0, :m] = Kf
+    res = linprog(c, A_ub=np.array(rows), b_ub=np.zeros(len(rows)), A_eq=Aeq, b_eq=[1.0],
+                  bounds=[(0, None)] * nv, method="highs")
+    assert res.status == 0, res.message
+    return res.x[:m], -res.fun
+
+
+out = dict(chart=CHART, r_cap=fstr(R_CAP), hess_bounds=HPATH, hess_bounds_sha256=sha256_file(HPATH),
+           moduli_sha256=sha256_file(MODULI_PATH), kappa_used=fstr(KAPPA), K_max=fstr(KMAX),
+           rho_crude=fstr(2 * KAPPA / KMAX), classes=[])
+glob = dict(rho_fixed=None, rho_fixed_a1y=None, cprime=None, Kprime=None, rho_farkas=None)
+
+
+def upd(key, val, where, smaller=True):
+    if glob[key] is None or (val < glob[key][0] if smaller else val > glob[key][0]):
+        glob[key] = (val, where)
+
+
+for ci, C in enumerate(classes):
+    rep = C["rep"]; m = len(rep)
+    A = np.zeros((m, n))
+    for a, sid in enumerate(rep):
+        for k, v in GR[sid][0].items():
+            A[a, k] = float(enclose(v).mid())
+    Kf = np.array([float(x) for x in C["Kpos"]])
+    cent = dict(index=ci, members=C["members"], rows=rep, Kpos=[fstr(x) for x in C["Kpos"]], fixed=[], a1K=[], a1C=[])
+    for i in range(n):
+        for sg in (1, -1):
+            face = "%s%d%s" % (VAR[i][1], VAR[i][0], "+" if sg > 0 else "-")
+            # (1) own LP with remainder weights
+            yf, lpval = lp_fixed(A, Kf, i, sg)
+            yq = [Fraction(float(v)).limit_denominator(2 ** 30) if v > 1e-12 else Fraction(0) for v in yf]
+            yK = sum(q * k for q, k in zip(yq, C["Kpos"]))
+            yq = [q / yK for q in yq]                     # exact normalisation y.Khat = 1
+            E = exact_E(rep, yq, i, sg)
+            Elo = q_low(enclose(E), 80)
+            rho = 2 * Elo
+            cent["fixed"].append(dict(face=[i, sg], y={str(r): fstr(q) for r, q in enumerate(yq) if q != 0},
+                                      E_lower=fstr(Elo), rho_F=fstr(rho), rho_float=float(rho), lp=2 * lpval))
+            upd("rho_fixed", rho, (ci, face))
+            # (1b) a1b's K-type y (normalised sum y = 1): rho = 2 E / (y.Khat)
+            e = [x for x in C["modK"] if x["face"] == [i, sg]][0]
+            y1 = [Fraction(0)] * m
+            for rr, s in e["y"].items():
+                y1[int(rr)] = Fraction(s)
+            E1_ = exact_E(rep, y1, i, sg)
+            E1lo = q_low(enclose(E1_), 80)
+            yK1 = sum(q * k for q, k in zip(y1, C["Kpos"]))
+            rho1 = 2 * E1lo / yK1
+            cent["a1K"].append(dict(face=[i, sg], E_lower=fstr(E1lo), yK=fstr(yK1), rho_F=float(rho1)))
+            upd("rho_fixed_a1y", rho1, (ci, face))
+            # (2) a1b's C-type / F-type y: side growth
+            e = [x for x in C["modC"] if x["face"] == [i, sg]][0]
+            y2 = [Fraction(0)] * m
+            for rr, s in e["y"].items():
+                y2[int(rr)] = Fraction(s)
+            E2 = exact_E(rep, y2, i, sg)
+            E2lo = q_low(enclose(E2), 80)
+            yK2 = sum(q * k for q, k in zip(y2, C["Kpos"]))
+            aLy = sum(q for q, sid in zip(y2, rep) if GR[sid][1])
+            ent = dict(face=[i, sg], type=e["type"], E_lower=fstr(E2lo), yK=fstr(yK2), aL_y=fstr(aLy))
+            if e["type"] == "C":
+                assert aLy == 1
+                upd("cprime", E2lo, (ci, face))
+                upd("Kprime", yK2 / 2, (ci, face), smaller=False)
+            else:
+                assert e["type"] == "F" and aLy == 0 and sum(y2) == 1 and E2lo > 0
+                rf = 2 * E2lo / yK2
+                ent["rho_F"] = float(rf)
+                upd("rho_farkas", rf, (ci, face))
+            cent["a1C"].append(ent)
+    out["classes"].append(cent)
+    print("class %2d (%d raw)  rho_fixed(own y) >= %.6e  [a1b y: %.6e]  c' >= %.9f  K' <= %.4f  rho_farkas %.4e  %.0fs" % (
+        ci, len(C["members"]), glob["rho_fixed"][0], glob["rho_fixed_a1y"][0], glob["cprime"][0], glob["Kprime"][0],
+        glob["rho_farkas"][0] if glob["rho_farkas"] else -1, time.time() - t_start), flush=True)
+
+rf = min(R_CAP, glob["rho_fixed"][0])
+out["summary"] = dict(
+    rho_crude=[fstr(2 * KAPPA / KMAX), float(2 * KAPPA / KMAX)],
+    rho_fixed_min_face=[fstr(glob["rho_fixed"][0]), float(glob["rho_fixed"][0]), glob["rho_fixed"][1]],
+    rho_fixed_with_a1b_y=[float(glob["rho_fixed_a1y"][0]), glob["rho_fixed_a1y"][1]],
+    rho_fixed_certified=fstr(rf),
+    side_growth_cprime=[fstr(glob["cprime"][0]), float(glob["cprime"][0]), glob["cprime"][1]],
+    side_growth_Kprime=[fstr(glob["Kprime"][0]), float(glob["Kprime"][0]), glob["Kprime"][1]],
+    farkas_rho=[fstr(glob["rho_farkas"][0]), float(glob["rho_farkas"][0]), glob["rho_farkas"][1]] if glob["rho_farkas"] else None,
+)
+blob = json.dumps(out).encode()
+fn = "radius_face_%s.json" % HPATH.replace("hess_bounds_", "").replace(".json", "")
+open(fn, "wb").write(blob)
+print(json.dumps(out["summary"], indent=1))
+print("%s sha256 %s  time %.1fs" % (fn, hashlib.sha256(blob).hexdigest(), time.time() - t_start))

@@ -1,0 +1,19 @@
+#!/bin/zsh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
+cd /Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/G/g6-engine-bounds/code
+PY=/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/venv/bin/python
+CASES=$($PY -c "from cases33 import CASES33; print(' '.join(CASES33))")
+for V in p_B fplus_p_B fplus_pcs3_B fplus_pcs_B gplus_B; do
+  $PY realrun.py --var=$V ${=CASES}
+done
+$PY build_tables.py 64
+for V in h fplus_gplus_pcs3_B fplus_pcs3_B_h; do
+  $PY realrun.py --var=$V ${=CASES}
+done
+for P in E1 Burns S007; do
+  $PY est17.py base $P 5000 5
+  $PY est17.py fplus_B $P 5000 5
+  $PY est17.py fplus_p_B $P 4000 5
+  $PY est17.py fplus_pcs2_B $P 2000 5
+done
+echo DONE

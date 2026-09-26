@@ -1,0 +1,451 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\core}{\mathcal C}
+\title{A-M2: certified isolation radius and side growth for LOCAL-E1\\ in the corrected chart B$'$ (a2-radius)}
+\author{a2-radius (17squares-solo, phase 1, strand A)}
+\date{2026-09-26}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chart B$'$ (a1b-chartBprime) is the reduced system around Bidwell's packing E1 of 17 unit squares: 13 core
+squares, 47 rows per branch, 128 raw branches (32 first-order classes), side $L=U+d_L$.
+We bound all 63 row Hessians with interval arithmetic on the box $\|z\|_\infty\le r_{\rm cap}$ and prove the
+following \st{VERIFIZIERT-EXAKT} statements, each for all 128 branches.
+They are certified by exact integer replays of rational certificates, re-checked by an independent checker
+with negative controls.
+\begin{itemize}[nosep]
+\item \textbf{Fixed-side isolation:} there is no chart-feasible $z$ with $0<\|z\|_\infty\le 1/100$ at $L\le U$.
+ So $\rho_{B'}\ge 1/100$.
+\item \textbf{Side growth:} every chart-feasible $(z,L)$ with $0<\|z\|_\infty=:\delta$ satisfies
+ \begin{itemize}[nosep]
+ \item $L-U>0.006741\,\delta$ for $\delta\le1/125$, by the two-sided bootstrap of Section~\ref{sec:boot2}. Note
+ $0.006741<c_{B'}/2=0.0067410172\ldots$. This is A4's conjectured side-growth form, $\kappa=c/2$ with
+ $r_{\rm boot}=8\cdot10^{-3}$.
+ \item $L-U>0.006\,\delta$ for $\delta\le1/100$, two-sided; note $0.006=0.445\,c_{B'}$.
+ \item Also certified, one-sided: $0.006741$ up to $7/1000$, $0.006$ up to $1/125$, and $0.00337$ up to $1/100$.
+ \end{itemize}
+\item \textbf{Robust variants.} These replay even with every Hessian bound inflated by $1\%$:
+ $L-U>0.0055\,\delta$ for $\delta\le1/125$, and $L-U>0.003\,\delta$ for $\delta\le1/100$.
+\item \textbf{BC-240 face-LP numbers} (the older, weaker form):
+ \begin{itemize}[nosep]
+ \item crude radius $2\kappa/K_{\max}=7.07\cdot10^{-4}$;
+ \item face-LP radius $\ge1.2333\cdot10^{-3}$;
+ \item $L-U\ge c'\delta-K'\delta^2$ with $c'\ge0.013482034521$ and $K'\le44.33$ on $\delta\le1/125$.
+ \end{itemize}
+\end{itemize}
+The chart statements are unconditional. Applied to genuine packings they give LOCAL-E1 at radius
+$\rho^*=\min(17/1000,\rho_{\rm SLOT},1/100)=\rho_{\rm SLOT}$. This holds under A4's validity hypotheses for the
+rows, the weakest of which is SLOT-CONFINEMENT.
+\end{abstract}
+
+\section{Setting, conventions and hypotheses}\label{sec:setting}
+
+\paragraph{Conventions (one fixed $D_4$ normal form).}
+We use the labelled E1 frame of \texttt{SOLUTION\_20260922\_2045.tex}, exactly as in \texttt{a1b-chartBprime/CHART\_Bprime.md}
+and A4 (\texttt{local\_e1.tex}, Sec.~1).
+\begin{itemize}[nosep]
+\item Square $i$ is $Q_i=\{a_i+pu_i+qv_i:|p|,|q|\le\frac12\}$ with $u_i=(\cos\theta_i,\sin\theta_i)$ and $v_i=(-\sin\theta_i,\cos\theta_i)$.
+\item Vertices are $P_{i,k}=a_i+(\varepsilon_1u_i+\varepsilon_2v_i)/2$ with $(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$.
+\item Edge normals are $n_{i,0}=u_i$, $n_{i,1}=v_i$, $n_{i,2}=-u_i$, $n_{i,3}=-v_i$.
+\end{itemize}
+Chart variables are $z=(x_i-x_i^{E1},\,y_i-y_i^{E1},\,\varphi_i)_{i\in\core}\in\R^{39}$, where
+$\core=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$ and $\theta_i=\theta_i^{E1}+\varphi_i$. The angle is signed, with the
+E1 value of the \emph{same labelled} square:
+\begin{itemize}[nosep]
+\item $+50.1950410202^\circ$ for $i\in\{0,3,5,8\}$;
+\item $+36.6237863834^\circ$ for $i=7$;
+\item $0$ for the axis squares.
+\end{itemize}
+No per-square folding is used. The container is $[0,L]^2$ with $L=U+d_L$.
+
+The chart distance is $\delta=\|z\|_\infty$. It is A4's $\delta_{g,\pi}(P)$ after the normalisation of A4 Lemma~2.2
+(unique $g\in D_4$ and labelling for $\rho<1/(2\sqrt2)$).
+
+\paragraph{Chart B$'$} (a1b, \texttt{chart.py}, chart \texttt{'Bp'}).
+Each row is a trigonometric polynomial $g_p$ with $g_p(0)=0$ exactly in $K=\mathbb Q[t]/(P_t)$. The rows are:
+\begin{itemize}[nosep]
+\item 23 wall rows. Rows at $x\le L$ or $y\le L$ carry $+d_L$.
+\item The pair rows $n_{o,m}\cdot(P_{q,k}-a_o)-\frac12$ of the 15 core contact pairs. The six multi-line pairs give
+ $2^5\cdot4=128$ raw branches.
+\item The struts $S_4=(-v_8)\cdot(P_{16,1}-a_8)-\frac32$ and $S_{13}=(-v_3)\cdot(P_{12,1}-a_3)-\frac32$.
+\item The midpoint shelf row $y_6-\frac12\cos\theta_6-1$.
+\end{itemize}
+This gives 47 rows per branch and 63 distinct rows overall.
+A branch $b$ defines the system $\Sigma_b=\{(z,d_L):\ g_p(z)+a_{L,p}d_L\ge0,\ p\in b\}$.
+
+\paragraph{What the chart assumes (validity hypotheses; not proved here).}
+Every packing $P$ near E1 must map to a solution of some $\Sigma_b$. The hypotheses per row type are listed in
+\texttt{CHART\_Bprime.md} and A4:
+\begin{enumerate}[nosep,label=(H\arabic*)]
+\setcounter{enumi}{-1}
+\item Labelling: the unique $D_4$ normalisation and core labelling of A4 Lemma~2.2 (A4: \st{BEWIESEN} modulo a float
+ table). a4b-slot-exact reports that one proof step of the related A4 Lemma~2.3 needed a corrected argument, which
+ it certifies for $\rho\le1/30$. Our radii are $\le1/100$.
+\item Walls: exact.
+\item Pair rows: SAT-branch validity for core squares within $r_{\rm SAT}=17/1000$. This is A4 Lemma~6.1:
+ \st{BEWIESEN}, numerical input \st{VERIFIZIERT-EXAKT}.
+\item Struts and shelf: A4 Lemmas~4.1 and~5.1 (\st{BEWIESEN}), applied under side conditions. These side conditions
+ come from SLOT-CONFINEMENT (A4 Lemma~7.1) and from SAT validity for the slot pairs (A4 Lemma~6.2).
+ \begin{itemize}[nosep]
+ \item A4 labels both inputs \st{FLOAT}.
+ \item a4b-slot-exact reports an arb-certified replay of SLOT at $\rho_s=0.005$ and $0.008$ (and $0.01$ with finer
+ cells) in its \texttt{STATE.md}. We have not checked this.
+ \end{itemize}
+\end{enumerate}
+All results of Sections~\ref{sec:hess}--\ref{sec:boot2} are statements about the systems $\Sigma_b$ alone. They are
+unconditional.
+
+\section{Interval Hessian bounds}\label{sec:hess}
+
+\begin{lemma}[closed-form Hessians]\label{lem:hess}
+Write $\rho=R(\theta_i)r_0$ for the offset of a body point $r_0$ of square $i$. The vertex offset is
+$r_0=(\varepsilon_1,\varepsilon_2)/2$ and the midpoint of edge 3 is $r_0=(0,-\frac12)$. The only second
+derivatives of the rows are:
+\begin{itemize}[nosep]
+\item Wall rows: $\partial^2_{\varphi_i}=-\rho_x,-\rho_y,+\rho_x,+\rho_y$ for $x\ge0$, $y\ge0$, $x\le L$, $y\le L$.
+\item Midpoint shelf row: $\partial^2_{\varphi_6}=-\rho_y=\frac12\cos\theta_6$.
+\item Pair and strut rows, with $n=n_{o,m}$, $P=P_{q,k}$ and $\rho=P-a_q$:
+ \begin{itemize}[nosep]
+ \item $\partial^2_{\varphi_o\varphi_o}=-n\cdot(P-a_o)$;
+ \item $\partial_{\varphi_o}\partial_{x_o}=n_y$ and $\partial_{\varphi_o}\partial_{y_o}=-n_x$;
+ \item $\partial_{\varphi_o}\partial_{x_q}=-n_y$ and $\partial_{\varphi_o}\partial_{y_q}=n_x$;
+ \item $\partial_{\varphi_o}\partial_{\varphi_q}=n\cdot\rho$ and $\partial^2_{\varphi_q\varphi_q}=-n\cdot\rho$.
+ \end{itemize}
+\end{itemize}
+\end{lemma}
+\begin{proof}
+The derivatives are $\partial_\varphi R(\theta)r_0=JR(\theta)r_0$ and $\partial_\varphi n=Jn$, with $J^2=-I$ and
+$Jn\cdot J\rho=n\cdot\rho$. The side variable enters linearly.
+\end{proof}
+
+The producer (\texttt{hessbox.py}, python-flint arb, 256 bits) encloses each entry over the box
+$B(r)=\{\|z\|_\infty\le r\}$ and certifies two kinds of rational upper bounds on the $2^{-48}$ grid:
+$\mathrm{Hd}_{p,a}\ge\sup_{B(r)}\max(H_{p,aa},0)$ and $\mathrm{Ho}_{p,ab}\ge\sup_{B(r)}|H_{p,ab}|$.
+At $r=0$ the enclosures contain the exact Hessians of \texttt{rows\_exact\_Bprime.json} (263 entries) and have the
+same sparsity. The largest row constant $K_p=\sum_a\mathrm{Hd}_{p,a}+2\sum_{a<b}\mathrm{Ho}_{p,ab}$ is:
+
+\begin{center}\begin{tabular}{lccccc}\toprule
+$r$ & $1/200$ & $7/1000$ & $1/125$ & $1/100$ & $17/1000$\\
+$\max_pK_p$ & 7.795570 & 7.815338 & 7.825229 & 7.845022 & 7.914426\\\bottomrule
+\end{tabular}\end{center}
+
+It is attained on the pair and strut rows. The midpoint shelf row has $K=\frac12$.
+
+\begin{lemma}[second-order remainder]\label{lem:rem}
+Let $z\in B(r)$ with $|z_a|\le\beta_a\delta$ for all $a$. Then every row satisfies
+\[
+g_p(z)\le\nabla g_p(0)\cdot z+\tfrac{\delta^2}{2}\,q_p(\beta),\qquad
+q_p(\beta)=\sum_a\mathrm{Hd}_{p,a}\beta_a^2+2\sum_{a<b}\mathrm{Ho}_{p,ab}\beta_a\beta_b .
+\]
+\end{lemma}
+\begin{proof}
+Taylor's formula with integral remainder along $[0,z]\subset B(r)$ gives
+$g_p(z)-\nabla g_p(0)\cdot z=\int_0^1(1-\tau)\,z^\top H_p(\tau z)z\,d\tau$. The integrand is bounded termwise.
+\end{proof}
+
+A first-order class groups several raw branches. For each position of a class the producer takes, entrywise, the
+largest Hessian bound over the raw branches of the class. The branches of a class have identical exact gradients,
+position by position; this is checked exactly in $K$.
+
+\section{BC-240 face-LP radius and side growth}\label{sec:face}
+
+Let $A_b$ be the $47\times39$ gradient matrix. A face is $F=(i,\sigma)=\{w:\ w_i=\sigma,\ \|w\|_\infty\le1\}$.
+For $y\ge0$ put $w=A_b^\top y$ (exact in $K$) and
+$E_F(y)=-\sigma w_i-\sum_{k\ne i}|w_k|$ (exact signs).
+
+\begin{proposition}[face-LP radius]\label{prop:face}
+Let $z\ne0$ solve $\Sigma_b$ at $d_L\le0$, with $\delta=\|z\|_\infty\le r$ and $z/\delta\in F$. Then
+$E_F(y)\,\delta\le y\cdot R(z)\le\frac{\delta^2}{2}\,y\cdot\hat K$. Hence $\delta\ge2E_F(y)/(y\cdot\hat K)$.
+\end{proposition}
+
+Results at $r=1/125$ (\texttt{radius\_face.py}, all $32\times78$ faces, exact $E_F$ from rational duals):
+\begin{itemize}[nosep]
+\item Crude form $2\kappa/K_{\max}$, with $\kappa_{B'}\ge0.002767491$ (a1b): $7.073\cdot10^{-4}$.
+\item Face LP with own duals: $\rho_{\rm face}\ge1.233818\cdot10^{-3}$ (producer). The checker obtains
+ $1.2338203\cdot10^{-3}$ with its own Hessian bounds; a first version with looser expanded-polynomial enclosures gave
+ $1.2333359\cdot10^{-3}$. The claimed value is $\ge1.2333\cdot10^{-3}$. The weakest face is $\theta_7^+$.
+\end{itemize}
+These values are \st{VERIFIZIERT-EXAKT}.
+
+\emph{Side growth (face form).} Take a1b's duals with $a_L\cdot y=1$ (type C). Then
+\[
+d_L\ge E_F\delta-\tfrac{y\cdot\hat K}{2}\delta^2 .
+\]
+Faces of type F (Farkas: $a_L\cdot y=0$) admit no motion for $\delta<2E_F/(y\cdot\hat K)$. That bound is at least
+$9.289\cdot10^{-3}>1/125$.
+
+\begin{corollary}\label{cor:face}\st{VERIFIZIERT-EXAKT}
+Every solution of $\Sigma_b$ with $0<\delta\le1/125$ satisfies $L-U\ge c'\delta-K'\delta^2$, with
+$c'\ge0.013482034521$ and $K'\le44.33$ (producer $44.3126$; checker $44.3125$, or $44.3202$ with its first,
+looser enclosures). The right-hand side is positive only
+for $\delta<3.04\cdot10^{-4}$.
+\end{corollary}
+
+\section{Per-coordinate bootstrap}\label{sec:boot}
+
+\begin{theorem}[bootstrap]\label{thm:boot}
+Fix a class $b$, $0<\delta_{\max}\le r$ and $\varepsilon\ge0$. Suppose that for every target $(j,\sigma)$,
+$j\le39$, $\sigma=\pm1$, a finite list of rational multipliers $\lambda\ge0$ is given. For each $\lambda$ put
+\begin{itemize}[nosep]
+\item $s_L=a_L\cdot\lambda\ge0$;
+\item $e=A_b^\top\lambda+\sigma e_j$ (exact in $K$), with rational bounds $E_k\ge|e_k|$.
+\end{itemize}
+Define the monotone map $\Phi_\delta$ by
+\[
+\Phi_\delta(\beta)_j=\max_{\sigma}\ \min_{\lambda}\Bigl[\varepsilon s_L+\sum_kE_k\beta_k+\tfrac{\delta}{2}\sum_p\lambda_pq_p(\beta)\Bigr],
+\qquad \beta^{(0)}=\mathbf 1,\quad \beta^{(t+1)}=\min\bigl(\beta^{(t)},\lceil\Phi_{\delta_{\max}}(\beta^{(t)})\rceil\bigr).
+\]
+Here $\lceil\cdot\rceil$ rounds up to a dyadic grid. Suppose $\max_j\beta^{(T)}_j<1$ for some $T$.
+Then every solution $(z,d_L)$ of $\Sigma_{b'}$, for every raw branch $b'$ of the class, with
+$0<\|z\|_\infty=\delta\le\delta_{\max}$, satisfies $d_L>\varepsilon\delta$.
+\end{theorem}
+\begin{proof}
+Suppose $d_L\le\varepsilon\delta$ and $|z_k|\le\beta_k\delta$ for all $k$. For any certificate $\lambda$,
+feasibility gives
+\[
+0\le\sum_p\lambda_p\bigl(g_p(z)+a_{L,p}d_L\bigr)=-\sigma z_j+e\cdot z+\lambda\cdot R(z)+s_Ld_L ,
+\]
+where $R$ is the remainder of Lemma~\ref{lem:rem}. Hence
+\[
+\sigma z_j/\delta\le\varepsilon s_L+\sum_kE_k\beta_k+\tfrac{\delta}{2}\lambda\cdot q(\beta) .
+\]
+Minimising over $\lambda$ and maximising over $\sigma$ gives $|z_j|\le\Phi_\delta(\beta)_j\delta$.
+Every coefficient in the bracket is nonnegative, so $\Phi_\delta\le\Phi_{\delta_{\max}}$ for $\delta\le\delta_{\max}$.
+By induction on $t$ this gives $|z_k|\le\beta^{(t)}_k\delta$ for all $k$, where $\beta^{(t)}$ is the sequence computed
+once at $\delta_{\max}$. So $\|z\|_\infty\le\max_j\beta^{(T)}_j\,\delta<\delta$, a contradiction.
+
+The Hessian bounds hold on $B(r)\supseteq B(\delta)$. The gradients of all raw branches of the class coincide, and
+the Hessian bounds are maxima over these branches.
+\end{proof}
+
+The case $\varepsilon=0$ is fixed-side isolation: no solution with $0<\|z\|_\infty\le\delta_{\max}$ and $d_L\le0$.
+If $A_b$ has a nonzero first-order cone direction $v$, the iteration cannot succeed. Indeed $e\cdot v\ge\sigma v_j$
+for every $\lambda$, which keeps $\beta_k\ge|v_k|$. This is why the negative controls in which S4, S13 or the shelf
+row is removed must fail.
+
+\paragraph{Certificates.}
+Each certificate is produced by \texttt{bootstrap.py}:
+\begin{itemize}[nosep]
+\item the float LP picks $\lambda$ per target and sweep, minimising the bracket with $e$ free;
+\item $\lambda=\Lambda/2^{64}$ with integer $\Lambda$;
+\item $E_k$ are arb enclosures of the exact $K$ gradients;
+\item the replay is exact integer arithmetic on the grids $\beta\in2^{-40}\mathbb Z$ and weights $\in2^{-48}\mathbb Z$.
+\end{itemize}
+
+\begin{center}\begin{tabular}{lcccccc}\toprule
+claim & $\varepsilon$ & $\delta_{\max}$ & $r$ & classes & producer $\max\beta$ & checker $\max\beta$\\\midrule
+fixed side & 0 & $1/100$ & $1/100$ & 32/32 & $<10^{-9}$ & $<10^{-9}$\\
+fixed side & 0 & $1/125$ & $1/125$ & 32/32 & $<10^{-9}$ & $<10^{-9}$\\
+side growth & $0.006741$ & $1/200$ & $1/200$ & 32/32 & 0.630086 & 0.630085\\
+side growth & $0.006741$ & $7/1000$ & $7/1000$ & 32/32 & 0.810350 & 0.810340\\
+side growth & $0.006$ & $1/125$ & $1/125$ & 32/32 & 0.752458 & 0.752441\\
+side growth & $0.00337$ & $1/100$ & $1/100$ & 32/32 & 0.315790 & 0.315788\\\midrule
+robust ($\hat K\times1.01$) & $0.0055$ & $1/125$ & $1/125$ & 32/32 & 0.608821 & 0.608816\\
+robust ($\hat K\times1.01$) & $0.003$ & $1/100$ & $1/100$ & 32/32 & 0.271415 & 0.271414\\\bottomrule
+\end{tabular}\end{center}
+The last two rows keep the multipliers of \emph{every} float sweep (\texttt{certall}). With the default subset of
+sweeps, the exact replay of class 5 at $(\varepsilon,\delta)=(0.00337,1/100)$ got stuck although the float
+iteration succeeded; keeping all sweeps repaired this.
+
+\emph{Robustness remark.} The two \texttt{certall} certificates, $(0.00337,1/100)$ and $(0.006,1/125)$, are close to
+critical. When the checker used its first, expanded-polynomial Hessian enclosures (up to $0.3\%$ looser on six
+rows), its replay of class 13 stalled at $\max\beta=1$ for both (see \texttt{check\_a2\_try5\_oldpolybounds.log}).
+With the factored enclosures all 32 classes pass for both. The factored enclosures use endpoint interval
+arithmetic and are never looser than the producer's arb ball bounds. The certificates for
+$\varepsilon\in\{0,0.006741\}$ passed under both enclosure versions.
+
+For this reason we also give two \emph{robust} certificates, marked ``robust'' in the table. In both the float
+iteration and the exact replay every Hessian bound is multiplied by $1.01$; inflated upper bounds are still upper
+bounds. The checker likewise replays them with its own bounds $\times1.01$. They certify:
+\begin{itemize}[nosep]
+\item $L-U>0.0055\,\delta$ for $\delta\le1/125$;
+\item $L-U>0.003\,\delta$ for $\delta\le1/100$.
+\end{itemize}
+Both have $1\%$ slack against any valid Hessian bounds. Under the $1.01$ inflation, class 13 already fails in FLOAT
+at $(0.006,1/125)$ and at $(0.00337,1/100)$.
+
+\emph{Diagnosis of the chart-B failure} (attempt 1: classes 5, 6, 7 at $\varepsilon=c/2$, $\delta=1/125$). The failure
+is caused by $\delta$ being too large, not by the class. In B$'$ the same three classes fail at $\delta=1/125$ (FLOAT) and
+succeed at $0.006$ and $0.007$ (max $\beta$ 0.68 and 0.78). The coordinate that saturates is always $\varphi_7$. At
+$\varepsilon=c/2$ its first-order part is already $\frac12$, so the quadratic part must stay below $\frac12$. The
+fixed side ($\varepsilon=0$) has no first-order part, and $\beta\to0$ quadratically.
+
+The iteration also fails in FLOAT in the following cases, which are not claimed:
+\begin{itemize}[nosep]
+\item fixed side, $\delta=17/1000$;
+\item $\varepsilon=0.0065$ at $\delta=1/125$ (class 5);
+\item $\varepsilon\in\{0.004,\ 0.004494,\ 0.0055\}$ at $\delta=1/100$ (class 5).
+\end{itemize}
+For $\varepsilon=0.004$ the iteration converges to a fixed point with $\max\beta=1$; it is not an early stop.
+
+\section{Two-sided bootstrap with signed Hessian bounds}\label{sec:boot2}
+
+The one-sided bootstrap bounds $|z_j|$. At $\varepsilon=c/2$, however, the first-order motions that increase $L$
+the least are strongly one-sided: $\varphi_7$ moves forward, not backward. The two-sided version exploits this.
+\begin{itemize}[nosep]
+\item It keeps separate bounds $z_j/\delta\in[-B^-_j,B^+_j]$, with $B^\pm\ge0$ and start $1$. The target
+ $(j,+1)$ updates $B^+_j$ and the target $(j,-1)$ updates $B^-_j$.
+\item It uses \emph{signed} enclosures $[H^{\rm lo}_{p,ab},H^{\rm hi}_{p,ab}]$ of the Hessian entries on the box
+ (\texttt{hess\_signed\_<r>.json}, arb, outward on the $2^{-48}$ grid).
+\end{itemize}
+
+\begin{theorem}[two-sided bootstrap]\label{thm:boot2}
+Take the setting of Theorem~\ref{thm:boot}, with $e=A_b^\top\lambda+\sigma e_j\in[e^{\rm lo},e^{\rm hi}]$
+(entrywise). Let
+\[
+v(\lambda)=\varepsilon s_L+\sum_k\max\bigl(e^{\rm hi}_kB^+_k,\ e^{\rm lo}_kB^+_k,\ -e^{\rm hi}_kB^-_k,\ -e^{\rm lo}_kB^-_k\bigr)
++\tfrac{\delta}{2}\sum_p\lambda_pQ_p(B^+,B^-),
+\]
+where
+\[
+Q_p=\sum_a\max(H^{\rm hi}_{p,aa},0)\,m_a^2+2\sum_{a<b}\ \max_{h\in\{H^{\rm lo},H^{\rm hi}\}}\ \max_{c\in C_{ab}}hc,
+\]
+with $m_a=\max(B^+_a,B^-_a)$ and corner set $C_{ab}=\{B^+_aB^+_b,\ B^-_aB^-_b,\ -B^+_aB^-_b,\ -B^-_aB^+_b\}$.
+The update is $B^{\pm}_j\leftarrow\min\bigl(B^\pm_j,\max(0,\lceil\min_\lambda v\rceil)\bigr)$. If the iteration at
+$\delta_{\max}$ reaches $\max_j\max(B^+_j,B^-_j)<1$, then every solution with $0<\|z\|_\infty=\delta\le\delta_{\max}$
+has $d_L>\varepsilon\delta$.
+\end{theorem}
+\begin{proof}
+The argument is that of Theorem~\ref{thm:boot}, with three changes:
+\begin{itemize}[nosep]
+\item $e_kz_k/\delta$ is bilinear on the rectangle $[e^{\rm lo}_k,e^{\rm hi}_k]\times[-B^-_k,B^+_k]$, so it is
+ bounded by its corner values;
+\item each term $H_{ab}z_az_b/\delta^2$ is bounded by the corner values of $[H^{\rm lo},H^{\rm hi}]\times C_{ab}$;
+\item since $B^\pm\ge0$, the box contains $0$. Hence $Q_p\ge0$, and every term is nondecreasing in $\delta$ and in
+ $B^\pm$.
+\end{itemize}
+The same domination argument as before then applies at every $\delta\le\delta_{\max}$.
+\end{proof}
+
+\paragraph{Result} (\texttt{bootstrap2.py}; all float sweeps kept; exact integer replay).
+At $(\varepsilon,\delta_{\max})=(0.006741,1/125)$ the certificate holds for 32/32 classes. The producer's
+$\max\beta$ is 0.676306; the checker, with its own signed enclosures, obtains 0.676304. In every class the saturating
+coordinate is $\varphi_7$, with $B^+_{\varphi_7}\approx0.6$--$0.68$ and $B^-_{\varphi_7}\approx0.05$.
+
+At $(\varepsilon,\delta_{\max})=(0.006,1/100)$ the certificate also holds for 32/32 classes. Here the producer's
+$\max\beta$ is $0.652427$ (at most 84 sweeps) and the checker's is 0.652421.
+
+\emph{Robustness} (\texttt{robust2s\_check.py}). We widened the checker's signed enclosures by $1\%$ of
+$\max(|H^{\rm lo}|,|H^{\rm hi}|)$ on both sides; widened enclosures are still valid. Both two-sided certificates
+still pass in all 32 classes, with worst $\max\beta$ 0.680286 and 0.658861. So, unlike the one-sided \texttt{certall}
+certificates, they are not near-critical.
+
+In FLOAT the two-sided iteration at $(c/2,1/100)$ fails for class 13 ($B^+_{\varphi_7}=1$); class 5 passes (0.82).
+This case is not claimed.
+
+\section{Independent checker and negative controls}\label{sec:check}
+
+\texttt{check\_a2.py} imports no producer code. It works from its own inputs:
+\begin{itemize}[nosep]
+\item $K$-arithmetic in gmpy2 from \texttt{shared/e1\_exact.json};
+\item exact bisection of $t_0$, and mpmath interval enclosures at 400 bits with directed endpoints;
+\item its own contact inventory. A pair is in contact iff no edge line separates strictly; tight lines are exact
+ zeros in $K$. This yields its own enumeration of 128 raw branches;
+\item gradients and Hessians by symbolic differentiation (sympy) of its own row functions. They are exact at E1
+ (equal in $K$ to a1b's export, 63/63 rows) and interval-valued on the box. Each Hessian entry is enclosed twice,
+ once in expanded polynomial form and once as the factored expression tree. The two enclosures must intersect,
+ and the narrower one is used;
+\item its own exact replay on grids $2^{-44}$, $2^{-52}$ and $2^{-70}$, recomputing $s_L$ and the error bounds $E_k$;
+\item its own face-LP evaluation.
+\end{itemize}
+
+\noindent\emph{Final run} (\texttt{check\_a2\_final.log}): 430 checks, 0 failures, 46/46 negative controls rejected,
+exit code 0.
+
+\noindent\emph{Negative controls, all rejected:}
+\begin{itemize}[nosep]
+\item Tampered certificates:
+ \begin{itemize}[nosep]
+ \item $\varepsilon$ raised above $c$;
+ \item $\delta$ beyond $r_{\rm SAT}$;
+ \item a negative multiplier;
+ \item a missing class;
+ \item the refuted vertex shelf row in place of the midpoint row;
+ \item the face radius $\times1.01$.
+ \end{itemize}
+\item Relaxed charts without S4, without S13, or without the shelf row. Here the replay must fail, by the cone
+ argument of Section~\ref{sec:boot}. The two-sided certificate is also tested: $\varepsilon$ raised to $0.0136$;
+ relaxed charts without S4 and without the shelf row.
+\item Sensitivity controls (the tampered claim is unprovable here, not shown to be false): $\delta$ raised to
+ $17/1000$ for the fixed side, and to $1/100$ for the side-growth certificate of class 5.
+\item Explicit configurations whose feasibility is certified by the checker (\texttt{genuine\_configs.json}):
+ \begin{itemize}[nosep]
+ \item \textbf{G1}: the homothety $(1+s)\cdot$E1. It is a genuine packing of all 17 squares at side $(1+s)U$.
+ \item \textbf{G2}: chart-feasible near-optimal motions on the face $\theta_7^+$. Their ratio $d_L/\|z\|_\infty$ is
+ $0.016476$, $0.014081$ and $0.013572$ at $\|z\|=10^{-3}$, $2\cdot10^{-4}$ and $3\cdot10^{-5}$. So $c_{B'}$ is sharp.
+ \item For G1 and G2, every accepted claim leaves the configuration un-excluded. A claim tampered to exclude it
+ ($\varepsilon=1.01\,d_L/\|z\|$) is rejected in every class that contains a feasible branch.
+ \item \textbf{G3}: configurations of the relaxed charts at side $U-1.1\cdot10^{-9}$, $U-1.3\cdot10^{-6}$, \dots,
+ inside the claimed region. They are genuine solutions of the relaxed systems. The B$'$ certificates transplanted
+ to these charts are rejected in every class that contains a feasible branch.
+ \item \textbf{G4}: E1 scaled to side $U-10^{-9}$. It is certified \emph{infeasible}; it has overlaps of about $10^{-9}$.
+ \end{itemize}
+\item The E1 family: all rows vanish exactly at $z=0$. The family members differ only in the non-core squares
+ 2, 4, 9 and 13, so they all have $z=0$, which lies outside every claimed region $0<\|z\|_\infty$.
+\end{itemize}
+
+\paragraph{Reproducibility.} A subset of the producer pipeline was re-run from scratch in \texttt{repro/run2}:
+the Hessian bounds at six radii, the face LP, the fixed-side certificate at $1/125$, the side-growth certificate at
+$1/200$, and the configurations.
+\begin{itemize}[nosep]
+\item All outputs are byte-identical, except the two bootstrap files. Those differ only in a metadata field
+ (\texttt{keep\_all\_sweeps}) added to the script after the first run (\texttt{repro/compare\_run1\_run2.json}).
+\item \texttt{run\_all.sh} regenerates everything.
+\end{itemize}
+
+\section{Consequences for LOCAL-E1}\label{sec:local}
+
+\begin{corollary}[fixed side]\label{cor:local}
+Let $\rho^*=\min(17/1000,\rho_{\rm SLOT},1/100)$. Assume hypotheses (H0)--(H3) at $\rho^*$. Then every packing of
+17 unit squares in $[0,U]^2$ within chart distance $\rho^*$ of E1 lies in the E1 family, after the unique $D_4$
+normalisation of A4 Lemma~2.2. In particular none fits in $[0,L]^2$ with $L<U$.
+
+The status is \st{BEWIESEN} given (H0)--(H3). Its computational input (Theorem~\ref{thm:boot}, fixed side) is
+\st{VERIFIZIERT-EXAKT}. The chart part is not binding: $\rho^*=\rho_{\rm SLOT}$, which is $0.008$ or $0.01$ if
+a4b's replay holds.
+\end{corollary}
+\begin{proof}
+This is A4, Theorem~8.2. Step (4), the crude $2\kappa/K$, is replaced by Theorem~\ref{thm:boot} with $\varepsilon=0$
+and $\delta_{\max}=1/100$.
+\end{proof}
+
+\begin{corollary}[side growth]\label{cor:growth}
+Assume (H0)--(H3) for packings in $[0,L]^2$ with $U\le L\le U+10^{-4}$, at chart distance $\delta(P)\le1/100$.
+Then, whenever $\delta(P)>0$:
+\begin{itemize}[nosep]
+\item $L-U>0.006741\,\delta(P)$ if $\delta(P)\le1/125$ (Theorem~\ref{thm:boot2});
+\item $L-U>0.006\,\delta(P)$ if $\delta(P)\le1/100$ (Theorem~\ref{thm:boot2}).
+\end{itemize}
+(If $L-U\ge10^{-4}$ the conclusion is trivial, since $\varepsilon\delta\le0.006741\cdot0.01<10^{-4}$. If $L<U$,
+Corollary~\ref{cor:local}, applied in $[0,U]^2$, shows that no such packing with $\delta(P)>0$ exists.)
+
+The chart part is \st{VERIFIZIERT-EXAKT}. The statement for packings is conditional on the SLOT hypothesis at
+$L>U$, which is \st{OFFEN}.
+\end{corollary}
+
+\section{What is not done}
+\begin{itemize}[nosep]
+\item The validity hypotheses (H3) are not re-proved here: SLOT, and SAT for the slot pairs. SLOT at $L>U$ is needed
+ for Corollary~\ref{cor:growth}.
+\item A4's side-growth conjecture ($\kappa=c/2$, $r_{\rm boot}=8\cdot10^{-3}$) is certified for the chart, with
+ $\varepsilon=0.006741=c/2-2.6\cdot10^{-9}$, by the two-sided bootstrap. The one-sided bootstrap reaches only
+ $7/1000$ at $c/2$.
+\item $c/2$ up to $1/100$ is not certified: class 13 fails in FLOAT, even two-sided. The certified constant at
+ $1/100$ is $0.006=0.445\,c$.
+\item The fixed side beyond $1/100$ is not needed as long as $\rho_{\rm SLOT}\le1/100$.
+\end{itemize}
+
+\end{document}

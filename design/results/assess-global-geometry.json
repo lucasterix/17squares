@@ -1,0 +1,201 @@
+{
+ "area": "The newest \"global geometry\" route (24–25 Sep 2026): TRIANGLE-AREA, the clipped-cotangent Delaunay identity (BOUNDARY-TRANSFER) with wall-frame and BOUNDARY-APEX accounting, ALIGNMENT-RIGIDITY, CLIPPED-ETA, ANGLE-COST, effective quadratic rigidity, PARALLEL-CAP, CAP-LINEAR-OBSTRUCTION, RESIDUAL-Z-CUT, Z-STRIP-CAPACITY, SHORT-NEIGHBOUR, SHORT-C5, SPATIAL-ELIM and WALL-SHADOW",
+ "detailed_summary": "How I checked this. I read research/master/{triangle-ports,delaunay-transfer,boundary-transfer-admission,alignment-admission,quantitative-rigidity,global-geometry,short-neighbour(-v2),spatial-structure}-2026092x, the TeX proofs (TRIANGLE_PORTS.tex, BOUNDARY_TRANSFER.tex, NEW_GEOMETRY_SECTION.tex, QUADRATIC_SECTION.tex, SHORT_NEIGHBOURS.tex) and the claims.json records. I then ran my own stdlib-Python checks in the scratchpad.\n\nThe intended global argument. Every centre lies in C=[1/2,L-1/2]^2, a square of side L-1. Take a Delaunay triangulation of the centre set P, with K=conv P and b = all boundary centres, including collinear ones. Per triangle, set q(T)=(1/4)·Σ_e min(l_e^2,2)·cot(opposite angle). This is the cotangent area formula with squared edge lengths clipped at 2. The local lemmas give q(T)>=1/2: TRIANGLE-AREA covers all-short triangles and the metric clipping lemma covers triangles with an edge >= sqrt2. For Delaunay triangulations cot α + cot β >= 0, which is the classical nonnegativity of cotangent-Laplacian weights. Together these give the exact identity |K| = n - b/2 - 1 + E + I + B with E,I>=0 and a signed boundary term B. This is Pick's formula with an error term. Adding |C\\K| gives (L-1)^2 = n-1-b/2 + X, where X = E+I+B+|C\\K|. Written this way it is an identity, not an inequality. All the proof content lies in lower-bounding X.\n\nArithmetic with E=I=B=0 (my computation). The pure identity gives L >= 1+sqrt(16-b/2):\n- b=5: 4.67423, only 0.0013 below U, but this is a coincidence;\n- b=6: 4.6056;\n- b=8: 4.4641;\n- b=10: 4.3166;\n- b=12: 4.1623;\n- b=14: 4.0.\n\nHowever, b<=5 is impossible at every L. The repo's own A027 correction shows that short-edge hulls with b=3,4,5 have area <=1,2,4, so the triangle-ports \"conditional exclusion for b<=4\" was vacuous. At L<=V, P(K)<=4(L-1)<15 gives b<=14. The only universal consequence is b<=floor(4(L-1)), which gives L >= 1+sqrt10 ≈ 4.162, and that only if B is controlled. An Oler-type version with P(K)/2 in place of b/2 gives exactly L^2>=17 (sqrt17=4.1231). Oler's disk inequality gives 3.956. The reason is that the \"bulk\" lemma (triangle area >= 1/2) is the local form of density <= 1, which is trivial for squares, and the Pick boundary term reproduces the trivial perimeter/area trade-off. Everything nontrivial must come from X.\n\nExcess needed. To reach U, X >= b/2 - 2.4905: 0.51 at b=6, 1.51 at b=8, 2.51 at b=10, 3.51 at b=12, 4.51 at b=14. Merely to match the already accepted 4.6198, X >= b/2 - 2.897, which is 2.10 at b=10.\n\nE1 decomposition (my computation from candidate_data.json). b=10 and K=C, because all four corners are occupied, so |C\\K|=0. There are 22 Delaunay faces, and the identity reproduces |K|=13.50952 to 1e-15. The terms are E=6.271, I=0.391, B=-4.152, with E+I+B=2.5095. B is dominated by one right-wall boundary edge (14,16) of length 2.6755, with tilted apex square 5 at 162.5°. Its B_e=-4.084 cancels q(5,14,16)=4.052, so the E/B split is numerically ill-conditioned exactly where it matters. That cap has two long edges and non-parallel frames, so it lies outside BOUNDARY-APEX's set S and outside PARALLEL-CAP. Sixteen mixed-orientation triangles carry 2.455 of the 2.510 total area excess (98%), with per-face excess 0.08–0.38.\n\nSize of the proven local costs:\n- ANGLE-COST gives at most 0.049 per triangle even at maximal spread π/4 (0.079 in the clipped case), and 1/52 at π/8.\n- CLIPPED-ETA gives ε/164 <= 0.0048.\n- The new uncommitted effective rigidity (quantitative-rigidity-20260925, untracked in git) gives ε^2/32768 <= 1.9e-5, and its path bound gives <= 1.2e-6 in total.\n\nEven if all 22 faces had maximal spread, 22×0.079 = 1.75 < 2.10. So no admitted or pending local constant can improve even 4.6198 without a new non-local mechanism.\n\nMy numerical minimisation of q-1/2 at fixed spread (annealing; these are upper bounds on the true minimum) gives about 0.0027, 0.0066 and 0.0127 at ε = 0.02, 0.05 and 0.1, 0.046 at π/8, 0.069 at 0.695 and 0.073 at π/4. The true cost looks linear, roughly 0.13ε. The quadratic theorem is therefore about four orders of magnitude weak at ε=0.1. Even a sharp local cost would certify only about 1.0–1.1 of E1's 2.51 excess (about 40%). The rest is non-local frustration forced by the container.\n\nValidity of TRIANGLE-AREA. I checked the sharp configuration (0,0),(1,0),(1/2,1) and the whole family (u,1), 0<=u<=1. I re-derived the Heron step, the port lemma, the 3/10 angle bound, the half-angle support formula (1+|q|)/(1+q^2), and the sign reductions. An adversarial search found no counterexample. It used about 12,000 local optimisations: random-start hill climbing, plus penalty annealing in the rotated staircase branch. Every run converged to area 0.50000 on the axis-parallel sliding family. A random check of the clipping lemma (2e6 samples) gave minimum q=0.5056. The E1 identity check confirms the transfer algebra. CAP-LINEAR-OBSTRUCTION also checks out: the family packs with zero SAT penetration and the shortfall/ε ratio tends to 1/32.\n\nVerdict on correctness: high confidence that the admitted statements are true.\n\nNovelty. TRIANGLE-AREA appears new as stated; I know of no published analogue for freely rotated squares. The Delaunay/cotangent machinery is classical: the Pick/Oler/Folkman–Graham line, Graham–Witsenhausen–Zassenhaus 1972 for Minkowski norms, and Rippa / Bobenko–Springborn for cotangent weights. As far as I can tell, the combination is a new Oler/Pick-type identity for rotated congruent squares. The repo never cites Oler, Groemer, Folkman–Graham, Wegner or Pick (a grep finds nothing). That literature would have shown at once that the coarse application can give nothing beyond the trivial bound.\n\nRelevance. Zero contribution to the scalar bound. Gap arithmetic: from sqrt17=4.1231 to U the gap is 0.5524. The external Kleddamag weighting bound (EXT461) closed 89.9% of it, the repo's own rescaling added 8.9e-6, and the triangle/Delaunay route added 0. It closes no complete class. Its only in-interval exclusion so far is Z-STRIP-CAPACITY (γ ∈ [0,1/22] for a residual cut structure, audit pending). That is a sub-sub-case of a decomposition with no demonstrated path to a bound. The route is sound infrastructure with plausible value as a pruning cut or for low-b regimes, but reaching U would need local inequalities that are simultaneously tight at E1's irregular mixed triangles. That is Hales-scale, configuration-tailored work, not a refinement of the present lemmas.",
+ "results": [
+  {
+   "id": "TRIANGLE-AREA",
+   "statement": "Three interior-disjoint unit squares (any orientations) with all centre distances <= sqrt2 have centre-triangle area >= 1/2; sharp on the axis-parallel sliding family (0,0),(1,0),(u,1), 0<=u<=1.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Very likely correct. I re-derived the Heron reduction (two edges < sqrt5/2), the port lemma, the 3/10 angle bound and the half-angle support formulas. My adversarial search (~12k local optimisations: random-start hill climbing, plus penalty annealing in the rotated staircase branch) never went below 0.5000 and always converged to the equality family. Three non-author audits are recorded.",
+   "importance_for_optimality_proof": "Medium-low. It is the local 'density <= 1' statement, which for squares is globally trivial. It only matters when combined with boundary and excess accounting. Useful as a sharp local cut in branch-and-bound.",
+   "novelty_assessment": "Plausibly new as stated; I know of no published three-square area lemma. It is the natural analogue of the sqrt3/4 Delaunay-triangle lemma for disks. Moderate difficulty (eight-branch elementary case analysis).",
+   "repo_status": "accepted-master-audited (RR-098)"
+  },
+  {
+   "id": "BOUNDARY-TRANSFER",
+   "statement": "For a Delaunay triangulation of packed centres: |K| = n - b/2 - 1 + E + I + B, with q(T) = (1/4)Σ min(l^2,2)cot α, E = Σ(q-1/2) >= 0, I >= 0 on interior edges, and B a signed boundary sum. If all boundary edges are <= sqrt2, then n <= |K| + b/2 + 1.",
+   "relevance": "infrastructure",
+   "validity_assessment": "Correct. The algebra is the cotangent area formula regrouped by edges. I >= 0 is the classical Delaunay cot α + cot β >= 0. The metric clipping lemma survived my 2e6-sample random check (min 0.5056). The identity reproduces E1's hull area to 1e-15.",
+   "importance_for_optimality_proof": "It is an exact reformulation: (L-1)^2 = n - 1 - b/2 + X, X = E+I+B+|C\\K|. With X=0 it yields at most L >= 1+sqrt10 ≈ 4.162 (Oler-type P/2 version: exactly sqrt17). All content is in lower-bounding X, which must be about 2.1 at b=10 just to match 4.6198 and 2.51 to reach U. Useful as a global budget constraint or pruning cut.",
+   "novelty_assessment": "The ingredients are classical: Pick/Oler/Folkman–Graham triangulation counting, Graham–Witsenhausen–Zassenhaus 1972 for Minkowski norms, and cotangent weights / Delaunay (Rippa, Bobenko–Springborn). The clipping at l^2=2 and the application to freely rotated squares look new. The repo cites none of this literature.",
+   "repo_status": "accepted-master-audited (RR-101)"
+  },
+  {
+   "id": "COARSE-APPLICATION-VACUITY",
+   "statement": "With short hull edges, b<=5 is impossible for 17 squares at every L. Hence n <= (L-1)^2 + b/2 + 1 with |K| <= (L-1)^2 excludes nothing in [4.6198, U]. The earlier triangle-ports 'conditional exclusion b<=4 at L<=11689/2500' was vacuous.",
+   "relevance": "method-limit",
+   "validity_assessment": "Correct (fan-triangulation area bounds 1,2,4 for b=3,4,5). I confirmed the threshold arithmetic: rejection needs b < 32 - 2(L-1)^2 < 6.",
+   "importance_for_optimality_proof": "High as a negative result: the pure identity is powerless and only quantitative excess helps.",
+   "novelty_assessment": "An internal correction (Team A auditor A027 R1). It is immediate from the Oler-type viewpoint.",
+   "repo_status": "admitted inside RR-101"
+  },
+  {
+   "id": "WALL-FRAME + BOUNDARY-APEX (S2-i/S2-ii)",
+   "statement": "n <= (L-1)^2 + 1 + Σ_boundary min(1/2,f_p) - I - B. For long boundary edges with two short sides, E_T + B_e = Δ(T) - 1/2. Distinct interior apex squares give extra area credit (1/2 - m h - f_q)_+.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Correct as bookkeeping (half-square beyond a supporting line; Fubini chord bound).",
+   "importance_for_optimality_proof": "Low-medium. In E1 the set S is empty. The decisive wall-gap cap (5,14,16) has two long edges and non-parallel frames, so none of these credits apply to the extremal configuration.",
+   "novelty_assessment": "Elementary; new only as packaging.",
+   "repo_status": "accepted-master-audited (RR-101/102)"
+  },
+  {
+   "id": "ALIGNMENT-RIGIDITY",
+   "statement": "q(T)=1/2 iff the three squares share a frame with centres (0,0),(1,0),(u,1). E=0 forces global alignment. Fixed spread and bounded diameter give an unevaluated positive margin. Interior centres survive deficient-cap deletion for n>=5. Residual connectivity fails (exact six-square example).",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Plausible and audited. The equality classification matches my numerics: all minimisers found were aligned sliding triples.",
+   "importance_for_optimality_proof": "Qualitative only. Stability is what matters, and the stability constants are far too weak.",
+   "novelty_assessment": "New in this setting; standard type of equality analysis.",
+   "repo_status": "accepted-master-audited (RR-105)"
+  },
+  {
+   "id": "CLIPPED-ETA",
+   "statement": "On the clipped domain (some edge >= sqrt2), q-1/2 >= (3(a+b-2)+(c-2)^2)/(8(8+c)), with sqrt7/4 or sqrt3/2 in the other cases. For packed triples of spread ε, q-1/2 >= ε/164.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Plausible, audited.",
+   "importance_for_optimality_proof": "Quantitatively negligible: at most 0.0048 per triangle.",
+   "novelty_assessment": "New, routine.",
+   "repo_status": "accepted-master-audited (RR-106)"
+  },
+  {
+   "id": "ANGLE-COST",
+   "statement": "q >= sqrt(4f(ε)-1)/4, where f(ε) = ((1+cos ε+sin ε)/2)^2; clipped triples satisfy q >= sqrt(1+3f)/4. Spread >= π/8 gives q-1/2 > 1/52.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "The proof sketch (Heron monotonicity plus concavity of f) looks right. Author proof, audit pending.",
+   "importance_for_optimality_proof": "Too weak. At most 0.049 (all-short) or 0.079 (clipped) per triangle even at π/4, versus my numerical true minima of about 0.073 at π/4. With 22 faces the best case is 1.75 < 2.10, which would be needed just to match 4.6198 at b=10. It gives 0 below π/8 on all-short faces.",
+   "novelty_assessment": "New, elementary.",
+   "repo_status": "master-proof-audit-pending"
+  },
+  {
+   "id": "EFFECTIVE-QUADRATIC-RIGIDITY",
+   "statement": "q(T)-1/2 >= ε^2/32768 for every packed triple. On a residual component, Σ(q-1/2) >= Θ^2/(32768(v-1)).",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Not independently checked in detail. My numerics show the true minimal cost is linear (≈0.13ε), so the bound is qualitatively the wrong order.",
+   "importance_for_optimality_proof": "Negligible: at most 1.9e-5 per face, and the path bound gives at most 1.2e-6 in total, versus ~2.5 needed. About four orders of magnitude weak at ε=0.1.",
+   "novelty_assessment": "New but practically useless as stated.",
+   "repo_status": "uncommitted working-tree file (research/master/quantitative-rigidity-20260925/QUADRATIC_SECTION.tex, untracked)"
+  },
+  {
+   "id": "PARALLEL-CAP",
+   "statement": "A deficient cap of three parallel squares satisfies Δ + A_o >= 1/2 (A_o = actual apex-square area beyond the opposite line); sharp.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Proof is a clean concavity-of-sections argument; looks correct. Audit pending.",
+   "importance_for_optimality_proof": "Limited: the extremal E1 wall-gap cap is non-parallel.",
+   "novelty_assessment": "New, elementary.",
+   "repo_status": "master-proof-audit-pending"
+  },
+  {
+   "id": "CAP-LINEAR-OBSTRUCTION",
+   "statement": "An exact rational family of non-parallel deficient caps has shortfall 1/2 - Δ - A_o = (1-x_t)(x_t-v) > 0, with shortfall/ε → 1/32. Unrestricted cap compensation and any uniform O(ε^2) repair are false.",
+   "relevance": "method-limit",
+   "validity_assessment": "Verified by me: SAT penetration 0 at t = 0.1, 0.05, 0.01; shortfall positive; ratio 0.021 → 0.030 → 1/32.",
+   "importance_for_optimality_proof": "Useful negative result: cap accounting needs linear-in-ε terms, not quadratic ones.",
+   "novelty_assessment": "New, small.",
+   "repo_status": "master-proof-audit-pending"
+  },
+  {
+   "id": "RESIDUAL-Z-CUT / Z-STRIP-CAPACITY",
+   "statement": "Two residual components force a short boundary-to-boundary chord between two supporting lines at angle γ < π/4. For n=17, L<=V, γ ∈ [0,1/22] is impossible (a strip capacity bound, (n-1)sqrt(1-w^2) <= diameter).",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "Plausible, elementary. Z-STRIP is pending audit.",
+   "importance_for_optimality_proof": "Very low: it excludes a sub-sub-case of a decomposition not shown to lead to any bound.",
+   "novelty_assessment": "Trivial strip-capacity argument.",
+   "repo_status": "RESIDUAL-Z-CUT admitted (RR-107); Z-STRIP-CAPACITY pending"
+  },
+  {
+   "id": "SHORT-NEIGHBOUR / SHORT-C5 / SPATIAL-ELIM",
+   "statement": "The < sqrt5/2 centre graph has four injective ports, degree <= 4, is triangle-free and planar (<= 2N-4 edges), with orientation changes < 0.3 per edge and a winding cost. An exact C5 shows it need not be bipartite. At fixed centres the < sqrt2 graph is planar, degree <= 8 and 5-degenerate.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Correct and elementary; audited.",
+   "importance_for_optimality_proof": "Infrastructure. The port lemma is the key input to TRIANGLE-AREA. The component-only obstruction (E1V vs 4.674 joint witness) usefully shows that component-wise constraints cannot suffice.",
+   "novelty_assessment": "Likely folklore-level facts, cleanly written.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "WALL-SHADOW(-462-CEILING)",
+   "statement": "Wall-conditioned outer shadows of strict cores remain disjoint and chargeable. For the frozen 4.62 weights, a contained axis-parallel parent caps every augmentation below M/17.",
+   "relevance": "method-limit",
+   "validity_assessment": "Plausible, audited.",
+   "importance_for_optimality_proof": "Belongs to the weighting family rather than the Delaunay route. The ceiling is a useful obstruction for frozen weights.",
+   "novelty_assessment": "Incremental on the imported Kleddamag/Levy method.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "MY-E1-ACCOUNTING (own computation)",
+   "statement": "For Bidwell's E1: b=10, K=C, |C\\K|=0, 22 faces, E=6.271, I=0.391, B=-4.152, E+I+B=2.5095=(U-1)^2-11. One wall edge (14,16), length 2.6755, apex 5 at 162.5°, contributes B_e=-4.084 against q=4.052. Sixteen mixed triangles carry 2.455 of the 2.510 area excess.",
+   "relevance": "method-limit",
+   "validity_assessment": "Computed from 60-digit decimal data with floats; the identity holds to 1e-15.",
+   "importance_for_optimality_proof": "Shows where a sharp proof must find its excess: mixed-interface triangles and wall gaps, both outside the current lemmas.",
+   "novelty_assessment": "Not in the repo in this form (the repo reports b=10 and 22 faces only).",
+   "repo_status": "not in repo"
+  }
+ ],
+ "strengths": [
+  "TRIANGLE-AREA is a correct, sharp, rotation-general local lemma, proved analytically (no solver premise) within about a day of the numerical conjecture. My adversarial search supports it.",
+  "The clipped-cotangent Delaunay transfer is an elegant exact identity that handles arbitrary interior edge lengths. Its algebra reproduces E1's hull area to machine precision.",
+  "Honest self-correction: an auditor (A027 R1) showed the first global application vacuous (b<=5 impossible at every L), and the master adopted this explicitly instead of hiding it.",
+  "Good negative results: CAP-LINEAR-OBSTRUCTION (verified), the six-square residual-disconnection example, SHORT-C5, and the component-only obstruction (E1V vs the 4.674 joint witness), which shows interface coupling is essential.",
+  "Scopes are stated carefully. The repo repeatedly says 'no scalar gain, no k7 closure', and double counting of consumed excess (E_T vs E_rem) is guarded against explicitly.",
+  "Exact rational controls and independent audits catch real slips (e.g., the audit example's distance error, the 'closed set' wording)."
+ ],
+ "weaknesses_and_deficiencies": [
+  "Zero contribution to either scalar bound and zero complete configuration classes. The only in-interval exclusion (Z-STRIP γ ≤ 1/22) is a sub-sub-case of an unfinished decomposition.",
+  "The route is an exact reformulation: (L-1)^2 = n-1-b/2+X. The bulk lemma is local density ≤ 1, which is trivial for squares, and the Pick/Oler boundary term reproduces the trivial perimeter/area trade-off (n ≤ L^2). All difficulty is moved into lower-bounding X, and no quantitative mechanism for that exists.",
+  "The proven local excess constants are orders of magnitude too small: ANGLE-COST ≤ 0.049–0.079 per face, CLIPPED-ETA ≤ 0.0048, quadratic rigidity ≤ 1.9e-5, path bound ≤ 1.2e-6. X ≈ 2.1 is needed just to match 4.6198 at b=10, and 2.51 to reach U.",
+  "E1's excess is about 98% in mixed-interface triangles, whose excess (0.08–0.38) far exceeds the true local minima (≈0.07). Even sharp local rotation costs would capture only ≈40%. The rest is container-induced frustration, which no lemma in this family addresses.",
+  "The E/B split is ill-conditioned at the extremal configuration (E=6.27, B=-4.15, net 2.51). The decisive wall-gap cap (5,14,16) lies outside S (BOUNDARY-APEX) and outside PARALLEL-CAP.",
+  "No literature placement: Oler (1961), Groemer, Folkman–Graham (1969), Graham–Witsenhausen–Zassenhaus (1972), Wegner and Pick are never cited. That literature would have predicted the vacuity of the coarse application immediately.",
+  "The route was never benchmarked on the translate case. 17 axis-parallel squares need L ≥ 5 by the classical open-square/grid-point argument. There, all rotational excess vanishes and I see no mechanism in the admitted statements that recovers even this.",
+  "Heavy process overhead (hashes, pins, replays, dispatch caps) relative to mathematical content for elementary lemmas."
+ ],
+ "red_flags": [
+  "Overclaim at first publication: the triangle-ports REPORT called 'b<=4 at L<=11689/2500' a 'complete conditional exclusion'. It excludes an empty class; this was later corrected by the auditor.",
+  "Naming inflation: 'global boundary inequality' and 'global geometry' for an exact identity whose unconditional consequence is at most about the trivial bound. Readers could mistake infrastructure for progress toward U.",
+  "The effective rigidity constant ε^2/32768 is presented as 'explicit at every scale', but the true minimal cost appears linear (≈0.13ε by my numerics), and the constant is useless for any bound.",
+  "The quantitative-rigidity-20260925 folder is untracked (uncommitted) work, not yet in claims.json.",
+  "The coincidence 1+sqrt(13.5)=4.67423 ≈ U (b=5) must not be read as evidence; b ≤ 5 is impossible.",
+  "The 4.6198 'global' bound is the imported external Kleddamag certificate (461300/99853) rescaled for a gain of 8.9e-6. The global-geometry route contributed nothing to it.",
+  "Wasted effort: sub-case exclusions (Z-strip γ ≤ 1/22, residual connectivity) were pursued before showing that any consumer could turn them into a scalar gain."
+ ],
+ "reusable_insights_for_proof": [
+  "Exact budget identity for any triangulation: Σ_T(Δ_T - 1/2) + |C\\K| = (L-1)^2 - (n-1) + b/2. For n=17 at L=U the right side is b/2 - 2.4905: 0.51 (b=6), 1.51 (b=8), 2.51 (b=10), 3.51 (b=12), 4.51 (b=14). Low-b configurations need very little excess; boundary-rich ones (like E1, b=10) are the hard regime.",
+  "Oler/Pick-type inequalities for squares are tight on grids, so with K ⊆ C they give exactly L^2 ≥ n (at best 1+sqrt10 ≈ 4.162 via integrality of b). Never expect bulk-density arguments to help for squares; all content is boundary and frustration.",
+  "TRIANGLE-AREA (sharp 1/2 for all-short packed triples) plus the clipping q = (1/4)Σmin(l^2,2)cot α ≥ 1/2 give a sound per-face lower bound for any Delaunay face, usable as a cheap cut.",
+  "Port lemma: a neighbour closer than sqrt5/2 lies in one of four side ports (one per port), with orientation difference < 3/10 rad. The < sqrt5/2 graph is planar, triangle-free and has max degree 4.",
+  "The true minimal triangle excess at orientation spread ε appears ≈0.13ε for small ε and ≈0.07 at π/4 (my numerical estimates). A provable linear bound c·ε with c ≈ 0.1 is a realistic sharpening target, 10^4 times stronger than the admitted quadratic bound.",
+  "CAP-LINEAR-OBSTRUCTION: non-parallel cap shortfall can be ≈ε/32. Any cap compensation must be linear in ε and must use extra (wall) information.",
+  "E1 diagnostics: all four corners occupied, K=C, ten wall-flush boundary centres; 16 mixed faces carry 98% of the excess; one tilted square (5) touches the right wall across a 2.6755 boundary gap (apex angle 162.5°). A sharp proof must price mixed interfaces and wall gaps.",
+  "Translate benchmark: for axis-parallel squares, n ≤ ⌊L⌋^2 when L < ⌊L⌋+1, because each open unit square contains a point of the k×k grid of spacing L/(k+1). Any serious global method should reproduce this; weighted-site methods generalise it, the Delaunay identity does not obviously do so."
+ ],
+ "proof_approach_ideas": [
+  "Use the exact budget identity as a global cut inside an interval branch-and-bound over (centre, angle) boxes. Local lower bounds on face areas plus |C\\K| must not exceed (L-1)^2 - 16 + b/2. Combine this with the weighted-site certificates (EXT461 style) for pruning instead of treating the identity as a standalone proof.",
+  "Split by boundary population. For small b (6–7) the identity needs only 0.51–1.0 excess at U, which linear rotation costs plus a forced count of mixed faces might supply. For b ≥ 8, use a ring–core decomposition: at most 4 wall-flush centres per side (12 total), with the core packing of 17 - b squares in the region inside the ring handled by known small-n results, strip/stabbing arguments (Nagamochi-style) or weights.",
+  "Prove a sharp linear local cost q - 1/2 ≥ c·ε, with c near the numerically observed ≈0.13, on the all-short domain. Pair it with a lemma forcing many mixed faces, e.g. via the translate stabbing argument (if all squares are near-aligned, then L ≥ 5 - O(spread)).",
+  "Replace clipped E/B accounting at wall gaps with direct Δ(T) plus actual apex-square protrusion including the frame F, i.e. the true wall contact. E1's key cap has its tilted apex square touching the wall, so any sharp accounting there must be wall-aware and linear in angle.",
+  "Benchmark every new global mechanism on (i) 17 translates (must give L ≥ 5) and (ii) E1 itself: compute how much of its excess 2.51 is certified. Reject mechanisms certifying well under 100% at E1 as routes to U; keep them only as pruning cuts.",
+  "A sharp proof of s17 = U will probably need identifying E1's rigid contact graph (U is a degree-18 algebraic number) and a local-optimality/rigidity certificate near E1, with branch-and-bound excluding everything far from E1. The Delaunay lemmas can serve the far-from-E1 pruning."
+ ],
+ "verdict": "This route is mathematically sound but has not been relevant progress toward determining s17. Its main local lemma is good: TRIANGLE-AREA is correct, sharp and probably new. My own adversarial search (about 12,000 local optimisations) converged only to the axis-parallel equality family. The clipped-cotangent Delaunay transfer is an elegant exact identity, but it is a Pick/Oler-type reformulation: (L-1)^2 = 16 - b/2 + X. The bulk lemma is local density at most 1, which is trivially true for squares, and the boundary term reproduces the trivial perimeter/area trade-off.\n\nWith X=0 the identity gives at most about 4.162 (exactly sqrt17 in the Oler P/2 form). Nothing is excluded in the accepted interval, as the repo's own audit eventually conceded. Reaching U needs X ≥ b/2 - 2.49 (2.51 at E1's b=10), and merely matching 4.6198 needs 2.10. The proven local excess constants are at most 0.049–0.079 per face (ANGLE-COST), 0.0048 (CLIPPED-ETA) and 1.9e-5 (quadratic rigidity). Even all 22 faces at maximal spread would not reach 2.10.\n\nIn E1, 98% of the excess sits in mixed tilted/axis-parallel interface triangles, whose excess is far above any local minimum, plus one wall-gap cap that none of the cap lemmas covers. Even perfect local rotation costs (about 0.13ε by my numerics) would certify only about 40% of E1's excess. So this family cannot reach U without new, essentially global, container-coupled mechanisms. Realistically it can serve as a pruning cut or handle the low-b regime.\n\nGap accounting: from sqrt17 to U the gap is 0.552. The external weighting certificate closed 89.9% of it, the repo's own rescaling added 8.9e-6, and this route added 0. The research is careful and self-correcting, but it overclaimed initially (the vacuous b ≤ 4 'exclusion'), ignored the directly relevant Oler/Folkman–Graham literature, and spent effort on sub-sub-case exclusions and far-too-weak constants. I would classify it as a partly useful infrastructure lemma set, not progress toward optimality.",
+ "key_numbers": [
+  "U = 4.67553009360455; (U-1)^2 = 13.50952; U^2 - 17 = 4.8606 (wasted area)",
+  "sqrt17 = 4.12311; U - sqrt17 = 0.55242",
+  "EXT461 (external Kleddamag) 461300/99853 = 4.6197911 closes 89.9% of the sqrt17→U gap; repo increment to 23099/5000 = 4447/499265000 ≈ 8.9e-6; remaining gap 0.05573",
+  "Global-geometry route contribution to scalar bound: 0; complete classes closed: 0",
+  "Pure identity L ≥ 1+sqrt(16-b/2): b=5 4.67423, b=6 4.60555, b=8 4.46410, b=10 4.31662, b=12 4.16228, b=14 4.0; b ≤ 5 impossible at every L; b ≤ 14 at L ≤ V",
+  "Universal pure-identity bound (b ≤ floor(4(L-1)), B controlled): L ≥ 1+sqrt10 ≈ 4.1623; Oler-type P/2 form: exactly sqrt17; Oler disk form: 3.956",
+  "Needed excess X at U: b/2 - 2.4905 (b=6: 0.51; 8: 1.51; 10: 2.51; 12: 3.51; 14: 4.51); at 4.6198: b/2 - 2.897 (b=10: 2.10)",
+  "E1 (my computation): b=10, K=C, 22 Delaunay faces, E=6.271, I=0.391, B=-4.152, E+I+B=2.5095; boundary edge (14,16) length 2.6755, apex angle 162.5°, B_e=-4.084; 16 mixed faces carry 2.455 of 2.510 excess",
+  "ANGLE-COST max per face: 0.0493 all-short / 0.0794 clipped at π/4; 0.0196 at π/8; CLIPPED-ETA ≤ 0.0048; quadratic ε^2/32768 ≤ 1.9e-5; path bound ≤ 1.2e-6",
+  "My numerical true minimal q-1/2 at spread ε (upper bounds on the true minimum): 0.0027 (0.02), 0.0066 (0.05), 0.0127 (0.1), 0.046 (π/8), 0.069 (0.695), 0.073 (π/4); roughly 0.13ε",
+  "CAP-LINEAR-OBSTRUCTION shortfall/ε: 0.021 (t=0.1), 0.026 (0.05), 0.030 (0.01) → 1/32 (verified)",
+  "TRIANGLE-AREA adversarial search: min area 0.50000 over ~12k local optimisations; clipping lemma random min q = 0.5056 over 2e6 samples"
+ ],
+ "claims_needing_independent_check": [
+  "ANGLE-COST (audit pending): the Heron-monotonicity replacement by f-values and the clipped-domain inequality H0 ≥ 1+3f(ε).",
+  "The effective quadratic rigidity (untracked QUADRATIC_SECTION.tex): Lemma nearunit-effective (Hausdorff/vertex-push argument) and Lemma port-effective constants (140δ). Also whether a linear bound is provable.",
+  "Z-STRIP-CAPACITY: the strip width bound w < 1/sqrt2 + D sin γ and the rational comparison 16·sqrt(1-w^2) > 26/5 (margin is thin: 5.23 vs 5.2).",
+  "PARALLEL-CAP: concavity of the section function and the claim that the obtuse-apex foot lies inside int(2Q).",
+  "The eight-branch closure of TRIANGLE-AREA in the B1–Cr branch (constant 125/168) and the C_q y > 21/50 subcase. Numerically supported, but a formal (e.g. Lean) check would be valuable.",
+  "Whether a clean Oler-type inequality n ≤ |K| + P(K)/2 + 1 holds for freely rotated unit squares (not proved in repo), and literature priority for TRIANGLE-AREA.",
+  "My claim that the Delaunay identity route cannot recover the translate bound (L ≥ 5 for 17 axis-parallel squares) without additional container-coupling lemmas."
+ ]
+}

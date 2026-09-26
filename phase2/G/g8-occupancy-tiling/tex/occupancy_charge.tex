@@ -1,0 +1,78 @@
+\begin{proposition}[exact tile-set table; VERIFIZIERT-EXAKT]\label{prop:table}
+Let $h_U=(T_U-1)/6$ and $h_2=(T_2-1)/6$ (exact rationals). A breadth-first search over all cell sets that fit in a
+$4\times4$ window (either orientation) or in a $1\times6$ line, normalised modulo translations and the dihedral group,
+tested every set whose proper subsets are all feasible or undecided. Each test either found an exact rational witness
+(float optimiser, rounded to $2^{-40}$, checked with exact rational arithmetic), or a branch-and-bound certificate of
+infeasibility (below), or gave up (``undecided'', then treated as feasible, which is the sound direction).
+Result (shapes modulo translation and $D_4$):
+\begin{center}
+\begin{tabular}{lrrrrrrrr}
+size of minimal infeasible set & 5 & 6 & 7 & 8 & 9 & 10 & total & undecided\\\hline
+at $h_U$ & 2 & 13 & 22 & 17 & 13 & 7 & 74 & 27\\
+at $h_2$ & 2 & 13 & 24 & 14 & 14 & 7 & 74 & 36
+\end{tabular}
+\end{center}
+(the two $5$-sets are the plus-pentomino and the straight line of Lemma~\ref{lem:pair}(iv)). The complete list with
+certificates is in \texttt{out/minsets\_4x4\_TU.json}, \texttt{out/minsets\_1x6\_TU.json} (and \texttt{\_T2}).
+\end{proposition}
+\begin{proof}[Soundness of a certificate]
+A certificate is a finite binary tree in pre-order. The root carries the closed cells of the set. An internal node
+chooses one point and bisects its current closed box into two closed halves; the union of the children's boxes is
+the parent's box, so the leaves cover the product of the cells. A leaf names a pair $(i,j)$ whose boxes have
+\emph{maximal} distance $<\rho$, so no choice of points in that leaf is admissible. Hence no choice in the product of
+the cells is admissible. The prover (\texttt{tileprove.py}) works with integer box coordinates in units of $2^{-24}$ and the
+max-gap formula; the independent checker (\texttt{checkcert.py}) replays the tree with Python \texttt{Fraction}s, takes the
+maximum of the $16$ corner-pair distances, and compares with $1/h^2$. All $74+74$ certificates pass the checker (exit
+$0$); tampered certificates (changed leaf pair, truncated tree, flipped split axis, $h=0.66$) are rejected.
+\end{proof}
+
+\section{The per-tile charge test}
+We use the charging argument of Kleddamag v1.1.0 exactly as replayed by S8 (\texttt{S8/s8-kleddamag/RESULT.md}, steps
+W1--W8, BEWIESEN there). Notation: certificate container side $L_c=4613/1000$; target side $T$; parents of side
+$A=L_c/T$ (the packing scaled by $L_c/T$); $2048$ half-angle intervals $I$ covering $[0,\pi/4]$; for $I$ with midpoint
+$t$ the core $K_I(c)$ is the closed square of side $B_I=(A-10^{-11})/g_{\max,I}$ and orientation $\theta(t)$ centred at
+$c$; the envelope is $E_I=[r_I,L_c-r_I]^2$ with $r_I\ge A/2$; $F(K)$ is the frozen charge and $M=16\,978\,369\,232$ the
+budget. Facts used: (W4) $K_I(c)$ lies strictly inside every parent with centre $c$ and orientation in $I$; (W5) such a
+centre lies in $E_I$; (W2) $F(gK)=F(K)$ for $g\in D_4$; (W6) the minimum of $F(K_I(\cdot))$ over a closed convex polygon
+with non-empty interior is computed exactly by the engine; (W7) for every packing $\sum_iF(K_i)\le M$, where
+$K_i=K_I(c_i)$ if the orientation lies in $[0,\pi/4]$ and $K_i=\sigma(K_{\sigma Q_i})$ otherwise.
+
+\begin{definition}
+For a tile $\hat T$ (in container coordinates, i.e.\ $T_{ab}$ scaled by $L_c/T$) put
+\[\mu(\hat T)=\min_{g\in\{\mathrm{id},\sigma\}}\ \min_{I:\ \operatorname{int}(g\hat T\cap E_I)\ne\emptyset}\
+\min_{c\in g\hat T\cap E_I}F(K_I(c)).\]
+\end{definition}
+
+\begin{lemma}[soundness of the sum test; BEWIESEN]\label{lem:charge}
+Every packing of $n$ unit squares in a square of side $\le T$ has an assignment $\tau$ with
+$F(K_i)\ge\mu(\tau(i))$ for all $i$. Hence $\sum_{\hat T\in P(\tau)}\mu(\hat T)\le M$, and killing every pattern $P$
+with $\sum_{\hat T\in P}\mu(\hat T)>M$ is sound. Moreover $\mu$ is $D_4$-invariant.
+\end{lemma}
+\begin{proof}
+A packing in $[0,s]^2$, $s\le T$, is a packing in $[0,T]^2$; scale by $L_c/T$. Fix $i$ with orientation $\varphi$.
+\emph{Case $\varphi\in[0,\pi/4]$.} Choose $I$ containing its half-angle; by (W5) $\hat c_i\in E_I$. Let $N$ be the set of
+tiles containing $\hat c_i$ and $W$ a ball around $\hat c_i$ meeting no other tile. The tiles of $N$ cover $W$ intersected
+with the centre domain $[A/2,L_c-A/2]^2\supseteq E_I$. Since $E_I$ is a square with non-empty interior containing
+$\hat c_i$, $W\cap\operatorname{int}E_I$ is a non-empty open set covered by the finitely many closed sets
+$\hat T\cap W$, $\hat T\in N$; a finite union of closed sets with empty interiors has empty interior, so some
+$\hat T\in N$ has $\operatorname{int}(\hat T\cap E_I)\ne\emptyset$. Put $\tau(i)=\hat T$; then
+$F(K_i)=F(K_I(\hat c_i))\ge\min_{\hat T\cap E_I}F(K_I(\cdot))\ge\mu(\hat T)$.
+\emph{Case $\varphi\in(\pi/4,\pi/2)$.} $\sigma Q_i$ has centre $\sigma\hat c_i$ and orientation in the sector; choose
+$\hat T'\ni\sigma\hat c_i$ as before and put $\tau(i)=\sigma\hat T'\ni\hat c_i$. By (W2),
+$F(K_i)=F(K_{\sigma Q_i})\ge\min_{\sigma\tau(i)\cap E_I}F\ge\mu(\tau(i))$ (term $g=\sigma$).
+$\tau$ is an assignment, injective by Lemma~\ref{lem:tile}, and (W7) gives the sum bound.
+Invariance: the rotation $R$ by $\pi/2$ about the container centre fixes every $E_I$ and maps $K_I(c)$ onto
+$K_I(Rc)$ (a square is $\pi/2$-periodic), so the inner minimum is $R$-invariant; $\sigma R=R^{-1}\sigma$ makes the
+minimum over $g\in\{\mathrm{id},\sigma\}$ $R$-invariant, and it is $\sigma$-invariant by definition; $R,\sigma$ generate $D_4$.
+\end{proof}
+
+\begin{proposition}[the frozen v1.1.0 bundle kills no pattern at $T_U$ or $T_2$; VERIFIZIERT-EXAKT]\label{prop:frozen}
+For $T\in\{T_U,T_2\}$ and each of the nine tiles $(a,b)$, $a,b\le2$ (representatives of all $36$ tiles under $D_4$),
+there is an explicit rational centre $c\in\hat T_{ab}\cap E_I$, with $\operatorname{int}(\hat T_{ab}\cap E_I)\ne\emptyset$,
+such that $17\,F(K_I(c))<M$; the largest of these nine values is $0.9906\,M/17$ (tile $(2,2)$) at both targets, and
+$17\max-M=-159\,756\,002$. Hence $\mu(\hat T)<M/17$ for all $36$ tiles and $\sum_{\hat T\in P}\mu(\hat T)<M$ for every
+pattern $P$: the frozen sum test is vacuous. The values are evaluated with exact \texttt{fmpq} capture tests by code
+independent of the engine (\texttt{src/charge\_witness.py}); the engine's own exact minima (path A, first $565$ of the
+$2048$ intervals at $T_U$) are lower still: corner tiles $0$, edge tiles $0.34$--$0.51$, the central $2\times2$ block
+$0.943$ (units $M/17$), so the $17$ largest tile values sum to at most $0.803\,M$.
+\end{proposition}

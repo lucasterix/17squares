@@ -1,0 +1,390 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\om}{\omega}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\newcommand{\pre}{\prec}
+\title{Tree certificates for unit squares in a square:\\ a two-dimensional chain lemma, the three-frame pocket of E1,\\ and ceilings for one- and two-frame inequalities\\[2mm] \large strand G11 (g11-chain2d), 26--27 September 2026}
+\author{17squares-solo programme, phase 2, wave G}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We generalise the layered-chain lemma B1 (\texttt{chain\_lemma\_v2.tex}, \lab{BEWIESEN}) from one-dimensional chains to
+\emph{tree certificates}: support potentials of the centres in arbitrarily many directions, propagated along separations and
+combined by conic turns at any square, closed at any square. The resulting inequality $L\ge L_{\mathrm{tree}}(P)$ holds for every
+finite family $P$ of closed unit squares in $[0,L]^2$ (disjointness is never used), like B1. We show exactly that E1's pocket
+conditions $W_1\ge0$, $W_2\ge0$ of the pocket theorem, its struts and sliders, and Burns's pocket bound $h$ are closures of such
+trees, and we prove (interval arithmetic, independent checker) a \emph{three-tree theorem}: every family containing E1's 19
+pocket relations with E1's angle pattern satisfies $L\ge U$, with equality only at E1's angles; the proof is a two-dimensional
+branch-and-bound over closed forms (19\,399 leaves) instead of the four-dimensional pose search of the pocket theorem. The
+certificate of E1 uses \emph{three} orientation frames (axis, block, pocket square $S_7$); Burns's uses two. We prove, with exact
+rational witnesses, that every certificate confined to two frames, or to three frames but using $S_7$ in only one direction,
+gives a bound $<U$ at explicit genuine E1-type packings: this is a ceiling for the natural one- and two-frame classes
+(B1 chains, two-direction DPs, Burns-type trees). Status labels follow the programme's rules; FLOAT is never a bound.
+\end{abstract}
+
+\tableofcontents
+
+%=====================================================================
+\section{Summary of results}
+\begin{center}
+\begin{tabular}{p{0.55\textwidth}p{0.36\textwidth}}
+\toprule
+statement & status \\
+\midrule
+Theorem~\ref{thm:tree}: universal support-potential (tree) lemma, valid for every family in $[0,L]^2$ & \lab{BEWIESEN} \\
+Proposition~\ref{prop:ident}: E1's chain, struts, sliders, $W_1$, $W_2$ and Burns's $h$ are tree closures & \lab{VERIFIZIERT-EXAKT} (sympy identities, second path by LP) \\
+Theorem~\ref{thm:three}: three-tree theorem (E1 branch; any family with the 19 relations and E1's angle pattern has $L\ge U$) & \lab{VERIFIZIERT-EXAKT} (arb B\&B, independent mpmath.iv checker; uses the exact closing of the pocket theorem) \\
+Theorem~\ref{thm:burns}: Burns word via two trees & \lab{BEWIESEN} \\
+Theorem~\ref{thm:ceiling}: frame ceilings (two frames, or $S_7$ in one direction only, give $<U$) & \lab{VERIFIZIERT-EXAKT} (6 exact witnesses, independent checker) \\
+Proposition~\ref{prop:float}: tree bound $=$ fixed-angle LP on the E1 and Burns word types; soundness on genuine packings & \lab{FLOAT} \\
+removal of the angle pattern (frame tilts, individual block angles) for the tree bound & \lab{OFFEN} (FLOAT evidence only) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\section{Setting and conventions}\label{sec:setting}
+We use the conventions of \texttt{chain\_lemma\_v2.tex}, \S1, verbatim. For $z\in\R^2$, $\phi\in\R$ let
+$Q(z,\phi)=\{z+R_\phi(a,b)^T:|a|,|b|\le\frac12\}$ be the \emph{closed} unit square with centre $z$ and orientation $\phi$
+(only $\phi\bmod\frac\pi2$ matters). A \emph{family} of side $L$ is a finite list $Q_i=Q(z_i,\phi_i)\subseteq C_L=[0,L]^2$;
+a \emph{packing} is a family with pairwise disjoint interiors (boundary contact allowed). All angles are signed and measured in
+one fixed Cartesian frame; a symmetry of $C_L$ (an element of $D_4$) may be applied once to the whole family, never to a single
+square. E1 is in the normal form of \texttt{e1\_exact.json}: 2-stack $S_2,S_6$ at the bottom-left corner, $S_{14}$ at the top-right
+corner, block angle $\theta_0=50.195041020232204944^\circ$ (counter-clockwise), $S_7$ at $\varphi_0=36.623786383446589^\circ$.
+
+For a unit vector $n$ let $\om_i(n)=|n\cdot u_i|+|n\cdot v_i|$ with $u_i=(\cos\phi_i,\sin\phi_i)$, $v_i=(-\sin\phi_i,\cos\phi_i)$;
+this is the width of $Q_i$ in direction $n$, and $h_{Q_i}(n)=\max_{Q_i}n\cdot x=n\cdot z_i+\frac12\om_i(n)$,
+$\underline h_{Q_i}(n)=n\cdot z_i-\frac12\om_i(n)$ (\texttt{chain\_lemma\_v2}, Lemma 1.2). Write $\om_i=\om_i(e_1)=\om_i(e_2)$.
+$Q_i\pre_n Q_j$ (``$Q_i$ is $n$-below $Q_j$'') means $h_{Q_i}(n)\le\underline h_{Q_j}(n)$; its gap is
+\[ g_n(i,j)=n\cdot(z_j-z_i)-\tfrac12\big(\om_i(n)+\om_j(n)\big). \]
+By the separating-axis lemma (\texttt{chain\_lemma\_v2}, Lemma 2.3) two squares have disjoint interiors iff $Q_i\pre_nQ_j$ for one
+of the eight face normals $n$ of the two squares; we call such relations \emph{SAT relations}.
+
+%=====================================================================
+\section{The universal support-potential lemma}\label{sec:lemma}
+\begin{definition}[relations and link values]\label{def:rel}
+Let $P$ be a family and $\tau\ge0$. A \emph{relation} is a triple $(i,j,n)$, $i\ne j$, $n$ a unit vector; it is \emph{admitted in
+$P$} if $g_n(i,j)\ge-\tau$, and its \emph{link value} is $\lambda(i,j,n)=\frac12(\om_i(n)+\om_j(n))+\min(0,g_n(i,j))$.
+For $\tau=0$ (exact arithmetic) $\lambda=\frac12(\om_i(n)+\om_j(n))$ depends on the orientations only.
+\end{definition}
+For an admitted relation, the identity $n\cdot(z_j-z_i)=\frac12(\om_i(n)+\om_j(n))+g_n(i,j)$ gives
+\begin{equation}\label{eq:link}
+n\cdot z_j\ \ge\ n\cdot z_i+\lambda(i,j,n).
+\end{equation}
+
+\begin{definition}[support domains]\label{def:dom}
+Fix orientations $(\phi_i)$, a finite set $\mathcal R$ of relations with link values $\lambda$, and a number $L'>0$.
+For a tuple $K=(K_i)$ of compact convex sets put $\underline h_{K}(n)=\min_{x\in K}n\cdot x$, $h_K(n)=\max_{x\in K}n\cdot x$
+(with $\underline h_\emptyset=+\infty$, $h_\emptyset=-\infty$) and define $T_{L'}(K)$ by
+\[
+T_{L'}(K)_j=K_j\ \cap\bigcap_{(i,j,n)\in\mathcal R}\{x:\ n\cdot x\ge\underline h_{K_i}(n)+\lambda(i,j,n)\}
+\ \cap\bigcap_{(j,k,n)\in\mathcal R}\{x:\ n\cdot x\le h_{K_k}(n)-\lambda(j,k,n)\}.
+\]
+Let $K^{(0)}_i(L')=[\frac12\om_i,L'-\frac12\om_i]^2$ (empty if $L'<\om_i$) and $K^{(t+1)}=T_{L'}(K^{(t)})$.
+The \emph{tree value} is $L_{\mathrm{tree}}(\mathcal R)=\sup\{L':\ K^{(t)}_i(L')=\emptyset\text{ for some }t,i\}$.
+\end{definition}
+All $K_i^{(t)}(L')$ are compact convex polygons (finite intersections of half-planes), decreasing in $t$.
+
+\begin{lemma}[monotonicity]\label{lem:mono}
+If $K\subseteq K'$ componentwise then $T_{L'}(K)\subseteq T_{L'}(K')$; and $K^{(t)}_i(L')\subseteq K^{(t)}_i(L'')$ for $L'\le L''$.
+\end{lemma}
+\begin{proof}
+$\underline h_{K_i}(n)\ge\underline h_{K'_i}(n)$ and $h_{K_k}(n)\le h_{K'_k}(n)$, so every half-plane in $T(K)_j$ is contained in the
+corresponding one of $T(K')_j$. The initial boxes grow with $L'$; induct on $t$.
+\end{proof}
+
+\begin{theorem}[support-potential lemma; \lab{BEWIESEN}]\label{thm:tree}
+Let $P=(Q(z_i,\phi_i))$ be any family of side $L$ (disjointness is not assumed), $\tau\ge0$, and $\mathcal R$ a finite set of
+relations admitted in $P$, with the link values of Definition~\ref{def:rel}. Then $z_i\in K_i^{(t)}(L)$ for all $i,t$, and
+\[
+L\ \ge\ L_{\mathrm{tree}}(\mathcal R).
+\]
+\end{theorem}
+\begin{proof}
+$Q_i\subseteq C_L$ gives $\frac12\om_i\le x_i,y_i\le L-\frac12\om_i$, i.e.\ $z_i\in K^{(0)}_i(L)$. If $z\in K^{(t)}$
+componentwise then for $(i,j,n)\in\mathcal R$, \eqref{eq:link} gives $n\cdot z_j\ge n\cdot z_i+\lambda\ge\underline h_{K^{(t)}_i}(n)+\lambda$
+and $n\cdot z_i\le n\cdot z_j-\lambda\le h_{K^{(t)}_j}(n)-\lambda$; hence $z\in K^{(t+1)}$. So no component of $K^{(t)}(L)$ is
+empty, and by Lemma~\ref{lem:mono} no component of $K^{(t)}(L')$ is empty for $L'\ge L$: every $L'$ with an empty component is
+$<L$.
+\end{proof}
+
+\begin{remark}[tree certificates]\label{rem:trees}
+Unfolding the iteration, every emptiness $K^{(t)}_i(L')=\emptyset$ is certified by a finite \emph{tree}: leaves are the wall
+inequalities $x_k\ge\frac12\om_k$, $L'-x_k\ge\frac12\om_k$ (and in $y$), internal nodes are \emph{links} \eqref{eq:link} and
+\emph{conic turns} (from $m_r\cdot z_k\ge\beta_r$ and $m=\sum_r\mu_rm_r$, $\mu_r\ge0$, infer $m\cdot z_k\ge\sum_r\mu_r\beta_r$;
+in the plane, $\underline h_{K}(m)$ of a polygon is attained by such a combination of at most two edge constraints, by
+two-dimensional LP duality), and the root is a \emph{closure} $\sum_r\mu_rm_r=0$ at one square, giving $0\ge\sum_r\mu_r\beta_r$,
+an inequality $A L'\ge B$ with $A>0$. Conversely every such tree is a valid certificate, by the same induction.
+\emph{Special cases.} (i) B1 (\texttt{chain\_lemma\_v2}, Theorem 4.2) is the subclass of \emph{paths} whose conic turns are only
+the bends $u=c\,e_1+s\,e_2$ at the two ends. (ii) The ``more directions'' extension (\texttt{chain\_lemma\_v2}, Remark 4.9)
+allows turns anywhere on a path. (iii) Trees allow \emph{merges}: several chains in different directions meet at a square and are
+combined by a conic turn (Burns's $h$), and \emph{closures inside the packing} (E1's $W_1,W_2$, closed at $S_7$).
+(iv) For $\tau=0$ and fixed orientations every tree certificate is a feasible dual solution of the fixed-angle LP
+$\min L$ s.t.\ $n\cdot(z_j-z_i)\ge\lambda$ ($\mathcal R$) and walls; hence $L_{\mathrm{tree}}\le L_{\mathrm{LP}}$. Equality holds
+when an optimal stress is tree-realisable; it can fail (FLOAT: 2--8 of 300 free-angle samples, Proposition~\ref{prop:float}).
+\end{remark}
+
+\begin{remark}[implementation]
+\texttt{code/g11core.py} computes $L_{\mathrm{tree}}$ in floating point: exact polygon clipping (Sutherland--Hodgman, outward
+tolerance $10^{-13}$, which only enlarges the domains) until the largest bound change is $<10^{-12}$ or 400 sweeps, and bisection
+in $L'$. Grammars: \emph{sat} (all SAT relations of every pair), \emph{D$^+$} (axes and all face normals of all squares, every pair),
+\emph{uv} (only $\pm e_1,\pm e_2,\pm u_\psi,\pm v_\psi$; maximised over $\psi$: the two-direction layered DP).
+\end{remark}
+
+%=====================================================================
+\section{E1's pocket and Burns's pocket are tree closures}\label{sec:ident}
+Put $c=\cos\theta$, $s=\sin\theta$, $u=(c,s)$, $v=(-s,c)$ (block frame), $e_1'=(\cos\varphi,\sin\varphi)$,
+$e_2'=(-\sin\varphi,\cos\varphi)$ (frame of $S_7$), $\sigma=\sin(\varphi-\theta)$, $\kappa=\cos(\varphi-\theta)$.
+
+\begin{definition}[E1's pocket relations $\mathcal R_{E1}$ and angle pattern $(\mathrm{A}_{E1})$]\label{def:RE1}
+\emph{Angle pattern} $(\mathrm{A}_{E1})$: $S_1,S_2,S_6,S_{10},S_{11},S_{12},S_{14},S_{15},S_{16}$ axis-parallel ($\phi=0$);
+$S_0,S_3,S_4,S_5,S_8,S_{13}$ at the common angle $\theta\in(0,\frac\pi2)$; $S_7$ at $\varphi$ with $0\le\varphi\le\theta$.
+\emph{Relations} (19, all of the form $S_i\pre_nS_j$, written $(i,j,n)$):
+\begin{align*}
+&\text{chain: } (2,6,e_2),\ (6,3,u),\ (3,8,u),\ (8,0,u),\ (0,14,u);\\
+&\text{struts: } (12,11,e_1),\ (12,13,v),\ (13,3,v);\quad (11,16,e_2),\ (16,4,v),\ (4,8,v);\quad (16,5,e_2),\ (5,0,v);\\
+&\text{sliders: } (3,15,v),\ (0,10,v);\qquad\text{wedge: } (15,7,e_1'),\ (7,10,e_1'),\ (8,7,v),\ (7,1,e_2').
+\end{align*}
+All 19 hold in E1 with gap $0$ (they are E1's contacts with their separating lines); square $S_9$ (the rattler) is not used.
+\end{definition}
+The labels follow \texttt{pocket\_theorem\_v2.tex}: $P_3,P_8,P_0$ (strut bounds), $Y_q,X_r$ (sliders), $g_2=L-1-Y_q$,
+$g_3=X_r-1$, $W_1=(X_r-1)\cos\varphi+(L-1-Y_q)\sin\varphi-1$, $W_2=\sigma(a_{lo}+\frac12)+\kappa(b_{hi}-\frac12)-P_8-\frac12$
+with $a_{lo}=Q\cdot e_1'+\frac12$, $b_{hi}=P\cdot e_2'-\frac12$, $Q=(1,Y_q)$, $P=(1,L-1)$; $f(\theta)=(3+2c+3s)/(c+s)$.
+
+\begin{proposition}[tree identities; \lab{VERIFIZIERT-EXAKT}]\label{prop:ident}
+Under $(\mathrm{A}_{E1})$, the trees built from $\mathcal R_{E1}$ and the walls give, for every family containing $\mathcal R_{E1}$:
+\begin{enumerate}[label=(\roman*)]
+\item (struts) $v\cdot z_3\ge P_3$, $v\cdot z_8\ge P_8$, $v\cdot z_0\ge P_0$, where the trees are: walls at $S_{11},S_{12}$ and the
+turn $v=s(-e_1)+c\,e_2$ at $S_{12}$, links $12\to13\to3$; walls at $S_{11},S_{16}$, turn at $S_{16}$, links $16\to4\to8$;
+wall $x_5\le L-\frac{c+s}2$ and link $16\to5$ in $e_2$, turn at $S_5$, link $5\to0$;
+\item (sliders) the turn $e_1'=\frac{\sin\varphi}{c}v+\frac{\kappa}{c}e_1$ at $S_{15}$ (wall $x_{15}\ge\frac12$, link $3\to15$) gives
+$h_{S_{15}}(e_1')\ge e_1'\cdot Q$, and the turn $-e_1'=\frac{\cos\varphi}{s}v+\frac{\kappa}{s}(-e_2)$ at $S_{10}$ (wall
+$y_{10}\le L-\frac12$, link $0\to10$) gives $\underline h_{S_{10}}(e_1')\le e_1'\cdot R$, $R=(X_r,L-1)$;
+\item (closure $W_1$) the tree with root $S_7$ in direction $\pm e_1'$ (links $15\to7$, $7\to10$) closes iff $W_1\ge0$:
+$-\big(\pi_7(e_1')+\pi_7(-e_1')\big)=W_1$ identically;
+\item (closure $W_2$) with $-v=(-\sigma)e_1'+\kappa(-e_2')$ at $S_7$ (valid for $\sigma\le0$), links $8\to7$ (in $v$), $15\to7$
+(in $e_1'$), $7\to1$ (in $e_2'$; turn $-e_2'=\sin\varphi\,e_1+\cos\varphi(-e_2)$ at the corner square $S_1$):
+$-\big(\pi_7(v)+\pi_7(-v)\big)=W_2$ identically;
+\item (chain) the path $2\to6\to3\to8\to0\to14$ gives $L(c+s)\ge3+2c+3s$;
+\item (Burns, in Burns's frame, block angle $\beta$) the tree merging the $u$-chain $3\to14\to11\to10$ (corner square $S_3$) and the
+$v$-chain $13\to9\to4\to10$ at $S_{10}$, turned by $e_2=s\,u+c\,v$ and closed by the link $10\to16$ against the ceiling, closes iff
+$(L-1)-y_{\mathrm{top}}(S_{10})=(1+cs)\,(L-h(\beta))\ge0$, $h(\beta)=1+\frac{sc+s^2+3s+2c^2+2c}{1+cs}$.
+\end{enumerate}
+Here $\pi_k(n)$ denotes the potential (lower bound for $n\cdot z_k$) produced by the tree.
+\end{proposition}
+\begin{proof}[Verification]
+All identities are identities of rational functions in $(t,w,L)$ after $c=\frac{1-t^2}{1+t^2}$, $s=\frac{2t}{1+t^2}$,
+$\cos\varphi=\frac{1-w^2}{1+w^2}$, $\sin\varphi=\frac{2w}{1+w^2}$: \texttt{code/tree\_identities.py} (sympy, exit code 0), with
+three negative controls (a perturbed strut link, a conic turn without its wall term, a shifted $h$: all rejected).
+Second code path: \texttt{code/tree\_lp\_check.py} solves, for 60 random $(\theta,\varphi)\in[44^\circ,56^\circ]\times[30^\circ,43^\circ]$,
+the LP $\min L$ over the centres subject \emph{only} to the relations of one tree and the walls; it equals the closed-form root
+of $W_1$, $W_2$ resp.\ $f$ to $1.8\cdot10^{-15}$, and dropping the root link lowers it (10/10 controls).
+\end{proof}
+So the ``relaxed pocket'' of the pocket theorem is not an ad hoc construction: in the E1 branch it \emph{is} the pair of tree
+closures $W_1,W_2$ of the universal lemma, together with the chain. The column and top gaps $g_2,g_3$ are support values of two
+conic turns (at $S_{15}$ and $S_{10}$), and the diagonal sub-condition $g_2^2+g_3^2\ge1$ is $\max_\varphi W_1\ge0$.
+
+%=====================================================================
+\section{The three-tree theorem and Burns's two-tree theorem}\label{sec:three}
+\begin{theorem}[three-tree theorem, E1 branch; \lab{VERIFIZIERT-EXAKT}]\label{thm:three}
+Let $P$ be a family of side $L$ (disjointness not required) satisfying $(\mathrm{A}_{E1})$ and containing the 19 relations
+$\mathcal R_{E1}$ with gap $\ge0$. Then
+\[
+L\ \ge\ G(\theta,\varphi):=\max\big(f(\theta),\,L_{W_1}(\theta,\varphi),\,L_{W_2}(\theta,\varphi)\big)\ \ge\ U,
+\]
+where $L_{W_i}$ is the unique root in $L$ of $W_i$ ($W_i$ is affine and increasing in $L$). Equality $G=U$ holds only at
+$(\theta,\varphi)=(\theta_0,\varphi_0)$; in particular $L_{\mathrm{tree}}(P)\ge U$.
+\end{theorem}
+\begin{proof}
+$L\ge G$ is Theorem~\ref{thm:tree} applied to the three trees of Proposition~\ref{prop:ident}(iii)--(v) ($\sigma\le0$ because
+$\varphi\le\theta$). $W_1$ is affine in $L$ with slope $(c+s)(\cos\varphi/s+\sin\varphi/c)>0$; $W_2$ with slope
+$-\sigma\sin\varphi\,s/c+\kappa\cos\varphi+s>0$ ($\sigma\le0$). Hence $L_{W_i}>U\iff W_i(\theta,\varphi,U)<0$.
+\emph{Large and small $\theta$.} $f$ is strictly increasing on $[31.37^\circ,90^\circ)$ and strictly decreasing on $(0,31.37^\circ]$
+(\texttt{chain\_lemma\_v2}, Proposition 4.10), $f(\theta_0)=U$ and $f(0.242916\ldots)=U$; so $f>U$ for $\theta>\theta_0$ and for
+$\theta<0.2429$.
+\emph{Local box.} Let $N=[\theta_0^\flat\pm0.01]\times[\varphi_0^\flat\pm0.02]$ (radians; the double anchors of
+\texttt{pocket\_theorem\_v2}, Lemma 11). Interval arithmetic gives, for all $(\theta,\varphi)\in N$ and $L\in[U_{lo},U_{hi}]$ (the
+exact isolating interval of $U$): $\partial_\theta W_1>0$, $\partial_\varphi W_1<0$, $\partial_\theta W_2>0$, $\partial_\varphi W_2>0$,
+$\sigma<0<\kappa$, $1+3(s-c)>0$. By the exact closing (\texttt{pocket\_theorem\_v2}, Proposition 10(iii), \lab{VERIFIZIERT-EXAKT}) and
+Proposition~\ref{prop:ident}, $W_1(\theta_0,\varphi_0,U)=W_2(\theta_0,\varphi_0,U)=0$. Let $(\theta,\varphi)\in N$ with $G\le U$. Then
+$f(\theta)\le U$ forces $\theta\le\theta_0$, and $W_1,W_2\ge0$ at $L=U$. If $\varphi\ge\varphi_0$, monotonicity along the segments
+$(\theta,\varphi)\to(\theta,\varphi_0)\to(\theta_0,\varphi_0)$ inside $N$ gives $W_1(\theta,\varphi,U)\le0$ with equality only at
+$(\theta_0,\varphi_0)$; if $\varphi<\varphi_0$, $W_2(\theta,\varphi,U)<W_2(\theta,\varphi_0,U)\le0$. Hence $(\theta,\varphi)=(\theta_0,\varphi_0)$.
+\emph{Remaining domain.} $D=[0.2429,\theta_0^\flat+0.01]\times[0,\theta_0^\flat+0.01]$ intersected with $\varphi\le\theta$ is covered by
+19\,399 closed boxes, each carrying one certificate: \textbf{F} $f>U_{hi}$ on the box (2\,290); \textbf{W1} $W_1(\cdot,\cdot,U_{hi})<0$
+(14\,636); \textbf{W2} ($\varphi_{hi}\le\theta_{lo}$, $\sigma\le0<\kappa$) $W_2(\cdot,\cdot,U_{hi})<0$ (2\,182); \textbf{N} box inside $N$
+(206); \textbf{X} box in $\varphi\ge\theta$ (85, outside the hypothesis except for boundary points covered by neighbours).
+Since $W_i$ increase in $L$, a \textbf{W} leaf gives $L_{W_i}>U$ on the box.
+\emph{Certification.} Generator \texttt{code/three\_tree\_bnb.py} (python-flint \texttt{arb}, 120 bits; local lemma on 60
+adaptive sub-boxes of $N$, dual-number derivatives), 2.6\,s. Independent checker \texttt{code/check\_three\_tree.py}
+(\texttt{mpmath.iv}, 110 bits, formulas re-transcribed in sympy, derivatives by \texttt{sympy.diff}): tiling of $D$ by exact
+rational area and a bucket overlap test, 19\,399/19\,399 leaves re-verified, local lemma on a uniform $16\times32$ grid of $N$,
+exit code 0; negative controls: $U$ replaced by $U+5\cdot10^{-3}$ (17\,544 leaves fail), a deleted leaf (tiling fails), a
+relabelled leaf (rejected).
+\end{proof}
+
+\begin{remark}[what Theorem~\ref{thm:three} adds to the pocket theorem]
+The pocket theorem (\texttt{pocket\_theorem\_v2}, Theorems 15 and 17, with the window lemma of S1.5) covers all branches of the
+contacts of $S_7$ under the band-type hypotheses (P7a--c), (P15), (P10), with a four-dimensional search over the pose of $S_7$
+($\approx8\cdot10^6$ nodes in total). Theorem~\ref{thm:three} covers only the \emph{E1 branch} (the four wedge relations with E1's
+faces, and full-line slider relations), but: (a) it needs no chain tightness, no band hypothesis and no validity conditions
+(VQ), (VR); (b) it holds for arbitrary families (no disjointness); (c) it is a two-variable statement about three closed-form
+certificates, certified with 19\,399 leaves in seconds. Its hypotheses $(\mathrm A_{E1})$ (exactly axis-parallel frame, common
+block angle, including the struts) are the same as the pocket theorem's (F), (B).
+\end{remark}
+
+\begin{theorem}[Burns word by two trees; \lab{BEWIESEN}]\label{thm:burns}
+In Burns's frame (\texttt{pocket\_theorem\_v2}, \S10) let $S_3,S_6,S_8,S_9,S_{13},S_{16}$ be axis-parallel and
+$S_1,S_4,S_{10},S_{11},S_{14}$ at a common angle $\beta\in(0,\frac\pi2)$, and let the family contain the relations
+$(3,14,u),(14,1,u),(1,4,u),(4,6,u),(6,8,e_2)$ (chain), $(14,11,u),(11,10,u),(13,9,e_2),(9,4,v),(4,10,v),(10,16,e_2)$.
+Then $L\ge\max(f(\beta),h(\beta))\ge L_B=4.67764829496513\ldots$ (root of $L^5-11L^4+41L^3-37L^2-81L+19$), equality only at
+$\beta_B=50.3681187724^\circ$.
+\end{theorem}
+\begin{proof}
+The first five relations and the walls form B1's chain tree ($L\ge f$); the other relations form the tree of
+Proposition~\ref{prop:ident}(vi) ($L\ge h$). The comparison $\max(f,h)\ge L_B$ is \texttt{pocket\_theorem\_v2}, Theorem 18
+(exact: $f-h=-2t\,p_5(t)/\dots$, monotonicity of $f$ and $h$, resultant $1088(L-5)(L^5-\dots)$).
+\end{proof}
+Burns's certificate uses only the axis frame and the block frame; E1's uses a third frame, that of $S_7$. The next section shows
+that this is forced.
+
+%=====================================================================
+\section{The frame hierarchy: ceilings for one- and two-frame certificates}\label{sec:ceiling}
+\begin{definition}[frame classes]
+For a family whose orientations take the values $0$ (axis), $\theta$ (block) and $\varphi$ ($S_7$), let
+$F_0=\{\pm e_1,\pm e_2\}$, $F_b=\{\pm u,\pm v\}$, $F_7=\{\pm e_1',\pm e_2'\}$. For a direction set $D$, the class $\mathcal C(D)$
+consists of all certificates of Theorem~\ref{thm:tree} (and, more generally, all nonnegative combinations of wall inequalities
+and relation inequalities, i.e.\ all LP dual certificates) that use only relations $(i,j,n)$ with $n\in D$ admitted in $P$ with
+$\tau=0$. Examples: B1's chains in the block direction and the two-direction DP ``uv'' at $\psi=\theta$ lie in $\mathcal C(F_0\cup F_b)$;
+Burns's trees lie in $\mathcal C(F_0\cup F_b)$; E1's $W_1$ tree lies in $\mathcal C(F_0\cup F_b\cup\{\pm e_1'\})$.
+\end{definition}
+
+\begin{lemma}[witness principle; \lab{BEWIESEN}]\label{lem:witness}
+Let $P$ be a family of side $L_P$ and $D$ a direction set. If there is a family $P'$ with the same orientations, lying in
+$[0,L']^2$, in which every relation $(i,j,n)$, $n\in D$, admitted in $P$ (with $\tau=0$) holds, then every certificate in
+$\mathcal C(D)$ that is valid for $P$ yields a bound $\le L'$.
+\end{lemma}
+\begin{proof}
+With $\tau=0$ the link values depend only on the orientations, which $P$ and $P'$ share; a certificate is a valid inequality for
+every family having its relations (Theorem~\ref{thm:tree}, or weak LP duality), in particular for $P'$, whose side is $L'$.
+\end{proof}
+
+\begin{theorem}[frame ceilings on E1's word type; \lab{VERIFIZIERT-EXAKT}]\label{thm:ceiling}
+There are two genuine packings $P_A$, $P_E$ of 17 unit squares with exact rational data, both with all 136 pairs separated by
+E1's separating faces (E1's full separation type), frame axis-parallel, block at a common angle $\theta$ and $S_7$ at $\varphi$:
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+ & $\tan\frac\theta2$ & $\tan\frac\varphi2$ & $\theta-\theta_0$, $\varphi-\varphi_0$ & $L_P-U$ \\
+\midrule
+$P_A$ & $406771/878419$ & $215159/650128$ & $-0.5^\circ$, $0^\circ$ & $9.11\cdot10^{-4}$\\
+$P_E$ & $145335/310433$ & $52217/162521$ & $-0.02^\circ$, $-1^\circ$ & $5.22\cdot10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+and witnesses $P'$ (Lemma~\ref{lem:witness}) with side $L'<U$ for the following classes:
+\begin{center}
+\begin{tabular}{llcc}
+\toprule
+packing & class & $\#$relations along $D$ & $U-L'$ \\
+\midrule
+$P_A$ & $\mathcal C(F_0\cup F_b)$ (one tilted frame: chains, struts, sliders) & 322 & $6.00\cdot10^{-3}$\\
+$P_A$ & $\mathcal C(F_0\cup F_7)$ & 301 & $1.08\cdot10^{-1}$\\
+$P_A$ & $\mathcal C(F_b\cup F_7)$ & 291 & $2.52\cdot10^{-3}$\\
+$P_A$ & $\mathcal C(F_0\cup F_b\cup\{\pm e_2'\})$ & 385 & $6.00\cdot10^{-3}$\\
+$P_E$ & $\mathcal C(F_0\cup F_b\cup\{\pm e_1'\})$ (single sandwich of $S_7$) & 397 & $1.81\cdot10^{-4}$\\
+$P_E$ & $\mathcal C(F_0\cup F_b)$ & 324 & $2.43\cdot10^{-4}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Consequently no certificate using two of the three frames, and none using $S_7$'s frame in only one of its two directions, proves
+$L\ge U$ for all packings of E1's separation type, although all of them satisfy $L\ge U$ (Theorem~\ref{thm:three}, pocket theorem).
+\end{theorem}
+\begin{proof}[Verification]
+Generator \texttt{code/witness.py} (Python \texttt{Fraction}): angles from rational $t=\tan\frac\theta2$, $w=\tan\frac\varphi2$
+(so all $\cos,\sin$ are rational and all widths exact); positions from the fixed-angle LP of E1's separation type, rationalised,
+dilated by $1+10^{-7}$ and translated; every pair checked separated. Relations along $D$ collected with exact gap $\ge0$. The
+witness is the LP solution of $\min L$ under these relations, rationalised and dilated by $1+10^{-8}$, and checked exactly.
+Independent checker \texttt{code/check\_witness.py} (\texttt{gmpy2.mpq}, separation tested on the \emph{vertices}, not on the width
+formula): unit orientations and directions; $P$ a packing in $[0,L_P]^2$; the relation list equals the set of \emph{all} admitted
+relations along $D$ (recomputed); the witness satisfies all of them and lies in $[0,L']^2$; $L'<U_{lo}$. Exit code 0 for all six
+certificates; negative controls (moved witness square, dropped relation, $L':=U_{hi}$, non-unit orientation) are rejected in all
+six. Files \texttt{certs/witness\_*.json}, hashes in \texttt{MANIFEST.json}.
+\end{proof}
+
+\begin{remark}[interpretation; the ceilings are sharp in the order of frames]
+\begin{enumerate}[label=(\alph*)]
+\item At E1 itself the one-tilted-frame class $\mathcal C(F_0\cup F_b)$ is tight (the chain); just below $\theta_0$ it loses at the
+chain's slope $0.698$/rad while the true side rises at the pocket's slope $-0.098$/rad (FLOAT scans: B1 and the uv-DP equal
+$f(\theta)$ at $\theta_0-1^\circ$ and $\theta_0-0.3^\circ$ on the optimal E1-type packings). $F_0\cup F_b$ is exactly the frame content of
+B1 at $\psi=\theta$ and of Burns's certificate; hence Burns's word is decided by two frames, E1's is not.
+\item The single-sandwich class $\mathcal C(F_0\cup F_b\cup\{\pm e_1'\})$ is the $\varphi$-free diagonal mechanism. On the type,
+FLOAT scan of the closed forms: $\min_{\theta,\varphi}\max(f,L_{W_1})=U-2.834\cdot10^{-4}$ at $(\theta_0-0.03^\circ,\varphi_0-2.48^\circ)$
+(chain-tight version $U-2.936\cdot10^{-4}$, \texttt{pocket\_theorem\_v2}, Remark 12); with $W_2$ alone: $U-5.37\cdot10^{-2}$.
+\item The full three-frame class is tight on all 135 E1-type test packings (FLOAT, \S\ref{sec:float}) and gives $L\ge U$ on the E1
+branch exactly (Theorem~\ref{thm:three}).
+\item Algebraic shadow: Burns's closing condition is the degree-5 resultant of two two-frame trees; E1's is the degree-18
+resultant $\mathrm{Res}_w(N_1,N_2)$ of the two closures at the \emph{third} frame, i.e.\ of a square whose orientation is a free
+variable of the certificate. Any universal inequality tight at E1 and $\ge U$ on its word type must therefore contain a rotating
+square used in two directions; by Theorem~\ref{thm:ceiling} this is not an artefact of our certificate choice.
+\end{enumerate}
+\end{remark}
+
+%=====================================================================
+\section{Numerical evidence}\label{sec:float}
+\begin{proposition}[\lab{FLOAT}]\label{prop:float}
+\begin{enumerate}[label=(\roman*)]
+\item \emph{E1 word type.} For E1's full separation type (one separating face per pair, from E1), frame axis-parallel, block angle
+$\theta_0+\delta$ ($\delta\in[-20^\circ,3^\circ]$, 18 values) and 81 values of $\varphi$: $L_{\mathrm{tree}}=L_{\mathrm{LP}}$
+(difference $\le1.3\cdot10^{-12}$) at every point; $\min_\varphi L_{\mathrm{tree}}-U=0.1508,0.0564,0.0112,0.0061,0.0018,8.6\cdot10^{-5},0$
+at $\delta=-20,-10,-5,-3,-1,-0.05,0$ degrees, and $f(\theta)-U$ for $\delta>0$.
+\item \emph{Burns word type} (15 block angles, 41 angles of the pocket square $S_2$): $L_{\mathrm{tree}}=L_{\mathrm{LP}}$ everywhere,
+minimum $L_B$ at $\beta_B$. On 63 Burns-type packings the two-frame class $\mathcal C(F_0\cup F_b)$ is $\ge L_B$ everywhere.
+\item \emph{Free angles} (E1's type without $(\mathrm A_{E1})$: all 17 angles perturbed uniformly in $[-R,R]$, random choice of
+the face for face-to-face contacts, 300 samples per $R$): $\min L_{\mathrm{LP}}-U=\min L_{\mathrm{tree}}-U=2.1\cdot10^{-3},5.2\cdot10^{-3},
+1.0\cdot10^{-2},2.1\cdot10^{-2},5.1\cdot10^{-2}$ for $R=0.2,0.5,1,2,5$ degrees; $L_{\mathrm{tree}}<L_{\mathrm{LP}}$ in 2--8 samples per
+$R$, by at most $1.2\cdot10^{-4}$.
+\item \emph{Frame hierarchy on 135 E1-type packings} ($\theta_0+\delta$, $\delta\in[-3^\circ,0]$, $\varphi_0\pm10^\circ$):
+number of packings on which the class value is $<U$: $F_0{+}F_b$ 103, $F_0{+}F_7$ 135, $F_b{+}F_7$ 63, $F_0{+}F_b{+}e_1'$ 7,
+$F_0{+}F_b{+}e_2'$ 97, $F_0{+}F_b{+}F_7$ 0 (tight on all).
+\item \emph{Soundness and tightness} on genuine packings: see \texttt{RESULT.md} (basins, catalogue, C path records).
+\end{enumerate}
+\end{proposition}
+
+%=====================================================================
+\section{What is open}\label{sec:open}
+\begin{itemize}[leftmargin=1.2em]
+\item \emph{Angle pattern.} Theorem~\ref{thm:three} assumes $(\mathrm A_{E1})$ exactly (as the pocket theorem does). For frame
+tilts and individual block angles the tree certificates change continuously (the links follow the actual separating faces and the
+turns are taken at the actual domains); FLOAT evidence (Proposition~\ref{prop:float}(iii), adversarial search in \texttt{RESULT.md})
+indicates $L_{\mathrm{tree}}\ge U$ near E1, but no proof. A box version needs the deviation loss of
+\texttt{chain\_lemma\_v2}, Lemma 2.7, inside the trees.
+\item \emph{Other branches} of $S_7$'s contacts ($\varphi>\theta$, other faces) are covered by the pocket theorem only.
+\item \emph{Forcing.} Nothing here forces $\mathcal R_{E1}$ or Burns's relations from an arbitrary packing with $L<U$.
+\item \emph{Ceiling in $\psi$.} Theorem~\ref{thm:ceiling} fixes the frames to the orientations present; B1 also uses directions
+$\psi$ that are not face normals (the uv-DP gives $f(\theta)$ at $\theta_0-1^\circ,-0.3^\circ$ for all $\psi$ on a $1^\circ$ grid, FLOAT,
+but exceeds $U$ at $\theta_0-3^\circ$ with $\psi=50^\circ$).
+\end{itemize}
+
+\section{Reproducibility}
+All files in \texttt{phase2/G/g11-chain2d/} with SHA-256 in \texttt{MANIFEST.json}: \texttt{code/g11core.py},
+\texttt{candidates.py}, \texttt{typefam.py}, \texttt{typelevel.py}, \texttt{frames.py}, \texttt{tree\_identities.py},
+\texttt{tree\_lp\_check.py}, \texttt{three\_trees.py}, \texttt{three\_tree\_bnb.py}, \texttt{check\_three\_tree.py},
+\texttt{witness.py}, \texttt{check\_witness.py}, \texttt{eval\_sound.py}, \texttt{adv\_free.py}; certificates
+\texttt{certs/three\_tree\_leaves.json}, \texttt{certs/witness\_*.json}; runs in \texttt{runs/}, logs in \texttt{logs/}.
+Python: \texttt{phase1/venv} (numpy, scipy/HiGHS, sympy, mpmath, python-flint 0.9, gmpy2, numba).
+\end{document}

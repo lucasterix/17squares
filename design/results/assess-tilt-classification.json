@@ -1,0 +1,176 @@
+{
+ "area": "Classification by k (the number of unsigned tilts above 1/64 rad) and the related class exclusions (FC1, FC1-RANK, M1, F15, TKPG/TA1/SC1, FF1, RP3/RP4, MP6/MP7, CM9, H16-R3, H16W105, C14-FOUND, C14-O20-POINT, C14-SI20-FULL, ATCBOX77, S1J-78, C13-PIN17, C13-T135, RDZB, ER6, GRID-DEFICIT, AREA-M1X-S, S2)",
+ "detailed_summary": "Scope and method. I read control/claims.json (all 74 claims), STATUS.md, APPROACHES.md, and these reports: research/master/progress-assessment-20260925, proof-strategy-20260924, fifteen-review-20260923, h16-c14-review-20260923 (including H16_v2.tex and MASTER_LEMMAS.tex), h16w-admission-20260924 (REPORT and MASTER_ANALYSIS), si20-admission-20260924, c13-foundation-20260924, c13-admission-20260925 (C13_T135.tex), chain-chord-mass-20260922/NINE_DEGREE_THEOREM.tex, watchdog-review-20260924-03 (FC1_RANK.tex, M1X_SCOPE.md), the GLOBAL_MAP_V2 input, the RDZB zb-spec, and new-routes-20260924 (ER6). I also ran my own checks with the stdlib Python 3.14 (numpy, mpmath and sympy are not installed); the scripts are in scratchpad/kclass/.\n\nThe underlying setup. V = 11689/2500 = 4.6756 is just above U ≈ 4.675530 (V−U ≈ 7e-5). A near-axis square (tilt at most 1/64) contains an axis core of side s = 3937/4000. Because 4s < V < 5s, the lattice s·Z² at 'band' phases in (d,s)², with d = V−4s = 0.7386, puts exactly one probe point of a 4x4 grid into every core. From this come the 'token' structure (C14-FOUND: token indices are monotone in the phase and drop at most once, no token slides in both directions, at most two slider chains) and the hole patterns (21 D4-orbits of hole pairs when k=3; I verified the count 21). Near-axis squares number at most 16, so k>=1 holds trivially.\n\nProofs I checked myself.\n(1) FC1-RANK. Each square contains a concentric axis square of side 1/w. The open projections form an interval graph, which is perfect. With 17 = 4·4+1 squares there are five boxes with pairwise disjoint projections on one axis. Summing gaps and the two wall insets, and using (w+1/w)/2 >= 1, gives L >= 2 + 1/w(1) + 1/w(2) + 1/w(3). The proof is correct and elementary. At V it forces a tilt above 7.4516° (I recomputed this). For E1 it only gives 4.1301.\n(2) CM9. I checked the whole proof. Chord profile: the chord is 1/cos t on the flat part and (w−2d)/(w²−1) on the slopes. Four-line lemma: every square of width at most W has total chord length at least 1 over the four probe lines. The three interior squares of the five-chain are forced to width at least w0 = 1/G > 1. The concave lower profile h(d) = (W−2d)/(W²−1) then gives these three squares a total chord of at least B on the probes, and 14 + B > 4V contradicts the per-line capacity V. All rational margins reproduce exactly, e.g. B−(4V−14) = 42136531/774700625 ≈ 0.0544, and (4W²−3)² > 5 gives the 9° corollary. A Monte Carlo test of the four-line lemma (3·10^5 samples) gave a minimum chord sum of 1.0000000000. The proof is sound.\n(3) The H16 grid chain, at the level of the proof idea. Unit-chord windows have length ℓ(w) = 1+w−w². Tight/loose quadruples, the interval-hitting lemma, a bijective 4x4 labelling, octagons O_kj inside Q_kj, the combined-point lemma q = (P·u)u + (P'·u')u' ∈ Q, and junction confinement of a free disk form a correct chain. The method needs L < 4+5w−4w², which caps it at w < 1.09588 (5.796°); I reproduced this. H16W105 (15 narrow squares, one arbitrary square Z, and a free disk; 113,923 leaves in a 5-dimensional tree, two kernels) is plausible. I did not re-derive the leaf predicates.\n(4) C13-PIN17 zero-count lemma. For tilt t between about 0.91° and 17°, the phases at which a square contains no lattice point form a rotated square of half-side r = (s·w−1)/2. A 2·10^5-sample Monte Carlo test gave 0 mismatches. The corner-pinning step is also sound: each zero-count set can contain at most one corner of the phase square, since the horizontal chord 2r/cos t is less than s−d, and so on.\n\nCoverage map for L <= V. Write τ(1) >= τ(2) >= ... for the sorted tilts.\nAccepted conditions that hold for every k: τ(1) > 9° (CM9); τ(2) > 5.79° (H16-R3); τ(3) > 2.9415° (H16W105); and 1/w(1)+1/w(2)+1/w(3) <= V−2 (FC1-RANK). FC1-RANK removes extra profiles only where τ(1) < 15.73°, τ(2) < 10.16° and τ(3) < 6.71° (figures from GM-v2).\n- k = 0, 1, 2: fully excluded. k <= 1 is trivial; k = 2 follows from H16W105 and also from F15.\n- k = 3 (C14): master-admitted exclusions are all of si20 (every angle), twelve O20 point-tilt instances, one of 120 strip boxes in si12 (ATCBOX77), and one centre neighbourhood of radius 1/1000 (S1J-78). The teams report 19/21 constant orbits and 188 (or 189)/190 moving cases closed, but these counts are not admitted. Reported residuals are si12, moving si4 (only root-partition verification so far) and si138. Status: partially excluded.\n- k = 4 (C13): excluded when all four tilts are at most 13.5° (C13-T135). The pinned normal form holds up to 17°. Open when τ(1) > 13.5°, and no structure exists above 17°.\n- k = 5..17: only the universal cuts. The pending RDZB candidate adds 60 low-angle orthants, e.g. all tilts <= 9.5°, (17, 9^4) for k=5, (14, 9^6) and (41/4^3, 9^4) for k=7. Everything with τ(1) above roughly 16–17° is open.\n- E1 has k = 7: tilts 39.805° (six squares) and 36.624° (one), with ten squares exactly axis-parallel (I computed these from control_packing_at_V.json). No result touches its region. By construction the k=7 class cannot be excluded at L <= V. The real target is k=7 with L < U, including the exact equality case, and no machinery addresses it. The only E1-local items are ER6 (1/128 neighbourhoods of E1 with one tilted square made near-axis, a pending candidate) and the ISC stress candidate.\n\nWhy the engines stop. Each tool has a hard limit: the H16 grids stop at w = 1.0959; corner pinning stops at 17°; C13 needs at least 13 cores; FULL-COLUMN-FENCE needs A >= 13; AREA-M1X-S shows that a 45° square misses every band probe, so fixed-period separable counting cannot exclude profiles (45°, x^n, 0^(16−n)). My own computation adds a sharper threshold. The zero-count set of a square contains the whole band exactly when w >= 1/d, i.e. tilt >= 28.21°. Such a square can be placed so that it has no lattice point at any band phase, and every tilted square of E1 is above this threshold. At E1V the band-phase counts leave slack: the axis squares use 10–11 lattice points and the seven tilted squares 4–6 in total, and in most phases 3–4 of the tilted squares contain none. The 4x4 lattice budget therefore has little tension near E1.\n\nContribution to the bound gap: zero. None of these results moves the universal lower bound. It went L1 4.5625 → WP147 4.59375 → EXT461 4.619791 (external) → EXT46198 4.6198 (+8.9e-6). The remaining gap is about 0.05573.",
+ "results": [
+  {
+   "id": "FC1-RANK (and FC1)",
+   "statement": "For N>=17 unit squares in [0,L]^2: L >= 2 + 1/w(1)+1/w(2)+1/w(3), where w = cos t + sin t. FC1 is the uniform-angle corollary: at L<=V some tilt exceeds 7.45°.",
+   "relevance": "global-bound",
+   "validity_assessment": "Correct; I checked the full proof. It uses interval-graph perfectness, 17 = 4·4+1, inscribed axis squares of side 1/w, and wall insets (w+1/w)/2 >= 1. I recomputed the threshold at 7.4516°.",
+   "importance_for_optimality_proof": "A cheap, universally valid screen. Very weak for large tilts: at E1 it gives 4.1301. Useful as a lemma (the five-chain), not as a closure tool.",
+   "novelty_assessment": "The chain and inscribed-square idea is classical in spirit (Erdős–Szekeres / Dilworth-type chain). The joint-rank form is probably new but modest.",
+   "repo_status": "accepted-master-audited (FC1: inherited-audited)"
+  },
+  {
+   "id": "CM9",
+   "statement": "At L<=V some square has width > 2289/2000, so some tilt exceeds 9°.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "Sound. I checked every step: chord profile, the four-line mass lemma, pinned-width forcing w >= 1/G, the concave lower profile, and the counting 14 + B > 4V. All rational margins reproduce exactly, and a Monte Carlo test of the mass lemma found no violation.",
+   "importance_for_optimality_proof": "It removes the 'all tilts small' corner. The pinned-square mechanism (chain interior squares forced to be wide) is reusable. It says nothing about the E1 regime.",
+   "novelty_assessment": "New as a statement, as far as I know. The probe/line-mass technique has the flavour of Stromquist/Nagamochi-style arguments.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "H16-R3 / H16W105",
+   "statement": "At least two widths exceed 5479/5000 (5.79°). Fifteen squares of width <=21/20 plus one arbitrary square leave no free disk of radius 1/2, so at least three widths exceed 21/20 (third tilt > 2.9415°), which gives k >= 3.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "The analytic chain (tight/loose grids, octagon labelling, combined-point lemma, junctions) is correct at the level of the proof idea. The computer parts (88 cells; 113,923 leaves with two kernels) are plausible but not re-derived by me. I reproduced the method ceiling w < 1.09588.",
+   "importance_for_optimality_proof": "The most elegant reusable structural tool in this area ('each narrow square contains a point of every tight×loose grid'). It is hard-capped at 5.8° per square and needs at least 15 narrow squares, so it cannot reach E1, which has only 10.",
+   "novelty_assessment": "A variant of the unavoidable-points method (Stromquist, Nagamochi). The specific grid/octagon lemma and free-disk exclusion appear new.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "F15 + TKPG/TA1/SC1/M1",
+   "statement": "At least three tilts exceed 1/64 rad at L<=V; that is, the fifteen-near-axis class is excluded (755,924 Farkas leaves).",
+   "relevance": "complete-class-exclusion",
+   "validity_assessment": "Plausibly valid (independent checker, 36 classes). Logically superseded by H16W105, which implies it.",
+   "importance_for_optimality_proof": "None beyond H16W105. The token foundations (TKPG) remain inputs to C13 and C14.",
+   "novelty_assessment": "New but redundant in hindsight.",
+   "repo_status": "accepted-master-audited; TKPG/TA1/SC1 inherited-audited and 'not newly audited during migration'"
+  },
+  {
+   "id": "FF1, RP3, RP4, MP6, MP7",
+   "statement": "Exclusions and count statements under the hypothesis that all tilts are at most about 8.0–8.2°.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "Audits delivered. Since CM9, all of these are vacuously true: no packing at L<=V has all tilts <= 9°.",
+   "importance_for_optimality_proof": "None.",
+   "novelty_assessment": "Superseded.",
+   "repo_status": "FF1 inherited; the others independent-audit-delivered-master-review-pending (backlog carried for days)"
+  },
+  {
+   "id": "C14-FOUND (token structure)",
+   "statement": "For 14 near-axis cores at generic band phases: each core holds exactly one probe of a 4x4 grid; token indices are nonincreasing and drop at most once; sorted missing multisets are monotone; full rows are pinned; no token slides in both directions; at most two slider chains; plus the W14/X14, S1 and W+ row inequalities.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "The token and monotonicity parts are correct; I checked the no-double-slider hand proof in MASTER_LEMMAS.tex. The window/coupled rows (W14/X14/W+) are complex and were checked only by AI auditors.",
+   "importance_for_optimality_proof": "A good combinatorial skeleton for near-axis-rich packings. It could give a finite hole-pattern enumeration for A = 10 (the E1 case), but the token lemmas give little rigidity there.",
+   "novelty_assessment": "New, and clever.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "C14-SI20-FULL, C14-O20-POINT, ATCBOX77, S1J-78",
+   "statement": "k=3: the constant hole orbit si20 is excluded for every angle (7.7M leaves). Also point-tilt instances, one si12 angle box (1 of 120), and one centre neighbourhood of radius 1/1000.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "SI20 is plausibly valid (independent kernel, fresh replay). The other three are valid but of negligible measure.",
+   "importance_for_optimality_proof": "Low. Even a complete C14 closure leaves E1's class untouched, as the repo itself states.",
+   "novelty_assessment": "New, computational.",
+   "repo_status": "accepted-master-audited. The team-level 19/21 constant and 188/190 moving counts are NOT admitted; si12, si4 and si138 remain."
+  },
+  {
+   "id": "C13-PIN17",
+   "statement": "For exactly four exceptional squares, all at most 17°: the zero-count phase set of each is a rotated square of half-side (s·w−1)/2 (periodic); the four sets are bijectively pinned to the four phase corners; every exceptional tilt exceeds 0.9°.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Correct. The zero-count lemma passed a 2·10^5-sample Monte Carlo test with 0 mismatches. The 17° cap comes from the chord bound 2r/cos t < s−d.",
+   "importance_for_optimality_proof": "A reusable exact description of lattice avoidance by tilted squares. It shows exactly where lattice counting stops working.",
+   "novelty_assessment": "New, and elegant.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "C13-T135",
+   "statement": "No packing at L<=V has exactly four tilts above 1/64 with all four at most 13.5°.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "Plausible. However, the admission rests on a fresh execution of one audited kernel (1,466,316 nodes) rather than on a stored leaf certificate. Floats nominate witnesses and Fractions confirm them.",
+   "importance_for_optimality_proof": "Closes only the low-angle part of k=4. Above 17° there is no structure.",
+   "novelty_assessment": "New, computational.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "RDZB",
+   "statement": "60 downward-closed tilt-profile orthants are excluded, including all tilts <= 9.5° and restricted profiles up to 21° (k=3), 17° (k=5) and 14° (k=7).",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "Independent audit delivered; foundations not yet master-integrated.",
+   "importance_for_optimality_proof": "Small extension of the low-tilt corner. The band-support obstruction blocks extension to large tilts.",
+   "novelty_assessment": "New.",
+   "repo_status": "candidate-master-integration-pending"
+  },
+  {
+   "id": "AREA-M1X-S (plus my 28.2° threshold)",
+   "statement": "Fixed-period (s) separable phase-count certificates can never exclude profiles (45°, x^n, 0^(16−n)). My addition: a square is blind to all band phases iff w >= 1/d, i.e. tilt >= 28.21°.",
+   "relevance": "method-limit",
+   "validity_assessment": "The AREA-M1X-S proof is correct as scoped. I derived the 28.21° threshold analytically (r >= (s−d)w/2 iff d·w >= 1), and at E1V the band lattice budget has slack.",
+   "importance_for_optimality_proof": "High as a stop sign: near-axis-lattice counting cannot handle the E1 regime.",
+   "novelty_assessment": "New obstruction.",
+   "repo_status": "accepted-master-audited (the 28.2° threshold is my own computation, not in the repo)"
+  },
+  {
+   "id": "ER6 / GRID-DEFICIT / S2",
+   "statement": "ER6: 1/128 neighbourhoods of E1 in which one tilted square is made near-axis cannot hold 11 near-axis squares. GRID-DEFICIT: generalisation of the grid argument to r missing grid points (draft). S2: a necessary separating-axis inequality for a near-axis/tilted pair.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "ER6 was audited SOUND but is local. GRID-DEFICIT is unaudited, and its r=2 version requires 14 narrow squares. S2 is standard and correct.",
+   "importance_for_optimality_proof": "Low. ER6 is the only statement near E1 and it is local. S2 is a useful building block.",
+   "novelty_assessment": "S2 is not novel. ER6 and GRID-DEFICIT are new but narrow.",
+   "repo_status": "ER6 candidate; GRID-DEFICIT master-proof-audit-pending; S2 accepted"
+  }
+ ],
+ "strengths": [
+  "The mathematics I checked is correct and carefully quantified: exact rational constants, closed and open boundaries, contacts. FC1-RANK and CM9 are complete elementary proofs; I re-verified every margin.",
+  "It produced several genuinely reusable structural lemmas: the H16 tight/loose grid lemma with octagon labelling and the combined-point lemma; token monotonicity and the no-double-slider lemma; the exact zero-count phase-set description and corner pinning (C13-PIN17); the four-line mass lemma with pinned-width forcing.",
+  "The repo is honest about method ceilings and documents them explicitly: the H16 limit 1.0959, AREA-M1X-S, the COREBAR/JOINT/CENTRE-STAR non-packing witnesses at 4.674 < U showing that core relaxations are too weak.",
+  "The repo's own self-assessment is largely accurate. It states that k<=4 work does not touch E1, that leaf counts are not progress, and that the scalar bound is unchanged.",
+  "Continuum certificates were independently replayed, often with two kernels (H16W105) and mutation tests."
+ ],
+ "weaknesses_and_deficiencies": [
+  "Zero contribution to the universal lower bound. The whole k-programme only excludes regions at L<=V, above U.",
+  "Only k<=2 is fully closed, and k<=1 is trivial. k=3 is admitted only for si20 plus negligible boxes. k=4 is closed only up to 13.5°. k>=5 is covered only in the low-tilt corner (τ(1) below about 9–16°).",
+  "E1's class (k=7, tilts about 37–40°, ten axis squares) is completely untouched. There is no mechanism for its sharp equality case at U.",
+  "The engines have hard ceilings well below E1's tilts: H16 at 5.8° per narrow square; pinning at 17°; band lattice counting blind from 28.2°; fence and core lemmas need A >= 13.",
+  "The partition by k at ε = 1/64 does not match where the tools actually work (5.8°, 17°, 28.2°, number of wide squares), so it is bookkeeping rather than a structural reduction.",
+  "A large share of the effort is redundant: F15/TKPG/TA1/SC1/M1 are superseded by H16W105; FC1/FF1/RP3/RP4/MP6/MP7 are made vacuous by CM9 yet still carry pending reviews.",
+  "More than 10M certified leaves (F15 about 0.76M, SI20 7.7M, C13 1.47M, SI4 1.73M) were spent in the easy small-k corner.",
+  "Heavy process overhead (receipts, pins, watchdogs, budget caps) relative to mathematical content. Many 'admitted theorems' are local slivers (one box of 120; a neighbourhood of radius 1/1000; point instances)."
+ ],
+ "red_flags": [
+  "The C14 round-2 counts (19/21 constant, 188/190 or 189/190 moving) circulate in docs but are not admitted. The si12, si4 and si138 residuals are open, so 'k=3 almost done' is not established.",
+  "C13-T135's admission rests on executing one audited kernel (xc_cert/xc_trig) rather than on a standalone leaf certificate. Its registry dependency TKPG is 'inherited-audited, not newly audited during migration'.",
+  "All 'independent' audits are by AI agents of the same system: correlated-error risk, with no human expert review and no formalisation.",
+  "RP3/RP4/MP6/MP7 remain 'master-review-pending' although their hypotheses are vacuous after CM9. This is wasted backlog.",
+  "Local exclusions (ATCBOX77, S1J-78, C14-O20-POINT, ER6) are registered as accepted theorems of the same status as class closures. Their measure is negligible, which can inflate perceived progress.",
+  "A k=7 blanket exclusion at L<=V is impossible because E1 exists at U < V. Any k-based plan needs sub-U, equality-sharp arguments in k=7 (and in any other class whose optimum lies in (U,V)), and none exist.",
+  "The repo itself notes (construction-gate M4) that k is not invariant under the rigid group motions used in its construction search."
+ ],
+ "reusable_insights_for_proof": [
+  "Chord profile of a unit square of tilt t: 1/cos t for |v| <= (cos t−sin t)/2, and (w/2−|v|)/(sin t cos t) beyond. Chord >= h iff |v| <= ℓ_h(w)/2 with ℓ_h(w) = w − h(w²−1). Unit-chord window ℓ(w) = 1+w−w²; A(w) = w − (w²−1)/2; wall bound 1−(w−1)²/2.",
+  "Inscribed concentric axis square of side 1/w, circumscribed of side w. Among any 17 squares there are five with pairwise disjoint projections on one axis, giving L >= 2 + sum of three reciprocal widths.",
+  "Four-line mass: with four probes spaced < 1−(W−1)²/2 from the walls and from each other, every square of width <= W has total chord >= 1. Chain-interior squares are forced to width >= 1/(V−2−2/W) and can then be charged more.",
+  "H16 grid lemma: every narrow square (w <= w0) contains a point of every tight×loose 4x4 grid. With 16 such squares this gives a bijective labelling and fixed octagons, so a free disk is confined to junctions. Combined-point lemma: q = (P·u)u + (P'·u')u' lies in Q.",
+  "Token structure at band phases (d,s)² with d = V−4s: each near-axis core holds exactly one probe; indices are monotone with at most one drop; there are no double sliders; slider chains leave exactly 2−c fixed holes.",
+  "Zero-count phase set of a tilted square: a rotated square of half-side (s·w−1)/2. It is empty for w <= 1/s (about 0.91°); it covers the whole band iff w >= 1/d (28.21°). This quantifies exactly where lattice counting dies.",
+  "Method obstructions to respect: H16-type grids need L < 4+5w−4w² (w < 1.0959 at V); fixed-period separable counting cannot exclude a 45° square plus small tilts; core/bar/chord relaxations admit exact non-packing witnesses at 4.674 < U, so any sharp proof must use full-square separating-axis geometry including corners.",
+  "At E1V the band-phase lattice budget has slack (axis squares 10–11 points, tilted squares 4–6, 3–4 tilted squares with no point), so near-axis lattice counting cannot be sharp at the conjectured optimum."
+ ],
+ "proof_approach_ideas": [
+  "Replace k(ε=1/64) with a decomposition aligned to the tools: the number m of 'lattice-blind' wide squares (w >= 1/d, tilt >= 28.2°), versus pinnable ones (<= 17°), versus intermediate ones. Settle m <= 4 with extensions of C13 pinning and H16 grids, and reserve a new mechanism for m >= 5, where E1 has m = 7.",
+  "For the E1 regime (10 near-axis squares): use the token lemmas to enumerate hole patterns (6 holes in 16 cells, modulo D4, including sliders). Each pattern leaves a cavity that the wide squares must fill. That reduces the problem to packing about 7 wide squares in an explicit non-convex region, where full-square separating-axis branch-and-bound (not core relaxations) must reach U exactly only for E1's pattern.",
+  "Prove a 'boundary ring' lemma: below about 4.7 the axis squares touching the walls form a specific ring (as in E1). Combine it with chord budgets on lines through the ring, using actual tilted chords 1/cos t and not inscribed-box bounds, which lose too much at 40°.",
+  "Local sharp part: extract E1's contact graph, compute an equilibrium stress (KKT/LP dual), and prove strict local optimality in an explicit neighbourhood with interval Newton–Kantorovich. Then a global bridge must drive every packing at L < U into that neighbourhood. That bridge is the real missing theorem.",
+  "Test area/charging routes (TRIANGLE-AREA, ANGLE-COST) on E1 first. The plain bound (L−1)² + b/2 + 1 has about 2.5 squares of slack at U. Measure whether the orientation-spread excess of the mixed axis/40° triangles in E1 accounts for exactly that slack; if not, the route cannot be sharp."
+ ],
+ "key_numbers": [
+  "U ≈ 4.67553009360455; V = 11689/2500 = 4.6756; V−U ≈ 7.0e-5; accepted lower bound 23099/5000 = 4.6198; gap ≈ 0.05573. The k-class work closed 0 of it.",
+  "E1 (control at V): tilts 39.805° (×6) and 36.624° (×1); 10 squares at exactly 0°; widths 1.4084 and 1.3991; FC1-RANK value at E1 = 4.1301.",
+  "Universal cuts at L<=V: τ(1) > 9° (CM9), τ(2) > 5.7912° (H16-R3), τ(3) > 2.94157° (H16W105), FC1 > 7.4516°; FC1-RANK extra removal only where τ(1) < 15.73°, τ(2) < 10.16°, τ(3) < 6.71°.",
+  "CM9 decisive margin B−(4V−14) = 42136531/774700625 ≈ 0.0544 (re-verified exactly).",
+  "Method ceilings: H16 grid w < 1.095877 (5.796°); C13 pinning <= 17°; C13-T135 closed to 13.5°; band-lattice blindness at w >= 1/d = 1.3540 (tilt 28.21°, my computation).",
+  "s = 3937/4000, d = V−4s = 3693/5000; band side s−d = 0.2457; hole-pair orbits for k=3: 21 (verified).",
+  "Certificate sizes: F15 755,924 leaves; SI20 7,732,624 leaves; C13-T135 1,466,316 nodes; H16W105 113,923 witnesses (+60,864 quartic checks); SI4 1,732,693 leaves (verification only).",
+  "Lower-bound history (other areas): L1 4.5625 → WP147 4.59375 (+0.03125) → EXT461 4.619791 (external, +0.0260) → EXT46198 (+4447/499265000 ≈ 8.9e-6)."
+ ],
+ "claims_needing_independent_check": [
+  "The C14 round-2 merge (19/21 constant orbits, 188–189/190 moving cases) and the si4 closure beyond root-partition verification.",
+  "The C13-T135 kernel logic (FOLD/HM count assembly, SIDE predicate, inherited tuple deletion), which is admitted by execution rather than by a certificate. Also its TKPG dependency.",
+  "The C14-FOUND W14/X14/W+/S1 row derivations that feed SI20's 7.7M leaves.",
+  "The H16W105 leaf predicates G, V1, V2 and E (CL/FLL rectangle lemmas) in the 5-dimensional tree.",
+  "RDZB's RD_AREA / phase-count foundations and the 41 band-integral bins.",
+  "ER6's support-function inclusion (side 15/16) and the capacity sweeps."
+ ],
+ "verdict": "Validity: good. I re-verified FC1-RANK and CM9 in full, including every constant. The H16 grid chain and the C13 zero-count and pinning lemmas are correct at the proof-idea level and pass my numerical tests. The large certified computations (SI20, C13-T135, H16W105) are plausible, though checked only by AI auditors, and C13-T135 is admitted by executing its kernel rather than from a stored certificate.\n\nRelevance: low, and in part misallocated. The k-decomposition contributed nothing to the scalar gap: U − 4.6198 ≈ 0.0557 is unchanged by it. What it actually establishes at L <= V:\n- k <= 2 is impossible, and k <= 1 is trivial.\n- Some tilt exceeds 9°, a second exceeds 5.79° and a third exceeds 2.94°, plus a joint condition on the three largest widths.\n- For k = 3 only the si20 hole orbit and negligible slivers are admitted; the other orbits are closed only at team level.\n- k = 4 is excluded only when all four tilts are at most 13.5°.\n- For k >= 5 only the low-tilt corner (largest tilt below about 16°) is excluded.\n\nBidwell's class (k = 7: six squares at 39.8°, one at 36.6°, ten axis-parallel) is completely untouched. It cannot be excluded at L <= V, since E1 exists at U < V, and no sub-U, equality-sharp machinery exists.\n\nEvery engine has a proven or computed ceiling far below E1's tilts:\n- H16 grids stop at 5.8° per narrow square.\n- Corner pinning stops at 17°.\n- Band-lattice counting is blind from 28.2°.\n- Core and chord relaxations have non-packing witnesses below U.\n\nThis decomposition can therefore plausibly finish k <= 4 and perhaps low-angle k = 5–6, but it cannot close the problem. The hardest region is packings with five or more squares tilted by about 28–45° near U, above all the E1 neighbourhood at L < U, which needs exact full-square geometry and a global bridge.\n\nAbout 10M+ certified leaves went into the easy small-k corner. Many results are superseded or vacuous: F15 by H16W105; FF1, RP3, RP4, MP6 and MP7 by CM9. The research is rigorous and honest in its bookkeeping, but it is mostly infrastructure plus a handful of elegant reusable lemmas, not substantive progress toward determining s17."
+}

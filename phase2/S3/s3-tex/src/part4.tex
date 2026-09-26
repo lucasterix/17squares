@@ -1,0 +1,160 @@
+\section{Data availability}\label{app:data}
+
+\paragraph{Locations.} \WS{} denotes \file{/Users/lucas/Documents/ChatGPT/maths/17squares-solo}. The phase-1
+directories are \file{WS/phase1/A/<agent>}: \file{a1b-chartBprime} (chart $B'$, cones, moduli), \file{a2-radius}
+(Hessian bounds, bootstrap), \file{a3-checker} (independent Node.js checker), \file{a4-lemmas} (old draft, SAT validity,
+float checks), \file{a4b-slot-exact} (SLOT), \file{a5-review} (adversarial review). The source of $E_1$ is
+\file{SOLUTION_20260922_2045.tex} in the repository \texttt{lucasterix/17squares} (read-only; path in
+Section~\ref{sec:e1}). Each phase-1 directory has a \file{MANIFEST.json} with SHA-256 hashes, a \file{STATE.md}, and a
+driver script (\file{run_all.sh}; a4b also \file{run_check2.sh}; A3 also \file{run_extra.sh}). Python code runs in
+\file{WS/phase1/venv} (python-flint $0.9$, mpmath, sympy, gmpy2, numpy, HiGHS); the A3 checker runs under Node.js with
+BigInt and imports no code of other agents.
+
+\paragraph{Results, certificates, checkers and exit codes.}
+\begin{center}\small
+\begin{longtable}{@{}p{2.6cm}p{4.3cm}p{4.2cm}p{4.4cm}@{}}
+\toprule
+result & certificate / data & checkers & exit codes (where recorded)\\
+\midrule\endhead
+Prop.~\ref{prop:e1} ($E_1$) & \file{phase1/shared/e1_exact.json} & A1 \file{e1_exact.py} (copy in \file{a1b-chartBprime/a1_orig}); A3 \file{e1check.mjs} & A3 \file{logs/final/exit_codes.txt}: \texttt{e1check 0}\\
+Prop.~\ref{prop:d4} ($D_4$) & \file{a4b-slot-exact/d4_arb.json} & a4b \file{d4_arb.py}; A3 \file{d4exact.mjs} & a4b \file{runs/exit_codes.txt}: \texttt{d4\_arb exit=0}; A3 \file{exit_codes_extra.txt}: \texttt{d4exact 0}\\
+Lemma~\ref{lem:satvalid} (SAT, $r=17/1000$) & (direct computation) & a4 \file{sat_validity_mv.py}, \file{sat_validity_lip.py}; A3 \file{coresat.mjs} & \file{sat_mv_core.log}, \file{sat_lip_core.log}: \texttt{exit=0} at $0.017$, \texttt{exit=1} at $0.0175$/$0.018$; A3 \texttt{coresat\_r17\_1000 0}\\
+Thm.~\ref{thm:slot} (SLOT) & \file{cert_bb_rho0.01_L5.npz}, \file{cert_slot_rho0.01_L5.npz} (and the $\rho=0.005$, $0.008$ level-4 files) & a4b \file{check_exact.py}, \file{check2_vertex.py}; A3 \file{slotcheck.mjs}, \file{slotcombi.mjs}, \file{slotsat.mjs} & a4b: \texttt{CHECK\_rho0.01 exit=0}, \texttt{CHECK2\_rho0.01\_L5 part0 exit=0 part1 exit=0}; negative controls \texttt{NEG\_* exit=1}; A3: \texttt{slot\_rho0.01\_L5 0}, \texttt{slotcombi\_rho0.01\_L5 0}, \texttt{slotsat\_rho0.01\_L5 0}\\
+Thm.~\ref{thm:cones}, Props.~\ref{prop:moduli}, \ref{prop:nec}, \ref{prop:counts} & \file{certs_Bprime.json}, \file{moduli_Bprime.json}, \file{cones_extra_Bprime.json}, \file{rows_exact_Bprime.json}, \file{hessian_distinct_Bprime.json} & a1b \file{check_certs_Bprime.py}; A3 \file{certcheck.mjs}, \file{extracheck.mjs}, \file{secondorder.mjs} & a1b \file{run_all.log}: \texttt{run\_all exit 0}; A3: \texttt{certcheck 0}, \texttt{extracheck 0}, \texttt{secondorder 0}\\
+Prop.~\ref{prop:hessbounds} & \file{hess_bounds_*.json}, \file{hess_signed_*.json} & a2 \file{check_a2.py}; A3 \file{hessbound.mjs} & a2 \file{check_a2_final.log}: \texttt{EXIT 0}; A3 \texttt{hessbound 0}\\
+Cor.~\ref{cor:face} & \file{radius_face_1_125.json} & a2 \file{check_a2.py}; A3 \file{facecheck.mjs} & \texttt{EXIT 0}; A3 \texttt{facecheck 0}\\
+Thm.~\ref{thm:certs} & the ten \file{bootstrap_*.json} of the table in Thm.~\ref{thm:certs} & a2 \file{check_a2.py}, \file{robust2s_check.py}; A3 \file{bootreplay.mjs}; A5 re-run of A3's code & a2 \texttt{EXIT 0} (430 checks, 46/46 negative controls); A3 \texttt{rp\_* 0}, \texttt{rp2s\_* 0}, \texttt{NEG\_* 1} (7 controls); A5 \file{rerun_a3_*.log}: \texttt{EXIT 0}, \texttt{EXIT 0}, \texttt{EXIT 1} (control)\\
+sharpness of $c$; rule-5 controls & \file{genuine_configs.json} & a2 \file{check_a2.py}; A3 \file{genuinecheck.mjs} & A3 \texttt{genuinecheck 0} (21 checks)\\
+Lemmas~\ref{lem:sat}, \ref{lem:satw}, \ref{lem:encl}, \ref{lem:strut}, \ref{lem:shelf}, \ref{lem:stiemke}, \ref{lem:hess}, \ref{lem:rem}; Thms.~\ref{thm:boot}, \ref{thm:boot2}; Props.~\ref{prop:face}, \ref{prop:reduction}; Cors.~\ref{cor:strut}, \ref{cor:shelf}; Theorems A, B & none (human proofs in this manuscript) & second reader A5 (\file{a5-review/STATE.md}); \st{FLOAT} sanity: \file{a4-lemmas/strut_shelf_check.py}, A3 \file{lemma_float.py} & \file{strut_shelf_check.log}; A3 \texttt{FLOAT\_lemma\_shelf 0}\\
+Lemma~\ref{lem:label} (not used) & \file{d4_arb.json} (table) & proof in text (a4b Remark 5) & see Prop.~\ref{prop:d4}\\
+Prop.~\ref{prop:family}(a)--(c); (d) & (a)--(c): via Thm.~\ref{thm:slot}; (d): \file{a4-lemmas/family_gaps.py}, \file{pocket9.log}, \file{s2max_check.log} (\st{FLOAT}) & proof in text & ---\\
+Remark~\ref{rem:vertexshelf} & \file{vertexshelf_counterexample.py}, a1b \file{relaxation_control.py} (\st{FLOAT}) & --- & \file{run_relaxation_control.log} (a1b \file{run_all.log}: \texttt{relaxation\_control.py -> exit 0})\\
+\bottomrule
+\end{longtable}
+\addtocounter{table}{-1}
+\end{center}
+
+\paragraph{Hash check (performed for this manuscript).} The script \file{phase2/S3/s3-tex/tools/hashcheck.py}
+collects the SHA-256 recorded for each cited file in the phase-1 MANIFEST files (own entries and
+\texttt{external\_inputs}), in the repository file \file{SOLUTION_20260922_2045.sha256}, in
+\file{e1_exact.json.sha256}, and the MANIFEST hashes reported in the phase-1 result files; it then re-hashes every
+cited file on disk (about $@@HC_MB@@$~MB, including all bootstrap and SLOT certificate files) and compares. Result:
+\textbf{$@@HC_CITED@@$ files cited, $@@HC_REHASHED@@$ re-hashed, $@@HC_MATCH@@$ match, $@@HC_MISMATCH@@$ mismatches, $@@HC_MISSING@@$ missing}; $@@HC_NOTIN@@$ files are recorded in no
+MANIFEST (\file{phase1/A/LOCAL_E1_ASSEMBLED.md}, SHA-256
+\texttt{2bf438c783d035c171024e644669d4a7}\allowbreak\texttt{0335747488f8699678f312881d86576a}, and \file{phase1/A/a4-lemmas/MANIFEST.json},
+\texttt{a22e14292822b788710ecccc3b7b5f20}\allowbreak\texttt{530f9ff05ceb392f80b4816fbe8eb199}; their hashes are recorded here and in
+\file{phase2/S3/s3-tex/MANIFEST.json}). Negative control: a copy of a cited file with one flipped bit does not match its
+MANIFEST hash (rejected). Exit code $0$. The about $1$~GB of cell data that A3 extracts from the SLOT \file{.npz}
+certificates at run time (and deletes afterwards) was not regenerated; the \file{.npz} files themselves were re-hashed.
+No replay was re-run for this manuscript.
+
+\begin{center}
+\input{gen/data_table.tex}
+\addtocounter{table}{-1}
+\end{center}
+
+%-----------------------------------------------------------------------------------------------------
+\section{Repairs, concordance and open documentation points}\label{app:repairs}
+
+\subsection{Repairs incorporated (reviews A3, A5, a4b, a2, a1b)}
+\begin{enumerate}[label=(R\arabic*)]
+\item \emph{Assembly.} The old draft's Theorem~8.2 was labelled \st{OFFEN} with $\rho_s=0.005$ and the crude
+ chart radius $2\kappa/K\approx6\cdot10^{-4}$ in its step~(4). It is now Theorem~A at $\rho=1/100$, \st{BEWIESEN} modulo
+ \st{VERIFIZIERT-EXAKT} computations, with step~(4) replaced by the bootstrap certificate at $1/100$
+ (Theorem~\ref{thm:certs}, row 1) and SLOT at $1/100$ (level 5).
+\item \emph{Labelling.} The uniqueness radius $1/(2\sqrt2)$ of the old Lemma~2.2 (``Lemma~2.3'') is withdrawn; the
+ repaired Lemma~\ref{lem:label} gives $\rho\le1/30$, and only the existence of a minimising pair is used
+ (Remark~\ref{rem:labelrepair}).
+\item \emph{Growth constant.} The old Theorem~8.3 (\st{VERMUTUNG}, $\kappa=c/2$, $r_{\rm boot}=8\cdot10^{-3}$) is replaced
+ by Theorem~B with the certified constant $0.006741<c/2$ (up to $1/125$) and $0.006$ (up to $1/100$), valid for genuine
+ packings because SLOT covers $L\le U+10^{-4}$ (A3, A5; a2 had marked the transfer \st{OFFEN}). The literal $c/2$
+ form is Conjecture~\ref{conj:c2}.
+\item \emph{SLOT and slot-pair SAT validity.} The old Lemmas~7.1 and~6.2 (\st{FLOAT}) are replaced by
+ Theorem~\ref{thm:slot} (\st{VERIFIZIERT-EXAKT}, three checkers) with the certified enclosures of Table~\ref{tab:encl};
+ A4's float enclosure numbers are superseded.
+\item \emph{Chart.} The vertex shelf rows are \st{WIDERLEGT} (Remark~\ref{rem:vertexshelf}); chart $B'$ with the midpoint
+ row is used throughout, and its cones and moduli were recomputed (the chart-$B$ stresses do not transfer).
+\item \emph{Certificates.} The near-critical certificates are named (Theorem~\ref{thm:certs}: row 1 at about $10\%$
+ Hessian tolerance, rows 5, 6 at about $0.3\%$), and the robust replacements (rows 7, 8, Hessian bounds $\times1.01$) and
+ the $1\%$-widening robustness of rows 9, 10 are stated.
+\item \emph{Family.} Proposition~\ref{prop:family}(a)--(c) no longer depends on a float input (SLOT$(0)$ is a case of
+ Theorem~\ref{thm:slot}); (d) stays \st{FLOAT} and is not used.
+\item \emph{Independence.} Section~\ref{sec:indep} states who checked what, and what was not re-run.
+\item \emph{Editorial precisions (no change of content).} The ``in particular'' clause of Theorem~A is proved for both
+ conventions of the $D_4$ action (on $[0,L]^2$ or on $[0,U]^2$); Theorem~B is proved directly for every
+ $L\le U+10^{-4}$ through Proposition~\ref{prop:reduction} (as in step 8 of the assembled file); Corollary~\ref{cor:strut}
+ takes the case-B prerequisites $|f_S|\le\frac12$, $h_S\ge\frac12$ from Theorem~\ref{thm:slot}(b) (as A5 does) instead of the
+ old draft's gradient estimate for a core within $0.03$; the steps (2)--(6) of the assembled proof are collected in
+ Proposition~\ref{prop:reduction}.
+\end{enumerate}
+
+\subsection{Concordance with the old draft \file{local_e1.tex}}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+old draft (compiled numbering) & cited elsewhere as & this manuscript\\\midrule
+Lemma 1.1 (SAT) & ``Lemma 2.1'' (A5) & Lemma~\ref{lem:sat}\\
+Definition 2.1 (chart distance) & & Definition~\ref{def:dist}\\
+Lemma 2.2 (unique labelling) & ``Lemma 2.3'' (a4b, A5, assembled file, task), ``Lemma 2.2'' (a1b, a2) & Lemma~\ref{lem:label}\\
+Proposition 3.2 (family) & & Proposition~\ref{prop:family}\\
+Lemma 4.1, Corollary 4.2 (STRUT) & & Lemma~\ref{lem:strut}, Corollary~\ref{cor:strut}\\
+Lemma 5.1, Corollary 5.2 (SHELF) & & Lemma~\ref{lem:shelf}, Corollary~\ref{cor:shelf}\\
+Remark 5.3 (vertex shelf) & & Remark~\ref{rem:vertexshelf}\\
+Lemma 6.1 (SAT validity, core) & & Lemma~\ref{lem:satvalid}\\
+Lemma 6.2 (SAT validity, slot squares) & & Theorem~\ref{thm:slot}(a)\\
+Lemma 7.1 (SLOT) & & Theorem~\ref{thm:slot}\\
+Proposition 8.1 (chart $B'$, float) & & Theorem~\ref{thm:cones}, Propositions~\ref{prop:moduli}, \ref{prop:nec}\\
+Theorem 8.2 (fixed side) & & Theorem~A\\
+Theorem 8.3 (side growth) & & Theorem~B, Conjecture~\ref{conj:c2}\\
+a2: Theorem boot / boot2 & & Theorems~\ref{thm:boot}, \ref{thm:boot2}\\
+a4b: Lemma 1, Lemma 2, Theorem, Prop.~(D4), Remark~5 & & Lemmas~\ref{lem:satw}, \ref{lem:encl}, Theorem~\ref{thm:slot}, Prop.~\ref{prop:d4}, Lemma~\ref{lem:label}\\
+a1b: Lemma 4, Theorem 5 (numbering of its PDF) & & Lemma~\ref{lem:stiemke}, Theorem~\ref{thm:cones}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Discrepancies between the sources (reported, not silently resolved)}
+\begin{enumerate}[label=(D\arabic*)]
+\item \file{a2_radius_Bp.tex} (``What is not done'') writes $0.006741=c/2-2.6\cdot10^{-9}$. With the certified
+ $c\ge0.013482034521$ (LP value $0.0134820345218190$) the difference is $c/2-0.006741=1.726\cdot10^{-8}$ (A3 writes
+ $1.7\cdot10^{-8}$). This manuscript uses $1.726\cdot10^{-8}$. No mathematical consequence.
+\item The phase-1 report (\file{BERICHT_2026-09-26.md}, table 1.1) describes the chart growth $0.006741\,|z|$ as ``(c/2)$\cdot\delta$''.
+ The assembled file and A5 state that $0.006741$ is just below $c/2$ and that the literal $c/2$ form is \st{VERMUTUNG};
+ this manuscript follows the assembled file.
+\item $D_4$ count table: a4b certifies $N(g,\frac1{10})\le7$ (full pose distance, maximum at $x\mapsto U-x$ with squares
+ $0,1,6,7,10,14,16$); A3 certifies the centre-only bound $\le8$ (adds square $8$). Different quantities, both $<9$;
+ consistent.
+\item a4b's repaired labelling argument writes the distance bound as ``$3\rho+10^{-4}$'' while its table is at radius
+ $\frac1{10}$; at $\rho=\frac1{30}$ this literal bound is $0.1001>\frac1{10}$. The precise bound
+ $2\rho+\max(\rho,10^{-4})\le\frac1{10}$ (Lemma~\ref{lem:label}) closes this; the lemma is not used downstream.
+\item Numbering: the assembled file, a4b, A5 and the task cite the labelling lemma as ``Lemma~2.3'' and A5 the SAT lemma
+ as ``Lemma~2.1''; in the compiled old draft they are Lemma~2.2 and Lemma~1.1 (a1b and a2 use ``Lemma~2.2'').
+\item \file{a2_radius_Bp.tex} says ``the last two rows keep the multipliers of every float sweep (\texttt{certall})'';
+ the certificate metadata (\texttt{keep\_all\_sweeps: true}) shows this for four certificates: rows 5, 6, 7, 8 of
+ Theorem~\ref{thm:certs}.
+\item SAT validity: the weakest certified bound for the pair $(7,8)$, line of edge $3$ of square $7$, is $-0.000834$
+ with the arb mean-value enclosure and $-0.00219$ with the explicit Taylor bound (the old draft quotes only the latter).
+ Both are rigorous upper bounds from different methods; both are negative.
+\item STRUT-4 slack at $\rho=1/100$: $0.0048$ (a4b checker (i)), $0.0084$ (a4b checker (ii), own formula), $0.00823$ (A3).
+ Different enclosure methods; the smallest, $0.0048$, is quoted in Table~\ref{tab:encl}; all are positive.
+\item The old draft (and \file{CHART_Bprime.md}) quote A4's float SLOT numbers ($\mu_4\ge0.068$ at $\rho_s=0.005$ and
+ $0.056$ at $0.008$, $x_2\le0.7375$, etc.); a4b showed they are not certified (e.g.\ certified $\min\mu_4\ge0.0649$).
+ This manuscript uses only a4b's certified values.
+\end{enumerate}
+
+\subsection{Open documentation points}
+\begin{enumerate}[label=(O\arabic*)]
+\item The exact identities $u_4=-2/25$, $u_{13}=-13/125$ at $E_1$ and the family constants $u_4^+$, $\gamma_{9,13}$ are only
+ 80-digit values (\st{FLOAT}); the pocket of the rattler $9$ is described by float ranges. Not used in the proofs.
+\item A second cross-agent checker (other than A3) for the bootstrap certificates, preferably in another language or
+ library, does not exist yet (plan item S3.3). The human lemmas have had one second reader (A5).
+\item The full a2 pipeline (\file{run_all.sh}, about 40 minutes) and the SLOT replays were not re-run end to end after
+ the last changes; only hashes were re-checked here.
+\item $E_1$ was not re-derived from the source tex by A3 or A5 (the a1b checker did recompute the squares from the
+ source formulas; the formulas copied into Section~\ref{sec:e1} agree with \file{e1_exact.json} in a \st{FLOAT} check).
+\item The member-row alignment of \file{certs_Bprime.json} for the pair $(11,16)$, option $1$, is a format caveat that a
+ future export should remove.
+\item The priority statement in Section~\ref{sec:intro} (``first rigorous local optimality and isolation theorem for
+ $n=17$'') was not checked here (plan item S7).
+\item This manuscript has not yet been reviewed as a whole (plan item S3.4); its assembly was checked only by the
+ constant cross-check and the hash check described in Appendix~\ref{app:data}.
+\end{enumerate}

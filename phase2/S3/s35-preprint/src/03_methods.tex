@@ -1,0 +1,37 @@
+
+%=====================================================================================================
+\section{Methods}\label{sec:methods}
+
+\paragraph{Written proofs and certified statements.} The proofs consist of written arguments and of finitely many
+statements established by computation. Only three kinds of computation enter a proof: exact arithmetic, interval
+(ball) arithmetic, and the exact replay of certificates found by linear programming. Floating-point computation is
+used to \emph{find} certificates and for the sanity checks reported in remarks; it is never used as a bound.
+
+\paragraph{Exact arithmetic in the number field of $E_1$.} All data of $E_1$ lie in $K=\Q[t]/(P_t)$
+(Section~\ref{le:sec:e1}). Elements of $K$ are stored as vectors of rational coefficients, identities are checked by
+reduction modulo $P_t$, and signs are decided by exact rational interval evaluation on isolating intervals of $t_0$.
+The independent checker (work package A3) implements its own arithmetic in $K$ with Node.js BigInt rationals. That a
+determinant is nonzero in $K$ is certified either modulo a prime, through the ring homomorphism
+$\Z_{(p)}[t]/(P_t)\to\Z/p$ given by a root of $P_t$ modulo $p$, or by a preconditioned interval test.
+
+\paragraph{Ball arithmetic.} Interval enclosures use \texttt{arb} through python-flint~\cite{Johansson2017Arb,
+pythonflint} (80 to 256 bits) and \texttt{mpmath.iv}~\cite{mpmath}; one checker uses NumPy~\cite{Harris2020NumPy}
+interval arithmetic with outward rounding after every operation and \texttt{mpmath.iv} for trigonometric functions at
+the endpoints, and the Node.js checker uses its own fixed-point interval arithmetic.
+
+\paragraph{Branch and bound.} SLOT confinement (Section~\ref{le:sec:slot}) and the global part of the pocket theorem
+(Section~\ref{pk:sec:global}) are proved by branch-and-bound trees over boxes of poses. Every leaf carries an
+exclusion certificate of one of a few types, and the checkers rebuild the subdivision from a domain that is fixed in
+the checker, not read from the certificate file, and re-verify every leaf.
+
+\paragraph{Linear-programming certificates.} First-order rigidity is certified by exact positive stresses
+(Lemma~\ref{le:lem:stiemke}), first-order moduli by rational face duals, and the bootstrap by rational multipliers
+$\lambda=\Lambda/2^{64}$ whose effect is replayed in exact integer arithmetic on dyadic grids
+(Section~\ref{le:sec:second}). The linear programmes are solved in floating point with HiGHS~\cite{HuangfuHall2018}
+only to propose multipliers.
+
+\paragraph{Checks.} Every certificate was re-checked by code different from the producing code, the main inputs by
+an independent implementation in another language or library. The checks record integer counts and exit codes and
+include negative controls of two kinds: tampered certificates must be rejected, and genuine configurations must
+never be certified infeasible. Symbolic identities are verified with SymPy~\cite{Meurer2017SymPy}; some exact
+checks use gmpy2. Section~\ref{sec:certs} lists who checked what and the SHA-256 hashes of the certificate files.

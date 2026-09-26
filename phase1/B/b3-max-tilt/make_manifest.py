@@ -1,0 +1,77 @@
+import hashlib, json, os, time
+root = os.path.dirname(os.path.abspath(__file__))
+desc = {
+ 'pocket_theorem.tex': 'LaTeX draft: max-tilt/pocket theorem for E1 chain-tight type; Burns word theorem; scope',
+ 'STATE.md': 'state/progress log of b3-max-tilt',
+ 'code/e1_ref.py': 'copy of work/probe-local-e1/e1.py (80-digit E1 from the exact tex data)',
+ 'code/e1exact.py': 'exact E1 data (PT, W_NUM), rational isolation of t0, Sturm count',
+ 'code/model.py': 'reduced pocket model (chain, struts P3,P8,P0, sliders Yq,Xr, contact functions)',
+ 'code/check_e1.py': 'reduced model reproduces E1 (residuals ~1e-80)',
+ 'code/exact_identities.py': 'EXACT sympy checks: chain, identities in t, W1=W2=0 mod PT, Res_w = -16 t^2 (t-1)^4 (t+1)^4 PT, gap closed forms',
+ 'code/local_lemma.py': 'interval checks (arb + mpmath.iv) of monotonicity on N, branch validity on R_loc, th0/phi0 in N',
+ 'code/validity_lemma.py': 'interval checks (arb + mpmath.iv) of (VQ),(VR), f\'>0 on [32deg, 0.8761]',
+ 'code/pocket_bnb.py': 'primary branch-and-bound (python-flint arb), writes replayable trees',
+ 'code/check_tree.py': 'independent tree checker (numpy outward-rounded intervals), negative-control flags',
+ 'code/relax_float.py': 'FLOAT exploration of relaxed pocket (with/without band hypothesis)',
+ 'code/local_float.py': 'FLOAT Jacobian and Farkas multipliers at E1',
+ 'code/w2d.py': 'FLOAT 2D reduction W1,W2 scan',
+ 'code/diagonal_lemma.py': 'diagonal sub-condition g2^2+g3^2>=1: exact polynomial, th*=50.1709 deg',
+ 'code/pocket_region.py': 'FLOAT pocket boundary L_pocket(th) vs chain f(th)',
+ 'code/burns_struct.py': 'Burns contacts/structure from burns_F2_exact.json (FLOAT)',
+ 'code/burns_pocket.py': 'EXACT: Burns pocket + chain -> (L-5)*quintic',
+ 'code/burns_general.py': 'EXACT sign/monotonicity analysis for the Burns word theorem',
+ 'code/quicktest.py': 'negative control: boxes around E1 never certified; timing',
+ 'code/validity_scan.py': 'FLOAT scan of validity offsets over theta',
+ 'make_manifest.py': 'this manifest generator',
+ 'runs/tree_A.json': 'B&B tree th in [0.5585053606381855,0.75]: 612195 nodes, closed; TREE VERIFIED (check_A.log)',
+ 'runs/tree_B3.json': 'B&B tree th in [0.75,0.8761] (final splitting rule): 580393 nodes, closed; TREE VERIFIED (check_B3.log)',
+ 'runs/tree_B2.json': 'B&B tree th in [0.75,0.8761] (older splitting rule): 4849273 nodes, closed; TREE VERIFIED (check_B2.log)',
+ 'runs/tree_B.json': 'aborted B&B tree (node limit 5e6, no W certificate) - superseded, kept for the record',
+ 'runs/nc1.json': 'NEGATIVE CONTROL NC1: E1 neighbourhood without R_loc - does not close (expected)',
+ 'runs/nc2.json': 'NEGATIVE CONTROL NC2: struts loosened by 0.01, th<th0 - does not close (expected)',
+ 'runs/nc3.json': 'NEGATIVE CONTROL NC3: th in [th0+1e-3,th0+2e-3] w/o R_loc - does not close (expected)',
+ 'runs/check_A.log': 'checker output tree A', 'runs/check_B3.log': 'checker output tree B3', 'runs/check_B2.log': 'checker output tree B2',
+ 'runs/check_B3_nc.log': 'checker NEGATIVE CONTROL: tree B3 with struts loosened by 0.01 must FAIL',
+ 'runs/tree_A.log': 'log', 'runs/tree_B.log': 'log', 'runs/tree_B2.log': 'log', 'runs/tree_B3.log': 'log',
+ 'runs/pocket_region_float.json': 'FLOAT table th, f(th), L_pocket(th)', 'runs/pocket_region.log': 'log',
+ 'code/multipliers_rigorous.py': 'arb enclosure of first-order multipliers at E1 (all > 0)',
+ 'code/check_hypotheses.py': 'non-vacuity: E1 satisfies all type hypotheses; Burns data satisfy (i)-(v)',
+ 'runs/treeNT_A.json': 'NON-TIGHT B&B tree (L=U, chain slack) th in [0.65,0.75]',
+ 'runs/treeNT_B.json': 'NON-TIGHT B&B tree (L=U, chain slack) th in [0.75,0.8761]',
+ 'runs/treeNT_A.log': 'log', 'runs/treeNT_B.log': 'log',
+ 'runs/check_NT_A.log': 'checker output non-tight tree A', 'runs/check_NT_B.log': 'checker output non-tight tree B',
+ 'runs/check_A_final.log': 'final-checker re-run on tree A', 'runs/check_B3_final.log': 'final-checker re-run on tree B3',
+ 'runs/tree_C.json': 'EXT (small angles, clamped X_r) chain-tight tree th in [0.24,0.40]: 375381 nodes, closed; TREE VERIFIED',
+ 'runs/tree_D.json': 'EXT chain-tight tree th in [0.40,0.5585053606381855]: 360507 nodes, closed; TREE VERIFIED',
+ 'runs/tree_C.log': 'log', 'runs/tree_D.log': 'log', 'runs/check_C.log': 'checker output tree C', 'runs/check_D.log': 'checker output tree D',
+ 'runs/check_D_nc.log': 'checker NEGATIVE CONTROL: tree D with struts lowered by 0.3 (expected FAIL)',
+ 'runs/tree_A_regen.log': 'regeneration of tree A with the final pocket_bnb.py (USE_W=0): token list identical',
+ 'runs/tree_B3_regen.log': 'regeneration of tree B3 with the final pocket_bnb.py (defaults): token list identical',
+ 'runs/treeNT_C.json': 'NON-TIGHT small-angle tree (YQGEN, EXT) th in [0.24,0.45]',
+ 'runs/treeNT_D.json': 'NON-TIGHT small-angle tree (YQGEN, EXT, slack as fuzzy intervals) th in [0.45,0.65]: FAILED at 6e6-node budget (superseded by D7a/D7b)',
+ 'runs/treeNT_D7a.json': 'NON-TIGHT tree, chain slacks as tree dims (SLACKDIMS) th in [0.45,0.55]: STOPPED at 1.4e7-node budget, NOT closed (record only)',
+ 'runs/treeNT_D7b.json': 'NON-TIGHT tree, chain slacks as tree dims (SLACKDIMS) th in [0.55,0.65]: STOPPED at 1.4e7-node budget, NOT closed (record only)',
+ 'runs/treeNT_D7a.log': 'log', 'runs/treeNT_D7b.log': 'log',
+ 'runs/treeNT_C.log': 'log', 'runs/treeNT_D.log': 'log',
+ 'runs/check_NT_C.log': 'checker output tree NT_C',
+ 'runs/pocket_theorem_before_nt_patch.tex.bak': 'LaTeX before the (partial) non-tight small-angle patch',
+ 'runs/final_check_tree_A.log': 'final checker version (chunked replay) re-verification of tree_A',
+ 'runs/final_check_tree_B3.log': 'final checker version (chunked replay) re-verification of tree_B3',
+ 'runs/final_check_tree_C.log': 'final checker version (chunked replay) re-verification of tree_C',
+ 'runs/final_check_tree_D.log': 'final checker version (chunked replay) re-verification of tree_D',
+ 'runs/final_check_treeNT_A.log': 'final checker version (chunked replay) re-verification of treeNT_A',
+ 'runs/final_check_treeNT_B.log': 'final checker version (chunked replay) re-verification of treeNT_B',
+ 'runs/final_check_treeNT_C.log': 'final checker version (chunked replay) re-verification of treeNT_C',
+ 'apply_nt_ext_tex.py': 'LaTeX patch for the non-tight small-angle extension (applied only if NT_C/D verified)',
+ 'runs/check_NT_B_nc.log': 'checker NEGATIVE CONTROL: non-tight tree B with struts lowered by 0.01 (expected FAIL)',
+}
+out = {'generated': time.strftime('%Y-%m-%d %H:%M:%S'), 'files': {}}
+for rel, d in desc.items():
+    p = os.path.join(root, rel)
+    if os.path.exists(p):
+        h = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+        out['files'][rel] = {'sha256': h, 'bytes': os.path.getsize(p), 'description': d}
+    else:
+        out['files'][rel] = {'missing': True, 'description': d}
+json.dump(out, open(os.path.join(root, 'MANIFEST.json'), 'w'), indent=1)
+print(len(out['files']), 'entries;', sum(1 for v in out['files'].values() if v.get('missing')), 'missing')

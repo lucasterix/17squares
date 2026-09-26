@@ -1,0 +1,417 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\om}{\omega}
+\newcommand{\pre}{\preccurlyeq}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\newcommand{\R}{\mathbb R}
+\begin{document}
+\begin{center}
+{\large\bfseries The Burns word as an open type:\\ forcing cells, loss rates and angle windows (scouting S4.1)}\\[4pt]
+(project 17squares-solo, phase 2, strand S4, label \texttt{p2-s4-burns-scout}; draft, 26 September 2026)
+\end{center}
+
+\paragraph{Status labels.} \lab{BEWIESEN} complete human proof written here; \lab{VERIFIZIERT-EXAKT} exact or
+interval computation re-checked by a second code path with negative control; \lab{FLOAT} numerical evidence only
+(never a bound); \lab{VERMUTUNG}; \lab{OFFEN}. Sibling drafts: [B1] \texttt{phase1/B/b1-chain-lemma/chain\_lemma.tex},
+[B3] \texttt{phase1/B/b3-max-tilt/pocket\_theorem.tex} (Theorem \emph{burns}), [B4] \texttt{phase1/B/b4-forcing/tex/forcing.tex}.
+$U=4.675530093604550951634\ldots$, $L_B=4.67764829496513302\ldots$ (root of $L^5-11L^4+41L^3-37L^2-81L+19$),
+$b_B=50.3681187724468^\circ$, buffer $L_B-U=0.0021182$.
+
+\paragraph{Summary.}
+(1) The Burns word is written as eleven links between eleven labelled squares, each forced by an \emph{open} cell
+condition on one centre difference (B4's link-forcing lemma, in a disjunctive form for the seven parallel pairs).
+Together with angle windows this defines an open type $T_B(W)$ that is global in $L$ and in the absolute positions.
+On $T_B(W)$ the side is bounded below by the value $G$ of an explicit linear programme (\lab{BEWIESEN}, trivial),
+and by two explicit closed-form bounds (chain and pocket with the actual angles; \lab{BEWIESEN}).
+At a common block angle $b$ both reduce exactly to Burns's $f(b)$ and $h(b)$ from [B3].
+(2) The pocket alone already gives $L\ge\min h=4.6756568402>U$ for every block angle (margin $1.27\cdot10^{-4}$,
+\lab{VERIFIZIERT-EXAKT}); the chain to the 2-stack $6/8$ only raises the margin to $L_B-U$.
+(3) \lab{FLOAT} loss rates and windows (Section~\ref{sec:numbers}): for the LP bound $G$ the smallest
+per-direction window is $0.449^\circ$ (square $S_{14}$ rotated against the block, rate $0.27$/rad); the only other
+first-order direction is $S_{10}^+$ ($1.38^\circ$); all other directions lose at second order (windows
+$4.0^\circ$--$7.5^\circ$) or gain. The common uniform box (all eleven deviations at once, $b$ free) is
+$\approx0.22^\circ$ (worst vertex found: $0.215^\circ$ passes with $U+8.1\cdot10^{-5}$, $0.23^\circ$ fails). For the explicit
+closed-form bounds the numbers are $0.133^\circ$ per direction and $0.046^\circ$ common box.
+(4) \lab{FLOAT} full 17-square NLPs from Burns with one hypothesis violated never go below $L_B$ except one start
+($S_{16}$ put at the block angle), which runs into the E1 family ($L=U$ exactly). (5) The S4.2 target
+(window $\ge0.1^\circ$ in every direction) is feasible with an interval parametric-LP branch and bound; a float simulation
+of that node test is in Section~\ref{sec:plan}.
+
+%=====================================================================
+\section{Setting}
+Squares are closed, $Q(z,\phi)=\{z+R_\phi(a,b)^T:|a|,|b|\le\frac12\}$, a packing of side $L$ has pairwise disjoint
+interiors in $C_L=[0,L]^2$, boundary contact allowed. All angles are signed and measured in \emph{Burns's frame}
+(the frame of \texttt{work/probe-local-e1/burns\_F2\_exact.json}): the corner square $S_3$ is at the bottom-left
+corner, the 2-stack $S_6,S_8$ at the top-right corner on the right wall, the strut $S_9$ on $S_{13}$ at the right wall,
+$S_{16}$ in the top row, and the block $S_{14},S_1,S_4,S_{11},S_{10}$ has signed angle $-39.63^\circ$, which is the
+same set as angle $b=50.37^\circ$ ($Q(z,\phi)=Q(z,\phi+\frac\pi2)$). This is one fixed normal form; a $D_4$ element may
+be applied only to the whole packing, never to one square.
+$\om(\alpha)=|\cos\alpha|+|\sin\alpha|$, $u_\psi=(\cos\psi,\sin\psi)$. For $d=u_\psi$:
+$\min_{Q(z,\phi)}d\cdot p=d\cdot z-\frac12\om(\phi-\psi)$ [B1, Lemma 1.2].
+$A\pre_nB$ means $\max_A n\cdot p\le\min_B n\cdot p$; for a unit vector $n=u_\psi$ this is
+$n\cdot(z_B-z_A)\ge\frac12(\om(\phi_A-\psi)+\om(\phi_B-\psi))$, and for a face normal $n$ of $A$ or $B$ the right side is
+$\rho(\phi_A,\phi_B)=\frac12(1+\om(\phi_A-\phi_B))$ [B4, Lemma 3.1 (octagon lemma)].
+
+%=====================================================================
+\section{The Burns word and the open type $T_B(W)$}
+\begin{definition}[links]\label{def:links}
+The Burns word consists of the eleven squares $S_3,S_{14},S_1,S_4,S_6,S_8,S_{11},S_{10},S_9,S_{13},S_{16}$ with
+angles $\phi_q$ and the eleven links below; $n_q^{d}$ denotes the face normal of $S_q$ nearest to the nominal
+direction $d\in\{u,v,e_2\}$ ($u\approx u_{50^\circ}$, $v\approx u_{140^\circ}$), $t_q^{d}$ the other axis of $S_q$
+(nearest to $d+\frac\pi2$).
+\begin{center}\begin{tabular}{llll}\toprule
+link & pair $A\to B$ & candidate separating normals & meaning in Burns\\\midrule
+L1 & $3\to14$ & $n_{14}^u$ & vertex $(1,1)$ of $S_3$ on the $-u$ face of $S_{14}$\\
+L2 & $14\to1$ & $n_{14}^u$ or $n_1^u$ & block face contact\\
+L3 & $1\to4$ & $n_{1}^u$ or $n_4^u$ & block face contact\\
+L4 & $4\to6$ & $n_{4}^u$ & corner $(L-1,L-2)$ of $S_6$ on the $u$ face of $S_4$\\
+L5 & $6\to8$ & $n_{6}^{e_2}$ or $n_8^{e_2}$ & 2-stack\\
+L6 & $14\to11$ & $n_{14}^u$ or $n_{11}^u$ & block\\
+L7 & $11\to10$ & $n_{11}^u$ or $n_{10}^u$ & block\\
+L8 & $4\to10$ & $n_{4}^v$ or $n_{10}^v$ & $S_{10}$ stacked on $S_4$\\
+L9 & $9\to4$ & $n_{4}^v$ & strut: corner $(L-1,2)$ of $S_9$ on the $-v$ face of $S_4$\\
+L10 & $13\to9$ & $n_{13}^{e_2}$ or $n_9^{e_2}$ & $S_9$ on $S_{13}$\\
+L11 & $10\to16$ & $n_{16}^{e_2}$ & top vertex of $S_{10}$ under the bottom face of $S_{16}$\\\bottomrule
+\end{tabular}\end{center}
+For a link $j=(A\to B)$ put $\Delta_j=z_B-z_A$, $\rho_j=\rho(\phi_A,\phi_B)$, let $N_j$ be its candidate normals and
+$T_j$ the remaining axes of $A$ and $B$ (two axes for a parallel link, three for a single-normal link).
+The \emph{forcing cell} of $j$ is the open set
+\[F_j=\{\Delta:\ |m\cdot\Delta|<\rho_j\ (m\in T_j),\quad n\cdot\Delta>-\rho_j\ (n\in N_j)\}.\]
+\end{definition}
+
+\begin{lemma}[link forcing, disjunctive form]\label{lem:force}\lab{BEWIESEN}
+If $S_A,S_B$ have disjoint interiors and $\Delta_j\in F_j$, then $S_A\pre_nS_B$ for some $n\in N_j$, i.e.\
+$n\cdot\Delta_j\ge\rho_j$.
+\end{lemma}
+\begin{proof}
+By the octagon lemma [B4, Lemma 3.1] some axis $m$ of $S_A$ or $S_B$ has $|m\cdot\Delta_j|\ge\rho_j$. The four axes
+are $N_j\cup T_j$ (up to sign), and $|m\cdot\Delta_j|<\rho_j$ for $m\in T_j$, so $|n\cdot\Delta_j|\ge\rho_j$ for some
+$n\in N_j$; since $n\cdot\Delta_j>-\rho_j$ this is $n\cdot\Delta_j\ge\rho_j$, which is $S_A\pre_nS_B$ for a face normal
+$n$ [B4, Lemma 3.1].
+\end{proof}
+
+\begin{definition}[open Burns type]\label{def:type}
+Let $W=(I_b;w_q)$ be a closed interval $I_b\subset(0,\frac\pi2)$ of block angles and half-widths $w_q\ge0$.
+$T_B(W)$ is the set of packings (of any number of squares, any side $L$) containing eleven distinct squares
+$S_q=Q(z_q,\phi_q)$, $q\in\{3,14,1,4,6,8,11,10,9,13,16\}$, such that for some $b\in I_b$
+\[|\phi_q-b|\le w_q\ (q\in\{14,1,4,11,10\}),\qquad |\phi_q|\le w_q\ (q\in\{3,6,8,9,13,16\}),\qquad
+\Delta_j\in F_j\ (j=1,\dots,11).\]
+\end{definition}
+No condition on $L$, on the absolute positions or on the other squares is imposed.
+By Lemma~\ref{lem:force} every $P\in T_B(W)$ realises, link by link, one choice (a \emph{branch}) of the separating
+normals; there are $2^7=128$ branches.
+
+\begin{proposition}[word LP bound]\label{prop:lp}\lab{BEWIESEN}
+For angles $\Phi=(\phi_q)$ and a branch $\beta$ let $\mathrm{LP}(\Phi,\beta)$ be the minimum of $L$ over
+$(z_q)_q\in\R^{22}$, $L\in\R$ subject to: containment $\frac12\om(\phi_q)\le x_q,y_q\le L-\frac12\om(\phi_q)$;
+the eleven separations $n\cdot\Delta_j\ge\frac12(\om(\phi_A-\psi_n)+\om(\phi_B-\psi_n))$ with $n=u_{\psi_n}$ chosen
+by $\beta$; and the closed cells $|m\cdot\Delta_j|\le\rho_j$ ($m\in T_j$), $n\cdot\Delta_j\ge-\rho_j$ ($n\in N_j$).
+Put $G(\Phi)=\min_\beta\mathrm{LP}(\Phi,\beta)$. Then every $P\in T_B(W)$ with side $L$ has $L\ge G(\Phi(P))$.
+\end{proposition}
+\begin{proof}
+$P$'s centres and side satisfy every constraint for its own angles and its realised branch (containment always,
+separations by Lemma~\ref{lem:force}, cells by definition), so they are feasible for that LP.
+\end{proof}
+
+\begin{proposition}[common block angle; B3's theorem as the special case]\label{prop:common}
+At $\phi_{14}=\phi_1=\phi_4=\phi_{11}=\phi_{10}=b$ and axis-parallel frame, $G\ge\max(f(b),h(b))$ with
+$f=\frac{3+2c+3s}{c+s}$, $h=1+\frac{sc+s^2+3s+2c^2+2c}{1+cs}$ \lab{BEWIESEN: the chain and pocket certificates of [B3,
+Theorem burns] use only constraints of the LP}; equality holds at every tested $b$ (\lab{FLOAT}, $|G-\max(f,h)|<10^{-12}$
+at $b_B+\{-1,-0.3,0,0.3,1\}^\circ$). Hence $\min_bG=L_B$ at $b=b_B$ (\lab{BEWIESEN} for $\ge$ via [B3]).
+\end{proposition}
+
+%=====================================================================
+\section{Explicit generalised bounds with independent angles}
+\begin{lemma}[deviation lemma with the cell as lever arm]\label{lem:dev}\lab{BEWIESEN}
+Let $j=(A\to B)$ be a link, $P\in T_B(W)$, $d=u_\psi$ a unit vector. For $n\in N_j$ let $m_n$ be the axis
+perpendicular to $n$ of the square owning $n$ (so $m_n\in T_j$), $\varepsilon=\psi-\psi_n$ and
+$\mathrm{sep}_j(n)=\frac12(\om(\phi_A-\psi_n)+\om(\phi_B-\psi_n))$. If $\cos\varepsilon\ge0$ for all $n\in N_j$, then
+\[ d\cdot\Delta_j\ \ge\ D_j(d):=\min_{n\in N_j}\big(\cos\varepsilon\,\mathrm{sep}_j(n)-|\sin\varepsilon|\,\rho_j\big). \]
+\end{lemma}
+\begin{proof}
+$d=\cos\varepsilon\,n\pm\sin\varepsilon\,m_n$, so $d\cdot\Delta_j\ge\cos\varepsilon\,(n\cdot\Delta_j)-|\sin\varepsilon|\,|m_n\cdot\Delta_j|$.
+For the realised $n$ (Lemma~\ref{lem:force}) $n\cdot\Delta_j\ge\mathrm{sep}_j(n)$, and $|m_n\cdot\Delta_j|<\rho_j$ because
+$\Delta_j\in F_j$. Take the minimum over the candidates.
+\end{proof}
+This is [B1, Lemma 2.6] with the lever arm $T$ replaced by the cell width $\rho_j$ (valid because the realised
+separation is along a face normal of one of the two squares and the other axis of that square is a cell axis).
+
+\begin{proposition}[generalised chain and pocket]\label{prop:dev}\lab{BEWIESEN}
+Let $P\in T_B(W)$ with side $L$, write $\om_q=\om(\phi_q)$, and let $\psi\in[0,\frac\pi2]$, $c=\cos\psi$, $s=\sin\psi$,
+such that Lemma~\ref{lem:dev} applies to the directions used below. Then
+\begin{align*}
+\text{(chain)}\quad & L(c+s)\ \ge\ \tfrac12(c+s)\om_3+\textstyle\sum_{j=1}^4D_j(u_\psi)+\tfrac12c\,\om_6+s\big(\tfrac12\om_8+D_5(e_2)\big),\\
+\text{(pocket)}\quad & L(1+cs)\ \ge\ s\Big[\tfrac12(c+s)\om_3+D_1(u_\psi)+D_6(u_\psi)+D_7(u_\psi)\Big]\\
+&\qquad\qquad +c\Big[\tfrac12s\,\om_9+c\big(\tfrac12\om_{13}+D_{10}(e_2)\big)+D_9(v_\psi)+D_8(v_\psi)\Big]+\tfrac12\om_{16}+D_{11}(e_2),
+\end{align*}
+with $v_\psi=u_{\psi+\pi/2}$. At a common block angle $b$, axis-parallel frame and $\psi=b$ the right sides divided by
+$c+s$ resp.\ $1+cs$ are exactly $f(b)$ and $h(b)$.
+\end{proposition}
+\begin{proof}
+Chain: containment gives $u_\psi\cdot z_3\ge\frac12(c+s)\om_3$ and $u_\psi\cdot z_6=cx_6+sy_6\le c(L-\frac12\om_6)+s\,y_6$;
+$y_6\le y_8-D_5(e_2)\le L-\frac12\om_8-D_5(e_2)$ (Lemma~\ref{lem:dev} with $d=e_2$ and containment of $S_8$). Telescoping
+$u_\psi\cdot(z_6-z_3)=\sum_{j=1}^4u_\psi\cdot\Delta_j\ge\sum_{j=1}^4D_j(u_\psi)$ gives the chain inequality.
+Pocket: $e_2=s\,u_\psi+c\,v_\psi$, so $y_{10}=s\,u_\psi\cdot z_{10}+c\,v_\psi\cdot z_{10}$ (identity). The $u$-chain
+$3\to14\to11\to10$ gives $u_\psi\cdot z_{10}\ge\frac12(c+s)\om_3+D_1+D_6+D_7$. The $v$-chain gives
+$v_\psi\cdot z_{10}\ge v_\psi\cdot z_9+D_9(v_\psi)+D_8(v_\psi)$ and $v_\psi\cdot z_9=-s\,x_9+c\,y_9\ge-s(L-\frac12\om_9)+c(\frac12\om_{13}+D_{10}(e_2))$
+(containment of $S_9$, $S_{13}$ and L10). The top: $y_{10}\le y_{16}-D_{11}(e_2)\le L-\frac12\om_{16}-D_{11}(e_2)$.
+Insert (all coefficients $s,c\ge0$) and collect $L$. At common angles with $\psi=b$ every $\varepsilon$ vanishes,
+$\om_q=1$ for the frame, $\mathrm{sep}=1$ for block--block and frame--frame links and $\mathrm{sep}=\frac12(1+c+s)$ for the
+block--frame links L1, L4, L9, L11. Chain: $\frac12(c+s)+2\cdot\frac12(1+c+s)+2+\frac12c+s(\frac12+1)=3+2c+3s$, so
+$L\ge\frac{3+2c+3s}{c+s}=f(b)$. Pocket: $s[\frac12(c+s)+\frac12(1+c+s)+2]+c[\frac12s+c(\frac12+1)+\frac12(1+c+s)+1]
++\frac12+\frac12(1+c+s)=1+2c+3s+2cs+s^2+2c^2$, so $L\ge\frac{1+2c+3s+2cs+s^2+2c^2}{1+cs}=1+\frac{sc+s^2+3s+2c^2+2c}{1+cs}=h(b)$.
+(Numerical cross-check: \texttt{code/devbound.py}, agreement $<10^{-12}$ at five angles.)
+\end{proof}
+Proposition~\ref{prop:dev} is fully explicit; $\psi$ may be chosen freely (in the numerics it is maximised).
+Its weakness is the lever arm: every link whose realised normal deviates by $\varepsilon$ from $u_\psi$ costs
+$|\sin\varepsilon|\rho_j\approx|\varepsilon|$, while the exact LP of Proposition~\ref{prop:lp} bends the chains through the
+cell constraints and loses much less (Section~\ref{sec:numbers}).
+
+\begin{proposition}[the pocket alone beats $U$]\label{prop:hmin}\lab{VERIFIZIERT-EXAKT}
+For every $b\in[0,\frac\pi2]$: $h(b)>4.6755301>U$; $\min h=4.67565684022791\ldots$ at $b=53.42537^\circ$ (\lab{FLOAT} value).
+Consequently, in [B3, Theorem burns] the conclusion $L>U$ already follows from (ii)--(v) and the first part of (i)
+($u_{14}\ge u\cdot(1,1)+\frac12$); the links $14\to1\to4\to6/8$ of the chain are needed only for the margin
+($L_B-U=0.0021182$ instead of $1.2675\cdot10^{-4}$).
+\end{proposition}
+\begin{proof}[Verification]
+$t=\tan\frac b2\in[0,1]$; $h-\frac{46755301}{10^7}=N(t)/D(t)$ with integer polynomials.
+Path 1 (sympy, exact): $N$ and $D$ have no real root in $[0,1]$ and $N/D>0$ at $t=\frac12$.
+Path 2 (python-flint): the arb root enclosures of $N$ and $D$ exclude $[0,1]$, and an adaptive arb evaluation of
+$h-\frac{46755301}{10^7}$ over $[0,1]$ is positive on all 5504 boxes.
+Negative control: with $4.6756569>\min h$ in place of $4.6755301$ both paths fail (two roots in $[0,1]$; a point
+of certain negativity). \texttt{code/hmin\_exact.py}, exit code 0, log \texttt{runs/hmin\_exact.log}.
+\end{proof}
+
+%=====================================================================
+\section{Numbers (\lab{FLOAT} unless stated)}\label{sec:numbers}
+\subsection{The open conditions at Burns and their margins}
+Written out, $\Delta_j\in F_j$ reads (angles at Burns: block $b_B$, frame $0$; $\rho=1$ for parallel links,
+$\rho=\frac12(1+\cos b+\sin b)=1.204006$ for block--frame links):
+\begin{itemize}\itemsep0pt
+\item[(HB1)] $\Delta=z_{14}-z_3$: $|\Delta_x|,|\Delta_y|,|v_{14}\cdot\Delta|<\rho$, $u_{14}\cdot\Delta>-\rho$;
+\item[(HB2),(HB3),(HB6),(HB7)] $\Delta=z_1-z_{14}$, $z_4-z_1$, $z_{11}-z_{14}$, $z_{10}-z_{11}$: $|v_A\cdot\Delta|,|v_B\cdot\Delta|<\rho$, $u_A\cdot\Delta,u_B\cdot\Delta>-\rho$;
+\item[(HB4)] $\Delta=z_6-z_4$: $|v_4\cdot\Delta|,|\Delta_x|,|\Delta_y|<\rho$, $u_4\cdot\Delta>-\rho$;
+\item[(HB5),(HB10)] $\Delta=z_8-z_6$, $z_9-z_{13}$: $|t_A\cdot\Delta|,|t_B\cdot\Delta|<\rho$ ($t\approx e_1$), $n_A\cdot\Delta,n_B\cdot\Delta>-\rho$ ($n\approx e_2$);
+\item[(HB8)] $\Delta=z_{10}-z_4$: $|u_4\cdot\Delta|,|u_{10}\cdot\Delta|<\rho$, $v_4\cdot\Delta,v_{10}\cdot\Delta>-\rho$;
+\item[(HB9)] $\Delta=z_4-z_9$: $|u_4\cdot\Delta|,|\Delta_x|,|\Delta_y|<\rho$, $v_4\cdot\Delta>-\rho$;
+\item[(HB11)] $\Delta=z_{16}-z_{10}$: $|\Delta_x|,|u_{10}\cdot\Delta|,|v_{10}\cdot\Delta|<\rho$, $\Delta_y>-\rho$.
+\end{itemize}
+Margins at Burns's F2 data (\texttt{runs/margins.json}; all separations have gap $\le2.4\cdot10^{-12}$ by two
+evaluations, vertex projections and the $\om$-formula):
+\begin{center}\begin{tabular}{lll}\toprule
+link & binding open condition & margin\\\midrule
+L2 ($14|1$) & $|v\cdot\Delta|<1$ (face overlap of the two block squares) & $0.127059$\\
+L11 ($10|16$) & $|v_{10}\cdot\Delta|<\rho$ & $0.147275$\\
+L1 ($3|14$) & $|\Delta_y|<\rho$ & $0.266441$\\
+L4 ($4|6$), L9 ($9|4$) & $|\Delta_x|<\rho$ resp.\ $|\Delta_y|<\rho$ & $0.332893$\\
+L3, L7 & $|v\cdot\Delta|<1$ & $0.866297$\\
+L6 & $|v\cdot\Delta|<1$ & $0.872941$\\
+L10, L8, L5 & transverse & $0.998435$, $1$, $1$\\\bottomrule
+\end{tabular}\end{center}
+B1's independent computation for the chain links (\texttt{burns\_margins.py}: $0.266,0.127,0.866,0.333,1.000$) agrees.
+Every candidate-normal condition $n\cdot\Delta>-\rho$ has margin $2\rho$. The margins are those of the F2
+representative; sliders ($S_{13}$, $S_{16}$ horizontally, transverse offsets in the block) move them.
+In B1's form (all centres within $r$, all angles within $a$, $2r+a(|\Delta|+1)<m$) the cells contain the ball
+$r<0.0635$ at $a=0$, $r<0.0534$ at $a=0.5^\circ$, $r<0.0432$ at $a=1^\circ$.
+
+\subsection{Slopes at the crossing}
+$f'(b_B)=+0.7046$/rad, $h'(b_B)=-0.0741$/rad (the general pocket $h$ is flat; the steep $-2.149$/rad of [B3] is the
+chain-tight form $g$). At the crossing a loss $a_f$ in the chain and $a_h$ in the pocket lowers $\min_b\max(f-a_f,h-a_h)$
+by $\lambda_fa_f+\lambda_ha_h$ with $\lambda_f=\frac{|h'|}{f'+|h'|}=0.095$, $\lambda_h=0.905$: \emph{the pocket carries
+90\% of every loss}. Conversely the pocket alone has margin only $\min h-U=1.27\cdot10^{-4}$ (at $53.43^\circ$), so the chain
+is what makes the margin $0.0021$ available near $b_B$.
+
+\subsection{Per-direction loss rates and windows}
+Direction $q^\pm$: square $q$ rotated by $\pm t$ against the common block angle (block squares) or against the axes
+(frame squares), everything else at the common angle $b$, and $M(t)=\min_bG$; rate $=(L_B-M(t))/t$ at $t=10^{-4}$
+(per radian; negative = the bound increases), window $W^\pm=\sup\{t:M\ge U\}$ in degrees (bisection, capped at
+$0.2$\,rad $=11.46^\circ$). Rates at $t=10^{-5},10^{-4},10^{-3}$ agree to $10^{-3}$ (linear regime).
+``Explicit'' is $\max(\text{chain},\text{pocket})$ of Proposition~\ref{prop:dev} with $\psi$ maximised.
+\input{tables_auto.tex}
+Worst-case rates on the whole window ($\max_{t\le W}(L_B-M(t))/t$): $0.270$ ($14^+$), $0.268$ ($14^-$), $0.088$ ($10^+$), all
+others $\le0.030$ (\texttt{runs/scan\_dirs\_cells.json}); the directions with zero first-order rate lose at second order
+($L_B-M(t)\approx\kappa t^2$ with $\kappa=0.12$--$0.43$/rad$^2$).
+
+\subsection{Common box}
+All eleven deviations simultaneously in $[-w,w]$ (uniform), $b$ free: the worst case was searched by the worst-sign
+vertex of the rates, random vertices and coordinate descent over $\{-w,0,w\}$ per coordinate, with greedy branch
+selection and a final full enumeration of the 128 branches (\texttt{code/common\_box.py},
+\texttt{code/common\_box\_check.py}). Result (\lab{FLOAT}, heuristic search, i.e.\ an \emph{upper} estimate of the
+true common box), Table~\ref{tab:box} in Section~\ref{sec:load}: the bisection of \texttt{common\_box.py} was not
+monotone (its worst-vertex search missed points), the focused re-check with full branch enumeration at the worst
+vertex gives $0.200^\circ$: $U+2.24\cdot10^{-4}$, $0.215^\circ$: $U+8.07\cdot10^{-5}$, $0.230^\circ$: $U-6.28\cdot10^{-5}$, all at
+$b\approx50.42^\circ$ and the same sign pattern. So the common uniform box of $G$ is about $0.22^\circ$. The losses are
+super-additive: the first-order sum of the per-direction rates ($0.378$/rad) predicts $0.321^\circ$; the worst vertex
+loses at $0.54$/rad. The worst sign pattern rotates $14,6,8,16$ one way and $1,4,11,10,9,13$ the other way (the block
+square $S_{14}$ against the rest of the block). Random points of the $0.2^\circ$ box are far from the worst case
+(250 samples, $b\in[48^\circ,54^\circ]$: $\min G=U+2.22\cdot10^{-3}$, \texttt{runs/s42\_proto\_w0.200.json}).
+For the explicit bound $\max(\text{chain},\text{pocket})$ of Proposition~\ref{prop:dev} the same search gives a common
+uniform box of $0.046^\circ$ (first-order estimate $0.038^\circ$, sum of rates $3.15$/rad; \texttt{runs/common\_box\_dev.json}).
+
+%=====================================================================
+\section{Load-bearing hypotheses}\label{sec:load}
+\paragraph{Relaxation} (\texttt{code/relax\_tests.py}; one hypothesis dropped, $\min_b$ of the LP, \lab{FLOAT}):
+\input{tables_relax.tex}
+Reading: the pocket links L1, L6--L11 (the $u$-chain $3\to14\to11\to10$, $10$ stacked on $4$, the strut $9$ on $13$, $10$
+under the top row) are load-bearing (dropping one gives $\min f=\frac52+\frac{\sqrt{17}}2$); the chain links L2--L5 are
+\emph{not} needed for $L>U$ at all (Proposition~\ref{prop:hmin}) but carry the margin. Freed completely, the angles of
+$14,4,11,10$ and of the frame squares $9,13,16$ are load-bearing (the minimum drops below $U$ only far away: $+34^\circ$,
+$-35^\circ$, $\approx\pm45^\circ$), those of $1,3,6,8$ are not. Locally the windows of Table~1 apply: the only first-order
+directions are $14^\pm$ and $10^+$ (and $1^-$, which is harmless); $11,16,9^-,13^-,10^-$ lose at second order.
+The cell conditions are load-bearing for the windows (without them: $0.127^\circ$ instead of $0.449^\circ$) but not for
+the common-angle statement.
+
+\paragraph{Full 17-square NLP} (\texttt{code/nlp\_tests.py}, SLSQP with separating-line variables, own copy of the
+reviewer's \texttt{rev\_full\_nlp.py}; every endpoint re-checked by an independent SAT overlap test; \lab{FLOAT}).
+(A) one square's angle frozen at Burns $+\delta$ (absolute), everything else free; (C) one block square rotated by
+$\delta$ \emph{relative} to square 4 (equality constraint), everything else free; (B) type-violating starts (strut 9
+pushed off or rotated, $10$ moved off $4$ or into the top row, $14/1/11$ axis-parallel, $16/3$ at the block angle),
+all angles free.
+\input{tables_nlp.tex}
+Reading (\lab{FLOAT}; 53 runs, CPU $522+140+129$\,s, no endpoint below $U$, no alert):
+(A) freezing one square $1^\circ$--$3^\circ$ off its Burns angle never helps: every endpoint has $L\ge L_B+4.4\cdot10^{-4}$
+(minimum at $S_1$, $-1^\circ$); for $S_{14},S_{10},S_{11},S_4$ at $-1^\circ$ the whole block rotates along (common angle
+$b_B-1^\circ$, $L=4.67915$). (C) Rotating $S_{14},S_{10},S_{11}$ by $\pm0.5^\circ,\pm1.5^\circ$ \emph{relative} to $S_4$
+(the first-order directions of the LP) costs at least $1.58\cdot10^{-3}$ in the full problem, i.e.\ the full packing
+problem re-optimises the other squares and gains, while the word LP (other squares absent) loses $0.27$/rad; the
+word LP is the pessimistic side, as it must be. (B) Type violations: pushing the strut $S_9$ off or rotating it by
+$25^\circ$, and putting $S_{11}$ axis-parallel, relax back to Burns ($L=L_B$); $S_9$ at the block angle $4.7087$,
+$S_{10}$ off $S_4$ $4.6838$, $S_{10}$ axis-parallel $4.7213$, $S_{10}$ into the top row $4.7755$, $S_{14}$ axis-parallel
+$4.7071$ (the cross family $4+1/\sqrt2$), $S_1$ axis-parallel $4.7275$, $S_3$ at the block angle $4.7223$.
+The single exception is \texttt{16\_blockangle}: with $S_{16}$ started at the block angle the NLP ends in the E1 family
+($L=U$ to $10^{-10}$: $S_{16}$ joins the block at $50.195^\circ$ and $S_{14}$ leaves it for the pocket angle $36.62^\circ$).
+So ``$S_{16}$ axis-parallel'' is the hypothesis that separates the Burns type from the E1 type; it is load-bearing in
+the sense that dropping it (together with $S_{14}$'s block membership) opens the E1 basin, which is handled by
+LOCAL-E1 and the pocket theorem, not by S4.
+
+\paragraph{Verdict on the hypotheses of [B3, Theorem burns].}
+\begin{center}\small\begin{tabular}{lll}\toprule
+hypothesis & relaxation (word LP) & full NLP\\\midrule
+common block angle, $S_{14}$ & load-bearing: first order, window $0.449^\circ$ & block follows / $\ge L_B$\\
+common block angle, $S_{10}$ & first order on $+$ ($1.38^\circ$), second order on $-$ ($4.04^\circ$) & $\ge L_B$\\
+common block angle, $S_{11}$ & second order ($5.47^\circ$) & $\ge L_B$\\
+common block angle, $S_4$ & bound increases locally; below $U$ only at $-35^\circ$ & $\ge L_B$\\
+common block angle, $S_1$ & harmless ($\min_b G\ge\min h>U$ for all angles of $S_1$) & $\ge L_B$\\
+frame $S_{16}$ axis-parallel & second order ($4.80^\circ$) & \textbf{E1 family} at block angle\\
+frame $S_9$, $S_{13}$ & second order on one side ($5.05^\circ$, $7.50^\circ$) & $\ge L_B$\\
+frame $S_3,S_6,S_8$ & harmless (bound increases or $\ge\min h$) & $\ge L_B$\\
+strut $S_9$ (L9, L10) & load-bearing (drop: $\min f=4.5616$) & relaxes back to Burns\\
+$S_{10}$ stacked on $S_4$ (L8) & load-bearing (drop: $4.5616$) & $4.6838$\\
+$S_{10}$ below the top row (L11) & load-bearing (drop: $4.5616$) & $4.7755$ (into the row)\\
+$u$-chain $3\to14\to11\to10$ (L1, L6, L7) & load-bearing ($4.1304$ resp.\ $4.5616$) & --\\
+chain $14|1|4|6/8$ (L2--L5) & margin only ($\min h=U+1.27\cdot10^{-4}$) & --\\
+cells (open positional conditions) & for the window size only (min $0.127^\circ$ without) & --\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{table}[h]\caption{Common uniform box (all eleven deviations $\le w$), \lab{FLOAT}.}\label{tab:box}
+\input{tables_box.tex}
+\end{table}
+
+%=====================================================================
+\section{Proof plan for S4.2}\label{sec:plan}
+\paragraph{Findings that shape the plan} (all \lab{FLOAT}).
+(i) \emph{Split.} $G\ge\max(G_{\rm chain},G_{\rm pocket})$, where $G_{\rm chain}$ ($G_{\rm pocket}$) is the branch-minimised
+LP on the links L1--L5 (L1, L6--L11) only; this is valid because dropping constraints lowers an LP, and at common
+angles $G_{\rm chain}=f$, $G_{\rm pocket}=h$ exactly. At the worst vertices of the common box the split loses only
+$2\cdot10^{-6}$ ($w=0.1^\circ$), $3\cdot10^{-6}$ ($0.15^\circ$), $4\cdot10^{-6}$ ($0.2^\circ$) (\texttt{runs/split\_check.json});
+the worst-vertex margins are $U+1.18\cdot10^{-3}$, $U+7.0\cdot10^{-4}$, $U+2.2\cdot10^{-4}$. The split reduces the branches from
+$2^7=128$ to $2^3=8$ (chain) and $2^4=16$ (pocket), and the parameters from $12$ to $6$ and $8$.
+(ii) \emph{Kinks.} At common angles the optimal LP bases contain cell rows with zero dual and non-zero dual gradient:
+the value function has a V-shaped kink wherever the relative angle across a block link, or the tilt of a frame
+square against its wall, passes through $0$ (the lateral cell force changes side). This is the origin of the
+$|\varepsilon|$-type first-order losses of Table~1. A fixed-basis node test can never pass on a node that straddles a
+kink (\texttt{code/bb\_sim.py}, first version: infinite refinement). In absolute deviation coordinates the kinks of
+block--block links ($\phi_A-\phi_B=0$) are oblique; since each sub-word is a \emph{tree} (the only cycle
+$14\text{--}1\text{--}4\text{--}10\text{--}11$ of the word is cut by the split), the \emph{tree coordinates}
+$b:=\phi_4$, relative angles $r_j=\phi_B-\phi_A$ across the block links, and frame tilts $d_q=\phi_q$ make every kink
+a coordinate hyperplane, and an orthant pre-split removes them.
+(iii) \emph{Crossing.} Near $b_B$ the pocket bound is flat ($h'=-0.074$/rad) and the chain bound steep ($f'=0.70$/rad),
+so the pocket sub-LP alone certifies a $b$-interval reaching past $b_B$ and the chain sub-LP takes over to the right.
+
+\paragraph{Target statement (tree form).} $T_B^{\rm tree}(W)$: the eleven squares and cells as in
+Definition~\ref{def:type}, hub angle $b=\phi_4\in I_b$, $|r_j|\le w_{\rm rel}$ for the five block links L2, L3, L6, L7, L8,
+$|\phi_q|\le w_{\rm fr}$ for the six frame squares. Claim: every packing in $T_B^{\rm tree}(W)$ has $L\ge U+\mu$.
+It contains the absolute-window type of Definition~\ref{def:type} with $w=w_{\rm rel}/2$ (and $I_b$ shrunk by $w$), and a
+single square rotated against the block by up to $w_{\rm rel}$ stays inside, so $w_{\rm rel}=0.1^\circ$ meets the
+S4 target of $0.1^\circ$ per direction.
+
+\paragraph{Human parts.} (a) Lemma~\ref{lem:force}, Propositions~\ref{prop:lp} and~\ref{prop:common} (\lab{BEWIESEN}).
+(b) The split inequality and the identification of the sub-LPs with $f$, $h$ at common angles (\lab{BEWIESEN}: the
+certificates of [B3] live in the sub-LPs). (c) Far from $b_B$ (optional, instead of a wider B\&B range):
+Proposition~\ref{prop:dev} with explicit Lipschitz constants and the monotonicity of $f$, $h$ from [B3].
+
+\paragraph{Computer part (Route C).} Two interval branch-and-bound runs over boxes in tree coordinates:
+pocket on $p=(b,r_6,r_7,r_8,d_3,d_9,d_{13},d_{16})$, $b\in[b_{\rm lo},b_B+\beta]$, 16 branches; chain on
+$p=(b,r_2,r_3,d_3,d_6,d_8)$, $b\in[b_B+\beta,b_{\rm hi}]$, 8 branches; initial nodes = orthants $\times$ $b$-slabs.
+Node test per branch: basis $R$ from a float LP at the node centre; $g(p)=e_L^TB_R(p)^{-1}r_R(p)$ and
+$\lambda_R(p)=-B_R(p)^{-T}e_L$ enclosed by a mean-value form with an interval Jacobian (python-flint \texttt{arb\_mat},
+$23\times23$, entries $\cos,\sin$ of interval angles and $\om$ of interval angle differences); accept iff
+\[\underline g-\textstyle\sum_{i:\underline\lambda_i<0}|\underline\lambda_i|\,S_i\ \ge\ U+\mu,\]
+where $S_i$ bounds the slack of row $i$ on the feasible set ($2\rho_i$ for cell rows, $U$ for walls when $L\le U$ is
+added, a crude bound for separations). Justification: for every feasible $z$ and every $\lambda$ with
+$A^T\lambda=-e_L$, $L=-\lambda^Tr+\lambda^Ts\ge-\lambda^Tr-\sum_{\lambda_i<0}|\lambda_i|s_i$ with slacks $s=r-Az\ge0$.
+Infeasible branch LPs need a Farkas certificate of the same fixed-basis form.
+
+\paragraph{Float simulation of Route C} (\texttt{code/bb\_tree.py}, \texttt{code/bb\_tree\_sample.py}, SAFE$_g=1.10$,
+SAFE$_\lambda=1.02$, curvature probe, $\mu=10^{-5}$; \lab{FLOAT}; Table~\ref{tab:bb}). A plain depth-first run is
+useless as an estimator (it spends its budget in the first, hardest initial node), so complete subtrees of randomly
+sampled initial nodes ($b$-slab $\times$ orthant; for 16 samples always including the all-minus and all-plus orthants)
+were run and extrapolated. Findings at $w_{\rm rel}=w_{\rm fr}=0.1^\circ$:
+(a) no node centre with a sub-LP value below $U$ was met in any sampled subtree; the smallest accepted node bounds are
+$U+1.0\cdot10^{-5}$ (the simulated $\mu$), i.e.\ the B\&B refines until the margin is used up, as expected near the handover.
+(b) The pocket is cheap for $b\le50.5^\circ$ (mean $\le9$ nodes per orthant, max $21$) and expensive above
+($[50.5^\circ,50.75^\circ]$: mean $28$, max $87$; $[50.75^\circ,51^\circ]$: mean $49$, max $87$ in the sample, and the
+all-plus orthant of that slab took more than $2300$ nodes in the depth-first run). The chain is cheap for
+$b\ge50.5^\circ$ (mean $7.4$, max $19$ on $[50.5^\circ,50.75^\circ]$; one node per orthant from $51^\circ$ on) and hopeless
+below (on $[50.25^\circ,50.5^\circ]$ no subtree finished in 115\,s: $f-U\le6.6\cdot10^{-4}$ there at common angles).
+Hence the handover $\beta$: pocket on $b\le50.5^\circ$, chain on $b\ge50.5^\circ$ ($b_B+0.13^\circ$).
+(c) Extrapolated size for $I_b=[48^\circ,54^\circ]$: pocket $\approx4.0\cdot10^3$ nodes ($3.9\cdot10^4$ branch tests), chain
+$\approx7\cdot10^2$ nodes ($4.2\cdot10^3$ tests); $8.3$\,ms (pocket) and $6.2$\,ms (chain) per float branch test, i.e.\
+$\approx6$ float CPU-minutes. The whole range $I_b=[45^\circ,58^\circ]$ (sampled; every orthant of the pocket on
+$[45^\circ,49^\circ]$ and of the chain on $[51^\circ,58^\circ]$ closes at its root node): $\approx6.2\cdot10^3$ nodes,
+$\approx6.8\cdot10^4$ branch tests, $\approx9$ float CPU-minutes, no node centre below $U$.
+(d) Rigorous version: an arb node test is estimated at $10$--$30\times$ the float cost and the true interval enclosure
+may need a few times more nodes near the handover: $1$--$3$ CPU-h, and about the same for the second checker, well
+inside the S4.2 budget of 15 CPU-h. (e) Wider windows: at $w=0.15^\circ$ the pocket stays cheap up to $50.5^\circ$ (mean
+$\le47$ nodes per orthant, max $99$) but the chain's handover slab $[50.5^\circ,50.75^\circ]$ needs a mean of $555$ nodes
+(one subtree hit the cap of 2000), so the handover must be tuned ($\approx50.6^\circ$--$50.7^\circ$): $10^4$--$10^5$ nodes.
+At $w=0.2^\circ$ the pocket needs a mean of $280$ nodes per orthant on $[50.25^\circ,50.5^\circ]$ and the chain more than
+$1000$ on $[50.5^\circ,50.75^\circ]$ (cap hit in half of the samples): $\ge10^5$ nodes, at the edge of the budget, as
+expected from the worst-vertex margin $U+2.2\cdot10^{-4}$. Recommended S4.2 window: $w_{\rm rel}=w_{\rm fr}=0.1^\circ$.
+(f) Negative control of the simulation: with the oversized window $w_{\rm rel}=0.8^\circ$ on $[50.25^\circ,50.5^\circ]$
+all 16 sampled subtrees (including the all-plus and all-minus orthants) reach a node centre with pocket value below
+$U$ and are refused (\texttt{runs/bb\_sample\_NC\_pocket\_w0.8.log}); no subtree of the $0.1^\circ$ runs did.
+(g) Soundness of the simulated node test (\texttt{code/node\_validate.py}): for 232 accepted (leaf, branch) pairs of
+the pocket on $[50.25^\circ,50.5^\circ]$ and 83 of the chain on $[50.5^\circ,50.75^\circ]$ ($w=0.1^\circ$), the pointwise
+weak-duality bound of the same basis at 3150 random interior points and vertices of the leaves is $\ge U+4.9\cdot10^{-4}$
+(no violation), the true LP value is never below it (to $3\cdot10^{-15}$), and the float model under-estimates it by up to
+$4\cdot10^{-3}$ (pocket) resp.\ $10^{-2}$ (chain), i.e.\ the model is conservative.
+\input{tables_bb.tex}
+
+\paragraph{Second checker.} An independent implementation that rebuilds the constraints from
+Definitions~\ref{def:links}--\ref{def:type} (not from \texttt{word.py}), in a different language and interval library
+(Rust with \texttt{inari}, or C++ with MPFI/Arb), with its own linear algebra (preconditioned interval Gauss--Seidel
+instead of \texttt{arb\_mat.solve}), re-verifying every leaf of the certificate file (box, branch, basis rows).
+Negative controls: (1) a box around a point with $G<U$ (e.g.\ $r_6=+0.6^\circ$ at $b=b_B$, or the common box at
+$w=0.25^\circ$) must be rejected; (2) a leaf with one basis row replaced, or with $U$ replaced by $L_B+10^{-4}$, must be
+rejected; (3) domains and windows are hard-coded in both checkers (the T3-type tamper test of the phase-1 review, domain
+read from the certificate, must fail).
+
+\paragraph{Interface to the covering (S2).} A node of the S2 covering closes by this theorem if its region lies in
+$T_B^{\rm tree}(W)$: the eleven cell conditions are linear in the centres for fixed angles, so membership is a small
+LP/interval check per node. The binding cell margins are $0.127$ and $0.147$, so the cells are not the bottleneck; the
+angle windows are.
+
+\paragraph{Route H (fully human).} Proposition~\ref{prop:dev} alone: per-direction windows $\ge0.133^\circ$, but common
+box only $0.046^\circ$ (\texttt{runs/common\_box\_dev.json}), below the S4 target; useful only as the far-range tool (c)
+and as a cross-check of the B\&B at a few points.
+
+\end{document}

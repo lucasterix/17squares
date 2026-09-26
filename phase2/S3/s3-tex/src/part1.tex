@@ -1,0 +1,532 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{mainA}{Theorem A (LOCAL-E1, fixed side)}
+\newtheorem*{mainB}{Theorem B (LOCAL-E1, side growth)}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\core}{\mathcal{C}}
+\newcommand{\Fam}{\mathcal{F}}
+\newcommand{\WS}{\texttt{WS}}
+\usepackage{url}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do\-}\makeatother
+\DeclareRobustCommand{\file}[1]{\path{#1}}
+\setlength{\LTcapwidth}{\textwidth}
+\title{Local optimality and isolation of Bidwell's packing\\ of 17 unit squares}
+\author{17squares-solo project (phase 2, item S3.1)\thanks{Computer-assisted manuscript assembled from the
+phase-1 work of the agents a1b, a2, a3, a4, a4b and a5 (see Appendix~\ref{app:data}); the assembled
+statement follows \file{phase1/A/LOCAL_E1_ASSEMBLED.md} including reviewer A5's repairs. Draft for review.}}
+\date{26 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Let $s_{17}$ be the side of the smallest square containing $17$ closed unit squares with pairwise disjoint
+interiors. Bidwell's packing $E_1$ shows $s_{17}\le U=4.675530093604550951634\ldots$, an algebraic number of
+degree $18$. We prove that $E_1$ is locally optimal and isolated in a quantitative sense. Measure the distance of a
+packing $P$ from $E_1$ by the anchored sup-norm distance $\delta(P)$ of its $13$ \emph{core} squares (positions in
+length units, angles modulo $\pi/2$ in radians), minimised over the $8$ symmetries of the container and over the
+labellings. Then:
+(A) every packing in $[0,U]^2$ with $\delta(P)\le 1/100$ has its core \emph{exactly} at $E_1$ (or at a symmetric
+image), i.e.\ it belongs to the equality family of $E_1$; in particular no packing in a square of side $L<U$ has
+$\delta(P)\le1/100$;
+(B) every packing in $[0,L]^2$ with $0<\delta(P)\le1/125$ satisfies $L-U>0.006741\,\delta(P)$, and every packing with
+$0<\delta(P)\le1/100$ satisfies $L-U>0.006\,\delta(P)$.
+The proof reduces the problem to a $13$-square chart with $47$ rows and $128$ branches, and combines human lemmas
+(separating axes, a strut lemma for the two sliders, a shelf lemma in midpoint form, a bootstrap theorem) with
+exact and interval computations: zero first-order cones certified by exact stresses in the number field
+$K=\Q[t]/(P_t)$, first-order moduli $\kappa\ge0.002767491$ and $c\ge0.013482034521$, a separating-line validity radius
+$17/1000$, an interval branch-and-bound confining the four non-core squares to their slots, and exact integer
+replays of bootstrap certificates. Status: \st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations. Every
+computational input has been re-checked by separate code, and every one of them by one independent agent (A3,
+Node.js/BigInt); the assembled chain was reviewed adversarially (A5).
+\end{abstract}
+
+\tableofcontents
+
+\section*{Status labels}
+Every statement in this manuscript carries one of the following labels.
+\begin{center}\small
+\begin{tabular}{@{}l p{12.2cm}@{}}
+\toprule
+\st{BEWIESEN} & complete human proof written out in this manuscript\\
+\st{VERIFIZIERT-EXAKT} & exact or interval computation, re-checked by separate code, with integer counts, exit
+codes and negative controls (files in Appendix~\ref{app:data})\\
+\st{FLOAT} & numerical evidence in floating point; never used as a bound\\
+\st{VERMUTUNG} & conjecture\\
+\st{WIDERLEGT} & refuted\\
+\st{OFFEN} & open\\
+\bottomrule
+\end{tabular}
+\end{center}
+``\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations'' means: the logical argument is written out here in
+full, and it uses as inputs finitely many statements that are certified by exact or interval computation.
+
+\section*{Status overview}
+\begin{center}\small
+\begin{longtable}{@{}p{3.3cm}p{8.1cm}p{4.3cm}@{}}
+\toprule
+item & statement & status\\
+\midrule\endhead
+Lemma~\ref{lem:sat}, \ref{lem:satw}, \ref{lem:encl} & separating axes (vertex and support form); pose-box enclosures & \st{BEWIESEN}\\
+Proposition~\ref{prop:e1} & exact data of $E_1$; $E_1$ is a packing; contact inventory & \st{VERIFIZIERT-EXAKT}\\
+Proposition~\ref{prop:d4} & $D_4$ tables $d(g)>0.99$, $N(g,1/10)\le7$ & \st{VERIFIZIERT-EXAKT}\\
+Lemma~\ref{lem:label} & unique labelling for $\rho\le1/30$ (repaired; not used) & \st{BEWIESEN} given Prop.~\ref{prop:d4}\\
+Proposition~\ref{prop:family} & structure of the equality family, (a)--(c) & \st{BEWIESEN} given Thm.~\ref{thm:slot}\\
+Proposition~\ref{prop:family}(d) & ranges of slides and rattler & \st{FLOAT} (not used)\\
+Lemma~\ref{lem:strut} & STRUT for the sliders $4$ and $13$ & \st{BEWIESEN}\\
+Lemma~\ref{lem:shelf} & SHELF, midpoint form & \st{BEWIESEN}\\
+Remark~\ref{rem:vertexshelf} & vertex shelf rows as implied constraints & \st{WIDERLEGT}\\
+Lemma~\ref{lem:satvalid} & SAT-branch validity for the core, $r=17/1000$ & \st{BEWIESEN}, input \st{VERIFIZIERT-EXAKT}\\
+Theorem~\ref{thm:slot} & SLOT-CONFINEMENT at $\rho\in\{1/200,1/125,1/100\}$, $L\le U+10^{-4}$ & \st{VERIFIZIERT-EXAKT}\\
+Lemma~\ref{lem:stiemke} & Stiemke-type criterion & \st{BEWIESEN}\\
+Theorem~\ref{thm:cones} & zero first-order cones of chart $B'$, all $128$ branches & \st{VERIFIZIERT-EXAKT}\\
+Proposition~\ref{prop:moduli} & $\kappa\ge0.002767491$, $c\ge0.013482034521$; sharpness of $c$ & \st{VERIFIZIERT-EXAKT}\\
+Proposition~\ref{prop:nec} & struts and the midpoint row are necessary & \st{VERIFIZIERT-EXAKT}\\
+Lemma~\ref{lem:hess}, \ref{lem:rem} & closed-form Hessians; second-order remainder & \st{BEWIESEN}\\
+Proposition~\ref{prop:hessbounds} & interval Hessian bounds on the chart boxes & \st{VERIFIZIERT-EXAKT}\\
+Proposition~\ref{prop:face}, Cor.~\ref{cor:face} & BC-240 face-LP radius and growth (older, weaker form) & \st{BEWIESEN}; numbers \st{VERIFIZIERT-EXAKT}\\
+Theorems~\ref{thm:boot}, \ref{thm:boot2} & one- and two-sided bootstrap & \st{BEWIESEN}\\
+Theorem~\ref{thm:certs} & bootstrap certificates (fixed side $1/100$; growth $0.006741$ to $1/125$, $0.006$ to $1/100$; robust variants) & \st{VERIFIZIERT-EXAKT}\\
+\textbf{Theorem A} (\S\ref{sec:main}) & fixed side, $\rho=1/100$ & \textbf{\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations}\\
+\textbf{Theorem B} (\S\ref{sec:main}) & side growth $0.006741\,\delta$ ($\delta\le1/125$), $0.006\,\delta$ ($\delta\le1/100$) & \textbf{\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations}\\
+Conjecture~\ref{conj:c2} & $L-U\ge\frac c2\,\delta$ literally & \st{VERMUTUNG}\\
+\bottomrule
+\end{longtable}
+\addtocounter{table}{-1}
+\end{center}
+
+%=====================================================================================================
+\section{Introduction and main results}\label{sec:intro}
+
+\paragraph{The problem.} A \emph{packing} of $n$ unit squares in $[0,L]^2$ is a family of $n$ closed unit squares
+contained in $[0,L]^2$ with pairwise disjoint interiors; boundary contact is allowed and the squares may be rotated
+arbitrarily. $s_n$ denotes the least $L$ admitting such a packing (a minimum, by compactness). For $n=17$ the best
+known packing is Bidwell's packing, here called $E_1$; its exact data are recalled in Section~\ref{sec:e1}. It
+gives $s_{17}\le U$, where
+\[
+U=\frac{(t_0+1)(t_0+5)}{1+2t_0-t_0^2}=4.675530093604550951634111270483146648767\ldots,
+\]
+$t_0$ being a root of the degree-$18$ polynomial $P_t$ of \eqref{src:Pt}. Whether $s_{17}=U$ is open; this
+manuscript proves a \emph{local} statement: $E_1$ cannot be improved, and is isolated up to its own equality family,
+within an explicit neighbourhood.
+
+\paragraph{The equality family.} In $E_1$ ten squares are axis-parallel ($1,2,6,9,10,11,12,14,15,16$), six share the
+angle $\theta_B=2\arctan t_0=50.1950410202^\circ$ ($0,3,4,5,8,13$; unsigned tilt $39.8049589798^\circ$) and square $7$
+has angle $\theta_7=2\arctan w_0=36.6237863834^\circ$. Square $9$ is a rattler, squares $4$ and $13$ can slide along the
+faces of squares $8$ and $3$, and square $2$ can slide in the $+x$ direction; none of these motions changes the
+side. We therefore compare packings with $E_1$ only through the $13$ \emph{core} squares
+\[
+\core=\{0,1,3,5,6,7,8,10,11,12,14,15,16\},
+\]
+and define the \emph{equality family} $\Fam$ as the set of packings of $17$ unit squares in $[0,U]^2$ in which $13$
+of the squares have exactly the poses of the core squares of $E_1$ (Definition~\ref{def:family}).
+
+\paragraph{Chart distance.} For a packing $P$ in $[0,L]^2$, an element $g$ of the symmetry group $D_4$ of $[0,L]^2$
+and an injective labelling $\pi:\core\to P$, let $\delta_{g,\pi}(P)$ be the largest deviation, over $i\in\core$, of
+the centre of $g\pi(i)$ from the centre of $E_1$'s square $i$ (sup norm) and of its angle from $\theta_i^{E_1}$
+(modulo $\pi/2$, in radians); $\delta(P)=\min_{g,\pi}\delta_{g,\pi}(P)$ (Definition~\ref{def:dist}). The container
+is \emph{not} rescaled (the corner $(0,0)$ is fixed): the chart is anchored.
+
+\begin{mainA}
+Let $P$ be a packing of $17$ unit squares in $[0,U]^2$ with $\delta(P)\le1/100$ ($D_4$ acting on $[0,U]^2$), and let
+$(g,\pi)$ be a pair with $\delta_{g,\pi}(P)=\delta(P)$. Then $gP\in\Fam$, with the core labelled by $\pi$; in
+particular $\delta(P)=0$. Consequently no packing of $17$ unit squares in a square of side $L<U$ has
+$\delta(P)\le1/100$ (with $D_4$ acting on $[0,L]^2$ or on $[0,U]^2$).
+\end{mainA}
+
+\begin{mainB}
+Let $P$ be a packing of $17$ unit squares in $[0,L]^2$, $L>0$, and let $\delta(P)$ be computed with $D_4$ acting on
+$[0,L]^2$. Then
+\[
+L-U>0.006741\,\delta(P)\quad\text{if }0<\delta(P)\le\tfrac1{125},\qquad
+L-U>0.006\,\delta(P)\quad\text{if }0<\delta(P)\le\tfrac1{100}.
+\]
+\end{mainB}
+
+\noindent\textbf{Status.} Theorems A and B are \st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations; the proof is
+assembled in Section~\ref{sec:main}. The constant $0.006741$ lies just below $c/2=0.0067410172609\ldots$, where $c$ is
+the sharp first-order growth modulus of Proposition~\ref{prop:moduli} (the LP value of $c$ is
+$0.0134820345218190$; $c/2-0.006741=1.726\cdot10^{-8}$). The literal statement ``$L-U\ge\frac c2\,\delta$'' is
+Conjecture~\ref{conj:c2} \st{VERMUTUNG}.
+
+\paragraph{Scale.} $\delta=0.01$ means that every core square is within $0.01$ length units (in each coordinate) and
+$0.01$~rad $\approx0.57^\circ$ of its position in $E_1$. For comparison (sources as in
+\file{LOCAL_E1_ASSEMBLED.md}):
+\begin{center}\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+local optimality result & radius\\
+\midrule
+legacy LOC certificate for $E_1$ (repository archive) & $6\cdot10^{-6}$\\
+jlevy, BC-240, $n=11$ & about $0.004$\\
+\textbf{this manuscript, $n=17$} & $\mathbf{0.01}$ (sup-norm chart)\\
+\bottomrule
+\end{tabular}
+\end{center}
+As far as we know this is the first rigorous local optimality and isolation theorem for $n=17$ (a statement about the
+literature, not checked in this manuscript).
+
+\paragraph{Strategy.} (1) Any packing with $\delta\le1/100$ can be normalised by a pair $(g,\pi)$; only the existence
+of a minimising pair is used (Section~\ref{sec:chart}). (2) Near $E_1$ every contact pair of the core can only be
+separated by one of its $E_1$-tight lines (Lemma~\ref{lem:satvalid}); choosing one tight line per pair defines one of
+$128$ raw branches. (3) An interval branch and bound (Theorem~\ref{thm:slot}) shows that the four non-core squares
+$2,4,9,13$ sit in their slots, so that exact lemmas turn squares $4$, $13$ and $2$ into \emph{rows} involving core
+squares only: two strut rows (Lemma~\ref{lem:strut}) and one midpoint shelf row (Lemma~\ref{lem:shelf}); square
+$9$ is dropped. (4) The resulting $13$-square chart $B'$ has zero first-order cones on all branches, certified by
+exact positive stresses in $K^{47}$ (Theorem~\ref{thm:cones}). (5) A bootstrap argument with interval Hessian
+bounds (Theorems~\ref{thm:boot}, \ref{thm:boot2}, \ref{thm:certs}) turns first-order rigidity into isolation at
+radius $1/100$ and into linear side growth.
+
+\paragraph{History of this document.} It replaces the draft \file{phase1/A/a4-lemmas/local_e1.tex} (``old draft''),
+which was out of date, and merges it with \file{a2_radius_Bp.tex} (bootstrap), \file{slot_exact.tex} (SLOT) and
+\file{a1b_zero_cones_Bprime.tex} (cones). The repairs made by reviewer A5 and the phase-1 agents are listed in
+Appendix~\ref{app:repairs}, together with a concordance of theorem numbers.
+
+%=====================================================================================================
+\section{Conventions and separating axes}\label{sec:conv}
+
+\paragraph{Squares.} For $a\in\R^2$ and $\theta\in\R$ let $u=(\cos\theta,\sin\theta)$, $v=(-\sin\theta,\cos\theta)$
+and
+\[
+Q(a,\theta)=\{a+pu+qv:\ |p|,|q|\le\tfrac12\}.
+\]
+$J(x,y)=(-y,x)$ is the rotation by $+\pi/2$, so $Ju=v$, $Jv=-u$. The vertices are
+$P_k=a+\frac12(\varepsilon_1u+\varepsilon_2v)$ with $(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$ for
+$k=0,1,2,3$; the outer edge normals are $n_0=u$, $n_1=v$, $n_2=-u$, $n_3=-v$; edge $m$ lies on the line
+$n_m\cdot(x-a)=\frac12$ and has the end points $P_{m-1},P_m$ (indices mod $4$); the midpoint of edge $3$ is $a-\frac12v$.
+Since $Q(a,\theta+\pi/2)=Q(a,\theta)$, a pose is an element of $\R^2\times(\R/\frac\pi2\Z)$; this is the exact
+symmetry of one square and involves no reflection. For angles, $|\alpha|_{\pi/2}:=\min_{k\in\Z}|\alpha-k\pi/2|$.
+Whenever edge or vertex \emph{labels} are used, the angle representative is the one within $\pi/4$ of the $E_1$ value
+of the same labelled square (it is unique in all situations below).
+
+\paragraph{Packings.} See Section~\ref{sec:intro}: closed unit squares, pairwise disjoint interiors, contact allowed,
+all squares contained in $[0,L]^2$. A packing in $[0,L]^2$ is a packing in $[0,L']^2$ for every $L'\ge L$.
+
+\paragraph{Container symmetries; one normal form.} $D_4$ acts on $[0,L]^2$ by its $8$ isometries $g$. It acts on
+poses by $a\mapsto g(a)$ and $\theta\mapsto\det(g)\,\theta+k_g\pi/2$, \emph{simultaneously for all squares}.
+Reflections change the sign of every angle; no angle of an individual square is ever folded to its absolute value.
+All angles in this manuscript are signed, counter-clockwise positive, in the single labelled frame of $E_1$ given by
+Table~\ref{tab:poses} (square $1$ top left, square $11$ bottom right). For $i\in\{0,3,4,5,8,13\}$ the $E_1$ angle is
+$\theta_B=+50.1950410202^\circ$, for $i=7$ it is $\theta_7=+36.6237863834^\circ$, and $0$ for the axis-parallel
+squares. As representatives in $(-\pi/4,\pi/4]$, $\theta_B\equiv-39.80^\circ$ and $\theta_7\equiv+36.62^\circ$ have
+opposite signs; this is why no per-square folding is allowed.
+
+\paragraph{Separating axes.}
+\begin{lemma}[SAT, vertex form]\label{lem:sat}\st{BEWIESEN}
+Two closed unit squares $Q_o,Q_q$ have disjoint interiors if and only if there are an owner $o'\in\{o,q\}$ (with $q'$
+the other square) and an edge $m\in\{0,1,2,3\}$ of the owner with $n_{o',m}\cdot(P_{q',k}-a_{o'})\ge\frac12$ for
+$k=0,1,2,3$.
+\end{lemma}
+\begin{proof}
+If the inequality holds, the closed half-plane $\{n_{o',m}\cdot(x-a_{o'})\le\frac12\}$ contains $Q_{o'}$ and the
+opposite closed half-plane contains $Q_{q'}$ (the convex hull of its vertices), so the interiors are disjoint.
+Conversely let $D=Q_q-Q_o$ (Minkowski difference), a convex polygon whose outer edge normals are among
+$\{n_{q,m}\}\cup\{-n_{o,m}\}$ and whose support function is $h_D(n)=h_{Q_q}(n)+h_{Q_o}(-n)$. If
+$\operatorname{int}Q_o\cap\operatorname{int}Q_q=\emptyset$, the two open convex sets can be separated, hence
+$0\notin\operatorname{int}D$, hence $h_D(n_f)\le0$ for some outer normal $n_f$ of an edge of $D$. If $n_f=-n_{o,m}$
+this reads $\max_{x\in Q_q}(-n_{o,m}\cdot x)\le\min_{y\in Q_o}(-n_{o,m}\cdot y)$, i.e.\
+$n_{o,m}\cdot x\ge n_{o,m}\cdot a_o+\frac12$ on $Q_q$, which is the claim with owner $o$; if $n_f=n_{q,m}$ it reads
+$n_{q,m}\cdot a_q+\frac12=\max_{y\in Q_q}n_{q,m}\cdot y\le\min_{x\in Q_o}n_{q,m}\cdot x$, which is the claim with owner
+$q$ and edge $m$.
+\end{proof}
+For an ordered quadruple (owner $o$, edge $m$, other square $q$, vertex $k$) write
+\[
+g_{o,m,q,k}=n_{o,m}\cdot(P_{q,k}-a_o)-\tfrac12 .
+\]
+The line $(o,m)$ \emph{separates} the pair if $g_{o,m,q,k}\ge0$ for all $k$. It is \emph{$E_1$-tight} for an $E_1$
+contact pair if $\min_kg_{o,m,q,k}=0$ at $E_1$; its \emph{rows} are the inequalities $g_{o,m,q,k}\ge0$ for the
+$E_1$-zero vertices $k$.
+
+\begin{lemma}[SAT, support form; a4b]\label{lem:satw}\st{BEWIESEN}
+Let $A=Q(a_A,\theta_A)$, $B=Q(a_B,\theta_B)$, $w(\phi):=\frac12(|\cos\phi|+|\sin\phi|)$ and, for the owner
+$o\in\{A,B\}$ with other square $q$ and edge $m$,
+\[
+G_{o,m}:=n_{o,m}\cdot(a_q-a_o)-\tfrac12-w(\theta_q-\theta_o).
+\]
+Then the line $(o,m)$ separates iff $G_{o,m}\ge0$. Consequently $A,B$ have disjoint interiors iff
+$\max_{o,m}G_{o,m}\ge0$ (eight lines).
+\end{lemma}
+\begin{proof}
+$\min_kn\cdot(P_{q,k}-a_q)=-\frac12(|n\cdot u_q|+|n\cdot v_q|)$. For $n=n_{o,m}=(\cos(\theta_o+m\pi/2),
+\sin(\theta_o+m\pi/2))$ one computes $n\cdot u_q=\cos(\phi-m\pi/2)$ and $n\cdot v_q=-\sin(\phi-m\pi/2)$ with
+$\phi=\theta_q-\theta_o$, and $|\cos(\phi-m\pi/2)|+|\sin(\phi-m\pi/2)|=|\cos\phi|+|\sin\phi|$. Hence
+$\min_kn\cdot(P_{q,k}-a_o)-\frac12=G_{o,m}$. The second statement is Lemma~\ref{lem:sat}.
+\end{proof}
+Since $\max_mn_{A,m}\cdot d=\max(|u_A\cdot d|,|v_A\cdot d|)$, Lemma~\ref{lem:satw} says: interiors disjoint iff
+$\max(\|R(-\theta_A)d\|_\infty,\|R(-\theta_B)d\|_\infty)\ge\frac12+w(\theta_B-\theta_A)$, $d=a_B-a_A$.
+
+\begin{lemma}[enclosures on pose boxes; a4b]\label{lem:encl}\st{BEWIESEN}
+Let the pose of $Q$ range over the box $[x_c\pm h_x]\times[y_c\pm h_y]\times[t_c\pm h_t]$ and the pose of $C$ over
+$[x_C\pm r_x']\times[y_C\pm r_y']\times[\theta_C\pm r_\theta]$. Put $d_c=(x_c-x_C,y_c-y_C)$, $r_x=h_x+r_x'$,
+$r_y=h_y+r_y'$, $D:=\bigl((|d_{c,x}|+r_x)^2+(|d_{c,y}|+r_y)^2\bigr)^{1/2}$. For all poses in the boxes, with
+$d=a_Q-a_C$:
+\begin{enumerate}[label=(\roman*)]
+\item $|d|\le D$; if $D<1$ the interiors of $Q$ and $C$ intersect.
+\item For every edge $m$: $n_{C,m}(\theta)\cdot d\le n_{C,m}(\theta_C)\cdot d_c+|n_x|r_x+|n_y|r_y+r_\theta D$ and
+ $n_{Q,m}(\theta)\cdot(-d)\le-n_{Q,m}(t_c)\cdot d_c+|n_x|r_x+|n_y|r_y+h_tD$ (with $n=n_{C,m}(\theta_C)$ resp.\
+ $n_{Q,m}(t_c)$ on the right).
+\item $w(\theta_Q-\theta_C)\ge w(t_c-\theta_C)-\frac{\sqrt2}2(h_t+r_\theta)$ and
+ $w(\theta_Q)\ge w(t_c)-\frac{\sqrt2}2h_t$.
+\item $Q\subset[0,L]^2$ iff $w(\theta_Q)\le x_Q\le L-w(\theta_Q)$ and $w(\theta_Q)\le y_Q\le L-w(\theta_Q)$; in
+ particular the centre lies in $[\frac12,L-\frac12]^2$.
+\item If the maximum of the eight right-hand sides of (ii), minus $\frac12$, minus the right-hand side of (iii), is
+ $<0$, the interiors of $Q$ and $C$ intersect for all poses in the boxes (``certain overlap'').
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) $D$ is the largest distance from $0$ of a point of the box of $d$; interior-disjoint unit squares contain disjoint
+open discs of radius $\frac12$ about their centres, so their centres are at distance $\ge1$. (ii)
+$|n(\theta)-n(\theta')|=2|\sin\frac{\theta-\theta'}2|\le|\theta-\theta'|$, Cauchy--Schwarz, and the maximum of a
+linear form over a box. (iii) $w$ is piecewise $\frac12(\pm\cos\phi\pm\sin\phi)$, so $|w'|\le\frac{\sqrt2}2$.
+(iv) The extreme $x$-coordinates of the vertices are $x_Q\pm w(\theta_Q)$, and $w\ge\frac12$. (v) Lemma~\ref{lem:satw}
+with (ii) and (iii).
+\end{proof}
+
+%=====================================================================================================
+\section{Exact data of $E_1$}\label{sec:e1}
+
+All data are elements of the number field $K=\Q[t]/(P_t)$, realised in $\R$ by $t\mapsto t_0$. They are taken from
+\file{SOLUTION_20260922_2045.tex} of the repository \texttt{lucasterix/17squares} (archive
+\file{packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/}; SHA-256
+\texttt{abaf43c9a5badce728197292a5e6ec76}\allowbreak\texttt{ea0d947bddab52151f58e6de25e17916}); the displayed formulas
+\eqref{src:Pt}--\eqref{src:PL} below are verbatim copies of its equations. The machine-readable form is
+\file{phase1/shared/e1_exact.json} (SHA-256
+\texttt{c83fd451bd23447f7990a1cb3b46c9cd}\allowbreak\texttt{14bf6b2d12665e214d81aed84c773f7b}, also stored in
+\file{e1_exact.json.sha256}): every element of $K$ is a list of ascending rational coefficients.
+
+\subsection{The field, the root and the side}
+\input{gen/e1_formulas_Pt.tex}
+$P_t$ is irreducible over $\Q$, has exactly four real roots and exactly one root $t_0$ in $[\frac38,\frac12]$,
+\[
+t_0=0.4683814595235319420370513482829751360657\ldots
+\]
+An exact isolating interval is $t_0\in[a,b]$ with
+\begin{align*}
+a&=326414237017192823933495268194843075605325\,/\,2^{139},\\
+b&=652828474034385647866990536389686151210651\,/\,2^{140},
+\end{align*}
+$P_t(a)<0<P_t(b)$ and $b-a=2^{-140}$. Put
+\input{gen/e1_formulas_W.tex}
+and $w_0=W(t_0)=0.3309486747227399104298085332829156341747\ldots$ All data below are rational functions of $t$ and
+$w$ evaluated at $(t_0,w_0)$; since $w_0\in K$, every coordinate of $E_1$ lies in $K$. With
+\input{gen/e1_formulas_Lcs.tex}
+the side of $E_1$ is $U=L(t_0)$, the unique root in $[4.6755,4.6756]$ of the irreducible polynomial
+\input{gen/e1_formulas_PL.tex}
+namely $U=4.675530093604550951634111270483146648767143855015879695416889\ldots$, with the exact isolating interval
+\begin{align*}
+U&\ge c_U:=1629184457586517572065843357992759453006289\,/\,2^{138},\\
+U&\le d_U:=6516737830346070288263373431971037812025159\,/\,2^{140},
+\end{align*}
+with $d_U-c_U=3\cdot2^{-140}$ (sign change of $P_L$ at the end points, exact).
+
+\begin{remark}[chain identity]\label{rem:chain}\st{BEWIESEN}
+With $c=\frac{1-t^2}{1+t^2}$, $s=\frac{2t}{1+t^2}$ one has $3+2c+3s=\frac{(t+1)(t+5)}{1+t^2}$ and
+$c+s=\frac{1+2t-t^2}{1+t^2}$, so $L(t)$ of \eqref{src:Lcs} satisfies $L\,(\cos\theta+\sin\theta)=3+2\cos\theta+3\sin\theta$
+for $t=\tan(\theta/2)$. (In the project this identity is the closing condition of the block chain shared by $E_1$ and
+Burns' packing, strand B; it is not used below.)
+\end{remark}
+
+\subsection{The poses}
+With $D=t^2-2t-1$ and $T=t^2+1$, the non-trivial centre coordinates are
+\input{gen/e1_formulas_coords.tex}
+\input{gen/e1_formulas_x7y7.tex}
+The remaining coordinates are $a_1=(\frac12,L-\frac12)$, $a_2=(\frac12,\frac12)$, $a_6=(\frac12,\frac32)$,
+$a_9=(\frac32,\frac12)$, $a_{10}=(x_{10},L-\frac12)$, $a_{11}=(L-\frac12,\frac12)$, $a_{12}=(L-\frac32,\frac12)$,
+$a_{14}=(L-\frac12,L-\frac12)$, $a_{15}=(\frac12,y_{15})$, $a_{16}=(L-\frac12,\frac32)$. The angles are given by
+$(\cos\theta_i,\sin\theta_i)=(c,s)$ for $i\in\{0,3,4,5,8,13\}$, $(c_7,s_7)$ for $i=7$, and $(1,0)$ otherwise.
+
+\begin{table}[ht]\centering\small
+\resizebox{\textwidth}{!}{\input{gen/e1_poses.tex}}
+\caption{The seventeen squares of $E_1$ (decimals: double-precision values of the exact elements of $K$ stored in
+\file{e1_exact.json}; angles $\theta_i=\operatorname{atan2}(\sin\theta_i,\cos\theta_i)$). ``Block'' squares carry
+the common angle $\theta_B$; squares $4$ and $13$ are the strut sliders.}\label{tab:poses}
+\end{table}
+
+\begin{figure}[ht]\centering
+\input{gen/e1_figure.tex}
+\caption{Bidwell's packing $E_1$ in $[0,U]^2$ (TikZ code copied verbatim from the source). Light: the ten axis-parallel
+squares; medium: the six squares with angle $\theta_B\approx50.195^\circ$; dark: square $7$ ($\theta_7\approx36.624^\circ$).
+The non-core squares are $2$ (bottom left), $4$ and $13$ (the strut sliders) and the rattler $9$.}\label{fig:e1}
+\end{figure}
+
+\begin{remark}[sliders and rattler]
+The rational numbers $151/250$, $21/50$ etc.\ in $x_4,y_4,x_{13},y_{13}$ encode one admissible choice of the two free
+slides of squares $4$ and $13$; square $9$ is a rattler (source, Remark ``sliders''). In the slide coordinates of
+Section~\ref{sec:family}, $E_1$ has $u_4=-0.08$ and $u_{13}=-0.104$ (80-digit evaluation; numerically equal to
+$-2/25$ and $-13/125$; the exact identities in $K$ were not verified) \st{FLOAT}.
+\end{remark}
+
+\subsection{Exactness and the contact inventory}
+\begin{proposition}[$E_1$ in exact arithmetic]\label{prop:e1}\st{VERIFIZIERT-EXAKT}
+\begin{enumerate}[label=(\alph*)]
+\item $P_t$ and $P_L$ are irreducible over $\Q$; the isolating intervals above are correct; $P_L(L)=0$ and
+ $L(1+2t-t^2)=(t+1)(t+5)$ in $K$; $c^2+s^2=c_7^2+s_7^2=1$; $w_0=W(t_0)$ is consistent with
+ $s_7=2w/(1+w^2)$; every square is a rotation ($\cos^2+\sin^2=1$).
+\item $E_1$ is a packing of $17$ closed unit squares in $[0,U]^2$: each of the $136$ pairs is separated by an edge
+ line, with every sign certified.
+\item The exact zero set: $29$ wall vertex zeros ($23$ of them on core squares); $22$ contact pairs, $15$ of them
+ inside $\core$; $92$ vertex-on-line zero incidences; $30$ tight pairs, of which $22$ are in contact. The four core
+ pairs $(5,6),(6,11),(6,12),(12,14)$ have collinear edge lines but no contact.
+\item The core contact pairs are $(0,5),(0,8),(3,8),(11,12),(11,16)$ (two $E_1$-tight lines each), $(12,16)$ (four
+ tight lines), and $(0,10),(0,14),(1,7),(3,6),(3,15),(5,16),(7,8),(7,10),(7,15)$ (one tight line each). The contact
+ pairs involving non-core squares are $(2,6),(2,9),(6,9),(3,13),(4,8),(4,16),(12,13)$.
+\item Wall contacts of core squares: $1,6,15$ touch $x=0$; $5,11,14,16$ touch $x=U$; $11,12$ touch $y=0$; $1,10,14$
+ touch $y=U$.
+\end{enumerate}
+\end{proposition}
+\noindent\emph{Verification.} (a) is recorded in the \texttt{checks} list of \file{e1_exact.json} (A1; Sturm
+sequences and factorisation in exact integer arithmetic) and re-checked by the independent Node.js checker
+\file{a3-checker/e1check.mjs} (own $K$ arithmetic in BigInt; $t_0$ refined by $960$ exact bisection steps to width
+$2^{-1100}$; $P_t'>0$ on the given interval): $558$ checks, $0$ failures, exit code $0$, $0$ undecided signs; two
+tamper controls (container $U-10^{-9}$; square $7$ shifted $10^{-9}$ into square $8$) are detected. (b)--(d) are
+certified by A1's inventory and re-derived by \file{e1check.mjs}; the $15$ core contact pairs with their tight lines
+and zero vertices equal the chart specification of Section~\ref{sec:chartB} exactly. The checker of a1b
+(\file{check_certs_Bprime.py}) independently recomputes the $17$ squares from the source formulas and the inventory
+$29/22/114$ ($114$ inactive pairs with certified gap bounds). (e) is read off the wall rows of
+Table~\ref{tab:fixedrows}.
+
+\noindent Smallest positive gaps at $E_1$ \st{FLOAT} (80 digits): $(4,5)$ $0.0231613$, $(4,13)$ $0.024$, $(9,13)$
+$0.0240519$, $(3,7)$ $0.0394691$.
+
+%=====================================================================================================
+\section{The anchored chart distance and the labelling}\label{sec:chart}
+
+\begin{definition}[chart distance]\label{def:dist}
+Let $P$ be a packing of $17$ unit squares in $[0,L]^2$, $g\in D_4$ (acting on $[0,L]^2$), and $\pi:\core\to P$
+injective. Put
+\[
+\delta_{g,\pi}(P)=\max_{i\in\core}\max\Bigl(\bigl|a(g\pi(i))-a_i^{E_1}\bigr|_\infty,\ \bigl|\theta(g\pi(i))-\theta_i^{E_1}\bigr|_{\pi/2}\Bigr),
+\qquad \delta(P)=\min_{g,\pi}\delta_{g,\pi}(P).
+\]
+The \emph{core vector} of $P$ for the pair $(g,\pi)$ is
+$z=(x_i-x_i^{E_1},\,y_i-y_i^{E_1},\,\varphi_i)_{i\in\core}\in\R^{39}$, where $(x_i,y_i)$ is the centre of
+$g\pi(i)$ and $\theta_i=\theta_i^{E_1}+\varphi_i$ is the representative of its angle closest to $\theta_i^{E_1}$;
+thus $\|z\|_\infty=\delta_{g,\pi}(P)$. Positions are in length units, angles in radians. The container is not
+rescaled (anchored chart): for $L\neq U$ the $E_1$ poses are compared in the same coordinates.
+\end{definition}
+
+The minimum in $\delta(P)$ is taken over a finite set ($8$ elements $g$ and finitely many injections $\pi$), so a
+minimising pair exists. \textbf{Only this existence is used in the proof of the main theorems.}
+
+\begin{proposition}[$D_4$ tables; a4b, A3]\label{prop:d4}\st{VERIFIZIERT-EXAKT}
+For $g\in D_4\setminus\{\mathrm{id}\}$ acting on $[0,U]^2$ and the pose distance
+$\operatorname{dist}(p,q)=\max(|\Delta x|,|\Delta y|,|\Delta\theta|_{\pi/2})$:
+\begin{enumerate}[label=(T\arabic*)]
+\item $d(g):=\max_{i\in\core}\min_{j\in\core}\operatorname{dist}(gQ_i^{E_1},Q_j^{E_1})>0.99$ for all seven $g$
+ (certified lower bounds $1.1134$, $1.2042$, and $1.0000$ to six digits for the other five; there the value is $1$ up
+ to $10^{-6}$, so ``$d(g)\ge1$'' itself is not claimed);
+\item $N(g,r):=\#\{i\in\core:\min_{j\in\core}\operatorname{dist}(gQ_i^{E_1},Q_j^{E_1})\le r\}\le7$ for $r=\frac1{10}$
+ and all seven $g$; the maximum $7$ occurs for $(x,y)\mapsto(U-x,y)$ (squares $0,1,6,7,10,14,16$).
+\end{enumerate}
+\end{proposition}
+\noindent\emph{Verification.} \file{a4b-slot-exact/d4_arb.py} (arb), exit $0$; the float cross-check
+\file{d4_float_crosscheck.py} reproduces the table and the identity correctly fails ($d=0$, $N=13$). Independently,
+\file{a3-checker/d4exact.mjs} certifies with exact signs in $K$ the \emph{centre-only} upper bound
+$N(g,\frac1{10})\le8$ for all seven $g$ (maximum $8$ for $x\mapsto U-x$, where square $8$ is centre-close to its own
+image but differs in angle by about $10.4^\circ$); the identity gives $13$ (control). Both bounds are $<9$, which is
+all that Lemma~\ref{lem:label} needs.
+
+\begin{lemma}[unique labelling, repaired]\label{lem:label}\st{BEWIESEN} given Proposition~\ref{prop:d4}.
+Let $P$ be a packing in $[0,L]^2$ with $L\le U+10^{-4}$, and let $\delta_{g,\pi}(P)\le\rho$ and
+$\delta_{g',\pi'}(P)\le\rho$ with $\rho\le\frac1{30}$. Then $g=g'$ and $\pi=\pi'$.
+\end{lemma}
+\begin{proof}
+Let $h=g'g^{-1}$. Since $\pi(\core)$ and $\pi'(\core)$ are $13$-element subsets of the $17$ squares,
+$|\pi(\core)\cap\pi'(\core)|\ge9$. Let $Q=\pi(i)=\pi'(j)$ be a common square. Isometries of the container preserve
+the pose distance, so $\operatorname{dist}(h_LQ_i^{E_1},Q_j^{E_1})\le\operatorname{dist}(h_LQ_i^{E_1},h_L\,gQ)
++\operatorname{dist}(g'Q,Q_j^{E_1})\le2\rho$, where $h_L$ is $h$ acting on $[0,L]^2$. The actions of $h$ on
+$[0,L]^2$ and on $[0,U]^2$ differ by a translation of sup-norm at most $|L-U|$. Square $14$ is in the core and
+touches $x=U$ in $E_1$, so the square $g\pi(14)\subset[0,L]^2$ has a point with $x\ge U-\rho$, whence $L\ge U-\rho$;
+together with $L\le U+10^{-4}$ this gives $|L-U|\le\max(\rho,10^{-4})$. Hence
+$\operatorname{dist}(h_UQ_i^{E_1},Q_j^{E_1})\le2\rho+\max(\rho,10^{-4})\le\frac1{10}$ for $\rho\le\frac1{30}$.
+The common squares give at least $9$ distinct indices $i$, so $N(h_U,\frac1{10})\ge9$, which contradicts
+(T2) unless $h=\mathrm{id}$. Thus $g=g'$. Then for each $i$ the centres of $g\pi(i)$ and $g\pi'(i)$ are within
+$\rho$ (sup norm) of $a_i^{E_1}$, hence within Euclidean distance $2\sqrt2\rho<1$ of each other; two different squares
+of a packing have centres at distance $\ge1$ (inscribed discs), so $\pi(i)=\pi'(i)$.
+\end{proof}
+
+\begin{remark}[repair]\label{rem:labelrepair}
+The old draft (its Lemma~2.2, cited elsewhere as ``Lemma~2.3'') claimed uniqueness for all $\rho<1/(2\sqrt2)$. Its
+proof asserted that $g'g^{-1}$ maps \emph{every} $E_1$ core square close to some core square; this only follows for
+the squares in $\pi(\core)\cap\pi'(\core)$, since the two labellings may use different $13$-subsets (gap found by
+a4b). The radius $1/(2\sqrt2)$ is withdrawn. The repaired argument above (a4b; the estimate
+$2\rho+\max(\rho,10^{-4})\le\frac1{10}$ is stated here precisely, a4b wrote $3\rho+10^{-4}$) gives
+$\rho\le1/30$. \textbf{Nothing in this manuscript depends on uniqueness}: the proofs of Theorems A and B only use a pair
+$(g,\pi)$ attaining $\delta(P)$.
+\end{remark}
+
+%=====================================================================================================
+\section{The equality family}\label{sec:family}
+
+Let $u_B=(\cos\theta_B,\sin\theta_B)$, $v_B=(-\sin\theta_B,\cos\theta_B)$ (the frame of the block squares). Squares
+$4$ and $13$ sit against edge $3$ of square $8$ resp.\ $3$ (outer normal $-v_B$) and touch the corners $P_{16,1}$ resp.\
+$P_{12,1}$ with their own edge $3$. Slide coordinates:
+\[
+u_4:=u_B\cdot(a_4-a_8),\qquad u_{13}:=u_B\cdot(a_{13}-a_3),\qquad s_2:=x_2-\tfrac12 .
+\]
+The feet of the corners on the holder faces are $f_4:=u_B\cdot(P_{16,1}-a_8)=0.2128106681$ and
+$f_{13}:=u_B\cdot(P_{12,1}-a_3)=-0.1955936433$ (exact elements of $K$, certified enclosures; \file{CHART_Bprime.md})
+\st{VERIFIZIERT-EXAKT}.
+
+\begin{definition}[equality family]\label{def:family}
+$\Fam$ is the set of packings $P$ of $17$ unit squares in $[0,U]^2$ for which there is an injective
+$\pi:\core\to P$ with $\delta_{\mathrm{id},\pi}(P)=0$, i.e.\ the squares $\pi(i)$, $i\in\core$, have exactly the poses
+of the core squares of $E_1$. The equality set of Theorem~A is $\bigcup_{g\in D_4}g^{-1}\Fam$.
+\end{definition}
+
+\begin{proposition}[structure of $\Fam$]\label{prop:family}
+Let $P\in\Fam$ and label its four remaining squares $2,4,9,13$ as in Theorem~\ref{thm:slot} (with $\rho=1/200$,
+$L=U$). Then \st{BEWIESEN} given Theorem~\ref{thm:slot}:
+\begin{enumerate}[label=(\alph*)]
+\item $\theta_4\equiv\theta_B$, $a_4=a_8-v_B+u_4u_B$, and $P_{16,1}$ lies on edge $3$ of square $4$;
+\item $\theta_{13}\equiv\theta_B$, $a_{13}=a_3-v_B+u_{13}u_B$, and $P_{12,1}$ lies on edge $3$ of square $13$;
+\item $\theta_2\equiv0$ and $a_2=(\frac12+s_2,\frac12)$ with $s_2\ge0$.
+\end{enumerate}
+Moreover \st{FLOAT} (80-digit formulas and float optimisation; not used anywhere in this manuscript):
+\begin{enumerate}[label=(\alph*),start=4]
+\item $(u_4,u_{13},s_2,a_9,\theta_9)$ ranges over the semialgebraic set cut out by $u_{13}\le u_4\le
+ u_4^+:=u_B\cdot(a_5-a_8)-1=-0.0568386969$, $s_2\ge0$, and the conditions that $Q_9\subset[0,U]^2$ is interior-disjoint
+ from $Q_2,Q_3,Q_6,Q_{12},Q_{13}$. Coupled ranges: $\Delta u_4:=u_4+0.08\in[-0.0480519,+0.0231613]$,
+ $\Delta u_{13}\in[-0.0240519,+0.0471613]$ (square $13$ slides $0.0712$ in total, jlevy's atlas value);
+ $s_2\le(\gamma_{9,13}+\Delta u_{13})/\cos\theta_B$ with $\gamma_{9,13}=0.0240519265$, so $s_2\le0.0375708$ with
+ $13$ frozen and $s_2\le0.1112400$ in the coupled family; the rattler $9$ turns in about $[-2.2^\circ,+1.85^\circ]$
+ with $2,4,13$ frozen and about $[-7.6^\circ,+5.9^\circ]$ coupled.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof of (a)--(c)]
+The core of $P$ is exactly that of $E_1$, so $P$ is $\rho$-close to $E_1$ for every $\rho$, and
+Theorem~\ref{thm:slot} (at $\rho=1/200$, $L=U$) applies. (a) Here $h_4:=-v_8\cdot(P_{16,1}-a_8)=\frac32$, the $E_1$
+value. By Theorem~\ref{thm:slot}(a),(b) square $4$ satisfies the hypotheses of Lemma~\ref{lem:strut} (case (A) with
+$\tan(|\varphi|/2)<\mu$ strictly, since the certified slack is positive, or case (B)); the equality clause (iii)
+of Lemma~\ref{lem:strut} gives $\varphi=0$, $\alpha=\frac12$ and $-v_B\cdot(a_4-a_8)=1$, which is (a). (b) is the same
+with $(H,S,K)=(3,13,12)$. (c) The midpoint $M_6$ of edge $3$ of square $6$ has $y(M_6)=1$; by
+Theorem~\ref{thm:slot}(a),(c) the hypotheses of Lemma~\ref{lem:shelf} hold, so $1=y(M_6)\ge1/\cos\varphi_2$, hence
+$\varphi_2=0$, and the equality clause forces $y_2=\frac12$; $x_2\ge\frac12$ is the wall $x\ge0$.
+\end{proof}
+
+\begin{remark}[the family is one chart point]\label{rem:onepoint}\st{BEWIESEN}
+All rows of chart $B'$ (Section~\ref{sec:chartB}) involve only core squares: the strut end points $P_{16,1}$,
+$P_{12,1}$ and the midpoint $M_6$ are points of core squares. Hence every member of $\Fam$ is the single chart point
+$z=0$, no parametrisation of the family is needed inside the certificates, and the family is recovered afterwards
+from Definition~\ref{def:family}. Squares $2,4,9,13$ never enter the chart as variables.
+\end{remark}

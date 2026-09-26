@@ -1,0 +1,426 @@
+\section{Type-optimality of the pocket}\label{sec:pocket}
+\subsection{Setting, normal form, notation}\label{pk:sec:setting}
+A configuration of side $L$ is a family of 17 closed unit squares $S_0,\dots,S_{16}\subset
+Q_L:=[0,L]^2$ with pairwise disjoint interiors (boundary contact allowed). \textbf{Normal form.}
+One element of the dihedral group $D_4$ of $Q_L$ is fixed once for the whole configuration
+(never per square): E1 is placed as in Part~I (Table~\ref{le:tab:poses}, Figure~\ref{le:fig:e1}), i.e.\ the 2-stack
+$S_2,S_6$ of the chain sits at the bottom-left corner on the left wall and the single chain corner
+square $S_{14}$ at the top-right corner. The orientation of a square is its counter-clockwise angle
+taken modulo $90^\circ$ (a unit square is invariant under a rotation by $90^\circ$; no reflection is
+applied to individual squares; folding the angle of one square would change that square). The six block squares share the
+angle $\theta\in(0^\circ,90^\circ)$; for E1, $\theta_0=50.195041020232204944^\circ$
+($0.876068733976665640025\ldots$ rad), unsigned tilt $90^\circ-\theta_0=39.8049589798^\circ$.
+Square $S_7$ has angle $\varphi$; for E1 $\varphi_0=36.62378638344658932^\circ$.
+
+Write $c=\cos\theta$, $s=\sin\theta$, $\uu=(c,s)$, $\vv=(-s,c)$. For a block square $S_k$ with centre
+$C_k$ put $u_k=\uu\cdot C_k$ (position along the chain) and $p_k=\vv\cdot C_k$ (transverse offset).
+The square at angle $\theta$ with centre $C$ is $\{z:|\uu\cdot(z-C)|\le\frac12,|\vv\cdot(z-C)|\le\frac12\}$.
+For $S_7$ write $e_1'=(\cos\varphi,\sin\varphi)$, $e_2'=(-\sin\varphi,\cos\varphi)$, centre $C=(c_x,c_y)$,
+vertex $V_3=C+\frac12(e_1'-e_2')$.
+E1's exact data: $t_0=\tan(\theta_0/2)$ is the unique root in $(3/8,1/2]$ (Sturm count 1) of
+$P_t=t^{18}+8t^{17}+\dots-2$ and $w_0=\tan(\varphi_0/2)=W(t_0)/4958176$ with the integer polynomial
+$W$ of the source file (so $w_0=W(t_0)$ with the normalised $W$ of~\eqref{le:src:W});
+$U=(t_0+1)(t_0+5)/(1+2t_0-t_0^2)$.
+
+\subsection{The chain}
+\begin{lemma}[chain]\label{pk:lem:chain}
+Suppose $S_3,S_8,S_0$ have angle $\theta\in(0,\frac\pi2)$ and
+$u_3\ge \uu\cdot(1,2)+\frac12$, $u_8\ge u_3+1$, $u_0\ge u_8+1$, $\uu\cdot(L-1,L-1)\ge u_0+\frac12$
+(the separation types of E1's chain: corner $(1,2)$ of $S_6$ on the $-\uu$ side of $S_3$, $S_3|S_8|S_0$
+face to face, corner $(L-1,L-1)$ of $S_{14}$ on the $+\uu$ side of $S_0$). Then
+$L(c+s)\ge 3+2c+3s$, i.e.\ $L\ge f(\theta)$, with equality iff all four inequalities are equalities
+(\emph{chain-tight}). $f'(\theta)=\frac{1+3(s-c)}{(c+s)^2}$, so $f$ is strictly increasing on
+$(\theta_m,\frac\pi2)$, $\theta_m=45^\circ-\arcsin\frac1{3\sqrt2}=31.37^\circ$. In $t=\tan\frac\theta2$,
+$f=\frac{(t+1)(t+5)}{1+2t-t^2}$.
+\end{lemma}
+\begin{proof}
+Add the four inequalities: $\uu\cdot(L-1,L-1)-\uu\cdot(1,2)\ge3$, i.e.\ $(L-1)(c+s)-c-2s\ge3$.
+The derivative: the numerator of $f'$ is $(3c-2s)(c+s)-(3+2c+3s)(c-s)=c^2+s^2+3(s-c)$.
+The $t$-form is a direct substitution (checked in \texttt{exact\_identities.py}, (1)).
+\end{proof}
+
+\subsection{E1's chain-tight type}
+\begin{definition}[chain-tight E1 type]\label{pk:def:type}
+A configuration of side $L$ is of \emph{chain-tight E1 type with block angle $\theta\in(0,\frac\pi2)$} if:
+\begin{enumerate}[label=(\textbf{\Alph*}),leftmargin=2.2em]
+\item[(F)] \emph{Frame} (axis-parallel, as in E1): $S_1=[0,1]\times[L-1,L]$, $S_6=[0,1]\times[1,2]$,
+$S_{14}=[L-1,L]^2$, $S_{12}=[L-2,L-1]\times[0,1]$, $S_{16}=[L-1,L]\times[1,2]$,
+$S_{15}=[0,1]\times[y_{15}-\frac12,y_{15}+\frac12]$ with $y_{15}\ge\frac52$ ($S_{15}$ above $S_6$; used only in
+Remark~\ref{pk:rem:yqgen}), $S_{10}=[x_{10}-\frac12,x_{10}+\frac12]\times[L-1,L]$.
+\item[(B)] \emph{Block}: $S_3,S_8,S_0,S_{13},S_4,S_5$ have angle $\theta$. In particular \emph{every strut square
+$S_{13},S_4,S_5$ has the block angle}; this is an explicit, load-bearing hypothesis (for $S_5$ it cannot be
+dropped without enlarging the model, Section~\ref{pk:sec:scope}).
+\item[(C)] \emph{Chain-tight}: $u_3=\uu\cdot(1,2)+\frac12$, $u_8=u_3+1$, $u_0=u_3+2$, $\uu\cdot(L-1,L-1)=u_0+\frac12$;
+hence $L=f(\theta)$.
+\item[(S)] \emph{Struts} (E1's separating lines for the pairs $3|13$, $13|12$, $8|4$, $4|16$, $0|5$,
+$5|16$, $5|$wall): with $K_{12}=(L-2,1)$, $K_{16}=(L-1,2)$:
+$p_{13}\le p_3-1$, $p_{13}-\frac12\ge \vv\cdot K_{12}$; $p_4\le p_8-1$, $p_4-\frac12\ge\vv\cdot K_{16}$;
+$p_5\le p_0-1$, $\max_x S_5\le L$, $\min_y S_5\ge 2$.
+\item[(P)] \emph{Pocket separation types}:
+(P15) $y_{15}-\frac12\ge\max\{y:(x,y)\in S_3,\ 0\le x\le1\}$ ($S_{15}$ above $S_3$ in the left column);
+(P10) $x_{10}+\frac12\le\min\{x:(x,y)\in S_0,\ L-1\le y\le L\}$ ($S_{10}$ left of $S_0$ in the top row);
+(P7a) $S_7\subset\{u_3-\frac12\le\uu\cdot z\le u_0+\frac12\}$ ($S_7$ in the chain band);
+(P7b) for $k\in\{3,8,0\}$: $S_7\cap\{|\uu\cdot z-u_k|\le\frac12\}\subset\{\vv\cdot z\ge p_k+\frac12\}$
+($S_7$ above the chain squares);
+(P7c) $S_7\cap([0,1]\times\mathbb R)\subset\{y\ge y_{15}+\frac12\}$ and
+$S_7\cap(\mathbb R\times[L-1,L])\subset\{x\le x_{10}-\frac12\}$.
+\end{enumerate}
+\end{definition}
+\begin{remark}[the type is not vacuous]\NUM\ All hypotheses hold in E1 (most of them with equality; this is E1's
+contact graph with its separating lines, cf.\ Proposition~\ref{le:prop:e1}); \texttt{code/check\_hypotheses.py} evaluates every
+hypothesis at E1 with 60 digits (equalities to $10^{-80}$; slacks: band $0.727$, $1.067$; (P7b) for
+$S_3$: $0.041$), so the type is not vacuous. The same script checks (i)--(v) of Theorem~\ref{pk:thm:burns} on
+Burns's data (all tight to $5\cdot10^{-12}$, the dilation of the rational data). Squares $S_2,S_9,S_{11}$, the chain contacts'
+exact positions on the faces, and the $\uu$-positions of the sliders $S_4,S_{13}$ are \emph{not} used.
+\end{remark}
+
+\subsection{Reduction to one square in a fixed pocket}
+Define, as functions of $\theta$ alone (with $L=f(\theta)$):
+\begin{align*}
+P_3&=-s(L-2)+c+\tfrac32,\quad P_8=-s(L-1)+2c+\tfrac32,\quad P_0=-sL+2c+\tfrac12(c+s)^2+1,\\
+Y_q&=1+\frac{P_3+\frac12+s}{c},\qquad X_r=\frac{c(L-1)-P_0-\frac12}{s}-1 .
+\end{align*}
+\begin{lemma}[struts]\label{pk:lem:struts}
+Under (B),(S) and $\theta\in(0,\frac\pi2)$: $p_3\ge P_3$, $p_8\ge P_8$, $p_0\ge P_0$.
+\end{lemma}
+\begin{proof}
+$p_3\ge p_{13}+1\ge \vv\cdot K_{12}+\frac32=P_3$; likewise $p_8\ge\vv\cdot K_{16}+\frac32=P_8$.
+For $S_5$ (angle $\theta$ by (B), centre $(x_5,y_5)$) the vertex offsets have $x$-maximum $\frac{c+s}2$ and
+$y$-minimum $-\frac{c+s}2$, so $x_5\le L-\frac{c+s}2$ and $y_5\ge2+\frac{c+s}2$; as $s,c>0$,
+$p_5=-sx_5+cy_5\ge -s(L-\frac{c+s}2)+c(2+\frac{c+s}2)$ and $p_0\ge p_5+1\ge P_0$.
+\end{proof}
+\noindent\emph{Where (B) enters.} For $S_5$ the bound $P_0$ uses that $S_5$ has the block angle: with $S_5$
+axis-parallel the same argument ($x_5\le L-\frac12$, $y_5\ge\frac52$, and $p_0-p_5\ge\frac12(1+c+s)$ for the
+separation of $S_0$ and $S_5$ along $\vv$) gives only $P_0-(1-c)(1-s)$ (elementary: $P_0-P_0^{\rm axis}=
+\frac12(c+s-1)^2=(1-c)(1-s)$), i.e.\ $0.0834$ less at E1; see Section~\ref{pk:sec:scope}.
+\begin{lemma}[sliders]\label{pk:lem:sliders}
+Assume (B),(C),(S),(P15),(P10), $S_3,S_0\subset Q_L$ and the validity conditions
+\textup{(VQ)} $|\uu\cdot(1,Y_q-1)-u_3|<\frac12$, \textup{(VR)} $|\uu\cdot(X_r+1,L-1)-u_0|<\frac12$.
+Then $y_{15}+\frac12\ge Y_q$ and $x_{10}-\frac12\le X_r$.
+\end{lemma}
+\begin{proof}
+Let $y^*=Y_q-1$; the point $q=(1,y^*)$ satisfies $\vv\cdot q=P_3+\frac12$, and by (VQ) and (C) it lies on
+the $+\vv$ face of the square $S_3(P_3)$ with $\uu$-centre $u_3$ and $\vv$-centre $P_3$. With
+$\delta=p_3-P_3\ge0$ (Lemma~\ref{pk:lem:struts}), $q+\delta\vv\in S_3$. Since $S_3\subset Q_L$,
+its $x$-coordinate $1-\delta s\ge0$, so it lies in the column $0\le x\le1$ and (P15) gives
+$y_{15}-\frac12\ge y^*+\delta c\ge y^*$. Symmetrically, $r=(X_r+1,L-1)$ lies on the $+\vv$ face of
+$S_0(P_0)$ by (VR); $r+\delta'\vv\in S_0$ ($\delta'=p_0-P_0\ge0$) has $y=L-1+\delta'c\le L$ because
+$S_0\subset Q_L$, so by (P10) $x_{10}+\frac12\le X_r+1-\delta's\le X_r+1$.
+\end{proof}
+\begin{remark}[clamped $X_r$, used for small angles]\label{pk:rem:clamp}
+Let $\mathrm{off}_R=\uu\cdot(X_r+1,L-1)-u_0$ and $m=V_1+\max(0,\mathrm{off}_R+\frac12)\,\uu$, where
+$V_1=u_0\uu+P_0\vv+\frac12(-\uu+\vv)$ is the left vertex of $S_0(P_0)$; put $X_r^{cl}=x(m)-1$.
+If $\mathrm{off}_R\le\frac12$ then $x_{10}-\frac12\le X_r^{cl}$ (and $X_r^{cl}=X_r$ when $\mathrm{off}_R\ge-\frac12$).
+Proof: $m$ lies on the $+\vv$ face of $S_0(P_0)$; if $\mathrm{off}_R\ge-\frac12$ then $y(m)=L-1$, otherwise
+$m=V_1$ lies beyond the crossing point along $\uu$ and $y(m)>L-1$ because $s>0$; then argue as in
+Lemma~\ref{pk:lem:sliders} with $m$ in place of $r$. Condition (VR) is thereby replaced by
+$\mathrm{off}_R\le\frac12$ (VR$'$).
+\end{remark}
+\begin{remark}[general $Y_q$, used for non-tight chains at small angles]\label{pk:rem:yqgen}
+Let $\mathrm{off}_Q=\uu\cdot(1,Y_q-1)-u_3$. If $\mathrm{off}_Q+\frac12>0$ let
+$m_Q=V_1(S_3(P_3))+\min(1,\mathrm{off}_Q+\frac12)\,\uu$ and $Y_q^{gen}=\max(3,1+y(m_Q))$; otherwise $Y_q^{gen}=3$.
+Then $y_{15}+\frac12\ge Y_q^{gen}$, with no validity condition: $m_Q$ is a point of $S_3(P_3)$ with
+$x(m_Q)\le1$, so $m_Q+\delta\vv\in S_3$ lies in the column ($x\ge0$ by $S_3\subset Q_L$) and (P15) applies;
+the bound $3$ is $S_{15}$ above $S_6$. (If $S_3$ leaves the column, $S_{15}$ may drop onto $S_6$.)
+\end{remark}
+\begin{lemma}[relaxed pocket]\label{pk:lem:relax}
+Under the hypotheses of Lemmas~\ref{pk:lem:struts}--\ref{pk:lem:sliders} and (P7a--c), the pose
+$z=(\theta,\varphi,C)$ of $S_7$ is \emph{relaxed-feasible}: $S_7\subset Q_L$ and $\inter S_7\cap\inter O=\emptyset$ for
+\begin{gather*}
+O_1=S_1,\quad O_{15}=[0,1]\times(-\infty,Y_q],\quad O_{10}=[X_r,\infty)\times[L-1,\infty),\\
+H_k=\{|\uu\cdot z-u_k|\le\tfrac12,\ \vv\cdot z\le P_k+\tfrac12\}\ (k=3,8,0),
+\end{gather*}
+$B_L=\{\uu\cdot z\le u_3-\frac12\}$, $B_H=\{\uu\cdot z\ge u_0+\frac12\}$. All of these depend on
+$\theta$ only.
+\end{lemma}
+\begin{proof}
+(P7c) and Lemma~\ref{pk:lem:sliders} give $S_7\cap([0,1]\times\mathbb R)\subset\{y\ge Y_q\}$, disjoint from
+$\inter O_{15}=(0,1)\times(-\infty,Y_q)$; similarly for $O_{10}$. (P7b) and $p_k\ge P_k$ give
+$S_7\cap\{|\uu\cdot z-u_k|\le\frac12\}\subset\{\vv\cdot z\ge P_k+\frac12\}$, disjoint from $\inter H_k$.
+(P7a) gives the band, and $S_1$ is a square of the packing.
+\end{proof}
+
+\subsection{The E1 branch: exact two-variable reduction}
+Put $P=(1,L-1)$, $Q=(1,Y_q)$, $R=(X_r,L-1)$ (corners of $O_1,O_{15},O_{10}$) and
+\[
+g_P=e_2'\cdot(P-C)-\tfrac12,\quad g_Q=-e_1'\cdot(Q-C)-\tfrac12,\quad g_R=e_1'\cdot(R-C)-\tfrac12,\quad
+g_8=\vv\cdot V_3-P_8-\tfrac12 .
+\]
+\begin{lemma}[branch]\label{pk:lem:branch}
+Let $z$ be relaxed-feasible and assume the \emph{branch conditions} (BV):
+$|e_1'\cdot(P-C)|<\frac12$, $e_2'\cdot(P-C)>-\frac12$; $|e_2'\cdot(Q-C)|<\frac12$, $e_1'\cdot(Q-C)<\frac12$;
+$|e_2'\cdot(R-C)|<\frac12$, $e_1'\cdot(R-C)>-\frac12$; $|\uu\cdot V_3-u_8|<\frac12$.
+Then $g_P,g_Q,g_R,g_8\ge0$.
+\end{lemma}
+\begin{proof}
+$P$ is a corner of $O_1$, so every neighbourhood of $P$ meets $\inter O_1$; hence $P\notin\inter S_7$,
+i.e.\ $\max(|e_1'\cdot(P-C)|,|e_2'\cdot(P-C)|)\ge\frac12$, and (BV) leaves only $e_2'\cdot(P-C)\ge\frac12$.
+Same for $Q$ (corner of $O_{15}$) and $R$ (corner of $O_{10}$). $V_3$ is a point of $S_7$ adherent to
+$\inter S_7$, so $V_3\notin\inter H_8$; with $|\uu\cdot V_3-u_8|<\frac12$ this means $\vv\cdot V_3\ge P_8+\frac12$.
+\end{proof}
+For fixed $(\theta,\varphi)$ the four $g$'s are affine in $C$. Write $a=C\cdot e_1'$, $b=C\cdot e_2'$,
+$\sigma=\sin(\varphi-\theta)=\vv\cdot e_1'$, $\kappa=\cos(\varphi-\theta)=\vv\cdot e_2'$ and
+$a_{lo}=Q\cdot e_1'+\frac12$, $a_{hi}=R\cdot e_1'-\frac12$, $b_{hi}=P\cdot e_2'-\frac12$. Define
+\begin{gather*}
+W_1(\theta,\varphi)=a_{hi}-a_{lo}=(X_r-1)\cos\varphi+(L-1-Y_q)\sin\varphi-1,\\
+W_2(\theta,\varphi)=\sigma(a_{lo}+\tfrac12)+\kappa(b_{hi}-\tfrac12)-P_8-\tfrac12 .
+\end{gather*}
+\begin{lemma}[elimination of the centre]\label{pk:lem:lp}
+If $g_P,g_Q,g_R,g_8\ge0$ and $\sigma<0<\kappa$, then $W_1\ge0$ and $W_2\ge0$.
+\end{lemma}
+\begin{proof}
+$g_Q,g_R\ge0\iff a_{lo}\le a\le a_{hi}$, so $W_1\ge0$. $g_P\ge0\iff b\le b_{hi}$, and
+$g_8\ge0\iff \sigma a+\kappa b\ge P_8+\frac12-\frac{\sigma-\kappa}2$. With $\sigma<0<\kappa$,
+$\sigma a+\kappa b\le\sigma a_{lo}+\kappa b_{hi}$, which gives $W_2\ge0$.
+\end{proof}
+\begin{proposition}[exact closing]\label{pk:prop:exact}\CA
+(i) The column gap and the top gap are $g_2:=L-1-Y_q=\frac{2t^2}{1-t^2}$ and
+$g_3:=X_r-1=\frac{t(t+1)^2}{1+t^2}$ (identities in $t=\tan\frac\theta2$).
+(ii) With $L=f(\theta)$ the E1 coordinates satisfy identically in $t$: $u_3,u_8,u_0$ as in (C),
+$p_k=P_k$ ($k=3,8,0$), $y_{15}+\frac12=Y_q$, $x_{10}-\frac12=X_r$.
+(iii) $W_1(\theta_0,\varphi_0)=W_2(\theta_0,\varphi_0)=0$ exactly in $K=\mathbb Q[t]/(P_t)$.
+(iv) Writing $W_i=N_i(t,w)/D_i(t,w)$ ($w=\tan\frac\varphi2$; $\deg N_1=(5,2)$, $\deg N_2=(4,4)$),
+\[\operatorname{Res}_w(N_1,N_2)=-16\,t^2(t-1)^4(t+1)^4\,P_t(t).\]
+\end{proposition}
+\noindent\emph{Certificate and checks.} \texttt{code/exact\_identities.py} (sympy, rational arithmetic; exit code 0),
+and the resultant factorisation printed there. $D_1,D_2\ne0$ at E1 ($-1.056$, $-1.172$).
+So the degree-18 algebraic number $U$ is \emph{exactly} the solution of the two-equation pocket system
+together with the chain: the pocket is E1's closing condition. (The closing system and its polynomials are
+known~\cite{KingbirdSVG17,GensaneRyckelynck2005}; the resultant identity is a new derivation of them,
+see Section~\ref{sec:priority}.) \qed
+
+\begin{lemma}[local lemma]\label{pk:lem:local}\CA
+Let $N=[\theta_0^\flat-0.01,\theta_0^\flat+0.01]\times[\varphi_0^\flat-0.02,\varphi_0^\flat+0.02]$ and
+$R_{loc}=N\times[c_x^\flat\pm0.04]\times[c_y^\flat\pm0.04]$ with the double-precision anchors
+$\theta_0^\flat=0.8760687339766656$, $\varphi_0^\flat=0.6392056569382095$,
+$c_x^\flat=1.430456380947585$, $c_y^\flat=3.372493861493854$. Interval arithmetic
+(python-flint \texttt{arb} and, independently, \texttt{mpmath.iv}, 100 bits) shows:
+(M) on $N$: $\partial_\theta W_1>0$, $\partial_\varphi W_1<0$, $\partial_\theta W_2>0$, $\partial_\varphi W_2>0$,
+$\sigma<0<\kappa$; (V) the branch conditions (BV) hold on all of $R_{loc}$; (Z) $(\theta_0,\varphi_0)\in\inter N$.
+Consequently: if $z\in R_{loc}$ is relaxed-feasible and $\theta\le\theta_0$, then $z=(\theta_0,\varphi_0,C_0)$.
+\end{lemma}
+\begin{proof}
+By (V) and Lemmas~\ref{pk:lem:branch},~\ref{pk:lem:lp}, $W_1(\theta,\varphi)\ge0$ and $W_2(\theta,\varphi)\ge0$.
+If $\varphi\ge\varphi_0$: $W_1(\theta,\varphi)\le W_1(\theta,\varphi_0)\le W_1(\theta_0,\varphi_0)=0$
+(monotonicity along segments inside the box $N$, Proposition~\ref{pk:prop:exact}(iii)), with strict
+inequality unless $\varphi=\varphi_0$ and $\theta=\theta_0$. If $\varphi<\varphi_0$:
+$W_2(\theta,\varphi)<W_2(\theta,\varphi_0)\le W_2(\theta_0,\varphi_0)=0$. Hence $(\theta,\varphi)=(\theta_0,\varphi_0)$;
+then $W_1=W_2=0$ forces $a=a_{lo}$ and $b=b_{hi}$ in the proof of Lemma~\ref{pk:lem:lp}, so $C=C_0$.
+\end{proof}
+\begin{remark}\NUM\ At E1: $\nabla W_1=(2.2241,-0.0430)$, $\nabla W_2=(1.2593,0.5173)$ per radian in
+$(\theta,\varphi)$, and $\partial_LW_1=2.784$, $\partial_LW_2=1.716$ at fixed $\theta$.
+\end{remark}
+
+\begin{remark}[the diagonal sub-condition]\label{pk:rem:diag}
+$W_1\ge0$ alone says that $S_7$, with two opposite faces through $Q$ and $R$, spans the gap rectangle
+$[1,X_r]\times[Y_q,L-1]$: $\max_\varphi W_1=\sqrt{g_2^2+g_3^2}-1$. With Proposition~\ref{pk:prop:exact}(i),
+$g_2^2+g_3^2\ge1$ iff $t\ge t^*$, where $t^*=0.468124767475689\ldots$ is a root of
+$t^{10}+4t^9+7t^8-4t^7-2t^6-4t^5+10t^4+4t^3+t^2-1$; $\theta^*=50.1709159621534^\circ$,
+$f(\theta^*)=U-2.936\cdot10^{-4}$ (\texttt{diagonal\_lemma.py}; the value is numerical, the polynomial exact).
+So the two sliders $S_{15},S_{10}$ and the struts $S_{13},S_5$ already fix the tilt to within $0.024^\circ$;
+the contact of $S_7$'s vertex with $S_8$ (strut $S_4$) supplies the last $0.024^\circ$.
+The first-order multipliers of $\min\theta$ at E1 in $(\theta,\varphi,c_x,c_y)$,
+$e_\theta=\sum_i\lambda_i\nabla g_i(z_0)$, are enclosed in ball arithmetic at the exact point
+(\texttt{multipliers\_rigorous.py}, \texttt{check\_hypotheses.py}, 200 bits):
+$\lambda_P=0.0346734729388$, $\lambda_Q=0.437785792826$, $\lambda_R=0.429415808529$,
+$\lambda_8=0.0356694037345$ (radii $<10^{-12}$), all positive (\CA). Since the $4\times4$
+Jacobian is invertible, the implicit function theorem gives, for each $i$, a curve along which the other
+three contacts stay tight and $\theta$ decreases while $g_i$ becomes negative: \emph{every one of the four
+wedge contacts is necessary}, and so is every strut and slider feeding them ($P_3\to Y_q\to g_Q$,
+$P_0\to X_r\to g_R$, $P_8\to g_8$). The minimal responsible contact set is therefore the whole reduced
+system: chain (4 contacts), struts $13,4,5$ (7 contacts), sliders $15,10$ (2), wedge of $7$ (4).
+The two slider contacts carry $93\%$ of $\sum\lambda_i$, which is why the diagonal sub-condition is already
+within $0.024^\circ$.
+\end{remark}
+
+\subsection{Global exclusion}\label{pk:sec:global}
+\begin{lemma}[global cover]\label{pk:lem:global}\CA
+Let $D=[\theta_{lo},\theta_{hi}]\times[-0.001,\,1.5708]\times[0.5,4.2]^2$ with
+$\theta_{lo}=0.5585053606381855$ ($32^\circ$) and $\theta_{hi}=0.8761>\theta_0$. Every
+$z\in D$ with $\theta\le\theta_0$ that is relaxed-feasible lies in $R_{loc}$.
+\end{lemma}
+\noindent\emph{Certificate.} A branch-and-bound tree (\texttt{code/pocket\_bnb.py}, ball arithmetic
+\texttt{arb}, 80 bits) splits $D$ into boxes by bisection; every leaf carries one certificate:
+\textbf{R}: the box lies in $R_{loc}$ (Lemma~\ref{pk:lem:local} applies); \textbf{W}: (BV) and
+$\sigma<0<\kappa$ hold on the box and $W_1<0$ or $W_2<0$ on its $(\theta,\varphi)$-projection
+(Lemmas~\ref{pk:lem:branch},~\ref{pk:lem:lp}: infeasible); \textbf{C}: a vertex of $S_7$ leaves $Q_L$;
+\textbf{O}: for an obstacle $O$ (truncated to a bounded convex subset) every separating-axis candidate
+(two normals of $S_7$, two of $O$) shows strictly overlapping projections for all parameters of the box,
+hence $\inter S_7\cap\inter O\ne\emptyset$ (separating axis theorem). Obstacle positions use
+$L\in[f(\theta_a),f(\theta_b)]$ on a $\theta$-box (Lemma~\ref{pk:lem:chain}: $f$ increasing for $\theta>31.37^\circ$).
+The domain covers every pose: $\varphi$ ranges over a full period of the square's orientation, and
+$S_7\subset Q_L$ with $L\le f(\theta_{hi})<4.676$ forces $C\in[\frac12,L-\frac12]^2\subset[0.5,4.2]^2$.
+The validity conditions (VQ),(VR) and $f'>0$ on $[\theta_{lo},\theta_{hi}]$ are checked with both
+interval libraries (\texttt{validity\_lemma.py}).
+\emph{Independent check} (\texttt{phase2/S3/s3-repairs/b3/check\_tree\_v2.py}; it replaces
+b3's first checker \texttt{check\_tree.py}, whose two defects were found by the adversarial review rev-b3-pocket: its $W$ test used the
+chain-tight closed forms of $g_2,g_3$ in every mode, and it read the domain, $R_{loc}$ and the mode flags from the
+tree file). The v2 checker
+(i) hard-codes, for each of the seven trees, the $\theta$-domain, the domain $[-0.001,1.5708]\times[0.5,4.2]^2$ of
+$(\varphi,C)$, $R_{loc}$ of Lemma~\ref{pk:lem:local}, the mode flags, the admissible certificate types and the SHA-256
+of the file; the file header is only \emph{compared} (any mismatch is a failure), and the leaves are rebuilt from
+the pinned domain;
+(ii) evaluates $W_1=(X_r-1)\cos\varphi+(L-1-Y_q)\sin\varphi-1$ \emph{per mode}: chain-tight with the closed forms
+of Proposition~\ref{pk:prop:exact}(i) (identities there) intersected with the direct formula, the clamped bound
+$X_r^{cl}=\max(X_r,x(V_1)-1)$ of Remark~\ref{pk:rem:clamp} under EXT, $L=U$ with the chain-slack intervals under
+NONTIGHT, and $Y_q^{gen}$ of Remark~\ref{pk:rem:yqgen} under YQGEN;
+(iii) uses numpy interval arithmetic with outward rounding after every operation and encloses $\sin,\cos$ at every
+float endpoint rigorously with \texttt{mpmath.iv} (no libm error assumption), $\sin,\cos(\varphi-\theta)$ by the
+addition theorem;
+(iv) re-checks the validity conditions (VQ), (VR), (VR$'$) on the $\theta$-range of each tree and the identities of
+Proposition~\ref{pk:prop:exact}(i) (sympy);
+(v) subdivides leaves it cannot verify directly and re-certifies the pieces (claimed type first, then any
+admissible type). Result: all seven trees A, B3, C, D, NT\_A, NT\_B, NT\_C re-verified leaf by leaf,
+$3\,175\,940$ leaves, $6\,351\,873$ nodes, exit code 0 each (per-type counts in
+\texttt{phase2/S3/s3-repairs/b3/runs/v2\_*.log}).
+\emph{Third implementation}: the reviewer's \texttt{rev\_satcheck.py} and \texttt{rev\_wcheck.py}
+(\texttt{phase1/B/rev-b3/code}; python-flint \texttt{arb}, own obstacle derivation and own separating-axis test,
+$R_{loc}$ and domains pinned) re-verified every leaf of all seven trees (exit code 0) and every $W$ leaf with the
+mode-correct $W_1$.
+\emph{Negative controls} (all behave as required): boxes of radius $10^{-12},10^{-9},10^{-6}$ around E1
+are never certified (chain-tight and non-tight mode; v2, also after subdivision); without $R_{loc}$ the tree cannot
+close near E1 (NC1) or for $\theta\in[\theta_0+10^{-3},\theta_0+2\cdot10^{-3}]$ (NC3), and with all strut bounds
+lowered by $0.01$ it cannot close for $\theta\in[\theta_0-0.006,\theta_0-0.002]$ (NC2). \emph{Correction:}
+an earlier version of this text said that the reported unclosable boxes contain float-feasible poses; in fact the three runs stopped at
+their node budgets ($10^5$, $3\cdot10^5$, $10^5$ nodes; they were produced by an earlier \texttt{pocket\_bnb.py}
+without the $W$ certificate: no $W$ leaves, no \texttt{use\_w} field) and the reported boxes
+are infeasible (floating-point maximal slack inside them $-1.2\cdot10^{-3}$, $-1.7\cdot10^{-3}$, $-3.6\cdot10^{-4}$; two
+float codes agree to $10^{-15}$); the float-feasible poses with slack $+7.6\cdot10^{-4}$, $+1.2\cdot10^{-3}$,
+$+6.9\cdot10^{-3}$ exist at the same block angle but outside the boxes. v2 is run on boxes of radius $10^{-7}$ and
+$10^{-4}$ around these feasible poses and never certifies them; neither does it certify boxes of radius $10^{-7}$
+around 48 further float-feasible poses (slack $>10^{-5}$; 12 each in the chain-tight, chain-tight+EXT, NONTIGHT and
+NONTIGHT+EXT+YQGEN modes, block angles in $(\theta_0,0.95]$) with any infeasibility certificate (the certificates
+\textbf{F}, \textbf{G}, which only use $L\ge f(\theta)>U$, and \textbf{R} are not infeasibility certificates and are
+excluded from this control).
+Checker controls: with all strut bounds lowered by $0.01$, v2 rejects tree B3 ($25\,164$ leaves fail; the reviewer's
+third implementation: $25\,223$) and tree NT\_B ($152\,252$ leaves fail), exit code 1. (b3's v1 checker reported
+853 H8- and 377 W-leaves for B3; its $W$ test used the closed forms $g_2,g_3$ also under the perturbation, where they
+are no longer identities --- they hold only for the unperturbed strut bounds --- so that control was weaker than
+intended. A first draft of v2 had the same flaw; it was caught because it certified a box around a float-feasible
+pose of the perturbed relaxation. v2 uses the direct formula whenever the strut bounds are perturbed.) The reviewer's tamper
+tree T3 (one leaf \textbf{R} with $R_{loc}$ equal to the domain), which v1 accepted, is rejected by v2 by the
+pinned hash, by the pinned header, and with both comparisons switched off by the leaf test alone; with $W_2$
+disabled, the $W$ leaves of the non-tight trees whose $W_1<0$ holds only with the chain-tight closed form are
+rejected, and synthetic non-tight leaves with chain-tight $W_1<0<$ true $W_1$ are rejected.
+
+\begin{lemma}[small angles]\label{pk:lem:small}\CA
+For $\theta\in[0.24,\theta_{lo}]$ ($13.75^\circ$--$32^\circ$) no pose of $S_7$ is relaxed-feasible, where the
+relaxation uses $X_r^{cl}$ (Remark~\ref{pk:rem:clamp}; (VQ) and (VR$'$) hold on $[0.24,\theta_{lo}]$,
+\texttt{EXT=1 TH\_LO=0.24 TH\_HI=0.5585053606381855 validity\_lemma.py}, both libraries) and the enclosure of
+$L=f(\theta)$ uses that $f$ decreases on $(0,\theta_m]$ and increases on $[\theta_m,\frac\pi2)$.
+\end{lemma}
+\noindent Trees \texttt{runs/tree\_C.json} ($[0.24,0.40]$, 375\,381 nodes) and \texttt{runs/tree\_D.json}
+($[0.40,\theta_{lo}]$, 360\,507 nodes), \texttt{EXT=1 pocket\_bnb.py}; both closed with infeasibility
+certificates only and re-verified by \texttt{check\_tree\_v2.py} with the clamped $X_r^{cl}$ in its $W$ test and by the
+reviewer's third implementation (exit code 0 each). (v1's re-check of their 825 resp.\ 954 $W$ leaves used the
+unclamped chain-tight $g_3$; with the correct $W_1$ all of them verify directly.)
+
+
+\subsection{Main theorem}\label{pk:sec:main}
+\begin{theorem}[max-tilt / pocket theorem for E1's chain-tight type]\label{pk:thm:main}\CA
+Let a configuration be of chain-tight E1 type (Definition~\ref{pk:def:type}; in particular every strut square
+$S_{13},S_4,S_5$ has the block angle, hypothesis (B)), block angle
+$\theta\in(0,\frac\pi2)$ arbitrary. Then $L=f(\theta)\ge U$. More precisely: no such configuration has
+$\theta\in[0.24,\theta_0)$; hence either $\theta<0.24$ rad and $L=f(\theta)>U$, or
+$\theta\ge\theta_0=50.1950410202^\circ$ (unsigned block tilt at most $39.8049589798^\circ$) and $L\ge U$.
+Equality $L=U$ holds iff $\theta=\theta_0$, and then
+$S_7$ (pose $(\varphi_0,C_0)$), $S_{15}$, $S_{10}$ and the offsets $p_3,p_8,p_0$ coincide with E1; the
+remaining freedom is exactly that of the E1 family ($\uu$-positions of the sliders $S_4,S_{13}$, and the
+squares $S_2,S_9,S_{11}$, which the theorem does not constrain).
+\end{theorem}
+\begin{proof}
+If $\theta<0.24$: $f$ decreases on $(0,\theta_m]$ and $f(0.24)>U$ (the root of $f=U$ below $\theta_m$ is
+$0.24292$), so $L>U$. If $\theta\in[0.24,\theta_{lo})$, Lemma~\ref{pk:lem:small} (with Lemmas~\ref{pk:lem:struts},
+\ref{pk:lem:sliders}, Remark~\ref{pk:rem:clamp}, \ref{pk:lem:relax}) gives a contradiction. If $\theta>\theta_{hi}$ there is
+nothing to prove. Otherwise $\theta\in[\theta_{lo},\theta_{hi}]$ and by
+Lemmas~\ref{pk:lem:struts}--\ref{pk:lem:relax} (validity by \texttt{validity\_lemma.py}) the pose $z$ of $S_7$
+is relaxed-feasible, $z\in D$. If $\theta\le\theta_0$, Lemma~\ref{pk:lem:global} gives $z\in R_{loc}$ and
+Lemma~\ref{pk:lem:local} gives $z=(\theta_0,\varphi_0,C_0)$. So $\theta\ge\theta_0$, and $L=f(\theta)\ge f(\theta_0)=U$
+by Lemma~\ref{pk:lem:chain}. At equality $g_P=g_Q=g_R=g_8=0$ at the extreme obstacle positions, and
+the chains of inequalities in Lemmas~\ref{pk:lem:struts},~\ref{pk:lem:sliders} and (P7c) must be equalities
+(any slack would make one of $g_Q,g_R,g_8$ negative), giving the stated rigidity.
+\end{proof}
+\noindent\textbf{Status.} Lemmas~\ref{pk:lem:chain}--\ref{pk:lem:lp}: proved (human proofs). Proposition~\ref{pk:prop:exact}:
+computer-assisted (exact rational algebra). Lemma~\ref{pk:lem:local}: human argument + interval checks with
+two libraries (computer-assisted). Lemmas~\ref{pk:lem:global},~\ref{pk:lem:small}: computer-assisted, checked by three
+implementations (the generator, python-flint \texttt{arb}; the reviewer's third implementation, \texttt{arb} with an own
+derivation; \texttt{check\_tree\_v2.py}, numpy with outward rounding and \texttt{mpmath.iv} endpoint trigonometry,
+no libm assumption). Theorem~\ref{pk:thm:main}: proved modulo these certified computations, within the class of
+Definition~\ref{pk:def:type}.
+
+\subsection{Non-tight chains: the pocket in the $(\theta,L)$-plane}
+Replace (C) by the chain \emph{order} (C$'$): $u_3\ge\uu\cdot(1,2)+\frac12$, $u_8\ge u_3+1$, $u_0\ge u_8+1$,
+$\uu\cdot(L-1,L-1)\ge u_0+\frac12$ (Lemma~\ref{pk:lem:chain}: $L\ge f(\theta)$), keeping (F),(B),(S),(P).
+\begin{lemma}[monotonicity in $L$]\label{pk:lem:monoL}
+For fixed $\theta$ and fixed $u_3,u_8,u_0$, a pose that is relaxed-feasible at side $L$ (obstacles of
+Lemma~\ref{pk:lem:relax} evaluated at $L$) is relaxed-feasible at every $L'\ge L$.
+\end{lemma}
+\begin{proof}
+$\partial_LY_q=-s/c<0$, $\partial_LX_r=(c+s)/s>0$, $\partial_LP_k=-s<0$: $O_{15},O_{10},H_k$ shrink (the
+general bounds of Remarks~\ref{pk:rem:clamp} and \ref{pk:rem:yqgen} are $M_0(P_0)-1$ and $\max(3,1+T_3(P_3))$ with
+$M_0$ the least $x$ of $S_0(P_0)\cap\{y\ge L-1\}$ and $T_3$ the largest $y$ of $S_3(P_3)\cap\{x\le1\}$; as $P_k$
+decreases in $L$, these move the same way);
+$B_L,B_H$ do not depend on $L$; $Q_L\subset Q_{L'}$; and since $S_7\subset\{y\le L\}$,
+$S_7\cap O_1(L')\subset[0,1]\times[L'-1,L]\subset O_1(L)$.
+\end{proof}
+\begin{theorem}[E1's type without chain-tightness]\label{pk:thm:nontight}\CA
+Let a configuration satisfy (F),(B),(C$'$),(S),(P) (in particular every strut square has the block angle),
+block angle $\theta\in(0,\frac\pi2)$ arbitrary with $\theta\notin(0.45,0.65)$ rad.
+Then $L\ge U$, with equality only for the E1 family.
+\end{theorem}
+\begin{proof}[Proof (modulo the certified computations listed below)]
+Suppose $L\le U$. Then $f(\theta)\le U$, so $\theta\in[0.24292,\theta_0]$ (unimodality of $f$).
+\emph{Case $\theta\in[0.24,0.45]$} (the window $(0.45,0.65)$ is excluded by hypothesis). The tree
+\texttt{treeNT\_C.json} ($[0.24,0.45]$, 1\,363\,363 nodes, chain slacks as intervals; re-verified by
+\texttt{check\_tree\_v2.py} in its mode-correct NONTIGHT+EXT+YQGEN mode and by the reviewer's third implementation,
+exit code 0 each), run with \texttt{YQGEN=1 EXT=1 NONTIGHT=1} (general $Y_q$ of Remark~\ref{pk:rem:yqgen},
+clamped $X_r$ of Remark~\ref{pk:rem:clamp}, unimodal $f$, $L=U$; validity
+$\mathrm{off}_R\le\frac12$ checked by \texttt{YQGEN=1 EXT=1 NONTIGHT=1 TH\_LO=0.24 TH\_HI=0.65 validity\_lemma.py}),
+contains no relaxed-feasible pose; by Lemma~\ref{pk:lem:monoL} this contradicts $L\le U$.
+\emph{Case $\theta\ge0.65$.} The chain slacks satisfy
+$\sigma_1+\sigma_2+\sigma_3\le\Sigma(\theta):=(U-f(\theta))(c+s)$, i.e.\ $u_3\in[u_3^{t},u_3^t+\Sigma]$,
+$u_8\in[u_3^t+1,u_3^t+1+\Sigma]$, $u_0\in[u_3^t+2,u_3^t+2+\Sigma]$ ($u_3^t=\uu\cdot(1,2)+\frac12$).
+The validity conditions (VQ),(VR) hold for all $L\in[f(\theta),U]$ and all such shifts
+(\texttt{NONTIGHT=1 TH\_LO=0.65 validity\_lemma.py}, both libraries), so Lemmas~\ref{pk:lem:struts}--\ref{pk:lem:relax}
+apply at the actual $L$, and by Lemma~\ref{pk:lem:monoL} the pose of $S_7$ is relaxed-feasible at $L=U$ with the
+actual $u_k$. The trees \texttt{treeNT\_A/B} (\texttt{NONTIGHT=1 pocket\_bnb.py}: $L=U$ enclosed from the exact
+isolating interval, $u_k$ ranging over the above intervals, extra certificate \textbf{F}: $f(\theta)>U$ on the box)
+show that every such pose with $\theta\in[0.65,\theta_{hi}]$ lies in $R_{loc}$, and the local lemma at
+fixed $L=U$ (\texttt{NONTIGHT=1 local\_lemma.py}: same sign pattern, $\partial_\theta W_1|_L=0.282$,
+$\partial_\theta W_2|_L=0.062$ at E1; (BV) with $u_8$ shifted by up to $\Sigma$) gives $z=z_0$, $\theta=\theta_0$.
+Then $U=f(\theta_0)\le L\le U$: $L=U$, the chain is tight, and Theorem~\ref{pk:thm:main} gives the E1 family.
+\end{proof}
+(With the face-point formulas the validity conditions fail below $\approx37.1^\circ$ in the non-tight
+setting --- the admissible slack can move $S_3$ out of the left column --- which is why the range
+$\theta<0.65$ uses the general bounds of Remarks~\ref{pk:rem:clamp},~\ref{pk:rem:yqgen}.)
+\begin{remark}[the open window]\label{pk:rem:window}\NUM\ For $\theta\in(0.45,0.65)$ rad ($25.8^\circ$--$37.2^\circ$) the interval tree with the chain slacks as
+non-split intervals did not close within $6\cdot10^6$ nodes (the slack intervals make the obstacles
+``fuzzy''); floating-point optimisation over pose and explicit slacks gives max-slack $\le-0.057$ there
+(\texttt{runs}: \texttt{treeNT\_D.log}). Two further trees with the slacks as tree dimensions
+(\texttt{SLACKDIMS=1}: $\sigma_i=\tau_i\Sigma(\theta)$, $\tau\in[0,1]^3$, certificate \textbf{S}: $\tau_1+\tau_2+\tau_3>1$;
+\texttt{treeNT\_D7a/b} on $[0.45,0.55]$, $[0.55,0.65]$) were stopped at the budget of $1.4\cdot10^7$ nodes each
+without closing (no failure of a certificate, only the node budget); at the two boxes where they stopped
+the floating-point max-slack (over pose and slacks) is $-0.149$ and $-0.062$, i.e.\ the difficulty is that no
+\emph{single} obstacle overlaps $S_7$ on the whole box.
+\end{remark}
+\begin{conjecture}[the open window]\label{pk:conj:window}\CONJ\ The conclusion of Theorem~\ref{pk:thm:nontight} also
+holds for $\theta\in(0.45,0.65)$~rad; the window closes with a larger budget or a
+certificate for unions of obstacles (e.g.\ $O_1\cup O_{10}$, $O_{15}\cup H_3$).
+\end{conjecture}
+\emph{Certificates.} \texttt{runs/treeNT\_A.json} ($\theta\in[0.65,0.75]$): 1\,201\,297 nodes, 600\,649 leaves;
+\texttt{runs/treeNT\_B.json} ($\theta\in[0.75,0.8761]$): 1\,858\,737 nodes, 929\,369 leaves
+(W 184\,734; R 10\,836; F 364; the rest SAT/container). Both re-verified by \texttt{check\_tree\_v2.py} in its
+non-tight mode with the mode-correct $W_1$ at $L=U$ ($U$ enclosed from an exact rational isolating interval of $t_0$;
+exit code 0) and by the reviewer's third implementation. (v1's re-check used the chain-tight $W_1$ for these $W$ leaves;
+with the correct $W_1$ at $L=U$, 1\,350 resp.\ 3\,817 $W$ leaves are not certified on the whole leaf by the v2
+enclosures and are verified after checker-side subdivision; the reviewer's tighter \texttt{arb} enclosures verify
+them directly through $W_2<0$. No leaf is invalid.)
+\textbf{Status:} computer-assisted, same structure as Theorem~\ref{pk:thm:main}.
+
+\begin{remark}[the $(\theta,L)$-picture]\label{pk:rem:thetaL}\NUM\ Treating $L$ as free in the obstacle formulas (chain squares anchored at $(1,2)$), the E1 branch is
+feasible iff $L\ge L_{pocket}(\theta)$; $W_1,W_2$ are increasing in $L$. Floating-point values
+(\texttt{pocket\_region.py}): $L_{pocket}=4.68167,\,4.67941,\,4.67736,\,4.67558,\,4.67520,\,4.67390$ at
+$\theta=47.2^\circ,48.2^\circ,49.2^\circ,50.195^\circ,50.4^\circ,51.2^\circ$ (slope $-0.098$/rad at E1), versus the
+chain curve $f$ (slope $+0.698$/rad). The curves cross exactly at $(\theta_0,U)$: the ``V'' of the
+fixed-angle landscapes is the pair (chain, pocket).
+\end{remark}

@@ -1,0 +1,189 @@
+{
+ "area": "Adversarial red-team of the most consequential accepted claims: EXT46198, EXT461, WP147, F15, H16W105, CM9, C13-T135, C14-SI20-FULL, TRIANGLE-AREA, BOUNDARY-TRANSFER, FC1-RANK. Repo /Users/lucas/Documents/ChatGPT/maths/17squares at HEAD 8e161af9, read-only. All scratch work is in /private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/2738d2bd-fe5d-4145-8fbd-47cb8c86561e/scratchpad/redteam/.",
+ "detailed_summary": "Method. For every target claim I read the statement in control/claims.json, the admission REPORT, and the proof or certificate description. Where it was cheap I re-derived the analytic proofs line by line (CM9, FC1-RANK, S2, the Delaunay/clipping part of BOUNDARY-TRANSFER, and the C13 lattice reduction). I re-ran the repo's verifiers in scratch copies, wrote my own independent checks, and confirmed afterwards with git status that the repo is unchanged.\n\nVerification runner. `python3 verification/run_checks.py` FAILS at HEAD 8e161af9. It stops with `AssertionError: Pending master proof needs an audit dispatch: Z-STRIP-CAPACITY`, a bookkeeping assertion, before any arithmetic replay runs. So the README's green-CI claim is false at HEAD. I made a scratch copy with only that assertion turned into a warning. Everything then passes in 20.9 s: 705 hashes, 74 claims, 30 rational certificates, the CM9/chord replays, 49 construction exports above U, and the SI20 closed angle union. By its own scope statement this runner does not rerun the geometric sweeps.\n\nFull replays I ran myself, all in scratch copies:\n- F15 (xa_check.py, mode X): PASS; 36/36 classes; 755,924 exact Farkas leaves; per-class counts equal the master record; 129 s.\n- H16W105 (independent own_h16w_verify.py --quartic): PASS; 113,923 leaves; 60,864 Bernstein quartic checks; 106.6 s.\n- WP147 (independent wp_adv_check.py): VERIFIED; 864/864 tasks; 738,338 nodes; resumed=0; minimum closed-leaf excess 996/10^9 of W0 (very tight); 432 s.\n- C13-T135, roots 1 and 2 of 8 (xc_cert.py fold/A, fresh): both CLOSED, 58,563 and 56,595 nodes, zero open leaves. Rejection statistics are identical to the archive.\n- SI20 (7.7M leaves) and C13 roots 0 and 3–7: not rerun because of time and machine load.\n\nEXT46198, independent checks:\n- I wrote my own exact-integer/Fraction implementation of the per-row minimum core-charge sweep (scratchpad/redteam/mysweep.py).\n- It matched the recorded minimum on 1,303 of 7,853 rows (16.6%): rows 0–453 plus a random sample across the whole range, including the argmin row 6237 (1000020517). There were zero mismatches.\n- Separate structural checks: the 2,008 two-of-three triples are D4-invariant under the index map for the new container (0 violations); the budget is 16998427356 and 17·min exceeds it; the 7,853 half-angle rows are contiguous from 0 to at least √2−1; the core-in-parent containment margin, checked in floats, is at least 9.9998e-13.\n- The analytic chain is sound: closed cores lie strictly inside disjoint parents; each site and each 2-of-3 triple is charged at most once; the centre domain uses the smallest half-extent, so it is conservative; charge is upper semicontinuous, so it suffices to check open cells; D4 reduction; scaling by A; compactness.\n- Limitation: all three engines (primary JS, the team's Python kernel, mine) share the same reading of the external data. My implementation's slab counts equal theirs, so it is algorithmically the same sweep rather than a different method.\n- Relevance: the weights, triples and 7,853 rows are unchanged from Kleddamag's external certificate. Only the container grows by about 8.9e-6. The gain 4447/499265000 ≈ 8.907e-6 is 0.016% of the remaining gap to U. The repo itself admits (EXT-462-FIXED-CHARGE-CEILING) that this function fails at 4.62: one parent against a wall has charge 0.59 of the needed threshold.\n\nEXT461 is external. Kleddamag v1.0.0 (commit a499e2c) was public by 2026-09-21, and J. Levy's review is dated that day, one day before the project baseline of 2026-09-22. It was imported on 09-24, once the user allowed literature search. From the inherited L1 = 73/16 it closes 50.7% of the gap to U. The repo's contribution is audit and replay only. Consequence: WP147 (147/32, produced 09-23, a classical weighted-point certificate, valid by my replay plus a Monte Carlo local search whose minimum was 1.004·W0) was already weaker than public state of the art when it was produced. It now contributes nothing to the bound.\n\nCM9: I re-derived the whole proof and rechecked every rational constant exactly. It is valid and fully analytic. Its mechanism works only for W up to about 1.14475 (tilt ≈ 9.03°), so 9° is essentially the method's limit.\n\nFC1-RANK: the proof is correct (colour an interval graph, get a 5-chain, add wall insets). On E1 its bound is only 4.130, against U = 4.6755, so it is useless in E1's regime.\n\nTRIANGLE-AREA: 450 random-restart penalty optimizations over three free squares found a minimum area of 0.49999997, always at aligned configurations (0,0),(1,0),(u,1). This matches the sharpness claim and ALIGNMENT-RIGIDITY; no counterexample.\n\nBOUNDARY-TRANSFER:\n- The metric-clipping lemma holds on 865k random triangles: minimum q = 0.50036, near squared sides (1,1,2).\n- I evaluated the identity on E1 (rescaled to side V; 22 Delaunay triangles, b=10): E = 6.271, I = 0.391, B = −4.152, total 2.510 = |K| − (n − b/2 − 1).\n- E1 has a hull edge of length 2.676. So the hull-only corollary does not apply, and the bookkeeping is dominated by one E-versus-B cancellation of about 4.\n- The admitted per-triangle angle-cost bounds (1/52 for spread at least π/8, ε/164 otherwise) add up to only 0.29 over E1's 16 mixed-orientation triangles. The total waste to explain is U² − 17 = 4.86.\n\nC13-T135: I read the lattice-hole reduction in full and found no gap. The closure is computational; my partial replay matches. C14-SI20-FULL: S2 re-derived correctly and the typing/pigeonhole closure read; the leaves were not replayed.\n\nCoverage. The near-U exclusions are k ≤ 2 (F15); third width above 21/20 (H16W105); maximum tilt above 9° (CM9); k=4 with all four tilts at most 13.5° (C13); one constant-hole orbit of k=3 (SI20). Here k is the number of squares with unsigned tilt above 1/64 rad. E1 has k=7, with six tilts of 39.8° and one of 36.6°. No accepted class exclusion touches E1's regime or any k ≥ 5 class. RESULT_REVIEWS.json has 108 reviews: 1 global_bound (the 8.9e-6 gain), 8 partial_theorem, 35 proof_ingredient, 15 method_obstruction, 16 no_demonstrated_gain, 27 verification.\n\nNo fatal or serious validity error was found in any of the 11 claims.",
+ "results": [
+  {
+   "id": "EXT46198",
+   "statement": "Every packing of 17 unit squares has side > 23099/5000 = 4.6198 (strict, all rotations).",
+   "relevance": "global-bound",
+   "validity_assessment": "Valid as far as I could check; no defect found. The analytic chain is sound (strict inner cores of disjoint parents, one charge per site or 2-of-3 triple, conservative centre domain, check on open cells, D4 reduction, compactness). My own exact implementation matched 1,303/7,853 row minima including the argmin row 6237 (1000020517), with 0 mismatches. Triple D4-invariance: 0 violations; budget and 17·min > M confirmed; rows contiguous over [0,√2−1]; containment margin ≥ ~1e-12. Caveat: every engine shares one reading of the external data.",
+   "importance_for_optimality_proof": "Negligible. Gain 8.9e-6 is 0.016% of the gap. The same frozen function is provably stuck below 4.62, so this route has no future without new weights or new multi-body information.",
+   "novelty_assessment": "Essentially none. External weights, triples and row catalogue (Kleddamag/Guzhou/Levy/Mira); only the container is enlarged and the sweep rerun. This harvests slack in an external certificate.",
+   "repo_status": "accepted-master-audited; presented as 'Schrankenfortschritt', which overstates it."
+  },
+  {
+   "id": "EXT461",
+   "statement": "s17 > 461300/99853 ≈ 4.619791.",
+   "relevance": "imported-external",
+   "validity_assessment": "Plausibly valid: same method as EXT46198, and the repo has complete independent replays. Not peer-reviewed; AI-assisted external work (Codex per the source). No defect found.",
+   "importance_for_optimality_proof": "It is the real current lower bound: 50.7% of the L1→U gap. Its method has a documented ceiling near 4.62 for the frozen function.",
+   "novelty_assessment": "Not the project's work. Public by 2026-09-21, before the project started 09-22.",
+   "repo_status": "accepted-master-audited, attribution preserved"
+  },
+  {
+   "id": "WP147",
+   "statement": "s17 ≥ 147/32 = 4.59375 via 1,848 weighted unavoidable points.",
+   "relevance": "global-bound",
+   "validity_assessment": "Valid. My fresh independent-checker replay: VERIFIED, 864/864 tasks, 738,338 nodes, resumed=0, identical to the master record. My Monte Carlo/local search found minimum weight 1.004·W0 ≥ W0. Margin is tiny (minimum excess 996 on W0 = 1e9). The earlier WP-1/WP-2 verifier defects were real but do not touch the fresh traversals.",
+   "importance_for_optimality_proof": "None today. It was dominated at creation by the public EXT461.",
+   "novelty_assessment": "Classical Stromquist-type method; new certificate only.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "F15",
+   "statement": "At L ≤ 11689/2500 at least three unsigned tilts exceed 1/64 rad (k ≤ 2 excluded).",
+   "relevance": "complete-class-exclusion",
+   "validity_assessment": "Replay reproduced: PASS, 36/36 classes, 755,924 Farkas leaves, counts identical, 129 s. The W1–W5 derivations read correctly. The risk is foundational: it rests on TKPG/TA1, audited only before migration ('not newly audited during migration'). That audit found and repaired a statement gap in lem:gaps (missing E ⊂ [0,L]). Completeness of the 36 classes is argued analytically (JX.md §3), not by the checker.",
+   "importance_for_optimality_proof": "Low. It closes the near-axis regime, which is far from E1 (k=7).",
+   "novelty_assessment": "New as a specific computer-assisted theorem; technique is Stromquist/Bentz-style lattice/token pinning.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "H16W105",
+   "statement": "At L ≤ V, 15 squares of width ≤ 21/20 plus one arbitrary square leave no free open disk of radius 1/2; hence third tilt > 2.9415°.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "My replay of the independent verifier: PASS, 113,923 leaves, 60,864 quartics, 106.6 s. The grid-point argument (every narrow interior contains a point of every tight-by-loose grid) is sound. The reduction from 17 squares is correct. The threshold 2·atan((20−√359)/41) = 2.94157° was checked.",
+   "importance_for_optimality_proof": "Low. A weak necessary tilt condition.",
+   "novelty_assessment": "New instance of the unavoidable-grid-point method.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "CM9",
+   "statement": "At L ≤ V some width > 2289/2000, hence some tilt > 9°.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "Fully verified by me. Every step re-derived (5-chain, chord profile, 4-line mass lemma, pinned-profile concavity) and all rational margins recomputed exactly (surplus B−(4V−14) = 0.0544). The mechanism only works for W in about [1.121, 1.1448], so 9° is at the method's edge.",
+   "importance_for_optimality_proof": "Low directly; the adaptive probe-line chord-mass technique is reusable.",
+   "novelty_assessment": "Likely new, elegant, elementary.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "C13-T135",
+   "statement": "No packing at L ≤ V with exactly four tilts > 1/64 rad, all ≤ 13.5°.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "Analytic reduction read in full; no gap found. The lattice-hole budget of 3, zero-count phase sets, bijection to the corners of D, and the 0.9° lower bound are all correct. Two of eight roots replayed fresh by me: CLOSED with identical node and rejection counts. Floats only propose witnesses; rejections are recomputed exactly. The other six roots were not replayed by me.",
+   "importance_for_optimality_proof": "Low-moderate. The lattice-hole mechanism is the most reusable idea, but it degrades at large tilts; k=4 above 13.5° is open.",
+   "novelty_assessment": "New computer-assisted partial theorem.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "C14-SI20-FULL",
+   "statement": "No k=3 packing at L ≤ V with constant hole set in orbit si20.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "S2 separation re-derived; correct. The typing and the 3-squares-into-2-cells pigeonhole closure are logically sound. The 7.7M-leaf certificate was NOT replayed by me.",
+   "importance_for_optimality_proof": "Very low. One orbit of one k-class; si12, si4 (not admitted) and moving-hole classes of k=3 remain.",
+   "novelty_assessment": "New narrow computational result.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "TRIANGLE-AREA",
+   "statement": "Three interior-disjoint unit squares with pairwise centre distances ≤ √2 have centre-triangle area ≥ 1/2 (sharp).",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Consistent with my numerics: 450 random-restart constrained optimizations reached a minimum of 0.49999997, only at aligned (0,0),(1,0),(u,1). The ports lemma and the Heron reduction were checked. The eight-branch exclusion was not re-derived in full.",
+   "importance_for_optimality_proof": "A local-density ingredient only; gives nothing by itself (the counting consequence reduces to the area bound).",
+   "novelty_assessment": "Probably a new small lemma; in the style of Fejes Tóth/Delaunay arguments.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "BOUNDARY-TRANSFER",
+   "statement": "Delaunay identity |K| = n − b/2 − 1 + E + I + B with E, I ≥ 0; hull-only and wall-frame corollaries.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Correct. Clipping identity q = N/(16Δ) verified; random test gives min q = 0.50036. Empty-circumdisk argument gives I ≥ 0. Evaluated on E1: E = 6.271, I = 0.391, B = −4.152, identity holds.",
+   "importance_for_optimality_proof": "Framework only. On E1 it is dominated by a cancellation of about 4 between E and B from one hull edge of length 2.676. Admitted angle-cost bounds recover only about 0.29 against U²−17 = 4.86. The coarse application gives only n ≤ L².",
+   "novelty_assessment": "A neat Pick/Oler-style identity; possibly new for squares.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "FC1-RANK",
+   "statement": "For N ≥ 17 squares, L ≥ 2 + 1/w(1) + 1/w(2) + 1/w(3).",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Proof verified line by line; correct.",
+   "importance_for_optimality_proof": "Low. On E1 it gives 4.130 against 4.6755; it only bites when the top three widths are below about 1.12.",
+   "novelty_assessment": "Elementary; re-integration of an existing five-chain argument.",
+   "repo_status": "accepted-master-audited"
+  },
+  {
+   "id": "RUN-CHECKS-HEAD",
+   "statement": "verification/run_checks.py at HEAD 8e161af9.",
+   "relevance": "infrastructure",
+   "validity_assessment": "Fails: AssertionError 'Pending master proof needs an audit dispatch: Z-STRIP-CAPACITY' before any replay. With that assertion made non-fatal, all checks PASS in 20.9 s. Bookkeeping defect, not a mathematical one.",
+   "importance_for_optimality_proof": "None; process hygiene.",
+   "novelty_assessment": "n/a",
+   "repo_status": "CI red at HEAD, contrary to the README"
+  }
+ ],
+ "strengths": [
+  "Accepted claims appear mathematically valid. Every replay I ran matched exactly: F15, H16W105, WP147, C13 roots 1–2, and 1,303 EXT46198 rows by an independent implementation. Every analytic proof I re-derived held (CM9, FC1-RANK, S2, clipping/Delaunay identity, C13 lattice reduction).",
+  "Careful handling of closed versus open sets, boundary contact, strict margins, D4 reduction and signed versus unsigned tilts. I found no quantifier or scope error in the eleven claims.",
+  "Exact rational or interval arithmetic throughout. Floats only nominate witnesses, and rejections are recomputed exactly.",
+  "Honest self-assessment in the repo. It says explicitly that EXT461 is external, that the gain is tiny, that E1 (k=7) is untouched, and it documents obstructions.",
+  "Documented method ceilings (EXT-462, COREBAR/JOINT/CENTRE-STAR/CORE-BUDGET, AREA-M1X-S) are valuable negative information.",
+  "Several clean, reusable mechanisms: the chord-mass probe lines of CM9, the lattice-hole budget of C13, the five-chain lemma, and the Delaunay/clipping identity."
+ ],
+ "weaknesses_and_deficiencies": [
+  "The global lower bound is almost entirely external. EXT461 was public before the project started; the project's own net contribution to the bound is 8.9e-6 (0.016% of the gap), obtained by rerunning the external certificate in a slightly larger container.",
+  "WP147 was obsolete at birth, because external work was not searched until day 3.",
+  "All class exclusions sit in small-tilt / few-tilt regimes (k ≤ 2; k=3 fragments; k=4 up to 13.5°). E1's regime (k=7, tilts near 40°) and every k ≥ 5 class are untouched by accepted exclusions. No reduction shows that the other classes shrink.",
+  "The structural lemmas (TRIANGLE-AREA, BOUNDARY-TRANSFER) have no quantitative bite. On E1 the decomposition is dominated by a boundary cancellation of about 4, and admitted angle-cost constants are roughly 15× too small.",
+  "There is no LP-duality or fractional-packing ceiling for weighted-point methods (APPROACHES.md says 'No audited numerical method ceiling'), even though this family produced every global bound so far.",
+  "No rigorous local-optimality (stress/rigidity) certificate for E1 is admitted (ISC is still a candidate). Any optimality proof needs one.",
+  "Very heavy process overhead (commit pins, receipts, queue revisions) relative to mathematical content. Of 108 reviews, only one changed the bound.",
+  "F15 depends on pre-migration TKPG/TA1 audits that were never re-audited and already needed a statement repair.",
+  "C14-SI20 and six of eight C13 roots were not independently replayed by me."
+ ],
+ "red_flags": [
+  "verification/run_checks.py fails at HEAD 8e161af9 (AssertionError on Z-STRIP-CAPACITY audit dispatch). 'Green CI' is not true at HEAD. Minor, process only.",
+  "EXT46198 is recorded as global_bound progress, but it harvests slack in an external certificate. The same frozen function provably fails at 4.62.",
+  "Timeline: EXT461 was public on 2026-09-21 and the project began 2026-09-22. WP147 (09-23) duplicated a weaker result, a consequence of the initial no-literature restriction.",
+  "All three EXT46198 engines (primary JS, the team's Python kernel, my reimplementation) share one reading of the external rows, triples and orbits. Agreement confirms the arithmetic, not the reading. I checked that reading analytically, but it remains a common-mode risk.",
+  "E1/U is 'inherited; not newly audited during migration'. The exactly verified rational packing in the repo is at V = 4.6756, not U. The U root matches the bisection value 4.675530093604551, but the construction realizing U relies on legacy code. Minor.",
+  "F15's foundations (TKPG/TA1) are pre-migration AI audits, and the prior producer claims SC1/STRUCT were disputed. Moderate reliance risk, though the routes checked here avoid them.",
+  "Many admitted 'ceilings' concern relaxations the team itself invented. They are dead ends counted as results.",
+  "WP147's closed-leaf margin is only about 1e-6 relative to W0. That is valid, but it shows the point-weight family was saturated near 4.59–4.62."
+ ],
+ "reusable_insights_for_proof": [
+  "Five-chain lemma: among ≥17 squares, five have inscribed axis squares (side 1/w) pairwise separated along one axis. Hence L ≥ (w1+1/w1)/2 + 1/w2 + 1/w3 + 1/w4 + (w5+1/w5)/2 ≥ 2 + sum of the three smallest reciprocal widths.",
+  "Chord profile of a unit square with tilt t: 1/cos t for |d| ≤ (cos t − sin t)/2, then (w/2 − |d|)/(sin t cos t). The set {chord ≥ h} has length ℓ_h(w) = w − h(w² − 1). Open chords on any line are disjoint, so the sum per line is ≤ L. Adaptive probe lines placed at midpoints of pinned chain squares (CM9) make this sharp.",
+  "Lattice-hole budget (C13), for L ≤ V = 11689/2500. With s = 3937/4000 and phase a ∈ (d,s), d = V − 4s, the lattice a + sZ has exactly 4 points per coordinate in (0,V). A near-axis core (tilt ≤ 1/64) contains exactly one point at generic phases. So k tilted squares have k−1 holes: Σ N_Tj(z) ≤ k−1 for all z in D = [d,s]². Zero-count set = c − (s/2,s/2) + F + sZ², where F = {|e·n1|, |e·n2| ≤ r} and r = (s·w − 1)/2. This forces tilts > 0.9° and pins tilted squares to lattice-cell corners.",
+  "Token monotonicity (TKPG(a)): with n²−1 tokens whose coordinates are nonincreasing in the phase, the hole index is nondecreasing and one of κ, λ is constant.",
+  "Minimum centre distance for relative orientation δ is (1 + cos δ + sin δ)/2. Neighbours within √5/2 sit in 4 injective ports with relative angle < 0.3 rad. The short-neighbour graph has max degree 4, is triangle-free, planar and 3-degenerate, but is not bipartite (exact C5 exists).",
+  "Triangle area ≥ 1/2 for packed triples with all edges ≤ √2; equality only for aligned (0,0),(1,0),(u,1). Clipped q(T) = N/(16Δ) ≥ 1/2 for triangles with sides ≥ 1 and one side ≥ √2. Delaunay identity |K| = n − b/2 − 1 + E + I + B with E, I ≥ 0.",
+  "Weighted points plus 2-of-3 threshold charging reach 4.6198. The frozen function has a parent pressed to a wall with charge 0.59 of the threshold at 4.62, so any extension needs new weights near walls and corners.",
+  "Relaxations built from pairwise separation, core bars, chord budgets, orientation-distance inequalities and square-incircle conditions all admit non-packing witnesses at L = 4.674 and 4.6743 < U. Near U one needs genuinely ≥3-body constraints (NOTCH excluded the centre-star triple).",
+  "Useful exact constants: V = 11689/2500, s = 3937/4000, d = 3693/5000, γ = V − 4 = 1689/2500, γ + d = 7071/5000 < √2. U = 4.675530093604551, root of the degree-18 polynomial in research/master/open-search-20260923/reference_U.json. U² − 17 = 4.8606 total waste to explain.",
+  "E1 facts: 10 axis-parallel squares, 6 at 39.805°, 1 at 36.624°. Hull of centres has b = 10 and area 13.51. Delaunay terms: E = 6.27, I = 0.39, B = −4.15."
+ ],
+ "proof_approach_ideas": [
+  "Before investing in any weighted-point or threshold certificate, compute the method's ceiling by LP duality. Build fractional packings (measures on placements with pointwise coverage ≤ 1, or the matching hypergraph constraints for 2-of-3 rules) by column generation at L = U − ε. A fractional value ≥ 17 below U proves the whole family cannot determine s17; a value < 17 up to U would signal a certificate exists.",
+  "Prove local optimality of E1 rigorously: exact contact graph, infinitesimal rigidity, and a positive self-stress (KKT) certificate in the degree-18 number field, plus an explicit neighbourhood radius. This is indispensable and currently missing.",
+  "Force large tilts globally by combining the three admitted mechanisms (five-chain widths, adaptive chord-mass lines, lattice-hole budget) into one LP over tilt profiles. The target is a theorem like 'at L < U at least m squares have tilt ≥ θ0' that pushes into E1's regime, instead of closing k-classes one by one.",
+  "Generalize the lattice-hole budget: optimize over lattice spacings s ∈ (V/5, 1/w_max), use rotated or sheared lattices matched to the tilted squares' frames, and average over the phase set D rather than using only its corners. Averaging over the full phase torus gives nothing (only D has 16 points), so the gain must come from multi-lattice coupling.",
+  "Replace the Delaunay decomposition with a territory scheme adapted to walls, e.g. Voronoi cells clipped to the container, or charging boundary triangles to the wall frame, so that long boundary edges (2.676 in E1) do not generate uncontrolled B. Then seek a lower bound on total waste L² − 17 ≥ U² − 17 from tilt-dependent local excess. Constants must be about 15× stronger than the current angle costs.",
+  "Realistic scoping: exact s_n is known only for highly structured optima (n = k², k²−1, k²−2, n = 5 and n = 10 at 3 + 1/√2, 13, 46). A proof for n = 17 with a degree-18 optimum is likely out of reach. A solo researcher should aim first at (a) the LP ceiling, (b) local optimality of E1, and (c) a many-large-tilts structural theorem."
+ ],
+ "claims_needing_independent_check": [
+  "C14-SI20-FULL: full 7.7M-leaf replay (sk_verify.py, both shards) and the typing completeness argument (18 types per square).",
+  "C13-T135: the remaining six roots, especially root 6 (715,513 nodes). I replayed only roots 1 and 2.",
+  "EXT46198 / EXT461: the remaining 6,550 rows by an algorithmically different method (e.g. explicit cell enumeration or interval subdivision), and exact rational re-verification of all 31,412 core-containment inequalities. My float check only showed margins ≥ 1e-12.",
+  "TKPG/TA1 foundations underlying F15: fresh non-author audit, since they are marked 'not newly audited during migration'.",
+  "TRIANGLE-AREA eight-branch analytic exclusion (sections 3–6 of TRIANGLE_PORTS.tex). I only tested it numerically.",
+  "E1/U: independent exact reconstruction of Bidwell's configuration realizing the degree-18 root. The repo only verifies a rational packing at V > U.",
+  "Kleddamag's external interpretation of the 2-of-3 threshold budget and site catalogue, which every replay shares."
+ ],
+ "key_numbers": [
+  "U = 4.675530093604551 (degree-18 root; my bisection confirms it); V = 11689/2500 = 4.6756",
+  "Accepted LB 23099/5000 = 4.6198; gap to U = 0.0557301",
+  "EXT46198 gain over EXT461 = 4447/499265000 ≈ 8.907e-6 = 0.016% of the gap",
+  "EXT461 (external, public 2026-09-21) closes 50.7% of the L1 (4.5625) → U gap; WP147 (project) 27.6%, superseded",
+  "EXT46198: minimum charge 1000020517, threshold M/17 = 999907491.53, surplus 1921433; my independent sweep matched 1,303/7,853 rows with 0 mismatches",
+  "F15 replay: 36 classes, 755,924 Farkas leaves, PASS in 129 s",
+  "H16W105 replay: 113,923 leaves plus 60,864 quartics, PASS in 106.6 s",
+  "WP147 replay: 738,338 nodes, VERIFIED in 432 s; minimum leaf excess 996/1e9",
+  "C13 roots 1 and 2: 58,563 and 56,595 nodes, CLOSED, identical to archive",
+  "CM9 mechanism reachable width range about [1.121, 1.1448]; 9° is at its edge",
+  "FC1-RANK on E1: 4.130 vs U = 4.6755",
+  "E1: k = 7 (6×39.805°, 1×36.624°); Delaunay E = 6.271, I = 0.391, B = −4.152; U² − 17 = 4.861",
+  "108 result reviews: 1 global_bound, 8 partial_theorem, 35 proof_ingredient, 15 method_obstruction, 16 no_demonstrated_gain, 27 verification",
+  "run_checks.py at HEAD: FAIL (bookkeeping assertion); patched: PASS in 20.9 s"
+ ],
+ "verdict": "On validity the accepted claims hold up well. I found no fatal or serious error in any of the eleven, and no quantifier or scope mistake. Every replay I ran reproduced exactly: F15, H16W105, WP147, C13 roots 1–2, and 1,303 EXT46198 rows by my own exact reimplementation. The analytic proofs I re-derived hold: CM9, FC1-RANK, S2, the clipping/Delaunay identity, and the C13 reduction. TRIANGLE-AREA survived numerical attack. The only concrete defect is process-level: verification/run_checks.py fails at HEAD 8e161af9 on a bookkeeping assertion.\n\nOn relevance the picture is poor. The accepted global lower bound comes essentially from an external AI-assisted certificate (EXT461, Kleddamag) that was public before the project began. The project's own bound gain is 8.9e-6, 0.016% of the remaining 0.0557 gap, obtained by rerunning that certificate in a slightly larger container. WP147 was dominated by public work when it was produced.\n\nThe near-U class exclusions are real theorems, but they cover only small-tilt, few-tilt regimes: k ≤ 2, fragments of k=3, and k=4 up to 13.5°. The optimum candidate E1 has seven squares tilted at 37–40°, and no admitted exclusion or quantitative structural bound touches that regime or any k ≥ 5 class. The Delaunay/triangle framework is correct and elegant but quantitatively empty: on E1 it is dominated by a boundary cancellation of about 4, and the admitted excess constants are roughly 15× too weak.\n\nThe research was rigorous and honest bookkeeping, not progress toward determining s17. Its lasting value is a toolkit (five-chain, chord mass, lattice-hole budget, triangle/Delaunay identity) and a list of relaxations shown too weak near U. Two gaps matter most for anyone continuing: the ceiling of the weighted-point/threshold methods was never computed by LP duality, and no rigorous local-optimality certificate for E1 exists."
+}

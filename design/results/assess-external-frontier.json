@@ -1,0 +1,186 @@
+{
+ "area": "External state of the art and literature (web): the parallel 2026 AI-assisted s(17) projects (Kleddamag, Guzhou0806/N17, Mira-acc, jlevy/squares, MacIver, Burns/Massaccesi, anabologyco), classical exact-value literature, proof techniques, and how the lucasterix/17squares repo compares",
+ "detailed_summary": "What I did: I read the repo's literature review (research/master/literature-review-20260924/{REPORT.md,SOURCES.json,EXTERNAL_TRIAGE.json}), the claim registry (control/claims.json: L1, WP147, EXT461, EXT46198, TRIANGLE-AREA and others), and the admission reports for 4.6198 (research/master/global-geometry-20260925, global-candidate-audit-20260925, collective-charge-20260925). I then checked every external source through the GitHub API, raw files and the web: the READMEs and commit histories of Guzhou0806/n17-square-packing, Kleddamag/17- and 11-squares-certified-bound, Mira-acc/17squares, jlevy/squares (README, packing/frontier/n-017.md, CERTIFICATE-REACH.md, SYNOPSIS.md, reviews) and DRMacIver/square-packing-research (including its Lean files). I also checked Burns's blog, the Kingbird/Friedman tables, Manifold, the EJC and arXiv papers, and ran web searches for any claimed proof or better packing.\n\n1. The current external frontier (25 Sep 2026). The strongest public claimed lower bound is Guzhou0806 R052, s(17) > 231001/50000 = 4.62002, published 2026-09-25 05:07 UTC (https://github.com/Guzhou0806/n17-square-packing). It has 15,721 angle intervals, 18,585 points, 4,504 threshold groups (2-of-3 and 3-of-5), and a counting surplus of just 2 units at a 1e-12 scale. I recomputed 17×999426274093 − 16990246659579 = 2 and L = 231001/50000 × 230650/231001 = 4613/1000. Guzhou reports that Kleddamag has an unpublished bound of 4.62001; that is hearsay only. The strongest bound that another project has independently replayed and reviewed is Kleddamag v1.0.0, 461300/99853 = 4.6197911. jlevy/squares registers it at V4/C3, meaning both checkers use one sweep method. The ladder, all dated 2026:\n- Before 2026, the published record (Green, via Friedman DS7) was (40√2+19)/17 = 4.4452.\n- July–August: Brandwijk 4.45 (18 Jul), Burns 4.4811, MacIver 4.4502 (8 Aug), Mira 4.4683, Fort 4.4566, anabologyco 4.5705 (16 Aug), Massaccesi 4.5058 (21 Aug).\n- Early September: Levy T-019 4.59 (4 Sep); Mira 4.613 (7–8 Sep).\n- 19–21 September: Guzhou R012 461300/99999 = 4.61305; Mira and Guzhou R038 4.6141535; Kleddamag 4.6197911 (21 Sep).\n- 23–25 September: Guzhou R042 4.6198374 and R043 4.6198836 (23 Sep), R050 4.6198883 (24 Sep), R052 4.62002 (25 Sep).\nNo one claims a better packing than Bidwell's (Kingbird still lists Bidwell 1998, 4.67553009360455) or a proof that s17 = U. Burns (5 Aug) found a distinct second basin at 4.677648294965 with 11 axis-parallel squares and 6 at a common 39.63° tilt. The repo's Team B rediscovered it as CA-04.\n\n2. How the repo compares on the scalar bound. The repo started 22 Sep, inheriting 73/16 = 4.5625 from legacy work. Until the user authorised web research on 24 Sep, it worked with \"No public research ... fetched\" (archive/SNAPSHOT_MANIFEST.json). Its own method reached WP147 = 147/32 = 4.59375 on 23 Sep, when public external bounds were already 4.6130 to 4.6198. It then imported Kleddamag's bound as EXT461. Its only scalar result at the frontier is EXT46198 = 23099/5000. That is Kleddamag's frozen weights, triples and 7,853 rows, translated to the centre of a slightly larger container and swept again. The gain is 4447/499265000 ≈ 8.9e-6, about 0.016% of the remaining gap. The candidate was produced 25 Sep 01:19 UTC, 1.6 days after Guzhou R042 (4.6198374) had already exceeded it, and it was admitted without the repo knowing. R042, R043, R050 and R052 appear nowhere in the repo. The literature review of 24 Sep called 461300/99853 the strongest external bound, although R042 and R043 were public the day before. So the repo lagged on the scalar bound throughout, and its own frontier contribution is effectively zero.\n\n3. Priority problems for claimed new structure.\n- TRIANGLE-AREA (admitted 25 Sep): three interior-disjoint unit squares with all pairwise centre distances at most √2 have centre-triangle area at least 1/2. This is a special case of MacIver's Center-Area Lemma (non-obtuse centre triangle ⇒ area ≥ 1/2, sharp). That lemma has a public sorry-free Lean proof in DRMacIver/square-packing-research (pushed 10 Aug 2026; CenterAreaLemma/Reciprocal/Proof.lean). The reduction is one line: centre distances of disjoint unit squares are at least 1, so all sides lie in [1, √2], giving c² ≤ 2 ≤ a²+b², so the triangle is non-obtuse. MacIver's notes even call the distances-in-[1, √2) range \"the hard content\". The repo never cites MacIver.\n- The separating threshold (1+cos δ+sin δ)/2 used in ORIENTATION-PATH is MacIver's H(t) and is elementary.\n- CLEARANCE-TRANSFER (moving cores within their parents to use clearance) is Mira's \"analytic recentering corollary\" of 20 Sep.\n- Threshold atoms (k-of-m, capacity floor(m/k)) come from Levy T-025 and Kleddamag; the repo imported them with attribution.\n- The quantitative extensions (ALIGNMENT-RIGIDITY, CLIPPED-ETA, ANGLE-COST) and the Delaunay transfer may be new. I could not confirm.\n- The repo's n=17 tilt-profile theorems (F15, H16-R3, H16W105, CM9, C13-T135, C14-SI20-FULL, which close k≤2 and parts of k=3 and k=4 at L≤V) have no external n=17 counterpart that I found. These are the repo's most distinctive contribution in kind. Their analogue elsewhere is Stromquist's 0°/45° theorem for n=11 and jlevy T-036.\n\n4. Method limits established externally. A counting certificate can never exclude side U, because a packing exists there. jlevy's CERTIFICATE-REACH gives the cap for a fixed 181-direction net as U·B·max(cos δ+sin δ)/(1+D) = 4.6710 for n=17. Parent-core catalogues are less limited, but the binding limit is the covering value (the fractional or threshold-relaxation value), which is unknown. Returns are sharply diminishing: from R042 to R052 the bound rose about 1.8e-4, while the intervals doubled and the surplus shrank to 2e-12. For n=11 the jlevy record says every counting family it holds is capped at or below 3.875 and \"counting cannot exclude the feasible side U\". MacIver's claimed \"witness-measure LP barrier\" (no witness-measure argument can prove s(17) > 4.5) is contradicted by the certificates at 4.59 and above, so either its scope is narrower or it is wrong. Treat barrier claims in this area with care.\n\n5. Classical literature and techniques. Proven values (Kingbird):\n- Göbel: s(2)=s(3)=2 and s(5)=2+1/√2.\n- Kearney–Shiu 2001/02: s(6)=3.\n- Friedman: s(7)=s(8)=3, s(14)=s(15)=4, s(24)=5, s(35)=6.\n- Stromquist 2003 (EJC 10 #R8): s(10)=3+1/√2; s(11) ≥ 2+4/√5 ≈ 3.7889; packings of 11 squares using only 0° and 45° need side at least 2+2√(8/9) ≈ 3.8856.\n- Nagamochi 2005 (EJC 12 #R37): s(n²−1)=s(n²−2)=n, and in general s(N) ≥ min{⌈√N⌉, 1+√(N−2⌊√N⌋+1)}, which gives only 1+√10 = 4.1623 for N=17.\n- Bentz 2010 (EJC 17 #R126): s(13)=4, s(46)=7. Bentz 2016 (arXiv 1606.03746): s(22)=5, s(33)=6, using continuously varying families of unavoidable sets.\n\nEvery proven case either has an integer side (the m²−k families) or is a 45° structure (s(5), s(10)). No case with a generic algebraic side has ever been settled. n=11 (Trump, degree 8) is still open even with the jlevy apparatus: gap 0.0021, \"optimal at its own angle\" (T-036), and an isolation radius of about 0.004 (BC-240). The asymptotic waste results (Erdős–Graham, Roth–Vaughan, Bui arXiv 2508.04603, McClenagan arXiv 2602.01484) do not bear on n=17.",
+ "results": [
+  {
+   "id": "EXT-FRONTIER-R052",
+   "statement": "The strongest public claimed lower bound is s(17) > 231001/50000 = 4.62002 (Guzhou0806/N17 R052, 2026-09-25 05:07 UTC; 15,721 intervals, 18,585 points, 4,504 threshold groups including 3-of-5; surplus 2 units at 1e-12). Kleddamag reportedly has an unpublished 4.62001.",
+   "relevance": "imported-external",
+   "validity_assessment": "Plausible. Same audited architecture as Kleddamag, with Python and Node/BigInt checkers. I recomputed the budget arithmetic (17×999426274093−16990246659579=2) and the scaling (A·231001/50000 = 4613/1000). No third party has replayed or reviewed it yet. The 4.62001 figure is hearsay.",
+   "importance_for_optimality_proof": "Sets the current universal lower bound (gap to U 0.05551). It is the best starting point for any global exclusion step, but it is a counting certificate and cannot approach U.",
+   "novelty_assessment": "External; incremental over Kleddamag (+2.3e-4) through larger resource dictionaries and 3-of-5 groups.",
+   "repo_status": "Unknown to the repo: R042/R043/R050/R052 appear in no file; control/STATUS.md still records 23099/5000 < s17."
+  },
+  {
+   "id": "KLEDDAMAG-461300-99853",
+   "statement": "s(17) > 461300/99853 = 4.6197911 (Kleddamag v1.0.0, commit a499e2c, 21 Sep 2026): points plus 2-of-3 threshold atoms, 7,853 parent-angle rows, strict inner cores, surplus 1,921,433 at 1e-9.",
+   "relevance": "imported-external",
+   "validity_assessment": "High. jlevy/squares did a full replay and adversarial review and found no error (V4/C3; the two checkers are one sweep method). The repo did its own full replay (EXT461).",
+   "importance_for_optimality_proof": "The best independently verified universal bound. Its ledger of per-row minima is reusable for angle-profile inequalities (see proof ideas).",
+   "novelty_assessment": "External, from the Levy (T-019, T-025), Mira and Guzhou R012/R038 lineage.",
+   "repo_status": "Admitted as EXT461 on 24 Sep 2026 with correct attribution."
+  },
+  {
+   "id": "REPO-EXT46198-LAG",
+   "statement": "The repo's 23099/5000 = 4.6198 is Kleddamag's frozen certificate translated to the centre of a container of side 2306504447/500000000 and swept again; the gain is 8.9e-6.",
+   "relevance": "global-bound",
+   "validity_assessment": "Plausibly correct: full primary sweep plus an independent sweep over all 7,853 rows. Trivially small.",
+   "importance_for_optimality_proof": "Negligible. It closes 0.016% of the gap, and Guzhou R042 (4.6198374, 23 Sep 10:46 UTC) had already superseded it before the candidate existed (25 Sep 01:19 UTC).",
+   "novelty_assessment": "A variant of the recentering/parent-side scans already used by Mira (20 Sep) and Guzhou (R038 onwards). Not frontier-moving.",
+   "repo_status": "accepted-master-audited (EXT46198); STATUS.md presents it as the accepted interval."
+  },
+  {
+   "id": "COUNTING-CAP",
+   "statement": "Counting (unavoidable-set, weighted or threshold) certificates can only exclude sides below U. For the fixed 181-direction net with shrink B, jlevy's cap for n=17 is U·B·max(cos δ+sin δ)/(1+D) = 4.6710; the binding limit is the unknown covering value of the relaxation.",
+   "relevance": "method-limit",
+   "validity_assessment": "The cap argument is elementary and correct: scale Bidwell's packing so every square holds its own net-direction core. The 4.6710 figure is specific to jlevy's fixed-net instrument.",
+   "importance_for_optimality_proof": "Decisive. An optimality proof needs a non-counting local part near Bidwell (isolation plus local optimality) together with class- or profile-conditioned exclusion elsewhere. Observed returns are diminishing: R042→R052 gained 1.8e-4 while intervals doubled and the surplus fell to 2e-12.",
+   "novelty_assessment": "External (jlevy CERTIFICATE-REACH.md; X-014). The repo has analogous scoped obstructions for its own frozen functions (EXT-462-FIXED-CHARGE-CEILING, COREBAR-CEILING, JOINT-CEILING).",
+   "repo_status": "Understood qualitatively in the repo, but the external cap analysis is not cited."
+  },
+  {
+   "id": "MACIVER-CAL-PRIORITY",
+   "statement": "MacIver's Center-Area Lemma: three pairwise interior-disjoint unit squares, arbitrarily rotated, with a non-obtuse centre triangle, have triangle area ≥ 1/2 (sharp). A sorry-free Lean proof is public in DRMacIver/square-packing-research (Aug 2026). The repo's TRIANGLE-AREA is a direct corollary: centre distances in [1,√2] imply non-obtuse.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "I checked the corollary analytically (c² ≤ 2 ≤ a²+b²; collinearity is impossible). The Lean statement center_area_lemma_reciprocal was inspected at source level; I did not rebuild it.",
+   "importance_for_optimality_proof": "A useful local three-body area inequality. Its global use (n ≤ (L−1)²+b/2+1) excludes only hull-boundary counts b ≤ 4 at L ≤ V, which is weak.",
+   "novelty_assessment": "The repo's TRIANGLE-AREA is not novel: public statement and machine proof predate it by about 7 weeks. The repo's quantitative extensions (ALIGNMENT-RIGIDITY, CLIPPED-ETA, ANGLE-COST) may still be new; unverified.",
+   "repo_status": "TRIANGLE-AREA accepted-master-audited, with no citation of MacIver anywhere in the repo."
+  },
+  {
+   "id": "BURNS-SECOND-BASIN",
+   "statement": "A distinct competitive n=17 packing exists at side 4.677648294965 (Burns, 5 Aug 2026): 11 axis-parallel squares and 6 at a common tilt of about 39.63°, 0.0021 above U.",
+   "relevance": "structural-lemma",
+   "validity_assessment": "Numerical construction; jlevy retains the coordinates and says the side is the root of a known quintic.",
+   "importance_for_optimality_proof": "Sets the sharpness any global exclusion must achieve: the k=6 common-tilt class has to be closed at L ≤ U with a margin of only about 0.002 in side.",
+   "novelty_assessment": "External; the repo's Team B rediscovered it independently (research/master/state-review-20260923/inputs/b/cons-assembly/REPORT.md, CA-04).",
+   "repo_status": "Found internally as a candidate; not linked to Burns."
+  },
+  {
+   "id": "NO-BETTER-PACKING-NO-PROOF",
+   "statement": "As of 25 Sep 2026 no better packing than Bidwell's (U ≈ 4.67553009360455, degree-18 algebraic) and no claimed proof of s17 = U exists publicly.",
+   "relevance": "other",
+   "validity_assessment": "Based on the Kingbird table (2025–26 updates touch other n only), the jlevy frontier, web searches, and a Manifold market at 41% YES for a better packing.",
+   "importance_for_optimality_proof": "Confirms the problem is open and that U remains the target conjecture.",
+   "novelty_assessment": "n/a",
+   "repo_status": "Consistent with the repo's claim G (unresolved)."
+  },
+  {
+   "id": "CLASSICAL-EXACT-VALUES",
+   "statement": "Proven: s(n)=⌈√n⌉ for perfect squares and for n=2,3,6,7,8,13,14,15,22,23,24,33,34,35,46,47,48; s(5)=2+1/√2 (Göbel); s(10)=3+1/√2 (Stromquist 2003). No case with a generic (non-45°) algebraic optimum has been proved.",
+   "relevance": "imported-external",
+   "validity_assessment": "Published results (EJC and arXiv); Kingbird attributions checked.",
+   "importance_for_optimality_proof": "Shows s(17) would be a qualitatively new kind of result: three orientation classes and degree 18. Even n=11 (degree 8) is open.",
+   "novelty_assessment": "Classical.",
+   "repo_status": "Partially covered in the literature review (Stromquist, Nagamochi, Bentz 2010); Bentz 2016 (22, 33) and Kearney–Shiu are not discussed."
+  },
+  {
+   "id": "NAGAMOCHI-STROMQUIST-PROFILE",
+   "statement": "Nagamochi 2005: s(N) ≥ min{⌈√N⌉, 1+√(N−2⌊√N⌋+1)}, giving 4.1623 for N=17. Stromquist 2003, Theorem 3: packings of 11 squares with orientations only 0°/45° need side ≥ 2+2√(8/9) ≈ 3.8856, the first restricted-orientation ('profile') theorem.",
+   "relevance": "partial-class-exclusion",
+   "validity_assessment": "Published.",
+   "importance_for_optimality_proof": "Nagamochi is numerically useless at 17. Stromquist's Theorem 3 is the model for the tilt-profile exclusions the repo pursues (C13-T135 and others).",
+   "novelty_assessment": "Classical.",
+   "repo_status": "Cited in the literature review."
+  },
+  {
+   "id": "JLEVY-N11-TEMPLATE",
+   "statement": "For n=11: counting reached 31/8 (Kleddamag), leaving a gap of 0.0021. Trump's pose is certified strictly locally optimal with sup-norm isolation radius ρ ≈ 0.0040 (BC-240). T-035/T-036 prove Trump optimal within the family '6 axis-parallel + 5 at Trump's common tilt' via an exact cell tree of 139,441,005 records (7.8 GB). The far region is unpriced.",
+   "relevance": "method-limit",
+   "validity_assessment": "External, machine-verified with an independent reader; I did not replay it.",
+   "importance_for_optimality_proof": "This is the only concrete worked architecture for proving a generic optimum (lower bound + isolation + restricted-family trees + far-region profile theorems). It also calibrates cost: one fixed-angle family at n=11 needed about 1e8 cells, about 1000 times the estimate.",
+   "novelty_assessment": "External, Sep 2026.",
+   "repo_status": "Not referenced in the repo."
+  },
+  {
+   "id": "THRESHOLD-ATOM-CAPACITY",
+   "statement": "k-of-m threshold atoms: disjoint cores activate an m-point group at most ⌊m/k⌋ times (2-of-3 → 1, 2-of-5 → 2, 3-of-5 → 1). The k-of-m indicator expands by inclusion–exclusion with coefficients (−1)^(j−k)·C(j−1,k−1), so it is exactly sweepable.",
+   "relevance": "infrastructure",
+   "validity_assessment": "Correct and elementary; the 2-of-5 capacity 2 correction is documented in the jlevy n=11 review.",
+   "importance_for_optimality_proof": "The mechanism that took counting past the one-body point ceiling (n=11: point-only cap 3.8288 versus 3.875 with thresholds).",
+   "novelty_assessment": "External (Levy T-025, Kleddamag, Guzhou).",
+   "repo_status": "Imported with attribution (EXT461, METHODS.md)."
+  },
+  {
+   "id": "MIRA-RECENTERING",
+   "statement": "Mira's analytic recentering corollary (20 Sep 2026): cores may be translated inside their parents to use strict clearance, excluding slightly larger containers (4.614153538384596 → 4.614153538416645).",
+   "relevance": "infrastructure",
+   "validity_assessment": "Correct in principle; gains are tiny (1e-11 to 1e-5).",
+   "importance_for_optimality_proof": "Negligible.",
+   "novelty_assessment": "External. The repo's CLEARANCE-TRANSFER is a rediscovery of the same idea.",
+   "repo_status": "CLEARANCE-TRANSFER accepted-master-audited without citing Mira."
+  },
+  {
+   "id": "MACIVER-BARRIER-CLAIM",
+   "statement": "MacIver's audit (8 Aug 2026) claims LP bounds prove no witness-measure argument can show s(17) > 4.5. Certificates at 4.59 to 4.62 exist, so the claim is either narrowly scoped or wrong (it was based on floating-point scipy).",
+   "relevance": "method-limit",
+   "validity_assessment": "Doubtful as stated; I did not audit it.",
+   "importance_for_optimality_proof": "A warning that method-ceiling claims in this problem have failed before; the repo's own ceiling results are rightly scoped to frozen functions.",
+   "novelty_assessment": "External.",
+   "repo_status": "Not referenced."
+  }
+ ],
+ "strengths": [
+  "The repo is unusually candid about scope. It labels EXT461 as imported, states the size of the EXT46198 gain, and separates 'accepted', 'candidate' and 'method obstruction' consistently.",
+  "Replaying the Kleddamag certificate and repairing the scanner interface (the unsafe --A default found in RR-087) was solid verification work that the Kleddamag release itself lacked.",
+  "The n=17 tilt-profile exclusions at L ≤ V (k ≤ 2 closed; C13-T135; C14-SI20) have no public n=17 counterpart that I found. In kind they are what jlevy's n=11 program identifies as the missing 'far-region' ingredient.",
+  "Team B independently found the second basin at 4.6776483, a sign that its construction search was competent.",
+  "The literature review correctly identified the right external lineage (Levy, Guzhou, Mira, Kleddamag) and the relevant theory (de Laat–Vallentin hierarchy, Bennell–Song no-fit polygons, Dostert–de Laat–Moustrou exact rounding)."
+ ],
+ "weaknesses_and_deficiencies": [
+  "The repo worked without literature access from 22 to 24 Sep and spent effort on weighted point bounds (WP147 = 4.59375) that were already 0.02 to 0.026 below public certificates.",
+  "The literature review (24 Sep 01:22 CEST) missed Guzhou R042/R043, public on 23 Sep, so it wrongly named 461300/99853 as the strongest external bound. The repo then admitted 4.6198 on 25 Sep, below R042/R043/R050 and now R052.",
+  "TRIANGLE-AREA was admitted as a new master theorem although MacIver's Center-Area Lemma, public with a Lean proof since August, implies it. The review also missed Burns's second basin, jlevy's cap analysis and the jlevy n=11 local-optimality program.",
+  "The effort spent was out of proportion to the gain: EXT46198 took several full audits and sweeps for +8.9e-6 (0.016% of the gap).",
+  "No scalar lower-bound progress of the repo's own reached the external frontier; the frontier-level bounds were all imported (EXT461) or trivially shifted.",
+  "Several admitted 'new' mechanisms are rediscoveries: CLEARANCE-TRANSFER (Mira recentering), the ORIENTATION-PATH threshold (MacIver's H(t), elementary SAT), and Delaunay/area counting (MacIver's Nmax and convex-centre-count program)."
+ ],
+ "red_flags": [
+  "control/STATUS.md and claims.json present 23099/5000 as the accepted interval without noting that at least four stronger public bounds exist (Guzhou R042 4.619837, R043 4.6198836, R050 4.6198883, R052 4.62002).",
+  "TRIANGLE-AREA's 'materially new mechanism' framing hides a priority problem: a strict generalisation with a formal proof was public (DRMacIver/square-packing-research, CenterAreaLemma/Reciprocal/Proof.lean).",
+  "Guzhou's report of an unpublished Kleddamag 4.62001 is hearsay; do not cite it as a bound.",
+  "R052's surplus is only 2 units at 1e-12, and no third party has replayed it. Treat 4.62002 as claimed until replayed; the independently verified value is still 461300/99853.",
+  "jlevy's 4.6710 cap assumes a fixed 181-direction net and fixed shrink. It does not directly bound parent-core catalogue methods, so do not quote it as a universal counting ceiling.",
+  "MacIver's 'witness-measure barrier at 4.5' contradicts later certificates. The repo did not rely on it, but anyone reading the MacIver repo should not."
+ ],
+ "reusable_insights_for_proof": [
+  "Counting certificates of any kind (points, weights, thresholds, densities, parent cores) can exclude only L < U. An optimality proof must pair a global exclusion outside a neighbourhood N of Bidwell's configuration (and of Burns's 4.677648 basin, which lies above U but constrains sharpness) with a local isolation and optimality theorem inside N, as jlevy did for Trump's n=11 packing (BC-240 isolation radius about 0.004; T-035/T-036).",
+  "Threshold atoms (k-of-m with capacity ⌊m/k⌋) beat one-body point measures and are exactly sweepable by inclusion–exclusion over rectangles. The parent-core catalogue, which charges only centres a legal parent can reach and gives each angle interval its own core, is the other key lever (Guzhou R012 onward).",
+  "The empirical counting frontier is saturating near 4.620 (R042→R052: +1.8e-4 while intervals doubled, surplus 2e-12). Expect the relaxation's covering value to be close; pushing counting further is low-yield for a single researcher.",
+  "MacIver CAL: a non-obtuse centre triangle of three disjoint unit squares has area ≥ 1/2; there is no four-centre analogue (hull-area infimum 0). The separating threshold is H(δ) = (1+cos δ+sin δ)/2, the minimum centre separation along a square's normal at relative angle δ. Also: convex centre count N ≤ area(K⊕Q); narrow-strip law Nmax(w,h) = ⌊√(w²+h²)⌋+1 for w ≤ (√2−1)/2; sharp corner threshold 1+1/(2√2).",
+  "Folding each square's angle into [0, π/4] is sound only for per-square D4-invariant charges; folding the whole packing needs one global symmetry (the 'θ ∈ [0, π/4) soundness trap' MacIver documented).",
+  "Axis-parallel unit squares: at side L < k+1 at most k² fit (grid-point argument). So at L < 5 at least one square is tilted; the repo's F15 and H16W105 sharpen this to at least three tilted squares at L ≤ V.",
+  "Bidwell's packing has 2 rattlers (one square translates about 0.0715) and 3 orientation classes (0°, 39.80°, −36.62°). jlevy counts 3 unknowns left after eliminating centres, which makes a Krawczyk/interval-Newton certificate of the exact optimum and a local isolation theorem computationally plausible.",
+  "All proven exact values are integer sides or 45° structures, obtained by unavoidable-point arguments with conditioning (Stromquist, Bentz; continuously varying families in Bentz 2016). These techniques exploit near-grid tightness and do not transfer to a degree-18 three-angle optimum without a structural reduction."
+ ],
+ "proof_approach_ideas": [
+  "Angle-profile LP from existing ledgers. Rerun a Kleddamag- or Guzhou-type sweep at side L = U (or V) and record per-row minimum charges Γ_L(θ) together with the budget M_L. Any packing must satisfy Σ_i Γ_L(θ_i) ≤ M_L. This is a necessary condition on the multiset of 17 tilts, turning counting machinery into tilt-profile theorems that are not capped at U, because they exclude classes rather than sides. Classes containing Bidwell's profile (10×0°, 6×39.8°, 1×53.4°) survive; everything else can be attacked. This is jlevy's unwritten idea 239 for n=11.",
+  "Class-conditioned certificates. For each profile class P in a finite atlas covering the whole tilt space, build a certificate valid only for packings in P, for example with the parent-angle catalogue restricted to P's intervals for the tilted squares, or with angle-dependent charges. Classes that exclude Bidwell's and Burns's profiles can in principle be certified at L = U. The repo's C13-T135 and C14 results are early instances; extend systematically toward k=5, 6, 7 with large angles.",
+  "Local part first, as jlevy did for n=11. Certify Bidwell's configuration exactly (degree-18 minimal polynomial; Krawczyk enclosure on the rigid 15-square core, ignoring the 2 rattlers). Prove strict local side-optimality through the linearised cones (zero cones, as in jlevy exp-013), then compute a quantified sup-norm isolation radius. That radius sets the target for the global cover.",
+  "Restricted-family trees. Prove 'Bidwell is optimal among packings with 10 axis-parallel squares, 6 at a common tilt near 39.8° and 1 near 53.4°' by an exact cell tree over centres. At fixed angles and separating axes the centre problem is an LP, as in jlevy's cell decomposition. Budget for roughly 1e8 cells or more.",
+  "Use MacIver's CAL and the repo's Delaunay boundary transfer only as auxiliary pruning (e.g. hull-boundary counts) inside class trees. Their stand-alone global consequence (b ≤ 4 excluded) is too weak.",
+  "Do not spend solo effort pushing the universal counting bound from 4.620 toward 4.63. The gain per unit of work is falling fast and it cannot reach U. Treat the external R052 or Kleddamag certificate as a black-box input to the global part."
+ ],
+ "claims_needing_independent_check": [
+  "Guzhou R052: s(17) > 231001/50000 (full replay of all 15,721 rows; surplus is only 2e-12).",
+  "Kleddamag's reported unpublished 4.62001.",
+  "Whether MacIver's CAL paper or Lean development already contains the equality case (the repo's ALIGNMENT-RIGIDITY) or quantitative spread bounds (CLIPPED-ETA, ANGLE-COST).",
+  "Scope and validity of MacIver's 'witness-measure barrier at 4.5'.",
+  "That no external work proves n=17 tilt-count or profile theorems comparable to the repo's F15, H16W105, CM9, C13-T135 and C14-SI20. I found none, but the search was not exhaustive.",
+  "The covering value (true counting ceiling) for 2-of-3 and 3-of-5 threshold relaxations at n=17; jlevy's 4.6710 is only a fixed-net cap."
+ ],
+ "key_numbers": [
+  "U (Bidwell 1998) = 4.67553009360455, degree 18; tilt classes 0°, 39.80°, −36.62°; 10 axis-parallel squares",
+  "Best claimed lower bound: 231001/50000 = 4.62002 (Guzhou R052, 2026-09-25); gap 0.05551",
+  "Best independently replayed: 461300/99853 = 4.6197911 (Kleddamag, 2026-09-21); gap 0.05574",
+  "Repo accepted: 23099/5000 = 4.6198 (+8.9e-6 over Kleddamag; below R042 4.6198374, R043 4.6198836, R050 4.6198883, R052 4.62002)",
+  "Repo's own weighted-point bound WP147 = 147/32 = 4.59375 (23 Sep), below Mira 4.613 (7 Sep) and Kleddamag 4.61979 (21 Sep)",
+  "Before 2026, published: Green (40√2+19)/17 = 4.4452; the 2026 AI wave closed 75.9% of the gap U − 4.4452 = 0.2303",
+  "Nagamochi bound for N=17: 1+√10 = 4.1623",
+  "jlevy fixed-net counting cap for n=17: 4.6710 (< U)",
+  "Burns second basin: 4.677648294965 (11 axis-parallel + 6 at 39.63°), 0.0021 above U",
+  "n=11 comparison: 31/8 = 3.875 < s(11) ≤ 3.8770836 (gap 0.0021); Stromquist 0°/45° bound 3.8856",
+  "R052 counting surplus: 17×999426274093 − 16990246659579 = 2 (units of 1e-12)"
+ ],
+ "verdict": "On the scalar lower bound the repo trailed the external frontier the whole time. Its own weighted-point method reached 4.59375 while public certificates were at 4.613 to 4.6198. The frontier-level bound it holds is Kleddamag's 461300/99853, imported and properly replayed. Its only 'own' improvement, 4.6198, adds 8.9e-6 by translating Kleddamag's certificate into a slightly larger container. Guzhou R042 (4.619837) had already beaten that 1.6 days before it was produced, and Guzhou R052 (4.62002, 25 Sep) now leads. The repo's 24 Sep literature review missed R042 and R043 even though they were public the day before. It also missed MacIver's Lean-proved Center-Area Lemma, which contains the repo's newly admitted TRIANGLE-AREA as a special case. CLEARANCE-TRANSFER repeats Mira's recentering, and Team B's second basin repeats Burns's 4.677648. Measured against the external field, the repo's contribution to determining s(17) numerically is essentially zero.\n\nWhere the repo may add real value is the n=17-specific tilt-profile exclusions at L ≤ V (k ≤ 2 closed; parts of k=3 and k=4). I found no external n=17 analogue, and this is the kind of 'far-region' ingredient that jlevy's more advanced n=11 program identifies as necessary. Even so, they close only classes far from Bidwell's k=7 configuration. That the repo's audit discipline is strong does not offset poor literature awareness and a disproportionate spend on tiny increments.\n\nFor a solo optimality attempt, the external record points to three conclusions. Counting is saturating near 4.62 and can never reach U. The viable architecture is class- or profile-conditioned exclusion plus a certified local isolation theorem around Bidwell's packing, following the jlevy n=11 template. That program has not yet been started for n=17 by anyone, and its cost should be expected to be very large."
+}

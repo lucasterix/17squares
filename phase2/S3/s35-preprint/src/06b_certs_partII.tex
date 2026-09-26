@@ -1,0 +1,28 @@
+
+\subsection{Part II: pocket theorem, Burns's word and chain lemma}\label{sec:certs2}
+\paragraph{Pocket trees.} The seven branch-and-bound trees A, B3, C, D, NT\_A, NT\_B, NT\_C of
+Lemmas~\ref{pk:lem:global}, \ref{pk:lem:small} and Theorem~\ref{pk:thm:nontight} were produced by b3's
+\file{pocket_bnb.py} (python-flint \texttt{arb}). They were re-verified leaf by leaf by two further implementations:
+\file{check_tree_v2.py} (s3-repairs; NumPy interval arithmetic with outward rounding and \texttt{mpmath.iv} endpoint
+trigonometry; domains, $R_{loc}$, mode flags and file hashes fixed in the checker) and the reviewer's
+\file{rev_satcheck.py}, \file{rev_wcheck.py} (rev-b3; \texttt{arb}, own obstacle derivation). Together: $3\,175\,940$
+leaves and $6\,351\,873$ nodes, exit code $0$ for every tree and every checker. The first checker of b3 had two defects
+(its $W$ test ignored the mode of the tree, and it read the domain from the certificate file); they were found by the
+adversarial review rev-b3, and a tampered tree that the first checker accepted is rejected by \file{check_tree_v2.py}.
+All $81$ required outcomes of its negative controls were met (tampered trees, lowered strut bounds, $W$ tests with the
+wrong formula, and boxes around $60$ floating-point feasible poses, which are never certified).
+
+\paragraph{Exact algebra.} Proposition~\ref{pk:prop:exact} and the algebra in the proof of Theorem~\ref{pk:thm:burns}
+were computed by b3's \file{exact_identities.py}, \file{burns_general.py} and \file{burns_pocket.py} (SymPy, exact
+rational arithmetic) and re-derived from scratch by the reviewer's \file{rev_exact.py} and \file{rev_burns_mult.py}
+(SymPy; separate code, same library). The identity checks of Section~\ref{sec:priority} (our $P_L$ and $P_t$ against
+the polynomials of~\cite{KingbirdSVG17}, the chain identity against~\cite{KingbirdSVG17,BurnsNear2026}) were done by
+the work package s7-front with SymPy and python-flint ($16$ checks including $5$ negative controls, exit code $0$), the
+comparison of $P_L$ also in Node.js. Remark~\ref{rem:hmin} uses two code paths (SymPy; python-flint) in one script.
+
+\paragraph{Chain lemma and forcing.} Proposition~\ref{ch:prop:e1} (\file{check_e1.py}: SymPy identities in
+$\Q(t)$, an independent $80$-digit reconstruction, and the dynamic programme at $60$ digits), Proposition~\ref{ch:prop:margins}
+and Corollary~\ref{fo:cor:e1} (two code paths, \file{local_forcing.py} of b1 and \file{e1word_margins.py} of b4, both
+with interval arithmetic in \texttt{mpmath}) are the computer-assisted inputs of Section~\ref{sec:chainlemma} and
+Section~\ref{sec:forcing}; all other statements there have written proofs.
+

@@ -1,0 +1,339 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\core}{\mathcal{C}}
+\title{SLOT-CONFINEMENT near E1: an interval-arithmetic certificate\\[2pt]
+\normalsize (draft a4b-slot-exact, 2026-09-26; companion to a4-lemmas/local\_e1.tex, Lemma 7.1)}
+\author{17squares-solo, phase 1, strand A}
+\date{}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+We re-prove the SLOT-CONFINEMENT lemma of the LOCAL-E1 programme (local\_e1.tex, Lemma~7.1, there \st{FLOAT}) by a
+new, separately written branch and bound whose every decision is re-verified in interval arithmetic (python-flint
+\texttt{arb}, exact dyadic cell data, exact integer combinatorics). The geometric input is a support-function form of
+the separating-axis criterion (Lemma~\ref{lem:satw}) together with elementary first-order enclosures
+(Lemma~\ref{lem:encl}); both are proved here. Result: for $\rho\in\{1/200,\,1/125,\,1/100\}$ and container side
+$L\le U+10^{-4}$ the four non-core squares can be labelled $2,4,9,13$ so that the hypotheses of STRUT (squares 4, 13),
+of SHELF in midpoint form (square 2) and SAT-branch validity for the five slot pairs hold
+(Theorem~\ref{thm:slot}, \st{VERIFIZIERT-EXAKT}). We also interval-certify the $D_4$ table of the unique-labelling
+lemma and point out (and close) a gap in the written proof of that lemma (Section~\ref{sec:label}).
+\end{abstract}
+
+\section*{Status overview}
+\begin{center}\small
+\begin{tabular}{p{3.3cm}p{7.6cm}p{4.6cm}}
+\toprule
+item & statement & status\\
+\midrule
+Lemma \ref{lem:satw} & SAT in support form $\max_{o,m}G_{o,m}\ge0$ & \st{BEWIESEN}\\
+Lemma \ref{lem:encl} & first-order enclosures on pose boxes & \st{BEWIESEN}\\
+Theorem \ref{thm:slot} & SLOT-CONFINEMENT at $\rho=0.005$ and $0.008$ (two separate interval checkers) & \st{VERIFIZIERT-EXAKT}\\
+Theorem \ref{thm:slot}, $\rho=0.01$ & same, finer search (level 5), both checkers & \st{VERIFIZIERT-EXAKT}\\
+$\rho=0.01$ at level 4, $\rho=0.03$ & capacity test fails & (no claim)\\
+Proposition \ref{prop:d4} & $D_4$ table: $d(g)>0.99$, $N(g,1/10)\le7$ & \st{VERIFIZIERT-EXAKT}\\
+Remark \ref{rem:gap} & gap in the proof of local\_e1 Lemma 2.3, repaired & \st{BEWIESEN} (given Prop.~\ref{prop:d4})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Setting and conventions}\label{sec:setting}
+Conventions are those of a1-exact-cones/CHART.md and local\_e1.tex, \S1. A closed unit square with pose
+$(a,\theta)$ is $Q(a,\theta)=\{a+pu+qv:|p|,|q|\le\frac12\}$, $u=(\cos\theta,\sin\theta)$, $v=(-\sin\theta,\cos\theta)$;
+vertices $P_k=a+(\varepsilon_1u+\varepsilon_2v)/2$ with $(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$ for
+$k=0,1,2,3$; edge normals $n_0=u$, $n_1=v$, $n_2=-u$, $n_3=-v$; edge $m$ lies on $n_m\cdot(x-a)=\frac12$.
+$Q(a,\theta)=Q(a,\theta+\pi/2)$; $|\alpha|_{\pi/2}:=\min_{k\in\mathbb Z}|\alpha-k\pi/2|$.
+
+\paragraph{Angle normal form.} All angles are signed, counter-clockwise positive, in the single $D_4$ normal form
+$g=\mathrm{id}$ of the chart (after the normalisation of local\_e1, Lemma 2.3). E1 values: $\theta_B=2\arctan
+t_0=+50.1950410202^\circ$ for squares $0,3,4,5,8,13$, $\theta_7=+36.6237863834^\circ$, all others $0$. In the cell search
+the angle of a moving square is represented in $[-1,\frac58)$ rad (an interval of length $>\pi/2$, so every square has
+a representative; squares 4, 13 then sit near $\theta_B-\pi/2=-39.80^\circ$). For STRUT the slider angle $\theta_S$ is
+the representative with $\varphi_S:=\theta_S-\theta_H\in(-\pi/4,\pi/4)$ ($H$ the holder); for SHELF,
+$\varphi_2=\theta_2\in(-\pi/4,\pi/4)$ and $\psi=\theta_6\in(-\pi/4,\pi/4)$. Edge labels always refer to these
+representatives.
+
+\paragraph{E1 data.} All E1 data are taken from \texttt{phase1/shared/e1\_exact.json} (A1; SHA-256
+\texttt{c83fd451\ldots3f7b} checked at load time): coordinates, $\cos\theta_i$, $\sin\theta_i$ are elements of
+$K=\mathbb Q[t]/(P_t)$, evaluated in \texttt{arb} (256 bits) at the exact isolating interval of $t_0$ (sign change
+re-checked with exact rationals). Enclosure radii are $<10^{-40}$; $U$ is enclosed by its exact isolating interval
+$[U_{lo},U_{hi}]$, and $L_{\max}:=U_{hi}+10^{-4}\ge U+10^{-4}$ is used for the container.
+
+\paragraph{Core and chart.} $\core=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$. A packing $P$ of 17 closed unit squares in
+$[0,L]^2$ is \emph{$\rho$-close (anchored, $g=\mathrm{id}$)} if there is an injective $\pi:\core\to P$ with
+$|a(Q_{\pi(i)})-a_i^{E1}|_\infty\le\rho$ and $|\theta(Q_{\pi(i)})-\theta_i^{E1}|_{\pi/2}\le\rho$ for all $i\in\core$.
+Only the core squares are compared; the core squares are \emph{not} assumed to be pairwise disjoint (the proof never
+uses core--core constraints), and no lower bound on $L$ is assumed.
+
+\section{Two lemmas}
+
+\begin{lemma}[SAT, support form]\label{lem:satw}\st{BEWIESEN}
+Let $A=Q(a_A,\theta_A)$, $B=Q(a_B,\theta_B)$, $w(\phi):=\frac12(|\cos\phi|+|\sin\phi|)$ and, for the owner
+$o\in\{A,B\}$ with other square $q$ and edge $m$,
+\[
+G_{o,m}:=n_{o,m}\cdot(a_q-a_o)-\tfrac12-w(\theta_q-\theta_o).
+\]
+Then $n_{o,m}\cdot(P_{q,k}-a_o)\ge\frac12$ for $k=0,\dots,3$ (``the line $(o,m)$ separates'') iff $G_{o,m}\ge0$.
+Consequently $A,B$ have disjoint interiors iff $\max_{o,m}G_{o,m}\ge0$ (8 lines).
+\end{lemma}
+\begin{proof}
+$\min_k n\cdot(P_{q,k}-a_q)=-\frac12(|n\cdot u_q|+|n\cdot v_q|)$. For $n=n_{o,m}=(\cos(\theta_o+m\pi/2),
+\sin(\theta_o+m\pi/2))$ one computes $n\cdot u_q=\cos(\phi-m\pi/2)$ and $n\cdot v_q=-\sin(\phi-m\pi/2)$ with
+$\phi=\theta_q-\theta_o$, and $|\cos(\phi-m\pi/2)|+|\sin(\phi-m\pi/2)|=|\cos\phi|+|\sin\phi|$. Hence
+$\min_kn\cdot(P_{q,k}-a_o)-\frac12=G_{o,m}$. The second statement is the SAT lemma (local\_e1, Lemma 2.1).
+\end{proof}
+Since $\max_m n_{A,m}\cdot d=\max(|u_A\cdot d|,|v_A\cdot d|)$, the lemma says: interiors disjoint iff
+$\max(\|R(-\theta_A)d\|_\infty,\|R(-\theta_B)d\|_\infty)\ge\frac12+w(\theta_B-\theta_A)$, $d=a_B-a_A$.
+
+\begin{lemma}[enclosures]\label{lem:encl}\st{BEWIESEN}
+Let the pose of $Q$ range over the box $[x_c\pm h_x]\times[y_c\pm h_y]\times[t_c\pm h_t]$ and the pose of $C$ over
+$[x_C\pm r_x']\times[y_C\pm r_y']\times[\theta_C\pm r_\theta]$. Put $d_c=(x_c-x_C,y_c-y_C)$, $r_x=h_x+r_x'$,
+$r_y=h_y+r_y'$, $D:=\bigl((|d_{c,x}|+r_x)^2+(|d_{c,y}|+r_y)^2\bigr)^{1/2}$. For all poses in the boxes, with
+$d=a_Q-a_C$:
+\begin{enumerate}[label=(\roman*)]
+\item $|d|\le D$; if $D<1$ the interiors of $Q$ and $C$ intersect.
+\item For every edge $m$: $n_{C,m}(\theta)\cdot d\le n_{C,m}(\theta_C)\cdot d_c+|n_x|r_x+|n_y|r_y+r_\theta D$ and
+ $n_{Q,m}(\theta)\cdot(-d)\le-n_{Q,m}(t_c)\cdot d_c+|n_x|r_x+|n_y|r_y+h_tD$ (with $n=n_{C,m}(\theta_C)$ resp.\
+ $n_{Q,m}(t_c)$ on the right).
+\item $w(\theta_Q-\theta_C)\ge w(t_c-\theta_C)-\frac{\sqrt2}2(h_t+r_\theta)$ and
+ $w(\theta_Q)\ge w(t_c)-\frac{\sqrt2}2h_t$.
+\item $Q\subset[0,L]^2$ iff $w(\theta_Q)\le x_Q\le L-w(\theta_Q)$ and $w(\theta_Q)\le y_Q\le L-w(\theta_Q)$; in
+ particular the centre lies in $[\frac12,L-\frac12]^2$.
+\item If $\max\{\text{the 8 right-hand sides of (ii)}\}-\frac12-(\text{right-hand side of (iii)})<0$, the interiors
+ of $Q$ and $C$ intersect for all poses in the boxes (``certain overlap'').
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) The farthest point of the box of $d$ from $0$; interior-disjoint unit squares contain disjoint open discs of
+radius $\frac12$ about their centres, so their centres are $\ge1$ apart. (ii) $|n(\theta)-n(\theta')|=
+2|\sin\frac{\theta-\theta'}2|\le|\theta-\theta'|$, Cauchy--Schwarz, and the maximum of a linear form over a box.
+(iii) $w$ is piecewise $\frac12(\pm\cos\phi\pm\sin\phi)$, so $|w'|\le\frac{\sqrt2}2$. (iv) The extreme $x$-coordinate
+of the vertices is $x_Q\pm w(\theta_Q)$; $w\ge\frac12$. (v) Lemma~\ref{lem:satw} with (ii), (iii).
+\end{proof}
+For the core, $r_x'=r_y'=r_\theta=\rho$ and $(x_C,y_C,\theta_C)$ is the E1 pose. For two non-core squares both boxes
+are cells. The disc test (i) and the certain-overlap test (v) are the only exclusion tests used.
+
+\section{The theorem}
+
+\begin{theorem}[SLOT-CONFINEMENT]\label{thm:slot}\st{VERIFIZIERT-EXAKT}
+Let $\rho\in\{1/200,1/125,1/100\}$. Let $P$ be a packing of 17 closed unit squares in $[0,L]^2$ with
+$L\le U+10^{-4}$ that is $\rho$-close to E1 via $\pi$ (Section~\ref{sec:setting}). Then the four squares of $P$ outside
+$\pi(\core)$ can be labelled $2,4,9,13$ such that, for all admissible core poses:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(SAT-branch validity)} the only edge lines that can separate the pairs below are the designated ones
+ (directions of the outer normal given at E1, identification by the representatives of Section~\ref{sec:setting}):
+ $(2,6)$: edge 1 of 2 or edge 3 of 6; $(3,13)$: edge 3 of 3 or edge 1 of 13; $(12,13)$: edge 3 of 13;
+ $(4,8)$: edge 3 of 8 or edge 1 of 4; $(4,16)$: edge 3 of 4. All designated lines are E1-tight and all other lines
+ of these pairs are strictly non-separating at E1 (checked in \texttt{arb}).
+\item \emph{(STRUT)} for $(S,H,K)\in\{(4,8,16),(13,3,12)\}$, $P=P_{K,1}$, $\beta_S=u_S\cdot(P-a_S)$:
+ $\tan(|\varphi_S|/2)\le\frac12-|\beta_S|$; moreover $|f_S|\le\frac12$ and $h_S\ge\frac12$ with
+ $f_S=u_H\cdot(P-a_H)$, $h_S=-v_H\cdot(P-a_H)$.
+\item \emph{(SHELF, midpoint form)} $|\varphi_2|<\pi/4$ and
+ $|x(M_6)-x_2|\le\frac12(\cos\varphi_2-|\sin\varphi_2|)$, $M_6=a_6-\frac12v_6$.
+\item \emph{(enclosures)} the poses satisfy the bounds of Table~\ref{tab:encl}.
+\end{enumerate}
+Hence (local\_e1, Corollaries 4.2 and 5.2, Lemmas 4.1 and 5.1) the strut rows $h_4\ge\frac32$, $h_{13}\ge\frac32$ and
+the shelf row $y(M_6)\ge1$ hold exactly for every such packing.
+\end{theorem}
+
+\begin{table}[h]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lccc}
+\toprule
+ & $\rho=0.005$ (level 4) & $\rho=0.008$ (level 4) & $\rho=0.01$ (level 5)\\
+\midrule
+square 2: $x_2$ & $[0.5,\,0.7266]$ & $[0.5,\,0.7422]$ & $[0.5,\,0.7422]$\\
+square 2: $y_2$, $|\theta_2|$ & $\le0.5157$, $\le1.343^\circ$ & $\le0.5235$, $\le2.239^\circ$ & $\le0.5313$, $\le2.239^\circ$\\
+SHELF margin (min over bins) & $0.2540$ & $0.2299$ & $0.2229$\\
+square 13: $u_B\cdot(a_{13}-a_3^{E1})$ & $[-0.1660,-0.0138]$ & $[-0.1660,-0.0018]$ & $[-0.1660,\,0.0042]$\\
+square 13: $|\varphi_{13}|$, $\beta_{13}$ & $\le7.49^\circ$, $[-0.2005,0.0425]$ & $\le9.90^\circ$, $[-0.2184,0.0587]$ & $\le10.46^\circ$, $[-0.2281,0.0620]$\\
+square 13: $\min(\mu-\tan\frac{|\varphi|}2)$ & $0.2641$ & $0.2326$ & $0.2193$\\
+square 4: $u_B\cdot(a_4-a_8^{E1})$ & $[-0.1847,-0.0325]$ & $[-0.1847,-0.0205]$ & $[-0.1847,-0.0155]$\\
+square 4: $|\varphi_4|$, $\beta_4$ & $\le10.11^\circ$, $[0.2251,0.4352]$ & $\le11.62^\circ$, $[0.2070,0.4499]$ & $\le11.74^\circ$, $[0.1955,0.4547]$\\
+square 4: $\min(\mu-\tan\frac{|\varphi|}2)$ & $0.0347$ & $0.0107$ & $0.0048$\\
+square 9: centre box & $[1.469,1.782]\times[0.5,0.797]$ & $[1.469,1.797]\times[0.5,0.813]$ & $[1.469,1.813]\times[0.5,0.813]$\\
+case B: $f_4$; $h_4$ & $[0.1876,0.2381]$; $\ge1.4751$ & $[0.1723,0.2533]$; $\ge1.4600$ & $[0.1622,0.2634]$; $\ge1.4499$\\
+case B: $f_{13}$; $h_{13}$ & $[-0.2208,-0.1703]$; $\ge1.4747$ & $[-0.2360,-0.1551]$; $\ge1.4594$ & $[-0.2462,-0.1450]$; $\ge1.4492$\\
+\bottomrule
+\end{tabular}}
+\caption{Certified enclosures (outward-rounded from arb; ranges over the final bins; the per-bin slacks in the STRUT
+rows are what (b) needs, the global $|\varphi|$ and $\beta$ ranges alone would not suffice for square 4). Values are
+lower resp.\ upper bounds of the listed quantities; see \texttt{runs/CHECK\_rho*.log}.}\label{tab:encl}
+\end{table}
+
+\section{Proof (method and certificate)}\label{sec:proof}
+All cells are dyadic boxes with integer coordinates in units of $2^{-16}$. Layer 1 (float search,
+\texttt{search\_bb.py}, \texttt{search\_slot.py}) only \emph{proposes} decisions; Layer 2 (\texttt{check\_exact.py},
+\texttt{arb} with 128 bits, exact integers) verifies every decision and recomputes all combinatorics. Nothing decided
+in floating point enters the proof.
+
+\paragraph{Stage 1 (single-square exclusion).} By Lemma~\ref{lem:encl}(iv) the centre of a non-core square lies in
+$[\frac12,\frac{17}4]^2$ (as $L-\frac12<\frac{17}4$); its angle has a representative in $[-1,\frac58)$. This domain is
+tiled by $30\times30\times13$ cells of side $\frac18$; each cell is excluded, kept, or split into 8 children, down to
+side $2^{-7}$ (level 4) or $2^{-8}$ (level 5). A cell is excluded if the square certainly leaves $[0,L_{\max}]^2$
+(Lemma~\ref{lem:encl}(iii),(iv)) or if for one core square $C$ (named in the certificate) the disc test or the
+certain-overlap test holds with the core pose in its $\rho$-box. The checker regenerates the subdivision from the
+root grid (so the kept and excluded cells tile the domain) and re-verifies every exclusion in \texttt{arb}. Every
+non-core square of $P$ has its pose in a kept cell.
+
+\paragraph{Stage 2 (capacity).} Kept cells with centre $x>\frac52$ and $y>\frac{27}{20}$ form the 4-region, the others
+the pocket. The centre bounding box of the 4-region has diameter $<1$ (exact integers), so at most one non-core
+square has its pose (assigned to one kept cell containing it) in a 4-region cell. The pocket centre set is covered by
+closed grid squares of side $\frac1{64}$; two grid squares are joined in the graph $A$ if they can contain points at
+distance $\ge1$, i.e.\ $(|\Delta i|+1)^2+(|\Delta j|+1)^2\ge64^2$ (exact).
+
+\paragraph{Stage 3 (clusters).} The grid squares lying in a triangle of $A$ ($A^2\circ A\ne0$, exact integer
+counts) form exactly three 8-connected components, and no edge of $A$ joins two squares of the same component. Hence
+$A$ has no 4-clique (at most three non-core squares in the pocket, so exactly one in the 4-region), and the three pocket
+squares have their centres in three different components. They are labelled $2,9,13$ by increasing $x$ of the
+component, the 4-region square is labelled 4. The candidate cells of label $\ell$ are the kept cells meeting the grid
+squares of its component (resp.\ the 4-region cells); these are covered by dyadic bins
+($2^{-7}$ in all three coordinates for 2, 4, 13, $2^{-6}$ for 9).
+
+\paragraph{Stage 4 (arc consistency with octree witnesses).} Along the sweeps $4\!\leftarrow\!13$,
+$13\!\leftarrow\!4$, $13\!\leftarrow\!9$, $9\!\leftarrow\!13$, $9\!\leftarrow\!2$, $2\!\leftarrow\!9$ a bin $r$ of
+label $a$ is removed only with a witness: a set of octree nodes (dyadic unions of $2^{3\ell}$ bins of label $b$,
+$0\le\ell\le6$) that are pairwise non-nested, whose bin counts add up to the number of current bins of $b$ (so they
+cover all of them), and such that $r$ certainly overlaps every node box (Lemma~\ref{lem:encl}(i),(v) with both boxes
+uncertain). By induction over the steps, every labelled square keeps its pose in a current bin of its label. The
+checker replays the steps in their original order, checks membership, coverage and non-nesting with exact integers,
+and each (bin, node) overlap in \texttt{arb}.
+
+\paragraph{Stage 5 (hypotheses per final bin).} For every final bin of 2, 13, 4 the checker proves in \texttt{arb},
+for all poses in the bin and all core poses in the $\rho$-box: every non-designated line of the pairs in (a) has
+$G<0$ (Lemma~\ref{lem:encl}(ii),(iii); the designated line of the moving square is identified by an arb-certified
+angular distance $<\pi/4$ to the designated direction); the STRUT inequality in (b) with
+$|\varphi_S|\le|t_c+k\pi/2-\theta_H^{E1}|+h_t+\rho$ and $\beta_S$ enclosed through
+$P_{K,1}\in P^{E1}_{K,1}\pm(1+\frac{\sqrt2}2)\rho$ per coordinate and the rotation term $h_t\,|P-a_S|$; the case-B
+prerequisites $|f_S|\le\frac12$, $h_S\ge\frac12$ by ball arithmetic over the $\rho$-box; the SHELF inequality in (c)
+with $x(M_6)\in[\frac12-\rho-\frac12\sin\rho,\frac12+\rho+\frac12\sin\rho]$ and the minimum of
+$\frac12(\cos\varphi-|\sin\varphi|)$ at the largest $|\varphi|$ of the bin.
+
+\paragraph{Second, independent checker.} \texttt{check2\_vertex.py} imports none of the modules above. It has its own
+E1 loader, uses the \emph{vertex} form of SAT (local\_e1, Lemma 2.1: some vertex of the other square certainly on the
+wrong side of each of the 8 lines, or centres $<1$ apart) evaluated by natural interval extension with \texttt{arb}
+balls for $x,y,\theta$ of both squares (cos/sin of balls), and bisects the 6-dimensional product box (up to 10 times)
+when a test is undecided. It regenerates the subdivision with Python sets, recomputes capacity and clusters with
+bitset triangles and breadth-first search, recomputes the bins, checks the arc-consistency coverage through Morton
+(Z-order) ranges of the octree nodes (disjoint ranges whose bin counts add up), re-verifies \emph{every} stage-1
+exclusion and \emph{every} stage-4 (bin, node) overlap, and re-proves the stage-5 hypotheses with its own formulas
+(natural extension of $\beta_S$, $\varphi_S$, $x(M_6)$, with bin bisection for STRUT). Results in
+Table~\ref{tab:counts} (last rows).
+
+\begin{table}[h]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrr}
+\toprule
+ & $\rho=0.005$ & $\rho=0.008$ & $\rho=0.01$ (level 5)\\
+\midrule
+stage 1: cells visited / exclusions verified in arb & 683\,236 / 181\,676 & 804\,148 / 186\,359 & 5\,110\,092 / 686\,630\\
+stage 1: kept cells, 4-region / pocket & 149\,251 / 268\,367 & 192\,489 / 326\,244 & 1\,527\,073 / 2\,259\,090\\
+stage 2: 4-region diameter bound & 0.95610 & 0.98886 & 0.98891\\
+stage 2/3: cover squares / in triangles / components & 1933 / 1095 / 3 & 2048 / 1177 / 3 & 2039 / 1182 / 3\\
+stage 3: candidate bins 2 / 9 / 13 / 4 & 1326 / 45\,292 / 4382 / 169\,082 & 2214 / 48\,219 / 7677 / 204\,200 & 2674 / 48\,370 / 8942 / 221\,284\\
+stage 3: cell--bin incidences checked exactly & 327\,984 & 392\,945 & 2\,640\,621\\
+stage 4: arc-consistency steps / removed bins & 9 / 215\,257 & 9 / 254\,766 & 9 / 272\,379\\
+stage 4: (bin, node) overlaps verified in arb & 3\,163\,469 & 5\,064\,458 & 5\,839\,251\\
+final bins 2 / 9 / 13 / 4 & 260 / 1721 / 1377 / 1467 & 511 / 2225 / 2385 / 2423 & 682 / 2493 / 2808 / 2908\\
+checker exit code, time & 0, 64 s & 0, 89 s & 0, 168 s\\
+check2: stage-1 exclusions / stage-4 pairs re-verified & 181\,676 / 3\,163\,469 & 186\,359 / 5\,064\,458 & 686\,630 / 5\,839\,251\\
+check2: bisections needed (stage 1 / stage 4) & 66 / 15\,113 & 30 / 20\,136 & 3705 / 29\,809\\
+check2: exit codes (2 parts), time per part & 0, 0; 117 s & 0, 0; 118 s & 0, 0; 197 s\\
+check2: min STRUT-4 slack (own formula) & 0.0368 & 0.0137 & 0.0084\\
+\bottomrule
+\end{tabular}}
+\caption{Integer counts of the certificates (from \texttt{runs/CHECK\_rho*.log}; the reproducible run
+\texttt{run\_all.sh} regenerates all numbers).}\label{tab:counts}
+\end{table}
+
+\section{Negative controls and falsification tests}\label{sec:neg}
+All exit codes are recorded in \texttt{runs/exit\_codes.txt} and \texttt{runs/exit\_codes\_check2.txt}.
+\begin{enumerate}[label=(N\arabic*)]
+\item \emph{Tampered certificate.} The kept leaf cell containing the E1 pose of square 13 is declared excluded with
+ witness core square 3: the checker rejects the witness (exit 1).
+\item \emph{Tampered enclosure constants.} Layer 1 run with the rotation terms $r_\theta D$, $h_tD$ and the Lipschitz
+ term of $w$ removed (an invalid enclosure): the checker rejects the resulting exclusions (exit 1).
+\item \emph{Missing obstacle.} Core square 5 removed from the search: the 4-region diameter becomes $2.09$ and the
+ capacity test fails (exit 1).
+\item \emph{Too large radius.} $\rho=0.03$: capacity fails (exit 1); $\rho=0.01$ at level 4: 4-region diameter
+ $1.0054$, fails (exit 1) --- it passes only at level 5.
+\item \emph{Genuine configurations are never excluded} (\texttt{negctl\_family.py}). E1 and 499 further members of the
+ equality family (399 random, 100 near the extreme corner $u_4,u_{13}\approx u_4^+$, $s_2$ up to $0.1055$), each (i) as
+ is (side $U$), (ii) spread about the origin by $\lambda=(U+10^{-4})/U$ (a genuine packing in $[0,U+10^{-4}]^2$, core
+ displacement $\le8.9\cdot10^{-5}\le\rho$), (iii) contracted to side $U-10^{-9}$ and pushed back inside the anchored
+ walls (overlaps $<10^{-8}$): all $3\cdot500\cdot4$ non-core poses lie in kept cells and in the final bins of their own
+ label. (Without the push-back the contracted square 2 leaves the wall $y=0$ by $10^{-10}$ and is correctly
+ outside the domain.)
+\item \emph{Single-square Monte Carlo.} $2\cdot10^6$ random poses against independent random core perturbations
+ ($\le\rho$): 100\,226 / 100\,350 / 100\,472 feasible at $\rho=0.005/0.008/0.01$, none outside the kept cells; with
+ every second kept cell deleted about $5\cdot10^4$ violations are found (the test has power).
+\item \emph{Tampered arc-consistency certificate} (\texttt{make\_tampered\_slot.py}). The bin of square 13 containing
+ its E1 pose is additionally ``removed'' in step $13\!\leftarrow\!9$, with a witness node set copied from another
+ removed bin (it covers all current 9-bins, so the coverage test passes): both checkers reject the overlap claim
+ (\texttt{check\_exact.py} and \texttt{check2\_vertex.py} exit 1). The second checker also rejects the certificates
+ of (N2) and (N3) (exit 1).
+\item \emph{Joint Monte Carlo} (\texttt{negctl\_joint.py}). 40 core perturbations (squares 6, 3, 8, 12, 16, 5 moved
+ away from the slots, the rest random), chained sampling of feasible 4-tuples (2, 9, 13, 4): 599 / 741 / 982
+ feasible tuples at $\rho=0.005/0.008/0.01$, no pose outside the final bins; with every second final bin deleted,
+ 1143 / 1354 / 1878 violations are found.
+\end{enumerate}
+
+\section{Unique labelling}\label{sec:label}
+\begin{proposition}[$D_4$ table]\label{prop:d4}\st{VERIFIZIERT-EXAKT}
+For $g\in D_4\setminus\{\mathrm{id}\}$ acting on $[0,U]^2$ and $\mathrm{dist}(p,q)=\max(|\Delta x|,|\Delta y|,
+|\Delta\theta|_{\pi/2})$: (T1) $d(g)=\max_{i\in\core}\min_{j\in\core}\mathrm{dist}(gQ_i^{E1},Q_j^{E1})>0.99$ for all
+seven $g$ (certified lower bounds $1.1134$, $1.2042$, and $1.0000$ to six digits for the other five; there the value is
+$1$ up to $10^{-6}$, so ``$d(g)\ge1$'' itself is not claimed); (T2)
+$N(g,r)=\#\{i\in\core:\min_j\mathrm{dist}(gQ_i^{E1},Q_j^{E1})\le r\}\le7$ for $r=\frac1{10}$ and all seven $g$ (the
+maximum 7 occurs for $(x,y)\mapsto(U-x,y)$: squares $0,1,6,7,10,14,16$). \texttt{d4\_arb.py}, exit 0.
+\end{proposition}
+
+\begin{remark}[gap in local\_e1, Lemma 2.3, and repair]\label{rem:gap}
+The written proof asserts that $h=g'g^{-1}$ maps \emph{every} E1 core square to within $2\rho$ of \emph{some} E1 core
+square. This only follows for the core squares $i$ with $\pi(i)\in\pi'(\core)$; the two labellings may use different
+13-subsets of the 17 squares. Repair: $|\pi(\core)\cap\pi'(\core)|\ge13+13-17=9$, and for each of these $i$,
+$\mathrm{dist}(h_UQ_i^{E1},Q_j^{E1})\le2\rho+|L-U|$ ($h_U$ acting on $[0,U]^2$; the actions on $[0,L]^2$ and
+$[0,U]^2$ differ by translations of size $\le|L-U|$). Since square 14 is in the core and touches $x=U$ at E1,
+$L\ge U-\rho$, so $|L-U|\le\max(\rho,10^{-4})$ under $L\le U+10^{-4}$. With (T2), $N(h,3\rho+10^{-4})\le7<9$ for
+$\rho\le1/30$, so $h=\mathrm{id}$. The second half of the proof ($\pi=\pi'$ once $g=g'$) is correct as written. Table
+(T1) alone does not suffice for this argument.
+\end{remark}
+
+\section{Scope and limits}
+\begin{itemize}
+\item \emph{Comparison with A4.} A4's float run (slot\_bb.py chain) reported, at $\rho=0.005$, $x_2\le0.7375$,
+ $|\varphi_4|\le10.21^\circ$, $\beta_4\in[0.229,0.433]$, $\mu_4\ge0.068$. Those numbers come from a different grid and
+ are \emph{not} certified here (our certified $\beta_4$ upper bound is $0.4352>0.433$ and our $\min\mu_4$ is $0.0649$).
+ What is certified are the conclusions (a)--(c) of Theorem~\ref{thm:slot} with the enclosures of Table~\ref{tab:encl}.
+ The logical structure of A4's Lemma 7.1 (single-square exclusion, capacity, three clusters, arc consistency on the
+ path $4$--$13$--$9$--$2$, per-cell SAT validity) is confirmed; its Lemma 6.2 (SAT validity for slot squares) is
+ now \st{VERIFIZIERT-EXAKT} on the certified bins, and Proposition 3.2 (a)--(c) no longer depends on a float input
+ (SLOT$(0)$ is the case $\rho\to0$, $L=U$ of the theorem, covered by $\rho=0.005$).
+\item The theorem is proved for the three radii listed; $\rho=0.03$ and $\rho=0.01$ at level 4 fail (capacity), so
+ $\rho^*$ in LOCAL-E1 should use $\rho_s=0.008$ (or $0.01$ with the level-5 certificate).
+\item Only $L\le U+10^{-4}$ is assumed; the side-growth form of LOCAL-E1 needs $L$ up to $U+(c/2)\rho$, which for
+ $\rho\le0.01$ is $\le U+7\cdot10^{-5}$, inside the certified range.
+\item Square 9 is only localised (it is dropped in chart B); its enclosure is not needed downstream.
+\item The designated tight lines coincide with A1/A4's inventory and are re-derived here at E1 in \texttt{arb}
+ (designated: $|G|<10^{-25}$; all others $G<0$).
+\end{itemize}
+
+\section*{Files}
+Directory \texttt{phase1/A/a4b-slot-exact}: \texttt{e1arb.py} (E1 enclosures), \texttt{search\_bb.py},
+\texttt{search\_slot.py}, \texttt{combin.py} (Layer 1 and exact combinatorics), \texttt{check\_exact.py} (Layer 2),
+\texttt{check2\_vertex.py} (independent second checker), \texttt{negctl\_family.py}, \texttt{negctl\_joint.py},
+\texttt{make\_tampered\_slot.py}, \texttt{d4\_arb.py}, \texttt{run\_all.sh}, \texttt{run\_check2.sh}, certificates
+\texttt{cert\_bb\_*.npz}, \texttt{cert\_slot\_*.npz}, logs in \texttt{runs/}; SHA-256 in \texttt{MANIFEST.json}.
+\end{document}

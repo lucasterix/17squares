@@ -1,0 +1,1562 @@
+{
+  "summary": "Strand B (chain lemma, chain census/taxonomy, MAX-TILT pocket, forcing conjecture, counting hypothesis, adversarial reviews) + Strand C (calibrated E1-blind search, <=50 CPU-h)",
+  "agentCount": 8,
+  "logs": [],
+  "result": {
+    "b1": {
+      "label": "b1-chain-lemma",
+      "dir": "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma",
+      "milestones": [
+        {
+          "name": "B-M1: layered-chain lemma formulated and proved in LaTeX (chain_lemma.tex)",
+          "reached": true,
+          "detail": "Theorem 5.2 proves L(cos psi + sin psi) >= max_i (p_i + p'_i) for every packing and every psi in [0, pi/2], so chain(P) <= L. The p_i come from DP potentials: wall rules, x/y-chains, the bent rule p >= c a + s b, and u-chains with exact min(0,g) corrections. Theorem 5.4 says equality holds iff a tight certificate tree exists. The .tex compiles without errors (tectonic -C, XDV only); producing a PDF needs fonts that are not in the offline cache."
+        },
+        {
+          "name": "(a) u-separation, forcing at pair level, deviation loss",
+          "reached": true,
+          "detail": "Proved: an ordering is the same as a separating line (Lemma 2.1); the naive chain (Lemma 2.2); the separating-axis lemma for two squares via the Minkowski difference (Lemma 2.3); the same-angle dichotomy (Cor 2.4); the vertex-on-face criterion (Lemma 2.5); and the deviation lemma g_u >= cos(eps) g_n - |sin eps| T, with T <= w_m(A)+w_m(B) <= 2 sqrt2 when the squares touch (Lemma 2.6)."
+        },
+        {
+          "name": "(b) cluster lemmas with nonzero tilts",
+          "reached": true,
+          "detail": "Bending by conic combination. Staircase lemma: h >= c m + s l + kappa'|sin beta| - (c+s)(1-cos beta). Tilted 2-stack in exact form S(alpha, beta, delta, Delta; psi), with delta a face normal of either square (SAT). V-shape corollary with chi(eta): c+2s is a strict local minimum in the tilts for every direction 0 < psi < 90 deg. At E1's direction with eta = 15 deg the slopes are 0.714 and 0.586 per rad."
+        },
+        {
+          "name": "(c) container anchors",
+          "reached": true,
+          "detail": "Lemma 1.3: the container projects to [0, L(c+s)]; the corner square contributes (c+s) omega(phi)/2 + omega(phi-psi)/2; upper anchors follow from the global half-turn, which leaves every angle unchanged."
+        },
+        {
+          "name": "(d) instances E1, Burns, s(5), s(10)",
+          "reached": true,
+          "detail": "E1: 9 tight inequalities; the 4 link equalities and the identity are identities in Q(t) (sympy), 80-digit residuals <= 2.6e-80, and the DP recovers the certificate. Burns: corner square 3 -> block 14,1,4 -> 2-stack 6/8, type (2,3,3) mirrored, tightness FLOAT (defect 9.36e-12 = L_F2 - L_B). Burns's chain identity is exact relative to its external parametrisation. s(5): type (2,2,1); s(10): type (3,3,1) on a packing constructed here; chain = L for both."
+        },
+        {
+          "name": "(e) algorithmic chain value chain(P) for B2",
+          "reached": true,
+          "detail": "Definition 5.1, Theorems 5.2 and 5.4, Algorithm 5.5, implemented in chainlib.py (float or mpmath): chain_value(P,L,tol) returns the bound and ChainDP.explain returns the certificate. Types (Mx,My,k) via negctl_types.ctype. Catalogue preview: 47 of the 119 basins with L < 4.71 are chain-tight."
+        },
+        {
+          "name": "(f) Goebel / Stromquist forcing analysis",
+          "reached": true,
+          "detail": "Stromquist 2003 read in full (unavoidable 10-point set, nonavoidance lemmas 1-6, conditional refinement, final contradiction at the centre). The s(5) proof was taken from Friedman's survey DS7 (4-point unavoidable set, lemmas L1-L3); Goebel's 1979 original was not consulted. What generalises to n=17 is written up, speculative parts labelled VERMUTUNG."
+        },
+        {
+          "name": "Numerical sanity checks with negative controls",
+          "reached": true,
+          "detail": "T1-T7 plus the E1, Burns and local checks: 0 violations anywhere. Negative controls fire: dropping the correction term (60/60 basins give chain > L), violating containment (14/15), fake container side, and forcing outside the radius (4953/11099 failures)."
+        },
+        {
+          "name": "Bonus: local forcing theorem at E1 (Section 6)",
+          "reached": true,
+          "detail": "Near E1 the chain relations are forced by disjointness alone whenever 2 rho + a(|d|+1) < m, e.g. (rho, a) = (0.005, 1.140 deg). The binding margin is 0.055799 (pair 6-3). An explicit local chain inequality with first-order loss terms follows."
+        },
+        {
+          "name": "PDF of chain_lemma.tex",
+          "reached": false,
+          "detail": "xdvipdfmx fails only because font files are missing from the offline tectonic cache. The TeX pass itself is clean (build/mk.sh). Compile with pdflatex elsewhere to get a PDF."
+        }
+      ],
+      "claims": [
+        {
+          "claim": "Layered-chain theorem: for every family of unit squares in C_L (disjointness not needed), every psi in [0, pi/2] and 0 <= tau < 1, the DP potentials satisfy x_i >= a_i, y_i >= b_i, L - x_i >= a'_i, L - y_i >= b'_i, u.z_i >= p_i and L(c+s) - u.z_i >= p'_i. Hence L(c+s) >= max_i (p_i + p'_i) and chain(P) <= L.",
+          "status": "BEWIESEN",
+          "evidence": "chain_lemma.tex Thm 5.2 with a full inductive proof. Numerics: 299 random packings and 194 catalogue basins, 0 violations. Negative controls: dropping the correction gives chain > L for 60/60 basins; violating containment for 14/15.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/chain_lemma.tex",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/chainlib.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/results/random_checks.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/results/negctl_types.json"
+          ]
+        },
+        {
+          "claim": "Equality characterisation: L(c+s) = p_i + p'_i holds iff there is a certificate tree in which every wall rule is a contact and every link has gap <= 0 (for tau = 0: gap exactly 0). A u-link realised by a face or vertex-on-face contact pins psi to a face normal of that square, modulo pi/2.",
+          "status": "BEWIESEN",
+          "evidence": "chain_lemma.tex Thm 5.4.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/chain_lemma.tex"
+          ]
+        },
+        {
+          "claim": "Separating-axis lemma: two closed unit squares have disjoint interiors iff A <_n B for one of their 8 outer face normals n. Same-angle squares are u-ordered iff u.(z'-z) >= 1, and are disjoint iff max(|u.dz|, |v.dz|) >= 1.",
+          "status": "BEWIESEN",
+          "evidence": "Lemma 2.3 (Minkowski-difference proof) and Cor 2.4. T1: SAT agrees with an independent clipping-area test on 59992 random pairs, 0 disagreements. T7: 50000 same-angle pairs, 0 disagreements.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/check_random.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/check_more_lemmas.py"
+          ]
+        },
+        {
+          "claim": "Deviation lemma: if A <_n B and u is at angle eps from n, then g_u >= cos(eps) g_n - |sin eps| T, where T = max |m.(b-a)|. If the squares touch, T <= omega + omega <= 2 sqrt2.",
+          "status": "BEWIESEN",
+          "evidence": "Lemma 2.6. T2: 22287 random separated pairs, 0 violations, minimal slack 2.4e-6.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/results/random_checks.json"
+          ]
+        },
+        {
+          "claim": "Tilted 2-stack lemma: h_B(u) >= S = c omega(beta)/2 + s omega(alpha)/2 + s(omega(alpha-delta) + omega(beta-delta))/(2 cos delta) - s Delta tan delta + omega(beta-psi)/2. V-shape corollary: with Delta tan delta <= 0 the bound stays >= c+2s, and the first-order slopes (s + chi s)/2 and (2c - s + chi s)/2 tend to s and c > 0, so c+2s is a strict local minimum for every direction.",
+          "status": "BEWIESEN",
+          "evidence": "Lemma 3.3 and Cor 3.4. T3: 60000 samples, 0 violations, slack 0 when the hypotheses are tight. T3b: refined corollary on 156764 samples, 0 violations. Staircase lemma: 40000 samples, 0 violations.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/check_vshape2.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/check_more_lemmas.py"
+          ]
+        },
+        {
+          "claim": "E1 is chain-tight: certificate stack(2,6) -> 3 -> 8 -> 0 -> corner 14 at psi = theta = 50.19504102023220494 deg, type (2,3,3), U(c+s) = 3 + 2c + 3s. The four u-link equalities and the identity hold identically in Q(t), t = tan(theta/2), not merely mod P_t. So the chain is a one-parameter family and t (hence U) is fixed by the pocket equations.",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "Two independent routes: sympy rational-function arithmetic, where every numerator is the zero polynomial; and an 80-digit mpmath reconstruction, where all 9 residuals are <= 2.6e-80. The DP at 60 digits finds exactly this certificate, defect 1.7e-80. All used contacts appear in contacts.json.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/check_e1.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/results/e1_chain_check.json"
+          ]
+        },
+        {
+          "claim": "Burns's side W and block direction psi_B = 50.3681187724468378772 deg satisfy the chain identity W(c+s) = 3 + 2c + 3s exactly, relative to Burns's external parametrisation (q-quintic, W = 4 + 2/q - 1/q^2).",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "sympy: the W-quintic numerator and the squared identity both vanish mod P_q, and a 50-digit sign check confirms the unsquared identity (residual 1e-50). The parametrisation itself is external, from work/judge/checks.py.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/burns_exact_identity.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/results/burns_exact_identity.json"
+          ]
+        },
+        {
+          "claim": "Burns's certificate: bottom-left corner square 3 -> block 14 -> 1 -> 4 -> square 6 on the right wall below square 8 in the top-right corner (a 2-stack at the upper end). Contacts: 3->14 V-E, 14|1 E-E (face overlap 0.127), 1|4 E-E, 4->6 V-E, 6|8 E-E. All inequalities are tight at the precision of the F2 data.",
+          "status": "FLOAT",
+          "evidence": "Defect L_F2 - chain = 9.36e-12, equal to L_F2 - L_B. The DP direction matches the forced angle to 1e-13 deg.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/check_burns.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/burns_contacts.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/results/burns_chain_check.json"
+          ]
+        },
+        {
+          "claim": "Chain types: f_{Mx,My,k} has derivative ((My - Mx) + k(s - c))/(c+s)^2. Symmetric types (M,M,k) give L >= M + k/sqrt2 for every direction, which explains s(5) (2,2,1) and s(10) (3,3,1). The E1/Burns type (2,3,3) has minimum 5/2 + sqrt17/2 = 4.5616 at 31.37 deg, so it needs an extra angle (pocket) bound.",
+          "status": "BEWIESEN",
+          "evidence": "Prop 5.7 with an exact computation of the minimum.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/chain_lemma.tex"
+          ]
+        },
+        {
+          "claim": "Local forcing at E1. If six squares lie within rho (centres) and a (angles) of E1's chain squares 2, 6, 3, 8, 0, 14 with 2 rho + a(|d|+1) < m, then disjointness alone forces the chain relations. Examples: (rho, a) = (0, 1.389 deg), (0.005, 1.140 deg), (0.01, 0.891 deg), (0.02, 0.393 deg); rho < 0.0278 in any case. Any packing containing them then satisfies an explicit local chain inequality with first-order loss terms |sin eps| T.",
+          "status": "BEWIESEN",
+          "evidence": "Thm 6.4, proved given the margins of Prop 6.3. The margins are VERIFIZIERT-EXAKT: interval arithmetic on 1e-70 enclosures plus an independent float recheck give 0.999999, 0.055799, 0.871948, 0.723573, 0.268158. FLOAT sanity checks: 0 forcing failures inside the radius, 4953/11099 failures of pair 6-3 at (0.1, 0.1), and 0 violations of the inequality on 10863 valid perturbed configurations.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/local_forcing.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/margins_float_recheck.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/local_chain_check.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/results/local_forcing.json"
+          ]
+        },
+        {
+          "claim": "Catalogue preview for B2: 47 of the 119 basins with L < 4.71 are chain-tight. Types: (2,3,3)/(3,2,3) x18, including E1, Burns (3 copies) and 4.688103; (2,4,0)/(4,2,0) x14, near-axis chains through roughly 45-degree squares; (4,4,1) x14 at 4 + 1/sqrt2 and above; (3,3,2) x1. Not tight: L3 (defect 0.0102), M2 (0.0117), Cantrell (0.0486), 4.681690 (3.1e-4).",
+          "status": "FLOAT",
+          "evidence": "negctl_types.py with tau = 1e-9 on basins_all.json. The catalogue is biased (BERICHT).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/results/negctl_types.json"
+          ]
+        },
+        {
+          "claim": "Every local minimiser P has fixed-angle LP value equal to L(P). Chain-tightness is therefore exactly the existence of a tree-shaped optimal dual certificate (stress) of the bent-chain form.",
+          "status": "BEWIESEN",
+          "evidence": "Remark in Section 5: the LP's feasible points near P are packings, and a local minimum of a convex problem is global.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/chain_lemma.tex"
+          ]
+        },
+        {
+          "claim": "The classical proofs (s(5) as presented in Friedman DS7, and Stromquist's s(10)) never force a chain explicitly. They use unavoidable point sets, pigeonhole and conditional refinement. The diagonal structure appears only as tightness of a single-box lemma at the critical side: in s(5) the chain anchors (1,1) and (L-1,L-1) are unavoidable points at distance exactly 1.",
+          "status": "BEWIESEN",
+          "evidence": "The elementary facts are checked. The source papers are EXTERN: Stromquist EJC 10 (2003) R8 was read in full; for s(5) only the survey version was read, not Goebel's original. The reading of anchors as unavoidable points is interpretation (VERMUTUNG).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/chain_lemma.tex"
+          ]
+        },
+        {
+          "claim": "A k-link corridor lemma plus a pocket (MAX-TILT) bound would turn the chain into a proof of s17 = U in the chain-tight class.",
+          "status": "VERMUTUNG",
+          "evidence": "Programme statement in Section 7.3. The (2,3,3) chain alone gives only 4.5616.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/chain_lemma.tex"
+          ]
+        },
+        {
+          "claim": "Global forcing of a (2,3,3) certificate in every packing with L < U, and the pocket/MAX-TILT inequality.",
+          "status": "OFFEN",
+          "evidence": "Not attempted beyond the local theorem.",
+          "files": []
+        }
+      ],
+      "open_issues": [
+        "Global chain forcing is open: that every packing with L < U (in the relevant class) contains a (2,3,3) certificate, or that other types force L >= U. The local theorem covers only an explicit neighbourhood: centres within <= 0.028 of E1's, angles within <= 1.39 deg. That is smaller than the LOCAL-E1-V box (centres +-0.06). Beyond it, the alternative relation 6 <_{e1} 3 (margin 0.0558) has to be branched on.",
+        "The chain gives no first-order control of relative rotations inside the block: the loss |sin eps| T with T ~ 1.13-1.28 exceeds the width gain ~|eps|. That control must come from the pocket, i.e. MAX-TILT, which is open.",
+        "Burns's certificate tightness is only FLOAT (F2 data). Its chain identity is exact only relative to the external parametrisation.",
+        "The multi-direction DP (Remark 5.8) is not implemented. Catalogue chain values are float (tol 1e-9) and the catalogue is biased.",
+        "No PDF was produced, because offline tectonic lacks the font files. The .tex compiles to XDV cleanly (build/mk.sh).",
+        "Goebel's 1979 original was not consulted; the s(5) analysis rests on Friedman's DS7 survey version.",
+        "The point-weight ceiling 149/32 cited in Section 7.3 is a repository result, not re-verified here."
+      ],
+      "summary": "Deliverable: /Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma/chain_lemma.tex, an English LaTeX draft of about 530 lines. It compiles cleanly to XDV; there is no PDF, because offline tectonic lacks the fonts. Supporting code, results, STATE.md and MANIFEST.json (SHA-256 of 35 files) are in the same directory.\n\nWhat is proved (BEWIESEN):\n- The general layered-chain theorem (Thm 5.2). For any unit squares in [0,L]^2 and any direction psi in [0, 90 deg], dynamic-programme potentials give L(cos psi + sin psi) >= max_i (p_i + p'_i). The potentials are built from:\n  - x- and y-chains from the walls;\n  - a \"bent\" rule u.z >= c x + s y;\n  - u-ordered chains, with exact correction terms.\n- The equality theorem (Thm 5.4): chain(P) = L exactly when a certificate tree is tight. The theorem never uses disjointness; disjointness enters only through the forcing lemmas.\n- Task (a), forcing and loss:\n  - the separating-axis lemma for two squares;\n  - the same-angle dichotomy;\n  - the vertex-on-face criterion;\n  - the deviation lemma, with loss g_u >= cos(eps) g_n - |sin eps| T.\n- Task (b), clusters with tilts:\n  - a staircase lemma that allows tilts;\n  - an exact tilted 2-stack formula S;\n  - a V-shape corollary: the stack bound c+2s is a strict local minimum in the stack tilts, for every direction.\n- Task (c), container anchors.\n- Task (e): chain(P) is defined algorithmically and implemented in chainlib.py for B2.\n- Chain types: f_{Mx,My,k} has derivative ((My - Mx) + k(s - c))/(c+s)^2.\n  - Symmetric types (s(5): (2,2,1); s(10): (3,3,1)) are sharp for every direction.\n  - The E1/Burns type (2,3,3) has minimum 5/2 + sqrt17/2 = 4.5616. This is the precise reason n=17 needs a pocket (angle) bound.\n\nWhat is verified exactly (VERIFIZIERT-EXAKT):\n- E1 is chain-tight: stack 2/6 -> 3 -> 8 -> 0 -> corner 14. The four link equalities are identities in Q(t), not just mod P_t, so the chain is a one-parameter family and U is fixed by the pocket. Checked with sympy and at 80 digits; the DP recovers the certificate.\n- Burns's chain identity holds exactly, relative to its external parametrisation.\n- The forcing margins at E1.\n\nNew beyond the brief (Section 6): near E1, disjointness alone forces the five chain relations. The condition is 2 rho + a(|d|+1) < m, e.g. centres within 0.005 and angles within 1.14 deg. The binding margin is 0.0558 (pair 6-3). Under it, an explicit local chain inequality holds for every packing that contains these six squares.\n\nTask (f): Stromquist's s(10) proof was read in full. It and the s(5) proof in Friedman's survey force the structure through unavoidable points, pigeonhole and conditional refinement, never through an explicit chain. In s(5) the chain anchors are unavoidable points, and the triangle lemma is tight exactly at the critical side.\n\nNumerical checks (FLOAT): the lemmas were tested on random configurations, E1, Burns, s(5)/s(10) and the 194 catalogue basins, with 0 violations. The negative controls fire. On the catalogue, 47 of the 119 basins with L < 4.71 are chain-tight, including E1, Burns and the (4,4,1) family at 4 + 1/sqrt2. L3, M2 and Cantrell are not chain-tight.\n\nNo configuration below U was produced, so no alert was needed.",
+      "key_numbers": [
+        "U = 4.675530093604550951634 (E1), theta_E1 = 50.19504102023220494 deg",
+        "L_B = 4.677648294965133020 (Burns), psi_B = 50.3681187724468378772 deg (exact relative to external parametrisation)",
+        "E1 residuals <= 2.6e-80; DP defect 1.7e-80; Burns F2 defect 9.36e-12 = L_F2 - L_B",
+        "f_{2,3,3}: min 5/2 + sqrt17/2 = 4.5616 at 31.37 deg; f(45 deg) = 5/2 + 3/sqrt2 = 4.62132; derivative (1 + 3(s-c))/(c+s)^2 = 0.698 per rad at E1",
+        "E1 forcing margins (conservatively rounded): 2-6 0.999999, 6-3 0.055799 (binding), 3-8 0.871948, 8-0 0.723573, 0-14 0.268158",
+        "Local forcing radii 2rho + a(|d|+1) < m: (rho, a) = (0, 1.389 deg), (0.005, 1.140 deg), (0.01, 0.891 deg), (0.02, 0.393 deg); rho < 0.0278",
+        "Burns forcing margins (FLOAT): binding 0.127 (14-1); a < 3.13 deg, rho < 0.0635 (about 2.3x E1)",
+        "V-shape at E1 direction, eta = 15 deg: slopes 0.714 (beta > 0) and 0.586 (beta < 0) per rad; small-tilt limits s = 0.768, c = 0.640; bound >= c+2s for beta in [-34.9, 44.2] deg",
+        "Catalogue: 47 of 119 basins below 4.71 chain-tight. (2,3,3)/(3,2,3) x18, (2,4,0)/(4,2,0) x14, (4,4,1) x14, (3,3,2) x1. Not tight: L3 0.0102, M2 0.0117, Cantrell 0.0486",
+        "Sanity checks: SAT vs clipping 59992/0; deviation 22287/0; 2-stack 60000/0; V-shape 156764/0; staircase 40000/0; random packings 299/0; catalogue 194/0 (max chain - L = 1.8e-15); local inequality 10863/0"
+      ],
+      "next_steps": [
+        "B2: run chainlib.chain_value, or negctl_types.py part 2, on the full catalogue and the Team-B pool. Report defect, psi, type (Mx,My,k) and certificate for each basin. Add exact re-evaluation (mpmath or K) for the chain-tight basins below U+0.01.",
+        "Implement the multi-direction DP of Remark 5.8 (D = all face normals, with conic rules). Test whether L3, M2 or Cantrell gain tree-shaped certificates; otherwise characterise their optimal stresses via the fixed-angle LP.",
+        "Extend the local theorem to a branch-and-bound over separation types. Branch on the 6 <_{e1} 3 alternative (margin 0.0558) to reach the LOCAL-E1-V box (centres +-0.06, block tilt [39.5, 41.2] deg). Use the local chain inequality as a linear cut.",
+        "Sharpen the deviation loss inside the block by using signed transverse offsets of the actual extreme vertices instead of T. This decides whether relative block rotations cost anything at first order.",
+        "Pocket strand: formulate MAX-TILT (block tilt <= 39.805 deg for chain-tight packings of type (2,3,3)) in the ring words of E1 and Burns. The chain side is now proved.",
+        "Attempt a k-link corridor lemma (k = 3) as the n=17 analogue of the triangle lemma L3, with anchors at (1,2) and (L-1,L-1).",
+        "Compile chain_lemma.tex with pdflatex on a machine with a full TeX installation."
+      ],
+      "route_assessment": "Chain forcing is alive as a route, but only as the easy half. It is not a standalone proof strategy.\n\nEvidence for:\n(1) The chain inequality is now rigorous, general, algorithmic, sharp at E1 and Burns, and robust to tilts (V-shaped in the axis-square tilts for every direction).\n(2) Near E1 it is forced by disjointness alone within an explicit neighbourhood (Thm 6.4). The certificate uses only 6 of the 17 squares, and the other 11 are irrelevant to it.\n(3) The E1 link equalities are identities in Q(t). The problem therefore splits cleanly into a chain part, now proved, and a pocket part, which is open.\n(4) Chain-tightness is common: 47 of 119 catalogue basins below 4.71, including E1, Burns and the 4 + 1/sqrt2 family. Symmetric types explain why s(5) and s(10) are sharp without any angle argument.\n\nEvidence against:\n(1) The E1/Burns type (2,3,3) alone gives only 4.5616, since its minimum sits at 31.37 deg. Reaching U needs the angle bound psi >= theta_E1, i.e. the pocket/MAX-TILT inequality, which is the hard and open part.\n(2) Global forcing of the chain type is open. The classical proofs never force chains explicitly; they use unavoidable points and pigeonhole. Pure point-weight certificates have a reported ceiling of 4.65625 < U at n=17, so forcing would have to come from conditional branching.\n(3) The E1 forcing margin is small: 0.0558 at the stack-block contact 6-3. The local forcing radius (centres <= 0.028, angles <= 1.39 deg) does not cover the LOCAL-E1-V box.\n(4) The chain does not control relative rotations within the block at first order.\n(5) Several near-U basins (L3 at U+0.003, M2, Cantrell) are not chain-tight, so the chain-and-pocket picture does not describe them.\n\nRecommendation: use the chain as a cheap, exact, human-readable linear cut and node bound inside a separation-type branch-and-bound (five chain pairs, eight candidate relations each), together with the pocket strand. Do not pursue a standalone forcing proof."
+    },
+    "b2": {
+      "label": "b2-chain-census",
+      "dir": "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census",
+      "milestones": [
+        {
+          "name": "B-M2 chain census + taxonomy delivered",
+          "reached": true,
+          "detail": "taxonomy.md (answers to (1)-(4), definitions, per-basin table of 86 basins below 4.70), census.json (194 records), MANIFEST.json (SHA-256 of 48 files). Wall-clock about 45 min of the 180 min budget."
+        },
+        {
+          "name": "(1) best layered chain + slack for every basin",
+          "reached": true,
+          "detail": "Four chain grammars were run on all 191 catalogued basins with L <= 4.75, plus E1exact, BurnsF2 and one new level X000. C1 is straight with axis anchor blocks, C2 is straight with pinned anchors, C3 is multi-angle with corner turns, C4 is multi-angle with off-corner turns. Slacks are in census.json and out/table_below_4p70.md."
+        },
+        {
+          "name": "(2) KKT stress decomposition",
+          "reached": true,
+          "detail": "Computed the max-support stress, all square-minimal translational (fixed-angle) and full (torque-balanced) L-stresses by MILP (enumeration exhausted in 85/86 and 86/86 cases), and the pocket decomposition alpha. Lemma 1 shows there are no cycles."
+        },
+        {
+          "name": "(3) taxonomy of L-determining mechanisms",
+          "reached": true,
+          "detail": "Five classes: S straight 19, B forked/block-turn 12, G multi-group 7, n near-tight 11, N coupled networks 37 (below 4.70). L3, M2, Cantrell and 4.693989 are described explicitly (force graphs, figure out/mechanisms.svg|png)."
+        },
+        {
+          "name": "(4) is slack < 0.01 for all basins below 4.70",
+          "reached": true,
+          "detail": "No, but almost. Best layered-chain slack is < 0.01 for 83/86. Exceptions: L3 4.678575 (0.0101), Cantrell 4.680125 (0.0263), 4.693989 (0.0730). Straight-only slack > 0.01 for 27/86."
+        },
+        {
+          "name": "exact E1 chain identity",
+          "reached": true,
+          "detail": "The four chain links vanish identically as rational functions of t (sympy, exit 0)."
+        },
+        {
+          "name": "exact Burns chain identity",
+          "reached": false,
+          "detail": "Only interval/high precision. Krawczyk certifies a unique exact solution of Burns's core contact system plus 4 pins in a box of radius 1e-70. Its L agrees with the quintic root to 91 digits and the chain identity is enclosed in [-1.1e-69, 1.1e-69]. Exact equality of the block angles is not proved."
+        }
+      ],
+      "claims": [
+        {
+          "claim": "Lemma 1: set v = dilation field (x, y, 0, L) and d_k = grad g_k . v for every active vertex-on-edge or vertex-on-wall row. Then d_k >= 1/2 > 0, and every stress lam in P (full KKT) or P_T (translational) satisfies sum lam_k d_k = L. So both stress polytopes are bounded, no nonzero self-stress exists (no cycles in the flow decomposition), and lam_k <= L/d_k is a valid big-M.",
+          "status": "BEWIESEN",
+          "evidence": "Proof written out in taxonomy.md section 2. Numerically consistent: min d_k = 0.5 over all rows of all basins, and the identity holds to 4e-15 on 20 random vertices of P and P_T for E1 (check_e1_structures.py, CHECK_OK).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/taxonomy.md",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/out/check_e1_structures.log"
+          ]
+        },
+        {
+          "claim": "E1 contains the diagonal chain BL corner -> axis 2-stack {2,6} -> 3 -> 8 -> 0 -> corner square 14. In the SOLUTION-tex parametrisation (as transcribed in probe-local-e1/e1.py) all four link equations vanish identically as rational functions of t, and they sum to L(c+s) = 3+2c+3s. The contact points lie inside the faces (tangential offsets 0.4274 and -0.1509).",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "src/exact_e1_chain.py (sympy) exits 0; log in out/exact_e1_chain.log. Independent float re-derivation: the C1 scan finds this chain at phi = 50.1950410202 deg with slack -1.8e-15 on E1exact and on the independently polished catalogue copy B000.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/src/exact_e1_chain.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/out/exact_e1_chain.log"
+          ]
+        },
+        {
+          "claim": "Burns: a unique exact solution of the stressed-core contact system (30 independent rows plus 4 coordinate pins; the core has a 4-dimensional flex) exists in a box of radius 1e-70 around the 90-digit Newton point. There L = 4.677648294965133020010865243755566551943340251764..., which differs from the real root of W^5-11W^4+41W^3-37W^2-81W+19 by 8e-92, and L(c+s)-(3+2c+3s) is enclosed in [-1.1e-69, 1.1e-69] at block angle 50.3681187724468 deg.",
+          "status": "FLOAT",
+          "evidence": "src/burns_hp.py pins exits 0: Krawczyk K(X) lies inside X with width 6e-89 (mpmath.iv, one code path, not independently re-checked). All chain links are among the certified equations. The equal-angle rows are linearly dependent at the solution, so exact parallelism, and hence the exact identity, is not proved.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/out/burns_hp_pins.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/src/burns_hp.py"
+          ]
+        },
+        {
+          "claim": "E1's translational stress has exactly three square-minimal L-determining structures. The first is the 6-square chain {0,2,3,6,8,14}. The other two are 10-square pocket networks through square 7, along the other block normal 140.195 deg and 7's normals 36.62/126.62 deg. The torque-balanced stress has the unique minimal support of all 16 non-rattler squares.",
+          "status": "FLOAT",
+          "evidence": "MILP enumeration was exhausted. Plain-LP delete-one re-check (check_e1_structures.py, CHECK_OK): each structure carries a translational stress, no delete-one subset does, and none carries a full stress; the 16-core does and no delete-one subset does.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/census.json"
+          ]
+        },
+        {
+          "claim": "In every torque-balanced E1 stress the straight chain can be split off with weight at most alpha = 0.1231 (virtual-work share), so the pocket structures carry at least 87.7%. This matches the V-slope ratio of arch-structural, 0.10/(0.70+0.10) = 0.125. For Burns alpha = 0.095.",
+          "status": "FLOAT",
+          "evidence": "Pocket-decomposition LP (definition in taxonomy.md section 2), run_census.py pocket_decomp.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/census.json"
+          ]
+        },
+        {
+          "claim": "Among 86 basins below 4.70 (85 catalogued plus new level 4.682461): 38 have a tight layered chain (19 straight S, 12 forked/block-turn B, 7 multi-group G), 11 are near-tight (slack 1e-6..1e-4) and 37 have none (class N, best slack in [2.9e-4, 7.3e-2], median 4.3e-3). Below 4.69 (41 basins): S 8, B 10, G 6, n 4, N 13.",
+          "status": "FLOAT",
+          "evidence": "Chain grammars C1-C3 with 1e-7 tolerance (aggregate.py -> census.json). Tolerances 1e-6 and 1e-8 change no N assignment; only 5 S/n boundary flips (tolcheck.json).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/census.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/out/table_below_4p70.md"
+          ]
+        },
+        {
+          "claim": "Chain slack < 0.01 does NOT hold for all basins below 4.70. The best layered chain has slack >= 0.01 exactly for L3 4.678575 (0.0101), Cantrell 4.680125 (0.0263) and 4.693989 (0.0730). With straight chains only, 27/86 basins have slack > 0.01 (max 0.073).",
+          "status": "FLOAT",
+          "evidence": "census.json fields best_chain_slack and best_straight_slack.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/census.json"
+          ]
+        },
+        {
+          "claim": "Mechanisms of the next competitors. M2 4.678926 is a tight forked diagonal chain: 3 block squares plus the TR corner square along u = 40.5 deg, fed at a block square by a left-wall push and a u_perp push from the bottom row (8 squares, 2 corner turns). L3 4.678575 is two coupled parallel diagonal chains; one runs through the 36.14 deg pocket square, and they are coupled at a bottom-row square. Cantrell 4.680125 is a symmetric arch of two multi-angle chains (+-37.05 deg) meeting at the top-middle axis square. 4.693989 is a laterally braced kinked diagonal chain.",
+          "status": "FLOAT",
+          "evidence": "Minimal translational structures and their force graphs (src/showstruct.py); figure out/mechanisms.svg|png.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/out/mechanisms.png",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/taxonomy.md"
+          ]
+        },
+        {
+          "claim": "The C1 straight chain with axis anchor blocks is tight for exactly E1, Burns (3 variants), 4.697765, 4.698453 and 4.698617. This is the same set probe-structure's integer-identity search found. The other straight-tight basins (44.3 deg family etc.) need a pinned tilted anchor square (C2).",
+          "status": "FLOAT",
+          "evidence": "census.json straight_axisanchor vs straight_pinned. Cross-check against probe-structure chains2.py and arch-structural batch.json chain_tight.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/census.json"
+          ]
+        },
+        {
+          "claim": "In 78/86 basins below 4.70 the torque-balanced stress has a unique minimal support: the whole stressed core (11-17 squares). The translational stress has 2-11 minimal structures of 6-14 squares.",
+          "status": "FLOAT",
+          "evidence": "MILP enumerations with a rigorous big-M from Lemma 1.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/census.json"
+          ]
+        },
+        {
+          "claim": "With off-corner turns allowed (grammar C4), the chain is tight for 84/86 basins below 4.70, including L3, Cantrell and 4.693989. The exceptions are 4.688090 (needs vertex-vertex disjunctions) and 4.698576 (0.0035). So the informative distinction is corner turns versus 2D-pinned squares.",
+          "status": "FLOAT",
+          "evidence": "src/multichain_exact.py, src/run_c4.py -> out/c4.json.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/out/c4.json"
+          ]
+        },
+        {
+          "claim": "Re-polishing the 228 arch-structural census rows below 4.70 that are not on a basins_all level gives 227 KKT points. All lie on catalogued levels except one new level, 4.682461120 (class N, slack 1.1e-3). No configuration had side < U.",
+          "status": "FLOAT",
+          "evidence": "src/archcheck.py with probe-structure SLSQP polish and a full-stress LP KKT test (out/archcheck_w*.jsonl). The minimum re-polished L equals U, so no ALERT file was needed.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/out/archcheck_w0.jsonl",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census/out/archcheck_w1.jsonl"
+          ]
+        }
+      ],
+      "open_issues": [
+        "Exact Burns chain identity: only interval-certified to 1e-69. The equality of the three block angles (parallel face-face links) needs Burns's algebraic contact system.",
+        "Class boundaries (tight <= 1e-6, near-tight <= 1e-4) are conventions. Five basins with slack 1e-6..1e-5 flip between S/B and n under a change of tolerance or grid.",
+        "Three basins below 4.70 (B024, B029, B041) needed both vertex-vertex disjuncts in the stress LP, so their stress data are less reliable. B145 (4.7226, above 4.70) threw an exception in pass 1.",
+        "The catalogue is biased (cons-sym / E1-seeded). The census only re-analyses known KKT points plus the 228 arch-structural re-polishes. Completeness is strand C's job.",
+        "C3 corner-turn grammar vs C4 off-corner grammar: C4 is almost always tight, so it is uninformative. No intermediate grammar (for example 2D pinning of at most one square) was tested.",
+        "Minimal supports are enumerated by square sets, not row-level vertices. The torque-balanced decomposition into P_T vertices is only characterised via alpha for the best chain."
+      ],
+      "summary": "What was done. For every catalogued KKT basin (191 with L <= 4.75 from probe-structure's basins_all.json), plus the 80-digit E1, the rational Burns F2 packing and one new level found by re-polishing the arch-structural census, I computed two things.\n\n(a) The best layered chain, under four grammars:\n- C1: straight chain in a direction u, anchored at container corners through axis anchor blocks (DP on potentials; this reproduces the 2-stack contribution c+2s exactly);\n- C2: straight chain with pinned tilted anchors;\n- C3: multi-angle chain whose turns happen at a corner shared by the incoming chains;\n- C4: multi-angle chain with turns anywhere on a square.\n\n(b) The KKT mechanism. I computed the max-support stress (vertex-vertex contacts treated as disjunctions), then enumerated all inclusion-minimal square sets carrying a full (torque-balanced) or translational (fixed-angle) L-stress. The MILP big-M is rigorous. The pocket decomposition alpha is the largest weight with which a chain can be split off a torque-balanced stress.\n\nProved (BEWIESEN, Lemma 1): with the dilation field v, every active row has d_k = grad g_k . v >= 1/2, and every stress satisfies sum lam_k d_k = L. So the stress polytopes are bounded and the flow decomposition has no cycles, only wall-to-wall structures.\n\nExact (VERIFIZIERT-EXAKT): E1's four chain links are identically zero as rational functions of t.\n\nBurns (FLOAT, interval): Krawczyk certifies an exact solution of its core contact system within 1e-70. Its L matches the quintic root to 91 digits, and the chain identity is enclosed to 1e-69. Exact equality of the block angles is still open.\n\nResults (FLOAT):\n- E1 and Burns reproduce \"chain + pocket\". In E1 the 6-square straight chain is the unique smallest translational structure. The pocket consists of two 10-square networks through square 7 along the anti-diagonal block normal 140.2 deg. The torque-balanced stress needs all 16 non-rattler squares, and the chain can carry at most alpha = 12.3% of the virtual work, close to the V-slope ratio 0.125. Burns: same chain, alpha = 9.5%.\n- Below 4.70 (86 basins) the classes are:\n  - S, straight-tight: 19 (E1, Burns x3, the 44.3 deg family, the 38 deg family);\n  - B, forked/block-turn: 12, including M2 and 4.681690;\n  - G, multi-group: 7;\n  - n, near-tight: 11;\n  - N, no tight corner-turn chain: 37, including L3 (0.0101) and Cantrell (0.0263).\n- Answer to (4): the best layered-chain slack is < 0.01 for 83/86 basins. The exceptions are L3, Cantrell and 4.693989 (0.073). Straight-only slack exceeds 0.01 for 27/86 basins.\n- What fixes L without a straight chain:\n  - M2: a forked diagonal chain, wedged at a block square from the left wall and from the bottom row along u_perp;\n  - L3: two coupled parallel diagonal chains, one through the pocket square, coupled at a bottom-row square;\n  - Cantrell: a symmetric arch of +-37 deg chains meeting at the top-middle square;\n  - 4.693989: a kinked, laterally braced chain.\n- Anchors are always container corners reached through x/y wall chains.\n- With off-corner turns (C4), 84/86 basins become tight, so C4 is essentially the fixed-angle LP. The real content is corner turns versus 2D-pinned squares.\n- Cross-check: C1-tight = {E1, Burns, three 38-deg basins}, exactly the set that probe-structure's integer-identity search found.\n- Of the 228 re-polished arch-structural rows, all but two land on catalogued levels: one reaches a new level (4.682461) and one never becomes KKT. No side < U appeared.\n\nUnfinished: an exact Burns identity; an intermediate grammar between C3 and C4; row-level vertex decomposition of the torque-balanced stress.",
+      "key_numbers": [
+        "U = 4.675530093604550951634 (E1): chain {2,6|3,8,0|14} exact; alpha_E1 = 0.1231 (V-slope prediction 0.125)",
+        "Burns L = 4.6776482949651330200108652437555665519433402517642... (Krawczyk radius 1e-70; minus quintic root = -8e-92); block angle 50.3681187724468 deg; alpha_Burns = 0.095",
+        "Basins below 4.70: 86 (80 levels): S 19, B 12, G 7, n 11, N 37; below 4.69: 41: S 8, B 10, G 6, n 4, N 13",
+        "Best layered-chain slack >= 0.01 only for L3 4.678575 (0.0101), Cantrell 4.680125 (0.0263), 4.693989 (0.0730)",
+        "Straight-chain slack > 0.01 in 27/86 basins below 4.70 (11/41 below 4.69); N-class best slack in [2.9e-4, 7.3e-2], median 4.3e-3",
+        "Full-stress unique minimal support = whole stressed core in 78/86 basins; translational minimal structures: 2-11 per basin, 6-14 squares",
+        "C4 (off-corner turns): tight for 84/86 basins below 4.70",
+        "New KKT level from arch-structural re-polish: 4.682461120 (class N, slack 1.1e-3); min re-polished L = U",
+        "M2 4.678926: forked chain, 8 squares, 2 corner turns, alpha 0.847; L3: 10-square coupled chains; Cantrell: 9-square arch"
+      ],
+      "next_steps": [
+        "Exact Burns chain identity: derive Burns's algebraic contact system (degree-5 L) and verify the block-angle equalities and chain links in the number field.",
+        "Formalise the three sharp grammars as lemmas: DIAGONAL-CHAIN (S; for E1/Burns/38-deg family), FORKED-CHAIN (B; the M2 family), and a coupled-chain / 2D-pinning lemma for the N networks (9-12 squares).",
+        "Combine the S-class chain with MAX-TILT: every non-straight-tight basin lies >= 0.0030 above U, so the E1/Burns word plus a pocket inequality is the natural local route. Measure the margin by which the B/N mechanisms exceed U under perturbation.",
+        "Define an intermediate grammar (corner turns plus at most one 2D-pinned square) and test whether it closes class N with small structures.",
+        "Feed the class labels and minimal structures to strand C (E1-blind search) as a completeness check: any new basin below 4.69 should be classified with this pipeline (run_census.py + run_chains2.py)."
+      ],
+      "route_assessment": "Chain forcing is alive as a LOCAL route, not as a global mechanism.\n\nEvidence for:\n- The E1 and Burns chain is exact (E1: VERIFIZIERT-EXAKT; Burns: interval to 1e-69).\n- It is the unique smallest translational structure of both.\n- The two lowest catalogued levels are exactly the straight-chain-tight ones.\n- Every basin that is not straight-tight lies at least 0.0030 above U (L3 is the lowest).\n- The V-slope picture is quantitatively consistent with the stress decomposition (alpha 0.123 vs 0.125 predicted).\n\nEvidence against a global chain-forcing theorem:\n- In the torque-balanced stress the chain carries only about 12% (E1) or 9.5% (Burns). The pocket dominates and involves every load-bearing square (unique full support = whole core in 78/86 basins).\n- Only 19/86 basins below 4.70 are straight-tight.\n- The next three competitor levels are fixed by different mechanisms: M2 by a forked chain, L3 by coupled chains, Cantrell by an arch.\n- 37/86 basins need off-corner turns, i.e. 2D pinning of a square, with minimal networks of 9-12 squares.\n- Allowing off-corner turns makes almost everything tight (84/86), so no single 1D projection grammar captures L globally.\n\nRecommendation: use DIAGONAL-CHAIN plus MAX-TILT inside the E1/Burns word, with the 0.003 margin to L3, and handle the other words by other means (fixed-angle LP / branch-and-bound)."
+    },
+    "b4": {
+      "label": "b4-forcing",
+      "dir": "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing",
+      "milestones": [
+        {
+          "name": "B-M4 (1): precise forcing conjecture",
+          "reached": true,
+          "detail": "tex/forcing.tex Section 4. A mechanism is a certificate tree built from four rules: R0 wall, R1 propagation along a separation, R2 corner turn, R3 off-corner turn. Its level is the number of R3 turns, i.e. squares used as rigid 2D bodies. Stated forms: Conjecture 4.2, level 0 (B2's form), slack <= 0.01 below U+0.005, WIDERLEGT on FLOAT evidence. Conjecture 4.3 (a): every KKT packing with L<U+0.0074 is (1,11)-determined. 4.3 (b): every KKT packing with L<4.69 is (2,12)-determined. 4.3 (c): covering/forcing form. 4.3 (d): MAX-TILT per word. Status VERMUTUNG."
+        },
+        {
+          "name": "B-M4 (2): rigorous weaker versions",
+          "reached": true,
+          "detail": "BEWIESEN: validity theorem for all mechanisms of any level; turn lemma; octagon lemma; link-forcing lemma; positional forcing theorem. E1-word chain forcing theorem: under open polyhedral conditions (H1)-(H4) on relative positions, L(c+s) >= 3+2c+3s, global in L, theta and absolute positions. Level-1 word bounds in closed form for Cantrell and L3. Usefulness lemma. FULL-RING without protrusions (given s(5)). Remark that Goebel's 4-point reduction fails with slots. SIX-TILT and full FULL-RING were NOT proved."
+        },
+        {
+          "name": "B-M4 (3): targeted counterexample search",
+          "reached": true,
+          "detail": "Push-down from all 47 non-chain basins: 136 chains, all ending at E1 or Burns. Neighbouring-basin census around the non-chain basins: 692 samples. Chain-breaking census around the 24 chain basins: 411 samples. Together 1098 polished KKT endpoints, 855 below 4.70, 5 new levels. Strand C's E1-blind catalogue was classified too. No configuration below U, and no ALERT file."
+        },
+        {
+          "name": "B-M4 (4): abort criterion applied",
+          "reached": true,
+          "detail": "The route is dead in its B1/B2 form (level-0 layered chains): Cantrell has L-U=0.0046 and level-0 slack 0.026; L3 has L-U=0.0030 and slack 0.0073-0.0101. By the usefulness lemma a slack above the margin makes a level-0 argument impossible near these two basins. Proposed replacement: a taxonomy by level (L0/L1/L2), which survives every test."
+        },
+        {
+          "name": "direction-set artefact found and corrected",
+          "reached": true,
+          "detail": "B2's direction set (tilt-group mean angles) misses exact face normals by about 1e-3 deg, so tight links are rejected at tolerance 1e-7. Adding the exact normals makes B024 level-0 tight and B081 (4.698576, not C4-tight in B2) level-1 tight. All 87 items below 4.70 then become level-2 tight."
+        }
+      ],
+      "claims": [
+        {
+          "claim": "Validity theorem: every certificate tree (rules R0 wall, R1 propagation under a separation, R2 corner turn, R3 off-corner turn with the exact support-function term) gives a valid lower bound on L. This holds for every family of unit squares in C_L that realises its separations; disjointness is not needed. The L-coefficient is <= 0. R3 is an identity at the turning square. R2 is tight iff both incoming directions are minimised at a common point.",
+          "status": "BEWIESEN",
+          "evidence": "Theorem 2.2 and Lemma 2.3 in forcing.tex, full proofs. Float check: 83 random feasible non-optimal packings, 249 evaluations, max(bound-L') = -0.0027. Negative controls fire: doubled R3 term 87/87, slop tolerance 0.05 87/87, fake side 79/87.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/tex/forcing.tex",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/tb_checks.json"
+          ]
+        },
+        {
+          "claim": "Octagon and link-forcing lemmas, positional forcing theorem. Two squares with angles alpha, beta have disjoint interiors iff max_k |n_k . Delta| >= rho = (1+omega(alpha-beta))/2 over the four axes. If Delta lies in the open cell {|n.Delta|<rho for axes n not parallel to d, d.Delta > -rho}, then the separation along d is forced. Hence every word whose links run along face normals is realised under open conditions on centre differences.",
+          "status": "BEWIESEN",
+          "evidence": "Lemmas 3.1-3.2 and Theorem 3.4 in forcing.tex, built on B1's separating-axis lemma.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/tex/forcing.tex"
+          ]
+        },
+        {
+          "claim": "E1-word chain forcing theorem. Take a packing of any L containing three exactly axis-parallel squares A2, A6, A14 and three squares T3, T8, T0 at a common angle theta in [0, pi/2]. If their centre differences satisfy the open conditions (H1)-(H4), then L(cos theta + sin theta) >= 3 + 2 cos theta + 3 sin theta. Equality holds iff the stated walls and contacts are tight.",
+          "status": "BEWIESEN",
+          "evidence": "Theorem 3.7 in forcing.tex, full proof. It is global: no condition on L, theta or absolute positions.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/tex/forcing.tex"
+          ]
+        },
+        {
+          "claim": "E1 satisfies (H1)-(H4). Certified minimal slacks: 1, 0.0557998465, 0.8719480735, 0.7235732331, 0.2681586616. The chain gaps and the identity residual both enclose 0.",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "Two code paths agree: B1 local_forcing.py, and my e1word_margins.py. Mine encloses t0 in a rational interval of width 2e-70, checks the exact sign change of P_t with Fractions, and evaluates everything in mpmath interval arithmetic; exit 0. Negative control: shifting square 3 by +0.06 makes the check fail (exit 1).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/code/e1word_margins.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/e1word_margins.log"
+          ]
+        },
+        {
+          "claim": "Cantrell word (level 1, 8 squares; the single off-corner turn is at side square 13): L >= F_C(phi), closed form in the orientation phi of the +-37 deg squares. L3 word (level 1, 10 squares; the off-corner turn is at floor square 11): L >= F_L3(theta, gamma), closed form.",
+          "status": "BEWIESEN",
+          "evidence": "Propositions 3.9 and 3.10, node values derived by hand. Sympy re-derivation agrees. At the data angles, F_C and F_L3 equal the sides to 1e-15; all separations hold with |gap| <= 5e-15 (verify_words.py, vertex projections, independent of the DP). Those numbers are FLOAT.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/code/cantrell_word.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/code/l3_word.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/verify_words.log"
+          ]
+        },
+        {
+          "claim": "The Cantrell and L3 words have the same 'word + MAX-TILT' structure as E1. F_C is increasing in phi, and F_C = U at tilt 37.711 deg versus Cantrell's 37.046 deg (margin 0.665 deg). For L3, dF/dgamma = -0.306 per rad, and F_L3 = U at pocket-square angle 36.706 vs 36.139 deg (margin 0.567 deg).",
+          "status": "FLOAT",
+          "evidence": "mpmath evaluation of the closed forms.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/cantrell_word.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/l3_word.json"
+          ]
+        },
+        {
+          "claim": "Usefulness lemma: if L >= U is proved near a packing P* only through a word's bound, then the word's slack at P* is at most L* - U. So level-0 chains cannot prove L >= U near Cantrell or near L3.",
+          "status": "BEWIESEN",
+          "evidence": "Lemma 4.1 (trivial). Its use rests on FLOAT slacks: Cantrell 0.026 > 0.0046, L3 >= 0.0073 > 0.0030.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/tex/forcing.tex"
+          ]
+        },
+        {
+          "claim": "Level-0 forcing conjecture (B2's form: every basin below U+0.005 has a layered chain with slack <= 0.01) is false.",
+          "status": "WIDERLEGT",
+          "evidence": "FLOAT evidence only. Cantrell (U+0.0046) has level-0 slack 0.025-0.026 in every variant, in B2, in my census and in strand C's copies. Caveats: the packings are not exactly certified, and level-0 trees using directions outside the finite direction set are not excluded by the computation.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/tb_exactdirs.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/classify_C.json"
+          ]
+        },
+        {
+          "claim": "Adapted forcing conjecture. (a) Every KKT packing with L<U+0.0074 is (1,11)-determined. (b) Every KKT packing with L<4.69 is (2,12)-determined. (c) Covering: a finite list of words of level <= 2 covers all packings with L<U+0.0074. (d) MAX-TILT holds for each word.",
+          "status": "VERMUTUNG",
+          "evidence": "FLOAT support for (a) and (b), using exact face normals: all 87 catalogued items below 4.70 are level-2 tight with <=12 squares (79 level-1). All 855 census endpoints below 4.70 are level-2 tight (<=13 squares; 12 below 4.69). Everything below U+0.0074 is level-1 tight with <=11 squares. (a) fails first at 4.682975 (B012, level 2). (c) and (d) are untested beyond KKT points.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/tb_exactdirs.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/census_exactdirs.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/summary.json"
+          ]
+        },
+        {
+          "claim": "Push-down funnel: all 136 MBH push-down chains from the 47 non-chain basins (B2 classes N and n, including L3, Cantrell and 4.693989) end at E1 (95) or Burns (41). No endpoint lies below U.",
+          "status": "FLOAT",
+          "evidence": "search_push.py uses strand C's engine read-only, then SLSQP polish; aggregated by analyze.py.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/push_w0.jsonl",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/wide_w0.jsonl",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/summary.json"
+          ]
+        },
+        {
+          "claim": "Neighbouring-basin censuses: 1098 polished KKT endpoints, 855 below 4.70, 5 new levels (4.689876, 4.693240, 4.694315, 4.697256, 4.699374, each within 1e-5 to 5e-4 of a catalogued level). Minimum side is U. The only levels below U+0.005 are E1, Burns, L3, M2 and Cantrell. There are no abort candidates (L<U+0.005, level-0 slack >0.01 and not level-1 tight). Strand C's 17 blind levels below 4.70 are all level-1 tight.",
+          "status": "FLOAT",
+          "evidence": "search_local.py (non-chain seeds and chain seeds), classify_C.py, analyze.py, census_exactdirs.py.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/local_w0.jsonl",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/chainbreak_w0.jsonl",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/classify_C.json"
+          ]
+        },
+        {
+          "claim": "B2's direction set, which uses tilt-group means, creates spurious non-tight cases. With exact face normals, B024 (the vertex-vertex case) is level-0 tight, B081 = 4.698576 (not C4-tight in B2) is level-1 tight with 11 squares, and B072 is level-1 tight.",
+          "status": "FLOAT",
+          "evidence": "run_tb_exactdirs.py, odd_fix.py and odd_trace.py. For example, a 4.688103 variant has true normal 44.312967 deg but group mean 44.3124025 deg.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/tb_exactdirs.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/runs/odd_fix.json"
+          ]
+        },
+        {
+          "claim": "FULL-RING cannot be reduced to Goebel's four points. For 3+sqrt2 < L < 4+1/sqrt2, a 45-deg square protruding by g/2 into a bottom slot avoids all four points (2,2), (2+g,2), (2,2+g), (2+g,2+g) and meets no ring square in an interior point. Without protrusions, FULL-RING follows from s(5).",
+          "status": "BEWIESEN",
+          "evidence": "Remark 4.6 (elementary l1-ball computation) and Proposition 4.5 (s(5) cited, EXTERN).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing/tex/forcing.tex"
+          ]
+        }
+      ],
+      "open_issues": [
+        "The covering (forcing) half of Conjecture 4.3(c) is not proved or tested beyond KKT points. Theorem 3.4 reduces each word to open positional conditions, but no finite covering of {L < U+eps} exists.",
+        "MAX-TILT is open for the Cantrell word (tilt <= 37.71 deg) and the L3 word (pocket-square angle <= 36.71 deg). B3 covers E1's word only under extra combinatorial hypotheses, and (H1)-(H4) do not imply them.",
+        "The refutation of the level-0 conjecture is FLOAT. Cantrell and L3 are not exactly certified, and level-0 trees with directions outside the finite set D+ are not excluded.",
+        "The DP finds a best (max-plus) tree, not a smallest one, so sizes (<=11, <=12) are upper bounds. Level counts are upper bounds on the true level. The thresholds 0.0074 and 4.69 are where the data change, not structural constants.",
+        "SIX-TILT and full FULL-RING are not proved: only the no-protrusion case, plus the obstruction remark.",
+        "B2's census numbers that used group-mean directions (C3/C4 non-tight cases at 4.688090 and 4.698576) should be recomputed with exact face normals.",
+        "The catalogue remains biased. The censuses sample only neighbourhoods of catalogued basins; completeness is strand C's job.",
+        "forcing.tex compiles to xdv only (offline tectonic cache lacks fonts); a PDF needs pdflatex elsewhere."
+      ],
+      "summary": "What was done (about 1h40 of the 150-min budget; all results in /Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing, SHA-256 of 51 files in MANIFEST.json; draft tex/forcing.tex, 359 lines, compiles without errors).\n\n(1) Precise conjecture. A mechanism is a certificate tree with four rules: wall, propagation along a separation, corner turn, and off-corner turn (exact support-function mixing). Its level is the number of off-corner turns, i.e. squares used as rigid 2D bodies. B1/B2's layered chains are level 0, B2's C2 is level 1, B2's C4 is level infinity.\n- The level-0 form tested by B2 is WIDERLEGT on FLOAT evidence: Cantrell has level-0 slack 0.026 at margin L-U = 0.0046.\n- A new, rigorous usefulness lemma: a word helps near a basin only if its slack is at most L-U. So level-0 arguments are impossible near Cantrell and near L3 (slack >= 0.0073 at margin 0.0030).\n- Strongest form compatible with the data (VERMUTUNG):\n  - (a) KKT packings below U+0.0074 are determined by level <= 1 mechanisms on <= 11 squares;\n  - (b) KKT packings below 4.69 are determined by level <= 2 mechanisms on <= 12 squares;\n  - (c) a covering form and (d) a per-word MAX-TILT half, which together would prove s17 = U.\n\n(2) Rigorous results (BEWIESEN unless noted):\n- validity of every mechanism at any level;\n- octagon lemma and link-forcing lemma: explicit open cells in the centre difference force a separation;\n- positional forcing theorem;\n- E1-word chain forcing theorem: (H1)-(H4) imply L(c+s) >= 3+2c+3s, global in L, theta and positions;\n- E1 satisfies (H1)-(H4) with binding margin 0.0558 (VERIFIZIERT-EXAKT: interval code with exact P_t sign change, agreeing with B1; the negative control fires);\n- closed-form word bounds for Cantrell (F_C) and L3 (F_L3), which reproduce the sides to 1e-15 (FLOAT). Both need a MAX-TILT bound: U would require 0.665 deg more tilt (Cantrell) and 0.567 deg more pocket rotation (L3);\n- FULL-RING without protrusions, given s(5), plus an explicit slot square showing that Goebel's 4-point reduction fails.\n\n(3) Search (FLOAT):\n- 136 push-down chains from all 47 non-chain basins all ended at E1 or Burns.\n- Two neighbouring-basin censuses gave 1098 KKT endpoints, 855 below 4.70 and 5 new levels.\n- Strand C's blind catalogue was classified as well.\n- Nothing below U. No new level below U+0.005. No abort candidate.\n\n(4) Abort criterion: the route is dead in its level-0 form. The adapted taxonomy L0/L1/L2 survives every test.\n\nA direction-set artefact was found and corrected: group-mean angles missed exact normals. After the fix, all 87 catalogued items below 4.70 are level-2 tight, including B024 and 4.698576.",
+      "key_numbers": [
+        "U = 4.675530093604550951634; E1-word margins (certified): 1, 0.0557998465, 0.8719480735, 0.7235732331, 0.2681586616",
+        "Level-0 slack: Cantrell 0.0263 at margin L-U = 0.0046; L3 0.0073-0.0101 at margin 0.0030",
+        "Catalogue items below 4.70 (exact face normals), tight at level 0/1/2/3: 33/79/87/87 of 87; max certificate size 12",
+        "Census: 1098 polished KKT endpoints, 855 below 4.70 (local 531, chainbreak 324); level-1 tight 463+323; level-2 tight 855/855; 5 new levels 4.689876, 4.693240, 4.694315, 4.697256, 4.699374",
+        "Push-down: 136/136 chains end at E1 (95) or Burns (41); min polished side = U; no ALERT",
+        "Cantrell word: F_C = U at tilt 37.711 deg vs 37.046 deg (0.665 deg); slope 0.394/rad",
+        "L3 word: dF/dgamma = -0.306/rad, dF/dtheta = -0.055/rad; F_L3 = U at gamma = 36.706 vs 36.139 deg (0.567 deg)",
+        "Conjecture thresholds: (1,11) below U+0.0074 (first failure B012 4.682975, level 2); (2,12) below 4.69",
+        "Validity check: max(bound - L') = -0.0027 over 83 non-optimal packings; negative controls 87/87, 87/87, 79/87",
+        "FULL-RING slot obstruction holds for g = L-4 > sqrt2 - 1, i.e. L > 4.4142"
+      ],
+      "next_steps": [
+        "Prove MAX-TILT for the Cantrell word (tilt of the +-37 deg squares <= 37.71 deg) and the L3 word (pocket square) with B3's machinery (2D reduction plus arb branch-and-bound). Both are one-angle problems with margins of about 0.6 deg, larger than E1-vs-Burns (0.173 deg).",
+        "Formulate the covering conjecture 4.3(c) as a computer-checkable statement: enumerate words of level <= 1 up to 11 squares, and test on non-KKT sublevel samples (strand C path points) whether every packing with L < U+0.0074 realises one.",
+        "Recompute B2's census with exact face normals, since the group-mean artefact affected its C3/C4 verdicts.",
+        "Exact certification of Cantrell's packing (rational dilation plus exact SAT) together with an all-direction bound on level-0 trees, to upgrade the level-0 refutation from FLOAT.",
+        "FULL-RING: case analysis for slot squares (the depth <= g/2 bound together with a modified unavoidable set)."
+      ],
+      "route_assessment": "Chain forcing is dead in its B1/B2 form (level-0 layered chains) and alive only in an adapted form.\n\nAgainst the level-0 form:\n- Cantrell (U+0.0046) has level-0 slack 0.026 in every variant.\n- L3 (U+0.0030) has level-0 slack 0.0073-0.0101.\n- By the usefulness lemma, no level-0 chain plus pocket argument can prove L >= U near either basin. This is FLOAT evidence, but robust: the slacks exceed the float error by six orders of magnitude.\n\nFor the adapted form (mechanisms with at most one or two squares used as rigid 2D bodies):\n- Every catalogued item and every census endpoint below U+0.0074 is level-1 tight, on at most 11 squares.\n- Everything below 4.70 is level-2 tight once exact face normals are used.\n- Cantrell's and L3's level-1 words have closed-form bounds with the same 'word bound monotone in one angle + MAX-TILT' structure as E1, with angular margins 0.665 and 0.567 deg.\n- Push-down from every non-chain basin funnels into E1 or Burns.\n- Every word, including the level-1 ones, is forced by open positional conditions (proved), and the E1 word by explicit global polyhedral conditions that E1 satisfies with margin 0.0558.\n\nAgainst the adapted form:\n- Level infinity is always tight at KKT points, so the level is informative only because levels 1-2 are not always tight (68 of 531 and 1 of 324 census endpoints need level 2).\n- The covering statement a proof needs is untested beyond KKT points.\n- MAX-TILT is proved only for E1's word, and only under extra hypotheses.\n\nRecommendation: continue with the level-graded taxonomy. Pursue E1/Burns (L0) together with Cantrell and L3 (L1) as a four-word endgame, each word with its own one-angle MAX-TILT problem."
+    },
+    "rev_b1_b4": {
+      "label": "rev-b1-b4-chain-forcing",
+      "verdict": "accepted-with-repairs",
+      "issues": [
+        {
+          "severity": "fatal",
+          "location": "b4 forcing.tex Sec. 4 (Conjecture 4.2 status 'WIDERLEGT, FLOAT'; sentence 'By Lemma 4.1, no argument that bounds the side through a level-0 mechanism alone can prove L>=U near Cantrell or near L3'); Sec. 6 verdict 'dead'; b4 route_assessment",
+          "description": "b4's level-0 slacks (Cantrell 0.0263, L3 0.0101) are artefacts of the finite direction set D+ (axes plus face normals). By b4's own Definitions 2.1 and 2.4, sigma_0 is the supremum over level-0 mechanisms with ANY unit directions. With one extra direction that is not a face normal, level-0 mechanisms (rules R0, R1, R2 only) come below the margins L-U. Consequences: Cantrell and L3 do not refute Conjecture 4.2 (sigma_0 <= 0.01 for both). The usefulness-lemma conclusion is contradicted for both basins. The abort criterion's premise ('no chain of slack <= 0.01') is false for Cantrell and L3. b4 flagged exactly this caveat itself (Sec. 4, 'directions outside D(P) not excluded'); it materialised. Strength of evidence: FLOAT against FLOAT, the same level as b4's claim.",
+          "counterexample_or_test": "Cantrell B006 (L=4.680125311, margin 0.004595): level-0 slack is 0.026349 with D+ (b4's value, reproduced). With an added 10 deg grid of directions it is 0.005576; with a 2.5 deg grid, 0.002428. A single extra direction of 27.5 deg gives 0.002428 through the link 6->16 (gap 0.0185, robust). A single extra direction of 27.12 deg (local refinement) gives 0.000677. L3 B004 (margin 0.003045): 0.010075 with D+, 0.004755 at 10 deg, 0.002314 at 5 deg, 0.001975 at 2.5 deg. The last uses a single extra direction of 132.5 deg through the link 13->11 (gap 0.0144). Trees are in runs/tree_B006_27.12.txt, tree_B006_27.5.txt and tree_B004_132.5.txt. Two independent code paths agree to 1e-10: (a) the vendored b4 DP with Dinkelbach re-selection (code/dinkelbach_level0.py, grid_fine.py, grid_refine.py); (b) my own value-iteration DP with bisection on G(L), using its own direction set without group means (code/my_level0.py, confirm_minimal.py). Validity controls: the E1 bound equals U (G=3e-14), and 10 dilated feasible packings give 0 violations (runs/validity_grid10.json)."
+        },
+        {
+          "severity": "serious",
+          "location": "b4 forcing.tex Sec. 5-6 (adapted taxonomy L0/L1/L2, 'Cantrell/L3 need one pinned square', Conjecture 4.3 evidence, 'survives every test'), b4 key_numbers",
+          "description": "The taxonomy itself survives the 10 deg grid: no item becomes newly level-0 or level-1 tight. What does not survive are the slack magnitudes that motivated it. The claim that Cantrell and L3 need a 2D-pinned square in order to be useful is therefore unfounded. The thresholds U+0.0074 and 4.69 were fitted post hoc (B012 = U+0.00745 is the first failure by construction), and the evidence covers only KKT points in neighbourhoods of a biased catalogue. 'Survives every test' is overstated.",
+          "counterexample_or_test": "runs/census_grid10_k1.json and census_grid10_summary.json cover 85 basins below 4.70, levels 0 and 1, comparing D+ with D+ plus a 10 deg grid. Tight counts are unchanged: L0 31, L1 77. Level-0 slack <= margin rises from 74 to 81 basins, and slack <= 0.01 from 68 to 81. For the 54 non-tight items the median ratio of level-0 slack (grid/D+) is 0.37. Examples: B009 5.96e-3 -> 4.93e-4, B010 1.85e-2 -> 4.89e-4, B056 1.00e-2 -> 8.5e-5. B012's level-1 slack of 1.48e-3 is unchanged."
+        },
+        {
+          "severity": "minor",
+          "location": "b4 Prop 3.10 and Sec. 4/6 ('reduce it for the Cantrell and L3 words to one angle bound each'; 'word bound, monotone in one angle')",
+          "description": "F_L3 depends on two angles (theta, gamma) and decreases in both near L3, so MAX-TILT for the L3 word is a two-angle problem. In addition, all three words (E1, Cantrell, L3) are proved only for EXACT angle patterns: axis squares exactly 0, blocks at an exactly common angle, 45-deg squares exactly 45 deg. Any real proof near these basins needs B1-type loss terms. The closed forms themselves are correct.",
+          "counterexample_or_test": "code/words_check.py: the tree evaluation equals the closed forms F_C and F_L3 to 1.8e-40. At L3, dF/dgamma = -0.3056 and dF/dtheta = -0.0545 per rad. The minimum of F_L3 over 0<gamma<theta<90 deg is 4.5709, at (58, 57) deg. The crossings 37.7105 deg (Cantrell tilt) and gamma = 36.7057 deg are reproduced."
+        },
+        {
+          "severity": "minor",
+          "location": "B1 chain_lemma.tex Theorem 5.4 (equality characterisation)",
+          "description": "The literal 'only if' is false at psi in {0, pi/2}. There a bent rule c*a+s*b has a zero coefficient, so its wall rule need not be a contact. Every other lemma in B1 states equality only for 0<psi<pi/2. Fix: restrict to 0<psi<pi/2, or say 'every rule used with positive coefficient'.",
+          "counterexample_or_test": "L=2, squares [0,1]x[0.5,1.5] and [1,2]x[0.5,1.5], psi=0. Then p_2+p'_2 = 2 = L(c+s), yet every certificate tree for p_2 contains the y-wall rule b=1/2 while y=1 (runs/b1_checks.json C)."
+        },
+        {
+          "severity": "minor",
+          "location": "B1 Remark 5.6 (relation to the fixed-angle LP) and claim 'chain-tightness is exactly a tree-shaped optimal dual'",
+          "description": "The DP admits u-links between squares for which u is a face normal of neither (for example two axis squares), and for tau>0 it uses corrections min(0,g). Neither is a constraint of the fixed-separation-type LP. 'chain(P) <= LP(P)' therefore needs tau=0 and an LP augmented by all relations valid at P. Separately, 'L3, M2, Cantrell have none' holds only for B1's three-direction grammar: b4 finds M2 level-0 tight with D+, and my runs put L3/Cantrell level-0 slack below their margins. B1's route-assessment point 'against (5)' is weakened accordingly.",
+          "counterexample_or_test": "runs/dag_check.json: M2 (B005) has level-0 slack 0.0 with D+."
+        },
+        {
+          "severity": "minor",
+          "location": "B1 Corollary 3.4, E1 numeric sentence",
+          "description": "With eta=15 deg the hypotheses |alpha|<=eta and |alpha-beta|<=eta limit |beta| to <= 30 deg, but the sentence asserts the bound for beta in [-34.9, 44.2] deg. Numerically the inequality S >= c+2s still holds on that range (Delta=0), so this is a presentation fix only.",
+          "counterexample_or_test": "401x401 grid with alpha in [-15,15] deg, beta in [-34.9,44.2] deg, delta in {alpha, beta}: min S-(c+2s) = 0.00107 at grid resolution, true minimum 0 at beta=0; no violation (runs/b1_checks.json D)."
+        },
+        {
+          "severity": "minor",
+          "location": "B1 Theorem 6.4 scope",
+          "description": "The uniform ball (rho < 0.0278 for all six squares) excludes E1's own optimal slide family: square 2 slides +x by up to 0.0376 at L=U. With rho=0 the wall squares 2, 6 and 14 cannot rotate in place without leaving the container, so the admissible set is thin. Per-square radii, or b4's polyhedral (H1)-(H4) (which does contain the slide family), are the right form. Not an error.",
+          "counterexample_or_test": "adv_t64b: of 6000 ball-constrained samples, 0, 0, 2 and 15 were valid for the four (rho, a) cases."
+        },
+        {
+          "severity": "minor",
+          "location": "b4 turnbudget.py back-trace; reported certificate sizes and levels",
+          "description": "Back-pointers can form cycles; the memoised back-trace silently cuts them, so 'size' and 'n_exact' read-outs can be wrong. The bounds themselves stay sound, since they are least-fixed-point iterates. The DP also selects by value at L, which minimises (wfac-P1)*slack rather than slack, so reported slacks are only upper bounds. For the D+ runs checked, this had no effect: B000-B015 have acyclic DAGs, independent re-evaluation matches to 1e-15, and Dinkelbach leaves B004/B006 unchanged.",
+          "counterexample_or_test": "With the 10 deg grid, a cycle appears at node (layer 0, direction index 1, square 14) for Cantrell (tree_verify.py raised)."
+        },
+        {
+          "severity": "minor",
+          "location": "B1 claim on classical proofs (label BEWIESEN); b4 'level infinity is always tight at KKT points'; b4 Cor 3.8 'equality along E1's one-parameter family'",
+          "description": "Three wording or label problems. (1) A reading of external literature (Goebel's original not consulted) cannot be labelled BEWIESEN; it should be EXTERN/VERMUTUNG. (2) Tightness of tree-shaped certificates at every KKT point is not proved (general LP duals need not be tree-shaped; there is a turn-pair restriction), so it is FLOAT at most. (3) The Q(t) identities hold along the SOLUTION-file parametrisation, which is not a family of packings (the pocket fails for t != t0); this should be worded as an identity, not as equality along a family of packings.",
+          "counterexample_or_test": "-"
+        },
+        {
+          "severity": "minor",
+          "location": "b4 Sec. 5 search design and abort bookkeeping",
+          "description": "Search bias: all seeds come from the biased catalogue; push-down is monotone and funnels by design; both censuses sample only neighbourhoods of catalogued basins; strand C is the only blind input. The census 'abort candidate' was operationalised as (level-0 slack > 0.01 AND not level-1 tight), which already builds in the adapted taxonomy. 'No abort candidate' therefore must not be read as 'criterion not triggered'. b4 did apply the criterion conservatively and openly (it declared the level-0 form dead), but on artefactual evidence (issue 1).",
+          "counterexample_or_test": "-"
+        }
+      ],
+      "what_holds": [
+        "B1 Theorem 5.2 (layered-chain lemma): chain(P) <= L for EVERY finite family of unit squares in C_L, for every psi in [0, pi/2] and every tau < 1; disjointness is not needed. The proof was checked line by line. Potentials are lower bounds on actual coordinates by induction; lambda_d = min(d.dz, (w_j+w_i)/2) <= d.dz; the recursion is well founded; the reflection rho is harmless; a sup of valid bounds is valid. The 'chain value' definition is a genuine lower bound.",
+        "B1 Lemmas 1.2, 1.3, 2.1-2.6, 3.1-3.3 and Corollary 2.4 were checked by hand. The Corollary 3.4 inequalities hold (algebra re-derived; kappa = s or 2c-s; chi-concavity argument valid). Proposition 5.7 was re-derived: derivative numerator (My-Mx)+k(s-c); minimum 5/2+sqrt17/2.",
+        "B1 Proposition 6.3 margins, independently recomputed by vertex projection at 60 digits: 2-6 1.0; 6-3 0.0557998465751972 (runner-up 6 <_{e1} 3); 3-8 0.871948073543497; 8-0 0.72357323317962; 0-14 0.268158661659293; distances 1.0, 1.3006, 1.0082, 1.0375, 1.2232. All agree with the B1 table and b4 Cor 3.8.",
+        "E1 chain-tightness: all nine residuals <= 1.3e-60 (own code). The five chain relations are identically 0 in Q(t) (own sympy run on the e1.py transcription).",
+        "B1 Theorem 6.4 (local forcing and local chain inequality): Lemma 6.2's perturbation bound and the telescoping argument were checked. Adversarial tests found no violation: 2445 valid configurations in which the forced relations hold, 0 violations, Nelder-Mead minimum slack 0.022.",
+        "b4 Theorem 2.2 (validity of every mechanism, any level), Lemma 2.3, Lemmas 3.1-3.2 and Theorem 3.4: proofs checked (superadditivity of m, the R3 identity, the closing step).",
+        "b4 Theorem 3.7 (E1-word forcing): proof checked, valid for every L and theta within the exact angle pattern; vacuous at theta in {0, pi/2}. 3406 random hypothesis-valid configurations plus 12 optimisation runs gave 0 violations.",
+        "b4 Propositions 3.9 and 3.10: every node value re-derived by hand; my own tree evaluation equals the closed forms to 1.8e-40; U-crossings 37.7105 deg and gamma = 36.7057 deg reproduced.",
+        "b4 Remark 4.6 (FULL-RING slot square avoiding Goebel's four points for g > sqrt2 - 1): geometry re-checked.",
+        "b4's D+ numbers are reproduced exactly: Cantrell 0.026349, L3 0.010075, and the level tightness of B000-B015. Tight-level counts are robust to a 10 deg grid (L0 31/85, L1 77/85, unchanged).",
+        "No configuration below U was produced by any of my computations. They produce only lower bounds and six-square configurations, so no ALERT was needed."
+      ],
+      "summary": "Referee result: B1's mathematics is correct and needs only minor repairs; B4's theorems are correct, but its central verdict that the level-0 route is dead is refuted (FLOAT evidence, the same level as B4's own claim).\n\n**B1 (chain_lemma.tex)**\n- Theorem 5.2 is valid: the chain value is a lower bound on L for every family of unit squares in the container, even without disjointness.\n- The proofs of Lemmas 2.3-3.3, Corollary 3.4, Proposition 5.7 and Theorem 6.4 all check out.\n- Two checks were redone with my own code:\n  - E1 forcing margins (vertex projection, 60 digits): 0.0557998465751972 binding, then 0.268158661659293, 0.72357323317962, 0.871948073543497 and 1.0.\n  - E1 chain identities: zero in Q(t) (sympy).\n- Adversarial searches against Theorem 6.4 found no violation.\n- Repairs needed:\n  - Theorem 5.4's \"only if\" fails literally at psi = 0 or 90 deg; I have an explicit two-square counterexample.\n  - The LP-relation remark and the \"L3, M2, Cantrell have none\" statement hold only for B1's three-direction grammar.\n  - A numeric sentence in Corollary 3.4 goes beyond its own hypotheses (the inequality still holds numerically).\n  - The claim about the classical proofs is a literature reading and should not be labelled BEWIESEN.\n\n**B4 (forcing.tex)**\n- Theorems 2.2, 3.4 and 3.7 and Lemmas 3.1-3.2 are correct. Theorem 3.7 is global in L and theta, but only for exact angle patterns.\n- The Cantrell and L3 closed forms match my own tree evaluation to 1.8e-40.\n- **Main finding:** B4's level-0 slacks (Cantrell 0.0263, L3 0.0101) come from its finite direction set (axes plus face normals). B4's own Definition 2.1 allows any directions. Adding one direction that is not a face normal gives:\n\n| Basin | Margin L-U | B4 level-0 slack | Extra direction | New level-0 slack |\n|---|---|---|---|---|\n| Cantrell | 0.004595 | 0.0263 | 27.5 deg (robust link, gap 0.0185) | 0.002428 |\n| Cantrell | 0.004595 | 0.0263 | 27.12 deg (refined) | 0.000677 |\n| L3 | 0.003045 | 0.0101 | 132.5 deg (link gap 0.0144) | 0.001975 |\n\n  - Two independent code paths agree to 1e-10: B4's DP (vendored copy, with a Dinkelbach re-selection step), and my own DP with bisection and a different direction set.\n  - Validity controls pass: the E1 bound equals U, and 10 dilated feasible packings give no violations.\n- **Consequences for B4:**\n  - Conjecture 4.2 is not refuted by Cantrell or L3.\n  - The conclusion \"no level-0 argument can work near Cantrell or L3\" is contradicted.\n  - The abort verdict \"dead in level-0 form\" rests on this artefact. The criterion was applied openly, but on artefactual evidence.\n- **Census over 85 catalogue basins below 4.70 with a 10 deg grid:** the tightness levels are unchanged (L0 31, L1 77). Level-0 slacks drop by a median factor of 0.37 and by up to 100x; slack is at or below the margin for 81 of 85 basins, up from 74.\n- **Further overstatements in B4:**\n  - \"One angle bound each\": F_L3 depends on two angles, dF/dtheta = -0.055, and its minimum over the domain is 4.571.\n  - Conjecture 4.3's thresholds were fitted to the data, and the census is biased.\n  - \"Level infinity always tight at KKT points\" is not proved.\n  - Back-pointer cycles can corrupt the size and level read-outs.\n\n**Unfinished**\n- A tightness census with grids finer than 10 deg.\n- Refinement for L3 (stopped for time).\n- Exact or interval re-evaluation of the new level-0 certificates; like B4's numbers, they are FLOAT.\n\nAll files are in /Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/rev-b1-b4 (STATE.md, MANIFEST.json with 53 SHA-256 hashes, code/, runs/). The key files are code/my_level0.py, code/confirm_minimal.py, runs/tree_B006_27.12.txt, runs/tree_B004_132.5.txt and runs/census_grid10_summary.json.",
+      "independent_checks_run": [
+        "code/dinkelbach_level0.py: B4 DP (vendored copy) plus Dinkelbach re-selection; Cantrell and L3 level-0 with D+ and with a 10 deg grid (runs/dinkel_B006.json, dinkel_B004.log)",
+        "code/my_level0.py + run_my_level0.py: independent level-0 DP (own vertex projections, own direction set, value iteration with bisection on G(L)); reproduces 0.026349/0.005576 (Cantrell) and 0.010075/0.004755/0.002314 (L3) (runs/my_level0_*.json)",
+        "code/grid_fine.py and grid_refine.py: 2.5 deg grid and local direction refinement; Cantrell 0.002428 -> 0.000677, L3 0.001975 (runs/gridfine_*.json, refine_B006.json)",
+        "code/confirm_minimal.py: own DP restricted to axes, face normals and the incumbent's directions confirms 0.0024280, 0.0019749 and 0.0006770 (runs/confirm_*.json)",
+        "code/print_tree.py: human-readable level-0 trees with every link gap recomputed (runs/tree_B006_27.5.txt, tree_B006_27.12.txt, tree_B004_132.5.txt)",
+        "code/validity_grid.py: grid-augmented bound on E1 (= U, G = 3e-14) and on 10 dilated feasible packings (0 violations) (runs/validity_grid10.json)",
+        "code/census_grid.py: 85 catalogue basins below 4.70, levels 0 and 1, D+ versus D+ plus 10 deg grid (runs/census_grid10_k1.json, census_grid10_summary.json)",
+        "code/tree_verify.py + dag_check.py: back-pointer DAG acyclicity and independent re-evaluation of B4 certificates for B000-B015 (runs/dag_check.json); cycle detected with grid directions",
+        "code/b1_checks.py: E1 margins for all 8 candidate relations of the 5 chain pairs (60-digit vertex projection), E1 nine-residual tightness, Theorem 5.4 psi=0 counterexample, Corollary 3.4 range scan (runs/b1_checks.json)",
+        "code/e1_qt_identity.py: sympy check that the five E1 chain relations are identically 0 in Q(t) (runs/e1_qt_identity.json)",
+        "code/words_check.py: independent node-by-node evaluation of the Cantrell and L3 word trees against the closed forms; monotonicity, U-crossings, 2-angle dependence and domain minimum of F_L3 (runs/words_check.json)",
+        "code/adv_tests.py, adv_t64b.py, adv_t64c.py: random and Nelder-Mead adversarial searches against b4 Theorem 3.7 and B1 Theorem 6.4(i)/(ii) (runs/adv_tests.json, adv_t64b.json, adv_t64c.json)",
+        "Hand re-derivation of the proofs of B1 Theorems 5.2, 5.4, 6.4, Lemmas 2.3-3.3, Corollary 3.4, Proposition 5.7; b4 Theorem 2.2, Lemma 2.3, Lemmas 3.1-3.2, Theorems 3.4 and 3.7, Propositions 3.9-3.10, Remark 4.6"
+      ],
+      "per_item": [
+        {
+          "item": "B1 Thm 5.2 layered-chain lemma (chain(P) <= L for every packing)",
+          "verdict": "accepted",
+          "reason": "The proof is correct and needs neither disjointness nor tau=0. My independent level-0 DP (a larger grammar) passes the validity controls."
+        },
+        {
+          "item": "B1 Thm 5.4 equality characterisation",
+          "verdict": "accepted-with-repairs",
+          "reason": "The literal 'only if' fails at psi in {0, pi/2} because of zero-coefficient branches; there is an explicit two-square counterexample."
+        },
+        {
+          "item": "B1 Lemmas 2.1-2.6 (SAT, same-angle dichotomy, vertex-on-face, deviation)",
+          "verdict": "accepted",
+          "reason": "Proofs checked. The Minkowski-difference SAT argument and the deviation bound are correct."
+        },
+        {
+          "item": "B1 Lemmas 3.1-3.3, Cor 3.4 (bend, staircase, tilted 2-stack, V-shape)",
+          "verdict": "accepted-with-repairs",
+          "reason": "The algebra was re-derived and is correct. The E1 numeric sentence in Cor 3.4 exceeds its eta=15 deg hypotheses, although the inequality still holds numerically. Strictness needs Delta tan delta <= 0 or small |Delta|."
+        },
+        {
+          "item": "B1 Prop 5.7 chain types",
+          "verdict": "accepted",
+          "reason": "Derivative and minimum 5/2 + sqrt17/2 re-derived."
+        },
+        {
+          "item": "B1 Prop 5.8 E1 chain-tight, identities in Q(t)",
+          "verdict": "accepted",
+          "reason": "Independently re-verified: sympy identities are all 0, and 60-digit residuals are <= 1.3e-60. This is a property of the parametrisation, not a family of packings."
+        },
+        {
+          "item": "B1 Remark 5.6 (LP, tree-shaped dual; L3/M2/Cantrell have none)",
+          "verdict": "accepted-with-repairs",
+          "reason": "'chain <= LP' needs tau=0 and an augmented LP. The non-tightness statements are specific to B1's grammar (M2 is level-0 tight in b4)."
+        },
+        {
+          "item": "B1 Prop 6.3 margins at E1",
+          "verdict": "accepted",
+          "reason": "Independent 60-digit vertex-projection recomputation matches every digit shown (binding margin 0.0557998465751972)."
+        },
+        {
+          "item": "B1 Thm 6.4 local forcing + local chain inequality",
+          "verdict": "accepted",
+          "reason": "Proof checked and no adversarial violation found. Scope caveat: the uniform ball excludes E1's own slide family."
+        },
+        {
+          "item": "B1 claim 'classical proofs never force a chain' (BEWIESEN)",
+          "verdict": "not-established",
+          "reason": "This is a literature interpretation (Goebel's original not consulted); the label should be EXTERN/VERMUTUNG."
+        },
+        {
+          "item": "b4 Thm 2.2 validity of mechanisms; Lemma 2.3",
+          "verdict": "accepted",
+          "reason": "Proof checked. m is superadditive, the R3 identity is exact and the closing step is correct."
+        },
+        {
+          "item": "b4 Lemmas 3.1-3.2, Thm 3.4 (octagon, link forcing, positional forcing)",
+          "verdict": "accepted",
+          "reason": "Proofs are correct given B1's SAT lemma."
+        },
+        {
+          "item": "b4 Thm 3.7 E1-word forcing; Cor 3.8",
+          "verdict": "accepted",
+          "reason": "Proof correct and margins independently reproduced; no adversarial violation. It requires the exact angle pattern (measure zero); the 'equality along E1's one-parameter family' wording needs fixing."
+        },
+        {
+          "item": "b4 Props 3.9/3.10 Cantrell and L3 words",
+          "verdict": "accepted-with-repairs",
+          "reason": "Closed forms correct (tree = closed form to 1.8e-40). The claim that each reduces to 'one angle bound' is overstated for L3, which is two-angle (min F_L3 = 4.571)."
+        },
+        {
+          "item": "b4 Lemma 4.1 usefulness",
+          "verdict": "accepted",
+          "reason": "The lemma is trivially true, but its application to Cantrell and L3 is refuted (next items)."
+        },
+        {
+          "item": "b4 Conj 4.2 status 'WIDERLEGT (FLOAT)'",
+          "verdict": "refuted",
+          "reason": "Level-0 mechanisms with one non-face-normal direction reach slack 0.000677 (Cantrell) and 0.001975 (L3). Both are <= 0.01, so these basins do not refute the conjecture. Two independent code paths agree."
+        },
+        {
+          "item": "b4 'no level-0 argument can prove L>=U near Cantrell or L3' / abort verdict 'dead in level-0 form'",
+          "verdict": "refuted",
+          "reason": "Level-0 slack is below the margin at both basins (0.000677 < 0.004595 and 0.001975 < 0.003045), including robust variants with positive link gaps (0.002428 and 0.001975). The abort premise was a direction-set artefact."
+        },
+        {
+          "item": "b4 Conj 4.3 and L0/L1/L2 taxonomy",
+          "verdict": "not-established",
+          "reason": "Tightness levels survive a 10 deg grid, but the motivating slack magnitudes do not. Thresholds are post hoc, the evidence covers only KKT points near a biased catalogue, and parts (c) and (d) are untested."
+        },
+        {
+          "item": "b4 search results (nothing below U, funnel to E1/Burns)",
+          "verdict": "accepted",
+          "reason": "Accepted as FLOAT with local and biased coverage. They do not support global statements."
+        },
+        {
+          "item": "b4 Prop 4.5 / Remark 4.6 FULL-RING",
+          "verdict": "accepted",
+          "reason": "The slot-square geometry was re-checked. Prop 4.5 is trivial given s(5) (EXTERN)."
+        }
+      ]
+    },
+    "b3": {
+      "label": "b3-max-tilt",
+      "dir": "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt",
+      "milestones": [
+        {
+          "name": "B-M3.1 Exact pocket system: variables, degrees of freedom, active constraints",
+          "reached": true,
+          "detail": "Reduced model (code/model.py): chain gives the u-positions and L=f(th); three struts give exact lower bounds for the transverse offsets (13 on the corner (L-2,1) of 12 gives P3; 4 on the corner (L-1,2) of 16 gives P8; 5 wedged on the top of 16 and the right wall gives P0). Two sliders then give the lowest top of 15 (Yq) and the rightmost left edge of 10 (Xr). This leaves 7's pose (phi,cx,cy) with 4 wedge contacts in 3 DOF, so th is fixed. All identities hold for E1 identically in t (sympy, exact_identities.py, exit 0)."
+        },
+        {
+          "name": "B-M3.2 Exact 2-variable reduction and closing condition",
+          "reached": true,
+          "detail": "For fixed (th,phi) the 4 contacts are linear in the centre. Eliminating the centre gives W1>=0 (7 spans the gap rectangle diagonally) and W2>=0. W1=W2=0 at E1 exactly in K. Res_w(N1,N2) = -16 t^2 (t-1)^4 (t+1)^4 PT(t): the pocket system is exactly E1's degree-18 closing condition."
+        },
+        {
+          "name": "B-M3.3 Pocket forces th>=th_E1 (chain-tight), exact/interval proof",
+          "reached": true,
+          "detail": "Theorem main (all angles): no chain-tight E1-type configuration has th in [0.24 rad, th0). Hence L>=U, with equality only for the E1 family. Proof: human lemmas, a local monotonicity lemma (arb + mpmath.iv) and B&B trees A, B3, C, D (about 1.93M nodes). All trees were re-verified by an independent numpy outward-rounding checker; negative controls pass."
+        },
+        {
+          "name": "B-M3.3b (th,L)-plane, non-tight chains",
+          "reached": true,
+          "detail": "The relaxation is monotone in L, so the check is done at L=U with the chain slacks as intervals. Theorem nontight gives L>=U for all th outside the window (0.45,0.65) rad (trees NT_A, NT_B, NT_C verified). The window itself stayed open: the node budget ran out, although the FLOAT margin is <= -0.057 there."
+        },
+        {
+          "name": "B-M3.4 Minimal responsible contact set",
+          "reached": true,
+          "detail": "All four wedge multipliers are certified positive by arb (lam=0.0347,0.4378,0.4294,0.0357). Every strut and slider feeding them is therefore necessary; nothing can be dropped. The two slider contacts carry 93% of the multiplier sum: the diagonal condition g2^2+g3^2>=1 alone gives th>=50.1709 deg."
+        },
+        {
+          "name": "B-M3.5 Burns pocket",
+          "reached": true,
+          "detail": "Burns's pocket is one inequality: the second block row (10 on 4, 4 on the corner of 9) must fit under the top row, L cos^2 b >= 1+2cos b+2cos 2b. Together with the chain this gives exactly (L-5)*(L^5-11L^4+41L^3-37L^2-81L+19). General (non-tight) human theorem: L>=max(f,h)>=L_B."
+        },
+        {
+          "name": "B-M3.6 Scope statement",
+          "reached": true,
+          "detail": "pocket_theorem.tex section 'Scope': frame exactly axis-parallel (OFFEN, needs LOCAL-E1), E1 separating lines as hypotheses, band hypothesis (P7a) needed (without it 7 escapes to the rattler cell), angle ranges as stated."
+        },
+        {
+          "name": "B-M3.7 LaTeX draft + exact/interval checker + negative controls",
+          "reached": true,
+          "detail": "pocket_theorem.tex (TeX pass OK, 9 pages; the PDF step is blocked offline by missing cached fonts). check_tree.py is an independent checker. Negative controls NC1-NC3 on the primary B&B, checker NCs on B3, NT_B and D all fail as required. MANIFEST.json has 77 entries with SHA-256."
+        },
+        {
+          "name": "Frame tilts / removal of type hypotheses",
+          "reached": false,
+          "detail": "Not attempted. This needs the full LOCAL-E1 system (strand A) and a type-forcing argument."
+        }
+      ],
+      "claims": [
+        {
+          "claim": "Theorem main (pocket_theorem.tex Thm 'main'): every chain-tight configuration of E1's type has L>=U, for every block angle. The type is (F) exactly axis-parallel frame 1,6,12,14,15,16,10; (B) common block angle; (C) tight chain; (S) struts 13/4/5; (P) pocket separation types incl. 7 in the chain band. No such configuration has th in [0.24 rad, th0=50.1950410202 deg), so the unsigned block tilt is at most 39.8049589798 deg. Equality holds only for the E1 family (7, 15, 10 and p3, p8, p0 rigid; sliders 4 and 13 and squares 2, 9, 11 free).",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "Human reduction lemmas (chain, struts, sliders incl. clamped Xr, relaxation, branch, centre elimination). Exact sympy identities. Local lemma (monotone signs of W1, W2 on N; branch validity on R_loc) checked with arb and mpmath.iv. Validity lemmas with both libraries. B&B trees (arb, 80 bits): A [32deg,0.75] 612195 nodes, B3 [0.75,0.8761] 580393, C [0.24,0.40] 375381, D [0.40,0.5585] 360507. All replayed and re-verified by the independent numpy checker (exit 0, final_check_*.log). The final code regenerates trees A and B3 token for token. Negative controls pass (NC1-3; checker NC on B3 and D). The numpy checker assumes libm sin/cos/tan errors < 1e-12.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/pocket_theorem.tex",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/pocket_bnb.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/check_tree.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/local_lemma.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/validity_lemma.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/tree_A.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/tree_B3.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/tree_C.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/tree_D.json"
+          ]
+        },
+        {
+          "claim": "Theorem nontight: with only the chain order (no tightness), E1's type has L>=U for every block angle th outside (0.45,0.65) rad. Equality holds only for the E1 family.",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "Lemma monoL: the relaxation is monotone in L. The check is done at L=U, with U enclosed from the exact isolating interval of t0, and the chain slacks as intervals (budget Sigma=(U-f)(c+s)). Trees NT_A [0.65,0.75] 1201297 nodes and NT_B [0.75,0.8761] 1858737 nodes, plus a local lemma at fixed L=U (both libraries). NT_C [0.24,0.45] 1363363 nodes uses the general Yq (15 above 6, 3 may leave the column) and the clamped Xr. All re-verified by the checker; checker NC on NT_B fails as required.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/treeNT_A.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/treeNT_B.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/treeNT_C.json"
+          ]
+        },
+        {
+          "claim": "Non-tight window th in (0.45,0.65) rad (25.8-37.2 deg): the relaxed pocket is infeasible at L=U for all chain-slack patterns.",
+          "status": "VERMUTUNG",
+          "evidence": "FLOAT: max slack over pose and explicit slacks is <= -0.057 across the window, and -0.149 / -0.062 at the boxes where the trees stopped. Interval trees did not close: the fuzzy-slack tree stopped at 6e6 nodes, the 7D trees with slacks as tree dimensions stopped at 1.4e7 nodes each. The cause is that no single obstacle overlaps 7 on the whole box.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/treeNT_D.log",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/treeNT_D7a.log",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/treeNT_D7b.log"
+          ]
+        },
+        {
+          "claim": "The pocket is exactly E1's closing condition. W1(t0,w0)=W2(t0,w0)=0 in K=Q[t]/(PT), and Res_w(N1,N2) = -16 t^2 (t-1)^4 (t+1)^4 PT(t), where N1 has degree (5,2) and N2 degree (4,4) in (t,w). The reduced model (chain, P3, P8, P0, Yq, Xr) reproduces E1's coordinates identically in t. Column gap g2=2t^2/(1-t^2), top gap g3=t(t+1)^2/(1+t^2).",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "sympy rational arithmetic, exact_identities.py exit 0. Sturm count 1 for PT in (3/8,1/2].",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/exact_identities.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/e1exact.py"
+          ]
+        },
+        {
+          "claim": "All four first-order multipliers of min th at E1 are positive: lam_P=0.0346734729388 (square 1), lam_Q=0.437785792826 (15), lam_R=0.429415808529 (10), lam_8=0.0356694037345 (vertex of 7 on 8). Hence each wedge contact, and each strut or slider feeding it, is necessary: the minimal responsible set is the whole reduced system.",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "arb, 200 bits, at the exact E1 enclosure; radii < 1e-12 (multipliers_rigorous.py exit 0). Necessity follows by the implicit function theorem.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/multipliers_rigorous.py"
+          ]
+        },
+        {
+          "claim": "Diagonal sub-condition: in E1's branch, W1>=0 alone requires g2^2+g3^2>=1, i.e. t>=t*, where t* is a root of t^10+4t^9+7t^8-4t^7-2t^6-4t^5+10t^4+4t^3+t^2-1. This gives th>=th*=50.1709159621534 deg and f(th*)=U-2.936e-4.",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "The polynomial and the gap identities are exact (sympy). The numerical value of th* is FLOAT high-precision.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/diagonal_lemma.py"
+          ]
+        },
+        {
+          "claim": "Burns-word theorem, in Burns's own frame: chain order from corner (1,1) of 3 through 14|1|4 to corner (L-1,L-2) of the 2-stack 6/8; 11, 10 on the +u side; 10 stacked on 4; strut 9 under 4; 10 below the top row. Then L>=max(f(b),h(b))>=L_B=4.67764829496513, the root of L^5-11L^4+41L^3-37L^2-81L+19, with h=1+(sc+s^2+3s+2c^2+2c)/(1+cs). Equality only at b_B=50.3681187724 deg. In the chain-tight case the pocket reads L cos^2 b >= 1+2cos b+2cos 2b.",
+          "status": "BEWIESEN",
+          "evidence": "Short human proof (pocket_theorem.tex Thm 'burns'). Exact sympy: f-h and f-g share the numerator factor t^5+2t^4-4t^3+4t^2+3t-2; Res gives 1088(L-5)*quintic; h decreasing for b<53.43 deg, f increasing for b>31.37 deg. Burns F2 data satisfy (i)-(v) (check_hypotheses.py).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/burns_pocket.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/burns_general.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/check_hypotheses.py"
+          ]
+        },
+        {
+          "claim": "Non-vacuity: E1 satisfies every hypothesis of the chain-tight E1 type. Equalities hold to 1e-80; the strictly slack ones are the band margins 0.727 and 1.067 and (P7b) for 3 at 0.041.",
+          "status": "FLOAT",
+          "evidence": "60-digit evaluation (check_hypotheses.py).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/check_hypotheses.py"
+          ]
+        },
+        {
+          "claim": "(th,L) picture: E1's pocket boundary L_pocket(th) has slope -0.098/rad against the chain slope +0.698/rad, crossing exactly at (th0,U). Burns's pocket wall is steep (-2.149/rad) and crosses the same chain curve 0.173 deg later. This is why E1 wins.",
+          "status": "FLOAT",
+          "evidence": "pocket_region.py (runs/pocket_region_float.json), w2d.py, burns_pocket.py.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/runs/pocket_region_float.json"
+          ]
+        },
+        {
+          "claim": "Without the band hypothesis (P7a), the relaxation admits square 7 in the rattler's cell (about (1.55,0.55)) for every th.",
+          "status": "FLOAT",
+          "evidence": "relax_float.py, first run.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt/code/relax_float.py"
+          ]
+        }
+      ],
+      "key_numbers": [
+        "th0 = 50.195041020232204944 deg = 0.87606873397666564003 rad; unsigned block tilt 39.8049589798 deg; phi0(7) = 36.62378638344658932 deg",
+        "U = 4.6755300936045509516341... = (t0+1)(t0+5)/(1+2t0-t0^2), t0 = 0.46838145952353194204",
+        "Res_w(N1,N2) = -16 t^2 (t-1)^4 (t+1)^4 PT(t)",
+        "gaps: g2 = 2t^2/(1-t^2) (column), g3 = t(t+1)^2/(1+t^2) (top row)",
+        "multipliers lam = (0.0346734729388, 0.437785792826, 0.429415808529, 0.0356694037345), all > 0 (arb)",
+        "grad W1 = (2.2241, -0.0430), grad W2 = (1.2593, 0.5173) per rad at E1 (chain-tight); at fixed L: dW1/dth = 0.2816, dW2/dth = 0.0616",
+        "diagonal sub-condition: th* = 50.1709159621534 deg, U - f(th*) = 2.936e-4",
+        "pocket slope E1 -0.098/rad vs chain +0.698/rad; Burns pocket -2.149/rad vs chain +0.705/rad",
+        "Burns: b_B = 50.3681187724468 deg, t_B root of t^5+2t^4-4t^3+4t^2+3t-2, L_B = 4.67764829496513302 root of L^5-11L^4+41L^3-37L^2-81L+19",
+        "f = U at th = 0.242916 rad (13.918 deg); f minimum 4.5615528 at 31.367 deg",
+        "B&B trees: A 612195, B3 580393, C 375381, D 360507 (chain-tight); NT_A 1201297, NT_B 1858737, NT_C 1363363 (non-tight): all closed and re-verified; NT_D and NT_D7a/b hit their node budgets"
+      ],
+      "open_issues": [
+        "The non-tight window th in (0.45,0.65) rad is not closed. It is VERMUTUNG with a FLOAT margin of at least 0.057; it needs a certificate for unions of obstacles or a larger budget.",
+        "Frame squares are assumed exactly axis-parallel. Removing this needs tilt variables in the local and global analysis, i.e. LOCAL-E1 (strand A). At first order the positive full KKT stress says small tilts cannot lower L.",
+        "The type hypotheses (the separating lines of E1's contacts, band hypothesis P7a, 15 above 6) are assumed. Forcing the type from an arbitrary packing with L<U is the open bulk of the programme.",
+        "The second checker uses numpy sin/cos/tan plus a 1e-12 allowance: rigorous modulo libm accuracy. The primary B&B and the local lemma use arb (rigorous), the local lemma also mpmath.iv.",
+        "The LaTeX was not compiled to PDF: tectonic's offline cache lacks Type1 fonts. The TeX pass succeeds (9 pages, no undefined references).",
+        "tree_B.json, tree_B2.json, treeNT_D.json and treeNT_D7a/b.json are aborted, superseded or unclosed attempts kept for the record; the certificates are A, B3, C, D, NT_A, NT_B, NT_C."
+      ],
+      "summary": "b3-max-tilt (B-M3): E1's pocket is now understood exactly inside E1's combinatorial type, and the max-tilt statement is proved there, computer-assisted.\n\nReduction. In E1's D4 normal form (2-stack 2/6 bottom-left, 14 top-right, angles ccw mod 90), the chain 6-corner|3|8|0|14-corner gives L >= f(th), with equality iff the chain is tight. Three struts give exact lower bounds for the block's transverse offsets:\n- 13 on the corner (L-2,1) of 12;\n- 4 on the corner (L-1,2) of 16;\n- 5 wedged on the top of 16 and the right wall.\nThe sliders 15 (resting on 3) and 10 (resting on 0) then fix the widest possible column gap g2 = 2t^2/(1-t^2) and top gap g3 = t(t+1)^2/(1+t^2), with t = tan(th/2). All these identities hold for E1 identically in t (exact sympy).\n\nSquare 7 is wedged by four contacts: the corners of 1, 15 and 10 on three of its faces, and its vertex on 8's face. For fixed (th, phi) these are affine in 7's centre. Eliminating the centre leaves two conditions W1 >= 0 (7 spans the gap rectangle diagonally) and W2 >= 0. Exactly, W1 = W2 = 0 at E1 in K, and Res_w(N1,N2) = -16 t^2 (t-1)^4 (t+1)^4 PT(t): the pocket system is precisely E1's degree-18 closing condition.\n\nTheorems (pocket_theorem.tex).\n1. Chain-tight E1 type, any block angle: L >= U, with equality only for the E1 family. No such configuration has th in [0.24 rad, th0), so the unsigned block tilt is at most 39.8049589798 deg.\n   - Proof ingredients: human reduction lemmas; exact identities; a local monotonicity lemma on a box around (th0, phi0), checked with arb and mpmath.iv; interval B&B trees A, B3, C, D (about 1.93M nodes, arb, separating-axis, branch-elimination and container certificates).\n   - Every leaf was re-verified by an independent numpy outward-rounding checker.\n   - Negative controls behave as required: E1-neighbourhoods never close, a loosened pocket does not close, and the perturbed checker rejects leaves.\n2. Non-tight chains (chain order only): the relaxation is monotone in L, so it is evaluated at L = U with the chain slacks as intervals. L >= U holds for all th outside (0.45, 0.65) rad (trees NT_A, NT_B, NT_C verified). The window itself did not close within the node budgets (6e6 fuzzy, 2 x 1.4e7 with slacks as tree dimensions). FLOAT gives a margin of at least 0.057 there, so it stays VERMUTUNG.\n3. Burns word: its pocket is one inequality — the second block row (10 on 4, 4 on the corner of 9) must fit under the top row: L cos^2 b >= 1 + 2cos b + 2cos 2b. With the chain this yields exactly (L-5)(L^5-11L^4+41L^3-37L^2-81L+19). The general (non-tight) version L >= max(f, h) >= L_B has a complete human proof.\n\nMinimal responsible contacts: none can be dropped. The four wedge multipliers are certified positive: lam = (0.0347, 0.4378, 0.4294, 0.0357). The struts and sliders feeding them are therefore also necessary. The two slider contacts carry 93% of the multiplier sum: the diagonal condition g2^2 + g3^2 >= 1 alone gives th >= 50.1709 deg, i.e. U - 2.9e-4.\n\nWhy E1 beats Burns: Burns's pocket is a steep wall (-2.15/rad), E1's a shallow one (-0.098/rad). Both meet the same chain curve f, and E1's crosses it 0.173 deg earlier.\n\nScope:\n- The frame must be exactly axis-parallel.\n- E1's separating lines are hypotheses, including the band hypothesis. Without it, 7 escapes to the rattler cell in the relaxation.\n- Nothing in the type is forced from an arbitrary packing.\n\nAll files and certificates are hashed in MANIFEST.json (77 entries). The LaTeX passes TeX; PDF generation is blocked offline.",
+      "next_steps": [
+        "Close the non-tight window (0.45,0.65) rad: a certificate that 7 meets a union of obstacles (O1 with O10, O15 with H3), or a larger budget with slacks as tree dimensions.",
+        "Add frame-square tilt variables (1, 10, 15, 6, 12, 14, 16) with epsilon-boxes to the relaxation and the local lemma; connect with strand A's LOCAL-E1.",
+        "Do the same exact pocket analysis for the other catalogued words (L3, L4/M2, Cantrell, 4.6817...). As for Burns, each should give a one- or two-line pocket inequality, and each word gets a class bound.",
+        "Weaken the type hypotheses (P7a-c), (P15), (P10) to pure disjointness plus ring-word data, so that 'type' means ring word + contact graph.",
+        "Combine with b2-chain-census: enumerate the chain types/words and attach a pocket theorem to each.",
+        "Human write-up of the local lemma's sign conditions (derivative bounds on the small box N)."
+      ],
+      "route_assessment": "The chain/pocket endgame is alive, and within the types studied it now carries exact proofs.\n- The E1 pocket is exactly the degree-18 closing condition.\n- E1 is proved optimal in its chain-tight type for all angles, and in its non-tight type outside one angle window.\n- Burns's value comes out exactly from a one-line pocket inequality with a human proof.\n- The cost was small (about 7M B&B nodes in total, minutes of CPU).\n\nWhat limits it as a global route:\n- Everything is conditional on the combinatorial type: separating lines of about 17 contacts, exactly axis-parallel frame, 7 in the pocket band.\n- Getting from an arbitrary packing with L<U to such a type is the unsolved bulk, with inter-word margins of only about 0.002 (Burns vs E1).\n- Frame tilts need LOCAL-E1.\n\nVerdict: chain forcing works well as the sharp final layer of a type-by-type programme. It turns each ring word into an exact and cheap class bound. It does not by itself touch the far-field type-forcing problem."
+    },
+    "rev_b3": {
+      "label": "rev-b3-pocket",
+      "verdict": "accepted-with-repairs",
+      "summary": "Adversarial review of b3-max-tilt, the pocket / max-tilt theorem. Wall clock was 00:55 to 01:33 of the 90 minutes allowed. Everything is in /Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/rev-b3, with STATE.md and MANIFEST.json (68 SHA-256 entries).\n\nVerdict: accepted-with-repairs. I found no refutation of the mathematics inside the stated class. The defects are in the verification tooling and in the Scope text.\n\nWhat I checked:\n1. Non-vacuity. E1 satisfies every hypothesis (F), (B), (C), (S), (P) in my own 60-digit check. The equalities hold to 1e-60. The slacks are: y15 - 5/2 = 0.113, band 0.727 / 1.067, P7b[3] = 0.0406.\n2. Reduction lemmas. I checked all of them by hand (chain, struts, sliders, clamp, yqgen, relax, branch, LP, monoL) and found no gap.\n3. Proposition exact. I re-derived it from scratch in sympy:\n   - g2 = 2t^2/(1-t^2), g3 = t(t+1)^2/(1+t^2);\n   - N1 has degree (5,2), N2 degree (4,4);\n   - Res_w = -16 t^2 (t-1)^4 (t+1)^4 PT exactly.\n   PT has only one real root in (0, t0], namely t0. Its other real roots (62.05 and 84.62 deg) give poses that are not relaxed-feasible.\n4. Local lemma. My own forward-mode dual numbers over arb (no sympy.diff) pass (M) on a 50x50 subdivision of N and (V) on 8^4 boxes, both tight and non-tight. At E1, W1 and W2 vanish to 1e-61. b3's own local_lemma.py and validity_lemma.py (four variants) were re-run and all exit 0.\n5. Third implementation of the trees. I wrote my own arb code with my own obstacle derivation and my own separating-axis test, with R_loc and the domains hard-coded from the tex. It re-verified every leaf of trees A, B3, C, D, NT_A, NT_B and NT_C (exit 0). As a negative control, lowering all strut bounds by 0.01 makes 25,223 leaves of B3 fail (exit 1).\n6. FLOAT searches with my own relaxation code:\n   - Chain-tight: the best margin is below 0 for every th in [0.24, th0). It is 0 exactly at th0 (E1's pose) and +1.07e-4 at th0 + 1e-4. The crossing is at th0 with slope 1.067/rad, and no pose steeper than E1 is feasible.\n   - Non-tight window (pose plus ordered chain slacks, at L = U): the best margin runs from -0.154 to -0.054. This agrees with b3's FLOAT claim of at most -0.057, but the window stays VERMUTUNG.\n   - About 100k sampled points inside certified leaves never gave a feasible pose.\n7. Full 17-square NLP. Started from E1, it stays at U. Started from E1 with square 5 turned axis-parallel, it converges to L_B = 4.6776482950 (the Burns basin). No configuration below U was found, so no ALERT.\n\nRepairs needed:\n1. The independent checker's W test is mode-blind (serious for the chain of evidence). check_tree.py verify_w always computes W1 from the chain-tight formulas for g2 and g3. In the non-tight, clamped-X_r and general-Y_q modes the real W1 is larger, so the checker tests a weaker inequality. In 18,959 W leaves across trees C, D, NT_A, NT_B and NT_C, the checker's W1 < 0 held only with the wrong formula. With the correct W1 every W leaf is still valid (through W2 < 0 or the correct W1), so no leaf is actually wrong. But the claim \"all trees re-verified by the independent checker\" was not literally true until this review.\n2. The checker trusts the tree file. It reads the domain, R_loc and mode flags from the tree JSON. A one-leaf tree ['R'] whose R_loc is the whole domain passes with exit 0. I confirmed by hand that the values in all 7 certificate trees are correct.\n3. The Scope remark on (B) is false for square 5. The tex says the strut bounds generalise because a unit square has width at least 1 in every direction. For square 5 this gives only P0 - cs, which is 0.49 too low. The best bound over all angles of square 5 is at angle 0 (axis-parallel) and is P0 - (1-c)(1-s), i.e. 0.0834 lower. With that bound the relaxed pocket stays feasible down to about 48.1 deg, where f is about 4.652 < U. In the full packing, square 4 collides with the axis-parallel square 5 (overlap -0.133), and the NLP ends in the Burns basin. So (B) for square 5 carries real weight: dropping it needs square 4 in the model. b3's planned next step, where a type means ring word plus contact graph, must also fix the angle class of each strut square.\n4. Stale text. The Scope bullet on (C) still calls the non-tight case open and says (P7b) must be replaced, which contradicts Theorem nontight. The bullet on angles says 30.2 deg where Lemma small uses 32 deg.\n\nAccepted with those repairs:\n- Theorem main (chain-tight E1 type, all angles): VERIFIZIERT-EXAKT inside the class.\n- Theorem nontight outside (0.45, 0.65) rad: VERIFIZIERT-EXAKT, relying on my mode-correct W re-check and the third implementation.\n- The Burns-word theorem (human proof checked; algebra redone: Res_t with Q is 272 * quintic, which matches b3's 1088(L-5) * quintic when the full numerator -2tQ is used).\n- The multipliers (my FLOAT values match), the diagonal polynomial (exact) and non-vacuity.\n\nThe significance stays limited to the class: an exactly axis-parallel frame, square 5 at the block angle, a tight chain (or the chain order plus the open window), and the band hypothesis P7a (a region assumption with slack, not a contact).",
+      "issues": [
+        {
+          "severity": "serious",
+          "location": "b3-max-tilt/code/check_tree.py, verify_w (W1 = g3*cp + g2*sp - 1 with the chain-tight closed forms of g2, g3)",
+          "description": "The independent checker's W test ignores the mode. In the NONTIGHT (L=U), EXT (clamped X_r) and YQGEN (general Y_q) modes the relaxation's W1 is larger than the chain-tight closed form, because dW1/dL > 0 and X_r^cl >= X_r. So the checker verified a weaker inequality than the certificate claims. The statement that every leaf was re-verified by the independent checker is therefore not true for these W leaves. No leaf is actually invalid.",
+          "counterexample_or_test": "code/rev_wcheck.py (own arb, mode-correct W1), logs runs/wcheck_*.log. W leaves whose checker-side W1<0 held only with the tight formula: C 635/825, D 702/954, NT_A 4143/15248, NT_B 11414/184734, NT_C 2065/6229. All W leaves verify with the correct W1 or with W2 (exit 0). The third implementation in code/rev_satcheck.py confirms this."
+        },
+        {
+          "severity": "serious",
+          "location": "pocket_theorem.tex, Scope, bullet 'Common block angle (B)'",
+          "description": "The claim that the strut bounds generalise because a unit square has width >= 1 in every direction is false for strut 5. P0 depends on square 5 sitting at the block angle in the corner formed by the top of square 16 and the right wall. The width argument alone gives only P0 - cs (0.49 lower). The exact minimum over square 5's angle is at angle 0 (axis-parallel) and is P0 - (1-c)(1-s), 0.0834 lower. With that bound the relaxed pocket is feasible well below th0, so (B) for square 5 carries weight. Removing it needs square 4 (and possibly more squares) in the relaxation. b3's planned type 'ring word + contact graph' must also fix the angle class of each strut square.",
+          "counterexample_or_test": "runs/s5_psi_scan.log: argmin angle 0, drop 0.08340 = (1-c)(1-s). runs/s5axis_relax.log (code/rev_s5axis.py): relaxed margin +0.0169 at th0, +0.0061 at 48.5 deg (f=4.6559), -0.0014 at 48.0 deg. runs/full_nlp_s5axis.json (code/rev_full_nlp.py): with square 5 axis-parallel, squares 4 and 5 overlap (SAT gap -0.133) and SLSQP converges to L=4.6776482950=L_B (Burns), not below U."
+        },
+        {
+          "severity": "minor",
+          "location": "b3-max-tilt/code/check_tree.py main(): domain, rloc, nontight/ext/yqgen read from the tree JSON",
+          "description": "The checker certifies whatever domain, R_loc and modes the JSON declares. Matching them to the theorem's D and to local_lemma.py's R_loc is a separate manual step. I checked it for all 7 certificate trees and they match.",
+          "counterexample_or_test": "Tamper test: runs/tamper_T3_rloc_is_domain.json, a one-leaf tree ['R'] whose rloc equals the domain, gives check_tree.py exit 0 'TREE VERIFIED'. The same tree with the true rloc gives exit 1. My rev_satcheck.py hard-codes R_loc and the domains."
+        },
+        {
+          "severity": "minor",
+          "location": "pocket_theorem.tex, Scope bullets 'Chain-tightness (C)' and 'Angle range'",
+          "description": "Stale or inconsistent text. The (C) bullet says a non-tight version needs a hypothesis replacing (P7b) and is OFFEN. That contradicts Theorem nontight, which keeps (P) unchanged; gaps between the strips simply carry no obstacle. The angle bullet says the clamped slider is used 'below 30.2 deg', while Lemma small and trees C, D use it on [0.24 rad, 32 deg].",
+          "counterexample_or_test": "Text inspection."
+        },
+        {
+          "severity": "minor",
+          "location": "Theorem nontight, window (0.45, 0.65) rad",
+          "description": "Still open (VERMUTUNG). My independent FLOAT search over the pose and explicit ordered chain slacks, using the weakest slider bounds at L=U, supports it: best margin -0.154 at 0.45, -0.0576 at 0.64, -0.054 at 0.65. This is consistent with b3's FLOAT figure (<= -0.057) but is not a proof.",
+          "counterexample_or_test": "code/rev_nt_search.py, runs/nt_search_window.log"
+        },
+        {
+          "severity": "minor",
+          "location": "Definition of the type, and the summary/route assessment",
+          "description": "The class is narrow, and some hypotheses are region assumptions rather than contacts: (F) exactly axis-parallel frame; (P7a) band, which has slack 0.727/1.067 and only encodes '7 is in the pocket'; (C) chain tightness is assumed in Theorem main. b3 acknowledges these. They limit the result to a class statement, and (B) for square 5 (issue 2) should be added to the list of load-bearing hypotheses.",
+          "counterexample_or_test": "runs/e1_membership.log (slacks); the square-5 test above."
+        }
+      ],
+      "what_holds": [
+        "E1 lies in the class, so the class is not vacuous: every hypothesis (F),(B),(C),(S),(P) holds in my own 60-digit check (runs/e1_membership.log).",
+        "The human reduction lemmas (chain, struts, sliders, clamped X_r, general Y_q, relaxation, branch, elimination of the centre, monotonicity in L) are logically correct; checked by hand, no gap found.",
+        "Proposition exact, re-derived independently in sympy: g2 = 2t^2/(1-t^2), g3 = t(t+1)^2/(1+t^2); deg N1 = (5,2), deg N2 = (4,4); Res_w = -16 t^2 (t-1)^4 (t+1)^4 PT exactly; the diagonal polynomial is exact (runs/rev_exact.log). The only real root of PT in (0, t0] is t0.",
+        "Local lemma: my own dual-number arb check passes (M) and (V), tight and non-tight; W1 and W2 at E1 are about 1e-61. b3's local_lemma.py and validity_lemma.py (all variants) re-run with exit 0.",
+        "All 7 certificate trees (A, B3, C, D, NT_A, NT_B, NT_C) are re-verified leaf by leaf by an independent third implementation with R_loc and the domains pinned (exit 0). Its negative control, strut bounds -0.01 on B3, fails as required (25,223 failed leaves, exit 1).",
+        "Every W leaf is valid with the mode-correct W1.",
+        "FLOAT, own code: the chain-tight relaxed pocket is infeasible for all th in [0.24, th0), and the best margin crosses 0 exactly at th0 (E1 pose, slope 1.067/rad). No relaxed-feasible pose steeper than E1 exists.",
+        "FLOAT: about 100k sampled points in certified leaves of all 7 trees never gave a feasible pose (all margins < 0).",
+        "No configuration below U was found; the full 17-square NLP stays at U from E1 and goes to Burns's L_B from the axis-parallel-square-5 variant. No ALERT.",
+        "The multipliers (0.03467, 0.43779, 0.42942, 0.03567) and the 92.5% slider share are reproduced in FLOAT. Burns algebra (f-h identity, the quintic via the resultant, beta_B = 50.3681187724 deg) is reproduced and the human proof checked."
+      ],
+      "per_item": [
+        {
+          "item": "Theorem main (chain-tight E1 type, all block angles: L>=U; no configuration with th in [0.24 rad, th0); unsigned tilt <= 39.8049589798 deg)",
+          "verdict": "accepted (within the stated class), VERIFIZIERT-EXAKT confirmed by a third implementation",
+          "reason": "Lemmas checked by hand. Trees A, B3, C, D re-verified by own arb code with pinned domains and R_loc. Local lemma re-checked with own dual numbers. The FLOAT search agrees. Repairs needed: the b3 checker's W test for C and D, and the Scope text."
+        },
+        {
+          "item": "Theorem nontight (chain order only, th outside (0.45,0.65) rad: L>=U)",
+          "verdict": "accepted-with-repairs",
+          "reason": "The b3 checker's W re-verification of NT_A, NT_B, NT_C used the wrong (chain-tight) W1. My mode-correct re-check and third implementation verify all leaves, and the NT local lemma passes with my own code."
+        },
+        {
+          "item": "Non-tight window (0.45,0.65) rad infeasible at L=U",
+          "verdict": "VERMUTUNG (FLOAT support confirmed)",
+          "reason": "My independent search gives best margins from -0.154 to -0.054. Not proved."
+        },
+        {
+          "item": "Prop exact: Res_w(N1,N2) = -16 t^2 (t-1)^4 (t+1)^4 PT; g2, g3 identities",
+          "verdict": "accepted (VERIFIZIERT-EXAKT, independently re-derived)",
+          "reason": "code/rev_exact.py from scratch, exact rational sympy."
+        },
+        {
+          "item": "Multipliers all positive; minimal responsible set = whole reduced system",
+          "verdict": "accepted within the type",
+          "reason": "FLOAT values reproduced. Caveat: the type's hypothesis (B) for square 5 is itself load-bearing, as the square-5 test shows."
+        },
+        {
+          "item": "Diagonal sub-condition th >= 50.1709 deg",
+          "verdict": "accepted",
+          "reason": "The degree-10 polynomial is re-derived exactly."
+        },
+        {
+          "item": "Burns-word theorem L >= max(f,h) >= L_B",
+          "verdict": "accepted (BEWIESEN)",
+          "reason": "The human proof is checked. f-h and the resultant are reproduced (272 * quintic with Q; 1088(L-5) * quintic with the full numerator -2tQ)."
+        },
+        {
+          "item": "Non-vacuity (E1 in the class)",
+          "verdict": "accepted",
+          "reason": "Own 60-digit check of every hypothesis."
+        },
+        {
+          "item": "Scope remark: (B) can be dropped because the strut bounds generalise (width >= 1)",
+          "verdict": "refuted",
+          "reason": "False for square 5: the drop is (1-c)(1-s) = 0.0834 at best (cs = 0.49 with the width argument). The relaxed pocket is then feasible down to about 48.1 deg (FLOAT)."
+        },
+        {
+          "item": "Independent checker check_tree.py as evidence",
+          "verdict": "defective, repaired by this review",
+          "reason": "verify_w ignores the mode, and the checker trusts the JSON domain, R_loc and flags (tamper test passes)."
+        }
+      ],
+      "independent_checks_run": [
+        "code/rev_e1_membership.py: E1 checked against all type hypotheses (own polygon clipping, mpmath 60 digits).",
+        "code/rev_exact.py: sympy re-derivation of g2, g3, N1, N2, Res_w, the diagonal polynomial.",
+        "code/rev_pt_roots.py: all real roots of PT and the corresponding W1=W2=0 poses evaluated in own relaxation.",
+        "code/rev_wcheck.py: mode-correct arb re-check of all W leaves in 6 trees.",
+        "code/rev_satcheck.py: third implementation re-verifying every leaf of all 7 trees with R_loc and domains pinned; negative control REV_PERTURB=-0.01 on B3 fails as required.",
+        "code/rev_local.py: local lemma (M),(V) with own forward-mode dual numbers over arb, tight and NONTIGHT; W1=W2=0 at E1 to 1e-61.",
+        "Re-ran b3 local_lemma.py (tight, NT) and validity_lemma.py (4 variants): all exit 0.",
+        "Tamper test T3: fake one-leaf R tree with rloc = domain passes check_tree.py (exit 0); with the true rloc it fails.",
+        "code/rev_relax_search.py: FLOAT global search (random sampling plus Nelder-Mead/Powell) of the chain-tight relaxed pocket at 23 angles in [0.24, th0+1e-3].",
+        "code/rev_nt_search.py: FLOAT search of the non-tight relaxation at L=U over pose and ordered slacks, th in [0.45, 0.65].",
+        "code/rev_sample_leaves.py: FLOAT sampling of about 100k points in certified leaves of all 7 trees (8 slack patterns for the NT trees).",
+        "code/rev_s5axis.py and runs/s5_psi_scan.log: effect of hypothesis (B) for square 5 on the strut bound and on the pocket.",
+        "code/rev_full_nlp.py: full 17-square SLSQP with separating-line variables from E1 and from E1 with square 5 axis-parallel (no configuration below U).",
+        "code/rev_burns_mult.py: Burns algebra and FLOAT multipliers at E1."
+      ]
+    },
+    "b5": {
+      "label": "b5-counting-hypothesis",
+      "dir": "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting",
+      "milestones": [
+        {
+          "name": "Exact numerics of the coincidence",
+          "reached": true,
+          "detail": "Exact integer comparisons: 461300/99853 < 23099/5000 < 231001/50000 < f(45 deg) = 5/2+3/sqrt2 < 149/32. f(45 deg) - 231001/50000 = 0.00130034; f(45 deg) - 461300/99853 = 0.00152925 (code/exact_numbers.py, data/exact_numbers.txt)."
+        },
+        {
+          "name": "Forward test: structural decomposition of the fractional witnesses",
+          "reached": true,
+          "detail": "Covered W1192 (149/32, exact depth), the exact-row 4.645 LP, 5 band witnesses at U, the raster LPs at 4.605-4.66, and E1/Burns/45-deg-chain references. Measured tilt bands, diagonal proximity, STACK/INNER chain-contact motifs and pocket-pose mass (code/analyze.py, code/motifs.py; data/analysis_stats_noraster.json, data/motifs.json)."
+        },
+        {
+          "name": "Converse test: fixed 45-deg chain plus fractional rest",
+          "reached": true,
+          "detail": "Conditioned point LP with no symmetry and exact vertex-probe depth rows (code/cond_chain.py). Converged at residual exactly 9 (< 11) for the diagonal-centred chain at 4.625 and for E1's chain geometry rotated to 45 deg at f(45)+0.002 and 149/32. Duals were checked with an independent sampler (code/dualprobe.py) plus a drop-one negative control."
+        },
+        {
+          "name": "Fresh exact-depth fractional packing at 4.62-4.63",
+          "reached": false,
+          "detail": "Not cheap: the existing polish2 run needed >770 s and stopped at 16.90 at 4.625. Not attempted."
+        },
+        {
+          "name": "Exact (interval) certification of the 9-point piercing sets",
+          "reached": false,
+          "detail": "code/pierce_bb.py (breadth-first float-interval B&B over theta, cx, cy) was aborted after 1.7e7 boxes / 3.7 GB. The explosion comes from the boundaries between the overlap regions of different fixed squares."
+        },
+        {
+          "name": "Locate the chain angle where conditioned counting stops excluding (47.5-50.2 deg)",
+          "reached": false,
+          "detail": "The E1-type runs at 47.5 and 50.195 deg and the E1-chain control at U did not converge within 300-330 s: primal 9.0-9.76, sampled duals infeasible. They produced no false certificate (the true value at 50.195 deg and at U is >= 11)."
+        }
+      ],
+      "claims": [
+        {
+          "claim": "f(45 deg) = 5/2 + 3/sqrt2 = 4.6213203...; exact order 461300/99853 < 23099/5000 < 231001/50000 < f(45 deg) < 149/32; f(45 deg) - 231001/50000 = 0.0013003.",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "Integer test x < f(45) <=> 2(x-5/2)^2 < 9, e.g. 2*106001^2/50000^2 = 11236212001/1250000000 < 9; 2*(69/32)^2 = 4761/512 > 9. Human proof in the note, Lemma 1.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/code/exact_numbers.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/exact_numbers.txt"
+          ]
+        },
+        {
+          "claim": "Piercing lemma (conditioned weak duality): if weighted points y meet the interior of every free unit square (interior-disjoint from a fixed family F of k squares, inside [0,L]^2) with total charge >= 1, then every packing containing F has at most k + sum y squares.",
+          "status": "BEWIESEN",
+          "evidence": "Pigeonhole: the non-fixed squares have disjoint interiors, so each point lies in at most one of them. Written out as Lemma 2 of b5_counting_note.tex. Adding clique/threshold rows only lowers the conditioned value, so exclusions transfer to threshold counting.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/b5_counting_note.tex"
+          ]
+        },
+        {
+          "claim": "W1192 (149/32, mass 17.087, the only exact-depth witness near the frontier) is not a 45-deg diagonal chain. Band masses: 43-45 deg 1.46 (a chain needs 3), 34-43 deg 2.36, axis 9.81. The share of tilted mass within 0.3 of a diagonal is 0.36, against a uniform baseline of 0.46 and 1.00 for the 45-deg chain.",
+          "status": "FLOAT",
+          "evidence": "Computed by analyze.py and motifs.py. Chain-end motifs are present: STACK 1.07 (a 40.1 deg square touches a 2-stack corner at mid-face) and INNER 1.12 (squares on the diagonal at |u|~1.37 touch a corner square's inner corner); E1 has 3/2. Tilt histogram over 30-45 deg is broad (0.29, 0.54, 0.76, 0.97, 1.88). Caveat: the near-diagonal statistic also does not separate E1 (0.43) from the baseline, so it only tests the literal 45-deg chain.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/analyze_noraster.log",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/motifs.json"
+          ]
+        },
+        {
+          "claim": "The fractional witnesses are not pocket-free. Mass near the D4 images of E1's pocket square 7 is 0.08 in W1192, 0.58 in the exact-row 4.645 LP solution and 0.66 in the E1-profile band witness at U.",
+          "status": "FLOAT",
+          "evidence": "template_overlap in analyze.py with tolerance 0.12 on the centre and 2.5 deg on the signed angle.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/analysis_stats_noraster.json"
+          ]
+        },
+        {
+          "claim": "A 45-deg diagonal chain (2-stack, three 45-deg squares, corner square) with the other squares placed only fractionally reaches at most 15 < 17. The conditioned point-LP residual is exactly 9, at L = f(45)+0.002 = 4.62332 (E1-type offsets) and L = 4.625 (diagonal-centred), and also at 149/32 (E1-type).",
+          "status": "FLOAT",
+          "evidence": "Primal 9.000 with exact vertex-probe depth 1. The dual is 9 unit points. Min charge is 1.000 over 1.6e7 internal and 1.2e7 independent random free poses (dualprobe.py, separate SAT/charge code). Negative control: dropping any one of the 9 points exposes a charge-0 free square. Deep-run hashes: 56d393b3... and 85ce6fe6.... Caveat: the first chain45-A dual had a thin hole found at 1.2e7 samples; deep re-pricing found a new dual with the same value 9. Piercing is sampled, not exact.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/cond_e1type6_4.62332_v45.000_deep.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/cond_chain45_4.62500_v0.207_0.000_0.000_deep.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/dualprobe_deep_e1type45.log",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/dropcheck_e1type45_deep.log"
+          ]
+        },
+        {
+          "claim": "At L = U the 45-deg chain conditioned residual is still 9.",
+          "status": "OFFEN",
+          "evidence": "The primal stays 9.000 for both placements, but the duals did not certify: sampled min charge 0.80 (bound 11.29) and 0.00.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/deep_e1type45_U.log",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/data/deep_chain45A_U.log"
+          ]
+        },
+        {
+          "claim": "Hypothesis 'counting sees the chain, not the pocket', in the operational form: the frontier ~4.620 ~ f(45 deg) because near-17 fractional packings there are a 45-deg chain plus a fractional rest.",
+          "status": "WIDERLEGT",
+          "evidence": "Refuted at FLOAT level, not rigorously. (1) The witnesses are not 45-deg chains. (2) Once a 45-deg chain is fixed, even pure point counting excludes it with a margin of 2 squares; threshold counting does at least as well. So counting sees the chain and removes it, and the stall at 4.620 cannot come from 45-deg-chain configurations.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting/b5_counting_note.tex"
+          ]
+        },
+        {
+          "claim": "The proximity 231001/50000 ~ f(45 deg) (difference 0.0013) is a numerical coincidence. The counting frontier is set by fractional smearing (half-weighted interleaving near walls and corners), not by a rigid chain.",
+          "status": "VERMUTUNG",
+          "evidence": "Follows from the two FLOAT results above. No R1 (threshold) primal witness was available.",
+          "files": []
+        }
+      ],
+      "open_issues": [
+        "Exact certification of the 9-point piercing sets is unfinished: code/pierce_bb.py exploded (breadth-first). Needs depth-first search plus a union-of-overlaps test, for example exact octagon/Minkowski arithmetic per theta cell as in the repo's sweep kernels.",
+        "Only 2 placements of the 3-parameter 45-deg chain family (offsets v1, v2, v3 and end slack) are decided. The chain45-B run (v = 0.707, 0.354, 0) did not converge: 8.25 / 8.5.",
+        "The conditioned LP along E1-type chains at 47.5-50.2 deg did not converge within 300 s. It is unknown where the residual reaches 11, i.e. how close conditioned counting gets to E1's tilt.",
+        "At L = U the 45-deg residual is primal 9, but the duals are not certified.",
+        "No fresh exact-depth fractional packing at 4.62-4.63 was computed (too expensive). The forward test rests on one exact-depth witness at 149/32 and several band witnesses at U. Fractional optima are highly non-unique, so one witness is not canonical.",
+        "No threshold/clique (R1) primal witnesses exist. The forward test used pure-point witnesses only; the converse result transfers to threshold counting by monotonicity.",
+        "All sampled dual checks are FLOAT: a thin hole was found in one dual at 1.2e7 samples."
+      ],
+      "summary": "Question: does counting (point or threshold certificates) stall at about 4.620 (R052 231001/50000; Kleddamag 461300/99853) because it sees the diagonal chain but not the pocket? The trigger was the proximity to the pocket-free chain value f(45 deg) = 5/2 + 3/sqrt2 = 4.6213203. The comparison is exact (VERIFIZIERT-EXAKT): f(45) - 231001/50000 = 0.0013003 > 0.\n\nI ran two tests.\n\n(1) Forward: are the fractional witnesses chain-like? I decomposed the fractional witnesses by orientation, position, chain-contact motifs and pocket-pose mass:\n- W1192 at 149/32 (the only exact-depth pure-point witness near the frontier, mass 17.087);\n- the exact-row 4.645 LP solution (16.33);\n- five band-constrained witnesses at U;\n- the raster LPs at 4.605-4.66;\n- E1, Burns and 45-deg-chain D4 averages as references.\n\nW1192 has:\n- axis mass 9.81, 34-43 deg 2.36, 43-45 deg 1.46 (a 45-deg chain needs 3);\n- tilted mass within 0.3 of a diagonal 0.36, against a uniform baseline of 0.46 and 1.00 for the chain.\n\nIt does contain chain ENDS:\n- a 40 deg square on the medians whose face touches a 2-stack outer corner at mid-face (STACK 1.07);\n- about 45 deg squares on the diagonal at |u|~1.37 touching the corner square's inner corner (INNER 1.12; E1 has 3/2).\n\nThe tilt distribution over 30-45 deg is broad, and pocket-pose mass is present (0.08 in W1192, 0.58 in the 4.645 LP, 0.66 in the E1-profile witness at U). So the witnesses look like smeared E1/Burns mixtures, not a pocket-free 45-deg chain (FLOAT).\n\n(2) Converse, the decisive test: can a 45-deg chain have its other squares placed only fractionally? I fixed an integral chain: the 2-stack [0,1]^2 and [0,1]x[1,2], three 45-deg squares face-to-face along u from the stack corner (1,2), and the corner square. I then solved the fractional packing LP of the complement with exact vertex-probe depth rows and no symmetry.\n\nTwo placements converged to exactly residual 9, each with a dual of 9 unit points (a piercing set):\n- E1's own chain geometry rotated to 45 deg, at L = f(45)+0.002 and at 149/32;\n- the diagonal-centred chain at 4.625.\n\nChecks on these duals:\n- min charge 1.000 over 1.6e7 internal and 1.2e7 independent samples (separate SAT/charge code);\n- negative control: dropping any single point exposes a charge-0 free square;\n- a thin hole in the first diagonal-chain dual was found at 1.2e7 samples; deep re-pricing gave a new dual with the same value 9.\n\nBy the piercing lemma (BEWIESEN, pigeonhole) this means at most 6+9 = 15 < 17 (FLOAT, because piercing is sampled, not exact). Pure point counting therefore excludes the 45-deg chain with a margin of two squares, and threshold counting does at least as well.\n\nAt U the primal stays 9, but the duals did not certify. The controls (E1's own chain at U; E1-type at 50.195 deg) did not converge, but produced no false certificate.\n\nVerdict: the hypothesis is NOT SUPPORTED. In its operational form it is WIDERLEGT at FLOAT level. Counting sees the 45-deg chain and kills it, so the 4.620 stall is not a chain phenomenon. The proximity to f(45) is probably a coincidence (VERMUTUNG).\n\nUnfinished:\n- the exact piercing check: the interval B&B was aborted after 1.7e7 boxes (3.7 GB);\n- a scan over chain placements;\n- convergence at 47.5-50.2 deg;\n- a fresh exact-depth witness at 4.62-4.63;\n- R1 primal witnesses.\n\nEverything is in the label directory: STATE.md, the LaTeX draft b5_counting_note.tex, code/, data/, and MANIFEST.json with 69 SHA-256 hashes.",
+      "key_numbers": [
+        "f(45 deg) = 5/2+3/sqrt2 = 4.621320343559643; f(45) - 231001/50000 = 0.00130034 (exact sign); f(45) - 461300/99853 = 0.00152925",
+        "min f = 4.5615528 at 31.367 deg (FLOAT)",
+        "W1192 @149/32: mass 17.087; axis 9.81 | 2-15: 1.72 | 15-34: 1.74 | 34-43: 2.36 | 43-45: 1.46",
+        "W1192: tilted near-diagonal share 0.358 vs baseline 0.456 (E1 0.43, Burns 0.33, 45-chain 1.00)",
+        "W1192 motifs: STACK 1.07, INNER 1.12 (E1 3/2); corners 3.30 (0.826 each); 2-stack partners 3.90; pocket-pose 0.084",
+        "Pocket-pose mass: exact-row 4.645 LP 0.58; E1-profile witness at U 0.66",
+        "Conditioned residual, 45-deg chain: 9.000 at L = 4.62332 (E1-type), 4.625 (diag-centred), 149/32 (E1-type): total <= 15 (FLOAT, sampled duals of 9 unit points)",
+        "At U: primal residual 9.000, duals not certified (min charge 0.80 / 0.00)",
+        "Controls not converged: E1 chain at U 9.76 (true >= 11); E1-type 50.195 deg 9.75; E1-type 47.5 deg 9.0 (dual infeasible)"
+      ],
+      "next_steps": [
+        "Make the 9-point piercing of the E1-type 45-deg chain exact. Use a depth-first interval B&B over (theta, cx, cy) with a union-of-overlaps test, i.e. exact octagon arithmetic per theta cell, reusing the repo's sweep kernels. That would upgrade 'a 45-deg E1-type chain allows at most 15 squares near f(45)' to VERIFIZIERT-EXAKT.",
+        "Scan the E1-type chain family theta in [45, 50.2] deg with better pricing (warm start from the E1 remainder and D4 images of W1192, 1e7-sample fallback) to find theta* where the conditioned residual reaches 11. This gives a conditioned-counting route to MAX-TILT (tilt <= 39.805 deg).",
+        "Scan the 45-deg chain placement family (v1, v2, v3, end slack) for robustness of the residual-9 result.",
+        "Only if a strand needs it: compute a converged exact-depth R1 (points plus 2-of-3) witness at 4.62-4.63 to recheck the forward test beyond pure-point witnesses."
+      ],
+      "route_assessment": "Chain forcing stays alive as a route, but the proposed link to global counting does not hold. Global counting does not stall because of the chain. Conditioned counting, however, is a sharp tool once a chain is fixed.\n\nEvidence for the route:\n- Fixing an integral chain at 45 deg drops the complement's fractional capacity to exactly 9, against 11 needed, with an integral 9-point piercing dual. This margin of two squares is large.\n- The mechanism is geometric. A chain at block direction theta splits the container into two wings. Rotating the chain from 50.2 deg (E1, wings hold 4 + 7) to 45 deg shrinks the lower-right wing to at most 5 in the LP.\n- This suggests a WING-CAPACITY lemma: for an E1-type chain at theta <= theta0, the wings hold at most 10 squares. Combined with chain forcing L >= f(theta) (f is increasing in theta above 31.4 deg), it would give L >= f(theta0), which is exactly the MAX-TILT direction.\n\nEvidence against, or open:\n- The LP did not converge at 47.5 and 50.2 deg, so it is unknown how close to E1's theta = 50.195 deg conditioned counting still excludes. The margin at 45 deg is 5.2 deg of tilt away from E1.\n- The piercing is only sampled; one hole was already found and repaired.\n- The chain itself must first be forced by other means, since counting does not see it globally."
+    },
+    "c1": {
+      "label": "c1-blind-search",
+      "dir": "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C",
+      "milestones": [
+        {
+          "name": "C-M1 calibration",
+          "reached": true,
+          "detail": "Done 23:12 (calib/calibration.json, produced by code/calib_summary.py). Records come from Ellsworth's catalogue: n=11 3.87708359002281, n=18 (7+sqrt7)/2, n=19 3+4sqrt2/3. Results: v1 p11=0.43, p18=0.69, p19=0/20 (grid trap); v2 p11=0.86, p18=0.80, p19=0.41. For n=17, v1 calibration gave E1 in 4/42 chains; the campaign gives p17=84/708=0.119, at 143 CPU-s per hit."
+        },
+        {
+          "name": "C-M2 campaign launched",
+          "reached": true,
+          "detail": "Four workers, nohup + nice +10, thread limits. Phase a (tag camp17, 50/50 v1/v2) ran 23:05-23:25. Phase b (tag camp17b, 25% v1 / 75% v2, seedbase 2000000) has run since 23:25 via code/start_campaign.sh. Seeded, resumable, append-only JSONL. The workers stop themselves at 50 CPU-h total (BUDGET.md), on the file C/STOP, or on an ALERT. At 00:10: 4.96 CPU-h used, 0 alerts, 0 errors."
+        }
+      ],
+      "claims": [
+        {
+          "claim": "An E1-blind search rediscovers E1 at a measurable rate. In the campaign 84 of 708 blind chains end within 1e-7 of U after polishing: p17 = 0.119 [0.097, 0.145] (Wilson 95%), 143 CPU-s per hit. Engine v2: 69/465 = 0.148 [0.119, 0.184], 132 s per hit. Engine v1: 15/243 = 0.062 [0.038, 0.099], 194 s per hit. The v1 calibration alone gave 4/42.",
+          "status": "FLOAT",
+          "evidence": "The start is random or structured-but-E1-agnostic. There are no E1 coordinates or angles in core.py or engine.py (checked by grep); U is used only for hit measurement and the alert. Tilt multiset of the hits: 6 x 39.805 deg, 1 x 36.6238 deg, 9-10 axis-parallel squares plus rattler variants.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/runs/camp17_w0.jsonl",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/runs/camp17b_w0.jsonl",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/calib/calibration.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/code/engine.py"
+          ]
+        },
+        {
+          "claim": "The worry that p17 is tiny or unknown (the old E1-blind MBH found 0 hits in about 800 local optimisations) is refuted for this engine: E1 is reached in about 12% of blind chains.",
+          "status": "WIDERLEGT",
+          "evidence": "84 blind hits, plus 2 in the first test and 4 in calibration. The blind hits are also exactly admitted as genuine packings (see the next claim). This refutes only the inference that blind reachability is tiny; the old engine's 0/800 observation stands as a fact about that engine.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/STATUS.md"
+          ]
+        },
+        {
+          "claim": "The blind-found E1 configurations are genuine packings of 17 closed unit squares in a square of side L_exact = U + 3.67e-10, with exact verdict ABOVE_U (as it must be; this says nothing below U).",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "Procedure: dilate by 1e-10, rationalise tau = tan(t/2) (reduced mod pi/2, an exact symmetry of the square) and the centres (denominator 1e12), then run the exact Fraction separating-axis test on the vertex projections. An independent exact octagon criterion 1/2 + (|cosD|+|sinD|)/2 - max|a.d| <= 0 plus exact containment gives the same result. Negative control: the same configuration compressed by 1e-4 is rejected. Two calibration hits and two campaign hits (seeds 1000016, 1000048) were admitted. The U interval is taken from the repo tex (60 digits).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/calib/E1_blind_admission_certs.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/code/admit.py"
+          ]
+        },
+        {
+          "claim": "Calibration of the engine on known records (p = fraction of independent chains reaching the record within 1e-6). v1: n=11 39/91 = 0.43 [0.33, 0.53], 10 CPU-s per hit; n=18 24/35 = 0.69 [0.52, 0.81], 20 s per hit; n=19 0/20 (trapped in the 5x5 grid). v2: n=11 30/35 = 0.86 [0.71, 0.94], 11 s per hit; n=18 16/20 = 0.80 [0.58, 0.92], 30 s per hit; n=19 9/22 = 0.41 [0.23, 0.61], 70 s per hit.",
+          "status": "FLOAT",
+          "evidence": "The raw runs are in runs/cal*.jsonl. The hit value is the SLSQP-polished L. The v2 axis start for n=19 is still grid-trapped (0/6).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/calib/calibration.json",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/code/calib_summary.py"
+          ]
+        },
+        {
+          "claim": "No float-feasible configuration with side < U - 1e-9 appeared in any run: 708 campaign chains, 285 calibration/test chains and 169 polished path records. No ALERT file was written.",
+          "status": "FLOAT",
+          "evidence": "The strict rule-8 check (dilation 1e-9 plus an explicit 1e-12 wall margin, float SAT) runs on every squeezed and every polished endpoint. The squeeze_below_U_false_alarm count is 0. This is search evidence only.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/code/worker.py",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/STATUS.md"
+          ]
+        },
+        {
+          "claim": "The alert and budget paths work. With a fake threshold U' = 4.7072, a worker writes the ALERT file (to a test path), runs the exact admission (verdict ABOVE_U against the true U) and stops on the STOP file. With a monkeypatched cap it runs 0 chains and ends in 'stopped: budget exhausted'.",
+          "status": "VERIFIZIERT-EXAKT",
+          "evidence": "These are deterministic software unit tests (code/test_alertpath.sh; budget test inline). The negative control is the pre-fix run (calib/alerttest2_ALERT_before_fix.md), where float rounding at the walls (-2.2e-16) had hidden two candidates. Fixed by strict_float_feasible.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/calib/alerttest_ALERT.md",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/code/test_alertpath.sh"
+          ]
+        },
+        {
+          "claim": "Every campaign endpoint below 4.70 is either E1 (84) or Burns 4.677648295 (60). The other 564 endpoints are in the 4+1/sqrt2 family (4.7071068, many variants).",
+          "status": "FLOAT",
+          "evidence": "Endpoint histogram at 00:10 (code/monitor.sh, snapshot recorded in STATE.md).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/STATE.md"
+          ]
+        },
+        {
+          "claim": "The blind search found 17 distinct basins below 4.70, from endpoints plus polished phase-a path records: 4.6755301, 4.6776483, 4.6785748, 4.6789264, 4.6801253, 4.6827164, 4.6830283, 4.6834838, 4.6838313, 4.6872360, 4.6881034, 4.6884374, 4.6884692, 4.6898573, 4.6913365, 4.6924422 and 4.6946104. All of them are in the old, biased catalogue (match within 3e-7); none is new. 62 of the old catalogue's 79 basins below 4.70 have not been re-found blind so far.",
+          "status": "FLOAT",
+          "evidence": "Output of code/compare_catalogue.py, written to calib/catalogue_compare.json. Path records outside E1/Burns +-2e-4 were polished by code/pathpolish.py (876 CPU-s, logs/pathpolish_a.log).",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/catalogue.jsonl",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/calib/catalogue_compare.json"
+          ]
+        },
+        {
+          "claim": "Among the 17 blind basins below 4.70, exactly E1 and Burns are chain-tight: L = f(tau) = (3 + 3cos tau + 2sin tau)/(cos tau + sin tau) at the dominant block tilt, to rounding. L3 (+0.0102), M2 (+0.0117) and the other 12 are slack by at least 0.01, with block tilts 40.4-44.4 deg where f(tau) < U. Cantrell 4.6801253 has L < f(tau) (-0.032), so it cannot contain this oriented chain.",
+          "status": "FLOAT",
+          "evidence": "calib/chain_check_blind_basins.json. This is a purely numeric comparison: the presence of the actual chain contacts was not checked.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/calib/chain_check_blind_basins.json"
+          ]
+        },
+        {
+          "claim": "Blind search paths to E1 pass through Burns-like states: 7 squares at a common 39.6-40.0 deg, L about 4.6777-4.678. From there they make the pocket move (one square to 36.6 deg, block to 39.805 deg). A deep end-phase (energy MBH at L(1-r), r = 1e-3 to 2.5e-4) started from 12 Burns endpoints converts 2 of them to E1.",
+          "status": "FLOAT",
+          "evidence": "Path records of 3 hit chains (seeds 1000016, 1000048, 100004); logs/test_endphase.log.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/runs/camp17_w0_path.jsonl",
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/logs/test_endphase.log"
+          ]
+        },
+        {
+          "claim": "The descent filter (K noise+dilation+re-polish trials) found 0 stalls in 179 filtered calibration endpoints. MBH endpoints are therefore float local minima, not the quench stalls jlevy observed.",
+          "status": "FLOAT",
+          "evidence": "nimp = 0 in every filtered endpoint in runs/*.jsonl. One stall was detected among the transient path records (logs/pathpolish_a.log), as expected for transients.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/code/polish.py"
+          ]
+        },
+        {
+          "claim": "Projection: at the 50 CPU-h cap the campaign reaches about 10,000 chains and about 1,300 E1 hits. Any sub-U basin whose per-chain endpoint probability is at least about 3e-4 (about 1/400 of E1's rate) would then be hit with probability at least 95% (rule of three, assuming independent chains).",
+          "status": "VERMUTUNG",
+          "evidence": "Phase-b rate: 133 CPU-s per E1 hit, 17.5 CPU-s per chain; 45.05 CPU-h left at 00:10, giving about 1,220 further hits in about 9,260 chains. This covers only basins that this move set can reach.",
+          "files": [
+            "/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/BUDGET.md"
+          ]
+        }
+      ],
+      "key_numbers": [
+        "U = 4.675530093604550951634 (degree 18); blind E1 hits polish to L - U ~ 1e-15 (FLOAT); exact admission at U + 3.67e-10 (VERIFIZIERT-EXAKT, ABOVE_U)",
+        "p17 (campaign, blind) = 84/708 = 0.119 [0.097, 0.145], 143 CPU-s per E1 hit; v2 0.148 [0.119, 0.184], 132 s; v1 0.062 [0.038, 0.099], 194 s",
+        "p11: v1 0.43 [0.33, 0.53] (10 s/hit), v2 0.86 [0.71, 0.94] (11 s/hit); record 3.87708359002281",
+        "p18: v1 0.69 [0.52, 0.81] (20 s/hit), v2 0.80 [0.58, 0.92] (30 s/hit); record 4.82287565553229",
+        "p19: v1 0/20 (5x5 grid trap), v2 0.41 [0.23, 0.61] (70 s/hit); record 4.88561808316412",
+        "Engine: energy evaluation 1.25 us (n=17), gradient check error 3e-9; about 4 ms per local minimisation from a random start; old MBH 0 E1 hits in ~800 local optimisations",
+        "Endpoints < 4.70: only E1 (84) and Burns (60); 4+1/sqrt2 family 564 of 708",
+        "17 distinct blind basins < 4.70, 0 new relative to the old catalogue (79 there); 0 below U; 0 alerts; 0 errors",
+        "Budget: 4.96 of 50 CPU-h used at 00:10 (incl. calibration ~1.1 h, tests/interactive 0.43 h, path polish 0.24 h); expected ~1,220 further E1 hits in ~9,260 chains",
+        "Chain check: E1 and Burns are chain-tight (L = f(tau)); L3 +0.0102, M2 +0.0117; Cantrell -0.032 (no oriented chain)"
+      ],
+      "open_issues": [
+        "The campaign is unfinished: it runs in the background until the 50 CPU-h cap (roughly 12-20 h wall at the current machine load of ~17). The numbers above are the 00:10 snapshot.",
+        "Catalogue coverage: the catalogue holds chain endpoints plus polished phase-a path records outside E1/Burns +-2e-4. Phase-b path records (runs/camp17b_w*_path.jsonl) are not polished yet. 62 of the old catalogue's 79 basins below 4.70 have not been re-found blind, either because they are narrow or because MBH escapes them downward.",
+        "The detection power is specific to this engine and move set. A sub-U basin with blind hit rate below ~3e-4 per chain, or one this move set cannot reach, could be missed. The campaign gives FLOAT evidence only.",
+        "The U isolating interval in admit.py is taken from the repo tex (60 digits) and was not recomputed independently from P_L.",
+        "The v1 n=17 calibration (cal17) sampled only the 'uniform' and 'bimodal' starts because of a seed/mode bug, since fixed; the campaign samples all four start modes.",
+        "Budget overshoot is at most 4 in-flight chains (about 1 CPU-min). The CPU of killed chains is covered by a generous allowance in budget/interactive_w0.json (0.45 h), not measured.",
+        "Engine v3 candidates (v2-only; a deep end-phase from Burns endpoints) are not deployed; the engine code is frozen during the campaign (SHA-256 in MANIFEST.json). The n=19 axis-start grid trap and the n=28 calibration are not done.",
+        "The chain check compares numbers only. Whether L3/M2 actually contain the diagonal chain contacts, with slack at block tilt > 39.805 deg, is unverified."
+      ],
+      "next_steps": [
+        "Monitor with /Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C/code/monitor.sh (STATUS.md and BUDGET.md refresh after every chain). Any ALERT shows up at /Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/ALERT_CANDIDATE_BELOW_U.md and creates C/STOP. Stop everything with: touch C/STOP. Resume with code/start_campaign.sh (skips seeds already done).",
+        "After the cap: run code/pathpolish.py --skipnear 4.6755301,4.6776483 runs/camp17b_w*_path.jsonl, then code/compare_catalogue.py and code/manifest.py (MANIFEST.json is a 00:10 snapshot; catalogue.jsonl keeps growing).",
+        "If more budget is granted, switch to engine v2 (twice as efficient as v1 per CPU for n=17) plus the Burns deep end-phase (test_endphase.py: 2/12 conversions at ~70 CPU-s each). Fix the axis-start grid trap and calibrate on n=28 (5.82444461667405).",
+        "For strand B: test whether L3 (4.6785748) and M2 (4.6789264) contain the diagonal chain contacts. If they do, MAX-TILT must be conditional on chain-tightness. Treat chain-free basins such as Cantrell (margin 0.0046 over U) as a separate branch."
+      ],
+      "route_assessment": "Chain forcing is supported as one branch of a proof, not as a universal lemma (FLOAT evidence from the blind catalogue). In favour: among the 17 basins below 4.70 found E1-blind, the two deepest (E1 and Burns) are exactly the chain-tight ones, L = f(tau) with f(tau) = (3+3cos tau+2sin tau)/(cos tau+sin tau). Every other basin is slack by at least 0.010. Blind dynamics also reach E1 through Burns-like chain-tight states followed by the pocket move, which matches the chain+pocket (MAX-TILT) picture. Against a universal version: Cantrell (4.6801253, below 4+1/sqrt2) has L < f(tau) at its block tilt 37.05 deg, so it cannot contain the oriented chain; a chain-free branch is needed, with margin 0.0046 over U. L3 and M2 have block tilts 40.4-40.5 deg, where f(tau) = 4.667-4.668 < U; the chain inequality alone would put them below U, yet their L is higher. So either they do not contain the chain, or MAX-TILT (tau <= 39.805 deg) fails for chain-containing but chain-slack packings and must be stated for chain-tight packings only. The same holds for basins at 4.688 with tilts up to 44.4 deg. A chain-forcing proof therefore needs a case split: (i) chain present and tight, where the pocket bounds tau and gives L >= U with equality only for E1; (ii) chain present but slack, with steep blocks, needing an independent bound; (iii) chain absent (Cantrell type). This check is purely numeric; whether the actual contacts are present in L3/M2 is the decisive open check.",
+      "summary": "I built an E1-blind search engine, calibrated it, and started a background campaign that is still running (50 CPU-h hard cap, calibration included). All numbers below are FLOAT unless labelled otherwise.\n\n**Engine** (code/core.py, engine.py).\n- Overlap measure: the exact penetration depth of two unit squares. Their Minkowski sum is a tangential octagon, so depth = 1/2 + (|cos D| + |sin D|)/2 − max|a·d| over the 4 edge normals. Wall violations are added. Numba energy takes 1.25 µs per evaluation; a numba L-BFGS does the local minimisation.\n- v1: random or structured-but-E1-agnostic start (uniform, axis, bimodal, random tilted r×c block). Squeeze by penalty continuation. Then monotonic basin hopping: a hop is accepted iff the configuration becomes overlap-free at L − 1e-5. Seven generic moves.\n- v2 adds a shaken compression first (energy basin hopping at L(1−r), r from 2% down to 0.25%).\n- Endpoints are SLSQP-polished to about 1e-15, pass a descent filter, and are deduplicated by (L, tilt multiset, WL contact-graph hash).\n- There are no E1 coordinates or angles in the search code. U is used only to measure hits and for the alert.\n\n**Calibration** (records from Ellsworth's catalogue).\n\n| n | record | v1 | v2 |\n|---|---|---|---|\n| 11 | 3.87708359 | 0.43 [0.33, 0.53], 10 CPU-s/hit | 0.86 [0.71, 0.94], 11 s/hit |\n| 18 | 4.82287566 | 0.69 [0.52, 0.81], 20 s/hit | 0.80 [0.58, 0.92], 30 s/hit |\n| 19 | 4.88561808 | 0 of 20 (5×5 grid trap) | 0.41 [0.23, 0.61], 70 s/hit |\n\n- **p17 (blind rediscovery of E1):** 84 of 708 campaign chains, p17 = 0.119 [0.097, 0.145], 143 CPU-s per hit.\n  - v2: 0.148 [0.119, 0.184], 132 s per hit.\n  - v1: 0.062 [0.038, 0.099], 194 s per hit.\n- The old blind MBH found E1 0 times in about 800 local optimisations. The worry that p17 is tiny is refuted for this engine (WIDERLEGT).\n- **Exact admission** (VERIFIZIERT-EXAKT): blind E1 hits are genuine packings of side U + 3.67e-10, verdict ABOVE_U.\n  - Method: rational tan(t/2), Fraction separating-axis test, and an independent exact octagon re-check.\n  - Negative control: the same configuration compressed by 1e-4 is rejected.\n\n**Campaign.**\n- Four niced workers. Since 23:25, tag camp17b with 75% v2 / 25% v1; this switch was made after phase a showed v2 twice as efficient.\n- Seeded and resumable, append-only JSONL. Workers stop themselves at 50 CPU-h, on C/STOP, or on an alert.\n- The rule-8 path was unit-tested with a fake threshold: ALERT file written, exact admission run, worker stopped. The budget stop was also tested.\n- Two bugs were found and fixed before the long run:\n  - Rounding at the walls could have hidden a genuine candidate from the strict check.\n  - A KeyError would have dropped every v1 E1 hit.\n\n**Snapshot at 00:10.**\n- 4.96 CPU-h used, no alert, nothing below U.\n- Every endpoint below 4.70 is E1 (84) or Burns (60). The other 564 are in the 4+1/√2 family.\n- Expected by the cap: about 1,220 further E1 hits in about 9,260 chains, roughly 1,300 hits in total.\n- Detection power (VERMUTUNG): any sub-U basin with at least ~3e-4 hit probability per chain would be seen with 95% probability. This covers only basins the move set can reach.\n- Path-record polishing brought the blind catalogue to 17 basins below 4.70. All of them are already in the old catalogue; none is new.\n\n**Structure.**\n- Blind paths reach E1 through Burns-like 7-block states, then make the pocket move.\n- A deep end-phase converts 2 of 12 Burns endpoints to E1. This is not deployed.\n- Only E1 and Burns are chain-tight. Cantrell cannot contain the oriented chain.\n\n**Monitoring.** Run code/monitor.sh; STATUS.md and BUDGET.md refresh after every chain. Witnesses are hashed in MANIFEST.json.\n\n**Unfinished.**\n- The campaign itself.\n- Polishing of phase-b path records.\n- Engine v3.\n- The n=19 axis-start trap and the n=28 calibration.\n- Recomputing the U interval (currently taken from the repo tex)."
+    }
+  },
+  "workflowProgress": [
+    {
+      "type": "workflow_phase",
+      "index": 1,
+      "title": "B-work"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 2,
+      "title": "C-search"
+    },
+    {
+      "type": "workflow_phase",
+      "index": 3,
+      "title": "B-review"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 1,
+      "label": "b1-chain-lemma",
+      "phaseIndex": 1,
+      "phaseTitle": "B-work",
+      "agentId": "a3a53f7a27d27f07c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1790368504436,
+      "queuedAt": 1790368504423,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "b1-chain-lemma",
+      "promptPreview": "PROBLEM. Pack 17 closed unit squares (arbitrary rotations, pairwise disjoint interiors, boundary contact allowed) into [0,L]^2; s17 = min L. Bidwell's packing E1 has side U = 4.675530093604550951634..., degree-18 algebraic (exact data in /Users/lucas/Documents/ChatGPT/maths/17squares/archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex; exact K-arithmetic …",
+      "promptFramed": true,
+      "lastProgressAt": 1790371349912,
+      "tokens": 451742,
+      "toolCalls": 119,
+      "durationMs": 2845473,
+      "resultPreview": "{\"label\":\"b1-chain-lemma\",\"dir\":\"/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b1-chain-lemma\",\"milestones\":[{\"name\":\"B-M1: layered-chain lemma formulated and proved in LaTeX (chain_lemma.tex)\",\"reached\":true,\"detail\":\"Theorem 5.2 proves L(cos psi + sin psi) >= max_i (p_i + p'_i) for every packing and every psi in [0, pi/2], so chain(P) <= L. The p_i come from DP potentials: wall ru…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 2,
+      "label": "b2-chain-census",
+      "phaseIndex": 1,
+      "phaseTitle": "B-work",
+      "agentId": "a8f805abe78b9ba60",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1790368504437,
+      "queuedAt": 1790368504423,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "b2-chain-census",
+      "promptPreview": "PROBLEM. Pack 17 closed unit squares (arbitrary rotations, pairwise disjoint interiors, boundary contact allowed) into [0,L]^2; s17 = min L. Bidwell's packing E1 has side U = 4.675530093604550951634..., degree-18 algebraic (exact data in /Users/lucas/Documents/ChatGPT/maths/17squares/archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex; exact K-arithmetic …",
+      "promptFramed": true,
+      "lastProgressAt": 1790371289609,
+      "tokens": 495942,
+      "toolCalls": 115,
+      "durationMs": 2784238,
+      "resultPreview": "{\"label\":\"b2-chain-census\",\"dir\":\"/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b2-chain-census\",\"milestones\":[{\"name\":\"B-M2 chain census + taxonomy delivered\",\"reached\":true,\"detail\":\"taxonomy.md (answers to (1)-(4), definitions, per-basin table of 86 basins below 4.70), census.json (194 records), MANIFEST.json (SHA-256 of 48 files). Wall-clock about 45 min of the 180 min budget.\"}…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 3,
+      "label": "b3-max-tilt",
+      "phaseIndex": 1,
+      "phaseTitle": "B-work",
+      "agentId": "a01b1edcb649bc711",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1790368504438,
+      "queuedAt": 1790368504423,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "b3-max-tilt",
+      "promptPreview": "PROBLEM. Pack 17 closed unit squares (arbitrary rotations, pairwise disjoint interiors, boundary contact allowed) into [0,L]^2; s17 = min L. Bidwell's packing E1 has side U = 4.675530093604550951634..., degree-18 algebraic (exact data in /Users/lucas/Documents/ChatGPT/maths/17squares/archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex; exact K-arithmetic …",
+      "promptFramed": true,
+      "lastProgressAt": 1790376934879,
+      "tokens": 634477,
+      "toolCalls": 242,
+      "durationMs": 8429508,
+      "resultPreview": "{\"label\":\"b3-max-tilt\",\"dir\":\"/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b3-max-tilt\",\"milestones\":[{\"name\":\"B-M3.1 Exact pocket system: variables, degrees of freedom, active constraints\",\"reached\":true,\"detail\":\"Reduced model (code/model.py): chain gives the u-positions and L=f(th); three struts give exact lower bounds for the transverse offsets (13 on the corner (L-2,1) of 12 g…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 4,
+      "label": "b5-counting-hypothesis",
+      "phaseIndex": 1,
+      "phaseTitle": "B-work",
+      "agentId": "a2a4f981ca52c323c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1790368504438,
+      "queuedAt": 1790368504423,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "b5-counting-hypothesis",
+      "promptPreview": "PROBLEM. Pack 17 closed unit squares (arbitrary rotations, pairwise disjoint interiors, boundary contact allowed) into [0,L]^2; s17 = min L. Bidwell's packing E1 has side U = 4.675530093604550951634..., degree-18 algebraic (exact data in /Users/lucas/Documents/ChatGPT/maths/17squares/archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex; exact K-arithmetic …",
+      "promptFramed": true,
+      "lastProgressAt": 1790372084666,
+      "tokens": 327772,
+      "toolCalls": 98,
+      "durationMs": 3579295,
+      "resultPreview": "{\"label\":\"b5-counting-hypothesis\",\"dir\":\"/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b5-counting\",\"milestones\":[{\"name\":\"Exact numerics of the coincidence\",\"reached\":true,\"detail\":\"Exact integer comparisons: 461300/99853 < 23099/5000 < 231001/50000 < f(45 deg) = 5/2+3/sqrt2 < 149/32. f(45 deg) - 231001/50000 = 0.00130034; f(45 deg) - 461300/99853 = 0.00152925 (code/exact_numbers.p…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 5,
+      "label": "c1-blind-search",
+      "phaseIndex": 2,
+      "phaseTitle": "C-search",
+      "agentId": "affa2d88cd97c7648",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1790368504439,
+      "queuedAt": 1790368504423,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "c1-blind-search",
+      "promptPreview": "PROBLEM. Pack 17 closed unit squares (arbitrary rotations, pairwise disjoint interiors, boundary contact allowed) into [0,L]^2; s17 = min L. Bidwell's packing E1 has side U = 4.675530093604550951634..., degree-18 algebraic (exact data in /Users/lucas/Documents/ChatGPT/maths/17squares/archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex; exact K-arithmetic …",
+      "promptFramed": true,
+      "lastProgressAt": 1790374360533,
+      "tokens": 324164,
+      "toolCalls": 126,
+      "durationMs": 5855160,
+      "resultPreview": "{\"label\":\"c1-blind-search\",\"dir\":\"/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/C\",\"milestones\":[{\"name\":\"C-M1 calibration\",\"reached\":true,\"detail\":\"Done 23:12 (calib/calibration.json, produced by code/calib_summary.py). Records come from Ellsworth's catalogue: n=11 3.87708359002281, n=18 (7+sqrt7)/2, n=19 3+4sqrt2/3. Results: v1 p11=0.43, p18=0.69, p19=0/20 (grid trap); v2 p11=0.86, …"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 6,
+      "label": "b4-forcing",
+      "phaseIndex": 1,
+      "phaseTitle": "B-work",
+      "agentId": "ac50726f3f1871279",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1790371289615,
+      "queuedAt": 1790371289612,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "b4-forcing",
+      "promptPreview": "PROBLEM. Pack 17 closed unit squares (arbitrary rotations, pairwise disjoint interiors, boundary contact allowed) into [0,L]^2; s17 = min L. Bidwell's packing E1 has side U = 4.675530093604550951634..., degree-18 algebraic (exact data in /Users/lucas/Documents/ChatGPT/maths/17squares/archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex; exact K-arithmetic …",
+      "promptFramed": true,
+      "lastProgressAt": 1790377113267,
+      "tokens": 498996,
+      "toolCalls": 132,
+      "durationMs": 5823651,
+      "resultPreview": "{\"label\":\"b4-forcing\",\"dir\":\"/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/b4-forcing\",\"milestones\":[{\"name\":\"B-M4 (1): precise forcing conjecture\",\"reached\":true,\"detail\":\"tex/forcing.tex Section 4. A mechanism is a certificate tree built from four rules: R0 wall, R1 propagation along a separation, R2 corner turn, R3 off-corner turn. Its level is the number of R3 turns, i.e. square…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 7,
+      "label": "rev-b3-pocket",
+      "phaseIndex": 3,
+      "phaseTitle": "B-review",
+      "agentId": "a6abf447c19a282a8",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1790376934954,
+      "queuedAt": 1790376934910,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "rev-b3-pocket",
+      "promptPreview": "PROBLEM. Pack 17 closed unit squares (arbitrary rotations, pairwise disjoint interiors, boundary contact allowed) into [0,L]^2; s17 = min L. Bidwell's packing E1 has side U = 4.675530093604550951634..., degree-18 algebraic (exact data in /Users/lucas/Documents/ChatGPT/maths/17squares/archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex; exact K-arithmetic …",
+      "promptFramed": true,
+      "lastProgressAt": 1790379226864,
+      "tokens": 345537,
+      "toolCalls": 66,
+      "durationMs": 2291907,
+      "resultPreview": "{\"label\":\"rev-b3-pocket\",\"verdict\":\"accepted-with-repairs\",\"summary\":\"Adversarial review of b3-max-tilt, the pocket / max-tilt theorem. Wall clock was 00:55 to 01:33 of the 90 minutes allowed. Everything is in /Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/B/rev-b3, with STATE.md and MANIFEST.json (68 SHA-256 entries).\\n\\nVerdict: accepted-with-repairs. I found no refutation of the mat…"
+    },
+    {
+      "type": "workflow_agent",
+      "index": 8,
+      "label": "rev-b1-b4-chain-forcing",
+      "phaseIndex": 3,
+      "phaseTitle": "B-review",
+      "agentId": "a93063eae9e2f6a4c",
+      "model": "claude-opus-5-5",
+      "state": "done",
+      "startedAt": 1790377113273,
+      "queuedAt": 1790377113270,
+      "attempt": 1,
+      "lastToolName": "StructuredOutput",
+      "lastToolSummary": "rev-b1-b4-chain-forcing",
+      "promptPreview": "PROBLEM. Pack 17 closed unit squares (arbitrary rotations, pairwise disjoint interiors, boundary contact allowed) into [0,L]^2; s17 = min L. Bidwell's packing E1 has side U = 4.675530093604550951634..., degree-18 algebraic (exact data in /Users/lucas/Documents/ChatGPT/maths/17squares/archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex; exact K-arithmetic …",
+      "promptFramed": true,
+      "lastProgressAt": 1790379640448,
+      "tokens": 355255,
+      "toolCalls": 62,
+      "durationMs": 2527174,
+      "resultPreview": "{\"label\":\"rev-b1-b4-chain-forcing\",\"verdict\":\"accepted-with-repairs\",\"issues\":[{\"severity\":\"fatal\",\"location\":\"b4 forcing.tex Sec. 4 (Conjecture 4.2 status 'WIDERLEGT, FLOAT'; sentence 'By Lemma 4.1, no argument that bounds the side through a level-0 mechanism alone can prove L>=U near Cantrell or near L3'); Sec. 6 verdict 'dead'; b4 route_assessment\",\"description\":\"b4's level-0 slacks (Cantrell 0…"
+    }
+  ],
+  "totalTokens": 3433885,
+  "totalToolCalls": 960
+}

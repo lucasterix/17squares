@@ -1,0 +1,34 @@
+% Paragraph for Section "Verification, independence and caveats" of local_e1_v2.tex (p2-s33-checker, S3.3).
+% Uses the manuscript's macros \file{} and \st{}. Numbers from s33-checker/compare/summary.md and logs/exit_codes.txt.
+\paragraph{Second foreign checker (S3.3) \st{VERIFIZIERT-EXAKT}.}
+The Hessian bounds (Prop.~\ref{prop:hessbounds}) and all ten bootstrap certificates of Theorem~\ref{thm:certs} were
+re-checked by a third code, \file{s33check}, written in Rust (rustc 1.98.1) by an agent that did not produce any of the
+certificates. It uses neither Python, \texttt{arb}, FLINT, GMP nor JavaScript: exact rationals are pure-Rust
+\texttt{num-bigint} integers, the field $K=\Q[t]/(P_t)$ is implemented from scratch (integer numerators over a common
+denominator, reduction modulo $P_t$), and interval bounds use its own fixed-point dyadic interval arithmetic on the
+grid $2^{-320}$ with outward rounding by exact floor/ceiling division; no floating-point number enters any bound.
+From other agents it takes only certificate data: a2's integer multipliers $\Lambda$ and the class and row lists of the
+certificate files. Everything else is recomputed: $t_0$ is re-isolated from $P_t$ and the poses of \file{e1_exact.json}
+(whose SHA-256 must equal the pinned value), the $63$ rows of chart $B'$ are rebuilt from Definition~\ref{def:chartB}
+and must vanish exactly at $E_1$, the gradients and Hessians are computed in $K$ and agree exactly with a1b's export
+($63/63$ rows, $263$ nonzero Hessian entries), the $128$ raw branches and the $32$ first-order classes ($4$ branches
+each) are enumerated by exact gradient signatures, the bounds $E_k$ and $s_L$ are recomputed (none of a2's $681057$
+recorded $E_k$ is exceeded), and the Hessian box bounds on $\|z\|_\infty\le r$ are its own (mean-value form with
+interval first-order automatic differentiation on $8\times8$ angle sub-boxes). At every radius
+$r\in\{1/200,7/1000,1/125,1/100,3/250,17/1000\}$ each of a2's bounds is at least the own rigorous upper bound; its
+maximum $\hat K$ is $7.7761$ ($1/200$), $7.7880$ ($7/1000$), $7.7939$ ($1/125$), $7.8057$ ($1/100$), $7.8174$ ($3/250$), $7.8465$ ($17/1000$), equal to A3's to
+four digits where A3 has a value (all but $3/250$). The one- and two-sided replays of Theorems~\ref{thm:boot} and~\ref{thm:boot2}, with the checker's own
+Hessian bounds (times $1.01$ for rows 7 and 8), succeed in $32/32$ classes for all ten rows; per class, the final
+$\max\beta$ agrees with A3's replay to $1.1\cdot10^{-11}$ and never exceeds the producer's value (the worst values are
+$9.1\cdot10^{-13}$, $9.1\cdot10^{-13}$, $0.629572$, $0.805564$, $0.745283$, $0.315262$, $0.606500$, $0.271061$,
+$0.674852$, $0.649527$ for rows 1--10, all in class $13$ except rows 1--2). Negative controls are rejected with exit
+code $1$: a2 Hessian bounds lowered to $\frac{9}{10}$ resp.\ $\frac{999}{1000}$ of one entry are refuted by the own
+enclosures; rows $S_4$, $S_{13}$ or the midpoint shelf row dropped, the shelf row replaced by the refuted vertex row,
+an edited row list, a certificate with one class removed, a negated multiplier, one coefficient of a1b's exported gradient changed, one numerator of
+$E_1$'s coordinate $x_7$ changed, the false constants $\varepsilon=0.0136$, $0.0137$ and $1.01\times0.013572$, and
+$\delta=r=17/1000$ and $1/50$ (row 1) resp.\ $1/100$ (row 4) all fail, exactly where a2 and A3 fail (the tampered $E_1$ file and the negated multiplier are rejected by the checked hypotheses, exact vanishing of all rows at $E_1$ with the pinned SHA-256 resp.\ $\lambda\ge0$, not by the iteration). The robustness figures of
+Theorem~\ref{thm:certs} are reproduced: row 1 passes with bounds $\times1.1$ and fails with $\times1.2$ ($30/32$),
+rows 5 and 6 fail with bounds $\times1.01$ (class $13$), rows 9 and 10 pass with $1\%$ widening ($0.678771$,
+$0.655751$), and row 9 at $\delta=r=1/100$ passes ($0.902779$) but fails with $1\%$ widening. (Single code, hence
+\st{VERMUTUNG}: row 1's multipliers also pass at $\delta=r=0.011$ with Hessian bounds recomputed at $r=0.011$, and fail
+at $0.012$.) Code, logs and hashes: \file{phase2/S3/s33-checker} (\file{run_all.sh}, \file{MANIFEST.json}).

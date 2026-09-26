@@ -1,0 +1,55 @@
+\section{Candidate statements}
+Throughout, $\tau,\delta,t_1<t_2$ are parameters, and each statement is asserted for all packings of side $L\le V$
+(\emph{at $V$}); the \emph{class minimum} of a statement is the infimum of $L$ over packings that violate it, and its
+\emph{margin} is class minimum $-\,U$. A FLOAT margin is an upper bound only in the numerical sense: searches are
+incomplete, so the true class minimum can be smaller.
+\begin{itemize}
+\item CORNER-AXIS$(\tau,\delta)$: every corner of $C_L$ has a square with $\tau_i\le\tau$ at Chebyshev distance $\le\delta$.
+\item NO-STEEP-IN-CORNER$(\tau,\delta)$: no square with $\tau_i\ge\tau$ has Chebyshev distance $\le\delta$ to a corner.
+\item WALL-AXIS-MIN$(k,\tau,\delta)$: every wall has $\ge k$ squares with $\tau_i\le\tau$ and wall gap $\le\delta$.
+\item FRAME$(k,\tau,\delta)$: $\ge k$ squares have $\tau_i\le\tau$ and $\min(g^W_i,g^E_i,g^S_i,g^N_i)\le\delta$;
+      FRAME-ANY$(k,\delta)$ drops the tilt condition.
+\item TILT-DICHOTOMY$(t_1,t_2;m)$: at most $m$ squares have $t_1<\tau_i<t_2$.
+\item AXIS-COUNT$(k,\tau)$: $\ge k$ squares have $\tau_i\le\tau$;\ TILTED-MAX$(K,\tau)$: $\le K$ squares have $\tau_i>\tau$.
+\item CENTRE-STEEP$(\tau)$: the centre $(L/2,L/2)$ lies in the interior of a square with $\tau_i>\tau$.
+\item CENTRAL-FAR$(\tau,\rho)$: no square with $\tau_i\le\tau$ has its centre within distance $\rho$ of $(L/2,L/2)$.
+\item BLOCK$(w,m)$: some $m$ squares with signed tilts in a common window of width $w$ form a connected contact cluster.
+\end{itemize}
+
+\begin{proposition}[BEWIESEN]\label{prop:mono}
+(a) The violation class of CORNER-AXIS$(\tau,\delta)$, WALL-AXIS-MIN$(k,\tau,\delta)$ and FRAME$(k,\tau,\delta)$ shrinks
+when $\tau$ or $\delta$ grows; their class minima are non-decreasing in $\tau$ and $\delta$. The class minimum of
+TILT-DICHOTOMY$(t_1,t_2;m)$ is non-increasing when the band $(t_1,t_2)$ grows and non-decreasing in $m$.
+(b) If $\delta<(L-\sqrt2)/2$ then CORNER-AXIS$(\tau,\delta)$ implies WALL-AXIS-MIN$(2,\tau,\delta)$.
+\end{proposition}
+\begin{proof}
+(a) is immediate from the definitions (monotone inclusions of the violating sets).
+(b) A square $Q$ within Chebyshev distance $\delta$ of two corners on a common wall, say $(0,0)$ and $(L,0)$, has
+$g^W\le\delta$ and $g^E\le\delta$, so its $x$-extent is at least $L-2\delta>\sqrt2$; but the $x$-extent of a unit square
+is $\cos\tau+\sin\tau\le\sqrt2$. Hence the four corner holders are distinct, and each wall contains the holders of
+its two corners within gap $\delta$.
+\end{proof}
+
+\section{Data, searches and checks}
+\paragraph{Census data (FLOAT).} 114\,917 configurations with bounding-box side $\le U+0.05$, each translated to touch
+$x=0,y=0$ and re-checked with the float separating-axis gap ($\ge -10^{-9}$): 113\,592 descent-path records of
+campaign C (\texttt{phase1/C/runs/camp17*\_path.jsonl}), 415 catalogue entries, 148 KKT basins
+(\texttt{basins\_all.json}) and 762 S6 class witnesses. The path records concentrate near $E_1$ (110\,064 lie below
+$U+0.01$), so we also report the 63 distinct catalogue/basin levels below $U+0.02$.
+The \emph{data margin} of a statement is the smallest $L$ among data violators minus $U$; it bounds the class
+minimum from above (FLOAT) and is typically far too optimistic.
+
+\paragraph{Violation-class searches (FLOAT).} The S6 engine (exact octagon penetration depth, L-BFGS, penalty
+squeeze, compression and monotonic basin hopping) was extended by class terms: tilt bounds, disjunctive exclusions
+(``tilt $\ge\tau$ or wall gap $\ge\delta$''), a near-wall pull, and a signed-distance term for the centre point. Seeds
+are all catalogued levels $\le 4.70$ (two per level), transformed by a random element of $D_4$, plus blind random
+starts. Every reported witness is (i) float-feasible in the container frame, (ii) re-checked by an independent
+50-digit polygon-clipping checker (\texttt{check\_g3.py}) after an inflation by $1+2\cdot10^{-8}$, which also
+re-evaluates the class condition from vertex coordinates; tampered copies are rejected.
+
+\paragraph{Exact certificates (VERIFIZIERT-EXAKT).} Rational centres, $u_i=\tan(\theta_i/2)\in\mathbb Q$ (so
+$\cos\theta_i,\sin\theta_i$ are exact), rational container side and rational class thresholds. Two independent
+programs check containment, all 136 pair separations by the separating-axis theorem, the class condition and
+$L\le L_{\rm claim}$: \texttt{make\_cert\_g3.py check} (Python \texttt{Fraction}, $\cos 2\theta=c^2-s^2$) and
+\texttt{check\_cert\_g3.mjs} (node BigInt, axes from vertex differences, $\cos2\theta=2c^2-1$). Tilt tests use
+$\tau>t\iff\cos^2 2\theta<\cos^2 2t$ with rational $r\le\cos 2t$ (resp.\ $\ge$), so they imply the real condition.

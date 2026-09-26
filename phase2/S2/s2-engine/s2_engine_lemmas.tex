@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\title{S2.1 cell-tree engine: validity of the symmetry-breaking rows\\
+and a one-sided confidence bound for Knuth's estimator}
+\author{p2-s2-engine (Phase 2, wave 0)}
+\date{26 September 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Scope.} This note proves the two statements the S2.1 pilot relies on that are not
+floating-point statements: (i) the static symmetry-breaking rows (S1)--(S3) of \texttt{engine.py}
+do not remove every member of any orbit of packings, so a tree that closes with these rows closes
+without them; (ii) a one-sided (lower) confidence bound on the size of a finite tree from
+independent Knuth estimates. Everything else in S2.1 (node LPs, propagation, tree sizes, ratios,
+timings) is FLOAT.
+
+\section{Setting}
+\begin{definition}[Fixed-angle profile]
+Let $n\ge 1$, $L>0$, and let $a_1,\dots,a_n\in\mathbb{R}$ be fixed angles. A \emph{placement} is
+a vector $c=(c_1,\dots,c_n)\in(\mathbb{R}^2)^n$ of centres. Square $i$ is the \emph{closed} unit
+square $Q_i=c_i+R(a_i)[-\tfrac12,\tfrac12]^2$, where $R(a)$ is the rotation by $a$. A
+\emph{packing at side $L$} is a placement with $Q_i\subseteq[0,L]^2$ for all $i$ and
+$\operatorname{int}Q_i\cap\operatorname{int}Q_j=\emptyset$ for $i\neq j$ (boundary contact is
+allowed). Angles are used in the single normal form $a_i\in(-45^\circ,45^\circ]$ obtained by
+reducing modulo $90^\circ$ (the square $Q_i$ is unchanged by $a_i\mapsto a_i+90^\circ$). The
+\emph{class} of $i$ is the set of $j$ with $a_j\equiv a_i \pmod{90^\circ}$. Let $K^\ast$ be the
+class of smallest size, ties broken by the smallest first label (a fixed choice depending only on
+the multiset of angles and the labelling).
+\end{definition}
+
+Let $o=(L/2,L/2)$. For a class $K$ write $v_K(c)=\frac{1}{|K|}\sum_{i\in K}c_i-o$. The static rows
+are:
+\begin{itemize}
+\item[(S1)] for every class $K=\{i_1<i_2<\dots<i_m\}$: $x_{i_1}\le x_{i_2}\le\dots\le x_{i_m}$;
+\item[(S2)] $v_{K^\ast}(c)\in Q_{--}:=\{(u,w):u\le0,\ w\le0\}$;
+\item[(S3)] only if the multiset $\{a_i \bmod 90^\circ\}$ is invariant under $a\mapsto -a$ and the
+class angle of $K^\ast$ is $0^\circ$ or $45^\circ$: $u\le w$ for $v_{K^\ast}(c)=(u,w)$.
+\end{itemize}
+
+\begin{lemma}[Symmetry breaking is valid]\label{lem:sym}
+If a packing at side $L$ of the profile exists, then a packing at side $L$ of the same profile
+satisfying (S1), (S2) and, when it applies, (S3) exists.
+\end{lemma}
+\begin{proof}
+Let $c$ be a packing. \emph{Step 1 (rotation).} Let $\rho$ be the rotation by $90^\circ$ about
+$o$. It maps $[0,L]^2$ onto itself and maps the closed square with centre $c_i$ and angle $a_i$
+onto the closed square with centre $\rho(c_i)$ and angle $a_i+90^\circ\equiv a_i$. Hence
+$\rho^k(c)=(\rho^k(c_1),\dots,\rho^k(c_n))$ is a packing of the same profile with the same labels,
+for $k=0,1,2,3$, and $v_{K^\ast}(\rho^k c)=\rho_0^k\,v_{K^\ast}(c)$ with $\rho_0$ the linear
+rotation by $90^\circ$, $\rho_0(u,w)=(-w,u)$. For any vector $(u,w)$ the four vectors
+$\rho_0^k(u,w)$, namely $(u,w),(-w,u),(-u,-w),(w,-u)$ for $k=0,1,2,3$, include one in the closed
+quadrant $Q_{--}$: if $u\le0,w\le0$ take $k=0$; if $u\le0,w\ge0$ take $k=1$; if $u\ge0,w\ge0$
+take $k=2$; if $u\ge0,w\le0$ take $k=3$. Choose such $k$ and replace $c$ by $\rho^k c$. Now (S2)
+holds.
+
+\emph{Step 2 (reflection, only when (S3) applies).} Let $\sigma$ be the reflection in the diagonal
+$y=x$ through $o$. It maps $[0,L]^2$ onto itself, maps a square of angle $a$ to a square of angle
+$90^\circ-a\equiv -a$, and maps $v=(u,w)$ to $(w,u)$. If $u>w$, replace $c$ by $\sigma(c)$: the
+squares of the class with angle $a$ become squares of angle $-a$. Because the angle multiset is
+invariant under $a\mapsto-a$, for every class angle $a$ the classes of $a$ and $-a$ have the same
+size, so after a relabelling that maps the new squares of angle $-a$ bijectively to the labels of
+the class of $-a$ we again have a packing of the \emph{same labelled profile}. The class angle of
+$K^\ast$ is $0^\circ$ or $45^\circ$ and $-0\equiv0$, $-45^\circ\equiv45^\circ\pmod{90^\circ}$, so
+$K^\ast$ is mapped onto itself and $v_{K^\ast}$ becomes $(w,u)$, which lies in $Q_{--}$ and
+satisfies the (S3) inequality. (If $u\le w$ nothing is done.)
+
+\emph{Step 3 (relabelling inside classes).} Squares in one class are congruent sets up to their
+centres (same angle modulo $90^\circ$), so any permutation of labels inside a class maps packings
+to packings of the same labelled profile, and it does not change $v_K$ for any class. Sort the
+labels of each class by the $x$-coordinate of the centre (ties arbitrary). Then (S1) holds, and
+(S2), (S3) still hold because $v_{K^\ast}$ is label independent.
+\end{proof}
+
+\begin{remark}[Consequence used by the box test]
+Under (S1), for $i<j$ in one class, $\Delta_x=x_j-x_i\ge0$; the engine intersects the $x$-range of
+$\Delta$ with $[0,\infty)$ for such pairs. For equal classes the Minkowski difference is the open
+square $(-1,1)^2$ rotated by the class angle, with four faces of offset $h=1$; for different classes
+it is the open octagon with the eight face normals of both squares and offset
+$h=\tfrac12\bigl(1+|\cos(a_i-a_j)|+|\sin(a_i-a_j)|\bigr)$ (octagon lemma, phase 1 B4), and the pair
+is disjoint iff $\max_k(n_k\cdot\Delta-h)\ge0$.
+\end{remark}
+
+\section{A one-sided bound from Knuth's estimator}
+Let $T$ be a finite rooted tree with $|T|$ nodes and let $X$ be Knuth's single-dive estimate:
+start at the root, at a node with $d\ge1$ children move to a uniformly random child; with
+$d_1,d_2,\dots,d_\ell$ the numbers of children met before reaching a leaf,
+$X=1+d_1+d_1d_2+\dots+d_1\cdots d_\ell$.
+
+\begin{lemma}\label{lem:knuth}
+(a) $\mathbb{E}X=|T|$ and $\mathbb{E}X^2=m_2(\text{root})$ where, bottom up,
+$m_1(v)=1+\sum_{c}m_1(c)$ and $m_2(v)=1+2\sum_c m_1(c)+d_v\sum_c m_2(c)$ over the $d_v$ children
+$c$ of $v$ ($m_1=m_2=1$ at leaves).
+(b) Let $\bar X_1,\dots,\bar X_R$ be independent means of $N$ independent copies of $X$ each. For
+every $k>1$, $\Pr\bigl[\min_r\bar X_r\ge k|T|\bigr]\le k^{-R}$. Hence $|T|>\min_r\bar X_r/k$ holds
+with probability at least $1-k^{-R}$.
+\end{lemma}
+\begin{proof}
+(a) $X_v=1+d_vX_c$ with $c$ uniform among the children, so
+$\mathbb{E}X_v=1+d_v\cdot\frac1{d_v}\sum_c\mathbb{E}X_c$ and
+$\mathbb{E}X_v^2=1+2d_v\frac1{d_v}\sum_c\mathbb{E}X_c+d_v^2\frac1{d_v}\sum_c\mathbb{E}X_c^2$;
+induction from the leaves gives $\mathbb{E}X_v=m_1(v)=$ size of the subtree of $v$.
+(b) $\bar X_r\ge0$ and $\mathbb{E}\bar X_r=|T|$, so Markov's inequality gives
+$\Pr[\bar X_r\ge k|T|]\le1/k$; independence gives the product bound for the minimum.
+\end{proof}
+
+\begin{remark}[What the lemma needs from the engine]
+The dives must sample the \emph{same} tree the complete DFS would build: node evaluation may depend
+only on the path (the decisions taken), not on the history of the solver. The pilot enforces this
+for the rule \texttt{failfirst\_viol} by a cold LP start at every node (deterministic vertex) and
+checks it by live-versus-stored replay (0 mismatches in every stored tree). The lemma gives only a
+\emph{lower} confidence bound on $|T|$ (usable for a No-Go); there is no distribution-free upper
+bound, and the typical value of $\bar X$ can be far below $|T|$ when
+$\operatorname{relvar}=\mathbb{E}X^2/|T|^2-1\gg N$.
+\end{remark}
+\end{document}
