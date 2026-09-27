@@ -1,3 +1,30 @@
+# WB95 admitted: every packing requires an angle above9.5 degrees — A56 / B39
+
+27 September 2026. Frozen b7e993bd12a8d687ab64ba0d8a0cae0768e5912c, `research/master/rdzb-wb95-20260927/REPORT.md`, RR-129.
+No new released A/B delivery. The master completed the explicitly precommitted
+P8 target: four WB bins,2048 fresh roots,96371 exact leaves,377.1 CPU seconds.
+Original input/code bytes, closed root coverage and every result are bound and
+reconciled. No historical checkpoint, duplicate worker or automatic retry.
+
+**RDZB-WB95 is admitted:** for L<=11689/2500, every17-square packing has
+maximum unsigned tilt strictly greater than19/2 degrees, with all positions,
+signs, boundary contacts and any k covered. Nine possible weighted-area
+deficits yield17-9*(53/500)=8023/500>16. This strengthens the pure-angle
+restriction CM9; it is a restricted partial theorem, not a scalar bound gain.
+Listed RDZB orthants19/22 now follow; full60-profile RDZB remains candidate.
+Its other37 released bins and remaining consumer checks are unadmitted.
+
+Reuse WB95 without another scan. A012 stays closed (revision7), consuming
+this cutoff at the next safe intake. A030/A031/B016 and B39 are unchanged;
+receipts remain A44/B35, starts unconfirmed. Before any further RDZB geometry,
+name an added-scope target with max angle>9.5 and pass a separate P8 decision.
+SI4/CUT3 gates, all other backlogs and construction STOP rules persist.
+**23099/5000 < s17 <= U** is unchanged. Larger-angle configurations, including
+E1, remain outside this theorem; whole k7 and OPT are still open. Total overlap
+with all other admitted geometric scopes is not fully classified.
+
+## Earlier checkpoints
+
 # RDZB source review complete; explicit numerical admission gate — A55 / B39
 
 27 September 2026. Frozen 00a0c45ad9d97e9b8da0cc1d55d06e289f226c2e, `research/master/rdzb-code-review-20260927/REPORT.md`, RR-128.
