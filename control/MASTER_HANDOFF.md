@@ -1,3 +1,23 @@
+# CUT3 named partition checked; further historical admission relevance-gated — A53 / B39
+
+27 September 2026. Frozen c0bf64d84bbd3c5934d69f5023fa5c6ccf911710, `research/master/cut3-partition-20260927/REPORT.md`, RR-126.
+No new released A/B delivery. The named old si12 pair has an exact root
+partition: 2166 certificate roots plus 1807 open-list roots tile 16 initial
+boxes. Six applicable C/U assignments avoid every closed certificate root.
+No geometric leaf was replayed and no new packing class is excluded.
+
+The old volume-only audit is not a full partition checker by itself; this
+job passes the stronger containment/disjointness check. Full historical
+CUT3 no-gain remains unadmitted and is deferred absent a named current
+consumer or contrary evidence. Root avoidance under a fixed closure rule
+is a separate obligation from full geometric certificate admission.
+A013 remains closed (revision 5); no serial replay or old-box deepening.
+A030/A031/B016 and the SI4 provenance/P8 gate are unchanged.
+**23099/5000 < s17 <= U** persists; full C14, k7 and OPT remain open.
+All other pending/deferred reviews and construction STOP gates are retained.
+
+## Earlier checkpoints
+
 # GRID-DEFICIT admission complete; application remains conditional — A52 / B39
 
 27 September 2026. Frozen 1714bf59f55308f2319859e810a04e2d9aaf9443, `research/master/gdef-admission-20260927/REPORT.md`, RR-125.
