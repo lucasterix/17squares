@@ -1,3 +1,15 @@
+# Scoped cap mechanism admitted — 27 September 2026
+
+PARALLEL-CAP and CAP-LINEAR-OBSTRUCTION are admitted (RR112--113). The latter
+blocks a uniform quadratic mixed-frame correction, including with interior
+apices; it does not block a linear correction or other global charges.
+Both belong to the centre-triangle/boundary family. A029 is fully integrated;
+A030's independent small-angle proof audit stays unchanged. B v2 cap/strip
+integration is the next master step, not another pilot. All other families,
+backlog and STOP/reopening gates are preserved. No scalar improvement.
+
+## Earlier family decisions
+
 # Effective orientation geometry checkpoint — 27 September 2026
 
 ANGLE-COST is admitted; explicit all-small-angle rigidity is a new A030 audit

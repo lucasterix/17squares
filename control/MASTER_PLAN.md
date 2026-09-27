@@ -1,3 +1,25 @@
+# Cap compensation and mixed-frame limitation admitted — A46 / B37
+
+27 September 2026. Frozen 2b10ff2426fcd9cbd19f54b44a500226841926fd, `research/master/cap-admission-20260927/REPORT.md`, RR-112--113.
+No new Team A/B push since RR111; this completes the earmarked A029 integration.
+**PARALLEL-CAP and CAP-LINEAR-OBSTRUCTION are admitted** after full remaining
+original-lens review, independent adversary reconciliation and fresh exact controls.
+For parallel deficient caps, actual apex area pays the deficit without ell>=2m,
+with distinct INTERIOR apices and no reused cap excess. The mixed-frame shortfall
+is linear to first order (limit 1/32 per maximum pairwise spread), including a
+four-square interior-apex embedding. No uniform quadratic repair can work.
+
+A029 is fully integrated and closed. A030 revision 1 is unchanged and its start
+remains unconfirmed. B015 remains delivered/closed, with original v2 cap/strip
+master integration pending and P1/P2/P3 open. A46/B37 receipts unconfirmed.
+No duplicate workers, computations, pilot reset or new spawner.
+
+**23099/5000 < s17 <= U remains unchanged.** No full k7 closure or optimality.
+ANGLE-QUADRATIC remains an unaudited master candidate. All older pending/deferred
+reviews, including SI4, and independent-construction STOP gates are retained.
+
+## Earlier checkpoints
+
 # Angle cost admitted; effective small-angle candidate — A45 / B36
 
 27 September 2026. Frozen 3908a4b2085085d306d0fd2a04aaf92bf84e4b5b, `research/master/quantitative-rigidity-20260925/REPORT.md`, RR-109--111.
