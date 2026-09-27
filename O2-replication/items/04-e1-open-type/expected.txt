@@ -1,0 +1,34 @@
+# 04-e1-open-type: E1 open-type word theorem (S1.6): checker v3 (C++17) on six domains + 28 negative controls
+# Expected exit code and expected output lines of every checker invocation (from the original logs).
+# Columns: step | expected exit | smoke | CPU s on the original Mac (source) | original log
+# EXPECT lines must appear verbatim in the step's output (results/<item>/<step>.log).
+
+
+## E1 open-type word theorem: second checker check_e1v3 (C++17, own outward-rounded double intervals) on the six domains (run_phase12.sh / run_phase13.sh, final binary)
+check_e1v3_wide | exit 0 | - | cpu 163 (/usr/bin/time in phase2/S1/s16-e1open/runs/final13_v3_wide.log) | phase2/S1/s16-e1open/runs/final13_v3_wide.log
+    EXPECT: ALL VERIFIED: wide
+    EXPECT: total: nodes 80951 leaves 40571 node-certificates 119548; target 4.6755350936045526 (U_HI + MU_C rounded up); window 1/10 deg
+check_e1v3_far_chain | exit 0 | smoke | cpu 0 (/usr/bin/time in phase2/S1/s16-e1open/runs/final12_v3_far_chain.log) | phase2/S1/s16-e1open/runs/final12_v3_far_chain.log
+    EXPECT: ALL VERIFIED: far_chain
+    EXPECT: total: nodes 34 leaves 31 node-certificates 238; target 4.6755350936045526 (U_HI + MU_C rounded up); window 1/10 deg
+check_e1v3_far_pocket | exit 0 | - | cpu 50 (/usr/bin/time in phase2/S1/s16-e1open/runs/final12_v3_far_pocket.log) | phase2/S1/s16-e1open/runs/final12_v3_far_pocket.log
+    EXPECT: ALL VERIFIED: far_pocket
+    EXPECT: total: nodes 18933 leaves 9512 node-certificates 27501; target 4.6755350936045526 (U_HI + MU_C rounded up); window 1/10 deg
+check_e1v3_far_low | exit 0 | - | cpu 5 (/usr/bin/time in phase2/S1/s16-e1open/runs/final12_v3_far_low.log) | phase2/S1/s16-e1open/runs/final12_v3_far_low.log
+    EXPECT: ALL VERIFIED: far_low
+    EXPECT: total: nodes 845 leaves 793 node-certificates 3070; target 4.6755350936045526 (U_HI + MU_C rounded up); window 1/10 deg
+check_e1v3_near | exit 0 | - | cpu 195 (/usr/bin/time in phase2/S1/s16-e1open/runs/final12_v3_near.log) | phase2/S1/s16-e1open/runs/final12_v3_near.log
+    EXPECT: ALL VERIFIED: near
+    EXPECT: total: nodes 74283 leaves 37439 node-certificates 129859; target 4.6755350936045526 (U_HI + MU_C rounded up); window 1/10 deg
+check_e1v3_near_up | exit 0 | smoke | cpu 1 (/usr/bin/time in phase2/S1/s16-e1open/runs/final12_v3_near_up.log) | phase2/S1/s16-e1open/runs/final12_v3_near_up.log
+    EXPECT: ALL VERIFIED: near_up
+    EXPECT: total: nodes 412 leaves 261 node-certificates 1004; target 4.6755350936045526 (U_HI + MU_C rounded up); window 1/10 deg
+
+## negative controls: code/negctl3.py builds 27 tampered certificate files (runs/negctl3/) and runs the checker on each (28 controls incl. positive ones); exit 0 = all as expected
+negctl3 | exit 0 | - | cpu 450 (estimate (negctl3 runs: ~0.37 CPU-h over three runs, STATE.md)) | phase2/S1/s16-e1open/runs/negctl3_final13.log
+    EXPECT: NEGCTL_ALL_AS_EXPECTED
+    EXPECT: U1 near_up one cell removed (coverage hole) exit 1 OK(rejected)
+    EXPECT: W1 wide tampered M basis                 exit 1 OK(rejected)
+NEG_smoke_near_up_hole | exit 1 | smoke-only | cpu ? (not recorded) | -
+    note: smoke only: control U1 of negctl3.py (first near_up cell removed -> coverage hole) run directly
+    EXPECT: NOT VERIFIED

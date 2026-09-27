@@ -1,0 +1,137 @@
+# 06-hword-m2-localh: h-word / M2 / LOCAL-h (g4a): F > V exact, region C and window-0.15 certificates, LOCAL-h, word and region-B certificates
+# Expected exit code and expected output lines of every checker invocation (from the original logs).
+# Columns: step | expected exit | smoke | CPU s on the original Mac (source) | original log
+# EXPECT lines must appear verbatim in the step's output (results/<item>/<step>.log).
+
+
+## (1) M2 word bound: F(b) > V = 11689/2500 > U exact (sympy Sturm + python-flint arb), built-in negative control K = 4.6756569
+m2_exact | exit 0 | smoke | cpu 1 (zsh time in the transcript (0.88 s user)) | phase2/G/g4a-atlas-m2/runs/m2_exact.log
+    note: exit code 0 iff ALL_OK (the original run piped the output, the exit code was not captured)
+    EXPECT: ALL_OK
+    EXPECT: K=11689/2500 (4.6756000): path1 roots in [0,1]=0 sign(1/2)=1 -> True ; path2 True (85 boxes)
+    EXPECT: K=46756569/10000000 (4.6756569): path1 roots in [0,1]=2 sign(1/2)=1 -> False ; path2 False (115 boxes)
+
+## (2) h-word open type, region C (M2 hub [10,33] deg = Burns [57,80]): copied S4.2 checker with added domains, s42copy/checker/check (code/run_regC.sh); validation on S4.2's own certificates
+regC_check_regC1 | exit 0 | - | cpu 112 (wall time from runs/regC.log (not timed)) | phase2/G/g4a-atlas-m2/s42copy/runs/check_regC1.log
+    EXPECT: DOMAIN regC1: b in [57, 60] deg, nodes 16544 leaves 9040 node-certificates 70503 failed 0 min margin over target 7.368e-04 -> VERIFIED
+regC_check_regC2 | exit 0 | - | cpu 139 (wall time from runs/regC.log (not timed)) | phase2/G/g4a-atlas-m2/s42copy/runs/check_regC2.log
+    EXPECT: DOMAIN regC2: b in [60, 80] deg, nodes 5852 leaves 5486 node-certificates 83752 failed 0 min margin over target 3.199e-03 -> VERIFIED
+NEG_regC1_target | exit 1 | - | cpu 3 (given) | phase2/G/g4a-atlas-m2/s42copy/runs/nc_regC1_target.log
+    EXPECT: DOMAIN regC1: b in [57, 60] deg, nodes 1670 leaves 0 node-certificates 1536 failed 1536 min margin over target 1.000e+300 -> REJECTED
+NEG_regC2_missing_root | exit 1 | - | cpu 131 (wall) | phase2/G/g4a-atlas-m2/s42copy/runs/nc_regC2_missing.log
+    EXPECT: regC2: missing root slab 39 orth 127
+    EXPECT: DOMAIN regC2: b in [60, 80] deg, nodes 5851 leaves 5485 node-certificates 83736 failed 0 min margin over target 3.199e-03 -> REJECTED
+valid_s42_pocketfar | exit 0 | smoke | cpu 1 (/usr/bin/time in phase2/G/g4a-atlas-m2/s42copy/runs/valid_pocketfar_s42.log) | phase2/G/g4a-atlas-m2/s42copy/runs/valid_pocketfar_s42.log
+    EXPECT: DOMAIN pocketfar: b in [10, 45] deg, nodes 151 leaves 93 node-certificates 1047 failed 0 min margin over target 3.799e-03 -> VERIFIED
+valid_s42_pocket | exit 0 | - | cpu 124 (/usr/bin/time in phase2/G/g4a-atlas-m2/s42copy/runs/valid_pocket_s42.log) | phase2/G/g4a-atlas-m2/s42copy/runs/valid_pocket_s42.log
+    EXPECT: DOMAIN pocket: b in [45, 50.5] deg, nodes 36486 leaves 19651 node-certificates 158525 failed 0 min margin over target 1.640e-04 -> VERIFIED
+
+## (3) window 0.15 deg (M2 hub [39.5,80]): copied check_w.cpp (version check_w.cpp.bak_before_regBm) built as check_w15pw / check_w15pw505 (code/run_w15.sh, run_w15far.sh, run_w15gap.sh)
+w15_pocketw_45_50p25 | exit 0 | - | cpu 308 (/usr/bin/time in phase2/G/g4a-atlas-m2/s42copy/runs/check_w15pw.log) | phase2/G/g4a-atlas-m2/s42copy/runs/check_w15pw.log
+    EXPECT: DOMAIN pocketw: b in [45, 50.25] deg, window 3/20, nodes 113948 leaves 58318 node-certificates 392660 failed 0 min margin over target 1.268e-04 -> VERIFIED
+w15_pocketfar | exit 0 | - | cpu 3 (wall) | phase2/G/g4a-atlas-m2/s42copy/runs/check_w15_pocketfar.log
+    EXPECT: DOMAIN pocketfar: b in [10, 45] deg, window 3/20, nodes 319 leaves 177 node-certificates 2091 failed 0 min margin over target 4.427e-03 -> VERIFIED
+w15_pocketw_full_45_50p5 | exit 0 | - | cpu 488 (/usr/bin/time in phase2/G/g4a-atlas-m2/s42copy/runs/check_w15pw505.log) | phase2/G/g4a-atlas-m2/s42copy/runs/check_w15pw505.log
+    EXPECT: DOMAIN pocketw: b in [45, 50.5] deg, window 3/20, nodes 204840 leaves 103828 node-certificates 627446 failed 0 min margin over target 6.543e-05 -> VERIFIED
+NEG_w15_target | exit 1 | - | cpu 9 (wall) | phase2/G/g4a-atlas-m2/s42copy/runs/nc_w15_target.log
+    EXPECT: DOMAIN pocketw: b in [45, 50.25] deg, window 3/20, nodes 4333 leaves 0 node-certificates 2688 failed 2688 min margin over target 1.000e+300 -> REJECTED
+NEG_w15_missing_root | exit 1 | - | cpu 603 (wall) | phase2/G/g4a-atlas-m2/s42copy/runs/nc_w15_missing.log
+    EXPECT: pocketw: missing root slab 20 orth 127
+    EXPECT: DOMAIN pocketw: b in [45, 50.25] deg, window 3/20, nodes 113751 leaves 58219 node-certificates 391967 failed 0 min margin over target 1.268e-04 -> REJECTED
+NEG_w15_pocketfar_target | exit 1 | smoke | cpu 1 (given) | phase2/G/g4a-atlas-m2/s42copy/runs/nc_w15_pocketfar_target.log
+    EXPECT: DOMAIN pocketfar: b in [10, 45] deg, window 3/20, nodes 59 leaves 32 node-certificates 525 failed 7 min margin over target 9.775e-05 -> REJECTED
+NEG_w15pw505_target | exit 1 | - | cpu 11 (wall) | phase2/G/g4a-atlas-m2/s42copy/runs/nc_w15pw505_target.log
+    EXPECT: DOMAIN pocketw: b in [45, 50.5] deg, window 3/20, nodes 4999 leaves 0 node-certificates 2816 failed 2816 min margin over target 1.000e+300 -> REJECTED
+
+## (4) LOCAL-h: certified neighbourhoods of the 15 h-basins, path 1 (arb, M2 frame) and path 2 (mpmath.iv, Burns frame), both with the built-in control 1.5 r_p + 0.005
+localh_radii_arb | exit 0 | smoke | cpu 1 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/local_radii_w15.time) | phase2/G/g4a-atlas-m2/runs/local_radii_w15.log
+    EXPECT: ALL VERIFIED 15 basins
+localh_radii_check_mpmath | exit 0 | smoke | cpu 0 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/local_radii_check_w15.time) | phase2/G/g4a-atlas-m2/runs/local_radii_check_w15.log
+    EXPECT: path2: 15/15 verified, 15/15 negative controls rejected
+
+## (5) exact-pattern word certificates (target U+1e-3): checker wordcert_check.py (mpmath.iv) and the arb checker wordcertC_check_arb.py (code/run_wordcert*.sh, run_m2regB_checks4.sh)
+wordcert_mpmath_4.682461_hw10_off1_1000 | exit 0 | - | cpu 562 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.682461_hw10_off1_1000.check.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.682461_hw10_off1_1000.check.log
+    EXPECT: wc2_4.682461_hw10_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 1277 (mv 1160, nv 117) failed 0 complete True min margin 3.275e-05 -> VERIFIED
+wordcert_mpmath_4.683018_hw1_off1_1000 | exit 0 | - | cpu 104 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.683018_hw1_off1_1000.check.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.683018_hw1_off1_1000.check.log
+    EXPECT: wc2_4.683018_hw1_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 126 (mv 126, nv 0) failed 0 complete True min margin 2.843e-04 -> VERIFIED
+wordcert_mpmath_4.683014_hw1_off1_1000 | exit 0 | - | cpu 121 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.683014_hw1_off1_1000.check.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.683014_hw1_off1_1000.check.log
+    EXPECT: wc2_4.683014_hw1_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 148 (mv 148, nv 0) failed 0 complete True min margin 1.237e-04 -> VERIFIED
+wordcert_mpmath_4.685293_hw1_off1_1000 | exit 0 | - | cpu 866 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.685293_hw1_off1_1000.check.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.685293_hw1_off1_1000.check.log
+    EXPECT: wc2_4.685293_hw1_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 1059 (mv 1059, nv 0) failed 0 complete True min margin 8.098e-05 -> VERIFIED
+wordcert_mpmath_4.682461_hw1 | exit 0 | smoke | cpu 38 (transcript (interactive run, 38.09 s user)) | -
+    EXPECT: wc2_4.682461_hw1_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 89 (mv 78, nv 11) failed 0 complete True
+wordcert_arb_4.682461_hw10_off1_1000 | exit 0 | - | cpu 10 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.682461_hw10_off1_1000.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.682461_hw10_off1_1000.arbcheck.log
+    EXPECT: wc2_4.682461_hw10_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 1277 (mv 1160, nv 117) failed 0 complete True min margin 1.030e-05 -> VERIFIED
+wordcert_arb_4.682975_hw1_off1_1000 | exit 0 | - | cpu 19 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.682975_hw1_off1_1000.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.682975_hw1_off1_1000.arbcheck.log
+    EXPECT: wc2_4.682975_hw1_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 2210 (mv 1526, nv 684) failed 0 complete True min margin 1.025e-04 -> VERIFIED
+wordcert_arb_4.683014_hw1_off1_1000 | exit 0 | - | cpu 2 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.683014_hw1_off1_1000.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.683014_hw1_off1_1000.arbcheck.log
+    EXPECT: wc2_4.683014_hw1_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 148 (mv 148, nv 0) failed 0 complete True min margin 3.035e-05 -> VERIFIED
+wordcert_arb_4.683018_hw1_off1_1000 | exit 0 | - | cpu 2 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.683018_hw1_off1_1000.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.683018_hw1_off1_1000.arbcheck.log
+    EXPECT: wc2_4.683018_hw1_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 126 (mv 126, nv 0) failed 0 complete True min margin 1.568e-04 -> VERIFIED
+wordcert_arb_4.685293_hw1_off1_1000 | exit 0 | - | cpu 17 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.685293_hw1_off1_1000.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wc2_4.685293_hw1_off1_1000.arbcheck.log
+    EXPECT: wc2_4.685293_hw1_off1_1000.json: target 2338265046802275475817/500000000000000000000 leaves 1059 (mv 1059, nv 0) failed 0 complete True min margin 7.390e-05 -> VERIFIED
+NEG_wordcert_mpmath_target | exit 1 | - | cpu 40 (estimate) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_target.log
+    EXPECT: target 4682561/1000000 leaves 89 (mv 78, nv 11) failed 53 complete True min margin 1.136e-04 -> REJECTED
+NEG_wordcert_mpmath_tamper0 | exit 1 | - | cpu 40 (estimate) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_tamper0.log
+    EXPECT: leaves 89 (mv 78, nv 11) failed 1 complete True min margin 6.251e-05 -> REJECTED
+NEG_wordcert_mpmath_trunc | exit 1 | - | cpu 2 (given) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_trunc.log
+    EXPECT: ValueError: tree truncated
+NEG_wordcert_arb_target | exit 1 | smoke | cpu 3 (estimate) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_arb_target.log
+    EXPECT: target 4682561/1000000 leaves 89 (mv 78, nv 11) failed 53 complete True min margin 1.122e-04 -> REJECTED
+NEG_wordcert_arb_tamper0 | exit 1 | - | cpu 3 (estimate) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_arb_tamper.log
+    EXPECT: leaves 89 (mv 78, nv 11) failed 1 complete True min margin 6.206e-05 -> REJECTED
+NEG_wordcert_arb_trunc | exit 1 | - | cpu 2 (given) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_arb_trunc.log
+    EXPECT: ValueError: tree truncated
+
+## (6) M2 region B (hub [33,39.5] deg) in exact-pattern robust form: 16 branch certificates, arb checker 16/16 and the slower mpmath checker on the 5 branches it finished locally
+regB_arb_br0000 | exit 0 | - | cpu 105 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0000_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0000_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br0000_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 11592 (mv 11432, nv 160) failed 0 complete True min margin 1.413e-06 -> VERIFIED
+regB_arb_br0001 | exit 0 | - | cpu 70 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0001_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0001_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br0001_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 8407 (mv 7658, nv 749) failed 0 complete True min margin 1.413e-06 -> VERIFIED
+regB_arb_br0010 | exit 0 | - | cpu 117 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0010_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0010_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br0010_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 14731 (mv 12393, nv 2338) failed 0 complete True min margin 1.833e-06 -> VERIFIED
+regB_arb_br0011 | exit 0 | - | cpu 41 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0011_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0011_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br0011_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 4587 (mv 4587, nv 0) failed 0 complete True min margin 7.615e-06 -> VERIFIED
+regB_arb_br0100 | exit 0 | - | cpu 111 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0100_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0100_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br0100_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 11927 (mv 11699, nv 228) failed 0 complete True min margin 7.850e-07 -> VERIFIED
+regB_arb_br0101 | exit 0 | - | cpu 72 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0101_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0101_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br0101_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 8357 (mv 7580, nv 777) failed 0 complete True min margin 9.609e-07 -> VERIFIED
+regB_arb_br0110 | exit 0 | - | cpu 126 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0110_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0110_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br0110_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 16889 (mv 13532, nv 3357) failed 0 complete True min margin 6.607e-07 -> VERIFIED
+regB_arb_br0111 | exit 0 | - | cpu 42 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0111_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br0111_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br0111_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 4493 (mv 4493, nv 0) failed 0 complete True min margin 8.374e-06 -> VERIFIED
+regB_arb_br1000 | exit 0 | - | cpu 11 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1000_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1000_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br1000_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 1321 (mv 1314, nv 7) failed 0 complete True min margin 1.754e-04 -> VERIFIED
+regB_arb_br1001 | exit 0 | - | cpu 10 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1001_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1001_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br1001_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 1187 (mv 1187, nv 0) failed 0 complete True min margin 6.848e-03 -> VERIFIED
+regB_arb_br1010 | exit 0 | - | cpu 11 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1010_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1010_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br1010_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 1273 (mv 1273, nv 0) failed 0 complete True min margin 1.834e-04 -> VERIFIED
+regB_arb_br1011 | exit 0 | - | cpu 12 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1011_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1011_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br1011_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 1332 (mv 1332, nv 0) failed 0 complete True min margin 2.046e-03 -> VERIFIED
+regB_arb_br1100 | exit 0 | - | cpu 11 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1100_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1100_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br1100_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 1292 (mv 1282, nv 10) failed 0 complete True min margin 4.866e-05 -> VERIFIED
+regB_arb_br1101 | exit 0 | smoke | cpu 7 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1101_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1101_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br1101_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 776 (mv 776, nv 0) failed 0 complete True min margin 1.070e-03 -> VERIFIED
+regB_arb_br1110 | exit 0 | - | cpu 8 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1110_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1110_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br1110_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 927 (mv 927, nv 0) failed 0 complete True min margin 5.328e-05 -> VERIFIED
+regB_arb_br1111 | exit 0 | - | cpu 7 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1111_b33-79_2_a12_a712.arbcheck.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1111_b33-79_2_a12_a712.arbcheck.log
+    EXPECT: wcC_M2full_br1111_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 816 (mv 816, nv 0) failed 0 complete True min margin 1.070e-03 -> VERIFIED
+regB_mpmath_br1101 | exit 0 | - | cpu 354 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1101_b33-79_2_a12_a712.check.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1101_b33-79_2_a12_a712.check.log
+    EXPECT: wcC_M2full_br1101_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 776 (mv 776, nv 0) failed 0 complete True min margin 2.154e-03 -> VERIFIED
+regB_mpmath_br1111 | exit 0 | - | cpu 380 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1111_b33-79_2_a12_a712.check.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1111_b33-79_2_a12_a712.check.log
+    EXPECT: wcC_M2full_br1111_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 816 (mv 816, nv 0) failed 0 complete True min margin 2.154e-03 -> VERIFIED
+regB_mpmath_br1110 | exit 0 | - | cpu 429 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1110_b33-79_2_a12_a712.check.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1110_b33-79_2_a12_a712.check.log
+    EXPECT: wcC_M2full_br1110_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 927 (mv 927, nv 0) failed 0 complete True min margin 5.951e-04 -> VERIFIED
+regB_mpmath_br1001 | exit 0 | - | cpu 496 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1001_b33-79_2_a12_a712.check.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1001_b33-79_2_a12_a712.check.log
+    EXPECT: wcC_M2full_br1001_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 1187 (mv 1187, nv 0) failed 0 complete True min margin 6.880e-03 -> VERIFIED
+regB_mpmath_br1010 | exit 0 | - | cpu 466 (/usr/bin/time in phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1010_b33-79_2_a12_a712.check.time) | phase2/G/g4a-atlas-m2/runs/wordcert/wcC_M2full_br1010_b33-79_2_a12_a712.check.log
+    EXPECT: wcC_M2full_br1010_b33-79_2_a12_a712.json: target 2337770046802275475817/500000000000000000000 leaves 1273 (mv 1273, nv 0) failed 0 complete True min margin 7.766e-04 -> VERIFIED
+NEG_regB_arb_cell_target | exit 1 | - | cpu 2 (given) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_arbC_target.log
+    EXPECT: leaves 8 (mv 8, nv 0) failed 7 complete True min margin 6.212e-04 -> REJECTED
+NEG_regB_arb_cell_tamper0 | exit 1 | - | cpu 2 (given) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_arbC_tamper.log
+    EXPECT: leaves 8 (mv 8, nv 0) failed 1 complete True min margin 5.244e-04 -> REJECTED
+NEG_regB_arb_cell_trunc | exit 1 | - | cpu 2 (given) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_arbC_trunc.log
+    EXPECT: ValueError: tree truncated
+NEG_regB_arb_cell_cells_removed | exit 1 | - | cpu 2 (given) | phase2/G/g4a-atlas-m2/runs/wordcert/nc_arbC_cells.log
+    note: 6 cell rows removed from the spec: the checker crashes (IndexError); recorded locally as informative
+    EXPECT: IndexError: list index out of range

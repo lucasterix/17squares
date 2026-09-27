@@ -1,0 +1,254 @@
+# 09-fourtilt-classes-ringcore: FOUR-TILT (g2), class-count theorems A-G (g9), CENTRAL-FAR and AOF-count (n3)
+# Expected exit code and expected output lines of every checker invocation (from the original logs).
+# Columns: step | expected exit | smoke | CPU s on the original Mac (source) | original log
+# EXPECT lines must appear verbatim in the step's output (results/<item>/<step>.log).
+
+
+## (a) FOUR-TILT (g2): per certificate path A (src/verify_class_a.py, S8 engine), the independent path B (src/s8copy/pathb.py = S8 path-B code, all 2048 intervals), A/B comparison and the path-B class check; controls, re-targets, k=4 corollary, dual obstructions (claim 8)
+g2_pathA_5deg | exit 0 | - | cpu 63 (in-process wall time (sec)) | phase2/G/g2-sixtilt-charge/logs/verA_fourtilt_5deg_V.out
+    EXPECT: "M": 999999999424, "Gamma_small": 60305960904, "Gamma_all": 52094525520, "lhs": 1000567029216, "surplus": 567029792, "n_intervals": 2048, "n_small": 216
+    EXPECT: "status": "PASS"
+g2_pathB_5deg | exit 0 | - | cpu 1728 (footer / per-interval wall time) | -
+    note: path B writes only its output file; judged by the compare and class-check steps
+g2_compare_5deg | exit 0 | - | cpu 2 (given) | -
+    note: runs after path A and path B (dependency on path B; path A is much shorter)
+    EXPECT: "sampled": 2048, "agree": 2048, "disagree": []
+g2_classcheck_5deg | exit 0 | - | cpu 2 (given) | phase2/G/g2-sixtilt-charge/logs/pathb5.out
+    EXPECT: {"sha": "0d5ad2da35247851d5ecace2cb1145470799425872f4e4755464e7192ea47888", "budget": 999999999424, "n_intervals": 2048, "n_small_intervals": 216, "Gamma_s": 60305960904, "argmin_s": 0, "Gamma_all": 52094525520, "argmin_all": 1495, "n_small": 14, "n_all": 3, "surplus": 567029792, "declared_match": true, "tan_bound": "3490800000/79923839471", "u_alpha": "10757627321/246273618523", "status": "PASS"}
+g2_pathA_4deg | exit 0 | - | cpu 97 (in-process wall time (sec)) | phase2/G/g2-sixtilt-charge/logs/verA_4deg.out
+    EXPECT: "M": 999999999496, "Gamma_small": 60512114802, "Gamma_all": 51838157029, "lhs": 1002684078315, "surplus": 2684078819, "n_intervals": 2048, "n_small": 173
+    EXPECT: "status": "PASS"
+g2_pathB_4deg | exit 0 | - | cpu 2771 (footer / per-interval wall time) | -
+    note: path B writes only its output file; judged by the compare and class-check steps
+g2_compare_4deg | exit 0 | - | cpu 2 (given) | -
+    note: runs after path A and path B (dependency on path B; path A is much shorter)
+    EXPECT: "sampled": 2048, "agree": 2048, "disagree": []
+g2_classcheck_4deg | exit 0 | - | cpu 2 (given) | -
+    EXPECT: "surplus": 2684078819, "tan_bound": "6980000/199878199", "u_alpha": "34900585012/998529936295", "status": "PASS"
+g2_pathA_164 | exit 0 | - | cpu 80 (in-process wall time (sec)) | phase2/G/g2-sixtilt-charge/logs/verA_fourtilt.out
+    EXPECT: "M": 999999999664, "Gamma_small": 60894071276, "Gamma_all": 50726139634, "lhs": 1004695416766, "surplus": 4695417102, "n_intervals": 2048, "n_small": 39
+    EXPECT: "status": "PASS"
+g2_pathB_164 | exit 0 | - | cpu 2541 (footer / per-interval wall time) | -
+    note: path B writes only its output file; judged by the compare and class-check steps; locally this ran in 4 pieces (verB_fourtilt*.jsonl), here in one run
+g2_compare_164 | exit 0 | - | cpu 2 (given) | -
+    note: runs after path A and path B (dependency on path B; path A is much shorter)
+    EXPECT: "sampled": 2048, "agree": 2048, "disagree": []
+g2_classcheck_164 | exit 0 | - | cpu 2 (given) | -
+    EXPECT: "status": "PASS"
+g2_cor_k4 | exit 0 | - | cpu 2 (given) | phase2/G/g2-sixtilt-charge/logs/post5.out
+    EXPECT: {"cap": 59738931112, "Gs13": 60305960904, "Ga": 52094525520, "J": 216, "b_J": "44942219/1024000000", "ok": true}
+g2_NEG_controls_5deg | exit 0 | smoke | cpu 60 (estimate) | phase2/G/g2-sixtilt-charge/logs/post5.out
+    note: 7 must-reject tampers (path A and path B static) + 1 informational; exit 0 iff all required rejections happen
+    EXPECT: ALL REQUIRED REJECTIONS: True
+g2_NEG_controls_4deg | exit 0 | - | cpu 60 (estimate) | phase2/G/g2-sixtilt-charge/logs/controls_4deg.out
+    note: 7 must-reject tampers (path A and path B static) + 1 informational; exit 0 iff all required rejections happen
+    EXPECT: ALL REQUIRED REJECTIONS: True
+g2_NEG_controls_5deg_as_recorded | exit 0 | smoke | cpu 1 (given) | -
+    note: package check: exit codes of path A and path B per control equal the recorded ones (controls_cert2.py itself counts any non-zero exit as a rejection)
+    EXPECT: controls as recorded 9/9
+    EXPECT: CONTROLS AS RECORDED
+g2_NEG_controls_4deg_as_recorded | exit 0 | - | cpu 1 (given) | -
+    note: package check: exit codes of path A and path B per control equal the recorded ones (controls_cert2.py itself counts any non-zero exit as a rejection)
+    EXPECT: controls as recorded 9/9
+    EXPECT: CONTROLS AS RECORDED
+g2_retarget_T5_pathA | exit 0 | - | cpu 30 (estimate) | -
+    EXPECT: "status": "PARTIAL"
+g2_retarget_T5_pathB | exit 0 | - | cpu 10 (estimate) | -
+g2_NEG_retarget_T5_check | exit 0 | - | cpu 1 (given) | -
+    note: re-targeted certificate (T'=5) must be rejected by both paths; exit 0 = REJECTED_BY_BOTH
+    EXPECT: "status": "REJECTED_BY_BOTH"
+g2_retarget_T4.7072_pathA | exit 0 | - | cpu 30 (estimate) | -
+    EXPECT: "status": "PARTIAL"
+g2_retarget_T4.7072_pathB | exit 0 | - | cpu 10 (estimate) | -
+g2_NEG_retarget_T4.7072_check | exit 0 | - | cpu 1 (given) | -
+    note: re-targeted certificate (T'=4.7072) must be rejected by both paths; exit 0 = REJECTED_BY_BOTH
+    EXPECT: "status": "REJECTED_BY_BOTH"
+g2_dual_V4_a0.8952 | exit 0 | smoke | cpu 30 (estimate) | phase2/G/g2-sixtilt-charge/logs/duals1.out
+    EXPECT: "status": "OBSTRUCTION_CONFIRMED", "lam": "679294415/679999988"
+g2_dual_V5_a0.8952 | exit 0 | - | cpu 30 (estimate) | phase2/G/g2-sixtilt-charge/logs/duals1.out
+    EXPECT: "status": "OBSTRUCTION_CONFIRMED", "lam": "5144595711222167/5200000170000001"
+g2_dual_V_a0.8952 | exit 0 | - | cpu 30 (estimate) | phase2/G/g2-sixtilt-charge/logs/duals1.out
+    EXPECT: "status": "OBSTRUCTION_CONFIRMED", "lam": "667052681/679999984"
+g2_dual_V4_a20 | exit 0 | - | cpu 30 (estimate) | phase2/G/g2-sixtilt-charge/logs/duals1.out
+    EXPECT: "status": "OBSTRUCTION_CONFIRMED", "lam": "55284986/56666669"
+g2_dual_V6_a20 | exit 0 | - | cpu 30 (estimate) | phase2/G/g2-sixtilt-charge/logs/queue_duals2.out
+    EXPECT: "status": "OBSTRUCTION_CONFIRMED", "lam": "160884541523719/165517240000000"
+g2_dual_V6_a10 | exit 0 | - | cpu 30 (estimate) | phase2/G/g2-sixtilt-charge/logs/queue_duals2.out
+    EXPECT: "status": "OBSTRUCTION_CONFIRMED", "lam": "1324327931/1359999976"
+g2_dual_V6_a15 | exit 0 | - | cpu 30 (estimate) | phase2/G/g2-sixtilt-charge/logs/queue_duals2.out
+    EXPECT: "status": "OBSTRUCTION_CONFIRMED", "lam": "660908915/680000008"
+g2_dual_V6_a25 | exit 0 | - | cpu 30 (estimate) | phase2/G/g2-sixtilt-charge/logs/queue_duals2.out
+    EXPECT: "status": "OBSTRUCTION_CONFIRMED", "lam": "3864698937184/3978779933687"
+
+## (b) class-count theorems A-G (g9): src/verify_full.py and src/verify_globalmin.py (path B via s8copy/pathb.py + pathb_box.py, compared with path A tables), kvec_gmin_combine.py; tamper controls run after their main run (same out/ checkpoints, as locally)
+g9_A_vfull_k17c0 | exit 0 | - | cpu 713 (user time of the original run (/usr/bin/time)) | phase2/G/g9-charge-bundles/logs/cmd_vfull_k17c0.out
+    EXPECT: {"bundle": "U_n6_k17c0_bundle.json", "sha": "7fb5dbdb6733f76251ad193a208b3dfbfa0a71592a42a72c854af98853ed3550", "n": 6, "classes": [0], "intervals": 216, "entries": 1944, "new_pathB": 1944
+    EXPECT: "class0_min17_rel": 1.045616175284443, "class0_min17_minus_M": 45616175262, "status": "PASS"
+g9_B_vfull_k16c0u1 | exit 0 | - | cpu 254 (user time of the original run (/usr/bin/time)) | phase2/G/g9-charge-bundles/logs/cmd_vfull_k16c0u1.out
+    EXPECT: {"bundle": "U_n6_k16c0u1_bundle.json", "sha": "bb7747baccec97944a11523be9971e76b4235eaf71701411de5c623f0ae0ca2a", "n": 6, "classes": [0], "intervals": 216, "entries": 1944, "new_pathB": 1944
+    EXPECT: "class0_min17_rel": 1.0427145761928847, "class0_min17_minus_M": 42714576184, "status": "PASS"
+g9_B_vgmin_k16c0u1 | exit 0 | - | cpu 409 (user time of the original run (/usr/bin/time)) | phase2/G/g9-charge-bundles/logs/cmd_vgmin_k16c0u1.out
+    EXPECT: {"bundle": "U_n6_k16c0u1_bundle.json", "sha": "bb7747baccec97944a11523be9971e76b4235eaf71701411de5c623f0ae0ca2a", "intervals": 2048, "classes": null, "global_min": 26460830473, "M": 999999999792, "min17_minus_M": -550165881751, "global_min_rel": 0.026460830478503852
+    EXPECT: "need": 12735445225, "status": "PASS"
+g9_C_vgmin_k17c3 | exit 0 | - | cpu 1130 (user time of the original run (/usr/bin/time)) | phase2/G/g9-charge-bundles/logs/cmd_vgmin_k17c3.out
+    EXPECT: {"bundle": "U_n6_k17c3_bundle.json", "sha": "d337bb7e8f78f41dd630d9842321c9e6fe2ae4eeeedebee629d1c05e2d4363f3", "intervals": 537, "classes": "3", "global_min": 60924264665, "M": 999999997976, "min17_minus_M": 35712501329, "global_min_rel": 0.060924264788310714
+    EXPECT: "need": 58823529293, "status": "PASS"
+g9_D_vgmin_k17c2 | exit 0 | - | cpu 872 (user time of the original run (/usr/bin/time)) | phase2/G/g9-charge-bundles/logs/cmd_vgmin_k17c2.out
+    EXPECT: {"bundle": "U_n6_k17c2_bundle.json", "sha": "133bef3413abe970ffd9a0f3e801571b59c1a386bdb980424d59da30d8c9e9b5", "intervals": 641, "classes": "2", "global_min": 58970459140, "M": 999999998572, "min17_minus_M": 2497806808, "global_min_rel": 0.05897045922420981
+    EXPECT: "need": 58823529328, "status": "PASS"
+g9_F_cond_vgmin_k17c1v2 | exit 0 | - | cpu 456 (user time of the original run (/usr/bin/time)) | phase2/G/g9-charge-bundles/logs/cmd_cvgmin_k17c1v2.out
+    EXPECT: {"bundle": "U_n6_k17c1v2_bundle.json", "sha": "b1df4237cb027a133b25b909965cbb89bcf6befdc261db866efc7d3db9fac2b6", "intervals": 657, "classes": "1", "global_min": 59941849747, "M": 999999999284, "min17_minus_M": 19011446415, "global_min_rel": 0.059941849789918365
+    EXPECT: "need": 58823529370, "status": "PASS"
+g9_G_vgmin_o15_c0 | exit 0 | - | cpu 69 (user time of the original run) | phase2/G/g9-charge-bundles/logs/cmd_vgmin_o15_c0.out
+    note: output also written to logs/cmd_vgmin_o15_c0.out (read by the combination step)
+    EXPECT: {"bundle": "U_n6_o15u2v2_bundle.json", "sha": "cdf8935a99b48e58c6a8c04c7fe106fa6e3b74cf38cd30c369d33b8abdfac582", "intervals": 216, "classes": "0", "global_min": 60601468422, "M": 999999999624, "min17_minus_M": 30224963550, "global_min_rel": 0.06060146844478615
+    EXPECT: "status": "PASS"
+g9_G_vgmin_o15_all | exit 0 | - | cpu 601 (user time of the original run) | phase2/G/g9-charge-bundles/logs/cmd_vgmin_o15_all.out
+    note: output also written to logs/cmd_vgmin_o15_all.out (read by the combination step)
+    EXPECT: {"bundle": "U_n6_o15u2v2_bundle.json", "sha": "cdf8935a99b48e58c6a8c04c7fe106fa6e3b74cf38cd30c369d33b8abdfac582", "intervals": 2048, "classes": null, "global_min": 46557955522, "M": 999999999624, "min17_minus_M": -208514755750, "global_min_rel": 0.04655795553950579
+    EXPECT: "status": "PASS"
+g9_G_combine | exit 0 | - | cpu 1 (given) | -
+    EXPECT: "total": 1002137937374, "total_minus_M": 2137937750
+    EXPECT: "excluded": true
+g9_E_vgmin_k16c3u1_c3 | exit 0 | - | cpu 1130 (estimate for a fresh run (locally 856 s + 2983 s user on a partly reused checkpoint)) | phase2/G/g9-charge-bundles/logs/cmd_vgmin_k16c3u1_c3.out
+    note: output also written to logs/cmd_vgmin_k16c3u1_c3.out (read by the combination step)
+    EXPECT: {"bundle": "U_n6_k16c3u1_bundle.json", "sha": "7001475b14dbb99b7072b19d6a63a43f6286ecfb4ff7785efe5fc12fffb6369b", "intervals": 537, "classes": "3", "global_min": 60365305955, "M": 999999998148, "min17_minus_M": 26210203087, "global_min_rel": 0.06036530606679655
+    EXPECT: "status": "PASS"
+g9_E_vgmin_k16c3u1_all | exit 0 | - | cpu 3990 (estimate for a fresh run (locally 856 s + 2983 s user on a partly reused checkpoint)) | phase2/G/g9-charge-bundles/logs/cmd_vgmin_k16c3u1_all.out
+    note: output also written to logs/cmd_vgmin_k16c3u1_all.out (read by the combination step)
+    EXPECT: {"bundle": "U_n6_k16c3u1_bundle.json", "sha": "7001475b14dbb99b7072b19d6a63a43f6286ecfb4ff7785efe5fc12fffb6369b", "intervals": 2048, "classes": null, "global_min": 44499370364, "M": 999999998148, "min17_minus_M": -243510701960, "global_min_rel": 0.044499370446412834
+    EXPECT: "status": "PASS"
+g9_E_combine | exit 0 | - | cpu 1 (given) | -
+    EXPECT: "total": 1010344265644, "total_minus_M": 10344267496
+    EXPECT: "excluded": true
+g9_smoke_NEG_G_tamper_c0 | exit 3 | smoke-only | cpu ? (not recorded) | -
+    note: smoke only: control 'tamper c0' of Theorem G on a fresh out/ (path B stops at the tampered interval 0)
+    EXPECT: "status": "FAIL"
+g9_NEG_A_table_tamper | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: path B mismatch at interval 0 cell (0, 0): B=62499999983 A=62499999982
+g9_NEG_B_gmin_tamper | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: path B quadrant minimum 26460830473 != path A min over quadrant cells 26460830472 at interval 1959
+g9_NEG_C_gmin_tamper | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: at interval 1876
+g9_NEG_D_gmin_tamper | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: at interval 1304
+g9_NEG_F_gmin_tamper | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: at interval 738
+g9_NEG_G_count14 | exit 1 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: "excluded": false
+g9_NEG_G_wrong_bundle | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: "status": "INPUT_ERROR"
+g9_NEG_G_gmin_tamper_all | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: "status": "FAIL"
+g9_NEG_G_gmin_tamper_c0 | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: "status": "FAIL"
+g9_NEG_E_wrong_bundle | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: "status": "INPUT_ERROR"
+g9_NEG_E_gmin_tamper_all | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: "status": "FAIL"
+g9_NEG_E_gmin_tamper_c3 | exit 3 | - | cpu 5 (small when run after its main run (reads the checkpoint of path B)) | -
+    EXPECT: "status": "FAIL"
+
+## (c) CENTRAL-FAR(20,1/10), (10,1/10), (45,1/20) and AOF-count(10,1/2;7) (n3): path A (src/verify_rc_a.py), independent path B (src/pathb_rc.py) in 4 parts + final decision, A/B comparison, 8 tamper controls (rc_controls.py), re-target T'=5 (rc_retarget.py)
+n3_cf20_pathA | exit 0 | - | cpu 86 (in-process wall time (CF10: 72.7 s user measured)) | phase2/N/n3-ringcore/logs/cert_cf20.out
+    EXPECT: "M": 999999999340, "Gamma_R": 155532043508, "Gamma_all": 53692842399, "lhs": 1014617521892, "surplus": 14617522552
+    EXPECT: "n_region": 877, "argmin_R": 843, "argmin_all": 1295, "L": "11689/2500"
+    EXPECT: "status": "PASS"
+n3_cf20_pathB_part0 | exit 0 | - | cpu 609 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf20_pathB_part1 | exit 0 | - | cpu 609 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf20_pathB_part2 | exit 0 | - | cpu 609 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf20_pathB_part3 | exit 0 | - | cpu 609 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf20_pathB_final | exit 0 | - | cpu 5 (given) | -
+    EXPECT: {"sha": "eea9622bd9e8884f8bd84b3b1d1db155e06a06be13950d90008bbeb80d6a9ced", "M": 999999999340, "Gamma_R": 155532043508, "Gamma_all": 53692842399, "lhs": 1014617521892, "surplus": 14617522552, "n_region": 877, "argmin_R": 843, "argmin_all": 1295, "status": "PASS"}
+n3_cf20_compare | exit 0 | - | cpu 2 (given) | -
+    EXPECT: "n_diff": 0, "diff": []
+n3_cf20_NEG_controls | exit 0 | - | cpu 10 (wall 8-10 s) | -
+    EXPECT: {"all_rejected": true}
+n3_cf20_NEG_controls_as_recorded | exit 0 | - | cpu 1 (given) | -
+    note: package check: exit codes of both paths per tamper equal the recorded ones
+    EXPECT: controls as recorded 8/8
+    EXPECT: CONTROLS AS RECORDED
+n3_cf20_NEG_retarget_T5 | exit 0 | - | cpu 8 (wall 6-9 s) | phase2/N/n3-ringcore/logs/cert_cf20.out
+    EXPECT: "pathA_status": "PARTIAL", "pathB_exit": 0, "lhs_A": 3961966868, "rejected_A": true, "lhs_B": 3961966868, "rejected_B": true, "paths_agree": true
+    EXPECT: "status": "REJECTED_BY_BOTH"
+n3_cf10_pathA | exit 0 | - | cpu 73 (in-process wall time (CF10: 72.7 s user measured)) | phase2/N/n3-ringcore/logs/post_cf10.out
+    EXPECT: "M": 999999999388, "Gamma_R": 164577673540, "Gamma_all": 54307676433, "lhs": 1033500496468, "surplus": 33500497080
+    EXPECT: "n_region": 434, "argmin_R": 433, "argmin_all": 1567, "L": "11689/2500"
+    EXPECT: "status": "PASS"
+n3_cf10_pathB_part0 | exit 0 | - | cpu 486 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf10_pathB_part1 | exit 0 | - | cpu 486 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf10_pathB_part2 | exit 0 | - | cpu 486 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf10_pathB_part3 | exit 0 | - | cpu 486 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf10_pathB_final | exit 0 | - | cpu 5 (given) | -
+    EXPECT: {"sha": "a94a78ce52f4f9a0b92d89c9529669e36b2ffdf40d6529084d223dea338ec6d0", "M": 999999999388, "Gamma_R": 164577673540, "Gamma_all": 54307676433, "lhs": 1033500496468, "surplus": 33500497080, "n_region": 434, "argmin_R": 433, "argmin_all": 1567, "status": "PASS"}
+n3_cf10_compare | exit 0 | - | cpu 2 (given) | -
+    EXPECT: "n_diff": 0, "diff": []
+n3_cf10_NEG_controls | exit 0 | - | cpu 10 (wall 8-10 s) | -
+    EXPECT: {"all_rejected": true}
+n3_cf10_NEG_controls_as_recorded | exit 0 | - | cpu 1 (given) | -
+    note: package check: exit codes of both paths per tamper equal the recorded ones
+    EXPECT: controls as recorded 8/8
+    EXPECT: CONTROLS AS RECORDED
+n3_cf10_NEG_retarget_T5 | exit 0 | - | cpu 8 (wall 6-9 s) | phase2/N/n3-ringcore/logs/post_cf10.out
+    EXPECT: "pathA_status": "PARTIAL", "pathB_exit": 0, "lhs_A": 2597480632, "rejected_A": true, "lhs_B": 2597480632, "rejected_B": true, "paths_agree": true
+    EXPECT: "status": "REJECTED_BY_BOTH"
+n3_cf45_pathA | exit 0 | - | cpu 71 (in-process wall time (CF10: 72.7 s user measured)) | phase2/N/n3-ringcore/logs/cert_cf45.out
+    EXPECT: "M": 999999999592, "Gamma_R": 137345300316, "Gamma_all": 54048579495, "lhs": 1002122572236, "surplus": 2122572644
+    EXPECT: "n_region": 2048, "argmin_R": 578, "argmin_all": 1952, "L": "11689/2500"
+    EXPECT: "status": "PASS"
+n3_cf45_pathB_part0 | exit 0 | - | cpu 373 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf45_pathB_part1 | exit 0 | - | cpu 373 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf45_pathB_part2 | exit 0 | - | cpu 373 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf45_pathB_part3 | exit 0 | - | cpu 373 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_cf45_pathB_final | exit 0 | - | cpu 5 (given) | -
+    EXPECT: {"sha": "a7de71b6a4d31c11b61cace5a8b73220ef7d704bba6a9c6e7965e82619211028", "M": 999999999592, "Gamma_R": 137345300316, "Gamma_all": 54048579495, "lhs": 1002122572236, "surplus": 2122572644, "n_region": 2048, "argmin_R": 578, "argmin_all": 1952, "status": "PASS"}
+n3_cf45_compare | exit 0 | - | cpu 2 (given) | -
+    EXPECT: "n_diff": 0, "diff": []
+n3_cf45_NEG_controls | exit 0 | - | cpu 10 (wall 8-10 s) | -
+    EXPECT: {"all_rejected": true}
+n3_cf45_NEG_controls_as_recorded | exit 0 | - | cpu 1 (given) | -
+    note: package check: exit codes of both paths per tamper equal the recorded ones
+    EXPECT: controls as recorded 8/8
+    EXPECT: CONTROLS AS RECORDED
+n3_cf45_NEG_retarget_T5 | exit 0 | - | cpu 8 (wall 6-9 s) | phase2/N/n3-ringcore/logs/cert_cf45.out
+    EXPECT: "pathA_status": "PARTIAL", "pathB_exit": 0, "lhs_A": 0, "rejected_A": true, "lhs_B": 0, "rejected_B": true, "paths_agree": true
+    EXPECT: "status": "REJECTED_BY_BOTH"
+n3_aof7_pathA | exit 0 | smoke | cpu 38 (in-process wall time (CF10: 72.7 s user measured)) | phase2/N/n3-ringcore/logs/cert_aof7b.out
+    EXPECT: "M": 999999999588, "Gamma_R": 67638798007, "Gamma_all": 53826324470, "lhs": 1011734830749, "surplus": 11734831161
+    EXPECT: "n_region": 434, "argmin_R": 128, "argmin_all": 1952, "L": "11689/2500"
+    EXPECT: "status": "PASS"
+n3_aof7_pathB_part0 | exit 0 | - | cpu 274 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_aof7_pathB_part1 | exit 0 | - | cpu 274 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_aof7_pathB_part2 | exit 0 | - | cpu 274 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_aof7_pathB_part3 | exit 0 | - | cpu 274 (sum of per-interval wall seconds / 4) | -
+    EXPECT: {"status": "PART_DONE", "n": 512}
+n3_aof7_pathB_final | exit 0 | - | cpu 5 (given) | -
+    EXPECT: {"sha": "6bd9e5560d76c1b6626461c7a530deee893fe140dbbbcc00fb830cb128ec0297", "M": 999999999588, "Gamma_R": 67638798007, "Gamma_all": 53826324470, "lhs": 1011734830749, "surplus": 11734831161, "n_region": 434, "argmin_R": 128, "argmin_all": 1952, "status": "PASS"}
+n3_aof7_compare | exit 0 | - | cpu 2 (given) | -
+    EXPECT: "n_diff": 0, "diff": []
+n3_aof7_smoke_pathB_128 | exit 0 | smoke-only | cpu ? (not recorded) | -
+    note: smoke only: path B on the region-argmin interval 128 of AOF-count
+n3_aof7_NEG_controls | exit 0 | smoke | cpu 10 (wall 8-10 s) | -
+    EXPECT: {"all_rejected": true}
+n3_aof7_NEG_controls_as_recorded | exit 0 | smoke | cpu 1 (given) | -
+    note: package check: exit codes of both paths per tamper equal the recorded ones
+    EXPECT: controls as recorded 8/8
+    EXPECT: CONTROLS AS RECORDED
+n3_aof7_NEG_retarget_T5 | exit 0 | - | cpu 8 (wall 6-9 s) | phase2/N/n3-ringcore/logs/cert_aof7b.out
+    EXPECT: "pathA_status": "PARTIAL", "pathB_exit": 0, "lhs_A": 0, "rejected_A": true, "lhs_B": 0, "rejected_B": true, "paths_agree": true
+    EXPECT: "status": "REJECTED_BY_BOTH"

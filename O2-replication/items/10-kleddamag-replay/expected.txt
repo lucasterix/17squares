@@ -1,0 +1,42 @@
+# 10-kleddamag-replay: Kleddamag 4.640020 replay (S8): path A on all 2048 intervals + receipts, path B on 160 intervals, controls
+# Expected exit code and expected output lines of every checker invocation (from the original logs).
+# Columns: step | expected exit | smoke | CPU s on the original Mac (source) | original log
+# EXPECT lines must appear verbatim in the step's output (results/<item>/<step>.log).
+
+
+## S8: our own exact replay of Kleddamag's certified bound s(17) > 232001/50000 = 4.64002 (certificate downloaded from the pinned commit, see lib/fetch_kleddamag.py). Path A: all 2048 intervals (src/run_a.py), receipt cross-check; path B (src/pathb.py, independent code) on 160 intervals; controls
+s8_pathA_full | exit 0 | - | cpu 425 (footer of out/pathA_full_T464002.jsonl (RUSAGE_SELF)) | -
+s8_receipt_crosscheck | exit 0 | - | cpu 2 (given) | -
+    note: package script replaying the ad-hoc receipt cross-check of the S8 session (transcript 16:05 CEST)
+    EXPECT: n 2048 M 16978369232 budget_units 16978369232
+    EXPECT: Gamma 998727933 binding [1207] 17G-M 5629
+    EXPECT: match_min 2048 match_cells 2048
+    EXPECT: node rows 2048 match node min 2048 match node cells 2048
+    EXPECT: match publication 2048
+    EXPECT: CROSSCHECK OK
+s8_pathB_64 | exit 0 | - | cpu 481 (/usr/bin/time -p) | phase2/S8/s8-kleddamag/logs/pathB_64.log
+s8_pathB_extra96 | exit 0 | - | cpu 720 (/usr/bin/time -p) | phase2/S8/s8-kleddamag/logs/pathB_extra96.log
+s8_pathB_agrees_with_pathA | exit 0 | - | cpu 1 (given) | -
+    note: package script: per-interval minima of path B equal path A on all 160 intervals
+    EXPECT: path B intervals 160, agree with path A 160
+    EXPECT: AGREE OK
+s8_NEG_controls | exit 0 | - | cpu 15 (/usr/bin/time -p) | phase2/S8/s8-kleddamag/logs/controls.log
+    note: controls.py always exits 0; its per-control exit codes are compared in the next step
+    EXPECT: "binding_interval": 1207, "gamma": 998727933, "charge_at_argmin": 998727933
+s8_NEG_controls_as_recorded | exit 0 | - | cpu 1 (given) | -
+    note: package script; expected codes from the original out/controls/controls_report.json (weight_plus1_consistent_budget is rejected by both paths, as locally; its expect flag was mis-coded)
+    EXPECT: controls 11/11 with the recorded exit codes of path A and path B
+    EXPECT: CONTROLS OK
+s8_e1_control | exit 0 | - | cpu 9 (/usr/bin/time -p) | phase2/S8/s8-kleddamag/logs/e1_control.log
+    EXPECT: "total_le_M": true, "slack": 5619874137
+s8_test_charge_engine | exit 0 | smoke | cpu 60 (STATE.md (about 60 s)) | -
+    EXPECT: "fails": []
+s8_pathB_smoke_1207 | exit 0 | smoke-only | cpu ? (not recorded) | -
+    note: smoke only: path B on the binding interval 1207 (min must be 998727933, the receipt value)
+    EXPECT: SMOKE pathB interval 1207 min 998727933
+s8_smoke_NEG_weight_plus1 | exit 0 | smoke-only | cpu ? (not recorded) | -
+    note: smoke only: control weight_plus1 of src/controls.py (orbit 1 weight +1, declared budget unchanged) rebuilt byte-identically (recorded SHA-256) and run through both verifiers
+    EXPECT: tampered_weight_plus1 sha256 d914378f2921285af6620a28ee9dafe07082cb80ce2e86b1c29e1ef4d46cc779
+    EXPECT: budget mismatch: recomputed 16978369240 != declared 16978369232
+    EXPECT: budget 16978369240 != declared 16978369232
+    EXPECT: SMOKE weight_plus1 pathA_exit=3 pathB_static_exit=3

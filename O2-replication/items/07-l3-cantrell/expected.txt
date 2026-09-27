@@ -1,0 +1,73 @@
+# 07-l3-cantrell: L3 and Cantrell open word theorems (g4b): 8 C++17 checkers, valley excluded
+# Expected exit code and expected output lines of every checker invocation (from the original logs).
+# Columns: step | expected exit | smoke | CPU s on the original Mac (source) | original log
+# EXPECT lines must appear verbatim in the step's output (results/<item>/<step>.log).
+
+
+## closed theorems A (arch [35,39]^2), A-ext (ext22), B (L3), B-bis (L3 bisector), and the far families A-far, B-far, B-far-bis (--partial on the hash-pinned *_ok files) and A-far-bis (223 certified pairs of the arch bisector run). NOT included: the open valley (80 arch pairs, 203 L3 cells; package O1)
+check_arch | exit 0 | - | cpu 332 (/usr/bin/time in phase2/G/g4b-l3-cantrell/runs/check_arch.err) | phase2/G/g4b-l3-cantrell/runs/check_arch.log
+    EXPECT: arch: tau_R <= tau_L in [35, 39] deg (slabs 1/4, i<=j), window 0.1 deg: nodes 34216 leaves 25812 node-certificates 332585 failed 0 min margin over target 9.723e-04; target 4.6755400936045524 -> ALL VERIFIED
+check_arch_ext22 | exit 0 | smoke | cpu 68 (/usr/bin/time in phase2/G/g4b-l3-cantrell/runs/check_arch_ext22.err) | phase2/G/g4b-l3-cantrell/runs/check_arch_ext22.log
+    EXPECT: arch: tau_R <= tau_L, tau_R in [35, 39], tau_L in [40.5, 41.25] deg (slabs 1/4, pairs max(i,J0=22)<=j<25, i<16), window 0.1 deg: nodes 6872 leaves 6508 node-certificates 99720 failed 0 min margin over target 1.435e-03; target 4.6755400936045524 -> ALL VERIFIED
+check_l3 | exit 0 | - | cpu 358 (/usr/bin/time in phase2/G/g4b-l3-cantrell/runs/check_l3.err) | phase2/G/g4b-l3-cantrell/runs/check_l3.log
+    EXPECT: l3h: t in [49.5, 49.75], g in [36, 36.25] deg, window 0.1 deg: nodes 11848 leaves 6436 node-certificates 177174 failed 0 min margin over target 1.725e-03; target 4.6755400936045524 -> ALL VERIFIED
+check_l3bf | exit 0 | - | cpu 186 (/usr/bin/time in phase2/G/g4b-l3-cantrell/runs/check_l3bf.err) | phase2/G/g4b-l3-cantrell/runs/check_l3bf.log
+    EXPECT: l3h BISECTOR: t in [49, 50], g in [35.5, 36.5] deg (quarter slabs x 32 frame orthants), window 0.1 deg: nodes 177878 leaves 89195 node-certificates 89195 failed 0 min margin over target 1.057e-03; target 4.6755400936045524 -> ALL VERIFIED
+check_arch_far | exit 0 | - | cpu 146 (user time kept by far_post.py) | phase2/G/g4b-l3-cantrell/runs/far_post_arch.log
+    EXPECT: arch: tau_R <= tau_L, tau_R in [10, 80], tau_L in [10, 80] deg (FAR: slabs 1 deg x full window box, pairs max(i,J0=0)<=j<70, i<70), window 0.1 deg: nodes 26902 leaves 14537 node-certificates 147550 failed 0 min margin over target 3.975e-03; target 4.6755400936045524 -> present roots verified (PARTIAL, not a proof)
+check_l3_far | exit 0 | - | cpu 92 (user time kept by far_post.py) | phase2/G/g4b-l3-cantrell/runs/far_post_l3.log
+    EXPECT: l3h FAR: t in [10, 80], g in [10, 80] deg (1-deg slab pairs x full window box), window 0.1 deg: nodes 1087 leaves 772 node-certificates 45517 failed 0 min margin over target 1.179e-01; target 4.6755400936045524 -> present roots verified (PARTIAL, not a proof)
+check_l3bf_far | exit 0 | - | cpu 120 (user time kept by far_post.py) | phase2/G/g4b-l3-cantrell/runs/far_post_l3bf.log
+    EXPECT: l3h BISECTOR FAR: t in [10, 80], g in [10, 80] deg (1-deg cells x full window box), window 0.1 deg: nodes 116469 leaves 60583 node-certificates 60583 failed 0 min margin over target 2.513e-03; target 4.6755400936045524 -> present roots verified (PARTIAL, not a proof)
+check_archbf_far | exit 0 | - | cpu 57 (user time kept by far_post.py) | phase2/G/g4b-l3-cantrell/runs/far_post_archbf.log
+    note: Theorem A-far-bis: the 223 CERTIFIED pairs of the arch bisector (valley) run; the 80 open pairs are not part of it
+    EXPECT: arch BISECTOR: tau_R <= tau_L, tau_R in [10, 80], tau_L in [10, 80] deg (FAR: slabs 1 deg x full window box, pairs max(i,J0=0)<=j<70, i<70), window 0.1 deg: nodes 121009 leaves 60616 node-certificates 60616 failed 0 min margin over target 1.539e-03; target 4.6755400936045524 -> present roots verified (PARTIAL, not a proof)
+
+## negative controls: NC1 (raised target) of nc_arch.py / nc_l3.py run directly; nc6b.py (branch certificate removed, tree truncated, informational bound field); nc_bf.py (B-bis, 9 controls); nc_far2.py for the far families (NC1-NC7). All harness scripts exit 0 iff every control behaves
+NEG_arch_NC1_target | exit 1 | smoke | cpu 5 (small (fail-fast)) | phase2/G/g4b-l3-cantrell/runs/nc_arch.log
+    EXPECT: root 0 0 0 REJECTED: node test failed: bound below target bound 4.677863
+NEG_l3_NC1_target | exit 1 | - | cpu 5 (small (fail-fast)) | phase2/G/g4b-l3-cantrell/runs/nc_l3.log
+    EXPECT: root 0 REJECTED: node test failed: bound below target bound 4.678038
+NEG_nc6b_arch_l3 | exit 0 | - | cpu 517 (/usr/bin/time in phase2/G/g4b-l3-cantrell/runs/nc6b.time) | phase2/G/g4b-l3-cantrell/runs/nc6b.log
+    note: control (c) for L3 was killed by hand locally (informational); here it runs to the end (~6 CPU-min more)
+    EXPECT: EXIT 0
+    EXPECT: arch a_branch_cert_removed (root (0, 0, 0)): rc 1 -> BEHAVES (rejected) | root 0 0 0 REJECTED: leaf with uncertified branches
+    EXPECT: arch b_tree_truncated (root (0, 0, 0)): rc 1 -> BEHAVES (rejected) | root 0 0 0 REJECTED: tree truncated
+    EXPECT: l3 a_branch_cert_removed (root (0,)): rc 1 -> BEHAVES (rejected) | root 0 REJECTED: leaf with uncertified branches
+    EXPECT: l3 b_tree_truncated (root (0,)): rc 1 -> BEHAVES (rejected) | root 0 REJECTED: tree truncated
+NEG_nc_bf_l3bisector | exit 0 | - | cpu 300 (estimate (not timed)) | phase2/G/g4b-l3-cantrell/runs/nc_bf.log
+    EXPECT: EXIT 0
+    EXPECT: NC1_target_4.6790 BEHAVES (rejected) 1 root 0 0 0 REJECTED: node test failed: bound below target bound 4.677526
+    EXPECT: NC3_root_deleted BEHAVES (rejected) 1 missing root 2 0 0
+    EXPECT: NC4_root_duplicated BEHAVES (rejected) 3 duplicate root 0 0 3
+    EXPECT: NC5_window_field BEHAVES (rejected) 3 window differs
+    EXPECT: NC7_status_field BEHAVES (rejected) 3 root status maxnodes
+    EXPECT: NC8_root_outside_domain BEHAVES (rejected) 3 root outside the domain
+NEG_nc_far2_arch | exit 0 | - | cpu 120 (estimate (not timed)) | phase2/G/g4b-l3-cantrell/runs/nc_far2_arch.log
+    EXPECT: EXIT 0
+    EXPECT: NC2_bad_row BEHAVES (rejected) 1 root 46 50 -1 REJECTED
+    EXPECT: NC3m_root_moved_to_hard_pair BEHAVES (rejected) 1 root 22 22 -1 REJECTED
+    EXPECT: NC4_root_duplicated BEHAVES (rejected) 3 duplicate root 0 69 -1
+    EXPECT: NC5_window_field BEHAVES (rejected) 3 certificate window 1/5 differs from the hard-coded 1/10
+    EXPECT: NC7_status_field BEHAVES (rejected) 3 root status maxnodes
+NEG_nc_far2_l3 | exit 0 | - | cpu 120 (estimate (not timed)) | phase2/G/g4b-l3-cantrell/runs/nc_far2_l3.log
+    EXPECT: EXIT 0
+    EXPECT: NC2_bad_row BEHAVES (rejected) 1 root 69 61 REJECTED
+    EXPECT: NC3m_root_moved_to_hard_pair BEHAVES (rejected) 1 root 39 26 REJECTED
+    EXPECT: NC4_root_duplicated BEHAVES (rejected) 3 duplicate root 3 69
+    EXPECT: NC5_window_field BEHAVES (rejected) 3 window differs
+    EXPECT: NC7_status_field BEHAVES (rejected) 3 root status maxnodes
+NEG_nc_far2_l3bf | exit 0 | - | cpu 120 (estimate (not timed)) | phase2/G/g4b-l3-cantrell/runs/nc_far2_l3bf.log
+    EXPECT: EXIT 0
+    EXPECT: NC2_bad_row BEHAVES (rejected) 1 root 36 13 REJECTED
+    EXPECT: NC3m_root_moved_to_hard_pair BEHAVES (rejected) 1 root 39 26 REJECTED
+    EXPECT: NC4_root_duplicated BEHAVES (rejected) 3 duplicate root 3 69
+    EXPECT: NC5_window_field BEHAVES (rejected) 3 window differs
+    EXPECT: NC7_status_field BEHAVES (rejected) 3 root status maxnodes
+NEG_nc_far2_archbf | exit 0 | - | cpu 120 (estimate (not timed)) | phase2/G/g4b-l3-cantrell/runs/nc_far2_archbf.log
+    EXPECT: EXIT 0
+    EXPECT: NC2_bad_row BEHAVES (rejected) 1 root 11 30 -1 REJECTED
+    EXPECT: NC3m_root_moved_to_hard_pair BEHAVES (rejected) 1 root 22 22 -1 REJECTED
+    EXPECT: NC4_root_duplicated BEHAVES (rejected) 3 duplicate root 31 35 -1
+    EXPECT: NC5_window_field BEHAVES (rejected) 3 certificate window 1/5 differs from the hard-coded 1/10
+    EXPECT: NC7_status_field BEHAVES (rejected) 3 root status maxnodes

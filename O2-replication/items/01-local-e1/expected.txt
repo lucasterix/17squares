@@ -1,0 +1,186 @@
+# 01-local-e1: LOCAL-E1 (radius 1/100, side growth): three independent checkers (a2 Python, A3 Node.js, S3.3 Rust)
+# Expected exit code and expected output lines of every checker invocation (from the original logs).
+# Columns: step | expected exit | smoke | CPU s on the original Mac (source) | original log
+# EXPECT lines must appear verbatim in the step's output (results/<item>/<step>.log).
+
+
+## (A) a2 checker check_a2.py (Python: gmpy2, sympy, mpmath.iv; own K arithmetic, own replay) - replays all 10 bootstrap certificates, face LP, genuine configurations, 46 negative controls
+a2_check_a2 | exit 0 | - | cpu 437 (checker's own timer (437s, check_a2_final.log)) | phase1/A/a2-radius/check_a2_final.log
+    EXPECT: CHECKER: 430 checks, 0 failures, negative controls rejected 46/46
+    EXPECT: EXIT 0
+    EXPECT: bootstrap fixed_side_d100: ACCEPTED delta_max=1/100 eps=0 r_cap=1/100 own max beta 0.000000 (own Hessian bounds x 1)
+    EXPECT: two-sided bootstrap side_growth_2s_c2_d125: ACCEPTED delta_max=1/125 eps=6741/1000000 r_cap=1/125 own max beta 0.676304
+    EXPECT: two-sided bootstrap side_growth_2s_006_d100: ACCEPTED delta_max=1/100 eps=3/500 r_cap=1/100 own max beta 0.652421
+a2_smoke_boot_d100 | exit 0 | smoke-only | cpu ? (not recorded) | -
+    note: smoke only: imports check_a2 and replays ONE certificate with its check_bootstrap()
+    EXPECT: SMOKE a2 bootstrap_eps0_1_d1_100 n_classes=32 max_beta=0.000000 failures=0
+
+## (B) A3 independent checker (Node.js, BigInt; own K arithmetic, own rows/Hessian bounds; only a2's multipliers are taken) = a3-checker/run_all.sh + run_extra.sh (exact steps)
+a3_e1check | exit 0 | smoke | cpu 5 (estimate (not printed)) | phase1/A/a3-checker/logs/final/e1check.log
+    EXPECT: e1check: 558 checks, 0 failures
+a3_certcheck | exit 0 | - | cpu 97 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/certcheck.log
+    EXPECT: certcheck: 5849 checks, 0 failures
+    EXPECT: negctl 16/16 rejected
+a3_extracheck | exit 0 | - | cpu 10 (estimate (not printed)) | phase1/A/a3-checker/logs/final/extracheck.log
+    EXPECT: 288 checks, 0 failures
+a3_secondorder | exit 0 | - | cpu 10 (estimate (not printed)) | phase1/A/a3-checker/logs/final/secondorder.log
+    EXPECT: {"raw":128,"first_order_distinct":32,"second_order_distinct":128}
+a3_hessbound | exit 0 | - | cpu 30 (estimate (not printed)) | phase1/A/a3-checker/logs/final/hessbound.log
+    EXPECT: hessbound: 487 checks, 0 failures
+a3_facecheck | exit 0 | - | cpu 60 (estimate (not printed)) | phase1/A/a3-checker/logs/final/facecheck.log
+    EXPECT: facecheck: 2496 faces, own rho_face min 0.0012374542560130478 (21 t7+); 2561 checks, 0 failures
+a3_genuinecheck | exit 0 | - | cpu 5 (estimate (not printed)) | phase1/A/a3-checker/logs/final/genuinecheck.log
+    EXPECT: genuinecheck: 21 checks, 0 failures
+a3_rp_eps0_d100 | exit 0 | smoke | cpu 7 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp_eps0_d100.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 2.928892683939921e-10 (t1; producer 9.094947017729282e-13); 130 checks 0 failures
+a3_rp_eps0_d125 | exit 0 | - | cpu 6 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp_eps0_d125.log
+    EXPECT: replay: 32/32 classes succeed; worst class 7 max beta 9.180292082078267e-10 (t1; producer 9.094947017729282e-13); 130 checks 0 failures
+a3_rp_c2_d200 | exit 0 | - | cpu 9 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp_c2_d200.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 0.6295723020463253 (t7; producer 0.6300860147321146); 130 checks 0 failures
+a3_rp_c2_d7 | exit 0 | - | cpu 13 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp_c2_d7.log
+    EXPECT: replay: 32/32 classes succeed; worst class 29 max beta 0.8055644233849621 (t7; producer 0.8103285765173496); 130 checks 0 failures
+a3_rp_006_d125 | exit 0 | - | cpu 33 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp_006_d125.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 0.7452830958265375 (t7; producer 0.7524578641077824); 130 checks 0 failures
+a3_rp_00337_d100 | exit 0 | - | cpu 26 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp_00337_d100.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 0.3152621269733089 (t7; producer 0.3157896875800361); 130 checks 0 failures
+a3_rp_0055_d125_h101 | exit 0 | - | cpu 26 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp_0055_d125_h101.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 0.6065000884069356 (t7; producer 0.608821494912263); 130 checks 0 failures
+a3_rp_003_d100_h101 | exit 0 | - | cpu 24 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp_003_d100_h101.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 0.27106090046925235 (t7; producer 0.2714152721446226); 130 checks 0 failures
+a3_rp2s_c2_d125 | exit 0 | - | cpu 22 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp2s_c2_d125.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 0.6748524274171048 (t7; producer 0.6763063942316876); 130 checks 0 failures
+a3_rp2s_006_d100 | exit 0 | - | cpu 29 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp2s_006_d100.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 0.6495273436210391 (t7; producer 0.6524267169270388); 130 checks 0 failures
+a3_rp2s_c2_d125_widen | exit 0 | - | cpu 22 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp2s_c2_d125_widen.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 0.6787706122793775 (t7; producer 0.6763063942316876); 130 checks 0 failures
+a3_rp2s_006_d100_widen | exit 0 | - | cpu 30 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp2s_006_d100_widen.log
+    EXPECT: replay: 32/32 classes succeed; worst class 13 max beta 0.6557507963156581 (t7; producer 0.6524267169270388); 130 checks 0 failures
+a3_rp2s_c2_AT_d100 | exit 0 | - | cpu 41 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp2s_c2_AT_d100.log
+    note: robustness probe (not a claim), recorded exit code
+    EXPECT: replay: 32/32 classes succeed; worst class 29 max beta 0.9027789665443144 (t7; producer 0.6763018860392549); 130 checks 0 failures
+a3_rp2s_c2_AT_d100_widen | exit 1 | - | cpu 39 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/rp2s_c2_AT_d100_widen.log
+    note: robustness probe (not a claim), recorded exit code
+    EXPECT: replay: 30/32 classes succeed; worst class 13 max beta 1 (t7; producer 0.6763063942316876); 130 checks 2 failures
+a3_NEG_rp_eps0_dropS4 | exit 1 | smoke | cpu 10 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/NEG_rp_eps0_dropS4.log
+    EXPECT: replay: 0/32 classes succeed
+a3_NEG_rp_eps0_dropS13 | exit 1 | - | cpu 6 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/NEG_rp_eps0_dropS13.log
+    EXPECT: replay: 0/32 classes succeed
+a3_NEG_rp_eps0_dropshelf | exit 1 | - | cpu 11 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/NEG_rp_eps0_dropshelf.log
+    EXPECT: replay: 0/32 classes succeed
+a3_NEG_rp_eps0_delta17 | exit 1 | - | cpu 19 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/NEG_rp_eps0_delta17.log
+    EXPECT: replay: 0/32 classes succeed
+a3_NEG_rp_eps0_hess_x3 | exit 1 | - | cpu 8 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/NEG_rp_eps0_hess_x3.log
+    EXPECT: replay: 0/32 classes succeed
+a3_NEG_rp2s_dropS4 | exit 1 | - | cpu 19 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/NEG_rp2s_dropS4.log
+    EXPECT: replay: 0/32 classes succeed
+a3_NEG_rp2s_false_eps0137 | exit 1 | - | cpu 20 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/NEG_rp2s_false_eps0137.log
+    EXPECT: replay: 0/32 classes succeed
+a3_slot_rho0.005_L4 | exit 0 | - | cpu 185 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/slot_rho0.005_L4.log
+    note: SLOT-CONFINEMENT replay of a4b's certificate incl. the TAMPERSLOT negative control
+    EXPECT: slotcheck rho0.005_L4: 35 checks, 0 failures
+a3_slot_rho0.008_L4 | exit 0 | - | cpu 288 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/slot_rho0.008_L4.log
+    note: SLOT-CONFINEMENT replay of a4b's certificate incl. the TAMPERSLOT negative control
+    EXPECT: slotcheck rho0.008_L4: 34 checks, 0 failures
+a3_slot_rho0.01_L5 | exit 0 | - | cpu 390 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/slot_rho0.01_L5.log
+    note: SLOT-CONFINEMENT replay of a4b's certificate incl. the TAMPERSLOT negative control
+    EXPECT: slotcheck rho0.01_L5: 37 checks, 0 failures
+a3_slotcombi_rho0.005_L4 | exit 0 | - | cpu 4 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/slotcombi_rho0.005_L4.log
+    EXPECT: slotcombi rho0.005_L4: 34 checks, 0 failures
+a3_slotsat_rho0.005_L4 | exit 0 | - | cpu 1 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/slotsat_rho0.005_L4.log
+    EXPECT: slotsat rho0.005_L4: 6 checks, 0 failures
+a3_slotcombi_rho0.008_L4 | exit 0 | - | cpu 6 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/slotcombi_rho0.008_L4.log
+    EXPECT: slotcombi rho0.008_L4: 34 checks, 0 failures
+a3_slotsat_rho0.008_L4 | exit 0 | - | cpu 2 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/slotsat_rho0.008_L4.log
+    EXPECT: slotsat rho0.008_L4: 6 checks, 0 failures
+a3_slotcombi_rho0.01_L5 | exit 0 | - | cpu 8 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/slotcombi_rho0.01_L5.log
+    EXPECT: slotcombi rho0.01_L5: 34 checks, 0 failures
+a3_slotsat_rho0.01_L5 | exit 0 | - | cpu 2 (node wall time printed by the checker) | phase1/A/a3-checker/logs/final/slotsat_rho0.01_L5.log
+    EXPECT: slotsat rho0.01_L5: 6 checks, 0 failures
+a3_coresat_r17_1000 | exit 0 | - | cpu 1 (given) | phase1/A/a3-checker/logs/final/coresat_r17_1000.log
+    EXPECT: 17/1000: 16 checks, 0 failures
+a3_d4exact | exit 0 | - | cpu 1 (given) | phase1/A/a3-checker/logs/final/d4exact.log
+    EXPECT: "max_N_upper":8,"identity_N":13,"ok_leq_8":true,"negctl_identity_rejected":true
+
+## (C) S3.3 foreign checker (Rust, num-bigint; own K, own dyadic intervals 2^-320) = s33-checker/run_all.sh + run_extra.sh without the INFO probes
+s33_selftest | exit 0 | smoke | cpu 14 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/selftest.log
+    EXPECT: selftest: 51 checks, 0 failures
+s33_hess_1_100 | exit 0 | - | cpu 13 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/hess_1_100.log
+    EXPECT: own Hessian box bounds r = 1/100: 63 rows, max K_p = 7.805696 (pair:0:0:14:2)
+    EXPECT: a2 signed enclosures containing mine: 297/297
+s33_hess_1_125 | exit 0 | - | cpu 12 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/hess_1_125.log
+    EXPECT: own Hessian box bounds r = 1/125: 63 rows, max K_p = 7.793915 (pair:0:0:14:2)
+    EXPECT: a2 signed enclosures containing mine: 297/297
+s33_hess_1_200 | exit 0 | - | cpu 12 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/hess_1_200.log
+    EXPECT: own Hessian box bounds r = 1/200: 63 rows, max K_p = 7.776136 (pair:0:0:14:2)
+s33_hess_7_1000 | exit 0 | - | cpu 12 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/hess_7_1000.log
+    EXPECT: own Hessian box bounds r = 7/1000: 63 rows, max K_p = 7.788003 (pair:0:0:14:2)
+s33_hess_3_250 | exit 0 | - | cpu 13 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/hess_3_250.log
+    EXPECT: own Hessian box bounds r = 3/250: 63 rows, max K_p = 7.817421 (pair:0:0:14:2)
+s33_hess_17_1000 | exit 0 | - | cpu 15 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/hess_17_1000.log
+    EXPECT: own Hessian box bounds r = 17/1000: 63 rows, max K_p = 7.846485 (pair:0:0:14:2)
+s33_hessval_1_100 | exit 0 | - | cpu 12 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/hessval_1_100.log
+    EXPECT: hessval r=1/100 (file as is): 297 entries, 297 proved valid (>= own upper bound), 0 REFUTED (< own rigorous lower bound of the sup) []
+s33_NEG_hessval_tamper90 | exit 1 | - | cpu 13 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_hessval_tamper90.log
+    EXPECT: hessval r=1/100 TAMPERED pair:8:1:7:3 7:t|7:t x 9/10: 297 entries, 296 proved valid (>= own upper bound), 1 REFUTED (< own rigorous lower bound of the sup) ["pair:8:1:7:3 7:t|7:t"]
+s33_NEG_hessval_tamper999 | exit 1 | - | cpu 12 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_hessval_tamper999.log
+    EXPECT: hessval r=1/100 TAMPERED shelfmid:6 6:t|6:t x 999/1000: 297 entries, 296 proved valid (>= own upper bound), 1 REFUTED (< own rigorous lower bound of the sup) ["shelfmid:6 6:t|6:t"]
+s33_configs | exit 0 | - | cpu 0 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/configs.log
+    EXPECT: configs: 70 checks, 0 failures
+s33_R01_fixed_d100 | exit 0 | smoke | cpu 18 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R01_fixed_d100.log
+    EXPECT: replay bootstrap_eps0_1_d1_100: 32/32 classes succeed; worst class 0 max beta 9.094947e-13 (16:t); 2756 checks 0 failures
+s33_R02_fixed_d125 | exit 0 | - | cpu 15 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R02_fixed_d125.log
+    EXPECT: replay bootstrap_eps0_1_d1_125: 32/32 classes succeed; worst class 0 max beta 9.094947e-13 (16:t); 2756 checks 0 failures
+s33_R03_c2_d200 | exit 0 | - | cpu 18 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R03_c2_d200.log
+    EXPECT: replay bootstrap_eps6741_1000000_d1_200: 32/32 classes succeed; worst class 13 max beta 6.295723e-1 (7:t); 2756 checks 0 failures
+s33_R04_c2_d7 | exit 0 | - | cpu 22 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R04_c2_d7.log
+    EXPECT: replay bootstrap_eps6741_1000000_d7_1000: 32/32 classes succeed; worst class 13 max beta 8.055644e-1 (7:t); 2756 checks 0 failures
+s33_R05_006_d125 | exit 0 | - | cpu 43 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R05_006_d125.log
+    EXPECT: replay bootstrap_eps6_1000_d1_125: 32/32 classes succeed; worst class 13 max beta 7.452831e-1 (7:t); 2756 checks 0 failures
+s33_R06_00337_d100 | exit 0 | - | cpu 39 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R06_00337_d100.log
+    EXPECT: replay bootstrap_eps337_100000_d1_100: 32/32 classes succeed; worst class 13 max beta 3.152621e-1 (7:t); 2756 checks 0 failures
+s33_R07_0055_d125_h101 | exit 0 | - | cpu 37 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R07_0055_d125_h101.log
+    EXPECT: replay bootstrap_eps55_10000_d1_125_hinf101_100_hinf101_100: 32/32 classes succeed; worst class 13 max beta 6.065001e-1 (7:t); 2756 checks 0 failures
+s33_R08_003_d100_h101 | exit 0 | - | cpu 35 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R08_003_d100_h101.log
+    EXPECT: replay bootstrap_eps3_1000_d1_100_hinf101_100_hinf101_100: 32/32 classes succeed; worst class 13 max beta 2.710609e-1 (7:t); 2756 checks 0 failures
+s33_R09_2s_c2_d125 | exit 0 | - | cpu 29 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R09_2s_c2_d125.log
+    EXPECT: replay bootstrap_2s_eps6741_1000000_d1_125: 32/32 classes succeed; worst class 13 max beta 6.748524e-1 (7:t); 2756 checks 0 failures
+s33_R10_2s_006_d100 | exit 0 | - | cpu 35 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/R10_2s_006_d100.log
+    EXPECT: replay bootstrap_2s_eps6_1000_d1_100: 32/32 classes succeed; worst class 13 max beta 6.495273e-1 (7:t); 2756 checks 0 failures
+s33_NEG_R01_hess_x3 | exit 1 | - | cpu 21 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_hess_x3.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_hinf3_1: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (16:t); 2756 checks 0 failures
+s33_NEG_R01_drop_S4 | exit 1 | smoke | cpu 27 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_drop_S4.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_DROP_strut_8_3_16_1: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (14:t); 2788 checks 0 failures
+s33_NEG_R01_drop_S13 | exit 1 | - | cpu 20 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_drop_S13.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_DROP_strut_3_3_12_1: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (16:t); 2788 checks 0 failures
+s33_NEG_R01_drop_shelf | exit 1 | - | cpu 21 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_drop_shelf.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_DROP_shelfmid_6: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (14:t); 2788 checks 0 failures
+s33_NEG_R01_vertexshelf | exit 1 | - | cpu 23 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_vertexshelf.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_REPL_shelfmid_6_shelf_6_2: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (14:t); 2756 checks 0 failures
+s33_NEG_R01_rowlist | exit 1 | - | cpu 1 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_rowlist.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_TAMPERROWLIST: 0/0 classes succeed; worst class 0 max beta -1.000000e0 (); 68 checks 33 failures
+s33_NEG_R01_neglam | exit 1 | - | cpu 19 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_neglam.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_TAMPERLAM: 32/32 classes succeed; worst class 0 max beta 9.094947e-13 (16:t); 2756 checks 1 failures
+s33_NEG_R01_delta17 | exit 1 | - | cpu 32 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_delta17.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_delta17_1000_rcap17_1000: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (14:t); 2756 checks 0 failures
+s33_NEG_R01_eps0136 | exit 1 | - | cpu 23 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_eps0136.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_eps136_10000: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (8:t); 2756 checks 0 failures
+s33_NEG_R04_delta100 | exit 1 | - | cpu 23 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R04_delta100.log
+    EXPECT: replay bootstrap_eps6741_1000000_d7_1000_delta1_100_rcap1_100: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (7:t); 2756 checks 0 failures
+s33_NEG_R09_drop_S4 | exit 1 | - | cpu 26 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R09_drop_S4.log
+    EXPECT: replay bootstrap_2s_eps6741_1000000_d1_125_DROP_strut_8_3_16_1: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (0:t); 2788 checks 0 failures
+s33_NEG_R09_eps0137 | exit 1 | - | cpu 27 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R09_eps0137.log
+    EXPECT: replay bootstrap_2s_eps6741_1000000_d1_125_eps137_10000: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (7:t); 2756 checks 0 failures
+s33_NEG_R09_eps_G2 | exit 1 | - | cpu 28 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R09_eps_G2.log
+    EXPECT: replay bootstrap_2s_eps6741_1000000_d1_125_eps13708_1000000: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (7:t); 2756 checks 0 failures
+s33_NEG_R10_drop_shelf | exit 1 | - | cpu 27 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R10_drop_shelf.log
+    EXPECT: replay bootstrap_2s_eps6_1000_d1_100_DROP_shelfmid_6: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (0:y); 2788 checks 0 failures
+s33_NEG_selftest_rows_tamper | exit 1 | - | cpu 14 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_selftest_rows_tamper.log
+    EXPECT: selftest: 51 checks, 1 failures
+s33_NEG_selftest_e1_tamper | exit 1 | - | cpu 14 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_selftest_e1_tamper.log
+    EXPECT: selftest: 51 checks, 6 failures
+s33_NEG_R01_e1_tamper | exit 1 | - | cpu 19 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_e1_tamper.log
+    EXPECT: replay NEGE1TAMPER_bootstrap_eps0_1_d1_100: 32/32 classes succeed; worst class 0 max beta 9.094947e-13 (16:t); 2756 checks 2 failures
+s33_NEG_R01_missing_class13 | exit 1 | - | cpu 24 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_missing_class13.log
+    EXPECT: replay NEGMISSCL13_bootstrap_eps0_1_d1_100: 31/31 classes succeed; worst class 0 max beta 9.094947e-13 (16:t); 2671 checks 1 failures
+s33_NEG_R01_delta_1_50 | exit 1 | - | cpu 32 (wall seconds per step in s33-checker/logs/exit_codes*.txt (single-threaded)) | phase2/S3/s33-checker/logs/NEG_R01_delta_1_50.log
+    EXPECT: replay bootstrap_eps0_1_d1_100_delta1_50_rcap1_50: 0/32 classes succeed; worst class 0 max beta 1.000000e0 (14:t); 2756 checks 1 failures

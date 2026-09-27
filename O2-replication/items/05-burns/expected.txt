@@ -1,0 +1,112 @@
+# 05-burns: Burns: S4.1 h(b) > U exact (hmin_exact.py) and S4.2 open-type theorem, window 0.1 deg (check + check_w10)
+# Expected exit code and expected output lines of every checker invocation (from the original logs).
+# Columns: step | expected exit | smoke | CPU s on the original Mac (source) | original log
+# EXPECT lines must appear verbatim in the step's output (results/<item>/<step>.log).
+
+
+## S4.1: h(b) > 4.6755301 > U for all b in [0, pi/2] (Burns pocket bound), two exact paths (sympy real roots; python-flint arb) with a built-in negative control
+s41_hmin_exact | exit 0 | smoke | cpu 2 (rerun in S4.2 (runs/hmin_exact_rerun.log: user 1.41 s)) | phase2/S4/s4-burns-scout/runs/hmin_exact.log
+    EXPECT: U-bound 4.6755301: path1 roots(N in [0,1])=0 roots(D)=0 sign(1/2)=1 -> True | path2 roots=0/0, arb eval on 2000 boxes positive=True
+    EXPECT: U-bound 4.6756569: path1 roots(N in [0,1])=2 roots(D)=0 sign(1/2)=1 -> False | path2 roots=2/0, arb eval on 2000 boxes positive=False
+    EXPECT: EXIT 0
+
+## S4.2: open-type Burns word, window 0.1 deg: second checker check.cpp and its macro build check_w10 (check_w.cpp, W=1/10) on the four certificate files (run_check.sh)
+s42_check | exit 0 | - | cpu 128 (/usr/bin/time in phase2/S4/s42-burns/runs/check_full.err) | phase2/S4/s42-burns/runs/check_full.log
+    EXPECT: ALL VERIFIED: theorem for b in [10, 80] deg
+    EXPECT: total: nodes 37889 leaves 20861 node-certificates 167902; target 4.6755400936045524 (U_HI + MU_C rounded up); window 0.1 deg
+    EXPECT: pocket   : b in [45, 50.5] deg, nodes 36486 leaves 19651 node-certificates 158525 failed 0
+s42_check_w10 | exit 0 | - | cpu 127 (/usr/bin/time in phase2/S4/s42-burns/runs/check_w10_repro.log) | phase2/S4/s42-burns/runs/check_w10_repro.log
+    EXPECT: ALL VERIFIED: theorem for b in [10, 80] deg
+    EXPECT: total: nodes 37889 leaves 20861 node-certificates 167902; target 4.6755400936045524 (U_HI + MU_C rounded up); window 1/10 deg
+
+## S4.2 negative controls on the stored tampered files runs/nc/*.jsonl (made by code/nc_all.py and code/nc_extra.py); expected exit codes as recorded in runs/nc_results.json / nc_extra.json
+NEG_NC3_00 | exit 1 | smoke | cpu 2 (small (single root)) | -
+    note: NC3.00 basis row SL11 -> TL7_101- (slab 21 orth 115)
+    EXPECT: PARTIAL pocket: nodes 33 leaves 15 node-certificates 144 failed 1 min margin 7.890e-04 -> REJECTED
+NEG_NC3_01 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.01 basis row SL11 -> TL10_130+ (slab 21 orth 115)
+    EXPECT: PARTIAL pocket: nodes 31 leaves 15 node-certificates 131 failed 1 min margin 7.890e-04 -> REJECTED
+NEG_NC3_02 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.02 basis row SL11 -> TL8_100+ (slab 21 orth 48)
+    EXPECT: PARTIAL pocket: nodes 66 leaves 32 node-certificates 190 failed 1 min margin 3.396e-04 -> REJECTED
+NEG_NC3_03 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.03 basis row SL9 -> W9xlo- (slab 21 orth 121)
+    EXPECT: PARTIAL pocket: nodes 47 leaves 22 node-certificates 162 failed 1 min margin 3.259e-04 -> REJECTED
+NEG_NC3_04 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.04 basis row SL7- -> W4xlo (slab 21 orth 24)
+    EXPECT: PARTIAL pocket: nodes 74 leaves 36 node-certificates 229 failed 1 min margin 1.913e-04 -> REJECTED
+NEG_NC3_05 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.05 basis row SL11 -> TL11_160+ (slab 21 orth 23)
+    EXPECT: PARTIAL pocket: nodes 30 leaves 14 node-certificates 138 failed 1 min margin 6.532e-04 -> REJECTED
+NEG_NC3_06 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.06 basis row SL8- -> TL11_100- (slab 21 orth 10)
+    EXPECT: PARTIAL pocket: nodes 51 leaves 24 node-certificates 203 failed 1 min margin 6.791e-04 -> REJECTED
+NEG_NC3_07 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.07 basis row SL1 -> NL8_41 (slab 21 orth 40)
+    EXPECT: PARTIAL pocket: nodes 205 leaves 101 node-certificates 639 failed 1 min margin 3.848e-04 -> REJECTED
+NEG_NC3_08 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.08 basis row SL1 -> W9xhi+ (slab 21 orth 16)
+    EXPECT: PARTIAL pocket: nodes 13 leaves 5 node-certificates 31 failed 1 min margin 3.015e-04 -> REJECTED
+NEG_NC3_09 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.09 basis row SL11 -> NL7_110 (slab 21 orth 61)
+    EXPECT: PARTIAL pocket: nodes 5 leaves 0 node-certificates 16 failed 1 min margin 1.236e-03 -> REJECTED
+NEG_NC3_10 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.10 basis row SL9 -> W9ylo+ (slab 21 orth 83)
+    EXPECT: PARTIAL pocket: nodes 55 leaves 26 node-certificates 226 failed 1 min margin 5.429e-04 -> REJECTED
+NEG_NC3_11 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.11 basis row SL8+ -> W3xlo- (slab 21 orth 59)
+    EXPECT: PARTIAL pocket: nodes 38 leaves 18 node-certificates 151 failed 1 min margin 6.293e-04 -> REJECTED
+NEG_NC3_12 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.12 basis row SL10+ -> W16xlo+ (slab 21 orth 21)
+    EXPECT: PARTIAL pocket: nodes 30 leaves 14 node-certificates 118 failed 1 min margin 6.528e-04 -> REJECTED
+NEG_NC3_13 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.13 basis row SL11 -> W11xlo (slab 21 orth 104)
+    EXPECT: PARTIAL pocket: nodes 67 leaves 33 node-certificates 283 failed 1 min margin 5.228e-04 -> REJECTED
+NEG_NC3_14 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.14 basis row SL11 -> W13xlo+ (slab 21 orth 65)
+    EXPECT: PARTIAL pocket: nodes 99 leaves 48 node-certificates 323 failed 1 min margin 3.858e-04 -> REJECTED
+NEG_NC3_15 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.15 basis row SL1 -> TL9_91+ (slab 21 orth 73)
+    EXPECT: PARTIAL pocket: nodes 13 leaves 3 node-certificates 31 failed 1 min margin 7.448e-04 -> REJECTED
+NEG_NC3_16 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.16 basis row SL1 -> W16xhi+ (slab 21 orth 27)
+    EXPECT: PARTIAL pocket: nodes 23 leaves 10 node-certificates 103 failed 1 min margin 6.542e-04 -> REJECTED
+NEG_NC3_17 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.17 basis row SL1 -> W3xlo+ (slab 21 orth 98)
+    EXPECT: PARTIAL pocket: nodes 6 leaves 1 node-certificates 18 failed 1 min margin 1.286e-03 -> REJECTED
+NEG_NC3_18 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.18 basis row SL1 -> NL7_100 (slab 21 orth 54)
+    EXPECT: PARTIAL pocket: nodes 26 leaves 11 node-certificates 108 failed 1 min margin 6.523e-04 -> REJECTED
+NEG_NC3_19 | exit 1 | - | cpu 2 (small (single root)) | -
+    note: NC3.19 basis row SL8- -> W14yhi (slab 21 orth 96)
+    EXPECT: PARTIAL pocket: nodes 50 leaves 24 node-certificates 204 failed 1 min margin 5.219e-04 -> REJECTED
+NEG_NC4a_header_w | exit 3 | - | cpu 3 (small) | -
+    note: NC4a header w 1/10 -> 1/20
+    EXPECT: PARTIAL pocket: nodes 0 leaves 0 node-certificates 0 failed 0 min margin 1.000e+300 -> REJECTED
+NEG_NC4b_header_target | exit 3 | - | cpu 3 (small) | -
+    note: NC4b header target U -> L_B+1e-4
+    EXPECT: PARTIAL pocket: nodes 0 leaves 0 node-certificates 0 failed 0 min margin 1.000e+300 -> REJECTED
+POS_PC_slab21_root | exit 0 | - | cpu 3 (small) | -
+    note: PC slab-21 root verified at U
+    EXPECT: PARTIAL pocket: nodes 97 leaves 49 node-certificates 363 failed 0 min margin 2.865e-04 -> present roots verified
+NEG_NC4c_target_LB | exit 1 | smoke | cpu 3 (small) | -
+    note: NC4c slab-21 root, checker target L_B+1e-4
+    EXPECT: PARTIAL pocket: nodes 3 leaves 0 node-certificates 1 failed 1 min margin 1.000e+300 -> REJECTED
+NEG_NC5a_missing_root | exit 1 | - | cpu 130 (about one full check (127 s)) | -
+    note: NC5a pocket certificate with one root removed
+    EXPECT: NOT VERIFIED
+NEG_NC5c_hard_root_easy_tree | exit 1 | - | cpu 3 (small) | -
+    note: NC5c slab-21 orth 32 root carrying the slab-0 tree
+    EXPECT: PARTIAL pocket: nodes 1 leaves 0 node-certificates 5 failed 1 min margin 3.020e-04 -> REJECTED
+INFO_NC5d_easy_root_hard_tree | exit 0 | - | cpu 3 (small) | -
+    note: NC5d slab-0 orth 32 root carrying the slab-21 tree  (informational: a finer tree may legitimately certify an easier box)
+    EXPECT: PARTIAL pocket: nodes 217 leaves 109 node-certificates 688 failed 0 min margin 1.242e-02 -> present roots verified
+NEG_NC6_w20_tree_as_w10 | exit 1 | - | cpu 3 (small) | -
+    note: NC6 w=1/20 tree (21 nodes) labelled w=1/10, slab 21 orth 32
+    EXPECT: PARTIAL pocket: nodes 3 leaves 0 node-certificates 9 failed 1 min margin 3.352e-04 -> REJECTED
+NEG_NC7a_far_root_removed | exit 1 | - | cpu 130 (about one full check (127 s)) | -
+    note: NC7a pocketfar with one root removed
+    EXPECT: NOT VERIFIED
+NEG_NC7b_far_root_duplicated | exit 1 | - | cpu 130 (about one full check (127 s)) | -
+    note: NC7b pocketfar with a duplicated root
+    EXPECT: NOT VERIFIED
