@@ -1,3 +1,24 @@
+# SI4 historical source chain examined; explicit P8 gate — A52 / B38
+
+27 September 2026. Frozen 97e4c5ea71bab68e19de18ef4523f6cc4a75e195, `research/master/si4-r2-provenance-20260927/REPORT.md`, RR-124.
+No new released A/B delivery. The named large old triple's certificate,
+original A input hashes, original B report and exact 128-box F-product are
+reconciled. Certificate-byte bindings now 33/222; no new geometric execution.
+The inspected sources still lack a pinned historical B execution-to-input
+chain. Unversioned aggregate stability logs do not supply it. This is a
+reproducibility gap, not a refutation of the certificate or new coverage.
+
+The named source inspection is complete. Do not repeat unchanged lookups or
+start automatic small/large replays. Resume SI4 on new archival binding, a
+materially new analytic replacement, or a separate P8 plan with exact inputs,
+remaining dependencies, numerical CPU/elapsed caps and a stop rule.
+A007 remains closed (revision 24). A030/A031/B016 keep their existing inputs,
+revisions and caps; starts remain unconfirmed. New many-tilt results take
+priority. **23099/5000 < s17 <= U** persists; full SI4/C14, k7 and OPT remain
+open. All older pending/deferred work and construction STOP gates persist.
+
+## Earlier checkpoints
+
 # SI4 cost gate: provenance before more computation — A51 / B38
 
 27 September 2026. Frozen 24c0adedca4023763c430a36add6be7e97c09cb8, `research/master/si4-cost-gate-20260927/REPORT.md`, RR-123.
