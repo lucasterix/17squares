@@ -1,3 +1,23 @@
+# Quartic theoretical bit-time supplement admitted — A57 / B40
+
+27 September 2026. Frozen 638b996b28a921c398eac8edd41847a8b91670a2, `research/master/quartic-bit-admission-20260927/REPORT.md`, RR-131.
+No new Team A/B delivery. The retained full bit-time audit is integrated:
+the theoretical one-square insertion algorithm for fixed rational obstacles
+has polynomial bit cost, with W1/W2, exact contacts and degree-four witnesses.
+This closes a proof-obligation backlog; the admitted geometric domain is
+unchanged. No symbolic, empirical or geometric sweep was repeated.
+
+No new packing exclusion, scalar bound or k7 closure. Optional explicit
+coefficient constants and whole-prototype complexity are not promoted.
+WB95 remains the latest packing restriction; further RDZB geometry stays
+behind its P8 gate. Close QUARTIC-BIT-TIME-AUDIT; B010 stays closed (revision7).
+A030/A031/B016, A57, SI4/CUT3 and construction gates are unchanged; receipts
+remain A44/B35. **23099/5000 < s17 <= U** persists. A useful Q4 application
+still needs actual obstacle domains or a proved uniform cover. All unrelated
+pending/deferred work remains.
+
+## Earlier checkpoints
+
 # WB95 remains admitted; next RDZB targets compared, further geometry gated — A57 / B39
 
 27 September 2026. Frozen 30bb133e5b30a290e7662c1db062f2149bf64549, `research/master/rdzb-next-target-20260927/REPORT.md`, RR-130.
