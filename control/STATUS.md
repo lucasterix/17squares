@@ -1,3 +1,25 @@
+# Four-line capacity admitted analytically; application gap retained — A59 / B41
+
+27 September 2026. Frozen 804e071862f1b7b41a3fa8737dd5cdb6f048d362, `research/master/four-line-capacity-20260927/REPORT.md`, RR-134.
+No new Team A/B delivery. The source projection and non-author analytic check
+are integrated in a standalone English proof. For any A designated near-axis
+squares, all four line capacities are nonnegative and sum to at least A,
+at every phase, including nongeneric phases. Both axes, contacts, arbitrary
+other angles and subset use are covered. This includes k=7 with A=10.
+
+**General proof ingredient, no new scalar bound or demonstrated residual-class
+closure.** The full line-budget model already implies the projection. Exact
+comparison examples are coordinate assignments, not legal packings. No old
+geometric or sampled-control campaign was rerun; full ISC remains separate.
+B011 stays closed (revision9). Reuse the theorem; no audit/scan/box restart.
+Remaining stage2b controls are relevance-gated; applications need a named
+unresolved centre domain, actual model gain and separate bounded masterP8.
+A59, A007r25 and A030/A031/B016 are unchanged; receipts remain A44/B35.
+**23099/5000 < s17 <= U** persists. Full C14, whole k7 and OPT remain open.
+All unrelated pending/deferred checks and construction STOP rules persist.
+
+## Earlier checkpoints
+
 # Old ATC point replay deferred after scope comparison — A59 / B40
 
 27 September 2026. Frozen 7e17c1ec1075751a0067e45efd3959973b45903e, `research/master/atc-point-relevance-20260927/REPORT.md`, RR-133.
