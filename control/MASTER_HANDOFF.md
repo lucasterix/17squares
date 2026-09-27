@@ -1,3 +1,23 @@
+# SI4 partial single verified; short geometric candidate — A50 / B38
+
+27 September 2026. Frozen 3d2cb91df680092afeccaf22b93e3b7a7952ae7f, `research/master/si4-single-binding-20260927/REPORT.md`, RR-121/122.
+No new released A/B delivery. One partial single (70 roots, 898 leaves per
+kernel) and its existing pair consumer are fully checked. The negative type
+(0,e11,1,e12) has capacity one within SI4. Full SI4 remains open.
+
+New **C14-SI4-CENTRE-CAP is an author candidate, audit pending**: retaining
+the same section parameter in both centre-coordinate bounds would give the
+unsigned type capacity one for every angle and sign. Its conditional ledger
+saving is only three small pair jobs (222 to 219); no major cost gain claimed.
+A031 requests a short independent read only after A030, without a dedicated
+new worker. A030/B016 remain unchanged, starts unconfirmed. A007 stays closed.
+
+Next master SI4 step: metadata-only cost/coverage assessment before further
+geometric replay; no heartbeat-driven job-by-job campaign. The admitted global
+interval **23099/5000 < s17 <= U**, all older backlogs and STOP gates persist.
+
+## Earlier checkpoints
+
 # SI4 one-pair replay and recovered summaries — A49 / B38
 
 27 September 2026. Frozen b4318466bc3e28a1b6912f50dd50cd823910ddaa, `research/master/si4-pair-binding-20260927/REPORT.md`, RR-120.
