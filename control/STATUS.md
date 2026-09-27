@@ -1,3 +1,22 @@
+# RDZB analytic foundation checked; numerical profiles pending — A54 / B39
+
+27 September 2026. Frozen ab765a8534f0c07ff3bd670f07b9ec65df58de8d, `research/master/rdzb-foundations-20260927/REPORT.md`, RR-127.
+No new released A/B delivery. The retained RDZB foundation review is complete:
+phase/chord/zone/wall/counting and the conditional profile theorem are admitted
+with exact endpoint and density scope. All sixty numerical exclusions remain
+candidates; no geometric leaf or bin scan was repeated.
+
+All sixty generators pass FC1-RANK at V; nine already overlap C13-T135.
+This is an ambient angle comparison, not packing feasibility or proof of new
+coverage beyond the full accepted union. The numerical kernel, execution/input
+binding and profile admission remain open. Next master step is a bounded
+code/metadata review (15 elapsed minutes / 10 CPU seconds), no full sweep.
+A012 stays closed (revision5); A030/A031/B016 remain unchanged. The SI4 P8
+gate, deferred CUT3 gate, all other backlogs and construction STOP rules persist.
+**23099/5000 < s17 <= U** remains; full C14, k7 and OPT are open.
+
+## Earlier checkpoints
+
 # CUT3 named partition checked; further historical admission relevance-gated — A53 / B39
 
 27 September 2026. Frozen c0bf64d84bbd3c5934d69f5023fa5c6ccf911710, `research/master/cut3-partition-20260927/REPORT.md`, RR-126.
