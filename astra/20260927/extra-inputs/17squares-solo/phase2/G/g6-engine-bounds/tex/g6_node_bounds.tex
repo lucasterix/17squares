@@ -1,0 +1,357 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lab}[1]{\quad\textsf{[#1]}}
+\newcommand{\om}{\omega}
+\title{G6: node bounds for the fixed-angle cell tree\\
+\large chain test (f), stable-pile normalisation (g), localised charge (h)}
+\author{project 17squares-solo, phase 2, strand G6 (label \texttt{g6-engine-bounds}), 26.09.2026}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We state and prove the soundness of three node tests for the S2 fixed-angle disjunctive cell tree:
+(f) a \emph{disjunctive} layered-chain test, (g) a support test and support forcing derived from a
+stable-pile normalisation, and (h) a localised frozen-weight charge test.  We also show that the literal
+version of (f) --- a lower bound of the B1 chain value over the node's centre box --- can never close a node.
+Status labels are attached to every statement. The implementation is a floating-point engine
+(\texttt{code/engine6.py}, \texttt{code/support6.py}, \texttt{code/charge6.py}); node counts obtained with it
+are FLOAT.
+\end{abstract}
+
+\section{Setting and conventions}
+\begin{itemize}
+\item $n$ closed unit squares $Q_i=Q(c_i,a_i)$ with centre $c_i=(x_i,y_i)$ and \emph{fixed} angle
+  $a_i\in(-45^\circ,45^\circ]$ (one fixed $D_4$ normal form: the set $Q(c,a)$ depends on $a$ only mod $90^\circ$).
+  Container $C_L=[0,L]^2$. Squares are closed; contact (boundary intersection) is allowed; interiors are pairwise
+  disjoint.
+\item $\om(t)=|\cos t|+|\sin t|$, $r_i=\om(a_i)/2$.  $Q_i\subseteq C_L$ iff $r_i\le x_i,y_i\le L-r_i$.
+\item Pair $p=(i,j)$, $i<j$, $\Delta_p=c_j-c_i$. The pair has faces $k$ with unit normals $n_k$ and offsets
+  $h_k$: the four normals $a_i+m\pi/2$ and the four normals $a_j+m\pi/2$ with $h_k=(1+\om(a_i-a_j))/2$; if
+  $a_i\equiv a_j \pmod{90^\circ}$ the four common normals with $h_k=1$.
+  Put $K_p=\{\Delta:\ n_k\cdot\Delta\le h_k\ \forall k\}$ (a convex polygon with nonempty interior).
+\item \textbf{Octagon lemma} (B4, phase 1; checked in S2.1 test T1): $Q_i\cap Q_j\neq\emptyset$ iff
+  $\Delta_p\in K_p$, and $\operatorname{int}Q_i\cap\operatorname{int}Q_j=\emptyset$ iff $\Delta_p\notin\operatorname{int}K_p$
+  iff $n_k\cdot\Delta_p\ge h_k$ for some face $k$.  Hence the squares touch iff
+  $\Delta_p\in\partial K_p$ iff $\max_k(n_k\cdot\Delta_p-h_k)=0$; the faces attaining the maximum are
+  the \emph{active} faces (one, or two at a vertex of $K_p$).
+\item Symmetry rows of S2.1 (Lemma~1 of \texttt{s2\_engine\_lemmas.tex}, BEWIESEN): (S1) $x$ non-decreasing in label
+  order inside each angle class; (S2) $\sum_{K^*}x_i\le |K^*|L/2$ and $\sum_{K^*}y_i\le|K^*|L/2$ for the
+  designated class $K^*$; (S3, only if the angle multiset is reflection symmetric and the $K^*$-angle is $0$ or
+  $45^\circ$) $\sum_{K^*}(x_i-y_i)\le 0$.  Every $D_4$-orbit of packings (up to relabelling inside classes) meets the
+  set defined by S1--S3.
+\item A \emph{node} $v$ fixes a face $k(p)$ for each decided pair $p\in D_v$.  Its LP region is
+  $R_v=\{z:\ \text{container, S1--S3},\ n_{k(p)}\cdot\Delta_p\ge h_{k(p)}\ \forall p\in D_v\}$;
+  the propagated box $B_v=\prod_i [\ell_i,u_i]$ (FBBT, plus the tightenings below) satisfies
+  $B_v\supseteq \mathrm{Pack}_v$, where $\mathrm{Pack}_v$ is the set of packings in $R_v$
+  (all pairs interior-disjoint).  For a pair, $\mathrm{rect}_v(p)=[\ell_j-u_i,\,u_j-\ell_i]\times[\ell_{n+j}-u_{n+i},\,u_{n+j}-\ell_{n+i}]$
+  (with the $x$-range clipped to $\ge0$ for same-class pairs, a consequence of S1); it contains $\Delta_p(z)$ for all $z\in B_v$.
+  A face $k$ is \emph{box-feasible} if $\max_{\mathrm{rect}_v(p)} n_k\cdot\Delta\ge h_k$.
+\item A node test is \emph{sound} for a set $\mathcal C$ of packings if it closes $v$ only when
+  $\mathrm{Pack}_v\cap\mathcal C=\emptyset$.  A complete tree all of whose tests are sound for $\mathcal C$ and which
+  has no packing leaf proves $\mathcal C=\emptyset$ (the path of any $z\in\mathcal C$ is never closed and must end in
+  a packing leaf; S2.1, Section~1).
+\end{itemize}
+
+\section{(f) The chain test}
+Fix a direction $u=(\cos\psi,\sin\psi)$, $\psi\in[0,\pi)$, and put $v_i=u\cdot c_i$.
+B1 (phase 1, \texttt{chain\_lemma.tex}, BEWIESEN) proves: for every family $P$ of unit squares in $C_L$ and every
+$\psi\in[0,\pi/2]$, $L(\cos\psi+\sin\psi)\ge \mathrm{chain}_\psi(P)$ (the second quadrant by one global reflection).
+
+\begin{lemma}[the literal test is vacuous]\label{lem:vacuous}\lab{BEWIESEN}
+Let $v$ be a node with nonempty box $B_v$.  For every $z\in B_v$ and every $\psi$,
+$\mathrm{chain}_\psi(z)\le L(|\cos\psi|+|\sin\psi|)$.  Hence no lower bound of $\sup_\psi\mathrm{chain}_\psi$ over
+$B_v$ (divided by $|\cos\psi|+|\sin\psi|$) can exceed $L$, and the test ``lower bound of the chain bound over the node's box $>L$'' never closes a node.
+\end{lemma}
+\begin{proof}
+$B_v\subseteq\prod_i[r_i,L-r_i]^2$ (the root box, and boxes only shrink), so for $z\in B_v$ every square lies in
+$C_L$.  B1 applies to every family of unit squares in $C_L$ (its relations $i\prec_\psi j$ are
+defined by ordered projections, disjointness is not used), so $\mathrm{chain}_\psi(z)\le L(\cos\psi+\sin\psi)$
+for $\psi\in[0,\pi/2]$, and by the reflection $x\mapsto L-x$ for $\psi\in[\pi/2,\pi)$.
+\end{proof}
+
+A useful chain test must therefore use disjointness, i.e.\ the disjunction over faces.
+\begin{definition}[disjunctive arcs]
+For a pair $p=(i,j)$ let $F_p$ be the decided face $\{k(p)\}$ if $p\in D_v$, and the set of box-feasible faces
+otherwise.  For $k\in F_p$ let $H_k=\{\Delta:\ n_k\cdot\Delta\ge h_k\}$ and
+\[m_p=\min_{k\in F_p}\ \min_{\Delta\in\mathrm{rect}_v(p)\cap H_k}u\cdot\Delta,\qquad
+  M_p=\max_{k\in F_p}\ \max_{\Delta\in\mathrm{rect}_v(p)\cap H_k}u\cdot\Delta\]
+(each inner problem is a two-variable LP over a convex polygon; its value is attained at a vertex).
+Box bounds: $P_i^0=\min_{B_v}u\cdot c_i$, $Q_i^0=\max_{B_v}u\cdot c_i$.
+\end{definition}
+
+\begin{proposition}[disjunctive chain test]\label{prop:chain}\lab{BEWIESEN}
+For every $z\in\mathrm{Pack}_v$ and every pair $p=(i,j)$: $m_p\le v_j(z)-v_i(z)\le M_p$, and $P_i^0\le v_i(z)\le Q_i^0$.
+Consequently every bound derived from these difference constraints by Bellman--Ford propagation
+($P_j\leftarrow\max(P_j,P_i+m_p)$, $Q_i\leftarrow\min(Q_i,Q_j-m_p)$, $P_i\leftarrow\max(P_i,P_j-M_p)$,
+$Q_j\leftarrow\min(Q_j,Q_i+M_p)$) is valid on $\mathrm{Pack}_v$.  If some $P_i>Q_i$, then
+$\mathrm{Pack}_v=\emptyset$ and closing $v$ is sound for all packings satisfying S1--S3.
+The bounds $P_i\le u\cdot c_i\le Q_i$ may be pushed into the box (interval propagation of $\cos\psi\,x_i+\sin\psi\,y_i$);
+the tightened box still contains $\mathrm{Pack}_v$ (variant f+).
+\end{proposition}
+\begin{proof}
+Let $z\in\mathrm{Pack}_v$.  Then $z\in R_v\cap B_v$, so $\Delta_p(z)\in\mathrm{rect}_v(p)$ (for same-class pairs the clip is S1).
+If $p\in D_v$, $\Delta_p(z)\in H_{k(p)}$ since $z\in R_v$.  Otherwise the squares $i,j$ are interior-disjoint, so by the octagon
+lemma $\Delta_p(z)\in H_k$ for some $k$; this $k$ is box-feasible because $\Delta_p(z)\in\mathrm{rect}_v(p)$.
+In both cases $\Delta_p(z)\in\mathrm{rect}_v(p)\cap H_k$ for some $k\in F_p$, whence
+$m_p\le u\cdot\Delta_p(z)=v_j(z)-v_i(z)\le M_p$.  The box bounds hold since $z\in B_v$.  Each propagation step
+is the sum of two valid inequalities, so all derived bounds hold for $v(z)$; $P_i>Q_i$ contradicts $z$'s existence.
+The box tightening solves $\cos\psi\,x_i+\sin\psi\,y_i\in[P_i,Q_i]$ for one coordinate using the box bounds of the other,
+which is again valid on $\mathrm{Pack}_v$.
+\end{proof}
+
+\begin{remark}[relation to B1]\lab{BEWIESEN}
+Restrict the arcs to the pairs with $m_p\ge(\om(a_i-\psi)+\om(a_j-\psi))/2$, i.e.\ to B1's relation
+$i\prec_\psi j$ forced on all of $\mathrm{Pack}_v$, and replace $m_p$ by that width sum.  Then the propagated
+low-side bound is B1's $p_i$ and the high-side bound is $L(\cos\psi+\sin\psi)-p'_i$ (the container anchor
+$u\cdot c_i\ge\om(a_i-\psi)/2$ is implied by the box, since the support function is sublinear:
+$\om(a_i-\psi)/2\le(\cos\psi+\sin\psi)r_i$ for $\psi\in[0,\pi/2]$).  So the closing condition $P_i>Q_i$ is
+B1's $p_i+p'_i>L(\cos\psi+\sin\psi)$, evaluated on the relations that disjointness forces on the node.
+The x- and y-chains and the bent rule of B1 are the directions $\psi=0,\pi/2$ followed by the box tightening
+of variant f+.  Using every arc (not only relations) can only strengthen the test.
+\end{remark}
+
+\begin{proposition}[node form of the support-potential lemma, and its LP form]\label{prop:tree}\lab{BEWIESEN}
+Let $N$ be a finite set of unit vectors with $N=-N$.  For a pair $p=(i,j)$, $i<j$, and $n\in N$ put
+$\lambda_p(n)=\min_{k\in F_p}\min_{\Delta\in\mathrm{rect}_v(p)\cap H_k}n\cdot\Delta$ (the arc $m_p$ of
+Proposition~\ref{prop:chain} for the direction $n$; $-\lambda_p(-n)$ is the arc $M_p$).  Define polygon domains
+$K^{(0)}_i=[\ell_i,u_i]\times[\ell_{n+i},u_{n+i}]$ (the box of centre $i$ in $B_v$) and, for $t\ge0$,
+\[K^{(t+1)}_j=K^{(t)}_j\cap\bigcap_{p=(i,j),\,n\in N}\{c:\ n\cdot c\ge \min_{c'\in K^{(t)}_i}n\cdot c'+\lambda_p(n)\}
+\cap\bigcap_{p=(j,k),\,n\in N}\{c:\ n\cdot c\le \max_{c'\in K^{(t)}_k}n\cdot c'-\lambda_p(n)\},\]
+where $p=(i,j)$ ranges over the pairs with $j$ as second and $p=(j,k)$ over those with $j$ as first index
+(with $\min_\emptyset=+\infty$, $\max_\emptyset=-\infty$).
+(a) If $K^{(t)}_i=\emptyset$ for some $t,i$, then $\mathrm{Pack}_v=\emptyset$.
+(b) Let $\mathrm{LP}^{\mathrm{hull}}_v$ be the LP region $R_v\cap B_v$ intersected, for every undecided pair $p$, with all
+facet half-planes of $\mathrm{conv}\bigcup_{k\in F_p}(\mathrm{rect}_v(p)\cap H_k)$ in the variable $\Delta_p$.  If
+$K^{(t)}_i=\emptyset$ for some $t,i$, then $\mathrm{LP}^{\mathrm{hull}}_v=\emptyset$.
+\end{proposition}
+\begin{proof}
+It suffices to show: every $z$ that lies in $B_v$ and satisfies $n\cdot\Delta_p(z)\ge\lambda_p(n)$ for all $p$ and
+$n\in N$ (both orientations) has $c_i(z)\in K^{(t)}_i$ for all $i,t$; then an empty domain excludes every such $z$.
+The induction is that of the support-potential lemma (g11, \texttt{chain2d.tex}, Theorem ``support-potential lemma''):
+$c_i(z)\in K^{(0)}_i$ since $z\in B_v$; if $c(z)\in K^{(t)}$ then
+$n\cdot c_j(z)\ge n\cdot c_i(z)+\lambda_p(n)\ge\min_{K^{(t)}_i}n\cdot c'+\lambda_p(n)$ and symmetrically for the upper
+half-planes, so $c(z)\in K^{(t+1)}$.
+(a) Every $z\in\mathrm{Pack}_v$ satisfies the hypotheses: $z\in B_v$, and $\Delta_p(z)\in\mathrm{rect}_v(p)\cap H_k$ for
+some $k\in F_p$ (proof of Proposition~\ref{prop:chain}), whence $n\cdot\Delta_p(z)\ge\lambda_p(n)$.
+(b) Let $z\in\mathrm{LP}^{\mathrm{hull}}_v$.  Then $z\in B_v$, so $\Delta_p(z)\in\mathrm{rect}_v(p)$; for an undecided pair
+$\Delta_p(z)$ satisfies all facet inequalities of the convex polygon $C_p=\mathrm{conv}\bigcup_{k\in F_p}(\mathrm{rect}_v(p)\cap H_k)$,
+so $\Delta_p(z)\in C_p$ and $n\cdot\Delta_p(z)\ge\min_{C_p}n\cdot\Delta=\lambda_p(n)$ (a linear function has the same
+minimum on a set and on its convex hull); for a decided pair $\Delta_p(z)\in\mathrm{rect}_v(p)\cap H_{k(p)}$ gives the same.
+So $z$ satisfies the hypotheses and cannot exist.
+\end{proof}
+\begin{remark}
+Variant f+ is this iteration with the domains replaced by their bounding boxes (and a finite direction set), so
+it is weaker than the polygon iteration, which in turn is implied by the full hull LP (b).  The implementation
+``hc'' (Proposition~\ref{prop:hull}) adds only the most violated facet per pair and round (three rounds), so it is a
+partial version of $\mathrm{LP}^{\mathrm{hull}}_v$.  For decided pairs only, (b) is g11's observation that tree
+certificates are dual solutions of the fixed-angle LP.
+\end{remark}
+
+\section{(g) Stable-pile normalisation}
+Let $F$ be the set of packings (centre vectors $z$) with the given angles in $C_L$, and $F'=F\cap\{\text{S2, S3}\}$
+(S1 is not imposed: it is a labelling convention).  $\Phi(z)=\sum_i(x_i+y_i)$, $e=(1,1)$.
+
+\begin{definition}[contact normals]
+For $z\in F'$ and square $i$, $N_i(z)$ consists of: $(1,0)$ if $x_i=r_i$; $(0,1)$ if $y_i=r_i$;
+$(-1,0)$ if $x_i=L-r_i$; $(0,-1)$ if $y_i=L-r_i$; for every $j$ touching $i$ and every active face $k$ of the
+pair: $n_k$ if $i$ is the second index of the pair and $-n_k$ if it is the first (the normal points from $Q_j$
+towards $Q_i$); and, if $i\in K^*$, the \emph{virtual normals} $(-1,0)$, $(0,-1)$, $(-1,1)$ of the active rows
+S2x, S2y, S3.
+\end{definition}
+
+\begin{proposition}[support at $\Phi$-minimal packings]\label{prop:support}\lab{BEWIESEN}
+Assume $F\neq\emptyset$.  Then $F'$ is nonempty and compact, $\Phi$ attains its minimum on $F'$, and there is a
+minimiser $z^*$ that satisfies S1--S3.  At every minimiser $z^*$ of $\Phi$ on $F'$ and for every square $i$:
+$e\in\operatorname{cone}N_i(z^*)$.
+\end{proposition}
+\begin{proof}
+Nonempty: by Lemma~1 of S2.1 some image of a packing under $D_4$ and relabelling satisfies S1--S3.
+Compact: containment and interior-disjointness ($\Delta_p\notin\operatorname{int}K_p$) are closed conditions, S2/S3
+are closed half-spaces, and $F'$ is bounded.  $\Phi$ is continuous, so a minimiser exists; relabelling inside
+classes preserves $F'$ and $\Phi$ and can enforce S1.
+
+Suppose $e\notin\operatorname{cone}N_i(z^*)$.  The cone of a finite set is closed, so by Farkas' lemma there is
+$d\in\mathbb R^2$ with $n\cdot d\ge0$ for all $n\in N_i(z^*)$ and $e\cdot d<0$.  Let $z_t$ move only square $i$ to
+$c_i+td$, $t>0$.  (i) Walls: an inactive wall constraint is strict and stays true for small $t$; an active one,
+e.g.\ $x_i=r_i$ with normal $(1,0)$, gives $x_i+td_x\ge r_i$ since $d_x\ge0$; similarly for the others.
+(ii) Pairs not containing $i$ are unchanged.  A pair $(i,j)$ that does not touch has $\Delta\notin K_p$, an open
+condition, so it stays disjoint for small $t$.  A touching pair has an active face $k$; if $i$ is the second
+index, $n_k\cdot(\Delta+td)=h_k+t\,n_k\cdot d\ge h_k$, if it is the first, $n_k\cdot(\Delta-td)=h_k+t(-n_k)\cdot d\ge h_k$;
+so the pair stays interior-disjoint for all $t\ge0$.  (iii) S2/S3 involve square $i$ only if $i\in K^*$; inactive rows
+stay strict for small $t$, active rows stay satisfied by the virtual-normal inequalities
+($d_x\le0$, $d_y\le0$, $d_x-d_y\le0$ respectively).  Hence $z_t\in F'$ for small $t>0$ and
+$\Phi(z_t)=\Phi(z^*)+t\,e\cdot d<\Phi(z^*)$, a contradiction.
+\end{proof}
+
+\begin{remark}
+At a vertex contact both active normals are put into $N_i$; the true local condition is a disjunction
+(``one of them'') and is stronger, so the proposition is a valid (weaker) consequence.  The rattler of E1 is
+pushed into a corner of its cage; the proposition holds for it as for every other square.  Only the diagonal
+reflection preserves $\Phi$; that is why S2 enters through virtual normals instead of being dropped.
+\end{remark}
+
+\begin{definition}[possible contacts on a box]
+With a tolerance $\tau\ge0$ ($\tau=10^{-7}$ in the code): the left wall is possible for $i$ if $\ell_i\le r_i+\tau$
+(analogously floor, right wall $u_i\ge L-r_i-\tau$, ceiling); a virtual row is possible if the box allows equality
+(e.g.\ $\sum_{K^*}u_i\ge|K^*|L/2-\tau$); face $k$ of pair $p\ni i$ is a possible contact face if
+$\max_{\mathrm{rect}}n_k\cdot\Delta\ge h_k-\tau$ and no face $m$ of $p$ (including $k$) has
+$\min_{\mathrm{rect}}n_m\cdot\Delta>h_m+\tau$.  $N_i^{\rm poss}(v)$ is the set of the corresponding normals.
+\end{definition}
+
+\begin{corollary}[support test and forcing]\label{cor:force}\lab{BEWIESEN}
+Let $\mathcal C$ be the set of minimisers of $\Phi$ on $F'$ that satisfy S1.  For every node $v$ and every
+$z^*\in\mathrm{Pack}_v\cap\mathcal C$: $N_i(z^*)\subseteq N_i^{\rm poss}(v)$ for all $i$.  Therefore
+(g) closing $v$ when $e\notin\operatorname{cone}N_i^{\rm poss}(v)$ for some $i$ is sound for $\mathcal C$; and
+(g+) if a contact $c$ (a wall, a virtual row, or a pair $\{i,j\}$ with all its possible faces) is \emph{essential}
+for $i$ --- $e\in\operatorname{cone}N_i^{\rm poss}(v)$ but $e\notin\operatorname{cone}(N_i^{\rm poss}(v)\setminus N(c))$ ---
+then $c$ is active at every $z^*\in\mathrm{Pack}_v\cap\mathcal C$, and adding the constraint ``$c$ active''
+(the wall equality; for a pair $\Delta_p\in K_p$, i.e.\ the rows $n_k\cdot\Delta_p\le h_k$; the symmetry row as an equality)
+is sound for $\mathcal C$.  Since $\mathcal C\ne\emptyset$ whenever $F\ne\emptyset$, a complete tree with these tests and no packing leaf
+proves $F=\emptyset$.
+\end{corollary}
+\begin{proof}
+$z^*\in B_v$.  An active wall of $z^*$ satisfies the box condition; an active face $k$ of a touching pair has
+$n_k\cdot\Delta^*=h_k$ and $n_m\cdot\Delta^*\le h_m$ for all $m$ ($\Delta^*\in K_p$), so the box conditions hold;
+an active symmetry row satisfies its box condition.  Hence $N_i(z^*)\subseteq N_i^{\rm poss}(v)$, and by
+Proposition~\ref{prop:support} $e\in\operatorname{cone}N_i(z^*)\subseteq\operatorname{cone}N_i^{\rm poss}(v)$.
+If $c$ is essential and not active at $z^*$, then $N_i(z^*)\subseteq N_i^{\rm poss}(v)\setminus N(c)$, contradicting
+$e\in\operatorname{cone}N_i(z^*)$.  An active pair contact means $\Delta^*\in\partial K_p\subseteq K_p$.
+\end{proof}
+
+\begin{remark}[why (g) is weak on fat boxes]
+The possible-contact sets only shrink when a square's box is bounded away (by more than $\tau$) from the walls and from
+every neighbour's contact region.  Before the last few levels of a tree the boxes are wide, so each square has
+possible contacts from below and from the left (walls or neighbours) and $e\in\operatorname{cone}N_i^{\rm poss}(v)$
+holds trivially; an essential contact (needed for (g+)) exists only when all but one supporting direction is
+excluded.  The measured effect (Section~\ref{sec:status}, \texttt{RESULT.md}) is accordingly $\le1.27\times$.
+A branching on the support disjunction would be a contact-graph enumeration (strand G5), not a node bound.
+\end{remark}
+
+\section{(h) Localised charge}
+\begin{proposition}[charge test]\label{prop:charge}\lab{BEWIESEN, given the S8-verified certificate semantics}
+Let the Kleddamag v1.1.0 weight system (sites, rules, budget $M$; S8: VERIFIZIERT-EXAKT) be placed in
+$[0,L_K]^2$, $L_K=4613/1000$, and let $T'\ge L$.  For an angle $a$ let $I$ be a certificate interval whose
+orientation range contains $|a|$, and let the table entry of a closed cell $\sigma$ of the envelope
+$[r_I(T'),L_K-r_I(T')]^2$ be $\tau_a(\sigma)=\min_{c\in\sigma}F(\mathrm{core}_I(c))$, the core having side
+$(L_K/T'-10^{-11})/g_{\max,I}$.  For a node $v$ let $m_i=\min\{\tau_{a_i}(\sigma):\ \sigma$ meets the scaled box of
+square $i\}$ (reflected for $a_i<0$).  If $\sum_im_i>M$ then $\mathrm{Pack}_v=\emptyset$; this holds for every $n$.
+\end{proposition}
+\begin{proof}
+Scale a packing $z\in\mathrm{Pack}_v$ by $L_K/L$: the parents have side $A=L_K/L\ge A'=L_K/T'$, disjoint interiors,
+and lie in $[0,L_K]^2$.  The core of side $(A'-10^{-11})/g_{\max,I}$ lies strictly inside the parent of side $A'$
+concentric with it (S8, W4), hence inside the true parent; the cores are therefore closed and pairwise disjoint,
+and the budget argument (S8, W7) gives $\sum_iF(\mathrm{core}_i)\le M$ for any number of parents.  The scaled centre
+of square $i$ lies in the true envelope $\subseteq$ the $T'$-envelope, so in a closed cell $\sigma$ meeting the scaled
+box, and $F(\mathrm{core}_i)\ge\tau_{a_i}(\sigma)\ge m_i$.  Negative angles: the reflection $x\mapsto L_K-x$ maps
+orientation $-a$ to $a$ and preserves $F$ ($D_4$-invariance, S8, W2).
+\end{proof}
+The weights are frozen (tuned by Kleddamag for $n=17$, $T=4.640020$); at other $(n,T)$ the test is valid but
+not optimised.
+
+\begin{remark}[why (h) cannot act near the optima]\lab{BEWIESEN (inequality); the numbers are FLOAT}
+For every configuration $z$ (not necessarily a packing) whose scaled centres lie in the scaled boxes of $v$,
+$\sum_im_i\le\sum_i\tau_{a_i}(\sigma_i(z))$, where $\sigma_i(z)$ is a cell containing the scaled centre of square $i$.
+Hence (h) can never close a node whose box contains a configuration with $\sum_i\tau_{a_i}(\sigma_i(z))\le M$,
+however small the box.  At $L=U-10^{-4}$ the $S2.3$ anchors of E1, Burns and S007, scaled by $L/L_{\rm ref}$ and
+projected into the root box (overlap depth $4\cdot10^{-5}$, $9\cdot10^{-4}$, $3\cdot10^{-3}$), give
+$\sum_i\tau/M=0.577$, $0.591$, $0.574$ with point boxes ($k=64$ tables).  These near-packings lie in every node on
+their path until the LP and propagation separate them, so (h) is inert exactly in the part of the tree that is
+hard; S8's exact total charge of E1 itself is $0.669\,M$.
+\end{remark}
+
+
+\section{Two engine-level additions used in the measurements}
+\begin{proposition}[box as LP bounds, ``B'']\label{prop:B}\lab{BEWIESEN}
+If every tightening applied to the box is valid on $\mathrm{Pack}_v$ (FBBT, Proposition~\ref{prop:chain},
+Corollary~\ref{cor:force} for $\mathcal C$, Proposition~\ref{prop:probe}), then $B_v\supseteq\mathrm{Pack}_v$
+(resp.\ $\supseteq\mathrm{Pack}_v\cap\mathcal C$), so the node LP may use $B_v$ as column bounds:
+$R_v\cap B_v\supseteq\mathrm{Pack}_v$, and an infeasible LP closes $v$ soundly.  Children are tested
+inside the parent's box, which contains their packings.
+\end{proposition}
+
+\begin{proposition}[pair-face probing, ``p'']\label{prop:probe}\lab{BEWIESEN}
+Let $p$ be an undecided pair and, for each box-feasible face $k$, let $B_v^{(k)}$ be the result of FBBT on
+$B_v$ with the rows of $v$ plus the row $n_k\cdot\Delta_p\ge h_k$ ($\emptyset$ if FBBT detects infeasibility).
+Every $z\in\mathrm{Pack}_v$ lies in $\bigcup_kB_v^{(k)}$.  Hence: if all $B_v^{(k)}$ are empty, $\mathrm{Pack}_v=\emptyset$;
+if exactly one is nonempty, its face holds on $\mathrm{Pack}_v$ (it may be added as a row and the pair decided);
+and $B_v$ may be replaced by $B_v\cap\operatorname{hull}\bigcup_kB_v^{(k)}$.
+\end{proposition}
+\begin{proof}
+$z\in\mathrm{Pack}_v$ satisfies some face $k$ of $p$ (octagon lemma), $k$ is box-feasible, and $z$ satisfies
+all rows of $v$ and the row of $k$; FBBT only removes points that violate one of these rows, so $z\in B_v^{(k)}$.
+\end{proof}
+
+\begin{proposition}[disjunctive hull cuts, ``hc'']\label{prop:hull}\lab{BEWIESEN}
+For an undecided pair $p$ let $\Pi_p=\operatorname{conv}\bigcup_{k\in F_p}(\mathrm{rect}_v(p)\cap H_k)$ (a convex polygon).
+Every $z\in\mathrm{Pack}_v$ has $\Delta_p(z)\in\Pi_p$; hence every facet inequality $a\cdot\Delta_p\ge b$ of $\Pi_p$ is a
+valid row for $\mathrm{Pack}_v$.  The arcs of Proposition~\ref{prop:chain} are the support values
+$m_p=\min_{\Pi_p}u\cdot\Delta$, $M_p=\max_{\Pi_p}u\cdot\Delta$.
+\end{proposition}
+\begin{proof}
+As in Proposition~\ref{prop:chain}, $\Delta_p(z)\in\mathrm{rect}_v(p)\cap H_k$ for some $k\in F_p$, so
+$\Delta_p(z)\in\Pi_p$; a linear function attains its minimum over the convex hull of a union at a point of the union.
+\end{proof}
+
+Probing and hull cuts are not among the three requested bounds; it is reported as a reference because it turned out to be
+the strongest cheap propagation (Section~\ref{sec:status}).
+
+\begin{proposition}[chain-aware probing, ``pcs'', ``pcsK'', ``pcsgG'']\label{prop:pcs}\lab{BEWIESEN}
+Let $p$ be an undecided pair of $v$ and, for each box-feasible face $k$ of $p$, let $v^{(k)}$ be the node obtained from
+$v$ by deciding $p$ with face $k$, and $B^{(k)}$ the box obtained from $B_v$ by FBBT with the rows of $v^{(k)}$
+followed by the propagation of Proposition~\ref{prop:chain} at $v^{(k)}$ (set $B^{(k)}=\emptyset$ if either detects
+infeasibility, i.e.\ $P_i>Q_i$ for some $i$ and direction).  Then $\mathrm{Pack}_v\subseteq\bigcup_kB^{(k)}$, and the three
+conclusions of Proposition~\ref{prop:probe} hold with these boxes.  Restricting the chain part to pairs with at most $K$
+box-feasible faces (``pcsK''), or to nodes where a slack statistic of the f+ propagation is at most $G/100$
+(``pcsgG''), or recomputing only part of the arcs, changes the strength but not the soundness.
+\end{proposition}
+\begin{proof}
+Let $z\in\mathrm{Pack}_v$.  By the octagon lemma some face $k$ of $p$ holds at $z$; it is box-feasible since
+$\Delta_p(z)\in\mathrm{rect}_v(p)$; hence $z\in\mathrm{Pack}_{v^{(k)}}$.  FBBT removes only points violating a row of $v^{(k)}$,
+and Proposition~\ref{prop:chain} applied to $v^{(k)}$ (whose arcs use the decided face $k$ for $p$ and box-feasible faces
+for the other pairs) keeps every point of $\mathrm{Pack}_{v^{(k)}}$; so $z\in B^{(k)}$.  Using fewer arcs or
+skipping the chain part only enlarges $B^{(k)}$.
+\end{proof}
+
+\section{A distribution-free lower bound on tree sizes}
+\begin{proposition}[DKW lower confidence bound]\label{prop:dkw}\lab{BEWIESEN}
+Let a finite rooted tree with $T$ nodes be explored by $N$ independent random dives, each choosing a child uniformly
+at random, and let $X_t=1+d_1+d_1d_2+\dots$ be Knuth's value of dive $t$ ($d_k$ = number of children of the $k$-th node
+on the path).  Let $S_N(s)=\#\{t:X_t>s\}/N$, $\varepsilon=\sqrt{\ln(2/\delta)/(2N)}$ and
+$\mathrm{LB}=\int_0^\infty(S_N(s)-\varepsilon)_+\,ds$.  Then $\Pr[T\ge\mathrm{LB}]\ge1-\delta$.
+\end{proposition}
+\begin{proof}
+Knuth: $\mathbb E X=T$.  By the Dvoretzky--Kiefer--Wolfowitz inequality with Massart's constant, which holds for every
+distribution, $\Pr[\sup_s|S_N(s)-S(s)|>\varepsilon]\le2e^{-2N\varepsilon^2}=\delta$ with $S(s)=\Pr[X>s]$.  On the
+complementary event $S(s)\ge(S_N(s)-\varepsilon)_+$ for all $s$, so $T=\mathbb EX=\int_0^\infty S(s)\,ds\ge\mathrm{LB}$.
+\end{proof}
+No tail or moment assumption is used: heavy tails make the Knuth \emph{mean} unreliable (lower-biased), but not this
+lower bound.
+
+\begin{proposition}[Markov bound on repeat means; S2.1 Lemma~2b generalised]\label{prop:mm}\lab{BEWIESEN}
+Let $\bar X_1,\dots,\bar X_R$ be the means of $R$ independent groups of dives.  For $a>1$,
+$\Pr[T<\min_r\bar X_r/a]\le a^{-R}$; with $a=\delta^{-1/R}$, $T\ge\min_r\bar X_r/a$ holds with probability $\ge1-\delta$.
+\end{proposition}
+\begin{proof}
+$\bar X_r\ge0$ and $\mathbb E\bar X_r=T$, so $\Pr[\bar X_r\ge aT]\le1/a$ (Markov); the $R$ events are independent.
+\end{proof}
+Both bounds are reported; their maximum holds with probability $\ge1-2\delta$ (union bound).  With sorted values $x_{(1)}\le\dots\le x_{(N)}$, $x_{(0)}=0$:
+$\mathrm{LB}=\sum_{j=0}^{N-1}\bigl(\tfrac{N-j}N-\varepsilon\bigr)_+\,(x_{(j+1)}-x_{(j)})$.  Applied to the floating-point engine,
+$T$ is the node count of that engine's tree (deterministic: the LP warm start is cleared before every solve used for
+branching), so the result is a confidence statement about the engine, labelled FLOAT in the report.
+
+\section{Status of the implementation}\label{sec:status}
+All three tests are implemented in floating point with the engine's tolerances (closing margin $10^{-9}$,
+contact tolerance $10^{-7}$, face feasibility $10^{-7}$).  Node counts are exact integers of a FLOAT engine and
+are labelled FLOAT; the negative controls (a verified packing is still found at $s+10^{-3}$; at $n=17$ the path of a
+genuine packing is never closed) and the independent floating-point re-check of sampled chain closures by a separate
+LP code path are reported in \texttt{RESULT.md}.
+\end{document}

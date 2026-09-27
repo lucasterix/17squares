@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\input{gen.tex}
+\title{Transit zones between basins for 17 unit squares:\\ structure, mountain passes and wide-box certificates\\
+\small strand \texttt{le7-transit} (phase 2, wave E), 27 September 2026}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The 663 ``transit configurations'' of strand \texttt{g1} (path records of the blind search C with
+$0.0054\le L-U\le0.0114$, outside SEMI-E1, not closed by SAT chains) are, in the float sense, \emph{loose members of the
+funnels of catalogued basins}: polishing sends \NcenCantrell{} of \Ncen{} sampled records to Cantrell's level $4.680125$ and the rest to the
+arch levels $4.681980/4.681990/4.682716$ or X000 $4.682461$; the records sit $2.5$--$5^\circ$ (median \polDthMed$^\circ$) in angle from their basin
+minimum and have about half its contacts. Around every sampled record the exact fixed-angle LP of its separation type
+stays above $U+\advMinTwo$ on the whole angle box of half-width $2^\circ$ with free centres (FLOAT). The existing exact
+local-table engine of \texttt{g10} certifies joint boxes (centres $\pm1/20$, all angles $\pm1/50$\,rad $=1.146^\circ$)
+around \NokFifty{} of \Ncen{} records with one tightening chain each, and \NokHundred{} of the remaining \NfailFifty{} at $\pm1/100$\,rad;
+every certificate is accepted by \texttt{g10}'s independent checker (VERIFIZIERT-EXAKT). We prove a wall-balanced
+separation bound (Lemma~\ref{lem:wb}) that explains why position-free chain bounds lose at a rate of order $L$ per radian
+(measured \leverSlope\ per radian) while the exact LP does not, and we give float estimates of mountain passes between catalogued basins.
+All claims carry status labels; FLOAT is never a bound.
+\end{abstract}
+
+\section{Conventions and hypotheses}
+\begin{itemize}
+\item A unit square is the \emph{closed} set $Q(c,\theta)=\{c+p\,u(\theta)+q\,v(\theta):|p|,|q|\le\tfrac12\}$,
+$u(\theta)=(\cos\theta,\sin\theta)$, $v(\theta)=(-\sin\theta,\cos\theta)$; $Q(c,\theta)=Q(c,\theta+\pi/2)$.
+\item A packing of $n$ squares in $[0,L]^2$ is a family $Q_i=Q(c_i,\theta_i)\subseteq[0,L]^2$ with pairwise disjoint
+\emph{interiors}; boundary contact is allowed.
+\item Angles are signed reals. A configuration is always taken in \emph{one} fixed D4 normal form of the whole container
+(we never reflect or fold a single square). A box prescribes, for each square $i$ of a fixed labelling, an interval of angles
+(of width $<\pi/2$) and a centre rectangle; a packing lies in the box if, for this labelling, every square has a representative
+of its angle modulo $\pi/2$ in its interval and its centre in its rectangle.
+\item $U=4.675530093604550951634\ldots$ is the side of Bidwell's packing E1; $U_{hi}$ is the rational upper end of the isolating
+interval of $U$ in \texttt{phase1/shared/e1\_exact.json}.
+\item $h(\alpha)=\tfrac12(|\cos\alpha|+|\sin\alpha|)$: half the width of a unit square in a direction at angle $\alpha$ to its sides.
+\end{itemize}
+
+\section{The transit set and its structure (FLOAT)}
+\label{sec:structure}
+The transit set is reproduced exactly from \texttt{g1} (\texttt{code/transit\_load.py}): 663 records, of which 240 are not closed by
+\texttt{g1}'s gap-robust chains and none by its rigid-square chains; 648 lie on MBH chains ending at E1; 658 have $L<U+0.01$.
+A seeded random sample of \Ncen{} records (\texttt{runs/census.jsonl}) was polished (SLSQP with free separating lines,
+\texttt{code/nlp.py}); Table~\ref{tab:census} lists where the records go.
+\input{tab_census.tex}
+\noindent\textbf{Reading.} The transit records are not near mountain passes: they are unpolished points \emph{inside} the
+funnels of the Cantrell basin and of the arch family, a few degrees from the minimum, with few contacts
+(median \ncRec{} contacts against \ncBas{} at the minimum). Their $L-U$ ($0.005$--$0.011$) exceeds the basin level by $0.001$--$0.004$.
+The Cantrell double-arch word of \texttt{g4b} (8 separations, 5 walls) is present (all its separations hold) in
+\wordPresent{} of the Cantrell-funnel records of the first word sample.
+
+\section{Mountain passes between catalogued basins (FLOAT)}
+\label{sec:passes}
+\input{passes_text.tex}
+
+\section{Wide boxes around transit records}
+\subsection{Exact certificates with the local-table engine (VERIFIZIERT-EXAKT)}
+\begin{theorem}[B-g1 boxes]\label{thm:bg1}
+Let $k$ be one of the records listed in \texttt{runs/g10bg1.jsonl} with \texttt{ok=true}, and let $B_k$ be the box stored as
+\texttt{B0} in its certificate \texttt{certs/bg1/T$k$\_r1\_20\_w$\ast$.json}: rational centres $(X_i,Y_i)$ (the record's centres
+scaled by $U/L_k$ and rounded to $10^{-9}$), centre half-width $r=1/20$ in both coordinates, Pythagorean reference angles
+$\varphi_{i0}$ ($\tan(\varphi_{i0}/2)\in\mathbb Q$ within $10^{-8}$ of the record's angles) and angle offsets
+$[-w,w]$ for all 17 squares, with $w=1/50$ or $w=1/100$ as stated in the file name. Then no packing of 17 closed unit squares
+with pairwise disjoint interiors (contact allowed) in $[0,L]^2$ with $L\le U_{hi}$ lies in $B_k$.
+\end{theorem}
+\begin{proof}
+Each certificate is a chain certificate in the sense of \texttt{g10}'s Theorem CHAIN (file \texttt{local\_tables.tex} of strand \texttt{g10-local-tables},
+Lemmas OCT, WALL, CHORD, PAIR-LIN, PAR2, SUPP, TIGHT and the node certificate): a sequence of certified box tightenings under the
+cut $L\le U_{hi}$ followed by a node certificate or a closed step. The certificates were produced by an unchanged copy of \texttt{g10}'s
+primary code and accepted (exit 0) by an unchanged copy of \texttt{g10}'s independent checker (\texttt{check\_chain.py}:
+\texttt{mpmath.iv} and exact rationals, no primary code), which re-derives every step exactly. Negative controls: enlarging the
+initial centre box or the angle box by a factor 3, or raising the target to $U_{hi}+1/100$ or $U_{hi}+1/1000$, is rejected
+in \NnegRejected{} of \NnegTotal{} cases.
+\end{proof}
+\noindent Counts: \NokFifty{} of \Ncen{} sampled records at $w=1/50$\,rad ($1.146^\circ$, the benchmark width), none of \NtriedThirty{}
+at $w=1/30$, and \NokHundred{} of the \NfailFifty{} failures at $w=1/100$. CPU: median \cpuAttempt\,s per attempt.
+\input{tree_text.tex}
+
+\subsection{How wide can boxes be? The type-fixed LP with free centres (FLOAT)}
+For a record $T$ let $\tau$ be its single-normal separation type (for each of the 136 pairs the face normal with the
+largest separation at $T$). At fixed angles $\theta$ the minimum of $L$ over the centres subject to the separations of $\tau$
+and the walls is a linear program; its value $v_\tau(\theta)$ is the exact minimum over all packings of type $\tau$ with angles $\theta$.
+An adversarial coordinate search over the angle box (\texttt{code/lpbox.py}, \texttt{code/advbox.py}) gives upper estimates of
+$\min_{\text{box}}v_\tau$: over \Nadv{} records the smallest values are $U+\advMinOne$ at half-width $1/50$\,rad and $U+\advMinTwo$ at
+$2^\circ$; local NLP minimisation from the record gives similar values. No sampled box comes close to $U$: the
+benchmark width is not limited by the geometry but by the certificates.
+\input{funnel_text.tex}
+
+\subsection{Why chains fail and the exact LP does not}
+\input{lemma_wb.tex}
+\noindent\textbf{Measurement (FLOAT, \texttt{runs/lever.json}).} With the LP-optimal multipliers of the full type at \Nlever{} records kept fixed,
+the bound $B(\theta;y)$ of Lemma~\ref{lem:wb} decreases along random $\pm$ directions at median maximal rate \leverSlope{} per radian;
+the exact LP value $v_\tau$ does not decrease along any of these directions (median maximal rate \lpSlope{} per radian).
+Sanity: \leverTests{} random multiplier sets on valid separations, 0 violations; negative control (centres shrunk by $0.99$,
+separations violated): the inequality fails in \leverNeg{} of 30 cases, as it must.
+
+\subsection{Words with all angles free (FLOAT)}
+\input{word_text.tex}
+
+\section{Costs versus window width (for the cost model)}
+\input{cost_text.tex}
+
+\section{Status summary and open problems}
+\input{status_text.tex}
+
+\end{document}

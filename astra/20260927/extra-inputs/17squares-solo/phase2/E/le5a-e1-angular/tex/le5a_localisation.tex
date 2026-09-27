@@ -1,0 +1,190 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathcal T}
+\input{numbers.tex}
+\begin{document}
+\begin{center}
+{\large\bfseries Closing part of E1's angular gap:\\ fixed-dual localisation certificates with a position bootstrap}\\[4pt]
+(project 17squares-solo, phase 2, wave E, label \texttt{le5a-e1-angular}; 27 September 2026)
+\end{center}
+
+\paragraph{Status labels.} \lab{BEWIESEN}: complete human proof written here. \lab{VERIFIZIERT-EXAKT}: exact or
+interval computation, re-checked by a second, independently written program (own interval arithmetic, own
+trigonometry, own construction of the rows, own bootstrap) with integer counts, exit codes and negative controls.
+\lab{FLOAT}: numerical evidence only, never a bound. \lab{VERMUTUNG}, \lab{OFFEN}.
+
+\paragraph{Sources.} [S1.6] \path{phase2/S1/s16-e1open/tex/e1_open.tex} (open-type E1 word theorem; its Definitions 3.1--3.4,
+Lemmas 3.2 (force), 3.3 (merge), Proposition 4.2 (LP bound) are used verbatim); [S1.3] \path{phase2/S1/s13-semi/tex/semi_e1.tex}
+(SEMI-E1, Theorem~C); [LE] \path{phase2/S3/s3-tex/local_e1_v2.tex} (LOCAL-E1).
+
+\paragraph{The gap.} [S1.6] proves: a packing of E1's open word type whose five relative block angles and nine frame tilts
+are at most $W^*(\theta,\varphi_7)$ has $L\ge U+5\cdot10^{-6}$ or lies in the handover set $N_H$, where
+$L\le U_{\rm loc}$ implies $\delta_{\rm id}(P)\le 3/100$. Near E1, $W^*$ is only $\frac1{50}^\circ$ to $\frac1{10}^\circ$ and $N_H$
+is a union of $179$ boxes of size $\frac1{16}^\circ\times\frac1{16}^\circ$ with window $\frac1{50}^\circ$. Packings in SEMI-E1's angular
+ball whose deviations lie between $W^*$ and $0.03$ rad are covered by SEMI-E1 only once their positions are localised.
+This document proves such a localisation with a window $w=\WMAIN^\circ$ (about $\WRATIO$ times the near-field
+window of [S1.6]) on the $(\theta,\varphi_7)$-region $R$ of Table~\ref{tab:region}, and measures the cost of larger windows.
+
+\tableofcontents
+
+%=====================================================================
+\section{Setting and statement}\label{sec:setting}
+We use [S1.6, Section 1] without change: $Q(z,\phi)$ is the closed unit square with centre $z$ and orientation
+$\phi$; a packing of side $L$ is a finite family of such squares in $C_L=[0,L]^2$ with pairwise disjoint interiors,
+boundary contact allowed, arbitrary rotations. All angles are signed and measured in \emph{one} fixed frame, E1's
+normal form of [S1.6, Section 1]; an element of $D_4$ may only be applied to the whole packing; angles are never
+folded per square. $U=4.675530093604550951634\ldots$, $U_{\rm HI}=4675530093604551/10^{15}$,
+$U_{\rm loc}=U_{\rm HI}+\frac1{1600}$ (the handover bound of [S1.6]); $\theta_0=50.1950410202\ldots^\circ$ and
+$\varphi_7^0=36.6237863834\ldots^\circ$ are E1's block and pocket angles.
+
+\paragraph{Word, forcing cells, tree coordinates.} E1's word consists of the sixteen squares
+$\mathcal Q=\{0,\dots,16\}\setminus\{9\}$ (block $\{0,3,4,5,8,13\}$, frame $\{1,2,6,10,11,12,14,15,16\}$, pocket $\{7\}$) and
+the nineteen links of [S1.6, Table~1] with their open forcing cells $F_j$. The tree coordinates [S1.6, Def.~3.4] are
+the hub angle $\theta=\phi_8$, the five relative block angles $r_{38},r_{80},r_{313},r_{48},r_{05}$ (a tree with hub $S_8$),
+the nine frame tilts $d_q$ and the pocket angle $\varphi_7=\phi_7$. The fourteen coordinates $r_j,d_q$ are the
+\emph{stiff} coordinates.
+
+\begin{definition}[localisation type]\label{def:type}
+Let $B=\Theta\times\Phi$ be a rectangle of $(\theta,\varphi_7)$ (degrees) and $w>0$. $\T_{\rm loc}(B,w)$ is the set of
+packings $P$ (any number of squares, any side $L$) that contain sixteen distinct squares $S_q$ ($q\in\mathcal Q$) with
+representatives $\phi_q$ of their orientations such that
+(i) $(\theta,\varphi_7)\in B$; (ii) $|r_j|\le w$ for the five relative block angles and $|d_q|\le w$ for the nine
+frame tilts; (iii) $\Delta_j\in F_j$ for the nineteen links (forcing cells, [S1.6, Def.~3.1]).
+\end{definition}
+This is the type $\T_{E1}(W)$ of [S1.6, Def.~3.5] with the constant window $W=w$, restricted to $(\theta,\varphi_7)\in B$.
+Relative to absolute angles: if every one of the sixteen word angles is within $\varepsilon$ of E1's angle (in the fixed
+frame), then $|\theta-\theta_0|,|\varphi_7-\varphi_7^0|\le\varepsilon$, every relative block angle is at most $2\varepsilon$ (tree depth
+two) and every frame tilt at most $\varepsilon$; so the absolute $\varepsilon$-box lies in $\T_{\rm loc}(B,2\varepsilon)$ for every $B$
+containing $[\theta_0\pm\varepsilon]\times[\varphi_7^0\pm\varepsilon]$.
+
+$\delta_{\rm id}(P)$ is SEMI-E1's anchored sup-norm chart distance of the thirteen core squares
+$\mathcal C=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$ from E1 with the identity element of $D_4$ and the word's labelling
+([S1.3, Section~1], [S1.6, Def.~5.3]).
+
+\begin{theorem}[localisation on the tiles]\label{thm:main}
+\lab{BEWIESEN} modulo the \lab{VERIFIZIERT-EXAKT} computations of Section~\ref{sec:results}.
+Let $B_1,\dots,B_N$ be the certified tiles of Table~\ref{tab:region} ($N=\NTILES$; tile $i$ has window $w_i$) and let
+$P\in\T_{\rm loc}(B_i,w_i)$ with $L\le U_{\rm loc}$. Then $\delta_{\rm id}(P)\le\WCORE<\frac3{100}$ (for the $\NEMPTY$ tiles marked
+empty there is no such $P$ at all). Every tile lies in SEMI-E1's angular ball:
+$|\theta-\theta_0|+2w_i\le0.03$ rad and $|\varphi_7-\varphi_7^0|\le0.03$ rad on $B_i$.
+\end{theorem}
+
+\begin{corollary}[no better packing near E1 with the larger window]\label{cor:main}
+\lab{BEWIESEN} modulo the \lab{VERIFIZIERT-EXAKT} computations here and those of SEMI-E1 (Theorem~C of [S1.3]).
+No packing of $17$ closed unit squares in a square of side $L<U$ lies in $\bigcup_i\T_{\rm loc}(B_i,w_i)$.
+In particular (Section~\ref{sec:abs}) no such packing has all sixteen word angles within $\EPSABS^\circ$ of E1's angles
+(one fixed frame) and satisfies the nineteen forcing cells.
+\end{corollary}
+\begin{proof}
+Let $P$ be such a packing. As $L<U<U_{\rm loc}$, Theorem~\ref{thm:main} gives $\delta_{\rm id}(P)\le3/100$, hence SEMI-E1's chart
+distance $\delta(P)\le\delta_{\rm id}(P)\le 3/100$ (the angles of the core squares are within $0.03$ rad of E1's by the last
+sentence of the theorem, the representatives being those closest to E1's angles). $P$ is also a packing in $[0,U]^2$,
+so SEMI-E1 Theorem~C puts its core exactly at E1's core; E1's core square $S_{11}$ touches the wall $x=U$, contradicting
+$P\subseteq[0,L]^2$ (verbatim the argument of [S1.6, Cor.~5.6]).
+\end{proof}
+
+%=====================================================================
+\section{Rows and the fixed-dual certificate}\label{sec:cert}
+Write $\zeta=((z_q)_{q\in\mathcal Q},L)\in\R^{33}$ and let $p$ denote the sixteen tree coordinates (radians in all
+derivatives). For a branch $\beta$ (a choice of candidate normal for the two branched pairs $b313,b48$) the rows of the
+model \emph{full} of [S1.6, Def.~4.1] are
+\[ a_i(p)\cdot\zeta\ \le\ r_i(p)=r^{\rm s}_i(p)+v_i\,|\sin\alpha_i(p)|,\qquad v_i\in\{0,\pm\tfrac12\},\]
+(containment W, separation S along the realised normal, merged separation M for the six merged pairs, transverse and
+candidate cells T, N), with $a_i,r^{\rm s}_i$ smooth and $\alpha_i$ linear in $p$. We add the row LU: $L\le U_{\rm loc}$.
+
+\begin{proposition}[{[S1.6, Prop.~4.2]}]\label{prop:rows}\lab{BEWIESEN}
+Let $P\in\T_{\rm loc}(B,w)$ with $w\le3^\circ$ and $B\subset[10^\circ,80^\circ]\times[5^\circ,75^\circ]$ with
+$\theta-\varphi_7\in[5^\circ,75^\circ]$ on $B$, and let $\beta$ be a branch realised by $P$ (one exists by [S1.6, Lemma 3.2]).
+Then $\zeta(P)$ satisfies every row of the model full for $(p(P),\beta)$.
+\end{proposition}
+\begin{proof}
+[S1.6, Prop.~4.2]: its proof uses only the domain facts for windows $\le3^\circ$, which hold on $\T_{\rm loc}(B,w)$ (the
+tiles here satisfy $|\theta-\theta_0|\le2^\circ$, $|\varphi_7-\varphi_7^0|\le2^\circ$, $w\le\frac12^\circ$). The checker re-verifies the
+domain facts on every tile box (formulas valid: block angles and $\varphi_7$ in $(0,\frac\pi2)$, frame angles in
+$(-\frac\pi4,\frac\pi4)$, bf/pf differences in $(0,\frac\pi2)$, parallel-pair relative angles in $(-\frac\pi4,\frac\pi4)$, $\theta-\varphi_7\in(-\frac\pi2,\frac\pi2)$).
+\end{proof}
+
+\begin{lemma}[fixed-dual localisation certificate]\label{lem:cert}\lab{BEWIESEN}
+Let $\mathbf B$ be a box of tree coordinates with centre $p_c$ and half-widths $H_k$, $\beta$ a branch, $\sigma=\pm1$, $j$ an
+index of $\zeta$, $\lambda\ge0$ a finitely supported vector of multipliers on the rows of $(\cdot,\beta)$ and LU,
+$\zeta^{\rm ref}\in\R^{33}$ and $W\in\R^{32}_{\ge0}$. Put $e:=\sum_i\lambda_ia_i(p_c)-\sigma e_j$ and let
+$G_k\supseteq\{\sum_i\lambda_i(\partial_kr^{\rm s}_i(p)-\partial_ka_i(p)\cdot\zeta^{\rm ref}):p\in\mathbf B\}$,
+$C_{mk}\supseteq\{\sum_i\lambda_i\partial_ka_{im}(p):p\in\mathbf B\}$ (intervals), $V^+\ge\sup_{p\in\mathbf B}\sum_i\lambda_iv_i|\sin\alpha_i(p)|$.
+Let $P$ be a packing of the type with $p(P)\in\mathbf B$ that realises $\beta$, has $L\le U_{\rm loc}$ and satisfies
+$|\zeta_m(P)-\zeta^{\rm ref}_m|\le W_m$ for all $32$ centre coordinates $m$. Then
+\[\sigma\bigl(\zeta_j(P)-\zeta^{\rm ref}_j\bigr)\ \le\ \sum_i\lambda_ir^{\rm s}_i(p_c)+\sum_k|G_k|H_k+V^+
++\sum_{m\ne L}W_m\sum_k|C_{mk}|H_k+U_{\rm loc}\sum_m|e_m|-\sigma\zeta^{\rm ref}_j,\]
+where $|G|$ is the maximal modulus of an interval (for LU: $r^{\rm s}=U_{\rm loc}$, $a=e_L$).
+\end{lemma}
+\begin{proof}
+Let $p=p(P)$, $\zeta=\zeta(P)$, $u=\zeta-\zeta^{\rm ref}$. By Proposition~\ref{prop:rows} and $\lambda\ge0$,
+$\sum_i\lambda_ia_i(p)\cdot\zeta\le\sum_i\lambda_ir_i(p)$. Hence
+\begin{align*}
+\sigma\zeta_j&=\sum_i\lambda_ia_i(p_c)\cdot\zeta-e\cdot\zeta
+=\sum_i\lambda_ia_i(p)\cdot\zeta-\sum_i\lambda_i(a_i(p)-a_i(p_c))\cdot\zeta-e\cdot\zeta\\
+&\le T^{\rm s}(p)+\sum_i\lambda_iv_i|\sin\alpha_i(p)|-\sum_m\Bigl(\sum_i\lambda_i(a_{im}(p)-a_{im}(p_c))\Bigr)u_m-e\cdot\zeta,
+\end{align*}
+with $T^{\rm s}(p):=\sum_i\lambda_i\bigl(r^{\rm s}_i(p)-(a_i(p)-a_i(p_c))\cdot\zeta^{\rm ref}\bigr)$. $T^{\rm s}$ is smooth,
+$T^{\rm s}(p_c)=\sum_i\lambda_ir^{\rm s}_i(p_c)$ and, by the mean value theorem on the segment $[p_c,p]\subset\mathbf B$,
+$T^{\rm s}(p)-T^{\rm s}(p_c)=\sum_k\partial_kT^{\rm s}(\xi)(p_k-p_{c,k})\le\sum_k|G_k|H_k$. The V part is at most $V^+$. For each
+centre coordinate $m$ the mean value theorem applied to $p\mapsto\sum_i\lambda_ia_{im}(p)$ gives
+$|\sum_i\lambda_i(a_{im}(p)-a_{im}(p_c))|\le\sum_k|C_{mk}|H_k$, and $|u_m|\le W_m$; the coefficient of $L$ in every row is a
+constant, so it contributes nothing. Finally every centre coordinate lies in $[\frac12,L-\frac12]\subset[0,U_{\rm loc}]$ (every
+$\omega\ge1$) and $L\in[0,U_{\rm loc}]$, so $-e\cdot\zeta\le U_{\rm loc}\sum_m|e_m|$. Subtract $\sigma\zeta^{\rm ref}_j$.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:cert} is a weak-duality statement with a multiplier vector that is \emph{fixed} on the whole box (no basis
+inverse, no slack penalties); the price is the cross term $\sum W_m|C_{mk}|H_k$, which is first order in the box size times
+the current position bounds and is removed by the bootstrap below. Multipliers are nonnegative by construction, so
+the negative-multiplier penalties that stopped the localisation of [S1.6] at $\frac1{10}^\circ$ do not occur.
+\end{remark}
+
+\begin{lemma}[bootstrap and branch elimination]\label{lem:boot}\lab{BEWIESEN}
+Fix a tile box $\mathbf B$ and $\zeta^{\rm ref}$. Put $W^{(0)}_m:=\max(\zeta^{\rm ref}_m-\frac12,\ U_{\rm loc}-\frac12-\zeta^{\rm ref}_m)$ and
+$A^{(0)}=$ all four branches. For $r\ge1$ and each $\beta\in A^{(r-1)}$ let certificates as in Lemma~\ref{lem:cert} with
+$W=W^{(r-1)}$ give bounds $b^{(r)}_{m,\sigma,\beta}$ for all $64$ signed centre coordinates and $b^{(r)}_{L,-,\beta}$ for $-(L-\zeta^{\rm ref}_L)$.
+Let $A^{(r)}$ consist of the $\beta\in A^{(r-1)}$ with $\zeta^{\rm ref}_L-b^{(r)}_{L,-,\beta}\le U_{\rm loc}$, and
+$W^{(r)}_m:=\min\bigl(W^{(r-1)}_m,\max_{\beta\in A^{(r)}}\max_\sigma b^{(r)}_{m,\sigma,\beta}\bigr)$. Then for every $r$: every packing $P$ of
+the type with $p(P)\in\mathbf B$ and $L\le U_{\rm loc}$ realises some branch of $A^{(r)}$ and satisfies $|\zeta_m(P)-\zeta^{\rm ref}_m|\le W^{(r)}_m$.
+If $A^{(r)}=\emptyset$, no such packing exists.
+\end{lemma}
+\begin{proof}
+$r=0$: every centre coordinate lies in $[\frac12,L-\frac12]\subseteq[\frac12,U_{\rm loc}-\frac12]$; every packing of the type realises some
+branch ([S1.6, Lemma~3.2]). Step $r-1\to r$: let $P$ realise $\beta\in A^{(r-1)}$. Lemma~\ref{lem:cert} (hypothesis $W^{(r-1)}$ holds by
+induction) gives $L\ge\zeta^{\rm ref}_L-b^{(r)}_{L,-,\beta}$, so $\beta\in A^{(r)}$ because $L\le U_{\rm loc}$, and
+$|\zeta_m-\zeta^{\rm ref}_m|\le\max_\sigma b^{(r)}_{m,\sigma,\beta}\le\max_{\beta'\in A^{(r)}}\max_\sigma b^{(r)}_{m,\sigma,\beta'}$; the bound $W^{(r-1)}_m$ holds by
+induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For each tile the final bounds $W^{(R)}$ of Lemma~\ref{lem:boot} satisfy (checker) $W^{(R)}_m+|\zeta^{\rm ref}_m-\zeta^{E1}_m|\le\WCORE<\frac3{100}$
+for the $26$ core centre coordinates, or $A^{(r)}=\emptyset$ for some $r$ (empty tile). The angle part of $\delta_{\rm id}$: the block
+angles $\phi_8=\theta$, $\phi_3=\theta-r_{38}$, $\phi_0=\theta+r_{80}$, $\phi_5=\theta+r_{80}+r_{05}$ differ from $\theta_0$ by at most
+$|\theta-\theta_0|+2w_i\le0.03$ rad, $|\varphi_7-\varphi_7^0|\le0.03$ rad and the frame tilts are at most $w_i<0.03$ rad (checker, with
+rigorous enclosures of $\theta_0,\varphi_7^0,\pi$); these representatives are the ones closest to E1's angles.
+\end{proof}
+
+%=====================================================================
+\section{Absolute windows}\label{sec:abs}
+If all sixteen word angles lie within $\varepsilon$ of E1's, the tree coordinates lie in
+$[\theta_0\pm\varepsilon]\times[\varphi_7^0\pm\varepsilon]\times[-2\varepsilon,2\varepsilon]^{5}\times[-\varepsilon,\varepsilon]^{9}$. The tiles with window $\WMAIN^\circ$
+cover $[\theta_0\pm\frac18^\circ]\times[\varphi_7^0\pm\frac18^\circ]$ (Table~\ref{tab:region}), so Theorem~\ref{thm:main} applies with
+$\varepsilon=\EPSABS^\circ=\EPSABSRAD$ rad. \EXTRAABS
+
+%=====================================================================
+\section{Computations}\label{sec:results}
+\input{sec_results.tex}
+
+\end{document}

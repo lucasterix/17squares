@@ -1,0 +1,579 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{convention}[theorem]{Convention}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\newcommand{\dd}{\mathrm{d}}
+\begin{document}
+\begin{center}
+{\large\bfseries Stressed contact frameworks of unit-square packings:\\ KKT necessary conditions and the KKT-enumeration route}\\[4pt]
+(project 17squares-solo, phase 2, wave G, strand G5, label \texttt{g5-kkt-enum})\\[4pt]
+Claude (solo mathematician), 26 September 2026
+\end{center}
+
+\paragraph{Status labels.}
+\lab{BEWIESEN} = complete human proof written out below;
+\lab{VERIFIZIERT-EXAKT} = exact computation re-checked by separate code;
+\lab{FLOAT} = floating-point numerical evidence only (never a bound);
+\lab{VERMUTUNG} = conjecture or heuristic;
+\lab{EXTERN} = taken from a cited standard source, not re-proved here.
+All numbers quoted from the censuses of this strand are \lab{FLOAT}; the files are listed in \S\ref{sec:files}.
+
+\section{Setting and hypotheses}\label{sec:setting}
+
+\begin{convention}[Hypotheses, used throughout]\label{conv:H}
+\textbf{(H1)} $n\ge 2$ \emph{closed} unit squares $Q_i=c_i+R(\theta_i)[-\tfrac12,\tfrac12]^2$, $c_i\in\R^2$, $\theta_i\in\R$
+a \emph{signed} rotation angle, $R(\theta)$ the counter-clockwise rotation. Since $Q_i$ is invariant under
+$\theta_i\mapsto\theta_i+\pi/2$, every statement below is invariant under this change; when labels of vertices and edges are
+needed we use the single D4 normal form $\theta_i\in(-\pi/4,\pi/4]$ (vertex $k$ is $c_i+R(\theta_i)\varepsilon_k$ with
+$\varepsilon_0=(\frac12,\frac12)$, $\varepsilon_1=(-\frac12,\frac12)$, $\varepsilon_2=(-\frac12,-\frac12)$, $\varepsilon_3=(\frac12,-\frac12)$;
+edge $j$ has outward unit normal $\nu_{i,j}=(\cos(\theta_i+j\pi/2),\sin(\theta_i+j\pi/2))$).\\
+\textbf{(H2)} Container $[0,L]^2$. A \emph{packing} is a configuration with $Q_i\subset[0,L]^2$ for all $i$ and
+$\operatorname{int}Q_a\cap\operatorname{int}Q_b=\emptyset$ for $a\ne b$; \emph{boundary contact is allowed}.\\
+\textbf{(H3)} Variables $z=(x_1,\dots,x_n,y_1,\dots,y_n,\theta_1,\dots,\theta_n,L)\in\R^{3n+1}$, $c_i=(x_i,y_i)$. We minimise $L$;
+$s(n)=\min L$ over packings (the minimum exists by compactness).
+\end{convention}
+
+\begin{definition}[Rows and pieces]\label{def:rows}
+Write $p_{i,k}=c_i+R(\theta_i)\varepsilon_k$ and $J(u_1,u_2)=(-u_2,u_1)$.
+\emph{Wall rows}: $w^{\mathrm L}_{i,k}=(p_{i,k})_x$, $w^{\mathrm B}_{i,k}=(p_{i,k})_y$, $w^{\mathrm R}_{i,k}=L-(p_{i,k})_x$,
+$w^{\mathrm T}_{i,k}=L-(p_{i,k})_y$; the container condition is $w\ge 0$ for all of them.
+\emph{Pair rows}: for an ordered pair $(a,b)$, $a\neq b$, a vertex $k$ of $Q_a$ and an edge $j$ of $Q_b$,
+$g_{a,k;b,j}(z)=\nu_{b,j}\cdot(p_{a,k}-c_b)-\tfrac12$.
+The \emph{piece} $\Pi_{a,b,j}=\{z:\ g_{a,k;b,j}(z)\ge 0,\ k=0,\dots,3\}$ says that $Q_a$ lies in the closed half plane beyond the
+line of edge $j$ of $Q_b$. By the separating axis theorem for convex polygons, $\operatorname{int}Q_a\cap\operatorname{int}Q_b=\emptyset$
+iff $z\in\bigcup_j\Pi_{a,b,j}\cup\bigcup_j\Pi_{b,a,j}$ \lab{EXTERN}.
+A \emph{selection} $\sigma$ at a packing $z$ chooses, for every unordered pair, one piece containing $z$.
+The \emph{active rows} of $(z,\sigma)$ are the wall rows with value $0$ and the rows of the selected pieces with value $0$.
+\end{definition}
+
+\begin{definition}[Contacts and their types]\label{def:types}
+Rows between the same two bodies with the same normal line form one \emph{contact}. Types:
+VE (one row: a vertex on the interior or end of an edge), EE (two or more parallel rows: edge on edge),
+VV (vertex on vertex; then several pieces are valid and the selection matters),
+VW (one wall row), EW (two wall rows: an axis-parallel edge on a wall).
+\end{definition}
+
+\section{KKT stresses exist at every local minimiser, for every selection}
+
+\begin{lemma}[dilation; B2 Lemma~1, restated]\label{lem:dil}\lab{BEWIESEN}
+Assume (H1)--(H3), let $z$ be a packing, $\sigma$ a selection at $z$ and $v(z)=(x_1,\dots,x_n,y_1,\dots,y_n,0,\dots,0,L)$.
+For every active row $g$ of $(z,\sigma)$ put $d_g=\nabla g(z)\cdot v(z)$. Then
+$d_g=h_i(e)\in[\tfrac12,\tfrac{\sqrt2}{2}]$ for a wall row of square $i$ at a wall with inward normal $e$, and
+$d_g=\tfrac12+h_a(\nu_{b,j})\in[1,\tfrac{1+\sqrt2}{2}]$ for a pair row $g_{a,k;b,j}$,
+where $h_i(u)=\max_{q\in Q_i}u\cdot(q-c_i)=\frac12(|\cos\phi|+|\sin\phi|)$ ($\phi$ = angle between $u$ and the axes of $Q_i$).
+\end{lemma}
+\begin{proof}
+$v$ has no angle components. Left wall: $\nabla w^{\mathrm L}_{i,k}\cdot v=x_i$, and since $Q_i\subset\{x\ge 0\}$ touches $x=0$ at
+$p_{i,k}$, $x_i=h_i(e_x)$. Right wall: $\nabla w^{\mathrm R}_{i,k}\cdot v=L-x_i=h_i(e_x)$ since $\partial w^{\mathrm R}/\partial L=1$.
+Bottom and top are the same with $y$. Pair row: $\partial g/\partial c_a=\nu_{b,j}$, $\partial g/\partial c_b=-\nu_{b,j}$, so
+$d_g=\nu_{b,j}\cdot(c_a-c_b)=\nu_{b,j}\cdot(c_a-p_{a,k})+\nu_{b,j}\cdot(p_{a,k}-c_b)$. The second term is $\frac12$ ($g=0$). Since
+the piece is selected, $Q_a$ lies in $\{q:\nu_{b,j}\cdot(q-c_b)\ge\frac12\}$ and $p_{a,k}$ lies on the boundary line, so
+$p_{a,k}$ minimises $\nu_{b,j}\cdot q$ over $Q_a$ and the first term equals $h_a(\nu_{b,j})$.
+\end{proof}
+
+\begin{proposition}[KKT for every selection]\label{prop:kkt}\lab{BEWIESEN}
+Assume (H1)--(H3). Let $z^*$ be a local minimiser of $L$ over the set of packings and let $\sigma$ be any selection at $z^*$.
+Then there is $\lambda\ge 0$, indexed by the active rows of $(z^*,\sigma)$, with
+\begin{equation}\label{eq:kkt}
+\textstyle\sum_{g\ \mathrm{active}}\lambda_g\nabla g(z^*)=e_L:=(0,\dots,0,1).
+\end{equation}
+The set $P_\sigma(z^*)$ of such $\lambda$ (the \emph{stress polytope}) is a nonempty polytope, and $\lambda_g\le L/d_g\le 2L$.
+\end{proposition}
+\begin{proof}
+$F_\sigma$ = (container rows $\ge 0$) $\cap$ (all selected pieces) is contained in the set of packings and contains $z^*$, so $z^*$
+is a local minimiser of $L$ on $F_\sigma$, a set defined by finitely many $C^\infty$ inequalities. By Lemma~\ref{lem:dil},
+$\nabla g(z^*)\cdot v(z^*)>0$ for every active row, i.e.\ the Mangasarian--Fromovitz constraint qualification holds at $z^*$.
+Hence the KKT conditions hold \lab{EXTERN: Mangasarian--Fromovitz 1967}: $\nabla L=e_L=\sum\lambda_g\nabla g$ with
+$\lambda\ge0$. Taking the inner product of \eqref{eq:kkt} with $v(z^*)$ gives $\sum\lambda_g d_g=L$ (Proposition~\ref{prop:global}(b)),
+so $0\le\lambda_g\le L/d_g$.
+\end{proof}
+
+\begin{remark}
+Every global minimiser is a local minimiser, so $s(n)=\min\{L(z):\ z$ a packing admitting a stress for some selection$\}$.
+KKT points need not be local minimisers (saddles are included); this only enlarges the set to be enumerated.
+Numerically (FLOAT), 193 of the 194 catalogued $n=17$ basins admit a stress for \emph{every} tested selection; the exception
+B041 (4.690414) fails for 4 of 16 vertex--vertex selections, so by Proposition~\ref{prop:kkt} it is either not a local minimiser
+or a tolerance artefact.
+\end{remark}
+
+\begin{proposition}[mechanical form]\label{prop:mech}\lab{BEWIESEN}
+Equation \eqref{eq:kkt} is equivalent to: (a) every square is in force and torque equilibrium under the contact forces
+$\lambda_g f_g$ applied at the contact points $p_g$, where a wall row pushes with the inward wall normal at the vertex, and a pair row
+$g_{a,k;b,j}$ pushes $Q_a$ with $\nu_{b,j}$ and $Q_b$ with $-\nu_{b,j}$, both at $p_{a,k}$ (frictionless, compressive,
+Newton's third law); and (b) $\Lambda_{\mathrm R}+\Lambda_{\mathrm T}=1$, where $\Lambda_W$ is the sum of $\lambda$ over rows on wall $W$.
+\end{proposition}
+\begin{proof}
+$\partial g_{a,k;b,j}/\partial c_a=\nu_{b,j}$, $\partial g/\partial\theta_a=\nu_{b,j}\cdot J(p_{a,k}-c_a)=(p_{a,k}-c_a)\times\nu_{b,j}$
+(the torque of $\nu_{b,j}$ at $p_{a,k}$ about $c_a$), $\partial g/\partial c_b=-\nu_{b,j}$,
+$\partial g/\partial\theta_b=(J\nu_{b,j})\cdot(p_{a,k}-c_b)=(p_{a,k}-c_b)\times(-\nu_{b,j})$; the wall rows are analogous and only the
+right and top rows depend on $L$, with derivative $1$. Read \eqref{eq:kkt} coordinate by coordinate.
+\end{proof}
+
+\section{Global statics}
+
+\begin{proposition}[balance, virtual work, components]\label{prop:global}\lab{BEWIESEN}
+Assume (H1)--(H3) and let $\lambda\in P_\sigma(z)$ at a packing $z$ (any KKT point). Then:
+\begin{itemize}
+\item[(a)] $\Lambda_{\mathrm L}=\Lambda_{\mathrm R}=:F_x$, $\Lambda_{\mathrm B}=\Lambda_{\mathrm T}=:F_y$, $F_x+F_y=1$;
+\item[(b)] $\sum_g\lambda_g d_g=L$ (virtual work);
+\item[(c)] let $C$ be a connected component of the \emph{stressed graph} (vertices: squares carrying a row with $\lambda_g>0$;
+edges: pair rows with $\lambda_g>0$; walls not included). Then $\Lambda_{\mathrm L}(C)=\Lambda_{\mathrm R}(C)$,
+$\Lambda_{\mathrm B}(C)=\Lambda_{\mathrm T}(C)$ and $\sum_{g\in C}\lambda_g d_g=L\,(\Lambda_{\mathrm R}(C)+\Lambda_{\mathrm T}(C))>0$.
+In particular every stressed component carries positive force between both vertical walls or both horizontal walls, and no
+component is free of walls (no self-stress);
+\item[(d)] $\lambda^C:=\lambda|_C/(\Lambda_{\mathrm R}(C)+\Lambda_{\mathrm T}(C))\in P_\sigma(z)$, and
+$\lambda=\sum_C(\Lambda_{\mathrm R}(C)+\Lambda_{\mathrm T}(C))\,\lambda^C$ is a convex combination. Hence every KKT point
+admits a stress with connected stressed graph, and every vertex of $P_\sigma(z)$ has a connected stressed graph;
+\item[(e)] (split virtual work) with $\Delta x_g=x_a-x_b$, $\Delta y_g=y_a-y_b$ for a pair row $g=g_{a,k;b,j}$ with normal $\nu_g=\nu_{b,j}$,
+\[
+L\,F_x=\sum_{\text{pair }g}\lambda_g\,\nu_{g,x}\,\Delta x_g+\sum_{g\in\mathrm L\cup\mathrm R}\lambda_g\,h_{i(g)}(e_x),\qquad
+L\,F_y=\sum_{\text{pair }g}\lambda_g\,\nu_{g,y}\,\Delta y_g+\sum_{g\in\mathrm B\cup\mathrm T}\lambda_g\,h_{i(g)}(e_y).
+\]
+\end{itemize}
+\end{proposition}
+\begin{proof}
+(a) Summing the force balances of all squares, internal pair forces cancel; the wall forces are
+$(\Lambda_{\mathrm L}-\Lambda_{\mathrm R},\Lambda_{\mathrm B}-\Lambda_{\mathrm T})=0$; together with Proposition~\ref{prop:mech}(b).
+(c) Let $v_C$ be $v(z)$ with all coordinates outside the squares of $C$ (and the $L$ coordinate) set to $0$. The coordinates of the
+squares of $C$ in \eqref{eq:kkt} read $\sum_g\lambda_g\nabla_C g=0$. For $\lambda_g>0$ the row $g$ touches $C$ only if it is a pair
+row inside $C$ or a wall row of a square of $C$ (maximality of $C$). Pair rows inside $C$ and left/bottom rows give
+$\nabla g\cdot v_C=d_g$; right/top rows give $\nabla g\cdot v_C=d_g-L$ (the $L$-derivative $1$ is missing). Hence
+$\sum_{g\in C}\lambda_g d_g=L(\Lambda_{\mathrm R}(C)+\Lambda_{\mathrm T}(C))$; the left side is $>0$ since $C$ carries a row with
+$\lambda_g>0$ and $d_g>0$. Summing the force balances over $C$ gives the two equalities. (b) is the sum of (c) over the components
+(or directly $e_L\cdot v=L$). (d) The rows with $\lambda_g>0$ that touch a square of $C$ all belong to $C$, so $\lambda|_C$ satisfies
+all square equations; scaling fixes Proposition~\ref{prop:mech}(b). If a vertex had two components it would be a proper convex
+combination of two different points of $P_\sigma(z)$. (e) Take the inner product of \eqref{eq:kkt} with $v_x=(x_1,\dots,x_n,0,\dots,0,L)$:
+pair rows give $\nu_{g,x}\Delta x_g$, left rows $x_i=h_i(e_x)$, right rows $L-x_i=h_i(e_x)$, bottom rows $0$, top rows $L$ (only through
+$\partial/\partial L$), and $e_L\cdot v_x=L$; so the sum over all rows except the top rows is $L-L\Lambda_{\mathrm T}=LF_x$. Same for $y$.
+(Numerically, both identities hold to $10^{-12}$ at the first 60 catalogued basins \lab{FLOAT}.)
+\end{proof}
+
+\begin{proposition}[attachment lemma; no square is a cut vertex]\label{prop:cut}\lab{BEWIESEN}
+Assume (H1)--(H3), $\lambda\in P_\sigma(z)$. Let $S$ be a nonempty set of squares and suppose every row with $\lambda_g>0$ that joins
+a square of $S$ to something outside $S$ joins it to one and the same square $j\notin S$ (and to no wall). Then $\lambda_g=0$ for
+every row touching $S$. Consequently, in the graph $H_W$ obtained from the stressed graph by adding one vertex $W$ for all four walls
+(joined to every square having a wall row with $\lambda_g>0$), no square is a cut vertex, i.e.\ every block of $H_W$ contains $W$;
+and a set of squares attached only to walls is attached to two opposite walls.
+\end{proposition}
+\begin{proof}
+Let $v_S$ be $v(z)$ restricted to the position coordinates of the squares of $S$. The equations of the squares of $S$ give
+$\sum_g\lambda_g\nabla_S g\cdot v_S=0$. For rows inside $S$ this is $\lambda_g d_g$. For a row joining $a\in S$ to $j$, let $f_g$ be the
+force direction on $a$ (Proposition~\ref{prop:mech}); then $\nabla_S g\cdot v_S=f_g\cdot c_a$ and $d_g=f_g\cdot(c_a-c_j)$, so
+$\nabla_S g\cdot v_S=d_g+f_g\cdot c_j$. Hence $\sum_{g\text{ touching }S}\lambda_g d_g=-\big(\sum_{g\in S\text{--}j}\lambda_g f_g\big)\cdot c_j$.
+The bracket is the total force exerted by $j$ on $S$; summing the force balances of the squares of $S$ (internal forces cancel)
+shows it is $0$. So $\sum\lambda_g d_g=0$ with all $d_g>0$. If $j$ were a cut vertex of $H_W$, the squares of a component of
+$H_W-j$ not containing $W$ would form such a set $S$ of stressed squares, a contradiction. A set attached only to walls has external
+forces along the inward normals of those walls; their sum vanishes only if two opposite walls occur (or all these forces are $0$,
+and then Proposition~\ref{prop:global}(c) applies).
+\end{proof}
+
+\begin{proposition}[directional flows and wall-to-wall paths]\label{prop:flow}\lab{BEWIESEN}
+Assume (H1)--(H3), $\lambda\in P_\sigma(z)$, and let $u=(\cos\psi,\sin\psi)$ with $0\le\psi\le\pi/2$. Put on every row with
+$\lambda_g>0$ the flow $\phi_g=\lambda_g f_g\cdot u$ from the body exerting the force to the body receiving it (a negative value
+means flow in the opposite direction). This is a flow from the sources $\{\mathrm L,\mathrm B\}$ to the sinks $\{\mathrm R,\mathrm T\}$,
+conserved at every square, of value $F_x\cos\psi+F_y\sin\psi$. Hence: if $F_x>0$ there is a path
+$\mathrm L\to i_1\to\dots\to i_r\to\mathrm R$ of rows with positive $x$-flow; if $F_y>0$ the same from $\mathrm B$ to $\mathrm T$;
+and for $0<\psi<\pi/2$ there is always a path from $\{\mathrm L,\mathrm B\}$ to $\{\mathrm R,\mathrm T\}$ with positive $u$-flow.
+\end{proposition}
+\begin{proof}
+Conservation at a square is its force balance in direction $u$. At the walls the flow is $\lambda_g\cos\psi$ out of L,
+$\lambda_g\sin\psi$ out of B, and into R and T. Flow decomposition: a flow of positive value contains a source--sink path of positive
+flow (cycles carry no value).
+\end{proof}
+
+\begin{remark}[sharpness]\label{rem:sharp1}
+$F_y=0$ is possible: a row of $k$ axis squares between the vertical walls, the other squares loose, is a KKT point with $F_x=1$
+(it is optimal for $n=2,3$ and for $n=6$ with $L=3$). So ``stress paths in both $x$ and $y$'' is \emph{not} a necessary
+condition in general. At all 194 catalogued $n=17$ basins, $\min(F_x,F_y)\ge 0.287$ \lab{FLOAT}.
+\end{remark}
+
+\section{Local rules}
+
+\begin{proposition}[2- and 3-force members]\label{prop:local}\lab{BEWIESEN}
+Assume (H1)--(H3), $\lambda\in P_\sigma(z)$, and let $Q_i$ be a stressed square. Group its rows with $\lambda_g>0$ into contacts
+(Definition~\ref{def:types}); each contact has a nonzero resultant along its normal, acting on a point of its contact segment. Then
+(a) $Q_i$ has at least two contacts; (b) the contact directions are not contained in an open half plane, i.e.\ $0$ is a positive
+combination of them; (c) if $Q_i$ has exactly two contacts, their directions are opposite and the lines of action of the two
+resultants coincide (2-force member); (d) if $Q_i$ has exactly three contacts with pairwise non-parallel directions, their lines of
+action are concurrent (3-force member); (e) if all contact directions of $Q_i$ are $\pm f$, then translating $Q_i$ along $Jf$ is a
+first-order motion preserving all its stressed rows (a first-order \emph{slider}).
+\end{proposition}
+\begin{proof}
+(a) One contact: its resultant must vanish. (b) Force balance with positive coefficients. (c) Force balance gives
+$\rho_1 f_1+\rho_2 f_2=0$ with $\rho_i>0$, so $f_2=-f_1$, $\rho_1=\rho_2$; torque balance gives $(r_1-r_2)\times f_1=0$.
+(d) Torque balance about the intersection point of lines 1 and 2 forces line 3 through it. (e) For each row of $Q_i$ the derivative
+along the translation $Jf$ of $Q_i$ alone is $\pm f\cdot Jf=0$.
+\end{proof}
+
+\begin{remark}[the rule ``at least three non-concurrent contact lines'' is not necessary]\label{rem:noncon}
+That rule characterises first-order \emph{immobility} of a single square with its neighbours frozen; it is not a consequence of
+KKT. Counterexamples: (i) in the optimal packing for $n=5$ ($L=2+1/\sqrt2$; four corner squares and a central square at $45^\circ$)
+the central square has four contacts whose lines all pass through its centre (exact: the four contact points are the edge
+midpoints) \lab{BEWIESEN, elementary}; (ii) E1 has three stressed squares with exactly two contacts and parallel forces (its sliders)
+\lab{FLOAT}; (iii) 166 of the 194 catalogued basins contain a stressed square with exactly two contacts (613 such squares in total),
+and 715 stressed squares have parallel forces only \lab{FLOAT}. By Proposition~\ref{prop:local}(e) each of them is a first-order
+slider, which is why first-order flexes are the rule, not the exception (Section~\ref{sec:maxwell}).
+\end{remark}
+
+\section{Vertex stresses and Maxwell-type counts}\label{sec:maxwell}
+
+\begin{proposition}[independent connected supports]\label{prop:vertex}\lab{BEWIESEN}
+Assume (H1)--(H3) and let $z$ be a KKT point for the selection $\sigma$. Then $P_\sigma(z)$ has a vertex $\hat\lambda$. Its support
+$\hat A$ consists of linearly independent gradients, touches a set $\hat S$ of $\hat s$ squares, is connected
+(Proposition~\ref{prop:global}(d)), has no square cut vertex (Proposition~\ref{prop:cut}), and
+\[
+\hat m:=|\hat A|\ \le\ 3\hat s+1 .
+\]
+The pair $(z|_{\hat S},\hat\lambda)$ solves the \emph{square} polynomial system
+$g(z)=0\ (g\in\hat A)$, $\sum_{g\in\hat A}\lambda_g\nabla_{\hat S,L}\,g=e_L$ ($\hat m+3\hat s+1$ equations in $3\hat s+1+\hat m$ unknowns;
+polynomial after $\cos\theta_i,\sin\theta_i\mapsto u_i,w_i$ with $u_i^2+w_i^2=1$).
+\end{proposition}
+\begin{proof}
+$P_\sigma(z)$ is a nonempty bounded polyhedron in standard form (Proposition~\ref{prop:kkt}), so it has a basic feasible solution,
+whose support columns are linearly independent. These columns vanish outside the $3\hat s+1$ coordinates of $\hat S$ and $L$.
+\end{proof}
+
+\begin{remark}[Maxwell counts fail in both directions]\label{rem:maxwell}
+For the full active set, $m-(3s+1)$ ranges over $[-6,16]$ in the catalogued basins; \emph{none} of the 194 basins is generic
+isostatic (no first-order flex and a unique stress): the stress polytope has dimension $\ge1$ in all of them (edge contacts) and
+186/194 have first-order flexes (up to 12) \lab{FLOAT}. For the vertex supports of Proposition~\ref{prop:vertex},
+$\hat m-(3\hat s+1)\in[-15,0]$, median about $-6$: the square KKT system of a vertex support is ``hypostatic'' in its contact part
+and the equilibrium equations select the configuration. Thus no Maxwell-type \emph{equality} can be used to prune an enumeration;
+only the inequality $\hat m\le3\hat s+1$ is valid.
+\end{remark}
+
+\begin{proposition}[contact counts, degrees, planarity]\label{prop:counts}\lab{BEWIESEN}
+Assume (H1)--(H3) and $L\ge2$.
+\begin{itemize}
+\item[(a)] Under a fixed selection, two squares of a packing have at most one contact, and a square never touches two opposite walls.
+\item[(b)] A square of a packing touches at most $13$ other squares and at most two walls.
+\item[(c)] Let $\hat\lambda$ be a vertex stress (Proposition~\ref{prop:vertex}) with support $\hat A$ on $\hat s$ squares; let $e_{\mathrm{sq}}$
+be the number of unordered pairs of squares joined by a row of $\hat A$ and $e_{\mathrm w}$ the number of (square, wall) incidences
+in $\hat A$. Then $e_{\mathrm{sq}}+e_{\mathrm w}\le\hat m\le 3\hat s+1$. In particular the Euler bound
+$e_{\mathrm{sq}}+e_{\mathrm w}+4\le 3(\hat s+4)-6$ of the graph ``squares $+$ four walls $+$ wall $4$-cycle'' holds for every
+vertex-stress framework, without any planarity argument.
+\item[(d)] If no point of the plane lies in three of the sets $Q_1,\dots,Q_n,\ \R^2\setminus(0,L)^2$, then the contact graph (vertices:
+the squares and one vertex $W$ for the walls; edges: touching pairs) is planar. Without this hypothesis planarity can fail:
+for the $3\times3$ grid of axis squares in $[0,3]^2$ the contact graph has $10$ vertices and $20+8=28>3\cdot10-6$ edges.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+(a) $Q_a\cap Q_b$ is convex with empty interior, hence a point or a segment. If it is a segment or a point interior to an edge, the
+common supporting line is unique and all active rows of the pair have normals orthogonal to it; if it is a common vertex (VV), all
+rows of the selected piece have the normal of that piece. A square has width $|\cos\theta|+|\sin\theta|\le\sqrt2<2\le L$ in every
+axis direction. (b) A square $Q'$ touching $Q$ contains a point at distance $\le\frac{\sqrt2}{2}$ from $c$ and has diameter
+$\sqrt2$, so $Q'\subset B(c,\frac{3\sqrt2}{2})$. The squares touching $Q$ and $Q$ itself have disjoint interiors in a disc of area
+$\frac92\pi<14.14$, so there are at most $13$ of them besides $Q$. With (a), at most two walls. (c) Each counted pair or incidence
+carries at least one row of $\hat A$, and the columns of $\hat A$ are linearly independent vectors supported on $3\hat s+1$
+coordinates. (d) Draw the edge $\{i,j\}$ as $c_i\to p_{ij}\to c_j$ with $p_{ij}\in Q_i\cap Q_j$. The half-open segment
+$[c_i,p_{ij})$ lies in $\operatorname{int}Q_i$; different contact points of $Q_i$ are different points of $\partial Q_i$ (by
+hypothesis), which a ray from $c_i$ meets once, so the edges at $c_i$ meet only at $c_i$, and edges of different squares meet only at
+contact points, each of which belongs to one edge. The wall edges are drawn in the closed disc
+$(\R^2\setminus(0,L)^2)\cup\{\infty\}$ of the sphere from $\infty$ to distinct boundary contact points. In the grid, the four
+interior grid points lie in four squares each, and the king graph of the $3\times3$ board has $20$ edges.
+\end{proof}
+
+\begin{remark}[what the counts can prune]\label{rem:countprune}
+Part (c) is the only Maxwell-type count valid for the frameworks an enumerator must solve; (b) is irrelevant for $\hat s\le 13$ and
+(d) is not needed. The exact counts of Section~\ref{sec:census} show that all proven combinatorial conditions together remove only a
+factor $9.3,\ 4.6,\ 2.8,\ 2.0$ of the labelled untyped candidates for $k=3,4,5,6$ squares: the factor \emph{decreases} with $k$.
+\end{remark}
+
+\begin{proposition}[$L$ is constant on KKT components]\label{prop:const}\lab{BEWIESEN, using EXTERN real algebraic geometry}
+Fix a set $A$ of rows (one selection). Let $K_A$ be the set of $z$ with $g(z)=0$ for all $g\in A$ for which some $\lambda\ge0$
+supported in $A$ satisfies \eqref{eq:kkt}. Then $L$ is constant on every connected component of $K_A$; $K_A$ has finitely many
+components, and $\{L(z):z\in K_A\}$ is a finite set of real algebraic numbers.
+\end{proposition}
+\begin{proof}
+In the variables $(c_i,u_i,w_i,L)$ with $u_i^2+w_i^2=1$ the set $K_A$ is the projection of a semialgebraic set defined over
+$\mathbb{Q}$, hence semialgebraic (Tarski--Seidenberg); it has finitely many connected components, each semialgebraically
+path connected, and semialgebraic paths are piecewise $C^1$ \lab{EXTERN: standard facts of real algebraic geometry, e.g.\ Bochnak--Coste--Roy, \emph{Real Algebraic
+Geometry}, Ch.~2 (finiteness of connected components, semialgebraic path connectedness) and the piecewise smoothness of
+one-variable semialgebraic functions}. On a $C^1$ piece $\gamma$ (angles are smooth functions of $(u_i,w_i)$ locally),
+$\frac{\dd}{\dd t}L(\gamma)=e_L\cdot\gamma'=\sum_{g\in A}\lambda_g(t)\nabla g(\gamma)\cdot\gamma'=\sum\lambda_g(t)\frac{\dd}{\dd t}g(\gamma)=0$,
+with any admissible $\lambda(t)$ (no continuity in $t$ is needed). So $L\circ\gamma$ is continuous and piecewise constant.
+The image of $L$ is a finite semialgebraic subset of $\R$ defined over $\mathbb{Q}$, hence consists of algebraic numbers.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:const} removes the \emph{value} problem of degenerate continua (sliders, rattlers, flexible families): one point
+per component suffices. It does not remove the \emph{solving} problem: an enumerator must still find a point on every real component
+of a positive-dimensional algebraic set (real root finding on varieties), and must certify that it has found them all.
+\end{remark}
+
+\section{Rattlers and the recursive structure}
+
+\begin{proposition}[rattler reduction]\label{prop:rattler}\lab{BEWIESEN}
+Let $z$ be a KKT point of the $n$-square problem with stress $\lambda$ and stressed set $S$, $|S|=k$. Then $z|_S$ is a KKT point of
+the $k$-square problem with the same $L$ and the same stress, and the $n-k$ other squares form a packing of unit squares in
+$[0,L]^2\setminus\bigcup_{i\in S}\operatorname{int}Q_i$. Conversely every such pair gives a KKT point of the $n$-square problem.
+Hence $s(n)=\min L(F)$, the minimum taken over all fully stressed KKT frameworks $F$ of $k\le n$ squares beside which
+$n-k$ further unit squares fit.
+\end{proposition}
+\begin{proof}
+The rows with $\lambda_g>0$ involve only squares of $S$ and walls, so the equations of Proposition~\ref{prop:mech} restricted to $S$
+hold, and the squares outside $S$ carry no force; the converse is the same computation. The formula follows from
+Proposition~\ref{prop:kkt} applied to a global minimiser.
+\end{proof}
+
+\begin{remark}[consequence for $n=17$]
+A KKT enumeration for $n=17$ must therefore include \emph{every} KKT framework of $k\le 17$ squares with $L$ in the open window
+$(4.640020,\ U)$ (below $4.640020$ the certified counting bound applies), and for each of them a certificate that $17-k$ unit squares
+do not fit beside it. For $k\le16$ these frameworks are far from optimal for $k$ squares (for instance $s(16)=4$), so there are
+many of them, and the fit certificate is itself a packing problem in a non-convex region. At $L=U$ the free area is
+$U^2-k\ge 21.86-k>17-k$ for every $k$, so area never decides the fit.
+\end{remark}
+
+\begin{proposition}[stress budget]\label{prop:budget}\lab{BEWIESEN}
+For every $\lambda\in P_\sigma(z)$:\quad
+$\frac{2(L-\sqrt2)}{1+\sqrt2}\ \le\ \sum_{\text{pair rows}}\lambda_g\ \le\ L-1 .$
+\end{proposition}
+\begin{proof}
+$\sum_{\text{wall rows}}\lambda_g=\Lambda_{\mathrm L}+\Lambda_{\mathrm R}+\Lambda_{\mathrm B}+\Lambda_{\mathrm T}=2$ by
+Proposition~\ref{prop:global}(a). Insert the bounds of Lemma~\ref{lem:dil} into $\sum\lambda_g d_g=L$.
+\end{proof}
+
+\begin{remark}[$s(10)=3+1/\sqrt2$]\label{rem:s10}
+The packing obtained from the optimal $5$-square packing in $[0,2+\frac1{\sqrt2}]^2$ by adding an L-shaped border of five
+axis-parallel squares (two in a column on the right, two in a row on top, one in the new corner) has side $3+\frac1{\sqrt2}=s(10)$
+(Stromquist). Numerically \lab{FLOAT} it is a KKT point with all 10 squares stressed, 31 active rows of rank 24, i.e.\ \emph{seven}
+first-order flexes and a 7-dimensional stress polytope; a vertex stress lives on the 5-square diagonal chain
+(corner square, $45^\circ$ square, block square, new corner square), for which the chain lemma at $\psi=45^\circ$ is tight:
+$L\sqrt2=3\sqrt2+1$. (Another optimal packing has the angle profile $8\times0^\circ+2\times45^\circ$, used as a test profile by
+strand S2.) The sampler of Section~\ref{ssec:small} found $s(10)$ 32 times, realised by four different stressed frameworks (8--10 stressed
+squares, first-order flex dimension 4--7, stress-polytope dimension 6--9), all with vertex stresses on only 5--6 squares
+\lab{FLOAT}. So already at $n=10$ the optimum is attained by several frameworks, each with a positive-dimensional KKT component;
+Stromquist's proof is a case analysis, not a KKT enumeration \lab{EXTERN}. By contrast, at E1 and at Burns every one of 300 random
+vertex stresses uses the whole stressed set (16 resp.\ 11 squares) \lab{FLOAT}.
+\end{remark}
+
+\section{KKT exclusion tests for a covering}
+
+\begin{lemma}[uniform descent excludes KKT points]\label{lem:descent}\lab{BEWIESEN}
+Fix a selection $\sigma$. Let $B\subset\R^{3n+1}$ be any set of configurations and $G_B$ a finite set of rows containing every row
+of $\sigma$ that is active at some packing $z\in B$. If there is $v\in\R^{3n+1}$ with $v_L<0$ and $\nabla g(z)\cdot v\ge 0$ for all
+$g\in G_B$ and all $z\in B$, then $B$ contains no KKT point for $\sigma$.
+\end{lemma}
+\begin{proof}
+At a KKT point $z\in B$, $v_L=e_L\cdot v=\sum_g\lambda_g\nabla g(z)\cdot v\ge0$.
+\end{proof}
+
+\begin{remark}[why this does not remove the bottleneck]
+By Proposition~\ref{prop:kkt}, the global minimiser lies in a cell that is not excluded, so a covering may discard every cell
+certified by Lemma~\ref{lem:descent} (or by infeasibility of the stress system with interval data), whatever $L$-values it
+contains. The test necessarily fails in every cell that contains or nearly contains a KKT point, \emph{whatever its value of
+$L$}: near L3 ($U+0.0030$), M2 ($U+0.0034$), Cantrell ($U+0.0046$) a certificate needs a resolution of order of the distance to
+the basin, exactly as the feasibility (LP) test does. KKT exclusion can only save work far from all KKT points, where the
+infeasibility certificates are cheap already. The rigorous angle-monotonicity variant (sign of $\partial L^*_\pi/\partial\theta_i$
+from the LP duals of the fixed-angle tree) has the same limitation; its gain is an open measurement for strand G6.
+\end{remark}
+
+\section{Numerical census}\label{sec:census}
+Everything in this section is \lab{FLOAT} unless stated otherwise; the exact integer counts of \S\ref{ssec:cand} are
+\lab{VERIFIZIERT-EXAKT} for $k\le4$ (independent brute-force recount, all $32$ condition combinations, negative control) and exact
+but single-code for $k=5,6$.
+
+\subsection{Code, checks and two bugs}
+\texttt{src/frame.py}: active rows (tolerance $10^{-7}$) from the SAT row formulas of Definition~\ref{def:rows}, stress LPs (HiGHS),
+a max-support stress and a vertex stress, all invariants, and $D_4$-canonical Weisfeiler--Lehman hashes of the stressed framework
+at three levels: G0 (contact graph with wall names), G1 (plus contact kinds VE with direction, EE, VV, VW, EW), G2 (plus vertex/edge
+labels). Internal checks at every KKT point: $F_x+F_y=1$ and $\sum\lambda_gd_g=L$ (Proposition~\ref{prop:global}). Two bugs were
+found and fixed during the strand: (i) rows were grouped into contacts by a rounded normal angle, which split EE contacts of
+near-axis squares under $10^{-13}$ noise (contact types and hashes affected, stresses not; all samples and censuses recomputed;
+after the fix $0/120$ hash changes under noise); (ii) the max-support stress (an average of LP solutions) could carry mass on rows not
+flagged as support in degenerate $L=4$ configurations with vertex--vertex pairs ($2$ of $14\,599$ KKT samples; fixed, flagged
+samples re-analysed). After the fixes: $|F_x+F_y-1|\le 9\cdot10^{-8}$ and virtual-work error $\le 3\cdot10^{-6}$ over all
+$14\,837$ small-$n$ KKT samples ($n=3,\dots,12$; $\le 7\cdot10^{-12}$ at the basins); the one remaining pairing flag and cut-vertex flag ($n=11$,
+$L=4$) are LP-tolerance artefacts (imbalance $1.8\cdot10^{-7}$; an appendage carried by $\lambda<10^{-7}$).
+
+\subsection{$n=17$: the 194 catalogued KKT basins}
+All 194 basins are KKT points; 193 admit a stress for every tested selection (B041: 4 of 16 vertex--vertex selections fail).
+Stressed squares $7$--$17$ (below $4.70$: $11$--$17$), rattlers $0$--$10$; active rows $18$--$65$; first-order flex dimension
+$0$--$12$ ($186/194$ positive), stress-polytope dimension $1$--$22$; generic isostatic: $0/194$; $m-(3s+1)\in[-6,16]$.
+Vertex stresses: $\hat m\in[10,52]$, $\hat s\in[7,17]$, all independent, $\hat m-(3\hat s+1)\in[-15,0]$ (median $-7$).
+$\min(F_x,F_y)=0.287$. Contacts (stressed) below $4.70$: $19$--$42$ ($12$--$27$ square--square, $7$--$15$ wall); totals over
+all basins VE $1893$, EE $1606$, VV $151$, VW $388$, EW $1773$; contacts per stressed square $2$--$6$ (613 squares with two
+contacts). One stressed component in every basin; no square cut vertex; wall pairing holds. Distinct frameworks: G1 $194/194$,
+G0 $171$, distinct $L$-levels $163$. The Burns level $4.6776483$ is realised by three different stressed frameworks
+(11, 15 and 16 stressed squares), E1 by one (16 stressed squares, 1 rattler, 53 rows of rank 46, 3 first-order flexes).
+
+\subsection{$n=17$: campaign C}
+The 519 catalogue entries of campaign C (459 copied on 26 Sep, 60 appended later; all KKT, all selections, none below $U$) give
+112 distinct G1 frameworks (Chao1 195) on 42 $L$-levels (Chao1 56); of the first 459, the 172 entries below $U+0.005$ carry only
+11 G1 frameworks on 5 levels. Together with the basins: 262 distinct G1 frameworks on 166 levels. The 13\,167 polished chain endpoints of
+campaign C lie on only 4 $L$-levels ($4+1/\sqrt2$: 8\,190, $U$: 3\,516, Burns: 1\,459, $4.688103$: 2) but show 8\,467 distinct raw contact graphs (7\,807 singletons, Chao1 $8.3\cdot10^4$): the
+raw graph (rattlers and sliders included) is not an invariant of a KKT component.
+
+\subsection{Small $n$: multistart KKT sampling and validation}\label{ssec:small}
+Random starts (uniform, axis, bimodal angles) $\to$ penalty squeeze $\to$ SLSQP polish (overlap $<10^{-11}$) $\to$ stress LP.
+\begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrrrrrrrrr}
+$n$ & KKT samp. & CPU s & $\min L$ & hits $s(n)$ & below & levels & G1 (Chao1) & cover. & G1 at opt.\\\hline
+3 & 536 & 60 & 2 & 531 & 0 & 3 & 5 (5) & 1.000 & 3\\
+4 & 603 & 150 & 2 & 554 & 0 & 4 & 7 (8) & 0.997 & 1\\
+5 & 6392 & 899 & $2+1/\sqrt2$ & 206 & 0 & 17 & 49 (78) & 0.997 & 1\\
+6 & 1965 & 400 & 3 & 1884 & 0 & 16 & 95 (198) & 0.978 & 75\\
+7 & 1153 & 400 & 3 & 1002 & 0 & 24 & 102 (180) & 0.957 & 68\\
+8 & 729 & 450 & 3 & 502 & 0 & 23 & 58 (82) & 0.967 & 13\\
+9 & 638 & 500 & 3 & 191 & 0 & 41 & 111 (228) & 0.901 & 1\\
+10 & 1751 & 700 & $3+1/\sqrt2$ & 32 & 0 & 100 & 348 (903) & 0.877 & 4\\
+11 & 818 & 500 & 3.886746 & 0 & -- & 51 & 311 (769) & 0.738 & 0\\
+12 & 238 & 240 & 4 & 154 & 0 & 24 & 153 (525) & 0.487 & 117\\
+\end{tabular}
+\end{center}
+($s(11)$: best known $3.877084$, not proved optimal; coverage $=1-f_1/N$.) \emph{Validation.} The minimum over all KKT samples
+equals $s(n)$ for $n=3,\dots,10$ and $12$, and nothing below $s(n)$ was found in $14\,837$ KKT samples; the optimal framework of $s(5)$
+is unique at G1 level and its stress is exact (\texttt{src/exact\_s5.py}: $\mu=\sqrt2/4$ on the four pair rows, $\nu=1/8$ on
+the 16 wall rows; negative control $L=27/10$ rejected; exit 0) \lab{VERIFIZIERT-EXAKT for the $s(5)$ stress only}.
+$s(6)=3$ is realised by $75$ distinct stressed frameworks (rattler freedom), $s(9)=3$ by one (the grid), $s(10)$ by four.
+$s(12)=4$ is realised by 117 distinct stressed frameworks already in 154 hits (Chao1 412). The sampler did \emph{not} find the best known packing for $n=11$ in 818 KKT samples: random KKT sampling is not an enumeration,
+and already at $n=11$ it misses the optimum at this effort. Fully stressed realised frameworks by $k$ (G0/G1):
+$k=5$: 17/37, $k=6$: 29/60, $k=7$: 41/81, $k=10$: 85/96, $k=11$: 71/76, $k=12$: 47/50.
+
+\subsection{The candidate space and what prunes it}\label{ssec:cand}
+Exact counts of labelled untyped candidates (square graph $+$ wall set per square, $L\ge2$) under the proven conditions
+A (connected), B (degree $\ge2$ in $H_W$), C (no square cut vertex), D (wall pairing), E (Euler bound, implied by
+Proposition~\ref{prop:counts}(c)):
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+$k$ & all & ABCDE & total factor & marginal factor of D & unlabelled estimate\\\hline
+3 & 5\,832 & 624 & 9.3 & 3.90 & 13\\
+4 & 419\,904 & 90\,832 & 4.6 & 2.37 & 473\\
+5 & 60\,466\,176 & 21\,807\,220 & 2.8 & 1.74 & $2.3\cdot10^4$\\
+6 & 17\,414\,258\,688 & 8\,685\,902\,436 & 2.0 & 1.45 & $1.5\cdot10^6$
+\end{tabular}
+\end{center}
+The marginal factors of A, B, C, E at $k=6$ are $1.023$, $1.000$, $1.0007$, $1.038$. The superset bounded only by
+Proposition~\ref{prop:counts}(c) ($e_{\mathrm{sq}}+e_{\mathrm w}\le3k+1$; exact integer count, \texttt{src/cand\_estimate.py})
+has $10^{48.3}$ labelled, i.e.\ about $10^{32.8}$ unlabelled untyped candidates for $k=17$; with contact kinds (3 per
+square--square, 2 per wall contact) $10^{55}$, with full labels $10^{113}$ \lab{estimates, VERMUTUNG for the unlabelled division}.
+The realised fully stressed frameworks are $17$ (G0, $k=5$) and $29$ ($k=6$) against $2.3\cdot10^4$ and $1.5\cdot10^6$ unlabelled
+candidates: realisability (geometry $+$ statics, i.e.\ the algebraic solve) removes a factor $10^3$--$10^5$ already at $k=5,6$, and
+the proven combinatorial conditions remove a factor that \emph{decreases} with $k$.
+
+\subsection{Frameworks of fewer than 17 squares in the window (step E4)}\label{ssec:window}
+By Proposition~\ref{prop:rattler} an enumeration must also produce every KKT framework of $k<17$ squares with $L$ in the window
+$W=(4.640020,\,U)$ and certify that $17-k$ further squares do not fit beside it. A lower bound for the $k=16$ population: from each
+of the 33 lowest catalogued basins ($U\le L\le4.6885$) delete one square (all 17 choices) and polish the remaining 16 squares
+to a KKT point of the 16-square problem (\texttt{src/window\_pop.py}, 1202 CPU-s). Of 541 KKT results, 152 fall below $4.640020$
+(harmless: $s(17)>4.640020$), 289 stay at $L\ge U$ (89 unchanged, 200 relaxed to a lower level that is still $\ge U$), and \textbf{100 land in $W$} (27 of the 33 basins
+contribute). They form 61 distinct G1 frameworks (Chao1 115) on 54 distinct $L$-levels, with 11--16 stressed squares (so some carry
+further rattlers); the closest lies $2.9\cdot10^{-4}$ below $U$ and twelve levels lie within $0.006$ of $U$.
+The largest empty disc beside these 100 configurations (\texttt{src/hole\_radius.py}; a unit square contains a disc of radius
+$\frac12$) has radius $r_{\max}\in[0.316,\,0.585]$: for 72 of them $r_{\max}<\frac12$, so a rigorous upper bound on $r_{\max}$ would
+certify that no unit square fits; 28 have $r_{\max}\ge\frac12$ and need a genuine fit certificate, valid on their whole (in general
+positive-dimensional) KKT component. Re-inserting a unit square at the centre of the largest hole of all 28 configurations with
+$r_{\max}\ge\frac12$ (angles $0,15,30,45^\circ$, 17-square polish, \texttt{src/fit\_test.py}, 548 CPU-s, 106 feasible polishes) always
+ended at $L_{17}\ge U$ (minimum exactly $U$, from holes cut out of E1; no alert).
+The largest square of any orientation in the free region (\texttt{src/inscribed\_square.py}: exact separating-axis formula for the
+admissible side at a given centre and angle, grid plus Nelder--Mead; controls: E1 $0.627$, E1 without its rattler $1.000$) has
+side $\sigma^*\in[0.585,\,0.983]$ for the 100 configurations, never $\ge1$ (so no alert), and $\sigma^*\ge0.95$ for five of them;
+the four configurations $2.9\cdot10^{-4}$ below $U$ have $\sigma^*=0.945$--$0.983$. Moreover these four have only 14 stressed
+squares: the framework to be certified has $k=14$, and the certificate must exclude \emph{three} squares (the two present
+rattlers can move) beside it, uniformly on its KKT component. For the 32 $k=15$ configurations $\sigma^*\in[0.648,\,1.024]$: in one of them (13 stressed squares, $0.028$ below $U$) a unit
+square \emph{does} fit, so single-square certificates fail and the exclusion of the missing squares is a genuine multi-square
+packing argument; re-inserting two squares into the three configurations with the largest $\sigma^*$ (\texttt{src/fit\_test2\_k15.py})
+always returned to $L_{17}\ge4.682716$ (no alert).
+For $k=15$ (two random deletions, 25 pairs from each of the 12 lowest basins, \texttt{src/window\_pop2.py}, 557 CPU-s): of 297 KKT
+results 181 fall below $4.640020$, 84 stay at $L\ge U$ and 32 land in $W$ (24 distinct G1 frameworks, Chao1 65; 10--15 stressed
+squares; closest $0.0057$ below $U$); 22 of the 32 have $r_{\max}\ge\frac12$, and here \emph{two} squares must be shown not to fit.
+These are lower bounds from one construction only; the populations of all $k\le16$ frameworks in $W$ are larger
+\lab{FLOAT/VERMUTUNG}.
+
+\subsection{Algebraic degree of $L$ per framework}\label{ssec:deg}
+\texttt{src/hpsolve.py}: the square system of a vertex stress (Proposition~\ref{prop:vertex}) with the local flexes pinned is solved
+by Newton's method to 420 digits from the float basin; then PSLQ on $(1,L,\dots,L^{24})$ (coefficients $\le10^{15}$), and the
+irreducible factor vanishing at $L$ is kept. \emph{Correction:} with the plain PSLQ tolerance, the earlier negative controls
+(E1 value perturbed by $10^{-200},10^{-300},\sqrt2\cdot10^{-150}$) returned spurious degree-24 relations. Acceptance rule used now: the
+factor must vanish to $<10^{-(\mathrm{dps}-30)}$. Controls under this rule (\texttt{src/deg\_controls.py}): E1 accepted with degree 18
+(residual $10^{-403.7}$, coefficients identical to \texttt{e1\_exact.json}), $2+1/\sqrt2$ accepted with degree 2; E1$+10^{-200}$, a
+random 420-digit number, $\pi+1$ and $2+1/\sqrt2+10^{-120}$ all rejected (spurious relations with residuals $10^{-300}$,
+$10^{-300}$, $10^{-156}$, $10^{-119.5}$); 6/6 pass. Results \lab{FLOAT}: E1 degree 18 (vertex system $\hat m=43$, $\hat s=16$, 3
+pinned flexes, 80 CPU-s); the Burns level degree 5 from each of its three frameworks ($\hat m=23$--$26$, $\hat s=11$, 4--6 pinned
+flexes); Cantrell ($4.680125$) degree 16 (coefficients up to 12 digits, $\hat m=36$, $\hat s=14$); L3 ($4.678575$), M2
+($4.678926$) and S007 ($4.681690$): no accepted relation up to degree 24 (degree $>24$ or coefficients $>10^{15}$).
+For $n=5,\dots,11$ (the four lowest $(L,\mathrm{G1})$ classes per $n$, 220 digits, degree $\le16$, coefficients $\le10^{11}$,
+threshold $10^{-190}$): accepted degrees 1 (all $L=3$ classes), 2 ($s(5)$, $s(10)$ in all four of its frameworks, and three
+others), 4, 6, 8, 10; two classes ($n=9$, $L=3.650039$; $n=11$, $L=3.902674$) have no accepted relation (degree $>16$ or large
+coefficients), and one pinned system ($n=5$, $L=2\sqrt2$) is singular (Newton stalls at $10^{-12.5}$). So the degree of $L$ grows with
+$n$ and is already $>24$ for three of the six lowest $n=17$ levels; each framework is a genuinely algebraic object, and the vertex systems
+need 1--6 pins, i.e.\ the KKT sets are positive-dimensional.
+
+\section{What a KKT-enumeration proof of $s(17)=U$ would have to do}\label{sec:route}
+
+By Propositions~\ref{prop:kkt}, \ref{prop:vertex}, \ref{prop:const} and \ref{prop:rattler}, the following would prove
+$s(17)\ge U$:
+\begin{itemize}
+\item[(E1)] a generator of \emph{all} candidate frameworks: connected sets of independent rows ($\hat m\le3\hat s+1$) with contact
+labels, no square cut vertex, walls paired (Propositions~\ref{prop:global}, \ref{prop:cut}, \ref{prop:local}), for all $\hat s\le17$;
+\item[(E2)] for each candidate, all real solutions (one point per component) of the square system of Proposition~\ref{prop:vertex}
+with $L<U$, including positive-dimensional components;
+\item[(E3)] feasibility of each solution (inactive rows $\ge0$, i.e.\ it is a packing) and positivity of $\hat\lambda$;
+\item[(E4)] for each surviving framework with $\hat s<17$, a certificate that $17-\hat s$ squares do not fit beside it;
+\item[(E5)] a certified completeness argument for (E1) and exact/interval arithmetic for (E2)--(E4).
+\end{itemize}
+\paragraph{Measured obstacles (Section~\ref{sec:census}).}
+(E1) The proven combinatorial conditions remove a factor $9.3$ ($k=3$) decreasing to $2.0$ ($k=6$) of the untyped candidates; the
+superset bounded by Proposition~\ref{prop:counts}(c) has about $10^{33}$ unlabelled untyped and $10^{55}$ kind-typed candidates for
+$k=17$, while the realised frameworks number $10^2$--$10^4$ \lab{FLOAT/VERMUTUNG}. The pruning that matters (a factor $10^3$--$10^5$
+already at $k=5,6$) is realisability, i.e.\ the geometric/algebraic solve itself; a generator that prunes by realisability is a
+configuration-space branch-and-bound, that is, the covering architecture again.
+(E2) The square systems of vertex stresses at $n=17$ have $3\hat s+1+\hat m\le 104$ unknowns ($\hat m\le52$, $\hat s\le17$) plus the
+circle equations; KKT components are positive-dimensional as a rule (186/194 basins with first-order flexes, up to 12; stress
+polytopes of dimension up to 22; the Burns level carried by three frameworks); the algebraic degree of $L$ is 18 at E1, 5 at
+Burns, 16 at Cantrell and $>24$ at L3, M2 and S007 (Section~\ref{ssec:deg}). Proposition~\ref{prop:const} reduces the value problem to one point per real component, but a certified search
+for a point on every real component of such varieties is far beyond current real algebraic geometry; the local Newton solve from a
+float point is cheap (E1: 20\,s at 420 digits) and is what the programme's word theorems already do for \emph{given} types.
+(E4) The rattler reduction does not simplify: deleting one square from the 33 lowest basins and relaxing gives 100 KKT points of the
+16-square problem with $L\in W$ (61 distinct frameworks, the closest $2.9\cdot10^{-4}$ below $U$), deleting two gives 32 more for
+$k=15$; 28 resp.\ 22 of them leave an empty disc of radius $\ge\frac12$. Each needs a certificate that the missing squares do not
+fit, uniformly on a positive-dimensional KKT component: a packing problem of the original type in a non-convex region.
+(E5) Completeness is the whole difficulty: the multistart sampler, which finds the optimum for $n\le10$ and $n=12$, misses the best known
+$n=11$ packing at an effort of 500 CPU-s.
+
+\paragraph{Comparison \lab{EXTERN, from memory, not re-checked; not load-bearing}.} Exact enumerations of rigid clusters of hard
+spheres with contact interactions (distance equations only, no rotations, no container, isostatic generic frameworks) have been
+carried out up to about $n=10$--$12$ (Arkus--Manoharan--Brenner; Hoy--Harwayne-Gidansky--O'Hern) and numerically to $n=14$
+(Holmes-Cerfon), each step at a large computational cost. The present problem adds rotations, walls, four contact kinds, sliders and
+rattlers, and needs $n=17$.
+
+\paragraph{Verdict \lab{VERMUTUNG, supported by every measurement above}.} A KKT-enumeration proof of $s(17)=U$ is not conceivable
+as an independent global architecture. The KKT structure is useful \emph{inside} other architectures: Lemma~\ref{lem:descent}
+(KKT exclusion of covering cells far from KKT points), Propositions~\ref{prop:cut}, \ref{prop:flow}, \ref{prop:local},
+\ref{prop:budget} as consistency constraints in word and pocket theorems, and Proposition~\ref{prop:const} for the value of
+positive-dimensional local families (sliders, rattlers).
+
+\section{Files}\label{sec:files}
+All paths are relative to \texttt{phase2/G/g5-kkt-enum/}; SHA-256 of every file in \texttt{MANIFEST.json}.
+{\small\sloppy
+\begin{itemize}
+\item rows, stresses, invariants: \texttt{src/frame.py} (v3), \texttt{src/b2\_cclib.py};
+\item $n=17$ basins: \texttt{src/run\_basins.py}, \texttt{src/agg\_basins.py}, \texttt{out/basins\_frames.jsonl},
+\texttt{out/basins\_summary.json}, \texttt{out/basins\_table\_below\_4p70.txt};
+\item campaign C: \texttt{src/run\_ccat.py}, \texttt{src/run\_ccat\_extra.py}, \texttt{out/ccat\_frames.jsonl},
+\texttt{out/ccat\_frames\_extra.jsonl}, \texttt{out/c17\_species.json};
+\item small $n$: \texttt{src/sample\_small.py}, \texttt{src/rehash.py}, \texttt{src/refix\_support.py},
+\texttt{out/samp\_n*.jsonl}, \texttt{src/agg\_samples.py}, \texttt{out/samples\_summary.json}, \texttt{src/growth\_fit.py},
+\texttt{out/growth\_fit.json};
+\item candidate space: \texttt{src/comb\_count.py}, \texttt{src/comb\_check.py}, \texttt{out/comb\_counts.json},
+\texttt{src/cand\_estimate.py}, \texttt{out/cand\_estimate.json};
+\item step E4: \texttt{src/window\_pop.py}, \texttt{src/window\_pop2.py}, \texttt{src/hole\_radius.py}, \texttt{src/fit\_test.py},
+\texttt{src/window\_summary.py}, \texttt{out/window\_pop.jsonl}, \texttt{out/window\_pop2.jsonl}, \texttt{out/hole\_radius\_k16.json},
+\texttt{out/hole\_radius\_k15.json}, \texttt{out/fit\_test.jsonl}, \texttt{out/window\_summary.json};
+\item degrees: \texttt{src/hpsolve.py}, \texttt{src/deg\_survey.py}, \texttt{src/deg\_controls.py}, \texttt{src/deg\_summary2.py},
+\texttt{out/deg\_controls.jsonl}, \texttt{out/deg\_survey\_*.jsonl}, \texttt{out/deg\_summary2.json};
+\item exact $s(5)$ stress: \texttt{src/exact\_s5.py}, \texttt{logs/exact\_s5.log}; logs of all runs in \texttt{logs/}.
+\end{itemize}}
+
+\end{document}

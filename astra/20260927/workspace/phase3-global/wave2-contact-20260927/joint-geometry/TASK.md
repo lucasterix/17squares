@@ -1,0 +1,6 @@
+# Registrierter gekoppelter Geometrieversuch
+
+1. Dieselben32 primärenUnter-U-Boxen der physFilterfamilie, mitL jeweilsdem oberen rationalenIntervallende. Ein rigoroserUnmöglichkeitsbeleg bei diesemL schließt auch allekleinerenL derregistriertenBox aus. AlleQuadratehaben gemeinsamePositionsvariablenüberallePaarbedingungen. Keine individuelle Neupositionierung vonTeilgruppen.
+2. Dievollständige grobe17er-Klassenzuweisung derVorwellebeiL=187/40, alle17ganzenMittelpunktsboxen undganzenWinkelklassen. FAMILYt/seed Werte werden NICHT alsWinkelfixierungverwendet.
+
+Vor Ergebnisregistriert: jeInstanz512innereOraclenodes, Gesamtlaufmax300CPU-s,1Worker. BestehenderWave1-Oracle wirdverwendet; keinebehaupteteAlgorithmusneuheit. INFistnurmit Fraction-verify_proof akzeptiert; FEASistnuräußereRelaxation, UNK bleibtOPEN. JederCert enthältvollständigeDomäne undQ-L-Semantik. KeineglobaleRootdeckung aus diesen33Instanzen ableiten. KeinCPU-SpeedupvergleichgegenStressfilter, weilverschiedeneBeweisarten. Ziel: entscheidenobdie Min-Filtertestboxenbereitsgeometrischleerbeweisbarsind, undobeinrealergekoppelterVersuchdieNeunerbarriereüberwindet.

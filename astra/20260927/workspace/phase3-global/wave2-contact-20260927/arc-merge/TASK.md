@@ -1,0 +1,5 @@
+# Registrierter Paarvergleich: überlappende Normalwinkelintervalle vereinigen
+
+Eingabe: exakt alle33 Fälle aus joint-geometry/FAMILY.json (32 alteprimaryBoxen, volle17er-Grobklasse). Baseline ist der unveränderte dortige Oracle. Neue Variante vereinigt je Quadratpaar überlappende oder sich berührende Halbwinkelintervalle zu ihrer exakten Vereinigung, bevor die vier rotierten Normalenfamilien abgedeckt werden. hmin bleibt für die ORIGINALEN beiden Quadratwinkelintervalle berechnet. Die SAT-Normalenmenge ist damit unverändert; lediglich ihr linearer äußerer Cover wird anders zerlegt. Eine strengere geometrischeRelaxation ist nicht imVoraus behauptet.
+
+ProFall/proArm512Innennodes; Reihenfolgeabwechselnd. Höchstens300CPU-s,1Worker. JederINF wird mit separatemFractionChecker geprüft, derdie Vereinigung selbst regeneriert; fehlende mögliche Zweige bleibenFehler. Vergleichsgrößen: ganzeBoxabschlüsse, UNKNOWN/Relaxation, Solve+ProofcheckCPU, Nodes, Zertifikatbytes. NeuesPrimärzielistmehrAbschlussbeiidentischerDomäne; globalerOptimalbeweis und globaleCPUersparnis werden daraus nicht behauptet. AlteBaselineartefaktebleibenunverändert.

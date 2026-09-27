@@ -1,0 +1,1947 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{mainA}{Theorem A (LOCAL-E1, fixed side)}
+\newtheorem*{mainB}{Theorem B (LOCAL-E1, side growth)}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\st}[1]{\textsf{[#1]}}
+\newcommand{\core}{\mathcal{C}}
+\newcommand{\Fam}{\mathcal{F}}
+\newcommand{\WS}{\texttt{WS}}
+\usepackage{url}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_\do\-}\makeatother
+\DeclareRobustCommand{\file}[1]{\path{#1}}
+\setlength{\LTcapwidth}{\textwidth}
+\title{Local optimality and isolation of Bidwell's packing\\ of 17 unit squares}
+\author{17squares-solo project (phase 2, item S3.1)\thanks{Computer-assisted manuscript assembled from the
+phase-1 work of the agents a1b, a2, a3, a4, a4b and a5 (see Appendix~\ref{app:data}); the assembled
+statement follows \file{phase1/A/LOCAL_E1_ASSEMBLED.md} including reviewer A5's repairs. Draft for review.}}
+\date{26 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+Let $s_{17}$ be the side of the smallest square containing $17$ closed unit squares with pairwise disjoint
+interiors. Bidwell's packing $E_1$ shows $s_{17}\le U=4.675530093604550951634\ldots$, an algebraic number of
+degree $18$. We prove that $E_1$ is locally optimal and isolated in a quantitative sense. Measure the distance of a
+packing $P$ from $E_1$ by the anchored sup-norm distance $\delta(P)$ of its $13$ \emph{core} squares (positions in
+length units, angles modulo $\pi/2$ in radians), minimised over the $8$ symmetries of the container and over the
+labellings. Then:
+(A) every packing in $[0,U]^2$ with $\delta(P)\le 1/100$ has its core \emph{exactly} at $E_1$ (or at a symmetric
+image), i.e.\ it belongs to the equality family of $E_1$; in particular no packing in a square of side $L<U$ has
+$\delta(P)\le1/100$;
+(B) every packing in $[0,L]^2$ with $0<\delta(P)\le1/125$ satisfies $L-U>0.006741\,\delta(P)$, and every packing with
+$0<\delta(P)\le1/100$ satisfies $L-U>0.006\,\delta(P)$.
+The proof reduces the problem to a $13$-square chart with $47$ rows and $128$ branches, and combines human lemmas
+(separating axes, a strut lemma for the two sliders, a shelf lemma in midpoint form, a bootstrap theorem) with
+exact and interval computations: zero first-order cones certified by exact stresses in the number field
+$K=\Q[t]/(P_t)$, first-order moduli $\kappa\ge0.002767491$ and $c\ge0.013482034521$, a separating-line validity radius
+$17/1000$, an interval branch-and-bound confining the four non-core squares to their slots, and exact integer
+replays of bootstrap certificates. Status: \st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations. Every
+computational input has been re-checked by separate code, and every one of them by one independent agent (A3,
+Node.js/BigInt); the assembled chain was reviewed adversarially (A5).
+\end{abstract}
+
+\tableofcontents
+
+\section*{Status labels}
+Every statement in this manuscript carries one of the following labels.
+\begin{center}\small
+\begin{tabular}{@{}l p{12.2cm}@{}}
+\toprule
+\st{BEWIESEN} & complete human proof written out in this manuscript\\
+\st{VERIFIZIERT-EXAKT} & exact or interval computation, re-checked by separate code, with integer counts, exit
+codes and negative controls (files in Appendix~\ref{app:data})\\
+\st{FLOAT} & numerical evidence in floating point; never used as a bound\\
+\st{VERMUTUNG} & conjecture\\
+\st{WIDERLEGT} & refuted\\
+\st{OFFEN} & open\\
+\bottomrule
+\end{tabular}
+\end{center}
+``\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations'' means: the logical argument is written out here in
+full, and it uses as inputs finitely many statements that are certified by exact or interval computation.
+
+\section*{Status overview}
+\begin{center}\small
+\begin{longtable}{@{}p{3.3cm}p{8.1cm}p{4.3cm}@{}}
+\toprule
+item & statement & status\\
+\midrule\endhead
+Lemma~\ref{lem:sat}, \ref{lem:satw}, \ref{lem:encl} & separating axes (vertex and support form); pose-box enclosures & \st{BEWIESEN}\\
+Proposition~\ref{prop:e1} & exact data of $E_1$; $E_1$ is a packing; contact inventory & \st{VERIFIZIERT-EXAKT}\\
+Proposition~\ref{prop:d4} & $D_4$ tables $d(g)>0.99$, $N(g,1/10)\le7$ & \st{VERIFIZIERT-EXAKT}\\
+Lemma~\ref{lem:label} & unique labelling for $\rho\le1/30$ (repaired; not used) & \st{BEWIESEN} given Prop.~\ref{prop:d4}\\
+Proposition~\ref{prop:family} & structure of the equality family, (a)--(c) & \st{BEWIESEN} given Thm.~\ref{thm:slot}\\
+Proposition~\ref{prop:family}(d) & ranges of slides and rattler & \st{FLOAT} (not used)\\
+Lemma~\ref{lem:strut} & STRUT for the sliders $4$ and $13$ & \st{BEWIESEN}\\
+Lemma~\ref{lem:shelf} & SHELF, midpoint form & \st{BEWIESEN}\\
+Remark~\ref{rem:vertexshelf} & vertex shelf rows as implied constraints & \st{WIDERLEGT}\\
+Lemma~\ref{lem:satvalid} & SAT-branch validity for the core, $r=17/1000$ & \st{BEWIESEN}, input \st{VERIFIZIERT-EXAKT}\\
+Theorem~\ref{thm:slot} & SLOT-CONFINEMENT at $\rho\in\{1/200,1/125,1/100\}$, $L\le U+10^{-4}$ & \st{VERIFIZIERT-EXAKT}\\
+Lemma~\ref{lem:stiemke} & Stiemke-type criterion & \st{BEWIESEN}\\
+Theorem~\ref{thm:cones} & zero first-order cones of chart $B'$, all $128$ branches & \st{VERIFIZIERT-EXAKT}\\
+Proposition~\ref{prop:moduli} & $\kappa\ge0.002767491$, $c\ge0.013482034521$; sharpness of $c$ & \st{VERIFIZIERT-EXAKT}\\
+Proposition~\ref{prop:nec} & struts and the midpoint row are necessary & \st{VERIFIZIERT-EXAKT}\\
+Lemma~\ref{lem:hess}, \ref{lem:rem} & closed-form Hessians; second-order remainder & \st{BEWIESEN}\\
+Proposition~\ref{prop:hessbounds} & interval Hessian bounds on the chart boxes & \st{VERIFIZIERT-EXAKT}\\
+Proposition~\ref{prop:face}, Cor.~\ref{cor:face} & BC-240 face-LP radius and growth (older, weaker form) & \st{BEWIESEN}; numbers \st{VERIFIZIERT-EXAKT}\\
+Theorems~\ref{thm:boot}, \ref{thm:boot2} & one- and two-sided bootstrap & \st{BEWIESEN}\\
+Theorem~\ref{thm:certs} & bootstrap certificates (fixed side $1/100$; growth $0.006741$ to $1/125$, $0.006$ to $1/100$; robust variants) & \st{VERIFIZIERT-EXAKT}\\
+\textbf{Theorem A} (\S\ref{sec:main}) & fixed side, $\rho=1/100$ & \textbf{\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations}\\
+\textbf{Theorem B} (\S\ref{sec:main}) & side growth $0.006741\,\delta$ ($\delta\le1/125$), $0.006\,\delta$ ($\delta\le1/100$) & \textbf{\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations}\\
+Conjecture~\ref{conj:c2} & $L-U\ge\frac c2\,\delta$ literally & \st{VERMUTUNG}\\
+\bottomrule
+\end{longtable}
+\addtocounter{table}{-1}
+\end{center}
+
+%=====================================================================================================
+\section{Introduction and main results}\label{sec:intro}
+
+\paragraph{The problem.} A \emph{packing} of $n$ unit squares in $[0,L]^2$ is a family of $n$ closed unit squares
+contained in $[0,L]^2$ with pairwise disjoint interiors; boundary contact is allowed and the squares may be rotated
+arbitrarily. $s_n$ denotes the least $L$ admitting such a packing (a minimum, by compactness). For $n=17$ the best
+known packing is Bidwell's packing, here called $E_1$; its exact data are recalled in Section~\ref{sec:e1}. It
+gives $s_{17}\le U$, where
+\[
+U=\frac{(t_0+1)(t_0+5)}{1+2t_0-t_0^2}=4.675530093604550951634111270483146648767\ldots,
+\]
+$t_0$ being a root of the degree-$18$ polynomial $P_t$ of \eqref{src:Pt}. Whether $s_{17}=U$ is open; this
+manuscript proves a \emph{local} statement: $E_1$ cannot be improved, and is isolated up to its own equality family,
+within an explicit neighbourhood.
+
+\paragraph{The equality family.} In $E_1$ ten squares are axis-parallel ($1,2,6,9,10,11,12,14,15,16$), six share the
+angle $\theta_B=2\arctan t_0=50.1950410202^\circ$ ($0,3,4,5,8,13$; unsigned tilt $39.8049589798^\circ$) and square $7$
+has angle $\theta_7=2\arctan w_0=36.6237863834^\circ$. Square $9$ is a rattler, squares $4$ and $13$ can slide along the
+faces of squares $8$ and $3$, and square $2$ can slide in the $+x$ direction; none of these motions changes the
+side. We therefore compare packings with $E_1$ only through the $13$ \emph{core} squares
+\[
+\core=\{0,1,3,5,6,7,8,10,11,12,14,15,16\},
+\]
+and define the \emph{equality family} $\Fam$ as the set of packings of $17$ unit squares in $[0,U]^2$ in which $13$
+of the squares have exactly the poses of the core squares of $E_1$ (Definition~\ref{def:family}).
+
+\paragraph{Chart distance.} For a packing $P$ in $[0,L]^2$, an element $g$ of the symmetry group $D_4$ of $[0,L]^2$
+and an injective labelling $\pi:\core\to P$, let $\delta_{g,\pi}(P)$ be the largest deviation, over $i\in\core$, of
+the centre of $g\pi(i)$ from the centre of $E_1$'s square $i$ (sup norm) and of its angle from $\theta_i^{E_1}$
+(modulo $\pi/2$, in radians); $\delta(P)=\min_{g,\pi}\delta_{g,\pi}(P)$ (Definition~\ref{def:dist}). The container
+is \emph{not} rescaled (the corner $(0,0)$ is fixed): the chart is anchored.
+
+\begin{mainA}
+Let $P$ be a packing of $17$ unit squares in $[0,U]^2$ with $\delta(P)\le1/100$ ($D_4$ acting on $[0,U]^2$), and let
+$(g,\pi)$ be a pair with $\delta_{g,\pi}(P)=\delta(P)$. Then $gP\in\Fam$, with the core labelled by $\pi$; in
+particular $\delta(P)=0$. Consequently no packing of $17$ unit squares in a square of side $L<U$ has
+$\delta(P)\le1/100$ (with $D_4$ acting on $[0,L]^2$ or on $[0,U]^2$).
+\end{mainA}
+
+\begin{mainB}
+Let $P$ be a packing of $17$ unit squares in $[0,L]^2$, $L>0$, and let $\delta(P)$ be computed with $D_4$ acting on
+$[0,L]^2$. Then
+\[
+L-U>0.006741\,\delta(P)\quad\text{if }0<\delta(P)\le\tfrac1{125},\qquad
+L-U>0.006\,\delta(P)\quad\text{if }0<\delta(P)\le\tfrac1{100}.
+\]
+\end{mainB}
+
+\noindent\textbf{Status.} Theorems A and B are \st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations; the proof is
+assembled in Section~\ref{sec:main}. The constant $0.006741$ lies just below $c/2=0.0067410172609\ldots$, where $c$ is
+the sharp first-order growth modulus of Proposition~\ref{prop:moduli} (the LP value of $c$ is
+$0.0134820345218190$; $c/2-0.006741=1.726\cdot10^{-8}$). The literal statement ``$L-U\ge\frac c2\,\delta$'' is
+Conjecture~\ref{conj:c2} \st{VERMUTUNG}.
+
+\paragraph{Scale.} $\delta=0.01$ means that every core square is within $0.01$ length units (in each coordinate) and
+$0.01$~rad $\approx0.57^\circ$ of its position in $E_1$. For comparison (sources as in
+\file{LOCAL_E1_ASSEMBLED.md}):
+\begin{center}\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+local optimality result & radius\\
+\midrule
+legacy LOC certificate for $E_1$ (repository archive) & $6\cdot10^{-6}$\\
+jlevy, BC-240, $n=11$ & about $0.004$\\
+\textbf{this manuscript, $n=17$} & $\mathbf{0.01}$ (sup-norm chart)\\
+\bottomrule
+\end{tabular}
+\end{center}
+As far as we know this is the first rigorous local optimality and isolation theorem for $n=17$ (a statement about the
+literature, not checked in this manuscript).
+
+\paragraph{Strategy.} (1) Any packing with $\delta\le1/100$ can be normalised by a pair $(g,\pi)$; only the existence
+of a minimising pair is used (Section~\ref{sec:chart}). (2) Near $E_1$ every contact pair of the core can only be
+separated by one of its $E_1$-tight lines (Lemma~\ref{lem:satvalid}); choosing one tight line per pair defines one of
+$128$ raw branches. (3) An interval branch and bound (Theorem~\ref{thm:slot}) shows that the four non-core squares
+$2,4,9,13$ sit in their slots, so that exact lemmas turn squares $4$, $13$ and $2$ into \emph{rows} involving core
+squares only: two strut rows (Lemma~\ref{lem:strut}) and one midpoint shelf row (Lemma~\ref{lem:shelf}); square
+$9$ is dropped. (4) The resulting $13$-square chart $B'$ has zero first-order cones on all branches, certified by
+exact positive stresses in $K^{47}$ (Theorem~\ref{thm:cones}). (5) A bootstrap argument with interval Hessian
+bounds (Theorems~\ref{thm:boot}, \ref{thm:boot2}, \ref{thm:certs}) turns first-order rigidity into isolation at
+radius $1/100$ and into linear side growth.
+
+\paragraph{History of this document.} It replaces the draft \file{phase1/A/a4-lemmas/local_e1.tex} (``old draft''),
+which was out of date, and merges it with \file{a2_radius_Bp.tex} (bootstrap), \file{slot_exact.tex} (SLOT) and
+\file{a1b_zero_cones_Bprime.tex} (cones). The repairs made by reviewer A5 and the phase-1 agents are listed in
+Appendix~\ref{app:repairs}, together with a concordance of theorem numbers.
+
+%=====================================================================================================
+\section{Conventions and separating axes}\label{sec:conv}
+
+\paragraph{Squares.} For $a\in\R^2$ and $\theta\in\R$ let $u=(\cos\theta,\sin\theta)$, $v=(-\sin\theta,\cos\theta)$
+and
+\[
+Q(a,\theta)=\{a+pu+qv:\ |p|,|q|\le\tfrac12\}.
+\]
+$J(x,y)=(-y,x)$ is the rotation by $+\pi/2$, so $Ju=v$, $Jv=-u$. The vertices are
+$P_k=a+\frac12(\varepsilon_1u+\varepsilon_2v)$ with $(\varepsilon_1,\varepsilon_2)=(+,+),(-,+),(-,-),(+,-)$ for
+$k=0,1,2,3$; the outer edge normals are $n_0=u$, $n_1=v$, $n_2=-u$, $n_3=-v$; edge $m$ lies on the line
+$n_m\cdot(x-a)=\frac12$ and has the end points $P_{m-1},P_m$ (indices mod $4$); the midpoint of edge $3$ is $a-\frac12v$.
+Since $Q(a,\theta+\pi/2)=Q(a,\theta)$, a pose is an element of $\R^2\times(\R/\frac\pi2\Z)$; this is the exact
+symmetry of one square and involves no reflection. For angles, $|\alpha|_{\pi/2}:=\min_{k\in\Z}|\alpha-k\pi/2|$.
+Whenever edge or vertex \emph{labels} are used, the angle representative is the one within $\pi/4$ of the $E_1$ value
+of the same labelled square (it is unique in all situations below).
+
+\paragraph{Packings.} See Section~\ref{sec:intro}: closed unit squares, pairwise disjoint interiors, contact allowed,
+all squares contained in $[0,L]^2$. A packing in $[0,L]^2$ is a packing in $[0,L']^2$ for every $L'\ge L$.
+
+\paragraph{Container symmetries; one normal form.} $D_4$ acts on $[0,L]^2$ by its $8$ isometries $g$. It acts on
+poses by $a\mapsto g(a)$ and $\theta\mapsto\det(g)\,\theta+k_g\pi/2$, \emph{simultaneously for all squares}.
+Reflections change the sign of every angle; no angle of an individual square is ever folded to its absolute value.
+All angles in this manuscript are signed, counter-clockwise positive, in the single labelled frame of $E_1$ given by
+Table~\ref{tab:poses} (square $1$ top left, square $11$ bottom right). For $i\in\{0,3,4,5,8,13\}$ the $E_1$ angle is
+$\theta_B=+50.1950410202^\circ$, for $i=7$ it is $\theta_7=+36.6237863834^\circ$, and $0$ for the axis-parallel
+squares. As representatives in $(-\pi/4,\pi/4]$, $\theta_B\equiv-39.80^\circ$ and $\theta_7\equiv+36.62^\circ$ have
+opposite signs; this is why no per-square folding is allowed.
+
+\paragraph{Separating axes.}
+\begin{lemma}[SAT, vertex form]\label{lem:sat}\st{BEWIESEN}
+Two closed unit squares $Q_o,Q_q$ have disjoint interiors if and only if there are an owner $o'\in\{o,q\}$ (with $q'$
+the other square) and an edge $m\in\{0,1,2,3\}$ of the owner with $n_{o',m}\cdot(P_{q',k}-a_{o'})\ge\frac12$ for
+$k=0,1,2,3$.
+\end{lemma}
+\begin{proof}
+If the inequality holds, the closed half-plane $\{n_{o',m}\cdot(x-a_{o'})\le\frac12\}$ contains $Q_{o'}$ and the
+opposite closed half-plane contains $Q_{q'}$ (the convex hull of its vertices), so the interiors are disjoint.
+Conversely let $D=Q_q-Q_o$ (Minkowski difference), a convex polygon whose outer edge normals are among
+$\{n_{q,m}\}\cup\{-n_{o,m}\}$ and whose support function is $h_D(n)=h_{Q_q}(n)+h_{Q_o}(-n)$. If
+$\operatorname{int}Q_o\cap\operatorname{int}Q_q=\emptyset$, the two open convex sets can be separated, hence
+$0\notin\operatorname{int}D$, hence $h_D(n_f)\le0$ for some outer normal $n_f$ of an edge of $D$. If $n_f=-n_{o,m}$
+this reads $\max_{x\in Q_q}(-n_{o,m}\cdot x)\le\min_{y\in Q_o}(-n_{o,m}\cdot y)$, i.e.\
+$n_{o,m}\cdot x\ge n_{o,m}\cdot a_o+\frac12$ on $Q_q$, which is the claim with owner $o$; if $n_f=n_{q,m}$ it reads
+$n_{q,m}\cdot a_q+\frac12=\max_{y\in Q_q}n_{q,m}\cdot y\le\min_{x\in Q_o}n_{q,m}\cdot x$, which is the claim with owner
+$q$ and edge $m$.
+\end{proof}
+For an ordered quadruple (owner $o$, edge $m$, other square $q$, vertex $k$) write
+\[
+g_{o,m,q,k}=n_{o,m}\cdot(P_{q,k}-a_o)-\tfrac12 .
+\]
+The line $(o,m)$ \emph{separates} the pair if $g_{o,m,q,k}\ge0$ for all $k$. It is \emph{$E_1$-tight} for an $E_1$
+contact pair if $\min_kg_{o,m,q,k}=0$ at $E_1$; its \emph{rows} are the inequalities $g_{o,m,q,k}\ge0$ for the
+$E_1$-zero vertices $k$.
+
+\begin{lemma}[SAT, support form; a4b]\label{lem:satw}\st{BEWIESEN}
+Let $A=Q(a_A,\theta_A)$, $B=Q(a_B,\theta_B)$, $w(\phi):=\frac12(|\cos\phi|+|\sin\phi|)$ and, for the owner
+$o\in\{A,B\}$ with other square $q$ and edge $m$,
+\[
+G_{o,m}:=n_{o,m}\cdot(a_q-a_o)-\tfrac12-w(\theta_q-\theta_o).
+\]
+Then the line $(o,m)$ separates iff $G_{o,m}\ge0$. Consequently $A,B$ have disjoint interiors iff
+$\max_{o,m}G_{o,m}\ge0$ (eight lines).
+\end{lemma}
+\begin{proof}
+$\min_kn\cdot(P_{q,k}-a_q)=-\frac12(|n\cdot u_q|+|n\cdot v_q|)$. For $n=n_{o,m}=(\cos(\theta_o+m\pi/2),
+\sin(\theta_o+m\pi/2))$ one computes $n\cdot u_q=\cos(\phi-m\pi/2)$ and $n\cdot v_q=-\sin(\phi-m\pi/2)$ with
+$\phi=\theta_q-\theta_o$, and $|\cos(\phi-m\pi/2)|+|\sin(\phi-m\pi/2)|=|\cos\phi|+|\sin\phi|$. Hence
+$\min_kn\cdot(P_{q,k}-a_o)-\frac12=G_{o,m}$. The second statement is Lemma~\ref{lem:sat}.
+\end{proof}
+Since $\max_mn_{A,m}\cdot d=\max(|u_A\cdot d|,|v_A\cdot d|)$, Lemma~\ref{lem:satw} says: interiors disjoint iff
+$\max(\|R(-\theta_A)d\|_\infty,\|R(-\theta_B)d\|_\infty)\ge\frac12+w(\theta_B-\theta_A)$, $d=a_B-a_A$.
+
+\begin{lemma}[enclosures on pose boxes; a4b]\label{lem:encl}\st{BEWIESEN}
+Let the pose of $Q$ range over the box $[x_c\pm h_x]\times[y_c\pm h_y]\times[t_c\pm h_t]$ and the pose of $C$ over
+$[x_C\pm r_x']\times[y_C\pm r_y']\times[\theta_C\pm r_\theta]$. Put $d_c=(x_c-x_C,y_c-y_C)$, $r_x=h_x+r_x'$,
+$r_y=h_y+r_y'$, $D:=\bigl((|d_{c,x}|+r_x)^2+(|d_{c,y}|+r_y)^2\bigr)^{1/2}$. For all poses in the boxes, with
+$d=a_Q-a_C$:
+\begin{enumerate}[label=(\roman*)]
+\item $|d|\le D$; if $D<1$ the interiors of $Q$ and $C$ intersect.
+\item For every edge $m$: $n_{C,m}(\theta)\cdot d\le n_{C,m}(\theta_C)\cdot d_c+|n_x|r_x+|n_y|r_y+r_\theta D$ and
+ $n_{Q,m}(\theta)\cdot(-d)\le-n_{Q,m}(t_c)\cdot d_c+|n_x|r_x+|n_y|r_y+h_tD$ (with $n=n_{C,m}(\theta_C)$ resp.\
+ $n_{Q,m}(t_c)$ on the right).
+\item $w(\theta_Q-\theta_C)\ge w(t_c-\theta_C)-\frac{\sqrt2}2(h_t+r_\theta)$ and
+ $w(\theta_Q)\ge w(t_c)-\frac{\sqrt2}2h_t$.
+\item $Q\subset[0,L]^2$ iff $w(\theta_Q)\le x_Q\le L-w(\theta_Q)$ and $w(\theta_Q)\le y_Q\le L-w(\theta_Q)$; in
+ particular the centre lies in $[\frac12,L-\frac12]^2$.
+\item If the maximum of the eight right-hand sides of (ii), minus $\frac12$, minus the right-hand side of (iii), is
+ $<0$, the interiors of $Q$ and $C$ intersect for all poses in the boxes (``certain overlap'').
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) $D$ is the largest distance from $0$ of a point of the box of $d$; interior-disjoint unit squares contain disjoint
+open discs of radius $\frac12$ about their centres, so their centres are at distance $\ge1$. (ii)
+$|n(\theta)-n(\theta')|=2|\sin\frac{\theta-\theta'}2|\le|\theta-\theta'|$, Cauchy--Schwarz, and the maximum of a
+linear form over a box. (iii) $w$ is piecewise $\frac12(\pm\cos\phi\pm\sin\phi)$, so $|w'|\le\frac{\sqrt2}2$.
+(iv) The extreme $x$-coordinates of the vertices are $x_Q\pm w(\theta_Q)$, and $w\ge\frac12$. (v) Lemma~\ref{lem:satw}
+with (ii) and (iii).
+\end{proof}
+
+%=====================================================================================================
+\section{Exact data of $E_1$}\label{sec:e1}
+
+All data are elements of the number field $K=\Q[t]/(P_t)$, realised in $\R$ by $t\mapsto t_0$. They are taken from
+\file{SOLUTION_20260922_2045.tex} of the repository \texttt{lucasterix/17squares} (archive
+\file{packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/}; SHA-256
+\texttt{abaf43c9a5badce728197292a5e6ec76}\allowbreak\texttt{ea0d947bddab52151f58e6de25e17916}); the displayed formulas
+\eqref{src:Pt}--\eqref{src:PL} below are verbatim copies of its equations. The machine-readable form is
+\file{phase1/shared/e1_exact.json} (SHA-256
+\texttt{c83fd451bd23447f7990a1cb3b46c9cd}\allowbreak\texttt{14bf6b2d12665e214d81aed84c773f7b}, also stored in
+\file{e1_exact.json.sha256}): every element of $K$ is a list of ascending rational coefficients.
+
+\subsection{The field, the root and the side}
+% generated by tools/gen_tables.py: verbatim copy of SOLUTION_20260922_2045.tex (sha256 abaf43c9a5badce728197292a5e6ec76ea0d947bddab52151f58e6de25e17916)
+% --- source lines 218-221 (Pt)
+\begin{multline}\label{src:Pt}
+  P_t(t)=t^{18}+8t^{17}+26t^{16}+44t^{15}+92t^{14}+236t^{13}+268t^{12}+60t^{11}+190t^{10}\\
+  -116t^{9}-360t^{8}-380t^{7}-20t^{6}+132t^{5}+68t^{4}+20t^{3}-7t^{2}-4t-2 .
+\end{multline}
+$P_t$ is irreducible over $\Q$, has exactly four real roots and exactly one root $t_0$ in $[\frac38,\frac12]$,
+\[
+t_0=0.4683814595235319420370513482829751360657\ldots
+\]
+An exact isolating interval is $t_0\in[a,b]$ with
+\begin{align*}
+a&=326414237017192823933495268194843075605325\,/\,2^{139},\\
+b&=652828474034385647866990536389686151210651\,/\,2^{140},
+\end{align*}
+$P_t(a)<0<P_t(b)$ and $b-a=2^{-140}$. Put
+% generated by tools/gen_tables.py: verbatim copy of SOLUTION_20260922_2045.tex (sha256 abaf43c9a5badce728197292a5e6ec76ea0d947bddab52151f58e6de25e17916)
+% --- source lines 236-242 (W)
+\begin{multline}\label{src:W}
+  W(t)=\tfrac{1}{4958176}\bigl(
+  -600151t^{17}-4615129t^{16}-14153279t^{15}-21798257t^{14}-47351642t^{13}\\
+  -123731249t^{12}-115522594t^{11}+14421191t^{10}-89151527t^{9}+138987791t^{8}\\
+  +209111141t^{7}+188406773t^{6}-23764236t^{5}-94078031t^{4}-52665380t^{3}\\
+  -8098075t^{2}+14926500t+3689786\bigr),
+\end{multline}
+and $w_0=W(t_0)=0.3309486747227399104298085332829156341747\ldots$ All data below are rational functions of $t$ and
+$w$ evaluated at $(t_0,w_0)$; since $w_0\in K$, every coordinate of $E_1$ lies in $K$. With
+% generated by tools/gen_tables.py: verbatim copy of SOLUTION_20260922_2045.tex (sha256 abaf43c9a5badce728197292a5e6ec76ea0d947bddab52151f58e6de25e17916)
+% --- source lines 248-254 (Lcs)
+\begin{align}
+  L&=\frac{(t+1)(t+5)}{1+2t-t^{2}}, &
+  c&=\frac{1-t^{2}}{1+t^{2}}, &
+  s&=\frac{2t}{1+t^{2}}, \label{src:Lcs}\\
+  c_7&=\frac{1-w^{2}}{1+w^{2}}, &
+  s_7&=\frac{2w}{1+w^{2}}, & &\notag
+\end{align}
+the side of $E_1$ is $U=L(t_0)$, the unique root in $[4.6755,4.6756]$ of the irreducible polynomial
+% generated by tools/gen_tables.py: verbatim copy of SOLUTION_20260922_2045.tex (sha256 abaf43c9a5badce728197292a5e6ec76ea0d947bddab52151f58e6de25e17916)
+% --- source lines 306-312 (PL)
+\begin{multline}\label{src:PL}
+  P_L(X)=4775X^{18}-190430X^{17}+3501307X^{16}-39318012X^{15}+300416928X^{14}\\
+  -1640654808X^{13}+6502333062X^{12}-18310153596X^{11}+32970034584X^{10}\\
+  -18522084588X^{9}-93528282146X^{8}+350268230564X^{7}-662986732745X^{6}\\
+  +808819596154X^{5}-660388959899X^{4}+358189195800X^{3}-126167814419X^{2}\\
+  +26662976550X-2631254953 ,
+\end{multline}
+namely $U=4.675530093604550951634111270483146648767143855015879695416889\ldots$, with the exact isolating interval
+\begin{align*}
+U&\ge c_U:=1629184457586517572065843357992759453006289\,/\,2^{138},\\
+U&\le d_U:=6516737830346070288263373431971037812025159\,/\,2^{140},
+\end{align*}
+with $d_U-c_U=3\cdot2^{-140}$ (sign change of $P_L$ at the end points, exact).
+
+\begin{remark}[chain identity]\label{rem:chain}\st{BEWIESEN}
+With $c=\frac{1-t^2}{1+t^2}$, $s=\frac{2t}{1+t^2}$ one has $3+2c+3s=\frac{(t+1)(t+5)}{1+t^2}$ and
+$c+s=\frac{1+2t-t^2}{1+t^2}$, so $L(t)$ of \eqref{src:Lcs} satisfies $L\,(\cos\theta+\sin\theta)=3+2\cos\theta+3\sin\theta$
+for $t=\tan(\theta/2)$. (In the project this identity is the closing condition of the block chain shared by $E_1$ and
+Burns' packing, strand B; it is not used below.)
+\end{remark}
+
+\subsection{The poses}
+With $D=t^2-2t-1$ and $T=t^2+1$, the non-trivial centre coordinates are
+% generated by tools/gen_tables.py: verbatim copy of SOLUTION_20260922_2045.tex (sha256 abaf43c9a5badce728197292a5e6ec76ea0d947bddab52151f58e6de25e17916)
+% --- source lines 257-272 (coords)
+\begingroup\footnotesize
+\begin{align}
+  x_3&=\frac{t^{6}-12t^{5}-9t^{4}-13t^{2}-4t-3}{2T^{2}D}, &
+  y_3&=\frac{-(t^{6}+12t^{5}-9t^{4}+16t^{3}+11t^{2}+4t+5)}{2T^{2}D},\notag\\
+  x_8&=\frac{-(t^{6}+4t^{5}+7t^{4}+24t^{3}+11t^{2}+4t+5)}{2T^{2}D}, &
+  y_8&=\frac{t^{6}-8t^{5}-13t^{4}-16t^{3}-5t^{2}-8t-7}{2T^{2}D},\notag\\
+  x_0&=\frac{-(3t^{8}-8t^{6}+56t^{5}+30t^{4}+32t^{3}+16t^{2}+8t+7)}{2T^{3}D}, &
+  y_0&=\frac{t^{8}+4t^{7}-36t^{6}-36t^{5}-18t^{4}-20t^{3}-20t^{2}-12t-7}{2T^{3}D},\notag\\
+  x_5&=\frac{-(t^{4}+16t^{3}+10t^{2}+8t+9)}{2TD}, &
+  y_5&=\frac{3t^{2}+2t+5}{2T},\label{src:coords}\\
+  x_{13}&=\frac{151t^{6}-1052t^{5}-2151t^{4}-2651t^{2}-948t-349}{250\,T^{2}D}, &
+  y_{13}&=\frac{125t^{6}-2052t^{5}+979t^{4}-2000t^{3}-1521t^{2}+52t-375}{250\,T^{2}D},\notag\\
+  x_4&=\frac{-(21t^{6}+8t^{5}+379t^{4}+600t^{3}+479t^{2}+192t+121)}{50\,T^{2}D}, &
+  y_4&=\frac{75t^{6}-308t^{5}-359t^{4}-400t^{3}-159t^{2}-92t-125}{50\,T^{2}D},\notag\\
+  y_{15}&=\frac{-(t^{4}+14t^{3}+6t^{2}-6t-7)}{2(t-1)(t+1)D}, &
+  x_{10}&=\frac{2t^{3}+7t^{2}+2t+3}{2T},\notag
+\end{align}
+\endgroup
+% generated by tools/gen_tables.py: verbatim copy of SOLUTION_20260922_2045.tex (sha256 abaf43c9a5badce728197292a5e6ec76ea0d947bddab52151f58e6de25e17916)
+% --- source lines 274-283 (x7y7)
+\begingroup\footnotesize
+\begin{align}
+  x_7&=\frac{t^{2}w^{4}-6t^{2}w^{3}+4t^{2}w^{2}+10t^{2}w+3t^{2}-w^{4}-2w^{3}-4w^{2}-2w-3}
+          {2(t-1)(t+1)(w^{2}+1)^{2}},\label{src:x7}\\[2pt]
+  y_7&=-\bigl(3t^{4}w^{4}-2t^{4}w^{3}-8t^{4}w^{2}-2t^{4}w+5t^{4}
+       +10t^{3}w^{4}+4t^{3}w^{3}+48t^{3}w^{2}+4t^{3}w+6t^{3}\notag\\
+     &\qquad+6t^{2}w^{4}+4t^{2}w^{3}+24t^{2}w^{2}+4t^{2}w+2t^{2}
+       -10tw^{4}-4tw^{3}-16tw^{2}-4tw-6t\notag\\
+     &\qquad-9w^{4}-2w^{3}-16w^{2}-2w-7\bigr)
+       \big/\bigl(2(t-1)(t+1)(w^{2}+1)^{2}D\bigr).\label{src:y7}
+\end{align}
+\endgroup
+The remaining coordinates are $a_1=(\frac12,L-\frac12)$, $a_2=(\frac12,\frac12)$, $a_6=(\frac12,\frac32)$,
+$a_9=(\frac32,\frac12)$, $a_{10}=(x_{10},L-\frac12)$, $a_{11}=(L-\frac12,\frac12)$, $a_{12}=(L-\frac32,\frac12)$,
+$a_{14}=(L-\frac12,L-\frac12)$, $a_{15}=(\frac12,y_{15})$, $a_{16}=(L-\frac12,\frac32)$. The angles are given by
+$(\cos\theta_i,\sin\theta_i)=(c,s)$ for $i\in\{0,3,4,5,8,13\}$, $(c_7,s_7)$ for $i=7$, and $(1,0)$ otherwise.
+
+\begin{table}[ht]\centering\small
+\resizebox{\textwidth}{!}{% generated by tools/gen_tables.py from e1_exact.json (sha256 c83fd451bd23447f7990a1cb3b46c9cd14bf6b2d12665e214d81aed84c773f7b)
+\begin{tabular}{@{}r r r r r r l@{}}
+\toprule
+$i$ & $x_i$ & $y_i$ & $\cos\theta_i$ & $\sin\theta_i$ & $\theta_i$ (deg) & role\\
+\midrule
+0 & 3.2394865996 & 3.3880434333 & 0.6401761924 & 0.7682281189 & 50.1950410202 & core, block\\
+1 & 0.5000000000 ($=1/2$) & 4.1755300936 & 1.0000000000 & 0.0000000000 & 0.0000000000 & core, axis\\
+2 & 0.5000000000 ($=1/2$) & 0.5000000000 ($=1/2$) & 1.0000000000 & 0.0000000000 & 0.0000000000 & non-core (shelf, slides $+x$)\\
+3 & 1.6484023091 & 2.1105248253 & 0.6401761924 & 0.7682281189 & 50.1950410202 & core, block\\
+4 & 3.1039656156 & 2.0951427075 & 0.6401761924 & 0.7682281189 & 50.1950410202 & non-core (strut slider)\\
+5 & 3.9713279379 & 2.7042021557 & 0.6401761924 & 0.7682281189 & 50.1950410202 & core, block\\
+6 & 0.5000000000 ($=1/2$) & 1.5000000000 ($=3/2$) & 1.0000000000 & 0.0000000000 & 0.0000000000 & core, axis\\
+7 & 1.4304563809 & 3.3724938615 & 0.8025698828 & 0.5965581138 & 36.6237863834 & core, pocket\\
+8 & 2.3869515921 & 2.7967771494 & 0.6401761924 & 0.7682281189 & 50.1950410202 & core, block\\
+9 & 1.5000000000 ($=3/2$) & 0.5000000000 ($=1/2$) & 1.0000000000 & 0.0000000000 & 0.0000000000 & non-core (rattler)\\
+10 & 2.3282052671 & 4.1755300936 & 1.0000000000 & 0.0000000000 & 0.0000000000 & core, axis\\
+11 & 4.1755300936 & 0.5000000000 ($=1/2$) & 1.0000000000 & 0.0000000000 & 0.0000000000 & core, axis\\
+12 & 3.1755300936 & 0.5000000000 ($=1/2$) & 1.0000000000 & 0.0000000000 & 0.0000000000 & core, axis\\
+13 & 2.3500521040 & 1.3904529085 & 0.6401761924 & 0.7682281189 & 50.1950410202 & non-core (strut slider)\\
+14 & 4.1755300936 & 4.1755300936 & 1.0000000000 & 0.0000000000 & 0.0000000000 & core, axis\\
+15 & 0.5000000000 ($=1/2$) & 2.6134601325 & 1.0000000000 & 0.0000000000 & 0.0000000000 & core, axis\\
+16 & 4.1755300936 & 1.5000000000 ($=3/2$) & 1.0000000000 & 0.0000000000 & 0.0000000000 & core, axis\\
+\bottomrule
+\end{tabular}}
+\caption{The seventeen squares of $E_1$ (decimals: double-precision values of the exact elements of $K$ stored in
+\file{e1_exact.json}; angles $\theta_i=\operatorname{atan2}(\sin\theta_i,\cos\theta_i)$). ``Block'' squares carry
+the common angle $\theta_B$; squares $4$ and $13$ are the strut sliders.}\label{tab:poses}
+\end{table}
+
+\begin{figure}[ht]\centering
+% generated by tools/gen_tables.py: verbatim copy of SOLUTION_20260922_2045.tex lines 353-389 (tikzpicture)
+\begin{tikzpicture}[scale=2.0]
+  \draw[very thick] (0,0) rectangle (4.675530,4.675530);
+  \filldraw[fill=black!30,draw=black,line width=0.35pt] (3.175461,4.092246) -- (2.535284,3.324017) -- (3.303513,2.683841) -- (3.943689,3.452069) -- cycle;
+  \node[font=\scriptsize] at (3.239487,3.388043) {0};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (1.000000,4.675530) -- (0.000000,4.675530) -- (0.000000,3.675530) -- (1.000000,3.675530) -- cycle;
+  \node[font=\scriptsize] at (0.500000,4.175530) {1};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (1.000000,1.000000) -- (0.000000,1.000000) -- (0.000000,0.000000) -- (1.000000,0.000000) -- cycle;
+  \node[font=\scriptsize] at (0.500000,0.500000) {2};
+  \filldraw[fill=black!30,draw=black,line width=0.35pt] (1.584376,2.814727) -- (0.944200,2.046499) -- (1.712428,1.406323) -- (2.352604,2.174551) -- cycle;
+  \node[font=\scriptsize] at (1.648402,2.110525) {3};
+  \filldraw[fill=black!30,draw=black,line width=0.35pt] (3.039940,2.799345) -- (2.399763,2.031117) -- (3.167992,1.390941) -- (3.808168,2.159169) -- cycle;
+  \node[font=\scriptsize] at (3.103966,2.095143) {4};
+  \filldraw[fill=black!30,draw=black,line width=0.35pt] (3.907302,3.408404) -- (3.267126,2.640176) -- (4.035354,2.000000) -- (4.675530,2.768228) -- cycle;
+  \node[font=\scriptsize] at (3.971328,2.704202) {5};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (1.000000,2.000000) -- (0.000000,2.000000) -- (0.000000,1.000000) -- (1.000000,1.000000) -- cycle;
+  \node[font=\scriptsize] at (0.500000,1.500000) {6};
+  \filldraw[fill=black!45,draw=black,line width=0.35pt] (1.533462,4.072058) -- (0.730892,3.475500) -- (1.327450,2.672930) -- (2.130020,3.269488) -- cycle;
+  \node[font=\scriptsize] at (1.430456,3.372494) {7};
+  \filldraw[fill=black!30,draw=black,line width=0.35pt] (2.322926,3.500979) -- (1.682749,2.732751) -- (2.450978,2.092575) -- (3.091154,2.860803) -- cycle;
+  \node[font=\scriptsize] at (2.386952,2.796777) {8};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (2.000000,1.000000) -- (1.000000,1.000000) -- (1.000000,0.000000) -- (2.000000,0.000000) -- cycle;
+  \node[font=\scriptsize] at (1.500000,0.500000) {9};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (2.828205,4.675530) -- (1.828205,4.675530) -- (1.828205,3.675530) -- (2.828205,3.675530) -- cycle;
+  \node[font=\scriptsize] at (2.328205,4.175530) {10};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (4.675530,1.000000) -- (3.675530,1.000000) -- (3.675530,0.000000) -- (4.675530,0.000000) -- cycle;
+  \node[font=\scriptsize] at (4.175530,0.500000) {11};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (3.675530,1.000000) -- (2.675530,1.000000) -- (2.675530,0.000000) -- (3.675530,0.000000) -- cycle;
+  \node[font=\scriptsize] at (3.175530,0.500000) {12};
+  \filldraw[fill=black!30,draw=black,line width=0.35pt] (2.286026,2.094655) -- (1.645850,1.326427) -- (2.414078,0.686251) -- (3.054254,1.454479) -- cycle;
+  \node[font=\scriptsize] at (2.350052,1.390453) {13};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (4.675530,4.675530) -- (3.675530,4.675530) -- (3.675530,3.675530) -- (4.675530,3.675530) -- cycle;
+  \node[font=\scriptsize] at (4.175530,4.175530) {14};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (1.000000,3.113460) -- (0.000000,3.113460) -- (0.000000,2.113460) -- (1.000000,2.113460) -- cycle;
+  \node[font=\scriptsize] at (0.500000,2.613460) {15};
+  \filldraw[fill=black!12,draw=black,line width=0.35pt] (4.675530,2.000000) -- (3.675530,2.000000) -- (3.675530,1.000000) -- (4.675530,1.000000) -- cycle;
+  \node[font=\scriptsize] at (4.175530,1.500000) {16};
+\end{tikzpicture}
+\caption{Bidwell's packing $E_1$ in $[0,U]^2$ (TikZ code copied verbatim from the source). Light: the ten axis-parallel
+squares; medium: the six squares with angle $\theta_B\approx50.195^\circ$; dark: square $7$ ($\theta_7\approx36.624^\circ$).
+The non-core squares are $2$ (bottom left), $4$ and $13$ (the strut sliders) and the rattler $9$.}\label{fig:e1}
+\end{figure}
+
+\begin{remark}[sliders and rattler]
+The rational numbers $151/250$, $21/50$ etc.\ in $x_4,y_4,x_{13},y_{13}$ encode one admissible choice of the two free
+slides of squares $4$ and $13$; square $9$ is a rattler (source, Remark ``sliders''). In the slide coordinates of
+Section~\ref{sec:family}, $E_1$ has $u_4=-0.08$ and $u_{13}=-0.104$ (80-digit evaluation; numerically equal to
+$-2/25$ and $-13/125$; the exact identities in $K$ were not verified) \st{FLOAT}.
+\end{remark}
+
+\subsection{Exactness and the contact inventory}
+\begin{proposition}[$E_1$ in exact arithmetic]\label{prop:e1}\st{VERIFIZIERT-EXAKT}
+\begin{enumerate}[label=(\alph*)]
+\item $P_t$ and $P_L$ are irreducible over $\Q$; the isolating intervals above are correct; $P_L(L)=0$ and
+ $L(1+2t-t^2)=(t+1)(t+5)$ in $K$; $c^2+s^2=c_7^2+s_7^2=1$; $w_0=W(t_0)$ is consistent with
+ $s_7=2w/(1+w^2)$; every square is a rotation ($\cos^2+\sin^2=1$).
+\item $E_1$ is a packing of $17$ closed unit squares in $[0,U]^2$: each of the $136$ pairs is separated by an edge
+ line, with every sign certified.
+\item The exact zero set: $29$ wall vertex zeros ($23$ of them on core squares); $22$ contact pairs, $15$ of them
+ inside $\core$; $92$ vertex-on-line zero incidences; $30$ tight pairs, of which $22$ are in contact. The four core
+ pairs $(5,6),(6,11),(6,12),(12,14)$ have collinear edge lines but no contact.
+\item The core contact pairs are $(0,5),(0,8),(3,8),(11,12),(11,16)$ (two $E_1$-tight lines each), $(12,16)$ (four
+ tight lines), and $(0,10),(0,14),(1,7),(3,6),(3,15),(5,16),(7,8),(7,10),(7,15)$ (one tight line each). The contact
+ pairs involving non-core squares are $(2,6),(2,9),(6,9),(3,13),(4,8),(4,16),(12,13)$.
+\item Wall contacts of core squares: $1,6,15$ touch $x=0$; $5,11,14,16$ touch $x=U$; $11,12$ touch $y=0$; $1,10,14$
+ touch $y=U$.
+\end{enumerate}
+\end{proposition}
+\noindent\emph{Verification.} (a) is recorded in the \texttt{checks} list of \file{e1_exact.json} (A1; Sturm
+sequences and factorisation in exact integer arithmetic) and re-checked by the independent Node.js checker
+\file{a3-checker/e1check.mjs} (own $K$ arithmetic in BigInt; $t_0$ refined by $960$ exact bisection steps to width
+$2^{-1100}$; $P_t'>0$ on the given interval): $558$ checks, $0$ failures, exit code $0$, $0$ undecided signs; two
+tamper controls (container $U-10^{-9}$; square $7$ shifted $10^{-9}$ into square $8$) are detected. (b)--(d) are
+certified by A1's inventory and re-derived by \file{e1check.mjs}; the $15$ core contact pairs with their tight lines
+and zero vertices equal the chart specification of Section~\ref{sec:chartB} exactly. The checker of a1b
+(\file{check_certs_Bprime.py}) independently recomputes the $17$ squares from the source formulas and the inventory
+$29/22/114$ ($114$ inactive pairs with certified gap bounds). (e) is read off the wall rows of
+Table~\ref{tab:fixedrows}.
+
+\noindent Smallest positive gaps at $E_1$ \st{FLOAT} (80 digits): $(4,5)$ $0.0231613$, $(4,13)$ $0.024$, $(9,13)$
+$0.0240519$, $(3,7)$ $0.0394691$.
+
+%=====================================================================================================
+\section{The anchored chart distance and the labelling}\label{sec:chart}
+
+\begin{definition}[chart distance]\label{def:dist}
+Let $P$ be a packing of $17$ unit squares in $[0,L]^2$, $g\in D_4$ (acting on $[0,L]^2$), and $\pi:\core\to P$
+injective. Put
+\[
+\delta_{g,\pi}(P)=\max_{i\in\core}\max\Bigl(\bigl|a(g\pi(i))-a_i^{E_1}\bigr|_\infty,\ \bigl|\theta(g\pi(i))-\theta_i^{E_1}\bigr|_{\pi/2}\Bigr),
+\qquad \delta(P)=\min_{g,\pi}\delta_{g,\pi}(P).
+\]
+The \emph{core vector} of $P$ for the pair $(g,\pi)$ is
+$z=(x_i-x_i^{E_1},\,y_i-y_i^{E_1},\,\varphi_i)_{i\in\core}\in\R^{39}$, where $(x_i,y_i)$ is the centre of
+$g\pi(i)$ and $\theta_i=\theta_i^{E_1}+\varphi_i$ is the representative of its angle closest to $\theta_i^{E_1}$;
+thus $\|z\|_\infty=\delta_{g,\pi}(P)$. Positions are in length units, angles in radians. The container is not
+rescaled (anchored chart): for $L\neq U$ the $E_1$ poses are compared in the same coordinates.
+\end{definition}
+
+The minimum in $\delta(P)$ is taken over a finite set ($8$ elements $g$ and finitely many injections $\pi$), so a
+minimising pair exists. \textbf{Only this existence is used in the proof of the main theorems.}
+
+\begin{proposition}[$D_4$ tables; a4b, A3]\label{prop:d4}\st{VERIFIZIERT-EXAKT}
+For $g\in D_4\setminus\{\mathrm{id}\}$ acting on $[0,U]^2$ and the pose distance
+$\operatorname{dist}(p,q)=\max(|\Delta x|,|\Delta y|,|\Delta\theta|_{\pi/2})$:
+\begin{enumerate}[label=(T\arabic*)]
+\item $d(g):=\max_{i\in\core}\min_{j\in\core}\operatorname{dist}(gQ_i^{E_1},Q_j^{E_1})>0.99$ for all seven $g$
+ (certified lower bounds $1.1134$, $1.2042$, and $1.0000$ to six digits for the other five; there the value is $1$ up
+ to $10^{-6}$, so ``$d(g)\ge1$'' itself is not claimed);
+\item $N(g,r):=\#\{i\in\core:\min_{j\in\core}\operatorname{dist}(gQ_i^{E_1},Q_j^{E_1})\le r\}\le7$ for $r=\frac1{10}$
+ and all seven $g$; the maximum $7$ occurs for $(x,y)\mapsto(U-x,y)$ (squares $0,1,6,7,10,14,16$).
+\end{enumerate}
+\end{proposition}
+\noindent\emph{Verification.} \file{a4b-slot-exact/d4_arb.py} (arb), exit $0$; the float cross-check
+\file{d4_float_crosscheck.py} reproduces the table and the identity correctly fails ($d=0$, $N=13$). Independently,
+\file{a3-checker/d4exact.mjs} certifies with exact signs in $K$ the \emph{centre-only} upper bound
+$N(g,\frac1{10})\le8$ for all seven $g$ (maximum $8$ for $x\mapsto U-x$, where square $8$ is centre-close to its own
+image but differs in angle by about $10.4^\circ$); the identity gives $13$ (control). Both bounds are $<9$, which is
+all that Lemma~\ref{lem:label} needs.
+
+\begin{lemma}[unique labelling, repaired]\label{lem:label}\st{BEWIESEN} given Proposition~\ref{prop:d4}.
+Let $P$ be a packing in $[0,L]^2$ with $L\le U+10^{-4}$, and let $\delta_{g,\pi}(P)\le\rho$ and
+$\delta_{g',\pi'}(P)\le\rho$ with $\rho\le\frac1{30}$. Then $g=g'$ and $\pi=\pi'$.
+\end{lemma}
+\begin{proof}
+Let $h=g'g^{-1}$. Since $\pi(\core)$ and $\pi'(\core)$ are $13$-element subsets of the $17$ squares,
+$|\pi(\core)\cap\pi'(\core)|\ge9$. Let $Q=\pi(i)=\pi'(j)$ be a common square. Isometries of the container preserve
+the pose distance, so $\operatorname{dist}(h_LQ_i^{E_1},Q_j^{E_1})\le\operatorname{dist}(h_LQ_i^{E_1},h_L\,gQ)
++\operatorname{dist}(g'Q,Q_j^{E_1})\le2\rho$, where $h_L$ is $h$ acting on $[0,L]^2$. The actions of $h$ on
+$[0,L]^2$ and on $[0,U]^2$ differ by a translation of sup-norm at most $|L-U|$. Square $14$ is in the core and
+touches $x=U$ in $E_1$, so the square $g\pi(14)\subset[0,L]^2$ has a point with $x\ge U-\rho$, whence $L\ge U-\rho$;
+together with $L\le U+10^{-4}$ this gives $|L-U|\le\max(\rho,10^{-4})$. Hence
+$\operatorname{dist}(h_UQ_i^{E_1},Q_j^{E_1})\le2\rho+\max(\rho,10^{-4})\le\frac1{10}$ for $\rho\le\frac1{30}$.
+The common squares give at least $9$ distinct indices $i$, so $N(h_U,\frac1{10})\ge9$, which contradicts
+(T2) unless $h=\mathrm{id}$. Thus $g=g'$. Then for each $i$ the centres of $g\pi(i)$ and $g\pi'(i)$ are within
+$\rho$ (sup norm) of $a_i^{E_1}$, hence within Euclidean distance $2\sqrt2\rho<1$ of each other; two different squares
+of a packing have centres at distance $\ge1$ (inscribed discs), so $\pi(i)=\pi'(i)$.
+\end{proof}
+
+\begin{remark}[repair]\label{rem:labelrepair}
+The old draft (its Lemma~2.2, cited elsewhere as ``Lemma~2.3'') claimed uniqueness for all $\rho<1/(2\sqrt2)$. Its
+proof asserted that $g'g^{-1}$ maps \emph{every} $E_1$ core square close to some core square; this only follows for
+the squares in $\pi(\core)\cap\pi'(\core)$, since the two labellings may use different $13$-subsets (gap found by
+a4b). The radius $1/(2\sqrt2)$ is withdrawn. The repaired argument above (a4b; the estimate
+$2\rho+\max(\rho,10^{-4})\le\frac1{10}$ is stated here precisely, a4b wrote $3\rho+10^{-4}$) gives
+$\rho\le1/30$. \textbf{Nothing in this manuscript depends on uniqueness}: the proofs of Theorems A and B only use a pair
+$(g,\pi)$ attaining $\delta(P)$.
+\end{remark}
+
+%=====================================================================================================
+\section{The equality family}\label{sec:family}
+
+Let $u_B=(\cos\theta_B,\sin\theta_B)$, $v_B=(-\sin\theta_B,\cos\theta_B)$ (the frame of the block squares). Squares
+$4$ and $13$ sit against edge $3$ of square $8$ resp.\ $3$ (outer normal $-v_B$) and touch the corners $P_{16,1}$ resp.\
+$P_{12,1}$ with their own edge $3$. Slide coordinates:
+\[
+u_4:=u_B\cdot(a_4-a_8),\qquad u_{13}:=u_B\cdot(a_{13}-a_3),\qquad s_2:=x_2-\tfrac12 .
+\]
+The feet of the corners on the holder faces are $f_4:=u_B\cdot(P_{16,1}-a_8)=0.2128106681$ and
+$f_{13}:=u_B\cdot(P_{12,1}-a_3)=-0.1955936433$ (exact elements of $K$, certified enclosures; \file{CHART_Bprime.md})
+\st{VERIFIZIERT-EXAKT}.
+
+\begin{definition}[equality family]\label{def:family}
+$\Fam$ is the set of packings $P$ of $17$ unit squares in $[0,U]^2$ for which there is an injective
+$\pi:\core\to P$ with $\delta_{\mathrm{id},\pi}(P)=0$, i.e.\ the squares $\pi(i)$, $i\in\core$, have exactly the poses
+of the core squares of $E_1$. The equality set of Theorem~A is $\bigcup_{g\in D_4}g^{-1}\Fam$.
+\end{definition}
+
+\begin{proposition}[structure of $\Fam$]\label{prop:family}
+Let $P\in\Fam$ and label its four remaining squares $2,4,9,13$ as in Theorem~\ref{thm:slot} (with $\rho=1/200$,
+$L=U$). Then \st{BEWIESEN} given Theorem~\ref{thm:slot}:
+\begin{enumerate}[label=(\alph*)]
+\item $\theta_4\equiv\theta_B$, $a_4=a_8-v_B+u_4u_B$, and $P_{16,1}$ lies on edge $3$ of square $4$;
+\item $\theta_{13}\equiv\theta_B$, $a_{13}=a_3-v_B+u_{13}u_B$, and $P_{12,1}$ lies on edge $3$ of square $13$;
+\item $\theta_2\equiv0$ and $a_2=(\frac12+s_2,\frac12)$ with $s_2\ge0$.
+\end{enumerate}
+Moreover \st{FLOAT} (80-digit formulas and float optimisation; not used anywhere in this manuscript):
+\begin{enumerate}[label=(\alph*),start=4]
+\item $(u_4,u_{13},s_2,a_9,\theta_9)$ ranges over the semialgebraic set cut out by $u_{13}\le u_4\le
+ u_4^+:=u_B\cdot(a_5-a_8)-1=-0.0568386969$, $s_2\ge0$, and the conditions that $Q_9\subset[0,U]^2$ is interior-disjoint
+ from $Q_2,Q_3,Q_6,Q_{12},Q_{13}$. Coupled ranges: $\Delta u_4:=u_4+0.08\in[-0.0480519,+0.0231613]$,
+ $\Delta u_{13}\in[-0.0240519,+0.0471613]$ (square $13$ slides $0.0712$ in total, jlevy's atlas value);
+ $s_2\le(\gamma_{9,13}+\Delta u_{13})/\cos\theta_B$ with $\gamma_{9,13}=0.0240519265$, so $s_2\le0.0375708$ with
+ $13$ frozen and $s_2\le0.1112400$ in the coupled family; the rattler $9$ turns in about $[-2.2^\circ,+1.85^\circ]$
+ with $2,4,13$ frozen and about $[-7.6^\circ,+5.9^\circ]$ coupled.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof of (a)--(c)]
+The core of $P$ is exactly that of $E_1$, so $P$ is $\rho$-close to $E_1$ for every $\rho$, and
+Theorem~\ref{thm:slot} (at $\rho=1/200$, $L=U$) applies. (a) Here $h_4:=-v_8\cdot(P_{16,1}-a_8)=\frac32$, the $E_1$
+value. By Theorem~\ref{thm:slot}(a),(b) square $4$ satisfies the hypotheses of Lemma~\ref{lem:strut} (case (A) with
+$\tan(|\varphi|/2)<\mu$ strictly, since the certified slack is positive, or case (B)); the equality clause (iii)
+of Lemma~\ref{lem:strut} gives $\varphi=0$, $\alpha=\frac12$ and $-v_B\cdot(a_4-a_8)=1$, which is (a). (b) is the same
+with $(H,S,K)=(3,13,12)$. (c) The midpoint $M_6$ of edge $3$ of square $6$ has $y(M_6)=1$; by
+Theorem~\ref{thm:slot}(a),(c) the hypotheses of Lemma~\ref{lem:shelf} hold, so $1=y(M_6)\ge1/\cos\varphi_2$, hence
+$\varphi_2=0$, and the equality clause forces $y_2=\frac12$; $x_2\ge\frac12$ is the wall $x\ge0$.
+\end{proof}
+
+\begin{remark}[the family is one chart point]\label{rem:onepoint}\st{BEWIESEN}
+All rows of chart $B'$ (Section~\ref{sec:chartB}) involve only core squares: the strut end points $P_{16,1}$,
+$P_{12,1}$ and the midpoint $M_6$ are points of core squares. Hence every member of $\Fam$ is the single chart point
+$z=0$, no parametrisation of the family is needed inside the certificates, and the family is recovered afterwards
+from Definition~\ref{def:family}. Squares $2,4,9,13$ never enter the chart as variables.
+\end{remark}
+
+%=====================================================================================================
+\section{Chart $B'$}\label{sec:chartB}
+
+\begin{definition}[chart $B'$]\label{def:chartB}
+Variables: the core vector $z=(x_i-x_i^{E_1},\,y_i-y_i^{E_1},\,\varphi_i)_{i\in\core}\in\R^{39}$ ($z=0$ is $E_1$)
+and the side increment $d_L=L-U$. Every row is a $C^\infty$ function $g_p(z)$ with $g_p(0)=0$ exactly in $K$; the
+side enters linearly with coefficient $a_{L,p}=1$ on the $13$ rows of type $x\le L$ or $y\le L$ and $a_{L,p}=0$
+otherwise. The rows are:
+\begin{enumerate}[label=(\roman*)]
+\item the $23$ \emph{wall rows} of core squares at the $E_1$-zero vertices (rows $0$--$22$ of
+ Table~\ref{tab:fixedrows});
+\item the two \emph{strut rows}
+ $S_4=(-v_8)\cdot(P_{16,1}-a_8)-\frac32\ge0$ and $S_{13}=(-v_3)\cdot(P_{12,1}-a_3)-\frac32\ge0$ (rows $23$, $24$);
+\item the \emph{midpoint shelf row} $y(M_6)-1=y_6-\frac12\cos\theta_6-1\ge0$, $M_6=a_6-\frac12v_6$ (row $25$);
+\item the \emph{pair rows} $g_{o,m,q,k}\ge0$ of the $15$ core contact pairs: the $9$ single-line pairs contribute one
+ row each (rows $26$--$34$), and each of the $6$ multi-line pairs contributes the two rows of \emph{one} chosen
+ $E_1$-tight line (Table~\ref{tab:multirows}).
+\end{enumerate}
+A \emph{raw branch} $b$ is a choice of one tight line for each of $(0,5),(0,8),(3,8),(11,12),(11,16)$ (two lines
+each) and $(12,16)$ (four lines): $2^5\cdot4=128$ raw branches, each with $23+2+1+9+12=47$ rows; $63$ distinct rows
+occur overall. For a raw branch $b$ the system is
+\[
+\Sigma_b=\{(z,d_L):\ g_p(z)+a_{L,p}\,d_L\ge0\ \ \text{for all rows }p\in b\},
+\]
+and $A_b\in K^{47\times39}$ denotes the matrix of the gradients $\nabla g_p(0)$. The first-order cone of $b$ (fixed
+side) is $C_b=\{v\in\R^{39}:A_bv\ge0\}$.
+\end{definition}
+
+\begin{proposition}[branch counts]\label{prop:counts}\st{VERIFIZIERT-EXAKT}
+Exactly $32$ of the $128$ matrices $A_b$ are distinct (``first-order classes'', $4$ raw branches each): the two lines
+of $(11,12)$ and of $(11,16)$ (axis--axis full-edge contacts) give identical first-order rows (common vertices) but
+different Hessians, while the four lines of $(12,16)$ and the two lines of each of $(0,5),(0,8),(3,8)$ are first-order
+distinct. At second order all $128$ raw branches are distinct.
+\end{proposition}
+\noindent\emph{Verification.} \file{a1b-chartBprime/hessian_distinct.py} (exact comparison in $K$), the own
+enumeration of the a1b checker, and \file{a3-checker/secondorder.mjs} with its own exact Hessians: $128/32/128$.
+
+\newcommand{\CAPfixedrows}{The $35$ rows common to all branches of chart $B'$ (verbatim from \file{CHART_Bprime.md}; wall
+rows are written for $L=U$, the side-variable form adds $+\mathrm dL$ to the $x\le L$, $y\le L$ rows as shown).
+Gradients are float displays of exact elements of $K$.}
+{\small
+% generated by tools/gen_tables.py from CHART_Bprime.md (sha256 5e6e0c7e0454b2f5c042640a01a3fc7ffec2937a4bef473599d81478d0a135aa)
+\begin{longtable}{@{}r>{\raggedright\arraybackslash\scriptsize}p{3.0cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{6.5cm}@{}}
+\caption{\CAPfixedrows}\label{tab:fixedrows}\\
+\toprule
+\# & row id & constraint $g\ge0$ & exact gradient at $E_1$ (display)\\
+\midrule\endfirsthead
+\toprule
+\# & row id & constraint $g\ge0$ & exact gradient at $E_1$ (display)\\
+\midrule\endhead
+0 & \texttt{wall:1:0:y<=L} & $U-y(P_{1,0}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{1}-1.000000\,\mathrm dy_{1}+1\,\mathrm dL$}\\
+1 & \texttt{wall:1:1:x>=0} & $x(P_{1,1}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{1}+1.000000\,\mathrm dx_{1}$}\\
+2 & \texttt{wall:1:1:y<=L} & $U-y(P_{1,1}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{1}-1.000000\,\mathrm dy_{1}+1\,\mathrm dL$}\\
+3 & \texttt{wall:1:2:x>=0} & $x(P_{1,2}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{1}+1.000000\,\mathrm dx_{1}$}\\
+4 & \texttt{wall:5:3:x<=L} & $U-x(P_{5,3}) \ge 0$ & {\scriptsize $0.064026\,\mathrm d\varphi_{5}-1.000000\,\mathrm dx_{5}+1\,\mathrm dL$}\\
+5 & \texttt{wall:6:1:x>=0} & $x(P_{6,1}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{6}+1.000000\,\mathrm dx_{6}$}\\
+6 & \texttt{wall:6:2:x>=0} & $x(P_{6,2}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{6}+1.000000\,\mathrm dx_{6}$}\\
+7 & \texttt{wall:10:0:y<=L} & $U-y(P_{10,0}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{10}-1.000000\,\mathrm dy_{10}+1\,\mathrm dL$}\\
+8 & \texttt{wall:10:1:y<=L} & $U-y(P_{10,1}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{10}-1.000000\,\mathrm dy_{10}+1\,\mathrm dL$}\\
+9 & \texttt{wall:11:0:x<=L} & $U-x(P_{11,0}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{11}-1.000000\,\mathrm dx_{11}+1\,\mathrm dL$}\\
+10 & \texttt{wall:11:2:y>=0} & $y(P_{11,2}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{11}+1.000000\,\mathrm dy_{11}$}\\
+11 & \texttt{wall:11:3:y>=0} & $y(P_{11,3}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{11}+1.000000\,\mathrm dy_{11}$}\\
+12 & \texttt{wall:11:3:x<=L} & $U-x(P_{11,3}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{11}-1.000000\,\mathrm dx_{11}+1\,\mathrm dL$}\\
+13 & \texttt{wall:12:2:y>=0} & $y(P_{12,2}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{12}+1.000000\,\mathrm dy_{12}$}\\
+14 & \texttt{wall:12:3:y>=0} & $y(P_{12,3}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{12}+1.000000\,\mathrm dy_{12}$}\\
+15 & \texttt{wall:14:0:x<=L} & $U-x(P_{14,0}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{14}-1.000000\,\mathrm dx_{14}+1\,\mathrm dL$}\\
+16 & \texttt{wall:14:0:y<=L} & $U-y(P_{14,0}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{14}-1.000000\,\mathrm dy_{14}+1\,\mathrm dL$}\\
+17 & \texttt{wall:14:1:y<=L} & $U-y(P_{14,1}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{14}-1.000000\,\mathrm dy_{14}+1\,\mathrm dL$}\\
+18 & \texttt{wall:14:3:x<=L} & $U-x(P_{14,3}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{14}-1.000000\,\mathrm dx_{14}+1\,\mathrm dL$}\\
+19 & \texttt{wall:15:1:x>=0} & $x(P_{15,1}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{15}+1.000000\,\mathrm dx_{15}$}\\
+20 & \texttt{wall:15:2:x>=0} & $x(P_{15,2}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{15}+1.000000\,\mathrm dx_{15}$}\\
+21 & \texttt{wall:16:0:x<=L} & $U-x(P_{16,0}) \ge 0$ & {\scriptsize $0.500000\,\mathrm d\varphi_{16}-1.000000\,\mathrm dx_{16}+1\,\mathrm dL$}\\
+22 & \texttt{wall:16:3:x<=L} & $U-x(P_{16,3}) \ge 0$ & {\scriptsize $-0.500000\,\mathrm d\varphi_{16}-1.000000\,\mathrm dx_{16}+1\,\mathrm dL$}\\
+23 & \texttt{strut:8:3:16:1} & $(-v_{8})\cdot(P_{16,1}-a_{8})-\tfrac32 \ge 0$ & {\scriptsize $0.212811\,\mathrm d\varphi_{8}-0.768228\,\mathrm dx_{8}+0.640176\,\mathrm dy_{8}-0.064026\,\mathrm d\varphi_{16}+0.768228\,\mathrm dx_{16}-0.640176\,\mathrm dy_{16}$}\\
+24 & \texttt{strut:3:3:12:1} & $(-v_{3})\cdot(P_{12,1}-a_{3})-\tfrac32 \ge 0$ & {\scriptsize $-0.195594\,\mathrm d\varphi_{3}-0.768228\,\mathrm dx_{3}+0.640176\,\mathrm dy_{3}-0.064026\,\mathrm d\varphi_{12}+0.768228\,\mathrm dx_{12}-0.640176\,\mathrm dy_{12}$}\\
+25 & \texttt{shelfmid:6} & $y(M_6)-1 = y_6-\tfrac12\cos\theta_6-1 \ge 0$ & {\scriptsize $1.000000\,\mathrm dy_{6}$}\\
+26 & \texttt{pair:0:1:10:3} & $(v_{0})\cdot(P_{10,3}-a_{0})-\tfrac12 \ge 0$ & {\scriptsize $0.042437\,\mathrm d\varphi_{0}+0.768228\,\mathrm dx_{0}-0.640176\,\mathrm dy_{0}-0.064026\,\mathrm d\varphi_{10}-0.768228\,\mathrm dx_{10}+0.640176\,\mathrm dy_{10}$}\\
+27 & \texttt{pair:0:0:14:2} & $(u_{0})\cdot(P_{14,2}-a_{0})-\tfrac12 \ge 0$ & {\scriptsize $-0.150939\,\mathrm d\varphi_{0}-0.640176\,\mathrm dx_{0}-0.768228\,\mathrm dy_{0}-0.064026\,\mathrm d\varphi_{14}+0.640176\,\mathrm dx_{14}+0.768228\,\mathrm dy_{14}$}\\
+28 & \texttt{pair:7:1:1:3} & $(v_{7})\cdot(P_{1,3}-a_{7})-\tfrac12 \ge 0$ & {\scriptsize $0.103006\,\mathrm d\varphi_{1}-0.596558\,\mathrm dx_{1}+0.802570\,\mathrm dy_{1}+0.164693\,\mathrm d\varphi_{7}+0.596558\,\mathrm dx_{7}-0.802570\,\mathrm dy_{7}$}\\
+29 & \texttt{pair:3:2:6:0} & $(-u_{3})\cdot(P_{6,0}-a_{3})-\tfrac12 \ge 0$ & {\scriptsize $-0.427366\,\mathrm d\varphi_{3}+0.640176\,\mathrm dx_{3}+0.768228\,\mathrm dy_{3}-0.064026\,\mathrm d\varphi_{6}-0.640176\,\mathrm dx_{6}-0.768228\,\mathrm dy_{6}$}\\
+30 & \texttt{pair:3:1:15:3} & $(v_{3})\cdot(P_{15,3}-a_{3})-\tfrac12 \ge 0$ & {\scriptsize $0.412837\,\mathrm d\varphi_{3}+0.768228\,\mathrm dx_{3}-0.640176\,\mathrm dy_{3}-0.064026\,\mathrm d\varphi_{15}-0.768228\,\mathrm dx_{15}+0.640176\,\mathrm dy_{15}$}\\
+31 & \texttt{pair:16:1:5:2} & $(v_{16})\cdot(P_{5,2}-a_{16})-\tfrac12 \ge 0$ & {\scriptsize $0.064026\,\mathrm d\varphi_{5}+1.000000\,\mathrm dy_{5}+0.140176\,\mathrm d\varphi_{16}-1.000000\,\mathrm dy_{16}$}\\
+32 & \texttt{pair:8:1:7:3} & $(v_{8})\cdot(P_{7,3}-a_{8})-\tfrac12 \ge 0$ & {\scriptsize $0.368712\,\mathrm d\varphi_{7}-0.768228\,\mathrm dx_{7}+0.640176\,\mathrm dy_{7}-0.198669\,\mathrm d\varphi_{8}+0.768228\,\mathrm dx_{8}-0.640176\,\mathrm dy_{8}$}\\
+33 & \texttt{pair:7:0:10:2} & $(u_{7})\cdot(P_{10,2}-a_{7})-\tfrac12 \ge 0$ & {\scriptsize $0.005927\,\mathrm d\varphi_{7}-0.802570\,\mathrm dx_{7}-0.596558\,\mathrm dy_{7}+0.103006\,\mathrm d\varphi_{10}+0.802570\,\mathrm dx_{10}+0.596558\,\mathrm dy_{10}$}\\
+34 & \texttt{pair:7:2:15:0} & $(-u_{7})\cdot(P_{15,0}-a_{7})-\tfrac12 \ge 0$ & {\scriptsize $-0.048900\,\mathrm d\varphi_{7}+0.802570\,\mathrm dx_{7}+0.596558\,\mathrm dy_{7}+0.103006\,\mathrm d\varphi_{15}-0.802570\,\mathrm dx_{15}-0.596558\,\mathrm dy_{15}$}\\
+\bottomrule
+\end{longtable}
+}
+
+\newcommand{\CAPmultirows}{The six multi-line core contact pairs and their options; a raw branch chooses one option
+per pair. Row \texttt{pair:o:m:q:k} is $g_{o,m,q,k}=n_{o,m}\cdot(P_{q,k}-a_o)-\frac12\ge0$.}
+{\small
+% generated by tools/gen_tables.py from CHART_Bprime.md
+\begin{longtable}{@{}l c p{0.72\textwidth}@{}}
+\caption{\CAPmultirows}\label{tab:multirows}\\
+\toprule
+pair & option & rows (the two $E_1$-zero vertices of the chosen line)\\
+\midrule\endfirsthead
+\toprule
+pair & option & rows (the two $E_1$-zero vertices of the chosen line)\\
+\midrule\endhead
+$(0,5)$ & 0 & \texttt{pair:0:3:5:0}, \texttt{pair:0:3:5:1}\\
+$(0,5)$ & 1 & \texttt{pair:5:1:0:2}, \texttt{pair:5:1:0:3}\\
+$(0,8)$ & 0 & \texttt{pair:0:2:8:0}, \texttt{pair:0:2:8:3}\\
+$(0,8)$ & 1 & \texttt{pair:8:0:0:1}, \texttt{pair:8:0:0:2}\\
+$(3,8)$ & 0 & \texttt{pair:3:0:8:1}, \texttt{pair:3:0:8:2}\\
+$(3,8)$ & 1 & \texttt{pair:8:2:3:0}, \texttt{pair:8:2:3:3}\\
+$(11,12)$ & 0 & \texttt{pair:11:2:12:0}, \texttt{pair:11:2:12:3}\\
+$(11,12)$ & 1 & \texttt{pair:12:0:11:1}, \texttt{pair:12:0:11:2}\\
+$(11,16)$ & 0 & \texttt{pair:11:1:16:2}, \texttt{pair:11:1:16:3}\\
+$(11,16)$ & 1 & \texttt{pair:16:3:11:0}, \texttt{pair:16:3:11:1}\\
+$(12,16)$ & 0 & \texttt{pair:12:0:16:1}, \texttt{pair:12:0:16:2}\\
+$(12,16)$ & 1 & \texttt{pair:12:1:16:2}, \texttt{pair:12:1:16:3}\\
+$(12,16)$ & 2 & \texttt{pair:16:2:12:0}, \texttt{pair:16:2:12:3}\\
+$(12,16)$ & 3 & \texttt{pair:16:3:12:0}, \texttt{pair:16:3:12:1}\\
+\bottomrule
+\end{longtable}
+}
+
+\paragraph{Exact data of the midpoint row.} Square $6$ is axis-parallel in $E_1$, so $\theta_6=\varphi_6$ and, with
+$\mathrm dy_6=y_6-\frac32$,
+\[
+g_{\rm shelf}(z)=y_6-\tfrac12\cos\varphi_6-1=\mathrm dy_6+\tfrac12(1-\cos\varphi_6),\qquad
+0\le g_{\rm shelf}-\mathrm dy_6\le\varphi_6^2/4 .
+\]
+Its gradient at $E_1$ is $\mathrm dy_6$ and its only nonzero second derivative is
+$\partial^2_{\varphi_6}g_{\rm shelf}=\frac12\cos\varphi_6=\frac12$ at $E_1$. It is exactly the average of the two vertex
+rows $y(P_{6,2})-1$ and $y(P_{6,3})-1$ (gradients $\mathrm dy_6\mp\frac12\mathrm d\varphi_6$) of the superseded chart
+$B$ \st{VERIFIZIERT-EXAKT} (a1b checker, computing $M_6=a_6-\frac12v_6$ itself and checking
+$M_6=\frac12(P_{6,2}+P_{6,3})$ in $K$).
+
+\paragraph{The strut rows.} $S_4$: the distance from the corner $P_{16,1}$ to the line of edge $3$ of square $8$
+equals $1$ at $E_1$ (room for the unit slider $4$); the foot of the perpendicular lies at tangential offset
+$f_4=0.2128106681$ on that face, i.e.\ in its interior. $S_{13}$: the same for $P_{12,1}$ and square $3$, with
+$f_{13}=-0.1955936433$.
+
+\paragraph{What the chart assumes.} The certificates of Sections~\ref{sec:first} and~\ref{sec:second} are
+unconditional statements about the systems $\Sigma_b$. To apply them to a packing $P$ one needs that $(z(P),d_L)$
+satisfies all rows of at least one branch. Table~\ref{tab:validity} lists what each row type requires; the
+hypotheses are discharged in Section~\ref{sec:main}.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}p{2.1cm}p{6.4cm}p{6.8cm}@{}}
+\toprule
+row type & exact validity statement & hypotheses and where they come from\\
+\midrule
+wall ($23$) & a vertex of a square in $[0,L]^2$ lies in $[0,L]^2$; exact & $P\subset[0,L]^2$ (definition)\\
+pair ($21$) & a separating line of an interior-disjoint pair satisfies its vertex inequalities (Lemma~\ref{lem:sat}); exact & only $E_1$-tight lines can separate the $15$ core contact pairs: Lemma~\ref{lem:satvalid} ($r=17/1000$); non-contact pairs are dropped (relaxation)\\
+strut $S_4,S_{13}$ & Lemma~\ref{lem:strut}, exact, no remainder & separation of $(S,K)$ by edge $3$ of $S$, and case (A) with $\tan(|\varphi_S|/2)\le\frac12-|\beta_S|$ or case (B) with $|f_S|\le\frac12$, $h_S\ge\frac12$: Theorem~\ref{thm:slot}(a),(b)\\
+shelf (midpoint) & Lemma~\ref{lem:shelf}, exact, no remainder & $Q_2\subset\{y\ge0\}$; $|\varphi_2|,|\theta_6|<\frac\pi4$; separation of $(2,6)$ by edge $1$ of $2$ or edge $3$ of $6$; $|x(M_6)-x_2|\le\frac12(\cos\varphi_2-|\sin\varphi_2|)$: Theorem~\ref{thm:slot}(a),(c)\\
+square $9$ & dropped: removing constraints enlarges the feasible set & none (square $9$ is only counted in Theorem~\ref{thm:slot})\\
+\bottomrule
+\end{tabular}
+\caption{Validity hypotheses of the rows of chart $B'$.}\label{tab:validity}
+\end{table}
+
+%=====================================================================================================
+\section{The strut lemma}\label{sec:strut}
+
+Fix a \emph{holder} $H$, a \emph{slider} $S$ and a point $P$ (a vertex of a third square $K$):
+$(H,S,K)=(8,4,16)$ with $P=P_{16,1}$, or $(3,13,12)$ with $P=P_{12,1}$. Write $n:=n_{H,3}=-v_H$, $t:=Jn=u_H$, choose
+the representative of $\theta_S$ with $\varphi:=\theta_S-\theta_H\in(-\pi/4,\pi/4)$, and put $m:=n_{S,3}=-v_S=R(\varphi)n$.
+Define
+\[
+h:=n\cdot(P-a_H),\quad \alpha:=m\cdot(P-a_S),\quad \beta:=Jm\cdot(P-a_S)=u_S\cdot(P-a_S),\quad f:=t\cdot(P-a_H).
+\]
+The strut row is $h-\frac32\ge0$ (row \texttt{strut:8:3:16:1} resp.\ \texttt{strut:3:3:12:1}). $\beta$ is the
+tangential offset of $P$ on edge $3$ of $S$, and $f$ the offset of the foot of $P$ on the line of edge $3$ of $H$.
+
+\begin{lemma}[STRUT]\label{lem:strut}\st{BEWIESEN}
+Assume $(S,K)$ is separated by the line of edge $3$ of $S$ (so $\alpha\ge\frac12$), and one of:
+\begin{enumerate}[label=(\Alph*)]
+\item \emph{(holder line)} the line of edge $3$ of $H$ separates $S$: $n\cdot(P_{S,k}-a_H)\ge\frac12$ for $k=0,\dots,3$;
+\item \emph{(slider line)} the line of edge $1$ of $S$ separates $H$: $v_S\cdot(P_{H,k}-a_S)\ge\frac12$ for $k=2,3$
+ (the end points of edge $3$ of $H$).
+\end{enumerate}
+Then:
+\begin{enumerate}[label=(\roman*)]
+\item In case (A): $h\ge\frac12+\cos\varphi+(\frac12-|\beta|)|\sin\varphi|$. Consequently, if $|\beta|\le\frac12$ then
+ $h-\frac32\ge-(1-\cos\varphi)+(\frac12-|\beta|)|\sin\varphi|\ge-\varphi^2/2$, and $h\ge\frac32$ exactly as soon as
+ $\tan(|\varphi|/2)\le\mu:=\frac12-|\beta|$.
+\item In case (B): if $|f|\le\frac12$ and $h\ge\frac12$ then $h\ge\frac32$ (no remainder, no angle condition).
+\item Equality $h=\frac32$ under (A) with $\tan(|\varphi|/2)<\mu$, or under (B), forces $\varphi=0$, $\alpha=\frac12$ and
+ $n\cdot(a_S-a_H)=1$; i.e.\ $S$ is flush between the face of $H$ and $P$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Basic identities: $v_H\cdot u_S=\sin\varphi$ and $v_H\cdot v_S=\cos\varphi$, hence $n\cdot u_S=-\sin\varphi$,
+$n\cdot v_S=-\cos\varphi$, $n\cdot m=\cos\varphi$, $n\cdot Jm=n\cdot u_S=-\sin\varphi$.
+
+(i) Since $P_{S,k}-a_S=(\varepsilon_1u_S+\varepsilon_2v_S)/2$,
+$n\cdot(P_{S,k}-a_S)=-(\varepsilon_1\sin\varphi+\varepsilon_2\cos\varphi)/2\ge-(|\sin\varphi|+\cos\varphi)/2$, with
+equality for a suitable $k$ (as $\cos\varphi>0$). Hypothesis (A) at that vertex gives
+$n\cdot(a_S-a_H)\ge\frac12+\frac12(\cos\varphi+|\sin\varphi|)$. Writing $P-a_S=\alpha m+\beta Jm$,
+$n\cdot(P-a_S)=\alpha\cos\varphi-\beta\sin\varphi\ge\frac12\cos\varphi-|\beta||\sin\varphi|$ (using $\alpha\ge\frac12$,
+$\cos\varphi>0$). Adding, $h=n\cdot(a_S-a_H)+n\cdot(P-a_S)\ge\frac12+\cos\varphi+(\frac12-|\beta|)|\sin\varphi|$.
+For the consequence: $1-\cos\varphi=2\sin^2(\varphi/2)$ and $|\sin\varphi|=2|\sin(\varphi/2)|\cos(\varphi/2)$, so
+$(\frac12-|\beta|)|\sin\varphi|-(1-\cos\varphi)=2|\sin(\varphi/2)|\cos(\varphi/2)\,(\mu-\tan(|\varphi|/2))$, which is
+$\ge0$ iff $\tan(|\varphi|/2)\le\mu$; and $1-\cos\varphi\le\varphi^2/2$.
+
+(ii) Hypothesis (B) reads $m\cdot(a_S-Q)\ge\frac12$ for $Q\in\{P_{H,2},P_{H,3}\}$ (as $v_S=-m$), hence by linearity for
+every $Q$ on edge $3$ of $H$ (the segment $[P_{H,2},P_{H,3}]$). With $\alpha=m\cdot(P-a_S)\ge\frac12$:
+$m\cdot(P-Q)\ge1$ for all such $Q$. The foot $F:=P-(h-\frac12)n$ lies on the line of edge $3$ of $H$ at tangential
+offset $t\cdot(F-a_H)=f\in[-\frac12,\frac12]$, so $F$ is on the edge, and
+$1\le m\cdot(P-F)\le|P-F|=|h-\frac12|=h-\frac12$.
+
+(iii) In (A) with $\tan(|\varphi|/2)<\mu$ the last factor in (i) is $>0$ unless $\varphi=0$, so $h=\frac32$ forces
+$\varphi=0$, and then every inequality in the chain of (i) is an equality: $\alpha=\frac12$ and $n\cdot(a_S-a_H)=1$.
+In (B), $h=\frac32$ forces $m\cdot(P-F)=|P-F|=1$, so $m=n$, $\varphi=0$, and $\alpha+m\cdot(a_S-F)=1$ with both terms
+$\ge\frac12$, so $\alpha=\frac12$ and $n\cdot(a_S-a_H)=n\cdot(a_S-F)+n\cdot(F-a_H)=\frac12+\frac12=1$.
+\end{proof}
+
+\begin{corollary}[strut rows]\label{cor:strut}\st{BEWIESEN}
+Let $P$ be a packing whose non-core squares satisfy the conclusions (a) and (b) of Theorem~\ref{thm:slot}. Then
+$S_4\ge0$ and $S_{13}\ge0$ hold exactly. The rows involve only the core squares $H$ and $K$; the slider is eliminated.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:slot}(a) the pair $(S,K)$, being interior-disjoint, is separated (Lemma~\ref{lem:sat}), and only
+by its designated line, edge $3$ of $S$; so $\alpha\ge\frac12$. The pair $(S,H)$ is separated by edge $3$ of $H$ (case
+(A)) or edge $1$ of $S$ (case (B)). In case (A), Theorem~\ref{thm:slot}(b) gives $\tan(|\varphi_S|/2)\le\frac12-|\beta_S|$
+and Lemma~\ref{lem:strut}(i) gives $h\ge\frac32$. In case (B), Theorem~\ref{thm:slot}(b) gives $|f_S|\le\frac12$ and
+$h_S\ge\frac12$, and Lemma~\ref{lem:strut}(ii) gives $h\ge\frac32$.
+\end{proof}
+\noindent\emph{Numerical sanity check} \st{FLOAT} (\file{a4-lemmas/strut_shelf_check.py}): $2\cdot10^5$ random
+configurations in case (A) and $40\,886$ in case (B), no violation; the bound in (i) is attained up to $10^{-15}$;
+negative controls: with $\tan(|\varphi|/2)>\mu+0.02$ the inequality $h\ge\frac32$ fails in $2389$ samples, and it fails
+for a foot outside the face. On the equality family the constants are $\beta_4=f_4-u_4\in[0.26965,0.34086]$, so
+$\mu_4\ge0.15914$ ($2\arctan\mu_4\ge0.3155$, i.e.\ $18.1^\circ$), and $\beta_{13}\in[-0.13876,-0.06754]$, so
+$\mu_{13}\ge0.36124$ ($39.7^\circ$) \st{FLOAT}.
+
+%=====================================================================================================
+\section{The shelf lemma (midpoint form)}\label{sec:shelf}
+
+\begin{lemma}[SHELF, midpoint form]\label{lem:shelf}\st{BEWIESEN}
+Let $Q_2=Q(a_2,\varphi)$ and $Q_6=Q(a_6,\psi)$ with $|\varphi|,|\psi|<\pi/4$, $Q_2\subset\{y\ge0\}$, with disjoint
+interiors, separated either (A) by the line of edge $1$ of $Q_2$, or (B) by the line of edge $3$ of $Q_6$. Let
+$M_6:=a_6-\frac12v_6$ be the midpoint of edge $3$ of $Q_6$. If
+\[
+|x(M_6)-x_2|\ \le\ \tfrac12(\cos\varphi-|\sin\varphi|),
+\]
+then $y(M_6)\ge1/\cos\varphi\ge1$. The row $y(M_6)-1=y_6-\frac12\cos\psi-1\ge0$ involves square $6$ only. Equality
+forces $\varphi=0$ and $y_2=\frac12$.
+\end{lemma}
+\begin{proof}
+Let $\lambda(x):=y_2+\bigl(\frac12+(x-x_2)\sin\varphi\bigr)/\cos\varphi$ be the height of the line $\ell_A$ of edge $1$
+of $Q_2$ (the line $v_2\cdot(p-a_2)=\frac12$, $v_2=(-\sin\varphi,\cos\varphi)$).
+\emph{Step 1.} $Q_2\subset\{y\ge0\}$ and its lowest vertex has height $y_2-\frac12(\cos\varphi+|\sin\varphi|)$, so
+$y_2\ge\frac12(\cos\varphi+|\sin\varphi|)$. For $|x-x_2|\le\frac12(\cos\varphi-|\sin\varphi|)$ we have
+$(x-x_2)\tan\varphi\ge-\frac12|\tan\varphi|(\cos\varphi-|\sin\varphi|)$, hence
+\[
+\lambda(x)\ \ge\ \tfrac12(\cos\varphi+|\sin\varphi|)+\tfrac{1}{2\cos\varphi}-\tfrac12|\sin\varphi|+\tfrac{\sin^2\varphi}{2\cos\varphi}
+=\tfrac{\cos^2\varphi+1+\sin^2\varphi}{2\cos\varphi}=\tfrac1{\cos\varphi}.
+\]
+\emph{Step 2 (case A).} All of $Q_6$ satisfies $v_2\cdot(p-a_2)\ge\frac12$, i.e.\ $y(p)\ge\lambda(x(p))$ (as
+$\cos\varphi>0$); take $p=M_6$.
+\emph{Step 3 (case B).} All of $Q_2$ satisfies $-v_6\cdot(q-a_6)\ge\frac12$, i.e.\ $y(q)\le\nu(x(q))$ where
+$\nu(x)=y_6+((x-x_6)\sin\psi-\frac12)/\cos\psi$ is the height of the line $\ell_B$ of edge $3$ of $Q_6$; $M_6\in\ell_B$,
+so $y(M_6)=\nu(x(M_6))$. Edge $1$ of $Q_2$ projects onto
+$[x_2-\frac12(\cos\varphi+\sin\varphi),\,x_2+\frac12(\cos\varphi-\sin\varphi)]\supseteq
+[x_2-\frac12(\cos\varphi-|\sin\varphi|),\,x_2+\frac12(\cos\varphi-|\sin\varphi|)]\ni x(M_6)$, so there is a point
+$q^*\in Q_2\cap\ell_A$ with $x(q^*)=x(M_6)$; then $y(M_6)=\nu(x(M_6))\ge y(q^*)=\lambda(x(M_6))\ge1/\cos\varphi$.
+\emph{Equality:} $1/\cos\varphi=1$ forces $\varphi=0$, and then Step~1 is an equality only if $y_2=\frac12$.
+\end{proof}
+
+\begin{corollary}[shelf row]\label{cor:shelf}\st{BEWIESEN}
+Let $P$ be a packing in $[0,L]^2$ whose core is within $\rho\le1/100$ of $E_1$ and whose square $2$ satisfies the
+conclusions (a) and (c) of Theorem~\ref{thm:slot}. Then $y(M_6)\ge1$.
+\end{corollary}
+\begin{proof}
+$Q_2\subset[0,L]^2\subset\{y\ge0\}$; $|\theta_6|\le\rho<\pi/4$; Theorem~\ref{thm:slot}(c) gives $|\varphi_2|<\pi/4$ and
+the midpoint condition; by Theorem~\ref{thm:slot}(a) the interior-disjoint pair $(2,6)$ is separated only by edge $1$
+of $2$ (case A) or edge $3$ of $6$ (case B). Lemma~\ref{lem:shelf} applies.
+\end{proof}
+\noindent\emph{Numerical sanity check} \st{FLOAT}: $178\,165$ random configurations, no violation of
+Lemma~\ref{lem:shelf}; the bound is attained (tight) but never violated in A3's break searches.
+
+\begin{remark}[the vertex form is not an implied constraint]\label{rem:vertexshelf}\st{WIDERLEGT}
+Earlier charts used the two \emph{vertex} shelf rows $y(P_{6,2})\ge1$ and $y(P_{6,3})\ge1$. In case (A) the exact bound
+for a point $p$ of $Q_6$ is $y(p)\ge1/\cos\varphi-|\tan\varphi|\operatorname{dist}(x(p),I_2)$, with $I_2$ the interval
+of Lemma~\ref{lem:shelf}; for the lower-left vertex with square $2$ slid by $s_2$ the distance is about $s_2$, a
+\emph{first-order} defect $|\varphi|s_2$. Explicit counterexample (\file{a4-lemmas/vertexshelf_counterexample.py}):
+start from the family member with $\Delta u_4=0.0231613$, $\Delta u_{13}=0.0471613$, $s_2=0.1$ and $9$ axis-parallel
+flush with $2$; (1) translate all squares by $(0.002,0)$; (2) rotate square $6$ by $\psi=+0.002$ about the top-left
+corner of square $2$; (3) translate all squares except $2,6,9$ by $(0.001,0.001)$. In the container of side $U+0.003$
+this is a genuine packing (all pair SAT gaps $\ge-3.331\cdot10^{-16}$, i.e.\ touching up to rounding; wall margins
+$\ge0$) with $\delta=0.003$, and $y(P_{6,2})=0.9998<1$, while $y(M_6)=1.0008$ \st{FLOAT}. The a1b re-implementation
+(\file{relaxation_control.py}, 50 digits) confirms that this packing satisfies all $47$ rows of one branch of $B'$
+(minimum row value $-6.2\cdot10^{-60}$) while the vertex row $y(P_{6,2})-1=-2.0\cdot10^{-4}$ fails in every branch of
+the superseded chart $B$ \st{FLOAT}. Hence a chart containing the vertex rows is not a relaxation of the packing
+problem near the family; the midpoint row must be used. (A1's first-order certificates for chart $B$ therefore had
+to be recomputed; they do not transfer, since $\lambda_{6,2}\ne\lambda_{6,3}$ in all $32$ classes.)
+\end{remark}
+
+%=====================================================================================================
+\section{SAT-branch validity for the core}\label{sec:satvalid}
+
+\begin{lemma}[SAT-branch validity]\label{lem:satvalid}\st{BEWIESEN}, numerical input \st{VERIFIZIERT-EXAKT}.
+Let $r:=17/1000$. If two squares $i,j\in\core$ forming an $E_1$ contact pair have poses with
+$|a-a^{E_1}|_\infty\le r$ and $|\theta-\theta^{E_1}|_{\pi/2}\le r$, then every edge line that separates them
+(Lemma~\ref{lem:sat}) is one of their $E_1$-tight lines. The same holds for all $22$ $E_1$ contact pairs if all $17$
+squares are within $r$ of their $E_1$ poses.
+\end{lemma}
+\begin{proof}
+Let $(o,m)$ be a line that is not $E_1$-tight for the pair; then some vertex $k$ of the other square $q$ has
+$g_0:=g_{o,m,q,k}(z_0)<0$ at $E_1$. Write $z-z_0=\Delta$ with all six relevant components ($a_o,\theta_o,a_q,\theta_q$)
+bounded by $r$. The gradient of $g=g_{o,m,q,k}$ is
+\[
+\partial_{a_q}g=n,\quad\partial_{a_o}g=-n,\quad\partial_{\theta_q}g=n\cdot J(P_{q,k}-a_q),\quad
+\partial_{\theta_o}g=Jn\cdot(P_{q,k}-a_o),
+\]
+and the only nonzero second derivatives are $\partial^2_{\theta_o}g=-n\cdot(P_{q,k}-a_o)$,
+$\partial^2_{\theta_q}g=-n\cdot(P_{q,k}-a_q)$, $\partial_{\theta_o}\partial_{\theta_q}g=Jn\cdot J(P_{q,k}-a_q)$,
+$\partial_{\theta_o}\partial_{a_q}g=Jn=-\partial_{\theta_o}\partial_{a_o}g$. With $|P_{q,k}-a_q|=\frac{\sqrt2}2$ and
+$\|n\|_1,\|Jn\|_1\le\sqrt2$, Taylor's theorem gives
+\[
+g(z)\ \le\ g_0+r\,\Lambda_0+\tfrac{r^2}2\Bigl(|n\cdot(P_{q,k}-a_o)|_{\xi}+\tfrac{\sqrt2}2+\sqrt2+4\sqrt2\Bigr),
+\qquad \Lambda_0=\|\nabla g(z_0)\|_1,
+\]
+where $|n\cdot(P_{q,k}-a_o)|_\xi\le|n\cdot(P_{q,k}-a_o)|_{z_0}+r\bigl(|P_{q,k}-a_o|_{z_0}+3.6r+\tfrac{5\sqrt2}2\bigr)$
+at the intermediate point. If the right-hand side is $<0$ for some $k$, the line $(o,m)$ cannot separate. The
+certified computation below shows this for all $97$ non-tight lines of the $15$ core contact pairs ($139$ lines for
+all $22$ pairs).
+\end{proof}
+\noindent\emph{Certificates} (Appendix~\ref{app:data}).
+(1) \file{a4-lemmas/sat_validity_mv.py}: python-flint \texttt{arb} ($200$ bits), rigorous $E_1$ enclosures from
+\file{e1_arb.py}, mean-value enclosure $g(z_0)+\nabla g(\mathrm{Box})\cdot[-r,r]^6$: $97/97$ core ($139/139$ all)
+non-tight lines excluded at $r=0.017$, exit $0$; weakest line $(7,8)$, edge $3$ of square $7$, enclosure bound
+$-0.000834$; at $r=0.0175$ that line is not excluded (exit $1$).
+(2) \file{a4-lemmas/sat_validity_lip.py}: separate code (mpmath, 80 digits) evaluating the explicit Taylor bound
+above: $97/97$ and $139/139$ at $r=0.017$, exit $0$; weakest bound $-0.00219368$ for the same line
+($g_0=-0.070708776$, $\Lambda_0=3.9598862$); fails at $r=0.018$ (pair $(3,15)$, line $(15,0)$).
+(3) Negative control in both: an $E_1$-tight line is never excluded ($23/23$ core, $37/37$ all).
+(4) Cross-agent: \file{a3-checker/coresat.mjs} (own interval vertex form, $6$-dimensional bisection) verifies all
+$15$ core contact pairs at $r=17/1000$ with $0$ undecided lines ($16$ checks, $0$ failures, exit $0$); negative
+control: the tight line $8{:}1$ is not certified.
+(5) \st{FLOAT} (A5): maximisation over the $r$-box of $\min_kg$ for the $97$ non-tight lines gives at worst $-0.00308$
+(same line), below both certified bounds, as it must be.
+
+%=====================================================================================================
+\section{SLOT-CONFINEMENT}\label{sec:slot}
+
+In this section $g=\mathrm{id}$. A packing $P$ of $17$ closed unit squares in $[0,L]^2$ is \emph{$\rho$-close} to
+$E_1$ via an injective $\pi:\core\to P$ if $|a(\pi(i))-a_i^{E_1}|_\infty\le\rho$ and
+$|\theta(\pi(i))-\theta_i^{E_1}|_{\pi/2}\le\rho$ for all $i\in\core$. Only the core squares are compared; they are
+not assumed to be pairwise disjoint (the proof never uses core--core constraints), and no lower bound on $L$ is
+assumed. In the cell search the angle of a moving square is represented in $[-1,\frac58)$ rad (an interval of length
+$>\pi/2$, so every square has a representative; squares $4$, $13$ then sit near $\theta_B-\pi/2=-39.80^\circ$). For
+STRUT the slider angle is the representative with $\varphi_S=\theta_S-\theta_H\in(-\pi/4,\pi/4)$; for SHELF,
+$\varphi_2=\theta_2\in(-\pi/4,\pi/4)$ and $\psi=\theta_6\in(-\pi/4,\pi/4)$. $E_1$ is evaluated in \texttt{arb}
+($256$ bits) on the exact isolating interval of $t_0$ (enclosure radii $<10^{-40}$), and the container bound
+$L_{\max}:=U_{hi}+10^{-4}\ge U+10^{-4}$ is used, $U_{hi}$ the upper end of the isolating interval of $U$.
+
+\begin{theorem}[SLOT-CONFINEMENT; a4b]\label{thm:slot}\st{VERIFIZIERT-EXAKT}
+Let $\rho\in\{1/200,\,1/125,\,1/100\}$. Let $P$ be a packing of $17$ closed unit squares in $[0,L]^2$ with
+$L\le U+10^{-4}$ that is $\rho$-close to $E_1$ via $\pi$. Then the four squares of $P$ outside $\pi(\core)$ can be
+labelled $2,4,9,13$ such that, for all admissible core poses:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(SAT-branch validity for the slot pairs)} the only edge lines that can separate the following pairs are
+ the designated ones: $(2,6)$: edge $1$ of $2$ or edge $3$ of $6$; $(3,13)$: edge $3$ of $3$ or edge $1$ of $13$;
+ $(12,13)$: edge $3$ of $13$; $(4,8)$: edge $3$ of $8$ or edge $1$ of $4$; $(4,16)$: edge $3$ of $4$. All designated
+ lines are $E_1$-tight, and all other lines of these pairs are strictly non-separating at $E_1$ (designated lines
+ have $|G|<10^{-25}$ at $E_1$, all others $G<0$, in \texttt{arb});
+\item \emph{(STRUT)} for $(S,H,K)\in\{(4,8,16),(13,3,12)\}$, $P=P_{K,1}$, $\beta_S=u_S\cdot(P-a_S)$:
+ $\tan(|\varphi_S|/2)\le\frac12-|\beta_S|$; moreover $|f_S|\le\frac12$ and $h_S\ge\frac12$ with
+ $f_S=u_H\cdot(P-a_H)$, $h_S=-v_H\cdot(P-a_H)$;
+\item \emph{(SHELF, midpoint form)} $|\varphi_2|<\pi/4$ and $|x(M_6)-x_2|\le\frac12(\cos\varphi_2-|\sin\varphi_2|)$,
+ $M_6=a_6-\frac12v_6$;
+\item \emph{(enclosures)} the poses satisfy the bounds of Table~\ref{tab:encl}.
+\end{enumerate}
+For $\rho=1/100$ the certificate uses level-$5$ cells (leaf side $2^{-8}$); at level $4$ the capacity test fails.
+\end{theorem}
+Since $P$ is $\rho$-close for every $\rho'\ge\rho$, the case $\rho=1/100$ covers every packing within $1/100$. The
+case ``core exactly at $E_1$, $L=U$'' (called SLOT$(0)$ in the old draft) is contained in every case.
+
+\begin{table}[ht]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lccc}
+\toprule
+ & $\rho=0.005$ (level 4) & $\rho=0.008$ (level 4) & $\rho=0.01$ (level 5)\\
+\midrule
+square 2: $x_2$ & $[0.5,\,0.7266]$ & $[0.5,\,0.7422]$ & $[0.5,\,0.7422]$\\
+square 2: $y_2$, $|\theta_2|$ & $\le0.5157$, $\le1.343^\circ$ & $\le0.5235$, $\le2.239^\circ$ & $\le0.5313$, $\le2.239^\circ$\\
+SHELF margin (min over bins) & $0.2540$ & $0.2299$ & $0.2229$\\
+square 13: $u_B\cdot(a_{13}-a_3^{E1})$ & $[-0.1660,-0.0138]$ & $[-0.1660,-0.0018]$ & $[-0.1660,\,0.0042]$\\
+square 13: $|\varphi_{13}|$, $\beta_{13}$ & $\le7.49^\circ$, $[-0.2005,0.0425]$ & $\le9.90^\circ$, $[-0.2184,0.0587]$ & $\le10.46^\circ$, $[-0.2281,0.0620]$\\
+square 13: $\min(\mu-\tan\frac{|\varphi|}2)$ & $0.2641$ & $0.2326$ & $0.2193$\\
+square 4: $u_B\cdot(a_4-a_8^{E1})$ & $[-0.1847,-0.0325]$ & $[-0.1847,-0.0205]$ & $[-0.1847,-0.0155]$\\
+square 4: $|\varphi_4|$, $\beta_4$ & $\le10.11^\circ$, $[0.2251,0.4352]$ & $\le11.62^\circ$, $[0.2070,0.4499]$ & $\le11.74^\circ$, $[0.1955,0.4547]$\\
+square 4: $\min(\mu-\tan\frac{|\varphi|}2)$ & $0.0347$ & $0.0107$ & $0.0048$\\
+square 9: centre box & $[1.469,1.782]\times[0.5,0.797]$ & $[1.469,1.797]\times[0.5,0.813]$ & $[1.469,1.813]\times[0.5,0.813]$\\
+case B: $f_4$; $h_4$ & $[0.1876,0.2381]$; $\ge1.4751$ & $[0.1723,0.2533]$; $\ge1.4600$ & $[0.1622,0.2634]$; $\ge1.4499$\\
+case B: $f_{13}$; $h_{13}$ & $[-0.2208,-0.1703]$; $\ge1.4747$ & $[-0.2360,-0.1551]$; $\ge1.4594$ & $[-0.2462,-0.1450]$; $\ge1.4492$\\
+\bottomrule
+\end{tabular}}
+\caption{Certified enclosures of Theorem~\ref{thm:slot}(d) (outward-rounded from \texttt{arb}; ranges over the final
+bins; verbatim from \file{slot_exact.tex}, Table~1). The per-bin STRUT slacks are what (b) needs; the global $|\varphi|$
+and $\beta$ ranges alone would not suffice for square $4$.}\label{tab:encl}
+\end{table}
+
+\paragraph{Method (proof of Theorem~\ref{thm:slot}).} All cells are dyadic boxes with integer coordinates in units of
+$2^{-16}$. Layer 1 (float search, \file{search_bb.py}, \file{search_slot.py}) only \emph{proposes} decisions;
+Layer 2 (\file{check_exact.py}, \texttt{arb} with $128$ bits, exact integers) verifies every decision and recomputes
+all combinatorics. Nothing decided in floating point enters the proof. The only exclusion tests are the disc test
+(Lemma~\ref{lem:encl}(i)) and the certain-overlap test (Lemma~\ref{lem:encl}(v)); for the core,
+$r_x'=r_y'=r_\theta=\rho$ about the $E_1$ pose.
+\begin{enumerate}[label=\emph{Stage \arabic*.},leftmargin=*]
+\item \emph{Single-square exclusion.} By Lemma~\ref{lem:encl}(iv) the centre of a non-core square lies in
+ $[\frac12,\frac{17}4]^2$ (as $L-\frac12<\frac{17}4$); its angle has a representative in $[-1,\frac58)$. This domain is
+ tiled by $30\times30\times13$ cells of side $\frac18$; each cell is excluded, kept, or split into $8$ children, down
+ to side $2^{-7}$ (level 4) or $2^{-8}$ (level 5). A cell is excluded if the square certainly leaves $[0,L_{\max}]^2$
+ (Lemma~\ref{lem:encl}(iii),(iv)) or if for one core square $C$ (named in the certificate) the disc test or the
+ certain-overlap test holds with the core pose in its $\rho$-box. The checker regenerates the subdivision from the
+ root grid (so the kept and excluded cells tile the domain) and re-verifies every exclusion. Every non-core square of
+ $P$ has its pose in a kept cell.
+\item \emph{Capacity.} Kept cells with centre $x>\frac52$ and $y>\frac{27}{20}$ form the \emph{4-region}, the others
+ the \emph{pocket}. The centre bounding box of the 4-region has diameter $<1$ (exact integers), so at most one
+ non-core square has its pose in a 4-region cell. The pocket centre set is covered by closed grid squares of side
+ $\frac1{64}$; two grid squares are joined in the graph $A$ if they can contain points at distance $\ge1$, i.e.\
+ $(|\Delta i|+1)^2+(|\Delta j|+1)^2\ge64^2$ (exact).
+\item \emph{Clusters.} The grid squares lying in a triangle of $A$ ($A^2\circ A\ne0$, exact integer counts) form exactly
+ three $8$-connected components, and no edge of $A$ joins two squares of the same component. Hence $A$ has no
+ $4$-clique (at most three non-core squares in the pocket, so exactly one in the 4-region), and the three pocket
+ squares have their centres in three different components. They are labelled $2,9,13$ by increasing $x$ of the
+ component; the 4-region square is labelled $4$. The candidate cells of each label are covered by dyadic bins
+ ($2^{-7}$ in all three coordinates for $2,4,13$, $2^{-6}$ for $9$).
+\item \emph{Arc consistency with octree witnesses.} Along the sweeps $4\!\leftarrow\!13$, $13\!\leftarrow\!4$,
+ $13\!\leftarrow\!9$, $9\!\leftarrow\!13$, $9\!\leftarrow\!2$, $2\!\leftarrow\!9$ a bin $r$ of label $a$ is removed
+ only with a witness: a set of octree nodes (dyadic unions of $2^{3\ell}$ bins of label $b$, $0\le\ell\le6$) that are
+ pairwise non-nested, whose bin counts add up to the number of current bins of $b$ (so they cover all of them), and
+ such that $r$ certainly overlaps every node box (Lemma~\ref{lem:encl}(i),(v) with both boxes uncertain). By
+ induction over the steps, every labelled square keeps its pose in a current bin of its label. The constraint graph
+ of the four labelled squares is the path $4-13-9-2$.
+\item \emph{Hypotheses per final bin.} For every final bin of $2$, $13$, $4$ the checker proves, for all poses in the
+ bin and all core poses in the $\rho$-box: every non-designated line of the pairs in (a) has $G<0$
+ (Lemma~\ref{lem:encl}(ii),(iii); the designated line of the moving square is identified by a certified angular
+ distance $<\pi/4$ to the designated direction); the STRUT inequality in (b) with
+ $|\varphi_S|\le|t_c+k\pi/2-\theta_H^{E_1}|+h_t+\rho$ and $\beta_S$ enclosed through
+ $P_{K,1}\in P^{E_1}_{K,1}\pm(1+\frac{\sqrt2}2)\rho$ per coordinate and the rotation term $h_t\,|P-a_S|$; the case-B
+ prerequisites $|f_S|\le\frac12$, $h_S\ge\frac12$ by ball arithmetic over the $\rho$-box; the SHELF inequality in (c)
+ with $x(M_6)\in[\frac12-\rho-\frac12\sin\rho,\frac12+\rho+\frac12\sin\rho]$ and the minimum of
+ $\frac12(\cos\varphi-|\sin\varphi|)$ at the largest $|\varphi|$ of the bin.
+\end{enumerate}
+
+\paragraph{Three checkers.} (i) \file{a4b-slot-exact/check_exact.py} (support form of SAT, first-order enclosures,
+\texttt{arb}). (ii) \file{a4b-slot-exact/check2_vertex.py}, which imports none of the modules above: own $E_1$
+loader, \emph{vertex} form of SAT evaluated by natural interval extension with \texttt{arb} balls, $6$-dimensional
+bisection (up to $10$ times) when a test is undecided, own subdivision (Python sets), capacity and clusters (bitset
+triangles, breadth-first search), bins, and arc-consistency coverage through Morton (Z-order) ranges; it re-verifies
+every stage-1 exclusion and every stage-4 overlap, and re-proves stage 5 with its own formulas. (iii) Cross-agent:
+\file{a3-checker/slotcheck.mjs}, \file{slotcombi.mjs}, \file{slotsat.mjs} (Node.js, own fixed-point interval vertex-form
+SAT with $6$-dimensional bisection): all stage-1 exclusions and all stage-4 overlaps verified, stage 2--4
+combinatorics equal, stage 5 on all final bins with $0$ undecided lines. Counts in Table~\ref{tab:counts}.
+
+\begin{table}[ht]\centering\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrr}
+\toprule
+ & $\rho=0.005$ & $\rho=0.008$ & $\rho=0.01$ (level 5)\\
+\midrule
+stage 1: cells visited / exclusions verified in arb & 683\,236 / 181\,676 & 804\,148 / 186\,359 & 5\,110\,092 / 686\,630\\
+stage 1: kept cells, 4-region / pocket & 149\,251 / 268\,367 & 192\,489 / 326\,244 & 1\,527\,073 / 2\,259\,090\\
+stage 2: 4-region diameter bound & 0.95610 & 0.98886 & 0.98891\\
+stage 2/3: cover squares / in triangles / components & 1933 / 1095 / 3 & 2048 / 1177 / 3 & 2039 / 1182 / 3\\
+stage 3: candidate bins 2 / 9 / 13 / 4 & 1326 / 45\,292 / 4382 / 169\,082 & 2214 / 48\,219 / 7677 / 204\,200 & 2674 / 48\,370 / 8942 / 221\,284\\
+stage 4: arc-consistency steps / removed bins & 9 / 215\,257 & 9 / 254\,766 & 9 / 272\,379\\
+stage 4: (bin, node) overlaps verified in arb & 3\,163\,469 & 5\,064\,458 & 5\,839\,251\\
+final bins 2 / 9 / 13 / 4 & 260 / 1721 / 1377 / 1467 & 511 / 2225 / 2385 / 2423 & 682 / 2493 / 2808 / 2908\\
+checker (i) exit code, time & 0, 64 s & 0, 89 s & 0, 168 s\\
+checker (ii): exit codes (2 parts), time per part & 0, 0; 117 s & 0, 0; 118 s & 0, 0; 197 s\\
+checker (ii): min STRUT-4 slack (own formula) & 0.0368 & 0.0137 & 0.0084\\
+checker (iii) A3: min STRUT-4 / STRUT-13 slack & 0.03671 / 0.26565 & 0.01353 / 0.23496 & 0.00823 / 0.22214\\
+checker (iii) A3: min SHELF margin & 0.25408 & 0.22995 & 0.22290\\
+\bottomrule
+\end{tabular}}
+\caption{Integer counts of the SLOT certificates (from \file{runs/CHECK_rho*.log}, \file{runs/CHECK2_*.log} of a4b
+and \file{logs/final/slot*_rho*.log} of A3). Exit codes: \file{runs/exit_codes.txt},
+\file{runs/exit_codes_check2.txt} (a4b), \file{logs/final/exit_codes.txt}, \file{exit_codes_extra.txt} (A3).}
+\label{tab:counts}
+\end{table}
+
+\paragraph{Negative controls and falsification tests} (all must-fail controls exit $1$).
+(N1) The kept leaf cell containing the $E_1$ pose of square $13$ declared excluded with witness core square $3$:
+rejected. (N2) Layer 1 run with the rotation terms $r_\theta D$, $h_tD$ and the Lipschitz term of $w$ removed (an invalid
+enclosure): the resulting exclusions are rejected by checkers (i) and (ii). (N3) Core square $5$ removed: the capacity
+test fails (checkers (i) and (ii)). (N4) $\rho=0.03$: capacity fails (4-region diameter $1.1278$); $\rho=0.01$ at
+level $4$: diameter $1.0054$, fails. (N5) Genuine configurations are never excluded (\file{negctl_family.py},
+\st{FLOAT} generation): $E_1$ and $499$ further members of the equality family, each as is, spread to side
+$U+10^{-4}$, and contracted to $U-10^{-9}$ and pushed back inside the walls: all non-core poses lie in kept cells and in
+the final bins of their own label. (N6) Single-square Monte Carlo: $2\cdot10^6$ random poses against random core
+perturbations ($100\,226$ / $100\,350$ / $100\,472$ feasible at $\rho=0.005/0.008/0.01$), none outside the kept cells;
+with every second kept cell deleted about $5\cdot10^4$ violations are found. (N7) Tampered arc-consistency
+certificate (square $13$'s $E_1$ bin removed with coverage-valid copied witnesses): rejected by checkers (i) and (ii),
+and by A3. (N8) Joint Monte Carlo: $599$ / $741$ / $982$ feasible $4$-tuples, none outside the final bins; with every
+second final bin deleted, $1143$ / $1354$ / $1878$ violations are found.
+
+\begin{remark}[superseded numbers]
+The old draft's float SLOT run reported, at $\rho=0.005$, $x_2\le0.7375$, $|\varphi_4|\le10.21^\circ$,
+$\beta_4\in[0.229,0.433]$, $\mu_4\ge0.068$. These came from a different grid and are \emph{not} certified; the
+certified values are those of Table~\ref{tab:encl} (e.g.\ $\beta_4\le0.4352$, $\min\mu_4\ge0.0649$ at $\rho=0.005$).
+The conclusions (a)--(c) are unchanged. The old draft's Lemma~6.2 (SAT validity for the slot squares) is part (a) of
+Theorem~\ref{thm:slot} and is now \st{VERIFIZIERT-EXAKT}; its Lemma~7.1 is Theorem~\ref{thm:slot}.
+\end{remark}
+
+%=====================================================================================================
+\section{First-order rigidity of chart $B'$}\label{sec:first}
+
+\begin{lemma}[Stiemke-type criterion]\label{lem:stiemke}\st{BEWIESEN}
+Let $A\in\R^{m\times n}$ have rank $n$ and let $\lambda\in\R^m$ with $\lambda_r>0$ for all $r$ and $A^{\top}\lambda=0$.
+Then $\{v:Av\ge0\}=\{0\}$.
+\end{lemma}
+\begin{proof}
+If $Av\ge0$ then $0=\lambda^{\top}Av=\sum_r\lambda_r(Av)_r$ is a sum of nonnegative terms, so $Av=0$, and $v=0$ by the
+rank condition.
+\end{proof}
+
+\begin{theorem}[zero first-order cones; a1b]\label{thm:cones}\st{VERIFIZIERT-EXAKT}
+For every one of the $128$ raw branches $b$ of chart $B'$: $\operatorname{rank}A_b=39$, and there is $\lambda^b\in K^{47}$
+with $A_b^{\top}\lambda^b=0$ in $K$ and $\lambda^b_r(t_0)>0$ for all $47$ rows. Hence $C_b=\{0\}$. Moreover, with
+$s_L:=\sum_{r\in\mathcal L}\lambda^b_r$ ($\mathcal L$ the $13$ rows of type $x\le L$, $y\le L$), $s_L>0$ and
+$\lambda^b_r\ge0.007216894943\,s_L$ for all $r,b$; equivalently, $\mu^b=\lambda^b/s_L$ satisfies
+$[A_b\,|\,a_L]^{\top}\mu^b=e_L$ with all $\mu^b_r\ge0.007216894943$.
+\end{theorem}
+\noindent\emph{Verification.} It suffices to treat the $32$ first-order classes. \file{certs_Bprime.json} stores, per
+class, the $47$ rows, $\lambda^b$ as coefficient lists (heights $151$--$297$ bits) and a set of $39$ basis rows. The
+producer \file{cones.py} rounds $8$ multipliers of a floating LP to binary rationals and solves the remaining $39$
+equations exactly over $K$; all $39$ pivots are nonzero in $K$. Checker 1, \file{check_certs_Bprime.py} (generated
+from A1's independent checker by asserted text replacements; no producer code), re-derives $E_1$, the inventory, the
+rows (with its own midpoint formula), the $128$ branches and $32$ classes, and verifies per class: $A_b^{\top}\lambda^b=0$
+exactly in $K$; $\lambda^b_r>0$, $s_L>0$ and $\lambda^b_r-0.007216894943\,s_L>0$ by exact rational interval evaluation on isolating
+intervals of $t_0$; and $\det A_{b,B}\not\equiv0$ modulo $p=1000039$ under $t\mapsto908490$, a root of $P_t$ mod $p$
+(a ring homomorphism on $\Z_{(p)}[t]/(P_t)$, $P_t$ monic), so $\det A_{b,B}\ne0$ in $K$. Result: $32/32$ classes,
+$128/128$ raw branches, $954$ checks, $0$ failures, $23$ negative controls all rejected, exit $0$. Checker 2
+(cross-agent), \file{a3-checker/certcheck.mjs}: own rows and gradients from the chart specification, $A^{\top}\lambda=0$
+exactly and $\lambda_r(t_0)>0$ on all $128$ raw branches, rank $39$ by a preconditioned interval test
+$\|I-XM\|_\infty\le4.6\cdot10^{-15}<1$ at $t_0$ (a different method, which does not need irreducibility of $P_t$),
+$\mu_r\ge0.007216894943$; $5849$ checks, $0$ failures, $16/16$ negative controls rejected, exit $0$. Then
+Lemma~\ref{lem:stiemke} applies. The midpoint row carries $\mu=0.06715867$ in every class (float display of a
+certified lower bound).
+
+\emph{Format caveat.} For option $1$ of the pair $(11,16)$ the member row lists in \file{certs_Bprime.json} are not
+position-aligned with $\lambda$ (applied position-wise, $A^{\top}\lambda\ne0$ in $64$ of the $128$ raw branches); the
+certificates are valid after matching rows by exact gradient, as a2 (\file{a2common.align}) and A3 do. The mathematics
+is unaffected.
+
+\begin{proposition}[first-order moduli; a1b]\label{prop:moduli}\st{VERIFIZIERT-EXAKT}
+For every branch $b$ and every $w\in\R^{39}$: $\max_r(-(A_bw)_r)\ge\kappa\,\|w\|_\infty$ with
+$\kappa:=0.002767491$; and every first-order motion $(v,\mathrm dL)$ of the side-variable system,
+$A_bv+a_L\,\mathrm dL\ge0$, satisfies $\mathrm dL\ge c\,\|v\|_\infty$ with $c:=0.013482034521$. In every branch both minima
+over the $78$ faces of the sup-sphere are attained on the face $\varphi_7=+1$ (``$\theta_7^+$''); the LP values are
+$0.0027674910001667$ and $0.0134820345218190$ \st{FLOAT}. The constant $c$ is sharp: there are chart-feasible points with
+$\|z\|_\infty=10^{-3},\ 2\cdot10^{-4},\ 3\cdot10^{-5}$ and $d_L/\|z\|_\infty=0.016476,\ 0.014081,\ 0.013572$.
+\end{proposition}
+\noindent\emph{Verification.} For each branch and face $F=\{w_i=\sigma,\|w\|_\infty\le1\}$ a rational dual $y\ge0$ with
+$\sum_ry_r=1$ (resp.\ $a_L\cdot y=1$) is stored (\file{moduli_Bprime.json}); $E_F=-\sigma z_i-\sum_{k\ne i}|z_k|$ with
+$z=A_b^{\top}y\in K^{39}$ is computed exactly with exact signs and rounded down; faces without first-order motions carry
+Farkas certificates. Checker 1: $4992/4992$ face certificates; negative controls (bound $\times1.01$; unnormalised $y$;
+claims $c\ge0.0135$ and $\kappa\ge0.00277$ on the face $\theta_7^+$) rejected. Checker 2 (A3): $2496$ $\kappa$-faces with
+minimum $E_F=0.002767491000165$ and $2128$ $c$-faces with minimum $0.013482034521813$ (both at $\theta_7^+$), $368$
+Farkas faces all with $E_F>0$. Sharpness: \file{a2-radius/genuine_configs.py} builds the points (first-order optimal
+motion on $\theta_7^+$ plus a small homothety) with rational coordinates; the a2 checker certifies every row $\ge0$
+with \texttt{mpmath.iv} at $400$ bits, and \file{a3-checker/genuinecheck.mjs} with its own interval rows.
+
+\begin{proposition}[the reduction rows are necessary]\label{prop:nec}\st{VERIFIZIERT-EXAKT}
+If $S_4$, or $S_{13}$, or the midpoint shelf row is removed from chart $B'$, every first-order class has a nonzero
+first-order cone; an exact direction $v\in K^{39}\setminus\{0\}$ with $A_bv\ge0$ is stored in
+\file{cones_extra_Bprime.json}. The same holds if the midpoint row is replaced by only one of the two vertex rows.
+\end{proposition}
+\noindent\emph{Verification.} Checker 1: $32/32$ for each of the three charts (and $32/32$ for each single vertex row).
+Checker 2 (\file{a3-checker/extracheck.mjs}): $96/96$ directions, each violating the omitted row; $288$ checks,
+$0$ failures. \st{FLOAT} context (old draft, HiGHS LP on the unit box): without the shelf row $\min d_L=-0.0672$, without
+$S_4$ $-0.01348$, without $S_{13}$ $-0.2733$, without both struts $-0.3036$.
+
+%=====================================================================================================
+\section{Second order: Hessian bounds and the bootstrap}\label{sec:second}
+
+Throughout, $B(r)=\{z:\|z\|_\infty\le r\}$, and $r\le17/1000$.
+
+\begin{lemma}[closed-form Hessians]\label{lem:hess}\st{BEWIESEN}
+Write $\rho=R(\theta_i)r_0$ for the offset of a body point $r_0$ of square $i$ (a vertex: $r_0=(\varepsilon_1,\varepsilon_2)/2$;
+the midpoint of edge $3$: $r_0=(0,-\frac12)$). The only second derivatives of the rows are:
+\begin{itemize}[nosep]
+\item wall rows: $\partial^2_{\varphi_i}=-\rho_x,-\rho_y,+\rho_x,+\rho_y$ for $x\ge0$, $y\ge0$, $x\le L$, $y\le L$;
+\item midpoint shelf row: $\partial^2_{\varphi_6}=-\rho_y=\frac12\cos\theta_6$;
+\item pair and strut rows, with $n=n_{o,m}$, $P=P_{q,k}$ and $\rho=P-a_q$:
+ $\partial^2_{\varphi_o\varphi_o}=-n\cdot(P-a_o)$; $\partial_{\varphi_o}\partial_{x_o}=n_y$, $\partial_{\varphi_o}\partial_{y_o}=-n_x$;
+ $\partial_{\varphi_o}\partial_{x_q}=-n_y$, $\partial_{\varphi_o}\partial_{y_q}=n_x$;
+ $\partial_{\varphi_o}\partial_{\varphi_q}=n\cdot\rho$ and $\partial^2_{\varphi_q\varphi_q}=-n\cdot\rho$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+$\partial_\varphi R(\theta)r_0=JR(\theta)r_0$ and $\partial_\varphi n=Jn$, with $J^2=-I$ and $Jn\cdot J\rho=n\cdot\rho$; the
+side enters linearly.
+\end{proof}
+
+\begin{proposition}[interval Hessian bounds; a2, A3]\label{prop:hessbounds}\st{VERIFIZIERT-EXAKT}
+For $r\in\{1/200,\,7/1000,\,1/125,\,1/100,\,3/250,\,17/1000\}$ the files \file{hess_bounds_<r>.json} contain rational
+numbers (on the $2^{-48}$ grid) $\mathrm{Hd}_{p,a}\ge\sup_{B(r)}\max(H_{p,aa},0)$ and
+$\mathrm{Ho}_{p,ab}\ge\sup_{B(r)}|H_{p,ab}|$ for all $63$ rows $p$, and \file{hess_signed_<r>.json} ($r=1/125,1/100$)
+contain signed enclosures $[H^{\rm lo}_{p,ab},H^{\rm hi}_{p,ab}]$. The largest row constant
+$K_p=\sum_a\mathrm{Hd}_{p,a}+2\sum_{a<b}\mathrm{Ho}_{p,ab}$ is attained on pair and strut rows:
+\begin{center}\small
+\begin{tabular}{lcccccc}\toprule
+$r$ & $1/200$ & $7/1000$ & $1/125$ & $1/100$ & $3/250$ & $17/1000$\\
+$\max_pK_p$ (a2) & 7.795570 & 7.815338 & 7.825229 & 7.845022 & 7.864831 & 7.914426\\
+own $K_{\max}$ (A3) & 7.7761 & 7.7880 & 7.7939 & 7.8057 & -- & 7.8465\\\bottomrule
+\end{tabular}
+\end{center}
+The midpoint shelf row has $K=\frac12$.
+\end{proposition}
+\noindent\emph{Verification.} Producer \file{hessbox.py} (python-flint \texttt{arb}, $256$ bits) from the closed forms of
+Lemma~\ref{lem:hess}; at $r=0$ the enclosures contain the $263$ exact Hessian entries of \file{rows_exact_Bprime.json}
+with the same sparsity. a2's checker \file{check_a2.py} differentiates its own row functions symbolically (sympy),
+checks exact equality with a1b's export in $K$ ($63/63$ rows), and encloses every entry twice (expanded polynomial and
+factored expression tree, \texttt{mpmath.iv}); the enclosures must intersect and the narrower is used. A3's
+\file{hessbound.mjs} has its own closed forms, equal to a1b's exact gradients ($63/63$) and Hessians ($263$ entries) in
+$K$, and endpoint/critical-point trigonometric ranges; on every entry a2's bound is $\ge$ A3's ($487$ checks,
+$0$ failures). A \st{FLOAT} finite-difference check at $2\times3780$ points found no violation.
+
+\begin{lemma}[second-order remainder]\label{lem:rem}\st{BEWIESEN}
+Let $z\in B(r)$ with $|z_a|\le\beta_a\delta$ for all $a$. Then every row satisfies
+\[
+g_p(z)\le\nabla g_p(0)\cdot z+\tfrac{\delta^2}{2}\,q_p(\beta),\qquad
+q_p(\beta)=\sum_a\mathrm{Hd}_{p,a}\beta_a^2+2\sum_{a<b}\mathrm{Ho}_{p,ab}\beta_a\beta_b .
+\]
+\end{lemma}
+\begin{proof}
+Taylor's formula with integral remainder along $[0,z]\subset B(r)$ gives
+$g_p(z)-\nabla g_p(0)\cdot z=\int_0^1(1-\tau)\,z^\top H_p(\tau z)z\,d\tau$; bound the integrand termwise.
+\end{proof}
+A first-order class contains several raw branches with identical exact gradients (checked exactly in $K$). For each
+row position of a class the certificates use, entrywise, the largest Hessian bound over the raw branches of the class
+(after matching rows by exact gradient); so every statement below holds for every raw branch.
+
+\subsection{The face-LP radius (older, weaker form)}
+Let $A_b$ be as above, $F=(i,\sigma)$ a face, and for $y\ge0$ put $w=A_b^\top y$ (exact in $K$) and
+$E_F(y)=-\sigma w_i-\sum_{k\ne i}|w_k|$.
+
+\begin{proposition}[face-LP radius]\label{prop:face}\st{BEWIESEN}
+Let $z\ne0$ solve $\Sigma_b$ at $d_L\le0$, with $\delta=\|z\|_\infty\le r$ and $z/\delta\in F$. Then
+$E_F(y)\,\delta\le y\cdot R(z)\le\frac{\delta^2}{2}\,y\cdot\hat K$, where $R$ is the remainder and $\hat K$ the vector of
+row constants. Hence $\delta\ge2E_F(y)/(y\cdot\hat K)$.
+\end{proposition}
+\begin{proof}
+Summing $0\le g_p(z)$ with weights $y_p$: $0\le w\cdot z+y\cdot R(z)$ and $-w\cdot z\ge\delta E_F(y)$ on the face.
+\end{proof}
+
+\begin{corollary}[face-LP numbers at $r=1/125$; a2, A3]\label{cor:face}\st{VERIFIZIERT-EXAKT}
+The crude radius is $2\kappa/K_{\max}=7.073\cdot10^{-4}$; the face LP with its own rational duals gives
+$\rho_{\rm face}\ge1.2333\cdot10^{-3}$ (producer $1.233818\cdot10^{-3}$, a2 checker $1.2338203\cdot10^{-3}$, A3
+$1.23745\cdot10^{-3}$; weakest face $\theta_7^+$). Every solution of $\Sigma_b$ with $0<\delta\le1/125$ satisfies
+$L-U\ge c'\delta-K'\delta^2$ with $c'\ge0.013482034521$ and $K'\le44.33$ (producer $44.3126$); the right-hand side is
+positive only for $\delta<3.04\cdot10^{-4}$. Faces of Farkas type admit no motion for $\delta<9.289\cdot10^{-3}$.
+\end{corollary}
+These numbers are superseded by the bootstrap below; they are recorded because they were the BC-240-type estimate
+($\approx6\cdot10^{-4}$ to $10^{-3}$) on which the old draft's Theorem~8.2 was conditioned.
+
+\subsection{The bootstrap}
+\begin{theorem}[bootstrap; a2]\label{thm:boot}\st{BEWIESEN}
+Fix a first-order class $b$, $0<\delta_{\max}\le r$ and $\varepsilon\ge0$. Suppose that for every target $(j,\sigma)$,
+$j\le39$, $\sigma=\pm1$, a finite list of rational multipliers $\lambda\ge0$ is given. For each $\lambda$ put
+$s_L=a_L\cdot\lambda\ge0$ and $e=A_b^\top\lambda+\sigma e_j$ (exact in $K$), with rational bounds $E_k\ge|e_k|$. Define
+the monotone map
+\[
+\Phi_\delta(\beta)_j=\max_{\sigma}\ \min_{\lambda}\Bigl[\varepsilon s_L+\sum_kE_k\beta_k+\tfrac{\delta}{2}\sum_p\lambda_pq_p(\beta)\Bigr],
+\qquad \beta^{(0)}=\mathbf 1,\quad \beta^{(t+1)}=\min\bigl(\beta^{(t)},\lceil\Phi_{\delta_{\max}}(\beta^{(t)})\rceil\bigr),
+\]
+where $\lceil\cdot\rceil$ rounds up to a dyadic grid. If $\max_j\beta^{(T)}_j<1$ for some $T$, then every solution
+$(z,d_L)$ of $\Sigma_{b'}$, for every raw branch $b'$ of the class, with $0<\|z\|_\infty=\delta\le\delta_{\max}$,
+satisfies $d_L>\varepsilon\delta$.
+\end{theorem}
+\begin{proof}
+Suppose $d_L\le\varepsilon\delta$ and $|z_k|\le\beta_k\delta$ for all $k$. For any certificate $\lambda$, feasibility and
+Lemma~\ref{lem:rem} give
+\[
+0\le\sum_p\lambda_p\bigl(g_p(z)+a_{L,p}d_L\bigr)\le-\sigma z_j+e\cdot z+\tfrac{\delta^2}2\lambda\cdot q(\beta)+s_Ld_L ,
+\]
+hence $\sigma z_j/\delta\le\varepsilon s_L+\sum_kE_k\beta_k+\frac{\delta}{2}\lambda\cdot q(\beta)$. Minimising over
+$\lambda$ and maximising over $\sigma$ gives $|z_j|\le\Phi_\delta(\beta)_j\delta$. Every coefficient in the bracket is
+nonnegative, so $\Phi_\delta\le\Phi_{\delta_{\max}}$ for $\delta\le\delta_{\max}$. By induction on $t$,
+$|z_k|\le\beta^{(t)}_k\delta$ for all $k$, where $\beta^{(t)}$ is computed once at $\delta_{\max}$. So
+$\|z\|_\infty\le\max_j\beta^{(T)}_j\,\delta<\delta$, a contradiction. The Hessian bounds hold on $B(r)\supseteq B(\delta)$;
+the gradients of the raw branches of the class coincide and the Hessian bounds are maxima over them.
+\end{proof}
+The case $\varepsilon=0$ is fixed-side isolation: no solution with $0<\|z\|_\infty\le\delta_{\max}$ and $d_L\le0$. If
+$A_b$ had a nonzero first-order cone direction $v$, the iteration could not succeed: $e\cdot v\ge\sigma v_j$ for every
+$\lambda$, which keeps $\beta_k\ge|v_k|$. This is why the negative controls with $S_4$, $S_{13}$ or the shelf row removed
+must fail.
+
+\begin{theorem}[two-sided bootstrap; a2]\label{thm:boot2}\st{BEWIESEN}
+In the setting of Theorem~\ref{thm:boot}, let $e=A_b^\top\lambda+\sigma e_j\in[e^{\rm lo},e^{\rm hi}]$ entrywise, keep
+separate bounds $z_j/\delta\in[-B^-_j,B^+_j]$ ($B^\pm\ge0$, start $1$), and let
+\[
+v(\lambda)=\varepsilon s_L+\sum_k\max\bigl(e^{\rm hi}_kB^+_k,\ e^{\rm lo}_kB^+_k,\ -e^{\rm hi}_kB^-_k,\ -e^{\rm lo}_kB^-_k\bigr)
++\tfrac{\delta}{2}\sum_p\lambda_pQ_p(B^+,B^-),
+\]
+\[
+Q_p=\sum_a\max(H^{\rm hi}_{p,aa},0)\,m_a^2+2\sum_{a<b}\ \max_{h\in\{H^{\rm lo},H^{\rm hi}\}}\ \max_{c\in C_{ab}}hc,
+\]
+with $m_a=\max(B^+_a,B^-_a)$ and $C_{ab}=\{B^+_aB^+_b,\ B^-_aB^-_b,\ -B^+_aB^-_b,\ -B^-_aB^+_b\}$. The target $(j,+1)$
+updates $B^+_j$ and $(j,-1)$ updates $B^-_j$: $B^{\pm}_j\leftarrow\min\bigl(B^\pm_j,\max(0,\lceil\min_\lambda v\rceil)\bigr)$.
+If the iteration at $\delta_{\max}$ reaches $\max_j\max(B^+_j,B^-_j)<1$, then every solution with
+$0<\|z\|_\infty=\delta\le\delta_{\max}$ has $d_L>\varepsilon\delta$.
+\end{theorem}
+\begin{proof}
+As for Theorem~\ref{thm:boot}, with three changes: $e_kz_k/\delta$ is bilinear on
+$[e^{\rm lo}_k,e^{\rm hi}_k]\times[-B^-_k,B^+_k]$ and bounded by its corner values; each term $H_{ab}z_az_b/\delta^2$ is
+bounded by the corner values of $[H^{\rm lo},H^{\rm hi}]\times C_{ab}$ (the diagonal terms by $\max(H^{\rm hi}_{aa},0)m_a^2$);
+and since $B^\pm\ge0$ the box contains $0$, so $Q_p\ge0$ and every term is nondecreasing in $\delta$ and in $B^\pm$. The
+domination and induction arguments then apply at every $\delta\le\delta_{\max}$.
+\end{proof}
+
+\subsection{The certificates}
+Certificates are produced by \file{bootstrap.py} (one-sided) and \file{bootstrap2.py} (two-sided): a float LP picks
+$\lambda$ per target and sweep; $\lambda=\Lambda/2^{64}$ with integer $\Lambda$; $E_k$ are \texttt{arb} enclosures of
+the exact $K$ gradients; the replay is exact integer arithmetic on the grids $\beta\in2^{-40}\Z$ and weights
+$\in2^{-48}\Z$. Every certificate is replayed by a2's checker \file{check_a2.py} (own $K$ arithmetic in gmpy2, own
+contact inventory and $128$-branch enumeration, own symbolic Hessians, own interval enclosures, own exact replay on
+the grids $2^{-44}$, $2^{-52}$, $2^{-70}$, own error bounds) and by A3's \file{bootreplay.mjs} (takes only a2's
+multipliers $\Lambda$; recomputes $E_k$ and all Hessian bounds itself).
+
+\begin{theorem}[bootstrap certificates; a2, A3]\label{thm:certs}\st{VERIFIZIERT-EXAKT}
+For all $32$ first-order classes, hence all $128$ raw branches, the hypotheses of Theorem~\ref{thm:boot} (rows 1--8)
+resp.\ Theorem~\ref{thm:boot2} (rows 9--10) hold with the following parameters; ``$\max\beta$'' is the final
+$\max_j\beta_j$ resp.\ $\max_j\max(B^+_j,B^-_j)$:
+\begin{center}\small
+\begin{tabular}{@{}rllccccc@{}}\toprule
+ & claim & $\varepsilon$ & $\delta_{\max}=r$ & producer & a2 checker & A3\\\midrule
+1 & fixed side & $0$ & $1/100$ & $<10^{-9}$ & $<10^{-9}$ & $2.9\cdot10^{-10}$\\
+2 & fixed side & $0$ & $1/125$ & $<10^{-9}$ & $<10^{-9}$ & $9.2\cdot10^{-10}$\\
+3 & growth & $0.006741$ & $1/200$ & 0.630086 & 0.630085 & 0.62957\\
+4 & growth & $0.006741$ & $7/1000$ & 0.810350 & 0.810340 & 0.80556\\
+5 & growth, near-critical & $0.006$ & $1/125$ & 0.752458 & 0.752441 & 0.74528\\
+6 & growth, near-critical & $0.00337$ & $1/100$ & 0.315790 & 0.315788 & 0.31526\\
+7 & robust ($\hat K\times1.01$) & $0.0055$ & $1/125$ & 0.608821 & 0.608816 & 0.60650\\
+8 & robust ($\hat K\times1.01$) & $0.003$ & $1/100$ & 0.271415 & 0.271414 & 0.27106\\\midrule
+9 & two-sided growth & $0.006741$ & $1/125$ & 0.676306 & 0.676304 & 0.67485\\
+10 & two-sided growth & $0.006$ & $1/100$ & 0.652427 & 0.652421 & 0.64953\\\bottomrule
+\end{tabular}
+\end{center}
+Certificate files (in \file{phase1/A/a2-radius}): row 1: \file{bootstrap_eps0_1_d1_100.json}; row 2: \file{bootstrap_eps0_1_d1_125.json}; row 3: \file{bootstrap_eps6741_1000000_d1_200.json}; row 4: \file{bootstrap_eps6741_1000000_d7_1000.json}; row 5: \file{bootstrap_eps6_1000_d1_125.json}; row 6: \file{bootstrap_eps337_100000_d1_100.json}; row 7: \file{bootstrap_eps55_10000_d1_125_hinf101_100.json}; row 8: \file{bootstrap_eps3_1000_d1_100_hinf101_100.json}; row 9: \file{bootstrap_2s_eps6741_1000000_d1_125.json}; row 10: \file{bootstrap_2s_eps6_1000_d1_100.json}.
+Consequently, for every raw branch $b$ and every solution $(z,d_L)$ of $\Sigma_b$ with $z\ne0$:
+(i) if $\|z\|_\infty\le1/100$ then $d_L>0$ (row 1); (ii) if $\|z\|_\infty\le1/125$ then $d_L>0.006741\,\|z\|_\infty$
+(row 9); (iii) if $\|z\|_\infty\le1/100$ then $d_L>0.006\,\|z\|_\infty$ (row 10).
+\end{theorem}
+\noindent\emph{Run data.} a2 checker final run (\file{check_a2_final.log}): $430$ checks, $0$ failures, $46/46$ negative
+controls rejected, exit $0$. A3 replays: $32/32$ classes and exit $0$ for all ten certificates
+(\file{logs/final/exit_codes.txt}). A5 re-ran A3's replay code (hash-identical copy) on rows 1 and 9: $32/32$, exit $0$;
+negative control with $S_4$ dropped: $0/32$, exit $1$. Sweeps: at most $15$ (row 1), $55$ (row 9), $84$ (row 10).
+Rows 5, 6, 7, 8 keep the multipliers of every float sweep (``certall''); with the default subset of sweeps the exact
+replay of class $5$ at $(0.00337,1/100)$ got stuck although the float iteration succeeded.
+
+\paragraph{Robustness of the certificates (named explicitly).}
+\begin{itemize}[nosep]
+\item \emph{Fixed side, row 1 ($1/100$), near-critical at about $10\%$:} with a2's multipliers and A3's Hessian bounds it
+ still passes with every Hessian bound $\times1.1$ and fails with $\times1.2$ ($30/32$ classes); row 2 ($1/125$) passes
+ $\times1.3$ and fails $\times1.5$ ($30/32$). New multipliers would be needed if the bounds ever had to be loosened.
+\item \emph{Rows 5 and 6, near-critical at about $0.3\%$:} with the a2 checker's first, expanded-polynomial enclosures
+ (up to $0.3\%$ looser on six rows) the replay of class $13$ stalled at $\max\beta=1$ for both
+ (\file{check_a2_try5_oldpolybounds.log}); with the factored enclosures all $32$ classes pass. Under the inflation
+ $\times1.01$ class $13$ already fails in float at both parameter sets.
+\item \emph{Robust replacements, rows 7 and 8:} float iteration and exact replay use every Hessian bound $\times1.01$
+ (the checkers likewise replay with their own bounds $\times1.01$); they certify $L-U>0.0055\,\delta$ for
+ $\delta\le1/125$ and $L-U>0.003\,\delta$ for $\delta\le1/100$ with $1\%$ slack against any valid Hessian bounds.
+\item \emph{Two-sided rows 9 and 10 (the ones used in Theorem~B):} they still pass in all $32$ classes with the signed
+ enclosures widened by $1\%$ of $\max(|H^{\rm lo}|,|H^{\rm hi}|)$ on both sides: worst $\max\beta$ $0.680286$ and $0.658861$
+ (a2, \file{robust2s_check.log}), $0.67877$ and $0.65575$ (A3). They are not near-critical.
+\end{itemize}
+
+\paragraph{Not claimed \st{FLOAT}.} The iteration fails in float for: fixed side at $\delta=17/1000$;
+$\varepsilon=0.0065$ at $1/125$ (class $5$); $\varepsilon\in\{0.004,0.004494,0.0055\}$ at $1/100$ one-sided (class $5$;
+for $0.004$ it converges to a fixed point with $\max\beta=1$); two-sided $\varepsilon=c/2$ at $1/100$ (class $13$,
+$B^+_{\varphi_7}=1$; class $5$ passes with $0.82$). In every class the saturating coordinate of rows 3--10 is
+$\varphi_7$ (for row 9: $B^+_{\varphi_7}\approx0.6$--$0.68$, $B^-_{\varphi_7}\approx0.05$): at $\varepsilon=c/2$ the
+first-order part of the bound on $\varphi_7^+$ is already $\frac12$, and the cheap first-order motions are one-sided.
+
+\begin{conjecture}[growth with exactly $c/2$]\label{conj:c2}\st{VERMUTUNG}
+Every packing with $0<\delta(P)\le1/125$ satisfies $L-U\ge\frac c2\,\delta(P)$, with $c/2=0.0067410172609\ldots$ the half
+of the LP value of the modulus $c$. Evidence \st{FLOAT}: the certified constant $0.006741$ is only $1.726\cdot10^{-8}$
+below $c/2$; genuine packings pushed along the weakest direction have $(L-U)/\delta\ge0.013528$ (A3) and, over all $78$
+coordinate directions, $\ge0.013788$ at $\delta=0.002$ (A5). Also \st{VERMUTUNG} (single code, near-critical): the
+chart-level statement $d_L>0.006741\|z\|_\infty$ up to $\|z\|_\infty\le1/100$; A3's exact replay of row 9's multipliers
+at $\delta=r=1/100$ with its own near-exact signed enclosures passes $32/32$ (worst $0.90278$, class $29$), but fails
+in classes $13$ and $29$ with $1\%$ widening.
+\end{conjecture}
+
+%=====================================================================================================
+\section{Proof of the main theorems}\label{sec:main}
+
+\begin{proposition}[reduction to chart $B'$]\label{prop:reduction}\st{BEWIESEN} given Lemma~\ref{lem:satvalid} and
+Theorem~\ref{thm:slot}.
+Let $P$ be a packing of $17$ unit squares in $[0,L]^2$ with $L\le U+10^{-4}$, and let $(g,\pi)$ satisfy
+$\delta_{g,\pi}(P)\le1/100$ ($g$ acting on $[0,L]^2$). Let $z$ be the core vector of $P$ for $(g,\pi)$ and
+$d_L=L-U$. Then there is a raw branch $b$ with $(z,d_L)\in\Sigma_b$, and $\|z\|_\infty=\delta_{g,\pi}(P)$.
+\end{proposition}
+\begin{proof}
+Replace $P$ by $P':=gP$, a packing in the same container $[0,L]^2$; label its core by $\pi$. Then $P'$ is
+$\frac1{100}$-close to $E_1$ via $\pi$ with $g=\mathrm{id}$.
+\emph{Walls.} Every vertex of every square of $P'$ lies in $[0,L]^2$, so the $23$ wall rows hold with
+$d_L=L-U$.
+\emph{Pair rows and branch.} Every core square is within $1/100\le r=17/1000$ of its $E_1$ pose, so by
+Lemma~\ref{lem:satvalid} each of the $15$ core contact pairs, being interior-disjoint, is separated by one of its
+$E_1$-tight lines (Lemma~\ref{lem:sat}); choose one such line per pair. This is a raw branch $b$, and the rows of the
+chosen lines hold (all four vertex inequalities of a separating line hold, in particular those at the $E_1$-zero
+vertices). All other vertex inequalities and all non-contact pairs are dropped, which is a relaxation.
+\emph{Non-core squares.} Since $L\le U+10^{-4}$, Theorem~\ref{thm:slot} with $\rho=1/100$ applies: the four remaining
+squares are labelled $2,4,9,13$ and satisfy (a)--(c). By Corollary~\ref{cor:strut}, $S_4\ge0$ and $S_{13}\ge0$; by
+Corollary~\ref{cor:shelf}, the midpoint shelf row holds. These rows involve only core squares. Square $9$ contributes
+no row.
+Hence $(z,d_L)$ satisfies all $47$ rows of $b$, i.e.\ $(z,d_L)\in\Sigma_b$, and $\|z\|_\infty=\delta_{g,\pi}(P)$ by
+Definition~\ref{def:dist}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~A]
+\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations.
+(1) \emph{Labelling.} Since the minimum defining $\delta(P)$ is over a finite set, a pair $(g,\pi)$ with
+$\delta_{g,\pi}(P)=\delta(P)\le1/100$ exists; only its existence is used (uniqueness, Lemma~\ref{lem:label}, is not
+needed).
+(2)--(6) \emph{Reduction.} Here $L=U$, so $d_L=0$. By Proposition~\ref{prop:reduction} (which uses
+Lemma~\ref{lem:satvalid} at $r=17/1000\ge1/100$, Theorem~\ref{thm:slot} at $\rho=1/100$ with level-5 cells,
+Lemma~\ref{lem:strut} and Lemma~\ref{lem:shelf}), $(z,0)\in\Sigma_b$ for some raw branch $b$, with
+$\|z\|_\infty=\delta(P)\le1/100$.
+(7) \emph{Bootstrap.} By Theorem~\ref{thm:certs}(i) (row 1: $\varepsilon=0$, $\delta_{\max}=r=1/100$), no solution of
+$\Sigma_b$ with $d_L=0$ has $0<\|z\|_\infty\le1/100$. Hence $z=0$: the squares $g\pi(i)$, $i\in\core$, have exactly the
+$E_1$ poses, i.e.\ $gP\in\Fam$ with the core labelled by $\pi$, and $\delta(P)=0$.
+(8) \emph{Smaller containers.} Suppose $P$ lies in $[0,L]^2$ with $L<U$. If $\delta(P)$ is computed with $D_4$ acting on
+$[0,U]^2$ and is $\le1/100$, then by the above $gP\in\Fam$; the core of $E_1$ touches all four sides of $[0,U]^2$
+(Proposition~\ref{prop:e1}(e)), hence so does $gP$, and since $g$ permutes the sides, so does $P$, contradicting
+$P\subset[0,L]^2$. If $\delta(P)$ is computed with $D_4$ acting on $[0,L]^2$ and is $\le1/100$, take a minimising pair
+$(g,\pi)$ with $g$ acting on $[0,L]^2$; then $P':=gP\subset[0,L]^2\subset[0,U]^2$ satisfies $\delta_{\mathrm{id},\pi}(P')\le1/100$
+(the identity does not depend on the container), so by the above (applied to $P'$ in $[0,U]^2$) some
+$g'P'\in\Fam$, and $P'$ touches all four sides of $[0,U]^2$, again a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~B]
+\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} computations. Let $0<\delta:=\delta(P)\le1/100$ and let $\varepsilon=0.006741$ if
+$\delta\le1/125$, $\varepsilon=0.006$ otherwise. If $L>U+10^{-4}$ the claim is trivial, since
+$\varepsilon\delta\le\max(0.006741/125,\,0.006/100)<6.1\cdot10^{-5}<10^{-4}<L-U$. Otherwise $L\le U+10^{-4}$; take a pair
+$(g,\pi)$ attaining $\delta$ ($g$ acting on $[0,L]^2$). By Proposition~\ref{prop:reduction}, $(z,d_L)\in\Sigma_b$ for some
+raw branch $b$, with $d_L=L-U$ and $\|z\|_\infty=\delta\in(0,1/100]$. (No lower bound on $L$ is needed: the walls,
+Lemma~\ref{lem:satvalid}, Theorem~\ref{thm:slot} and Lemmas~\ref{lem:strut}, \ref{lem:shelf} hold for every $L\le U+10^{-4}$.)
+By Theorem~\ref{thm:certs}(ii) (row 9, two-sided, $\varepsilon=0.006741$, $\delta_{\max}=1/125$) resp.\ (iii) (row 10,
+two-sided, $\varepsilon=0.006$, $\delta_{\max}=1/100$), $L-U=d_L>\varepsilon\delta$. For $\delta\le1/125$ this is the
+first claim, and it implies the second since $0.006741\,\delta>0.006\,\delta$; for $1/125<\delta\le1/100$ it is the second
+claim.
+\end{proof}
+
+\begin{remark}[robust variants]
+Replacing rows 9 and 10 by the robust certificates 7 and 8 in the proof of Theorem~B gives the weaker but robust bounds
+$L-U>0.0055\,\delta$ for $0<\delta\le1/125$ and $L-U>0.003\,\delta$ for $0<\delta\le1/100$, each with $1\%$ slack in all
+Hessian bounds. The one-sided rows 3--6 give $0.006741\,\delta$ up to $1/200$ and $7/1000$, $0.006\,\delta$ up to $1/125$
+and $0.00337\,\delta$ up to $1/100$ (rows 5 and 6 near-critical).
+\end{remark}
+
+\begin{remark}[what the family is, and what is not used]
+The explicit description of $\Fam$ (Proposition~\ref{prop:family}(d)) is \st{FLOAT} and is not used: $\Fam$ is
+\emph{defined} by ``core exactly at $E_1$'', and the chart proves $z=0$. The non-core squares may still move inside
+$\Fam$ (coupled slides of $4$ and $13$, the slide of $2$ up to about $0.111$, the rattler $9$); Theorem~A says nothing
+about them beyond Proposition~\ref{prop:family}(a)--(c).
+\end{remark}
+
+%=====================================================================================================
+\section{Verification, independence and caveats}\label{sec:indep}
+
+\paragraph{Who checked what.} Every numerical input of the proof is \st{VERIFIZIERT-EXAKT} by at least two codes, one of
+them cross-agent (A3):
+\begin{center}\small
+\begin{tabular}{@{}p{4.2cm}p{5.0cm}p{6.3cm}@{}}\toprule
+input & producer and own checker & cross-agent check\\\midrule
+$E_1$ exact data (Prop.~\ref{prop:e1}) & A1 (\file{e1_exact.json} checks); a1b checker & A3 \file{e1check.mjs} (558 checks)\\
+SAT validity $r=17/1000$ (Lemma~\ref{lem:satvalid}) & A4 arb (MV) and A4 mpmath (Taylor) & A3 \file{coresat.mjs}\\
+SLOT at $1/100$, level 5 (Thm.~\ref{thm:slot}) & a4b \file{check_exact.py} and \file{check2_vertex.py} & A3 \file{slotcheck.mjs}, \file{slotcombi.mjs}, \file{slotsat.mjs}\\
+$D_4$ tables (Prop.~\ref{prop:d4}; not needed) & a4b \file{d4_arb.py} & A3 \file{d4exact.mjs}\\
+zero cones, moduli (Thm.~\ref{thm:cones}, Prop.~\ref{prop:moduli}) & a1b \file{cones.py}, \file{moduli_exact.py}; checker \file{check_certs_Bprime.py} & A3 \file{certcheck.mjs}, \file{extracheck.mjs}\\
+Hessian bounds (Prop.~\ref{prop:hessbounds}) & a2 \file{hessbox.py}; \file{check_a2.py} & A3 \file{hessbound.mjs}\\
+bootstrap certificates (Thm.~\ref{thm:certs}) & a2 \file{bootstrap*.py}; \file{check_a2.py} & A3 \file{bootreplay.mjs}; re-run by A5\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Independence caveats (A5).}
+\begin{itemize}[nosep]
+\item Cross-agent numerical verification of each input rests on \emph{one} agent, A3 (Node.js, BigInt rationals, own
+ $K$ arithmetic modulo $P_t$ and own interval arithmetic, no code from other agents). The other checkers were written by
+ the producing agents (a2, a4b) or derived from A1's checker (a1b). A3 takes a2's multipliers and a4b's cell decisions
+ as certificate data.
+\item The human lemmas (Lemmas~\ref{lem:sat}, \ref{lem:satw}, \ref{lem:encl}, \ref{lem:strut}, \ref{lem:shelf}, the
+ statement and use of Lemma~\ref{lem:satvalid}, the soundness of the SLOT stages, Theorems~\ref{thm:boot} and
+ \ref{thm:boot2}) have had exactly one second reader, A5, who checked them line by line and found no error. A3 did not
+ re-check the human lemmas.
+\item A5 did not re-run the SLOT replays (about $1$~GB of extracted cell data); it relied on the logs of the three codes
+ and checked that the certificate files on disk have the SHA-256 recorded in A3's MANIFEST
+ (\file{cert_bb_rho0.01_L5.npz} \texttt{940348db\ldots}, \file{cert_slot_rho0.01_L5.npz} \texttt{cc40b454\ldots}).
+\item A3 and A5 did not re-derive $E_1$ from the source tex; A3 re-checked the A1-certified data in
+ \file{e1_exact.json}, and the a1b checker recomputed the $17$ squares from the source formulas.
+\item Only part of a2's pipeline was re-run from scratch (\file{repro/run2}: Hessian bounds at six radii, the face LP,
+ the fixed-side certificate at $1/125$, the growth certificate at $1/200$, the configurations; byte-identical except for
+ a metadata field); the full \file{run_all.sh} (about 40 minutes) was not re-run end to end after the last additions.
+\item In the present manuscript nothing was recomputed except the SHA-256 of the cited small files
+ (Appendix~\ref{app:data}) and a \st{FLOAT} evaluation of the copied source formulas.
+\end{itemize}
+
+\paragraph{Falsification attempts \st{FLOAT}} (all found nothing).
+A3: $393$ runs with the core within $0.01$ and $295$ within $0.017$ minimising $L$ over genuine $17$-square packings:
+$\min(L-U)=-5\cdot10^{-13}$, i.e.\ float noise at $E_1$; genuine packings at $L\le U+10^{-4}$ minimising $S_4$, $S_{13}$ or
+the shelf row: minimum about $-1.5\cdot10^{-13}$; growth with $\varphi_7=+\delta_0$ forced: $(L-U)/\delta=0.013528$,
+$0.013635$, $0.014093$, $0.014703$, $0.015007$ for $\delta_0=3\cdot10^{-4},10^{-3},4\cdot10^{-3},8\cdot10^{-3},10^{-2}$.
+A5: $795$ genuine-packing break runs, $\min(L-U)=-4.9\cdot10^{-13}$, at the family; growth over all $78$ coordinate
+directions: minimum ratio $0.013788$ ($\delta=0.002$), $0.014703$ ($0.008$), $0.015007$ ($0.01$), about twice the certified
+constant; chart isolation at $d_L\le0$ on all $128$ branches ($384$ runs): $\|z\|\le9.5\cdot10^{-11}$; extremes of the
+SLOT quantities over genuine packings well inside Table~\ref{tab:encl} (strut-4 slack $\ge0.156$ against the certified
+$0.0048$). Power controls: removing square $2$, $4$ or $13$ lets $L$ drop below $U$ ($L-U=-6.53\cdot10^{-4}$,
+$-1.19\cdot10^{-4}$, $-2.73\cdot10^{-3}$ at $\delta=0.01$), removing the rattler $9$ does not ($-10^{-14}$).
+
+\paragraph{Remaining open documentation points.} See Appendix~\ref{app:repairs}.
+
+%=====================================================================================================
+\appendix
+
+\section{Data availability}\label{app:data}
+
+\paragraph{Locations.} \WS{} denotes \file{/Users/lucas/Documents/ChatGPT/maths/17squares-solo}. The phase-1
+directories are \file{WS/phase1/A/<agent>}: \file{a1b-chartBprime} (chart $B'$, cones, moduli), \file{a2-radius}
+(Hessian bounds, bootstrap), \file{a3-checker} (independent Node.js checker), \file{a4-lemmas} (old draft, SAT validity,
+float checks), \file{a4b-slot-exact} (SLOT), \file{a5-review} (adversarial review). The source of $E_1$ is
+\file{SOLUTION_20260922_2045.tex} in the repository \texttt{lucasterix/17squares} (read-only; path in
+Section~\ref{sec:e1}). Each phase-1 directory has a \file{MANIFEST.json} with SHA-256 hashes, a \file{STATE.md}, and a
+driver script (\file{run_all.sh}; a4b also \file{run_check2.sh}; A3 also \file{run_extra.sh}). Python code runs in
+\file{WS/phase1/venv} (python-flint $0.9$, mpmath, sympy, gmpy2, numpy, HiGHS); the A3 checker runs under Node.js with
+BigInt and imports no code of other agents.
+
+\paragraph{Results, certificates, checkers and exit codes.}
+\begin{center}\small
+\begin{longtable}{@{}p{2.6cm}p{4.3cm}p{4.2cm}p{4.4cm}@{}}
+\toprule
+result & certificate / data & checkers & exit codes (where recorded)\\
+\midrule\endhead
+Prop.~\ref{prop:e1} ($E_1$) & \file{phase1/shared/e1_exact.json} & A1 \file{e1_exact.py} (copy in \file{a1b-chartBprime/a1_orig}); A3 \file{e1check.mjs} & A3 \file{logs/final/exit_codes.txt}: \texttt{e1check 0}\\
+Prop.~\ref{prop:d4} ($D_4$) & \file{a4b-slot-exact/d4_arb.json} & a4b \file{d4_arb.py}; A3 \file{d4exact.mjs} & a4b \file{runs/exit_codes.txt}: \texttt{d4\_arb exit=0}; A3 \file{exit_codes_extra.txt}: \texttt{d4exact 0}\\
+Lemma~\ref{lem:satvalid} (SAT, $r=17/1000$) & (direct computation) & a4 \file{sat_validity_mv.py}, \file{sat_validity_lip.py}; A3 \file{coresat.mjs} & \file{sat_mv_core.log}, \file{sat_lip_core.log}: \texttt{exit=0} at $0.017$, \texttt{exit=1} at $0.0175$/$0.018$; A3 \texttt{coresat\_r17\_1000 0}\\
+Thm.~\ref{thm:slot} (SLOT) & \file{cert_bb_rho0.01_L5.npz}, \file{cert_slot_rho0.01_L5.npz} (and the $\rho=0.005$, $0.008$ level-4 files) & a4b \file{check_exact.py}, \file{check2_vertex.py}; A3 \file{slotcheck.mjs}, \file{slotcombi.mjs}, \file{slotsat.mjs} & a4b: \texttt{CHECK\_rho0.01 exit=0}, \texttt{CHECK2\_rho0.01\_L5 part0 exit=0 part1 exit=0}; negative controls \texttt{NEG\_* exit=1}; A3: \texttt{slot\_rho0.01\_L5 0}, \texttt{slotcombi\_rho0.01\_L5 0}, \texttt{slotsat\_rho0.01\_L5 0}\\
+Thm.~\ref{thm:cones}, Props.~\ref{prop:moduli}, \ref{prop:nec}, \ref{prop:counts} & \file{certs_Bprime.json}, \file{moduli_Bprime.json}, \file{cones_extra_Bprime.json}, \file{rows_exact_Bprime.json}, \file{hessian_distinct_Bprime.json} & a1b \file{check_certs_Bprime.py}; A3 \file{certcheck.mjs}, \file{extracheck.mjs}, \file{secondorder.mjs} & a1b \file{run_all.log}: \texttt{run\_all exit 0}; A3: \texttt{certcheck 0}, \texttt{extracheck 0}, \texttt{secondorder 0}\\
+Prop.~\ref{prop:hessbounds} & \file{hess_bounds_*.json}, \file{hess_signed_*.json} & a2 \file{check_a2.py}; A3 \file{hessbound.mjs} & a2 \file{check_a2_final.log}: \texttt{EXIT 0}; A3 \texttt{hessbound 0}\\
+Cor.~\ref{cor:face} & \file{radius_face_1_125.json} & a2 \file{check_a2.py}; A3 \file{facecheck.mjs} & \texttt{EXIT 0}; A3 \texttt{facecheck 0}\\
+Thm.~\ref{thm:certs} & the ten \file{bootstrap_*.json} of the table in Thm.~\ref{thm:certs} & a2 \file{check_a2.py}, \file{robust2s_check.py}; A3 \file{bootreplay.mjs}; A5 re-run of A3's code & a2 \texttt{EXIT 0} (430 checks, 46/46 negative controls); A3 \texttt{rp\_* 0}, \texttt{rp2s\_* 0}, \texttt{NEG\_* 1} (7 controls); A5 \file{rerun_a3_*.log}: \texttt{EXIT 0}, \texttt{EXIT 0}, \texttt{EXIT 1} (control)\\
+sharpness of $c$; rule-5 controls & \file{genuine_configs.json} & a2 \file{check_a2.py}; A3 \file{genuinecheck.mjs} & A3 \texttt{genuinecheck 0} (21 checks)\\
+Lemmas~\ref{lem:sat}, \ref{lem:satw}, \ref{lem:encl}, \ref{lem:strut}, \ref{lem:shelf}, \ref{lem:stiemke}, \ref{lem:hess}, \ref{lem:rem}; Thms.~\ref{thm:boot}, \ref{thm:boot2}; Props.~\ref{prop:face}, \ref{prop:reduction}; Cors.~\ref{cor:strut}, \ref{cor:shelf}; Theorems A, B & none (human proofs in this manuscript) & second reader A5 (\file{a5-review/STATE.md}); \st{FLOAT} sanity: \file{a4-lemmas/strut_shelf_check.py}, A3 \file{lemma_float.py} & \file{strut_shelf_check.log}; A3 \texttt{FLOAT\_lemma\_shelf 0}\\
+Lemma~\ref{lem:label} (not used) & \file{d4_arb.json} (table) & proof in text (a4b Remark 5) & see Prop.~\ref{prop:d4}\\
+Prop.~\ref{prop:family}(a)--(c); (d) & (a)--(c): via Thm.~\ref{thm:slot}; (d): \file{a4-lemmas/family_gaps.py}, \file{pocket9.log}, \file{s2max_check.log} (\st{FLOAT}) & proof in text & ---\\
+Remark~\ref{rem:vertexshelf} & \file{vertexshelf_counterexample.py}, a1b \file{relaxation_control.py} (\st{FLOAT}) & --- & \file{run_relaxation_control.log} (a1b \file{run_all.log}: \texttt{relaxation\_control.py -> exit 0})\\
+\bottomrule
+\end{longtable}
+\addtocounter{table}{-1}
+\end{center}
+
+\paragraph{Hash check (performed for this manuscript).} The script \file{phase2/S3/s3-tex/tools/hashcheck.py}
+collects the SHA-256 recorded for each cited file in the phase-1 MANIFEST files (own entries and
+\texttt{external\_inputs}), in the repository file \file{SOLUTION_20260922_2045.sha256}, in
+\file{e1_exact.json.sha256}, and the MANIFEST hashes reported in the phase-1 result files; it then re-hashes every
+cited file on disk (about $414$~MB, including all bootstrap and SLOT certificate files) and compares. Result:
+\textbf{$187$ files cited, $187$ re-hashed, $185$ match, $0$ mismatches, $0$ missing}; $2$ files are recorded in no
+MANIFEST (\file{phase1/A/LOCAL_E1_ASSEMBLED.md}, SHA-256
+\texttt{2bf438c783d035c171024e644669d4a7}\allowbreak\texttt{0335747488f8699678f312881d86576a}, and \file{phase1/A/a4-lemmas/MANIFEST.json},
+\texttt{a22e14292822b788710ecccc3b7b5f20}\allowbreak\texttt{530f9ff05ceb392f80b4816fbe8eb199}; their hashes are recorded here and in
+\file{phase2/S3/s3-tex/MANIFEST.json}). Negative control: a copy of a cited file with one flipped bit does not match its
+MANIFEST hash (rejected). Exit code $0$. The about $1$~GB of cell data that A3 extracts from the SLOT \file{.npz}
+certificates at run time (and deletes afterwards) was not regenerated; the \file{.npz} files themselves were re-hashed.
+No replay was re-run for this manuscript.
+
+\begin{center}
+% generated by tools/hashcheck.py
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{7.3cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
+\toprule
+file (relative to \WS) & SHA-256 (MANIFEST) and re-hash status\\
+\midrule\endhead
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{E1 exact data (Prop.~\ref{prop:e1})}}\\
+\scriptsize\path{phase1/shared/e1_exact.json} & \scriptsize\texttt{c83fd451bd23447f7990a1cb3b46c9cd}\newline\texttt{14bf6b2d12665e214d81aed84c773f7b} [MATCH; a1b-chartBprime, a2-radius, a3-checker, a4b-slot-exact, a5-review, shared]\\
+\scriptsize\path{/Users/lucas/Documents/ChatGPT/maths/17squares/archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex} & \scriptsize\texttt{abaf43c9a5badce728197292a5e6ec76}\newline\texttt{ea0d947bddab52151f58e6de25e17916} [MATCH; repo]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/a1_orig/e1_exact.py} & \scriptsize\texttt{ac1384c3f6b8ce6a8a0baa69c82d6fae}\newline\texttt{ff4df36504c3626a47733a78e9db8c18} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a3-checker/e1check.mjs} & \scriptsize\texttt{64c5ba563fd6e716540bc907c7a077a4}\newline\texttt{86c56aa445b4171e2efc1e3df2eac06c} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/klib.mjs} & \scriptsize\texttt{9ce84074efe00451b8dc6ecde1a8754d}\newline\texttt{a91aca6c3a22181d089110eb2215e819} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/geom.mjs} & \scriptsize\texttt{188999be9f6fcdf695ab24c54818c92c}\newline\texttt{eb1d09f1f070c6aa58f04fcdac493847} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/out/e1check.json} & \scriptsize\texttt{224b25b2b5d136452f154570e93088ce}\newline\texttt{3826bedc4fb98ec7aa7b958b92ac4796} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/e1check.log} & \scriptsize\texttt{e5af6123178c8e818e18c81528cf2a2d}\newline\texttt{3c016787e68df1453d7eb3fd9e3fbbd9} [MATCH; a3-checker]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{$D_4$ tables (Prop.~\ref{prop:d4})}}\\
+\scriptsize\path{phase1/A/a4b-slot-exact/d4_arb.py} & \scriptsize\texttt{a32b70818fbe4783d5b7cce84e4b0d19}\newline\texttt{6d14847b44cd1530c6b92d58c350b877} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/d4_arb.json} & \scriptsize\texttt{1d18e4a2403b8ae5e8b3c91bc1ab0c56}\newline\texttt{0a101e9dac8b769ce48e4374feb1f719} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/runs/d4_arb.log} & \scriptsize\texttt{be02994342b9c63c01e1ddea256cbe46}\newline\texttt{4eefb37891731985d1dd974930b365a8} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/d4_float_crosscheck.py} & \scriptsize\texttt{9ad07bad739004b9a37c20bd3fa52c6d}\newline\texttt{55334f20e9b66ac3d70574dc5e5bda7d} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/runs/d4_float_crosscheck.log} & \scriptsize\texttt{7192ed45113612e348e771a3c556c78b}\newline\texttt{79d1f1873a3c9ee7ed8dd93752170cdb} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a3-checker/d4exact.mjs} & \scriptsize\texttt{76650d7e558b26ff6a2faa3277d15748}\newline\texttt{2d683ad94ff9967aff2a2da33b2d4dbf} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/out/d4exact.json} & \scriptsize\texttt{a74b452f49bdf2ac121315e92559882e}\newline\texttt{8d0319ab05145b5ae24391871846a0de} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/d4exact.log} & \scriptsize\texttt{07f4bd3139a6cd90d8a7d90512920a25}\newline\texttt{1dc8d110a7925cc76a76b7dc1856c31b} [MATCH; a3-checker]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{STRUT/SHELF float checks, vertex-shelf counterexample (Lemmas~\ref{lem:strut}, \ref{lem:shelf}, Remark~\ref{rem:vertexshelf})}}\\
+\scriptsize\path{phase1/A/a4-lemmas/strut_shelf_check.py} & \scriptsize\texttt{dae22f8bafc21833714940aa5d1f9f9e}\newline\texttt{123b1f780e07e5fdcd24eb734d99791d} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/strut_shelf_check.log} & \scriptsize\texttt{9575079ff603859347ab8b46f144e056}\newline\texttt{03a86128fdb54d6fea16c386d84221ed} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/vertexshelf_counterexample.py} & \scriptsize\texttt{43fa369e64c165324d83d3fbc285ebe5}\newline\texttt{c24e59c959da4d5af6c3df3b325ecfa1} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/vertexshelf_counterexample.log} & \scriptsize\texttt{03e5b7177117c488ba207f98df8a0586}\newline\texttt{d2b2e09f71840753912679158bc7b00d} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/relaxation_control.py} & \scriptsize\texttt{e1a607593f267eadc0ff6bf9eb797973}\newline\texttt{ba5004e70b5e1fdb7e9bb72bc0033d69} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/run_relaxation_control.log} & \scriptsize\texttt{42a95aa6d91c6c9e59d1fb744937bf95}\newline\texttt{eb54393a92d1c4454793eabe277eddab} [MATCH; a1b-chartBprime]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{Family ranges (Prop.~\ref{prop:family}(d), \textsf{[FLOAT]}) and lemma sanity checks}}\\
+\scriptsize\path{phase1/A/a4-lemmas/family_gaps.py} & \scriptsize\texttt{ddea2a3c5c4f122281fce0ceec559b4e}\newline\texttt{29c49b341f5f0887455d8cfe3c6f1b64} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/pocket9.py} & \scriptsize\texttt{5224d5377531d89ed24ea4458fbdfc2e}\newline\texttt{8f9d30540299f7faa9323673bddfab9b} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/pocket9.log} & \scriptsize\texttt{c61c3c9d9dbf97b919bd2e9f5ab9dca3}\newline\texttt{313463c3d08349b9a184c46cbc2d33aa} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/s2max_check.log} & \scriptsize\texttt{04c4fbb64e6448bf9b7163389cfb2b4a}\newline\texttt{b37545a0fefd8292e59dc93b49d4231f} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a3-checker/lemma_float.py} & \scriptsize\texttt{6d147e26fb3b41b76b6a33df5f34b2b8}\newline\texttt{051eaca9c743aaaa3b6e686137f0b67c} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/FLOAT_lemma_shelf.log} & \scriptsize\texttt{c81cd820da519503a65aca3c860726fc}\newline\texttt{89becca7dd4ef328d6f2a0844758c789} [MATCH; a3-checker]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{SAT-branch validity, $r=17/1000$ (Lemma~\ref{lem:satvalid})}}\\
+\scriptsize\path{phase1/A/a4-lemmas/sat_validity_mv.py} & \scriptsize\texttt{7b1799b12433248c4dc0e76984c1ffda}\newline\texttt{537d8d188efe6f9a2040d234b4bb5c42} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/sat_validity_lip.py} & \scriptsize\texttt{9fc27b2ebc775726261fde77f1d12c14}\newline\texttt{a4ae374af0b6acfe767523472a030bdb} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/e1_arb.py} & \scriptsize\texttt{07189d107cf314ed51e87fdaf26c848a}\newline\texttt{51107e479b6d6a82ec25a85c9bc63e33} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/sat_mv_core.log} & \scriptsize\texttt{42eff3221d8bcf3251cb0307309c0909}\newline\texttt{28a412f04162a08b2b29fb7fcbed4986} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a4-lemmas/sat_lip_core.log} & \scriptsize\texttt{d3ef7d664b71028aff90a7e6103de0b6}\newline\texttt{0f56d24409e5deda99bcf60b8686502f} [MATCH; a4-lemmas]\\
+\scriptsize\path{phase1/A/a3-checker/coresat.mjs} & \scriptsize\texttt{b6559012159fb538b8fc128aec7ab907}\newline\texttt{45ae3790f6a90370de0d8d49f259f79d} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/out/coresat_r17_1000.json} & \scriptsize\texttt{3d9b6fe2007983f4484048f7a4826806}\newline\texttt{2f685ac5f11f09a48f94bf3ab700f26a} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/coresat_r17_1000.log} & \scriptsize\texttt{1c5de1b817dcf5d28f1a529ea4e348c5}\newline\texttt{e9f24dc7dcc4c97bef86cae0fa9c207c} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a5-review/a5_satvalid.py} & \scriptsize\texttt{6f4463affa43b7e645422721cb17e544}\newline\texttt{bbe4893802bcd45b02994cab98610055} [MATCH; a5-review]\\
+\scriptsize\path{phase1/A/a5-review/satvalid_r17.json} & \scriptsize\texttt{76ba5fa97041306dd6956c2dc1f659e2}\newline\texttt{185d17c750b3e4ea2f737bb3bba5a475} [MATCH; a5-review]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{SLOT-CONFINEMENT (Theorem~\ref{thm:slot})}}\\
+\scriptsize\path{phase1/A/a4b-slot-exact/e1arb.py} & \scriptsize\texttt{be862807b7a67c0193fb527efd192e14}\newline\texttt{f88b2a2f12b193ce1397ae3da8a1c2ec} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/search_bb.py} & \scriptsize\texttt{42b6cafc615a72db4487782e35a70fcd}\newline\texttt{b2a76314fa5b57913baec92f289a9af5} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/search_slot.py} & \scriptsize\texttt{9641f845fb643c89b9d904216502511c}\newline\texttt{bf3d030dd5f9212cccb39cae454aa25c} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/combin.py} & \scriptsize\texttt{fad408b4087ea1b626fedd0af74dd661}\newline\texttt{d34db5cdbd58f87988e8499a677149fb} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/check_exact.py} & \scriptsize\texttt{b56790e779924663caba51227390493c}\newline\texttt{ee1d2fc2cbcd756fa73b1fb9cb46b137} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/check2_vertex.py} & \scriptsize\texttt{bd7b13959f0b21016bb157e30f668fe9}\newline\texttt{bf6c55d789f211208484026e41d1d96a} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/cert_bb_rho0.005_L4.npz} & \scriptsize\texttt{0609282966a39be9190fbb603167f3e9}\newline\texttt{e6916e102e6610414a43c3e1283fe140} [MATCH; a3-checker, a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/cert_slot_rho0.005_L4.npz} & \scriptsize\texttt{6fde2247634dcf2b299f1eb3cef25f2d}\newline\texttt{be3084289f5527f9f72159e603f50967} [MATCH; a3-checker, a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/cert_bb_rho0.008_L4.npz} & \scriptsize\texttt{d34d6819d3f71e555ba881fb405e02e5}\newline\texttt{f6c87356b5f316705ff5feb633036816} [MATCH; a3-checker, a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/cert_slot_rho0.008_L4.npz} & \scriptsize\texttt{781e6e40e7ff2862de7c06f5e9fc566f}\newline\texttt{dd77929e8e664dfe73c24636534235c6} [MATCH; a3-checker, a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/cert_bb_rho0.01_L5.npz} & \scriptsize\texttt{940348db31dc8527c7837c04b8adf0ff}\newline\texttt{9fede67a9464e932c4dda7eea615f668} [MATCH; a3-checker, a4b-slot-exact, a5-review]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/cert_slot_rho0.01_L5.npz} & \scriptsize\texttt{cc40b45463d7bc1c18fc362ba6a46f0b}\newline\texttt{97eb87cecb9c702a2ba31d96f18dd494} [MATCH; a3-checker, a4b-slot-exact, a5-review]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/final_bins_rho0.01_L5.npz} & \scriptsize\texttt{3eb291648bcd77b7646539ecbc54a38e}\newline\texttt{73be37a74c05093a6d8dc6b8fcafd2a3} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/check_exact_rho0.005_L4.json} & \scriptsize\texttt{bb559f6dcb43c768f1257f2542fe7ddf}\newline\texttt{b4f6b7cdf32ba26cf34e85b92dfd3c5a} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/check_exact_rho0.008_L4.json} & \scriptsize\texttt{9b45f28573b40fabaaff32114b6e8b7b}\newline\texttt{24b8428552c2e590dba2bd5d353a38d9} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/check_exact_rho0.01_L5.json} & \scriptsize\texttt{c99e81743bfa30738a12429997e20919}\newline\texttt{d8cc6cff8c282994692d386391dd760a} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/check2_rho0.01_L5_part0-2.json} & \scriptsize\texttt{9803f2d3bc1c92eed818d0fd49d020b0}\newline\texttt{9fa1789d4b70a41a946d8179ee404e23} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/check2_rho0.01_L5_part1-2.json} & \scriptsize\texttt{6f355f59d2fbc8c86b231d031ac8ee41}\newline\texttt{ee149c3479e64e411a2ceb84197c8462} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/runs/CHECK_rho0.005.log} & \scriptsize\texttt{0e3caf6908852637c5abe06d972c16fc}\newline\texttt{92eb347bd4a7fa077a7e1d302a71539f} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/runs/CHECK_rho0.008.log} & \scriptsize\texttt{315a34189af5a17c094fa4353642a058}\newline\texttt{23a0d5ddc5422d76127fa19fb10d594f} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/runs/CHECK_rho0.01.log} & \scriptsize\texttt{dedce27752f7d62497492cb75e779e94}\newline\texttt{983e89d7ab2daaf900fe87a176df3952} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/runs/CHECK2_rho0.01_L5_part0.log} & \scriptsize\texttt{b13208b89cd97cf866fc1d5af766151f}\newline\texttt{90fbff42428d5a91c5bd17e257112849} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/runs/CHECK2_rho0.01_L5_part1.log} & \scriptsize\texttt{ae5f8c44241e5bb96084eea3577ef560}\newline\texttt{756eef1192219bc460e0e939c70c7350} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/runs/exit_codes.txt} & \scriptsize\texttt{eebcaa1ba81be90eeca94d5dd84fb0d4}\newline\texttt{4a569cc6318d4ec9de9bc1f22ba964a2} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/runs/exit_codes_check2.txt} & \scriptsize\texttt{0c78e668cb6dce8f45e3e8c4fedb78e1}\newline\texttt{633892e89763b4dd35236cda12f91a30} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/negctl_family.py} & \scriptsize\texttt{9d4f1fe95df4f9376810694370a7ee7c}\newline\texttt{3e31eff401b2f57777ef6f39f7fad95f} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/negctl_joint.py} & \scriptsize\texttt{abda6d7fb3a52edc326adf090b314c40}\newline\texttt{e8b5f1b9c1ee694b25348a3cbf91bdd4} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/make_tampered_slot.py} & \scriptsize\texttt{daf93318812ff4f44e6a046def800644}\newline\texttt{7347bbd37db9a963d6603c0879e0f70a} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/run_all.sh} & \scriptsize\texttt{0ce0a7fa2765792efc70bc3ea8f7b2aa}\newline\texttt{b3b0f33f27f3d532ed96879a62b0d12a} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/run_check2.sh} & \scriptsize\texttt{d81c8b52fc4f0edcb5de193dd54e4ecf}\newline\texttt{8a024d6ba5be021a9d37d7c5a2c8f941} [MATCH; a4b-slot-exact]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/slot_exact.tex} & \scriptsize\texttt{dc1ae2863565299a836452678efdceb9}\newline\texttt{b492d2664674b6cd2118c8e8ea99fd0d} [MATCH; a4b-slot-exact, a5-review]\\
+\scriptsize\path{phase1/A/a3-checker/slotcheck.mjs} & \scriptsize\texttt{6c4b1a203a08269881f4a61d9a1bf82a}\newline\texttt{05bf443156efe82ecdbe76f10e461eb0} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/slotcombi.mjs} & \scriptsize\texttt{b51c2753317297cc97aeea88b461ae2c}\newline\texttt{f8d0c428bec060e90542a4bc7374e7f2} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/slotsat.mjs} & \scriptsize\texttt{f7b55d6d1d3abf0271e7b8ec01f3bacd}\newline\texttt{0793aebfd318e763d590ad00f2689362} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/out/slotcheck_rho0.01_L5.json} & \scriptsize\texttt{ebe0ed4ad7e2b117d73d3a011f82a5a1}\newline\texttt{05dc5a3973f55d651074cb0b449cbaf8} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/slot_rho0.01_L5.log} & \scriptsize\texttt{a23d7ed27347f419ab5e402a9b473c4c}\newline\texttt{c5cac03b236dd2b724eadbed1241b46e} [MATCH; a3-checker, a5-review]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/slotcombi_rho0.01_L5.log} & \scriptsize\texttt{0176e8c5d81d7c0e0f26d66e1cf356d4}\newline\texttt{d9fc772baca0962ce018c5e18cae8f84} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/slotsat_rho0.01_L5.log} & \scriptsize\texttt{4feab38afe1d36914aeff43a2f5849d3}\newline\texttt{d575686b6c0a93f0daf100015ebe97dd} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/exit_codes_extra.txt} & \scriptsize\texttt{743664d6674885f2088b6c0c3581f9b4}\newline\texttt{36ee53bb8b0b9898060adb2e1f88e98c} [MATCH; a3-checker]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{Chart $B'$, zero cones, moduli, necessity (Section~\ref{sec:chartB}, Theorem~\ref{thm:cones}, Props.~\ref{prop:moduli}, \ref{prop:nec})}}\\
+\scriptsize\path{phase1/A/a1b-chartBprime/CHART_Bprime.md} & \scriptsize\texttt{5e6e0c7e0454b2f5c042640a01a3fc7f}\newline\texttt{fec2937a4bef473599d81478d0a135aa} [MATCH; a1b-chartBprime, a3-checker, a5-review]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/chart.py} & \scriptsize\texttt{ffbe02b8fb5a76a2c0dceae5e9258240}\newline\texttt{7cd9ec787dd9750cb55f45aee5f6706f} [MATCH; a1b-chartBprime, a2-radius]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/kfield.py} & \scriptsize\texttt{b5bd90d6196d33cdfdd6ba1aadf1b59f}\newline\texttt{f74b22194df9bec16378f565a72c9910} [MATCH; a1b-chartBprime, a2-radius]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/cones.py} & \scriptsize\texttt{fca264fbb4048cda3a424fead8342272}\newline\texttt{02e2cb2c427796f4553b4eea0f191923} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/certs_Bprime.json} & \scriptsize\texttt{07165b3b63d455352ce5720fae04a2d9}\newline\texttt{571d256244e172a92d57474f2e92b579} [MATCH; a1b-chartBprime, a2-radius, a3-checker, a5-review]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/moduli_exact.py} & \scriptsize\texttt{4616aeccc72fd5fe67f252114c5f055c}\newline\texttt{3c099c3b0cdc94006fd432a88dd265a9} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/moduli_Bprime.json} & \scriptsize\texttt{82c61d60571a82288325768a9a383703}\newline\texttt{5a5012494a607e6404f330a16ff39b3f} [MATCH; a1b-chartBprime, a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/cones_extra.py} & \scriptsize\texttt{3124ff3909a8b65c4f648ac5d9e8ff31}\newline\texttt{23c59f8d86b0d468f76d2b002de96a03} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/cones_extra_Bprime.json} & \scriptsize\texttt{eaa5b572422fc11abec871cd0ca0d3aa}\newline\texttt{a003fb8696acf5f9b820b7f7475cddea} [MATCH; a1b-chartBprime, a3-checker]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/rows_exact_Bprime.json} & \scriptsize\texttt{5651ab081d09c3c87f86132a950ad6ee}\newline\texttt{bceb1f5f5c6729ef56a4dad2a68c4f1e} [MATCH; a1b-chartBprime, a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/hessian_distinct.py} & \scriptsize\texttt{7d5c5a56c62797a61e6d2143e9638e05}\newline\texttt{5d4618e74166a3e61312f4f2ee99e502} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/hessian_distinct_Bprime.json} & \scriptsize\texttt{0344e160347853d5f83e57d0637126f3}\newline\texttt{4397e4a481c875447532431217cb911e} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/make_checker.py} & \scriptsize\texttt{c11ec2c4f4cddec60b08f419d90cbdf9}\newline\texttt{93b73b33ecd36319d8dbfb8fa045a5b1} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/check_certs_Bprime.py} & \scriptsize\texttt{9a19d8575dd4e9518e9db4eac624dc29}\newline\texttt{20b4864a6d046090ae34f704f5b911ce} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/run_check_certs_Bprime.log} & \scriptsize\texttt{efd8673007652f39420358ef11135d7b}\newline\texttt{2cc33d546c8550e572cda0e5d42c7bf2} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/run_all.sh} & \scriptsize\texttt{be2b7131b05635abe4bc4992e0087a79}\newline\texttt{6708ae4dc724a2eba238f497be41af99} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/run_all.log} & \scriptsize\texttt{ba1634446eb2ba556a4ee039c91f4bf6}\newline\texttt{22ebb22246091bfd7f6306847ce35393} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a1b-chartBprime/a1b_zero_cones_Bprime.tex} & \scriptsize\texttt{80e0c87a7146bf5b6cb747737d9992b5}\newline\texttt{77db9ac77dc13c981f83f58690d4acdf} [MATCH; a1b-chartBprime]\\
+\scriptsize\path{phase1/A/a3-checker/certcheck.mjs} & \scriptsize\texttt{4c890c1f309cffc15c98e213b9ee2ebb}\newline\texttt{a3394e11b7eae41e716acefe9546ee16} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/extracheck.mjs} & \scriptsize\texttt{2a02edfd4ef9f14d9dd5a3d3a2003bde}\newline\texttt{9b4420271e22fe1d72dfdf7e489d89c9} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/secondorder.mjs} & \scriptsize\texttt{d069bb3c7e851e6dab5f1c37a4ff841b}\newline\texttt{273f8bc9b731b669b083e0f8f576e7a0} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/out/certcheck.json} & \scriptsize\texttt{4497b05f929eaa97a1b91c8bc6a55ed8}\newline\texttt{30ef8b11f0b086986a6d0cdb7ffa7c34} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/certcheck.log} & \scriptsize\texttt{48882157ee34a36655f0218e87d49710}\newline\texttt{98d9edb53853e5e47e407f8a07af1524} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/extracheck.log} & \scriptsize\texttt{15744423b498be21f126d5d790fcc3c2}\newline\texttt{cefaff19460d98cb88ed4cfb228332f0} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/secondorder.log} & \scriptsize\texttt{a2115be35ed0913855f977403338cf23}\newline\texttt{95bb31b2cd43c38b7abd859e707b1099} [MATCH; a3-checker]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{Hessian bounds (Prop.~\ref{prop:hessbounds})}}\\
+\scriptsize\path{phase1/A/a2-radius/hessbox.py} & \scriptsize\texttt{1544be9e0dc5943350fba7942280de43}\newline\texttt{f8b3a3918d7aa97c96368d5d4673583b} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/hess_bounds_1_200.json} & \scriptsize\texttt{249f5ed0c4746b9ecefac49d322558c5}\newline\texttt{1f376cb4b5b3db5f3147e214a9ca8aa4} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/hess_bounds_7_1000.json} & \scriptsize\texttt{730c82b1d716bca69c3c31744e0c0614}\newline\texttt{af9dab9226029d031538f59f94c824e3} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/hess_bounds_1_125.json} & \scriptsize\texttt{eba1677ba33ab7545989b5a763ec3de4}\newline\texttt{d7420af003033f68a1a3c9658965dc2c} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/hess_bounds_1_100.json} & \scriptsize\texttt{c8c489d295ef34be4529241bd0ba735b}\newline\texttt{a275a9f4bbf70ef901c355351c8aee04} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/hess_bounds_3_250.json} & \scriptsize\texttt{acb6e60f8063508c1c915da388eb6dca}\newline\texttt{0a6bd73fca57ee868757e2ab49f3e7dd} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/hess_bounds_17_1000.json} & \scriptsize\texttt{be3de7b2ad7b46b0de1fcfe53c6e2411}\newline\texttt{9d4a11614580236fc866f9da923a6645} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/hess_signed_1_125.json} & \scriptsize\texttt{79798899594fa548be66a75abf6a4957}\newline\texttt{7c8eb9d22134d0c947d9cf7becb2624c} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/hess_signed_1_100.json} & \scriptsize\texttt{0cb5f84658a1f7c4007d660ae9c65c05}\newline\texttt{2a44adcb13dd8329109c729e09a5e78c} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/compare_hess.py} & \scriptsize\texttt{f6aa909df1c05531c1cb789527f99808}\newline\texttt{1ae34b7165670bfd03d76b0de1feec74} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a3-checker/hessbound.mjs} & \scriptsize\texttt{f3a312cd44c33c10aa635f24522c91f8}\newline\texttt{2689fa15bb713fa3f6d689968d31d6cf} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/out/hessbound.json} & \scriptsize\texttt{32261a013107097d68eb23b026e7e663}\newline\texttt{6048939a2f8687c096a3f94eed5f9bfc} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/hessbound.log} & \scriptsize\texttt{4f3007062b3e786ae964a075523908e3}\newline\texttt{1787404edacc414e28fe5165da285a03} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/hess_fd_validate.py} & \scriptsize\texttt{7f437afcbb6db93f8beaadbf23db7fdf}\newline\texttt{16852bc8948d3d95eb72dc9dd5dc95b1} [MATCH; a3-checker]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{Face-LP radius (Cor.~\ref{cor:face})}}\\
+\scriptsize\path{phase1/A/a2-radius/radius_face.py} & \scriptsize\texttt{5767833b5c47b83c49f14135905c91d0}\newline\texttt{39ad8185912806cea408bf61c7290420} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/radius_face_1_125.json} & \scriptsize\texttt{f3345c6b28214419f684b2ff65a53c99}\newline\texttt{9d416b7ed023b543aefeeb6697492dba} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/radius_face_1_125.log} & \scriptsize\texttt{f321e1da22cb17d45bf5af226a069522}\newline\texttt{57654c391185e99f51c97e5aeed6397c} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a3-checker/facecheck.mjs} & \scriptsize\texttt{f761ccfbed02529a2faf7b19977230f7}\newline\texttt{ce2a4c933dbbea1d318a3544b5849ff8} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/out/facecheck.json} & \scriptsize\texttt{e7ff2dd90b3287aaac195f21e8412706}\newline\texttt{48e46cc3de9a4a598b2552c85f93104f} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/facecheck.log} & \scriptsize\texttt{a60471e311ce34c3a5e1690761572aa1}\newline\texttt{48a2fd7381178f9c6e3940e1c41a40f2} [MATCH; a3-checker]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{Bootstrap certificates (Theorem~\ref{thm:certs}) and rule-5 controls}}\\
+\scriptsize\path{phase1/A/a2-radius/a2common.py} & \scriptsize\texttt{a45d74e7b47ca92a7c12f0ad78461fb4}\newline\texttt{dcee343406b40581ddd41230e585d5d4} [MATCH; a2-radius, a5-review]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap.py} & \scriptsize\texttt{e760a8a4c4e34315dd1bf37c94ea3d18}\newline\texttt{d2410955c1f76075781c577a9ac7d4e6} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap2.py} & \scriptsize\texttt{e204ce3e5f0d2b312065b8dc28239bd6}\newline\texttt{2e5224e0e1d402d23e9f654f9a986c38} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_eps0_1_d1_100.json} & \scriptsize\texttt{2a718c4ac56ead9bf3c4f58c6df6f231}\newline\texttt{a4fbe54e278d5a5093adb05445633f3c} [MATCH; a2-radius, a3-checker, a5-review]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_eps0_1_d1_125.json} & \scriptsize\texttt{36484a074e09425542179503cc718523}\newline\texttt{f313375128f4951ef8040f738276367f} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_eps6741_1000000_d1_200.json} & \scriptsize\texttt{bd61b7fd6b63f70ff77b5f3393575958}\newline\texttt{106c4a6acc8f3f553432d8ed25766c9b} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_eps6741_1000000_d7_1000.json} & \scriptsize\texttt{b88e82b3fa17c4d7d767fd6681a4b62b}\newline\texttt{41d1407cb45acfbf9d305c101791e3f2} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_eps6_1000_d1_125.json} & \scriptsize\texttt{7280a61f341fae99e4258c790bb3b482}\newline\texttt{08c4f3a216bfc7c52a38ea2679780c62} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_eps337_100000_d1_100.json} & \scriptsize\texttt{b5cbeb8e9913e8af56a6688e0fdee742}\newline\texttt{cdd9b60192e66360092e3726c6615fc1} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_eps55_10000_d1_125_hinf101_100.json} & \scriptsize\texttt{b1602fa87f0fa419273fa4c67ed7a111}\newline\texttt{c7b777b91904c0ba9ea3191ef0b48aca} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_eps3_1000_d1_100_hinf101_100.json} & \scriptsize\texttt{8d0fe2a18ab26f969000f6181edf3d2c}\newline\texttt{f97996082ddda30e67ee3076ea3f067a} [MATCH; a2-radius, a3-checker]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_2s_eps6741_1000000_d1_125.json} & \scriptsize\texttt{2d88b2e63ee1f4d9ddd0fbbc05e399ee}\newline\texttt{b1f86688837a1275dd266a40b7dc8c97} [MATCH; a2-radius, a3-checker, a5-review]\\
+\scriptsize\path{phase1/A/a2-radius/bootstrap_2s_eps6_1000_d1_100.json} & \scriptsize\texttt{09a53d21ca1dc31cdd2b77c6cb112227}\newline\texttt{835753da86a8eb96f7944e21c3f6e0cc} [MATCH; a2-radius, a3-checker, a5-review]\\
+\scriptsize\path{phase1/A/a2-radius/check_a2.py} & \scriptsize\texttt{43c319a384a35bfb4b307ee24c7528fa}\newline\texttt{cb13e9491dbd4e0412127219f80dbfe8} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/check_a2_final.log} & \scriptsize\texttt{ce06a76b70b91979c440f1e0fad0c298}\newline\texttt{36cefd4bff9dfdc26d4567fd755e3c4b} [MATCH; a2-radius, a5-review]\\
+\scriptsize\path{phase1/A/a2-radius/check_a2_result.json} & \scriptsize\texttt{2e9099f8fca814d575f081b96d6ff551}\newline\texttt{bb3159db0ded7683238cb79a84dd42b0} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/check_a2_try5_oldpolybounds.log} & \scriptsize\texttt{f41f031198f82bcde693c59af852da24}\newline\texttt{280b0fbcd308e84c431a314bfae3fb2b} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/robust2s_check.py} & \scriptsize\texttt{a74038c07fd35c0b09fa5b2e9f4addaf}\newline\texttt{6d9ae78a8189f18687a37ed20e5ab495} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/robust2s_check.log} & \scriptsize\texttt{fdb29463461f0e95575177eb0392f54b}\newline\texttt{c94d700a675bcf4b3efb5f0aac520e06} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/genuine_configs.py} & \scriptsize\texttt{dcef77b0f37902f60f5e1d473e8d73c0}\newline\texttt{9448db0898152b90dd3d900cf2586e19} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/genuine_configs.json} & \scriptsize\texttt{3992e10e95e04bc238f2c7cdee229d48}\newline\texttt{428d300268c7b99bd1f8503d0a5c441a} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/run_all.sh} & \scriptsize\texttt{f7e9fbb5868db6ff8b3a2821e79ce06b}\newline\texttt{730ab44e18a0a672d8b0e79c84faf1d7} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/a2_results.json} & \scriptsize\texttt{be38095ee06d23ea3875b56e9dfe501e}\newline\texttt{bdd989fbf60c377fb470aeaef4a674f3} [MATCH; a2-radius]\\
+\scriptsize\path{phase1/A/a2-radius/a2_radius_Bp.tex} & \scriptsize\texttt{c77d7675690fdc9f10bdc686403c963f}\newline\texttt{3d85f876c8e511da566c9411974ada2f} [MATCH; a2-radius, a5-review]\\
+\scriptsize\path{phase1/A/a3-checker/bootreplay.mjs} & \scriptsize\texttt{c6a1d2a392e73bb594e83b4f5e57f912}\newline\texttt{b062166e969e7074559d8901969c3015} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/genuinecheck.mjs} & \scriptsize\texttt{789383fdf9ad421959335c0d0522a50a}\newline\texttt{c74413b9f861527b7de93b4031d96e0b} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/genuinecheck.log} & \scriptsize\texttt{0f5e6cf7e4f862186f02d390303ce6b7}\newline\texttt{89168a634edba19c2ab4d8706e34efd8} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/exit_codes.txt} & \scriptsize\texttt{7d88c08d22a9c602c6ad9614cde69e9e}\newline\texttt{ee527c5cfea18d03b8e40135cc24f648} [MATCH; a3-checker, a5-review]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp_eps0_d100.log} & \scriptsize\texttt{6a2ee0224b9a6a28dc3df6e642a55df1}\newline\texttt{4917c64c4e4fa3615b9fb0024ebd75a8} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp_eps0_d125.log} & \scriptsize\texttt{f73013bde5e036eca8dcd8ae9c33b1b4}\newline\texttt{ebcedff752c8758ba2a2f4e4f146632e} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp_c2_d200.log} & \scriptsize\texttt{9a8ca8b47a98a78acfeaee4720bb4afb}\newline\texttt{a6fec26e09a77bcab336a8b9cb7d72db} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp_c2_d7.log} & \scriptsize\texttt{d685c6bd5038fa10b7d547fe063de3fd}\newline\texttt{fdd97c2511a2537c87163fe09b8d9803} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp_006_d125.log} & \scriptsize\texttt{4faa91bca844b96bc052257a45f43809}\newline\texttt{e4e22068c5050ddb5fac1f60df25f49f} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp_00337_d100.log} & \scriptsize\texttt{bb4cfb77e51cd9e5fed87140fc643de2}\newline\texttt{0a2c3512a6028b53fb4d9dec68f0a45e} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp_0055_d125_h101.log} & \scriptsize\texttt{b6dd8d3fbc669d1a375f65c50e531b53}\newline\texttt{310cdb0b276093d407ebd513eb525fd8} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp_003_d100_h101.log} & \scriptsize\texttt{dba9e93196bd6738fe25491b91501427}\newline\texttt{b87dfe4bf3e8e61e58d5eb726a776198} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp2s_c2_d125.log} & \scriptsize\texttt{bfe30cbe6344db6026b2351cbb48358b}\newline\texttt{1058d1d1028aa8b954ae8e713351deda} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp2s_006_d100.log} & \scriptsize\texttt{db7fa2726a5a028b2c3e4259f012136b}\newline\texttt{7ab4dc2227688b7d06b8049eb6b5694c} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp2s_c2_d125_widen.log} & \scriptsize\texttt{e431d9b5602b1afba8493fce7d3a4ce4}\newline\texttt{d9340e3753ea11d5283e92137c0c57fa} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp2s_006_d100_widen.log} & \scriptsize\texttt{07a2d7090e0e3460d3281f668bbe3c95}\newline\texttt{5b2032693f7b02a8e2b94e27036892ba} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp2s_c2_AT_d100.log} & \scriptsize\texttt{81c74cabce5a0090af91fcd1df6d88a4}\newline\texttt{e378448294803cbbd39d6eb66e8a2959} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/rp2s_c2_AT_d100_widen.log} & \scriptsize\texttt{fd09584d85b64f50bd85e6c7a9ebd886}\newline\texttt{f4236a87e7dd01343ba97f80d3eae18e} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/NEG_rp_eps0_dropS4.log} & \scriptsize\texttt{c891aac65c3f9ea45b9ea55aaf991687}\newline\texttt{c655ae1602785662da486caaf8502372} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/NEG_rp_eps0_dropS13.log} & \scriptsize\texttt{17011929cdb7f6bd323fecdeca3cca53}\newline\texttt{741bb456674d02f8b5cc1b14dd855a14} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/NEG_rp_eps0_dropshelf.log} & \scriptsize\texttt{49dfefd3771c3d22ff6ba08a73c65543}\newline\texttt{a658bca1254f6ac77594bf64073a8e3d} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/NEG_rp_eps0_delta17.log} & \scriptsize\texttt{5826bab6575367fe45483710d4e4d719}\newline\texttt{9e9cfe12eae9df09899c98e7da25e25a} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/NEG_rp_eps0_hess_x3.log} & \scriptsize\texttt{5ea6424738d722df7e91c63bc1e29847}\newline\texttt{c150aaf553095b51fec0aeb008330972} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/NEG_rp2s_dropS4.log} & \scriptsize\texttt{1580bdd2cf986e13b6b4069d50f79bbc}\newline\texttt{6eb0c9007b743a92cb851d0b87527aba} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a3-checker/logs/final/NEG_rp2s_false_eps0137.log} & \scriptsize\texttt{a6ee362e19656e891eadbe0f3482d72f}\newline\texttt{d54a4f6076d5b0d7e1130569f3980a6a} [MATCH; a3-checker]\\
+\scriptsize\path{phase1/A/a5-review/a3copy/bootreplay.mjs} & \scriptsize\texttt{c6a1d2a392e73bb594e83b4f5e57f912}\newline\texttt{b062166e969e7074559d8901969c3015} [MATCH; a5-review]\\
+\scriptsize\path{phase1/A/a5-review/rerun_a3_rp_eps0_d100.log} & \scriptsize\texttt{5a3ceeccd2f42ff2cdfce82e750786f0}\newline\texttt{11853506616d11c98a7f4cda74f594df} [MATCH; a5-review]\\
+\scriptsize\path{phase1/A/a5-review/rerun_a3_rp2s_c2_d125.log} & \scriptsize\texttt{b26c26a8a88945e4089055440d657a9d}\newline\texttt{e7fd794ebe0c65766aa002ce4af7a482} [MATCH; a5-review]\\
+\scriptsize\path{phase1/A/a5-review/rerun_a3_NEG_dropS4.log} & \scriptsize\texttt{a07d5d8351e2189581d854e208e0427b}\newline\texttt{67a2ab881a431b2c1523c069e25bcfeb} [MATCH; a5-review]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{MANIFEST files of the phase-1 directories}}\\
+\scriptsize\path{phase1/A/a1b-chartBprime/MANIFEST.json} & \scriptsize\texttt{7a0cbfaea5257f757a5845e3dd557014}\newline\texttt{2fd96eaa3606c92bcd6c947f251e9e56} [MATCH; a5-review, results-md]\\
+\scriptsize\path{phase1/A/a2-radius/MANIFEST.json} & \scriptsize\texttt{9fd778a61db0f61bb9ccdd021f277a7e}\newline\texttt{8128e3d7638f9b5271d76a0c5574fe3b} [MATCH; a5-review, results-md]\\
+\scriptsize\path{phase1/A/a3-checker/MANIFEST.json} & \scriptsize\texttt{e05a35d7b8b27aa55d06659f84d4fda8}\newline\texttt{5e687b92d37890bdffda3fa6eedf65ca} [MATCH; a5-review, results-md]\\
+\scriptsize\path{phase1/A/a4-lemmas/MANIFEST.json} & \scriptsize\texttt{a22e14292822b788710ecccc3b7b5f20}\newline\texttt{530f9ff05ceb392f80b4816fbe8eb199} [NOT-IN-MANIFEST]\\
+\scriptsize\path{phase1/A/a4b-slot-exact/MANIFEST.json} & \scriptsize\texttt{d7f9ed4c738ecad1995f3e40c010acd4}\newline\texttt{256054b7d39baeb5b0dd4b28ba8f5fb5} [MATCH; a5-review]\\
+\scriptsize\path{phase1/A/a5-review/MANIFEST.json} & \scriptsize\texttt{3bca444e7230fe3664bcabbd99f04b34}\newline\texttt{3549913776d46d27cdc5b7b07a7b29cc} [MATCH; results-md]\\
+\multicolumn{2}{@{}p{15.7cm}@{}}{\textbf{Reviews, assembly and old drafts}}\\
+\scriptsize\path{phase1/A/LOCAL_E1_ASSEMBLED.md} & \scriptsize\texttt{2bf438c783d035c171024e644669d4a7}\newline\texttt{0335747488f8699678f312881d86576a} [NOT-IN-MANIFEST]\\
+\scriptsize\path{phase1/A/a4-lemmas/local_e1.tex} & \scriptsize\texttt{13e15cd0a5a6d22770e4bdc3a1202ee5}\newline\texttt{f86e961efa8146723c0d637449f2a58f} [MATCH; a4-lemmas, a5-review]\\
+\scriptsize\path{phase1/A/a3-checker/STATE.md} & \scriptsize\texttt{22ad475ed0ee8e4ffc84e0cd5bf1cf8f}\newline\texttt{4742ff1892f2cea43406d2aa728e335f} [MATCH; a3-checker, a5-review]\\
+\scriptsize\path{phase1/A/a5-review/STATE.md} & \scriptsize\texttt{d7a1c2e23c72e52ea13af896eb49172f}\newline\texttt{65d4d56ca101b15318e6de650d1dcb41} [MATCH; a5-review]\\
+\scriptsize\path{phase1/A/a5-review/a5_break.py} & \scriptsize\texttt{f4e3b25a08e4fe32fcee1a7ffa9786d3}\newline\texttt{6ae493af1a36df4e325c63dbd4d7b711} [MATCH; a5-review]\\
+\scriptsize\path{phase1/A/a5-review/a5_power_chart.py} & \scriptsize\texttt{50c09de2cf154254f16cded374ebf227}\newline\texttt{32c0e7374fe7d2a2e93a0fd13d3feaa0} [MATCH; a5-review]\\
+\bottomrule
+\end{longtable}
+\addtocounter{table}{-1}
+\end{center}
+
+%-----------------------------------------------------------------------------------------------------
+\section{Repairs, concordance and open documentation points}\label{app:repairs}
+
+\subsection{Repairs incorporated (reviews A3, A5, a4b, a2, a1b)}
+\begin{enumerate}[label=(R\arabic*)]
+\item \emph{Assembly.} The old draft's Theorem~8.2 was labelled \st{OFFEN} with $\rho_s=0.005$ and the crude
+ chart radius $2\kappa/K\approx6\cdot10^{-4}$ in its step~(4). It is now Theorem~A at $\rho=1/100$, \st{BEWIESEN} modulo
+ \st{VERIFIZIERT-EXAKT} computations, with step~(4) replaced by the bootstrap certificate at $1/100$
+ (Theorem~\ref{thm:certs}, row 1) and SLOT at $1/100$ (level 5).
+\item \emph{Labelling.} The uniqueness radius $1/(2\sqrt2)$ of the old Lemma~2.2 (``Lemma~2.3'') is withdrawn; the
+ repaired Lemma~\ref{lem:label} gives $\rho\le1/30$, and only the existence of a minimising pair is used
+ (Remark~\ref{rem:labelrepair}).
+\item \emph{Growth constant.} The old Theorem~8.3 (\st{VERMUTUNG}, $\kappa=c/2$, $r_{\rm boot}=8\cdot10^{-3}$) is replaced
+ by Theorem~B with the certified constant $0.006741<c/2$ (up to $1/125$) and $0.006$ (up to $1/100$), valid for genuine
+ packings because SLOT covers $L\le U+10^{-4}$ (A3, A5; a2 had marked the transfer \st{OFFEN}). The literal $c/2$
+ form is Conjecture~\ref{conj:c2}.
+\item \emph{SLOT and slot-pair SAT validity.} The old Lemmas~7.1 and~6.2 (\st{FLOAT}) are replaced by
+ Theorem~\ref{thm:slot} (\st{VERIFIZIERT-EXAKT}, three checkers) with the certified enclosures of Table~\ref{tab:encl};
+ A4's float enclosure numbers are superseded.
+\item \emph{Chart.} The vertex shelf rows are \st{WIDERLEGT} (Remark~\ref{rem:vertexshelf}); chart $B'$ with the midpoint
+ row is used throughout, and its cones and moduli were recomputed (the chart-$B$ stresses do not transfer).
+\item \emph{Certificates.} The near-critical certificates are named (Theorem~\ref{thm:certs}: row 1 at about $10\%$
+ Hessian tolerance, rows 5, 6 at about $0.3\%$), and the robust replacements (rows 7, 8, Hessian bounds $\times1.01$) and
+ the $1\%$-widening robustness of rows 9, 10 are stated.
+\item \emph{Family.} Proposition~\ref{prop:family}(a)--(c) no longer depends on a float input (SLOT$(0)$ is a case of
+ Theorem~\ref{thm:slot}); (d) stays \st{FLOAT} and is not used.
+\item \emph{Independence.} Section~\ref{sec:indep} states who checked what, and what was not re-run.
+\item \emph{Editorial precisions (no change of content).} The ``in particular'' clause of Theorem~A is proved for both
+ conventions of the $D_4$ action (on $[0,L]^2$ or on $[0,U]^2$); Theorem~B is proved directly for every
+ $L\le U+10^{-4}$ through Proposition~\ref{prop:reduction} (as in step 8 of the assembled file); Corollary~\ref{cor:strut}
+ takes the case-B prerequisites $|f_S|\le\frac12$, $h_S\ge\frac12$ from Theorem~\ref{thm:slot}(b) (as A5 does) instead of the
+ old draft's gradient estimate for a core within $0.03$; the steps (2)--(6) of the assembled proof are collected in
+ Proposition~\ref{prop:reduction}.
+\end{enumerate}
+
+\subsection{Concordance with the old draft \file{local_e1.tex}}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}\toprule
+old draft (compiled numbering) & cited elsewhere as & this manuscript\\\midrule
+Lemma 1.1 (SAT) & ``Lemma 2.1'' (A5) & Lemma~\ref{lem:sat}\\
+Definition 2.1 (chart distance) & & Definition~\ref{def:dist}\\
+Lemma 2.2 (unique labelling) & ``Lemma 2.3'' (a4b, A5, assembled file, task), ``Lemma 2.2'' (a1b, a2) & Lemma~\ref{lem:label}\\
+Proposition 3.2 (family) & & Proposition~\ref{prop:family}\\
+Lemma 4.1, Corollary 4.2 (STRUT) & & Lemma~\ref{lem:strut}, Corollary~\ref{cor:strut}\\
+Lemma 5.1, Corollary 5.2 (SHELF) & & Lemma~\ref{lem:shelf}, Corollary~\ref{cor:shelf}\\
+Remark 5.3 (vertex shelf) & & Remark~\ref{rem:vertexshelf}\\
+Lemma 6.1 (SAT validity, core) & & Lemma~\ref{lem:satvalid}\\
+Lemma 6.2 (SAT validity, slot squares) & & Theorem~\ref{thm:slot}(a)\\
+Lemma 7.1 (SLOT) & & Theorem~\ref{thm:slot}\\
+Proposition 8.1 (chart $B'$, float) & & Theorem~\ref{thm:cones}, Propositions~\ref{prop:moduli}, \ref{prop:nec}\\
+Theorem 8.2 (fixed side) & & Theorem~A\\
+Theorem 8.3 (side growth) & & Theorem~B, Conjecture~\ref{conj:c2}\\
+a2: Theorem boot / boot2 & & Theorems~\ref{thm:boot}, \ref{thm:boot2}\\
+a4b: Lemma 1, Lemma 2, Theorem, Prop.~(D4), Remark~5 & & Lemmas~\ref{lem:satw}, \ref{lem:encl}, Theorem~\ref{thm:slot}, Prop.~\ref{prop:d4}, Lemma~\ref{lem:label}\\
+a1b: Lemma 4, Theorem 5 (numbering of its PDF) & & Lemma~\ref{lem:stiemke}, Theorem~\ref{thm:cones}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Discrepancies between the sources (reported, not silently resolved)}
+\begin{enumerate}[label=(D\arabic*)]
+\item \file{a2_radius_Bp.tex} (``What is not done'') writes $0.006741=c/2-2.6\cdot10^{-9}$. With the certified
+ $c\ge0.013482034521$ (LP value $0.0134820345218190$) the difference is $c/2-0.006741=1.726\cdot10^{-8}$ (A3 writes
+ $1.7\cdot10^{-8}$). This manuscript uses $1.726\cdot10^{-8}$. No mathematical consequence.
+\item The phase-1 report (\file{BERICHT_2026-09-26.md}, table 1.1) describes the chart growth $0.006741\,|z|$ as ``(c/2)$\cdot\delta$''.
+ The assembled file and A5 state that $0.006741$ is just below $c/2$ and that the literal $c/2$ form is \st{VERMUTUNG};
+ this manuscript follows the assembled file.
+\item $D_4$ count table: a4b certifies $N(g,\frac1{10})\le7$ (full pose distance, maximum at $x\mapsto U-x$ with squares
+ $0,1,6,7,10,14,16$); A3 certifies the centre-only bound $\le8$ (adds square $8$). Different quantities, both $<9$;
+ consistent.
+\item a4b's repaired labelling argument writes the distance bound as ``$3\rho+10^{-4}$'' while its table is at radius
+ $\frac1{10}$; at $\rho=\frac1{30}$ this literal bound is $0.1001>\frac1{10}$. The precise bound
+ $2\rho+\max(\rho,10^{-4})\le\frac1{10}$ (Lemma~\ref{lem:label}) closes this; the lemma is not used downstream.
+\item Numbering: the assembled file, a4b, A5 and the task cite the labelling lemma as ``Lemma~2.3'' and A5 the SAT lemma
+ as ``Lemma~2.1''; in the compiled old draft they are Lemma~2.2 and Lemma~1.1 (a1b and a2 use ``Lemma~2.2'').
+\item \file{a2_radius_Bp.tex} says ``the last two rows keep the multipliers of every float sweep (\texttt{certall})'';
+ the certificate metadata (\texttt{keep\_all\_sweeps: true}) shows this for four certificates: rows 5, 6, 7, 8 of
+ Theorem~\ref{thm:certs}.
+\item SAT validity: the weakest certified bound for the pair $(7,8)$, line of edge $3$ of square $7$, is $-0.000834$
+ with the arb mean-value enclosure and $-0.00219$ with the explicit Taylor bound (the old draft quotes only the latter).
+ Both are rigorous upper bounds from different methods; both are negative.
+\item STRUT-4 slack at $\rho=1/100$: $0.0048$ (a4b checker (i)), $0.0084$ (a4b checker (ii), own formula), $0.00823$ (A3).
+ Different enclosure methods; the smallest, $0.0048$, is quoted in Table~\ref{tab:encl}; all are positive.
+\item The old draft (and \file{CHART_Bprime.md}) quote A4's float SLOT numbers ($\mu_4\ge0.068$ at $\rho_s=0.005$ and
+ $0.056$ at $0.008$, $x_2\le0.7375$, etc.); a4b showed they are not certified (e.g.\ certified $\min\mu_4\ge0.0649$).
+ This manuscript uses only a4b's certified values.
+\end{enumerate}
+
+\subsection{Open documentation points}
+\begin{enumerate}[label=(O\arabic*)]
+\item The exact identities $u_4=-2/25$, $u_{13}=-13/125$ at $E_1$ and the family constants $u_4^+$, $\gamma_{9,13}$ are only
+ 80-digit values (\st{FLOAT}); the pocket of the rattler $9$ is described by float ranges. Not used in the proofs.
+\item A second cross-agent checker (other than A3) for the bootstrap certificates, preferably in another language or
+ library, does not exist yet (plan item S3.3). The human lemmas have had one second reader (A5).
+\item The full a2 pipeline (\file{run_all.sh}, about 40 minutes) and the SLOT replays were not re-run end to end after
+ the last changes; only hashes were re-checked here.
+\item $E_1$ was not re-derived from the source tex by A3 or A5 (the a1b checker did recompute the squares from the
+ source formulas; the formulas copied into Section~\ref{sec:e1} agree with \file{e1_exact.json} in a \st{FLOAT} check).
+\item The member-row alignment of \file{certs_Bprime.json} for the pair $(11,16)$, option $1$, is a format caveat that a
+ future export should remove.
+\item The priority statement in Section~\ref{sec:intro} (``first rigorous local optimality and isolation theorem for
+ $n=17$'') was not checked here (plan item S7).
+\item This manuscript has not yet been reviewed as a whole (plan item S3.4); its assembly was checked only by the
+ constant cross-check and the hash check described in Appendix~\ref{app:data}.
+\end{enumerate}
+
+
+\begin{thebibliography}{9}
+\bibitem{friedman} E.~Friedman, \emph{Packing unit squares in squares: a survey and new results}, Electron.\ J.\
+Combin., Dynamic Survey DS7.
+\bibitem{src} Repository \texttt{lucasterix/17squares}, \file{archive/packing17_proof_7pc6f5x7/reviews/coord_snapshot_20260922_r2/SOLUTION_20260922_2045.tex}
+(exact data of Bidwell's packing; SHA-256 \texttt{abaf43c9\ldots7916}).
+\bibitem{jlevy} Repository \texttt{jlevy/squares}, document BC-240 (local optimality for $n=11$; radius about $0.004$,
+as quoted in \file{LOCAL_E1_ASSEMBLED.md}).
+\end{thebibliography}
+
+\end{document}

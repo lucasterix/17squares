@@ -1,0 +1,321 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\om}{\omega}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathcal T}
+\newcommand{\LP}{\mathrm{LP}}
+\input{numbers.tex}
+\begin{document}
+\begin{center}
+{\large\bfseries The open-type E1 word theorem (S1.6):\\ E1's combinatorial type away from E1, windows growing with $|\theta-\theta_0|$,\\
+handover to SEMI-E1, interval certificates and a second checker}\\[4pt]
+(project 17squares-solo, phase 2, strand S1.6, label \texttt{p2-s16-e1open}; 26--27 September 2026)
+\end{center}
+
+\paragraph{Status labels.} \lab{BEWIESEN}: complete human proof written here. \lab{VERIFIZIERT-EXAKT}: exact or
+interval computation, re-checked by a second, independently written program (other language, other interval
+arithmetic, other linear algebra) with integer counts, exit codes and negative controls. \lab{FLOAT}: numerical
+evidence only, never a bound. \lab{VERMUTUNG}, \lab{OFFEN}.
+Sibling documents: [B1] \path{phase1/B/b1-chain-lemma/chain_lemma.tex}; [PT]
+\path{phase2/S3/s3-repairs/tex/pocket_theorem_v2.tex} (pocket theorem, E1's type with exact angles); [W]
+\path{phase2/S1/s15-window/tex/window_lemma.tex}; [B4] \path{phase1/B/b4-forcing/tex/forcing.tex} (octagon lemma);
+[S4.2] \path{phase2/S4/s42-burns/tex/burns_s42.tex} (the Burns analogue, whose method is followed here);
+[LE] \path{phase2/S3/s3-tex/local_e1_v2.tex} (LOCAL-E1).
+
+\medskip
+$U=4.675530093604550951634\ldots$ (Bidwell's side), $\theta_0=50.195041020232204944^\circ$ (E1's block angle),
+$\varphi_7^0=36.62378638344658932^\circ$ (angle of E1's pocket square $S_7$); $U_{\rm HI}=4675530093604551/10^{15}>U$.
+
+\paragraph{Main result (Theorem~\ref{thm:main}, Corollary~\ref{cor:main}).} Let $W^*$ be the window function of
+Definition~\ref{def:window}: the largest window of the certified cells containing $(\theta,\varphi_7)$. It is at least $\frac1{10}^\circ$
+for $\theta\notin[48^\circ,52^\circ]$ and for $\varphi_7\le30.5^\circ$, growing with $|\theta-\theta_0|$ up to $\WIDEMAX^\circ$ (Table~\ref{tab:profile});
+on $[48^\circ,52^\circ]\times[30.5^\circ,\theta-5^\circ]$ it lies between $\frac1{50}^\circ$ (near E1 and along E1's soft pocket direction
+$\varphi_7>\varphi_7^0$) and $\frac1{10}^\circ$ (Table~\ref{tab:windows}; $\frac1{20}^\circ$ or $\frac1{10}^\circ$ on the upper strip $\varphi_7>42.75^\circ$; wide chain
+cells raise it for $\theta\ge\frac{3215}{64}^\circ$). Every packing of closed unit squares (any number, any side $L$, disjoint interiors, boundary contact
+allowed) containing the sixteen squares of E1's word in the open type $\T_{E1}(W^*)$ of Definition~\ref{def:type} ---
+hub block angle $\theta\in[10^\circ,80^\circ]$, the five relative block angles and the nine frame tilts at most
+$W^*(\theta,\varphi_7)$, the pocket angle $5^\circ\le\varphi_7\le\theta-5^\circ$, and the nineteen
+open forcing cells of E1's contacts --- satisfies
+\[ L\ \ge\ U+5\cdot10^{-6}\qquad\text{or}\qquad (\theta,\varphi_7)\in N_H\ \text{and}\ \bigl(L\le U_{\rm loc}\Rightarrow\delta_{\rm id}(P)\le\tfrac3{100}\bigr),\]
+where $N_H$ is the handover set (a union of $\frac1{16}^\circ$-boxes around E1 inside SEMI-E1's angular ball),
+$U_{\rm loc}=U_{\rm HI}+\frac1{1600}$ and $\delta_{\rm id}$ is SEMI-E1's anchored chart distance of the thirteen core squares
+with the identity labelling. With SEMI-E1 (Theorem~C of [S1.3]; its inputs STRUT-4 and SLIDE-4 are discharged by S1.2a and S1.2c) no packing of
+$17$ unit squares with side $L<U$ lies in $\T_{E1}(W^*)$.
+\MAINSTATUS
+
+\tableofcontents
+
+%=====================================================================
+\section{Setting}\label{sec:setting}
+\paragraph{Squares and packings.} $Q(z,\phi)=\{z+R_\phi(a,b)^T:\ |a|,|b|\le\frac12\}$ is the \emph{closed} unit
+square with centre $z\in\R^2$ and orientation $\phi\in\R$; $Q(z,\phi)=Q(z,\phi+\frac\pi2)$, so $\phi$ is a
+representative of a class mod $\frac\pi2$. A packing of side $L$ is a finite family of such squares contained in
+$C_L=[0,L]^2$ with pairwise disjoint interiors; boundary contact (of squares with each other and with $\partial C_L$)
+is allowed.
+
+\paragraph{One fixed frame.} All angles are signed and measured in one fixed Cartesian frame, \emph{E1's normal form}
+(\texttt{SOLUTION\_20260922\_2045.tex}, \path{phase1/shared/e1_exact.json}): the 2-stack $S_2,S_6$ on the left wall at the
+bottom-left corner, the chain corner square $S_{14}$ at the top-right corner, $S_1$ at the top-left corner, $S_{11}$ at the
+bottom-right corner, the block $S_3,S_8,S_0$ (chain) and $S_{13},S_4,S_5$ (struts) at $\theta_0$, the pocket square $S_7$ at
+$\varphi^0_7$. An element of $D_4$ may be applied only to the \emph{whole} packing; angles are never folded per square.
+
+\paragraph{Notation.} $u(\psi)=(\cos\psi,\sin\psi)$; $\om(\alpha)=|\cos\alpha|+|\sin\alpha|$. For $d=u(\psi)$:
+$\min_{p\in Q(z,\phi)}d\cdot p=d\cdot z-\frac12\om(\phi-\psi)$ [B1, Lemma 1.2]. Hence
+\begin{equation}\label{eq:contain}
+Q(z,\phi)\subseteq C_L\iff \tfrac12\om(\phi)\le x,\,y\le L-\tfrac12\om(\phi)\qquad(z=(x,y)).
+\end{equation}
+The \emph{axes} of $S_q=Q(z_q,\phi_q)$ are $u_q=u(\phi_q)$ (index $0$) and $v_q=u(\phi_q+\frac\pi2)=(-\sin\phi_q,\cos\phi_q)$ (index $1$);
+a \emph{signed axis} $(q,k,s)$ is $s$ times axis $k$ of $S_q$.
+
+%=====================================================================
+\section{E1's word, forcing cells and the open type}\label{sec:word}
+\begin{lemma}[octagon lemma, {[B4, Lemma 3.1]}]\label{lem:oct}\lab{BEWIESEN}
+Let $A=Q(z_A,\alpha)$, $B=Q(z_B,\beta)$, $\Delta=z_B-z_A$, $\rho=\frac12(1+\om(\alpha-\beta))$, and let $n_1,\dots,n_4$
+be the axes of $A$ and $B$. Then $\operatorname{int}A\cap\operatorname{int}B=\emptyset$ iff $\max_k|n_k\cdot\Delta|\ge\rho$.
+For a unit vector $n$ that is a face normal of $A$ or of $B$, $\max_An\cdot p\le\min_Bn\cdot p$ iff $n\cdot\Delta\ge\rho$.
+\end{lemma}
+\begin{proof}
+Separating-axis theorem for convex polygons [B1, Lemma 2.3] and the support formula: for a face normal $n=u(\psi)$ of
+one of the squares, $\max_An\cdot p\le\min_Bn\cdot p$ reads $n\cdot\Delta\ge\frac12(\om(\alpha-\psi)+\om(\beta-\psi))$, and
+one of the two terms is $\om(0)=1$ and the other $\om(\alpha-\beta)$ ($\om$ is even and $\frac\pi2$-periodic).
+\end{proof}
+
+\begin{definition}[E1's word]\label{def:links}
+\emph{Squares}: the sixteen labels $\mathcal Q=\{0,1,2,3,4,5,6,7,8,10,11,12,13,14,15,16\}$ (all of E1 except the rattler
+$S_9$), in three classes: \emph{block} $\{0,3,4,5,8,13\}$, \emph{frame} $\{1,2,6,10,11,12,14,15,16\}$, \emph{pocket} $\{7\}$.
+\emph{Links}: the nineteen contacts of E1 among these squares (\path{work/probe-local-e1/contacts.json}) except the
+corner--corner point contact $12|16$, listed in Table~\ref{tab:links}. For a link $j=(A\to B)$ put
+$\Delta_j=z_B-z_A$ and $\rho_j=\frac12(1+\om(\phi_A-\phi_B))$; $N_j$ is its set of candidate separating normals
+(signed axes) and $T_j$ the set of the remaining axes of $A$ and $B$. The \emph{forcing cell} of $j$ is the open set
+\[F_j=\{\Delta:\ |m\cdot\Delta|<\rho_j\ (m\in T_j),\qquad n\cdot\Delta>-\rho_j\ (n\in N_j)\}.\]
+Kinds: \emph{bb} (block--block) and \emph{ff} (frame--frame) links are the parallel pairs, $|N_j|=2$, $|T_j|=2$;
+\emph{bf} (block--frame), \emph{pf} ($7$--frame) and \emph{pb} ($8\to7$) links have one candidate normal (a face normal of the
+square owning the contacted face in E1) and $|T_j|=3$.
+\end{definition}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{lllll}\toprule
+link & $A\to B$ & kind & $N_j$ (signed axes) & meaning in E1\\\midrule
+b38 & $3\to8$ & bb & $u_3$, $u_8$ & chain, face to face\\
+b80 & $8\to0$ & bb & $u_8$, $u_0$ & chain, face to face\\
+b313 & $3\to13$ & bb & $-v_3$, $-v_{13}$ & strut $S_{13}$ below $S_3$\\
+b48 & $4\to8$ & bb & $v_4$, $v_8$ & strut $S_4$ below $S_8$\\
+b05 & $0\to5$ & bb & $-v_0$, $-v_5$ & strut $S_5$ below $S_0$\\
+f26 & $2\to6$ & ff & $v_2$, $v_6$ & 2-stack\\
+f1112 & $11\to12$ & ff & $-u_{11}$, $-u_{12}$ & $S_{12}$ left of $S_{11}$\\
+f1116 & $11\to16$ & ff & $v_{11}$, $v_{16}$ & $S_{16}$ on $S_{11}$\\
+x36 & $3\to6$ & bf & $-u_3$ & corner $(1,2)$ of $S_6$ on the $-u$ face of $S_3$ (chain start)\\
+x014 & $0\to14$ & bf & $u_0$ & corner $(L-1,L-1)$ of $S_{14}$ on the $+u$ face of $S_0$ (chain end)\\
+x315 & $3\to15$ & bf & $v_3$ & slider: corner of $S_{15}$ on the $+v$ face of $S_3$\\
+x010 & $0\to10$ & bf & $v_0$ & slider: corner of $S_{10}$ on the $+v$ face of $S_0$\\
+x1312 & $13\to12$ & bf & $-v_{13}$ & strut: corner $K_{12}$ of $S_{12}$ on the $-v$ face of $S_{13}$\\
+x416 & $4\to16$ & bf & $-v_4$ & strut: corner $K_{16}$ of $S_{16}$ on the $-v$ face of $S_4$\\
+x165 & $16\to5$ & bf & $v_{16}$ & strut: vertex of $S_5$ on the top face of $S_{16}$\\
+p71 & $7\to1$ & pf & $v_7$ & corner of $S_1$ on a face of $S_7$\\
+p710 & $7\to10$ & pf & $u_7$ & corner of $S_{10}$ on a face of $S_7$\\
+p715 & $7\to15$ & pf & $-u_7$ & corner of $S_{15}$ on a face of $S_7$\\
+p87 & $8\to7$ & pb & $v_8$ & vertex of $S_7$ on the $+v$ face of $S_8$\\\bottomrule
+\end{tabular}
+\caption{The nineteen links of E1's word; $T_j$ consists of the axes of $A$ and $B$ not listed (up to sign) in $N_j$.}
+\label{tab:links}
+\end{table}
+
+\begin{lemma}[link forcing, disjunctive form]\label{lem:force}\lab{BEWIESEN}
+If $S_A,S_B$ have disjoint interiors and $\Delta_j\in F_j$, then $n\cdot\Delta_j\ge\rho_j$ for some $n\in N_j$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:oct} some axis $m$ of $S_A$ or $S_B$ has $|m\cdot\Delta_j|\ge\rho_j$. The axes are $N_j\cup T_j$ up to
+sign and $|m\cdot\Delta_j|<\rho_j$ for $m\in T_j$, so $|n\cdot\Delta_j|\ge\rho_j$ for some $n\in N_j$; as $n\cdot\Delta_j>-\rho_j$,
+$n\cdot\Delta_j\ge\rho_j$.
+\end{proof}
+
+\begin{lemma}[merged separation of a parallel pair]\label{lem:merge}\lab{BEWIESEN}
+Let $j=(A\to B)$ be a bb or ff link, $r=\phi_B-\phi_A$ with $|r|<\frac\pi2$, $N_j=\{n_A,n_B\}$ where $n_A$ is a signed axis of
+$A$ and $n_B$ the same signed axis of $B$ (so $n_B$ is $n_A$ rotated by $r$), and let $n_m$ be $n_A$ rotated by $\frac r2$.
+If $S_A,S_B$ have disjoint interiors and $\Delta_j\in F_j$, then
+\[ n_m\cdot\Delta_j\ \ge\ \frac{\cos r}{\cos(r/2)}. \]
+\end{lemma}
+\begin{proof}
+Let $t_m,t_A,t_B$ be $n_m,n_A,n_B$ rotated by $+\frac\pi2$. Then $n_A=\cos\frac r2\,n_m-\sin\frac r2\,t_m$,
+$n_B=\cos\frac r2\,n_m+\sin\frac r2\,t_m$ and $t_A+t_B=2\cos\frac r2\,t_m$. The axes $\pm t_A,\pm t_B$ form $T_j$, so the cell gives
+$|t_A\cdot\Delta|,|t_B\cdot\Delta|<\rho$ ($\rho=\rho_j$) and $|t_m\cdot\Delta|<\rho/\cos\frac r2$. By Lemma~\ref{lem:force}, $n\cdot\Delta\ge\rho$
+for $n=n_A$ or $n=n_B$; in both cases $\cos\frac r2\,(n_m\cdot\Delta)\ge\rho-|\sin\frac r2|\,|t_m\cdot\Delta|>\rho\,(\cos\frac r2-|\sin\frac r2|)/\cos\frac r2$.
+With $\rho=\frac12(1+\cos r+|\sin r|)=\cos\frac r2\,(\cos\frac r2+|\sin\frac r2|)$ this is
+$n_m\cdot\Delta>(\cos^2\frac r2-\sin^2\frac r2)/\cos\frac r2=\cos r/\cos\frac r2$.
+\end{proof}
+The merged row is smooth in $r$ and valid for both branches; it gives up the first-order gain $\frac12|\sin r|$ of
+$\rho_j$ (it is used only for the pairs whose branching is not load-bearing, Section~\ref{sec:lp}).
+
+\begin{definition}[tree coordinates]\label{def:tree}
+For representatives $\phi_q$ of the orientations put $\theta:=\phi_8$ (hub) and
+\[ r_{38}=\phi_8-\phi_3,\ r_{80}=\phi_0-\phi_8,\ r_{313}=\phi_{13}-\phi_3,\ r_{48}=\phi_8-\phi_4,\ r_{05}=\phi_5-\phi_0,\qquad
+d_q=\phi_q\ (q\text{ frame}),\qquad p_7=\phi_7 .\]
+So $\phi_3=\theta-r_{38}$, $\phi_0=\theta+r_{80}$, $\phi_4=\theta-r_{48}$, $\phi_{13}=\theta-r_{38}+r_{313}$, $\phi_5=\theta+r_{80}+r_{05}$:
+the five block links form a tree with hub $S_8$.
+\end{definition}
+
+\begin{definition}[open E1 type]\label{def:type}
+$\T_{E1}(W)$ is the set of packings $P$ (any number of squares, any side $L$) which
+contain sixteen distinct squares, labelled $S_q$ ($q\in\mathcal Q$), with representatives $\phi_q$ of their orientations
+such that
+\begin{itemize}\itemsep1pt
+\item[(T1)] $\theta=\phi_8\in[10^\circ,80^\circ]$;
+\item[(T2)] $|r_{38}|,|r_{80}|,|r_{313}|,|r_{48}|,|r_{05}|\le W(\theta,\varphi_7)$;
+\item[(T3)] $|\phi_q|\le W(\theta,\varphi_7)$ for the nine frame squares;
+\item[(T4)] $\varphi_7:=\phi_7$ satisfies $5^\circ\le\varphi_7\le\theta-5^\circ$;
+\item[(T5)] $\Delta_j\in F_j$ for the nineteen links (with the axes of these representatives).
+\end{itemize}
+Here $W$ is a window function with values in $(0,3^\circ]$ (one common window for the relative block angles
+and the frame tilts). Nothing is assumed about $L$, the absolute positions or the other squares. The theorems use the
+window function $W^*$ of Definition~\ref{def:window}.
+\end{definition}
+
+\begin{remark}[what the type contains]\label{rem:contains}
+(a) E1 itself lies in $\T_{E1}(W)$ for every $W$: $\theta=\theta_0$, all $r_j=d_q=0$, $\varphi_7=\varphi^0_7$ ($\theta_0-\varphi_7^0=13.57^\circ$),
+and the cell margins $\min(\rho_j-|m\cdot\Delta_j|,\rho_j+n\cdot\Delta_j)$ are $\ge\CELLMIN$ (\lab{FLOAT}, Table~\ref{tab:cellmargins});
+the three smallest ($0.0558$ for x36 and x315, $0.0707$ for p87) are exactly the three pairs with a genuine alternative
+separating line within chart distance $0.03$ found by S1.2 [\path{phase2/S1/s12b-types}].
+(b) Block angles lie within $2W$ of $\theta$ (tree depth two). Relative to the \emph{absolute-window} formulation
+(all block angles within $w$ of a common $b$) the type contains every configuration with block angles within
+$W/2$ of a common angle.
+(c) (T4) excludes $S_7$ nearly parallel to $S_8$ ($\theta-\varphi_7<5^\circ$); there the contact $8\to7$ becomes a
+face-to-face contact, which is a different word: for $\varphi_7=\theta$ the axis $v_7=v_8$ lies in $T_{p87}$, so $\Delta\in F_{p87}$ gives
+$|v_8\cdot\Delta|<\rho$ while Lemma~\ref{lem:force} gives $v_8\cdot\Delta\ge\rho$ for disjoint $S_8,S_7$; the cell is thin for $\varphi_7$ close to $\theta$. For $\theta<10^\circ$ condition (T4) is empty. We write $J_7=[30.5^\circ,42.75^\circ]$
+(E1's pocket band, $\varphi^0_7\in J_7$) and $J^{\rm low}_7=[5^\circ,30.5^\circ]$. Versions of this document before 27 September 2026, 04:30,
+had (T1) $\theta\ge35^\circ$ and (T4) $\varphi_7\in J_7$; the extension to $\theta\ge10^\circ$, $5^\circ\le\varphi_7\le\theta-5^\circ$ consists of the domains \texttt{far\_low} and \texttt{near\_up}
+of Section~\ref{sec:near} together with the $\varphi_7$-independence of the chain model.
+\end{remark}
+
+%=====================================================================
+\section{The relaxed word LP}\label{sec:lp}
+\begin{definition}[relaxed word LP; models]\label{def:lp}
+A \emph{model} $X$ is a set of squares $\mathcal Q_X\subseteq\mathcal Q$, the links $J_X$ with both ends in $\mathcal Q_X$, a set
+$\mathcal M_X\subseteq J_X$ of \emph{merged} parallel pairs and the tree coordinates $p_X$ it depends on. The models used:
+\emph{full} ($\mathcal Q$, all nineteen links, $\mathcal M=\{$b38, b80, b05, f26, f1112, f1116$\}$, sixteen coordinates
+$(\theta,r_{38},r_{80},r_{313},r_{48},r_{05},d_1,d_2,d_6,d_{10},d_{11},d_{12},d_{14},d_{15},d_{16},p_7)$; branched pairs b313, b48);
+\emph{chain} ($\{2,6,3,8,0,14\}$, links f26, x36, b38, b80, x014, $\mathcal M=\emptyset$, coordinates
+$(\theta,r_{38},r_{80},d_2,d_6,d_{14})$; branched pairs f26, b38, b80); and \emph{sub-models} of full (any subset of its
+squares with the induced links, same $\mathcal M$ and coordinates).
+A \emph{branch} $\beta$ chooses one candidate normal $n_j^\beta\in N_j$ for every branched pair $j\in J_X\setminus\mathcal M_X$.
+$\LP_X(p,\beta)$ is the minimum of $L$ over $(z_q)_{q\in\mathcal Q_X}\in\R^{2|\mathcal Q_X|}$, $L\in\R$ subject to the rows
+(each written $a_i\cdot\zeta\le r_i$, $\zeta=(z,L)$; $c_q\in\{x_q,y_q\}$):
+\begin{itemize}\itemsep1pt
+\item[(W)] containment: $\frac12\om_q\le c_q\le L-\frac12\om_q$ with $\om_q=\cos\phi_q+\sin\phi_q$ for block squares and $S_7$,
+$\om_q=\cos\phi_q+|\sin\phi_q|$ for frame squares;
+\item[(S)] for a branched pair and for bf, pf, pb links: $n\cdot\Delta_j\ge\rho_j$ with $n=n_j^\beta$ resp.\ the unique candidate,
+where $\rho_j=\frac12(1+\cos r_j+|\sin r_j|)$ ($r_j=\phi_B-\phi_A$; bb, ff), $\frac12(1+\cos a+\sin a)$ with $a=\phi_{\rm block}-\phi_{\rm frame}$ (bf)
+or $a=\varphi_7-\phi_{\rm frame}$ (pf), and $\frac12(1+\cos a+|\sin a|)$ with $a=\theta-\varphi_7$ (pb);
+\item[(M)] for a merged pair: $n_m\cdot\Delta_j\ge\cos r_j/\cos(r_j/2)$ (Lemma~\ref{lem:merge});
+\item[(T)] transverse cells: $\pm m\cdot\Delta_j\le\rho_j$ for $m\in T_j$;\quad (N) candidate cells: $-n\cdot\Delta_j\le\rho_j$ for $n\in N_j$.
+\end{itemize}
+Every right side is written $r_i=r^{\rm s}_i(p)+c_i\,|\sin\alpha_i(p)|$ with a smooth part $r^{\rm s}_i$, a constant
+$c_i\in\{0,\pm\frac12\}$ and a linear form $\alpha_i$ of the tree coordinates (the \emph{V part}: $\alpha_i=d_q$ in (W) of frame
+squares, $\alpha_i=r_j$ in (S),(T),(N) of branched pairs, $\alpha_i=\theta-\varphi_7$ for p87, $c_i=0$ otherwise); the $a_i$ and
+$r^{\rm s}_i$ are $C^\infty$ in $p$. $G_X(p):=\min_\beta\LP_X(p,\beta)$.
+\end{definition}
+
+\begin{proposition}[LP bound]\label{prop:lp}\lab{BEWIESEN}
+Let $P\in\T_{E1}(W^*)$ have side $L$, tree coordinates $p$ and let $\beta$ be a branch it realises (Lemma~\ref{lem:force}).
+For every model $X$ (full, chain or a sub-model of full) the centres $(z_q)_{q\in\mathcal Q_X}$ and $L$ are feasible for
+$\LP_X(p_X,\beta|_X)$; hence $L\ge G_X(p_X)$.
+\end{proposition}
+\begin{proof}
+Domain facts on $\T_{E1}(W)$ for every window function $W\le3^\circ$ (in particular $W^*$): block angles lie within $2W$ of
+$\theta$ (tree depth two), hence in $[4^\circ,86^\circ]\subset(0,\frac\pi2)$, frame angles in $[-3^\circ,3^\circ]$, $\varphi_7\in[5^\circ,75^\circ]$, every bf difference in $(0,\frac\pi2)$ (block angle
+minus frame angle $\ge 4^\circ-3^\circ$), every pf difference
+$\varphi_7-d_q\in[2^\circ,78^\circ]\subset(0,\frac\pi2)$, $|r_j|\le W$ for bb pairs (tree edges) and $|r_j|=|d_B-d_A|\le2W\le6^\circ$ for ff pairs, and $\theta-\varphi_7\in[5^\circ,75^\circ]\subset(-\frac\pi2,\frac\pi2)$. Hence
+$\om(\phi_q)=\om_q$ as written in (W), and $\rho_j$ equals the expressions in (S) ($\om$ is even and $\frac\pi2$-periodic;
+$\om(r)=\cos r+|\sin r|$ for $|r|<\frac\pi2$). (W) is (\ref{eq:contain}); (S) is Lemma~\ref{lem:force} for the realised
+normal; (M) is Lemma~\ref{lem:merge}; (T),(N) are the cells (closed). A model only drops squares and rows of the full
+set, so the conclusion holds for every model.
+\end{proof}
+
+\begin{lemma}[slack bounds]\label{lem:slack}\lab{BEWIESEN}
+Let $P$ be as in Proposition~\ref{prop:lp} with $L\le4.677$. For every row $i$ of $\LP_X(p,\beta)$ the slack
+$s_i=r_i-a_i\cdot\zeta$ of $P$ satisfies $0\le s_i\le S_{t(i)}$ with $S_{\rm W}=3.68$, $S_{\rm S}=S_{\rm M}=4.25$, $S_{\rm T}=2.5$,
+$S_{\rm N}=6.5$.
+\end{lemma}
+\begin{proof}
+$s_i\ge0$ is Proposition~\ref{prop:lp}. Every $\om\ge1$, so all centres lie in $[\frac12,L-\frac12]^2$ and
+$|\Delta_j|\le\sqrt2(L-1)<5.2002$. (W): $s\le L-\om_q\le3.677$. (S),(M): $s\le|\Delta_j|-\rho\le5.2002-0.99$ since
+every right side is $\ge\cos(6^\circ)/\cos(3^\circ)>0.995$ (merged rows) or $\ge1$ (bf, pf rows) or $\ge\frac12(1+\cos 6^\circ)>0.99$. (T): $|m\cdot\Delta_j|<\rho_j$, so $s<2\rho_j\le1+\sqrt2<2.5$.
+(N): $s\le\rho_j+|\Delta_j|<1.2072+5.2002<6.5$.
+\end{proof}
+
+%=====================================================================
+\section{Fixed-basis interval certificates with a V part}\label{sec:cert}
+Write the rows of $\LP_X(p,\beta)$ as $a_i(p)\cdot\zeta\le r_i(p)$, $\zeta\in\R^n$, $e_L$ the unit vector of $L$.
+\begin{lemma}[weak duality with slack penalty]\label{lem:wd}\lab{BEWIESEN}
+Let $c=\sigma e_j$ ($\sigma=\pm1$, $e_j$ a unit vector of $\zeta$; main case $c=e_L$), $R$ a set of rows and $\lambda\in\R^R$ with
+$\sum_{i\in R}\lambda_ia_i(p)=-c$. Every packing as in Lemma~\ref{lem:slack} with tree coordinates $p$ realising $\beta$ (and with
+$L\le U_{\rm loc}$ if the row LU of Section~\ref{sec:near} belongs to $R$) satisfies
+$c\cdot\zeta\ge-\sum_{i\in R}\lambda_ir_i(p)-\sum_{i\in R,\lambda_i<0}|\lambda_i|S_{t(i)}$, with $S_{\rm U}=0.7$ for LU.
+\end{lemma}
+\begin{proof}
+$-c\cdot\zeta=\sum_i\lambda_ia_i\cdot\zeta=\sum_i\lambda_i(r_i-s_i)$ and $\lambda_is_i\ge-|\lambda_i|S_{t(i)}$ if $\lambda_i<0$, $\ge0$ otherwise.
+For LU, $s=U_{\rm loc}-L\in[0,U_{\rm loc}-4]\subset[0,0.7)$: sixteen interior-disjoint unit squares in $C_L$ need $L^2\ge16$.
+\end{proof}
+
+\begin{lemma}[slope enclosure of the smooth part, {[S4.2, Lemma 4.2]}]\label{lem:slope}\lab{BEWIESEN}
+Let $\mathbf P=\prod_k[p^0_k-H_k,p^0_k+H_k]$, $R$ a set of $n$ rows, $B(p)$ the matrix of the rows $a_i(p)$, $i\in R$, and
+$r^{\rm s}_R(p)$ their smooth right sides. Let $\mathbf B,\partial_k\mathbf B,\partial_k\mathbf r$ enclose $B,\partial_kB,\partial_kr^{\rm s}_R$
+on $\mathbf P$; $x^0=B(p^0)^{-1}r^{\rm s}_R(p^0)$, $\lambda^0=-B(p^0)^{-T}e_L$; let $\mathbf Y_{\cdot k}$ contain $M^{-T}S^T\lambda^0$ for all
+$M\in\mathbf B$, $S\in\partial_k\mathbf B$ (so every $M\in\mathbf B$ is invertible). With $\boldsymbol\Lambda_i=\lambda^0_i-\sum_k\mathbf Y_{ik}[-H_k,H_k]$,
+$\mathbf D_{ik}=\partial_k\mathbf r_i-\sum_j\partial_k\mathbf B_{ij}x^0_j$ and $\boldsymbol\Gamma_k=-\sum_i\boldsymbol\Lambda_i\mathbf D_{ik}$:
+for every $p\in\mathbf P$, $\lambda(p):=-B(p)^{-T}e_L\in\boldsymbol\Lambda$ and
+$g^{\rm s}(p):=e_L^TB(p)^{-1}r^{\rm s}_R(p)\ge x^0_L-\sum_k|\boldsymbol\Gamma_k|H_k$.
+\end{lemma}
+\begin{proof}
+As in [S4.2, Lemma 4.2] (mean value theorem entrywise on the segment $[p^0,p]$; $B(p)^T\lambda(p)=B(p^0)^T\lambda^0$ gives the
+dual enclosure; $B(p)(x(p)-x^0)=(r^{\rm s}(p)-r^{\rm s}(p^0))-(B(p)-B(p^0))x^0$ gives the primal slope form).
+\end{proof}
+
+\begin{theorem}[node certificate with V part]\label{thm:node}\lab{BEWIESEN}
+Let $c=\sigma e_j$ and let $\lambda^0,\mathbf Y,\boldsymbol\Lambda,\mathbf D,\boldsymbol\Gamma$ be as in Lemma~\ref{lem:slope} with $e_L$ replaced by $c$
+(so $\lambda^0=-B(p^0)^{-T}c$ and $x^0_L$ is replaced by $c\cdot x^0$). Let $[m_i,M_i]\ni|\sin\alpha_i(p)|$ for all $p\in\mathbf P$ (in
+particular $m_i=0$ if $\alpha_i(\mathbf P)\ni0$) and suppose
+\[ c\cdot x^0-\sum_k|\boldsymbol\Gamma_k|H_k+\underline{\textstyle\sum_{i\in R}(-c_i\boldsymbol\Lambda_i)[m_i,M_i]}
+-\sum_{i\in R}\max(0,-\underline{\boldsymbol\Lambda_i})S_{t(i)}\ \ge\ T .\]
+Then every $P\in\T_{E1}(W)$ with $L\le4.677$ (and $L\le U_{\rm loc}$ if LU$\in R$) whose tree coordinates lie in $\mathbf P$ and which
+realises $\beta$ has $c\cdot\zeta(P)\ge T$. In the main case $c=e_L$, $U<T\le4.677$: every such $P$ (without restriction on $L$) has $L\ge T$.
+\end{theorem}
+\begin{proof}
+Take $\lambda=\lambda(p)$ in Lemma~\ref{lem:wd}: $-\sum\lambda_ir_i=g^{\rm s}(p)+\sum_i(-c_i\lambda_i)|\sin\alpha_i(p)|$ with
+$g^{\rm s}(p)=c^TB(p)^{-1}r^{\rm s}_R(p)$; the first term is bounded by Lemma~\ref{lem:slope}, the second lies in the interval sum since
+$\lambda_i\in\boldsymbol\Lambda_i$, and the penalty is bounded by $\sum\max(0,-\underline{\boldsymbol\Lambda_i})S_{t(i)}$. In the main case a
+packing with $L>4.677\ge T$ satisfies the claim trivially.
+\end{proof}
+
+\begin{remark}[fold]\label{rem:fold}
+If $\alpha_i(\mathbf P)\not\ni0$, then $|\sin\alpha_i|=\sigma\sin\alpha_i$ on $\mathbf P$ with a fixed $\sigma=\pm1$, and the right side of row $i$ is
+smooth on $\mathbf P$. Both programs then move $c_i\sigma\sin\alpha_i$ into $r^{\rm s}_i$ (in the point row and in the box row) and use $c_i=0$;
+Theorem~\ref{thm:node} applies verbatim to the rows written this way. Only V parts whose argument range contains $0$ remain in
+the interval sum.
+\end{remark}
+
+\begin{corollary}[certificate trees]\label{cor:tree}\lab{BEWIESEN}
+Let a finite binary tree be given whose root is a box $\mathbf P_0$ of tree coordinates of a model $X\in\{$full, chain$\}$, whose inner
+nodes bisect their box in one coordinate, and whose nodes carry certificates (branch, sub-model $Y\subseteq X$, basis $R$ of rows of
+$\LP_Y$) satisfying Theorem~\ref{thm:node} on their own box, such that on every root-to-leaf path every branch of $X$ is certified
+at some node. Then every $P\in\T_{E1}(W)$ with tree coordinates of $X$ in $\mathbf P_0$ has $L\ge T$.
+\end{corollary}
+\begin{proof}
+The leaf boxes cover $\mathbf P_0$; take a leaf box containing $p_X(P)$ and a branch $\beta$ realised by $P$; it is certified at a node
+of the path, whose box contains the leaf box; Proposition~\ref{prop:lp} (for $Y$) and Theorem~\ref{thm:node} give $L\ge T$.
+\end{proof}
+
+\input{sec_near.tex}
+\input{sec_wide.tex}
+\input{sec_results.tex}
+
+\end{document}

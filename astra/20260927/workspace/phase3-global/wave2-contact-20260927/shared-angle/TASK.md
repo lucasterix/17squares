@@ -1,0 +1,5 @@
+# Gemeinsame Winkel in notwendigen Geometriebedingungen
+
+Nach dem adaptiven Pilot: vier verbleibende Originaldomänen transit360_wide, basin0_primary, basin1_primary, coarse17_full_classes. Dieselben unveränderten rationalen Boxen und L-Obergrenzen. Ein LP mit je einem gemeinsam verwendeten x,y,t pro Körper statt unabhängig gewählter Normalen pro Paar. Alle Wandbedingungen sowie sämtliche vier Vertex-Halbraumbedingungen eines eindeutig erzwungenen SAT-Stücks werden durch rationale Mittelpunkt-/Gradientenintervallhüllen eingeschlossen. Mehrdeutige Paare werden zunächst ausgelassen; dies schwächt nur die notwendigen Bedingungen. Keine Behauptung eines vollständigen Globalmodells.
+
+Maximal120CPU-s, einWorker, vierLPs. Solver dient nur Kandidatensuche. Ein Ausschluss muss durch rationale nichtnegative Zeilenkombination und exakte Boxrestabschätzung verifiziert werden, danach unabhängige Geometrieprüfung. FLOAT_FEAS bleibt OPEN. Kein Server, kein globaler Boundclaim. Scope/Quelldateien vor Rechnung in FREEZE.json festhalten.

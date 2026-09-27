@@ -1,0 +1,3 @@
+# Nichtvakuosität der 12 historischen Transit-Kalibrierungsboxen
+
+Nach dem Abstiegsreplay wird ausschließlich versucht, in den unveränderten 12 engen ownL-Boxen je eine exakte echte Packung anzugeben. Reihenfolge: rationale Boxmittelpunkte mit unverändertem rationalen Winkelparameter, alle Zentren dilatiert um den Ursprung mit Faktoren 1, 1+10^-9, 1+10^-8, 1+10^-7, 1+10^-6, 1+2·10^-6. Containerseite ist die bereits eingefrorene obere L-Grenze. Jede Pose muss exakt in der ursprünglichen Box liegen und alle Wand-/Paarbedingungen exakt erfüllen. Das prüft echte Existenz nur zur Kalibrierung, keine neuen Boxen und keinen Kandidaten unter U. Misserfolge bleiben offen. Kein weiterer Suchlauf.

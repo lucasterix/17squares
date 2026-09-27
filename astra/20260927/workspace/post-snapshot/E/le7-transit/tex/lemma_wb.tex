@@ -1,0 +1,58 @@
+% Lemma WB (wall-balanced separation bound) -- included by transit.tex
+\begin{lemma}[Wall-balanced separation bound]\label{lem:wb}
+Let $Q_1,\dots,Q_n$ be closed unit squares with centres $c_i=(x_i,y_i)$ and angles $\theta_i\in\mathbb R$
+(so $Q_i=c_i+R(\theta_i)[-\tfrac12,\tfrac12]^2$), all contained in $[0,L]^2$; interiors need not be disjoint.
+Put $h(\alpha)=\tfrac12(|\cos\alpha|+|\sin\alpha|)$ and, for $k\in\{0,1,2,3\}$,
+$n_{q,k}=(\cos(\theta_q+k\pi/2),\sin(\theta_q+k\pi/2))$.
+Let $\mathcal R$ be a finite set of triples $r=(q_r,o_r,k_r)$ with $q_r\neq o_r$ such that for every $r\in\mathcal R$
+\begin{equation}\label{eq:sep}
+  \min_{p\in Q_{o_r}} n_r\cdot p \;\ge\; \max_{p\in Q_{q_r}} n_r\cdot p ,\qquad n_r:=n_{q_r,k_r}
+\end{equation}
+(``$Q_{o_r}$ lies beyond the face $k_r$ of $Q_{q_r}$''; this holds for at least one $k$ and one ordering
+whenever $Q_q,Q_o$ have disjoint interiors, by the separating axis theorem for convex polygons).
+Let $y\in\mathbb R_{\ge0}^{\mathcal R}$ and define the net forces
+$f_i=\sum_{r:\,o_r=i}y_r n_r-\sum_{r:\,q_r=i}y_r n_r\in\mathbb R^2$ and
+$S=\sum_{i}\bigl(f_{i,x}^{+}+f_{i,y}^{+}\bigr)$, where $t^{+}=\max(t,0)$. Then
+\begin{equation}\label{eq:wb}
+ L\,S\;\ge\;\sum_{r\in\mathcal R}y_r\Bigl(\tfrac12+h(\theta_{o_r}-\theta_{q_r})\Bigr)\;+\;\sum_{i=1}^n h(\theta_i)\,\|f_i\|_1 .
+\end{equation}
+In particular, if $S>0$ then $L\ge B(\theta;y):=\bigl[\sum_r y_r(\tfrac12+h(\theta_{o_r}-\theta_{q_r}))+\sum_i h(\theta_i)\|f_i\|_1\bigr]/S$.
+\end{lemma}
+
+\begin{proof}
+Fix $r=(q,o,k)$ and $n=n_r$. The projection of $Q_q$ onto $n$ is $[n\cdot c_q-\tfrac12,\,n\cdot c_q+\tfrac12]$ because $n$ is a
+face normal of $Q_q$. The projection of $Q_o$ onto $n$ is $[n\cdot c_o-h(\theta_o-\theta_q),\,n\cdot c_o+h(\theta_o-\theta_q)]$,
+since the angle between $n$ and the face normals of $Q_o$ is $\theta_o-\theta_q$ modulo $\pi/2$ and a unit square
+projects onto a unit vector at angle $\alpha$ to its sides with half-length $h(\alpha)$. Hence \eqref{eq:sep} is equivalent to
+$n_r\cdot(c_o-c_q)\ge \tfrac12+h(\theta_o-\theta_q)$. Multiply by $y_r\ge0$ and sum over $r$; regrouping by squares gives
+\[
+  \sum_i f_i\cdot c_i \;\ge\;\sum_r y_r\bigl(\tfrac12+h(\theta_{o_r}-\theta_{q_r})\bigr).
+\]
+Containment in $[0,L]^2$ gives $h(\theta_i)\le x_i\le L-h(\theta_i)$ and likewise for $y_i$ (the projection of $Q_i$ onto
+either axis has half-length $h(\theta_i)$). For a real $t$ and $x\in[a,L-a]$ we have $t\,x\le t^{+}(L-a)-t^{-}a
+= t^{+}L-|t|\,a$ with $t^{-}=\max(-t,0)$. Applying this to both coordinates of every $f_i\cdot c_i$,
+\[
+  \sum_i f_i\cdot c_i\;\le\;L\sum_i\bigl(f_{i,x}^{+}+f_{i,y}^{+}\bigr)-\sum_i h(\theta_i)\bigl(|f_{i,x}|+|f_{i,y}|\bigr),
+\]
+and \eqref{eq:wb} follows. \qedhere
+\end{proof}
+
+\begin{remark}[What the lemma says about certificates on angle boxes]\label{rem:lever}
+\begin{enumerate}
+\item Every dual certificate of the fixed-angle linear program ``minimise $L$ over the centres subject to the separations
+      $\mathcal R$ and the walls'' is of the form \eqref{eq:wb}: the wall multipliers of an optimal dual are exactly the
+      balancing terms $f_{i,x}^{\pm},f_{i,y}^{\pm}$ (LP duality). At fixed angles the bound is therefore exact
+      (it equals the LP optimum for the optimal $y$).
+\item If the multipliers $y$ are kept fixed while the angles move by $\delta$, the net forces of squares whose
+      separations were balanced by \emph{other separations} become non-zero, $\|f_i\|_1=O(y\,|\delta|)$, and the only
+      way \eqref{eq:wb} can absorb them is through the walls: every unit of positive imbalance costs $L$ in $L\,S$ and gains
+      only $h(\theta_i)\le\tfrac1{\sqrt2}$ in the numerator. The bound therefore drops at a rate of order $L$ per radian and per
+      unit of transmitted multiplier (``lever-arm loss''), whatever the true packing does. Position-free chain bounds with
+      fixed links behave in the same way; this is the mechanism behind the slopes of $3$--$5$ per radian that
+      \texttt{g1} measured for its type-fixed chain bound around transit configurations.
+\item A certificate that stays exact on an angle box must let $y$ depend on the angles (re-solving the fixed-angle LP,
+      or a parametric dual $y(\theta)$ on each piece of a subdivision), or it must localise the centres
+      (McCormick rows with centre boxes, as in \texttt{g10}); then the lever arm is the centre half-width $r$
+      instead of $L$.
+\end{enumerate}
+\end{remark}

@@ -1,0 +1,7 @@
+# Registrierter Test: ortsabhängiges Geschwindigkeitsfeld
+
+Exakt dieselben32 primären Unter-U-Boxen plus7 Kontrollen aus physical-filter/FAMILY.json werden geprüft. Kein Ersatz durch einfachere Beispiele. Baseline ist der dortige konstante Vektorfilter; hier wird ein anderes, ausdrücklich angegebenes Feld getestet. Budget höchstens300CPU-sProduktion, einWorker. Ergebnisse erst nach exakter Nachprüfung übernehmen.
+
+Für feste rationale Koeffizienten ai,ωi sei δci(q)=ai+ωiJci,δθi=ωi undδL=−1. An einem echten gemeinsamen Paarberührpunktp mitNormalen gilt w·v(q)=n·(ai−aj)+(ωi−ωj)(p×n). Die Differenzen werden gemeinsam mit einem Intervallkoeffizienten ausgewertet. Wandbeiträge bleiben vollständig. Ein universelles nichtnegatives Skalarprodukt für jeden möglichen physischen Generator widerspricht der punktweisen notwendigen KKT-Identität eL=Σρw. Es wird kein direkt zulässiger Abstieg behauptet.
+
+LP entwirft Koeffizienten, jeweils |ai|,|ωi|≤20; dieser Koeffizientencap ist nicht derselbe Geschwindigkeitscap wie beim konstanten Feld und darf nicht als identischer Suchraum verkauft werden. Akzeptanz ausschließlich rational mit genauem Feld undδL=−1. Intervallgeneratoren vom bereits registrierten Physical-Filter; zusätzlicheM-Schärfung über physischen B-Kantentangentialbereich[-1/2,1/2] erlaubt. Originale unverändert, OPEN bleibtOPEN, keine globale Front-/Laufzeitbehauptung aus einzelnen Boxen.

@@ -1,0 +1,3 @@
+# Vorab festgelegter stärkerer Barrierentest
+
+Unabhängiger Zusatztest nach dem vollständigen Viererbefund. Genau T=187/40=4.675, dieselbe E1-abgeleitete Tile-/Vierwinkel-Konstruktion. Alle C(17,15)=136 Fünfzehner-Unterklassen werden mit fest rationalisierten Orientierungen auf echte Packungszeugen geprüft. Keine Auswahl nach Erfolg. Nur wenn sämtliche136 gelingen folgt eine Barriere aller isolierten Teilpackungs-Nogoods mit höchstens15 Eltern in dieser Auflösung. Jeder Fehlschlag bleibt offen. Codegenerierung ausproduce.py ausschließlich im neuenOrdner; ursprünglicher2380-Lauf bleibt unverändert. Maximal15CPU-Minuten als Teil des bestehendenRootbudgets.

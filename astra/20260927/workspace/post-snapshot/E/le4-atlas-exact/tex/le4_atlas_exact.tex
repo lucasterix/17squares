@@ -1,0 +1,142 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1.6cm,landscape]{geometry}
+\usepackage{amsmath,amssymb,amsthm,longtable,booktabs}
+\newtheorem{lemma}{Lemma}\newtheorem{definition}{Definition}
+\title{le4-atlas-exact: exact basin membership of the $U+0.02$ atlas}
+\author{17squares-solo, wave E (item h4)}\date{27 September 2026}
+\begin{document}\maketitle
+\noindent\textbf{Conventions.} Closed unit squares $Q(z,\phi)$, pairwise disjoint interiors, boundary contact allowed, in
+$[0,L]^2$; the dihedral group $D_4$ of $[0,L]^2$ acts on whole packings only; signed angles are real representatives in the
+one fixed frame of each theorem (no per-square folding). $U=4.675530093604550951634\ldots$.
+The certified open types used (all EXTERN, status there: BEWIESEN modulo VERIFIZIERT-EXAKT):
+S4.2 Burns type $\mathcal T_B(W)$ (Def.~def:type of burns\_s42.tex; $I_b=[45,58]$ and $[10,80]$, $w=0.1^\circ$);
+the h-word = S4.2 pocket type (links L1, L6--L11; Burns hub $\phi_4\in[10,50.5]$ at $w=0.1^\circ$ and $0.15^\circ$,
+$[57,80]$ at $0.1^\circ$; = g4a M2-frame hub $[39.5,80]$, $[10,33]$);
+g4b arch type $\mathcal T_A$ (Thm A $[35,39]^2$, A-ext $[35,39]\times[40.5,41.25]$, A-far/A-far-bis listed one-degree cells);
+g4b L3 pocket type (Thm B, B-bis, B-far/B-far-bis cells); S1.6 $\mathcal T_{E1}(W^*)$ (16 non-rattler squares, 19 cells,
+$W^*$ from the certified cells); LOCAL-E1 / SEMI-E1 (chart distance $\delta\le 1/100$, $3/100$, $17/500$).
+
+\begin{definition}[chart box]
+For a word embedding (D4 element $g$, labelling of the word's squares) of stored basin data $x^0=(x^0_q,y^0_q,\theta^0_q)$ and
+$r\ge0$, $B(x^0,r)$ is the set of configurations of the word's squares with $|x_q-x_q^0|,|y_q-y_q^0|\le r$ (length) and
+$|\theta_q-\theta_q^0|\le r$ (radians) for every word square $q$.
+\end{definition}
+\begin{lemma}[membership transfer]\label{lem:tr} If every configuration in $B(x^0,r)$ satisfies (T1)--(T4) of a certified type
+$\mathcal T(W)$ with the representatives $\phi_q=\theta_q+k_q\pi/2$ ($k_q$ fixed), then every packing (any number of squares, any
+$L$) whose word squares lie in $B(x^0,r)$ belongs to $\mathcal T(W)$, and the type theorem applies to it.
+\end{lemma}
+\begin{proof} (T1)--(T4) only involve the word squares; the representatives are exhibited explicitly.\end{proof}
+\begin{lemma}[octagon criterion {[B4, Lemma 3.1], [S4.2, Lemma oct]}]\label{lem:oct}
+$\mathrm{int}\,Q(z_A,\alpha)\cap\mathrm{int}\,Q(z_B,\beta)=\emptyset$ iff $\max_k|n_k\cdot(z_B-z_A)|\ge\rho=\frac12(1+|\cos(\alpha-\beta)|+|\sin(\alpha-\beta)|)$,
+$n_k$ the four axes of the two squares.\end{lemma}
+\begin{lemma}[scaled polish]\label{lem:sc} If the centres of a configuration are multiplied by $s>1$ (angles kept) and the
+resulting squares lie in $[0,sL]^2$ with every close pair satisfying the strict octagon inequality, the result is a packing in
+$[0,sL]^2$. (Direct from Lemma~\ref{lem:oct}; the computation checks the scaled configuration itself.)\end{lemma}
+\begin{lemma}[chart radius]\label{lem:ch} Let $\delta_{g,\pi}(P)\le d$ for one pair $(g,\pi)$. Every $P'$ whose core squares lie within
+chart distance $\varepsilon$ of those of $P$ (same $g,\pi$, sup norm, angles modulo $\pi/2$) has $\delta(P')\le d+\varepsilon$.\end{lemma}
+\begin{proof} Triangle inequality for $|\cdot|_\infty$ and for the distance modulo $\pi/2$; $\delta$ is a minimum over $(g,\pi)$.\end{proof}
+
+\noindent\textbf{Computation} (all files in the strand directory; SHA-256 in MANIFEST.json).
+(1) \emph{Interval polish}: active contact systems of all 235 stored variants; simplified Newton with 60-digit residuals:
+229/235 converge to residual $<10^{-45}$ (E1: $L=U$ to 40 digits); VERIFIZIERT-EXAKT (python-flint arb, 256 bit):
+every polished configuration scaled by $1+10^{-30}$ and every stored float representative scaled by $1+10^{-9}$ is a packing
+(Lemma~\ref{lem:sc}); negative control: all 235 representatives squeezed by $1-10^{-6}$ are rejected.
+Interval Newton: for each converged polish, $r$ linearly independent active contact equations ($r$ = rank, 29--52) with the
+other $52-r$ coordinates pinned at the polished rationals pass the Krawczyk test on the box of radius $10^{-40}$
+(primary arb 229/229; independent mpmath.iv checker 229/229, its own active-set detection agreeing 229/229, 46/46 controls rejected): a unique exact configuration with these contacts exactly active lies within $10^{-40}$ of each polished
+point; the dependent contact equations are at most $5\cdot10^{-40}$ in absolute value on that box (their exact vanishing is
+\textsc{float}).
+(2) \emph{Embedding search} (FLOAT, all 8 $D_4$ images, all five types). (3) \emph{Primary} (arb): (T1)--(T4) on
+$B(x^0,r_0)$, $r_0=\max(10^{-9},1.01\,|x_{pol}-x_{rep}|)$ (contains the polished point, the stored representative and the exactly
+feasible scaled packing) and on $B(x^0,r_{cert})$ (bisection, floored). (4) \emph{Independent checker} (mpmath.iv; link tables
+parsed from the certified source files; own $D_4$, representatives and cell formula; the h-word additionally in g4a's M2 frame
+with links K1--K7; S1.6 windows from the certified cell list): 946/946 claims verified.
+(5) Chart distance to $E_1$ (exact $E_1$ in $K=\mathbb Q[t]/(P_t)$), upper bound by an injective labelling, lower bound
+$\min_g\max_i\min_j$; both codes agree. (6) 233 negative controls, all rejected as required.
+
+\begin{longtable}{p{1.4cm}p{1.6cm}p{0.5cm}p{1.6cm}p{8.8cm}p{3.6cm}p{1.3cm}}\toprule
+level & name & var & status & certified theorems containing the basin (all variants unless $k/n$) & slack T1/T2/T3 [deg] / cell & $r_{cert}$\\\midrule
+4.675530 & E1 & 6 & V-E & LOCAL-E1 (delta$\le$1/100); S1.6 T\_E1 (w=1/50); SEMI-E1 (delta$\le$3/100); SEMI-E1 ext (delta$\le$17/500) & 8.571 / 0.020 / 0.020 / 0.0558 & 3.4e-02 \\
+4.677648 & Burns & 57 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]); S4.2 Thm 5.1 [45,58] (26/57); S4.2 Cor 5.2 [10,80] (26/57) & 0.132 / 0.150 / 0.150 / 0.0295 & 1.2e-03 \\
+4.678575 & L3 & 3 & V-E & SEMI-E1 (delta$\le$3/100); g4b Thm B; g4b Thm B-bis; S1.6 T\_E1 (w=1/50) (1/3); S1.6 T\_E1 (w=1/20) (1/3) & 0.094 / 0.100 / 0.100 / 0.0486 & 2.4e-02 \\
+4.678926 & M2 & 10 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 1.001 / 0.150 / 0.150 / 0.1288 & 1.2e-03 \\
+4.680125 & Cantrell & 4 & V-E & g4b Thm A & 1.954 / 0.100 / 0.100 / 0.2976 & 8.6e-04 \\
+4.681690 &  & 4 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]); S4.2 Thm 5.1 [45,58] (1/4); S4.2 Cor 5.2 [10,80] (1/4) & 2.428 / 0.150 / 0.150 / 0.0758 & 1.2e-03 \\
+4.681980 &  & 3 & V-E & g4b Thm A-ext; g4b Thm A-far/A-far-bis & 0.159 / 0.100 / 0.100 / 0.2583 & 8.6e-04 \\
+4.681990 &  & 1 & V-E & g4b Thm A-ext; g4b Thm A-far/A-far-bis & 0.146 / 0.100 / 0.100 / 0.2581 & 8.7e-04 \\
+4.682461 & X000 (B2 new level) & 2 & part. (1/2 variants) & S1.6 T\_E1 (w=1/50) (1/2); S1.6 T\_E1 (w=1/20) (1/2); S1.6 T\_E1 (w=1/10) (1/2) & -- & -- \\
+4.682716 &  & 2 & V-E & g4b Thm A-ext; g4b Thm A-far/A-far-bis & 0.242 / 0.100 / 0.100 / 0.2595 & 8.7e-04 \\
+4.682975 & B012 & 1 & none & -- & -- & -- \\
+4.683014 &  & 1 & none & -- & -- & -- \\
+4.683018 &  & 1 & none & -- & -- & -- \\
+4.683028 &  & 15 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 3.001 / 0.150 / 0.150 / 0.1257 & 1.2e-03 \\
+4.683484 &  & 1 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 3.184 / 0.150 / 0.150 / 0.1236 & 1.2e-03 \\
+4.683507 &  & 1 & none & -- & -- & -- \\
+4.683831 &  & 4 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 3.321 / 0.150 / 0.150 / 0.1220 & 1.2e-03 \\
+4.685293 &  & 1 & none & -- & -- & -- \\
+4.685860 &  & 3 & none & -- & -- & -- \\
+4.686381 &  & 1 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 4.246 / 0.150 / 0.150 / 0.1115 & 1.2e-03 \\
+4.687236 &  & 3 & none & -- & -- & -- \\
+4.687707 &  & 4 & none & -- & -- & -- \\
+4.688090 &  & 3 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 4.808 / 0.150 / 0.150 / 0.1052 & 1.2e-03 \\
+4.688103 &  & 19 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]); S4.2 Thm 5.1 [45,58] (2/19); S4.2 Cor 5.2 [10,80] (2/19) & 4.813 / 0.150 / 0.150 / 0.0170 & 1.2e-03 \\
+4.688111 &  & 4 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 4.815 / 0.150 / 0.150 / 0.1052 & 1.3e-03 \\
+4.688328 &  & 1 & none & -- & -- & -- \\
+4.688437 &  & 4 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 4.918 / 0.150 / 0.150 / 0.0597 & 1.2e-03 \\
+4.688469 &  & 2 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 4.928 / 0.150 / 0.150 / 0.1039 & 1.2e-03 \\
+4.688559 &  & 2 & none & -- & -- & -- \\
+4.688648 &  & 3 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 4.984 / 0.150 / 0.150 / 0.0946 & 1.2e-03 \\
+4.688649 &  & 1 & none & -- & -- & -- \\
+4.688954 &  & 5 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 5.079 / 0.150 / 0.150 / 0.1023 & 1.2e-03 \\
+4.689288 &  & 2 & V-E & h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 5.181 / 0.150 / 0.150 / 0.1011 & 1.2e-03 \\
+4.689622 &  & 2 & none & -- & -- & -- \\
+4.689857 &  & 1 & none & -- & -- & -- \\
+4.689876 &  & 1 & none & -- & -- & -- \\
+4.690080 &  & 3 & none & -- & -- & -- \\
+4.690414 &  & 1 & none & -- & -- & -- \\
+4.691026 &  & 1 & none & -- & -- & -- \\
+4.691336 &  & 3 & none & -- & -- & -- \\
+4.691475 &  & 5 & none & -- & -- & -- \\
+4.691476 &  & 1 & none & -- & -- & -- \\
+4.691853 &  & 1 & none & -- & -- & -- \\
+4.692051 &  & 4 & none & -- & -- & -- \\
+4.692197 &  & 1 & none & -- & -- & -- \\
+4.692253 &  & 1 & none & -- & -- & -- \\
+4.692442 &  & 2 & none & -- & -- & -- \\
+4.692491 &  & 2 & none & -- & -- & -- \\
+4.692645 &  & 2 & none & -- & -- & -- \\
+4.692759 &  & 1 & V-E & S4.2 Cor 5.2 [10,80]; h-word w=0.1 (M2 hub [39.5,80]); h-word w=0.15 (M2 hub [39.5,80]) & 6.180 / 0.150 / 0.150 / 0.0903 & 1.2e-03 \\
+4.692956 &  & 3 & none & -- & -- & -- \\
+4.693113 &  & 6 & none & -- & -- & -- \\
+4.693121 &  & 2 & none & -- & -- & -- \\
+4.693154 &  & 3 & none & -- & -- & -- \\
+4.693157 &  & 1 & none & -- & -- & -- \\
+4.693240 &  & 1 & none & -- & -- & -- \\
+4.693320 &  & 1 & V-E & g4b Thm A-far/A-far-bis & 0.149 / 0.100 / 0.100 / 0.1437 & 8.7e-04 \\
+4.693322 &  & 1 & V-E & g4b Thm A-far/A-far-bis & 0.059 / 0.100 / 0.100 / 0.1435 & 8.7e-04 \\
+4.693327 &  & 1 & V-E & g4b Thm A-far/A-far-bis & 0.066 / 0.100 / 0.100 / 0.1435 & 8.7e-04 \\
+4.693328 &  & 1 & V-E & g4b Thm A-far/A-far-bis & 0.016 / 0.100 / 0.100 / 0.1436 & 2.7e-04 \\
+4.693989 &  & 1 & none & -- & -- & -- \\
+4.694315 &  & 1 & none & -- & -- & -- \\
+4.694408 &  & 2 & none & -- & -- & -- \\
+4.694499 &  & 1 & none & -- & -- & -- \\
+4.694553 &  & 1 & none & -- & -- & -- \\
+4.694610 &  & 1 & none & -- & -- & -- \\
+4.694819 &  & 1 & none & -- & -- & -- \\
+4.695013 &  & 1 & none & -- & -- & -- \\
+\bottomrule\end{longtable}
+\noindent Slack columns: best theorem by $r_{cert}$; T1 = distance of the hub/tilt coordinates to the boundary of the certified
+domain, T2/T3 = window minus relative angle / frame tilt, cell = smallest cell margin (length). $r_{cert}$ = chart radius
+(rad and length units) of the ball around every stored variant that lies in a certified type (minimum over variants).
+Levels in no certified type (41): 4.682975, 4.683014, 4.683018, 4.683507, 4.685293, 4.685860, 4.687236, 4.687707, 4.688328, 4.688559, 4.688649, 4.689622, 4.689857, 4.689876, 4.690080, 4.690414, 4.691026, 4.691336, 4.691475, 4.691476, 4.691853, 4.692051, 4.692197, 4.692253, 4.692442, 4.692491, 4.692645, 4.692956, 4.693113, 4.693121, 4.693154, 4.693157, 4.693240, 4.693989, 4.694315, 4.694408, 4.694499, 4.694553, 4.694610, 4.694819, 4.695013.
+
+\noindent\textbf{Near misses} (\textsc{float}; runs/near\_miss\_summary.txt, runs/degen\_axes.json). Of the 42 uncovered
+variants (one per uncovered level plus the second variant of X000), 38 contain the word of an existing
+certified type (h-word, S4.2 word or arch) with the hub/tilt domain and all angle windows satisfied, but with one or more forcing
+cells degenerate: at the 60-digit polished data the margin is $0$ to $10^{-58}$ (mostly a transverse axis with
+$|m\cdot\Delta|=\rho$, i.e.\ a corner contact across the link). These basins lie on the boundary of the open types; covering
+them needs a disjunctive (boundary-branch) extension of the link-forcing lemma. 2 variants
+violate an angle window (4.683014: kinked block, relative angle $0.97^\circ$; 4.694819) and 2
+violate an arch cell by $0.006$--$0.035$.
+Independent feasibility checker (explicit vertices, separating-axis projections, mpmath.iv): stored variants 235/235, polished 229/229, squeezed controls rejected 235/235.
+\end{document}
