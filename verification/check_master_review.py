@@ -207,6 +207,32 @@ def verify_records(root):
     assert si20['closed_angle_unions'] == 20 and si20['open_multisets'] == 0
     assert si20['multisets'] == 1140 and si20['fresh_full_geometric_replay_recorded'] is True
     assert claims['C14-SI20-FULL']['dependencies'] == ['C14-FOUND', 'S2']
+    # Bind the new SI12 single-type admission without rerunning its geometry.
+    si12 = 'research/master/si12-singles-admission-20260927/'
+    for name, row in read(si12 + 'MANIFEST.json').items():
+        assert digest(si12 + name) == row['sha256'], name
+        assert (root / si12 / name).stat().st_size == row['bytes'], name
+    provenance12 = read(si12 + 'PROVENANCE.json')
+    for row in provenance12['files']:
+        assert digest(si12 + row['path']) == row['sha256'], row['path']
+    for row in provenance12['inherited_kernel_identity']:
+        assert digest(si12 + row['si12_path']) == digest(row['accepted_si20_path']) == row['sha256']
+    check12, execution12 = read(si12 + 'CHECKS.json'), read(si12 + 'EXECUTION.json')
+    plan12 = read(si12 + 'REPLAY_PLAN.json')
+    assert check12['ok'] and execution12['ok'] and execution12['resumed'] is False
+    assert execution12['replay_sha256'] == digest(si12 + 'replay.py')
+    assert execution12['plan_sha256'] == digest(si12 + 'REPLAY_PLAN.json')
+    assert 0 < execution12['child_cpu_seconds'] < plan12['cpu_limit_seconds'] == 90
+    assert 0 < execution12['elapsed_seconds'] < plan12['elapsed_limit_seconds'] == 120
+    assert all(c['returncode'] == 0 for c in execution12['commands'])
+    records12 = [json.loads(line) for line in (root / si12 / 'master_records.jsonl').read_text().splitlines()]
+    assert len(records12) == len({(r['job'], r['i']) for r in records12}) == 535
+    assert all(r['v'] == 'PASS' for r in records12)
+    assert sum(r['n'] for r in records12) == check12['totals']['leaves'] == 16186
+    assert len(check12['jobs']) == 14 and all(j['complete_closed_interval'] for j in check12['jobs'])
+    assert check12['residual_multisets'] == read(si12 + 'MASTER_CLOSURE.json')['multisets_open'] == 20
+    assert claims['C14-SI12-SINGLES']['status'] == 'accepted-master-audited'
+    assert claims['C14-SI12-SINGLES']['dependencies'] == ['C14-FOUND', 'S2']
     assert claims['GRID-DEFICIT']['status'] == 'accepted-master-audited'
     # The new admission is conditional geometry, supported by analytic audits.
     # These checks bind the recorded controls; samples do not prove the theorems.

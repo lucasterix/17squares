@@ -1,3 +1,24 @@
+# SI12 singles admitted; residual pairs remain gated — A58 / B40
+
+27 September 2026. Frozen 7de07bf6accfc6fa003d1dc602615c450d9bd4ef, `research/master/si12-singles-admission-20260927/REPORT.md`, RR-132.
+No new Team A/B delivery. The retained SI12 single-type integration is complete:
+all14 nonhole signed types are excluded in constant SI12 at L<=V, exactly3
+tilts>1/64. Fresh independent replay checked535 roots/16186 exact leaves in
+2.24 CPU seconds; all14 closed angle unions and the analytic typing/transfer
+are checked. Only0001+/-,0102+/- remain:20 multisets of3 signed types.
+
+**Progress in C14/SI12, not full orbit closure or a global bound gain.**
+The remaining6 same-cell pair exclusions are unproved here. Other C14 classes,
+k>=4 and whole k7 remain open. Full overlap with the accepted union is not
+classified. **23099/5000 < s17 <= U** persists.
+Close SI12-SINGLES-INTEGRATION and reuse without replay. A007 stays closed
+(revision25), preserving SI4 provenance/P8 and stopped-pair-worker gates.
+No automatic campaign; reopening requires a new mechanism or named useful
+target and separate masterP8. A030/A031/B016, B40, other pending/deferred
+checks and construction STOP rules are unchanged. Receipts remain A44/B35.
+
+## Earlier checkpoints
+
 # Quartic theoretical bit-time supplement admitted — A57 / B40
 
 27 September 2026. Frozen 638b996b28a921c398eac8edd41847a8b91670a2, `research/master/quartic-bit-admission-20260927/REPORT.md`, RR-131.
