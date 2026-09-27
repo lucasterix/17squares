@@ -1,3 +1,22 @@
+# SI4 pattern/type interface verified — A47 / B38
+
+27 September 2026. Frozen 96c1958d419e3b593703e564766ed058871bbccb, `research/master/si4-pattern-interface-20260927/REPORT.md`, RR-118.
+No new released A/B delivery. The earmarked master SI4 step now reconciles
+all 190 moving-pattern keys with the admitted token classification and the
+exact SI4 core boxes, twelve labels and actual-packing-to-type implication.
+C14-MOVING-INTERFACE is admitted as a necessary structural interface.
+**Absicherung only: no new packing exclusion, full SI4 admission or scalar gain.**
+
+A007 stays closed (revision 19); no worker or certificate sweep is restarted.
+Next master step: precise SI4 round-2/typed job-dependency and immutable
+execution/coverage ledger. Reuse the completed pattern/type and root checks.
+A030 revision 1 and B016 revision 1 are unchanged; starts remain unconfirmed.
+ANGLE-QUADRATIC and EXTERIOR-CAP remain independent-audit candidates.
+**23099/5000 < s17 <= U** is unchanged; no k7 closure or optimality.
+All older pending/deferred reviews, construction STOP gates and queues persist.
+
+## Earlier checkpoints
+
 # Strip and rounded-cap admission; exterior-cap proof queued — A46 / B38
 
 27 September 2026. Frozen e7edce10f8a3addbb674c539359bab2ea702a3a4, `research/master/rounded-cap-admission-20260927/REPORT.md`, RR-114--117.
