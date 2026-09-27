@@ -1,3 +1,23 @@
+# Old ATC point replay deferred after scope comparison — A59 / B40
+
+27 September 2026. Frozen 7e17c1ec1075751a0067e45efd3959973b45903e, `research/master/atc-point-relevance-20260927/REPORT.md`, RR-133.
+No new Team A/B delivery. The retained point-algorithm source review and exact
+scope comparison are complete: nine of twelve old actual-packing point
+corollaries already follow from C14-SI20-FULL or the closed ATCBOX77 corner.
+Three labelled SI12 points (two sign classes) remain candidates. Full weaker
+T-only model emptiness is a separate unadmitted statement.
+
+**No new exclusion or scalar bound.** No geometric search or accepted
+certificate was repeated. Defer full old point admission without a named
+unresolved consumer or concrete correctness objection. A014 revision12 adds
+this gate while preserving its other DEFER conditions; no automatic replay,
+old interval-pilot restart or repeated metadata review.
+A007 revision25, A030/A031/B016 and B40 remain unchanged; receipts A44/B35.
+**23099/5000 < s17 <= U** persists. Full SI12/C14, whole k7 and OPT remain
+open. All unrelated pending/deferred checks and construction STOP gates remain.
+
+## Earlier checkpoints
+
 # SI12 singles admitted; residual pairs remain gated — A58 / B40
 
 27 September 2026. Frozen 7de07bf6accfc6fa003d1dc602615c450d9bd4ef, `research/master/si12-singles-admission-20260927/REPORT.md`, RR-132.
