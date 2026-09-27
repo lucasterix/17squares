@@ -1,3 +1,20 @@
+# SI4 one-pair replay and recovered summaries — A49 / B38
+
+27 September 2026. Frozen b4318466bc3e28a1b6912f50dd50cd823910ddaa, `research/master/si4-pair-binding-20260927/REPORT.md`, RR-120.
+No new released A/B delivery. One complete SI4 pair certificate (one root,
+eight leaves) is now input-bound and freshly checked by both unchanged kernels.
+An elementary centre-diameter argument explains the contradiction. Previously
+acquired round-2 files also resolve all 66/66 selected triple summary bindings.
+**Absicherung only: no full SI4 exclusion or global bound change.**
+
+The next master step is the named partial single's historical input/execution
+binding; no all-222 campaign or repetition of this pair. A007 remains closed
+(revision 21). A030/B016 inputs, revisions and caps are unchanged; starts remain
+unconfirmed. **23099/5000 < s17 <= U** persists. Full SI4/C14, k7 and OPT remain
+open, with all earlier pending/deferred reviews and construction STOP gates.
+
+## Earlier checkpoints
+
 # SI4 exact conditional job ledger — A48 / B38
 
 27 September 2026. Frozen ee3433e6b558e0931960d5d8f0e91421558f5a2c, `research/master/si4-job-ledger-20260927/REPORT.md`, RR-119.
