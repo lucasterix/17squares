@@ -1,3 +1,23 @@
+# SI4 exact conditional job ledger — A48 / B38
+
+27 September 2026. Frozen ee3433e6b558e0931960d5d8f0e91421558f5a2c, `research/master/si4-job-ledger-20260927/REPORT.md`, RR-119.
+No new released A/B delivery. The earmarked master step maps all 2600 signed
+SI4 type multisets to 204 direct keys. Including all partial single inputs gives
+222 jobs (24 singles, 132 pairs, 66 triples), with seven non-derived new triples.
+Every target assignment and each selected record's exact evidence level is
+recorded. **Absicherung only: no new geometric admission or packing exclusion.**
+
+The prior release supplies 31 certificate byte bindings and 12/66 selected
+triple summary bodies; missing individual records/bindings remain explicit.
+Next master step: locate the original bytes, summary and individual B evidence
+for the named eight-leaf round-2 pair before any tiny input-bound replay.
+No all-222 campaign, repeated old partition or worker restart. A007 stays closed
+(revision 20); A030 and B016 are unchanged, starts still unconfirmed.
+**23099/5000 < s17 <= U** remains unchanged. Full SI4/C14, k7 and OPT are open.
+All older pending/deferred reviews and construction STOP gates are preserved.
+
+## Earlier checkpoints
+
 # SI4 pattern/type interface verified — A47 / B38
 
 27 September 2026. Frozen 96c1958d419e3b593703e564766ed058871bbccb, `research/master/si4-pattern-interface-20260927/REPORT.md`, RR-118.
