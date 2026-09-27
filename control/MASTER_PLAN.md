@@ -1,3 +1,29 @@
+# Angle cost admitted; effective small-angle candidate — A45 / B36
+
+27 September 2026. Frozen 3908a4b2085085d306d0fd2a04aaf92bf84e4b5b, `research/master/quantitative-rigidity-20260925/REPORT.md`, RR-109--111.
+ANGLE-COST is admitted after full analytic audit integration and a fresh small
+exact replay. The clipped-domain linear constant improves from epsilon/164 to
+**strictly epsilon/10** for positive spread. At spread>=pi/8, every triangle
+has q-1/2>1/52. These are local bounds, with no forced number of such triangles.
+
+New **ANGLE-QUADRATIC** is a complete master author proof, independent audit
+pending: q-1/2>=epsilon^2/32768 for every non-collinear packed triple, including
+arbitrarily small spread and no diameter bound. It gives an explicit component
+path cost without repeated face charges. A030 independently audits it; constants
+are conservative and no new global packing exclusion is claimed.
+
+A44/B35 receipts and A029/B015 deliveries confirmed at A844153d3 and Bb11d08c9.
+Their workers are finished. A029/B015 close as delivered pilots; remaining
+parallel-cap/linear-obstruction and full B cap/strip admission are MASTER tasks.
+B has open P1/P2/P3 and a repaired one-shift obstruction scope, not a universal
+cap theorem. A45/B36 receipt and A030 start remain unconfirmed.
+
+**23099/5000 < s17 <= U remains unchanged.** No full k7 closure or optimality.
+All older pending/deferred reviews, including SI4, and construction STOP gates
+remain. No new spawner, team checkout mutation or automatic pilot restart.
+
+## Earlier checkpoints
+
 # Rigidity and cut structure admitted; new master geometric proofs — A44 / B35
 
 Frozen **7dde34e3a0899fae129b91312019b5502f7942d4**, `research/master/alignment-admission-20260925/REPORT.md`, **RR-105--108**.

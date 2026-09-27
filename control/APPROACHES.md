@@ -1,3 +1,15 @@
+# Effective orientation geometry checkpoint — 27 September 2026
+
+ANGLE-COST is admitted; explicit all-small-angle rigidity is a new A030 audit
+candidate. Both belong to the existing centre-triangle family, not independent
+proof architectures. The quantitative path bound does not settle residual
+connectivity or boundary allocation. Parallel/mixed cap and rounded-square
+results are delivered but await scoped master integration. Do not restart
+completed A029/B015. All other families and their STOP/reopening gates remain.
+See research/master/quantitative-rigidity-20260925/REPORT.md, RR-109--111.
+
+## Earlier family decisions
+
 # Explicit costs, cap compensation and residual cuts — A44 / B35
 
 Freeze 7dde34e3a0899fae129b91312019b5502f7942d4; RR-105--108, `research/master/alignment-admission-20260925/REPORT.md`.
