@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\title{Four-line capacity inequalities for unit-square packings}
+\author{Master integration of the Team B capacity projection}
+\date{27 September 2026}
+\begin{document}
+\maketitle
+
+This note isolates and proves the analytic capacity projection and its
+comparison examples from Team B's \texttt{AVAILABILITY\_v2.tex}, Section~7,
+at commit
+\begin{center}\small\ttfamily
+bffeecc93db148d74bb5e5e5e8903d12869c69af.
+\end{center}
+The non-author stage-2b check and its D1/M2/M5 erratum are incorporated in
+the scope statement below. This is a necessary condition for packings,
+not a determination of the optimum for seventeen squares. Numerical
+sample claims and the separate interface stress certificates are not
+premises or conclusions of this note.
+
+All squares are closed unit squares with pairwise disjoint interiors in
+the closed container $[0,L]^2$. Boundary contacts are allowed. Set
+\[
+ V=\frac{11689}{2500},\qquad s=\frac{3937}{4000},\qquad
+ d=V-4s=\frac{3693}{5000},\qquad \epsilon=\frac1{64}.
+\]
+Assume $0<L\le V$. The unsigned tilt of a square is its angle to the
+nearest axis-parallel orientation, in $[0,\pi/4]$. Designate any $A$
+squares of unsigned tilt at most $\epsilon$. Their open cores are the
+axis-parallel squares of side $s$ with the same centres. Let $X$ be the
+set of all non-designated squares, whose angles are unrestricted.
+
+Define the function
+\[
+ \varphi(t)=
+ \begin{cases}
+  \min(1,\sqrt2-2|t|),& |t|<1/2,\\
+  0,& |t|\ge1/2.
+ \end{cases}
+\]
+For a phase $a\in(d,s)$, put $X_k(a)=a+ks$, for $k=0,1,2,3$, and
+\[
+ E_k(a)=\sum_{j\in X}\varphi(x_j-X_k(a)),\qquad
+ \kappa_k(a)=\min\{4,\lfloor L-E_k(a)\rfloor\},
+\]
+where $(x_j,y_j)$ is the centre of square $j$.
+
+\begin{theorem}[Four-line capacity]
+For every phase $a\in(d,s)$, including non-generic phases,
+\[
+ \kappa_k(a)\ge0\quad(k=0,1,2,3),\qquad
+ \sum_{k=0}^3\kappa_k(a)\ge A.                     \tag{1}
+\]
+The same assertions hold for horizontal lines, replacing $x_j$ by $y_j$.
+They also hold with $V$ instead of $L$ in the capacities, or when the
+sum defining $E_k$ uses any subset of $X$.
+\end{theorem}
+
+We give a complete proof, including the extension to non-generic phases.
+
+\begin{lemma}[Chord lower bounds]
+If a unit square has centre $(x_0,y_0)$ and unsigned tilt $t$, then its
+chord on $x=x_0+\delta$, whenever $|\delta|<1/2$, has length at least
+$\varphi(\delta)$. If $t\le\epsilon$, its core is contained in its
+interior and every vertical line through the open core cuts a chord of
+length at least one. The horizontal statements also hold.
+\end{lemma}
+\begin{proof}
+By reflection and quarter-turn symmetry we may use an angle
+$t\in[0,\pi/4]$ and $\delta\ge0$. Write $c=\cos t$, $b=\sin t$ and
+$w=c+b$. The two strip inequalities for the square give, for
+$|\delta|<w/2$,
+\[
+ \ell(\delta)=
+ \begin{cases}
+  1,&b=0,\\
+  \displaystyle\min\left(\frac1c,
+                \frac{w/2-|\delta|}{cb}\right),&b>0.
+ \end{cases}                                                   \tag{2}
+\]
+Indeed the vertical-coordinate intervals determined by the two strips
+are $[(-1/2-\delta c)/b,(1/2-\delta c)/b]$ and
+$[(\delta b-1/2)/c,(\delta b+1/2)/c]$. Taking their intersection yields
+(2); the case $b=0$ follows directly.
+
+For $b>0$ and $0\le\delta<1/2$, the second expression in (2) is
+$(w-2\delta)/(w^2-1)$. Its derivative with respect to $w$ has numerator
+$-w^2+4\delta w-1<-(w-1)^2\le0$. Since $w\le\sqrt2$, this expression
+is at least $\sqrt2-2\delta$, while $1/c\ge1$. This proves the first
+assertion.
+
+For $t\le\epsilon$, a core point has support along either square normal
+at most $s(c+b)/2\le s(1+1/64)/2=51181/102400<1/2$; thus even the
+closed core is contained in the square's interior. Moreover
+\[
+ c-b\ge1-\epsilon^2/2-\epsilon=8063/8192>s.
+\]
+On $|\delta|<s/2<(c-b)/2$ formula (2) is $1/c\ge1$. Reflecting across
+the diagonal interchanges the two coordinate directions and proves the
+horizontal assertions.
+\end{proof}
+
+\begin{lemma}[Line budget]
+On any fixed line through the container, the sum of chord lengths of
+the squares whose interiors meet that line is at most $L$.
+\end{lemma}
+\begin{proof}
+For a convex square whose interior meets the line, the relative interior
+of its chord lies in the square's interior. For example, this follows
+by joining a point of the interior chord to any endpoint and using a
+small ball about the interior point. The resulting open chord intervals
+are pairwise disjoint and contained in an interval of length $L$.
+Their lengths therefore sum to at most $L$. Tangential chords need not
+be counted. If $|x_j-X_k|<1/2$, the line passes through the open
+inscribed disk of square $j$, so that square is counted.
+\end{proof}
+
+\begin{proof}[Proof of the theorem]
+First suppose that $a$ is generic: no endpoint of any designated core's
+horizontal projection belongs to $a+s\mathbb Z$. Only finitely many
+phases in $(d,s)$ fail this condition. Each such projection is an open
+interval of length $s$, and hence contains exactly one point of the
+lattice. The only lattice points that can lie in $(0,V)$ are
+$a,a+s,a+2s,a+3s$, because $a-s<0$ and $a+4s>V$. If $n_k$ denotes
+the number of designated cores meeting $x=X_k(a)$, then
+\[
+ \sum_{k=0}^3n_k=A.
+\]
+Each of these $n_k$ owner squares contributes a chord of length at
+least one. The non-designated squares are distinct from these owners
+and contribute at least $E_k(a)$ in total. The line budget gives
+\[
+ n_k+E_k(a)\le L.
+\]
+Also $n_k\le4$, since $L\le V<5$. Therefore
+$0\le n_k\le\kappa_k(a)$, proving (1) at every generic phase.
+
+The function $\varphi$ is lower semicontinuous, including at
+$t=\pm1/2$, where its value is zero. Consequently $E_k$ is lower
+semicontinuous. For any integer $m<4$,
+\[
+ \{a:\kappa_k(a)\le m\}
+   =\{a:E_k(a)>L-m-1\}
+\]
+is open; for $m\ge4$ the set is the whole phase domain. Since
+$\kappa_k$ is integer-valued, this proves upper semicontinuity.
+The finite sum of the $\kappa_k$ is upper semicontinuous as well.
+The failure set of (1) is
+\[
+ \bigcup_k\{a:\kappa_k(a)\le-1\}
+ \ \cup\ \left\{a:\sum_k\kappa_k(a)\le A-1\right\}.
+\]
+It is open, using integer-valuedness for the final set. A nonempty
+failure set inside $(d,s)$ would contain a generic phase, a
+contradiction. This establishes (1) at all phases.
+
+Increasing $L$ to $V$ or dropping nonnegative summands from $E_k$
+can only increase the capacities. The horizontal assertion follows by
+interchanging the two coordinates.
+\end{proof}
+
+\begin{proposition}[Comparison with a full-line centre condition]
+If $A\ge13$, then at every phase some $k$ has $\kappa_k(a)=4$.
+For that line at most one non-designated centre has distance less
+than $1/2$, and any such centre has distance at least
+\[
+ \frac{\sqrt2-(L-4)}2>\frac{3693}{10000}.
+\]
+For $A=13$ the four-line condition is strictly stronger than merely
+requiring, at every phase, a line with no non-designated centre at
+distance at most $3693/10000$ and at most one at distance less than $1/2$.
+This comparison is between conditions on centre coordinates, not
+between complete packing models.
+\end{proposition}
+\begin{proof}
+If all four capacities were at most three, their sum would be at most
+twelve. Thus some capacity is four, and its $E_k$ is at most
+$L-4\le1689/2500$. Every nonzero term of $E_k$ is greater than
+$\sqrt2-1$, and
+\[
+ 2(\sqrt2-1)>1689/2500,
+ \qquad \sqrt2>7071/5000=1689/2500+3693/5000.
+\]
+Both comparisons follow by squaring positive rational numbers:
+$2\cdot5000^2>6689^2$ and $2\cdot5000^2>7071^2$.
+There can be at most one nonzero term. Its upper bound, which is
+less than one, then gives the claimed distance.
+
+For strictness put $a_0=(d+s)/2=34457/40000$ and
+$p=a_0+s=73827/40000$. Consider four coordinates
+$p,p,p+s,p+s$. At every $a\in(d,s)$ all four lie more than $1/2$
+to the right of line $k=0$, since $p-a>p-s=a_0>1/2$.
+That line satisfies the weaker centre condition. At phase $a_0$,
+however, $E=(0,2,2,0)$ and the capacities computed with $V$ are
+$(4,2,2,4)$, whose sum is twelve. These coordinates therefore violate
+the capacity condition for $A=13$. No extension of these coordinates
+to an actual packing is claimed.
+\end{proof}
+
+\begin{proposition}[A non-vacuous restriction with ten designated squares]
+No packing at $L\le V$ with ten designated near-axis squares can have
+its seven other centres at the horizontal coordinates
+\[
+ a_0,a_0,a_0+s,a_0+s,a_0+2s,a_0+2s,a_0+3s,
+ \qquad a_0=34457/40000.
+\]
+The assertion concerns all vertical coordinates and all angles of
+these seven squares.
+\end{proposition}
+\begin{proof}
+All seven coordinates belong to $[1/2,V-1/2]$. At phase $a_0$, their
+line costs are $(2,2,2,1)$, because $\varphi(0)=1$ and
+$\varphi(\pm rs)=0$ for every nonzero integer $r$.
+Thus the capacities with $V$ are $(2,2,2,3)$ and have sum nine,
+contrary to (1). The theorem applies even if $a_0$ is non-generic
+for the unknown designated squares.
+\end{proof}
+
+\begin{remark}[Scope and information]
+For seventeen squares with exactly ten near-axis members, the theorem
+applies throughout the class with seven larger tilts. It supplies a
+necessary condition, not a complete exclusion of that class. No result
+here puts every such packing into centre domains on which (1) fails.
+Models retaining the designated squares and all line budgets already
+imply (1), so this projection adds no logical information to them.
+Passing the inequalities at all phases does not construct one family
+of core intervals or compatible two-dimensional square positions.
+There is no claimed increase of the unrestricted lower bound or proof
+of optimality.
+
+The source's numerical E1V sample assertion is corrected by its erratum:
+the reported minimum capacity slack is one, with slack two at nine
+column samples. Those computations, the separate ISC certificates,
+and their execution pipelines are not newly verified or admitted here.
+The proof above uses none of them.
+\end{remark}
+\end{document}
