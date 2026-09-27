@@ -1,3 +1,23 @@
+# WB95 remains admitted; next RDZB targets compared, further geometry gated — A57 / B39
+
+27 September 2026. Frozen 30bb133e5b30a290e7662c1db062f2149bf64549, `research/master/rdzb-next-target-20260927/REPORT.md`, RR-130.
+No new A/B release or receipt. The retained bounded metadata comparison is
+complete: two additional WB bins would conditionally yield an angle-rank cut
+through9.9 degrees (35119 reported leaves/1024 roots). The larger k<=7 target
+through12 needs eight bins/79810 reported leaves. Both are unadmitted targets;
+no geometry, archive sweep or repeated WB95 verification was performed.
+
+**No new packing exclusion or bound change.** RDZB-WB95 remains admitted;
+full RDZB, larger-angle configurations, whole k7 and OPT remain open.
+Stop unchanged comparisons and automatic bin escalation. Further geometry
+always requires a separate explicit master P8 decision; a named consumer
+can reopen planning.
+A012 stays closed (revision8); A030/A031/B016, B39, SI4/CUT3 gates and
+independent construction are unchanged. Receipts remain A44/B35.
+**23099/5000 < s17 <= U** persists. All other pending/deferred work is retained.
+
+## Earlier checkpoints
+
 # WB95 admitted: every packing requires an angle above9.5 degrees — A56 / B39
 
 27 September 2026. Frozen b7e993bd12a8d687ab64ba0d8a0cae0768e5912c, `research/master/rdzb-wb95-20260927/REPORT.md`, RR-129.
