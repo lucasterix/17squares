@@ -1,3 +1,27 @@
+# Strip and rounded-cap admission; exterior-cap proof queued — A46 / B38
+
+27 September 2026. Frozen e7edce10f8a3addbb674c539359bab2ea702a3a4, `research/master/rounded-cap-admission-20260927/REPORT.md`, RR-114--117.
+No new Team A/B push. **Z-STRIP-CAPACITY, ROUNDED-CAP-PARTIAL and
+SINGLE-SHIFT-OBSTRUCTION are admitted** after full original/non-author proof
+review and unchanged exact replay. Residual Z cuts have gamma>1/22 for
+seventeen squares at L<=V. The local F<1/64 bound has only the stated union
+of angular/height domains; the one-shift method fails at an exact point.
+
+New **EXTERIOR-CAP**, complete master author proof and audit pending, would
+close all of P3 with F<=0: concavity of h times the rounded-body section length
+reduces the height interval to two endpoints. A deficient cap would therefore
+always cut its apex square, regardless of square frames. B016 audits this new
+mechanism; optional continuation is narrowly capped in its frozen brief.
+B015 is fully integrated and closed. A030 revision 1 and A46 are unchanged.
+A030 and B016 receipt/start remain unconfirmed. No extra spawner or old reset.
+
+**23099/5000 < s17 <= U remains unchanged.** No full k7 closure or optimality.
+P1/P2 and P3 admission, larger cut angles, and useful global cap/excess
+allocation remain open. ANGLE-QUADRATIC also remains audit-pending. All older
+pending/deferred reviews and independent-construction STOP gates are preserved.
+
+## Earlier checkpoints
+
 # Cap compensation and mixed-frame limitation admitted — A46 / B37
 
 27 September 2026. Frozen 2b10ff2426fcd9cbd19f54b44a500226841926fd, `research/master/cap-admission-20260927/REPORT.md`, RR-112--113.

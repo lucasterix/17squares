@@ -1,3 +1,18 @@
+# Rounded-section endpoint mechanism — 27 September 2026
+
+RR-114--117, frozen e7edce10f8a3addbb674c539359bab2ea702a3a4, `research/master/rounded-cap-admission-20260927/REPORT.md`.
+The existing centre-triangle/boundary family now has admitted strip capacity,
+partial arbitrary-frame rounded-cap bounds and an exact best-single-shift
+obstruction. These are related subroutes, not independent proof families.
+New EXTERIOR-CAP uses concavity of h w_R(h) to reduce P3 to two endpoints;
+its full author proof is an independent-audit candidate, not an admission.
+This materially new mechanism justifies B016; old B015 stays closed.
+P1/P2, residual cuts above 1/22 and global allocation remain unresolved.
+A030, other approach families, construction STOP gates and older master
+backlog are unchanged. No scalar gain or claimed global breakthrough.
+
+## Earlier family decisions
+
 # Scoped cap mechanism admitted — 27 September 2026
 
 PARALLEL-CAP and CAP-LINEAR-OBSTRUCTION are admitted (RR112--113). The latter
