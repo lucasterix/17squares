@@ -1,3 +1,21 @@
+# RDZB source review complete; explicit numerical admission gate — A55 / B39
+
+27 September 2026. Frozen 00a0c45ad9d97e9b8da0cc1d55d06e289f226c2e, `research/master/rdzb-code-review-20260927/REPORT.md`, RR-128.
+No new released A/B delivery. The exact integral/certifier source is reviewed.
+RDZB-EXEC-01 records unbound checkpoint execution identity and report-based
+acceptance; synthetic controls show missing validation, not historical misuse
+or a false bin. The admitted analytic foundation remains unchanged; all sixty
+numerical exclusions remain candidates. No geometric archive or leaf replay.
+
+Four WB plateau bins would conditionally exclude all tilts<=9.5 degrees:
+9*(1-447/500)=477/500<1, with 96371 reported leaves. No replay is authorized.
+Stop unchanged provenance searches; resume only with new execution binding or
+a separate master P8 decision for that named target. A012 stays closed
+(revision6). A030/A031/B016, SI4/CUT3 gates and all other backlogs persist.
+**23099/5000 < s17 <= U** remains; no full C14, k7 or OPT closure.
+
+## Earlier checkpoints
+
 # RDZB analytic foundation checked; numerical profiles pending — A54 / B39
 
 27 September 2026. Frozen ab765a8534f0c07ff3bd670f07b9ec65df58de8d, `research/master/rdzb-foundations-20260927/REPORT.md`, RR-127.
