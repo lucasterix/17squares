@@ -207,10 +207,32 @@ def verify_records(root):
     assert si20['closed_angle_unions'] == 20 and si20['open_multisets'] == 0
     assert si20['multisets'] == 1140 and si20['fresh_full_geometric_replay_recorded'] is True
     assert claims['C14-SI20-FULL']['dependencies'] == ['C14-FOUND', 'S2']
-    assert claims['GRID-DEFICIT']['status'] == 'master-proof-audit-pending'
+    assert claims['GRID-DEFICIT']['status'] == 'accepted-master-audited'
+    # The new admission is conditional geometry, supported by analytic audits.
+    # These checks bind the recorded controls; samples do not prove the theorems.
+    gdef = 'research/master/gdef-admission-20260927/'
+    for name, row in read(gdef + 'MANIFEST.json').items():
+        assert digest(gdef + name) == row['sha256'], name
+        assert (root / gdef / name).stat().st_size == row['bytes'], name
+    for name, row in read(gdef + 'PROVENANCE.json')['source_snapshots'].items():
+        assert digest(gdef + 'inputs/' + name) == row['sha256'], name
+    assert digest(gdef + 'inputs/DEFICIT_SATURATION.tex') == digest(h16w + 'DEFICIT_SATURATION.tex')
+    replay = read(gdef + 'REPLAY.json')
+    plan = read(gdef + 'REPLAY_PLAN.json')
+    assert replay['pass'] is True and replay['exit_code'] == 0
+    assert replay['source_sha256'] == digest(gdef + 'inputs/check_addenda.py')
+    assert 0 < replay['cpu_seconds'] < plan['cpu_seconds'] == 45
+    assert 0 < replay['elapsed_seconds'] < plan['elapsed_seconds'] == 60
+    assert digest(gdef + 'REPLAY.log') == digest(gdef + 'STDOUT.log')
+    assert (root / gdef / 'STDERR.log').read_bytes() == b''
+    assert (root / gdef / 'REPLAY.log').read_text().endswith('GDEF ADDENDA CHECKS PASS\n')
+    review = next(r for r in read('control/RESULT_REVIEWS.json')['reviews']
+                  if r['id'] == 'RR-20260927-125')
+    assert review['source_commit'] == claims['GRID-DEFICIT']['admission_commit']
+    assert review['validity_stage'] == 'master accepted' and review['bound_change'] is None
     for team in ('a', 'b'):
         receipt = read(h16w + 'inputs/dispatch/' + team + '-intake-v10.json')
         assert receipt['source_queue_revision'] == 10
         assert receipt['source_queue_commit'] == '8425ba2318e4814f75456848a4508ed10caf7ed5'
-    print(f'Master review: {len(PACKAGES)} package manifests, exact records and scoped claim consistency PASS.')
+    print(f'Master review: {len(PACKAGES)} historical manifests, GDEF evidence, exact records and scoped claim consistency PASS.')
     print('EXT46198 accepted from completed new audited executions; fast CI reconciles records, not geometric sweeps.')

@@ -1,3 +1,23 @@
+# GRID-DEFICIT admission complete; application remains conditional — A52 / B39
+
+27 September 2026. Frozen 1714bf59f55308f2319859e810a04e2d9aaf9443, `research/master/gdef-admission-20260927/REPORT.md`, RR-125.
+No new released A/B delivery. The retained GDEF integration is complete:
+the original grid/line deficit and saturation statements and all seven
+addenda are admitted after full non-author/master analytic review and one
+unchanged bounded exact-control replay. Endpoint, BA selection and genuine
+overlap corrections are incorporated. Samples are controls, not proofs.
+
+This is a conditional proof ingredient with exact shortcut obstructions;
+no new packing class or scalar bound is obtained. Uniform useful anchors,
+deficit lines and same-square chains remain the application gap. Close the
+old B008 audit (revision 6); no repeat audit or FD2 numerical restart.
+A030/A031/B016 inputs, revisions and caps are unchanged. SI4 stays behind
+its recorded provenance/P8 gate. **23099/5000 < s17 <= U** persists; full
+C14, k7 and OPT remain open. Other pending/deferred reviews and construction
+STOP gates are retained.
+
+## Earlier checkpoints
+
 # SI4 historical source chain examined; explicit P8 gate — A52 / B38
 
 27 September 2026. Frozen 97e4c5ea71bab68e19de18ef4523f6cc4a75e195, `research/master/si4-r2-provenance-20260927/REPORT.md`, RR-124.
