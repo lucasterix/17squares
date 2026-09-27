@@ -1,3 +1,24 @@
+# SI4 cost gate: provenance before more computation — A51 / B38
+
+27 September 2026. Frozen 24c0adedca4023763c430a36add6be7e97c09cb8, `research/master/si4-cost-gate-20260927/REPORT.md`, RR-123.
+No new released A/B delivery. Metadata reconciles 222 dependencies and
+28,860,133 reported leaves. In this frozen complete decoupled catalog,
+66 signed targets require triple keys with total leaf weight at least
+28,289,042. Pure certificate reselection cannot remove this bottleneck.
+This is a catalog limitation, not a global impossibility or runtime estimate.
+
+A031's pending rectangle lemma would save only 56 total reported leaves,
+48 beyond the pair already checked, and affects none of those 66 targets.
+Do not extend that audit or continue small-job replays automatically.
+Next master step: inspect original input-stability/B-output provenance for
+the specified 1,297,044-leaf old triple; no large fresh replay is authorized.
+
+A007 remains closed (revision 23). A030/A031/B016 inputs and caps are unchanged.
+**23099/5000 < s17 <= U** persists; full SI4/C14, k7 and OPT remain open.
+All older pending/deferred work and construction STOP gates are retained.
+
+## Earlier checkpoints
+
 # SI4 partial single verified; short geometric candidate — A50 / B38
 
 27 September 2026. Frozen 3d2cb91df680092afeccaf22b93e3b7a7952ae7f, `research/master/si4-single-binding-20260927/REPORT.md`, RR-121/122.
