@@ -1,0 +1,200 @@
+# c14-cut3-audit: non-author scope-and-boundary audit of c14-cut3 (A-20260924-013)
+(REPORT.txt: the harness refused REPORT.md; same content)
+
+- Claim ID / family: audit of TEAM-A-R02-C14CUT3 (claims CUT3-DOMAIN, CUT3-BOXES, CUT3-NOGAIN, CUT3-CONTROLS), family A-14.
+- Auditor: Team A worker c14-cut3-audit (NON-AUTHOR), run 20260924-07. Worktree codex/team-a, HEAD 156abe70, read-only Git.
+- Object of audit: teams/team-a/runs/20260924-07/c14-cut3/ (uncommitted working files).
+  - sha256: REPORT.txt 45f3d97a, claim.json 2880a72d, cut3_compare.py 26f8ab4f, witness_recheck.py ef20dae9, cut3_controls.py 062474c7, cut3_selftest.py 645e8edc, cut3_result.json 49ae045d, cut3_controls.json d0814883.
+- Status: DONE.
+- Verdicts:
+  - CUT3-DOMAIN: SOUND.
+  - CUT3-BOXES: SOUND. One text erratum (E1) and one disclosed scope note ('A'/'F' leaves counted as open), neither load-bearing.
+  - CUT3-NOGAIN: REPAIRABLE. The computation is confirmed. The statement's baseline must be pinned (a wording repair).
+  - CUT3-CONTROLS: SOUND.
+  - Adapter: none written and none needed, so the binding checks are vacuous. The repaired rank-cut adapter is unchanged.
+- Nothing is promoted. No exclusion is claimed. Bounds unchanged: 461300/99853 < s_17 <= U. G is unresolved. E1 is an actual packing at U < V and is not in C14.
+
+## 0. Domain, quantifiers and conventions (as audited)
+
+- Packings: 17 closed unit squares in [0,L]^2 with L <= V = 11689/2500, treated in [0,V]^2. Interiors are disjoint and boundary contact is allowed.
+- Class C14: exactly three squares T_1, T_2, T_3 have unsigned tilt t in (1/64, pi/4]. The other fourteen (A squares) have t <= 1/64.
+- Tilt parameter: m = tan(t/2), in [1/128, M] with M = 41422/100000 > sqrt2 - 1.
+- Constants: r3 = 110276394/2^32 and r2 = 54310919/2^30.
+- Closed cut domains:
+  - D1 = [r3,M];
+  - D2 = [r3,M]^2 ∩ ({m1 >= r2} ∪ {m2 >= r2});
+  - D3 = [r3,M]^3 ∩ {#(m_i >= r2) >= 2}.
+- True (open-boundary) set of actual T-tilt vectors: S = {r3 < m_i <= sqrt2-1, #(m_i > r2) >= 2}.
+- Dependencies, both master-accepted:
+  - H16W105 (e0e12a3, MASTER_ANALYSIS.md, "Consequence and precise scope");
+  - H16-R3 (f2ed548, h16-c14-review REPORT.md item 1: at L <= V at least two widths exceed 5479/5000).
+- Bookkeeping inputs (all hashes re-checked by my code):
+  - c14r2-merge summaries, pinned by MERGED_R2_CERT_MANIFEST.json at cff8876f (18af8575, byte-equal to git show);
+  - ledger.json at 2ef5a28 (627ee0d1);
+  - open_signs.json at cff8876f (50697938).
+
+## 1. CUT3-DOMAIN: re-derivation (SOUND)
+
+My derivation is independent of the producer's text.
+
+1. A squares. t <= 1/64 gives w = cos t + sin t <= 1 + sin t <= 1 + t <= 65/64 < 21/20 < 5479/5000 (exact).
+2. H16W105. If a packing at L <= V had at most two widths > 21/20, then:
+   - pick two squares containing all exceptions;
+   - keep one as the arbitrary square Z;
+   - replace the other by its inscribed open disk (it lies in that square's interior, hence misses every other closed square).
+   The other fifteen squares have width <= 21/20, which contradicts H16W105. So at least three widths are STRICTLY > 21/20.
+   In C14 these can only be the three T squares (by step 1). So all three T squares have w > 21/20.
+3. H16-R3. At least two widths are > 5479/5000. By step 1 they are T squares.
+4. Translation to m (exact, own code `aud_boxes.py`, section constants). Write w(m) = (1+2m-m^2)/(1+m^2).
+   - w(m) = 21/20 iff 41m^2 - 40m + 1 = 0, whose smaller root is m* = (20 - sqrt359)/41.
+   - w(m) = 5479/5000 iff 10479m^2 - 10000m + 479 = 0, whose smaller root is m**.
+   - Exact checks: p1(r3) > 0 and r3 < 20/41, so r3 < m*. Likewise p0(r2) > 0 and r2 < 5000/10479, so r2 < m**.
+   - Monotonicity: w'(m) = 2(1-2m-m^2)/(1+m^2)^2 > 0 on [0, sqrt2-1), and a real tilt t <= pi/4 has m <= sqrt2-1. Hence w > 21/20 implies m > m* > r3, and w > 5479/5000 implies m > m** > r2.
+   - Also checked exactly: 1/128 < r3 < r2, r2^2 + 2r2 - 1 < 0, and M^2 + 2M - 1 > 0.
+   - The margins are tiny but exact: m* - r3 ~ 7e-11 and m** - r2 ~ 2.3e-10 (floats shown for display only).
+5. Consequence. Every actual C14 tilt vector lies in S.
+   - Every T square has m > r3, and at least two T squares have m > r2 (strict).
+   - At most one T square has m <= r2, so every pair of T squares has a coordinate > r2.
+   - Hence every 1-, 2- and 3-subtuple of the T-tilt vector lies in D1, D2, D3 respectively.
+   - Closed boundaries keep more than necessary and are safe. The strict convention is also valid, because the inequalities are strict with margin.
+6. Scope. The argument uses "exactly three exceptional squares" in step 2. With four or more squares of tilt > 1/64 (for example C13), H16W105 still gives three widths > 21/20, but not that EVERY exceptional square has m > r3. So the cut must never be applied outside C14.
+   - The producer applies it only to C14 jobs (residual orbits and side-check orbits, all C14).
+   - No C13 directory imports C14 certificates: grep over c13-residual, c13-residual-2 and c13-t14 finds none.
+7. Sign mapping (checked in the code).
+   - C14X.md s3: T square i has orientation sigma_i t_i with m_i in [m0,m1] ⊂ [1/128, 41422/100000].
+   - The Tilt class in c14x_geom.py is identical in const12, mov-a, mov-d, mov-coupled and c14-struct-decide. It asserts `0 <= m0 <= m1 <= MMAX and sg in (1,-1)` and applies the sign only to the sine component (`sa = self.a * sg`, u = (c, sa), v = (-sa, c)).
+   - The kernel-A TiltBox (xa_lib.py) asserts `0 < m0 <= m1 < 1` and uses the same signed-frame convention.
+   - Kernel B (c14x_verify.py) asserts b[0] >= 0 in the relaxation constructor (line 381), right after calling tilt(). The producer's REPORT s2 says tilt() itself asserts it: a harmless citation slip (erratum E3).
+   - All 36,148 residual open boxes have coordinates in [1/128, M] (checked).
+   - So box coordinates are the unsigned m, the width depends only on m, and the cut on |m| acts on the box coordinates identically for every sign class.
+
+## 2. CUT3-BOXES: own exact recomputation (SOUND)
+
+`aud_boxes.py` uses my own parser, my own residual-job enumeration and my own classifier and exact kept volumes. It imports no producer or kernel code. Results:
+
+- Residual jobs.
+  - Rule: every non-single job of the orbit whose (cell,sign) multiset is a sub-multiset of an L2-open class.
+  - Counts: si 12: 21, si 4: 11, si 138: 7; 39 in total.
+  - The list equals ledger L2 attempted_incomplete_jobs exactly. No keyed job is complete.
+- Open boxes: 36,148 (si 12: 35,151; si 4: 771; si 138: 226).
+
+| cut variant | removed | reduced | unchanged |
+|---|---|---|---|
+| combined, closed | 2,483 | 149 | 33,516 |
+| combined, strict | 2,483 | 149 | 33,516 |
+| r3 only, closed and strict | 2,483 | 149 | 33,516 |
+| r2 only (rank cut), closed and strict | 0 | 0 | 36,148 |
+
+- 0 box endpoints are equal to r3 or r2, so the boundary convention cannot matter for these data.
+- Removed boxes.
+  - All 2,483 are depth-exhausted (untagged) boxes.
+  - The coordinate of cell 0001 lies wholly below r3.
+  - They sit in exactly four jobs: pairs_12_0001-0002_mp 550, _pp 568, pairs_12_0001-0B02_mp 484, _pp 881.
+  - Every removed box has kept volume 0.
+- Reduced boxes.
+  - All 149 straddle r3 in exactly one coordinate, and their other coordinates are >= r2. So B ∩ D_N is one box, [r3,b] in that coordinate; its volume equals the exact kept volume (checked for all 149).
+  - Kept fractions are 0.4956-0.6484.
+  - Tags: 94 '-', 50 'T', 3 'A', 2 'F'.
+- Per-job counts and exact open and kept volumes equal the producer's cut3_result.json for all 39 jobs.
+- Overlaps. D2 is the union ([r2,M]×[r3,M]) ∪ ([r3,M]×[r2,M]), and my kept volume uses the disjoint lo/hi cell partition of [r3,M]^N. So the overlap [r2,M]^2 is counted once and never dropped.
+- Scope note. The open boxes include 39 'A' and 3 'F' leaves beyond the brief's '-'/'T' (disclosed by the producer). Among the 36,106 '-'/'T' boxes, the split is 2,483 / 144 / 33,479.
+- Erratum E1 (text only). REPORT s3 says 8 jobs are summary-only (5 mpairs_04). There are 9, including 6 mpairs_04: pairs_12_0102-0102_{mm,mp,pm}, mpairs_04_0e001e11-0e111e22_{mm,mp} and mpairs_04_0e111e22-0e111e22_{mm,mp,pm,pp}. The producer's per-job table and JSON are correct.
+
+## 3. CUT3-NOGAIN: own re-check (computation CONFIRMED; statement REPAIRABLE)
+
+`aud_witness.py` uses my own job enumeration from ALL merged summaries: every job of the same family and si, of an allowed level, keyed by a sub-multiset.
+- At L2 all levels are allowed.
+- At L1 only the decoupled levels are allowed.
+
+For each class the producer's witness points are read as data. There are 339 classes: 211 at L2 plus the L1-only side check (si 111: 8, si 120: 48, si 185: 72). With 3 levels (V/C/U) that makes 1,017 points.
+- The class lists are equal to the ledger's (the L2 open lists; for L1, the L1 open lists, disjoint from the L2 open lists).
+- Every point is strictly inside S (including m_i < sqrt2-1).
+- Every point lies strictly inside an open leaf of the single (cell, sign) job in every slot (3,051 checks).
+- Under EVERY injective slot assignment, every point lies strictly inside an open box of every keyed job: none at V, the jobs with a certificate file at C, and all keyed jobs at U (912 checks).
+- My keyed-job sets equal the producer's residual-job sets for all six orbits, and no keyed job is complete.
+- Beyond the producer: certificate-file cross-check. Every keyed job with a certificate file was scanned, singles included: 141 files, 80,066 certified boxes. Results:
+  - No witness projection (any level, any assignment) lies in any CLOSED certified box: 0 hits.
+  - In every file the number of certified boxes equals the summary's 'boxes'.
+  - `aud_domain.py`:
+    - for all 141 files, certified volume + open volume = volume of the job's init_boxes, exactly;
+    - the init boxes are pairwise interior-disjoint;
+    - every open box lies in an init box;
+    - for all 111 non-single keyed jobs, the init boxes are exactly the product of the single jobs' open leaves.
+  - So the "strictly inside an open summary box ⟹ not certified" step is backed by the certificate files themselves, not only by the summaries.
+  - The 41 jobs without a certificate file were used only as the producer did (open lists; any claimed certified part is simply unusable).
+- Informative. The 13 unmerged const12 `certs_deep` files (24,703 boxes) also contain no witness projection (0 hits).
+- Hence, relative to the merged round-2 set, no L2 sign class or multiset (si 12: 28/137, si 4: 2/7, si 138: 11/67) closes with certificates (verified or not) + cut. This holds under the merge's keyed (cell,sign) closure rule; no orbit-symmetry transfer is used. The L1 side check likewise does not remove the coupled-row dependency of si 111, 120 and 185.
+- Objection O1 (scope; load-bearing for the wording only). The statement says "no class or multiset closes with (existing certificates, verified or not) + cut" without pinning the baseline.
+  - At audit time (live read-only file work4/certs/mtriples_summary.json, sha256 76846bf2..., mtime 17:02), the adopted si-4 continuation (PID 79260, not merged and not kernel-verified) already shows complete triple jobs (open 0) for:
+    - mtriples_04_0e001e11-0e111e22-0e111e22_{mmp,mpm}, giving class m0e001e11 m0e111e22 p0e111e22;
+    - mtriples_04_0e111e11-0e111e22-0e111e22_{pmp,ppm}, giving class m0e111e22 p0e111e11 p0e111e22;
+    - mtriples_04_0e111e11-0e111e22-0e111e22_ppp, giving class p0e111e11 p0e111e22 p0e111e22.
+  - Read literally ("existing, verified or not"), the sentence is therefore false today for 3 of the 7 si-4 classes, although the cut plays no role there.
+  - Repair: "no class or multiset closes with the certificates of the round-2 merge pinned at cff8876f (MERGED_R2_CERT_MANIFEST sha256 18af8575), verified or not, plus the cut".
+  - Informative: the cut removes 0 of the 124 live open boxes of the four still-open live si-4 triple jobs (111 unchanged, 13 reduced).
+  - Related stale text (E2). REPORT s7 reports the work4 snapshot as sha256 d621b4ef, while cut3_controls.json records 4c18d4f8. Its per-job counts ("mpm 16 open, ppm 7, ppp 8; no job complete relative to the cut") are superseded by the live state above.
+
+## 4. CUT3-CONTROLS (SOUND)
+
+- E1. Own code `aud_controls.py`, reading the 60-digit decimals as exact rationals:
+  - L < V;
+  - 7 tilts > 1/64 and 10 below, 0 undecided (tan t = min/max of |cos|,|sin| against an exact enclosure of tan(1/64));
+  - so E1 is not in C14, and the C14-only cut never applies to it;
+  - 7 widths > 21/20 and 7 widths > 5479/5000 (exact squared comparison), consistent with H16W105 and H16-R3.
+- The 23 witnesses.
+  - Globbing all c14r2-shards/*/witness and c14-shards/*/witness files gives exactly the 23 files the producer lists.
+  - Each m-vector lies strictly inside the true cut domain for its N (r3 < m_i < sqrt2-1, #(m_i > r2) >= N-1), so the cut excludes none of them.
+  - Note w111_tri_ppp: m3 ~ 0.0332 lies in (r3,r2). It survives because the other two coordinates exceed r2.
+- Out of scope, informative. The 19 c14-hole-placement three-square configurations are NOT R14^X14 witnesses: they violate the R14 windows (claim_c14p_wit). 14 lie in the cut domain and 5 do not. There is no contradiction, since these are not packings.
+- Selftests.
+  - The producer selftest, replayed on byte-identical copies: 16 unit cases PASS and 3/3 mutants detected.
+  - My own `aud_selftest.py`: 15 exact classifier and volume unit tests PASS and 4/4 mutants detected:
+    - a witness on r3;
+    - a witness on a single-leaf endpoint;
+    - a witness at the centre of a certified box, caught by the certificate-file scan;
+    - a rank violation.
+- Producer replay (copies at the same directory depth, removed afterwards; hashes in replay_hashes.txt):
+  - cut3_compare.py regenerates cut3_result.json byte-identically (49ae045d);
+  - WITNESS RECHECK PASS;
+  - CUT3 CONTROLS PASS (its live work4 section differs, as expected);
+  - CUT3 SELFTEST PASS.
+
+## 5. Adapter check
+
+- No adapter was written. The producer's four scripts import no kernel, producer or auditor module; they use only the stdlib and read-only `git show`.
+- The repaired rank-cut adapter c14_rankcut_s1red_repaired.py has sha256 d02989df..., both on disk and at HEAD (unchanged).
+- Because nothing closes, the binding checks are vacuous: the exactly-three hypothesis, H16W105/H16-R3, coordinates, module hash, and "only adds rejections".
+- Requirement for any future adapter: it must be tagged C14-only (exactly three exceptional squares). It must never be imported into C13 or any class with four or more exceptional squares, where the per-square r3 cut is invalid (s1 step 6).
+
+## 6. Reproduction (worktree root; /opt/homebrew/bin/python3; stdlib; never -O)
+
+| command | expected output |
+|---|---|
+| python3 teams/team-a/runs/20260924-07/c14-cut3-audit/aud_boxes.py | AUD BOXES PASS (~5 s) |
+| python3 teams/team-a/runs/20260924-07/c14-cut3-audit/aud_witness.py | AUD WITNESS PASS (~10 s; certificate scan included) |
+| python3 teams/team-a/runs/20260924-07/c14-cut3-audit/aud_domain.py | stats: cert+open==init (with certfile) 141 (needs aud_witness.json) |
+| python3 teams/team-a/runs/20260924-07/c14-cut3-audit/aud_deep.py | totals hits 0 (informative) |
+| python3 teams/team-a/runs/20260924-07/c14-cut3-audit/aud_controls.py | AUD CONTROLS PASS |
+| python3 teams/team-a/runs/20260924-07/c14-cut3-audit/aud_selftest.py SCRATCH | AUD SELFTEST PASS (4/4 mutants) |
+
+Code sha256:
+- aud_boxes.py 5135b0f7
+- aud_witness.py 40694b06
+- aud_domain.py b681cb70
+- aud_deep.py b926369e
+- aud_controls.py 4f1484db
+- aud_selftest.py 7b1155d9
+
+Disclosure:
+- Read for semantics only: C14X.md s3, the Tilt, TiltBox and tilt code, r2_closure.py (key convention), ledger_build.py (level definitions) and the producer's classifier (after my own was written).
+- The producer's scripts were run only on copies, for information.
+- Floats appear only as display values and as a prefilter with margin 1e-9 before exact tests.
+
+## 7. Coverage gained and exact remaining gap
+
+- Coverage gained: none. The audit confirms the explicit no-gain result on the pinned baseline. The 2,483 removed boxes are an analytic domain reduction inside C14 only, not new coverage of any class.
+- Remaining gap:
+  - si 12, si 4 and si 138 still need completed, two-kernel-verified tilings or a new large-tilt mechanism.
+  - The live si-4 continuation needs both kernels before any closure is counted.
+  - All C14 exclusions stay CONDITIONAL on C14-TOK/C14X (+CPL, TRI).
+  - G is unresolved.
