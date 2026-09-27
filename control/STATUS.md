@@ -1,3 +1,25 @@
+# ISC source gate complete; full admission deferred — A59 / B42
+
+27 September 2026. Frozen b0971cf8d8c91529b6c29a08ed03549e86884048, `research/master/isc-scope-gate-20260927/REPORT.md`, RR-135.
+No new Team A/B delivery. The original non-author ISC audit, supplied v3
+repairs and exact scope are read. R1/R2/R3 consolidation is present; no repeat
+request is needed. The proposed stress result requires an open rational-frame
+centre slice or explicit BF pose boxes. Full numerical admission remains
+candidate and is now deferred for relevance after this bounded source gate.
+
+**No new admitted theorem, packing exclusion or scalar bound.** Different
+hypotheses, larger boxes, individual pair repairs or one passed notch do not
+establish added scope against the accepted union. Complete union comparison
+remains unknown. No geometry or old certificate was replayed.
+Reopen only for a supplied unresolved consumer/new mechanism/concrete objection,
+then separate input-specific bounded P8; no automatic torque/local-box campaign.
+B011 stays closed revision10/B42. FOUR-LINE-CAPACITY retains RR134 admission.
+A59, A007r25 and A030/A031/B016 unchanged; receipts remain A44/B35.
+**23099/5000 < s17 <= U** persists. Full C14, whole k7 and OPT remain open.
+All unrelated pending/deferred reviews and construction STOP rules persist.
+
+## Earlier checkpoints
+
 # Four-line capacity admitted analytically; application gap retained — A59 / B41
 
 27 September 2026. Frozen 804e071862f1b7b41a3fa8737dd5cdb6f048d362, `research/master/four-line-capacity-20260927/REPORT.md`, RR-134.
