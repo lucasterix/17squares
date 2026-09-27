@@ -1,0 +1,555 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,array}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\R}{\mathbb R}
+\title{Rotation arcs, sparse interactions, and exact angle elimination for squares}
+\author{Master research draft: independent audit pending}
+\date{24 September 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+With its centre fixed, a square can avoid one other fixed square at precisely
+a closed connected set of orientations modulo a quarter turn: an arc, a
+point, the whole orientation circle, or the empty set. This elementary
+geometric fact gives a complete one-variable elimination using quadratic
+polynomials, and also gives continuum exclusions from a few exact probes.
+We prove that the orientation-relevant centre graph of unit squares is
+planar, and explain an exact simultaneous elimination on independent sets.
+A six-probe application excludes a specified neighbourhood from the
+seventeen-square problem without any small-angle restriction on ten squares.
+We also eliminate the two translations and the rotation of one additional
+square among fixed rational square obstacles by a finite univariate procedure
+whose event polynomials have degree at most four.
+No unrestricted bound for that problem is improved. These are complete author
+proofs; independent analytic and implementation audits are pending.
+\end{abstract}
+
+\section{Conventions and separation}
+Put $J(x,y)=(-y,x)$ and let $R_\theta$ be rotation through $\theta$.
+A square of side $a>0$, centre $p$, and unit frame $u,Ju$ is
+\[
+ Q(p,u,a)=p+\{a(tu+sJu)/2: |t|,|s|\leq1\}.
+\]
+Squares are closed, and compatibility means disjoint interiors. Contacts
+are allowed. The centred support function is
+$h_{u,a}(n)=a(|\ip n u|+|\ip n{Ju}|)/2$.
+Two such squares are compatible if and only if some directed edge normal
+of one square weakly separates them. Indeed their Minkowski difference
+is a polygon whose edge normals come from the edges of the two summands.
+The interiors overlap precisely when the centre difference belongs to the
+interior of that polygon. Its closed defining half-planes prove the claim,
+including boundary contact. Thus all eight directed normals, or equivalently
+all four undirected axes, suffice.
+
+The orientation circle is $\mathcal C=\R/(\pi/2)\mathbb Z$. A proper closed
+arc may consist of a single point. We always distinguish the empty set and
+the entire circle.
+
+\section{The rotation-arc theorem}
+\begin{theorem}\label{thm:arc}
+Fix $p,b\in\R^2$, $a,k>0$, and an obstacle $B=Q(b,u,k)$.
+Then
+\[
+ E_B=\{\theta\in\mathcal C:
+ Q(p,R_\theta(1,0),a)\text{ is compatible with }B\}
+\]
+is empty, the whole circle, or a closed connected arc. The obstacle and
+moving square may have different side lengths. No tilt or generic-position
+hypothesis is required.
+\end{theorem}
+\begin{proof}
+Translate $p$ to zero, and write $r=a/2$. Separate the complete separating-axis
+disjunction according to which square owns the separating edge.
+
+For a moving-square-owned edge, the possible directed unit normals form
+\[
+ I=\{n\in S^1:\ip n z\geq r\text{ for every vertex }z\text{ of }B-p\}.
+\]
+If a vertex is zero, this set is empty. Otherwise each individual inequality
+is either impossible or defines a closed arc of length strictly less than
+$\pi$ (possibly a point), since $r>0$. If their intersection is nonempty,
+choose $n_0$ in it. None of the individual arcs contains $-n_0$; after cutting
+the unit circle at $-n_0$, they are ordinary intervals. Their intersection
+is an interval. Thus $I$ is a closed connected arc or empty. Projecting its
+normal directions modulo $\pi/2$ gives a closed connected subset $E_A$ of
+$\mathcal C$, namely exactly the orientations admitted by a moving-owned
+edge. The projection may be the whole circle.
+
+Write $u=(\cos\beta,\sin\beta)$ and
+\[
+ D=\max\bigl(|\ip u{b-p}|,|\ip{Ju}{b-p}|\bigr),\qquad
+ w(t)=|\cos t|+|\sin t|.
+\]
+All four obstacle-owned directed normals have the same moving-square
+support, namely $a w(\theta-\beta)/2$. Hence their union of possibilities is
+\[
+ E_O=\{\theta\in\mathcal C:
+ w(\theta-\beta)\leq(2D-k)/a\}.
+\]
+The function $w$ has one minimum and one maximum on $\mathcal C$. On either
+side of its minimum it increases strictly up to its maximum. Therefore its
+sublevel set $E_O$ is empty, the whole circle, or a closed arc containing
+$\beta$. Whenever $E_O$ is nonempty, $D\geq(a+k)/2$; at orientation
+$\beta$ the two squares are parallel and a moving-owned edge also separates
+them. Thus $\beta\in E_A\cap E_O$.
+
+The separating-axis criterion gives $E_B=E_A\cup E_O$. If $E_O$ is empty
+the conclusion follows from the first part. Otherwise the two connected
+sets intersect, so their union is connected. A proper nonempty closed
+connected subset of a circle is a closed arc. This proves every case.
+\end{proof}
+
+\begin{corollary}[A finite-probe continuum certificate]\label{cor:probe}
+Use the chart $q=\tan(\theta/2)$, $0\leq q\leq1$, identifying its endpoints.
+Suppose orientation $q=0$ is incompatible with an obstacle. Its compatible
+orientations, if any, then form a single closed interval inside $(0,1)$.
+If $q_*\in(0,1)$ is compatible and $b<q_*$ is incompatible, all compatible
+parameters exceed $b$. If $c>q_*$ is incompatible, all compatible parameters
+are less than $c$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:arc} gives a closed interval after cutting at the excluded
+orientation. An interval containing $q_*$ and any point at or below $b$
+would contain $b$. The other assertion is identical.
+\end{proof}
+This is not an inference from arbitrary finite sampling. The connectedness
+theorem is essential. The compatible anchor $q_*$ need not fit a container;
+it is used only to identify the obstacle's angular interval.
+
+\section{Complete exact one-variable elimination}
+Suppose centres, side lengths, and the obstacle unit frames are rational.
+For a moving-owned reference direction $n_0\in\{\pm(1,0),\pm(0,1)\}$,
+the separation branch consists of the four inequalities
+\[
+ \ip{n_0}{z-p}\cos\theta+
+ \ip{Jn_0}{z-p}\sin\theta-a/2\geq0
+ \quad(z\text{ a vertex of }B).
+\]
+For an obstacle-owned directed unit normal $n$, it consists of
+\[
+ \ip n{b-p}-k/2-\ip n v\cos\theta-\ip n{Jv}\sin\theta\geq0
+ \quad\bigl(v\in\{(\pm a/2,\pm a/2)\}\bigr).
+\]
+Each row is $A\cos\theta+B\sin\theta+C\geq0$. Substituting
+\[
+ \cos\theta=\frac{1-q^2}{1+q^2},\qquad
+ \sin\theta=\frac{2q}{1+q^2}
+\]
+turns it into the rational quadratic inequality
+\[
+ (A+C)+2Bq+(C-A)q^2\geq0.\tag{1}
+\]
+For a square container $[0,L]^2$, containment of the moving square is
+equivalent to
+\[
+ \frac a2(\cos\theta+\sin\theta)\leq
+ m:=\min(p_x,p_y,L-p_x,L-p_y)
+\]
+on this chart. It is one more row of the same type. Its feasible set on
+$\mathcal C$ is also an arc, the whole circle, or empty.
+
+\begin{theorem}\label{thm:exact}
+For any finite set of rational fixed square obstacles, all compatible
+orientations of a square with fixed rational centre and side can be
+computed exactly, with or without the stated container. All endpoints
+are rational or quadratic algebraic numbers. No approximation to sine
+or cosine and no simultaneous enumeration of neighbour-branch selections
+is required. A nonempty output gives an actual feasible orientation;
+an empty output is a complete exclusion for this fixed-obstacle problem.
+\end{theorem}
+\begin{proof}
+For each obstacle take the union of its eight branches, each being the
+intersection of four inequalities (1). Collect the real roots in $[0,1]$
+of all nonconstant row polynomials, along with $0,1$. Sort the distinct
+roots exactly. Each row has constant sign on every open complementary
+interval. Evaluate at one rational point of each such interval and at
+each endpoint separately. These evaluations decide every branch, every
+obstacle disjunction, containment, and their conjunction. They retain
+isolated feasible orientations and all contacts. Exact ordering and
+sign evaluation of rational and quadratic algebraic numbers are elementary:
+isolate their square roots by rational bisection; equality is decided by
+their rational minimal polynomials and root choices. Every comparison
+of distinct roots eventually separates their intervals.
+
+For $d$ obstacles there are at most $32d$ row polynomials and therefore
+$O(d)$ candidate endpoints. Alternatively compress each obstacle's result
+to the single arc supplied by Theorem~\ref{thm:arc} and intersect those arcs.
+This entails sorting $O(d)$ endpoints, not multiplying eight branch choices
+over $d$ obstacles. This is a combinatorial observation, not a constant
+bit-complexity claim. A resulting feasible point or interval supplies the
+asserted orientation.
+\end{proof}
+The supplied implementation uses integer minimal polynomials, rational
+square-root isolation, and exact reduction of a quadratic at a quadratic
+root. Its finite controls are supplementary to this proof, not a replacement.
+An intersection of $d$ proper closed arcs has at most $d$ connected
+components: its complement is the union of $d$ open arcs. Containment adds
+at most one arc. Full-circle and empty cases are handled separately.
+
+\section{The spatial graph and independent elimination}
+\begin{theorem}\label{thm:planar}
+Let $p_1,\ldots,p_N$ be centres for which each pair of unit squares admits
+an interior-disjoint realization, even if the orientations are chosen
+separately for different pairs. Draw an edge $ij$ exactly when
+$|p_i-p_j|<\sqrt2$. Then this straight-line graph is planar. Each of its
+induced subgraphs on at least three vertices has at most $3n-6$ edges and
+has a vertex of degree at most five. Every centre has at most eight
+neighbours. Pairs outside this graph require no orientation constraint.
+\end{theorem}
+\begin{proof}
+Each square contains its concentric disk of radius $1/2$. Thus all distinct
+centre distances are at least one. Each square is contained in the disk
+of radius $1/\sqrt2$, so distances at least $\sqrt2$ allow all orientations.
+
+The closed disk having a short edge as diameter contains no third centre:
+for a point in that disk, the sum of its squared distances to the two
+endpoints is at most the squared edge length, which is less than two.
+Both distances therefore cannot be at least one. No edge passes through
+another vertex and distinct edges cannot overlap collinearly.
+If two edges crossed properly, their four endpoints would form a convex
+quadrilateral with the edges as diagonals. Every interior angle would
+be acute: at an endpoint of one diagonal, its distances to the endpoints
+of the other are at least one, while that other diagonal has squared
+length less than two, so the cosine rule gives positive cosine. Four
+acute angles cannot sum to $2\pi$. This proves planarity.
+
+Euler's formula and counting face-edge incidences give the usual
+$e\leq3n-6$ bound for a simple planar graph; disconnected graphs can first
+be connected without crossings. Euler's formula follows by starting with
+a spanning tree and observing that adding any remaining edge adds one face.
+For the edge bound one may complete a plane graph on $n\geq3$ vertices
+to a triangulation, where $3f=2e$ and $n-e+f=2$.
+Consequently the average degree is less than six, and deletion preserves
+the same argument.
+
+Finally, for two neighbours at radii $r,s\in[1,\sqrt2)$ and smaller angular
+separation $\phi$, the cosine rule gives
+\[
+ \cos\phi\leq\frac{r^2+s^2-1}{2rs}\leq\frac34.
+\]
+The middle expression is increasing in both variables on $[1,\sqrt2]^2$:
+its derivative in $r$ is $(r^2-s^2+1)/(2r^2s)\geq0$, and likewise in $s$.
+Put $\gamma=\arccos(3/4)$. Since $\cos(3\gamma)=-9/16<-1/2$ and
+$0<\gamma<\pi/3$, we have $\gamma>2\pi/9$. Nine neighbours would give
+consecutive directions separated by at most $2\pi/9$, which is impossible.
+\end{proof}
+
+\begin{corollary}[Simultaneous exact elimination]\label{cor:independent}
+Fix all centres and choose any independent set $I$ of this graph. Fix the
+orientations outside $I$. A complete packing with these fixed data exists
+if and only if the outside squares are mutually compatible and contained,
+and each square in $I$ individually has a nonempty exact rotation set
+against the outside squares and the container. Orientations in $I$ can
+then be chosen independently.
+\end{corollary}
+\begin{proof}
+Necessity is immediate. For sufficiency choose one admitted orientation for
+each square in $I$. Its conditions against the outside family and the walls
+hold by construction. Two members of $I$ have centre distance at least
+$\sqrt2$, so they are compatible for every choice of orientations.
+\end{proof}
+This is a complete elimination conditional on the retained poses, not a
+solution of the remaining multivariable problem. The graph of possible edges
+over a centre box need not be planar or have degree eight. A box consumer
+must either fix the centres or prove the required pairwise distance bounds
+uniformly. The graph at the existing rational E1V packing has 28 edges and
+the independent set $\{1,2,5,10,11,13,14,15\}$; its eight angles can be
+eliminated in this precise sense. No universal eight-vertex independent-set
+claim is made.
+
+\section{A uniform all-angle exclusion from six rational probes}
+This section uses only three of the centres of the earlier SAC17 example.
+Define rational unit frames by
+\[
+ C=\frac{320868544865}{501219115393},\quad
+ S=\frac{385050618168}{501219115393},\qquad
+ P=\frac{376373021103}{468959811665},\quad
+ Q=\frac{279761780704}{468959811665}.
+\]
+Direct squaring gives $C^2+S^2=P^2+Q^2=1$. Set
+\[
+ p_3=\left(\frac{20605337}{12500000},
+             \frac{105527819}{50000000}\right),\quad
+ p_7=\left(\frac{143047777}{100000000},
+             \frac{337254429}{100000000}\right),\quad
+ \eta=10^{-6},\quad\rho=10^{-8}.
+\]
+Let $u=(S,-C)$, $v=(P,Q)$, and define
+\[
+ r_3=\ip u{p_3}-(1+C+S)/2+\eta,\qquad
+ r_7=\ip v{p_7}-(1+P+Q)/2+\eta,
+\]
+\[
+ a=\left(\frac{Qr_3+Cr_7}{SQ+CP},
+          \frac{Sr_7-Pr_3}{SQ+CP}\right).
+\]
+All constants are explicit rational numbers, and $SQ+CP>0$.
+
+\begin{lemma}[A uniform fixed inner obstacle]\label{lem:inner}
+Suppose a moving unit square has centre within $\rho$ coordinatewise of $a$,
+and an obstacle unit square has centre within $\rho$ coordinatewise of $p$
+and its cosine and sine within $\rho$ of a reference unit frame $u$.
+Translate both squares so the moving centre becomes exactly $a$.
+The obstacle contains $Q(p,u,1-9\rho)$ in its interior, provided
+$0<\rho<1/9$.
+\end{lemma}
+\begin{proof}
+After translation the obstacle centre is within $2\rho$ coordinatewise of $p$.
+Along either actual obstacle axis its centre error is at most $3\rho$, since
+the sum of absolute coordinates of a unit vector is less than $3/2$.
+The absolute scalar products of that axis with the two reference axes
+are at most $1+3\rho/2$ and $3\rho/2$. The fixed inner square therefore
+projects within
+\[
+ 3\rho+\frac{1-9\rho}{2}(1+3\rho)
+       =\frac12-\frac{27\rho^2}{2}<\frac12
+\]
+of the actual centre on both actual axes. This proves strict containment.
+\end{proof}
+
+\begin{theorem}\label{thm:allangles}
+Allow a unit square $A$ to have centre within $\rho$ coordinatewise of $a$
+and arbitrary orientation. Let unit squares $B_3,B_7$ have centres within
+$\rho$ of $p_3,p_7$ and unit frames within $\rho$ coordinatewise of
+$(C,S),(P,Q)$, respectively. If $A$ is compatible with both obstacles,
+then its axis-parallel width is greater than $29/25$.
+In particular these three squares cannot all be part of a packing in
+$[0,11689/2500]^2$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:inner}, compatibility implies compatibility of a square
+with centre exactly $a$ with each fixed reference obstacle of side
+$\ell=1-9\rho$. Let $E_3,E_7$ be its corresponding rotation arcs.
+For rational $q$, put $e(q)=((1-q^2)/(1+q^2),2q/(1+q^2))$ and set
+\[
+ M_j(q)=\max_{n\in\{e(q),Je(q),u_j,Ju_j\}}
+ \left[|\ip n{p_j-a}|-
+ \frac{|\ip n{e(q)}|+|\ip n{Je(q)}|}{2}
+ -\frac{\ell}{2}(|\ip n{u_j}|+|\ip n{Ju_j}|)\right],
+\]
+where $u_3=(C,S)$ and $u_7=(P,Q)$. This is exactly the four-axis
+separation margin, so $q$ is compatible precisely when $M_j(q)\geq0$.
+Direct rational substitution gives the following bounds; every maximum
+uses all four axes.
+\[
+\begin{array}{c|c|c}
+j&q&M_j(q)\\\hline
+3&0&-191/200000000\\
+3&9/100&<-1/10000\\
+3&1/2&>19/100\\
+7&0&-191/200000000\\
+7&3/4&<-1/1250\\
+7&1/2&>3/40
+\end{array}
+\]
+For example the two nonzero negative values are exactly
+\[
+ -\frac{117847836276734875103}{1010557980455366600000000},
+ \qquad -\frac{16133019053605603}{18758392466600000000},
+\]
+respectively. The formula for $M_j$ and the displayed rational input
+specify all six computations without any numerical or geometric premise.
+
+Both arcs omit $q=0$ and contain $q=1/2$. Corollary~\ref{cor:probe}
+therefore gives
+$E_3\cap E_7\subset(9/100,3/4)$.
+The width is $w(\theta)=\cos\theta+\sin\theta$ in this chart. It is strictly
+concave as a function of $\theta$, because $w''=-w<0$. Its minimum over
+the indicated closed angle interval is consequently at an endpoint:
+\[
+ w>\min\left(\frac{11719}{10081},\frac{31}{25}\right)
+   =\frac{11719}{10081}>\frac{29}{25}.
+\]
+The last difference is $626/252025>0$. On the other hand, containment
+in a square with left wall at zero requires $w\leq2x_A$.
+Substitution in $a$ gives $a_x+\rho<501/1000$, so
+$2x_A<501/500<29/25$. This contradiction proves the conclusion.
+\end{proof}
+
+The previous SAC17 statement restricted ten orientations to
+$[-1/64,1/64]$. Theorem~\ref{thm:allangles} drops those restrictions entirely:
+only the specified poses of squares 3 and 7 and the three centre boxes are
+needed for the contradiction. The other fourteen squares can have arbitrary
+poses without affecting it. This enlarges a particular excluded domain;
+it is not a classification of all seventeen-square configurations and does
+not improve the unrestricted lower or upper bound.
+
+\section{Eliminating an entire free square by quartic events}
+The next result removes the fixed-centre assumption for one square. It is
+an exact decision for one remaining body, not a decision for a packing in
+which all obstacle poses are still variable.
+
+\begin{theorem}[One free square, quartic certificate]\label{thm:quartic}
+Let $L,a>0$ be rational. Let $B_1,\ldots,B_m$ be fixed squares with rational
+centres, rational positive side lengths, and rational unit frames.
+There is a finite exact procedure deciding whether a square of side $a$
+can be translated and rotated into $[0,L]^2$ compatibly with all $B_j$.
+It uses angular sectors and pairs of separating-support boundary lines,
+and tests univariate polynomials of degree at most four. It does not
+enumerate a simultaneous choice of separating branch for all obstacles.
+
+If a placement exists, there is one for which
+$q=\tan(\theta/2)$ and both centre coordinates belong to a real number
+field of degree at most four over $\mathbb Q$. In particular the procedure
+can output an exact placement, including isolated contact configurations.
+There are $O((m+1)^4)$ event polynomials of bounded degree in the construction
+below; this is an arithmetic-operation count, not a bit-complexity or
+practical runtime bound.
+\end{theorem}
+\begin{proof}
+We use the same chart $q\in[0,1]$. Split it at orientations where a moving
+edge is parallel to an obstacle edge. There is at most one distinct split
+per obstacle in the interior. Every split is rational in $q$: after
+quarter-turn reduction, if the obstacle frame is $(c,s)$ with $c,s\geq0$,
+then its split is $q=s/(1+c)$. Work first on one open sector. On it the
+signs in every square support function are fixed.
+
+\emph{Boundary-line form.}
+For each obstacle there are eight directed separating possibilities, four
+owned by that obstacle and four owned by the moving square. On this sector
+each possibility is one affine half-plane in the unknown centre $x\in\R^2$.
+For example an obstacle-owned normal $n$ gives
+\[
+ n\mathbin\cdot x\leq n\mathbin\cdot b-k/2-h_{R_\theta,a}(n).
+\]
+A moving-owned normal $n(\theta)$ gives
+\[
+ n(\theta)\mathbin\cdot x\leq
+ n(\theta)\mathbin\cdot b-a/2-h_{u,k}(n(\theta)).
+\]
+The four wall inequalities are additional half-planes. Every resulting
+boundary line has form
+\[
+ n(\theta)\mathbin\cdot x=c(\theta),\tag{2}
+\]
+where the normal is either a fixed rational vector or one of
+$\pm u(\theta),\pm v(\theta)$ with
+$u(\theta)=(\cos\theta,\sin\theta)$, $v=Ju$, and where
+$c(\theta)$ is in the rational span of $1,\cos\theta,\sin\theta$.
+Signs of a line may be reversed without changing this assertion.
+There are at most $8m+4$ lines.
+
+\emph{Why pairs suffice without selecting all branches.}
+At a fixed feasible angle, choose for each obstacle any satisfied separating
+half-plane and include the four walls. Their intersection is a nonempty
+bounded closed polygonal set, possibly a segment or point. Such a set
+has an extreme point, and at an extreme point the active normals span
+$\R^2$. To see the latter assertion, otherwise a nonzero direction
+orthogonal to all active normals allows a small displacement in both
+directions while all finitely many strict inequalities remain satisfied,
+contradicting extremality. Consequently two independent lines from (2)
+determine a feasible centre. We therefore enumerate pairs of lines from
+the full list and test their intersections against all walls and, for each
+obstacle, the union of its eight half-planes. The choices used in this
+existence proof are never enumerated by the procedure. Conversely any
+intersection passing these tests is an actual feasible placement.
+
+\emph{Degrees of the angular tests.}
+Fix a pair of nonparallel boundary lines. Parallelism is constant on an
+open sector: fixed normals are permanently parallel or nonparallel;
+two rotating normals are parallel or perpendicular; a fixed obstacle normal
+and a rotating normal become parallel only at sector endpoints. The same
+is true for a wall normal, whose alignments are chart endpoints. Thus an
+identically parallel pair is discarded, and every other pair determines
+a centre throughout the sector.
+
+If both normals are fixed, their intersection coordinates are affine in
+$1,\cos\theta,\sin\theta$. Evaluation of any other row is therefore a
+trigonometric polynomial of total degree at most two. If both rotate,
+they are perpendicular after signs are absorbed into the right-hand sides.
+Their intersection is
+$x=c_1(\theta)u(\theta)+c_2(\theta)v(\theta)$.
+A fixed-normal row again has degree at most two; a rotating-normal row
+reduces to $\pm c_i(\theta)-c(\theta)$.
+
+For a mixed pair write its equations, absorbing signs and choosing the
+rotating axis as $u$, as
+\[
+ n\mathbin\cdot x=f(\theta),\qquad
+ u(\theta)\mathbin\cdot x=g(\theta).
+\]
+Here $n$ is fixed and $f,g$ are affine in $1,\cos\theta,\sin\theta$.
+Put $v=Ju$ and $D=n\mathbin\cdot v\ne0$. Then
+\[
+ x=g u+\frac{f-g(n\mathbin\cdot u)}{D}\,v.
+\]
+For a fixed-normal test $h\mathbin\cdot x\leq c$, multiplication by $D$
+gives the numerator
+\[
+ g\det(h,n)+f(h\mathbin\cdot v)-c(n\mathbin\cdot v).\tag{3}
+\]
+This identity follows by expanding and using
+$(h\mathbin\cdot u)(n\mathbin\cdot v)
+ -(n\mathbin\cdot u)(h\mathbin\cdot v)=\det(h,n)$.
+For a rotating-normal test, the numerator is either the affine comparison
+$\pm g-c$, or
+\[
+ \pm f\mp g(n\mathbin\cdot u)-c(n\mathbin\cdot v).\tag{4}
+\]
+The sign of $D$ is constant and is retained when testing the inequalities.
+Expressions (3)--(4) have total trigonometric degree at most two.
+
+Finally substitute the rational expressions for sine and cosine and
+multiply by the positive denominator $(1+q^2)^2$. Each comparison becomes
+a polynomial of degree at most four with rational coefficients, with the
+fixed denominator sign included. Identically zero polynomials are retained
+as equality cases, not treated as isolated events.
+
+\emph{Finite decision and witnesses.}
+For this line pair list the real roots of these comparison polynomials
+in the sector. Evaluate the complete Boolean predicate (walls and all
+obstacle disjunctions) at each root and at one rational point of every
+open complementary interval. Signs are constant on those intervals, so
+this is exact. At sector endpoints evaluate the support functions directly
+and perform the fixed-angle line-pair test there; the orientations and line
+coefficients at those endpoints are rational. This handles parallel changes,
+support changes, contacts, and lower-dimensional feasible sets.
+
+There are $O(m)$ sectors, $O(m^2)$ line pairs per sector, and $O(m)$ tests
+per pair, yielding the stated polynomial count. Exact ordering and sign
+evaluation of real algebraic roots can be effected by rational polynomial
+division, greatest common divisors and root isolation; alternatively these
+finite roots and their signs directly specify a certificate. If a feasible
+test is found in an open interval or at a sector endpoint, its chosen $q$
+is rational. Otherwise its $q$ is a root of one of the degree-at-most-four
+polynomials. The intersection centre is a rational function of $q$ with
+nonzero denominator. Thus $q$, the centre, and the unit frame all lie in
+$\mathbb Q(q)$, of degree at most four. This proves both completeness and
+the witness assertion.
+\end{proof}
+
+The active equalities in this proof are separating-support equalities.
+They need not be genuine geometric contacts: equality on an extension
+of an edge's supporting line can coexist with strict separation elsewhere.
+No contact count or rigidity conclusion is inferred from them.
+
+Theorem~\ref{thm:quartic} gives a complete extension test for a fixed family
+of sixteen squares, unlike a search for a seventeenth square from selected
+starting poses. It also applies to other square counts. It does not prove
+that every possible family of sixteen squares is nonextendable below the
+current upper bound. A uniform consumer must still prove how its moving
+obstacle domains are enclosed, and a complete packing proof must still cover
+those domains. The quartic elimination is proved here as a finite construction;
+it is not yet supplied as an audited general software implementation.
+
+\section{Limits and independent checks}
+The arc theorem concerns one moving orientation with the other obstacle
+poses fixed. It does not imply that independent pairwise angle choices
+can be combined, that arc consistency solves a cycle of moving squares,
+or that the centre configuration can be ignored. Likewise planarity alone
+does not give a global packing exclusion. The independent-set elimination
+preserves all remaining centre and outside-orientation variables.
+
+The accompanying exact replay retains legal E1V stars, treats exact edge
+contacts and isolated orientations, compares the polynomial and direct
+support formulations, and verifies the six probes and the independent set.
+The exploratory triangle-area and neighbour-count searches are numerical
+falsification attempts only. They establish no lower area bound and no
+improved degree upper bound. In particular a separate exact example with
+seven relevant neighbours rules out a putative degree bound of six.
+\end{document}
