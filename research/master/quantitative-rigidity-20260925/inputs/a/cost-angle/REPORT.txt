@@ -1,0 +1,101 @@
+cost-angle report: A-20260925-029 rev 1, lens 1 (ANGLE-COST, thm:anglecost)
+(REPORT.md write was refused by the harness; this REPORT.txt is the report, per the run rules.)
+
+Worker: cost-angle (Team A, NON-AUTHOR). Run 20260925-18, queue revision 44, pinned commit 8e161af.
+Start date -u: Fri Sep 25 05:33:16 UTC 2026. End date -u: Fri Sep 25 05:38:08 UTC 2026 (elapsed ~5 min; 1 process, 0.94 CPU-s).
+
+OBJECT
+git show 8e161af:research/master/alignment-admission-20260925/NEW_GEOMETRY_SECTION.tex, lines 62-168
+(= GEOMETRIC_CONTINUATION.tex lines 1420-1521). Strip-cut theorem (lines 1-60) is OUT OF SCOPE (Team B).
+
+DEPENDENCIES (status from control/claims.json at 8e161af)
+- TRIANGLE-AREA (thm:main): accepted-master-audited. Context only (q >= 1/2 on all-short); ANGLE-COST does not need it.
+- CLIPPED-ETA (thm:clipestimate): accepted-master-audited. Used for branches a<=2<=b (q >= sqrt7/4) and a>=2 (q >= sqrt3/2).
+- lem:clip / prop:localq (clipped cotangent section, audited with BOUNDARY-TRANSFER; BOUNDARY-TRANSFER accepted-master-audited): the identities q = N/(4 sqrt H), N = H0 + sigma t, H = H0 + 2 sigma t - t^2.
+- SAT centre-distance bound and orientation metric d_o (GEOMETRIC_CONTINUATION.tex lines 56-74, 866-870; accepted text): re-derived independently below.
+- ALIGNMENT-RIGIDITY: accepted-master-audited; NOT used.
+- ANGLE-COST: master-proof-audit-pending (the object).
+Process discipline: derivation written first; ONE exact process (0.94 CPU-s) run afterwards. REPLAY.json and the master replay.py were NOT opened. No mesh, ladder, solver or old replay.
+
+CONVENTIONS
+Closed unit squares, interiors pairwise disjoint, boundary contact allowed. Packed non-collinear triple: three such squares with non-collinear centres; T = centre triangle (nondegenerate). Orientation = side direction mod pi/2; d_o = geodesic distance on R/(pi/2)Z, values in [0, pi/4]. eps = max pairwise d_o in [0, pi/4]. Squared side lengths a,b,c; H = 2(ab+bc+ca) - a^2 - b^2 - c^2 = 16 Delta^2. q(T) = Delta - sum_e (l_e^2 - 2)_+ cot(alpha_e)/4 (signed; obtuse angles kept). All-short: all squared sides <= 2 (then q = Delta exactly, including equality 2). Clipped: some squared side >= 2. m(v) = (1+cos v+sin v)/2, f = m^2.
+
+0. SAT (re-derived) -- PROVED
+The Minkowski difference of the two centred squares is convex with facet normals = side normals of either square. Interiors disjoint <=> the centre difference lies outside its interior <=> some side normal u of either square has |u.(c_i - c_j)| >= h_i(u) + h_j(u). For u a side normal of square i: h_i = 1/2 and h_j = (|cos r| + |sin r|)/2 with r the relative rotation; |cos|+|sin| is pi/2-periodic and even, so equals cos v + sin v with v = d_o in [0, pi/4]. Symmetric for u a side normal of j. So |c_i - c_j| >= m(v), squared >= f(v).
+
+1. CONCAVITY OF f AND DIRECTION OF USE -- PROVED
+f(v) = 1/2 + (cos v + sin v)/2 + sin(2v)/4 (expand the square; cos^2+sin^2 = 1, 2 sin cos = sin 2v).
+f'(v) = (cos v - sin v)/2 + cos(2v)/2 >= 0 on [0, pi/4] (both terms >= 0). f(0) = 1, f(pi/4) = (3+2 sqrt2)/4 < 3/2.
+f''(v) = -(cos v + sin v)/2 - sin(2v) < 0: strictly concave.
+Direction: concave f lies above its chord, so for 0 <= v <= eps: f(v) >= 1 + (f(eps)-1) v/eps. This is a LOWER bound, the needed direction. v <= eps holds for every pair because eps is the maximum. f(eps) - 1 >= 0 (monotonicity) is also used when summing. Correct.
+
+2. ORIENTATION TRIANGLE INEQUALITY; CORRECT d_o -- PROVED
+d_o is a metric. Label so d13 = eps (ties: any choice). Sides of T = pairs {12},{23},{13}. For {12},{23}: d12 + d23 >= d13 = eps. For any pair of sides containing {13}: sum >= eps trivially. So every two sides have v1 + v2 >= eps with v1, v2 in [0, eps], hence
+ f(v1) + f(v2) >= 2 + (f(eps)-1)(v1+v2)/eps >= 1 + f(eps)   (eps = 0: equality 2 = 1 + f(0)).
+Which pairs need what: only the maximising pair has d_o = eps; among the other two at least one has d_o >= eps/2 (the weaker fact CLIPPED-ETA used). ANGLE-COST uses the sharper SUM form. The SAT bound is applied to each side with that side's OWN d_o: squared side >= f(d_o(side)). Correct d_o; no side-length restriction needed for this step.
+
+3. SIMULTANEOUS LOWERING IN HERON'S POLYNOMIAL -- PROVED
+All-short: (a,b,c) in [1,2]^3 (lower 1 from SAT). On the closed box, dH/da = 2(b+c-a) >= 2(1+1-2) = 0, and symmetrically: H is nondecreasing in each variable on the WHOLE box. The lowered values x = f(v_a) <= a, etc., lie in [1, f(pi/4)] inside [1, 3/2] inside [1,2], so the coordinatewise path (a,b,c) -> (x,b,c) -> (x,y,c) -> (x,y,z) stays in the box and H(a,b,c) >= H(x,y,z). No obtuse point exists in the box (a <= 2 <= b+c), so no acute/obtuse boundary is crossed; the lowered point is used only as an argument of the polynomial H. Ties (x = y, or several equal to z) are harmless: monotonicity is weak and the path is coordinatewise.
+With z = f(eps) the largest and x,y the other two: x + y >= 1 + z (item 2), x,y in [1,z] gives |x-y| <= z-1. Identity H(x,y,z) = 2z(x+y) - z^2 - (x-y)^2 (since 2xy - x^2 - y^2 = -(x-y)^2); coefficient 2z > 0. So H >= 2z(1+z) - z^2 - (z-1)^2 = 4z - 1, i.e. q = Delta >= sqrt(4 f(eps) - 1)/4.
+
+4. CLIPPED CASE AND TIES -- PROVED
+Order 1 <= a <= b <= c, c >= 2.
+(4a) b <= 2: by lem:clip, q = N/(4 sqrt H), N = H0 + sigma t, H = H0 + 2 sigma t - t^2, sigma = a+b-2 >= 0, t = c-2 >= 0, H0 = 4 + 4 sigma - d^2, d = a-b (identities re-verified by hand and in the replay). g(t) = (H0 + sigma t)/sqrt(D(t)), D(t) = H0 + 2 sigma t - t^2. Numerator of g' (times D^(3/2)): sigma D - (H0 + sigma t)(sigma - t) = t (H0 + sigma^2) >= 0. D is concave with D(0) = H0 >= 4 > 0 and D(t_actual) = H > 0, so D > 0 on [0, t_actual] and g is nondecreasing there: q >= g(0)/4 = sqrt(H0)/4.
+sigma: sides a and b are two sides of T, so a + b >= f(v_a) + f(v_b) >= 1 + f(eps), i.e. sigma >= f(eps) - 1 (does not require the eps-pair to be side c).
+d: a,b in [1,2] gives |d| <= 1, and sigma = (a-1)+(b-1) >= |d|, so d^2 <= sigma. Hence H0 >= 4 + 3 sigma >= 1 + 3 f(eps).
+(4b) a <= 2 <= b: CLIPPED-ETA gives q >= sqrt7/4. (4c) a >= 2: q >= sqrt3/2 = sqrt12/4. As f(eps) < 3/2, 1 + 3f < 11/2 < 7 < 12: both exceed sqrt(1+3f)/4.
+Endpoints: b = 2 lies in (4a) and (4b); c = 2 lies in the all-short domain and in (4a) with t = 0; a = 2 lies in (4b) and (4c). Each branch is valid on its closed domain; the split covers all orderings with c >= 2.
+First estimate on the clipped domain: 1 + 3f >= 4f - 1 <=> f <= 2. True. So the first estimate holds for EVERY packed non-collinear triple.
+
+5. CONSTANTS -- PROVED (exact, replayed)
+(cos x + sin x)^2 = 1 + sin 2x gives cos(pi/8) + sin(pi/8) = sqrt(1 + 1/sqrt2) (equivalently sqrt(2+sqrt2)/2 + sqrt(2-sqrt2)/2).
+- (707/1000)^2 = 499849/1000000 < 1/2, so 1/sqrt2 > 707/1000.
+- (653/500)^2 = 426409/250000 < 1707/1000 = 426750/250000, so cos+sin > 653/500 and m(pi/8) > 1153/1000.
+- 4(1153/1000)^2 - 1 = 4317636/1000000 > 729/169 = (27/13)^2 (4317636*169 = 729680484 > 729000000).
+Hence sqrt(4 f(pi/8) - 1)/4 > 27/52 = 1/2 + 1/52, strictly.
+Monotonicity for eps > pi/8: f nondecreasing on [0, pi/4] and u -> sqrt(4u-1)/4 increasing; eps <= pi/4 by definition. Correct.
+All-short coverage is genuine: the first estimate is proved on the all-short box directly (item 3) and on the clipped domain (item 4). So q - 1/2 > 1/52 for every packed non-collinear triple with eps >= pi/8, all-short or not, with no diameter restriction. The replay finds realised all-short packed triples with eps >= pi/8 (5 exact instances), so the all-short clause is not vacuous.
+
+6. SCOPE AND EXPLICIT GAIN
+- All-short, small spread: sqrt(4f-1)/4 > 1/2 iff f(eps) > 5/4 iff cos eps + sin eps > sqrt5 - 1 iff sin(2 eps) > 5 - 2 sqrt5, i.e. eps > eps* := (1/2) arcsin(5 - 2 sqrt5) (discovery float value ~ 0.278; exact characterisation f(eps*) = 5/4). So the UNQUANTIFIED all-short range is exactly eps in (0, eps*]: there ANGLE-COST gives nothing beyond TRIANGLE-AREA's 1/2; thm:uniform (compactness, D = sqrt2) gives only existence of a margin. For eps in (eps*, pi/8) ANGLE-COST gives the explicit but unevaluated margin (sqrt(4 f(eps) - 1) - 2)/4 > 0; for eps >= pi/8 it gives > 1/52. Refinement of the brief's "small-spread" wording: the gap is (0, eps*], not (0, pi/8).
+- Clipped domain vs CLIPPED-ETA (accepted: q - 1/2 >= 3(sqrt2-1) eps/(64 pi) >= eps/164). Auditor corollary, PROVED from the theorem: q - 1/2 >= (sqrt(1+3f) - 2)/4 = 3(f-1)/(4(sqrt(1+3f)+2)); sqrt(1+3f) < sqrt(11/2) < 47/20; by concavity f(eps) - 1 >= (f(pi/4)-1) eps/(pi/4) = (2 sqrt2 - 1) eps/pi > (1828/1000)(7/22) eps (sqrt2 > 1414/1000, pi < 22/7). Therefore q - 1/2 > 3*(1828*7/22000) eps/(4*87/20) > eps/10 for all eps in (0, pi/4] (exact check in replay). About 16x the CLIPPED-ETA constant on the same clipped scope.
+- New explicit scope vs CLIPPED-ETA (which covers only clipped triangles): all-short triangles with eps > eps*, with margin > 1/52 at eps >= pi/8.
+
+REPLAY (single exact process, run after items 0-6 were written)
+Command (from the worktree root):
+ perl -e 'alarm shift; exec @ARGV' 30 /opt/homebrew/bin/python3 teams/team-a/runs/20260925-18/cost-angle/check_anglecost.py
+Contents: (i) Fraction checks of every constant in item 5 and the eps/10 corollary; (ii) exact polynomial identity checks at 300 rational points (H(x,y,z) identity, lem:clip N and H expansions, g' numerator = t(H0 + sigma^2), H0 >= 4 + 3 sigma) -- a control only, each identity is proved by hand above; (iii) exact packed-triple controls: rotations with rational cos/sin (Pythagorean), rational centres, exact SAT packing test, exact rational q (signed cotangent formula), exact f(eps) = ((1 + |c| + |s|)/2)^2 of the maximising pair's relative rotation, exact spread >= pi/8 test (w^2 - 1 >= 0 and 2(w^2-1)^2 >= 1 for w = |c|+|s|); checks q^2 >= (4f-1)/16, q^2 >= (1+3f)/16 when clipped, q > 27/52 when eps >= pi/8, q >= 1/2. Finite controls, NOT a continuum proof.
+Observed output (0.94 s user CPU):
+ PASS 1/sqrt2 > 707/1000
+ PASS (653/500)^2 < 1707/1000
+ PASS m(pi/8) > 1153/1000
+ PASS 4(1153/1000)^2-1 > (27/13)^2
+ PASS 27/52 = 1/2 + 1/52
+ PASS f(pi/4)<3/2 : 2sqrt2<3
+ PASS sqrt(11/2) < 47/20
+ PASS sqrt2>1414/1000
+ PASS clipped corollary coefficient > 1/10
+ PASS 1+3f<7 and <12 for f<3/2
+ PASS polynomial identities (H(x,y,z), N, H, g' numerator, H0>=4+3sigma) at 300 rational points
+ packed triples tested=1209 clipped=1202 spread>=pi/8=898 allshort&spread>=pi/8=5 violations=0
+ PASS no control violations
+ ALL PASS
+Note: the all-short sample is small (5 triples with eps >= pi/8); this is a consistency control only.
+
+VERDICTS (brief items)
+1. Concavity of f and its direction: PROVED.
+2. Orientation triangle inequality; SAT applied with each side's own d_o: PROVED.
+3. Simultaneous lowering in H (monotone on the whole box [1,2]^3; no obtuse boundary; ties harmless): PROVED.
+4. Clipped branch, case split, endpoints and ties: PROVED.
+5. Constants (exact) and all-short coverage at eps >= pi/8, monotonicity in eps: PROVED.
+6. Scope: correctly stated as incomplete. Auditor refinement: the unquantified all-short range is eps in (0, eps*], eps* = (1/2) arcsin(5 - 2 sqrt5) (~0.278); clipped linear constant improves to > eps/10.
+Overall thm:anglecost: PROVED -> SOUND. No objection; no repair needed. Minor wording note (not an objection): "Their corresponding f-values have sum at least 1 + f(eps)" silently uses v_i <= eps (maximality) and f(eps) >= 1; both immediate.
+No counterexample exists to find: every step is proved; exact controls found none.
+
+RELEVANCE
+- Validity stage: independently audited candidate (non-author analytic audit, lens 1: SOUND). Registry status stays master-proof-audit-pending until master acceptance.
+- Exact gain against ACCEPTED scopes (23099/5000 < s_17 <= U): NONE on either scalar bound. Local gain: explicit per-triangle margin q - 1/2 > 1/52 for every packed non-collinear triple with spread >= pi/8 (including all-short, no diameter restriction); on clipped triples the explicit linear margin improves from eps/164 (CLIPPED-ETA) to > eps/10 (auditor corollary).
+- Named global consumer: the E_rem accounting of thm:apex (GEOMETRIC_CONTINUATION.tex line 792-794: E_T = q(T) - 1/2, E_rem = sum over unconsumed T of E_T >= 0): k distinct unconsumed triangles with spread >= pi/8 give E_rem > k/52. Nothing guarantees k >= 1 in an arbitrary 17-square packing. E1 (an actual packing at U < V) is never excluded by this theorem: it is a valid per-triangle lower bound for every packing, not an exclusion.
+- Remaining gap: (a) all-short triangles with spread in (0, eps*] have no explicit margin; (b) no mechanism forces a large-spread unconsumed triangle to exist; (c) boundary/cap terms, residual connectivity and the strip-cut range 1/22 < gamma < pi/4 are untouched.
+- Contribution category (conditional): proof_ingredient, "Kandidat fuer einen Fortschritt (lokale Exzess-Schranke); Pruefung offen bis Master-Annahme".
+- Proposed decision: ADMIT thm:anglecost as stated (SOUND), recorded as a local estimate with no scalar-bound change; optionally record the eps* refinement and the eps/10 clipped corollary as auditor notes.
