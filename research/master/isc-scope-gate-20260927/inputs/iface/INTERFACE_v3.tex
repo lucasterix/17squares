@@ -1,0 +1,577 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\title{Interface stress certificates for unit-square packings:\\
+an exact inter-component inequality and the joint witness}
+\author{Team B worker \texttt{iface}, task B-20260924-011, stage 1, version 3\\
+(author candidate; non-author audits \texttt{iface-adv} and \texttt{iface-notch-adv}:\\
+sound, with repairs applied here; not master admitted)}
+\date{25 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\paragraph{Changes in version 3.} Versions 1 and 2 (\texttt{INTERFACE.tex},
+\texttt{INTERFACE\_v2.tex}) are unchanged and preserved. The report of \texttt{iface-adv}
+is now available (\texttt{iface-adv/AUDIT.md}), and the stage-2 adversary
+\texttt{iface-notch-adv} found that part (a) of repair R3 was missing from version 2.
+\textbf{R3(a)}: $D(u^*)$ is open in centre space, at frames exactly $u^*$; it is not a
+neighbourhood in pose space, and this rational slice does not contain E1
+(Remark~\ref{rem:slice}). \textbf{Closure}: the adversary's exact example showing that
+Theorem~\ref{thm:A} is false on the closure of $D(u^*)$ is recorded
+(Remark~\ref{rem:closure}). \textbf{R2, caps}: the seven short edges among the ten
+squares keep their unique caps in the counterexample of Section~6. \textbf{Scope}: the
+exclusion of the ceiling-witness point itself is trivial (repair C2 of
+\texttt{iface-notch-adv}); the torque-stress follow-up (G1) is not authorised (queue
+revision 26) and is not pursued. New exact checks: \texttt{check\_2b.py}, sections 7--9.
+Optional repair R4 (a kink-aware $\Delta$) is not applied.
+
+\paragraph{Changes in version 2.} Version 1 (\texttt{INTERFACE.tex}) is unchanged and preserved.
+The non-author adversary \texttt{iface-adv} found no false statement and required three repairs;
+its report text was not in its directory when this version was written, so the repairs follow its
+recorded verdicts (\texttt{iface-adv/checkpoint.json}, \texttt{AUDIT\_CHECKS.json}).
+\textbf{R1}: Theorem~\ref{thm:B} is also certified on the box $(\eta,\rho)=(1/1000,1/100)$
+around the witness centres (Corollary~\ref{cor:witness}(iii)). The frame threshold of
+Section~6 is now stated on this common centre box.
+\textbf{R2}: Section~6 now records that the counterexample keeps the short-neighbour edges
+among the ten squares (the port reading of S1).
+\textbf{R3}: Proposition~\ref{prop:collective} no longer suggests that all four components or all
+five cross interfaces are needed; the exactly established necessities are stated.
+New exact checks: \texttt{check\_availability.py}, sections 10 and 11.
+
+\begin{abstract}
+We state and prove an elementary but exact aggregation principle for closed unit
+squares in a closed square container: a nonnegative combination of separating-axis
+inequalities across a designated set of pairs, in force balance with wall
+multipliers, yields an identity $L-\Phi=\sum\lambda_k\sigma_k+\sum(\text{wall
+slacks})$ valid for all centres. Under an explicit branch-forcing hypothesis this
+gives $L\ge\Phi$ at fixed frames (Theorem~\ref{thm:A}) and
+$L\ge\Phi-\Delta(\eta,\rho)$ on explicit frame and centre boxes
+(Theorem~\ref{thm:B}). An exact rational instance (ISC-E1V-10) at the common
+frames of the admitted legal packing E1V and the admitted joint witness uses ten
+squares in four short-neighbour components; five of its ten stressed pairs cross
+components. It gives $\Phi^*\approx 4.6755300936047$, excludes the joint witness
+together with every centre placement in a polyhedron containing both the
+witness and E1V (open in centre space, at frames exactly those of E1V), and excludes a frame box of half-width $10^{-3}$ rad together with a
+centre box of half-width $1/200$, and also with one of half-width $1/100$, at
+$L\le 2337/500$; the other seven squares are unrestricted. E1V is retained exactly. An exact legal ten-square configuration at
+$L'\approx4.67311$ refutes the first strengthening (freeing one frame by $0.008$
+rad). The result is local: nothing here places an arbitrary packing, in particular
+one in the unresolved class with seven tilted squares ($k=7$), into these boxes.
+\end{abstract}
+
+\section{Conventions}
+
+For a unit vector $u\in\R^2$ let $Ju$ be $u$ rotated by $+\pi/2$ and $R(a)$ the
+rotation by angle $a$. The closed unit square with centre $c$ and frame $u$ is
+\[Q(c,u)=\{c+su+tJu:\ |s|\le\tfrac12,\ |t|\le\tfrac12\}.\]
+Its frame is determined up to quarter turns; $R(q\pi/2)u$, $q\in\{0,1,2,3\}$, are
+its four \emph{side normals}. The container is $C=[0,L]^2$ (closed). A family of
+squares is \emph{legal} when all squares lie in $C$ and all pairs have disjoint
+interiors; boundary contact is allowed throughout. Hypotheses below only concern
+the listed pairs and walls; all other squares and pairs are unrestricted.
+For a vector $n$ write $h_u(n)=\max_{z\in Q(0,u)} n\cdot z$.
+
+\begin{lemma}[support values]\label{lem:support}
+$h_u(n)=\tfrac12(|n\cdot u|+|n\cdot Ju|)$. For a unit vector $n$, $h_u(n)\ge\frac12$,
+with equality when $n$ is a side normal of $u$. Moreover $Q(c,u)\subset\{x\ge0\}$ iff
+$c_x\ge h_u(e_x)$, $Q(c,u)\subset\{x\le L\}$ iff $c_x\le L-h_u(e_x)$, and similarly
+for $y$ with $e_y$.
+\end{lemma}
+\begin{proof}
+$n\cdot(su+tJu)=s(n\cdot u)+t(n\cdot Ju)$ is maximised over $|s|,|t|\le\frac12$ at
+$s=\frac12\operatorname{sign}(n\cdot u)$, $t=\frac12\operatorname{sign}(n\cdot Ju)$.
+Since $(|a|+|b|)^2\ge a^2+b^2$ and $(n\cdot u)^2+(n\cdot Ju)^2=|n|^2=1$, the value is
+at least $\frac12$; for $n=R(q\pi/2)u$ one of the two products is $\pm1$ and the other
+$0$. The containment statements follow from $\max_{Q(c,u)}x=c_x+h_u(e_x)$ and
+$\min_{Q(c,u)}x=c_x-h_u(-e_x)=c_x-h_u(e_x)$.
+\end{proof}
+
+\begin{lemma}[relative angles]\label{lem:rel}
+Let $n^*,u^*$ be unit vectors with $n^*\cdot u^*=\cos\varphi^*$ and $n^*\cdot
+Ju^*=\sin\varphi^*$. If $n=R(a)n^*$ and $u=R(b)u^*$ then $n\cdot u=\cos(\varphi^*+a-b)$
+and $n\cdot Ju=\sin(\varphi^*+a-b)$; hence $2h_u(n)=|\cos(\varphi^*+a-b)|+|\sin(\varphi^*+a-b)|$.
+\end{lemma}
+\begin{proof}
+Rotations are orthogonal and commute with $J$, so $n\cdot u=n^*\cdot R(b-a)u^*$ and
+$n\cdot Ju=n^*\cdot R(b-a)Ju^*$. With $R(\theta)u^*=\cos\theta\,u^*+\sin\theta\,Ju^*$
+and $R(\theta)Ju^*=\cos\theta\,Ju^*-\sin\theta\,u^*$ the two products are
+$\cos\varphi^*\cos(b-a)+\sin\varphi^*\sin(b-a)$ and
+$\sin\varphi^*\cos(b-a)-\cos\varphi^*\sin(b-a)$.
+\end{proof}
+
+\begin{lemma}[trigonometric lower bound]\label{lem:taylor}
+Let $\varphi^*\in\R$ with $\cos\varphi^*\ne0\ne\sin\varphi^*$, $s_1=\operatorname{sign}
+\cos\varphi^*$, $s_2=\operatorname{sign}\sin\varphi^*$, $f_0=|\cos\varphi^*|+|\sin\varphi^*|$
+and $f_1=s_2\cos\varphi^*-s_1\sin\varphi^*$. For every real $e$,
+\[|\cos(\varphi^*+e)|+|\sin(\varphi^*+e)|\ \ge\ \max\bigl(1,\ f_0+f_1e-\tfrac34 e^2\bigr).\]
+\end{lemma}
+\begin{proof}
+The bound $1$ was shown in Lemma~\ref{lem:support}. Since $|x|\ge sx$ for $s=\pm1$,
+the left side is at least $f(e)=s_1\cos(\varphi^*+e)+s_2\sin(\varphi^*+e)$. Here
+$f(0)=f_0$, $f'(0)=f_1$, $f''=-f$ and $|f|\le\sqrt2$. Taylor's theorem with Lagrange
+remainder gives $f(e)\ge f_0+f_1e-\frac{\sqrt2}{2}e^2\ge f_0+f_1e-\frac34e^2$.
+\end{proof}
+
+\section{Separating side normals}
+
+For squares $Q_i=Q(c_i,u_i)$, $Q_j=Q(c_j,u_j)$ and a unit vector $n$ put
+\[\sigma_n=n\cdot(c_j-c_i)-h_{u_i}(n)-h_{u_j}(n)=\min_{Q_j}n\cdot z-\max_{Q_i}n\cdot z.\]
+Let $N_{ij}=\{R(q\pi/2)u_m:\ m\in\{i,j\},\ q=0,1,2,3\}$ (at most eight directions).
+
+\begin{lemma}[separating-axis theorem for closed squares]\label{lem:sat}
+The interiors of $Q_i$ and $Q_j$ are disjoint if and only if $\sigma_n\ge0$ for some
+$n\in N_{ij}$. Moreover, if $\sigma_n\ge0$ for some unit vector $n$, the interiors are
+disjoint.
+\end{lemma}
+\begin{proof}
+If $\sigma_n\ge0$ for a unit $n$, every interior point $a$ of $Q_i$ satisfies
+$n\cdot a<\max_{Q_i}n\cdot z$ (a nonconstant linear function has no maximum on an open
+set) and every interior point $b$ of $Q_j$ satisfies $n\cdot b>\min_{Q_j}n\cdot z$; so
+$n\cdot a<n\cdot b$ and the interiors are disjoint.
+
+Conversely let the interiors be disjoint. They are nonempty disjoint open convex
+sets, so by the separation theorem there are a unit vector $m$ and $\beta$ with
+$m\cdot a\le\beta\le m\cdot b$ for all interior points; by continuity this holds on
+the closures $Q_i,Q_j$, hence $\sigma_m\ge0$. The directions of $N_{ij}$ cut the unit
+circle into closed arcs of length at most $\pi/2$ with endpoints in $N_{ij}$; let
+$A$ be one containing $m$. On $A$ the signs of $n\cdot u_i$, $n\cdot Ju_i$,
+$n\cdot u_j$, $n\cdot Ju_j$ are constant (each changes sign only at a direction of
+$N_{ij}$), so by Lemma~\ref{lem:support} $\sigma_n=n\cdot w$ on $A$ for one fixed
+vector $w$. Parametrise $A$ by $n(t)=(\cos t,\sin t)$, $t\in[t_0,t_1]$,
+$t_1-t_0\le\pi/2$. If $w=0$ both endpoints give $\sigma=0$. Otherwise
+$n(t)\cdot w=|w|\cos(t-\tau)$ is nonnegative exactly on the intervals
+$[\tau-\pi/2+2\pi\ell,\tau+\pi/2+2\pi\ell]$, which are separated by gaps of length
+$\pi$. If both endpoints had $\sigma<0$ while $t_m\in(t_0,t_1)$ has $\sigma\ge0$, the
+interval $[t_0,t_1]$ would contain a whole such nonnegativity interval of length
+$\pi>\pi/2$, a contradiction. So an endpoint $n\in N_{ij}$ has $\sigma_n\ge0$.
+\end{proof}
+
+\section{Interface stress certificates}
+
+\begin{definition}\label{def:cert}
+Fix reference frames $u_i^*$ for squares $i$ in a finite index set. An
+\emph{interface stress certificate} consists of
+(i) a list $E$ of pairs $k=(i,j)$, each with an \emph{owner} $o(k)\in\{i,j\}$, the
+other endpoint $p(k)$, a side index $q_k$, the reference designated normal
+$n_k^*=R(q_k\pi/2)u^*_{o(k)}$ (oriented from $Q_i$ towards $Q_j$) and a stress
+$\lambda_k\ge0$; (ii) wall multipliers $\alpha_i,\beta_i,\gamma_i,\delta_i\ge0$
+(left, right, bottom, top). It is \emph{balanced} if for every square $i$
+\[F_i^*:=\sum_{k=(a,i)\in E}\lambda_kn_k^*-\sum_{k=(i,b)\in E}\lambda_kn_k^*+(\alpha_i-\beta_i,\ \gamma_i-\delta_i)=0,
+\qquad\text{and}\qquad \sum_i(\beta_i+\delta_i)=1.\]
+For actual frames $u_i$ (each a frame of the actual square) write
+$n_k=R(q_k\pi/2)u_{o(k)}$ and
+\[\Phi(u)=\sum_k\lambda_k\bigl(\tfrac12+h_{u_{p(k)}}(n_k)\bigr)+\sum_i(\alpha_i+\beta_i)h_{u_i}(e_x)+(\gamma_i+\delta_i)h_{u_i}(e_y).\]
+\end{definition}
+
+\begin{lemma}[stress identity]\label{lem:identity}
+For a balanced certificate, all frames $u$, all centres $c$ and all real $L$, with
+$\sigma_k=n_k\cdot(c_j-c_i)-h_{u_i}(n_k)-h_{u_j}(n_k)$,
+\begin{multline*}
+\sum_k\lambda_k\sigma_k+\sum_i\Bigl[\alpha_i\bigl(c_{i,x}-h_{u_i}(e_x)\bigr)+\beta_i\bigl(L-c_{i,x}-h_{u_i}(e_x)\bigr)
++\gamma_i\bigl(c_{i,y}-h_{u_i}(e_y)\bigr)+\delta_i\bigl(L-c_{i,y}-h_{u_i}(e_y)\bigr)\Bigr]\\
+=L-\Phi(u)+\sum_k\lambda_k(n_k-n_k^*)\cdot(c_j-c_i).
+\end{multline*}
+In particular, at $u=u^*$ the left side equals $L-\Phi(u^*)$ for all centres.
+\end{lemma}
+\begin{proof}
+Since $n_k$ is a side normal of $Q_{o(k)}$, $h_{u_{o(k)}}(n_k)=\frac12$
+(Lemma~\ref{lem:support}); so $\sigma_k=n_k\cdot(c_j-c_i)-\frac12-h_{u_{p(k)}}(n_k)$.
+Write $n_k=n_k^*+(n_k-n_k^*)$. The terms linear in the centres with reference
+normals sum to $\sum_ic_i\cdot F_i^*=0$; the $L$-terms sum to
+$L\sum_i(\beta_i+\delta_i)=L$; the remaining terms are $-\Phi(u)$ and
+$\sum_k\lambda_k(n_k-n_k^*)\cdot(c_j-c_i)$.
+\end{proof}
+
+\begin{theorem}[fixed frames]\label{thm:A}
+Let a balanced certificate be given and let
+\[D(u^*)=\{c:\ \sigma_n(c)<0\text{ for every }k=(i,j)\in E\text{ and every }n\in N_{ij}(u^*)\setminus\{n_k^*\}\},\]
+an open convex polyhedron in centre space (each $\sigma_n$ is affine in $c$ at fixed
+frames). Suppose the squares have frames exactly $u^*$ and centres $c\in D(u^*)$,
+every stressed pair ($\lambda_k>0$) has disjoint interiors, and every square with a
+positive wall multiplier lies on the inner side of that wall of $C=[0,L]^2$. Then
+$L\ge\Phi(u^*)$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:sat} some $n\in N_{ij}$ has $\sigma_n\ge0$; as $c\in D(u^*)$ this
+$n$ equals $n_k^*$, so $\sigma_k\ge0$. The wall brackets are nonnegative by
+Lemma~\ref{lem:support}. Lemma~\ref{lem:identity} at $u=u^*$ gives
+$L-\Phi(u^*)\ge0$.
+\end{proof}
+
+\begin{remark}[openness is load-bearing; exact example of \texttt{iface-adv}]\label{rem:closure}
+Theorem~\ref{thm:A} is false if $D(u^*)$ is replaced by its closure. Take
+$A=Q((\frac12,\frac12),e_x)$, $B=Q((\frac{19}{14},\frac{19}{14}),(\frac35,\frac45))$ and
+$L=\frac{72}{35}$. The certificate has the single pair $(A,B)$ with owner $A$, normal
+$e_x$ and $\lambda=1$, a left wall multiplier $1$ on $A$ and a right wall multiplier $1$
+on $B$. It is balanced and $\Phi=\frac12+\frac7{10}+\frac12+\frac7{10}=\frac{12}5$. Both
+squares lie in $[0,L]^2$ (both walls are touched) and their interiors are disjoint. The
+only non-designated normal with $\sigma_n\ge0$ is $(\frac35,\frac45)$, with $\sigma_n=0$
+exactly; the designated gap is $\sigma_{e_x}=-\frac{12}{35}$. Moving $B$ by
+$-t(\frac35,\frac45)$ for small $t>0$ enters the open set $D$, so the configuration lies
+on the boundary of $D$. Yet $L=\frac{72}{35}<\frac{12}5=\Phi$. The stress identity holds
+exactly: $L-\Phi=-\frac{12}{35}=\sigma_{e_x}+0+0$. (Found by \texttt{iface-adv};
+re-verified in \texttt{check\_2b.py}, section 8.)
+\end{remark}
+
+\begin{remark}[$D(u^*)$ is a slice at rational frames; repair R3(a)]\label{rem:slice}
+$D(u^*)$ is open in centre space for frames held exactly at $u^*$. It is not open in
+the space of poses: Theorem~\ref{thm:A} says nothing at any other frames, and every
+frame perturbation is handled by Theorem~\ref{thm:B} with its explicit loss $\Delta$.
+The frames $u^*$ are the rational frames of E1V; they are not the algebraic frames of
+E1. In the 60-digit E1 record (\texttt{archive/legacy\_workspace/candidate\_data.json})
+the axis-parallel squares have exactly the frames of $u^*$, the six tilted squares
+$0,3,4,5,8,13$ deviate by about $1.45\times10^{-13}$ rad and square $7$ by about
+$4.03\times10^{-13}$ rad (measured by \texttt{iface-adv}; re-measured in
+\texttt{check\_2b.py}, section 9; a measurement of the record, not a certificate). The
+same record gives $\Phi^*-U\approx1.16\times10^{-13}>0$. So E1 is not in the slice, and
+it could not be in it with centres in $D(u^*)$, since Theorem~\ref{thm:A} would then
+give $U\ge\Phi^*$. Every Theorem~\ref{thm:B} box that contains E1 and satisfies (BF)
+gives a bound of at most $U$, because the theorem applies to E1 itself (for the
+smallest such box \texttt{iface-adv} measured a bound about $2.15\times10^{-13}$ below
+$U$). A local statement on the rational slice is not a statement about E1 and does not
+prove E1 optimal.
+\end{remark}
+
+\begin{remark}
+Every summand is a pairwise or wall inequality; the content is the balanced
+aggregation. When the stressed pairs cross components of a structural partition,
+the identity is an inter-component relation: it states that the weighted sum of the
+interface separations equals $L-\Phi$ minus the nonnegative intra-component and
+wall slacks. Equilibrium stresses and linear-programming duality are classical;
+the method is not claimed to be new. The new items are the explicit certificate,
+its domains and the controls below.
+\end{remark}
+
+\section{Frame and centre boxes}
+
+Fix reference centres $c^0$ and put $d_k^0=c^0_j-c^0_i$, $a_k=n_k^*\cdot d_k^0$,
+$t_k=Jn_k^*\cdot d_k^0$. Let $\cos\varphi_k^*=n_k^*\cdot u^*_{p(k)}$,
+$\sin\varphi_k^*=n_k^*\cdot Ju^*_{p(k)}$. Call $k$ \emph{smooth} if
+$\varphi_k^*\notin\frac\pi2\Z$ (then $f_{0,k},f_{1,k}$ are as in
+Lemma~\ref{lem:taylor}) and a \emph{twin pair} otherwise; for a twin pair there is a
+unique $q'_k$ with $R(q'_k\pi/2)u^*_{p(k)}=n_k^*$ (the \emph{twin} normal). For a wall
+multiplier $\mu$ on square $i$ in direction $e\in\{e_x,e_y\}$ call it smooth if
+$u_i^*$ is not axis-parallel, with $f_0,f_1$ from $\cos\varphi^*=e\cdot u_i^*$,
+$\sin\varphi^*=e\cdot Ju_i^*$. Define the gradient
+\[g_m=\sum_{\substack{k\text{ smooth}\\o(k)=m}}\tfrac{\lambda_k}{2}f_{1,k}-\sum_{\substack{k\text{ smooth}\\p(k)=m}}\tfrac{\lambda_k}{2}f_{1,k}-\sum_{o(k)=m}\lambda_kt_k-\sum_{\substack{\text{smooth walls}\\ \text{on } m}}\tfrac{\mu}{2}f_1,\]
+and
+\begin{align*}
+\Delta(\eta,\rho)={}&\eta\sum_m|g_m|+\tfrac32\eta^2\!\!\sum_{k\text{ smooth}}\!\!\lambda_k
++\sum_k\lambda_k\Bigl(\tfrac{|a_k|}{2}\eta^2+\tfrac{|t_k|}{6}\eta^3\Bigr)+\tfrac38\eta^2\!\!\sum_{\text{smooth walls}}\!\!\mu
++3\rho\eta\sum_k\lambda_k\\
+&+\sum_{k\text{ twin}}\lambda_k\bigl(2\eta^2(|a_k|+3\rho)+2\eta(|t_k|+3\rho)\bigr).
+\end{align*}
+\textbf{Branch-forcing condition (BF).} For every $k=(i,j)$ and every pair $(m,q)$,
+$m\in\{i,j\}$, other than $(o(k),q_k)$ and (for twin pairs) $(p(k),q'_k)$, with
+$\bar m$ the other endpoint, $n^\circ=R(q\pi/2)u_m^*$ and
+$\ell=\max\bigl(\frac12,\frac12(f_0-2|f_1|\eta-3\eta^2)\bigr)$ computed from the relative
+angle of $n^\circ$ and $u^*_{\bar m}$ if it is not in $\frac\pi2\Z$ (else $\ell=\frac12$):
+\[n^\circ\cdot d_k^0+\eta\,\|d_k^0\|_1+3\rho-\tfrac12-\ell<0.\]
+
+\begin{theorem}[boxes]\label{thm:B}
+Let a balanced certificate satisfy (BF) for given $\eta,\rho\ge0$. Consider squares
+whose frames are $u_i=R(\varepsilon_i)u_i^*$ with $|\varepsilon_i|\le\eta$ and whose
+centres satisfy $\|c_i-c_i^0\|_\infty\le\rho$, for all squares occurring in the
+certificate. If every stressed pair has disjoint interiors and every square with a
+positive wall multiplier lies on the inner side of that wall, then
+$L\ge\Phi(u^*)-\Delta(\eta,\rho)$.
+\end{theorem}
+\begin{proof}
+Write $\Delta c_k=(c_j-c_i)-d_k^0$; then $\|\Delta c_k\|_2\le2\sqrt2\rho\le3\rho$.
+
+\emph{(B1) Only the designated or twin normal can separate.} Take $(m,q)$ as in
+(BF), $n=R(q\pi/2)u_m=R(\varepsilon_m)n^\circ$. Then
+$n\cdot(c_j-c_i)\le n^\circ\cdot d_k^0+|n-n^\circ|\,\|d_k^0\|_2+\|\Delta c_k\|_2\le
+n^\circ\cdot d_k^0+\eta\|d_k^0\|_1+3\rho$, using $|n-n^\circ|=2|\sin(\varepsilon_m/2)|\le\eta$.
+Further $h_{u_m}(n)=\frac12$, and by Lemmas~\ref{lem:rel} and~\ref{lem:taylor} with
+relative angle $e=\varepsilon_m-\varepsilon_{\bar m}$, $|e|\le2\eta$,
+$h_{u_{\bar m}}(n)\ge\ell$. Hence $\sigma_n<0$ by (BF). By Lemma~\ref{lem:sat} the
+designated normal $n_k$ or (twin pairs only) the twin normal
+$n''=R(q'_k\pi/2)u_{p(k)}=R(\varepsilon_{p(k)})n_k^*$ has nonnegative $\sigma$.
+
+\emph{(B2) Twin allowance.} For a twin pair let
+$\tau_k=2\eta^2(|a_k|+3\rho)+2\eta(|t_k|+3\rho)$. We claim $\sigma_k\ge-\tau_k$. If $n_k$
+separates, $\sigma_k\ge0$. Otherwise $\sigma_{n''}\ge0$. By Lemma~\ref{lem:rel}, both
+$h_{u_{p}}(n_k)$ and $h_{u_{o}}(n'')$ equal
+$\frac12(|\cos(\varepsilon_o-\varepsilon_p)|+|\sin(\varepsilon_o-\varepsilon_p)|)$, while
+$h_{u_o}(n_k)=h_{u_p}(n'')=\frac12$. Hence $\sigma_k-\sigma_{n''}=(n_k-n'')\cdot(c_j-c_i)$.
+Now $n_k-n''=(\cos\varepsilon_o-\cos\varepsilon_p)n_k^*+(\sin\varepsilon_o-\sin\varepsilon_p)Jn_k^*$,
+$|\cos\varepsilon_o-\cos\varepsilon_p|\le|\varepsilon_o-\varepsilon_p|\max_{|\xi|\le\eta}|\sin\xi|\le2\eta^2$ and
+$|\sin\varepsilon_o-\sin\varepsilon_p|\le2\eta$, while $|n_k^*\cdot(c_j-c_i)|\le|a_k|+3\rho$ and
+$|Jn_k^*\cdot(c_j-c_i)|\le|t_k|+3\rho$. This gives the claim.
+
+\emph{(B3) Lower bound for the frame-dependent part.} By Lemma~\ref{lem:identity},
+\[L=\Phi(u)-\sum_k\lambda_k(n_k-n_k^*)\cdot(c_j-c_i)+\sum_k\lambda_k\sigma_k+(\text{wall brackets}).\]
+For a smooth pair, Lemmas~\ref{lem:rel} and~\ref{lem:taylor} with
+$e_k=\varepsilon_{o(k)}-\varepsilon_{p(k)}$ give $h_{u_p}(n_k)\ge\frac12(f_{0,k}+f_{1,k}e_k-\frac34e_k^2)$
+and $\frac12f_{0,k}=h_{u^*_p}(n_k^*)$; for a twin pair $h_{u_p}(n_k)\ge\frac12=h_{u_p^*}(n_k^*)$.
+For walls, the same with $e=-\varepsilon_i$ (smooth) or the bound $\frac12$ (axis-parallel
+reference frame, where the reference value is $\frac12$). Next,
+$n_k-n_k^*=(\cos\varepsilon_o-1)n_k^*+\sin\varepsilon_oJn_k^*$, so
+\[-(n_k-n_k^*)\cdot(c_j-c_i)\ge-\varepsilon_ot_k-\tfrac{\eta^2}{2}|a_k|-\tfrac{\eta^3}{6}|t_k|-\eta\cdot3\rho,\]
+by $|\cos x-1|\le x^2/2$, $|\sin x-x|\le|x|^3/6$ and $|(n_k-n_k^*)\cdot\Delta c_k|\le\eta\cdot3\rho$.
+Summing, the terms linear in $\varepsilon$ are exactly $\sum_mg_m\varepsilon_m\ge-\eta\sum_m|g_m|$,
+and the quadratic remainders are bounded by $\frac{\lambda_k}{2}\cdot\frac34(2\eta)^2$ per
+smooth pair and $\frac{\mu}{2}\cdot\frac34\eta^2$ per smooth wall. Hence
+$\Phi(u)-\sum_k\lambda_k(n_k-n_k^*)\cdot(c_j-c_i)\ge\Phi(u^*)-\Delta_0$ where $\Delta_0$ is
+$\Delta(\eta,\rho)$ without its twin sum.
+
+\emph{(B4) Conclusion.} The wall brackets are nonnegative, $\sigma_k\ge0$ for
+non-twin pairs and $\sigma_k\ge-\tau_k$ for twin pairs by (B1)--(B2). Therefore
+$L\ge\Phi(u^*)-\Delta_0-\sum_{\text{twin}}\lambda_k\tau_k=\Phi(u^*)-\Delta(\eta,\rho)$.
+\end{proof}
+
+\section{The instance ISC-E1V-10}
+
+\paragraph{Inputs.} Both files are read at origin/main \texttt{7779d0f2} and copied
+byte-identically to \texttt{inputs/}:
+\begin{itemize}
+\item E1V, an exact rational legal packing at $V=11689/2500$:\\
+{\small\url{research/master/spatial-structure-20260924/inputs/e1v.json}}, SHA-256 \texttt{80517f41\ldots dc70};
+\item the joint witness at $L=2337/500$, a non-packing with exactly ten overlapping pairs,
+all between short-neighbour components:\\
+{\small\url{research/master/joint-model-20260924/WITNESS_SIMPLE.json}}, SHA-256 \texttt{1436aff5\ldots 1628}.
+\end{itemize}
+Their seventeen frames
+coincide exactly; these are the reference frames $u^*$. The short-neighbour
+components (strict threshold $\sqrt5/2$) of both are
+$\{0,3,4,5,7,8,13\}$, $\{1\}$, $\{2,6,9,15\}$, $\{10\}$, $\{11,12,16\}$, $\{14\}$.
+
+\paragraph{Certificate.} Exact rationals in \texttt{CERTIFICATE.json}; decimals here.
+\begin{center}\small
+\begin{tabular}{llll}\toprule
+pair $(i,j)$ & owner, side & $\lambda_k$ & components\\\midrule
+(1,7) & 7, $q=3$ & 0.5663557510 & cross\\
+(3,13) & 3, $q=3$ & 0.1274001246 & intra (twin)\\
+(3,15) & 3, $q=1$ & 0.1274001246 & cross\\
+(4,8) & 4, $q=1$ & 0.5826232629 & intra (twin)\\
+(4,16) & 4, $q=3$ & 0.5826232629 & cross\\
+(7,8) & 8, $q=3$ & 0.5826232629 & intra\\
+(7,15) & 7, $q=2$ & 0.1367151410 & cross\\
+(11,12) & 11, $q=2$ & 0.0978723580 & intra (twin)\\
+(11,16) & 11, $q=1$ & 0.3729815420 & intra (twin)\\
+(12,13) & 13, $q=1$ & 0.1274001246 & cross\\\bottomrule
+\end{tabular}\quad
+\begin{tabular}{lll}\toprule
+square & wall & multiplier\\\midrule
+1 & left & 0.3378641186\\
+1 & top & 0.4545400687\\
+11 & right & 0.0978723580\\
+11 & bottom & 0.3729815420\\
+12 & bottom & 0.0815585267\\
+15 & left & 0.2075958127\\
+16 & right & 0.4475875733\\\bottomrule
+\end{tabular}
+\end{center}
+The certificate involves exactly ten squares $I=\{1,3,4,7,8,11,12,13,15,16\}$ from four
+components. It carries a horizontal load $0.5455$ (left wall into 1 and 15, right wall
+out of 16 and 11) and a vertical load $0.4545$ (bottom into 11 and 12, top out of 1),
+routed around the cycle $1-7-8-4-16-11-12-13-3-15-7$ through the tilted cluster.
+Squares $0,2,5,6,9,10,14$ do not occur.
+
+\begin{proposition}[exact verification]\label{prop:exact}
+(a) The certificate is balanced, $\sum(\beta_i+\delta_i)=1$, and
+$\Phi^*:=\Phi(u^*)=a/b\approx4.6755300936046673$ with
+\begin{align*}
+a&=2385185156470758799783378264176179627201311940,\\
+b&=510142188953780410183402374183418186712983407.
+\end{align*}
+(b) The witness centres and the E1V centres both lie in $D(u^*)$ (largest non-designated
+gap $-0.05657$ and $-0.05578$ respectively).
+(c) (BF) holds and $\Phi^*-\Delta>2337/500$ for $(\eta,\rho)=(1/1000,1/200)$ with reference
+centres of the witness: $\Delta\approx9.698\times10^{-4}$, bound $\approx4.6745603$;
+and for $(\eta,\rho)=(1/2000,1/100)$: $\Delta\approx5.256\times10^{-4}$, bound $\approx4.6750045$.
+(d) With reference centres of E1V and $(\eta,\rho)=(1/2000,1/100)$, (BF) holds and the
+bound $\approx4.6750324\le V$.
+\end{proposition}
+\begin{proof}
+Finite exact rational computation, \texttt{check\_interface.py} (all inequalities strict
+where stated, all equalities exact).
+\end{proof}
+
+\begin{corollary}[joint witness and its neighbourhoods]\label{cor:witness}
+(i) No family of squares with frames exactly $u^*$ on $I$ and centres of $I$ in
+$D(u^*)$, satisfying the hypotheses of Theorem~\ref{thm:A}, has $L<\Phi^*$. The joint
+witness lies in $D(u^*)$ at $L=2337/500<\Phi^*$ and is excluded; so is every such centre
+placement, whatever the seven other squares do.
+(ii) Every family whose ten squares of $I$ have frames within $10^{-3}$ rad of $u^*$ and
+centres within sup-distance $1/200$ of the witness centres, with the ten stressed pairs
+interior-disjoint and the stressed walls respected, has $L\ge4.67456>2337/500$.
+(iii) (Repair R1.) The same holds with centres within sup-distance $1/100$ of the witness
+centres and frames within $10^{-3}$ rad of $u^*$: then $L\ge4.674475>2337/500$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:A} with Proposition~\ref{prop:exact}(a,b); Theorem~\ref{thm:B} with
+Proposition~\ref{prop:exact}(c). For (iii), (BF) holds at $(\eta,\rho)=(1/1000,1/100)$ with
+reference centres of the witness, and $\Delta\approx1.0549\times10^{-3}$, so
+$\Phi^*-\Delta\approx4.6744752$. Both facts are checked exactly by
+\texttt{check\_availability.py} (section 10). The non-author adversary obtained the same
+value independently.
+\end{proof}
+
+\paragraph{Controls.}
+\emph{E1V (legal, retained).} All 136 pairs disjoint and all squares contained (exact).
+All ten $\sigma_k\ge0$, all wall slacks $\ge0$, and $V-\Phi^*\approx6.99\times10^{-5}$ equals
+the weighted slack sum exactly (Lemma~\ref{lem:identity}). Numerically
+$\Phi^*-U\approx1.2\times10^{-13}$ (with $U\approx4.67553009360455095$ from the E1 record), so E1
+at $U$ cannot have frames exactly $u^*$ with centres in $D(u^*)$; this is consistent with $u^*$
+being rational approximations, and nothing depends on this numerical comparison. On boxes
+with $\eta>0$, Theorem~\ref{thm:B} only asserts $L\ge\Phi^*-\Delta$ with
+$\Delta\ge\eta\sum_m|g_m|$, which lies below $U$ as soon as $\eta\sum_m|g_m|>\Phi^*-U$.
+
+\emph{Witness (interface budget).} The designated gaps $\sigma_k$ are negative exactly on
+the five cross-component pairs: $(1,7)$ $-1.692\times10^{-3}$, $(3,15)$, $(4,16)$, $(12,13)$
+each $-1.083\times10^{-3}$, $(7,15)$ $-1.294\times10^{-3}$. The intra-component gaps
+($\approx2.7\times10^{-6}$) and the wall slacks are nonnegative. Hence
+$\sum_{\text{cross}}\lambda_k\sigma_k\approx-2.042\times10^{-3}\le L-\Phi^*\approx-1.530\times10^{-3}$.
+
+\begin{example}[exact contact equality]\label{ex:contact}
+$Q_A=Q((\frac12,\frac12),(1,0))$, $Q_B=Q((\frac{17}{10},\frac7{10}),(\frac35,\frac45))$, $L=\frac{12}5$.
+$Q_B$ touches the right side of $Q_A$ with its vertex $(1,\frac35)$, the bottom wall and
+the right wall; $Q_A$ touches the left and bottom walls. The certificate $E=\{(A,B)\}$,
+owner $A$, $n=e_x$, $\lambda=1$, $\alpha_A=\beta_B=1$ is balanced, all other normals have
+negative gap, and $\Phi=\frac12+\frac7{10}+\frac12+\frac7{10}=\frac{12}5=L$: equality with
+$\sigma=0$ and zero wall slacks. Closed squares and contacts are handled correctly.
+\end{example}
+
+\begin{proposition}[the exclusion is collective]\label{prop:collective}
+At frames $u^*$ and $L=2337/500$, for each of the 45 pairs of squares in $I$ there is a
+centre placement within sup-distance $1/500\le\rho=1/200$ of the witness in which that
+pair has disjoint interiors and all ten squares of $I$ lie in $C$. (For the five
+overlapping cross pairs move the interior square $7,3,4,7,13$ respectively by $1/500$
+along $\pm n_k^*$; the other 40 pairs are already disjoint in the witness.)
+Consequently no necessary condition involving a single pair of squares of $I$ (with the
+container) excludes the box of Corollary~\ref{cor:witness}(ii); the exclusion uses an
+aggregation of several pairs, at least one of which crosses components.
+\end{proposition}
+\begin{proof}
+Exact check in \texttt{check\_interface.py}; the displacement increases $\sigma_k$ by
+$1/500>1.692\times10^{-3}$ and Lemma~\ref{lem:sat} gives disjointness.
+\end{proof}
+
+\begin{remark}[which interfaces are needed; repair R3]
+Proposition~\ref{prop:collective} does not show that all four components, or all five cross
+interfaces, are needed. The non-author adversary found exact points in the fixed-frame
+box $\rho=1/200$ at $L=2337/500$. At each point all stressed pairs except one are
+interior-disjoint and the ten squares are contained. The exceptional pair is $(1,7)$,
+$(4,16)$, $(4,8)$ or $(7,8)$ respectively. So each of these four stressed pairs is
+individually necessary for the exclusion of that box. For $(3,15)$, $(7,15)$, $(12,13)$,
+$(3,13)$, $(11,12)$ and $(11,16)$ its discovery computation was inconclusive, and no claim
+is made. The point for $(4,16)$ is re-verified in \texttt{check\_availability.py}
+(section 11). Minimality of the component count is not claimed.
+\end{remark}
+
+\section{First strengthening and an exact counterexample}
+
+\textbf{Strengthening S1.} \emph{The ten-square certificate remains valid when the frame
+of one tilted square of $I$ is left free (or only constrained by short-neighbour
+ports), i.e.\ every legal family of the ten squares of $I$ with centres within $1/100$
+of the witness has $L>2337/500$.}
+
+\begin{proposition}[S1 is false]\label{prop:S1}
+\texttt{COUNTEREXAMPLE\_S1.json} lists ten closed unit squares indexed by $I$: nine with
+frames exactly $u_i^*$ and square 7 with frame $R(\varepsilon_7)u_7^*$ where
+$\varepsilon_7=2\arctan(1/250)\in[0.0079999,0.008]$ (exact rational rotation), rational
+centres within sup-distance $1/100$ of the witness centres, and container side
+$L'\approx4.6731057<2337/500$. All 45 pairs have disjoint interiors, all squares lie in
+$[0,L']^2$, and all ten designated gaps are exactly $0$ (ten exact contacts).
+\end{proposition}
+\begin{proof}
+Exact check in \texttt{check\_interface.py}. The configuration was found by one
+discovery linear program; the discovery code is not part of the proof.
+\end{proof}
+
+\emph{Port reading (repair R2).} Among the ten squares the counterexample has exactly the
+short-neighbour edges of the witness (centre distance $<\sqrt5/2$):
+$(3,8)$, $(3,13)$, $(4,8)$, $(4,13)$, $(7,8)$, $(11,12)$, $(11,16)$. This is checked exactly
+in \texttt{check\_availability.py} (section 10) and agrees with the adversary's list. The
+adversary also verified the port reading of S1 independently. So S1 is false in its port
+reading as well. \emph{Caps (version 3).} Call side $q$ of square $i$ a cap of the edge
+$(i,j)$ when $R(q\pi/2)u_i\cdot(c_j-c_i)\ge1$ and $|JR(q\pi/2)u_i\cdot(c_j-c_i)|<\frac12$.
+In the witness and in the counterexample every one of the seven edges has exactly one
+cap at each end, and the caps coincide: $(3,8)$: $0,2$; $(3,13)$: $3,1$; $(4,8)$: $1,3$;
+$(4,13)$: $2,0$; $(7,8)$: $3,1$; $(11,12)$: $2,0$; $(11,16)$: $1,3$ (side indices of the
+first and second square, counted from its own frame; checked exactly in
+\texttt{check\_2b.py}, section 7, and equal to the adversary's list).
+
+Thus the ten-square mechanism is intrinsically frame-local. On the common centre box
+$\rho=1/100$, which contains the counterexample, the exclusion threshold for the frame of
+square 7 lies between $10^{-3}$ rad (Corollary~\ref{cor:witness}(iii), repair R1) and
+$2\arctan(1/250)\approx0.008$ rad. (Version 1 compared the $\rho=1/200$ box with a
+counterexample at centre distance exactly $1/100$.) The counterexample is
+consistent with Theorem~\ref{thm:B} on the larger box $\eta=1/125$, $\rho=1/100$ (where (BF)
+still holds and the bound is $\approx4.66667$). It is a legal ten-square configuration, not a
+seventeen-square packing. A single discovery computation (not evidence; branch forcing
+not verified) at this rotated frame, using the 24 near-contact pairs of all seventeen
+squares with the axis that separates best at the witness, returned a fixed-frame value
+$\approx4.67566$ through a different stress network that uses $(0,10)$, $(7,10)$, $(0,5)$ and
+$(5,16)$. This suggests, without proving it, that rotational robustness requires the top
+interface of square 10, which the ten-square certificate omits.
+
+\section{Scope, consumer and remaining gap}
+
+\textbf{Relation to accepted scopes.} The joint witness passes all 136 distance-angle
+inequalities (JOINT-CEILING; rechecked exactly here) and has common frames per component.
+The master reports that it fails the all-chord model through an interior point of squares
+0 and 10 inside the vertical core strip of 12; ISC uses none of 0, 10. WALL-ADAPTIVE-CORE
+excludes radius-$10^{-6}$ centre/frame neighbourhoods of the witness through single pairs,
+with all angles of one moving square free. ISC frees no angle, but its boxes are
+$10^{-3}$ rad and $1/200$ in all ten poses, larger than the witness overlap depths, and by
+Proposition~\ref{prop:collective} no single-pair condition excludes them; at exact frames the
+excluded centre set $D(u^*)$ contains both the witness and the legal E1V. SHARED-ANGLE
+concerns angle-sign demands at fixed centres; the witness was not tested against it here.
+NOTCH and CENTRE-STARS material was not read for stage 1. The stage-2 comparison is in
+\texttt{AVAILABILITY.tex}, Section~6. Of the five cross interfaces, $(1,7)$, $(7,15)$ and $(12,13)$
+are notch contacts; $(3,15)$ and $(4,16)$ are not. The admitted NOTCH theorem excludes the joint
+witness at four notches for every intruder orientation. The ceiling witness at $L=46743/10000$
+has frames exactly $u^*$ and lies in $D(u^*)$, so Theorem~\ref{thm:A} also excludes it.
+(Version 3, repair C2.) Excluding that point by itself is trivial: at $u^*$ it has
+overlapping interiors in the pairs $(0,10)$, $(0,14)$, $(1,7)$, $(3,6)$, $(3,15)$,
+$(4,16)$, $(7,10)$, $(7,15)$, $(9,13)$, $(12,13)$. Only the box statements carry content.
+The stage-2 comparison is now in \texttt{AVAILABILITY\_v2.tex}, Section~6.
+
+\textbf{Named consumer and $k=7$.} The inputs of Theorem~\ref{thm:B} are ten labelled squares
+with frames within $\eta$ of $u^*$ and centres within $\rho$ of $c^0$. E1 lies in the class of
+seven tilted squares, and the ISC boxes describe part of its basin, the region where margins
+of weaker relaxations vanish. No accepted theorem places an arbitrary packing of that
+class, or of any unresolved class, into such boxes. The consumer is therefore a future
+E1-basin leaf of a $k=7$ decomposition, not an available input today.
+
+\textbf{Remaining mathematical gap.} (G1) Frame robustness beyond about $10^{-3}$ rad needs a
+balanced certificate whose angular gradient $g$ vanishes on the tilted squares. This is a
+torque-balanced (second-order, rotation-including) local optimality certificate of E1,
+presumably combining several stress networks. Its existence is not proved. (G2) An
+availability or reduction argument that forces an actual packing into such a basin is
+missing and is essentially the global problem. (G3) Near $L=U$ the margin
+$\Phi^*-U\approx10^{-13}$ is only numerical and no statement at $L\in[2337/500,U)$ beyond
+Corollary~\ref{cor:witness} is made.
+
+\textbf{Decision (version 3).} The ISC line is stopped. G1 is not pursued: queue
+revision 26 does not authorise a torque-stress LP, local box subdivision or expansion,
+or a new census. G2 is the blocked availability question and is not restated as a lemma.
+Reopening requires a concrete unresolved consumer that supplies these boxes, and the
+exact algebraic E1 frames if E1 itself is the target (Remark~\ref{rem:slice}).
+
+\paragraph{Replay.}\
+\texttt{python teams/team-b/runs/20260924-07/iface/check\_interface.py}\\
+(prints one PASS line, writes \texttt{CHECKS.json}), for the version-2 repairs\\
+\texttt{python teams/team-b/runs/20260924-07/iface/check\_availability.py}\\
+(sections 10--11, writes \texttt{CHECKS\_STAGE2.json}), and for the version-3 additions\\
+\texttt{python teams/team-b/runs/20260924-07/iface/check\_2b.py}\\
+(sections 6--9, writes \texttt{CHECKS\_2b.json}). Discovery code in \texttt{discovery/} is
+separate and not evidence.
+
+\end{document}
