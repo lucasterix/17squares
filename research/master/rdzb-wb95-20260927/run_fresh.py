@@ -8,10 +8,12 @@ BINS = [(F(0),F(6)),(F(6),F(8)),(F(8),F(9)),(F(9),F(19,2))]
 THETA = F(447,500)
 CPU_LIMIT, WALL_LIMIT = 900, 1080
 
-def checked_bytes(row):
-    raw=(BASE/row['local']).read_bytes()
+def check_data(raw,row):
     assert len(raw)==row['bytes'] and hashlib.sha256(raw).hexdigest()==row['sha256'],row['local']
     return raw
+
+def checked_bytes(row):
+    return check_data((BASE/row['local']).read_bytes(),row)
 
 def atomic_json(path,data):
     tmp=path.with_suffix(path.suffix+'.tmp')
@@ -27,7 +29,12 @@ def main():
     data={x['local']:checked_bytes(x) for x in input_rows}
     for row in input_rows:
         raw=data[row['local']]
-        assert hashlib.sha256(raw+b' ').hexdigest()!=row['sha256']
+        try:
+            check_data(raw+b' ',row)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('Changed input was accepted')
     modules={}
     for name in ('xa_kernel','xa_cert'):
         module=types.ModuleType(name);module.__file__=str(BASE/'inputs'/f'{name}.py')
