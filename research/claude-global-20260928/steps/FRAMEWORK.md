@@ -89,3 +89,50 @@ Das Budget M ist Σ Gewicht × Budget der Regel: 1 für Punkte und Gewinnermaske
 - **Schritt 2a:** Kein Muster mit f ≤ 10 ist realisierbar.
 - **Schritt 2b:** Kein Muster mit f = 11 außer dem E1-Muster ist realisierbar. Das E1-Muster hat alle 4 Ecken besetzt, Seitenzahlen (2, 2, 2, 1) bis auf D4 und 6 Innenquadrate.
 - **Schritt 2c:** Klassifikation des E1-Musters bis in die SEMI-E1-Umgebung (δ ≤ 3/100 für die 13 Kernquadrate) bzw. in explizit gelistete Restboxen um bekannte Konkurrenzbecken (Übergabe an Schritt 3).
+
+## 4. Numerische Suche (nicht Teil der Beweise)
+
+Die LP-Rechnungen finden nur Gewichte; bewiesen wird ausschließlich durch die exakten Prüfer.
+
+- **Gedeckeltes LP.** Das Schnittebenen-LP min c·w − Σ_{k≥1} n_k G_k (Klasse 0 mit Ladung ≥ 1) ist unbeschränkt, sobald die bisher gezogenen Zeilen keine fraktionale Packung der festen Klassen zulassen. Das gilt insbesondere für Muster, deren Rahmenklassen schon allein unmöglich sind. HiGHS liefert dann keinen optimalen Punkt, und die Iteration pendelt. Deshalb wird das Budget gedeckelt (c·w ≤ cap) und jedes Gewicht beschränkt (w ≤ w_max). Jede Lösung ist dann optimal, und der Zielwert wächst monoton.
+- **Frühe Vollprüfung.** Alle fünf Iterationen werden die wahren Klassenminima der aktuellen Gewichte auf den vollen Winkelketten berechnet (Float). Sobald Σ n_k min_k > c·w gilt, wird exportiert und exakt geprüft (`capped_lp.py`, `run_untied_cert6.py`, `cover_driver3.py`).
+
+## 5. Klassen-Branch-and-Bound (`bnb.py`, `bnb_certify.py`)
+
+**Klasse.** Eine Klasse besteht aus
+- einer abgeschlossenen Zentrumsbox (rational, bei Seite T),
+- einem Abschnitt FULL[k0:k1] der festen Halbwinkelkette FULL = make_intervals(0, THI, 1/6000) (2486 Intervalle),
+- einer Vorzeichenmenge ⊂ {+1, −1}.
+
+Sie enthält die Quadrate mit Zentrum in der Box und Orientierung θ ∈ (−45°, 45°] mit tan(|θ|/2) im Kettenabschnitt und passendem Vorzeichen. θ = 0 gehört zu beiden Vorzeichen.
+
+**Knotenaussage.** Eine Packung enthält für jede Klasse k genau n_k Quadrate der Klasse k, alle verschieden.
+
+**Teilung.** Eine Klasse wird in zwei abgeschlossene Hälften geteilt: Box bei einem rationalen Schnitt, Kette bei einem Index oder Vorzeichen in + und −. Die Kinder tragen (j, n − j) Quadrate für j = 0 … n. Ein Quadrat auf der gemeinsamen Grenze wird der ersten Hälfte zugeordnet. Die Kinder überdecken also den Knoten. `bnb_certify.py` spielt jede Teilung exakt nach.
+
+**Blätter** (jeder Ausschluss wird exakt geprüft):
+- *Gewichte:* ungebundene ganzzahlige Gewichte mit Σ n_k Γ_k > M. Γ_k ist das exakte Minimum über Box und Kettenabschnitt, je Vorzeichen auf der Original- bzw. der gespiegelten Geometrie.
+- *Leer:* Eine Klasse mit n ≥ 1 hat für keinen Winkel ein legales Zentrum. Die Box verfehlt [r, T − r]² für den konservativen Hüllradius r des ersten Kettenintervalls. Die Radien wachsen mit dem Winkel, also ist dies der kleinste.
+- *Überlappung:* Lemma C.
+- *Rest:* Diese Blätter werden ausdrücklich aufgelistet.
+
+**Lemma C (erzwungene Überlappung).**
+1. Zwei abgeschlossene Einheitsquadrate haben genau dann disjunktes Inneres, wenn für eine Kantennormale n eines der beiden Quadrate |(c₂ − c₁)·n| ≥ h₁(n) + h₂(n) gilt.
+   - Die halbe Breite von Q_i in Richtung n = (cos φ, sin φ) ist h_i(n) = (|cos(φ − θ_i)| + |sin(φ − θ_i)|)/2.
+   - Das ist der Trennungssatz für konvexe Polygone: Die Kanten der Minkowski-Differenz sind parallel zu Kanten von Q₁ oder Q₂.
+   - Für eine eigene Kantennormale ist h = 1/2.
+2. `pair_overlap.py` schätzt für beide Normalenfamilien sup(|d·n| − 1/2 − h_andere) über das ganze Parameterprodukt nach oben ab: Zentrumsboxen und Winkelbereiche beider Klassen, unabhängig voneinander.
+   - Gerechnet wird mit exakter rationaler Intervallarithmetik.
+   - cos und sin gehen über cos = (1 − t²)/(1 + t²) und sin = 2t/(1 + t²) ein; beide sind auf [0°; 45,0007°] monoton.
+   - Außerdem gilt stets |cos| + |sin| ≥ 1.
+3. Sind beide Schranken < 0, so überlappen je zwei Quadrate der beiden Klassen. Bei n ≥ 2 gilt dasselbe für zwei Quadrate derselben Klasse. ∎
+
+## 6. Schnelle exakte Geometrie (`exact_box.geometry_box_fast`)
+
+Die Variante unterscheidet sich von `geometry_box` nur in zwei Punkten:
+- Koordinaten werden nur für Punkte berechnet, die Gewicht tragen, direkt oder in einer gewichteten Regel. Andere Punkte erzeugen ohnehin kein Rechteck.
+- Rechtecke, die die abgeschlossene Bounding-Box des legalen Polygons verfehlen, werden weggelassen.
+
+**Warum das Minimum gleich bleibt.** Solche Rechtecke überdecken keine abgefragte Zelle. Ihre Bruchstellen liegen außerhalb der abgefragten Streifen. Wo sie in y innerhalb liegen, ändert sich über sie hinweg die Überdeckung durch die verbleibenden Rechtecke nicht. Die Zellwerte der Abfrage sind also identisch.
+
+**Validierung.** Zufallsfälle gegen die Originalroutine, siehe `validate_fast.py`, bisher 0 Abweichungen. Endgültige Nachrechnungen werden zusätzlich mit der Originalroutine gefahren (`EXACT_FAST=0`).

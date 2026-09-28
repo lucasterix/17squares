@@ -223,3 +223,66 @@ def _loop_fast(self, strides=(16, 4, 1), maxit=3000, verbose=True, K=3, tol=1e-7
 UntiedClassLP.solve_track = _solve_track
 UntiedClassLP.purge = _purge
 UntiedClassLP.loop_fast = _loop_fast
+
+
+def _full_deficit(self, tol=1e-9):
+    """one full pass (all intervals, both mirrors, all classes): per-class minimum charge of the
+    current weights (float sweep); returns (list of minima, list of G targets)."""
+    W = {o: float(self.w[o]) for o in range(self.K) if self.w[o] > 0}
+    mins = []; gs = []
+    for ci, cl in enumerate(self.classes):
+        g = 1.0 if ci == 0 else self.G[ci]
+        m = np.inf
+        for box in cl['boxes']:
+            for mirror in cl.get('mirrors', (False, True)):
+                for iv in cl.get('ivs', self.ivs):
+                    for v, p in self.sweep(iv, box, mirror, W, 1e300, 1):
+                        m = min(m, v)
+        mins.append(m); gs.append(g)
+    return mins, gs
+
+
+def _loop_fast_early(self, need, strides=(16, 4, 1), maxit=3000, verbose=True, K=3, tol=1e-7, cap=600, every=5,
+                     check_every=15, safety=0.02):
+    """loop_fast with an early exit: every check_every iterations, if the LP value is well
+    below `need`, compute the true (float) class minima of the current weights on the full
+    interval set; if sum_k n_k min_k > cost.w + safety (i.e. the current weights already
+    exclude the profile), stop.  Returns (objective, excluded_early_flag)."""
+    it = 0; M = None
+    for s_ in strides:
+        clean = 0; off = 0
+        while clean < s_ and it < maxit:
+            t0 = time.time()
+            M = self.solve_track()
+            if it % check_every == check_every - 1 and M < need - 0.1:
+                mins, gs = self.full_deficit()
+                Mw = float(self.S.cost @ self.w)
+                tot = sum(cl['n'] * m for cl, m in zip(self.classes, mins))
+                if verbose:
+                    print(f'  early-check it {it}: sum n*min = {tot:.4f} vs cost {Mw:.4f}', flush=True)
+                if tot > Mw + safety * Mw / max(1.0, sum(cl['n'] for cl in self.classes)):
+                    return M, True
+            W = {o: float(self.w[o]) for o in range(self.K) if self.w[o] > 0}
+            cands = []
+            for ci, cl in enumerate(self.classes):
+                g = 1.0 if ci == 0 else self.G[ci]
+                for box in cl['boxes']:
+                    for mirror in cl.get('mirrors', (False, True)):
+                        for iv in cl.get('ivs', self.ivs)[off::s_]:
+                            for v, p in self.sweep(iv, box, mirror, W, g - tol, K):
+                                if v < g - tol:
+                                    cands.append((v - g, ci, p, iv['b']))
+            cands.sort(key=lambda t: t[0])
+            for _, ci, p, b in cands[:cap]:
+                self.add_row(ci, p, b)
+                self.age.append(0)
+            npg = self.purge()
+            clean = clean + 1 if not cands else 0
+            if verbose and (it % every == 0 or (s_ == 1 and clean == s_)):
+                print(f'  it {it} stride {s_} obj={M:.6f} rows={self.nrows} viol={len(cands)} purged={npg} t={time.time()-t0:.1f}', flush=True)
+            off = (off + 1) % s_; it += 1
+    return self.solve_track(), False
+
+
+UntiedClassLP.full_deficit = _full_deficit
+UntiedClassLP.loop_fast_early = _loop_fast_early
