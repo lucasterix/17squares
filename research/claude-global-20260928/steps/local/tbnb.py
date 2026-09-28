@@ -46,8 +46,25 @@ def fbox(c):
     return tuple(float(F(v)) for v in c['box'])
 
 
-def fclass(c):
-    return dict(n=c['n'], box=fbox(c), intervals=[dict(iv) for iv in G['full'][c['k0']:c['k1']]])
+def fclass(c, width=None):
+    """float class for the LP; width None = the fine chain FULL[k0:k1], otherwise the chain
+    make_intervals(a_k0, b_(k1-1), width) (the leaf certificate uses the same call)."""
+    if width is None or F(width) == WIDTH:
+        return dict(n=c['n'], box=fbox(c), intervals=[dict(iv) for iv in G['full'][c['k0']:c['k1']]])
+    from interval_lp import make_intervals
+    ivs = make_intervals(G['full'][c['k0']]['a'], G['full'][c['k1'] - 1]['b'], F(width))
+    for iv in ivs:
+        iv['theta'] = 2 * math.atan(float(iv['t'])); iv['b'] = float(iv['B']) / 2; iv['rf'] = float(iv['r'])
+    return dict(n=c['n'], box=fbox(c), intervals=ivs)
+
+
+def _b_of(fc, th):
+    """core half-side of the class chain interval containing |theta| (for warm rows)"""
+    t = math.tan(abs(th) / 2)
+    for iv in fc['intervals']:
+        if float(iv['a']) - 1e-12 <= t <= float(iv['b']) + 1e-12:
+            return iv['b'], iv['theta']
+    return None, None
 
 
 def ckey(c):
@@ -148,6 +165,35 @@ def annulus_split(classes):
     return best
 
 
+def geometric_split(classes, res_pos, res_deg):
+    """(i, dim, cut) splitting the piece with the largest extent (x, y in T-units, t in degrees/30,
+    weighted by 1 + 0.1 n) at its midpoint (rational grid 1/1024 for x, y; chain index for t)."""
+    from bnb import k_to_deg
+    best = None
+    for i, c in enumerate(classes):
+        x0, x1, y0, y1 = (F(v) for v in c['box'])
+        tdeg = k_to_deg(c['k1']) - k_to_deg(c['k0'])
+        for dim, ext, ok in (('x', float(x1 - x0), float(x1 - x0) > res_pos),
+                             ('y', float(y1 - y0), float(y1 - y0) > res_pos),
+                             ('t', tdeg / 30.0, tdeg > res_deg and c['k1'] - c['k0'] >= 2)):
+            if ok:
+                sc = ext * (1 + 0.1 * c['n'])
+                if best is None or sc > best[0]:
+                    best = (sc, i, dim)
+    if best is None:
+        return None
+    sc, i, dim = best
+    c = classes[i]
+    if dim == 't':
+        return (i, 't', (c['k0'] + c['k1']) // 2)
+    x0, x1, y0, y1 = (F(v) for v in c['box'])
+    lo, hi = (x0, x1) if dim == 'x' else (y0, y1)
+    mid = F(round(float((lo + hi) / 2) * 1024), 1024)
+    if not lo < mid < hi:
+        mid = (lo + hi) / 2
+    return (i, dim, str(mid))
+
+
 def split_children_tied(classes, spl):
     """bnb.split_children for x / y / t; annulus split 'a' at R of a symmetric square piece
     [a, T-a]^2: every square with an image in the piece has an image in the ring
@@ -190,39 +236,50 @@ def evaluate(task):
             return res
     from tied_lp import TiedCappedLP
     from capped_lp import run_capped
+    import contextlib
     order = sorted(range(len(classes)), key=lambda i: -classes[i]['n'])
-    fcs = [fclass(classes[i]) for i in order]
-    lp = TiedCappedLP(G['S'], LF, fcs, cap=float(os.environ.get('CAP', '120')), wmax=float(os.environ.get('WMAX', '2')))
-    need = fcs[0]['n']
-    nwarm = 0
     wf = task.get('warm')
-    if wf and os.path.exists(wf):
+    warm = pickle.load(open(wf, 'rb')) if wf and os.path.exists(wf) else []
+    widths = [w for w in os.environ.get('TB_WIDTHS', '1/1500,1/6000').split(',') if w]
+    logf = open(os.path.join(G['rundir'], 'rows', '%s.log' % node['id']), 'w')
+    for wi, width in enumerate(widths):
+        fcs = [fclass(classes[i], width) for i in order]
+        lp = TiedCappedLP(G['S'], LF, fcs, cap=float(os.environ.get('CAP', '120')), wmax=float(os.environ.get('WMAX', '2')))
+        need = fcs[0]['n']
+        nwarm = 0
         fbo = [fbox(classes[i]) for i in order]
-        for (p, b) in pickle.load(open(wf, 'rb')):
+        for (p, b) in warm:
             for j, i in enumerate(order):
                 if contains(classes[i], fbo[j], p):
-                    lp.add_row(j, p, b); nwarm += 1
+                    bb, th = _b_of(fcs[j], p[2])
+                    if bb is not None:
+                        lp.add_row(j, (p[0], p[1], th), bb); nwarm += 1
                     break
-    rng = np.random.default_rng(len(node['id']) + nwarm)
-    for j, fc in enumerate(fcs):
-        box = fc['box']
-        for _ in range(120):
-            iv = fc['intervals'][rng.integers(len(fc['intervals']))]; r = iv['rf']
-            x0, x1, y0, y1 = max(r, box[0]), min(LF - r, box[1]), max(r, box[2]), min(LF - r, box[3])
-            if x0 <= x1 and y0 <= y1:
-                lp.add_row(j, (rng.uniform(x0, x1), rng.uniform(y0, y1), iv['theta']), iv['b'])
-    import contextlib
-    logf = open(os.path.join(G['rundir'], 'rows', '%s.log' % node['id']), 'w')
-    with contextlib.redirect_stdout(logf):
-        print('warm rows', nwarm, 'total', lp.nrows, flush=True)
-        status, M, info = run_capped(lp, need, maxit=int(os.environ.get('NODE_MAXIT', '400')), eps_split=-FAR,
-                                     t_budget=float(os.environ.get('NODE_TBUDGET', '5400')), verbose=True, every=5,
-                                     cap_rows=int(os.environ.get('CAP_ROWS', '2000')), stall_it=int(os.environ.get('STALL_IT', '8')),
-                                     purge_min=int(os.environ.get('PURGE_MIN', '40000')))
-        print('STATUS', status, M, {k: v for k, v in info.items() if k != 'mins'}, flush=True)
+        rng = np.random.default_rng(len(node['id']) + nwarm)
+        for j, fc in enumerate(fcs):
+            box = fc['box']
+            for _ in range(120):
+                iv = fc['intervals'][rng.integers(len(fc['intervals']))]; r = iv['rf']
+                x0, x1, y0, y1 = max(r, box[0]), min(LF - r, box[1]), max(r, box[2]), min(LF - r, box[3])
+                if x0 <= x1 and y0 <= y1:
+                    lp.add_row(j, (rng.uniform(x0, x1), rng.uniform(y0, y1), iv['theta']), iv['b'])
+        with contextlib.redirect_stdout(logf):
+            print('width', width, 'warm rows', nwarm, 'total', lp.nrows, flush=True)
+            status, M, info = run_capped(lp, need, maxit=int(os.environ.get('NODE_MAXIT', '400')), eps_split=-FAR,
+                                         t_budget=float(os.environ.get('NODE_TBUDGET', '5400')), verbose=True, every=5,
+                                         cap_rows=int(os.environ.get('CAP_ROWS', '2000')), stall_it=int(os.environ.get('STALL_IT', '8')),
+                                         purge_min=int(os.environ.get('PURGE_MIN', '40000')))
+            print('STATUS', status, M, {k: v for k, v in info.items() if k != 'mins'}, flush=True)
+        if status == 'excluded':
+            break
+        # a coarse chain that stays clearly above the need: split without the fine LP
+        if wi < len(widths) - 1 and M >= need + float(os.environ.get('COARSE_FAR', '0.05')):
+            break
+        warm = [(p, b) for (ci, p, b) in lp.placements]
     logf.close()
     lid = node['id']
     np.save(lib_path(lid), lp.w)
+    res['width'] = str(width)
     mu = np.array(lp.mu) if getattr(lp, 'mu', None) is not None else np.zeros(0)
     mthr = 1e-6 * max(1.0, float(mu.max()) if len(mu) else 1.0)
     rr = np.random.default_rng(len(lp.placements))
@@ -238,6 +295,10 @@ def evaluate(task):
         if r_ < len(mu) and mu[r_] > 1e-7:
             frac[order[ci]].append((float(mu[r_]), p))
     spl = annulus_split(classes) if os.environ.get('ANNULUS', '1') == '1' else None
+    if spl is None and abs(M - need) < float(os.environ.get('DEGEN_TOL', '1e-3')):
+        # degenerate node (LP value at the need): the dual is highly non-unique and tends to sit on
+        # class boundaries, so split the largest piece geometrically at its midpoint
+        spl = geometric_split(classes, task['res_pos'], task['res_deg'])
     if spl is None:
         spl = choose_split(classes, frac, task['res_pos'], task['res_deg'])
     if spl is None:
