@@ -1,0 +1,63 @@
+"""Untied explicit pattern: grid LP (2 deg) -> fine interval LP (1/6000, strided) -> exact cert.
+Usage: KEEP=... python3 run_untied_cert2.py f corners sides [width] [D]"""
+import sys, os, json, time, pickle
+from fractions import Fraction as F
+import numpy as np
+from interval_lp import make_intervals
+from untied_lp import untied_systems, UntiedClassLP
+import run_untied_cert as ruc
+
+T = F(4675530093604551, 10**15)
+f = int(sys.argv[1]); corners = [c for c in sys.argv[2].split(',') if c and c != '-']
+nB, nR, nT, nL = map(int, sys.argv[3].split(','))
+width = F(sys.argv[4]) if len(sys.argv) > 4 else F(1, 6000)
+D = F(sys.argv[5]) if len(sys.argv) > 5 else F(4, 5)
+Ts = str(T); Ds = str(D); TDs = str(T - D)
+CB = {'BL': ['0', Ds, '0', Ds], 'BR': [TDs, Ts, '0', Ds], 'TR': [TDs, Ts, TDs, Ts], 'TL': ['0', Ds, TDs, Ts]}
+SB = {'B': [Ds, TDs, '0', Ds], 'R': [TDs, Ts, Ds, TDs], 'T': [Ds, TDs, TDs, Ts], 'L': ['0', Ds, Ds, TDs]}
+classes = [dict(name='interior', n=17 - f, boxes=[[Ds, TDs, Ds, TDs]])]
+for c in corners:
+    classes.append(dict(name='corner_' + c, n=1, boxes=[CB[c]]))
+for w, n in zip('BRTL', (nB, nR, nT, nL)):
+    if n:
+        classes.append(dict(name='side_' + w, n=n, boxes=[SB[w]]))
+spec = dict(name=f'pattern f={f} corners={corners} sides(B,R,T,L)={(nB,nR,nT,nL)}',
+            description='explicit frame pattern (D=%s at side T): corners occupied as listed, side counts per wall, rest interior' % Ds,
+            classes=classes)
+tag = f'u{f}_{"".join(corners) or "none"}_{nB}{nR}{nT}{nL}'
+json.dump(spec, open(tag + '.json', 'w'))
+keep = set(pickle.load(open(os.environ['KEEP'], 'rb'))) if os.environ.get('KEEP') else None
+L = float(T)
+t0 = time.time()
+S, Sm, parent = untied_systems(L, keep)
+fcl = ruc.float_classes(spec)
+need = classes[0]['n']
+ivs = make_intervals(0, ruc.THI, width)
+lp = UntiedClassLP(S, Sm, L, fcl, ivs)
+rng = np.random.default_rng(0)
+for ci, cl in enumerate(fcl):
+    for box in cl['boxes']:
+        for _ in range(150):
+            iv = lp.ivs[rng.integers(len(lp.ivs))]; r = iv['rf']; sg = 1 if rng.random() < 0.5 else -1
+            x0, x1, y0, y1 = max(r, box[0]), min(L - r, box[1]), max(r, box[2]), min(L - r, box[3])
+            if x0 <= x1 and y0 <= y1:
+                lp.add_row(ci, (rng.uniform(x0, x1), rng.uniform(y0, y1), sg * iv['theta']), iv['b'])
+M = lp.loop_fast()
+print(f'FINE {tag} width {width} max interior mass {M:.6f} need {need} margin {M-need:+.6f} rows {lp.nrows} time {time.time()-t0:.0f}', flush=True)
+pickle.dump({'w': lp.w, 'G': lp.G, 'M': M, 'gidx': S.gidx}, open(tag + '_ulp.pkl', 'wb'))
+print('RESULT', tag, 'max interior mass %.6f need %d margin %+.6f' % (M, need, M - need), flush=True)
+if M < need:
+    out = ruc.export(spec, S, lp, width, 10**9, tag + '_ucert.json')
+    import subprocess
+    r = subprocess.run([sys.executable, 'exact_pool.py', out], capture_output=True, text=True)
+    open(tag + '_poollog.txt', 'w').write(r.stdout + r.stderr[-2000:])
+    try:
+        d = json.load(open(out.replace('.json', '_pool.json')))
+        from frame_patterns import canonical, WALLS
+        me = canonical(frozenset(corners), dict(zip(WALLS, (nB, nR, nT, nL))))
+        mine = [c for c in d['coverage'] if (tuple(c['pattern'][0]), tuple(c['pattern'][1])) == me][0]
+        st = 'PASS' if mine['excluded'] else 'FAIL'; sp = mine['surplus']
+        ncov = sum(1 for c in d['coverage'] if c['excluded'])
+    except Exception as e:
+        st = 'ERROR ' + repr(e)[:200]; sp = None; ncov = None
+    print('EXACT', tag, st, 'surplus', sp, 'patterns_covered', ncov, 'time', round(time.time() - t0), flush=True)
