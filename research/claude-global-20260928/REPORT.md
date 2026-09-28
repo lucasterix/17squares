@@ -8,6 +8,7 @@ Stand 28.09.2026. Branch `claude/epic-wozniak-59y8ab`. Unabhängige Sitzung im A
 - **Astra Phase 3 taugt nicht als Hauptweg.** Die Kontaktstruktur-Enumeration (planarer Stützkomplex, Kettenkatalog) ist mathematisch korrekt, aber als vollständiger Aufzähler aussichtslos. Die „exakte Barriere isolierter Teilgruppen“ betrifft ausschließlich die Grobzelle von E1 selbst und ist deshalb kein Argument gegen verzweigende Architekturen. Einzelne Lemmata bleiben als Werkzeuge nützlich (Abschnitt 1).
 - **Eine globale Zähl- oder Ladungsschranke kann den Optimalbeweis prinzipiell nicht allein rechnerisch schließbar machen.** Jede solche Schranke ist der Dualwert einer Relaxation. Diese bräuchte bei U exakt den Wert 17 (tight). Gemessen liegt die Relaxation mit Kleddamag-Features bei U deutlich darüber, bei ≈ 17,48; genau das stellt Abschnitt 2 dar.
 - **Was konkret fehlt, ist kein weiterer Zahlenwert, sondern ein Einschlusssatz** („Konfinement“). Er muss jede Packung mit L < U in den bereits behandelten E1-Worttyp einordnen (Solo-S1.6 mit SEMI-/LOCAL-E1) oder in Typen, deren eigener Typsatz L > U zeigt.
+- **Ein neues, exakt verifiziertes Teilergebnis (autorgeprüft, noch ohne unabhängiges Review):** Jede Packung mit L ≤ T = 4675530093604551/10¹⁵ (> U) enthält ein Quadrat mit Neigung > 21°. Bisher war RDZB-WB95 mit 9,5° der stärkste zugelassene Winkelsatz. Das neue Ergebnis ist ein eingeschränkter Strukturbaustein, keine Lösung (Abschnitt 2a).
 - **Diagnose der eigentlichen Lücke:** Die fraktionalen Optimallösungen der Relaxation bestehen aus einem Rahmen von Achsenquadraten plus einem Kranz geneigter Quadrate im Zentrum. Ihnen fehlt die Information, wie viel ein Teilgebiet im Kontext fassen kann (etwa s(5) = 2,707 > L−2). Das ist Level-2-Information, keine Einzelplatzierungs-Information. Daraus folgt die in Abschnitt 4 vorgeschlagene hierarchische Architektur.
 
 ## 1. Prüfung von Astra Global Phase 3
@@ -68,6 +69,47 @@ Werte mit „≥“ sind Zwischenstände vor Konvergenz (jede weitere Schnittebe
 
 **Befund F – Struktur der Lücke.** Die fraktionale Lösung der Klasse k ≤ 5 sieht so aus (`kc5_primal.png`): Die Achsenquadrate liegen als Rahmen entlang aller Wände, die fünf freien Quadrate als drehsymmetrischer Kranz im Zentrum. Real ist diese Anordnung unmöglich: Die Zentralfläche hat die Seite L − 2 = 2,6755 < s(5) = 2 + 1/√2. Der Relaxation fehlt diese **kontextuelle Kapazität eines Teilgebiets**. Einzelplatzierungs-Ladungen können sie nicht ausdrücken, weil die Kapazität davon abhängt, wo die anderen Quadrate liegen. Dasselbe Muster zeigt sich unverankert: 11,45 Masse an den Wänden, 6,0 im Inneren.
 
+## 2a. Neues Ergebnis: maximale Neigung > 21° (MT21)
+
+**Satz MT21.** Sei T = 4675530093604551/10¹⁵; es gilt T > U. Betrachte eine beliebige Packung von 17 abgeschlossenen Einheitsquadraten mit paarweise disjunktem Inneren in einem Quadrat der Seite L ≤ T (Randkontakt erlaubt, freie Drehungen). Dann besitzt mindestens ein Quadrat eine Neigung größer als 2·arctan(9267/50000) = 21,000105…° > 21°. Neigung heißt dabei der Winkel zur nächstgelegenen Koordinatenachse.
+
+**Beweis (computergestützt, exakte Arithmetik).** Das Argument ist ein Ladungs-/Zählbeweis mit dem vollständigen Site- und Regelsystem aus Kleddamags 4,66001-Zertifikat (SHA-256 `280af3d4…`, unverändert: 20856 Sites, 7048 Regelbilder). Neu sind nur die nichtnegativen ganzzahligen Gewichte und das Ziel T.
+
+- **Skalierung:** Container 4613/1000, Elternquadrate der Seite A = (4613/1000)/T.
+- **Winkel:** Der Halbwinkelbereich [0, 9267/50000] ist in 56 lückenlose rationale Intervalle zerlegt.
+- **Je Intervall wird exakt geprüft:**
+  - Ein konzentrischer Kern der Seite B im Mittelpunktswinkel liegt strikt in jedem Elternquadrat des Intervalls; die Bedingung ist A − B·max(cos δ + |sin δ|) > 0.
+  - Das Minimum der ganzzahligen Ladung über eine konservative Überdeckung aller legalen Zentren wird mit Kleddamags eigenem Integer-Sweep bestimmt (`geometry`/`accumulate`, Möbius-Rechteckzerlegung).
+- **Ergebnis:** Γ = 999999961, Budget M = 16967259076, 17Γ − M = 32740261 > 0.
+
+Angenommen, alle 17 Quadrate hätten Neigung ≤ 2·arctan(9267/50000). Durch die D4-Invarianz der Ladung reduzieren sich Winkel in [90° − α, 90°) auf [0, α]. Die Kerne wären paarweise disjunkt und trügen je Ladung ≥ Γ, zusammen also ≥ 17Γ > M. Das widerspricht der Budgetschranke, die für jede Menge disjunkter Kerne gilt. Eine Packung in [0, L]² mit L ≤ T ist auch eine Packung in [0, T]². ∎
+
+**Belege.**
+
+- `certificates/cert_maxtilt21.json` (SHA-256 `ad8c4e06…`) mit Prüfprotokoll `certificates/verify_maxtilt21.json` (PASS).
+- Eigenständiger Prüfer: `code/verify_maxtilt_cert.py`.
+  - Er vergleicht Struktur und Hash mit dem Kleddamag-Basiszertifikat.
+  - Er prüft Intervallkette, Kernstriktheit und Hülle.
+  - Er berechnet das Budget neu und führt den Integer-Sweep aus.
+- Alle vier gezielten Negativkontrollen verhalten sich wie erwartet:
+  - Intervalllücke: abgelehnt;
+  - falsches Budget: abgelehnt;
+  - zu großer Kern: abgelehnt;
+  - ausgedehnte Behauptung bis Halbwinkel 0,21 mit denselben Gewichten: FAIL, Überschuss −6,1·10⁹.
+- Zusätzlich gibt es einen Beleg mit größerer Marge für > 20°: `cert_maxtilt20.json`, 17Γ − M = 160419791.
+- Rechenzeit der exakten Prüfung: ≈ 5 s.
+- **Evidenzstufe:** Autor-Beweis mit exakter Rechnung. Unabhängige Nicht-Autor-Prüfung und Master-Zulassung stehen aus. Die Rechnung stützt sich auf Kleddamags exakten Sweep-Code; Astra hat ihn für 4,66001 vollständig nachgespielt und analytisch geprüft.
+
+**Einordnung.**
+
+- MT21 verschärft RDZB-WB95 (> 9,5°) und CM9 (> 9°) deutlich.
+- Es bleibt ein *Einzelquadrat*-Satz. Die entsprechenden *Mehrquadrat*-Aussagen sind mit denselben Level-1-Ladungen nicht beweisbar; die Relaxation ergibt Werte über dem Bedarf:
+  - „≥ 2 Quadrate mit Neigung > 20°“: 16,14 bei Bedarf < 16;
+  - „≥ 3 Quadrate > 15°“: 15,28 bei Bedarf < 15;
+  - „≥ 6 Quadrate > 1°“: 12,29 bei Bedarf < 12.
+- Das passt zur Diagnose in Befund F: Level-1-Ladungen erfassen extremale Einzeleigenschaften, aber keine kontextabhängige Kapazität.
+- Für den Gesamtbeweis ist MT21 ein Baustein des Winkelprofils, kein Durchbruch.
+
 ## 3. Konsequenz für „die fehlende globale Schranke“
 
 1. Eine Schranke, die den Beweis bis U schließt, müsste von einer bei U *tighten* Relaxation stammen. Level-1-Ladungen sind das nachweislich nicht (Lücke ≈ 0,48). Ihre Obergrenze liegt nach Befund B knapp über 4,66, bestenfalls um 4,67.
@@ -93,4 +135,4 @@ Das Risiko liegt vollständig in Schritt 1–2: Ein Rahmen-Klassifikationssatz f
   - Kleddamag-Repository auf Commit `57519bb74085157cb7047ae94c599bce4a006430`; Pfad über `KLEDDAMAG_SRC`;
   - `e1_exact.json` aus dem Astra-Branch (`astra/20260927/extra-inputs/17squares-solo/phase1/shared/e1_exact.json`);
   - Nah-Optima aus `.../probe-structure/basins_all.json`.
-- **Evidenzstufe:** numerische Exploration; keine neue zugelassene Aussage, kein Zertifikat, keine neue Schranke.
+- **Evidenzstufe:** Abschnitt 2 ist numerische Exploration. Abschnitt 2a ist ein exakt geprüftes Autor-Ergebnis mit Zertifikat; das Review steht aus. Es gibt keine neue Skalarschranke für s₁₇.
