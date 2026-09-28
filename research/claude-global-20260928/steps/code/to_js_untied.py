@@ -35,6 +35,22 @@ for (tri, k, coeff, rl), w in zip(trig, wr):
         r['winning_masks'] = [int(m) for m in rl]
     rules.append(r)
 T = F(c['target']); A = F(c['A'])
+if mode.startswith('bnbleaf'):
+    # B&B leaf certificate (bnb_certify lib_<id>.json): one JS input per leaf; mode 'bnbleaf:<leaf index>'
+    li = int(mode.split(':')[1])
+    lf = c['leaves'][li]
+    ch = c['chain']
+    classes = []
+    for cl in lf['classes']:
+        ent = ch[cl['k0']:cl['k1']]
+        chains = [dict(mirror=(sg < 0), start=ent[0][0], end=ent[-1][1], entries=ent) for sg in cl['signs']]
+        classes.append(dict(name=cl['name'], n=cl['n'], box=cl['box'], chains=chains))
+    js = dict(A=str(A), L='4613/1000', coordinate_denominator=int(D), normalized_target=str(T), target=str(T),
+              sites=sites, rules=rules, budget_units=int(sum(ws) + sum((1 if rl else sum(coeff) // k) * w for (tri, k, coeff, rl), w in zip(trig, wr))),
+              classes=classes, leaf=lf['id'])
+    json.dump(js, open(out, 'w'))
+    print('leaf', lf['id'], 'sites', len(sites), 'rules', len(rules), 'classes', len(classes))
+    sys.exit(0)
 chain = [dict(mirror=False, start='0', end=c['chain_end'], entries=c['entries']),
          dict(mirror=True, start='0', end=c['chain_end'], entries=c['entries'])]
 if mode == 'pool':

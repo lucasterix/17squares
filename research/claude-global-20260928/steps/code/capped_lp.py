@@ -23,6 +23,11 @@ class CappedLP(UntiedClassLP):
         self.h.addRow(-highspy.kHighsInf, cap, len(idx), idx, S.cost[idx].astype(float))
         self.cap = cap; self.wmax = wmax
         self.h.changeColsBounds(self.K, np.arange(self.K, dtype=np.int32), np.zeros(self.K), np.full(self.K, wmax))
+        # interior point without crossover: central (non-vertex) optima stabilise the cutting planes
+        # (about 4x fewer iterations than dual simplex on the hard f=12 patterns)
+        import os
+        if os.environ.get('LP_SOLVER', 'ipm') == 'ipm':
+            self.h.setOptionValue('solver', 'ipm'); self.h.setOptionValue('run_crossover', 'off')
 
     def solve(self):
         self.h.run()
@@ -39,8 +44,9 @@ class CappedLP(UntiedClassLP):
         while len(self.age2) < len(self.placements):
             self.age2.append(0)
         mu = self.mu
+        thr = 1e-7 * max(1.0, float(mu.max()) if len(mu) else 1.0)
         for i in range(min(len(mu), len(self.placements))):
-            self.age2[i] = 0 if mu[i] > 1e-10 else self.age2[i] + 1
+            self.age2[i] = 0 if mu[i] > thr else self.age2[i] + 1
 
     def purge_old(self, max_age=10, keep_min=20000):
         """drop rows whose dual has been zero for >= max_age consecutive solves (only when the LP
@@ -100,11 +106,12 @@ class CappedLP(UntiedClassLP):
 
 
 def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_every=5, verbose=True,
-               every=5, eps_split=None, t_budget=None, relax_max=3, purge_min=30000):
+               every=5, eps_split=None, t_budget=None, relax_max=3, purge_min=12000):
     """returns (status, M, info): status 'excluded' | 'not_excluded' | 'split' (lower bound >= need - eps_split)
     | 'budget' (time/iteration limit)."""
     t0 = time.time(); it = 0; nrelax = 0; M = None
     hist = []; stall_it = 20; stall_viol = 2e-4
+    best_ok = None; first_ok_it = None; target_margin = 0.004; extra_after = 15
     while True:
         conv = False; stalled = False
         for s_ in strides:
@@ -122,7 +129,15 @@ def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_eve
                     if verbose:
                         print(f'  check it {it}: surplus {sp:+.5f} mins {np.round(mins, 3)}', flush=True)
                     if ok:
-                        return 'excluded', M, dict(it=it, surplus=sp, mins=mins)
+                        # keep the best excluding weights; continue a little while the margin is thin
+                        if best_ok is None or sp > best_ok[0]:
+                            best_ok = (sp, lp.w.copy(), lp.G.copy(), M, mins, it)
+                        if first_ok_it is None:
+                            first_ok_it = it
+                    if best_ok is not None and (best_ok[0] >= target_margin or it - first_ok_it >= extra_after):
+                        sp_b, w_b, G_b, M_b, mins_b, it_b = best_ok
+                        lp.w = w_b; lp.G = G_b
+                        return 'excluded', M_b, dict(it=it, surplus=sp_b, mins=mins_b)
                 W = {o: float(lp.w[o]) for o in range(lp.K) if lp.w[o] > 0}
                 cands = []
                 for ci, cl in enumerate(lp.classes):
@@ -148,7 +163,7 @@ def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_eve
                 chosen += rest[:max(0, cap_rows - len(chosen))]
                 for _, ci, p, b in chosen:
                     lp.add_row(ci, p, b)
-                npg = lp.purge_old(max_age=25, keep_min=purge_min) if purge_min else 0
+                npg = lp.purge_old(max_age=40, keep_min=purge_min) if purge_min else 0
                 clean = clean + 1 if not cands else 0
                 # stall: objective flat for stall_it iterations and only tiny violations left
                 hist.append(M)
@@ -168,8 +183,12 @@ def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_eve
                 return 'budget', M, dict(it=it)
         M = lp.solve()
         ok, sp, mins = lp.true_check()
-        if ok:
+        if ok and (best_ok is None or sp >= best_ok[0]):
             return 'excluded', M, dict(it=it, surplus=sp, mins=mins)
+        if best_ok is not None:
+            sp_b, w_b, G_b, M_b, mins_b, it_b = best_ok
+            lp.w = w_b; lp.G = G_b
+            return 'excluded', M_b, dict(it=it, surplus=sp_b, mins=mins_b)
         if lp.binding() and nrelax < relax_max:
             nrelax += 1; lp.relax()
             if verbose:

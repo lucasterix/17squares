@@ -148,12 +148,17 @@ def evaluate(task):
             x0, x1, y0, y1 = max(r, box[0]), min(LF - r, box[1]), max(r, box[2]), min(LF - r, box[3])
             if x0 <= x1 and y0 <= y1:
                 lp.add_row(j, (rng.uniform(x0, x1), rng.uniform(y0, y1), (-1 if mir else 1) * iv['theta']), iv['b'])
-    status, M, info = run_capped(lp, need, maxit=600, eps_split=-FAR, t_budget=5400, verbose=False)
+    import io, contextlib
+    logf = open(os.path.join(G['rundir'], 'rows', '%s.log' % node['id']), 'w')
+    with contextlib.redirect_stdout(logf):
+        status, M, info = run_capped(lp, need, maxit=600, eps_split=-FAR, t_budget=5400, verbose=True, every=5)
+    logf.close()
     lid = node['id']
     np.save(lib_path(lid), lp.w)
     mu_all = lp.mu
     rr = np.random.default_rng(len(lp.placements))
-    rows = [(p, b) for r, (ci, p, b) in enumerate(lp.placements) if (r < len(mu_all) and mu_all[r] > 1e-9) or rr.random() < 0.25]
+    mthr = 1e-6 * max(1.0, float(mu_all.max()) if len(mu_all) else 1.0)
+    rows = [(p, b) for r, (ci, p, b) in enumerate(lp.placements) if (r < len(mu_all) and mu_all[r] > mthr) or rr.random() < 0.25]
     rf = os.path.join(G['rundir'], 'rows', '%s.pkl' % node['id'])
     res.update(M=M, need=need, lp_iters=info.get('it'), nwarm=nwarm, lib=lid, lp_status=status)
     if status == 'excluded':

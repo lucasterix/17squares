@@ -10,8 +10,9 @@ Die Definitionen stehen in `FRAMEWORK.md`. Alle „exakt“-Angaben sind Autor-P
 | 3 besetzte Ecken (alle f ≥ 12, per Monotonie Γ_Seite ≥ Γ_Innen) | gebunden | `iv_f12_c3_cert.json` | 50781151 | exakt PASS, JS-Nachrechnung identisch |
 | alle 15 Muster mit f = 13, alle 7 mit f = 14, alle 2 mit f = 15, das eine mit f = 16 sowie 3 Muster mit f = 12 | ungebundenes Muster (Ecken BL, BR; Seiten B, R, T, L = 2, 3, 2, 3), exakte Minima der 9 Standardklassen | `u12_BLBR_2323_ucert.json`, `…_pool.json` | ≥ 105939878 | exakt PASS |
 | f = 12, keine Ecke: (B,R,T,L) = (0,4,4,4), (1,3,4,4), (1,4,3,4), (2,2,4,4) | ungebunden, gedeckeltes LP; Pools | `u12_none_0444/1344/1434/2244_ucert.json` + Pools | 4266980610 / 4481420339 / 4483083992 / 1861340923 | exakt PASS; alle 9 Pool-Minima per JS identisch (`js_pool_*_out.json`) |
-| Stand gesamt | unabhängige Abdeckungsprüfung `verify_coverage.py` (D4 über Koordinaten) | – | – | 45 von 57 Mustern mit f ≥ 12 ausgeschlossen |
-| offen: 12 Muster (f = 12) | 4 ohne Ecke, 4 mit einer Ecke, 4 mit zwei Ecken | – | – | Muster (3,3,3,3) ohne Ecke: LP-Wert 5,027 > 5, also ist B&B nötig (`bnb2.py` mit Domänenreduktion); die übrigen laufen mit Warmstart (`cover_driver4.py`) |
+| f = 12, weitere: keine Ecke (2,3,3,4), (2,3,4,3), (2,4,2,4); eine Ecke BL (2,3,4,2) | ungebunden, gedeckeltes LP mit Warmstart | `u12_none_2334/2343/2424`, `u12_BL_2342` | 133717539 / 172199601 / 57513377 / 192394706 | exakt PASS; Pool-Minima per JS identisch (2334, 2343, 2424) |
+| Stand gesamt | unabhängige Abdeckungsprüfung `verify_coverage.py` (D4 über Koordinaten) | – | – | 49 von 57 Mustern mit f ≥ 12 ausgeschlossen |
+| offen: 8 Muster (f = 12) | (3,3,3,3) ohne Ecke; 3 mit einer Ecke; 4 mit zwei Ecken | – | – | (3,3,3,3): Wurzel-LP 5,02727 > 5, B&B mit Domänenreduktion läuft; übrige: LPs (jetzt Innere-Punkte-Löser, ca. 4× weniger Iterationen) laufen |
 
 ## Schritt 2
 
