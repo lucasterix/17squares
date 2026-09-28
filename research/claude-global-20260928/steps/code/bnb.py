@@ -91,22 +91,43 @@ def lib_path(lid):
     return os.path.join(G['rundir'], 'lib', '%s.npy' % lid)
 
 
+def class_min_float_stride(fc, W, stride):
+    sw = G['sw']; m = math.inf
+    for box in fc['boxes']:
+        for mirror in fc['mirrors']:
+            for iv in fc['ivs'][::stride]:
+                for v, p in G['UCLP'].sweep(sw, iv, box, mirror, W, 1e300, 1):
+                    if v < m:
+                        m = v
+    return m
+
+
 def lib_eval(classes, lid, cache):
+    """float check of library weights on the node's classes; cheap rejection via minima over every
+    8th interval (upper bounds of the true minima), then exact-chain minima with early abort."""
     w = np.load(lib_path(lid)); S = G['S']
     W = {o: float(w[o]) for o in np.nonzero(w > 0)[0]}
-    Mw = float(S.cost @ w)
-    tot = 0.0; mins = {}
+    Mw = float(S.cost @ w); thr = Mw * (1 + SAFETY)
+    keys = [ckey(c) for c in classes]
+    ub = []
+    for c, key in zip(classes, keys):
+        m = cache.get(key)
+        ub.append(m if m is not None else class_min_float_stride(fclass(c), W, 8))
+    tot = sum(c['n'] * m for c, m in zip(classes, ub))
+    mins = {}
+    if tot <= thr:
+        return False, (tot - Mw) / Mw, {k: cache[k] for k in keys if k in cache}
     order = sorted(range(len(classes)), key=lambda i: -classes[i]['n'])
     for i in order:
-        c = classes[i]; key = ckey(c)
+        c = classes[i]; key = keys[i]
         m = cache.get(key)
         if m is None:
             m = class_min_float(fclass(c), W)
         mins[key] = m
-        tot += c['n'] * m
-        if tot > Mw * (1 + SAFETY):
-            return True, (tot - Mw) / Mw, mins
-    return False, (tot - Mw) / Mw, mins
+        tot += c['n'] * (m - ub[i]); ub[i] = m
+        if tot <= thr:
+            return False, (tot - Mw) / Mw, mins
+    return tot > thr, (tot - Mw) / Mw, mins
 
 
 def full_check(lp, need):
@@ -287,7 +308,9 @@ def evaluate(task):
     need = classes[order[0]]['n']
     lid = node['id']
     np.save(lib_path(lid), lp.w)
-    rows = [(p, b) for (ci, p, b) in lp.placements]
+    mu_all = lp.mu if hasattr(lp, 'mu') else np.zeros(len(lp.placements))
+    rr = np.random.default_rng(len(lp.placements))
+    rows = [(p, b) for r, (ci, p, b) in enumerate(lp.placements) if (r < len(mu_all) and mu_all[r] > 1e-9) or rr.random() < 0.25]
     rf = os.path.join(G['rundir'], 'rows', '%s.pkl' % node['id'])
     res.update(M=M, need=need, lp_iters=it, nwarm=nwarm, lib=lid)
     if st == 'excluded':

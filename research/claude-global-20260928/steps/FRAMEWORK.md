@@ -6,7 +6,7 @@ Stand: in Arbeit. Dieses Dokument fixiert Definitionen, Lemmata und die Semantik
 
 - Eine **Packung** in [0, L]² besteht aus 17 abgeschlossenen Einheitsquadraten mit paarweise disjunktem Inneren; Randkontakt ist erlaubt, Drehungen sind frei.
 - T = 4675530093604551/10¹⁵ ist U, auf 10⁻¹⁵ aufgerundet.
-- Nach Kleddamag existiert für L ≤ 4,66001 keine Packung. Alle Aussagen betreffen daher 4,66001 < L ≤ T.
+- Alle Aussagen gelten für jedes L ≤ T: Eine Packung bei L ≤ T wird wie unten auf Seite T gebracht. Kleddamags Satz (keine Packung für L ≤ 4,66001) wird dafür nicht benötigt. Verwendet wird nur sein Site-/Regelsystem als Werkzeug; die Gültigkeit jedes Zertifikats folgt allein aus der exakten Prüfung.
 
 **Skalierung.** Sei λ = T/L ≥ 1. Die Packung wird um den Ursprung mit λ gestreckt, danach wird jedes Quadrat um sein Zentrum auf Seite 1 zurückgeschrumpft. Das Ergebnis ist eine Packung in [0, T]²:
 
@@ -136,3 +136,41 @@ Die Variante unterscheidet sich von `geometry_box` nur in zwei Punkten:
 **Warum das Minimum gleich bleibt.** Solche Rechtecke überdecken keine abgefragte Zelle. Ihre Bruchstellen liegen außerhalb der abgefragten Streifen. Wo sie in y innerhalb liegen, ändert sich über sie hinweg die Überdeckung durch die verbleibenden Rechtecke nicht. Die Zellwerte der Abfrage sind also identisch.
 
 **Validierung.** Zufallsfälle gegen die Originalroutine, siehe `validate_fast.py`, bisher 0 Abweichungen. Endgültige Nachrechnungen werden zusätzlich mit der Originalroutine gefahren (`EXACT_FAST=0`).
+
+## 7. Unabhängige Nachrechnung ungebundener Zertifikate (`verify_untied.js`)
+
+**Warum das Budget allein aus der Kombinatorik folgt.** Die Gültigkeit hängt nicht von der konkreten Lage der Sites ab:
+- Ein Site liegt in höchstens einem der disjunkten Kerne. Die Kerne sind strikt im Quadrat, und zwei Quadrate haben disjunktes Inneres.
+- Eine Schwellenregel mit Koeffizienten a_i und Schwelle k feuert in höchstens ⌊Σa/k⌋ disjunkten Kernen.
+- Eine Regel mit einer paarweise schneidenden Familie von Gewinnermasken feuert in höchstens einem Kern.
+
+**Eingabeformat.** Das Zertifikat beschreibt sich deshalb selbst:
+- die Sites mit Koordinaten und Gewicht;
+- die Regeln mit Site-Mengen, Koeffizienten, Schwelle bzw. Masken und Gewicht;
+- die Klassen mit Box und Winkelketten je Spiegelzustand.
+
+**Rechnung.** `verify_untied.js` berechnet daraus unabhängig vom Python-Code:
+- das Budget;
+- die Möbius-Entwicklung der Regeln;
+- die exakte Geometrie und den Integer-Sweep nach Kleddamags JavaScript-Verifier.
+
+Der Konverter `to_js_untied.py` liest nur die Gewichte und Kleddamags Grundstruktur. Ein Fehler darin würde sich als Abweichung von Budget oder Minima zeigen.
+
+**Abgleich** (`js_pool_check.sh`):
+- `u12_none_2244`: Musterzertifikat, identische 5 Klassenminima und identischer Überschuss 1861340923.
+- `u12_BLBR_2323`: alle 9 Standardklassen-Minima und das Budget identisch mit `exact_pool.py`.
+
+## 8. Übergabe an SEMI-E1: Skalierung beachten
+
+SEMI-E1 (Astra, EXTERN; `S1/s13-semi/tex/semi_e1.tex`) misst den Kartenabstand δ(P) einer Packung **im eigenen Container, ohne Umskalierung**.
+- **Maß:** Sup-Norm über die 13 Kernquadrate {0,1,3,5,6,7,8,10,11,12,14,15,16}. Zentren gehen in Längeneinheiten ein, Winkel mod π/2 im Bogenmaß; minimiert wird über g ∈ D4 und injektive Labellings.
+- **Aussage:** Jede Packung mit 0 < δ(P) ≤ 3/100 hat L − U > 0,006·δ(P). Für δ = 0 liegt P in der Gleichheitsfamilie.
+
+Der Klassen-B&B arbeitet dagegen mit der auf Seite T skalierten Packung P_T. Die Zentren werden dabei um die Containermitte mit λ = T/L ≥ 1 gestreckt; die Mitte bleibt fest. Die Umrechnung verläuft so:
+
+1. Für die ursprüngliche Packung P gilt δ(P) ≤ δ(P_T) + (1 − L/T)·max_i |c_i − Mitte|∞.
+2. Der zweite Term ist höchstens (1 − L/T)·2,34.
+3. Eine Restbox mit δ(P_T) ≤ δ_res erledigt also nur Längen L ≥ T·(1 − (3/100 − δ_res)/2,34).
+4. Kleinere L brauchen einen eigenen Ausschluss, z. B. denselben Klassen-B&B bei einer kleineren Zielseite T′ < U, bei der E1 nicht passt.
+
+Diese Bedingung gehört zur Definition des Ziels von Schritt 2c.

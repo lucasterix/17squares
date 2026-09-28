@@ -42,7 +42,14 @@ ivs = make_intervals(0, ruc.THI, width)
 lp = CappedLP(S, Sm, L, fcl, ivs, cap=float(os.environ.get('CAP', '120')), wmax=float(os.environ.get('WMAX', '2')))
 lp.age = []
 libs = [x for x in os.environ.get('ROWLIB', '').split(',') if x]
-nlib = add_library(lp, names, load_library(libs)) if libs else 0
+lib = load_library(libs, active_only=os.environ.get('ROWACTIVE') == '1') if libs else []
+if os.environ.get('ROWD4') == '1':
+    from untied_warm import d4_rows
+    lib = d4_rows(lib, L)
+    rs = np.random.default_rng(1)
+    if len(lib) > int(os.environ.get('ROWMAX', '8000')):
+        lib = [lib[i] for i in rs.permutation(len(lib))[:int(os.environ.get('ROWMAX', '8000'))]]
+nlib = add_library(lp, names, lib) if lib else 0
 rng = np.random.default_rng(0)
 for ci, cl in enumerate(fcl):
     for box in cl['boxes']:

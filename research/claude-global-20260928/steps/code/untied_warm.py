@@ -13,23 +13,58 @@ from untied_lp import UntiedClassLP
 STD = ['interior', 'corner_BL', 'corner_BR', 'corner_TR', 'corner_TL', 'side_B', 'side_R', 'side_T', 'side_L']
 
 
-def load_library(files, active_only=False):
+def load_library(files, active_only=False, fallback=2500, seed=0):
+    """rows (class name, placement, core half-side) from saved runs.  active_only: rows with a
+    positive final dual; files without duals contribute a random subset of `fallback` rows."""
     out = []
+    rng = np.random.default_rng(seed)
     for fn in files:
-        d = pickle.load(open(fn, 'rb'))
+        try:
+            d = pickle.load(open(fn, 'rb'))
+        except Exception:
+            continue
         if 'placements' not in d:
             continue
         names = d.get('names', STD)
-        age = d.get('age')
-        for i, (ci, p, b) in enumerate(d['placements']):
-            if active_only and age is not None and i < len(age) and age[i] > 0:
-                continue
+        mu = d.get('mu')
+        P = d['placements']
+        if active_only and (mu is None or not len(mu)):
+            sel = rng.permutation(len(P))[:fallback]
+        elif active_only:
+            sel = [i for i in range(len(P)) if i < len(mu) and mu[i] > 1e-9]
+        else:
+            sel = range(len(P))
+        for i in sel:
+            ci, p, b = P[i]
             out.append((names[ci], tuple(float(v) for v in p), float(b)))
     return out
 
 
 def in_box(p, box, eps=1e-12):
     return box[0] - eps <= p[0] <= box[1] + eps and box[2] - eps <= p[1] <= box[3] + eps
+
+
+ROT = {'interior': 'interior', 'side_B': 'side_R', 'side_R': 'side_T', 'side_T': 'side_L', 'side_L': 'side_B',
+       'corner_BL': 'corner_BR', 'corner_BR': 'corner_TR', 'corner_TR': 'corner_TL', 'corner_TL': 'corner_BL'}
+REF = {'interior': 'interior', 'side_B': 'side_B', 'side_T': 'side_T', 'side_L': 'side_R', 'side_R': 'side_L',
+       'corner_BL': 'corner_BR', 'corner_BR': 'corner_BL', 'corner_TL': 'corner_TR', 'corner_TR': 'corner_TL'}
+
+
+def d4_rows(lib, L):
+    """all 8 D4 images of library rows: rotation (x,y) -> (L-y, x) keeps theta mod 90; the reflection
+    x -> L-x maps theta -> -theta.  Class names are mapped with the walls."""
+    out = []
+    for nm, p, b in lib:
+        if nm not in ROT:
+            continue
+        for refl in (False, True):
+            x, y, t = p; n2 = nm
+            if refl:
+                x, t, n2 = L - x, -t, REF[n2]
+            for r in range(4):
+                out.append((n2, (x, y, t), b))
+                x, y, n2 = L - y, x, ROT[n2]
+    return out
 
 
 def add_library(lp, names, lib):
@@ -88,8 +123,8 @@ def loop_warm(lp, need, strides=(16, 4, 1), maxit=3000, verbose=True, K=3, tol=1
 
 
 def save_rows(lp, names, path, extra=None):
-    d = {'w': lp.w, 'G': lp.G, 'gidx': lp.S.gidx, 'placements': lp.placements, 'age': list(lp.age),
-         'names': names}
+    d = {'w': lp.w, 'G': lp.G, 'gidx': lp.S.gidx, 'placements': lp.placements, 'age': list(getattr(lp, 'age', [])),
+         'mu': np.array(getattr(lp, 'mu', [])), 'names': names}
     if extra:
         d.update(extra)
     pickle.dump(d, open(path, 'wb'))
