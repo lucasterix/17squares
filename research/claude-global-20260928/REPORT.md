@@ -14,12 +14,13 @@ Stand 28.09.2026. Branch `claude/epic-wozniak-59y8ab`. Unabhängige Sitzung im A
   - Rahmenzählung;
   - Winkelleitern.
 - **Neues, exakt verifiziertes Teilergebnis (MT23; autorgeprüft, noch ohne unabhängiges Review):** Jede Packung mit L ≤ T = 4675530093604551/10¹⁵ (> U) enthält ein Quadrat mit Neigung > 23,00007°. Bisher war RDZB-WB95 mit 9,5° der stärkste zugelassene Winkelsatz. MT20, MT21 und MT22 liegen als schwächere Varianten mit größerer Marge bei (Abschnitt 2a). Das ist ein Strukturbaustein, keine Lösung.
+- **Neuer Zwei-Quadrat-Satz (TT13; exakt, autorgeprüft, Review ausstehend):** Jede solche Packung enthält sogar **mindestens zwei** Quadrate mit Neigung > 13,00004° (Abschnitt 2a′). Beide neuen Sätze sind zusätzlich mit Kleddamags unabhängigem JavaScript-Prüfer nachgerechnet; die Minima und Budgets stimmen überein.
 - **Neuer Strukturbefund aus dem Atlas der 194 bekannten Becken (L ≤ 4,75):** Jedes Becken hat 10, 11 oder 12 Quadrate mit Zentrum im Wandabstand < 0,8.
   - Die 11er-Klasse enthält E1 und alle Becken unter 4,69455.
   - Die beste 12er-Packung liegt bei 4 + 1/√2 = 4,70711, die beste 10er bei 4,69455.
   - Ein Einschlusssatz „genau 11 Rahmenquadrate“ ist damit die natürliche erste Konfinement-Stufe.
   - Level-1-Ladungen scheitern an beiden Seiten: bei 12 knapp (+0,042 Masse), bei 10 deutlich (+0,467); Abschnitt 2c.
-- **Diagnose der eigentlichen Lücke:** Level-1-Ladungen sind verfeinerte Flächenschranken. Sie können dichte ganzzahlige Teilpackungen geneigter Quadrate nicht auflösen; sie können nicht einmal s(5) = 2 + 1/√2 „sehen“. Genau daran hängt jeder globale Einschluss: an der Innenraumkapazität bei gegebenem Rahmen. Einfache Teilquadrat-Kapazitäten helfen nicht, weil die fraktionale Lösung in die Rahmenlücken ausweicht. Die fehlende Information ist **rahmenbedingt**. Daraus folgt die Architektur in Abschnitt 4: Rahmenklassen, Innenraum-B&B je Rahmenbox, lokale Typsätze je Konkurrenzbecken.
+- **Diagnose der eigentlichen Lücke:** Level-1-Ladungen sind verfeinerte Flächenschranken. Sie können dichte ganzzahlige Teilpackungen geneigter Quadrate nicht auflösen. Mit Kleddamag-Features reproduzieren sie im Rahmenprofil f = 12 nicht einmal die s(5)-Aussage (s(5) = 2 + 1/√2). Genau daran hängt jeder globale Einschluss: an der Innenraumkapazität bei gegebenem Rahmen. Einfache Teilquadrat-Kapazitäten helfen nicht, weil die fraktionale Lösung in die Rahmenlücken ausweicht. Die fehlende Information ist **rahmenbedingt**. Daraus folgt die Architektur in Abschnitt 4: Rahmenklassen, Innenraum-B&B je Rahmenbox, lokale Typsätze je Konkurrenzbecken.
 
 ## 1. Prüfung von Astra Global Phase 3
 
@@ -139,6 +140,48 @@ Angenommen, alle 17 Quadrate hätten Neigung ≤ 2·arctan(203453/10⁶). Durch 
 - Es bleibt ein *Einzelquadrat*-Satz. Die Mehrquadrat-Aussagen sind mit Level-1-Ladungen nicht beweisbar, auch nicht, wenn die übrigen Quadrate auf die hohe Klasse beschränkt werden (Abschnitt 2d).
 - Für den Gesamtbeweis ist MT23 ein Baustein, etwa als Schnitt „alle Neigungen ≤ 23°“ in einem B&B, kein Durchbruch.
 
+## 2a′. Neues Ergebnis: mindestens zwei Quadrate mit Neigung > 13° (TT13)
+
+**Satz TT13.** Mit T wie oben: Jede Packung von 17 abgeschlossenen Einheitsquadraten mit paarweise disjunktem Inneren in einem Quadrat der Seite L ≤ T hat mindestens zwei Quadrate mit Neigung größer als 2·arctan(7121/62500) = 13,0000443…°.
+
+**Beweis (computergestützt, exakte Arithmetik).** Gleiches Site-/Regelsystem wie MT23, neue ganzzahlige Gewichte. Es gibt zwei lückenlose Halbwinkelketten der Breite ≤ 1/1500:
+
+- NIEDRIG deckt [0, t_lo] ab, mit t_lo = 7121/62500, in 171 Intervallen.
+- HOCH deckt [t_lo, 20711/50000] ab, in 451 Intervallen. Es gilt 20711/50000 > tan(π/8), die Kette reicht also bis 45°.
+
+Exakt berechnet wurden:
+
+- Γ_niedrig = 999999952;
+- Γ_hoch = 363948118;
+- Budget M = 16308182880.
+
+Hätte höchstens ein Quadrat eine Neigung > 13,00004°, dann gälte (je Quadrat per D4-Invarianz):
+
+- mindestens 16 Kerne tragen je ≥ Γ_niedrig;
+- der verbleibende Kern trägt ≥ min(Γ_niedrig, Γ_hoch).
+
+Wegen 16·Γ_niedrig + min(Γ_niedrig, Γ_hoch) − M = 55764470 > 0 widerspricht das dem Budget disjunkter Kerne. ∎
+
+**Belege und Kontrollen.**
+
+- `certificates/cert_twotilt13.json` (SHA-256 `cf36b781…`) mit PASS-Protokoll `certificates/verify_twotilt13.json`.
+- Prüfer: `code/verify_profile_cert.py` (baut auf `verify_maxtilt_cert.py` auf).
+- JS-Nachrechnung beider Ketten (`code/to_js_profile.py`, `certificates/js_replay/js_tt13_*`): identische Minima 999999952 und 363948118 sowie identisches Budget.
+  - Der Status „FAILURES_IN_PARTITION“ der HOCH-Kette ist erwartet: Das Werkzeug vergleicht jede Kette mit einer einzigen Mindestzahl, hier Γ_niedrig.
+- Negativkontrollen:
+  - Lücke in der HOCH-Kette: abgelehnt;
+  - Budget −1: abgelehnt;
+  - Kettenende 41421/10⁵ < tan(π/8): abgelehnt.
+- Rechenzeit ≈ 19 s.
+
+**Einordnung.**
+
+- 13° ist das beste der getesteten Niveaus:
+  - Bei 10° und 12° fällt die Minimalladung der Hochklasse auf 0, die Relaxation bleibt bei genau 16.
+  - Bei 15° liegt die Intervall-LP über 16.
+- „≥ 3 Quadrate > 15°“ ist mit Level-1 nicht erreichbar (Abschnitt 2d).
+- TT13 ergänzt MT23; zusammen gilt: ein Quadrat mit Neigung > 23° und ein zweites mit > 13°. Zum Vergleich: Die sechs Nah-Optima bis 4,6802 haben je 6–8 Quadrate mit Neigung 36–45°.
+
 ## 2b. Kapazitätsregeln aus bewiesenen kleinen Werten: wirkungslos bei U
 
 **Idee.** Die Relaxation erhält zusätzliche, nichtlokale, gültige Regeln. Eine abgeschlossene Region innerhalb eines Quadrats der Seite σ < s(n+1) enthält höchstens n Einheitsquadrate. Verwendet wurden:
@@ -185,7 +228,7 @@ Die Regionen sind achsenparallele Quadrate dieser Seitenlängen auf einem 0,1-Gi
 | f = 10 | 0,8 | 7,4669 | 7 | +0,467 |
 
 - **f ≥ 12** ist fast, aber nicht ausgeschlossen; der Wert ist unabhängig von D.
-- Die fraktionale Innenlösung ist ein *gestauchtes s(5)-Muster*: vier Achsenquadrate an den inneren Rahmenecken und ein 45°-Quadrat im Zentrum. Es ragt in die Rahmenlücken hinein. Level-1 kann also nicht einmal die s(5)-Aussage „5 Quadrate brauchen Seite 2 + 1/√2“ reproduzieren. Kapazitätsspalten helfen nicht, weil die Lösung aus den Teilquadraten herausragt.
+- Die fraktionale Innenlösung ist ein *gestauchtes s(5)-Muster*: vier Achsenquadrate an den inneren Rahmenecken und ein 45°-Quadrat im Zentrum. Es ragt in die Rahmenlücken hinein. Die Relaxation reproduziert in diesem Kontext also nicht einmal die s(5)-Aussage „5 Quadrate brauchen Seite 2 + 1/√2“. Kapazitätsspalten helfen nicht, weil die Lösung aus den Teilquadraten herausragt. Das gilt für die getestete Feature-Familie; ein Unmöglichkeitsbeweis für alle Level-1-Systeme ist es nicht.
 - **f ≤ 10** liegt weit entfernt. Die Innenraumkapazität geneigter Quadrate wird um fast ein halbes Quadrat überschätzt. Das passt zum verankerten Test (10 E1-Rahmenquadrate fix, 7,77 statt 7).
 
 ## 2d. Warum Profil-Leitern stehen bleiben
@@ -194,7 +237,7 @@ Sei f(n) = n + V(n), wobei V(n) die maximale Masse der Niedrigklasse bei n Quadr
 
 - **Konkavität:** f ist als Wertfunktion eines parametrischen LP konkav in n.
 - **Scheitel:** Ihr Scheitel ist der unverankerte Wert 17,49 bei der fraktionalen Hochmasse n*. Für die Grenze 23° ist n* ≈ 5.
-- **Folge:** f(0) < 17 und der Scheitel über 17 lassen für kleine n nur einen flachen Anstieg zu. Bei der Grenze 23° bricht die Leiter „mindestens k geneigte Quadrate“ daher sofort ab. Bei 15° reicht sie genau eine Stufe weiter: ≥ 2 ist numerisch ausgeschlossen, ≥ 3 nicht.
+- **Folge:** f(0) < 17 und der Scheitel über 17 lassen für kleine n nur einen flachen Anstieg zu. Bei der Grenze 23° bricht die Leiter „mindestens k geneigte Quadrate“ daher sofort ab. Bei 13–15° reicht sie genau eine Stufe weiter: ≥ 2 ist ausgeschlossen (bei 13° exakt, TT13), ≥ 3 nicht.
 
 Gemessen am Winkelgitter:
 
@@ -202,7 +245,8 @@ Gemessen am Winkelgitter:
 |---|---|---:|---:|---:|
 | ≥ 2 Quadrate > 23° | 16 × (≤ 23°) + 1 × (≥ 23°) | 16,247 | 16 | +0,247 |
 | ≥ 2 Quadrate > 20° | 16 × (≤ 20°) + 1 × beliebig | 16,144 | 16 | +0,144 |
-| ≥ 2 Quadrate > 15° | 16 × (≤ 15°) + 1 × (≥ 15°) | 15,965 | 16 | **−0,035** (numerisch ausgeschlossen) |
+| ≥ 2 Quadrate > 15° | 16 × (≤ 15°) + 1 × (≥ 15°) | 15,965 (Gitter); ≥ 16,01 (Intervalle 1/1500) | 16 | −0,035 am Gitter, mit Intervallen nicht zertifizierbar |
+| ≥ 2 Quadrate > 13° | 16 × (≤ 13°) + 1 × (≥ 13°), Intervalle 1/1500 | 15,944 | 16 | **−0,056 → exakt zertifiziert (TT13)** |
 | ≥ 3 Quadrate > 15° | 15 × (≤ 15°) + 2 × (≥ 15°) | 15,279 | 15 | +0,279 |
 | ≥ 6 Quadrate > 1° | 12 × (≤ 1°) + 5 × beliebig | 12,29 | 12 | +0,29 |
 
@@ -218,7 +262,7 @@ Die Hochklasse hat eine *kleinere* Minimalladung (G ≈ 0,76–0,86) als die Nie
 
 ## 3. Konsequenz für „die fehlende globale Schranke“
 
-1. **Keine Level-1-Schranke schließt bis U.** Dafür müsste die Relaxation bei U *tight* sein. Level-1-Ladungen sind das nachweislich nicht (Lücke ≈ 0,49), auch nicht mit Kapazitätsregeln, Klassenprofilen oder Rahmenzählung. Ihre Obergrenze liegt nach Befund B knapp über 4,66, bestenfalls um 4,67.
+1. **Keine der getesteten Level-1-Schranken schließt bis U.** Dafür müsste die Relaxation bei U *tight* sein. Gemessen sind die getesteten Feature-Familien das nicht (Lücke ≈ 0,49), auch nicht mit Kapazitätsregeln, Klassenprofilen oder Rahmenzählung. Ein Beweis für *alle* denkbaren Level-1-Familien liegt nicht vor; die Struktur der fraktionalen Lösungen (Abschnitt 2c) spricht aber klar dagegen. Ihre Obergrenze liegt nach Befund B knapp über 4,66, bestenfalls um 4,67.
 2. Selbst eine beliebig nahe Schranke U − ε löst das Endpunktproblem nicht. Man muss dann immer noch alle Konfigurationen im Fenster [U − ε, U) klassifizieren.
 3. Was die vorhandene lokale Arbeit tatsächlich als Eingabe braucht, steht exakt fest. Solo-S1.6 verlangt: E1s Wort mit 16 Nicht-Rattlern und 19 offenen Forcing-Zellen, θ ∈ [10°, 80°], 5° ≤ φ₇ ≤ θ − 5°, Relativwinkel und Rahmenneigungen ≤ W*. W* beträgt nahe E1 nur 1/50°, sonst bis 3°. Hinzu kommt die dort benannte Winkellücke zwischen W* und 0,03 rad.
 4. **Die globale Aufgabe ist ein Einschlusssatz**, nicht eine weitere Dezimalstelle. Seine natürliche erste Stufe ist „genau 11 Rahmenquadrate“ (Abschnitt 2c). Sie verlangt Innenraumkapazitäten *bei gegebenem Rahmen*, also echte Fallunterscheidung.
@@ -249,7 +293,7 @@ Das Risiko liegt vollständig in Schritt 1 (f ≤ 10) und Schritt 2. Ein Innenra
   - Linienregeln: `linefeat.py`;
   - exakte Prüfung und Export: `exact_class_verify.py`, `run_exact_maxtilt.py`, `export_maxtilt_cert.py`, `verify_maxtilt_cert.py`;
   - Primal- und Analyseskripte.
-- `certificates/`: MT20–MT23 mit PASS-Protokollen.
+- `certificates/`: MT20–MT23 und TT13 mit PASS-Protokollen; `certificates/js_replay/` enthält die JS-Nachrechnungen.
 - `logs/`: Rohlogs der zitierten Läufe.
 - **Eingaben:**
   - Kleddamag-Repository auf Commit `57519bb74085157cb7047ae94c599bce4a006430`; Pfad über `KLEDDAMAG_SRC`;
@@ -257,5 +301,5 @@ Das Risiko liegt vollständig in Schritt 1 (f ≤ 10) und Schritt 2. Ein Innenra
   - Nah-Optima und Atlas aus `.../probe-structure/basins_all.json`.
 - **Evidenzstufe:**
   - Abschnitte 2 und 2b–2d sind numerische Exploration.
-  - Abschnitt 2a ist ein exakt geprüftes Autor-Ergebnis mit Zertifikaten; das Review steht aus.
+  - Die Abschnitte 2a und 2a′ sind exakt geprüfte Autor-Ergebnisse mit Zertifikaten und unabhängiger JS-Nachrechnung; das analytische Review steht aus.
   - Es gibt keine neue Skalarschranke für s₁₇.
