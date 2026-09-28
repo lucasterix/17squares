@@ -120,8 +120,8 @@ def load(rundir):
     return root, nodes, results
 
 
-def replay(root, nodes, results):
-    leaves = []
+def replay(root, nodes, results, partial=False):
+    leaves = []; openn = []
     r = results.get('r')
     assert r is not None
     if 'cases' in root:
@@ -138,6 +138,8 @@ def replay(root, nodes, results):
     while stack:
         nid = stack.pop()
         res = results.get(nid)
+        if res is None and partial:
+            openn.append(nid); continue
         assert res is not None, 'node %s has no result (run incomplete)' % nid
         if res['status'] == 'split':
             kids = split_children_tied(nodes[nid]['classes'], tuple(res['split']))
@@ -148,6 +150,8 @@ def replay(root, nodes, results):
                 stack.append(cid)
         else:
             leaves.append(nid)
+    if partial:
+        return leaves, openn
     return leaves
 
 
@@ -161,14 +165,21 @@ def leaf_spec(nid, classes, chain):
     return dict(name=nid, description='tied B&B leaf %s' % nid, classes=cls)
 
 
-def build(rundir, do_verify, do_js):
+def build(rundir, do_verify, do_js, partial=False):
     import numpy as np
     import run_classprofile as rc
     root, nodes, results = load(rundir)
-    leaves = replay(root, nodes, results)
+    if partial:
+        leaves, openn = replay(root, nodes, results, partial=True)
+        print('PARTIAL: open nodes', len(openn), flush=True)
+    else:
+        leaves = replay(root, nodes, results); openn = []
     chain = full_chain()
     os.makedirs(os.path.join(rundir, 'cert'), exist_ok=True)
     rep = dict(leaves=len(leaves), empty=[], excluded=[], residual=[], other=[])
+    if 'case_rule' in root:
+        rep['tbnb_profile'] = root['case_rule']['profile']
+        rep['root_sha256'] = hashlib.sha256(open(os.path.join(rundir, 'root.json'), 'rb').read()).hexdigest()
     base = os.path.join(os.environ['KLEDDAMAG_SRC'], '..', 'certificate.json')
     for nid in sorted(leaves):
         r = results[nid]; cl = nodes[nid]['classes']
@@ -192,14 +203,19 @@ def build(rundir, do_verify, do_js):
             rc.export(spec, lpw, WIDTH, 10**9, out)
         ent = dict(id=nid, lib=r['lib'], cert=os.path.basename(out),
                    cert_sha256=hashlib.sha256(open(out, 'rb').read()).hexdigest())
-        if do_verify:
-            vf = out.replace('_cert.json', '_verify.json')
-            if not os.path.exists(vf):
-                pr = subprocess.run([sys.executable, 'verify_classprofile.py', out, base], capture_output=True, text=True)
-                open(vf, 'w').write(pr.stdout)
-            v = json.load(open(vf))
+        rep['excluded'].append(ent)
+    if do_verify:
+        # exact verification of all leaf certificates in one batch (class minima shared per weights)
+        todo = sorted((e for e in rep['excluded'] if not os.path.exists(os.path.join(rundir, 'cert', e['cert'].replace('_cert.json', '_verify.json')))),
+                      key=lambda e: e['lib'])
+        if todo:
+            subprocess.run([sys.executable, 'verify_classprofile_batch.py'] + [os.path.join(rundir, 'cert', e['cert']) for e in todo])
+        for ent in rep['excluded']:
+            v = json.load(open(os.path.join(rundir, 'cert', ent['cert'].replace('_cert.json', '_verify.json'))))
+            assert v['certificate_sha256'] == ent['cert_sha256']
             ent.update(exact=v['status'], surplus=v['surplus'])
-            print(nid, 'exact', v['status'], v['surplus'], flush=True)
+    for ent in rep['excluded']:
+        out = os.path.join(rundir, 'cert', ent['cert'])
         if do_js:
             jo = out.replace('_cert.json', '_js_out.json')
             if not os.path.exists(jo):
@@ -212,13 +228,13 @@ def build(rundir, do_verify, do_js):
                 v = json.load(open(out.replace('_cert.json', '_verify.json')))
                 ent['js_match'] = (j['status'] == v['status'] and int(j['surplus']) == v['surplus']
                                    and [int(x) for x in j['class_minima']] == [c['gamma'] for c in v['classes']])
-        rep['excluded'].append(ent)
     allok = all(e.get('exact') == 'PASS' for e in rep['excluded']) if do_verify else None
-    rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] else 'INCOMPLETE') if do_verify else 'BUILT'
+    rep['open'] = openn
+    rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] and not openn else 'INCOMPLETE') if do_verify else 'BUILT'
     json.dump(rep, open(os.path.join(rundir, 'cert', 'report.json'), 'w'), indent=1)
     print('STATUS', rep['status'], 'leaves', len(leaves), 'excluded', len(rep['excluded']), 'empty', len(rep['empty']),
           'residual', len(rep['residual']), 'other', rep['other'], flush=True)
 
 
 if __name__ == '__main__':
-    build(sys.argv[1], '--verify' in sys.argv, '--js' in sys.argv)
+    build(sys.argv[1], '--verify' in sys.argv, '--js' in sys.argv, '--partial' in sys.argv)
