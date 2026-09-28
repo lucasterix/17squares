@@ -44,6 +44,7 @@ class GroupCappedLP(CappedLP):
         sol = self.h.getSolution()
         x = np.array(sol.col_value)
         self.w = np.maximum(x[:self.K], 0); self.G = x[self.K:self.K + self.C]
+        self.w[self.w < 1e-8] = 0.0
         self.z = x[self.iz]
         rd = np.abs(np.array(sol.row_dual))
         self.pdual = rd[1:self.off]

@@ -34,6 +34,27 @@ Sei L ≤ U und P eine Packung von 17 abgeschlossenen Einheitsquadraten in [0, L
 | `u12_BLBR_2323` | ungebunden | f = 13 … 16 vollständig, 3 Muster mit f = 12 | exakt; Pool-Minima per JS identisch |
 | `u12_none_0444`, `…_1344`, `…_1434`, `…_2244`, `…_2334`, `…_2343`, `…_2424`, `u12_BL_2342` (weitere folgen) | ungebunden | eigenes Muster und weitere per Pool | exakt; Pool-Minima per JS identisch |
 
+## Das Muster (3,3,3,3) ohne Ecke: gebundener B&B (in Arbeit)
+
+Kein einzelnes Ladungszertifikat kann (3,3,3,3) ausschließen, siehe `ANALYSE_3333.md`:
+- Für das D4-invariante Muster ist das ungebundene LP gleich dem gebundenen.
+- Das Gitter-LP des vollen Systems liegt exakt beim Bedarf 5.
+
+Der Nachweis läuft deshalb über einen gebundenen Klassen-B&B für das ganze Profil (5 Innen, 0 Ecken, 12 Seiten). Das Profil deckt alle f=12-Muster ohne Ecke ab.
+
+1. **Wurzelfälle (Eckzonen-Lemma):**
+   - An jeder Ecke gibt es zwei Zonen der Breite W = 2/5 am Wandende, mit Zentren in [D, D+W] × [1/2, D).
+   - In beiden Zonen zusammen liegt höchstens ein Quadrat, denn der Zentrumsabstand ist ≤ (D+W−1/2)·√2 < 1.
+   - Die Seitenquadrate werden deshalb nach ihrem kanonischen Bild in Zone links (hL), Zone rechts (hR) und Mitte eingeteilt, mit hL + hR ≤ 4. Das ergibt 15 Fälle.
+2. **Aufteilungen im Baum:**
+   - Innenring/Kern eines D4-invarianten Quadratstücks. Ist der kleinste Wandabstand < R, wird diese Wand nach unten gedreht und das Quadrat liegt im Ring; sonst liegt es im Kern.
+   - x-, y- und Winkelhälften.
+   - Die Kinder (k, n−k) decken den Knoten jeweils ab.
+3. **Blätter:** Jedes Blatt hat ein gebundenes Profilzertifikat mit den Gewichten des Knotens oder eines Vorfahren. Es wird exakt geprüft (`verify_classprofile.py` bzw. `verify_classprofile_batch.py`) und mit `verify_box.js` nachgerechnet.
+4. **Prüfung des Baums:** `tbnb_certify.py` spielt ihn exakt nach, einschließlich der Fallliste und der Lemma-Ungleichungen in rationaler Arithmetik.
+
+Stand: Die Fälle (0,0) und (0,1) sind numerisch ausgeschlossen. (0,0) ist zusätzlich exakt PASS mit Überschuss 74706669.
+
 ## Evidenzstufen
 
 - **Exakte Arithmetik.** Alle Minima werden mit Kleddamags Integer-Sweep berechnet (exakte Geometrie).

@@ -14,7 +14,7 @@ Native units as in Kleddamag: container 4613/1000, parent side A = (4613/1000)/T
 import os, sys, json, time, pickle, hashlib
 from fractions import Fraction as F
 import numpy as np
-KSRC = os.environ['KLEDDAMAG_SRC']
+KSRC = os.environ.get('KLEDDAMAG_SRC', '/tmp/claude-0/-home-user-17squares/7696c40a-9d1f-598b-bbc7-bb5643162789/scratchpad/kleddamag/bounds/4.66001/global_src')
 sys.path.insert(0, KSRC)
 from exact_general import expand, geometry
 from integer_sweep import accumulate, trig

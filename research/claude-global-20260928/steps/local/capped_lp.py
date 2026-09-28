@@ -55,6 +55,9 @@ class CappedLP(UntiedClassLP):
         sol = self.h.getSolution()
         x = np.array(sol.col_value)
         self.w = np.maximum(x[:self.K], 0); self.G = x[self.K:]
+        # interior-point solutions keep every weight slightly positive; weights below 1e-8 are
+        # dropped (consistently for separation, true check, budget and export; mass ~1e-6)
+        self.w[self.w < 1e-8] = 0.0
         self.mu = np.abs(np.array(sol.row_dual))[1:]
         self.rowval = np.array(sol.row_value)[1:]
         self.status = self.h.modelStatusToString(self.h.getModelStatus())
@@ -136,11 +139,11 @@ class CappedLP(UntiedClassLP):
 
 
 def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_every=5, verbose=True,
-               every=5, eps_split=None, t_budget=None, relax_max=3, purge_min=12000):
+               every=5, eps_split=None, t_budget=None, relax_max=3, purge_min=12000, stall_it=20):
     """returns (status, M, info): status 'excluded' | 'not_excluded' | 'split' (lower bound >= need - eps_split)
     | 'budget' (time/iteration limit)."""
     t0 = time.time(); it = 0; nrelax = 0; M = None
-    hist = []; stall_it = 20; stall_viol = 2e-4
+    hist = []; stall_viol = 2e-4
     best_ok = None; first_ok_it = None; target_margin = 0.004; extra_after = 15
     while True:
         conv = False; stalled = False
