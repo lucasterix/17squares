@@ -14,7 +14,7 @@ Stand 28.09.2026. Branch `claude/epic-wozniak-59y8ab`. Unabhängige Sitzung im A
   - Rahmenzählung;
   - Winkelleitern.
 - **Neues, exakt verifiziertes Teilergebnis (MT23; autorgeprüft, noch ohne unabhängiges Review):** Jede Packung mit L ≤ T = 4675530093604551/10¹⁵ (> U) enthält ein Quadrat mit Neigung > 23,00007°. Bisher war RDZB-WB95 mit 9,5° der stärkste zugelassene Winkelsatz. MT20, MT21 und MT22 liegen als schwächere Varianten mit größerer Marge bei (Abschnitt 2a). Das ist ein Strukturbaustein, keine Lösung.
-- **Neuer Zwei-Quadrat-Satz (TT13; exakt, autorgeprüft, Review ausstehend):** Jede solche Packung enthält sogar **mindestens zwei** Quadrate mit Neigung > 13,00004° (Abschnitt 2a′). Beide neuen Sätze sind zusätzlich mit Kleddamags unabhängigem JavaScript-Prüfer nachgerechnet; die Minima und Budgets stimmen überein.
+- **Neuer Zwei-Quadrat-Satz (TT14; exakt, autorgeprüft, Review ausstehend):** Jede solche Packung enthält sogar **mindestens zwei** Quadrate mit Neigung > 14,00005° (Abschnitt 2a′; TT13 mit größerer Marge). Beide neuen Sätze sind zusätzlich mit Kleddamags unabhängigem JavaScript-Prüfer nachgerechnet; die Minima und Budgets stimmen überein.
 - **Neuer Strukturbefund aus dem Atlas der 194 bekannten Becken (L ≤ 4,75):** Jedes Becken hat 10, 11 oder 12 Quadrate mit Zentrum im Wandabstand < 0,8.
   - Die 11er-Klasse enthält E1 und alle Becken unter 4,69455.
   - Die beste 12er-Packung liegt bei 4 + 1/√2 = 4,70711, die beste 10er bei 4,69455.
@@ -140,47 +140,52 @@ Angenommen, alle 17 Quadrate hätten Neigung ≤ 2·arctan(203453/10⁶). Durch 
 - Es bleibt ein *Einzelquadrat*-Satz. Die Mehrquadrat-Aussagen sind mit Level-1-Ladungen nicht beweisbar, auch nicht, wenn die übrigen Quadrate auf die hohe Klasse beschränkt werden (Abschnitt 2d).
 - Für den Gesamtbeweis ist MT23 ein Baustein, etwa als Schnitt „alle Neigungen ≤ 23°“ in einem B&B, kein Durchbruch.
 
-## 2a′. Neues Ergebnis: mindestens zwei Quadrate mit Neigung > 13° (TT13)
+## 2a′. Neues Ergebnis: mindestens zwei Quadrate mit Neigung > 14° (TT14)
 
-**Satz TT13.** Mit T wie oben: Jede Packung von 17 abgeschlossenen Einheitsquadraten mit paarweise disjunktem Inneren in einem Quadrat der Seite L ≤ T hat mindestens zwei Quadrate mit Neigung größer als 2·arctan(7121/62500) = 13,0000443…°.
+**Satz TT14.** Mit T wie oben: Jede Packung von 17 abgeschlossenen Einheitsquadraten mit paarweise disjunktem Inneren in einem Quadrat der Seite L ≤ T hat mindestens zwei Quadrate mit Neigung größer als 2·arctan(24557/200000) = 14,0000496…°.
 
 **Beweis (computergestützt, exakte Arithmetik).** Gleiches Site-/Regelsystem wie MT23, neue ganzzahlige Gewichte. Es gibt zwei lückenlose Halbwinkelketten der Breite ≤ 1/1500:
 
-- NIEDRIG deckt [0, t_lo] ab, mit t_lo = 7121/62500, in 171 Intervallen.
-- HOCH deckt [t_lo, 20711/50000] ab, in 451 Intervallen. Es gilt 20711/50000 > tan(π/8), die Kette reicht also bis 45°.
+- NIEDRIG deckt [0, t_lo] ab, mit t_lo = 24557/200000, in 185 Intervallen.
+- HOCH deckt [t_lo, 20711/50000] ab, in 438 Intervallen. Es gilt 20711/50000 > tan(π/8), die Kette reicht also bis 45°.
 
 Exakt berechnet wurden:
 
-- Γ_niedrig = 999999952;
-- Γ_hoch = 363948118;
-- Budget M = 16308182880.
+- Γ_niedrig = 999999928;
+- Γ_hoch = 402882088;
+- Budget M = 16397087136.
 
-Hätte höchstens ein Quadrat eine Neigung > 13,00004°, dann gälte (je Quadrat per D4-Invarianz):
+Hätte höchstens ein Quadrat eine Neigung > 14,00005°, dann gälte (je Quadrat per D4-Invarianz):
 
 - mindestens 16 Kerne tragen je ≥ Γ_niedrig;
 - der verbleibende Kern trägt ≥ min(Γ_niedrig, Γ_hoch).
 
-Wegen 16·Γ_niedrig + min(Γ_niedrig, Γ_hoch) − M = 55764470 > 0 widerspricht das dem Budget disjunkter Kerne. ∎
+Wegen 16·Γ_niedrig + min(Γ_niedrig, Γ_hoch) − M = 5793800 > 0 widerspricht das dem Budget disjunkter Kerne. ∎
+
+| Satz | t_lo | Neigung > | Intervalle niedrig + hoch | Γ_niedrig | Γ_hoch | M | Überschuss | Zertifikat (SHA-256) |
+|---|---|---|---|---:|---:|---:|---:|---|
+| TT13 | 7121/62500 | 13,0000443° | 171 + 451 | 999999952 | 363948118 | 16308182880 | 55764470 | `cert_twotilt13.json` (`cf36b781…`) |
+| TT14 | 24557/200000 | 14,0000496° | 185 + 438 | 999999928 | 402882088 | 16397087136 | 5793800 | `cert_twotilt14.json` (`e6ba0e99…`) |
 
 **Belege und Kontrollen.**
 
-- `certificates/cert_twotilt13.json` (SHA-256 `cf36b781…`) mit PASS-Protokoll `certificates/verify_twotilt13.json`.
+- Zertifikate `certificates/cert_twotilt{13,14}.json` mit PASS-Protokollen `certificates/verify_twotilt{13,14}.json`.
 - Prüfer: `code/verify_profile_cert.py` (baut auf `verify_maxtilt_cert.py` auf).
-- JS-Nachrechnung beider Ketten (`code/to_js_profile.py`, `certificates/js_replay/js_tt13_*`): identische Minima 999999952 und 363948118 sowie identisches Budget.
+- JS-Nachrechnung beider Ketten für beide Zertifikate (`code/to_js_profile.py`, `certificates/js_replay/js_tt1{3,4}_*`): identische Minima und Budgets.
   - Der Status „FAILURES_IN_PARTITION“ der HOCH-Kette ist erwartet: Das Werkzeug vergleicht jede Kette mit einer einzigen Mindestzahl, hier Γ_niedrig.
-- Negativkontrollen:
+- Negativkontrollen (an TT13):
   - Lücke in der HOCH-Kette: abgelehnt;
   - Budget −1: abgelehnt;
   - Kettenende 41421/10⁵ < tan(π/8): abgelehnt.
-- Rechenzeit ≈ 19 s.
+- Rechenzeit je ≈ 20 s.
 
 **Einordnung.**
 
-- 13° ist das beste der getesteten Niveaus:
+- 14° ist das beste der getesteten Niveaus:
   - Bei 10° und 12° fällt die Minimalladung der Hochklasse auf 0, die Relaxation bleibt bei genau 16.
   - Bei 15° liegt die Intervall-LP über 16.
 - „≥ 3 Quadrate > 15°“ ist mit Level-1 nicht erreichbar (Abschnitt 2d).
-- TT13 ergänzt MT23; zusammen gilt: ein Quadrat mit Neigung > 23° und ein zweites mit > 13°. Zum Vergleich: Die sechs Nah-Optima bis 4,6802 haben je 6–8 Quadrate mit Neigung 36–45°.
+- TT14 ergänzt MT23; zusammen gilt: ein Quadrat mit Neigung > 23° und ein zweites mit > 14°. Zum Vergleich: Die sechs Nah-Optima bis 4,6802 haben je 6–8 Quadrate mit Neigung 36–45°.
 
 ## 2b. Kapazitätsregeln aus bewiesenen kleinen Werten: wirkungslos bei U
 
@@ -237,7 +242,7 @@ Sei f(n) = n + V(n), wobei V(n) die maximale Masse der Niedrigklasse bei n Quadr
 
 - **Konkavität:** f ist als Wertfunktion eines parametrischen LP konkav in n.
 - **Scheitel:** Ihr Scheitel ist der unverankerte Wert 17,49 bei der fraktionalen Hochmasse n*. Für die Grenze 23° ist n* ≈ 5.
-- **Folge:** f(0) < 17 und der Scheitel über 17 lassen für kleine n nur einen flachen Anstieg zu. Bei der Grenze 23° bricht die Leiter „mindestens k geneigte Quadrate“ daher sofort ab. Bei 13–15° reicht sie genau eine Stufe weiter: ≥ 2 ist ausgeschlossen (bei 13° exakt, TT13), ≥ 3 nicht.
+- **Folge:** f(0) < 17 und der Scheitel über 17 lassen für kleine n nur einen flachen Anstieg zu. Bei der Grenze 23° bricht die Leiter „mindestens k geneigte Quadrate“ daher sofort ab. Bei 13–15° reicht sie genau eine Stufe weiter: ≥ 2 ist ausgeschlossen (bei 14° exakt, TT14), ≥ 3 nicht.
 
 Gemessen am Winkelgitter:
 
@@ -247,6 +252,7 @@ Gemessen am Winkelgitter:
 | ≥ 2 Quadrate > 20° | 16 × (≤ 20°) + 1 × beliebig | 16,144 | 16 | +0,144 |
 | ≥ 2 Quadrate > 15° | 16 × (≤ 15°) + 1 × (≥ 15°) | 15,965 (Gitter); ≥ 16,01 (Intervalle 1/1500) | 16 | −0,035 am Gitter, mit Intervallen nicht zertifizierbar |
 | ≥ 2 Quadrate > 13° | 16 × (≤ 13°) + 1 × (≥ 13°), Intervalle 1/1500 | 15,944 | 16 | **−0,056 → exakt zertifiziert (TT13)** |
+| ≥ 2 Quadrate > 14° | 16 × (≤ 14°) + 1 × (≥ 14°), Intervalle 1/1500 | 15,994 | 16 | **−0,006 → exakt zertifiziert (TT14)** |
 | ≥ 3 Quadrate > 15° | 15 × (≤ 15°) + 2 × (≥ 15°) | 15,279 | 15 | +0,279 |
 | ≥ 6 Quadrate > 1° | 12 × (≤ 1°) + 5 × beliebig | 12,29 | 12 | +0,29 |
 
@@ -293,7 +299,7 @@ Das Risiko liegt vollständig in Schritt 1 (f ≤ 10) und Schritt 2. Ein Innenra
   - Linienregeln: `linefeat.py`;
   - exakte Prüfung und Export: `exact_class_verify.py`, `run_exact_maxtilt.py`, `export_maxtilt_cert.py`, `verify_maxtilt_cert.py`;
   - Primal- und Analyseskripte.
-- `certificates/`: MT20–MT23 und TT13 mit PASS-Protokollen; `certificates/js_replay/` enthält die JS-Nachrechnungen.
+- `certificates/`: MT20–MT23, TT13 und TT14 mit PASS-Protokollen; `certificates/js_replay/` enthält die JS-Nachrechnungen.
 - `logs/`: Rohlogs der zitierten Läufe.
 - **Eingaben:**
   - Kleddamag-Repository auf Commit `57519bb74085157cb7047ae94c599bce4a006430`; Pfad über `KLEDDAMAG_SRC`;
