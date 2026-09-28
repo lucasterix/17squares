@@ -216,7 +216,9 @@ def evaluate(task):
     with contextlib.redirect_stdout(logf):
         print('warm rows', nwarm, 'total', lp.nrows, flush=True)
         status, M, info = run_capped(lp, need, maxit=int(os.environ.get('NODE_MAXIT', '400')), eps_split=-FAR,
-                                     t_budget=float(os.environ.get('NODE_TBUDGET', '5400')), verbose=True, every=5)
+                                     t_budget=float(os.environ.get('NODE_TBUDGET', '5400')), verbose=True, every=5,
+                                     cap_rows=int(os.environ.get('CAP_ROWS', '2000')), stall_it=int(os.environ.get('STALL_IT', '8')),
+                                     purge_min=int(os.environ.get('PURGE_MIN', '40000')))
         print('STATUS', status, M, {k: v for k, v in info.items() if k != 'mins'}, flush=True)
     logf.close()
     lid = node['id']

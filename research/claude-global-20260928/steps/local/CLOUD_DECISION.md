@@ -78,3 +78,20 @@ Doppelte Rechnungen gibt es damit nicht. Die Cloud rechnet lokale c ≥ 1-Muster
 ## Rückgabe
 
 Wie bisher auf den Branch `local-results`. Die Cloud übernimmt nur neue oder geänderte `*_ucert.json` unter `steps/local/`; `import_local.sh` wurde entsprechend korrigiert. Pool und JS-Nachrechnung rechnet sie immer selbst neu.
+
+## Nachtrag (28.09., ~17:40): Simplex statt Innere-Punkte-Löser
+
+Vergleich in der Cloud am selben Muster (u12_BLBR_2242, gleiche Warmstart-Bibliothek, gleiche Last):
+
+| Löser | Iterationen | Zeit bis zum Ausschluss | Float-Überschuss |
+|---|---:|---:|---:|
+| IPM ohne Crossover (bisher Standard) | 24 | 10612 s | +0,0024 |
+| Dualer Simplex | 74 | 4179 s | +0,0040 |
+
+Die IPM-Lösungen sind dicht: fast alle Gewichte sind positiv, jeder Sweep verarbeitet alle Regelbilder. Simplex-Ecken sind dünn besetzt, jede Iteration ist dadurch mehrfach billiger.
+
+**Empfehlung für alle weiteren lokalen Läufe:** `export LP_SOLVER=simplex` zusätzlich zu `CHECK_SAFETY=1e-4`, dazu den aktuellen `capped_lp.py` aus diesem Verzeichnis.
+
+Neu im aktuellen `capped_lp.py`:
+- Gewichte < 1e-8 werden einheitlich verworfen.
+- Die Stall-Länge ist einstellbar.
