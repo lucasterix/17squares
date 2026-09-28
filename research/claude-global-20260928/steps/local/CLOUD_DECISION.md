@@ -1,0 +1,80 @@
+# Entscheidung der Cloud zum lokalen Zwischenstand (LOCAL_STATUS.md, 28.09.2026 ~17:10)
+
+## Antwort zur Frage bei u10_none_0334
+
+Der positive Check (+0,00001 bei it 94) wurde zu Recht nicht gewertet. `true_check` verlangt eine relative Float-Marge über `safety = 5e-4`:
+
+    Σ n_k m_k > c·w · (1 + 5e-4)
+
++0,00001 liegt darunter. Das ist kein Fehler im Code.
+
+Die Marge ist aber strukturell zu klein:
+- Der LP-Wert 6,956185 lässt absolut 0,044 Luft.
+- Bei c·w ≈ 120 sind das relativ höchstens 0,044/120 ≈ 3,7e-4, also weniger als 5e-4. Bei höheren Deckeln wird es noch weniger.
+- Die Schwelle war damit für 0334 unerreichbar, selbst bei perfekter Konvergenz.
+
+Hinzu kam ein Fehler in `capped_lp.py`, der in der Cloud heute behoben wurde:
+- Ein „stall“ bei Stride 16 brach alle Strides ab. Die feinen Strides 4 und 1 wurden deshalb nie erreicht.
+- Die zentrale IPM-Lösung ist entartet. Verletzungen tauchen dann immer an anderer Stelle wieder auf, daher das Pendeln der Surplus-Werte zwischen −0,2 und ±0.
+- **Neu:** Ein stall führt zum nächstfeineren Stride. Nur beim feinsten Stride ist Schluss.
+- **Neu:** Liegt der LP-Wert klar unter dem Bedarf und scheitert die wahre Prüfung trotzdem, verlangt das LP eine gleichmäßige Zeilenmarge (`set_margin`, bis zu 3 Stufen).
+- **Neu:** Die Float-Schwelle ist über `CHECK_SAFETY` einstellbar. Die exakte Prüfung entscheidet ohnehin.
+
+## Entscheidungen
+
+### 1. Die übrigen Muster ohne Ecke (c = 0) stoppen
+
+u10_none_0343, 0424, 1234, 1243, 1324 und 1333 sind **als Einzelzertifikate hoffnungslos**. Ihre LP-Werte liegen bei ≥ 7 = Bedarf, auch nach dem Lockern des Deckels. Der LP-Wert auf gesampelten Zeilen ist eine Unterschranke des wahren LP-Werts; kein Gewichtssystem dieser Variablenmenge schließt sie aus.
+
+Das deckt sich mit der Cloud-Analyse (`../ANALYSE_3333.md`):
+- **Symmetrie:** Für D4- bzw. spiegelsymmetrische Muster ist das ungebundene LP gleich dem gebundenen. Das betrifft 0343 und 0424, die unter x → T−x invariant sind.
+- **Volles System:** Das volle gebundene System liefert für Profile ohne Ecke auf dem Gitter genau den trivialen Wert, also Bedarf ± 0.
+- **Ursache:** Seitenquadrate „schmiegen“ sich an die leeren Ecken. Die fraktionale Packung ist der Rahmenring der Atlasfamilie bei L = 4 + 1/√2 ≈ 4,7071, deren Eckquadrate entlang der Wände gleiten können.
+
+### 2. u10_none_0334: genau ein gezielter Nachlauf
+
+Der LP-Wert liegt unter dem Bedarf (6,956 < 7), daher lohnt sich ein letzter Versuch:
+- neuer Code (`capped_lp.py` aus diesem Verzeichnis);
+- `CHECK_SAFETY=1e-4`;
+- Warmstart nur aus den eigenen Zeilen.
+
+Die exakte Prüfung (`exact_pool.py`, danach die JS-Nachrechnung in der Cloud) entscheidet. Scheitert der Lauf, geht 0334 in die Aufteilungsbehandlung (Punkt 4).
+
+```
+export KEEP=keep_orbits_v1.pkl CHECK_SAFETY=1e-4 ROWLIB=u10_none_0334_rows.pkl ROWACTIVE=0 ROWD4=0
+python3 -u run_untied_cert6.py 10 - 0,3,3,4 > log_cd4_u10_none_0334_rerun.txt 2>&1
+```
+
+### 3. Lokal weiter nur Muster mit Ecken (c ≥ 1), mit dem neuen Code
+
+Der Treiber nimmt die minimale Eckenzahl als 4. Argument:
+
+```
+export KEEP=keep_orbits_v1.pkl CHECK_SAFETY=1e-4
+python3 -u cover_driver4.py 4 10,8 4 1 > log_cover_local_c1.txt 2>&1
+```
+
+Abbruchregel (`auto_prune.py`), weiter sinnvoll:
+- Abbruch, sobald der Zielwert nach der Stride-16-Konvergenz ≥ Bedarf ist (flach über ≥ 30 Iterationen);
+- auch bei Bedarf − 0,02 ≤ obj < Bedarf, wenn über ≥ 50 Iterationen kein Check positiv wird.
+
+Abgebrochene Muster bitte in `cover4_state_*.json` unter `failed` lassen. Die Cloud übernimmt sie in die Aufteilungsbehandlung.
+
+### 4. Arbeitsteilung
+
+**Lokal:** f = 10 und f = 8 mit mindestens einer Ecke, als ungebundene Einzel-LPs wie bisher.
+
+**Cloud:** alle Muster ohne Ecke (c = 0) für alle f, auch f = 10 und f = 8, sowie alle lokal gescheiterten Muster. Dafür nutzt die Cloud gebundene Profile mit symmetrischen Aufteilungen:
+- **Eckzonen-Lemma:** höchstens ein Quadrat je Ecke in den Zonen der Breite 2/5.
+- **Innenring/Kern:** Das Innere wird in Ring und Kern zerlegt.
+- **Befunde, bisher numerisch auf dem Gitter:**
+  - Beim f=12-Profil ohne Ecke sind die Fälle „keine Eckschmieger“ und „einer links, einer rechts“ schon fraktional unzulässig.
+  - Für f = 6 mit 4 Ecken fällt der Gitterwert von +0,074 auf −0,213, wenn ein Kernquadrat vorgegeben ist (1 Kern).
+  - Bei 2 Kernquadraten bleibt er mit +0,023 knapp darüber.
+- **Vorteil:** Ein gebundenes Profil deckt alle Muster gleicher Ecken- und Seitenzahl auf einmal ab. Pro f ist das für c = 0 nur eine Profilfamilie statt 13–16 Einzel-LPs.
+
+Doppelte Rechnungen gibt es damit nicht. Die Cloud rechnet lokale c ≥ 1-Muster nur nach, wenn sie als `failed` gemeldet sind.
+
+## Rückgabe
+
+Wie bisher auf den Branch `local-results`. Die Cloud übernimmt nur neue oder geänderte `*_ucert.json` unter `steps/local/`; `import_local.sh` wurde entsprechend korrigiert. Pool und JS-Nachrechnung rechnet sie immer selbst neu.

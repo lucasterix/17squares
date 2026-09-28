@@ -84,7 +84,11 @@ class GroupCappedLP(CappedLP):
         m = np.array(mins, dtype=float)
         return self.N @ m - Mw, Mw
 
-    def true_check(self, safety=5e-4):
+    def true_check(self, safety=None):
+        import os
+        if safety is None:
+            # float pre-check only; the exact verification decides (CHECK_SAFETY, default 5e-4)
+            safety = float(os.environ.get('CHECK_SAFETY', '5e-4'))
         W = {o: float(self.w[o]) for o in range(self.K) if self.w[o] > 0}
         Mw = float(self.S.cost @ self.w)
         thr = Mw * (1 + safety)
