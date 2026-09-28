@@ -106,6 +106,33 @@ def main():
         if not kids:
             out.append(D + '  (keine Muster-Prozesse)' + X)
         out.append(D + '  obj grün = unter Bedarf-0,02 (Chance), gelb = knapp darunter, rot = ≥ Bedarf (wird abgebrochen)' + X)
+        fams = sorted(glob.glob('tbnb_f*_c*'))
+        if fams:
+            out.append('')
+            out.append(B + 'Gebundene Familien (B&B)' + X)
+            out.append(B + f'{"Familie":<14}{"Status":<10}{"Knoten":>7}{"fertig":>7}{"offen":>6}{"ausgeschl.":>11}{"geteilt":>8}{"Rest":>6}  letzte Zeile' + X)
+            ps_out = subprocess.run(['ps', '-Ao', 'command='], capture_output=True, text=True).stdout
+            for d in fams:
+                nodes, res = set(), {}
+                try:
+                    for line in open(os.path.join(d, 'events.jsonl')):
+                        e = json.loads(line)
+                        if e['kind'] == 'node':
+                            nodes.add(e['node']['id'])
+                        elif e['kind'] == 'result':
+                            res[e['res']['id']] = e['res']['status']
+                except OSError:
+                    pass
+                exc = sum(1 for v in res.values() if v.startswith('excluded') or v == 'empty')
+                spl = sum(1 for v in res.values() if v in ('split', 'cases'))
+                rest = len(res) - exc - spl
+                running = ('tbnb.py ' + d + ' ') in ps_out or ps_out.count('tbnb.py ' + d + '\n')
+                ended = any((' END ' + d + ' ') in l for l in tail('log_tbnb_queue_local.txt', 50))
+                stt = (G + 'läuft    ' + X) if running else ((B + 'fertig   ' + X) if ended else (D + 'wartet   ' + X))
+                open_n = len(nodes) - len(res)
+                lt = (tail('log_' + d + '.txt', 1) or [''])[0][:70]
+                out.append(f'{d:<14}{stt} {len(nodes):>6}{len(res):>7}{open_n:>6}{exc:>11}{spl:>8}' + (R if rest else '') + f'{rest:>6}' + X + '  ' + D + lt + X)
+            out.append(D + '  offen = noch zu rechnende Knoten; Rest = weder ausgeschlossen noch geteilt (Problemfälle). Fertig ohne Rest = Familie ausgeschlossen.' + X)
         out.append('')
         for name, fn in (('Abbrüche', 'auto_prune_ws.log' if os.path.exists('auto_prune_ws.log') else 'auto_prune.log'),
                          ('Pushes', 'push_watch_ws.log' if os.path.exists('push_watch_ws.log') else 'push_watch.log')):

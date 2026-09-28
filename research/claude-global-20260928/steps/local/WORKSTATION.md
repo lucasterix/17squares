@@ -1,6 +1,7 @@
-# Workstation (Windows + WSL2): f=8-Muster mit Ecken
+# Workstation (Windows + WSL2): gebundene Familien f=8, c=4,3,2,1
 
-Aufteilung: **Mac = f=10**, **Workstation = f=8** (87 Muster mit ≥ 1 Ecke). Der Mac überspringt f=8 per `skip_tags.txt` (nur lokal, nicht im Repo).
+Aufteilung nach CLOUD_DECISION.md Nachtrag 2: **Mac = Familien f=10**, **Workstation = Familien f=8** (je c=4,2 und c=3,1 als zwei Ströme).
+Worker pro Strom: `NP` (Standard: (physische Kerne − 1)/2, beim Ryzen 7 also 3).
 Ergebnisse der Workstation: Branch `local-results-ws`.
 
 ## 1. Windows vorbereiten (PowerShell als Administrator)
