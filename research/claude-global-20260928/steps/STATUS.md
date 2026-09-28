@@ -14,7 +14,7 @@ Die Definitionen stehen in `FRAMEWORK.md`. Alle „exakt“-Angaben sind Autor-P
 | f = 12, eine Ecke BL: (B,R,T,L) = (3,2,3,3), (2,4,2,3); zwei Ecken BL, BR: (2,2,4,2) | ungebunden, gedeckeltes LP mit Warmstart | `u12_BL_3233`, `u12_BL_2423`, `u12_BLBR_2242` | 251497180 / 257777932 / 284090355 | exakt PASS; Pool-Minima per JS identisch (3233), JS für 2423 und 2242 läuft |
 | f = 12: BL (2,3,3,3); BL,TR (2,3,2,3) | ungebunden, gedeckeltes LP (Stall führt jetzt zum feineren Stride) | `u12_BL_2333`, `u12_BLTR_2323` | 359222820 / 361430235 | exakt PASS |
 | Stand gesamt | unabhängige Abdeckungsprüfung `verify_coverage.py` (D4 über Koordinaten) | – | – | **56 von 57** Mustern mit f ≥ 12 ausgeschlossen |
-| offen: (3,3,3,3) ohne Ecke | gebundener B&B über das Profil (5 Innen, 0 Ecken, 12 Seiten), Eckzonen-Wurzelfälle | `tbnb_3333` | – | Fälle (0,0) und (0,1) sowie (2,1) mit Kernzahl 0, 1 und 3 numerisch ausgeschlossen; (0,0) exakt PASS und per JS identisch |
+| offen: (3,3,3,3) ohne Ecke | gebundener B&B über das Profil (5 Innen, 0 Ecken, 12 Seiten), Eckzonen-Wurzelfälle | `tbnb_3333` | – | Stand 28.09. 21:35 UTC: Fälle (0,0), (0,1), (2,1) mit allen Ring/Kern-Kindern und (3,0) ausgeschlossen; alle 7 bisher zertifizierten Blätter exakt PASS; 11 Knoten offen |
 
 Atlas-Abgleich (194 Becken bis L ≈ 4,75, auf Seite T skaliert): Kein bekanntes Becken hat das Muster (3,3,3,3). Die engen Wurzel-LPs sind also eine Schwäche der Relaxation, kein fast realisierbares Muster. Muster bekannter Becken mit L < 4,75: E1 (4 Ecken; 1,2,2,2) bei 4,67553; (4 Ecken; 1,1,2,2) bei 4,69455; (3 Ecken; 2,2,3,2), (4 Ecken; 2,2,2,2) und (3 Ecken; 1,2,3,2) bei 4,70711; (BL,BR; 2,3,2,3) und (BL,TR; 2,3,2,3) bei 4,72858; (3 Ecken; 2,1,3,2) bei 4,74615. Alle haben f ≥ 10.
 
