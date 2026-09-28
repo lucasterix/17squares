@@ -214,9 +214,15 @@ def build(rundir, do_verify, do_js, partial=False):
             v = json.load(open(os.path.join(rundir, 'cert', ent['cert'].replace('_cert.json', '_verify.json'))))
             assert v['certificate_sha256'] == ent['cert_sha256']
             ent.update(exact=v['status'], surplus=v['surplus'])
+    frac = float(os.environ.get('JS_SAMPLE', '1'))
+
+    def js_selected(nid):
+        # deterministic sample (all depth-1 leaves, plus a hash-selected fraction of the others)
+        return nid.count('.') <= 1 or int(hashlib.sha1(nid.encode()).hexdigest()[:8], 16) / 2 ** 32 < frac
+    rep['js_sample'] = frac
     for ent in rep['excluded']:
         out = os.path.join(rundir, 'cert', ent['cert'])
-        if do_js:
+        if do_js and js_selected(ent['id']):
             jo = out.replace('_cert.json', '_js_out.json')
             if not os.path.exists(jo):
                 c = json.load(open(out)); c['normalized_target'] = c['target']
