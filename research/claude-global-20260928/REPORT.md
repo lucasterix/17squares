@@ -109,7 +109,7 @@ Angenommen, alle 17 Quadrate hätten Neigung ≤ 2·arctan(203453/10⁶). Durch 
 
 | Satz | Halbwinkel tmax | Neigung > | Intervalle | Γ | M | 17Γ − M | Zertifikat (SHA-256) |
 |---|---|---|---:|---:|---:|---:|---|
-| MT20 | 176327/10⁶ | 20,0000021° | 53 | – | – | 160419791 | `cert_maxtilt20.json` (`244d694a…`) |
+| MT20 | 176327/10⁶ | 20,0000021° | 53 | 999999947 | 16839579308 | 160419791 | `cert_maxtilt20.json` (`244d694a…`) |
 | MT21 | 9267/50000 | 21,0001058° | 56 | 999999961 | 16967259076 | 32740261 | `cert_maxtilt21.json` (`ad8c4e06…`) |
 | MT22 | 194381/10⁶ | 22,0000763° | 292 | 999999946 | 16889217856 | 110781226 | `cert_maxtilt22.json` (`76067384…`) |
 | MT23 | 203453/10⁶ | 23,0000771° | 306 | 999999934 | 16980827344 | 19171534 | `cert_maxtilt23.json` (`671604ae…`) |
@@ -122,6 +122,9 @@ Angenommen, alle 17 Quadrate hätten Neigung ≤ 2·arctan(203453/10⁶). Durch 
   - Er prüft Intervallkette, Kernstriktheit und Hülle.
   - Er berechnet das Budget neu und führt den Integer-Sweep aus.
   - Aufruf: `KLEDDAMAG_SRC=…/bounds/4.66001/global_src python3 code/verify_maxtilt_cert.py certificates/cert_maxtilt23.json $KLEDDAMAG_SRC/../certificate.json`, ohne `-O`.
+- **Zweite, unabhängige Implementierung:** Kleddamags JavaScript-Prüfer `verify_global_variable.js` (BigInt-Rationalgeometrie plus eigener Integer-Sweep) liefert für alle vier Zertifikate identische Intervallminima und Budgets, Status `PASS_INDEPENDENT_INTERVAL_PARTITION`; Protokolle in `certificates/js_replay/`.
+  - Das JS-Werkzeug verlangt eine Kette bis 45°. `code/to_js_cert.py` hängt daher Dummy-Intervalle an; nachgespielt werden nur die ersten n eigenen Intervalle (`from=0`, `count=n`, `audit`).
+  - Laut AGENTS.md ist ein zweiter Rechenkern kein analytisches Audit, wohl aber eine unabhängige Nachrechnung.
 - Alle vier gezielten Negativkontrollen (an MT21) verhalten sich wie erwartet:
   - Intervalllücke: abgelehnt;
   - falsches Budget: abgelehnt;
