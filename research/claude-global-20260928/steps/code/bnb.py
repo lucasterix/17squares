@@ -102,17 +102,46 @@ def class_min_float_stride(fc, W, stride):
     return m
 
 
+def _dcache(lid, w):
+    """on-disk cache of float class minima per library weight vector (numerical search phase
+    only; the exact certification recomputes every minimum).  Keyed by a hash of the weights."""
+    import hashlib
+    hw = hashlib.sha1(np.ascontiguousarray(w).tobytes()).hexdigest()[:16]
+    path = os.path.join(G['rundir'], 'mincache_%s_%s.jsonl' % (lid, hw))
+    d = {}
+    if os.path.exists(path):
+        for line in open(path):
+            try:
+                k, s, v = json.loads(line)
+                d[(k, s)] = float(v)
+            except Exception:
+                pass
+    return path, d
+
+
+def _dput(path, d, key, stride, v):
+    d[(key, stride)] = v
+    with open(path, 'a') as fh:
+        fh.write(json.dumps([key, stride, v]) + '\n')
+
+
 def lib_eval(classes, lid, cache):
     """float check of library weights on the node's classes; cheap rejection via minima over every
     8th interval (upper bounds of the true minima), then exact-chain minima with early abort."""
     w = np.load(lib_path(lid)); S = G['S']
     W = {o: float(w[o]) for o in np.nonzero(w > 0)[0]}
     Mw = float(S.cost @ w); thr = Mw * (1 + SAFETY)
+    dpath, dc = _dcache(lid, w)
     keys = [ckey(c) for c in classes]
     ub = []
     for c, key in zip(classes, keys):
         m = cache.get(key)
-        ub.append(m if m is not None else class_min_float_stride(fclass(c), W, 8))
+        if m is None:
+            m = dc.get((key, 1), dc.get((key, 8)))
+        if m is None:
+            m = class_min_float_stride(fclass(c), W, 8)
+            _dput(dpath, dc, key, 8, m)
+        ub.append(m)
     tot = sum(c['n'] * m for c, m in zip(classes, ub))
     mins = {}
     if tot <= thr:
@@ -122,7 +151,10 @@ def lib_eval(classes, lid, cache):
         c = classes[i]; key = keys[i]
         m = cache.get(key)
         if m is None:
+            m = dc.get((key, 1))
+        if m is None:
             m = class_min_float(fclass(c), W)
+            _dput(dpath, dc, key, 1, m)
         mins[key] = m
         tot += c['n'] * (m - ub[i]); ub[i] = m
         if tot <= thr:

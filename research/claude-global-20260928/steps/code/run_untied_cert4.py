@@ -42,7 +42,8 @@ for ci, cl in enumerate(fcl):
             x0, x1, y0, y1 = max(r, box[0]), min(L - r, box[1]), max(r, box[2]), min(L - r, box[3])
             if x0 <= x1 and y0 <= y1:
                 lp.add_row(ci, (rng.uniform(x0, x1), rng.uniform(y0, y1), sg * iv['theta']), iv['b'])
-M = lp.loop_fast()
+M, early = lp.loop_fast_early(need)
+if early: print("EARLY exit: current weights exclude (float check)", flush=True)
 print(f'FINE {tag} width {width} max interior mass {M:.6f} need {need} margin {M-need:+.6f} rows {lp.nrows} time {time.time()-t0:.0f}', flush=True)
 pickle.dump({'w': lp.w, 'G': lp.G, 'M': M, 'gidx': S.gidx}, open(tag + '_ulp.pkl', 'wb'))
 print('RESULT', tag, 'max interior mass %.6f need %d margin %+.6f' % (M, need, M - need), flush=True)

@@ -7,6 +7,7 @@ most 4 squares (Lemma A).  D4 acts by coordinate maps.  A pattern P is excluded
     (17-f) Gamma_int + sum_positions count_P(p) Gamma_class(g(p)) > M;
   - by a tied aggregate certificate with classes (interior, corner, side) and profile
     (n_i, n_c, n_s) if #corners = n_c, #sides >= n_s and (#sides = n_s or Gamma_side >= Gamma_int);
+    with classes (interior, side) only (n_c = 0): the same rule with #corners = 0;
   - by a tied aggregate (interior, frame) with profile (n_i, n_f) if f <= n_f and
     (f = n_f or Gamma_int >= Gamma_frame).
 Inputs are the verifier outputs (PASS required); gammas are read from them.
@@ -97,6 +98,10 @@ for cs in itertools.product((0, 1), repeat=4):
                 names = set(prof)
                 if names in ({'interior', 'corner', 'side'},):
                     if ncorner == prof['corner'] and nside >= prof['side'] and (nside == prof['side'] or gm['side'] >= gm['interior']):
+                        by = (fn, None); break
+                if names == {'interior', 'side'}:
+                    # tied profile without a corner class: only patterns with no occupied corner
+                    if ncorner == 0 and nside >= prof['side'] and (nside == prof['side'] or gm['side'] >= gm['interior']):
                         by = (fn, None); break
                 if names == {'interior', 'frame'}:
                     if f <= prof['frame'] and (f == prof['frame'] or gm['interior'] >= gm['frame']):

@@ -19,6 +19,9 @@ Die Cloud rechnet f = 10 und f = 8 **nicht**: Ihr Driver überspringt diese Must
 
 ## Lauf
 
+> **Stand 28.09., ~17:30: Bitte zuerst `CLOUD_DECISION.md` lesen.** Kurz: `capped_lp.py` aktualisieren; lokal nur noch Muster mit mindestens einer Ecke (`cover_driver4.py 4 10,8 4 1`) und `CHECK_SAFETY=1e-4` setzen; für u10_none_0334 genau ein gezielter Nachlauf. Die Muster ohne Ecke übernimmt die Cloud mit gebundenen Profilen und symmetrischen Aufteilungen.
+
+
 Arbeitsverzeichnis ist dieses Verzeichnis. `NPAR` ist die Zahl paralleler Muster, etwa Kerne − 1.
 
 ```

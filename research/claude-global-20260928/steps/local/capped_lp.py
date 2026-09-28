@@ -28,6 +28,27 @@ class CappedLP(UntiedClassLP):
         import os
         if os.environ.get('LP_SOLVER', 'ipm') == 'ipm':
             self.h.setOptionValue('solver', 'ipm'); self.h.setOptionValue('run_crossover', 'off')
+        self.margin = 0.0
+
+    def add_row(self, ci, p, b):
+        """placement row a(p).w - G_ci >= margin (margin 0 = the plain cutting plane)"""
+        self.placements.append((ci, p, b))
+        r = self.S.row(p, b)
+        nz = np.nonzero(r)[0]
+        idx = np.concatenate([nz, [self.K + ci]]).astype(np.int32)
+        val = np.concatenate([r[nz], [-1.0]])
+        self.h.addRow(float(self.margin), highspy.kHighsInf, len(idx), idx, val)
+        self.nrows += 1
+
+    def set_margin(self, eps):
+        """require every sampled placement to exceed its class value by eps (robust weights: the
+        true minima over the unsampled neighbours then stay >= the class values).  Search phase
+        only; exclusion is decided by the true check and the exact verification."""
+        self.margin = float(eps)
+        off = getattr(self, 'off', 1); n = len(self.placements)
+        if n:
+            idx = np.arange(off, off + n, dtype=np.int32)
+            self.h.changeRowsBounds(n, idx, np.full(n, self.margin), np.full(n, highspy.kHighsInf))
 
     def solve(self):
         self.h.run()
@@ -87,11 +108,16 @@ class CappedLP(UntiedClassLP):
                             m = v
         return m
 
-    def true_check(self, safety=5e-4):
+    def true_check(self, safety=None):
         """float check of the current weights on the full chains.  Cheap rejections first:
         (1) minima over every 8th interval are >= the true minima, so if they already fail, the
         full check fails; (2) during the full pass, remaining classes are bounded above by the
-        sampled minima; abort as soon as the bound cannot exceed the budget."""
+        sampled minima; abort as soon as the bound cannot exceed the budget.
+        safety: relative float margin (env CHECK_SAFETY, default 5e-4); a float pre-check only,
+        the exact verification decides."""
+        import os
+        if safety is None:
+            safety = float(os.environ.get('CHECK_SAFETY', '5e-4'))
         W = {o: float(self.w[o]) for o in range(self.K) if self.w[o] > 0}
         Mw = float(self.S.cost @ self.w)
         thr = Mw * (1 + safety)
@@ -121,7 +147,7 @@ def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_eve
         for s_ in strides:
             if stalled:
                 break
-            clean = 0; off = 0
+            clean = 0; off = 0; hist = []
             while clean < s_ and it < maxit:
                 ti = time.time()
                 M = lp.solve()
@@ -173,9 +199,11 @@ def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_eve
                 hist.append(M)
                 maxviol = -min((cd[0] for cd in cands), default=0.0)
                 if len(hist) > stall_it and hist[-1] - hist[-1 - stall_it] < 1e-6 * max(1.0, abs(M)) and maxviol < stall_viol:
-                    stalled = True
+                    # flat objective with only tiny violations: go on with the next (finer) stride;
+                    # stop only when this happens at the finest stride
+                    stalled = s_ == strides[-1]
                     if verbose:
-                        print(f'  stalled at it {it}: obj {M:.6f}, max violation {maxviol:.2e}', flush=True)
+                        print(f'  stalled at it {it} (stride {s_}): obj {M:.6f}, max violation {maxviol:.2e}', flush=True)
                     it += 1
                     break
                 if verbose and (it % every == 0 or (s_ == 1 and clean == s_)):
@@ -193,6 +221,15 @@ def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_eve
             sp_b, w_b, G_b, M_b, mins_b, it_b = best_ok
             lp.w = w_b; lp.G = G_b
             return 'excluded', M_b, dict(it=it, surplus=sp_b, mins=mins_b)
+        nclass = max(1.0, float(sum(cl['n'] for cl in lp.classes)))
+        if M < need - 0.05 and getattr(lp, 'nmargin', 0) < 3:
+            # the LP value excludes clearly, but the true minima of its (degenerate, central) solution
+            # dip below the sampled class values: demand a uniform margin on all sampled rows
+            lp.nmargin = getattr(lp, 'nmargin', 0) + 1
+            lp.set_margin(0.25 * lp.nmargin * (need - M) / nclass)
+            if verbose:
+                print(f'  margin -> {lp.margin:.5f} (true surplus {sp:+.5f})', flush=True)
+            continue
         if lp.binding() and nrelax < relax_max:
             nrelax += 1; lp.relax()
             if verbose:
