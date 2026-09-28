@@ -55,6 +55,9 @@ class CappedLP(UntiedClassLP):
         sol = self.h.getSolution()
         x = np.array(sol.col_value)
         self.w = np.maximum(x[:self.K], 0); self.G = x[self.K:]
+        # interior-point solutions keep every weight slightly positive; weights below 1e-8 are
+        # dropped (consistently for separation, true check, budget and export; mass ~1e-6)
+        self.w[self.w < 1e-8] = 0.0
         self.mu = np.abs(np.array(sol.row_dual))[1:]
         self.rowval = np.array(sol.row_value)[1:]
         self.status = self.h.modelStatusToString(self.h.getModelStatus())
