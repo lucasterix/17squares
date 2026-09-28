@@ -112,7 +112,10 @@ def load(rundir):
     root = json.load(open(os.path.join(rundir, 'root.json')))
     nodes = {}; results = {}
     for line in open(os.path.join(rundir, 'events.jsonl')):
-        e = json.loads(line)
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue          # a truncated last line of a copied running log (the node stays open)
         if e['kind'] == 'node':
             nodes[e['node']['id']] = e['node']
         else:

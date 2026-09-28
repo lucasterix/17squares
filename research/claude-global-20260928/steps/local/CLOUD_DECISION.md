@@ -95,3 +95,30 @@ Die IPM-Lösungen sind dicht: fast alle Gewichte sind positiv, jeder Sweep verar
 Neu im aktuellen `capped_lp.py`:
 - Gewichte < 1e-8 werden einheitlich verworfen.
 - Die Stall-Länge ist einstellbar.
+
+## Nachtrag 2 (28.09., ~21 Uhr): gebundene Familien statt Einzel-LPs, auch lokal
+
+Stand: Lokal sind auch Muster mit einer Ecke gescheitert, nämlich f = 10, BL, (0,3,3,3) und (0,4,2,3). Die Ursache ist dieselbe wie bei den Mustern ohne Ecke. An leeren Ecken sitzen Seitenquadrate nah an der Ecke („Eckschmieger“). Ein einzelnes LP kann das nicht ausschließen, das betrifft auch einzelne leere Ecken.
+
+In der Cloud trägt dagegen der **gebundene Familien-B&B** (`tbnb.py`):
+- f = 5 ist vollständig.
+- Die Fälle (3,3,3,3) mit bis zu drei Eckzonen-Quadraten sind ausgeschlossen, darunter (2,1) einschließlich aller Innenring/Kern-Kinder.
+- Die Familien f = 6 und f = 9 mit 4 Ecken laufen.
+- Eine Familie (f, c) deckt alle Muster mit Rahmenzahl f und c Ecken zugleich ab.
+
+**Entscheidung:** Die lokalen Rechner stellen auf gebundene Familien um.
+- **Mac:** f = 10, Familien c = 4, 3, 2, 1.
+- **Workstation:** f = 8, Familien c = 4, 3, 2, 1.
+- Die Cloud rechnet c = 0 für alle f sowie f = 6, 7, 9, 11.
+
+```
+export KLEDDAMAG_SRC=...                      # wie bisher
+./tbnb_queue_local.sh 1 10:4 10:2 &           # Mac, zwei Ströme
+./tbnb_queue_local.sh 1 10:3 10:1 &
+./tbnb_queue_local.sh 1 8:4 8:2 &             # Workstation
+./tbnb_queue_local.sh 1 8:3 8:1 &
+```
+
+- Laufende Einzel-LPs dürfen zu Ende laufen. Bestehende `*_ucert.json` werden weiter übernommen.
+- **Rückgabe:** Je Familie `tbnb_f*_c*/root.json`, `events.jsonl` und `lib/*.npy` (Gewichte der Knoten). `rows/` wird nicht gebraucht. Die Cloud prüft alles selbst mit `tbnb_certify.py`: Baum-Nachspiel, Fallregel und Lemma exakt, jedes Blatt exakt, dazu eine JS-Stichprobe.
+- **Branches:** `local-results` (Mac) und `local-results-ws` (Workstation). Beide werden von der Cloud eingelesen.
