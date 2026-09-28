@@ -25,8 +25,13 @@ nohup ./ws_run.sh > ws_wrapper.log 2>&1 &
 ```
 
 ## 3. Kontrolle
+Live-Anzeige (aktualisiert alle 30 s, Strg+C beendet nur die Anzeige):
 ```
 cd ~/s17/17squares/research/claude-global-20260928/steps/local
+./status.sh
+```
+Einzelne Logs:
+```
 cat ws_wrapper.log              # Start/Ende
 tail -2 log_cd4_u8_*.txt        # Fortschritt je Muster
 cat auto_prune_ws.log push_watch_ws.log

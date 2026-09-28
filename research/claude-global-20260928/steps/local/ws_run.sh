@@ -6,7 +6,7 @@ set -u
 cd "$(dirname "$0")"
 NPAR=${NPAR:-$(( $(nproc --all) / 2 - 1 ))}   # physische Kerne - 1 (bei SMT)
 [ "$NPAR" -lt 1 ] && NPAR=1
-echo "$(date) Start, NPAR=$NPAR"
+echo "$(date) Start, NPAR=$NPAR  (Live-Anzeige: ./status.sh)"
 
 # Python-Umgebung
 if [ ! -d .venv ]; then
