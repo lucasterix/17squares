@@ -41,6 +41,11 @@ Atlas-Abgleich (194 Becken bis L ≈ 4,75, auf Seite T skaliert): Kein bekanntes
   - Ein Lauf deckt eine ganze Profilfamilie (f, c) ab, also alle Muster mit Rahmenzahl f und c Ecken.
   - Erster Blattnachweis: (3,3,3,3), Fall „keine Eckzonen-Quadrate“, exakt PASS mit Überschuss 74706669; die JS-Nachrechnung läuft.
   - Gitter-Tests für f = 6 mit 4 Ecken über die Anzahl a der Kernquadrate: a = 0 ergibt −0,637, a = 1 ergibt −0,213, a = 2 ergibt +0,023. Der Fall a = 2 wird weiter geteilt.
+- **Lokales Zertifikat u10_none_0334** (f = 10, keine Ecke, B,R,T,L = 0,3,3,4): Es entstand lokal im gezielten Nachlauf nach `local/CLOUD_DECISION.md` und wurde von `local-results` übernommen.
+  - In der Cloud wurde der exakte Pool neu gerechnet. Alle 9 Minima, das Budget und der Zertifikats-Hash stimmen mit der lokalen Rechnung überein.
+  - Eigenes Muster: PASS mit Überschuss 24909646, relativ etwa 2·10⁻⁴, also knapp.
+  - Die JS-Nachrechnung (`verify_untied.js`) liefert dieselben 9 Minima und dasselbe Budget. Das Feld „status“ der JS-Ausgabe bezieht sich im Poolmodus auf ein Hilfsprofil und ist ohne Bedeutung.
+  - Stand f = 10: 12 von 76 Mustern abgedeckt. f = 5 … 11 insgesamt: 91 von 540 (f = 5 vollständig).
 - **Arbeitsteilung mit dem lokalen Rechner:** siehe `local/CLOUD_DECISION.md`.
   - Lokal laufen f = 10 und f = 8 mit mindestens einer Ecke als ungebundene Einzel-LPs.
   - Die Cloud übernimmt alle Profile ohne Ecke sowie f = 6, 7, 9 und 11 als gebundene B&B-Familien.
