@@ -19,8 +19,8 @@ print(n[d], len(n), len(r), sum(1 for v in r.values() if v==\"error\"), d)
   echo "$(date '+%F %T') c2: max Tiefe ${depth:-?} (Knoten, fertig, error, tiefste ID: ${out#* })"
   if [[ -n $depth && $depth -gt $LIMIT ]]; then
     rsync -a --exclude rows/ s17:/root/s17/local/tbnb_f10_c2 ./ && rsync -a s17:/root/s17/local/log_tbnb_f10_c2.txt ./
-    cat > DEPTH_ALARM_F10_C2_N7.md <<EOT
-# Meldung nach CLOUD_DECISION Nachtrag 7: f10_c2 trotz Fix wieder über Tiefe $LIMIT
+    cat > DEPTH_ALARM_F10_C2_N8.md <<EOT
+# Meldung nach CLOUD_DECISION Nachtrag 7: f10_c2 trotz Fix und Satzblättern (Nachtrag 8) über Tiefe $LIMIT
 
 Zeit: $(date -u '+%F %T') UTC. Lauf: Hetzner, EARLY_SPLIT=0.05, capped_lp mit Fix (Nachtrag 7), tbnb_names (Nachtrag 5); prune_it0 am 29.09. 16:55 UTC;
 Teilbaum ab r.3.5.2.7.5.7.7.6.6.5.5.5.5.5.5.5.4.4.4.4.2.2.2.2.1.1.1.1.1.1.1.1.1.3.1.1.1.1.1.1.1.1.2.1.1.0 (Tiefe 46) am 29.09. 16:10 UTC verworfen.
@@ -31,9 +31,9 @@ Daten: tbnb_f10_c2/{root.json,events.jsonl,lib/}, log_tbnb_f10_c2.txt. Der Lauf 
 
 ## Detail
 EOT
-    ssh -o BatchMode=yes s17 'cd /root/s17/local && python3 alarm_detail.py' >> DEPTH_ALARM_F10_C2_N7.md
-    $G add alarm_detail.py DEPTH_ALARM_F10_C2_N7.md tbnb_f10_c2/root.json tbnb_f10_c2/events.jsonl log_tbnb_f10_c2.txt tbnb_f10_c2/lib
-    $G commit -q -m "server: DEPTH ALARM f10_c2 > $LIMIT after capped_lp fix (Nachtrag 7)" && $G push -q origin local-results && echo "gepusht"
+    ssh -o BatchMode=yes s17 'cd /root/s17/local && python3 alarm_detail.py' >> DEPTH_ALARM_F10_C2_N8.md
+    $G add alarm_detail.py DEPTH_ALARM_F10_C2_N8.md tbnb_f10_c2/root.json tbnb_f10_c2/events.jsonl log_tbnb_f10_c2.txt tbnb_f10_c2/lib
+    $G commit -q -m "server: DEPTH ALARM f10_c2 > $LIMIT after Nachtrag 8" && $G push -q origin local-results && echo "gepusht"
     echo "ALARM: f10_c2 Tiefe $depth > $LIMIT"
     exit 0
   fi

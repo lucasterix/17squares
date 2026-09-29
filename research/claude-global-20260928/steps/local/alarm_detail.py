@@ -17,16 +17,13 @@ while k < min(len(a), len(b)) and a[k] == b[k]: k += 1
 sub = [i for i in n if i == R or i.startswith(R + ".")]
 print("- Tiefster Knoten: Tiefe %d, zweigt in Tiefe %d vom am 16:10 UTC verworfenen Teilbaum ab (Nachbarast, nicht mitverworfen)." % (n[d], k - 1))
 print("- Verworfener Teilbaum (Wurzel d=46) neu gerechnet: %d Knoten, max. Tiefe %d." % (len(sub), max(n[i] for i in sub)))
-new = [i for i in r if ridx[i] >= CUT]
-deep_new = [i for i in new if n[i] >= 62]
-print("- Ergebnisse seit Neustart mit Fix (Nachtrag 7): %d, davon in Tiefe ≥ 62: %d." % (len(new), len(deep_new)))
 print("\nPfad des tiefsten Knotens (jede 3. Ebene ab Tiefe %d):\n" % n[".".join(d.split(".")[:max(2, k - 2)])])
-print("| Tiefe | Status | M | need | Teilung | secs | gerechnet |")
-print("|---:|---|---:|---:|---|---:|---|")
+print("| Tiefe | Status | M | need | Teilung | secs | LP-Iter. |")
+print("|---:|---|---:|---:|---|---:|---:|")
 p = d.split(".")
 for j in range(max(2, k - 2), len(p) + 1, 3):
     i = ".".join(p[:j]); x = r.get(i, {})
     print("| %d | %s | %s | %s | %s | %d | %s |" % (n[i], x.get("status", "offen"), ("%.4f" % x["M"]) if "M" in x else "-",
           x.get("need", ""), str(x.get("split")), int(x.get("secs", 0)),
-          "nach Fix (N7)" if ridx.get(i, -1) >= CUT else ("vor Fix" if i in ridx else "")))
-print("\nLauf mit capped_lp-Fix aus Nachtrag 7 (früher Abbruch nur bei Optimal), EARLY_SPLIT=0.05, it-0-Teilbäume am 29.09. 16:55 UTC entfernt.")
+          x.get("lp_iters", "")))
+print("\nLauf mit capped_lp-Fix (Nachtrag 7) und Satzblättern MT23/TT14 (Nachtrag 8, prune_thm am 29.09. 17:27 UTC).")
