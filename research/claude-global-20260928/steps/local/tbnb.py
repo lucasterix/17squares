@@ -311,6 +311,11 @@ def evaluate(task):
         # degenerate node (LP value at the need): the dual is highly non-unique and tends to sit on
         # class boundaries, so split the largest piece geometrically at its midpoint
         spl = geometric_split(classes, task['res_pos'], task['res_deg'])
+    pM = task.get('parent_M')
+    if spl is None and pM is not None and abs(M - pM) < float(os.environ.get('STAGNANT_TOL', '1e-3')):
+        # the parent's split did not move the LP value (e.g. long chains of angle halvings that keep
+        # the same fractional solution): split the largest piece geometrically instead
+        spl = geometric_split(classes, task['res_pos'], task['res_deg'])
     if spl is None:
         spl = choose_split(classes, frac, task['res_pos'], task['res_deg'])
     if spl is None:
@@ -373,6 +378,8 @@ def main():
                 nd = nodes[nid]
                 task = dict(node=dict(id=nid, classes=nd['classes']), libs=nd.get('libs', []), warm=nd.get('warm'),
                             res_pos=res_pos, res_deg=res_deg)
+                pr = results.get(nd.get('parent')) or {}
+                task['parent_M'] = pr.get('M')
                 pend[ex.submit(evaluate, task)] = nid
             if not pend:
                 break
