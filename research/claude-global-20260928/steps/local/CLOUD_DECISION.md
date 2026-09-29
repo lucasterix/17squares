@@ -131,3 +131,11 @@ Bitte `capped_lp.py` und `tbnb.py` aus diesem Verzeichnis übernehmen (Branch `c
 2. **Teilung ohne LP-Gewichte:** Ist ein Knoten so geteilt worden, übernehmen die Kinder Gewichte und Warmstart des Elternknotens. Vorher gab es einen `KeyError: 'lib'`.
 3. **Resume-Reparatur:** Stürzt der Lauf zwischen dem Split-Ergebnis und dem Anlegen der Kinder ab, legt der Neustart die fehlenden Kinder an. Sonst bliebe ein Teilbaum unbemerkt offen; die Cloud-Prüfung würde das zwar bemerken, der Lauf aber nicht.
 4. **Stagnationsregel:** Ändert die Teilung des Elternknotens den LP-Wert nicht (|M − M_Eltern| < 1e-3), wird das größte Stück geometrisch halbiert. Das betrifft lange Ketten von Winkelhalbierungen. Beispiele: f10_c4 mit M = 6,2039 in Tiefe 19–27, f9_c4 in der Cloud mit M = 4,232 über 10 Ebenen. Die Regel betrifft nur die Wahl der Teilung; die Kinder decken den Knoten immer vollständig ab.
+
+**Umstieg ohne Verlust:** Kein Lauf fängt bei 0 an. Jeder erledigte Knoten steht in `tbnb_f*_c*/events.jsonl`, seine Gewichte liegen in `lib/*.npy`. `tbnb.py` liest beides beim Start ein und rechnet nur offene Knoten. Verloren gehen nur die gerade laufenden Knoten, höchstens NPAR je Strom. Bisherige Teilungen und Ausschlüsse bleiben unverändert gültig; die neuen Regeln gelten nur für künftige Knoten.
+
+1. Laufende Queues und `tbnb.py`-Prozesse stoppen (Ctrl-C oder `kill`).
+2. Nur `tbnb.py` und `capped_lp.py` aus `steps/local/` des Branches `claude/epic-wozniak-59y8ab` übernehmen, z. B.
+   `git fetch origin claude/epic-wozniak-59y8ab && git checkout origin/claude/epic-wozniak-59y8ab -- research/claude-global-20260928/steps/local/tbnb.py research/claude-global-20260928/steps/local/capped_lp.py`.
+   Die Verzeichnisse `tbnb_f*_c*/` **nicht** löschen, überschreiben oder zurücksetzen, also kein `git reset --hard` und kein `git clean`.
+3. Dieselben Startbefehle wie vorher erneut ausführen, z. B. `./tbnb_queue_local.sh 3 10:4 10:2`. Existiert `root.json` bereits, wird es nicht neu erzeugt; der Lauf setzt fort. Im Log erscheinen dann direkt Knoten mit hohem `done=`.
