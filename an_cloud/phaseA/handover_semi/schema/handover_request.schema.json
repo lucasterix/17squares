@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "a3a-semi-handover/1",
+  "title": "Handover request: Step 2c residual node -> SEMI-E1",
+  "description": "All numbers that enter a decision are exact rationals written as strings ('p/q' or finite decimals). Semantic checks (n = 1, injectivity, exact inequalities) are done by check_semi_handover.py, not by this schema.",
+  "type": "object",
+  "required": ["node", "labels", "g", "r"],
+  "properties": {
+    "format": {"const": "a3a-semi-handover/1"},
+    "node": {"$ref": "#/$defs/node"},
+    "labels": {
+      "description": "core label -> class name (unique in the node) or '#<index>' (0-based index into node.classes). All 13 core labels 0,1,3,5,6,7,8,10,11,12,14,15,16 are required; keys 2,4,9,13 are accepted and ignored.",
+      "type": "object",
+      "propertyNames": {"enum": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16"]},
+      "additionalProperties": {"type": "string"}
+    },
+    "g": {
+      "description": "D4 element acting on [0,T]^2 that maps the node to the E1 chart: id (x,y); r90 (T-y,x); r180 (T-x,T-y); r270 (y,T-x); mx (T-x,y); my (x,T-y); md (y,x); ma (T-y,T-x). Reflections (mx,my,md,ma) negate angles mod 90 deg.",
+      "enum": ["id", "r90", "r180", "r270", "mx", "my", "md", "ma"]
+    },
+    "r": {"description": "3/100 (SEMI-E1 Theorem C(i)) or 17/500 (Theorem x(i))", "enum": ["3/100", "17/500", "0.03", "0.034"]},
+    "L_min": {"description": "rational <= 466001/100000 (Kleddamag); default 466001/100000", "type": "string"}
+  },
+  "$defs": {
+    "rational": {"type": "string", "pattern": "^-?[0-9]+(/[0-9]+|\\.[0-9]+)?$"},
+    "node": {
+      "type": "object",
+      "required": ["classes"],
+      "properties": {
+        "format": {"const": "a3a-semi-handover/1"},
+        "id": {"type": "string"},
+        "source": {"type": "string"},
+        "side_T": {"const": "4675530093604551/1000000000000000"},
+        "chain": {
+          "description": "the half-angle chain make_intervals(t_lo=0, t_hi, width); default FULL: t_hi=20711/50000, width=1/6000, n=2486. Interval k is [k*width, min((k+1)*width, t_hi)].",
+          "type": "object",
+          "properties": {
+            "t_lo": {"const": "0"},
+            "t_hi": {"$ref": "#/$defs/rational"},
+            "width": {"$ref": "#/$defs/rational"},
+            "n": {"type": "integer", "minimum": 1}
+          },
+          "required": ["t_hi", "width"]
+        },
+        "classes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "n", "box", "k0", "k1", "signs"],
+            "properties": {
+              "name": {"type": "string"},
+              "n": {"type": "integer", "minimum": 0},
+              "box": {"description": "closed centre box [x0, x1, y0, y1] at side T (container [0,T]^2)", "type": "array",
+                      "items": {"$ref": "#/$defs/rational"}, "minItems": 4, "maxItems": 4},
+              "k0": {"type": "integer", "minimum": 0},
+              "k1": {"description": "exclusive: the class uses chain intervals k0..k1-1", "type": "integer", "minimum": 1},
+              "signs": {"type": "array", "items": {"enum": [1, -1]}, "minItems": 1, "maxItems": 2, "uniqueItems": true}
+            }
+          }
+        }
+      }
+    }
+  }
+}

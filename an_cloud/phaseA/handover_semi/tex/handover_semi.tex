@@ -1,0 +1,351 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\st}[1]{\textsf{#1}}
+\newcommand{\core}{\mathcal C}
+\newcommand{\Fam}{\mathrm{Fam}}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\Lmin}{L_{\min}}
+
+\title{Handover of Step~2c residual nodes to SEMI-E1:\\ wall-touch lemma, translation lemma and an exact handover criterion}
+\author{Solo programme, strand A3a (29 September 2026)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The frame programme (Step~2c) produces residual nodes of a class branch and bound at the fixed side
+$T=4675530093604551/10^{15}$; SEMI-E1 measures the anchored chart distance $\delta$ in the packing's own
+container. We prove that a residual node passes to SEMI-E1 (Theorem~C(i) for $r=3/100$, Theorem~x(i) for
+$r=17/500$) if an explicit, finitely checkable containment holds: after the centred placement
+$P\mapsto P+\bigl(\frac{U-L}{2},\frac{U-L}{2}\bigr)$ every core square lies within $r$ of its $E_1$ pose for both
+endpoints $L\in\{\Lmin,U\}$. The key inputs are an exact wall-touch lemma for $E_1$ (every member of the
+equality family touches all four walls), a translation lemma and the fact that the frame element commutes with
+the centred placement. The exact uniform radii are $\rho_{\rm unif}(3/100)=0.0239792655506\ldots$ and
+$\rho_{\rm unif}(17/500)=0.0279925874908\ldots$; the interface draft's $0.02389$ and $0.02789$ are valid but not
+sharp. The criterion is implemented twice (python-flint/arb and pure rationals) in \file{check\_semi\_handover.py}.
+\end{abstract}
+
+\section*{Status overview}
+\begin{tabular}{p{0.46\textwidth} p{0.46\textwidth}}
+\toprule
+Statement & Status\\
+\midrule
+Lemma~\ref{lem:wall} (wall touch of the $E_1$ core) & \st{VERIFIZIERT-EXAKT} (two paths, exit code 0, 12 zero and 40 positive gaps, 4/4 negative controls)\\
+Corollary~\ref{cor:fam} (every member of $\Fam$ touches all four walls) & \st{BEWIESEN} given Lemma~\ref{lem:wall}\\
+Lemma~\ref{lem:trans} (translation lemma) & \st{BEWIESEN} given SEMI-E1 C(i)/x(i) and Corollary~\ref{cor:fam}\\
+Lemma~\ref{lem:comm} (frame element commutes with the centred placement) & \st{BEWIESEN} (elementary)\\
+Theorem~\ref{thm:handover} (handover criterion) & \st{BEWIESEN} modulo SEMI-E1 Theorem C(i) resp.\ x(i) (themselves \st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT}), LOCAL-E1 Prop.~3.3, and Kleddamag's $s_{17}>4.66001$\\
+Checker \file{check\_semi\_handover.py}, two paths & \st{VERIFIZIERT-EXAKT} on the test suite: 513/513 tests, paths agree everywhere; third path (Node.js) agrees on 495/495 requests\\
+Proposition~\ref{prop:radii} (exact uniform radii, allowance table) & \st{BEWIESEN} (closed form) and \st{VERIFIZIERT-EXAKT} (values, two paths)\\
+FLOAT cross-check against direct evaluation & \st{FLOAT}: 1200/1200 verdicts agree, 4744 interior samples, 0 violations\\
+\bottomrule
+\end{tabular}
+
+\section{Conventions}\label{sec:conv}
+
+\paragraph{Packings and $E_1$.} A packing in $[0,L]^2$ is a family of $17$ closed unit squares in $[0,L]^2$ with
+pairwise disjoint interiors (boundary contact allowed, arbitrary rotations). A unit square with centre $a$ and
+angle $\theta$ is $Q(a,\theta)=\{a+pu+qv:\ |p|,|q|\le\frac12\}$, $u=(\cos\theta,\sin\theta)$,
+$v=(-\sin\theta,\cos\theta)$; $\theta$ matters only modulo $\pi/2$. $E_1$ is Bidwell's packing at side $U$, with
+exact data in $K=\Q[t]/(P_t)$, $\deg P_t=18$, $t_0\in(3/8,1/2)$ the unique root of $P_t$ there
+(\file{phase1/shared/e1\_exact.json}; LOCAL-E1 [LE1], Prop.~3.3, \st{VERIFIZIERT-EXAKT}). Numerically
+$U=4.675530093604550951634111\ldots$, $T-U=4.8366\cdot10^{-17}$, and $\Lmin:=466001/100000$.
+The $E_1$ angles are $\theta_B=2\arctan t_0=50.1950410202322^\circ$ for the squares $0,3,4,5,8,13$,
+$\theta_7=2\arctan w_0=36.6237863834466^\circ$ with $w_0=W(t_0)$, and $0$ for all others.
+Reduced to $(-45^\circ,45^\circ]$ we write $\psi_i$: $\psi_B=\theta_B-90^\circ=-39.8049589797678^\circ$,
+$\psi_7=\theta_7$, $\psi_i=0$ otherwise; the half-angle tangents are $\tan(|\psi_B|/2)=(1-t_0)/(1+t_0)=0.3620438933\ldots$
+and $\tan(\psi_7/2)=w_0=0.3309486747\ldots$.
+
+\paragraph{Chart distance.} $\core=\{0,1,3,5,6,7,8,10,11,12,14,15,16\}$; the squares $2,4,9,13$ never enter.
+For a packing $P$ in $[0,L]^2$, $g\in D_4$ acting on $[0,L]^2$ and an injective labelling $\pi:\core\to P$,
+\[
+\delta_{g,\pi}(P)=\max_{i\in\core}\max\bigl(|a(g\pi(i))-a_i^{E_1}|_\infty,\ |\theta(g\pi(i))-\theta_i^{E_1}|_{\pi/2}\bigr),
+\qquad \delta(P)=\min_{g,\pi}\delta_{g,\pi}(P)
+\]
+([LE1, Def.~4.1]; anchored at the corner $(0,0)$, the container is never rescaled; $|\cdot|_{\pi/2}$ is the
+distance modulo $\pi/2$). $\Fam$ is the set of packings in $[0,U]^2$ whose core squares, for some injective
+$\pi$, have exactly the $E_1$ poses ([LE1, Def.~5.1]).
+
+\paragraph{SEMI-E1.} ([S13], \file{phase2/S1/s13-semi/tex/semi\_e1.tex}.) \emph{Theorem C(i):} if $P$ is a
+packing in $[0,U]^2$ with $\delta(P)\le3/100$ ($D_4$ acting on $[0,U]^2$) and $(g,\pi)$ attains $\delta(P)$, then
+$gP\in\Fam$. \emph{Theorem x(i):} the same with $17/500$. Both are \st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT},
+assume the slot hypothesis SLIDE-4 (discharged) and use STRUT-4 as an input; Theorem x was reviewed
+(rv-semi-e1). Only part (i) of each theorem is used here.
+
+\paragraph{Scaling and nodes (frame programme).} (FRAMEWORK \S0, \S5.) A packing $P$ at side $L\le T$ is
+brought to side $T$ by multiplying all centres by $T/L$ (about the origin) and keeping all angles; the result
+$P_T$ is a packing in $[0,T]^2$. A \emph{class} consists of a closed rational centre box
+$[x_0,x_1]\times[y_0,y_1]$ (at side $T$), a slice $\mathrm{FULL}[k_0:k_1]$ of the half-angle chain
+$\mathrm{FULL}=\texttt{make\_intervals}(0,\ 20711/50000,\ 1/6000)$ ($2486$ intervals, $a_k=k/6000$,
+$b_k=\min((k+1)/6000,\ 20711/50000)$) and a sign set $S\subset\{+1,-1\}$; it contains the squares with centre in
+the box and angle $\theta\in(-45^\circ,45^\circ]$ with $\tan(|\theta|/2)\in[a_{k_0},b_{k_1-1}]$ and
+$\operatorname{sign}\theta\in S$ ($\theta=0$ belongs to both signs). A \emph{node} is a list of classes with
+multiplicities $n_k$; a packing $P$ (side $L\le T$) \emph{realises} the node if $P_T$ contains, for every class $k$,
+$n_k$ squares of class $k$, all these squares distinct.
+
+\section{The wall-touch lemma}
+
+\begin{lemma}[wall touch]\label{lem:wall}\st{VERIFIZIERT-EXAKT}.
+In $E_1\subset[0,U]^2$ the core squares touching the walls are exactly
+\[
+x=0:\ 1,6,15;\qquad x=U:\ 5,11,14,16;\qquad y=0:\ 11,12;\qquad y=U:\ 1,10,14 .
+\]
+For each of the other $40$ pairs (core square, wall) the distance is positive (the smallest is $0.58328$,
+square $0$ to $y=U$). Including the non-core squares, $x=0$ is touched by $1,2,6,15$ and $y=0$ by $2,9,11,12$.
+\end{lemma}
+
+\begin{proof}
+A unit square $Q(a,\theta)$ has $x$-extent $[a_x-h,a_x+h]$ and $y$-extent $[a_y-h,a_y+h]$ with
+$h=\frac12(|\cos\theta|+|\sin\theta|)$, because $x=a_x+p\cos\theta-q\sin\theta$ on $Q$ with $|p|,|q|\le\frac12$.
+Since $E_1\subset[0,U]^2$, square $i$ touches $x=0$ iff $g_{i}^{x=0}:=a_{i,x}-h_i=0$, and it touches $x=U$
+iff $g_i^{x=U}:=U-a_{i,x}-h_i=0$; analogously for $y$. All quantities are elements of $K$: $a_{i,x},a_{i,y}$,
+$\cos\theta_i,\sin\theta_i$ and $U=L(t_0)$ are given in \file{e1\_exact.json} as polynomials of degree $\le17$ in
+$t_0$ with rational coefficients; the signs of $\cos\theta_i,\sin\theta_i$ are decided by certified enclosures,
+so $h_i\in K$ and every gap is a $\Q$-linear combination of given elements. Because $P_t$ is irreducible of degree $18$
+([LE1, Prop.~3.3(a)]), $1,t_0,\dots,t_0^{17}$ are linearly independent over $\Q$, so a gap vanishes iff all its
+$18$ rational coefficients vanish; this is an exact test. The $12$ listed gaps are the zero element of $K$
+(for example $g_1^{x=0}=\frac12-\frac12=0$ and $g_5^{x=U}=L-x_5-\frac12(c+s)=0$ coefficientwise).
+The remaining $40$ core gaps (and $13$ of the $16$ non-core gaps; square $2$ touches $x=0$ and $y=0$, square $9$ touches $y=0$) are non-zero, and their sign is decided by an enclosure
+of $t_0$: all are $>0$, the smallest being $0.58328$.
+
+\emph{Verification} (\file{code/wall\_touch.py}). Path A (python-flint): $t_0$ is isolated independently by
+\texttt{fmpz\_poly.complex\_roots} (exactly one real root in $(3/8,1/2)$, contained in the JSON isolating interval),
+gaps are \texttt{fmpq\_poly} elements reduced modulo $P_t$, the zero test is exact and non-zero signs are decided
+by arb balls at $400$ bits. Path B (fractions only): the four vertices $a_i+\frac12(\varepsilon_1u_i+\varepsilon_2v_i)$
+are recomputed in exact $K$ arithmetic and compared coefficientwise with the JSON vertices (all $68$ equal);
+square $i$ touches $x=0$ iff some vertex $x$-coordinate is the zero element of $K$, the others being decided
+$>0$ by rational interval Horner evaluation on the isolating interval $[t_a,t_b]$ of width $<10^{-40}$ (the sign
+change $P_t(t_a)<0<P_t(t_b)$ is re-checked exactly); likewise $x=U$ via $x_{i,k}-L$. Both paths give the same
+classification for all $68$ pairs (square, wall), no containment violation, $12$ zero and $40$ positive core gaps;
+exit code $0$. Negative controls, all detected: container $U-10^{-9}$ (violations at the right and top walls),
+square~$1$ shifted by $10^{-9}$ (no longer touches $x=0$), wrong half-extent $h=\frac12$ in path A (paths
+disagree), one JSON vertex of square $7$ perturbed by $10^{-9}$ (vertex check fails).
+The statement agrees with [LE1, Prop.~3.3(e)].
+\end{proof}
+
+\begin{corollary}\label{cor:fam}\st{BEWIESEN} given Lemma~\ref{lem:wall}.
+Every $P\in\Fam$ touches all four walls of $[0,U]^2$, and so does $gP$ for every $g\in D_4$ acting on $[0,U]^2$.
+\end{corollary}
+\begin{proof}
+The core squares of $P\in\Fam$ have exactly the $E_1$ poses; touching a wall is a property of the pose
+(Lemma~\ref{lem:wall}: e.g.\ the pose of square $1$ touches $x=0$ and $y=U$, that of $14$ touches $x=U$ and $y=U$,
+that of $11$ touches $y=0$). An element of $D_4$ acting on $[0,U]^2$ is an isometry of the square that permutes
+its four sides, so it maps a packing touching all four sides to one touching all four sides.
+\end{proof}
+
+\section{Translation lemma and centred placement}
+
+\begin{lemma}[translation]\label{lem:trans}\st{BEWIESEN} given SEMI-E1 Theorem C(i) resp.\ x(i) and
+Corollary~\ref{cor:fam}. Let $r\in\{3/100,17/500\}$, $P$ a packing in $[0,L]^2$ with $L<U$ and
+$t\in[0,U-L]^2$. Then $P+t$ is a packing in $[0,U]^2$ and $\delta(P+t)>r$ ($D_4$ acting on $[0,U]^2$).
+\end{lemma}
+\begin{proof}
+$P+t\subset[t_1,t_1+L]\times[t_2,t_2+L]\subset[0,U]^2$, so $P+t$ is a packing in $[0,U]^2$. Since $L<U$, $t_1>0$
+or $t_1+L<U$: $P+t$ does not touch both $x=0$ and $x=U$. Suppose $\delta(P+t)\le r$ and let $(g,\pi)$ attain it (the
+minimum is over a finite set). By Theorem C(i) ($r=3/100$) or x(i) ($r=17/500$), $g(P+t)\in\Fam$, so $g(P+t)$
+touches all four walls (Corollary~\ref{cor:fam}); applying $g^{-1}$, which permutes the walls, $P+t$ touches all
+four walls, a contradiction.
+\end{proof}
+
+We use the \emph{centred} translation $t_L=\bigl(\frac{U-L}2,\frac{U-L}2\bigr)$; then
+$P+t_L\subset[\frac{U-L}2,\frac{U+L}2]^2$, a square that is invariant under $D_4$ acting on $[0,U]^2$ and has
+distance $\frac{U-L}2>0$ from every wall (this alone already contradicts Corollary~\ref{cor:fam}).
+
+\begin{lemma}[the frame element commutes with the centred placement]\label{lem:comm}\st{BEWIESEN}.
+For $0<L\le T$ let $\Phi_L(x)=x\,L/T+(U-L)/2$, applied to both coordinates. Let $g_T$ and $g_U$ denote the action of
+$g\in D_4$ on $[0,T]^2$ and on $[0,U]^2$. Then $\Phi_L\circ g_T=g_U\circ\Phi_L$. Moreover $g$ maps the angle
+class of a square, $\theta\bmod\pi/2$, to $\det(g)\,\theta\bmod\pi/2$, for either container; translations and the
+scaling of \S\ref{sec:conv} do not change angles.
+\end{lemma}
+\begin{proof}
+$D_4$ is generated by the swap $(x,y)\mapsto(y,x)$ and the flip $(x,y)\mapsto(S-x,y)$ ($S=T$ resp.\ $U$).
+$\Phi_L$ acts identically on both coordinates, so it commutes with the swap, and
+$\Phi_L(T-x)=L-xL/T+(U-L)/2=U-\Phi_L(x)$. For the angles: a rotation by $\pi/2$ adds $\pi/2$; the reflections
+$(x,y)\mapsto(-x,y)$ and $(x,y)\mapsto(y,x)$ send the direction $(\cos\theta,\sin\theta)$ to the directions of angle
+$\pi-\theta$ and $\pi/2-\theta$, both $\equiv-\theta\pmod{\pi/2}$.
+\end{proof}
+
+If $P$ is a packing in $[0,L]^2$ and $c^T$ is the centre of a square in $P_T$, the centre of the corresponding
+square of $P$ is $c^TL/T$ and that of $P+t_L$ is $\Phi_L(c^T)$; the angle is the same in $P_T$, $P$ and $P+t_L$.
+
+\section{The handover criterion}
+
+\begin{definition}[handover conditions]\label{def:cond}
+Let $N$ be a node, $\kappa:\core\to N$ an injective map to classes with $n_{\kappa(i)}=1$, $g\in D_4$,
+$r\in\{3/100,17/500\}$ and $\Lmin\le466001/100000$. For $i\in\core$ let $B_i=[X_0,X_1]\times[Y_0,Y_1]$ be the image
+under $g_T$ of the centre box of $\kappa(i)$, $[a,b]=[a_{k_0},b_{k_1-1}]$ its chain range and $S$ its sign set.
+\begin{itemize}
+\item[(P)] For all $X\in\{X_0,X_1\}$, $L\in\{\Lmin,U\}$: $\ |X\,L/T+(U-L)/2-a_{i,x}|\le r$; the same for $Y$ and $a_{i,y}$.
+\item[(A)] If $\psi_i=0$: $b\le\tan(r/2)$. If $\psi_i\ne0$: $\det(g)\,S=\{\operatorname{sign}\psi_i\}$ and
+$\tan\frac{|\psi_i|-r}2\le a$, $\ b\le\tan\frac{|\psi_i|+r}2$ (here $0<|\psi_i|-r<|\psi_i|+r<\pi/4$).
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[handover]\label{thm:handover}
+\st{BEWIESEN} modulo SEMI-E1 Theorem C(i) (for $r=3/100$) resp.\ x(i) (for $r=17/500$), LOCAL-E1 Prop.~3.3 and
+Kleddamag's bound $s_{17}>4.66001$ (external; exactly replayed by the cloud session and by Astra).
+If $(N,\kappa,g,r,\Lmin)$ satisfies (P) and (A) for every $i\in\core$, then no packing of $17$ unit squares in a
+square of side $L<U$ realises $N$.
+\end{theorem}
+
+\begin{proof}
+Let $P$ be a packing in $[0,L]^2$, $L<U$, realising $N$: there are distinct squares $Q_k$ of $P_T$, $Q_k$ in class
+$k$ (for the classes $k=\kappa(i)$ one square each, as $n_k=1$). By Kleddamag, $L>4.66001\ge\Lmin$, so
+$L\in[\Lmin,U]$. Define $\pi(i)$ as the square of $P$ whose scaled image is $Q_{\kappa(i)}$; $\pi$ is injective
+because $\kappa$ is injective and the $Q_k$ are distinct. Put $P'=P+t_L$, a packing in $[0,U]^2$.
+
+\emph{Positions.} Let $c^T\in$ box of $\kappa(i)$ be the centre of $Q_{\kappa(i)}$. By Lemma~\ref{lem:comm}, the
+centre of $g_U(\pi(i)+t_L)$ is $g_U(\Phi_L(c^T))=\Phi_L(g_T(c^T))$ with $g_T(c^T)\in B_i$. The function
+$e(X,L)=XL/T+(U-L)/2-a_{i,x}$ is affine in $X$ for fixed $L$ and affine in $L$ for fixed $X$; hence $|e|$ is
+convex in each variable separately and its maximum over $[X_0,X_1]\times[\Lmin,U]$ is attained at a vertex. By (P),
+$|e|\le r$ there, so the $x$-deviation is $\le r$; likewise for $y$.
+
+\emph{Angles.} Let $\theta\in(-45^\circ,45^\circ]$ be the angle of $Q_{\kappa(i)}$, $\varphi=|\theta|$,
+$\tan(\varphi/2)\in[a,b]$. By (A), $b<\tan(\pi/8)$, so $\varphi<\pi/4$ and the angle of $g\pi(i)$ is
+$\det(g)\theta\bmod\pi/2$ (Lemma~\ref{lem:comm}). If $\psi_i=0$: $\varphi\le2\arctan b\le r$. If $\psi_i\ne0$: the
+sign condition gives $\det(g)\theta=\operatorname{sign}(\psi_i)\,\varphi$ (a square with $\theta=0$ is excluded as
+$a>0$), and $|\psi_i|-r\le\varphi\le|\psi_i|+r$; hence $|\det(g)\theta-\psi_i|\le r$, and $\psi_i\equiv\theta_i^{E_1}$.
+
+So $\delta_{g,\pi}(P')\le r$ with $g$ acting on $[0,U]^2$, hence $\delta(P')\le r$, contradicting
+Lemma~\ref{lem:trans} (with $t=t_L$). No such $P$ exists.
+\end{proof}
+
+\begin{remark}\label{rem:range}
+Packings realising $N$ with $U\le L\le T$ are not excluded and need not be: the target is $s_{17}\ge U$. The
+endpoint $L=U$ enters (P) only through the linearity in $L$; the centring shift vanishes there, $e=XU/T-a$.
+Only the $13$ core squares are tested; the classes of $2,4,9,13$ may be arbitrary (also $n\ge2$).
+\end{remark}
+
+\section{The checker}\label{sec:checker}
+
+\file{code/check\_semi\_handover.py} decides (P) and (A) literally, with two independent implementations; the
+verdict is PASS iff both give PASS and agree square by square (otherwise FAIL, or DISAGREE with exit code 3).
+\begin{itemize}
+\item \emph{Structural part (shared):} all $13$ core labels mapped, targets exist, $n=1$, injective; labels
+$2,4,9,13$ are ignored; $r\in\{3/100,17/500\}$ exactly; $\Lmin\le466001/100000$; node side $=T$ if stated; the
+chain is FULL unless the node declares another $\texttt{make\_intervals}(0,t_{\rm hi},w)$.
+\item \emph{Path A} (python-flint): rationals parsed by sympy; $D_4$ as integer matrices plus translation;
+$U$, $a_i$ as arb balls at $400$ bits from the flint-isolated $t_0$; $\theta_i^{E_1}=\operatorname{atan2}(\sin,\cos)$ and
+$\tan((|\psi_i|\pm r)/2)$ by arb; every inequality must hold for the whole ball.
+\item \emph{Path B} (fractions only): own $D_4$ code (swap/flip flags); $U$ and $a_i$ as rational enclosures (interval
+Horner on the $10^{-40}$ isolating interval); the $E_1$ angle data by the exact identities
+$c(1+t^2)=1-t^2$, $s(1+t^2)=2t$, $c_7(1+w^2)=1-w^2$, $s_7(1+w^2)=2w$ in $K$ and
+$\sqrt2-1<t_0<1$, $0<w_0<\sqrt2-1$, giving $\tan(|\psi_B|/2)=(1-t_0)/(1+t_0)$, $\tan(\psi_7/2)=w_0$; the windows
+$\tan\frac{|\psi|\pm r}2=\frac{\tau\pm\rho}{1\mp\tau\rho}$ with the rational lower bound
+$\rho\ge x+x^3/3+2x^5/15$ of $\rho=\tan x$, $x=r/2$ (conservative).
+\end{itemize}
+\emph{Search mode} finds $(g,\kappa)$ for a node by per-square tests (a float prefilter may only skip clearly
+failing pairs, never accept) and bipartite matching, then verifies with both paths; \emph{batch mode} does this for
+every residual leaf of a bnb2 run directory. A node may declare another chain $\texttt{make\_intervals}(0,t_{\rm hi},w)$;
+the default is FULL. \emph{Adapter} \file{code/bnb2\_adapter.py} converts bnb2 nodes (in memory or from
+\file{events.jsonl}, status \texttt{residual}) into the JSON format of the README.
+
+\emph{Tests} (\file{tests/run\_tests.py}, exit code $0$, $513/513$): $E_1$'s own poses scaled to side $T$ (tiny
+boxes, one chain interval) pass for both radii; for all $8$ $D_4$ images the inverse element passes and the other
+$7$ fail ($64$ cases); boxes of $0.02$ and $2^\circ$ centred on $E_1$ pass for all images and both radii ($16$);
+position shifts fail exactly at the predicted threshold $\rho^\pm-0.01$ (pass at $-10^{-9}$, fail at $+10^{-9}$,
+only the shifted square fails; $208$ cases) and chain windows pass at $[K_0,K_1]$ and fail at $K_0-1$ or $K_1+1$
+($62$); $30$ negative controls (wrong labels, missing core squares, $7$ wrong frame elements, $r=1/25$, $7/200$,
+$1/100$ and $\Lmin=4.661$ rejected, a box between the two radii fails at $3/100$ and passes at $17/500$, $n=2$,
+non-injective, wrong sign sets, oversized box, full chain, wrong side or chain, unknown class) and $3$ positive
+controls for the ignored squares; search mode ($5$); adapter on a synthetic bnb2 run directory ($4$); CLI exit codes
+($4$); batch mode over bnb2 run directories, a declared coarse chain $1/1500$ (and its misreading as FULL, which
+fails) and malformed input ($9$); the published target rectangles and chain windows (rounded inward) pass as a
+whole, and widening any side by $2\cdot10^{-6}$ fails for exactly that square ($106$). \emph{FLOAT cross-check} (\file{tests/float\_crosscheck.py}): $1200$ random nodes near $D_4$ images of $E_1$
+($593$ PASS, $607$ FAIL), float verdict by direct evaluation (placement in $[0,U]^2$ and $g$ acting on $[0,U]^2$
+about the midpoint, i.e.\ without Lemma~\ref{lem:comm}): $1200/1200$ agree, none within $10^{-9}$ of the threshold;
+$4744$ interior samples of PASS boxes, $0$ with $\delta_{g,\pi}>r$.
+\emph{Third path} (\file{tests/js/check\_handover.mjs}, Node.js with BigInt rationals, own $K$-reduction, $D_4$ as
+matrices about the midpoint, $E_1$ angle identities re-proved, dyadic outward rounding): all $495$ requests of the
+suite re-evaluated, $495/495$ verdicts agree ($163$ PASS, $323$ FAIL with the same failing squares, $9$ input errors).
+\emph{Native bnb2 nodes} (\file{tests/native\_bnb2\_node.py}): with unchanged copies of the cloud's
+\file{make\_pattern\_root.py}, \texttt{bnb.split\_children} and \texttt{basin\_match.match}, $83$ $E_1$-guided splits
+from the $E_1$-pattern root (4 corners, sides $(2,2,1,2)$, interior $n=6$) for the images id, r90, mx, ma of $E_1$; the
+cloud's membership test confirms $E_1$ in every kept child; the leaf ($17$ classes, the non-core squares unlocalised)
+passes for both radii with the inverse frame element found by the search, the last $6$ siblings of each run fail.
+
+\section{Uniform radii and per-square allowances}
+
+\begin{proposition}\label{prop:radii}\st{BEWIESEN} (formulae), \st{VERIFIZIERT-EXAKT} (values, two paths).
+Let $c_i=Ta_i/U$ ($E_1$ scaled to side $T$), per coordinate, and
+$\kappa_i(L)=(U-L)(U/2-a_i)/U$. For $X=c_i+d$: $e(X,L)=d\,L/T+\kappa_i(L)$. A coordinate interval
+$[c_i-m,c_i+p]$ satisfies (P) iff $p\le\rho_i^+$ and $m\le\rho_i^-$, where
+\[
+\rho_i^+=\min_{L\in\{\Lmin,U\}}\bigl(r-\kappa_i(L)\bigr)\frac TL,\qquad
+\rho_i^-=\min_{L\in\{\Lmin,U\}}\bigl(r+\kappa_i(L)\bigr)\frac TL .
+\]
+The uniform radius is $\rho_{\rm unif}(r)=\bigl(r-\kappa_{\max}\bigr)\,T/\Lmin$ with
+$\kappa_{\max}=(U-\Lmin)(U/2-1/2)/U=0.00610033193638\ldots$ (attained by the wall squares), i.e.
+\[
+\rho_{\rm unif}(3/100)=0.0239792655506304\ldots,\qquad \rho_{\rm unif}(17/500)=0.0279925874908018\ldots .
+\]
+With the unscaled $a_i$ as reference the values change by $4\cdot10^{-17}$. For angles, (A) with $g=\mathrm{id}$ holds iff
+$K_0\le k_0$, $k_1\le K_1$ (and the sign) with the integers of Table~\ref{tab:allow}; axis squares: $k_1\le90$
+($r=3/100$) resp.\ $k_1\le102$ ($r=17/500$), since $6000\tan(r/2)=90.0068$ resp.\ $102.0098$.
+\end{proposition}
+\begin{proof}
+$e(c_i+d,L)=a_iL/U+dL/T+(U-L)/2-a_i=dL/T+(U-L)(U/2-a_i)/U$. $e$ is increasing in $d$, so on the interval the extremes are
+at $d=p$ and $d=-m$; with the two values of $L$ this gives the four inequalities. $|U/2-a_i|\le U/2-1/2$ for all core
+coordinates, with equality for $a_i\in\{\frac12,U-\frac12\}$; at $L=U$, $\kappa=0$ and $rT/U>(r-\kappa_{\max})T/\Lmin$.
+The values: \file{code/allowance.py}, arb and rational intervals, overlapping enclosures, identical integer windows, exit
+code $0$.
+\end{proof}
+
+\begin{remark}[exact target regions]
+Since (P) is separable, for square $i$ it holds iff the $g_T$-image of the class box lies in
+$[c_{i,x}-\rho^-_{i,x},\,c_{i,x}+\rho^+_{i,x}]\times[c_{i,y}-\rho^-_{i,y},\,c_{i,y}+\rho^+_{i,y}]$; a passing box can be as wide as
+$\rho^+ + \rho^-$, between $0.053979$ (wall squares) and $0.06$ for $r=3/100$ (between $0.061992$ and $0.068$ for $17/500$),
+if it is placed accordingly. The interface draft's bound ``at most $0.048$ wide'' applies only to boxes centred at $c_i$.
+The rectangles are listed in \file{README.md} and \file{logs/target\_regions.md}.
+\end{remark}
+
+\begin{remark}[correction to the interface draft]
+\file{SCHNITTSTELLE\_2c\_E1.md} gives $0.02389$ and $0.02789$, i.e.\ $r-\kappa_{\max}$; its estimate
+$|e|\le\delta_{\rm pos}(P_T)+\kappa_{\max}+\varepsilon$ drops the factor $L/T<1$ in $dL/T$. These values are valid (smaller than
+$\rho_{\rm unif}$) but not sharp; the exact radii are larger by the factor $T/\Lmin=1.0033304850\ldots$. For squares near the
+middle the allowance is $rT/U$ (binding at $L=U$), e.g.\ square $8$ keeps $\rho^+_x=0.03000$ and $\rho^-_x=0.029936$.
+\end{remark}
+
+\begin{remark}[resolution]
+A class whose position box contains $c_i$ and has width $\le\rho_{\rm unif}(r)$ in each coordinate, and whose angle range
+contains $\theta_i^{E_1}$ and has width $\le r$, passes. Hence \texttt{res\_pos}$\,=0.02$ suffices for the positions, but
+\texttt{res\_deg}$\,=2^\circ$ does not guarantee the angle test: $r=1.71887^\circ$ ($3/100$) and $1.94806^\circ$ ($17/500$).
+A $2^\circ$ range centred on $\theta_i^{E_1}$ passes; one with $\theta_i^{E_1}$ near an end can fail. Recommended:
+\texttt{res\_deg}$\,\le1.7^\circ$ for $r=3/100$, $\le1.9^\circ$ for $r=17/500$ (the exact test remains decisive).
+\end{remark}
+
+\begin{table}[ht]\centering\footnotesize
+\input{tab_allowance.tex}
+\caption{Per-square allowances (rounded down to $10^{-6}$) around $c_i=Ta_i/U$ and exact chain-index windows for
+$g=\mathrm{id}$; $\psi_i$ is the $E_1$ angle in $(-45^\circ,45^\circ]$. For another frame element $g$ the position
+allowances apply to the image $g_T(B)$ of the class box $B$, and the required sign set is $\{\det(g)\operatorname{sign}\psi_i\}$.}\label{tab:allow}
+\end{table}
+
+\section{What a PASS does and does not mean}
+A PASS for $(N,\kappa,g,r)$ means: under the hypotheses of Theorem~\ref{thm:handover}, no packing of side $L<U$ realises
+$N$. It does \emph{not} mean: that $N$ is empty for $L\in[U,T]$ (it is not, $E_1$ itself realises the $E_1$ boxes); that
+the branch-and-bound tree covers all packings with the $E_1$ frame pattern (tree replay is the frame programme's job);
+anything about the squares $2,4,9,13$; that the SEMI-E1 inputs are unconditional (Theorem C(i)/x(i) are
+\st{BEWIESEN} modulo \st{VERIFIZIERT-EXAKT} with SLIDE-4 discharged and STRUT-4 as input); or that $P$ itself has
+anchored $\delta(P)\le r$ (only $P+t_L$ is measured). A FAIL only means that this $(g,\kappa,r)$ does not certify the node.
+
+\begin{thebibliography}{9}
+\bibitem{LE1} LOCAL-E1, \file{phase2/S3/s3-tex/local\_e1\_v2.tex} (Def.~4.1, Def.~5.1, Prop.~3.3, Thm.~A).
+\bibitem{S13} SEMI-E1, \file{phase2/S1/s13-semi/tex/semi\_e1.tex} (Theorems C, D, x).
+\bibitem{FW} Frame programme, \file{research/claude-global-20260928/steps/FRAMEWORK.md} (\S0, \S5, \S8), \file{SCHRITT2.md}.
+\bibitem{IF} Interface draft, \file{phase2/SCHNITTSTELLE\_2c\_E1.md}.
+\end{thebibliography}
+\end{document}

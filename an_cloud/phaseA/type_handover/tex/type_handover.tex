@@ -1,0 +1,442 @@
+\documentclass[10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lab}[1]{\textsf{[#1]}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathcal T}
+\begin{document}
+\sloppy\emergencystretch=3em
+\begin{center}
+{\large\bfseries Handover of residual class-B\&B nodes to the open word-type theorems (A3b):\\
+exact hypotheses, an exact ``node inside type'' test, a prototype checker, and the window gap}\\[4pt]
+(project 17squares-solo, phase 2, task \texttt{a3b-type-interface}; 29 September 2026)
+\end{center}
+
+\paragraph{Status labels.} \lab{BEWIESEN}: complete human proof here. \lab{VERIFIZIERT-EXAKT}: exact or interval computation,
+re-checked by a separately written program (other arithmetic), with integer counts, exit codes and negative controls.
+\lab{FLOAT}: numerical evidence only. \lab{VERMUTUNG}, \lab{OFFEN}. The type theorems used are \emph{EXTERN} (other strands);
+they are quoted, not re-proved. The SEMI-E1 handover is task a3a and is only quoted for comparison.
+
+\paragraph{Summary.}
+(1) The five certified open word types --- S1.6 $\T_{E1}(W^*)$, S4.2 $\T_B$ (Burns), the h-word (S4.2's pocket sub-word $=$ g4a's M2
+word), the g4b arch type (Cantrell) and the g4b L3 type --- share one form: a labelled word, open forcing cells of octagon type,
+a hub/common-angle domain, windows on relative angles along a tree and on frame tilts, and \emph{no} condition on the side,
+the absolute positions, or the other squares (Section~\ref{sec:hyp}).
+(2) For such a type we give an exact test that a residual node of the untied class B\&B (\texttt{bnb2.py}; classes with centre box
+at side $T$, a half-angle chain section and a sign set) lies in the type for every packing of the node (Section~\ref{sec:test}):
+(a) angle windows in the theorem's own coordinates via half-angle tangents, (b) every forcing cell implied (every
+non-candidate separating option strictly infeasible on the two boxes, a Lemma-C-type interval test), (c) scaling: because each
+cell is convex and contains $0$, the test at side $T$ covers every $L\le T$; no lower bound $L_{\min}$ and no anchoring is
+needed for the word types (Lemma~\ref{lem:scale}, \lab{BEWIESEN}).
+(3) A prototype (exact rationals) and an independent checker (arb balls) implement the test for all five types; the full
+protocol is run for S4.2 Burns (Section~\ref{sec:proto}; \lab{VERIFIZIERT-EXAKT}).
+(4) Window gap (Section~\ref{sec:gap}): all 18 atlas levels with $L-U\le0.01$ have E1's frame pattern (\lab{FLOAT}). For every
+typed basin the largest accepted angle box is $r_a=w/2$ ($0.05^\circ$ at $w=0.1^\circ$, $0.075^\circ$ at $w=0.15^\circ$; $0.01^\circ$ for
+S1.6 at E1), while positions are accepted up to $r_p\approx0.02$--$0.11$ at side $T$. No residual box of the planned sizes
+($0.02$ or $0.05$; $1^\circ$ or $2^\circ$) is accepted anywhere: the gap is a factor $7$--$40$ in \emph{angle} (up to $200$ for S1.6 at
+E1), while positions are adequate at $\mathrm{res}_{\rm pos}=0.02$ except for 4 of 57 Burns variants with nearly degenerate cells.
+
+\tableofcontents
+
+%=====================================================================
+\section{Setting: residual nodes, scaling, frame elements}\label{sec:setting}
+\paragraph{Squares, packings.} $Q(z,\phi)$ is the closed unit square with centre $z$ and orientation $\phi$ (a class mod $90^\circ$).
+$u(\psi)=(\cos\psi,\sin\psi)$, $\omega(\alpha)=|\cos\alpha|+|\sin\alpha|\ge1$. The axes of $Q(z,\phi)$ for a representative $\phi$ are
+$(q,0)=u(\phi)$, $(q,1)=u(\phi+90^\circ)$. For two squares $A,B$ put $\Delta=z_B-z_A$, $\rho=\frac12(1+\omega(\phi_A-\phi_B))$. Octagon lemma
+[B4, Lemma 3.1]: the interiors are disjoint iff $e\cdot\Delta\ge\rho$ for one of the eight signed axes $e$ of $A$ and $B$ (``$e$ separates'').
+
+\paragraph{Scaling (FRAMEWORK \S0).} $T=4675530093604551/10^{15}>U$. A packing $P$ in $[0,L]^2$, $L\le T$, is mapped to $P_T$: centres
+times $T/L$, angles unchanged; $P_T$ is a packing in $[0,T]^2$.
+
+\paragraph{Residual nodes (FRAMEWORK \S5, \texttt{bnb.py}, \texttt{bnb2.py}).} A \emph{class} $k$ is $(B_k,[k_0,k_1),S_k,n_k)$: a closed rational
+centre box $B_k$ at side $T$; the section $[a_k,b_k]=[k_0/6000,\min(k_1/6000,\,20711/50000)]$ of the half-angle chain (2486 intervals of
+width $1/6000$ in $t=\tan(|\theta|/2)$); a sign set $S_k\subseteq\{+1,-1\}$; a multiplicity $n_k$. A square $Q(z,\theta)$, $\theta\in(-45^\circ,45^\circ]$,
+is in class $k$ iff $z\in B_k$, $\tan(|\theta|/2)\in[a_k,b_k]$ and $\operatorname{sign}\theta\in S_k$ ($\theta=0$ belongs to both signs). $P$ \emph{lies in}
+the node $\{k\}$ iff $P_T$ has $n_k$ distinct squares in class $k$ for every $k$ (distinct over all classes). The angular resolution of
+one chain interval is $2/(6000(1+t^2))$ rad, i.e.\ $0.0191^\circ$ at $\theta=0$, $0.0169^\circ$ at $|\theta|=39.8^\circ$, $0.0163^\circ$ at $45^\circ$.
+
+\paragraph{Frame elements.} $g=(\sigma,f_x,f_y)\in D_4$ acts on $[0,L]^2$: swap $x,y$ if $\sigma$, then $x\mapsto L-x$ if $f_x$, $y\mapsto L-y$ if $f_y$;
+orientations are negated iff $\sigma+f_x+f_y$ is odd. We write $g_L$ for the action on $[0,L]^2$; $g_L(z)=\frac LT\,g_T(\frac TL z)$.
+On a class: $g(k)=(g_T(B_k),[a_k,b_k],\pm S_k,n_k)$.
+
+%=====================================================================
+\section{Exact hypotheses of the type theorems}\label{sec:hyp}
+All five types have the following form (\emph{word type}). A packing $P$ (any number of squares, any side $L$) is in the type if,
+\emph{in the type's fixed frame} (after one element of $D_4$ applied to the whole packing; no per-square folding), it contains
+distinct squares $S_q$, $q\in Q_\tau$ (the \emph{word}), with representatives $\phi_q$ of their orientations such that
+\begin{itemize}\itemsep1pt
+\item[(T1)] the domain condition on the hub/common angles holds;
+\item[(T2)] $|\phi_B-\phi_A|\le w$ for the edges $(A,B)$ of a tree on the tilted squares (relative angles; tree coordinates);
+\item[(T3)] $|\phi_q|\le w$ for the frame squares (tilts w.r.t.\ the container axes);
+\item[(T4)] $\Delta_j\in F_j$ for every link $j=(A\to B)$, where
+$F_j=\{\Delta:\ |m\cdot\Delta|<\rho_j\ (m\in T_j),\ n\cdot\Delta>-\rho_j\ (n\in N_j)\}$ with candidate normals $N_j$ (signed axes) and transverse
+axes $T_j$ (all four axes of $A,B$ are $N_j\cup T_j$ up to sign).
+\end{itemize}
+\emph{No} condition is imposed on $L$, on absolute positions, or on the other squares. \textbf{Conclusion:} $L\ge U+10^{-5}$ (S4.2, h-word,
+arch, L3), resp.\ $L\ge U+5\cdot10^{-6}$ or handover to SEMI-E1 (S1.6, Theorem~5.5), which by S1.6 Corollary~5.6 (assuming SEMI-E1
+Theorem~C) excludes every 17-square packing with $L<U$. The link tables below were re-read from the sources; they are the data of
+\texttt{code/types\_def.py} (for arch and L3 identical to the independent transcription in \texttt{le4-atlas-exact/code/lib.py}).
+
+\begin{table}[ht]\centering\footnotesize\setlength\tabcolsep{3pt}\raggedright
+\begin{tabular}{p{2.3cm}p{2.9cm}p{3.4cm}p{2.3cm}p{1.9cm}p{2.5cm}}\toprule
+type (source) & word; roles & (T1) domain & (T2) tree edges & (T3) frame & window $w$\\\midrule
+S1.6 $\T_{E1}(W^*)$ (e1\_open.tex Def.~2.6, 5.1; Thm~5.5, Cor~5.6), E1 normal form &
+16 squares $\{0,\dots,16\}\setminus\{9\}$; hub 8; block 0, 3, 4, 5, 13; pocket 7 &
+$\theta=\phi_8\in[10^\circ,80^\circ]$, $5^\circ\le\phi_7\le\theta-5^\circ$ &
+(3, 8), (8, 0), (3, 13), (4, 8), (0, 5) & 1, 2, 6, 10, 11, 12, 14, 15, 16 &
+$W^*(\theta,\phi_7)$: max window of the certified cells containing $(\theta,\phi_7)$; $\frac1{50}^\circ$ at E1, up to $3^\circ$\\
+S4.2 $\T_B(W^*)$ (burns\_s42.tex Def.~2.4; Thm~5.1, Cor~5.2), Burns frame &
+11 squares 3, 14, 1, 4, 6, 8, 11, 10, 9, 13, 16; hub 4; block 14, 1, 11, 10 &
+$b=\phi_4\in[45^\circ,58^\circ]$ (Thm~5.1), $[10^\circ,80^\circ]$ (Cor~5.2) &
+(14, 1), (1, 4), (14, 11), (11, 10), (4, 10) & 3, 6, 8, 9, 13, 16 & $0.1^\circ$\\
+h-word (S4.2 pocket sub-word; g4a Cor.\ open, $w=0.15$ claim), Burns frame (M2 frame via $\sigma(x,y)=(L-y,L-x)$) &
+8 squares 3, 14, 11, 10, 4, 9, 13, 16 (M2 frame: 14, 0, 8, 3, 15, 13, 12, 11 in the roles of 3, 14, 11, 10, 16, 4, 9, 13); hub 4; block 14, 11, 10 &
+$\phi_4\in[10^\circ,50.5^\circ]$ ($w=0.1,0.15$), $[57^\circ,80^\circ]$ ($w=0.1$, g4a region C) &
+(14, 11), (11, 10), (4, 10) & 3, 9, 13, 16 & $0.1^\circ$ / $0.15^\circ$\\
+arch (g4b Def.\ typeA; Thm A, A-ext, A-far, A-far-bis), B006 frame &
+9 squares 9, 3, 13, 15, 1, 16, 14, 4, 10; tilted 13, 15 (``right''), 14, 16 (``left'') &
+$\tau_R=90^\circ-\phi_{13}$, $\tau_L=\phi_{14}$: $[35,39]^2$ (A); one in $[35,39]$, other in $[40.5,41.25]$ (A-ext); sorted pair in a listed
+$1^\circ$ cell (A-far/-bis) & (13, 15), (14, 16) & 9, 3, 1, 4, 10 & $0.1^\circ$\\
+L3 (g4b Def.\ typeL3; Thm B, B-bis, B-far, B-far-bis), B004 frame &
+12 squares 0, 1, 2, 3, 4, 6, 5, 8, 11, 13, 14, 16; hub 6; block 0, 1, 2, 3, 4; pocket 5 &
+$\phi_6\in[49.5,49.75]$, $\phi_5\in[36,36.25]$ (B); $[49,50]\times[35.5,36.5]$ (B-bis); listed $1^\circ$ cells (B-far/-bis) &
+(6, 0), (6, 1), (6, 4), (1, 3), (3, 2) & 8, 11, 13, 14, 16 & $0.1^\circ$\\\bottomrule
+\end{tabular}
+\caption{Hypotheses (T1)--(T3) of the certified open word types. Positions: none (only the cells (T4)). Side: any $L$ (conclusion
+$L\ge U+10^{-5}$, resp.\ S1.6's alternative). Anchoring: none. Frame: the type's reference packing; a $D_4$ element is applied to the whole
+packing. Parameter domain of the proofs: all tilted angles in $(0^\circ,90^\circ)$, frame tilts $\le w$; slack bounds valid for $L\le4.677$
+(larger $L$ trivial).}\label{tab:hyp}
+\end{table}
+
+\paragraph{Links (T4).} Notation $A\to B$: $N_j$ $|$ $T_j$; $(q,k)$ is axis $k$ of $S_q$, a minus sign negates it.
+\begin{itemize}\itemsep1pt\small
+\item \textbf{S1.6} (Table 1 of e1\_open.tex): b38 $3\to8$: $(3,0),(8,0)\,|\,(3,1),(8,1)$; b80 $8\to0$: $(8,0),(0,0)\,|\,(8,1),(0,1)$;
+b313 $3\to13$: $-(3,1),-(13,1)\,|\,(3,0),(13,0)$; b48 $4\to8$: $(4,1),(8,1)\,|\,(4,0),(8,0)$; b05 $0\to5$: $-(0,1),-(5,1)\,|\,(0,0),(5,0)$;
+f26 $2\to6$: $(2,1),(6,1)\,|\,(2,0),(6,0)$; f1112 $11\to12$: $-(11,0),-(12,0)\,|\,(11,1),(12,1)$; f1116 $11\to16$: $(11,1),(16,1)\,|\,(11,0),(16,0)$;
+x36 $3\to6$: $-(3,0)\,|\,(3,1),(6,0),(6,1)$; x014 $0\to14$: $(0,0)\,|\,(0,1),(14,\cdot)$; x315 $3\to15$: $(3,1)\,|\,(3,0),(15,\cdot)$;
+x010 $0\to10$: $(0,1)\,|\,(0,0),(10,\cdot)$; x1312 $13\to12$: $-(13,1)\,|\,(13,0),(12,\cdot)$; x416 $4\to16$: $-(4,1)\,|\,(4,0),(16,\cdot)$;
+x165 $16\to5$: $(16,1)\,|\,(16,0),(5,\cdot)$; p71 $7\to1$: $(7,1)\,|\,(7,0),(1,\cdot)$; p710 $7\to10$: $(7,0)\,|\,(7,1),(10,\cdot)$;
+p715 $7\to15$: $-(7,0)\,|\,(7,1),(15,\cdot)$; p87 $8\to7$: $(8,1)\,|\,(8,0),(7,\cdot)$ ($(q,\cdot)$ = both axes of $S_q$).
+\item \textbf{S4.2} (Def.~2.1): L1 $3\to14$: $(14,0)\,|\,(14,1),(3,\cdot)$; L2 $14\to1$: $(14,0),(1,0)\,|\,(14,1),(1,1)$; L3 $1\to4$: $(1,0),(4,0)\,|\,(1,1),(4,1)$;
+L4 $4\to6$: $(4,0)\,|\,(4,1),(6,\cdot)$; L5 $6\to8$: $(6,1),(8,1)\,|\,(6,0),(8,0)$; L6 $14\to11$: $(14,0),(11,0)\,|\,(14,1),(11,1)$;
+L7 $11\to10$: $(11,0),(10,0)\,|\,(11,1),(10,1)$; L8 $4\to10$: $(4,1),(10,1)\,|\,(4,0),(10,0)$; L9 $9\to4$: $(4,1)\,|\,(4,0),(9,\cdot)$;
+L10 $13\to9$: $(13,1),(9,1)\,|\,(13,0),(9,0)$; L11 $10\to16$: $(16,1)\,|\,(16,0),(10,\cdot)$.
+\item \textbf{h-word}: the S4.2 links L1, L6--L11 (pocket sub-word). In the M2 frame (g4a Lemma ``sym'') the word is
+$S_{15},S_3,S_8,S_0,S_{14},S_{13},S_{12},S_{11}$ (roles of Burns's $16,10,11,14,3,4,9,13$), hub $\varphi_{13}=90^\circ-\phi_4$, so the M2-frame domains are
+$\varphi_{13}\in[39.5^\circ,80^\circ]$ ($w=0.1,0.15$) and $[10^\circ,33^\circ]$ ($w=0.1$). Since $\sigma\in D_4$, a handover in the Burns frame covers both.
+\item \textbf{arch} (g4b Def.\ arch): L1 $9\to3$: $(9,1),(3,1)\,|\,(9,0),(3,0)$; L2 $3\to13$: $(3,1)\,|\,(3,0),(13,\cdot)$; L3 $13\to15$: $(13,1),(15,1)\,|\,(13,0),(15,0)$;
+L4 $15\to1$: $(15,1)\,|\,(15,0),(1,\cdot)$; L5 $10\to4$: $(10,1),(4,1)\,|\,(10,0),(4,0)$; L6 $4\to14$: $(4,1)\,|\,(4,0),(14,\cdot)$;
+L7 $14\to16$: $(14,0),(16,0)\,|\,(14,1),(16,1)$; L8 $16\to1$: $(16,0)\,|\,(16,1),(1,\cdot)$.
+\item \textbf{L3} (g4b Def.\ typeL3): L1 $0\to6$: $(0,0),(6,0)\,|\,(0,1),(6,1)$; L2 $11\to0$: $(0,0)\,|\,(0,1),(11,\cdot)$; L3 $1\to3$: $(1,1),(3,1)\,|\,(1,0),(3,0)$;
+L4 $6\to1$: $(6,1),(1,1)\,|\,(6,0),(1,0)$; L5 $2\to3$: $(2,0),(3,0)\,|\,(2,1),(3,1)$; L6 $16\to2$: $(2,0)\,|\,(2,1),(16,\cdot)$;
+L7 $4\to6$: $(4,1),(6,1)\,|\,(4,0),(6,0)$; L8 $13\to4$: $(13,1)\,|\,(13,0),(4,\cdot)$; L9 $11\to5$: $(5,1)\,|\,(5,0),(11,\cdot)$;
+L10 $5\to16$: $(5,1)\,|\,(5,0),(16,\cdot)$; L11 $6\to14$: $(6,0)\,|\,(6,1),(14,\cdot)$; L12 $14\to8$: $(14,1),(8,1)\,|\,(14,0),(8,0)$.
+\end{itemize}
+
+\paragraph{S1.6 window function.} $W^*(\theta,\varphi_7)=\max\{w_c\}$ over the certified cells $c$ (Def.~5.1 of e1\_open.tex): far\_chain
+$[t,t+1]$, $t=52..79$ (chain model, $\Phi_c=[5,75]$), far\_pocket, far\_low (formula cells, $w=\frac1{10}$), the 595 near cells
+(\texttt{cells\_final.json}, $w\in\{\frac1{10},\frac1{20},\frac1{50}\}$), 110 near\_up and 191 wide cells ($w$ up to $3^\circ$) with status ok. The
+code rebuilds this list from the S1.6 files: 1{,}756 cells (far\_chain 28, far\_pocket 91, far\_low 741, near 595, near\_up 110, wide 191), the root/cell counts of the S1.6 RESULT table.
+
+\paragraph{Anchored statements (not word types).} SEMI-E1 (Thm~C, x): anchored at the corner $(0,0)$, container side $U$,
+growth statement $L-U>0.006\,\delta$; handled by a3a (transfer: \path{phase2/SCHNITTSTELLE_2c_E1.md}). LOCAL-h (g4a Thm LOCAL-h):
+neighbourhoods anchored at the basin's own coordinates at its own side $L_b$; it is a corollary of the open h-word type, and the
+handover below uses the open type directly.
+
+%=====================================================================
+\section{The exact node-in-type test}\label{sec:test}
+\begin{definition}[handover certificate]\label{def:cert}
+For a node $\{k\}$ a \emph{handover certificate} is $c=(\tau,D,g,\lambda,m)$: a word type $\tau$ with one of its certified domains $D$;
+a frame element $g\in D_4$; a labelling $\lambda:Q_\tau\to\{\text{classes}\}$ with $|\lambda^{-1}(k)|\le n_k$; and a representative rule $m$
+(below). JSON form: \texttt{\{type, domain, g, labels, ref\}} (\texttt{ref}: reference angles used only to pick $m$).
+\end{definition}
+
+\paragraph{Pieces and representatives.} For $q\in Q_\tau$ let $k=\lambda(q)$ and $g(k)$ its image. The orientations of class $g(k)$ are
+$\theta=2\arctan\vartheta$ with $\vartheta$ in the \emph{pieces} $[a_k,b_k]$ (sign $+$) and $[-b_k,-a_k]$ (sign $-$), merged to
+$[-b_k,b_k]$ if both signs occur and $a_k=0$. A representative $\phi=\theta+90^\circ m$, $m\in\{-1,0,1\}$, with $|\phi|<90^\circ$ has
+\[\tau:=\tan\tfrac\phi2=\vartheta\ (m=0),\qquad \tfrac{1+\vartheta}{1-\vartheta}\ (m=1,\ \vartheta<0),\qquad \tfrac{\vartheta-1}{1+\vartheta}\ (m=-1,\ \vartheta>0);\]
+these maps are increasing, so each piece gives a closed rational $\tau$-interval $\pi\subset(-1,1)$. The rule: frame squares $m=0$; tilted
+squares the $m$ that brings the piece nearest to the reference angle. Let $\Pi_q$ be the set of these $\tau$-intervals.
+
+\begin{lemma}[representatives]\label{lem:rep}\lab{BEWIESEN}
+If every condition below holds for all combinations of pieces, then every packing $P$ in the node satisfies (T1)--(T3) with the
+representatives $\phi_q$ determined by the piece containing the orientation of its square $\lambda(q)$ (the first one, if two contain it).
+\end{lemma}
+\begin{proof}
+Each condition involves at most two labels and is checked for every pair of pieces; the representative of each square is a function of
+its own orientation only, so all conditions hold simultaneously with one choice of representatives.
+\end{proof}
+
+\begin{lemma}[angle conditions in half-angle tangents]\label{lem:tan}\lab{BEWIESEN}
+For $|\phi|,|\phi'|<90^\circ$ with $\tau=\tan\frac\phi2$, $\tau'=\tan\frac{\phi'}2$: $1+\tau\tau'>0$,
+$\tan\frac{\phi-\phi'}2=\frac{\tau-\tau'}{1+\tau\tau'}$, and this is increasing in $\tau$ and decreasing in $\tau'$. Hence, for $0<w<180^\circ$,
+(T2) holds on $\pi_A\times\pi_B$ iff $\frac{\bar\tau_B-\underline\tau_A}{1+\bar\tau_B\underline\tau_A}\le\tan\frac w2$ and
+$\frac{\underline\tau_B-\bar\tau_A}{1+\underline\tau_B\bar\tau_A}\ge-\tan\frac w2$; (T3) iff $\max(|\underline\tau|,|\bar\tau|)\le\tan\frac w2$; $\phi\in[\alpha,\beta]$ iff
+$\tau\in[\tan\frac\alpha2,\tan\frac\beta2]$; $\phi-\phi'\ge d$ iff $\frac{\tau-\tau'}{1+\tau\tau'}\ge\tan\frac d2$.
+\end{lemma}
+\begin{proof}
+$|\tau|,|\tau'|<1$ gives $1+\tau\tau'>0$; the subtraction formula of $\tan$; $\partial_\tau\frac{\tau-\tau'}{1+\tau\tau'}=\frac{1+\tau'^2}{(1+\tau\tau')^2}>0$ and
+symmetrically; $\tan$ is increasing on $(-90^\circ,90^\circ)$ and $|\phi-\phi'|/2<90^\circ$.
+\end{proof}
+The degree constants $\tan\frac\alpha2$ (rational $\alpha$) are enclosed by rationals using $\pi\in[3.14159265358979323846,\,
+3.14159265358979323847]$ and the alternating Taylor series of $\sin,\cos$ on $[0,1]$ (\texttt{code/xr.py}); every comparison uses the
+bound on the safe side. Exact trigonometry of a piece: $\cos\phi=\frac{1-\tau^2}{1+\tau^2}$, $\sin\phi=\frac{2\tau}{1+\tau^2}$; $\sin\phi$ is increasing
+in $\tau$ on $(-1,1)$, $\cos\phi$ increasing for $\tau\le0$ and decreasing for $\tau\ge0$, so endpoint evaluation gives exact boxes.
+
+\begin{lemma}[cells: Lemma-C-type implication]\label{lem:cell}\lab{BEWIESEN}
+Let $j=(A\to B)$ be a link, $\pi_A,\pi_B$ pieces and $\mathbf B_A,\mathbf B_B$ the centre boxes (after $g$). Let $\mathbf c_q,\mathbf s_q$ enclose
+$\cos\phi_q,\sin\phi_q$ on $\pi_q$, $\mathbf a$ the resulting boxes of the axes, $\boldsymbol\Delta=\mathbf B_B-\mathbf B_A$; let $\mathbf C,\mathbf S$ enclose
+$\cos\delta,\sin\delta$ for $\delta=\phi_A-\phi_B$ (exactly from the interval of $\tan\frac\delta2=\frac{\tau_A-\tau_B}{1+\tau_A\tau_B}$ of Lemma~\ref{lem:tan} when it lies in
+$(-1,1)$, otherwise by $\mathbf c_A\mathbf c_B+\mathbf s_A\mathbf s_B$ and $\mathbf s_A\mathbf c_B-\mathbf c_A\mathbf s_B$), and
+\[\rho_{\rm lo}=\max\Big(1,\ \tfrac12\big(1+\inf|\mathbf C|+\inf|\mathbf S|\big)\Big).\]
+If $\sup|\mathbf a_m\cdot\boldsymbol\Delta|<\rho_{\rm lo}$ for every $m\in T_j$ and $\inf\mathbf a_n\cdot\boldsymbol\Delta>-\rho_{\rm lo}$ for every $n\in N_j$ (interval
+arithmetic), then $\Delta_j\in F_j$ for all poses in the product. Equivalently: no signed axis other than the candidates $N_j$ can
+separate any pose pair of the two boxes, so for a packing the pair is separated along a candidate normal (link forcing).
+\end{lemma}
+\begin{proof}
+$\rho_j\ge\rho_{\rm lo}$ because $\omega\ge1$ and $\cos(\phi_A-\phi_B),\sin(\phi_A-\phi_B)$ lie in the given intervals; interval arithmetic
+encloses $m\cdot\Delta$ and $n\cdot\Delta$. The octagon lemma lists the eight separating options $\pm m$ ($m\in T_j$), $\pm n$ ($n\in N_j$);
+the hypotheses exclude $\pm m$ and $-n$; [B4, link forcing] gives $n\cdot\Delta\ge\rho$ for some $n\in N_j$ when the interiors are disjoint.
+\end{proof}
+
+\begin{lemma}[scaling; no anchoring]\label{lem:scale}\lab{BEWIESEN}
+Let $P$ be a packing in $[0,L]^2$ with $L\le T$ and let every word square of $g_T(P_T)$ satisfy (T1)--(T4) (with the labelling and
+representatives). Then $g_L(P)$ satisfies (T1)--(T4). In particular the test needs no lower bound $L_{\min}$ and no range of $L$.
+\end{lemma}
+\begin{proof}
+$g_L(P)$ has the angles of $g_T(P_T)$ (scaling does not change angles), so (T1)--(T3) carry over. Its centres are
+$g_L(z)=\frac LT g_T(\frac TLz)$, hence $\Delta_j(g_L P)=s\,\Delta_j(g_T P_T)$ with $s=L/T\in(0,1]$. For fixed angles $F_j$ is an intersection
+of open slabs $\{|m\cdot\Delta|<\rho\}$ and open half-planes $\{n\cdot\Delta>-\rho\}$, hence convex, and $0\in F_j$ since $\rho\ge1>0$. So
+$s\Delta\in F_j$ for $\Delta\in F_j$, $s\in[0,1]$. The type has no condition on $L$, positions or other squares, and $g_L(P)$ is a packing in
+$[0,L]^2$.
+\end{proof}
+\begin{remark}
+Lemma~\ref{lem:scale} contrasts with SEMI-E1, which is anchored and at fixed side $U$: there the transfer term
+$(1-L_{\min}/T)(T/2-\frac12)=0.0061$ of the interface draft is needed. For the word types an enlarged scale $s>1$ is harmful and
+is rejected by the checker (control NC5 below); $s<1$ never is.
+\end{remark}
+
+\begin{lemma}[S1.6 window function]\label{lem:wstar}\lab{BEWIESEN}
+Let $D_{\max}$ be an upper bound of all relative angles $|r_j|$ (T2) and tilts $|d_q|$ (T3) over the node, and $R$ a closed rectangle
+containing all $(\theta,\varphi_7)$ of the node. If $R\subseteq\bigcup\{\Theta_c\times\Phi_c:\ c$ certified, $w_c\ge D_{\max}\}$, then every packing
+of the node satisfies (T2), (T3) of $\T_{E1}(W^*)$.
+\end{lemma}
+\begin{proof}
+For $(\theta,\varphi_7)\in R$ some certified $c\ni(\theta,\varphi_7)$ has $w_c\ge D_{\max}$, so $W^*(\theta,\varphi_7)\ge w_c\ge D_{\max}$.
+\end{proof}
+$R$ uses outward rational degree bounds of the hub and pocket pieces ($\alpha$ with $\tan\frac\alpha2$ bounds on the safe side); coverage
+of a rectangle by closed rectangles with rational ends is decided exactly (sweep over the cell boundaries).
+
+\begin{theorem}[handover]\label{thm:handover}\lab{BEWIESEN} (modulo the EXTERN type theorem)
+Let $c=(\tau,D,g,\lambda,m)$ be a handover certificate for a node such that (0) $|\lambda^{-1}(k)|\le n_k$; (a) (T1) of $D$, (T2), (T3)
+(for S1.6 Lemma~\ref{lem:wstar}) hold in the sense of Lemmas~\ref{lem:rep}, \ref{lem:tan} for all piece combinations; (b) the cell test of
+Lemma~\ref{lem:cell} holds for every link and every piece pair. Then no packing of $17$ unit squares with side $L<U$ lies in the node.
+\end{theorem}
+\begin{proof}
+Let $P$ lie in the node, $L<U<T$. By (0) the labels pick distinct squares of $P_T$ in the right classes. By (a), (b) and
+Lemmas~\ref{lem:rep}--\ref{lem:cell}, $g_T(P_T)$ satisfies (T1)--(T4) of $\tau$ in domain $D$; by Lemma~\ref{lem:scale} so does $g_L(P)$, a packing
+in $[0,L]^2$ in the type's frame. The type theorem gives $L\ge U+10^{-5}$ (S4.2, h-word, arch, L3), a contradiction; for S1.6,
+Corollary~5.6 of e1\_open.tex (SEMI-E1 Theorem~C assumed) excludes it.
+\end{proof}
+
+\begin{remark}[what the test does not need, and practical points]
+(i) Only the word squares are used; the rattler and the other squares are free; classes with $n_k\ge2$ may carry several labels.
+(ii) A tilted square whose class has both signs and $a_k=0$ has no representative near the hub: rejected. (iii) The chain resolution
+($0.0163$--$0.0191^\circ$) is below every window except S1.6's $\frac1{50}^\circ$ near E1, where only single chain intervals pass
+(block squares in one interval: spread $0.0169^\circ<0.02^\circ$; frame classes $[0,1/6000]$ with both signs: $|\theta|\le0.0191^\circ$).
+(iv) The test is a relaxation (independent interval enclosures of $m$, $\Delta$, $\rho$). Both programs refine a failing link once by
+splitting both angle pieces into $8$ (sound: union of cases).
+\end{remark}
+
+%=====================================================================
+\section{Prototype checker and controls}\label{sec:proto}
+\paragraph{Programs.} \texttt{code/handover.py} (primary; exact \texttt{Fraction} arithmetic, \texttt{code/xr.py} for the constants,
+sweep coverage for $W^*$) and \texttt{code/handover\_arb.py} (independent: python-flint arb at 200 bits, angles as radian balls
+$2\arctan t$, representatives by a fixed role rule, windows compared in radians, cells with arb $\cos/\sin$ of the angle balls and $\rho$ from
+the ball of $\phi_A-\phi_B$ (with $\omega\ge1$), $W^*$ coverage by recursive splitting at cell boundaries, fallback: $8\times8$ sub-balls). Shared
+are only the type tables (data). Nodes are built in \texttt{bnb2} format around atlas variants (\texttt{code/nodes.py}; centres
+$\frac T{L_b}z$ of the polished exact data of le4-atlas-exact, chain sections containing $\theta\pm r_a$); the le4 embeddings (type, $g$,
+roles) are used only as proposals.
+
+\paragraph{Burns S4.2 protocol} (\texttt{code/proto\_tests.py}, \texttt{code/check\_cases\_arb.py}; \lab{VERIFIZIERT-EXAKT}).
+Positive: all 26 Burns variants that embed into $\T_B$ at $r_p=1/2000$ with chain-minimal angles; three larger boxes
+($r_p,r_a$) $=(0.01,0.01^\circ),(0.02,0.01^\circ),(0.001,0.03^\circ)$; the Cor.~5.2 domain. Negative controls: NC1 $r_a=0.1^\circ>w/2$;
+NC2 $r_p=0.2$; NC3 wrong $D_4$ element; NC4 labels 14, 11 swapped; NC5 scale range up to $s=3/2$; NC6 hub domain $[45,50]$;
+NC7 L2's candidate and transverse axes exchanged; NC8 two labels on one class with $n=1$; NC9 frame tilt $0.115$--$0.134^\circ$; NC10 one
+square displaced by $0.3$; NC11 h-word domain $[57,80]$; NC12 hub class widened to both signs from $0$; plus two informative
+rejections (variants 32, 43 at $r_p=0.005$: their L2 cell margin is only $0.0027$--$0.0038$). Result: primary 30/30 positive,
+14/14 rejected, exit 0; arb replay 44/44 agree, exit 0; CPU 0.2\,s.
+
+\paragraph{All five types} (\texttt{code/proto\_tests\_all.py}): representative variants of E1, X000 (C425), Burns, M2, L3, Cantrell,
+4.681980 (A-ext), 4.681990 (A-far) as chain-aligned \texttt{bnb2} nodes: 15 positives ($r_p=0.01$, $r_a\in\{0.001^\circ,0.02^\circ\}$;
+E1 at $0.02^\circ$ is a negative: $W^*=\frac1{50}$) and 33 negative controls ($r_a=0.2^\circ$, $r_p=0.3$, wrong $D_4$ element, two frame labels
+swapped): 48/48 behave in both programs, exit codes 0.
+
+\paragraph{Window-gap boxes} (Section~\ref{sec:gap}): 822 certified boxes accepted by both programs, 552 negative controls
+($1.5\times$ the certified radius $+0.001$) rejected by both, exit 0 (\texttt{runs/window\_gap\_cases\_arb.json}). \lab{FLOAT} validation:
+164{,}400 random poses in the accepted boxes (with random $s\in[L_{\min}/T,1]$): 0 violations of (T2)--(T4); 492 of the 552 rejected
+boxes show a float violation within 200 samples (\texttt{runs/float\_validate.json}).
+
+%=====================================================================
+\section{Window gap}\label{sec:gap}
+\paragraph{Basins.} The 18 atlas levels with $L-U\le0.01$ (117 stored variants, le4-atlas-exact) all have E1's frame pattern at
+$D=\frac45$, side $T$: four corners, side counts $(1,2,2,2)$ up to $D_4$ (\lab{FLOAT}, \texttt{runs/frame\_patterns\_tier1.json};
+the smallest distance of a scaled centre coordinate to the threshold is $0.029$, Burns).
+
+\paragraph{Measure.} For a variant, a type/domain it embeds into and radii $(r_a,r_p)$ the \emph{cube box} is: for every word
+square the angle interval $\phi^0_q\pm r_a$ (degrees, representative) and the centre box $\frac T{L_b}z^0_q\pm r_p$ (side $T$, after $g$). By
+Lemma~\ref{lem:scale} it is tested at side $T$ only. $r_{a,\max}$: largest $r_a$ accepted with $r_p\to0$; $r_{p}$: largest $r_p$
+accepted at $r_a=0.01^\circ$ (about the chain resolution); bisection with the exact test, recorded values are $0.98\times$ the bisection
+value rounded to 3 digits and re-verified by both programs. A residual box of full widths $(\rho_p,\rho_a)$ \emph{containing} the basin
+is accepted for every placement if $\rho_p\le r_p$ and $\rho_a\le r_{a,\max}$ (then it lies in the cube), and a box centred at the
+basin if $\rho_p\le2r_p$, $\rho_a\le2r_{a,\max}$. For an exact-pattern basin, (T2) forces $r_{a,\max}\le w/2$: two block squares whose boxes
+of width $\rho_a$ contain the common basin angle can differ by $2\rho_a$.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{llllrrrrcr}\toprule
+level & name & type/domain & var & $w$ & $r_{a,\max}$ & $r_p$ min & $r_p$ med & \#$\ge$.01/.02/.05 & cell$_0$\\\midrule
+4.675530 & E1 & S1.6 W* (cells) & 6/6 & $W^*$ & 0.010 & 0.0253 & 0.0253 & 6/6/0 & 0.0558\\
+4.677648 & Burns & S4.2 Cor5.2 & 26/57 & 0.10 & 0.050 & 0.0009 & 0.0420 & 22/19/1 & 0.0027\\
+4.677648 & Burns & S4.2 Thm5.1 & 26/57 & 0.10 & 0.050 & 0.0009 & 0.0420 & 22/19/1 & 0.0027\\
+4.677648 & Burns & h-word w=0.1 [10,50.5] & 57/57 & 0.10 & 0.050 & 0.0009 & 0.0568 & 55/53/43 & 0.0027\\
+4.677648 & Burns & h-word w=0.15 [10,50.5] & 57/57 & 0.15 & 0.075 & 0.0009 & 0.0568 & 55/53/43 & 0.0027\\
+4.678575 & L3 & S1.6 W* (cells) & 1/3 & $W^*$ & 0.025 & 0.0246 & 0.0246 & 1/1/0 & 0.0493\\
+4.678575 & L3 & g4b Thm B & 3/3 & 0.10 & 0.050 & 0.0246 & 0.0248 & 3/3/0 & 0.0493\\
+4.678575 & L3 & g4b Thm B-bis & 3/3 & 0.10 & 0.050 & 0.0246 & 0.0248 & 3/3/0 & 0.0493\\
+4.678926 & M2 & h-word w=0.1 [10,50.5] & 10/10 & 0.10 & 0.050 & 0.0459 & 0.0529 & 10/10/8 & 0.1296\\
+4.678926 & M2 & h-word w=0.15 [10,50.5] & 10/10 & 0.15 & 0.075 & 0.0459 & 0.0529 & 10/10/8 & 0.1296\\
+4.680125 & Cantrell & g4b Thm A & 4/4 & 0.10 & 0.050 & 0.1135 & 0.1135 & 4/4/4 & 0.2984\\
+4.681690 & 4.681690 & S4.2 Cor5.2 & 1/4 & 0.10 & 0.050 & 0.0473 & 0.0473 & 1/1/0 & 0.1337\\
+4.681690 & 4.681690 & S4.2 Thm5.1 & 1/4 & 0.10 & 0.050 & 0.0473 & 0.0473 & 1/1/0 & 0.1337\\
+4.681690 & 4.681690 & h-word w=0.1 [10,50.5] & 4/4 & 0.10 & 0.050 & 0.0272 & 0.0473 & 4/4/0 & 0.0770\\
+4.681690 & 4.681690 & h-word w=0.15 [10,50.5] & 4/4 & 0.15 & 0.075 & 0.0272 & 0.0473 & 4/4/0 & 0.0770\\
+4.681980 & 4.681980 & g4b Thm A-ext & 3/3 & 0.10 & 0.050 & 0.0919 & 0.0919 & 3/3/3 & 0.2596\\
+4.681980 & 4.681980 & g4b Thm A-far/bis & 3/3 & 0.10 & 0.050 & 0.0919 & 0.0919 & 3/3/3 & 0.2596\\
+4.681990 & 4.681990 & g4b Thm A-ext & 1/1 & 0.10 & 0.050 & 0.0919 & 0.0919 & 1/1/1 & 0.2594\\
+4.681990 & 4.681990 & g4b Thm A-far/bis & 1/1 & 0.10 & 0.050 & 0.0919 & 0.0919 & 1/1/1 & 0.2594\\
+4.682461 & X000 & S1.6 W* (cells) & 1/2 & $W^*$ & 0.050 & 0.0236 & 0.0236 & 1/1/0 & 0.0605\\
+4.682716 & 4.682716 & g4b Thm A-ext & 2/2 & 0.10 & 0.050 & 0.0924 & 0.0924 & 2/2/2 & 0.2609\\
+4.682716 & 4.682716 & g4b Thm A-far/bis & 2/2 & 0.10 & 0.050 & 0.0924 & 0.0924 & 2/2/2 & 0.2609\\
+4.682975 & B012 & \multicolumn{8}{l}{no certified open type (1 variants)}\\
+4.683014 & 4.683014 & \multicolumn{8}{l}{no certified open type (1 variants)}\\
+4.683018 & 4.683018 & \multicolumn{8}{l}{no certified open type (1 variants)}\\
+4.683028 & 4.683028 & h-word w=0.1 [10,50.5] & 15/15 & 0.10 & 0.050 & 0.0450 & 0.0450 & 15/15/0 & 0.1274\\
+4.683028 & 4.683028 & h-word w=0.15 [10,50.5] & 15/15 & 0.15 & 0.075 & 0.0450 & 0.0450 & 15/15/0 & 0.1274\\
+4.683484 & 4.683484 & h-word w=0.1 [10,50.5] & 1/1 & 0.10 & 0.050 & 0.0443 & 0.0443 & 1/1/0 & 0.1254\\
+4.683484 & 4.683484 & h-word w=0.15 [10,50.5] & 1/1 & 0.15 & 0.075 & 0.0443 & 0.0443 & 1/1/0 & 0.1254\\
+4.683507 & 4.683507 & \multicolumn{8}{l}{no certified open type (1 variants)}\\
+4.683831 & 4.683831 & h-word w=0.1 [10,50.5] & 4/4 & 0.10 & 0.050 & 0.0438 & 0.0438 & 4/4/0 & 0.1239\\
+4.683831 & 4.683831 & h-word w=0.15 [10,50.5] & 4/4 & 0.15 & 0.075 & 0.0438 & 0.0438 & 4/4/0 & 0.1239\\
+4.685293 & 4.685293 & \multicolumn{8}{l}{no certified open type (1 variants)}\\
+\bottomrule
+\end{tabular}
+\caption{Accepted cube boxes (\lab{VERIFIZIERT-EXAKT}: primary + arb, with controls). var: variants accepted / stored. $w$ in degrees
+($W^*$: S1.6 window function; at E1 $\frac1{50}$, L3's S1.6 variant $\frac1{20}$, X000/C425 $\frac1{10}$). $r_{a,\max}$ in degrees; $r_p$ in length at
+side $T$ at $r_a=0.01^\circ$ (E1: at $r_a\to0$, since $r_{a,\max}<0.01^\circ$) (min over embeddings; median of the best embedding per variant; numbers of variants with $r_p\ge0.01,0.02,0.05$).
+cell$_0$: smallest cell margin at the basin (length).}\label{tab:gap}
+\end{table}
+
+\paragraph{Comparison with the residual sizes} $\mathrm{res}_{\rm pos}\in\{0.02,0.05\}$, $\mathrm{res}_{\rm deg}\in\{1^\circ,2^\circ\}$ (full widths,
+\texttt{bnb.choose\_split}). \emph{No} combination is accepted for any typed basin, centred or not (\texttt{runs/window\_gap.json},
+\texttt{residual\_accept}). Gap factors:
+\begin{itemize}\itemsep1pt
+\item \textbf{Angles.} $\mathrm{res}_{\rm deg}/r_{a,\max}$ (any placement) resp.\ $\mathrm{res}_{\rm deg}/(2r_{a,\max})$ (centred): $20$/$10$ at $1^\circ$ and $40$/$20$ at
+$2^\circ$ for $w=0.1^\circ$ (S4.2, h-word 0.1, arch, L3, X000 in S1.6); $13$/$7$ and $27$/$13$ for the h-word at $w=0.15^\circ$ (Burns, M2,
+4.681690, 4.683028, 4.683484, 4.683831); $100$/$50$ and $200$/$100$ for S1.6 at E1; $40$/$20$ and $80$/$40$ for L3's S1.6 variant.
+\item \textbf{Positions.} $r_p$ is $0.023$--$0.025$ (E1, L3, X000 in S1.6; L3 in g4b), $0.044$--$0.057$ (h-word basins, medians), $0.09$--$0.11$
+(arch basins, Cantrell). $\mathrm{res}_{\rm pos}=0.02$ is accepted in position for every typed basin except 4 of 57 Burns variants
+(nearly degenerate cells L2/L6/L11, $r_p$ down to $0.0009$); $\mathrm{res}_{\rm pos}=0.05$ (any placement) only for the arch basins,
+Cantrell, 43/57 Burns and 8/10 M2 variants.
+\end{itemize}
+
+\paragraph{Realistic residual nodes} (\texttt{code/residual\_sim.py}; verdicts \lab{VERIFIZIERT-EXAKT}, rates are counts). Around 8
+basins, 40 random \texttt{bnb2} nodes per resolution: every one of the 17 squares gets a centre box of full width $\mathrm{res}_{\rm pos}$ with
+lower end on the $1/512$ cut grid at a random offset containing the scaled basin centre, and $\lfloor\mathrm{res}_{\rm deg}/0.0169^\circ\rfloor\ge1$
+consecutive chain intervals at a random offset containing the basin angle (one sign). Accepted nodes:
+\begin{center}\small
+\begin{tabular}{lccccccc}\toprule
+$(\mathrm{res}_{\rm pos},\ \text{chain intervals}\approx\text{width})$ & Burns & M2 & 4.683028 & Cantrell & 4.681980 & L3 & X000/C425\\\midrule
+$(0.02,\ 1\approx0.017^\circ)$ & 40 & 40 & 40 & 40 & 40 & 40 & 40\\
+$(0.02,\ 2\approx0.034^\circ)$ & 40 & 40 & 40 & 40 & 40 & 40 & 40\\
+$(0.01,\ 2)$ & 40 & 40 & 40 & 40 & 40 & 40 & 40\\
+$(0.05,\ 2)$ & 39 & 40 & 40 & 40 & 40 & 23 & 7\\
+$(0.02,\ 5\approx0.085^\circ)$ & 31 & 35 & 40 & 3 & 0 & 0 & 2\\
+$(0.02,\ 8\approx0.135^\circ)$ & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+$(0.02,\ 59\approx1^\circ)$ & 0 & 0 & 0 & 0 & 0 & 0 & 0\\\bottomrule
+\end{tabular}\end{center}
+(of 40 each; types: h-word $w=0.15^\circ$ for Burns, M2, 4.683028; arch A, A-ext; L3 B; S1.6.) E1 in S1.6 is accepted only with single chain
+intervals (40/40 at $(0.02,1)$, 0/40 otherwise). So near a typed basin the B\&B must reach about \emph{two chain intervals} per word square
+for the $0.1^\circ$ types and four for the h-word at $0.15^\circ$ (exactly: width $\le w/2$ guarantees acceptance for exact-pattern basins),
+with $\mathrm{res}_{\rm pos}=0.02$.
+
+\paragraph{End-to-end prototype} (\texttt{code/auto\_cert.py}). For a residual node the tool searches the tier-1 atlas for a variant
+and a $D_4$ image $h$ matching its squares into the class slots (FLOAT search, as \texttt{basin\_match.py}), composes the le4 embedding
+$(\tau,g_e,\text{roles})$ into a certificate $g=g_e\circ h^{-1}$, labels $q\mapsto$ class of square roles$(q)$, and decides it with both
+programs. Self-test on random nodes (random $D_4$ normalisation $h$, grid-aligned off-centre boxes): Burns, M2, 4.683028, Cantrell,
+4.681980, L3, X000/C425 at $(\mathrm{res}_{\rm pos},\text{intervals})=(0.02,1)$ and $(0.02,2)$: 28/28 nodes certified by both programs
+(Burns via S4.2 Thm~5.1, M2 and 4.683028 via the h-word, Cantrell via A, 4.681980 via A-ext, L3 via B, X000 via S1.6); at $1^\circ$
+(59 intervals) candidates are found but 0/14 pass; E1 passes only with one interval (2/2, 0/4 otherwise); B012 and X000/local\_w0\_284
+have no candidate (no type), 0/12 (\texttt{runs/auto\_cert.json}, 130\,CPU-s).
+
+\paragraph{How the gap can be closed.} \emph{Widening windows} (Phase B2) is limited by the LP margins of the relaxed word LPs
+(\lab{FLOAT}, EXTERN): S4.2's control NC1 exhibits points with $G<U$ at $\pm0.6^\circ$ around Burns and NC8 a $0.25^\circ$ chain box with
+$G=U-5.4\cdot10^{-4}$; g4b estimates about $0.3^\circ$ for the arch; S1.6 certifies windows only where the margin is $\gtrsim w/30$ ($w$ in
+degrees). With $L-U\le0.01$ for all these basins, windows of $1^\circ$--$2^\circ$ (needed for $\mathrm{res}_{\rm deg}=1^\circ$ with the basin
+centred, $2^\circ$--$4^\circ$ for any placement) are out of reach (\lab{VERMUTUNG} for the exact problem, \lab{FLOAT} for the relaxations).
+So the angle gap has to be closed mainly by \emph{finer B\&B localisation}: near a typed basin the word squares' angles must be
+localised to $\rho_a\le w/2$ ($0.05^\circ$, i.e.\ two chain intervals; $0.075^\circ$, four intervals, for the h-word), frame tilts to $[-w,w]$; B2 widening
+(arch to about $0.3^\circ$, h-word beyond $0.15^\circ$) can reduce this by at most a factor $2$--$3$.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{p{2.5cm}p{3.6cm}p{9.6cm}}\toprule
+basin(s) & handover target & how to close the gap\\\midrule
+E1 4.675530 & SEMI-E1 (a3a); S1.6 only at chain resolution & SEMI-E1 accepts $\pm0.0239/\pm1.72^\circ$ (interface draft): res $0.02/1^\circ$ fits for any placement.
+S1.6 ($W^*=\frac1{50}$) would need single chain intervals: not the route.\\
+Burns 4.677648 & h-word $w=0.15$ (57/57), S4.2 (26/57) & angle: localisation to $0.075^\circ$ (relaxed-LP windows of $0.6^\circ$ are impossible: S4.2 NC1 has $G<U$ there; NC8: $0.25^\circ$ chain box); position: res $0.02$ fits
+53/57 variants; the 4 nearly degenerate variants need B2 (boundary-branch cells, le4) or $\rho_p\approx0.001$--$0.005$.\\
+L3 4.678575 & SEMI-E1 (a3a), g4b B/B-bis & SEMI-E1 ball (a3a) is the realistic route; with g4b: localisation to $0.05^\circ$, res$_{\rm pos}$ $0.02$.\\
+M2, 4.681690, 4.683028, 4.683484, 4.683831 & h-word $w=0.15$ & localisation to $0.075^\circ$; res$_{\rm pos}$ $0.02$ fits ($0.05$ for 8/10 M2 variants only).\\
+Cantrell 4.680125, 4.681980, 4.681990, 4.682716 & arch A / A-ext / A-far & localisation to $0.05^\circ$; B2 widening to $\approx0.3^\circ$ (g4b, \lab{FLOAT}) would allow $0.15^\circ$;
+res$_{\rm pos}$ $0.05$ fits.\\
+X000 4.682461 & S1.6 far\_pocket ($W^*=\frac1{10}$) for C425; none for local\_w0\_284 & C425: localisation to $0.05^\circ$; local\_w0\_284: B2 (new type).\\
+B012, 4.683014, 4.683018, 4.683507, 4.685293 & none & B2: new open types (le4: most are degenerate-cell near misses of the h-word/arch/S4.2 words:
+boundary-branch extension); localisation alone cannot help.\\\bottomrule
+\end{tabular}
+\caption{Recommendation per basin.}\label{tab:rec}
+\end{table}
+
+\paragraph{E1's word away from E1 (S1.6 far field).} By Lemma~\ref{lem:wstar} a node of E1's word passes (T2), (T3) if the
+block angles lie in a common interval of width $\le W^*$ and the frame tilts in $[-W^*,W^*]$ on its $(\theta,\varphi_7)$ box; a node containing an
+exact-pattern configuration passes for every placement if its per-square angle width is $\le W^*/2$ (the cells must hold in addition).
+With S1.6's profile (EXTERN, RESULT table) this allows $1^\circ$ boxes for $|\theta-\theta_0|\ge8.8^\circ$ on the chain side ($W^*=3^\circ$) and
+$0.5^\circ$ boxes in the pocket band $\theta\in[35^\circ,36^\circ]$ ($W^*=1^\circ$), but only $0.05^\circ$ for $\theta\in[45^\circ,48^\circ]$ and $0.01^\circ$ at E1. Such residual boxes were not
+constructed here (no atlas basin lies there); the statement is a direct consequence of the test.
+
+\paragraph{Recommendation.} (1) Use Theorem~\ref{thm:handover} with the certificate format of Definition~\ref{def:cert} as the binding
+2c$\to$type interface; it is exact, side-independent (Lemma~\ref{lem:scale}) and cheap (milliseconds per node). (2) In 2c, make the
+angular resolution \emph{adaptive}: in nodes that contain a typed basin (\texttt{basin\_match.py}) split the word squares' angles down to
+$w/2$ (block squares into one common window of width $w$, frame tilts into $[-w,w]$), positions to $0.02$; keep $1^\circ$--$2^\circ$ elsewhere.
+(3) Phase B2 should (i) supply open types for the five untyped levels and X000's second variant, (ii) add boundary-branch cells for the
+nearly degenerate Burns variants, (iii) widen windows only where margins allow (arch to $\approx0.3^\circ$). (4) E1 and L3 go to SEMI-E1 (a3a).
+
+\paragraph{Open.} \lab{OFFEN}: whether the charge-LP B\&B can in fact localise to $0.05^\circ$ near the basins (cost); no \texttt{bnb2}
+residual leaves exist yet to run the checker on; the gap of the untyped levels. The type theorems are EXTERN; S1.6's corollary
+assumes SEMI-E1 Theorem~C.
+
+\paragraph{Files.} \texttt{code/}: \texttt{xr.py}, \texttt{types\_def.py}, \texttt{handover.py}, \texttt{handover\_arb.py}, \texttt{nodes.py},
+\texttt{proto\_tests.py}, \texttt{proto\_tests\_all.py}, \texttt{check\_cases\_arb.py}, \texttt{window\_gap.py}, \texttt{check\_gap\_arb.py},
+\texttt{gap\_table.py}, \texttt{float\_validate.py}, \texttt{frame\_patterns\_atlas.py}, \texttt{residual\_sim.py}, \texttt{auto\_cert.py};
+\texttt{run\_all.sh} reproduces everything (exit codes in \texttt{runs/run\_all.log}). \texttt{runs/}: \texttt{proto\_tests.json},
+\texttt{proto\_cases\_arb.json}, \texttt{proto\_tests\_all.json}, \texttt{proto\_cases\_all\_arb.json}, \texttt{window\_gap.json},
+\texttt{window\_gap\_cases\_arb.json}, \texttt{gap\_table.md}, \texttt{float\_validate.json}, \texttt{frame\_patterns\_tier1.json}, \texttt{residual\_sim.json},
+\texttt{residual\_sim\_cases\_arb.json}, \texttt{auto\_cert.json}.
+
+\end{document}

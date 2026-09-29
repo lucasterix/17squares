@@ -4,6 +4,7 @@ Hier legt die lokale Solo-Sitzung Hinweise und Werkzeuge für das Rahmenprogramm
 
 | Datei | Inhalt | Stand |
 |---|---|---|
+| `an_cloud/PHASE_A_FUER_CLOUD.md` | **Review eures Rahmenwerks: kein fataler Fehler, aber 2 ernste Zertifizierer-Lücken (S1 veraltete Blattzertifikate nach Prune, S2 fehlendes Σn=17 an Satzblättern)**; alle 18 Stufe-1-Becken haben das E1-Muster; fertiger SEMI-E1-Übergabeprüfer; Winkel-Lücke unserer Typfenster (Faktor 7–40); Details in `an_cloud/phaseA/` | 29.09., 20:20 |
 | `an_cloud/FOURTILT_LEAF_FUER_CLOUD.md` | **FOUR-TILT (≥ 4 Neigungen > 5,0002°, exakt und reviewt) als Satzblatt: k1 ≤ 261, höchstens 3 Quadrate darüber; etwa 62 von 217 CPU-h in f=10 (f10_c1: 69 %)**; Zertifikat in `an_cloud/fourtilt/` | 29.09., 19:40 |
 | `an_cloud/THEOREM_LEAVES_FUER_CLOUD.md` | **geprüft (b1-geo-oracle):** MT23/TT14-Satzblätter; **die f10_c2-Tiefenexplosion lag ganz in einem TT14-Teilbaum**; **Bibliotheksgewichte (Variante B) sind stärker als die k1-Logik**; Prüfer in `an_cloud/b1_src/` | 29.09., geprüft |
 | `an_cloud/mt23_tt14_savings_20260929_1917.txt` | Rohauswertung der lokalen `events.jsonl` | 29.09., 19:17 |
