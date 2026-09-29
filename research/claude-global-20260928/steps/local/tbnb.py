@@ -241,6 +241,9 @@ def evaluate(task):
     wf = task.get('warm')
     warm = pickle.load(open(wf, 'rb')) if wf and os.path.exists(wf) else []
     widths = [w for w in os.environ.get('TB_WIDTHS', '1/1500,1/6000').split(',') if w]
+    if task.get('parent_width') == widths[-1] and os.environ.get('INHERIT_WIDTH', '1') == '1':
+        # the parent needed the finest chain: start there (a coarse pass is rarely decisive then)
+        widths = widths[-1:]
     logf = open(os.path.join(G['rundir'], 'rows', '%s.log' % node['id']), 'w')
     for wi, width in enumerate(widths):
         fcs = [fclass(classes[i], width) for i in order]
@@ -267,7 +270,7 @@ def evaluate(task):
         try:
           with contextlib.redirect_stdout(logf):
             print('width', width, 'warm rows', nwarm, 'total', lp.nrows, flush=True)
-            status, M, info = run_capped(lp, need, maxit=int(os.environ.get('NODE_MAXIT', '400')), eps_split=-FAR,
+            status, M, info = run_capped(lp, need, maxit=int(os.environ.get('NODE_MAXIT', '400')), eps_split=-float(os.environ.get('EARLY_SPLIT', '0.05')),
                                          t_budget=float(os.environ.get('NODE_TBUDGET', '5400')), verbose=True, every=5,
                                          cap_rows=int(os.environ.get('CAP_ROWS', '2000')), stall_it=int(os.environ.get('STALL_IT', '8')),
                                          purge_min=int(os.environ.get('PURGE_MIN', '40000')))
@@ -379,7 +382,11 @@ def main():
                 task = dict(node=dict(id=nid, classes=nd['classes']), libs=nd.get('libs', []), warm=nd.get('warm'),
                             res_pos=res_pos, res_deg=res_deg)
                 pr = results.get(nd.get('parent')) or {}
-                task['parent_M'] = pr.get('M')
+                task['parent_M'] = pr.get('M'); task['parent_width'] = pr.get('width')
+                # try the weights of already excluded siblings before the LP (cheap; exact check later)
+                sib = [results[k]['lib'] for k in nodes if k != nid and nodes[k].get('parent') == nd.get('parent')
+                       and k in results and results[k]['status'] == 'excluded_lp' and 'lib' in results[k]]
+                task['libs'] = list(task['libs']) + [l for l in sib[-4:] if l not in task['libs']]
                 pend[ex.submit(evaluate, task)] = nid
             if not pend:
                 break
