@@ -32,7 +32,7 @@ Eigene exakte Nachrechnung von Kleddamag s(17) > 4,66001: PASS (`step2/kled466_r
   - JS-Ausgaben werden nur mit passendem Zertifikats-Hash angenommen; zusätzlich müssen Status, Überschuss und Minima übereinstimmen (`js_match`).
   - Satzblätter: Bedingung neu geprüft, Summe 17, Satzzertifikate mit vollem SHA-256 und PASS-Prüfdatei.
 - **Abdeckung:** `verify_coverage.py fmin fmax 'excl' <verify/pool/report-Dateien>`.
-- **Entscheidungsprotokoll** für alle Rechner: `local/CLOUD_DECISION.md`, Nachträge 1–12. Das ist die maßgebliche Liste aller Code-Änderungen und ihrer Begründung.
+- **Entscheidungsprotokoll** für alle Rechner: `local/CLOUD_DECISION.md`, Nachträge 1–13. Das ist die maßgebliche Liste aller Code-Änderungen und ihrer Begründung.
 
 ## 3. Laufende Rechnungen
 
@@ -95,3 +95,4 @@ Nachprüfung der Mac/Server-Familien in der Cloud: bisher kein FAIL. f10_c3 267/
 4. **Unabhängige Reviews** von Variante B (Bibliotheksgewichte MT23/TT14) und FOUR-TILT-Blättern stehen aus.
 5. **Schritt 2c** vorbereiten (§1).
 6. **Baumgröße laut PERF_REPORT §5:** einige Tausend bis wenige Zehntausend Knoten je Familie, also Tage bis wenige Wochen bei jetziger Leistung.
+7. **Nachtrag 13:** Die Satzvektoren MT23/TT14 laufen jetzt an jedem Knoten. Die Wirkung in den Cloud-Familien steht noch aus: Anteil `excluded_lib` mit `lib` = MT23/TT14 und exakte Bestätigung durch den Zertifikatslauf prüfen.
