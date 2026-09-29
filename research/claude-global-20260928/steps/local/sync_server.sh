@@ -17,6 +17,8 @@ while true; do
   pull
   n=$(grep -c " END " log_tbnb_queue_server.txt 2>/dev/null); n=${n:-0}
   if [ "$n" -gt "$seen" ]; then seen=$n; push "$(grep ' END ' log_tbnb_queue_server.txt | tail -1 | awk '{print $3}') finished (Hetzner)"; fi
-  ssh -o BatchMode=yes s17 'pgrep -f "[s]erver_run.sh" >/dev/null' || { pull; push "f=10 c=2/c=1 server queue finished"; echo "$(date) server fertig"; break; }
+  # nur beenden, wenn der Server ERREICHBAR ist und server_run.sh dort nicht mehr läuft (Netzausfall ≠ fertig)
+  st=$(ssh -o BatchMode=yes -o ConnectTimeout=20 s17 'pgrep -f "[s]erver_run.sh" >/dev/null && echo RUN || echo DONE' 2>/dev/null)
+  if [ "$st" = "DONE" ]; then pull; push "f=10 c=2/c=1 server queue finished"; echo "$(date) server fertig"; break; fi
   sleep 900
 done

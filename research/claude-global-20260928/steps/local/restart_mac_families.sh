@@ -18,5 +18,9 @@ done
 for pr in ${=PRUNE:-}; do
   for d in tbnb_f10_c3 tbnb_f10_c4; do .venv/bin/python $pr $d; done
 done
+# beliebige Befehle zwischen Stopp und Start (eine Zeile je Befehl), z. B. prune_subtree.py nach Nachtrag 13
+if [ -n "${PRUNE_CMDS:-}" ]; then
+  for cmd in "${(@f)PRUNE_CMDS}"; do [ -n "$cmd" ] && { echo "+ $cmd"; eval "$cmd"; }; done
+fi
 NP=${NP:-3} nohup ./tbnb_mac.sh > tbnb_mac.log 2>&1 &
 sleep 3; pgrep -fl "[t]bnb_queue_local" | grep -v caffeinate

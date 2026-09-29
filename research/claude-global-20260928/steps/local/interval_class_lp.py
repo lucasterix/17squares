@@ -6,6 +6,7 @@ midpoint angle with side B and conservative centre envelope r.
 Class 0 mass is maximised: min cost.w - sum_{c>=1} n_c G_c,  charge >= 1 on class 0,
 charge >= G_c on class c.  Excluded iff optimum < n_0 (then export + exact verification).
 """
+import os
 import numpy as np, highspy, time
 from sweep import sweep_multi, add_sentinel, legal_point_in_cell
 from anchor_lp import box_lines
@@ -20,7 +21,11 @@ class IntervalClassLP:
         inf = highspy.kHighsInf
         h.addVars(K, np.zeros(K), np.full(K, inf))
         h.changeColsCost(K, np.arange(K, dtype=np.int32), osys.cost)
-        lo = np.array([1.0] + [-inf] * (C - 1)); hi = np.array([1.0] + [inf] * (C - 1))
+        # class values G_c bounded by +-G_BOUND (server PERF_REPORT, proposal A): never binding for a class
+        # with rows (G_c <= a.w, far below 1e4 under the weight cap); keeps a class without rows from making
+        # the LP unbounded (then G_c = B, M << need, the separation adds the missing rows)
+        B = float(os.environ.get('G_BOUND', '1e4'))
+        lo = np.array([1.0] + [-B] * (C - 1)); hi = np.array([1.0] + [B] * (C - 1))
         h.addVars(C, lo, hi)
         h.changeColsCost(C, np.arange(K, K + C, dtype=np.int32), np.array([0.0] + [-cl['n'] for cl in classes[1:]]))
         self.h = h; self.K = K; self.C = C; self.nrows = 0
