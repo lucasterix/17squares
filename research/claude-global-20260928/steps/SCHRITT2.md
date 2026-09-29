@@ -41,7 +41,7 @@ Wie in Schritt 1: exakte rationale Arithmetik (Kleddamag-Integer-Sweep, schnelle
 
 ## Schnittstelle 2c → SEMI-E1 (Vorgabe des Solo-Leads, 29.09.2026; übernommen, Herleitung noch nicht geprüft)
 
-Die Vorgabe kam über den Nutzer. Die Herleitung soll in `phase2/SCHNITTSTELLE_2c_E1.md` stehen; die Datei war am 29.09. um ~17:05 UTC auf keinem Remote-Branch auffindbar. Bis zur eigenen Prüfung der Herleitung sind die folgenden Konstanten **bedingt**.
+Die Vorgabe kam über den Nutzer. Die Herleitung steht in `solo/step3:an_cloud/SCHNITTSTELLE_2c_E1.md` (Commit 86beee94, Verschiebungslemma §2, Übertrag §3). Bis zur eigenen Prüfung der Herleitung sind die folgenden Konstanten **bedingt**.
 
 - **Messung:** δ in SEMI-E1/LOCAL-E1 wird von der Ecke (0,0) aus gemessen, ohne Umskalierung des Containers (LOCAL-E1, Def. 4.1).
 - **Voraussetzung der Verschiebung:** Die mittenbasierte Abschätzung aus FRAMEWORK §8 gilt nur mit einem Zusatz. Die Kernquadrate von E1 berühren alle vier Wände: 1, 6, 15 links; 5, 11, 14, 16 rechts; 11, 12 unten; 1, 10, 14 oben. Deshalb liegt kein P + t mit L < U in Fam, und P darf mittig in [0, U]² verschoben werden. Dann gilt SEMI-E1 Theorem C(i) bzw. x(i).
