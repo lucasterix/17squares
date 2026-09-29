@@ -263,13 +263,25 @@ def evaluate(task):
                 x0, x1, y0, y1 = max(r, box[0]), min(LF - r, box[1]), max(r, box[2]), min(LF - r, box[3])
                 if x0 <= x1 and y0 <= y1:
                     lp.add_row(j, (rng.uniform(x0, x1), rng.uniform(y0, y1), iv['theta']), iv['b'])
-        with contextlib.redirect_stdout(logf):
+        from capped_lp import LPTimeout
+        try:
+          with contextlib.redirect_stdout(logf):
             print('width', width, 'warm rows', nwarm, 'total', lp.nrows, flush=True)
             status, M, info = run_capped(lp, need, maxit=int(os.environ.get('NODE_MAXIT', '400')), eps_split=-FAR,
                                          t_budget=float(os.environ.get('NODE_TBUDGET', '5400')), verbose=True, every=5,
                                          cap_rows=int(os.environ.get('CAP_ROWS', '2000')), stall_it=int(os.environ.get('STALL_IT', '8')),
                                          purge_min=int(os.environ.get('PURGE_MIN', '40000')))
             print('STATUS', status, M, {k: v for k, v in info.items() if k != 'mins'}, flush=True)
+        except LPTimeout:
+            # a single LP solve did not finish: no LP information, split the node geometrically
+            # (the children cover the node, so this only costs work, never validity)
+            logf.close()
+            spl = geometric_split(classes, task['res_pos'], task['res_deg'])
+            if spl is None:
+                res.update(status='residual', lp_timeout=True, secs=time.time() - t0)
+            else:
+                res.update(status='split', split=list(spl), lp_timeout=True, secs=time.time() - t0)
+            return res
         if status == 'excluded':
             break
         # a coarse chain that stays clearly above the need: split without the fine LP
@@ -342,6 +354,15 @@ def main():
         else:
             nodes['r'] = dict(id='r', parent=None, depth=0, classes=root['classes'], libs=[], warm=root.get('warm_rows'))
             log('node', node=nodes['r'])
+    # a crash between logging a split result and logging its children: recreate the children
+    for nid, r in list(results.items()):
+        if r['status'] == 'split' and '%s.0' % nid not in nodes:
+            nd = nodes[nid]
+            libs = ([r['lib']] if 'lib' in r else []) + [l for l in nd.get('libs', []) if l != r.get('lib')][:3]
+            for j, ch in enumerate(split_children_tied(nd['classes'], tuple(r['split']))):
+                cid = '%s.%d' % (nid, j)
+                nodes[cid] = dict(id=cid, parent=nid, depth=nd['depth'] + 1, classes=ch, libs=libs, warm=r.get('rows', nd.get('warm')))
+                log('node', node=nodes[cid])
     stack = [nid for nid in nodes if nid not in results]
     stack.sort(key=lambda s: (-nodes[s]['depth'], s), reverse=True)
     done = len(results); pend = {}; t_start = time.time()
@@ -369,10 +390,10 @@ def main():
                     nid, nd['depth'], r['status'], r.get('lib', ''), ('%.4f' % r['M']) if 'M' in r else '-',
                     r.get('need', ''), r.get('secs', 0), len(stack), done, time.time() - t_start, r.get('split', '')), flush=True)
                 if r['status'] == 'split':
-                    libs = [r['lib']] + [l for l in nd.get('libs', []) if l != r['lib']][:3]
+                    libs = ([r['lib']] if 'lib' in r else []) + [l for l in nd.get('libs', []) if l != r.get('lib')][:3]
                     for j, ch in enumerate(split_children_tied(nd['classes'], tuple(r['split']))):
                         cid = '%s.%d' % (nid, j)
-                        nodes[cid] = dict(id=cid, parent=nid, depth=nd['depth'] + 1, classes=ch, libs=libs, warm=r.get('rows'))
+                        nodes[cid] = dict(id=cid, parent=nid, depth=nd['depth'] + 1, classes=ch, libs=libs, warm=r.get('rows', nd.get('warm')))
                         log('node', node=nodes[cid])
                         stack.append(cid)
     st = {}

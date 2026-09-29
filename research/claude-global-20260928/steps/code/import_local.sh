@@ -12,7 +12,7 @@ R=/home/user/17squares
 P=research/claude-global-20260928/steps/local
 git -C $R fetch -q origin claude/epic-wozniak-59y8ab 2>/dev/null
 mkdir -p local_in local_tbnb
-for br in local-results local-results-ws; do
+for br in local-results local-results-ws cloud-f7-results; do
   git -C $R fetch -q origin $br 2>/dev/null || { echo "no branch $br yet"; continue; }
   changed=$(git -C $R diff --name-only --diff-filter=AM origin/claude/epic-wozniak-59y8ab origin/$br -- $P/)
   for f in $(echo "$changed" | grep -E 'u[0-9]+_[A-Za-z]+_[0-9]{4}_ucert\.json$'); do

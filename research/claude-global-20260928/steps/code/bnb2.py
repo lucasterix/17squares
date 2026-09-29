@@ -182,10 +182,23 @@ def evaluate(task):
             frac[order[ci]].append((float(mu_all[r]), p))
     spl = choose_split(classes, frac, task['res_pos'], task['res_deg'])
     if spl is None:
-        res.update(status='residual', secs=time.time() - t0)
+        # residual (all pieces below res_pos / res_deg): record the known atlas basins inside the node
+        res.update(status='residual', basins=_basins_in(classes), secs=time.time() - t0)
         return res
     res.update(status='split', split=spl, secs=time.time() - t0)
     return res
+
+
+def _basins_in(classes):
+    """labels of atlas basins (env ATLAS, L <= 4.75) with some D4 image inside the node's classes"""
+    path = os.environ.get('ATLAS')
+    if not path or not os.path.exists(path):
+        return None
+    import basin_match as bm
+    if 'atlas' not in G:
+        G['atlas'] = bm.load_atlas(path)
+        G['chain_ab'] = [(float(iv['a']), float(iv['b'])) for iv in G['full']]
+    return bm.basins_in_node(classes, G['atlas'], G['chain_ab'], tol=1e-9)
 
 
 def cut_to_split(classes, name, dim, side, val):

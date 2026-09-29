@@ -203,7 +203,9 @@ def build(rundir, do_verify, do_js, partial=False):
         spec = leaf_spec(nid, cl, chain)
         out = os.path.join(rundir, 'cert', 'leaf_%s_cert.json' % nid)
         if not os.path.exists(out):
-            rc.export(spec, lpw, WIDTH, 10**9, out)
+            # chain width of the LP that excluded the leaf (library checks use the fine chain)
+            width = F(r.get('width', str(WIDTH))) if r['status'] == 'excluded_lp' else WIDTH
+            rc.export(spec, lpw, width, 10**9, out)
         ent = dict(id=nid, lib=r['lib'], cert=os.path.basename(out),
                    cert_sha256=hashlib.sha256(open(out, 'rb').read()).hexdigest())
         rep['excluded'].append(ent)

@@ -7,6 +7,9 @@ most 4 squares (Lemma A).  D4 acts by coordinate maps.  A pattern P is excluded
     (17-f) Gamma_int + sum_positions count_P(p) Gamma_class(g(p)) > M;
   - by a tied aggregate certificate with classes (interior, corner, side) and profile
     (n_i, n_c, n_s) if #corners = n_c, #sides >= n_s and (#sides = n_s or Gamma_side >= Gamma_int);
+    with classes (interior, side) only (n_c = 0): the same rule with #corners = 0;
+  - by a tied B&B family report (tbnb_certify.py, PASS) with profile (interior, corner c, side s)
+    if #corners = c and #sides = s;
   - by a tied aggregate (interior, frame) with profile (n_i, n_f) if f <= n_f and
     (f = n_f or Gamma_int >= Gamma_frame).
 Inputs are the verifier outputs (PASS required); gammas are read from them.
@@ -42,11 +45,17 @@ def canon(cnt):
 fmin, fmax = int(sys.argv[1]), int(sys.argv[2])
 excl = json.loads(sys.argv[3]) if sys.argv[3] else []
 files = sys.argv[4:]
-pools = []; tied = []
+pools = []; tied = []; families = []
 for fn in files:
     d = json.load(open(fn))
     if 'gamma' in d:
         pools.append((fn, {k: int(v) for k, v in d['gamma'].items()}, int(d['budget_units'])))
+    elif 'tbnb_profile' in d:
+        # tied B&B family (tbnb_certify.py report with PASS): all patterns with the given frame
+        # count and number of occupied corners
+        assert d['status'] == 'PASS', fn
+        pr = d['tbnb_profile']
+        families.append((fn, pr['corner'] + pr['side'], pr['corner']))
     else:
         assert d['status'] == 'PASS', fn
         gm = {c['name']: int(c['gamma']) for c in d['classes']}
@@ -98,9 +107,17 @@ for cs in itertools.product((0, 1), repeat=4):
                 if names in ({'interior', 'corner', 'side'},):
                     if ncorner == prof['corner'] and nside >= prof['side'] and (nside == prof['side'] or gm['side'] >= gm['interior']):
                         by = (fn, None); break
+                if names == {'interior', 'side'}:
+                    # tied profile without a corner class: only patterns with no occupied corner
+                    if ncorner == 0 and nside >= prof['side'] and (nside == prof['side'] or gm['side'] >= gm['interior']):
+                        by = (fn, None); break
                 if names == {'interior', 'frame'}:
                     if f <= prof['frame'] and (f == prof['frame'] or gm['interior'] >= gm['frame']):
                         by = (fn, None); break
+        if not by:
+            for fn, ff, cc in families:
+                if f == ff and ncorner == cc:
+                    by = (fn, None); break
         if by:
             covered[k] = by
         else:
