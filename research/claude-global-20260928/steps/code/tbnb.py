@@ -234,7 +234,16 @@ def evaluate(task):
         if thm:
             res.update(status=thm, secs=time.time() - t0)
             return res
-    for lid in task.get('libs', []):
+    fixed = []
+    if os.environ.get('THM_LIBS', '1') == '1':
+        # fixed library entries: the integer weights of MT23 / TT14 (solo lead, variant B); tried only
+        # near the logical theorem-leaf thresholds, where they can close parents of theorem leaves
+        act = [c for c in classes if c['n'] >= 1]
+        if max(c['k1'] for c in act) <= int(os.environ.get('THM_LIB_MT23_K1', '1400')):
+            fixed.append('MT23')
+        if sum(c['n'] for c in act if c['k1'] > 736) <= int(os.environ.get('THM_LIB_TT14_N', '3')):
+            fixed.append('TT14')
+    for lid in fixed + list(task.get('libs', [])):
         if not os.path.exists(lib_path(lid)):
             continue
         ok, sp = lib_eval(classes, lid)
@@ -341,6 +350,12 @@ def main():
     max_nodes = int(sys.argv[3]) if len(sys.argv) > 3 else 10**9
     root = json.load(open(os.path.join(rundir, 'root.json')))
     os.makedirs(os.path.join(rundir, 'lib'), exist_ok=True); os.makedirs(os.path.join(rundir, 'rows'), exist_ok=True)
+    import shutil
+    for name in ('MT23', 'TT14'):
+        src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thm_certs', name + '.npy')
+        dst = os.path.join(rundir, 'lib', name + '.npy')
+        if os.path.exists(src) and not os.path.exists(dst):
+            shutil.copy(src, dst)
     evf = os.path.join(rundir, 'events.jsonl')
     nodes = {}; results = {}
     res_pos = root.get('res_pos', 0.05); res_deg = root.get('res_deg', 2.0)

@@ -246,3 +246,17 @@ Umgesetzt nach Weg 1 (direktes Satzblatt). Neu ist `tbnb_thm.py`; geändert sind
 - **Evidenzstufe:** laut Solo-Lead VERIFIZIERT-EXAKT (zwei Pfade) und reviewt (rv-fourtilt, accept). Die Cloud hat es **nicht** selbst nachgerechnet; Satzblätter erben diese Stufe und werden im Bericht getrennt geführt.
 - **Übernahme:** `tbnb_thm.py`, `tbnb_certify.py`, `prune_thm.py` und `thm_certs/fourtilt_5deg_V.json` übernehmen, dann je Familie `prune_thm.py` ausführen und neu starten, wie in Nachtrag 8.
   - In der Cloud: f9_c3 hatte 20 schließbare Knoten (4 oberste; FT4 9, TT14 6, MT23 5), die übrigen Familien 0. Die Cloud-Läufe sind seit ~20:25 UTC mit Satzblättern neu gestartet.
+
+## Nachtrag 10 (29.09., ~21:15 UTC): MT23/TT14-Gewichte als feste Bibliothekseinträge (Variante B, geprüfte Notiz des Solo-Leads)
+
+- **Gewichte:** `thm_certs/MT23.npy` und `thm_certs/TT14.npy` sind die ganzzahligen Satzgewichte als `(W + 1/2)·10⁻⁹`, erzeugt mit `thm_to_lib` des Solo-Leads. Die Länge 3509 passt zum gebundenen System. Die Summe der Gewichte, abgerundet, stimmt exakt mit dem Zertifikat überein.
+- **Einbindung:** `tbnb.py` kopiert beide Dateien beim Start nach `lib/`. Vor den Vorfahren-Bibliotheken probiert es:
+  - MT23, falls alle belegten Klassen k1 ≤ 1400 haben (`THM_LIB_MT23_K1`);
+  - TT14, falls höchstens 3 Quadrate in Klassen mit k1 > 736 liegen (`THM_LIB_TT14_N`).
+  - Abschalten mit `THM_LIBS=0`.
+- **Zertifikat:** Solche Ausschlüsse sind normale `excluded_lib`-Blätter mit `lib = MT23`/`TT14`. Sie werden exakt zertifiziert, laut Solo-Lead mit identischen Gewichten und Budget wie das Satzzertifikat.
+- **Test in der Cloud (f10_c2-Momentaufnahme):**
+  - Ein TT14-Satzblatt (Tiefe 36) und sein Elternknoten (Tiefe 35) werden per Float-Prüfung beide ausgeschlossen, Überschuss +0,0368.
+  - Der Elternknoten erfüllt die reine Satzregel nicht; Variante B reicht also weiter.
+  - Kosten: 4–6 min je Prüfung, deshalb die Beschränkung auf die Nähe der Satzgrenzen.
+- **Übernahme:** `tbnb.py` und `thm_certs/*.npy` übernehmen, neu starten, wie in Nachtrag 3. Die Cloud-Läufe sind seit ~21:10 UTC damit neu gestartet.
