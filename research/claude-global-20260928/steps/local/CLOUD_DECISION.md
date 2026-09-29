@@ -122,3 +122,12 @@ export KLEDDAMAG_SRC=...                      # wie bisher
 - Laufende Einzel-LPs dürfen zu Ende laufen. Bestehende `*_ucert.json` werden weiter übernommen.
 - **Rückgabe:** Je Familie `tbnb_f*_c*/root.json`, `events.jsonl` und `lib/*.npy` (Gewichte der Knoten). `rows/` wird nicht gebraucht. Die Cloud prüft alles selbst mit `tbnb_certify.py`: Baum-Nachspiel, Fallregel und Lemma exakt, jedes Blatt exakt, dazu eine JS-Stichprobe.
 - **Branches:** `local-results` (Mac) und `local-results-ws` (Workstation). Beide werden von der Cloud eingelesen.
+
+## Nachtrag 3 (29.09., ~08:30 UTC): Code-Update für alle Rechner (Mac, Workstation, f=7-Session)
+
+Bitte `capped_lp.py` und `tbnb.py` aus diesem Verzeichnis übernehmen (Branch `claude/epic-wozniak-59y8ab`) und die Läufe neu starten. Der Neustart setzt aus `events.jsonl` fort; verloren gehen nur die gerade laufenden Knoten.
+
+1. **Zeitlimit je LP-Lösung:** Simplex bis `LP_TLIM`, Standard 1200 s, danach IPM bis `LP_TLIM2`, Standard 2400 s. Endet auch das nicht, wird der Knoten geometrisch geteilt. In der Cloud hingen einzelne Simplex-Lösungen über 7 h.
+2. **Teilung ohne LP-Gewichte:** Ist ein Knoten so geteilt worden, übernehmen die Kinder Gewichte und Warmstart des Elternknotens. Vorher gab es einen `KeyError: 'lib'`.
+3. **Resume-Reparatur:** Stürzt der Lauf zwischen dem Split-Ergebnis und dem Anlegen der Kinder ab, legt der Neustart die fehlenden Kinder an. Sonst bliebe ein Teilbaum unbemerkt offen; die Cloud-Prüfung würde das zwar bemerken, der Lauf aber nicht.
+4. **Stagnationsregel:** Ändert die Teilung des Elternknotens den LP-Wert nicht (|M − M_Eltern| < 1e-3), wird das größte Stück geometrisch halbiert. Das betrifft lange Ketten von Winkelhalbierungen. Beispiele: f10_c4 mit M = 6,2039 in Tiefe 19–27, f9_c4 in der Cloud mit M = 4,232 über 10 Ebenen. Die Regel betrifft nur die Wahl der Teilung; die Kinder decken den Knoten immer vollständig ab.
