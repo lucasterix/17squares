@@ -64,3 +64,16 @@ Stand: Die Fälle (0,0) und (0,1) sind numerisch ausgeschlossen. (0,0) ist zusä
   - Gebundene Zertifikate: `verify_box.js`, Kleddamags BigInt-Code mit Boxpolygon.
   - Ungebundene Zertifikate: `verify_untied.js`, selbstbeschreibendes Format (FRAMEWORK §7). Es wurden alle 9 Poolminima nachgerechnet, nicht nur die des eigenen Musters.
 - **Offen.** Das unabhängige analytische Audit (Lemmata A und B, Skalierung, Klassensemantik, Musterlogik) steht aus; alle Prüfungen sind Autor-Prüfungen.
+
+## Abschluss (29.09.2026)
+
+Mit dem gebundenen B&B für (3,3,3,3) in `step1/tbnb_3333/` sind **alle 57 Muster mit f ≥ 12 ausgeschlossen** (`step1/coverage_12_16.txt`).
+
+- **(3,3,3,3):**
+  - 50 Blätter, keine offenen Knoten.
+  - Alle 50 Blattzertifikate sind exakt PASS, der kleinste Überschuss beträgt 793096 Einheiten.
+  - Der Baum ist mit Eckzonen-Fallregel und Lemma-Ungleichungen exakt nachgespielt (`tbnb_certify.py`, mit den Reparaturen S1/S2 aus CLOUD_DECISION Nachtrag 11).
+  - Die JS-Nachrechnung stimmt für alle 50 Blätter in Status, Überschuss und allen Klassenminima überein. 49 Blätter hat der Server gerechnet, eines die Cloud; angenommen wurde jede Ausgabe nur bei passendem Zertifikats-Hash.
+- **Evidenzstufe:** Autorprüfung mit zwei unabhängigen Rechenkernen.
+  - Das adversarielle Review der Solo-Seite (`solo/step3:an_cloud/PHASE_A_FUER_CLOUD.md`) fand keinen fatalen Fehler; seine beiden ernsten Befunde sind behoben.
+  - Die Master-Annahme nach `control/RESULT_REVIEW.md` steht aus.
