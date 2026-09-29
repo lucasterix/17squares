@@ -17,6 +17,7 @@ capped tied LP (tied_lp.TiedCappedLP, run_capped) -> 'excluded_lp' | split | res
 Float decisions only; exact certificates per leaf by tbnb_certify.py.
 Usage: python3 tbnb.py RUNDIR [NPAR] [max_nodes]
 """
+from tbnb_names import fname
 import os, sys, json, time, math, pickle
 from fractions import Fraction as F
 import numpy as np
@@ -89,13 +90,13 @@ def class_min_tied(fc, W, stride=1):
 
 
 def lib_path(lid):
-    return os.path.join(G['rundir'], 'lib', '%s.npy' % lid)
+    return os.path.join(G['rundir'], 'lib', '%s.npy' % fname(lid))
 
 
 def _dcache(lid, w):
     import hashlib
     hw = hashlib.sha1(np.ascontiguousarray(w).tobytes()).hexdigest()[:16]
-    path = os.path.join(G['rundir'], 'mincache_%s_%s.jsonl' % (lid, hw))
+    path = os.path.join(G['rundir'], 'mincache_%s_%s.jsonl' % (fname(lid), hw))
     d = {}
     if os.path.exists(path):
         for line in open(path):
@@ -244,7 +245,7 @@ def evaluate(task):
     if task.get('parent_width') == widths[-1] and os.environ.get('INHERIT_WIDTH', '1') == '1':
         # the parent needed the finest chain: start there (a coarse pass is rarely decisive then)
         widths = widths[-1:]
-    logf = open(os.path.join(G['rundir'], 'rows', '%s.log' % node['id']), 'w')
+    logf = open(os.path.join(G['rundir'], 'rows', '%s.log' % fname(node['id'])), 'w')
     for wi, width in enumerate(widths):
         fcs = [fclass(classes[i], width) for i in order]
         lp = TiedCappedLP(G['S'], LF, fcs, cap=float(os.environ.get('CAP', '120')), wmax=float(os.environ.get('WMAX', '2')))
@@ -299,7 +300,7 @@ def evaluate(task):
     mthr = 1e-6 * max(1.0, float(mu.max()) if len(mu) else 1.0)
     rr = np.random.default_rng(len(lp.placements))
     rows = [(p, b) for r_, (ci, p, b) in enumerate(lp.placements) if (r_ < len(mu) and mu[r_] > mthr) or rr.random() < 0.25]
-    rf = os.path.join(G['rundir'], 'rows', '%s.pkl' % node['id'])
+    rf = os.path.join(G['rundir'], 'rows', '%s.pkl' % fname(node['id']))
     pickle.dump(rows, open(rf, 'wb'))
     res.update(M=M, need=need, lp_status=status, lib=lid, rows=rf, lp_iters=info.get('it'))
     if status == 'excluded':
