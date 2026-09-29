@@ -234,3 +234,15 @@ Umgesetzt nach Weg 1 (direktes Satzblatt). Neu ist `tbnb_thm.py`; geändert sind
 - **Evidenzstufe:** MT23 und TT14 sind autorgeprüft (exakter Python-Prüfer und JS). Das unabhängige Review `rv-frame` läuft. Satzblätter erben diese Stufe; der Familienbericht listet sie getrennt (`theorem`).
 - **Bestehende Bäume:** `python3 prune_thm.py tbnb_f<f>_c<c> --dry` findet ausgewertete Knoten, die schon Satzblätter wären. Ohne `--dry` werden die obersten davon mit ihrem Teilbaum zurückgesetzt und neu ausgewertet; vorher wird eine Sicherung angelegt. Für eine ältere Momentaufnahme von f10_c4 sind das 8 oberste Knoten mit 532 Nachfahren-Ergebnissen. In den Cloud-Familien f6_c4, f9_c4 gibt es keine Treffer.
 - **Übernahme:** wie in Nachtrag 3 auf allen Rechnern. Laufende Familien stoppen, `prune_thm.py` ausführen, neu starten.
+
+## Nachtrag 9 (29.09., ~20:30 UTC): Satzblatt FOUR-TILT (`solo/step3:an_cloud/FOURTILT_LEAF_FUER_CLOUD.md`)
+
+- **Regel:** Liegen höchstens 3 Quadrate in Klassen mit t1 ≥ x + x³/3, x = 8727/200000, ergibt das den Status `thm_FT4`. Das entspricht k1 ≥ 262.
+- **Begründung:**
+  - Wegen tan(x) > x + x³/3 für x > 0 haben alle übrigen, mindestens 14 Quadrate eine Neigung < 8727/100000 rad.
+  - FOUR-TILT verlangt dagegen mindestens 4 Quadrate mit größerer Neigung, und zwar für jede Packung bei Seite ≤ 11689/2500, also auch bei Seite T.
+  - Der Vergleich ist rational; die Grenze 261/262 stimmt mit der Vorlage überein.
+- **Zertifikat:** `thm_certs/fourtilt_5deg_V.json`, per SHA-256 festgeschrieben (0d5ad2da35247851…).
+- **Evidenzstufe:** laut Solo-Lead VERIFIZIERT-EXAKT (zwei Pfade) und reviewt (rv-fourtilt, accept). Die Cloud hat es **nicht** selbst nachgerechnet; Satzblätter erben diese Stufe und werden im Bericht getrennt geführt.
+- **Übernahme:** `tbnb_thm.py`, `tbnb_certify.py`, `prune_thm.py` und `thm_certs/fourtilt_5deg_V.json` übernehmen, dann je Familie `prune_thm.py` ausführen und neu starten, wie in Nachtrag 8.
+  - In der Cloud: f9_c3 hatte 20 schließbare Knoten (4 oberste; FT4 9, TT14 6, MT23 5), die übrigen Familien 0. Die Cloud-Läufe sind seit ~20:25 UTC mit Satzblättern neu gestartet.

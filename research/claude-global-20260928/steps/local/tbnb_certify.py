@@ -193,7 +193,7 @@ def build(rundir, do_verify, do_js, partial=False):
             ok = any(c['n'] >= 1 and bc.empty_class(c, chs) for c in cl)
             assert ok, 'not empty ' + nid
             rep['empty'].append(nid); continue
-        if r['status'] in ('thm_MT23', 'thm_TT14'):
+        if r['status'] in ('thm_MT23', 'thm_TT14', 'thm_FT4'):
             from tbnb_thm import theorem_leaf, THEOREMS
             got = theorem_leaf(cl, lambda k1: chain[k1 - 1][1])
             assert got is not None, 'theorem leaf condition fails ' + nid
@@ -256,7 +256,7 @@ def build(rundir, do_verify, do_js, partial=False):
             th = THEOREMS[name]; fn = os.path.join(cdir, th['cert'])
             raw = open(fn, 'rb').read(); h = hashlib.sha256(raw).hexdigest()
             assert h.startswith(th['sha256_prefix']), 'theorem certificate hash ' + fn
-            assert F(json.loads(raw)[th['key']]) == th['t'], 'theorem parameter ' + fn
+            assert th['key'] is None or F(json.loads(raw)[th['key']]) == th['t'], 'theorem parameter ' + fn
             rep['theorem_certs'][name] = dict(file=th['cert'], sha256=h)
         print('THEOREM leaves', len(rep['theorem']), rep['theorem_certs'], flush=True)
     rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] and not openn else 'INCOMPLETE') if do_verify else 'BUILT'
