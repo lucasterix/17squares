@@ -9,7 +9,9 @@ TP=($(pgrep -f "python3 -u [t]bnb.py tbnb_f10_"))
 typeset -A KIDS; for p in $TP; do KIDS[$p]="$(pgrep -P $p | tr '\n' ' ')"; done
 kill -9 $TP 2>/dev/null; sleep 2
 for p in $TP; do kill ${=KIDS[$p]} 2>/dev/null; done; sleep 3
-pgrep -fl "[t]bnb.py|multiprocessing.spawn" && { echo "noch Prozesse übrig"; exit 1; }
+# nur UNSERE Familien prüfen (andere Sessions nutzen dieselbe venv/tbnb.py, z. B. Solo-Lead fa-branch)
+for p in $TP; do kill -0 $p 2>/dev/null && { echo "noch eigene Prozesse übrig: $p"; exit 1; }; done
+pgrep -fl "python3 -u [t]bnb.py tbnb_f10_" && { echo "noch eigene Prozesse übrig"; exit 1; }
 for d in tbnb_f10_c3 tbnb_f10_c4; do
   n=$(grep -c '"status": "error"' $d/events.jsonl)
   if [ "$n" -gt 0 ]; then cp $d/events.jsonl $d/events.jsonl.bak_$(date +%H%M); grep -v '"status": "error"' $d/events.jsonl > $d/events.tmp && mv $d/events.tmp $d/events.jsonl; echo "$d: $n error-Ergebnis(se) entfernt"; fi

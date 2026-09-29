@@ -6,6 +6,7 @@ source .venv/bin/activate
 G=/Library/Developer/CommandLineTools/usr/bin/git
 export KLEDDAMAG_SRC=~/s17/kleddamag/bounds/4.66001/global_src
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMBA_NUM_THREADS=1
+export COARSE_FAR=100   # CLOUD_DECISION Nachtrag 14: feine Kette vor jeder Teilung
 NP=${NP:-1}
 caffeinate -i ./tbnb_queue_local.sh $NP 10:4 &   # c=2 läuft auf dem Hetzner-Server
 caffeinate -i ./tbnb_queue_local.sh $NP 10:3 &   # c=1 läuft auf dem Hetzner-Server

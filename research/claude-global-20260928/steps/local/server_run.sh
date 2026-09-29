@@ -5,6 +5,7 @@ cd /root/s17/local
 . .venv/bin/activate
 export KLEDDAMAG_SRC=/root/s17/kleddamag/bounds/4.66001/global_src
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export COARSE_FAR=100   # CLOUD_DECISION Nachtrag 14: feine Kette vor jeder Teilung
 NP=${NP:-15}
 ./tbnb_queue_local.sh $NP 10:2 &
 ./tbnb_queue_local.sh $NP 10:1 &
