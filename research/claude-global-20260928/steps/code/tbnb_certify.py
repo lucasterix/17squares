@@ -248,11 +248,18 @@ def build(rundir, do_verify, do_js, partial=False):
         out = os.path.join(rundir, 'cert', ent['cert'])
         if do_js and js_selected(ent['id']):
             jo = out.replace('_cert.json', '_js_out.json')
+            jin = out.replace('_cert.json', '_cert_js.json')
+            if not os.path.exists(jin):
+                c = json.load(open(out)); c['normalized_target'] = c['target']; json.dump(c, open(jin, 'w'))
+            hin = hashlib.sha256(open(jin, 'rb').read()).hexdigest()
+            if os.path.exists(jo) and json.load(open(jo)).get('certificate_sha256') != hin:
+                os.remove(jo)          # JS output of another certificate (e.g. imported from the server): discard
             if not os.path.exists(jo):
-                c = json.load(open(out)); c['normalized_target'] = c['target']
-                jin = out.replace('_cert.json', '_cert_js.json'); json.dump(c, open(jin, 'w'))
+                if os.environ.get('JS_RUN', '1') != '1':
+                    ent['js'] = 'pending'; continue      # JS replay offloaded (server), result not yet imported
                 subprocess.run(['node', 'verify_box.js', jin, jo], capture_output=True, text=True)
             j = json.load(open(jo))
+            assert j.get('certificate_sha256') == hin, 'JS output does not belong to this certificate ' + jo
             ent.update(js=j['status'], js_surplus=j['surplus'])
             if do_verify:
                 v = json.load(open(out.replace('_cert.json', '_verify.json')))
