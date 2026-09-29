@@ -139,3 +139,15 @@ Bitte `capped_lp.py` und `tbnb.py` aus diesem Verzeichnis übernehmen (Branch `c
    `git fetch origin claude/epic-wozniak-59y8ab && git checkout origin/claude/epic-wozniak-59y8ab -- research/claude-global-20260928/steps/local/tbnb.py research/claude-global-20260928/steps/local/capped_lp.py`.
    Die Verzeichnisse `tbnb_f*_c*/` **nicht** löschen, überschreiben oder zurücksetzen, also kein `git reset --hard` und kein `git clean`.
 3. Dieselben Startbefehle wie vorher erneut ausführen, z. B. `./tbnb_queue_local.sh 3 10:4 10:2`. Existiert `root.json` bereits, wird es nicht neu erzeugt; der Lauf setzt fort. Im Log erscheinen dann direkt Knoten mit hohem `done=`.
+
+## Nachtrag 4 (29.09., ~13:45 UTC): Beschleunigung ohne Qualitätsverlust (`tbnb.py`)
+
+Bitte wie in Nachtrag 3 übernehmen. Nur `tbnb.py` austauschen und die Läufe neu starten; der Lauf setzt fort, bisherige Ergebnisse bleiben erhalten.
+
+1. **V1 – früher Abbruch bei Teilungsknoten** (`EARLY_SPLIT`, Standard 0,05; vorher faktisch 0,25): Ein Knoten wird geteilt, sobald der LP-Wert auf den gesammelten Zeilen ≥ Bedarf + 0,05 ist, sofern der Deckel nicht bindet.
+   - Dieser Wert ist eine untere Schranke des LP-Werts über alle Zeilen. Ein Ausschluss mit diesem Gewichtssystem ist dann unmöglich; die weitere Rechnung verfeinert nur die Duale für die Wahl der Teilung.
+   - Aufwand: Teilungsknoten verbrauchten in der Cloud etwa 40 % der Rechenzeit.
+2. **V2 – feine Kette erben** (`INHERIT_WIDTH=1`): Brauchte der Elternknoten die feine Winkelkette (1/6000), rechnet das Kind direkt fein und nicht zuerst grob.
+3. **V3 – Gewichte der Geschwister:** Vor dem LP werden neben den Vorfahren auch die Gewichte bis zu vier bereits LP-ausgeschlossener Geschwister geprüft (`excluded_lib`).
+
+Die Gültigkeit ist unberührt. Kinder decken den Knoten immer ab, und jedes Blatt wird in der Cloud exakt geprüft, einschließlich der `excluded_lib`-Blätter. Der Vorher-Stand liegt als Datei-Historie im Branch.
