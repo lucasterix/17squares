@@ -151,3 +151,19 @@ Bitte wie in Nachtrag 3 übernehmen. Nur `tbnb.py` austauschen und die Läufe ne
 3. **V3 – Gewichte der Geschwister:** Vor dem LP werden neben den Vorfahren auch die Gewichte bis zu vier bereits LP-ausgeschlossener Geschwister geprüft (`excluded_lib`).
 
 Die Gültigkeit ist unberührt. Kinder decken den Knoten immer ab, und jedes Blatt wird in der Cloud exakt geprüft, einschließlich der `excluded_lib`-Blätter. Der Vorher-Stand liegt als Datei-Historie im Branch.
+
+## Nachtrag 5 (29.09., ~16:10 UTC): Antwort auf `SERVER_F10_C2_ISSUE.md`
+
+**1. Lange Knoten-IDs – behoben.** Neu ist `tbnb_names.py`. `tbnb.py` und `tbnb_certify.py` bilden Dateinamen über `fname(id)`:
+- IDs bis 120 Zeichen bleiben unverändert, bestehende Läufe sind kompatibel.
+- Längere IDs werden zu „ersten 40 Zeichen + `~` + SHA-256-Präfix“.
+- Die volle ID steht weiter in `events.jsonl` und in jedem Zertifikat.
+
+Bitte alle drei Dateien übernehmen, **wie in Nachtrag 3** (nur diese Dateien auschecken). Die `error`-Zeilen vor dem Neustart entfernen, dann werden diese Knoten neu gerechnet. Gilt auch für Mac, Workstation und die f=7-Session; tiefe Äste können überall auftreten.
+
+**2. Der tiefe Ast in f10_c2 – vorläufige Bewertung, noch nicht entschieden.**
+- **Übergang ab d ≈ 59:** Die Knoten sind in Einzelklassen zerfallen (Bedarf 3 → 2 → 1). Der LP-Wert springt auf glatte Werte weit über dem Bedarf (7,0; 5,0; 4,0; 3,5 …), die Knoten sind sehr schnell (früher Abbruch nach V1).
+- **Bedeutung:** Das Gewichtssystem kann diese Region mit diesen Klassen nicht einmal annähernd ausschließen. Weiteres geometrisches Halbieren bis zur Restgröße wäre exponentiell teuer.
+- **Zwei Möglichkeiten:** (a) Die Region enthält eine echte Packung bei L = T (oder knapp darunter) mit f = 10 und 2 Ecken. Dann wäre Schritt 2b in der jetzigen Form falsch und müsste um diese Familie erweitert werden. (b) Die Relaxation ist in dieser Region zu schwach. Dann ist ein anderer Mechanismus nötig, z. B. untied Einzel-LP oder paarweise Nicht-Überlappung.
+- Die Cloud untersucht das, zuerst mit einer direkten Suche nach einer echten Packung in den Boxen des tiefsten Knotens.
+- **Bis zur Entscheidung:** c2 darf weiterlaufen, die übrigen Äste liefern verwertbare Blätter. Den Server-Bericht mit dem Datenstand bitte aktuell halten.

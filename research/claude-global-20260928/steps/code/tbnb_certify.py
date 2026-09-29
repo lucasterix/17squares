@@ -18,6 +18,7 @@ Usage: KLEDDAMAG_SRC=... python3 tbnb_certify.py RUNDIR [--build] [--verify] [--
 """
 if not __debug__:
     raise SystemExit('Run without -O')
+from tbnb_names import fname
 import os, sys, json, hashlib, subprocess, time
 from fractions import Fraction as F
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -195,13 +196,13 @@ def build(rundir, do_verify, do_js, partial=False):
         if r['status'] not in ('excluded_lp', 'excluded_lib'):
             (rep['residual'] if r['status'] == 'residual' else rep['other']).append([nid, r['status']])
             continue
-        w = np.load(os.path.join(rundir, 'lib', '%s.npy' % r['lib']))
+        w = np.load(os.path.join(rundir, 'lib', '%s.npy' % fname(r['lib'])))
 
         class LPW:
             pass
         lpw = LPW(); lpw.w = w
         spec = leaf_spec(nid, cl, chain)
-        out = os.path.join(rundir, 'cert', 'leaf_%s_cert.json' % nid)
+        out = os.path.join(rundir, 'cert', 'leaf_%s_cert.json' % fname(nid))
         if not os.path.exists(out):
             # chain width of the LP that excluded the leaf (library checks use the fine chain)
             width = F(r.get('width', str(WIDTH))) if r['status'] == 'excluded_lp' else WIDTH
