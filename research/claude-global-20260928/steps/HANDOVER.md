@@ -96,3 +96,4 @@ Nachprüfung der Mac/Server-Familien in der Cloud: bisher kein FAIL. f10_c3 267/
 5. **Schritt 2c** vorbereiten (§1).
 6. **Baumgröße laut PERF_REPORT §5:** einige Tausend bis wenige Zehntausend Knoten je Familie, also Tage bis wenige Wochen bei jetziger Leistung.
 7. **Nachtrag 13:** Die Satzvektoren MT23/TT14 laufen jetzt an jedem Knoten. Die Wirkung in den Cloud-Familien steht noch aus: Anteil `excluded_lib` mit `lib` = MT23/TT14 und exakte Bestätigung durch den Zertifikatslauf prüfen.
+8. **Fortsetzungspunkt:** `sync_loop.sh` pusht alle 20 min `steps/js_offload/<familie>/` (root.json, events.jsonl, lib/). Ein anderer Rechner startet `tbnb.py` auf einer Kopie davon und setzt exakt dort fort. Verloren gehen nur die Knoten, die seit dem letzten Push gerechnet wurden, höchstens 20 min. Nicht enthalten sind `rows/` (Warmstart, nur Tempo) und `cert/` (daraus deterministisch neu gebaut).
