@@ -193,6 +193,11 @@ def build(rundir, do_verify, do_js, partial=False):
             ok = any(c['n'] >= 1 and bc.empty_class(c, chs) for c in cl)
             assert ok, 'not empty ' + nid
             rep['empty'].append(nid); continue
+        if r['status'] in ('thm_MT23', 'thm_TT14'):
+            from tbnb_thm import theorem_leaf, THEOREMS
+            got = theorem_leaf(cl, lambda k1: chain[k1 - 1][1])
+            assert got is not None, 'theorem leaf condition fails ' + nid
+            rep.setdefault('theorem', []).append([nid, got]); continue
         if r['status'] not in ('excluded_lp', 'excluded_lib'):
             (rep['residual'] if r['status'] == 'residual' else rep['other']).append([nid, r['status']])
             continue
@@ -242,6 +247,18 @@ def build(rundir, do_verify, do_js, partial=False):
                                    and [int(x) for x in j['class_minima']] == [c['gamma'] for c in v['classes']])
     allok = all(e.get('exact') == 'PASS' for e in rep['excluded']) if do_verify else None
     rep['open'] = openn
+    if rep.get('theorem'):
+        # theorem leaves rest on the separately verified tilt certificates: pin them (SHA-256, parameter)
+        from tbnb_thm import THEOREMS
+        cdir = os.environ.get('THM_CERT_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thm_certs'))
+        rep['theorem_certs'] = {}
+        for name in sorted(set(t for _, t in rep['theorem'])):
+            th = THEOREMS[name]; fn = os.path.join(cdir, th['cert'])
+            raw = open(fn, 'rb').read(); h = hashlib.sha256(raw).hexdigest()
+            assert h.startswith(th['sha256_prefix']), 'theorem certificate hash ' + fn
+            assert F(json.loads(raw)[th['key']]) == th['t'], 'theorem parameter ' + fn
+            rep['theorem_certs'][name] = dict(file=th['cert'], sha256=h)
+        print('THEOREM leaves', len(rep['theorem']), rep['theorem_certs'], flush=True)
     rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] and not openn else 'INCOMPLETE') if do_verify else 'BUILT'
     json.dump(rep, open(os.path.join(rundir, 'cert', 'report.json'), 'w'), indent=1)
     print('STATUS', rep['status'], 'leaves', len(leaves), 'excluded', len(rep['excluded']), 'empty', len(rep['empty']),

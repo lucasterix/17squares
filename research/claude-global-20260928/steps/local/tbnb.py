@@ -228,6 +228,12 @@ def evaluate(task):
         if c['n'] >= 1 and (max(r, fb[0]) > min(LF - r, fb[1]) or max(r, fb[2]) > min(LF - r, fb[3])):
             res.update(status='empty', cls=c['name'], secs=time.time() - t0)
             return res
+    if os.environ.get('THM_LEAVES', '1') == '1':
+        from tbnb_thm import theorem_leaf
+        thm = theorem_leaf(classes, lambda k1: min(k1 * WIDTH, THI))
+        if thm:
+            res.update(status=thm, secs=time.time() - t0)
+            return res
     for lid in task.get('libs', []):
         if not os.path.exists(lib_path(lid)):
             continue

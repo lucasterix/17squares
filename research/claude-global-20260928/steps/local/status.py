@@ -123,7 +123,7 @@ def main():
                             res[e['res']['id']] = e['res']['status']
                 except OSError:
                     pass
-                exc = sum(1 for v in res.values() if v.startswith('excluded') or v == 'empty')
+                exc = sum(1 for v in res.values() if v.startswith('excluded') or v.startswith('thm_') or v == 'empty')
                 spl = sum(1 for v in res.values() if v in ('split', 'cases'))
                 rest = len(res) - exc - spl
                 running = ('tbnb.py ' + d + ' ') in ps_out or ps_out.count('tbnb.py ' + d + '\n')

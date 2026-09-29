@@ -14,5 +14,9 @@ for d in tbnb_f10_c3 tbnb_f10_c4; do
   n=$(grep -c '"status": "error"' $d/events.jsonl)
   if [ "$n" -gt 0 ]; then cp $d/events.jsonl $d/events.jsonl.bak_$(date +%H%M); grep -v '"status": "error"' $d/events.jsonl > $d/events.tmp && mv $d/events.tmp $d/events.jsonl; echo "$d: $n error-Ergebnis(se) entfernt"; fi
 done
+# optionale Bereinigungen vor dem Start (z. B. PRUNE="prune_thm.py" nach CLOUD_DECISION Nachtrag 8)
+for pr in ${=PRUNE:-}; do
+  for d in tbnb_f10_c3 tbnb_f10_c4; do .venv/bin/python $pr $d; done
+done
 NP=${NP:-3} nohup ./tbnb_mac.sh > tbnb_mac.log 2>&1 &
 sleep 3; pgrep -fl "[t]bnb_queue_local" | grep -v caffeinate
