@@ -10,10 +10,14 @@ computed on the full interval chains; the loop stops as soon as the current weig
 (sum n_k min_k > c.w (1+safety)).  If the LP converges with objective >= need while the
 cap or wmax is active, both are relaxed and the loop continues.
 """
-import time, math
+import os, time, math
 import numpy as np
 import highspy
 from untied_lp import UntiedClassLP
+
+
+class LPTimeout(Exception):
+    pass
 
 
 class CappedLP(UntiedClassLP):
@@ -51,7 +55,20 @@ class CappedLP(UntiedClassLP):
             self.h.changeRowsBounds(n, idx, np.full(n, self.margin), np.full(n, highspy.kHighsInf))
 
     def solve(self):
+        # guard against simplex stalls (observed: single dual-simplex solves hanging for hours on
+        # degenerate nodes): time-limit each solve, then fall back to IPM without crossover
+        tl = float(os.environ.get('LP_TLIM', '1200'))
+        self.h.setOptionValue('time_limit', tl)
         self.h.run()
+        if self.h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit:
+            print('LP time limit %.0fs: switching to ipm' % tl, flush=True)
+            self.h.setOptionValue('solver', 'ipm'); self.h.setOptionValue('run_crossover', 'off')
+            self.h.setOptionValue('time_limit', float(os.environ.get('LP_TLIM2', '2400')))
+            self.h.run()
+            if self.h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit:
+                raise LPTimeout('simplex and ipm time limits exceeded')
+            if os.environ.get('LP_SOLVER', 'ipm') != 'ipm':
+                self.h.setOptionValue('solver', 'choose'); self.h.setOptionValue('run_crossover', 'on')
         sol = self.h.getSolution()
         x = np.array(sol.col_value)
         self.w = np.maximum(x[:self.K], 0); self.G = x[self.K:]
