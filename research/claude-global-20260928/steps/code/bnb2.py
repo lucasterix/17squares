@@ -90,7 +90,7 @@ def evaluate(task):
             res.update(status='empty', cls=c['name'], secs=time.time() - t0)
             return res
     from pair_overlap import float_forced_overlap
-    tt = [(float(G['full'][c['k0']]['a']), float(G['full'][c['k1'] - 1]['b'])) for c in classes]
+    tt = [(float(G['full'][c['k0']]['a']), float(G['full'][c['k1'] - 1]['tb'])) for c in classes]
     fbs = [fbox(c) for c in classes]
     for i in range(len(classes)):
         if classes[i]['n'] >= 2 and float_forced_overlap(fbs[i], tt[i], fbs[i], tt[i], classes[i]['signs'], classes[i]['signs']):
@@ -197,7 +197,7 @@ def _basins_in(classes):
     import basin_match as bm
     if 'atlas' not in G:
         G['atlas'] = bm.load_atlas(path)
-        G['chain_ab'] = [(float(iv['a']), float(iv['b'])) for iv in G['full']]
+        G['chain_ab'] = [(float(iv['a']), float(iv['tb'])) for iv in G['full']]
     return bm.basins_in_node(classes, G['atlas'], G['chain_ab'], tol=1e-9)
 
 

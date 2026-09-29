@@ -35,6 +35,8 @@ def init_worker(rundir):
     full = make_intervals(0, THI, WIDTH)
     assert len(full) == NFULL
     for iv in full:
+        # keep the exact upper half-angle tangent under 'tb'; 'b' becomes the core half-side (chainfix, solo lead)
+        iv['tb'] = iv['b']
         iv['theta'] = 2 * math.atan(float(iv['t'])); iv['b'] = float(iv['B']) / 2; iv['rf'] = float(iv['r'])
 
     class SW:
@@ -53,8 +55,9 @@ def fclass(c, width=None):
     if width is None or F(width) == WIDTH:
         return dict(n=c['n'], box=fbox(c), intervals=[dict(iv) for iv in G['full'][c['k0']:c['k1']]])
     from interval_lp import make_intervals
-    ivs = make_intervals(G['full'][c['k0']]['a'], G['full'][c['k1'] - 1]['b'], F(width))
+    ivs = make_intervals(G['full'][c['k0']]['a'], G['full'][c['k1'] - 1]['tb'], F(width))
     for iv in ivs:
+        iv['tb'] = iv['b']
         iv['theta'] = 2 * math.atan(float(iv['t'])); iv['b'] = float(iv['B']) / 2; iv['rf'] = float(iv['r'])
     return dict(n=c['n'], box=fbox(c), intervals=ivs)
 
@@ -63,7 +66,7 @@ def _b_of(fc, th):
     """core half-side of the class chain interval containing |theta| (for warm rows)"""
     t = math.tan(abs(th) / 2)
     for iv in fc['intervals']:
-        if float(iv['a']) - 1e-12 <= t <= float(iv['b']) + 1e-12:
+        if float(iv['a']) - 1e-12 <= t <= float(iv['tb']) + 1e-12:
             return iv['b'], iv['theta']
     return None, None
 

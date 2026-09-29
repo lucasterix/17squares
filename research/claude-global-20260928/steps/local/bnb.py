@@ -44,6 +44,7 @@ def init_worker(keep_path, rundir):
     full = make_intervals(0, THI, WIDTH)
     assert len(full) == NFULL
     for iv in full:
+        iv['tb'] = iv['b']   # exact upper half-angle tangent (chainfix)
         iv['theta'] = 2 * math.atan(float(iv['t'])); iv['b'] = float(iv['B']) / 2; iv['rf'] = float(iv['r'])
 
     class Sw:
@@ -313,7 +314,7 @@ def evaluate(task):
             res.update(status='empty', cls=c['name'], secs=time.time() - t0)
             return res
     from pair_overlap import float_forced_overlap
-    tt = [(float(G['full'][c['k0']]['a']), float(G['full'][c['k1'] - 1]['b'])) for c in classes]
+    tt = [(float(G['full'][c['k0']]['a']), float(G['full'][c['k1'] - 1]['tb'])) for c in classes]
     fbs = [fbox(c) for c in classes]
     for i in range(len(classes)):
         if classes[i]['n'] >= 2 and float_forced_overlap(fbs[i], tt[i], fbs[i], tt[i], classes[i]['signs'], classes[i]['signs']):

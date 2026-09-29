@@ -309,3 +309,30 @@ Umgesetzt nach Weg 1 (direktes Satzblatt). Neu ist `tbnb_thm.py`; geändert sind
   - PERF_REPORT erklärt, warum das LP im Explosionsast versagte: Die LPs waren unbeschränkt; das ist mit G_BOUND behoben.
   - B1 zeigt, dass derselbe Ast mit bekannten Gewichten sofort ausschließbar ist.
   - Beide sprechen gegen eine echte Packung dort.
+
+## Nachtrag 14 (30.09., ~00:00 UTC): Kettenfehler (`solo/step3:an_cloud/CHAINFIX_FUER_CLOUD.md`) – übernommen
+
+- **Befund bestätigt:**
+  - `init_worker` überschrieb `iv['b']`, die obere Halbwinkel-Tangens-Grenze, mit der halben Kernseite. `fclass` baute daraus die grobe Kette 1/1500 jeder Klasse bis t ≈ 0,4997, also θ ≈ 53°, unabhängig von k1.
+  - Folge: Winkelteilungen änderten das grobe LP nie. Genau das waren die Ketten mit gleichem M.
+  - Selbst nachgeprüft: Eine Klasse k[0,141) ergibt mit Fix 36 grobe Intervalle bis 141/6000, vorher 750 bis 53°.
+- **Gültigkeit unberührt:**
+  - Die falsche Kette war eine Obermenge, also nur zu schwach.
+  - Zertifikate bauen ihre Ketten exakt aus t0/t1 neu (`tbnb_certify` → `run_classprofile.export`); alle bisherigen PASS bleiben gültig.
+- **Patch** (neuer Schlüssel `tb`) in `tbnb.py`, `bnb.py` und `bnb2.py`, unverändert übernommen. Die Ausgangsdateien waren bytegleich mit der Vorlage (888405b1/470a0024/1a15bc0c).
+- **`COARSE_FAR=100`:** Vor jeder Teilung wird auch die feine Kette gerechnet, bis die Messung der Solo-Seite vorliegt. Die Cloud-Läufe sind seit ~00:00 UTC damit neu gestartet.
+- **Köpfe der betroffenen Teilbäume in der Cloud** (`chainfix_heads.py`):
+
+| Familie | Kopf | offene Nachfahren | CPU-h darunter |
+|---|---|---:|---:|
+| f6_c4 | r.0.7.4.7.6.6 | 62 | 18,3 |
+| f9_c4 | r.0.7.7.6.4.5.4.0.1 | 100 | 12,6 |
+| f9_c3 | r.0.8.8.8 | 64 | 10,8 |
+| f11_c3 | r.0.6.8.8 | 49 | 4,5 |
+
+  Sie werden in einer Kopie neu ausgewertet. Schließt ein Kopf, wird er mit `prune_subtree.py` zurückgesetzt.
+- **Mac, Server, Workstation, f=7-Session:**
+  1. `tbnb.py`, `bnb.py` und `bnb2.py` übernehmen und mit `COARSE_FAR=100` neu starten.
+  2. `chainfix_heads.py` ausführen und die großen Köpfe (Tabelle der Solo-Seite) ebenso prüfen und stutzen.
+  3. **f=7-Session:** zusätzlich die Nachträge 8–13 (Satzblätter und Satzvektoren) übernehmen.
+- **Weitere Befunde** (redundantes symmetrisches Kind, Teilungen außerhalb des zulässigen Bereichs): gültigkeitsneutral; Patches der Solo-Seite abwarten.
