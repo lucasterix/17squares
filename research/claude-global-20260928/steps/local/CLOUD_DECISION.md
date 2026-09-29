@@ -213,3 +213,24 @@ Die Sprünge des LP-Werts auf glatte Werte weit über dem Bedarf (7,67; 8,0; 5,0
 5. Neu starten.
 
 **Bewertung von Nachtrag 5, Möglichkeit (b):** Die bisherige Beobachtung stützt (b) nicht mehr, denn die Werte waren Artefakte. Ob der Ast nach dem Fix schließt, zeigt der Neustart. Bitte melden, falls f10_c2 erneut über Tiefe ≈ 80 geht.
+
+## Nachtrag 8 (29.09., ~19:50 UTC): Satzblätter MT23/TT14 (Vorschlag Solo-Lead, `solo/step3:an_cloud/THEOREM_LEAVES_FUER_CLOUD.md`)
+
+Umgesetzt nach Weg 1 (direktes Satzblatt). Neu ist `tbnb_thm.py`; geändert sind `tbnb.py` und `tbnb_certify.py`. Die beiden Zertifikate liegen in `thm_certs/`.
+
+- **Blattregel in `tbnb.py`:** Direkt nach der Leerheitsprüfung, vor Bibliothek und LP, wird geprüft:
+  - **MT23:** Alle belegten Klassen haben die obere Halbwinkel-Tangens-Grenze t1 = min(k1/6000, 20711/50000) < 203453/10⁶, also k1 ≤ 1220.
+  - **TT14:** Die Klassen mit t1 > 24557/200000 enthalten zusammen höchstens ein Quadrat (k1 ≥ 737).
+  - Trifft das zu, erhält der Knoten den Status `thm_MT23` bzw. `thm_TT14`, ganz ohne LP.
+  - Abschalten mit `THM_LEAVES=0`.
+- **Prüfung in `tbnb_certify.py`:**
+  - Die Bedingung wird mit der eigenen exakten Kette neu geprüft.
+  - Die Satzzertifikate werden per SHA-256 festgeschrieben (`cert_maxtilt23.json` 671604ae…, `cert_twotilt14.json` e6ba0e99…), ihr Parameter tmax bzw. tlo wird verglichen.
+  - Verzeichnis `thm_certs/` neben dem Skript, alternativ `THM_CERT_DIR`.
+- **Begründung und Grenzen:**
+  - Die Knotenaussage betrifft Packungen von Einheitsquadraten bei Seite T (FRAMEWORK §0); MT23 und TT14 gelten für jede Packung bei Seite ≤ T.
+  - D4-Bilder erhalten die Neigung; der kanonische Winkel liegt in [0°, 45°], genau wie in beiden Sätzen.
+  - Die Grenze k1 = 1220 bzw. 736 ist exakt: 1220/6000 < 203453/10⁶ < 1221/6000 und 736/6000 < 24557/200000.
+- **Evidenzstufe:** MT23 und TT14 sind autorgeprüft (exakter Python-Prüfer und JS). Das unabhängige Review `rv-frame` läuft. Satzblätter erben diese Stufe; der Familienbericht listet sie getrennt (`theorem`).
+- **Bestehende Bäume:** `python3 prune_thm.py tbnb_f<f>_c<c> --dry` findet ausgewertete Knoten, die schon Satzblätter wären. Ohne `--dry` werden die obersten davon mit ihrem Teilbaum zurückgesetzt und neu ausgewertet; vorher wird eine Sicherung angelegt. Für eine ältere Momentaufnahme von f10_c4 sind das 8 oberste Knoten mit 532 Nachfahren-Ergebnissen. In den Cloud-Familien f6_c4, f9_c4 gibt es keine Treffer.
+- **Übernahme:** wie in Nachtrag 3 auf allen Rechnern. Laufende Familien stoppen, `prune_thm.py` ausführen, neu starten.
