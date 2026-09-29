@@ -1,0 +1,72 @@
+--- a/research/claude-global-20260928/steps/code/tbnb.py	2026-09-30 01:32:32
++++ b/research/claude-global-20260928/steps/code/tbnb.py	2026-09-30 01:32:33
+@@ -35,6 +35,9 @@
+     full = make_intervals(0, THI, WIDTH)
+     assert len(full) == NFULL
+     for iv in full:
++        # 'b' is reused below as the core half-side (what the LP and the sweep expect); keep the exact
++        # upper half-angle tangent of the chain interval under 'tb' (fclass and _b_of need the chain bound)
++        iv['tb'] = iv['b']
+         iv['theta'] = 2 * math.atan(float(iv['t'])); iv['b'] = float(iv['B']) / 2; iv['rf'] = float(iv['r'])
+ 
+     class SW:
+@@ -53,8 +56,9 @@
+     if width is None or F(width) == WIDTH:
+         return dict(n=c['n'], box=fbox(c), intervals=[dict(iv) for iv in G['full'][c['k0']:c['k1']]])
+     from interval_lp import make_intervals
+-    ivs = make_intervals(G['full'][c['k0']]['a'], G['full'][c['k1'] - 1]['b'], F(width))
++    ivs = make_intervals(G['full'][c['k0']]['a'], G['full'][c['k1'] - 1]['tb'], F(width))
+     for iv in ivs:
++        iv['tb'] = iv['b']
+         iv['theta'] = 2 * math.atan(float(iv['t'])); iv['b'] = float(iv['B']) / 2; iv['rf'] = float(iv['r'])
+     return dict(n=c['n'], box=fbox(c), intervals=ivs)
+ 
+@@ -63,7 +67,7 @@
+     """core half-side of the class chain interval containing |theta| (for warm rows)"""
+     t = math.tan(abs(th) / 2)
+     for iv in fc['intervals']:
+-        if float(iv['a']) - 1e-12 <= t <= float(iv['b']) + 1e-12:
++        if float(iv['a']) - 1e-12 <= t <= float(iv['tb']) + 1e-12:
+             return iv['b'], iv['theta']
+     return None, None
+ 
+--- a/research/claude-global-20260928/steps/code/bnb.py	2026-09-30 01:32:32
++++ b/research/claude-global-20260928/steps/code/bnb.py	2026-09-30 01:32:33
+@@ -44,6 +44,8 @@
+     full = make_intervals(0, THI, WIDTH)
+     assert len(full) == NFULL
+     for iv in full:
++        # keep the exact upper half-angle tangent under 'tb'; 'b' becomes the core half-side
++        iv['tb'] = iv['b']
+         iv['theta'] = 2 * math.atan(float(iv['t'])); iv['b'] = float(iv['B']) / 2; iv['rf'] = float(iv['r'])
+ 
+     class Sw:
+@@ -313,7 +315,7 @@
+             res.update(status='empty', cls=c['name'], secs=time.time() - t0)
+             return res
+     from pair_overlap import float_forced_overlap
+-    tt = [(float(G['full'][c['k0']]['a']), float(G['full'][c['k1'] - 1]['b'])) for c in classes]
++    tt = [(float(G['full'][c['k0']]['a']), float(G['full'][c['k1'] - 1]['tb'])) for c in classes]
+     fbs = [fbox(c) for c in classes]
+     for i in range(len(classes)):
+         if classes[i]['n'] >= 2 and float_forced_overlap(fbs[i], tt[i], fbs[i], tt[i], classes[i]['signs'], classes[i]['signs']):
+--- a/research/claude-global-20260928/steps/code/bnb2.py	2026-09-30 01:32:32
++++ b/research/claude-global-20260928/steps/code/bnb2.py	2026-09-30 01:32:33
+@@ -90,7 +90,7 @@
+             res.update(status='empty', cls=c['name'], secs=time.time() - t0)
+             return res
+     from pair_overlap import float_forced_overlap
+-    tt = [(float(G['full'][c['k0']]['a']), float(G['full'][c['k1'] - 1]['b'])) for c in classes]
++    tt = [(float(G['full'][c['k0']]['a']), float(G['full'][c['k1'] - 1]['tb'])) for c in classes]
+     fbs = [fbox(c) for c in classes]
+     for i in range(len(classes)):
+         if classes[i]['n'] >= 2 and float_forced_overlap(fbs[i], tt[i], fbs[i], tt[i], classes[i]['signs'], classes[i]['signs']):
+@@ -197,7 +197,7 @@
+     import basin_match as bm
+     if 'atlas' not in G:
+         G['atlas'] = bm.load_atlas(path)
+-        G['chain_ab'] = [(float(iv['a']), float(iv['b'])) for iv in G['full']]
++        G['chain_ab'] = [(float(iv['a']), float(iv['tb'])) for iv in G['full']]
+     return bm.basins_in_node(classes, G['atlas'], G['chain_ab'], tol=1e-9)
+ 
+ 
