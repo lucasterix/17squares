@@ -260,3 +260,20 @@ Umgesetzt nach Weg 1 (direktes Satzblatt). Neu ist `tbnb_thm.py`; geändert sind
   - Der Elternknoten erfüllt die reine Satzregel nicht; Variante B reicht also weiter.
   - Kosten: 4–6 min je Prüfung, deshalb die Beschränkung auf die Nähe der Satzgrenzen.
 - **Übernahme:** `tbnb.py` und `thm_certs/*.npy` übernehmen, neu starten, wie in Nachtrag 3. Die Cloud-Läufe sind seit ~21:10 UTC damit neu gestartet.
+
+## Nachtrag 11 (29.09., ~21:45 UTC): Reparatur der Review-Befunde S1/S2 (`solo/step3:an_cloud/PHASE_A_FUER_CLOUD.md`, Review Fable)
+
+- **S1 (veraltete Blattzertifikate nach Prune):**
+  - `tbnb_certify.py` baut jedes Blattzertifikat jetzt immer neu, aus dem nachgespielten Knoten und seinen Gewichten.
+  - Der Neubau wird byteweise mit einer vorhandenen Datei verglichen.
+  - Bei jeder Abweichung werden die Datei und ihre Prüfausgaben (`_verify`, `_js_out`, `_cert_js`) ersetzt bzw. gelöscht und neu gerechnet.
+  - `report.json` enthält die SHA-256-Werte von `events.jsonl` und `root.json`.
+- **S2 (Satzblätter):**
+  - `theorem_leaf` verlangt Σ n_k = 17; die leere Liste ist damit nicht mehr leer-wahr.
+  - Der Replay prüft Σ n_k = 17 an der Wurzel und an jedem Wurzelfall.
+  - Die Satzzertifikate sind mit vollem SHA-256 festgelegt.
+  - Für MT23 und TT14 wird zusätzlich eine PASS-Prüfdatei mit passendem Hash verlangt (`thm_certs/verify_maxtilt23.json`, `verify_twotilt14.json`).
+  - FOUR-TILT: voller Hash; die Prüfausgabe liegt bei der Solo-Seite.
+- **Folge:** Familienberichte aus einem Stand vor diesem Nachtrag gelten nach einem Prune nicht; sie werden mit dem neuen `tbnb_certify.py` neu gebildet. Das kostet wenig, weil unveränderte Zertifikate bytegleich bleiben und ihre Prüfungen erhalten.
+- **Kleinere Review-Punkte:** Profil-Summen-Assert in `verify_coverage`, Summenschranke im JS-Kern, JS-Pool für `u12_BLTR_2323`. Sie folgen gesondert.
+- **Übernahme:** `tbnb_thm.py`, `tbnb_certify.py` und `thm_certs/verify_*.json` übernehmen. Die Suchläufe sind nicht betroffen; nur die Zertifizierung nutzt die neuen Prüfungen.
