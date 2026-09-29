@@ -1,8 +1,8 @@
 """Load Kleddamag 4.66001 certificate into the numerical sweep framework."""
-import sys, json
+import os, sys, json
 from fractions import Fraction as F
 import numpy as np
-KSRC='/tmp/claude-0/-home-user-17squares/7696c40a-9d1f-598b-bbc7-bb5643162789/scratchpad/kleddamag/bounds/4.66001/global_src'
+KSRC = os.environ.get('KLEDDAMAG_SRC', '/tmp/claude-0/-home-user-17squares/7696c40a-9d1f-598b-bbc7-bb5643162789/scratchpad/kleddamag/bounds/4.66001/global_src')
 sys.path.insert(0, KSRC)
 from exact_general import expand
 from sweep import FeatureSystem, mobius_terms
