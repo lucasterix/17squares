@@ -38,3 +38,20 @@ Ziel: Jede Packung mit E1-Muster liegt in SEMI-E1 (δ ≤ 3/100, ungeskaliert) o
 ## Evidenz
 
 Wie in Schritt 1: exakte rationale Arithmetik (Kleddamag-Integer-Sweep, schnelle exakte Geometrie, FRAMEWORK §6) und ein zweiter Rechenkern in JS. Das unabhängige analytische Audit (Lemmata, Skalierung, Klassensemantik, Fallregeln) steht aus.
+
+## Schnittstelle 2c → SEMI-E1 (Vorgabe des Solo-Leads, 29.09.2026; übernommen, Herleitung noch nicht geprüft)
+
+Die Vorgabe kam über den Nutzer. Die Herleitung soll in `phase2/SCHNITTSTELLE_2c_E1.md` stehen; die Datei war am 29.09. um ~17:05 UTC auf keinem Remote-Branch auffindbar. Bis zur eigenen Prüfung der Herleitung sind die folgenden Konstanten **bedingt**.
+
+- **Messung:** δ in SEMI-E1/LOCAL-E1 wird von der Ecke (0,0) aus gemessen, ohne Umskalierung des Containers (LOCAL-E1, Def. 4.1).
+- **Voraussetzung der Verschiebung:** Die mittenbasierte Abschätzung aus FRAMEWORK §8 gilt nur mit einem Zusatz. Die Kernquadrate von E1 berühren alle vier Wände: 1, 6, 15 links; 5, 11, 14, 16 rechts; 11, 12 unten; 1, 10, 14 oben. Deshalb liegt kein P + t mit L < U in Fam, und P darf mittig in [0, U]² verschoben werden. Dann gilt SEMI-E1 Theorem C(i) bzw. x(i).
+- **Übertrag:** Die Abweichung ist e(L) = x^T·L/T + (U − L)/2 − a. Sie ist linear in L und wird an den Endpunkten L = 4,66001 und L = U geprüft. Die gleichmäßige Konstante ist (1 − L_min/T)(T/2 − 1/2) = 0,0061.
+- **Verbindliches Kriterium je Restbox:** ein exakter Enthaltenseins-Test, nur für die 13 Kernquadrate {0, 1, 3, 5, 6, 7, 8, 10, 11, 12, 14, 15, 16}.
+  - Winkel: ± r rad.
+  - Position: |x^T·L/T + (U − L)/2 − a_i| ≤ r an beiden L-Endpunkten.
+  - Radius: r = 3/100 (Theorem C) oder 17/500 (Theorem x, laut Solo-Lead reviewt).
+  - Gleichmäßige Toleranzen: Position ± 0,0239 bzw. ± 0,0279, Winkel ± 1,72° bzw. ± 1,95°. Die bisherige Schranke δ(P_T) ≤ 0,0222 ist damit gedeckt.
+- **B&B-Vorgaben:**
+  - Die Quadrate 2, 4, 9 und 13 werden **nicht** lokalisiert, sonst terminiert der B&B nahe E1 nicht.
+  - Im E1-Bereich gilt als Abbruchgröße `res_pos = 0,02` und `res_deg = 2°`. Die Voreinstellung 0,05 kann den Test nie bestehen; maßgeblich ist der exakte Test.
+- **Übergabeprüfer:** Die Solo-Seite hat angeboten, den exakten Übergabeprüfer zu bauen. Die Cloud nimmt das an. Ein getrennter Prüfer ist für die Unabhängigkeit wünschenswert. Unser B&B liefert die Restboxen mit exakten rationalen Grenzen und den Quadrat-Indizes nach E1-Nummerierung.
