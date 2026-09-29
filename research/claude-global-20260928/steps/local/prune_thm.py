@@ -20,7 +20,7 @@ for l in lines:
         res[e['res']['id']] = e['res']
 from tbnb_thm import theorem_leaf
 from bnb import WIDTH, THI
-sus = {k for k, r in res.items() if r['status'] not in ('thm_MT23', 'thm_TT14', 'cases') and nodes[k].get('classes')
+sus = {k for k, r in res.items() if r['status'] not in ('thm_MT23', 'thm_TT14', 'thm_FT4', 'cases') and nodes[k].get('classes')
        and theorem_leaf(nodes[k]['classes'], lambda k1: min(k1 * WIDTH, THI))}
 
 
