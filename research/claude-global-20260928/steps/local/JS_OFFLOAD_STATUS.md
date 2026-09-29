@@ -15,3 +15,13 @@ diese Vorfahren-Bibliotheken still (`os.path.exists(lib_path(lid))`).
 Behelf in den Arbeitskopien: zusätzlicher Hardlink unter `fname(id).npy` (`link_long_libs.py`, rein additiv).
 Vorschlag: `lib_path` mit Rückfall auf den vollen Namen, falls die gehashte Datei fehlt (tbnb.py und tbnb_certify.py),
 oder einmalige Migration wie oben in allen Läufen. Die Cloud-eigene Zertifizierung von f9_c4 ist vermutlich ebenso betroffen.
+
+## Stand 30.09.2026 ~00:45 MESZ und Vorgehen ab jetzt (Entscheidung des Nutzers)
+- tbnb_3333 (Schritt 1): **50/50 JS-Ausgaben PASS**, gepusht in `js_results/cloud/tbnb_3333/` (laut STATUS 50/50 js_match).
+- Gesamt bisher 180 JS-Ausgaben, alle PASS. Nach Nachtrag 13 (prune_subtree) wurden 47 noch ausstehende JS-Eingaben lokaler Familien
+  verworfen, weil ihre Blätter nicht mehr existieren (f10_c1 45, f10_c4 2). Bereits gerechnete Ausgaben aus zurückgesetzten
+  Teilbäumen liegen noch in `js_results/local-results/` und werden von der Cloud per Hash-Prüfung ohnehin verworfen.
+- Die restlichen 17 gültigen Blätter laufen zu Ende; danach geht der Server auf 2 × 15 B&B-Worker.
+- **JS-Nachrechnung für Schritt 2 pausiert (Variante a):** JS auf unfertigen Familien geht bei Prunes teilweise verloren. Sobald eine
+  Familie fertig ist (0 offen, PASS-Bericht), wird ihre Stichprobe (JS_SAMPLE=0.25) gezielt auf dem Server nachgerechnet –
+  bitte in CLOUD_DECISION melden, welche Familie fertig ist bzw. wann der aktuelle `js_offload`-Stand gerechnet werden soll.
