@@ -136,8 +136,10 @@ def replay(root, nodes, results, partial=False):
         assert sorted(norm(c) for c in exp) == sorted(norm(c) for c in root['cases']), 'case list differs from the rule'
         for j, cl in enumerate(root['cases']):
             assert norm(nodes['r.%d' % j]['classes']) == norm(cl)
+        assert all(sum(c['n'] for c in cl) == 17 for cl in root['cases']), 'case profile sum != 17'
         stack = ['r.%d' % j for j in range(len(root['cases']))]
     else:
+        assert sum(c['n'] for c in nodes['r']['classes']) == 17, 'root profile sum != 17'
         stack = ['r']
     while stack:
         nid = stack.pop()
@@ -208,10 +210,21 @@ def build(rundir, do_verify, do_js, partial=False):
         lpw = LPW(); lpw.w = w
         spec = leaf_spec(nid, cl, chain)
         out = os.path.join(rundir, 'cert', 'leaf_%s_cert.json' % fname(nid))
-        if not os.path.exists(out):
-            # chain width of the LP that excluded the leaf (library checks use the fine chain)
-            width = F(r.get('width', str(WIDTH))) if r['status'] == 'excluded_lp' else WIDTH
-            rc.export(spec, lpw, width, 10**9, out)
+        # chain width of the LP that excluded the leaf (library checks use the fine chain)
+        width = F(r.get('width', str(WIDTH))) if r['status'] == 'excluded_lp' else WIDTH
+        # always rebuild the certificate from the replayed node and its weights and compare it with
+        # an existing file (review S1: node ids are reused after pruning); on any difference the file
+        # and its verification outputs are replaced
+        tmp = out + '.tmp'
+        rc.export(spec, lpw, width, 10**9, tmp)
+        if os.path.exists(out) and open(out, 'rb').read() == open(tmp, 'rb').read():
+            os.remove(tmp)
+        else:
+            for suf in ('_verify.json', '_js_out.json', '_cert_js.json'):
+                q = out.replace('_cert.json', suf)
+                if os.path.exists(q):
+                    os.remove(q)
+            os.replace(tmp, out)
         ent = dict(id=nid, lib=r['lib'], cert=os.path.basename(out),
                    cert_sha256=hashlib.sha256(open(out, 'rb').read()).hexdigest())
         rep['excluded'].append(ent)
@@ -255,10 +268,15 @@ def build(rundir, do_verify, do_js, partial=False):
         for name in sorted(set(t for _, t in rep['theorem'])):
             th = THEOREMS[name]; fn = os.path.join(cdir, th['cert'])
             raw = open(fn, 'rb').read(); h = hashlib.sha256(raw).hexdigest()
-            assert h.startswith(th['sha256_prefix']), 'theorem certificate hash ' + fn
+            assert h == th['sha256'], 'theorem certificate hash ' + fn
+            if th.get('verify'):
+                vf = json.load(open(os.path.join(cdir, th['verify'])))
+                assert vf['status'] == 'PASS' and vf['certificate_sha256'] == h, 'theorem verification ' + th['verify']
             assert th['key'] is None or F(json.loads(raw)[th['key']]) == th['t'], 'theorem parameter ' + fn
             rep['theorem_certs'][name] = dict(file=th['cert'], sha256=h)
         print('THEOREM leaves', len(rep['theorem']), rep['theorem_certs'], flush=True)
+    for fn_ in ('events.jsonl', 'root.json'):
+        rep[fn_.replace('.', '_') + '_sha256'] = hashlib.sha256(open(os.path.join(rundir, fn_), 'rb').read()).hexdigest()
     rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] and not openn else 'INCOMPLETE') if do_verify else 'BUILT'
     json.dump(rep, open(os.path.join(rundir, 'cert', 'report.json'), 'w'), indent=1)
     print('STATUS', rep['status'], 'leaves', len(leaves), 'excluded', len(rep['excluded']), 'empty', len(rep['empty']),
