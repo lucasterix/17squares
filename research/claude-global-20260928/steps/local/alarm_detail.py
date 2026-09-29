@@ -26,4 +26,4 @@ for j in range(max(2, k - 2), len(p) + 1, 3):
     print("| %d | %s | %s | %s | %s | %d | %s |" % (n[i], x.get("status", "offen"), ("%.4f" % x["M"]) if "M" in x else "-",
           x.get("need", ""), str(x.get("split")), int(x.get("secs", 0)),
           x.get("lp_iters", "")))
-print("\nLauf mit capped_lp-Fix (Nachtrag 7) und Satzblättern MT23/TT14 (Nachtrag 8, prune_thm am 29.09. 17:27 UTC).")
+print("\nLauf mit capped_lp-Fix (Nachtrag 7) und Satzblättern MT23/TT14/FT4 (Nachtrag 8/9, prune_thm zuletzt 29.09. 17:50 UTC).")
