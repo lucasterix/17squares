@@ -11,7 +11,7 @@ Evidenzstufen:
 
 | Schritt | Ziel | Stand |
 |---|---|---|
-| 1 | alle Rahmenmuster mit f ≥ 12 ausschließen (57 Muster bis D4) | **57/57 exakt ausgeschlossen** (`step1/coverage_12_16.txt`). Das letzte Muster (3,3,3,3) ist per gebundenem B&B erledigt: 50/50 Blätter exakt PASS, Replay mit Fallregel und Eckzonen-Lemma exakt (`step1/tbnb_3333/`). **Offen:** JS-Nachrechnung 18/50 identisch; der Rest läuft auf dem Server (§4). Danach `SCHRITT1.md` formal abschließen. |
+| 1 | alle Rahmenmuster mit f ≥ 12 ausschließen (57 Muster bis D4) | **Abgeschlossen (29.09.)**: 57/57 exakt ausgeschlossen; (3,3,3,3) 50/50 Blätter exakt PASS und JS 50/50 identisch. Master-Annahme steht aus. |
 | 2a/2b | f ≤ 10 ausschließen; bei f = 11 nur das E1-Muster (4 Ecken; 1,2,2,2) | f ≤ 5 komplett. f = 6 … 11 laufen als gebundene Familien (f, c) (siehe §3). Abgedeckt sind bisher 91/540 Muster mit f = 5 … 11 (Pools, gebundene Profile). Familien zählen erst mit einem PASS-Bericht und 0 offenen Knoten. |
 | 2c | E1-Muster bis SEMI-E1-Übergabe oder gelistete Restboxen | Nicht gestartet. Die Schnittstelle steht in `SCHRITT2.md` und in `solo/step3:an_cloud/SCHNITTSTELLE_2c_E1.md`: exakte Radien 0,023979 bzw. 0,027993 bei Seite T, nur 13 Kernquadrate, Quadrate 2/4/9/13 nicht lokalisieren. Einen exakten Übergabeprüfer liefert die Solo-Seite (`phaseA/handover_semi/`). **Wichtig:** Alle 18 bekannten Becken haben das E1-Muster, und die Typsätze akzeptieren nur Winkelfenster ≈ 0,05°. Vor dem Start sollte an Burns gemessen werden: Winkel adaptiv eingrenzen oder LP-Ausschluss? |
 
