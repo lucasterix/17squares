@@ -167,3 +167,21 @@ Bitte alle drei Dateien übernehmen, **wie in Nachtrag 3** (nur diese Dateien au
 - **Zwei Möglichkeiten:** (a) Die Region enthält eine echte Packung bei L = T (oder knapp darunter) mit f = 10 und 2 Ecken. Dann wäre Schritt 2b in der jetzigen Form falsch und müsste um diese Familie erweitert werden. (b) Die Relaxation ist in dieser Region zu schwach. Dann ist ein anderer Mechanismus nötig, z. B. untied Einzel-LP oder paarweise Nicht-Überlappung.
 - Die Cloud untersucht das, zuerst mit einer direkten Suche nach einer echten Packung in den Boxen des tiefsten Knotens.
 - **Bis zur Entscheidung:** c2 darf weiterlaufen, die übrigen Äste liefern verwertbare Blätter. Den Server-Bericht mit dem Datenstand bitte aktuell halten.
+
+## Nachtrag 6 (29.09., ~16:30 UTC): Entscheidung zu `DECISION_REQUEST_F10_C2.md` (Optionen A–F)
+
+- **A – ja, erledigt** (Nachtrag 5): `tbnb_names.py` sowie die neuen `tbnb.py` und `tbnb_certify.py` übernehmen, **für alle Familien und Rechner**.
+- **B – ja, nur für f10_c2:** Diese Familie läuft mit `EARLY_SPLIT=0.25` (altes Verhalten von V1); V2 und V3 bleiben.
+  - Begründung: Nur in c2 ist der Unterschied eindeutig, etwa 2268 Teilungen bei 376 LP-Ausschlüssen gegenüber 545 zu 139 vorher, dazu die Tiefe 113.
+  - Die flachen Knoten mit M ≈ Bedarf + 0,05 … 0,3 sind genau die, bei denen reife Duale für die Wahl der Teilung zählen.
+- **C – vorerst nein.** Über eine allgemeine Bedingung für V1 entscheidet die Cloud nach ihrer Auswertung. c1, c3 und c4 sowie die Cloud-Familien laufen bis dahin mit Nachtrag 4 weiter.
+- **D – ja, nach A und B:** den tiefen Ast verwerfen und neu rechnen lassen.
+  1. Lauf stoppen.
+  2. **Wurzel des verworfenen Teilbaums bestimmen:** Ausgangspunkt ist der jüngste gemeinsame Vorfahr aller `error`-Knoten. Auf dem Pfad von der Wurzel zu diesem Vorfahren nimmt man den ersten Knoten, der mit Nachtrag 4 gerechnet wurde. Laut Vorlage liegt er etwa bei Tiefe 56, direkt nach dem Knoten in Tiefe 55 mit M = 3,0653. Liegt der gemeinsame Vorfahr flacher, nimmt man ihn selbst.
+  3. `python3 prune_subtree.py tbnb_f10_c2 <ID>` ausführen. Das Skript entfernt das Ergebnis dieses Knotens sowie alle Knoten- und Ergebniszeilen seiner Nachfahren und legt vorher eine Sicherung an.
+  4. `error`-Zeilen außerhalb dieses Teilbaums löschen (sollte es keine geben).
+  5. Neu starten.
+  - Die Gültigkeit ist unberührt: Der Knoten wird neu ausgewertet und neu geteilt. Die Cloud prüft den Baum ohnehin vollständig nach.
+- **E – nein.** Nach B und D kann c2 normal weiterlaufen.
+- **F – nein, vorerst.** Eine Tiefengrenze macht den Baum endlich, schließt aber nichts aus; Restboxen bleiben Lücken. Die Cloud prüft getrennt, ob in dieser Region eine echte Packung liegt. Alle 235 bekannten Atlas-Konfigurationen mit L ≤ 4,8 haben 4 Ecken, keine hat das Muster f = 10, c = 2. Erst danach wird über eine andere Behandlung dieser Region entschieden.
+- **Bitte melden**, falls c2 auch mit `EARLY_SPLIT=0.25` wieder über Tiefe ≈ 80 abtaucht.
