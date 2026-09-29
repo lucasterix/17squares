@@ -290,3 +290,22 @@ Umgesetzt nach Weg 1 (direktes Satzblatt). Neu ist `tbnb_thm.py`; geändert sind
   - Für f10_c2 empfohlen, falls der Timeout-Teilbaum groß und offen ist.
 - **B/C/D (Zeilenaufbau, Sweep vorberechnen, true_check seltener):** grundsätzlich ja, weil gültigkeitsneutral. Sie sind aber noch nicht umgesetzt; offen in `steps/HANDOVER.md` §5.
   - Bei D gilt: Das Kriterium für einen Ausschluss (true_check und exaktes Zertifikat) bleibt unverändert, nur die Prüfhäufigkeit sinkt.
+
+## Nachtrag 13 (29.09., ~21:10 UTC): Satzvektoren MT23/TT14 ohne Einschränkung (`solo/step3:an_cloud/B1_BIBLIOTHEKSVEKTOREN_FUER_CLOUD.md`)
+
+- **Befund B1:**
+  - Die festen Gewichte MT23/TT14 schließen weit oberhalb der Grenzen der Satzregel, exakt geprüft: f10_c4 ab Tiefe 28, f10_c3 ab Tiefe 14, f10_c2 ab Tiefe 22 (Wurzel des Explosionsasts), f10_c1 ab Tiefe 27.
+  - Zusammen sind das 77 % der Mac/Server-Rechenzeit.
+  - Die Eltern scheitern exakt; das ist die Negativkontrolle.
+- **Korrektur von Nachtrag 10:**
+  - Die Einschränkung auf die Nähe der Satzgrenzen hätte genau diese Knoten verfehlt. Jetzt werden MT23 und TT14 **an jedem Knoten** vor dem LP probiert. Das alte Verhalten ist mit `THM_LIB_GATE=1` wiederherstellbar.
+  - Die Float-Vorprüfung verwendet für diese beiden Vektoren `THM_LIB_SAFETY = 5e-5` statt 5e-4, weil die Eigenmarge von TT14 nur ≈ 3,5·10⁻⁴ beträgt.
+  - Über den Ausschluss entscheidet weiterhin das exakte Blattzertifikat.
+- **Abgleich:** Unsere Vektoren `thm_certs/MT23.npy`/`TT14.npy` sind ganzzahlig identisch mit `b1_libvektoren/lib/*.npy`.
+- **Für Mac/Server:**
+  1. `tbnb.py` übernehmen und neu starten.
+  2. Die obersten schließbaren Knoten aus B1 §1 bzw. dessen Knotenlisten mit `prune_subtree.py tbnb_f10_c<c> <ID>` zurücksetzen, damit sie sofort als `excluded_lib` schließen. Das trifft 4273 Knoten, davon ein großer Teil offen.
+- **Verhältnis zu `PERF_REPORT.md`:** Beide Befunde widersprechen sich nicht.
+  - PERF_REPORT erklärt, warum das LP im Explosionsast versagte: Die LPs waren unbeschränkt; das ist mit G_BOUND behoben.
+  - B1 zeigt, dass derselbe Ast mit bekannten Gewichten sofort ausschließbar ist.
+  - Beide sprechen gegen eine echte Packung dort.

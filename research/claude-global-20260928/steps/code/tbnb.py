@@ -114,12 +114,12 @@ def _dput(path, d, key, stride, v):
         fh.write(json.dumps([key, stride, v]) + '\n')
 
 
-def lib_eval(classes, lid):
+def lib_eval(classes, lid, safety=None):
     """float check of library weights on the node's classes (stride-8 pre-check, then full minima
     with early abort; minima cached on disk per weight vector)."""
     w = np.load(lib_path(lid)); S = G['S']
     W = {o: float(w[o]) for o in np.nonzero(w > 0)[0]}
-    Mw = float(S.cost @ w); thr = Mw * (1 + SAFETY)
+    Mw = float(S.cost @ w); thr = Mw * (1 + (SAFETY if safety is None else safety))
     dpath, dc = _dcache(lid, w)
     keys = [ckey(c) for c in classes]
     ub = []
@@ -238,15 +238,20 @@ def evaluate(task):
     if os.environ.get('THM_LIBS', '1') == '1':
         # fixed library entries: the integer weights of MT23 / TT14 (solo lead, variant B); tried only
         # near the logical theorem-leaf thresholds, where they can close parents of theorem leaves
+        # default: tried on every node (solo lead B1: they close subtrees far above the k1 thresholds);
+        # THM_LIB_GATE=1 restores the old restriction to the vicinity of the thresholds
         act = [c for c in classes if c['n'] >= 1]
-        if max(c['k1'] for c in act) <= int(os.environ.get('THM_LIB_MT23_K1', '1400')):
+        gate = os.environ.get('THM_LIB_GATE', '0') == '1'
+        if not gate or max(c['k1'] for c in act) <= int(os.environ.get('THM_LIB_MT23_K1', '1400')):
             fixed.append('MT23')
-        if sum(c['n'] for c in act if c['k1'] > 736) <= int(os.environ.get('THM_LIB_TT14_N', '3')):
+        if not gate or sum(c['n'] for c in act if c['k1'] > 736) <= int(os.environ.get('THM_LIB_TT14_N', '3')):
             fixed.append('TT14')
     for lid in fixed + list(task.get('libs', [])):
         if not os.path.exists(lib_path(lid)):
             continue
-        ok, sp = lib_eval(classes, lid)
+        # the theorem vectors have a relative margin of only ~3.5e-4 (TT14): smaller float safety for them,
+        # the exact leaf certificate decides
+        ok, sp = lib_eval(classes, lid, float(os.environ.get('THM_LIB_SAFETY', '5e-5')) if lid in fixed else None)
         if ok:
             res.update(status='excluded_lib', lib=lid, surplus=sp, secs=time.time() - t0)
             return res
