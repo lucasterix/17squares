@@ -185,3 +185,31 @@ Bitte alle drei Dateien übernehmen, **wie in Nachtrag 3** (nur diese Dateien au
 - **E – nein.** Nach B und D kann c2 normal weiterlaufen.
 - **F – nein, vorerst.** Eine Tiefengrenze macht den Baum endlich, schließt aber nichts aus; Restboxen bleiben Lücken. Die Cloud prüft getrennt, ob in dieser Region eine echte Packung liegt. Alle 235 bekannten Atlas-Konfigurationen mit L ≤ 4,8 haben 4 Ecken, keine hat das Muster f = 10, c = 2. Erst danach wird über eine andere Behandlung dieser Region entschieden.
 - **Bitte melden**, falls c2 auch mit `EARLY_SPLIT=0.25` wieder über Tiefe ≈ 80 abtaucht.
+
+## Nachtrag 7 (29.09., ~17:10 UTC): Ursache des tiefen Asts in f10_c2 gefunden (Fehler, keine Nahe-Packung)
+
+Die Sprünge des LP-Werts auf glatte Werte weit über dem Bedarf (7,67; 8,0; 5,0; 4,0 …) sind **ein Artefakt**. Nachgerechnet wurde der Knoten aus `DEPTH_ALARM_F10_C2.md` mit M = 8,0 bei Bedarf 3; sein Elternknoten hatte M = 3,05.
+
+**Ursache:**
+- Durch eine Teilung schrumpft eine Klasse auf eine fast leere Box. Beispiel: das Eckstück mit x ≤ 1/2; zulässig sind dort nur achsenparallele Lagen direkt an der Wand.
+- Keine der 120 zufälligen Startzeilen trifft das einzige zulässige Winkelintervall. Die Klasse hat dann keine Zeile, ihr Wert G ist unbeschränkt.
+- Das erste LP ist daher **unbeschränkt** (`Unbounded`). HiGHS liefert einen bedeutungslosen Zielwert (hier 8,0).
+- Weil dieser Wert ≥ Bedarf + `EARLY_SPLIT` ist, teilt `run_capped` sofort bei Iteration 0. Der Knoten wird ohne jede LP-Information geteilt, und die Kaskade setzt sich fort. Das gilt für 0,05 wie für 0,25.
+- Ohne den frühen Abbruch hätte der Schnittebenen-Lauf die fehlenden Zeilen ergänzt; das LP wird dann beschränkt.
+
+**Gültigkeit:** Sie ist nicht betroffen. Teilungen decken den Knoten immer ab, Ausschlüsse verlangen weiter die wahre Prüfung und das exakte Zertifikat. Verloren war nur Rechenzeit.
+
+**Fix (`capped_lp.py`):** Ein früher Abbruch ist nur noch zulässig, wenn das LP den Status `Optimal` hat.
+
+**Anweisung für Server (f10_c2) und alle Rechner:**
+1. Läufe stoppen.
+2. `capped_lp.py` übernehmen, einzeln wie in Nachtrag 3; `tbnb.py`, `tbnb_names.py` und `tbnb_certify.py` müssen auf dem Stand von Nachtrag 5 sein.
+3. Je Familie `python3 prune_it0.py tbnb_f<f>_c<c> --dry` ausführen. Findet es Knoten, dasselbe ohne `--dry`.
+   - Das Skript entfernt für jede oberste Teilung bei LP-Iteration 0 das Ergebnis und den ganzen Teilbaum darunter; vorher legt es eine Sicherung an.
+   - Der Knoten wird dann neu ausgewertet.
+   - Für die ältere Momentaufnahme von f10_c2 findet es 96 solche Teilungen, 9 davon oberste.
+   - Die Cloud-Familien sind nicht betroffen: 0 Treffer.
+4. f10_c2 danach wieder mit dem Standard `EARLY_SPLIT=0.05` starten; die Vorgabe B aus Nachtrag 6 entfällt.
+5. Neu starten.
+
+**Bewertung von Nachtrag 5, Möglichkeit (b):** Die bisherige Beobachtung stützt (b) nicht mehr, denn die Werte waren Artefakte. Ob der Ast nach dem Fix schließt, zeigt der Neustart. Bitte melden, falls f10_c2 erneut über Tiefe ≈ 80 geht.

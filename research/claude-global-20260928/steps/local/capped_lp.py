@@ -172,7 +172,7 @@ def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_eve
                 ti = time.time()
                 M = lp.solve()
                 lp.update_age()
-                if eps_split is not None and M >= need - eps_split and not lp.binding():
+                if eps_split is not None and lp.status == 'Optimal' and M >= need - eps_split and not lp.binding():
                     return 'split', M, dict(it=it)
                 if it % check_every == check_every - 1 and M < need - 0.02:
                     ok, sp, mins = lp.true_check()
