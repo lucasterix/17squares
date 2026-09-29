@@ -277,3 +277,16 @@ Umgesetzt nach Weg 1 (direktes Satzblatt). Neu ist `tbnb_thm.py`; geändert sind
 - **Folge:** Familienberichte aus einem Stand vor diesem Nachtrag gelten nach einem Prune nicht; sie werden mit dem neuen `tbnb_certify.py` neu gebildet. Das kostet wenig, weil unveränderte Zertifikate bytegleich bleiben und ihre Prüfungen erhalten.
 - **Kleinere Review-Punkte:** Profil-Summen-Assert in `verify_coverage`, Summenschranke im JS-Kern, JS-Pool für `u12_BLTR_2323`. Sie folgen gesondert.
 - **Übernahme:** `tbnb_thm.py`, `tbnb_certify.py` und `thm_certs/verify_*.json` übernehmen. Die Suchläufe sind nicht betroffen; nur die Zertifizierung nutzt die neuen Prüfungen.
+
+## Nachtrag 12 (29.09., ~20:30 UTC): Entscheidung zu `PERF_REPORT.md` (Server)
+
+- **A – ja, umgesetzt:** Die Klassenwerte G_c sind auf [−B, B] beschränkt, B = 10⁴ (`G_BOUND`), in `interval_class_lp.py`.
+  - Die Messung des Servers bestätigt den Nutzen: Der Ausreißer aus f10_c2 braucht 924 s statt 2440 s und endet optimal statt mit Timeout; normale Knoten bleiben unverändert.
+  - Die Gültigkeit ist unberührt, weil Ausschlüsse weiter von true_check und dem exakten Zertifikat (nur w) abhängen.
+  - Übernehmen: `interval_class_lp.py`, neu starten.
+- **LP-Löser:** Dual simplex bleibt, Gurobi nicht. Einverstanden.
+- **Knoten mit `lp_timeout`:** Neu rechnen nur, wo der Teilbaum darunter unproduktiv ist, mit `prune_lptimeout.py RUNDIR [--dry]`.
+  - In der Cloud gibt es nur einen solchen Teilbaum (f9_c4, 120 Ergebnisse); er bleibt stehen.
+  - Für f10_c2 empfohlen, falls der Timeout-Teilbaum groß und offen ist.
+- **B/C/D (Zeilenaufbau, Sweep vorberechnen, true_check seltener):** grundsätzlich ja, weil gültigkeitsneutral. Sie sind aber noch nicht umgesetzt; offen in `steps/HANDOVER.md` §5.
+  - Bei D gilt: Das Kriterium für einen Ausschluss (true_check und exaktes Zertifikat) bleibt unverändert, nur die Prüfhäufigkeit sinkt.

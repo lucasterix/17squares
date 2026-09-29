@@ -6,6 +6,7 @@
 #  - tied B&B families tbnb_f*_c*/ (root.json, events.jsonl, lib/*.npy): exact certification of the
 #    tree and all leaves (tbnb_certify.py --partial --verify --js, JS on a sample) in local_tbnb/<branch>/.
 set -u
+exec 9>.import_local.lock; flock -n 9 || { echo "import already running"; exit 0; }
 export KLEDDAMAG_SRC=/tmp/claude-0/-home-user-17squares/7696c40a-9d1f-598b-bbc7-bb5643162789/scratchpad/kleddamag/bounds/4.66001/global_src
 cd /tmp/claude-0/-home-user-17squares/7696c40a-9d1f-598b-bbc7-bb5643162789/scratchpad/charge
 R=/home/user/17squares
