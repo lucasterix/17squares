@@ -8,13 +8,13 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THRE
 NP_BIG=${NP_BIG:-8}; NP=${NP:-6}   # 48 vCPU (Rescale 30.09.)
 ./tbnb_queue_local.sh $NP_BIG 10:1 &
 ./tbnb_queue_local.sh $NP_BIG 10:2 &
-./tbnb_queue_local.sh $NP 6:4 6:3 6:2 6:1 6:0 &
-./tbnb_queue_local.sh $NP 9:4 9:3 9:2 9:1 9:0 &
+./tbnb_queue_local.sh $NP 6:4 6:3 6:2 6:1 &   # 6:0 auf s17b
+./tbnb_queue_local.sh $NP 9:4 9:3 9:2 9:1 &   # 9:0 auf s17b
 # f11_c3 zuletzt: Wurzelfälle r.1/r.2 enthalten eine Beinahe-Packung (CHAINFIX Nachtrag 2 §7.4), die das LP nicht schließt
-./tbnb_queue_local.sh $NP 11:2 11:1 11:0 11:3 &
+./tbnb_queue_local.sh $NP 11:2 11:1 11:3 &   # 11:0 auf s17b
 ./tbnb_queue_local.sh $NP 10:0 8:0 &
 # COARSE_FAR: Standard 0.05 (CHAINFIX Nachtrag 2 §7.1 nimmt die Empfehlung 100 zurück)
 # f=7 (aus cloud-f7-results) erst nach Nachholen von Satzblatt-Prune und Kettenfix-Köpfen: Marker f7_ready
-[ -f f7_ready ] && ./tbnb_queue_local.sh $NP 7:4 7:3 7:2 7:1 7:0 &
+[ -f f7_ready ] && ./tbnb_queue_local.sh $NP 7:4 7:3 7:2 7:1 &   # 7:0 auf s17b
 wait
 echo "$(date) ALL DONE"
