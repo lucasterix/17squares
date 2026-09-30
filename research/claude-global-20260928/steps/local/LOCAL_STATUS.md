@@ -57,3 +57,8 @@ ihr f8-Stand wurde nie gepusht (liegt dort, alter Code) – f8_c1..c4 sind daher
 
 ## Antwort auf M8 (30.09., ~17:05 UTC)
 f7_c4 angehalten (Steuerprozess zuerst, events ok, 0 error), Queue rechnet mit f7_c3 weiter; aus server_run.sh entfernt; nichts geprunt.
+
+## Antwort auf M9 (30.09., ~17:25 UTC)
+1. s17b: OOM bestätigt (16:43, python3 mit 3,9 GB RSS bei 7,7 GB RAM). NP auf 2 gesenkt, f9_c0 neu gestartet, 4 error-Zeilen entfernt (werden neu gerechnet).
+2. CG_GAP je Familie: Queue liest jetzt optional tbnb_fX_cY/env.sh (Subshell); f10_c2 und f6_c4: CG_GAP=0.06. Wirkt beim nächsten Start dieser Familien.
+3. Workstation/f8: Korrektur zu M7 – f8_c1..c4 gehören der ws-Sitzung (local-results-ws); wir rechnen davon nichts (nur f8_c0 auf s17 in der Queue 10:0→8:0). Keine Doppelrechnung.
