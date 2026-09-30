@@ -14,6 +14,13 @@ parent of the interval, conservative centre envelope).  The certificate's `class
 in the piece (the charge is D4-invariant, so Gamma_k = min over the piece is a lower bound
 for the charge of every square of class k).
 
+Orbit system: Kleddamag's base certificate (SHA-256 pinned) with new nonnegative integer weights: the base point
+orbits are an exact PREFIX of certificate['point_orbits'] (same coordinates, same order) and the threshold orbits
+equal the base ones; certificate['extra_point_orbits'] = K >= 0 (default 0) further point orbits [X, Y, w] may
+follow (column generation, cg-impl): integer native coordinates in the container [0, L*D]^2, the verifier forms
+the complete D4 orbit, no site may coincide with a base site or a site of another extra orbit, budget 1 per image.
+The budget M is recomputed exactly from all orbits and must equal certificate['budget_units'].
+
 Claim checked: sum_k n_k * Gamma_k > M (budget).  Consequently no packing contains distinct
 squares s_1..s_N with n_k of them in class k (for every k): the remaining squares carry
 charge >= 0 and the disjoint cores would carry more than the budget allows.
@@ -47,6 +54,51 @@ def class_min(cl, data, A, rden):
     return gam, n
 
 
+def _d4(x, y, LD):
+    return {(a, b) for u, v in ((x, y), (y, x)) for a in (u, LD - u) for b in (v, LD - v)}
+
+
+def check_orbits(cert, base):
+    """Orbit system of a class-profile certificate against the (hash-checked) base certificate:
+    base point orbits = exact prefix (coordinates and order), integer weights >= 0; threshold orbits = base
+    (up to integer weights >= 0); K = cert['extra_point_orbits'] (default 0) extra point orbits after the prefix,
+    each [X, Y, w] with integers 0 <= X, Y <= L*D, w >= 0, whose complete D4 orbit shares no site with the base
+    or another extra orbit; budget recomputed exactly (budget 1 per point image, threshold orbits as expand).
+    Returns (K, budget of the extra orbits, recomputed total budget)."""
+    nb = len(base['point_orbits'])
+    K = cert.get('extra_point_orbits', 0)
+    assert type(K) is int and K >= 0, 'extra_point_orbits'
+    pts = cert['point_orbits']
+    assert len(pts) == nb + K, 'number of point orbits'
+    for p, q in zip(pts[:nb], base['point_orbits']):
+        assert p[0] == q[0] and p[1] == q[1] and type(p[2]) is int and p[2] >= 0, 'base point orbit prefix'
+    assert len(cert['threshold_orbits']) == len(base['threshold_orbits'])
+    for p, q in zip(cert['threshold_orbits'], base['threshold_orbits']):
+        assert {k: v for k, v in p.items() if k != 'weight'} == {k: v for k, v in q.items() if k != 'weight'}
+        assert type(p['weight']) is int and p['weight'] >= 0
+    D = base['coordinate_denominator']; LDF = F(base['L']) * D
+    assert cert.get('coordinate_denominator', D) == D and F(cert.get('L', base['L'])) == F(base['L']), 'coordinate system'
+    assert type(D) is int and D > 0 and LDF.denominator == 1
+    LD = int(LDF)
+    budget = 0; extra_budget = 0; seen = set()
+    for j, p in enumerate(pts):
+        assert isinstance(p, list) and len(p) == 3 and all(type(z) is int for z in p), 'point orbit entry %d' % j
+        x, y, w = p
+        orb = _d4(x, y, LD)
+        budget += w * len(orb)
+        if j >= nb:
+            assert 0 <= x <= LD and 0 <= y <= LD and w >= 0, 'extra point orbit %d outside the container' % (j - nb)
+            assert not (orb & seen), 'extra point orbit %d hits an existing site' % (j - nb)
+            extra_budget += w * len(orb)
+        seen |= orb
+    for e in cert['threshold_orbits']:
+        rules = e.get('winning_masks', ()); k = e.get('threshold', 2)
+        coeff = e.get('coefficients', [1] * len(e['sets'][0]))
+        budget += e['weight'] * len(e['sets']) * (1 if rules else sum(coeff) // k)
+    assert budget == cert['budget_units'], 'budget recomputation'
+    return K, extra_budget, budget
+
+
 def main(path, base_cert_path):
     cert = json.load(open(path))
     base_raw = open(base_cert_path, 'rb').read()
@@ -54,13 +106,7 @@ def main(path, base_cert_path):
     base = json.loads(base_raw)
     T = F(cert['target']); A = LNAT / T
     assert F(cert['A']) == A
-    assert len(cert['point_orbits']) == len(base['point_orbits'])
-    for p, q in zip(cert['point_orbits'], base['point_orbits']):
-        assert p[0] == q[0] and p[1] == q[1] and type(p[2]) is int and p[2] >= 0
-    assert len(cert['threshold_orbits']) == len(base['threshold_orbits'])
-    for p, q in zip(cert['threshold_orbits'], base['threshold_orbits']):
-        assert {k: v for k, v in p.items() if k != 'weight'} == {k: v for k, v in q.items() if k != 'weight'}
-        assert type(p['weight']) is int and p['weight'] >= 0
+    K, extra_budget, _ = check_orbits(cert, base)
     c = dict(base); c['point_orbits'] = cert['point_orbits']; c['threshold_orbits'] = cert['threshold_orbits']
     c['budget_units'] = cert['budget_units']
     data = expand(c)
@@ -81,6 +127,8 @@ def main(path, base_cert_path):
     res = dict(status='PASS' if ok else 'FAIL', target=str(T), profile=prof, budget_units=M, classes=rows,
                sum_n_gamma=total, surplus=total - M, seconds=time.time() - t0,
                certificate_sha256=hashlib.sha256(open(path, 'rb').read()).hexdigest())
+    if K:
+        res.update(extra_point_orbits=K, extra_budget_units=extra_budget)
     print(json.dumps(res, indent=1))
     return ok
 

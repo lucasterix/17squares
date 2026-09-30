@@ -20,6 +20,8 @@ python -c "import numpy, scipy, numba, highspy" || { echo "Python-Pakete fehlen"
 export KLEDDAMAG_SRC=${KLEDDAMAG_SRC:-$HOME/s17/kleddamag/bounds/4.66001/global_src}
 sha256sum "$KLEDDAMAG_SRC/../certificate.json" | grep -q '^280af3d46150ca990917d714d83ee73baf4e6c45a0563090bf35588fb22de6e5' \
   || { echo "certificate.json Prüfsumme falsch - Abbruch"; exit 1; }
+# Spaltengenerierung für entartete Knoten (M6, 30.09.): eine CG-Runde, wie Mac/Server
+export CG_ROUNDS=${CG_ROUNDS:-1} CG_GAP=${CG_GAP:-0.12} CG_GAP_MIN=${CG_GAP_MIN:--0.01}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
 
 git config user.name >/dev/null || git config user.name "17squares workstation"
@@ -30,7 +32,8 @@ git checkout -B local-results-ws
 ./tbnb_queue_local.sh $NP 8:3 8:1 &
 
 push_done() {
-  git add -- tbnb_f8_c*/root.json tbnb_f8_c*/events.jsonl tbnb_f8_c*/lib/*.npy tbnb_f8_c*/mincache_*.jsonl log_tbnb_f8_c*.txt log_tbnb_queue_local.txt
+  # lib/*.cg.json: extra point orbits of CG library entries (tbnb_cg.py), needed by tbnb_certify.py (nullglob: none -> dropped)
+  git add -- tbnb_f8_c*/root.json tbnb_f8_c*/events.jsonl tbnb_f8_c*/lib/*.npy tbnb_f8_c*/lib/*.cg.json tbnb_f8_c*/mincache_*.jsonl log_tbnb_f8_c*.txt log_tbnb_queue_local.txt
   git diff --cached --quiet || { git commit -q -m "ws: tied family $1" && git push -q -u origin local-results-ws && echo "$(date) pushed $1"; }
 }
 seen=0; last_backup=$(date +%s)

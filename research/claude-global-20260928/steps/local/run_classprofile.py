@@ -54,10 +54,18 @@ def run(spec, widths, verbose=True):
     return lp, M
 
 
-def export(spec, lp, width, scale, out):
+def export(spec, lp, width, scale, out, extra=None):
+    """extra: None (base orbit system) or the representatives (X, Y) of the extra CG point orbits (native integers,
+    cg_cert.check_doc), whose weights are lp.w[NB:] (NB = number of base orbits): they are appended AFTER the base
+    point orbits (the threshold orbits keep their site indices) and counted in 'extra_point_orbits'."""
     import exact_class_verify as ev
     base = json.load(open(os.path.join(ev.KSRC, '..', 'certificate.json')))
     cc = ev.integer_weights_from_orbits(base, lp.w, scale)
+    if extra is not None:
+        nb = len(base['point_orbits']) + len(base['threshold_orbits'])
+        assert len(extra) >= 1 and len(lp.w) == nb + len(extra), 'extra orbits / weight vector length'
+        for j, (X, Y) in enumerate(extra):
+            cc['point_orbits'].append([int(X), int(Y), int(np.floor(max(lp.w[nb + j], 0.0) * scale))])
     points, pw, triggers, tw, D = ev.expand_noassert(cc)
     M = ev.budget_of(points, pw, triggers, tw)
     A = LNAT / T
@@ -74,6 +82,8 @@ def export(spec, lp, width, scale, out):
                 coordinate_denominator=cc['coordinate_denominator'], L=cc['L'],
                 point_orbits=cc['point_orbits'], threshold_orbits=cc['threshold_orbits'], budget_units=M,
                 classes=classes, profile=[c['n'] for c in spec['classes']])
+    if extra is not None:
+        cert['extra_point_orbits'] = len(extra)
     json.dump(cert, open(out, 'w'))
     return out
 
