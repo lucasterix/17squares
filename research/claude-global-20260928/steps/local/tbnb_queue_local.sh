@@ -1,7 +1,8 @@
 #!/bin/bash
 # Local runner for tied B&B families (f,c): tbnb_queue_local.sh NPAR f:c [f:c ...]
 # Requires KLEDDAMAG_SRC (Kleddamag 57519bb, certificate.json SHA-256 280af3d4...).
-# Results for the cloud: tbnb_f<f>_c<c>/{root.json,events.jsonl,lib/*.npy} (rows/ is not needed).
+# Results for the cloud: tbnb_f<f>_c<c>/{root.json,events.jsonl,lib/*.npy,lib/*.cg.json} (rows/ is not needed).
+# Column generation (tbnb_cg.py) is off unless CG_ROUNDS > 0 is exported by the caller (CG_POINTS, CG_GAP, CG_TBUDGET).
 set -u
 cd "$(dirname "$0")"
 : "${KLEDDAMAG_SRC:?KLEDDAMAG_SRC must be set}"

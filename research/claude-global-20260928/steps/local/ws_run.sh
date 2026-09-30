@@ -30,7 +30,8 @@ git checkout -B local-results-ws
 ./tbnb_queue_local.sh $NP 8:3 8:1 &
 
 push_done() {
-  git add -- tbnb_f8_c*/root.json tbnb_f8_c*/events.jsonl tbnb_f8_c*/lib/*.npy log_tbnb_f8_c*.txt log_tbnb_queue_local.txt
+  # lib/*.cg.json: extra point orbits of CG library entries (tbnb_cg.py), needed by tbnb_certify.py (nullglob: none -> dropped)
+  git add -- tbnb_f8_c*/root.json tbnb_f8_c*/events.jsonl tbnb_f8_c*/lib/*.npy tbnb_f8_c*/lib/*.cg.json log_tbnb_f8_c*.txt log_tbnb_queue_local.txt
   git diff --cached --quiet || { git commit -q -m "ws: tied family $1" && git push -q -u origin local-results-ws && echo "$(date) pushed $1"; }
 }
 seen=0

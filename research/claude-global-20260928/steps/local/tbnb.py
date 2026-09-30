@@ -14,6 +14,9 @@ one of the halves, so the children cover the node.
 
 Node evaluation: empty piece -> leaf; library weights (ancestors) -> 'excluded_lib';
 capped tied LP (tied_lp.TiedCappedLP, run_capped) -> 'excluded_lp' | split | residual.
+Optional column generation with targeted point sites (tbnb_cg.py, CG_ROUNDS > 0; default 0 = off): nodes whose LP
+ends not excluded with 0 <= M - need <= CG_GAP get up to CG_ROUNDS rounds of extra point orbits; an exclusion is
+recorded as 'excluded_lp' with 'cg' = number of extra orbits, weights lib/<id>.npy (extended), orbits lib/<id>.cg.json.
 Float decisions only; exact certificates per leaf by tbnb_certify.py.
 Usage: python3 tbnb.py RUNDIR [NPAR] [max_nodes]
 """
@@ -83,20 +86,22 @@ def contains(c, fb, p, eps=1e-12):
     return c['k0'] <= tilt_index(th) < c['k1']
 
 
-def class_min_tied(fc, W, stride=1):
+def class_min_tied(fc, W, stride=1, sw=None):
     from interval_class_lp import IntervalClassLP
+    sw = G['sw'] if sw is None else sw          # sw: orbit system of the weights (extended for CG libraries)
     m = math.inf
     for iv in fc['intervals'][::stride]:
-        for v, p in IntervalClassLP.sweep_iv(G['sw'], iv, fc['box'], W, 1e300, 1):
+        for v, p in IntervalClassLP.sweep_iv(sw, iv, fc['box'], W, 1e300, 1):
             if v < m:
                 m = v
     return m
 
 
-def class_mins_tied_grouped(fcs, W, stride):
+def class_mins_tied_grouped(fcs, W, stride, sw=None):
     """[class_min_tied(fc, W, stride) for fc in fcs], evaluated interval-major so that the boxes of one angle
     are built once for all classes (fa-perf C); the minima are identical (min over the same sweep outputs)."""
     from interval_class_lp import IntervalClassLP
+    sw = G['sw'] if sw is None else sw
     ivss = [fc['intervals'][::stride] for fc in fcs]
     jobs = {}
     for si, ivs in enumerate(ivss):
@@ -105,7 +110,7 @@ def class_mins_tied_grouped(fcs, W, stride):
     ms = [math.inf] * len(fcs)
     for lst in jobs.values():
         for si, j in lst:
-            for v, p in IntervalClassLP.sweep_iv(G['sw'], ivss[si][j], fcs[si]['box'], W, 1e300, 1):
+            for v, p in IntervalClassLP.sweep_iv(sw, ivss[si][j], fcs[si]['box'], W, 1e300, 1):
                 if v < ms[si]:
                     ms[si] = v
     return ms
@@ -115,9 +120,10 @@ def lib_path(lid):
     return os.path.join(G['rundir'], 'lib', '%s.npy' % fname(lid))
 
 
-def _dcache(lid, w):
+def _dcache(lid, w, salt=b''):
     import hashlib
-    hw = hashlib.sha1(np.ascontiguousarray(w).tobytes()).hexdigest()[:16]
+    # salt: binding hash of the extra orbits of a CG library (empty for the base system: unchanged cache names)
+    hw = hashlib.sha1(np.ascontiguousarray(w).tobytes() + salt).hexdigest()[:16]
     path = os.path.join(G['rundir'], 'mincache_%s_%s.jsonl' % (fname(lid), hw))
     d = {}
     if os.path.exists(path):
@@ -136,13 +142,24 @@ def _dput(path, d, key, stride, v):
         fh.write(json.dumps([key, stride, v]) + '\n')
 
 
-def lib_eval(classes, lid, safety=None):
+def lib_eval(classes, lid, safety=None, info=None):
     """float check of library weights on the node's classes (stride-8 pre-check, then full minima
-    with early abort; minima cached on disk per weight vector)."""
-    w = np.load(lib_path(lid)); S = G['S']
+    with early abort; minima cached on disk per weight vector).
+    A CG library (more weights than base orbits) is evaluated with its own extended orbit system (extra point
+    orbits from lib/<id>.cg.json, exactly validated, tbnb_cg.lib_system); without a valid cg file it is skipped
+    (returns (False, None)).  info (dict, optional) receives 'cg' = number of extra orbits."""
+    w = np.load(lib_path(lid)); S = G['S']; sw = G['sw']; salt = b''
+    if len(w) != len(S.orbits):
+        import tbnb_cg
+        ext = tbnb_cg.lib_system(G, lib_path(lid), w)
+        if ext is None:
+            return False, None
+        S, sw, salt = ext
+        if info is not None:
+            info['cg'] = len(w) - len(G['S'].orbits)
     W = {o: float(w[o]) for o in np.nonzero(w > 0)[0]}
     Mw = float(S.cost @ w); thr = Mw * (1 + (SAFETY if safety is None else safety))
-    dpath, dc = _dcache(lid, w)
+    dpath, dc = _dcache(lid, w, salt)
     keys = [ckey(c) for c in classes]
     ub = []
     pre = {}
@@ -152,11 +169,11 @@ def lib_eval(classes, lid, safety=None):
             if dc.get((key, 1), dc.get((key, 8))) is None and key not in miss:
                 miss[key] = c
         if miss:
-            pre = dict(zip(miss, class_mins_tied_grouped([fclass(c) for c in miss.values()], W, 8)))
+            pre = dict(zip(miss, class_mins_tied_grouped([fclass(c) for c in miss.values()], W, 8, sw)))
     for c, key in zip(classes, keys):
         m = dc.get((key, 1), dc.get((key, 8)))
         if m is None:
-            m = pre[key] if key in pre else class_min_tied(fclass(c), W, 8)
+            m = pre[key] if key in pre else class_min_tied(fclass(c), W, 8, sw)
             _dput(dpath, dc, key, 8, m)
         ub.append(m)
     tot = sum(c['n'] * m for c, m in zip(classes, ub))
@@ -165,7 +182,7 @@ def lib_eval(classes, lid, safety=None):
     for i in sorted(range(len(classes)), key=lambda i: -classes[i]['n']):
         m = dc.get((keys[i], 1))
         if m is None:
-            m = class_min_tied(fclass(classes[i]), W, 1)
+            m = class_min_tied(fclass(classes[i]), W, 1, sw)
             _dput(dpath, dc, keys[i], 1, m)
         tot += classes[i]['n'] * (m - ub[i]); ub[i] = m
         if tot <= thr:
@@ -404,9 +421,12 @@ def evaluate(task):
             continue
         # the theorem vectors have a relative margin of only ~3.5e-4 (TT14): smaller float safety for them,
         # the exact leaf certificate decides
-        ok, sp = lib_eval(classes, lid, float(os.environ.get('THM_LIB_SAFETY', '5e-5')) if lid in fixed else None)
+        li = {}
+        ok, sp = lib_eval(classes, lid, float(os.environ.get('THM_LIB_SAFETY', '5e-5')) if lid in fixed else None, li)
         if ok:
             res.update(status='excluded_lib', lib=lid, surplus=sp, secs=time.time() - t0)
+            if li.get('cg'):
+                res['cg'] = li['cg']        # the library entry carries extra CG point orbits (certificate: + .cg.json)
             return res
     from tied_lp import TiedCappedLP
     from capped_lp import run_capped
@@ -473,9 +493,40 @@ def evaluate(task):
         if wi < len(widths) - 1 and M >= need + float(os.environ.get('COARSE_FAR', '0.05')):
             break
         warm = [(p, b) for (ci, p, b) in lp.placements]
+    cg = None
+    if os.environ.get('CG_ROUNDS', '0') != '0':
+        import tbnb_cg
+        if tbnb_cg.trigger(status, M, need, wi == len(widths) - 1):
+            # column generation with targeted point sites (tbnb_cg.py); same LP parameters as above
+            from capped_lp import run_capped as _run_capped
+
+            def _make_lp(S_, placements):
+                lp_ = TiedCappedLP(S_, LF, [fclass(classes[i], width) for i in order], cap=float(os.environ.get('CAP', '120')),
+                                   wmax=float(os.environ.get('WMAX', '2')))
+                lp_.add_rows(list(placements))
+                return lp_
+
+            def _run_lp(lp_, eps_split):
+                return _run_capped(lp_, need, maxit=int(os.environ.get('NODE_MAXIT', '400')), eps_split=eps_split,
+                                   t_budget=tbnb_cg.tbudget(), verbose=True, every=5,
+                                   cap_rows=int(os.environ.get('CAP_ROWS', '2000')), stall_it=int(os.environ.get('STALL_IT', '8')),
+                                   purge_min=int(os.environ.get('PURGE_MIN', '40000')))
+            with contextlib.redirect_stdout(logf):
+                print('CG start: status %s M %.6f need %d width %s' % (status, M, need, width), flush=True)
+                cg = tbnb_cg.run(lp, status, M, info, need, _make_lp, _run_lp, G['S'], float(os.environ.get('EARLY_SPLIT', '0.05')))
+                print('CG end: status %s M %.6f extra orbits %d wall %.1f cpu %.1f' % (cg['status'], cg['M'], len(cg['orbits']),
+                                                                                    cg['wall'], cg['cpu']), flush=True)
+            lp, status, M, info = cg['lp'], cg['status'], cg['M'], cg['info']
     logf.close()
     lid = node['id']
-    np.save(lib_path(lid), lp.w)
+    if cg is not None and cg['orbits']:
+        tbnb_cg.save_lib(lib_path(lid), lp.w, cg['orbits'], dict(node=lid, width=str(width), M=M, need=need,
+                                                                 lp_status=status, cg_M0=cg['M0']))
+    else:
+        cgf = lib_path(lid)[:-4] + '.cg.json'
+        if os.path.exists(cgf):
+            os.remove(cgf)          # stale extra orbits of an earlier node with the same id (ids are reused after pruning)
+        np.save(lib_path(lid), lp.w)
     res['width'] = str(width)
     mu = np.array(lp.mu) if getattr(lp, 'mu', None) is not None else np.zeros(0)
     mthr = 1e-6 * max(1.0, float(mu.max()) if len(mu) else 1.0)
@@ -484,6 +535,10 @@ def evaluate(task):
     rf = os.path.join(G['rundir'], 'rows', '%s.pkl' % fname(node['id']))
     pickle.dump(rows, open(rf, 'wb'))
     res.update(M=M, need=need, lp_status=status, lib=lid, rows=rf, lp_iters=info.get('it'))
+    if cg is not None:
+        res.update(cg_M0=cg['M0'], cg_rounds=cg['rounds'], cg_hist=cg['hist'], cg_secs=cg['wall'], cg_cpu=cg['cpu'])
+        if cg['orbits']:
+            res['cg'] = len(cg['orbits'])    # extra point orbits in lib/<id>.npy / .cg.json (and in the certificate)
     if status == 'excluded':
         res.update(status='excluded_lp', surplus=info.get('surplus'), secs=time.time() - t0)
         return res

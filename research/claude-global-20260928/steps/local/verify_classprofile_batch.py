@@ -1,7 +1,8 @@
 """Batch form of verify_classprofile.py for many tied class-profile certificates (B&B leaves).
 
-Each certificate is checked exactly as by verify_classprofile.main (same assertions, same exact
-class minima, same claim sum_k n_k Gamma_k > M).  Class minima are cached in memory for
+Each certificate is checked exactly as by verify_classprofile.main (same assertions incl. the base prefix and
+the extra CG point orbits of verify_classprofile.check_orbits, same exact class minima, same claim
+sum_k n_k Gamma_k > M).  Class minima are cached in memory for
 identical (weights, piece) pairs: a piece is identified by its box and its full list of chain
 entries, the weights by the SHA-256 of the canonical JSON of point_orbits + threshold_orbits.
 Writes <cert>_verify.json (same format as verify_classprofile.py) next to every certificate.
@@ -12,7 +13,7 @@ if not __debug__:
 import os, sys, json, hashlib, time
 from fractions import Fraction as F
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from verify_classprofile import class_min
+from verify_classprofile import class_min, check_orbits
 from exact_general import expand
 from verify_maxtilt_cert import LNAT, BASE_SHA
 
@@ -27,13 +28,7 @@ def main(paths, base_cert_path):
         cert = json.load(open(path))
         T = F(cert['target']); A = LNAT / T
         assert F(cert['A']) == A
-        assert len(cert['point_orbits']) == len(base['point_orbits'])
-        for p, q in zip(cert['point_orbits'], base['point_orbits']):
-            assert p[0] == q[0] and p[1] == q[1] and type(p[2]) is int and p[2] >= 0
-        assert len(cert['threshold_orbits']) == len(base['threshold_orbits'])
-        for p, q in zip(cert['threshold_orbits'], base['threshold_orbits']):
-            assert {k: v for k, v in p.items() if k != 'weight'} == {k: v for k, v in q.items() if k != 'weight'}
-            assert type(p['weight']) is int and p['weight'] >= 0
+        K, extra_budget, _ = check_orbits(cert, base)
         wkey = hashlib.sha256(json.dumps([cert['point_orbits'], cert['threshold_orbits'], cert['budget_units'],
                                           cert['r_denominator'], cert['target']], sort_keys=True).encode()).hexdigest()
         if wkey not in data_cache:
@@ -62,6 +57,8 @@ def main(paths, base_cert_path):
         res = dict(status='PASS' if ok else 'FAIL', target=str(T), profile=prof, budget_units=M, classes=rows,
                    sum_n_gamma=total, surplus=total - M, seconds=time.time() - t0,
                    certificate_sha256=hashlib.sha256(open(path, 'rb').read()).hexdigest())
+        if K:
+            res.update(extra_point_orbits=K, extra_budget_units=extra_budget)
         json.dump(res, open(path.replace('_cert.json', '_verify.json'), 'w'), indent=1)
         print(os.path.basename(path), res['status'], res['surplus'], round(res['seconds']), flush=True)
     return allok

@@ -14,6 +14,12 @@
    'excluded_lp' / 'excluded_lib': one tied class-profile certificate per leaf (weights of the
    recorded library entry, integer at scale 10^9), verified by verify_classprofile.py (exact),
    optionally replayed by verify_box.js;  'residual': listed.
+   Column generation (tbnb_cg.py): a library entry with more weights than base orbits carries extra point
+   orbits in lib/<id>.cg.json; the file is validated exactly against the weights (binding hashes, complete D4
+   orbits, container, no site shared with the base or another extra orbit; cg_cert.check_doc) and the leaf
+   certificate is re-exported from the replayed node + weights + orbits: base orbits unchanged and in the same
+   order, then the extra point orbits ('extra_point_orbits' = K); the verifiers check the base prefix, the
+   extra orbits and the exact budget, verify_box.js reads all orbits.
 Usage: KLEDDAMAG_SRC=... python3 tbnb_certify.py RUNDIR [--build] [--verify] [--js]
 """
 if not __debug__:
@@ -173,6 +179,28 @@ def replay(root, nodes, results, partial=False):
     return leaves
 
 
+_BASE = {}
+
+
+def cg_extra(rundir, r, w):
+    """representatives (X, Y) of the extra CG point orbits of the leaf's library entry, None for the base system"""
+    import numpy as np
+    import cg_cert
+    if not _BASE:
+        _BASE['cert'] = json.load(open(os.path.join(os.environ['KLEDDAMAG_SRC'], '..', 'certificate.json')))
+        _BASE['nb'] = len(_BASE['cert']['point_orbits']) + len(_BASE['cert']['threshold_orbits'])
+    nb = _BASE['nb']
+    assert len(w) >= nb, 'library vector shorter than the base orbit system: ' + r['id']
+    if len(w) == nb:
+        assert not r.get('cg'), 'result %s claims CG orbits, library vector has base length' % r['id']
+        return None
+    cgp = os.path.join(rundir, 'lib', '%s.cg.json' % fname(r['lib']))
+    assert os.path.exists(cgp), 'CG library without cg file: ' + cgp
+    reps = cg_cert.check_doc(json.load(open(cgp)), np.ascontiguousarray(w, dtype=np.float64).tobytes(), len(w), _BASE['cert'])
+    assert r.get('cg', len(reps)) == len(reps), 'result %s: cg count differs from the cg file' % r['id']
+    return reps
+
+
 def leaf_spec(nid, classes, chain):
     cls = []
     for c in classes:
@@ -228,7 +256,8 @@ def build(rundir, do_verify, do_js, partial=False):
         # an existing file (review S1: node ids are reused after pruning); on any difference the file
         # and its verification outputs are replaced
         tmp = out + '.tmp'
-        rc.export(spec, lpw, width, 10**9, tmp)
+        extra = cg_extra(rundir, r, w)
+        rc.export(spec, lpw, width, 10**9, tmp, extra=extra)
         if os.path.exists(out) and open(out, 'rb').read() == open(tmp, 'rb').read():
             os.remove(tmp)
         else:
@@ -239,6 +268,8 @@ def build(rundir, do_verify, do_js, partial=False):
             os.replace(tmp, out)
         ent = dict(id=nid, lib=r['lib'], cert=os.path.basename(out),
                    cert_sha256=hashlib.sha256(open(out, 'rb').read()).hexdigest())
+        if extra is not None:
+            ent['cg'] = len(extra)
         rep['excluded'].append(ent)
     if do_verify:
         # exact verification of all leaf certificates in one batch (class minima shared per weights)
