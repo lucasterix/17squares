@@ -9,7 +9,7 @@ NP_BIG=${NP_BIG:-8}; NP=${NP:-6}   # 48 vCPU (Rescale 30.09.)
 ./tbnb_queue_local.sh $NP_BIG 10:1 &
 ./tbnb_queue_local.sh $NP_BIG 10:2 &
 ./tbnb_queue_local.sh $NP 6:4 6:3 6:2 6:1 &   # 6:0 auf s17b
-./tbnb_queue_local.sh $NP 9:4 9:3 9:2 9:1 &   # 9:0 auf s17b
+./tbnb_queue_local.sh $NP 9:3 9:2 9:1 &   # 9:0 auf s17b; 9:4 ANGEHALTEN (M5: Tiefenexplosion entarteter Knoten, wartet auf DEGEN_RENORM/M6)
 # f11_c3 zuletzt: Wurzelfälle r.1/r.2 enthalten eine Beinahe-Packung (CHAINFIX Nachtrag 2 §7.4), die das LP nicht schließt
 ./tbnb_queue_local.sh $NP 11:2 11:1 11:3 &   # 11:0 auf s17b
 ./tbnb_queue_local.sh $NP 10:0 8:0 &
