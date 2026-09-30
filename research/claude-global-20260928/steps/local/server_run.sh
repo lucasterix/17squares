@@ -1,11 +1,11 @@
 #!/bin/bash
-# Hetzner-Server (32 vCPU): alle offenen Familien außer f10_c3/c4 (Mac) nach Übernahme von Cloud und f=7-Session (30.09.2026).
+# Hetzner-Server (48 vCPU): alle offenen Familien außer f10_c3/c4 (Mac) nach Übernahme von Cloud und f=7-Session (30.09.2026).
 # Ströme laufen parallel, jede Familie nur einmal gleichzeitig; eine Queue arbeitet ihre Familien nacheinander ab.
 cd /root/s17/local
 . .venv/bin/activate
 export KLEDDAMAG_SRC=/root/s17/kleddamag/bounds/4.66001/global_src
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
-NP_BIG=${NP_BIG:-6}; NP=${NP:-4}
+NP_BIG=${NP_BIG:-8}; NP=${NP:-6}   # 48 vCPU (Rescale 30.09.)
 ./tbnb_queue_local.sh $NP_BIG 10:1 &
 ./tbnb_queue_local.sh $NP_BIG 10:2 &
 ./tbnb_queue_local.sh $NP 6:4 6:3 6:2 6:1 6:0 &
