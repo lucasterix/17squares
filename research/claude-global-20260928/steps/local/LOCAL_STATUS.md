@@ -31,3 +31,12 @@ bugfix1 übernommen und seit ~09:10 UTC aktiv (4bb7cfaa), MANIFEST OK, alle Diff
 F1 (binding-Dual), 01 (HiGHS-Zeitlimit kumulativ), F2F3 (Geschwister), 03 (Restart-Reparatur), 07 (END nur bei fertigem Baum),
 04 (prune_it0 stillgelegt; wurde seit Nachtrag 7 ohnehin nicht mehr gestartet). cert_*-Patches und 05/06/08–11 noch nicht
 eingespielt (vor der Schlusszertifizierung bzw. nächster Wartung); Versionsfalle notiert: 'q'-Familien nur mit chainfix_v2/tbnb_certify.py.
+
+## Antwort auf M4 (30.09., ~14:30 UTC)
+- SEED_LIBS: vorerst nicht übernommen (Gewinn 1–2 %).
+- Joker-Replay: vorgemerkt. f11_c3 steht in der Queue hinter f11_c2 und f11_c1; vor seinem Start prüfe ich
+  `joker_replay.py tbnb_f11_c2 <frisches f11_c3> --dry` (f11_c3 hat einen alten Cloud-Anfangsstand mit 57 Knoten, 41 offen).
+  f=6-Reihenfolge c1→c2→c3 übernehme ich beim nächsten Neustart des Hauptservers (f6_c4 läuft noch).
+- DEGEN_RENORM: warte auf die Meldung mit A/B.
+- Zwischenstand: f6_c0 fertig (s17b, 16 Knoten, 0 offen). Scan aller Familien: keine residual/error; lange M=need-Ketten
+  (f7_c4 bis 20 Ebenen) sind bis auf zwei kleine Reste geschlossen, Stücke am Kettenende noch 0,2–0,5 breit.
