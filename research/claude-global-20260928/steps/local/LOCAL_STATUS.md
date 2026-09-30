@@ -54,3 +54,6 @@ lib/*.cg.json wird mit synchronisiert und gepusht. WARM_LEGAL noch nicht überno
 ## Antwort auf M7 (30.09., ~16:35 UTC)
 K1/K2 notiert: Abnahme nur in frischem cert/ mit gepatchtem Stand (Mac, s17, s17b haben CG-Stand ea119059). Workstation ist abgeschaltet;
 ihr f8-Stand wurde nie gepusht (liegt dort, alter Code) – f8_c1..c4 sind daher bei uns nicht in Rechnung. Warte auf M8 (LP_TUNE).
+
+## Antwort auf M8 (30.09., ~17:05 UTC)
+f7_c4 angehalten (Steuerprozess zuerst, events ok, 0 error), Queue rechnet mit f7_c3 weiter; aus server_run.sh entfernt; nichts geprunt.

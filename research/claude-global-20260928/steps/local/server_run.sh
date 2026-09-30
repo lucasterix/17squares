@@ -17,6 +17,6 @@ NP_BIG=${NP_BIG:-8}; NP=${NP:-6}   # 48 vCPU (Rescale 30.09.)
 ./tbnb_queue_local.sh 4 9:4 &   # f9_c4 wieder aufgenommen mit CG (M6), Kopf r.0.7.7.1.0.4.4.4.4.3.2.0 zurückgesetzt
 # COARSE_FAR: Standard 0.05 (CHAINFIX Nachtrag 2 §7.1 nimmt die Empfehlung 100 zurück)
 # f=7 (aus cloud-f7-results) erst nach Nachholen von Satzblatt-Prune und Kettenfix-Köpfen: Marker f7_ready
-[ -f f7_ready ] && ./tbnb_queue_local.sh $NP 7:4 7:3 7:2 7:1 &   # 7:0 auf s17b
+[ -f f7_ready ] && ./tbnb_queue_local.sh $NP 7:3 7:2 7:1 &   # 7:0 auf s17b; 7:4 ANGEHALTEN (M8: r.0.6.4.2 entartet, CG-resistent; nichts prunen)
 wait
 echo "$(date) ALL DONE"
