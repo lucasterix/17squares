@@ -510,6 +510,12 @@ def evaluate(task):
     return res
 
 
+def _nkids(nd, r):
+    """number of children of a split result: 1 for the quadrant reduction 'q', otherwise n + 1"""
+    i, dim, cut = r['split']
+    return 1 if dim == 'q' else nd['classes'][i]['n'] + 1
+
+
 def main():
     from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
     rundir = sys.argv[1]; npar = int(sys.argv[2]) if len(sys.argv) > 2 else 2
@@ -532,6 +538,9 @@ def main():
                 nodes[e['node']['id']] = e['node']
             elif e['kind'] == 'result':
                 results[e['res']['id']] = e['res']
+    # 'error' results (worker crash, BrokenProcessPool) are not final: evaluate these nodes again
+    # (the later result line supersedes the error line in every reader: last line wins)
+    results = {k: v for k, v in results.items() if v['status'] != 'error'}
     out = open(evf, 'a')
 
     def log(kind, **kw):
@@ -551,12 +560,15 @@ def main():
             nodes['r'] = dict(id='r', parent=None, depth=0, classes=root['classes'], libs=[], warm=root.get('warm_rows'))
             log('node', node=nodes['r'])
     # a crash between logging a split result and logging its children: recreate the children
+    # (children are logged one line at a time: a kill after child .0 but before the last child must also be repaired)
     for nid, r in list(results.items()):
-        if r['status'] == 'split' and '%s.0' % nid not in nodes:
+        if r['status'] == 'split' and '%s.%d' % (nid, _nkids(nodes[nid], r) - 1) not in nodes:
             nd = nodes[nid]
             libs = ([r['lib']] if 'lib' in r else []) + [l for l in nd.get('libs', []) if l != r.get('lib')][:3]
             for j, ch in enumerate(split_children_tied(nd['classes'], tuple(r['split']))):
                 cid = '%s.%d' % (nid, j)
+                if cid in nodes:
+                    continue
                 nodes[cid] = dict(id=cid, parent=nid, depth=nd['depth'] + 1, classes=ch, libs=libs, warm=r.get('rows', nd.get('warm')))
                 log('node', node=nodes[cid])
     stack = [nid for nid in nodes if nid not in results]
@@ -565,7 +577,16 @@ def main():
     with ProcessPoolExecutor(max_workers=npar, initializer=init_worker, initargs=(rundir,)) as ex:
         while stack or pend:
             while stack and len(pend) < npar and done + len(pend) < max_nodes:
-                nid = stack.pop()
+                # bug-core F2: never start a node while a sibling is still running (DFS put all children on top
+                # of the stack, so npar siblings ran concurrently and none could use the others' LP weights as
+                # library vector); take the topmost entry without a running sibling, else the top
+                q = len(stack) - 1
+                if os.environ.get('SIB_SERIAL', '1') == '1':
+                    busy = {nodes[x].get('parent') for x in pend.values()}
+                    for q2 in range(len(stack) - 1, max(-1, len(stack) - 1 - int(os.environ.get('SIB_LOOKAHEAD', '64'))), -1):
+                        if nodes[stack[q2]].get('parent') not in busy:
+                            q = q2; break
+                nid = stack.pop(q)
                 nd = nodes[nid]
                 task = dict(node=dict(id=nid, classes=nd['classes']), libs=nd.get('libs', []), warm=nd.get('warm'),
                             res_pos=res_pos, res_deg=res_deg)
@@ -576,9 +597,14 @@ def main():
                     anc = nodes[anc]['parent']; pr = results.get(anc) or {}
                 task['parent_M'] = pr.get('M'); task['parent_width'] = pr.get('width')
                 # try the weights of already excluded siblings before the LP (cheap; exact check later)
-                sib = [results[k]['lib'] for k in nodes if k != nid and nodes[k].get('parent') == nd.get('parent')
-                       and k in results and results[k]['status'] == 'excluded_lp' and 'lib' in results[k]]
-                task['libs'] = list(task['libs']) + [l for l in sib[-4:] if l not in task['libs']]
+                sibk = [k for k in nodes if k != nid and nodes[k].get('parent') == nd.get('parent')
+                        and k in results and results[k]['status'] == 'excluded_lp' and 'lib' in results[k]]
+                # bug-core F3: the NEAREST siblings (child index distance), not the last four in node order (under
+                # DFS these are the highest indices = the most distant class profiles)
+                js = int(nid.rsplit('.', 1)[1]) if '.' in nid else 0
+                sibk.sort(key=lambda k: abs(int(k.rsplit('.', 1)[1]) - js))
+                sib = [results[k]['lib'] for k in sibk]
+                task['libs'] = list(task['libs']) + [l for l in sib[:4] if l not in task['libs']]
                 pend[ex.submit(evaluate, task)] = nid
             if not pend:
                 break

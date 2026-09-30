@@ -11,6 +11,9 @@ for fc in "$@"; do
   f=${fc%:*}; c=${fc#*:}; d=tbnb_f${f}_c${c}
   [ -f $d/root.json ] || python3 make_tied_roots.py $f $c $d
   echo "$(date +%H:%M) START $d" >> log_tbnb_queue_local.txt
-  python3 -u tbnb.py $d $NPAR >> log_$d.txt 2>&1
-  echo "$(date +%H:%M) END $d $(tail -1 log_$d.txt)" >> log_tbnb_queue_local.txt
+  python3 -u tbnb.py $d $NPAR >> log_$d.txt 2>&1; rc=$?
+  last=$(tail -1 log_$d.txt)
+  # END only for a finished tree (the push watchers count ' END '); a crash or kill is logged as ABORT
+  if [ $rc -eq 0 ] && [[ "$last" == STOP*" open 0" ]]; then tag=END; else tag="ABORT(rc=$rc)"; fi
+  echo "$(date +%H:%M) $tag $d $last" >> log_tbnb_queue_local.txt
 done

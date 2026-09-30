@@ -114,12 +114,15 @@ class CappedLP(UntiedClassLP):
         # guard against simplex stalls (observed: single dual-simplex solves hanging for hours on
         # degenerate nodes): time-limit each solve, then fall back to IPM without crossover
         tl = float(os.environ.get('LP_TLIM', '1200'))
-        self.h.setOptionValue('time_limit', tl)
+        # HiGHS compares time_limit with the CUMULATIVE run time of this Highs object (all run() calls of the
+        # cutting-plane loop; bug-data/highs_timer_test.py, highspy 1.15.1): without the offset every solve
+        # after 1200 s of LP time in a node aborts at once (-> ipm) and the node dies at 2400 s (LPTimeout)
+        self.h.setOptionValue('time_limit', self.h.getRunTime() + tl)
         self.h.run()
         if self.h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit:
             print('LP time limit %.0fs: switching to ipm' % tl, flush=True)
             self.h.setOptionValue('solver', 'ipm'); self.h.setOptionValue('run_crossover', 'off')
-            self.h.setOptionValue('time_limit', float(os.environ.get('LP_TLIM2', '2400')))
+            self.h.setOptionValue('time_limit', self.h.getRunTime() + float(os.environ.get('LP_TLIM2', '2400')))
             self.h.run()
             if self.h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit:
                 raise LPTimeout('simplex and ipm time limits exceeded')
@@ -172,7 +175,20 @@ class CappedLP(UntiedClassLP):
 
     def binding(self):
         Mw = float(self.S.cost @ self.w)
-        return Mw > self.cap * (1 - 1e-3) or float(self.w.max()) > self.wmax * (1 - 1e-3)
+        prim = Mw > self.cap * (1 - 1e-3) or float(self.w.max()) > self.wmax * (1 - 1e-3)
+        if not prim or os.environ.get('BIND_DUAL', '1') != '1':
+            return prim
+        # bug-core F1: an ACTIVE cap / weight bound limits the LP value only if it has a nonzero dual (row dual
+        # of the cap row 0, reduced costs of the weights at wmax).  With zero duals the same LP without cap and
+        # bounds has the same value on the same rows (dual-degenerate optimum: c.w grows along an optimal face,
+        # the simplex vertex sits on the cap), so relax() cannot change M and the early split is justified.
+        # Must be called right after solve() (as in run_capped).
+        sol = self.h.getSolution()
+        tol = float(os.environ.get('BIND_DUAL_TOL', '1e-9'))
+        if abs(float(sol.row_dual[0])) > tol:
+            return True
+        at = np.nonzero(self.w >= self.wmax * (1 - 1e-3))[0]
+        return bool(len(at)) and float(np.abs(np.asarray(sol.col_dual)[at]).max()) > tol
 
     def _class_min(self, cl, W, stride=1):
         m = math.inf
