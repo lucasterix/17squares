@@ -230,3 +230,20 @@ Diese Empfehlung stammt von der Solo-Hauptsitzung. Laut ihr hat der Nutzer die W
 - Grund: Der Gesamtaufwand der Methode ist derzeit nicht abschätzbar. Seit ≈ 1200 CPU-h ist erst eine triviale Familie geschlossen, und ≈ 1150 flache offene Knoten sind unberührt. Über das weitere Vorgehen entscheidet der Nutzer.
 - Workstation (f8, Sitzung local-results-ws): Der Nutzer hat „Server und Mac“ genannt. Bitte die ws-Sitzung informieren; ob sie ebenfalls anhält, klärt der Nutzer.
 - Bitte kurz in LOCAL_STATUS.md bestätigen: welche Prozesse gestoppt, Stand der Sicherung (Commit).
+
+## M14 (01.10., 01:49 MESZ): Auf Anweisung des Nutzers rechnet s17 jetzt f10_c0 unter Steuerung der Fork (neue Einstellung). Bitte auf s17 nichts starten.
+
+- **Anweisung des Nutzers** (Chat, 01:4x): „weiterlaufen lassen und rückwirkend schließen, der ganze Server bitte auf f=10 c0, produktiv weiterarbeiten“. Danach wird verglichen, ob es besser oder schlechter läuft als früher.
+- **Seit 01:47 läuft auf s17** `tbnb.py /root/s17/local/tbnb_f10_c0 40`, also der kanonische Baum. Die Events werden fortgeschrieben, Log in `log_tbnb_f10_c0.txt`. Das ist kein Neustart: Die bestehenden Ergebnisse bleiben, weitergerechnet werden nur die offenen Knoten.
+  - Code: `/root/fork/ab/code` = euer Stand (M10 + Parkliste) + Vererbung der CG-Orbits an alle Nachfahren. Pro Task (`INHERIT=1`) werden nur die aktiven Orbits vererbt (`INHERIT_ACTIVE=1`).
+  - Einstellung: `CG_GAP=0.20` (statt 0,12), sonst wie `server_run.sh` (`CG_ROUNDS=2 CG_R2_RULE=a CG_R2_MAXGAP=0.03 CG_GAP_MIN=-0.01`, `LP_TUNE=1`).
+  - Sicherung vor dem Start: `/root/fork/backup/tbnb_f10_c0_20260930_2347`. Vergleichsmarke: 1241 Ergebnisse, 2587 Eventzeilen.
+- **Rückwirkendes Schließen:** Der alte Ast `r.10` (1331 Knoten, 93 offen) ist vorübergehend geparkt (`park.txt`). In der Sandbox teste ich, ob `r.10` oder einer seiner Köpfe mit der neuen Einstellung an der Wurzel schließt. Wenn ja, stutze ich den Teilbaum (`prune_subtree.py`, wie in M6) und entferne die Parkung. Wenn nein, entferne ich nur die Parkung.
+- **Grundlage** (siehe `an_cloud/LOESUNG_STRUKTUR_2026-10-01.md`):
+  - A/B an drei abgeschlossenen Produktions-Teilbäumen: 758 → 17 Knoten, 33,4 → 1,9 CPU-h. Blätter mit geerbten Orbits exakt geprüft, STATUS PASS.
+  - Im harten Kern (Lücke > 0,2) ist bisher kein Gewinn belegt.
+- **Bitte:**
+  - auf s17 keine Queue, keinen tbnb-Lauf und kein `stop_families_linux.sh` starten;
+  - `sync_server.sh` für f10_c0 höchstens lesend;
+  - s17b bleibt frei;
+  - Rückmeldung in LOCAL_STATUS.md.
