@@ -1,0 +1,69 @@
+--- a/bnb_certify.py	2026-09-30 01:07:39
++++ b/bnb_certify.py	2026-09-30 01:07:55
+@@ -11,6 +11,11 @@
+      weights floor(w * 10^9); exact class minima (Kleddamag integer sweep with class box,
+      per-sign chains) and the check sum_k n_k Gamma_k > M for every leaf listed.
+    - 'residual': listed in the output (not excluded).
++   - 'excluded_semi' / 'excluded_g10' (c3-adapter, leaf_ext.py; also 'residual' leaves upgraded through
++     RUNDIR/cert/ext/index.jsonl): the leaf certificate is re-exported from the replayed node and compared
++     byte-wise, its binding hash (sha256 of the class list) must match, then the external checkers run
++     (a3a check_semi_handover.py paths A+B; g10 check_chain.py + g10_contain_exact.py).  Refused leaves are
++     uncovered (or stay residual).  Report: RUNDIR/cert/ext_report.json.
+ Writes RUNDIR/cert/lib_<id>.json and RUNDIR/cert/summary.json.
+ Usage: KLEDDAMAG_SRC=... python3 bnb_certify.py RUNDIR [--build | --verify]
+ """
+@@ -118,7 +123,7 @@
+     import numpy as np
+     root, nodes, results = load_run(rundir)
+     leaves = replay(root, nodes, results)
+-    groups = {}; empties = []; resid = []; other = []; overlaps = []
++    groups = {}; empties = []; resid = []; other = []; overlaps = []; ext = []
+     for nid in leaves:
+         r = results[nid]
+         if r['status'] in ('excluded_lib', 'excluded_lp'):
+@@ -127,6 +132,8 @@
+             empties.append(nid)
+         elif r['status'] == 'overlap':
+             overlaps.append([nid, r['pair']])
++        elif r['status'] in ('excluded_semi', 'excluded_g10'):       # c3-adapter leaf types (leaf_ext.py)
++            ext.append(nid)
+         elif r['status'] == 'residual':
+             resid.append(nid)
+         else:
+@@ -151,9 +158,13 @@
+                     site_weights=ws, rule_weights=wr, chain=chain,
+                     leaves=[dict(id=nid, classes=[dict(name=c['name'], n=c['n'], box=[str(F(v)) for v in c['box']], k0=c['k0'], k1=c['k1'], signs=sorted(c['signs'])) for c in nodes[nid]['classes']]) for nid in ids])
+         json.dump(cert, open(os.path.join(rundir, 'cert', 'lib_%s.json' % lid), 'w'))
+-    summ = dict(leaves=len(leaves), groups={k: len(v) for k, v in groups.items()}, empty=empties, overlap=overlaps, residual=resid, other=other)
++    import leaf_ext
++    eb = leaf_ext.build_ext(rundir, nodes, results, leaves)     # addendum-11 style re-export check, no checkers
++    summ = dict(leaves=len(leaves), groups={k: len(v) for k, v in groups.items()}, empty=empties, overlap=overlaps, residual=resid, other=other,
++                ext=eb['ext'], ext_stale=eb['stale'])
+     json.dump(summ, open(os.path.join(rundir, 'cert', 'summary.json'), 'w'), indent=1)
+-    print('leaves', len(leaves), 'weight groups', len(groups), 'empty', len(empties), 'residual', len(resid), 'other', other)
++    print('leaves', len(leaves), 'weight groups', len(groups), 'empty', len(empties), 'residual', len(resid), 'other', other,
++          'ext', len(eb['ext']), 'ext_stale', len(eb['stale']))
+ 
+ 
+ def verify(rundir):
+@@ -233,11 +244,18 @@
+                                  cj['box'], chain_s[cj['k0']][0], chain_s[cj['k1'] - 1][1], cj['signs'])
+         assert ok, 'overlap not forced ' + nid
+         covered.add(nid); report['overlap'].append([nid, [i, j], str(gap)])
+-    unc = [nid for nid in leaves if nid not in covered and nid not in summ['residual']]
++    import leaf_ext
++    ext_cov, ext_rep = leaf_ext.verify_ext(rundir, nodes, results, leaves)
++    covered |= ext_cov
++    report['ext'] = ext_rep['summary']; report['ext_refused'] = ext_rep['refused']
++    report['ext_report_sha256'] = hashlib.sha256(open(os.path.join(rundir, 'cert', 'ext_report.json'), 'rb').read()).hexdigest()
++    report['residual'] = [nid for nid in summ['residual'] if nid not in ext_cov]
++    unc = [nid for nid in leaves if nid not in covered and nid not in report['residual']]
+     report['uncovered_nonresidual'] = unc
+     report['status'] = 'PASS' if not unc else 'INCOMPLETE'
+     json.dump(report, open(os.path.join(rundir, 'cert', 'verify_report.json'), 'w'), indent=1, default=str)
+-    print('STATUS', report['status'], 'leaves', len(leaves), 'covered', len(covered), 'residual', len(summ['residual']), 'uncovered', len(unc))
++    print('STATUS', report['status'], 'leaves', len(leaves), 'covered', len(covered), 'residual', len(report['residual']), 'uncovered', len(unc),
++          'ext', report['ext'])
+ 
+ 
+ if __name__ == '__main__':

@@ -1,0 +1,17 @@
+--- a/bnb2.py	2026-09-30 01:13:44
++++ b/bnb2.py	2026-09-30 01:13:45
+@@ -100,6 +100,14 @@
+             if float_forced_overlap(fbs[i], tt[i], fbs[j], tt[j], classes[i]['signs'], classes[j]['signs']):
+                 res.update(status='overlap', pair=[i, j], secs=time.time() - t0)
+                 return res
++    if os.environ.get('C3_LEAVES') == '1':
++        # c3-adapter (optional): SEMI-E1 handover, then the g10 node test, before library and LP (B2 order);
++        # the result carries status excluded_semi / excluded_g10, cert, binding_sha256, cert_sha256 (leaf_ext.py)
++        import leaf_ext
++        rec = leaf_ext.evaluate_hook(G['rundir'], node)
++        if rec:
++            res.update(rec, secs=time.time() - t0)
++            return res
+     for lid in task.get('libs', []):
+         if not os.path.exists(lib_path(lid)):
+             continue
