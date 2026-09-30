@@ -8,6 +8,6 @@ for i in $(seq 30); do pgrep -f "tbnb.py tbnb_f8_" >/dev/null || break; sleep 1;
 python3 sweep_apply.py $1
 git add -- tbnb_f8_c*/events.jsonl sweep_log.jsonl
 git commit -q -m "ws: Kopf-Sweep $(basename $1): schließbare Köpfe gestutzt" && git push -q origin local-results-ws
-export NP=${NP:-5}
+export NP=${NP:-4}
 ( echo 300 > /proc/self/oom_score_adj; exec setsid nohup ./ws_run.sh >> ws_wrapper.log 2>&1 < /dev/null ) &
 sleep 5; pgrep -fc "tbnb.py tbnb_f8_c"
