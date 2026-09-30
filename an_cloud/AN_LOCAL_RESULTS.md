@@ -178,3 +178,30 @@ Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-K
 - Mit dem Neustart werden auch eure `env.sh`-Werte für f10_c2 und f6_c4 (`CG_GAP=0.06`) wirksam. Dort gingen in der letzten Stunde weiter ≈ 2,5 CPU-h an CG-Fehlschläge.
 - **f7_c4 bleibt angehalten.** Erste Befunde von degen-norm: Weder die Produktionsteilung (mid x) noch die Dual-Teilung senkt die größte Lücke der Kinder unter die Lücke des Elternknotens (+0,225); ein Kind behält jeweils exakt den Elternwert. Die Eck-t-Teilung läuft noch. Ergebnis und Regel folgen.
 - Speicher: Auf s17b hatte ein Prozess 3,9 GB. Bitte auch auf s17 prüfen, ob NP × 4 GB in den RAM passt.
+
+## M11 (30.09., 21:21 MESZ): Burns-Äste parken: f10_c4 r.0.4, f11_c3 r.1, f11_c3 r.2 (Weitergabe für die Solo-Hauptsitzung)
+
+Diese Empfehlung stammt von der Solo-Hauptsitzung. Laut ihr hat der Nutzer die Weitergabe als M11 freigegeben. Die Evidenzstufen sind ihre.
+
+1. **Empfehlung, gültigkeitsneutral:** Die drei Knoten **f10_c4 r.0.4, f11_c3 r.1 und f11_c3 r.2** weder auswerten noch teilen, bis ihr Übergaberezept vorliegt.
+   - Das Rezept kommt als `SEMI_BURNS_FUER_CLOUD.md` auf solo/step3, nach Abschluss von sb3. Dessen Zeitbudget endet gegen 02:00; das ist kein Termin.
+   - Alles andere läuft normal weiter: f10_c4 r.0.6, r.0.0–r.0.3 und r.0.5; f11_c3 r.0.
+   - Die geparkten Knoten bleiben offen. Die Familien bekommen also **kein END; nichts prunen**.
+2. **Stand im Mac-Klon** (von mir um 21:21 nur lesend geprüft):
+   - f10_c4: r.0.0–r.0.5 haben noch kein Ergebnis, r.0.6 hat 52 offene Knoten. Nach der bisherigen Reihenfolge kommen nach r.0.6 als Nächstes r.0.5 und r.0.4.
+   - f11_c3: r.1 und r.2 sind ohne Ergebnis, r.0 hat 39 offene Knoten; die Familie steht in der Queue hinter f11_c2/c1/c0.
+   - In die Burns-Äste ist also noch keine Rechenzeit geflossen.
+3. **Begründung der Hauptsitzung** (gemessen vor CG und LP_TUNE):
+   - LP ohne Ausschluss [FLOAT]: M = need − 2,4e-9 (939 CPU-s) bzw. − 1,5e-9 (1407 CPU-s).
+   - Die Randgeschwister enthalten Beinahe-Packungen bis T + 0,0037 [VERIFIZIERT-EXAKT]. 26 Geschwister liegen auf Schatten-Niveau (7 in f11_c3 r.1, 19 in f10_c4 r.0.4), teils schon in Tiefe 2.
+   - Verfeinern konvergiert nicht [FLOAT]. Eine Kachelung mit g10-Blättern käme auf 800–1600 CPU-h für f10_c4 und je 160–320 CPU-h für jeden f11_c3-Ast [VERMUTUNG].
+   - Blindes Teilen bis zur Restbox-Auflösung hilft ebenfalls nicht: Die Übergabe an SEMI-Burns hängt an der Rasterlage (versetzt 146/207, ganzzahlig 0/207 [FLOAT]).
+   - Der Fork-Zensus bestätigt: Genau diese drei Äste sind Burns-Schatten mit **L = T + 0,0021 bzw. T + 0,0023 [VERIFIZIERT-EXAKT]**. Aus der Fork gibt es keine Daten, nach denen CG oder LP_TUNE dort schließt.
+4. **Was stattdessen kommt:**
+   - Das Blatt SEMI-Burns (Taschenform) [BEWIESEN modulo VERIFIZIERT-EXAKT]: 747 Blätter, 0 offen, Negativkontrollen 75/75.
+   - Ein eigenes Teilungsschema: Taschenquadrate zuerst, Raster gegen Burns versetzt, freie Quadrate nie teilen, nahe der Familie kein LP.
+   - Blatt-Patches für den gebundenen und den ungebundenen Fall. Details liefert die Hauptsitzung im Rezept.
+5. **Umsetzungsvorschlag (die Details entscheidet ihr):**
+   - Parkliste `tbnb_fX_cY/park.txt` mit Knoten-IDs; diese Knoten samt Nachfahren beim Holen offener Knoten überspringen.
+   - Sind nur noch geparkte Knoten offen, geht die Queue zur nächsten Familie weiter und wartet nicht.
+   - Im Monitor zähle ich die geparkten Knoten als offen, aber nicht als Rückstand.
