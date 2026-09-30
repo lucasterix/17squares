@@ -629,7 +629,11 @@ def main():
     stack = [nid for nid in nodes if nid not in results]
     stack.sort(key=lambda s: (-nodes[s]['depth'], s), reverse=True)
     done = len(results); pend = {}; t_start = time.time()
-    with ProcessPoolExecutor(max_workers=npar, initializer=init_worker, initargs=(rundir,)) as ex:
+    # MAX_TASKS_PER_CHILD > 0: replace a worker after that many nodes (memory of caches/fragmentation grows over
+    # many nodes, peaks 2.7-3.8 GB vs 1.8 GB for one node; a new worker costs ~1 s); results are unchanged
+    mtpc = int(os.environ.get('MAX_TASKS_PER_CHILD', '0'))
+    with ProcessPoolExecutor(max_workers=npar, initializer=init_worker, initargs=(rundir,),
+                             **({'max_tasks_per_child': mtpc} if mtpc > 0 else {})) as ex:
         while stack or pend:
             while stack and len(pend) < npar and done + len(pend) < max_nodes:
                 # bug-core F2: never start a node while a sibling is still running (DFS put all children on top

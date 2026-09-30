@@ -5,7 +5,7 @@
 # (ein absichtlich gestoppter Lauf wird nicht von selbst neu gestartet).
 cd "$(dirname "$0")"
 PY=.venv/bin/python3
-export NP=${NP:-4}                     # Worker pro Strom (2 Ströme); mit CG 1,8-2,5 GB je Worker (gemessen), WSL memory=22GB
+export NP=${NP:-5}                     # Worker pro Strom; mit MAX_TASKS_PER_CHILD=1 ~1,8 GB je Worker, WSL memory=22GB
 start_dash() { pgrep -f "python3 dashboard/server.py" >/dev/null || nohup $PY dashboard/server.py 8717 >> dashboard.log 2>&1 < /dev/null & }
 start_dash
 if ! pgrep -f "ws_run.sh" >/dev/null && ! pgrep -f "tbnb.py tbnb_f8_" >/dev/null; then

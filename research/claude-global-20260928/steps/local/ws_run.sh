@@ -22,6 +22,8 @@ sha256sum "$KLEDDAMAG_SRC/../certificate.json" | grep -q '^280af3d46150ca990917d
   || { echo "certificate.json Prüfsumme falsch - Abbruch"; exit 1; }
 # Spaltengenerierung für entartete Knoten (M6, 30.09.): eine CG-Runde, wie Mac/Server
 export CG_ROUNDS=${CG_ROUNDS:-1} CG_GAP=${CG_GAP:-0.12} CG_GAP_MIN=${CG_GAP_MIN:--0.01}
+# Worker nach jedem Knoten ersetzen (Speicher wächst sonst über viele Knoten auf bis 3,8 GB), Ergebnisse unverändert
+export MAX_TASKS_PER_CHILD=${MAX_TASKS_PER_CHILD:-1}
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
 
 git config user.name >/dev/null || git config user.name "17squares workstation"
