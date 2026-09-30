@@ -1,0 +1,17 @@
+--- a/tbnb.py
++++ b/tbnb.py
+@@ -355,6 +355,14 @@
+         thm = theorem_leaf(classes, lambda k1: min(k1 * WIDTH, THI))
+         if thm:
+             res.update(status=thm, secs=time.time() - t0)
++            return res
++    if os.environ.get('TG10_HOOK', '0') == '1':
++        # d1-tied-g10: tied g10 leaf (image cover + n2 nogoods + one g10 chain per surviving image assignment) for
++        # small nodes around near-packings the charge LP cannot exclude (Burns shadows); gate/cost in tg10_ext.py
++        import tg10_ext
++        hk = tg10_ext.evaluate_hook(G['rundir'], node, fname)
++        if hk:
++            res.update(hk, secs=time.time() - t0)
+             return res
+     if os.environ.get('QUADRANT', '1') == '1':
+         qs = quadrant_split(classes)

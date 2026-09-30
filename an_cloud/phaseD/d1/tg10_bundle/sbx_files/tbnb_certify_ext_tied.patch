@@ -1,0 +1,40 @@
+--- a/tbnb_certify.py
++++ b/tbnb_certify.py
+@@ -14,6 +14,11 @@
+    'excluded_lp' / 'excluded_lib': one tied class-profile certificate per leaf (weights of the
+    recorded library entry, integer at scale 10^9), verified by verify_classprofile.py (exact),
+    optionally replayed by verify_box.js;  'residual': listed.
++   'excluded_g10' (d1-tied-g10, tg10_ext.py; also 'residual' leaves upgraded through RUNDIR/cert/ext/index.jsonl):
++   tied g10 leaf certificate RUNDIR/cert/ext/tg10_<fname(id)>.json, bound by content (sha256 of the canonical class
++   list of the REPLAYED node) and checked by the independent checker check_tg10.py (D4 image cover, n2 nogood
++   proofs, coverage search, g10_contain_exact.py + check_chain.py per survivor piece, target U_hi); only with
++   --verify; a refused leaf is listed under 'other' (status INCOMPLETE).
+ Usage: KLEDDAMAG_SRC=... python3 tbnb_certify.py RUNDIR [--build] [--verify] [--js]
+ """
+ if not __debug__:
+@@ -199,8 +204,17 @@
+         rep['tbnb_profile'] = root['case_rule']['profile']
+         rep['root_sha256'] = hashlib.sha256(open(os.path.join(rundir, 'root.json'), 'rb').read()).hexdigest()
+     base = os.path.join(os.environ['KLEDDAMAG_SRC'], '..', 'certificate.json')
++    import tg10_ext
++    g10idx = tg10_ext.index(rundir)
+     for nid in sorted(leaves):
+         r = results[nid]; cl = nodes[nid]['classes']
++        g10rec = tg10_ext.record_for(rundir, nid, r, g10idx)
++        if g10rec is not None:
++            ent = tg10_ext.verify_leaf(rundir, nid, cl, g10rec) if do_verify else dict(id=nid, cert=g10rec.get('cert'), ok=None)
++            rep.setdefault('g10_tied', []).append(ent)
++            if do_verify and not ent['ok']:
++                rep['other'].append([nid, 'excluded_g10 refused: %s' % ent.get('reason')])
++            continue
+         if r['status'] == 'empty':
+             import bnb_certify as bc
+             chs = [[str(v) for v in e] for e in chain]
+@@ -299,6 +313,7 @@
+     rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] and not openn else 'INCOMPLETE') if do_verify else 'BUILT'
+     json.dump(rep, open(os.path.join(rundir, 'cert', 'report.json'), 'w'), indent=1)
+     print('STATUS', rep['status'], 'leaves', len(leaves), 'excluded', len(rep['excluded']), 'empty', len(rep['empty']),
++          'g10_tied', [(e['id'], e['ok']) for e in rep.get('g10_tied', [])],
+           'residual', len(rep['residual']), 'other', rep['other'], flush=True)
+ 
+ 
