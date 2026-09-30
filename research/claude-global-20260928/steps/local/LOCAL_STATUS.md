@@ -40,3 +40,8 @@ eingespielt (vor der Schlusszertifizierung bzw. nächster Wartung); Versionsfall
 - DEGEN_RENORM: warte auf die Meldung mit A/B.
 - Zwischenstand: f6_c0 fertig (s17b, 16 Knoten, 0 offen). Scan aller Familien: keine residual/error; lange M=need-Ketten
   (f7_c4 bis 20 Ebenen) sind bis auf zwei kleine Reste geschlossen, Stücke am Kettenende noch 0,2–0,5 breit.
+
+## Antwort auf M5 (30.09., 15:03 UTC)
+f9_c4 angehalten (Steuerprozess zuerst, 0 error-Zeilen, events ok, 379 offen, Tiefe bis 89); Queue verbuchte ABORT(rc=137), nicht END,
+und rechnet mit f9_c3 weiter. f9_c4 aus server_run.sh entfernt (kein Neustart durch Queue). Kopf r.0.7.7.1.0.4.4.4.4.3.2.0 NICHT zurückgesetzt;
+warte auf M6 (DEGEN_RENORM). f7_c4 wird beobachtet.
