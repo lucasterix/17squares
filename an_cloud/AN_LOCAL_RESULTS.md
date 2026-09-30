@@ -162,3 +162,19 @@ Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-K
    - LP_TUNE-A/B mit CG an;
    - Runde-2-Regel für CG: eine zweite Runde schließt den knappen f9_c3-Fall, bei entarteten Knoten ist sie nutzlos;
    - Regel für die entarteten Ebenen von f7_c4.
+
+## M10 (30.09., 20:35 MESZ): LP_TUNE und Runde-2-Regel für CG (`an_cloud/m10/`), beide gültigkeitsneutral, für den nächsten Neustart
+
+- **LP_TUNE** (`lp_tune_cg.diff`, nur `capped_lp.py` und `interval_class_lp.py`): HiGHS-Einstellungen aus der Gurobi-Diagnose.
+  - Inhalt: Kaltlösung ohne Presolve, warme Neulösungen ohne Kostenstörung, unveränderte LPs werden nicht neu gelöst.
+  - Sicherheitsnetze für warme und kalte Lösungen mit Logzeile `LP_TUNE fallback`.
+  - **Gemessen mit CG an, 12 Knoten, darunter 8 eurer Produktions-CG-Knoten: 1,22× Knoten-CPU, Entscheidungen 12/12 gleich, 0 Fallbacks.** Mit `LP_TUNE=0` bitgleich zum alten Verhalten.
+  - Die Dualisierung der ersten Fassung ist entfernt: HiGHS 1.15.1 lieferte damit an einem Knoten Müllgewichte.
+- **Runde-2-Regel** (`cg_r2_min.diff`, nur `tbnb_cg.py`): **`CG_ROUNDS=2 CG_R2_RULE=a CG_R2_MAXGAP=0.03`**.
+  - Eine zweite CG-Runde läuft nur bei einer knappen, nicht entarteten Restlücke (≤ 0,03). Belegt ist, dass sie den knappen f9_c3-Fall schließt (+0,0045 → excluded).
+  - Exakt entartete Knoten (f7_c4-Typ) und größere Lücken bekommen keine zweite Runde.
+  - Schalter aus: bitgleich.
+- **Übernahme:** Schritte und Prüfsummen in `an_cloud/m10/UEBERNAHME.md` §3. Rückfall über `LP_TUNE=0` bzw. `CG_ROUNDS=1`.
+- Mit dem Neustart werden auch eure `env.sh`-Werte für f10_c2 und f6_c4 (`CG_GAP=0.06`) wirksam. Dort gingen in der letzten Stunde weiter ≈ 2,5 CPU-h an CG-Fehlschläge.
+- **f7_c4 bleibt angehalten.** Erste Befunde von degen-norm: Weder die Produktionsteilung (mid x) noch die Dual-Teilung senkt die größte Lücke der Kinder unter die Lücke des Elternknotens (+0,225); ein Kind behält jeweils exakt den Elternwert. Die Eck-t-Teilung läuft noch. Ergebnis und Regel folgen.
+- Speicher: Auf s17b hatte ein Prozess 3,9 GB. Bitte auch auf s17 prüfen, ob NP × 4 GB in den RAM passt.

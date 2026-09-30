@@ -1,0 +1,21 @@
+--- a/tbnb_cg.py
++++ b/tbnb_cg.py
+@@ -182,6 +182,18 @@
+         if not (gmin <= gap <= gmax):
+             hist.append(dict(step='stop', gap=round(gap, 6)))
+             break
++        if rnd >= 2:
++            # CG_R2_RULE=a: no further round after a round that ended exactly degenerate (|M - need| < CG_R2_DEGTOL, default
++            # 1e-6: the corner count bound at c = 4 gives M = need to ~1e-9, a corner-normalized LP never exceeds need and the
++            # extra round does not move M; small true gaps such as -5e-4 or +1e-3 keep their second round); CG_R2_MAXGAP
++            # (default: no limit): a further round only if the remaining gap M - need is at most this value.
++            # Both unset: unchanged.
++            if os.environ.get('CG_R2_RULE', '') == 'a' and abs(gap) < float(os.environ.get('CG_R2_DEGTOL', '1e-6')):
++                hist.append(dict(step='stop', reason='degenerate', gap=round(gap, 9)))
++                break
++            if os.environ.get('CG_R2_MAXGAP', '') != '' and gap > float(os.environ['CG_R2_MAXGAP']):
++                hist.append(dict(step='stop', reason='gap', gap=round(gap, 6)))
++                break
+         tt, cc = time.time(), time.process_time()
+         cur = conv['lp']
+         n = min(len(cur.placements), len(cur.mu))

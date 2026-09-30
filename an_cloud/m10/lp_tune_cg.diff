@@ -1,0 +1,136 @@
+--- a/capped_lp.py	2026-09-30 11:02:13
++++ b/capped_lp.py	2026-09-30 18:36:51
+@@ -78,6 +78,7 @@
+         val = np.concatenate([r[nz], [-1.0]])
+         self.h.addRow(float(self.margin), highspy.kHighsInf, len(idx), idx, val)
+         self.nrows += 1
++        self._dirty = True
+ 
+     def add_rows(self, items):
+         """add_row for a list of (ci, p, b) in this order, one HiGHS addRows call (fa-perf B).
+@@ -99,35 +100,76 @@
+         idx = np.concatenate(idxs).astype(np.int32); val = np.concatenate(vals)
+         self.h.addRows(n, np.full(n, float(self.margin)), np.full(n, highspy.kHighsInf), len(idx), starts, idx, val)
+         self.nrows += n
++        self._dirty = True
+ 
+     def set_margin(self, eps):
+         """require every sampled placement to exceed its class value by eps (robust weights: the
+         true minima over the unsampled neighbours then stay >= the class values).  Search phase
+         only; exclusion is decided by the true check and the exact verification."""
+         self.margin = float(eps)
++        self._dirty = True
+         off = getattr(self, 'off', 1); n = len(self.placements)
+         if n:
+             idx = np.arange(off, off + n, dtype=np.int32)
+             self.h.changeRowsBounds(n, idx, np.full(n, self.margin), np.full(n, highspy.kHighsInf))
+ 
+     def solve(self):
++        tune = os.environ.get('LP_TUNE', '1') == '1'
++        if tune and getattr(self, '_last_ok', False) and not getattr(self, '_dirty', True):
++            # LP_TUNE (grb-bench): nothing changed since the last solve, which ended Optimal (no row, bound, margin or
++            # cap change): HiGHS would refactorise and return the same basis and solution with 0 iterations; reuse it
++            return self._last_obj
+         # guard against simplex stalls (observed: single dual-simplex solves hanging for hours on
+         # degenerate nodes): time-limit each solve, then fall back to IPM without crossover
+         tl = float(os.environ.get('LP_TLIM', '1200'))
+         # HiGHS compares time_limit with the CUMULATIVE run time of this Highs object (all run() calls of the
+         # cutting-plane loop; bug-data/highs_timer_test.py, highspy 1.15.1): without the offset every solve
+         # after 1200 s of LP time in a node aborts at once (-> ipm) and the node dies at 2400 s (LPTimeout)
+-        self.h.setOptionValue('time_limit', self.h.getRunTime() + tl)
+-        self.h.run()
+-        if self.h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit:
+-            print('LP time limit %.0fs: switching to ipm' % tl, flush=True)
+-            self.h.setOptionValue('solver', 'ipm'); self.h.setOptionValue('run_crossover', 'off')
+-            self.h.setOptionValue('time_limit', self.h.getRunTime() + float(os.environ.get('LP_TLIM2', '2400')))
++        MS = highspy.HighsModelStatus
++        nopert = tune and getattr(self, '_nopert', False)
++        if nopert:
++            # LP_TUNE safety net (warm solve without cost perturbation): own short cumulative time limit; if the solve
++            # does not end Optimal (time limit included), the perturbation goes back to the default for this LP
++            # object for good and the LP is solved once more from the current basis with the normal limit (and the
++            # IPM fallback below)
++            self.h.setOptionValue('time_limit', self.h.getRunTime() + float(os.environ.get('LP_TUNE_WARM_TLIM', '120')))
+             self.h.run()
++            if self.h.getModelStatus() != MS.kOptimal:
++                print('LP_TUNE fallback %s' % self.h.modelStatusToString(self.h.getModelStatus()), flush=True)
++                self.h.setOptionValue('dual_simplex_cost_perturbation_multiplier', 1.0)
++                self._nopert = nopert = False
++                self.tune_fallbacks = getattr(self, 'tune_fallbacks', 0) + 1
++        if not nopert:
++            self.h.setOptionValue('time_limit', self.h.getRunTime() + tl)
++            self.h.run()
++            if tune and getattr(self, '_nsolved', 0) == 0 and self.h.getModelStatus() not in (MS.kOptimal, MS.kTimeLimit):
++                # LP_TUNE safety net (cold solve without presolve): anything but Optimal / time limit -> presolve back
++                # to the default and one more solve (the solution is then that of LP_TUNE=0); the LP object keeps
++                # the default perturbation (no LP_TUNE warm solves after a cold fallback)
++                print('LP_TUNE fallback %s' % self.h.modelStatusToString(self.h.getModelStatus()), flush=True)
++                self.h.setOptionValue('presolve', 'choose')
++                self.tune_fallbacks = getattr(self, 'tune_fallbacks', 0) + 1
++                self.h.setOptionValue('time_limit', self.h.getRunTime() + tl)
++                self.h.run()
+             if self.h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit:
+-                raise LPTimeout('simplex and ipm time limits exceeded')
+-            if os.environ.get('LP_SOLVER', 'ipm') != 'ipm':
+-                self.h.setOptionValue('solver', 'choose'); self.h.setOptionValue('run_crossover', 'on')
++                print('LP time limit %.0fs: switching to ipm' % tl, flush=True)
++                self.h.setOptionValue('solver', 'ipm'); self.h.setOptionValue('run_crossover', 'off')
++                self.h.setOptionValue('time_limit', self.h.getRunTime() + float(os.environ.get('LP_TLIM2', '2400')))
++                self.h.run()
++                if self.h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit:
++                    raise LPTimeout('simplex and ipm time limits exceeded')
++                if os.environ.get('LP_SOLVER', 'ipm') != 'ipm':
++                    self.h.setOptionValue('solver', 'choose'); self.h.setOptionValue('run_crossover', 'on')
++        if tune:
++            self._nsolved = getattr(self, '_nsolved', 0) + 1
++            if self._nsolved == 1 and not getattr(self, 'tune_fallbacks', 0):
++                # LP_TUNE: warm re-solves of the cutting-plane loop without the dual simplex cost perturbation (on
++                # degenerate LPs the random perturbation moves the vertex across the optimal face: many pivots and
++                # extra cut rounds).  The first (cold) solve keeps it (without it the cold dual simplex stalls).
++                self.h.setOptionValue('dual_simplex_cost_perturbation_multiplier', 0.0)
++                self._nopert = True
++            self._dirty = False
++            self._last_ok = self.h.getModelStatus() == MS.kOptimal
+         sol = self.h.getSolution()
+         x = np.array(sol.col_value)
+         self.w = np.maximum(x[:self.K], 0); self.G = x[self.K:]
+@@ -137,7 +179,8 @@
+         self.mu = np.abs(np.array(sol.row_dual))[1:]
+         self.rowval = np.array(sol.row_value)[1:]
+         self.status = self.h.modelStatusToString(self.h.getModelStatus())
+-        return self.h.getInfo().objective_function_value
++        self._last_obj = self.h.getInfo().objective_function_value
++        return self._last_obj
+ 
+     def update_age(self):
+         """a row is 'inactive' when its slack a.w - G_k exceeds 2% of max(1, G_k) (works for
+@@ -162,6 +205,7 @@
+         if not idx:
+             return 0
+         self.h.deleteRows(len(idx), np.array([i + 1 for i in idx], dtype=np.int32))
++        self._dirty = True
+         sidx = set(idx)
+         self.placements = [p for i, p in enumerate(self.placements) if i not in sidx]
+         self.age2 = [a for i, a in enumerate(self.age2) if i not in sidx]
+@@ -170,6 +214,7 @@
+ 
+     def relax(self, factor=3.0):
+         self.cap *= factor; self.wmax *= factor
++        self._dirty = True
+         self.h.changeRowBounds(0, -highspy.kHighsInf, self.cap)
+         self.h.changeColsBounds(self.K, np.arange(self.K, dtype=np.int32), np.zeros(self.K), np.full(self.K, self.wmax))
+ 
+--- a/interval_class_lp.py	2026-09-30 03:30:00
++++ b/interval_class_lp.py	2026-09-30 18:36:51
+@@ -19,6 +19,11 @@
+         K = len(osys.orbits); C = len(classes)
+         h = highspy.Highs(); h.setOptionValue('output_flag', False)
+         h.setOptionValue('solver', 'simplex'); h.setOptionValue('simplex_strategy', 1)
++        if os.environ.get('LP_TUNE', '1') == '1':
++            # LP_TUNE (grb-bench): the first (cold) solve without presolve (HiGHS presolve costs ~40 % of it and only
++            # removes empty weight columns; same optimum).  HiGHS never presolves a warm re-solve with a basis.
++            # Warm-solve tuning and the safety nets: capped_lp.CappedLP.solve.
++            h.setOptionValue('presolve', 'off')
+         inf = highspy.kHighsInf
+         h.addVars(K, np.zeros(K), np.full(K, inf))
+         h.changeColsCost(K, np.arange(K, dtype=np.int32), osys.cost)
