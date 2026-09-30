@@ -76,3 +76,19 @@ Nicht ausführen: `prune_it0.py` (M3), `git reset --hard`, `git clean`.
 `wsl.exe -d Ubuntu --exec …/steps/local/ws_start.sh`. Das Skript bleibt aktiv, solange gerechnet wird, und hält damit WSL wach.
 
 **Dashboard:** http://localhost:8717 (`dashboard/server.py`, nur lesend; Verlauf in `~/s17/dash_history.jsonl`).
+
+## 5. Übernahme M6 (Spaltengenerierung, 30.09. ~18 Uhr MESZ)
+
+`local-results` mit CG (ea119059) eingemergt. `ws_run.sh` setzt jetzt `CG_ROUNDS=1 CG_GAP=0.12 CG_GAP_MIN=-0.01`
+(das Commit von local-results hatte CG für die Workstation nicht eingeschaltet) und pusht `lib/*.cg.json` mit.
+Kein f9_c4-artiger Ausreißer in f8 (f8_c4: 130 offen, Tiefe ≤ 19, 42/230 Teilungen entartet). Entartete Köpfe mit CG
+auf Kopien ausgewertet (`head_eval.py`), alle schließen, mit `prune_subtree.py` zurückgesetzt:
+
+| Familie | Kopf | alter Teilbaum | mit CG |
+|---|---|---|---|
+| f8_c4 | r.0.7.2.7.0.4.6.3.2 | 73 Knoten, 32 offen | excluded, M0 = 4,000 → M = 3,880 < 4 |
+| f8_c4 | r.0.7.2.7.0.4.6.3.3 | 31 Knoten, 6 offen | excluded, M = 3,879 < 4 |
+| f8_c4 | r.0.7.2.7.0.4.6.3.4 | 40 Knoten, 3 offen | excluded, M = 3,785 < 4 |
+| f8_c3 | r.1.7.2.7.1.4.5.3.2 | 129 Knoten, 4 offen | excluded, M0 = 3,000 → M = 2,913 < 3 |
+
+CG-Blätter gelten bis zum Review der CG-Prüfer als vorläufig (M6).
