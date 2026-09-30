@@ -21,7 +21,6 @@ export KLEDDAMAG_SRC=${KLEDDAMAG_SRC:-$HOME/s17/kleddamag/bounds/4.66001/global_
 sha256sum "$KLEDDAMAG_SRC/../certificate.json" | grep -q '^280af3d46150ca990917d714d83ee73baf4e6c45a0563090bf35588fb22de6e5' \
   || { echo "certificate.json Prüfsumme falsch - Abbruch"; exit 1; }
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
-export COARSE_FAR=100   # CLOUD_DECISION Nachtrag 14: feine Kette vor jeder Teilung
 
 git config user.name >/dev/null || git config user.name "17squares workstation"
 git config user.email >/dev/null || git config user.email "workstation@17squares.local"
