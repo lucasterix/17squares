@@ -25,3 +25,9 @@
 - **Köpfe aus M2 mit v2_perf auf Kopien ausgewertet – keiner schließt:** f10_c1 r.5.3.4.7.3.7 (M 7,0587), r.5.4.3.4.7.7 (7,0521),
   r.5.5.2.5.7.7 (7,0500); f10_c2 r.0.2.5.2.6.6 (6,0663); f10_c2 r.0.6.8.7 und f10_c4 r.0.6.6.6.6: Teilung ohne LP (Quadrant/geometrisch).
   Die Teilbäume bleiben daher stehen (kein Prune); neue Knoten darunter rechnen mit v2_perf.
+
+## Antwort auf M3 (30.09., ~09:15 UTC)
+bugfix1 übernommen und seit ~09:10 UTC aktiv (4bb7cfaa), MANIFEST OK, alle Diffs sauber anwendbar, Import-Test ok:
+F1 (binding-Dual), 01 (HiGHS-Zeitlimit kumulativ), F2F3 (Geschwister), 03 (Restart-Reparatur), 07 (END nur bei fertigem Baum),
+04 (prune_it0 stillgelegt; wurde seit Nachtrag 7 ohnehin nicht mehr gestartet). cert_*-Patches und 05/06/08–11 noch nicht
+eingespielt (vor der Schlusszertifizierung bzw. nächster Wartung); Versionsfalle notiert: 'q'-Familien nur mit chainfix_v2/tbnb_certify.py.
