@@ -336,3 +336,8 @@ Umgesetzt nach Weg 1 (direktes Satzblatt). Neu ist `tbnb_thm.py`; geändert sind
   2. `chainfix_heads.py` ausführen und die großen Köpfe (Tabelle der Solo-Seite) ebenso prüfen und stutzen.
   3. **f=7-Session:** zusätzlich die Nachträge 8–13 (Satzblätter und Satzvektoren) übernehmen.
 - **Weitere Befunde** (redundantes symmetrisches Kind, Teilungen außerhalb des zulässigen Bereichs): gültigkeitsneutral; Patches der Solo-Seite abwarten.
+- **Nachtrag zu 14 (00:30 UTC):**
+  - Der Kopf in f6_c4 (`r.0.7.4.7.6.6`) schließt mit dem Fix schon auf der groben Kette: `excluded_lp`, M = 5,532 < 6, 129 s.
+  - Die Auswertung der übrigen drei Köpfe wurde durch einen Container-Neustart unterbrochen.
+  - Alle vier Köpfe sind mit `prune_subtree.py` zurückgesetzt (Sicherung `events.jsonl.bak_prune_1790728074`) und werden von den neu gestarteten Läufen sofort neu ausgewertet.
+  - Entfernt wurden 232/224/214/126 Knotenzeilen bzw. 185/133/184/88 Ergebnisse. Schließt ein Kopf nicht, wird er mit korrekter Kette neu geteilt.
