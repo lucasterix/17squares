@@ -1,0 +1,80 @@
+--- patch/tbnb.py.orig	2026-09-30 12:54:23
++++ code/tbnb.py	2026-09-30 14:49:27
+@@ -171,6 +171,45 @@
+         if tot <= thr:
+             return False, (tot - Mw) / Mw
+     return tot > thr, (tot - Mw) / Mw
++
++
++SEED_PREFIX = 'S.'
++
++
++def seed_libs(rundir):
++    """Saat-Bibliothek (env SEED_LIBS=dir[,dir...]): fixed weight vectors, e.g. leaf vectors of finished
++    families, tried at every node after MT23/TT14 and the ancestor/sibling libraries, before the LP
++    (float check lib_eval with the production SAFETY; optional depth gate SEED_MAXDEPTH).
++    Every dir/<name>.npy is copied ONCE into RUNDIR/lib/ under the library id 'S.<name>' (node ids start with
++    'r', so no LP result can overwrite a seed file).  An existing lib file of that id must be identical: the
++    leaf certificate of an 'excluded_lib' leaf is rebuilt from lib/<id>.npy (tbnb_certify, review S1), so a
++    library id must denote one vector for the whole life of the run.  Returns the seed ids in a fixed
++    order (dirs as given, names sorted); provenance in RUNDIR/seeds.json.  Validity: an 'excluded_lib' leaf
++    with a seed id is an ordinary library leaf (tied class-profile certificate with these weights, exact)."""
++    import shutil, hashlib
++    ids = []; prov = {}
++    pf = os.path.join(rundir, 'seeds.json')
++    if os.path.exists(pf):
++        prov = json.load(open(pf))
++    for d in [x for x in os.environ.get('SEED_LIBS', '').split(',') if x]:
++        for fn in sorted(os.listdir(d)):
++            if not fn.endswith('.npy'):
++                continue
++            lid = SEED_PREFIX + fn[:-4]
++            assert fname(lid) == lid and '/' not in lid, 'seed name too long or invalid: ' + fn
++            src = os.path.join(d, fn); dst = os.path.join(rundir, 'lib', lid + '.npy')
++            w = np.load(src)
++            assert w.ndim == 1 and np.all(np.isfinite(w)) and w.min() >= 0, 'bad seed vector ' + src
++            if os.path.exists(dst):
++                assert np.array_equal(np.load(dst), w), 'seed %s differs from %s (library ids are immutable)' % (src, dst)
++            else:
++                shutil.copy(src, dst)
++            if lid not in ids:
++                ids.append(lid)
++                prov[lid] = dict(src=os.path.abspath(src), sha256=hashlib.sha256(open(dst, 'rb').read()).hexdigest())
++    if ids:
++        json.dump(prov, open(pf, 'w'), indent=1)
++    return ids
+ 
+ 
+ RSPLIT = [F(3, 2), F(2)]      # annulus radii tried in this order
+@@ -399,7 +438,11 @@
+             fixed.append('MT23')
+         if not gate or sum(c['n'] for c in act if c['k1'] > 736) <= int(os.environ.get('THM_LIB_TT14_N', '3')):
+             fixed.append('TT14')
+-    for lid in fixed + list(task.get('libs', [])):
++    seeds = list(task.get('seeds', []))
++    if seeds and node['id'].count('.') > int(os.environ.get('SEED_MAXDEPTH', '1000000')):
++        seeds = []          # optional cost gate: seeds only down to this depth (node id r.a.b...: depth = number of dots)
++    # seeds after the ancestor/sibling libraries: the existing checks run unchanged, the seeds only add checks
++    for lid in fixed + list(task.get('libs', [])) + [s for s in seeds if s not in task.get('libs', [])]:
+         if not os.path.exists(lib_path(lid)):
+             continue
+         # the theorem vectors have a relative margin of only ~3.5e-4 (TT14): smaller float safety for them,
+@@ -528,6 +571,9 @@
+         dst = os.path.join(rundir, 'lib', name + '.npy')
+         if os.path.exists(src) and not os.path.exists(dst):
+             shutil.copy(src, dst)
++    seeds = seed_libs(rundir) if os.environ.get('SEED_LIBS') else []
++    if seeds:
++        print('SEED_LIBS', len(seeds), seeds[:8], flush=True)
+     evf = os.path.join(rundir, 'events.jsonl')
+     nodes = {}; results = {}
+     res_pos = root.get('res_pos', 0.05); res_deg = root.get('res_deg', 2.0)
+@@ -589,7 +635,7 @@
+                 nid = stack.pop(q)
+                 nd = nodes[nid]
+                 task = dict(node=dict(id=nid, classes=nd['classes']), libs=nd.get('libs', []), warm=nd.get('warm'),
+-                            res_pos=res_pos, res_deg=res_deg)
++                            res_pos=res_pos, res_deg=res_deg, seeds=seeds)
+                 pr = results.get(nd.get('parent')) or {}
+                 anc = nd.get('parent')
+                 while pr.get('op') == 'reduce' and nodes.get(anc, {}).get('parent'):

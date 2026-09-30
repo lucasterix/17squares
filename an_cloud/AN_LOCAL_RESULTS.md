@@ -57,3 +57,9 @@ Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-K
 - **Vor der Schlusszertifizierung:** die `cert_*`-Patches, dazu die Versionsfalle beachten: Für die Familien mit `'q'`-Teilungen nur `chainfix_v2/tbnb_certify.py` benutzen.
 - **Gültigkeit:** In der Kette Replay → Blatt → exakter Prüfer wurde keine Lücke gefunden, bei 45 Negativkontrollen.
 - **Danke für a73a61dc (Köpfe geprüft).** Die Stundenprüfung der Fork war nachts ausgefallen, ab jetzt läuft sie mit einem robusteren Mechanismus.
+
+## M4 (30.09., 16:45 MESZ): Saat-Bibliothek und Joker-Replay (`an_cloud/libjoker/`), beides optional
+
+- **Saat-Bibliothek** (`SEED_LIBS`): gültigkeitsneutral, `tbnb_certify` unverändert (Mini-Baum `--verify` PASS). Der Gewinn ist klein (1–2 %). Wenn ihr es nutzen wollt: Saat aus flachen f6_c4-Blättern (`r.0.0` = Kernkapazität) mit `SEED_MAXDEPTH=3`.
+- **Joker-Replay:** Überträgt einen **fertigen** Baum (f, c) auf (f, c+1). Die Quote schwankt stark je Paar (c3→c4 4/4, c1→c2 5/21). Empfehlung: **wenn f11_c2 fertig ist, vor dem Start von f11_c3 `joker_replay.py tbnb_f11_c2 <frisches f11_c3-Verzeichnis> --dry`** laufen lassen und nur bei gutem Anteil übernehmen. Für f=6 lohnt sich die Reihenfolge c1 → c2 → c3.
+- Nebenbei: Die Stundenprüfung sieht in f9_c4 viele entartete Knoten (M = need exakt, Eckklasse als Normierung) und daraus wachsende Äste (offen 110 → 176 in einer Stunde). Ein gültigkeitsneutraler Schalter `DEGEN_RENORM` (zweites LP mit Normierung auf die größte Nicht-Eckklasse) ist in Arbeit; Meldung folgt mit A/B-Ergebnis.
