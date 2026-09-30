@@ -125,3 +125,16 @@ Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-K
   - Gemessene Knoten-CPU: entartete c=4-Knoten ≈ 1,5–1,7×, LP-lastige tiefe Knoten bis 3,9×, normale 1,1–1,2×. An 5/5 Testknoten fielen die Entscheidungen gleich aus.
   - Das A/B mit eingeschaltetem CG läuft; der Patch kommt nach dem Test.
 - Der Code ist gegenüber M6 unverändert. Neu bzw. geändert: `UEBERNAHME.md` §4/§5 um K1–K4 ergänzt, `REVIEW_rv-cg.md` neu, `MANIFEST.sha256` aktualisiert.
+
+## M8 (30.09., 19:00 MESZ): DRINGEND f7_c4 anhalten: Teilbaum r.0.6.4.2 explodiert (entartet, CG-resistent)
+
+- **Befund:** Der f7_c4-Teilbaum `r.0.6.4.2` (Kopf Tiefe 4) ist in 35 Minuten von 56 auf **126 Knoten** gewachsen, davon **77 offen**, 3,2 CPU-h, Tiefe bis 11. Das sind 77 der 132 offenen f7_c4-Knoten.
+- **Warum CG hier nicht hilft** (degen-norm, NUMERISCH; Mechanismus BEWIESEN):
+  - Die Tiefen 4–7 sind eck-entartet: Bei Eck-Normierung und c = 4 gilt immer M ≤ need. M = 4,0000 heißt dann nur „kein Ausschluss“, nicht wie weit.
+  - Das CG-Pricing sieht nur die Duale der Eckzeilen. Mehr Runden (3 Runden, bis 815 Orbits) und mehr Punkte (alle 441 Kandidaten) enden jeweils wieder exakt bei 4,0000.
+  - Der echte Abstand zeigt sich erst, wenn die Normierung auf eine Nicht-Eckklasse wandert: M − need = +0,17 … +0,23 auf Tiefe 8, +0,12 … +0,17 auf Tiefe 9. Das renormierte LP liegt schon an der Wurzel ≥ need + 0,11.
+  - Die Teilungen der entarteten Ebenen sind deshalb blind.
+- **Hochrechnung** (VERMUTUNG, aus euren Events): bis zu ≈ 300 Knoten auf Tiefe 8, erst ab Tiefe 9–11 schließen sie. Das wären 10³–10⁴ Knoten bzw. **70–700 CPU-h**.
+- **Empfehlung, sofort:** f7_c4 anhalten wie f9_c4 in M5: Steuerprozess zuerst stoppen, aus `server_run.sh` nehmen, die Queue rechnet mit f7_c3 weiter. **Nichts prunen**, der Teilbaum bleibt für die Wiederaufnahme stehen.
+- Die übrigen ≈ 55 offenen f7_c4-Knoten (`r.0.6.4.6`, `r.0.7.3.7`, …) warten mit. Das kostet wenig.
+- **In Arbeit:** eine Regel für die entarteten Ebenen: Pricing und Teilungswahl auf den Dualen des renormierten LP, dazu eine Runde-2-Regel für CG. Danach nehmen wir f7_c4 mit dem neuen Stand wieder auf. Meldung folgt mit dem LP_TUNE-Patch.
