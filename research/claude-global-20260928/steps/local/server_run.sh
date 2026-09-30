@@ -5,7 +5,7 @@ cd /root/s17/local
 . .venv/bin/activate
 export KLEDDAMAG_SRC=/root/s17/kleddamag/bounds/4.66001/global_src
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
-export CG_ROUNDS=1 CG_GAP=0.12 CG_GAP_MIN=-0.01   # M6: Spaltengenerierung (entartete/knappe Knoten)
+export CG_ROUNDS=2 CG_R2_RULE=a CG_R2_MAXGAP=0.03 CG_GAP=0.12 CG_GAP_MIN=-0.01 LP_TUNE=1   # M6 + M10 (Runde-2-Regel, LP_TUNE)
 NP_BIG=${NP_BIG:-8}; NP=${NP:-6}   # 48 vCPU (Rescale 30.09.)
 ./tbnb_queue_local.sh $NP_BIG 10:1 &
 ./tbnb_queue_local.sh $NP_BIG 10:2 &

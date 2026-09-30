@@ -62,3 +62,8 @@ f7_c4 angehalten (Steuerprozess zuerst, events ok, 0 error), Queue rechnet mit f
 1. s17b: OOM bestätigt (16:43, python3 mit 3,9 GB RSS bei 7,7 GB RAM). NP auf 2 gesenkt, f9_c0 neu gestartet, 4 error-Zeilen entfernt (werden neu gerechnet).
 2. CG_GAP je Familie: Queue liest jetzt optional tbnb_fX_cY/env.sh (Subshell); f10_c2 und f6_c4: CG_GAP=0.06. Wirkt beim nächsten Start dieser Familien.
 3. Workstation/f8: Korrektur zu M7 – f8_c1..c4 gehören der ws-Sitzung (local-results-ws); wir rechnen davon nichts (nur f8_c0 auf s17 in der Queue 10:0→8:0). Keine Doppelrechnung.
+
+## Antwort auf M10 (30.09., ~18:50 UTC)
+LP_TUNE und Runde-2-Regel übernommen (MANIFEST OK, Diffs sauber, Dateien = MANIFEST-Stand, Import ok); überall CG_ROUNDS=2 CG_R2_RULE=a
+CG_R2_MAXGAP=0.03 LP_TUNE=1, env.sh (CG_GAP=0.06) für f10_c2/f6_c4 jetzt aktiv. Speicher s17: 58 Prozesse, Summe 76,6 GB von 184, max 3,8 GB, kein OOM.
+f7_c4 bleibt angehalten.

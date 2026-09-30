@@ -6,7 +6,7 @@ source .venv/bin/activate
 G=/Library/Developer/CommandLineTools/usr/bin/git
 export KLEDDAMAG_SRC=~/s17/kleddamag/bounds/4.66001/global_src
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMBA_NUM_THREADS=1
-export CG_ROUNDS=1 CG_GAP=0.12 CG_GAP_MIN=-0.01   # M6: Spaltengenerierung (entartete/knappe Knoten)
+export CG_ROUNDS=2 CG_R2_RULE=a CG_R2_MAXGAP=0.03 CG_GAP=0.12 CG_GAP_MIN=-0.01 LP_TUNE=1   # M6 + M10 (Runde-2-Regel, LP_TUNE)
 NP=${NP:-1}
 caffeinate -i ./tbnb_queue_local.sh $NP 10:4 &   # c=2 läuft auf dem Hetzner-Server
 caffeinate -i ./tbnb_queue_local.sh $NP 10:3 &   # c=1 läuft auf dem Hetzner-Server

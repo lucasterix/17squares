@@ -19,6 +19,11 @@ class IntervalClassLP:
         K = len(osys.orbits); C = len(classes)
         h = highspy.Highs(); h.setOptionValue('output_flag', False)
         h.setOptionValue('solver', 'simplex'); h.setOptionValue('simplex_strategy', 1)
+        if os.environ.get('LP_TUNE', '1') == '1':
+            # LP_TUNE (grb-bench): the first (cold) solve without presolve (HiGHS presolve costs ~40 % of it and only
+            # removes empty weight columns; same optimum).  HiGHS never presolves a warm re-solve with a basis.
+            # Warm-solve tuning and the safety nets: capped_lp.CappedLP.solve.
+            h.setOptionValue('presolve', 'off')
         inf = highspy.kHighsInf
         h.addVars(K, np.zeros(K), np.full(K, inf))
         h.changeColsCost(K, np.arange(K, dtype=np.int32), osys.cost)
