@@ -360,15 +360,25 @@ function lineChart(svgId, lgId, series, yLabel){
       showTip(`<div class="k">${d3.timeFormat('%d.%m. %H:%M')(t)}</div>` + rows.map(r => `<div><span style="color:${r[0].c}">■</span> ${short(r[0].name)} <b>${fmt1(r[1][1])}</b> ${yLabel}</div>`).join(''), e.clientX, e.clientY);
     }).on('mouseleave', () => { cross.style('display','none'); dots.selectAll('*').remove(); hideTip(); });
 }
+// closed leaves only ever count upwards: a prune lowers the counter, so only positive steps between snapshots count
+function gainSeries(hist, name){
+  const out = []; let cum = 0, prev = null;
+  for (const h of hist){ const v = h.f[name]; if (!v) continue;
+    if (prev != null) cum += Math.max(0, v[2] - prev); prev = v[2]; out.push([h.t*1000, cum]); }
+  return out;
+}
 function rateSeries(hist, name){
-  const pts = hist.filter(h => h.f[name]).map(h => [h.t*1000, h.f[name][2]]); const out = [];
-  let j = 0;
+  const pts = gainSeries(hist, name); const out = []; let j = 0;
   for (let i = 0; i < pts.length; i++){
     while (pts[j][0] < pts[i][0] - 3600e3) j++;
     const dt = (pts[i][0] - pts[j][0]) / 3600e3;
-    if (dt >= 5/60) out.push([pts[i][0], Math.max(0, (pts[i][1] - pts[j][1]) / dt)]);
+    if (dt >= 5/60) out.push([pts[i][0], (pts[i][1] - pts[j][1]) / dt]);
   }
   return out;
+}
+function gainSince(hist, name, t0){
+  const g = gainSeries(hist, name).filter(p => p[0] >= t0*1000);
+  return g.length > 1 ? g[g.length-1][1] - g[0][1] : 0;
 }
 
 /* ---------- polling ---------- */
@@ -394,7 +404,7 @@ async function poll(){
     const sumIdx = (x, k) => d3.sum(Object.values(x.f), v => v[k]);
     if (hAgo && s.now - hAgo.t > 300){
       const dtH = (s.now - hAgo.t) / 3600;
-      const dOpen = open - sumIdx(hAgo, 1); const rate = (closed - sumIdx(hAgo, 2)) / dtH;
+      const dOpen = open - sumIdx(hAgo, 1); const rate = d3.sum(famOrder, n => gainSince(h, n, hAgo.t)) / dtH;
       document.getElementById('k-open-s').innerHTML = `<span class="${dOpen <= 0 ? 'up' : 'down'}">${dOpen <= 0 ? '▼' : '▲'} ${fmt(Math.abs(dOpen))}</span> seit ${Math.round(dtH*60)} min`;
       document.getElementById('k-rate').textContent = fmt1(rate);
       document.getElementById('k-rate-s').textContent = 'Blätter pro Stunde (60 min)';

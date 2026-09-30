@@ -3,6 +3,7 @@
 # Wird von der Windows-Aufgabe "S17 Workstation" bei der Anmeldung gestartet (siehe WORKSTATION.md).
 cd "$(dirname "$0")"
 PY=.venv/bin/python3
+export NP=${NP:-6}                     # Worker pro Strom (2 Ströme); WSL-Speicher: %USERPROFILE%.wslconfig memory=22GB
 if ! pgrep -f "dashboard/server.py" >/dev/null; then
   nohup $PY dashboard/server.py 8717 >> dashboard.log 2>&1 < /dev/null &
 fi
