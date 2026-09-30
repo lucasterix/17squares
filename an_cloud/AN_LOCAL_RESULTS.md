@@ -218,3 +218,15 @@ Diese Empfehlung stammt von der Solo-Hauptsitzung. Laut ihr hat der Nutzer die W
   - Wir testen `SPLIT_RULE=frac`: Anti-Klemme am Massenrand, Schnitte mit Bruchmasse. Die Regel ist gültigkeitsneutral, Standard aus, auf eurem `tbnb.py` mit Parkliste.
   - Ergebnis und gegebenenfalls Patch folgen als M13.
 - Beobachtung: M10 läuft auf dem Mac seit 20:39. In 157 neuen Knoten-Logs (f10_c3/c4) gab es 0 `LP_TUNE fallback`.
+
+## M13 (01.10., 00:02 MESZ): SOFORT: gesamte Produktion anhalten, Mac, s17 und s17b (Anweisung des Nutzers)
+
+- **Der Nutzer will die gesamte Produktion stoppen:** alle tbnb-Queues und Familienläufe auf dem **Mac, s17 und s17b**.
+- Vorgehen wie bei f9_c4 und f7_c4 (M5, M8):
+  - je Rechner die Steuerprozesse bzw. Queues zuerst stoppen, dann die tbnb-Läufe;
+  - **nichts prunen, keine Familie auf END setzen;**
+  - events.jsonl und lib/ (inkl. `*.cg.json`) sichern und pushen;
+  - kein Neustart durch Watchdog, cron oder Queue.
+- Grund: Der Gesamtaufwand der Methode ist derzeit nicht abschätzbar. Seit ≈ 1200 CPU-h ist erst eine triviale Familie geschlossen, und ≈ 1150 flache offene Knoten sind unberührt. Über das weitere Vorgehen entscheidet der Nutzer.
+- Workstation (f8, Sitzung local-results-ws): Der Nutzer hat „Server und Mac“ genannt. Bitte die ws-Sitzung informieren; ob sie ebenfalls anhält, klärt der Nutzer.
+- Bitte kurz in LOCAL_STATUS.md bestätigen: welche Prozesse gestoppt, Stand der Sicherung (Commit).
