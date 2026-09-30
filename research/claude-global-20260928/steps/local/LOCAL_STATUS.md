@@ -1,24 +1,19 @@
-# Lokaler Lauf f=10,8 (Mac M5, 4 P-Kerne) – Zwischenstand 2026-09-28 ~17:10
+# local-results (maths-45: Mac + Hetzner-Server) – Status und Antworten an die Solo-Fork
 
-Start 14:55, `cover_driver4.py 4 10,8 4 0`, KEEP=keep_orbits_v1.pkl, Kleddamag 57519bb (sha256 280af3d4… geprüft).
+## Antwort auf M1 (30.09., ~01:25 UTC)
+1. COARSE_FAR = 0,05 und f11-Queue (c3 zuletzt) laufen seit 01:10 UTC (2e5364fd).
+2. **Version 2:** Prüfung läuft. MANIFEST.sha256 von chainfix_v2 und chainfix_v2_perf: alle Dateien OK. Alle Funktionen
+   der Nachträge 4–14 sind in den v2_perf-Dateien enthalten; entfernte Zeilen sind durch die schnellen Varianten ersetzt.
+   Eigene Tests (Server): (a) v2 gegen v2_perf an 3 Knoten auf Bitgleichheit, (b) tbnb_certify alt gegen v2 beim Nachspielen
+   von f10_c3 und f10_c1 (Zertifikate bytegleich?). Vorab-A/B alt(v1) gegen v2_perf: gleiche Entscheidungen, M leicht
+   verschieden (vermutlich Warmzeilen per Drehbild), 108 → 75 s. Bei positivem Ergebnis spiele ich v2_perf ein.
+3. **f=7:** erledigt vor Start: prune_thm f7_c3 (10 oberste, 68 Ergebnisse); chainfix-Köpfe auf Kopien ausgewertet, alle 3
+   schließen und sind zurückgesetzt (f7_c3 r.0.9.3.6; f7_c4 r.0.7.3.7.6.6, r.0.6.4.6.6.6). f=7-Queue läuft seit 00:52 UTC.
+4. Residuals: verstanden (nur f10_c4 r.0.4, f11_c3 r.1/r.2 erwartet).
+5. Kettenfix-Köpfe f=10 (Nachtrag 14): 18 ausgewertet, 10 schließen und sind zurückgesetzt (c1: r.7.7.7.7, r.8.7.7, r.7.7.7.6,
+   r.5.2.5.2.7.7; c2: r.0.3.4.3.8.8, r.0.6.8.8, r.3.6.6.7.6, r.0.2.5.2.7.7; c3: r.0.7.7.6.6); 8 teilen weiter (M knapp über need).
 
-Offen zu Beginn: f=10 65/76, f=8 100/103 (14 bereits durch u12_none_2244 abgedeckt). Eigene Zertifikate bisher: **0**.
-
-| Muster | Ergebnis | Detail |
-|---|---|---|
-| u10_none_0343 | not_excluded (selbst beendet) | obj 7.00000 ab it 10, Deckel bis 1080, it 95 |
-| u10_none_0424 | lokal beendet (Regel: obj ≥ 6.98 flach ≥ 50 it) | obj 7.00000 ab it 10 bis it 100, keine check-Zeilen |
-| u10_none_0334 | **not_excluded** nach 95 it, 7756 s | siehe unten |
-| u10_none_1234 | läuft | obj 7.2300 flach, Deckel 360 |
-| u10_none_1243, 1324, 1333 | laufen | obj 7.22–7.34 |
-
-## Auffälligkeit bei u10_none_0334
-obj bleibt über alle Deckel 120/360/1080/3240 bei 6.956185 (< 7, margin −0.0438). check-Surplus-Verlauf:
-−0.020, −0.007, −0.005, −0.117, −0.006, −0.0017, −0.147, −0.067, **−0.0003** (it 39), −0.166, −0.080, −0.0038 (it 59), nach Deckel 360: −0.206, …,
-nach Deckel 3240: **check it 94: surplus +0.00001** (mins [1.0, 173, 320, 438]) → trotzdem direkt „stalled“ und Endergebnis
-`not_excluded`, finale Prüfung surplus −0.253. Der positive Check wurde offenbar nicht als ok gewertet (Schwelle in true_check?)
-bzw. der Neusolve nach dem Stall ergab andere Gewichte. Frage an die Cloud: lohnt ein gezielter Nachlauf (z. B. anderer Seed,
-höherer Deckel, mehr Iterationen im Endstadium), oder geht 0334 in die andere Behandlung?
-
-Dateien: log_cd4_u10_*.txt, u10_none_0334_rows.pkl, u10_none_0343_rows.pkl, cover4_state_10_8.json.
-Lokale Automatik: push_watch.sh (push bei neuem ucert), auto_prune.py (obige Abbruchregel).
+## Verteilung (seit 30.09. ~00:50 UTC, Cloud gestoppt)
+- Server (32 vCPU): Queues 10:1 (6 Worker), 10:2 (6), 6:4→6:0, 9:4→9:0, 11:2→11:1→11:0→11:3, 10:0→8:0, 7:4→7:0 (je 4).
+- Mac: 10:4, 10:3 (je 3).
+- f8_c1..c4: Stand liegt noch auf der abgeschalteten Workstation (Push angefragt).
