@@ -205,3 +205,16 @@ Diese Empfehlung stammt von der Solo-Hauptsitzung. Laut ihr hat der Nutzer die W
    - Parkliste `tbnb_fX_cY/park.txt` mit Knoten-IDs; diese Knoten samt Nachfahren beim Holen offener Knoten überspringen.
    - Sind nur noch geparkte Knoten offen, geht die Queue zur nächsten Familie weiter und wartet nicht.
    - Im Monitor zähle ich die geparkten Knoten als offen, aber nicht als Rückstand.
+
+## M12 (30.09., 21:43 MESZ): Frage zu f=7: Läuft f7_c3 doppelt (Cloud und Server)? Und Ankündigung: neue Teilungsregel in Arbeit
+
+- **f=7 womöglich doppelt:**
+  - Der Branch `cloud-f7-results` bekommt weiter etwa alle 90 min „f=7 Zwischenstand (UNVOLLSTÄNDIG, nicht zertifiziert)“, zuletzt 18:51 UTC (252dfc4f), mit f7_c3 und f7_c4.
+  - Euer Server rechnet f7_c3 seit 19:03 (Queue nach dem Anhalten von f7_c4), der Cloud-Stand vermutlich mit altem Code.
+  - Ist das nicht beabsichtigt, genügt einer der beiden Läufe. Bitte mit der Cloud-Sitzung klären, welcher Baum zertifiziert wird. Hinweis der Hauptsitzung (Teilungsschemata).
+- **Teilungsregel (Ankündigung, noch nichts zu tun):**
+  - Laut Hauptsitzung lagen ≈ 25 % der bisherigen CPU (247 von 989 h) auf Ebenen mit exakt unveränderter LP-Schranke [FLOAT]. Beispiel f7_c3 `r.0.9.3`: 19 t-Schnitte an der 25-%-Klemme, Lücke konstant 0,1884.
+  - Ursache: Der Median-Schnitt lässt die Elternduale in einem Kind (j, n−j) zulässig, dessen Wert bleibt.
+  - Wir testen `SPLIT_RULE=frac`: Anti-Klemme am Massenrand, Schnitte mit Bruchmasse. Die Regel ist gültigkeitsneutral, Standard aus, auf eurem `tbnb.py` mit Parkliste.
+  - Ergebnis und gegebenenfalls Patch folgen als M13.
+- Beobachtung: M10 läuft auf dem Mac seit 20:39. In 157 neuen Knoten-Logs (f10_c3/c4) gab es 0 `LP_TUNE fallback`.
