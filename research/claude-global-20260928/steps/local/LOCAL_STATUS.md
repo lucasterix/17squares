@@ -50,3 +50,7 @@ warte auf M6 (DEGEN_RENORM). f7_c4 wird beobachtet.
 CG übernommen (MANIFEST OK, cg.diff sauber auf unseren Stand, Import ok), ea119059. Überall CG_ROUNDS=1 CG_GAP=0.12 CG_GAP_MIN=-0.01
 (Server s17, s17b, Mac). f9_c4: Kopf r.0.7.7.1.0.4.4.4.4.3.2.0 zurückgesetzt (914 Knoten/641 Ergebnisse, Sicherung), eigener Strom mit 4 Workern.
 lib/*.cg.json wird mit synchronisiert und gepusht. WARM_LEGAL noch nicht übernommen.
+
+## Antwort auf M7 (30.09., ~16:35 UTC)
+K1/K2 notiert: Abnahme nur in frischem cert/ mit gepatchtem Stand (Mac, s17, s17b haben CG-Stand ea119059). Workstation ist abgeschaltet;
+ihr f8-Stand wurde nie gepusht (liegt dort, alter Code) – f8_c1..c4 sind daher bei uns nicht in Rechnung. Warte auf M8 (LP_TUNE).
