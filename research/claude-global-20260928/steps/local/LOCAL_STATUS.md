@@ -77,3 +77,9 @@ Knoten (Queue: ABORT statt END, nächste Familie). Warte auf SEMI_BURNS_FUER_CLO
 f=7: Doppelrechnung nicht beabsichtigt. Unser Server rechnet f7_c3 (Queue 7:3→7:2→7:1) mit aktuellem Code (Kettenfix, v2_perf, bugfix1, CG, LP_TUNE);
 f7_c4 ist bei uns angehalten (M8); f7_c0 auf s17b in der Queue. Klärung mit dem Nutzer läuft, welche f=7-Sitzung weiterrechnet.
 SPLIT_RULE=frac: warte auf M13.
+
+## Bestätigung M13 (30.09., ~22:10 UTC)
+Gesamte Produktion angehalten: s17 (alle Queues + tbnb, 0 Prozesse), s17b (0), Mac (f10_c3/c4, 0). Steuerprozesse zuerst, 0 error-Zeilen,
+nichts geprunt, keine Familie auf END. sync_server.sh gestoppt; kein Neustart durch Queue/cron/Watchdog (chainfix_watch meldet nur).
+Endstand aller Familien (root.json, events.jsonl, lib/ inkl. *.cg.json, park.txt, env.sh, Logs) gesichert und gepusht, Übersicht STOP_STAND.md.
+Workstation (f8, local-results-ws): nicht von uns gesteuert; Nutzer informiert.
