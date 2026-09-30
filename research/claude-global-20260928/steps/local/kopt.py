@@ -12,6 +12,73 @@ import highspy
 from scipy.spatial import cKDTree
 from kload import load, GenFS
 from sweep import multi_charge, legal_lines
+import numba as nb
+
+
+@nb.njit(cache=True)
+def _row_sparse_nb(cx, cy, c, s, b, R, xs, ys, xo, xsorted, sptr, spairs, porb, pptr, psites, pcoef, pk, mptr, masks,
+                   incap, stamp, stampval, acc, touched):
+    """numba kernel of OrbitSystem.row (fa-perf B); returns (sorted orbit indices, counts)."""
+    lo = np.searchsorted(xsorted, cx - R)
+    hi = np.searchsorted(xsorted, cx + R, 'right')
+    capl = np.empty(max(hi - lo, 1), np.int64)
+    ncap = 0
+    for q in range(lo, hi):
+        j = xo[q]
+        dy = ys[j] - cy
+        if dy > R or dy < -R:
+            continue
+        dx = xs[j] - cx
+        u = c * dx + s * dy
+        v = -s * dx + c * dy
+        if abs(u) <= b and abs(v) <= b:
+            incap[j] = True
+            capl[ncap] = j
+            ncap += 1
+    ntouch = 0
+    for q in range(ncap):
+        j = capl[q]
+        for e in range(sptr[j], sptr[j + 1]):
+            pid = spairs[e]
+            if stamp[pid] == stampval:
+                continue
+            stamp[pid] = stampval
+            a0 = pptr[pid]; a1 = pptr[pid + 1]
+            m0 = mptr[pid]; m1 = mptr[pid + 1]
+            fires = False
+            if m1 > m0:
+                for mi in range(m0, m1):
+                    mk = masks[mi]
+                    ok = True
+                    for i in range(a1 - a0):
+                        if (mk >> i) & 1:
+                            if not incap[psites[a0 + i]]:
+                                ok = False
+                                break
+                    if ok:
+                        fires = True
+                        break
+            else:
+                tot = 0
+                for i in range(a1 - a0):
+                    if incap[psites[a0 + i]]:
+                        tot += pcoef[a0 + i]
+                fires = tot >= pk[pid]
+            if fires:
+                o = porb[pid]
+                if acc[o] == 0.0:
+                    touched[ntouch] = o
+                    ntouch += 1
+                acc[o] += 1.0
+    for q in range(ncap):
+        incap[capl[q]] = False
+    idx = np.sort(touched[:ntouch])
+    vals = np.empty(ntouch)
+    for q in range(ntouch):
+        vals[q] = acc[idx[q]]
+        acc[idx[q]] = 0.0
+    return idx, vals
+
 
 class OrbitSystem:
     def __init__(self, xy, orbits):
@@ -54,6 +121,59 @@ class OrbitSystem:
                 if self.fires(self.orbits[o], im, cap):
                     row[o] += 1
         return row
+
+    # ---- fast rows (fa-perf, PERF_REPORT B): the same row as row(), computed by a numba kernel ----
+    # Identical by construction: the same captured-site test (float ops c*dx + s*dy, (-s)*dx + c*dy,
+    # |u| <= b, |v| <= b, with c, s = np.cos/np.sin of the same angle), each distinct (orbit, image) pair
+    # counted once if its rule fires (masks: some mask fully captured; threshold: captured coefficient
+    # sum >= k), integer counts.  The kd-tree ball (radius b*sqrt(2)+1e-9) only pre-filters sites that
+    # cannot pass the test; here a sorted-x window + |dy| window of radius b*sqrt(2)+1e-6 does the same.
+    def _fast_prep(self):
+        if getattr(self, '_fp', None) is not None:
+            return self._fp
+        pid = {}; porb = []; pptr = [0]; psites = []; pcoef = []; pk = []; mptr = [0]; masks = []
+        for o, ob in enumerate(self.orbits):
+            for im in ob['images']:
+                key = (o, tuple(im))
+                if key in pid:
+                    continue
+                pid[key] = len(porb); porb.append(o)
+                n = len(im); co = tuple(ob['coeffs'])
+                psites.extend(int(s) for s in im); pptr.append(len(psites))
+                pcoef.extend((int(co[i]) if i < len(co) else 0) for i in range(n))
+                pk.append(int(ob['k']))
+                masks.extend(int(m) for m in ob['masks']); mptr.append(len(masks))
+        ns = len(self.xy)
+        lists = [[] for _ in range(ns)]
+        for (o, im), q in pid.items():
+            for s in set(im):
+                lists[s].append(q)
+        sptr = np.zeros(ns + 1, np.int64)
+        sptr[1:] = np.cumsum([len(l) for l in lists])
+        spairs = np.array([q for l in lists for q in l], np.int64)
+        xs = np.ascontiguousarray(self.xy[:, 0]); ys = np.ascontiguousarray(self.xy[:, 1])
+        xo = np.argsort(xs, kind='mergesort').astype(np.int64)
+        self._fp = dict(xs=xs, ys=ys, xo=xo, xsorted=np.ascontiguousarray(xs[xo]), sptr=sptr, spairs=spairs,
+                        porb=np.array(porb, np.int64), pptr=np.array(pptr, np.int64), psites=np.array(psites, np.int64),
+                        pcoef=np.array(pcoef, np.int64), pk=np.array(pk, np.int64), mptr=np.array(mptr, np.int64),
+                        masks=np.array(masks if masks else [0], np.int64),
+                        incap=np.zeros(ns, np.bool_), stamp=np.zeros(len(porb), np.int64), acc=np.zeros(len(self.orbits)),
+                        touched=np.zeros(len(self.orbits), np.int64), cnt=[0])
+        return self._fp
+
+    def row_sparse(self, p, b):
+        """(sorted nonzero orbit indices, counts) of row(p, b)"""
+        fp = self._fast_prep()
+        cx, cy, th = p
+        c, s = np.cos(th), np.sin(th)
+        fp['cnt'][0] += 1
+        return _row_sparse_nb(float(cx), float(cy), float(c), float(s), float(b), float(b) * 1.4142135623730951 + 1e-6,
+                              fp['xs'], fp['ys'], fp['xo'], fp['xsorted'], fp['sptr'], fp['spairs'], fp['porb'], fp['pptr'],
+                              fp['psites'], fp['pcoef'], fp['pk'], fp['mptr'], fp['masks'], fp['incap'], fp['stamp'],
+                              fp['cnt'][0], fp['acc'], fp['touched'])
+
+    def rows_sparse(self, pbs):
+        return [self.row_sparse(p, b) for (p, b) in pbs]
 
 def orbits_from_cert(c, weights, triggers, tw):
     orbs = []

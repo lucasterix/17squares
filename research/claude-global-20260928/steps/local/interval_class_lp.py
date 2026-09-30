@@ -9,6 +9,7 @@ charge >= G_c on class c.  Excluded iff optimum < n_0 (then export + exact verif
 import os
 import numpy as np, highspy, time
 from sweep import sweep_multi, add_sentinel, legal_point_in_cell
+from sweep import FAST_SWEEP, boxes_vc, sweep_multi_fast, legal_point_in_cell_fast, FAST_EVORD, boxes_ev, sweep_multi_pre
 from anchor_lp import box_lines
 
 
@@ -57,14 +58,27 @@ class IntervalClassLP:
         if ll is None:
             return []
         lo_a, lo_b, hi_a, hi_b, culo, cuhi = ll
-        u0, u1, v0, v1, w = self.S.fs.boxes(th, b, W)
-        u0, u1, v0, v1, w = add_sentinel(u0, u1, v0, v1, w, culo, cuhi)
-        vc = np.unique(np.concatenate([v0, v1, [-1e9, 1e9]]))
-        vals, cus, cvs, cb = sweep_multi(u0, u1, v0, v1, w, vc, culo, cuhi, lo_a, lo_b, hi_a, hi_b, len(lo_a), thr, K, 0.05)
+        if FAST_SWEEP and FAST_EVORD:
+            # fa-perf C: boxes, unique v-coordinates and the sorted box events shared per (W, theta, b)
+            evs_b, ord_b, vl_b, vr_b, w, vc = boxes_ev(self.S.fs, th, b, W)
+            vals, cus, cvs, cb = sweep_multi_pre(evs_b, ord_b, vl_b, vr_b, w, vc, culo, cuhi, lo_a, lo_b, hi_a, hi_b, len(lo_a), thr, K, 0.05)
+            lpc = legal_point_in_cell_fast
+        elif FAST_SWEEP:
+            # fa-perf C: boxes + unique v-coordinates shared per (W, theta, b); bit-identical sweep/point
+            u0, u1, v0, v1, w, vc = boxes_vc(self.S.fs, th, b, W)
+            u0, u1, v0, v1, w = add_sentinel(u0, u1, v0, v1, w, culo, cuhi)
+            vals, cus, cvs, cb = sweep_multi_fast(u0, u1, v0, v1, w, vc, culo, cuhi, lo_a, lo_b, hi_a, hi_b, len(lo_a), thr, K, 0.05)
+            lpc = legal_point_in_cell_fast
+        else:
+            u0, u1, v0, v1, w = self.S.fs.boxes(th, b, W)
+            u0, u1, v0, v1, w = add_sentinel(u0, u1, v0, v1, w, culo, cuhi)
+            vc = np.unique(np.concatenate([v0, v1, [-1e9, 1e9]]))
+            vals, cus, cvs, cb = sweep_multi(u0, u1, v0, v1, w, vc, culo, cuhi, lo_a, lo_b, hi_a, hi_b, len(lo_a), thr, K, 0.05)
+            lpc = legal_point_in_cell
         out = []
         for val, cell in zip(vals, cb):
             if val < 1e299:
-                p = legal_point_in_cell(cell, th, self.L, r, box=box)
+                p = lpc(cell, th, self.L, r, box=box)
                 if p is not None:
                     out.append((val, p))
         return out

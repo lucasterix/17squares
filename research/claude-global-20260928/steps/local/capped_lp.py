@@ -20,6 +20,41 @@ class LPTimeout(Exception):
     pass
 
 
+# ---- fa-perf C/D helpers: interval-major evaluation of per-class sweeps (identical results) ----
+FAST_SEP = os.environ.get('FAST_SEP', '1') == '1'
+CHECK_HIER = os.environ.get('CHECK_HIER', '1') == '1'
+
+
+def _tied_like(lp):
+    """one box and no mirror per class (TiedCappedLP): sweeps of different classes share (theta, b) boxes"""
+    return all(len(cl.get('boxes', ())) == 1 and tuple(cl.get('mirrors', (False, True))) == (False,) for cl in lp.classes)
+
+
+def _grouped_sweeps(lp, specs, W):
+    """specs: list of (box, ivs, thr, K).  Returns, per spec and interval, lp.sweep(iv, box, False, W, thr, K),
+    evaluated interval-major (grouped by (theta, b), so the boxes of one angle are built once and shared by
+    all classes).  Each sweep is a pure function of its arguments: results identical to the class-major loops."""
+    outs = [[None] * len(sp[1]) for sp in specs]
+    jobs = {}
+    for si, (box, ivs, thr, K) in enumerate(specs):
+        for j, iv in enumerate(ivs):
+            jobs.setdefault((iv['theta'], iv['b']), []).append((si, j))
+    for lst in jobs.values():
+        for si, j in lst:
+            box, ivs, thr, K = specs[si]
+            outs[si][j] = lp.sweep(ivs[j], box, False, W, thr, K)
+    return outs
+
+
+def _min_of(outs):
+    m = math.inf
+    for out in outs:
+        for v, p in out:
+            if v < m:
+                m = v
+    return m
+
+
 class CappedLP(UntiedClassLP):
     def __init__(self, S, Sm, L, classes, intervals, cap=120.0, wmax=2.0):
         super().__init__(S, Sm, L, classes, intervals)
@@ -43,6 +78,27 @@ class CappedLP(UntiedClassLP):
         val = np.concatenate([r[nz], [-1.0]])
         self.h.addRow(float(self.margin), highspy.kHighsInf, len(idx), idx, val)
         self.nrows += 1
+
+    def add_rows(self, items):
+        """add_row for a list of (ci, p, b) in this order, one HiGHS addRows call (fa-perf B).
+        Same rows, same order, same bounds as the add_row loop; FAST_ROWS=0 falls back to that loop."""
+        if not items:
+            return
+        if os.environ.get('FAST_ROWS', '1') != '1' or not hasattr(self.S, 'row_sparse'):
+            for ci, p, b in items:
+                self.add_row(ci, p, b)
+            return
+        n = len(items)
+        starts = np.empty(n, np.int32); idxs = []; vals = []; pos = 0
+        for r_, (ci, p, b) in enumerate(items):
+            self.placements.append((ci, p, b))
+            nz, v = self.S.row_sparse(p, b)
+            starts[r_] = pos; pos += len(nz) + 1
+            idxs.append(nz); idxs.append(np.array([self.K + ci], np.int64))
+            vals.append(v); vals.append(np.array([-1.0]))
+        idx = np.concatenate(idxs).astype(np.int32); val = np.concatenate(vals)
+        self.h.addRows(n, np.full(n, float(self.margin)), np.full(n, highspy.kHighsInf), len(idx), starts, idx, val)
+        self.nrows += n
 
     def set_margin(self, eps):
         """require every sampled placement to exceed its class value by eps (robust weights: the
@@ -141,12 +197,42 @@ class CappedLP(UntiedClassLP):
         W = {o: float(self.w[o]) for o in range(self.K) if self.w[o] > 0}
         Mw = float(self.S.cost @ self.w)
         thr = Mw * (1 + safety)
-        ub = [self._class_min(cl, W, 8) for cl in self.classes]
+        tied = FAST_SEP and _tied_like(self)
+        if tied:
+            ivl = [cl.get('ivs', self.ivs) for cl in self.classes]
+            o8 = _grouped_sweeps(self, [(cl['boxes'][0], ivs[::8], 1e300, 1) for cl, ivs in zip(self.classes, ivl)], W)
+            ub = [_min_of(o) for o in o8]
+        else:
+            ub = [self._class_min(cl, W, 8) for cl in self.classes]
         tot_ub = sum(cl['n'] * m for cl, m in zip(self.classes, ub))
         if tot_ub <= thr:
             return False, (tot_ub - Mw) / max(Mw, 1e-12), ub
         mins = list(ub); tot = tot_ub
         order = sorted(range(len(self.classes)), key=lambda i: -self.classes[i]['n'])
+        if tied and CHECK_HIER:
+            # fa-perf D (exact): same class order as below, but each class is refined level by level
+            # (intervals 4 mod 8, then 2 mod 4, then odd; the stride-8 intervals are not swept again) and the
+            # upper bound sum_k n_k min_k is tested after every level; stop as soon as it is clearly below the
+            # threshold (the full minima can only be smaller, so the original check fails as well).  Never more
+            # sweeps than the original full pass.  If no early stop happens, all full minima are known and the
+            # original sequence below reproduces the original decision and return values exactly.
+            cur = list(ub); gap = 1e-9 * max(Mw, 1e-12)
+            for i in order:
+                cl = self.classes[i]; ivs = ivl[i]
+                for st in (4, 2, 1):
+                    sub = [iv for j, iv in enumerate(ivs) if j % (2 * st) == st]
+                    if not sub:
+                        continue
+                    cur[i] = min(cur[i], _min_of(_grouped_sweeps(self, [(cl['boxes'][0], sub, 1e300, 1)], W)[0]))
+                    bnd = sum(c_['n'] * m for c_, m in zip(self.classes, cur))
+                    if bnd <= thr - gap:
+                        return False, (bnd - Mw) / max(Mw, 1e-12), cur
+            for i in order:
+                m = cur[i]
+                tot += self.classes[i]['n'] * (m - mins[i]); mins[i] = m
+                if tot <= thr:
+                    return False, (tot - Mw) / max(Mw, 1e-12), mins
+            return tot > thr, (tot - Mw) / max(Mw, 1e-12), mins
         for i in order:
             m = self._class_min(self.classes[i], W, 1)
             tot += self.classes[i]['n'] * (m - mins[i]); mins[i] = m
@@ -190,7 +276,20 @@ def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_eve
                         return 'excluded', M_b, dict(it=it, surplus=sp_b, mins=mins_b)
                 W = {o: float(lp.w[o]) for o in range(lp.K) if lp.w[o] > 0}
                 cands = []
-                for ci, cl in enumerate(lp.classes):
+                if FAST_SEP and _tied_like(lp):
+                    # fa-perf C: the same sweeps, evaluated interval-major (shared boxes); candidates are
+                    # assembled in the original class-major order
+                    gs = [1.0 if ci == 0 else lp.G[ci] for ci in range(len(lp.classes))]
+                    specs = [(cl['boxes'][0], cl.get('ivs', lp.ivs)[off::s_], gs[ci] - 1e-7, 3) for ci, cl in enumerate(lp.classes)]
+                    outs = _grouped_sweeps(lp, specs, W)
+                    for ci in range(len(lp.classes)):
+                        g = gs[ci]
+                        for iv, out in zip(specs[ci][1], outs[ci]):
+                            for v, p in out:
+                                if v < g - 1e-7:
+                                    cands.append((v - g, ci, p, iv['b']))
+                else:
+                  for ci, cl in enumerate(lp.classes):
                     g = 1.0 if ci == 0 else lp.G[ci]
                     for box in cl['boxes']:
                         for mirror in cl.get('mirrors', (False, True)):
@@ -211,8 +310,11 @@ def run_capped(lp, need, strides=(16, 4, 1), maxit=1500, cap_rows=600, check_eve
                     chosen += lst[:quota]; rest += lst[quota:]
                 rest.sort(key=lambda t: t[0])
                 chosen += rest[:max(0, cap_rows - len(chosen))]
-                for _, ci, p, b in chosen:
-                    lp.add_row(ci, p, b)
+                if hasattr(lp, 'add_rows'):
+                    lp.add_rows([(ci, p, b) for _, ci, p, b in chosen])
+                else:
+                    for _, ci, p, b in chosen:
+                        lp.add_row(ci, p, b)
                 npg = lp.purge_old(max_age=15, keep_min=purge_min) if purge_min else 0
                 clean = clean + 1 if not cands else 0
                 # stall: objective flat for stall_it iterations and only tiny violations left

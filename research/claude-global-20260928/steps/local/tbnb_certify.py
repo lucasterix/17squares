@@ -80,6 +80,18 @@ def is_sym_square(c):
 def split_children_tied(classes, spl):
     i, dim, cut = spl
     c = classes[i]
+    if dim == 'q':
+        # quadrant reduction (ONE child): class i is a D4-symmetric square piece P = [a, T-a]^2, a < T/2;
+        # the child replaces P by the closed quadrant Q = [a, T/2]^2 with the same n, chain and signs.
+        # Validity: a square with a D4 image of centre p in P and canonical angle in the chain has, in
+        # centre coordinates (u, v) = p - (T/2, T/2) with |u|, |v| <= T/2 - a, a rotation image
+        # (u,v), (-v,u), (-u,-v) or (v,-u) with both coordinates <= 0, i.e. in Q; rotations by multiples
+        # of 90 degrees keep theta mod 90 and hence the canonical angle.  So every square of (P, chain)
+        # is a square of (Q, chain): the child's claim follows from the node's claim.
+        assert is_sym_square(c)
+        a0 = F(c['box'][0]); assert a0 < T / 2
+        Q = dict(c); Q['box'] = [str(a0), str(T / 2), str(a0), str(T / 2)]; Q['name'] = c.get('name', 'c') + '.q'
+        return [[dict(x) for j, x in enumerate(classes) if j != i] + [Q]]
     if dim == 'a':
         R = F(cut); assert is_sym_square(c)
         a0 = F(c['box'][0]); assert a0 < R < T / 2

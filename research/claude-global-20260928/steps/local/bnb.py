@@ -44,7 +44,8 @@ def init_worker(keep_path, rundir):
     full = make_intervals(0, THI, WIDTH)
     assert len(full) == NFULL
     for iv in full:
-        iv['tb'] = iv['b']   # exact upper half-angle tangent (chainfix)
+        # keep the exact upper half-angle tangent under 'tb'; 'b' becomes the core half-side
+        iv['tb'] = iv['b']
         iv['theta'] = 2 * math.atan(float(iv['t'])); iv['b'] = float(iv['B']) / 2; iv['rf'] = float(iv['r'])
 
     class Sw:

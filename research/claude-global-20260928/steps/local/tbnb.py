@@ -35,7 +35,8 @@ def init_worker(rundir):
     full = make_intervals(0, THI, WIDTH)
     assert len(full) == NFULL
     for iv in full:
-        # keep the exact upper half-angle tangent under 'tb'; 'b' becomes the core half-side (chainfix, solo lead)
+        # 'b' is reused below as the core half-side (what the LP and the sweep expect); keep the exact
+        # upper half-angle tangent of the chain interval under 'tb' (fclass and _b_of need the chain bound)
         iv['tb'] = iv['b']
         iv['theta'] = 2 * math.atan(float(iv['t'])); iv['b'] = float(iv['B']) / 2; iv['rf'] = float(iv['r'])
 
@@ -92,6 +93,24 @@ def class_min_tied(fc, W, stride=1):
     return m
 
 
+def class_mins_tied_grouped(fcs, W, stride):
+    """[class_min_tied(fc, W, stride) for fc in fcs], evaluated interval-major so that the boxes of one angle
+    are built once for all classes (fa-perf C); the minima are identical (min over the same sweep outputs)."""
+    from interval_class_lp import IntervalClassLP
+    ivss = [fc['intervals'][::stride] for fc in fcs]
+    jobs = {}
+    for si, ivs in enumerate(ivss):
+        for j, iv in enumerate(ivs):
+            jobs.setdefault((iv['theta'], iv['b']), []).append((si, j))
+    ms = [math.inf] * len(fcs)
+    for lst in jobs.values():
+        for si, j in lst:
+            for v, p in IntervalClassLP.sweep_iv(G['sw'], ivss[si][j], fcs[si]['box'], W, 1e300, 1):
+                if v < ms[si]:
+                    ms[si] = v
+    return ms
+
+
 def lib_path(lid):
     return os.path.join(G['rundir'], 'lib', '%s.npy' % fname(lid))
 
@@ -126,10 +145,18 @@ def lib_eval(classes, lid, safety=None):
     dpath, dc = _dcache(lid, w)
     keys = [ckey(c) for c in classes]
     ub = []
+    pre = {}
+    if os.environ.get('FAST_SEP', '1') == '1':
+        miss = {}
+        for c, key in zip(classes, keys):
+            if dc.get((key, 1), dc.get((key, 8))) is None and key not in miss:
+                miss[key] = c
+        if miss:
+            pre = dict(zip(miss, class_mins_tied_grouped([fclass(c) for c in miss.values()], W, 8)))
     for c, key in zip(classes, keys):
         m = dc.get((key, 1), dc.get((key, 8)))
         if m is None:
-            m = class_min_tied(fclass(c), W, 8)
+            m = pre[key] if key in pre else class_min_tied(fclass(c), W, 8)
             _dput(dpath, dc, key, 8, m)
         ub.append(m)
     tot = sum(c['n'] * m for c, m in zip(classes, ub))
@@ -169,16 +196,67 @@ def annulus_split(classes):
     return best
 
 
+def quadrant_split(classes):
+    """(i, 'q', None) for a D4-symmetric square piece [a, T-a]^2 that the annulus rule will not split
+    any more (n = 1, or no radius of RSPLIT applies, or ANNULUS=0).  Every square with an image in the
+    piece has a rotation image (same theta) in the closed quadrant [a, T/2]^2, so the piece is replaced
+    by the quadrant (one child, same LP value; tbnb_certify checks the operation exactly).  Without this,
+    x/y splits of the symmetric piece produce children that each contain all packings of the node
+    (mirror-image subtrees computed twice)."""
+    ann = os.environ.get('ANNULUS', '1') == '1'
+    for i, c in enumerate(classes):
+        if c['n'] >= 1 and is_sym_square(c):
+            a0 = F(c['box'][0])
+            if not ann or c['n'] < 2 or not any(a0 < R < T / 2 - F(1, 10) for R in RSPLIT):
+                return (i, 'q', None)
+    return None
+
+
+def rot_points(p):
+    """the 4 rotation images (same theta) of a placement p = (x, y, theta) about the centre"""
+    x, y, th = p
+    return [(x, y, th), (LF - y, x, th), (LF - x, LF - y, th), (y, LF - x, th)]
+
+
+def feas_on():
+    return os.environ.get('FEAS_BOX', '1') == '1'
+
+
+def legal_range(c, dim):
+    """legal centre range of class c along x or y: the nominal box cut with [r0, T - r0], r0 = centre
+    envelope radius of the lowest chain interval (the bound of the 'empty' test).  Frame and corner
+    pieces have nominal extent [0, 4/5], but centres lie at >= r0 >= 1/2.  Only used to CHOOSE a cut;
+    the children are built from the nominal box, so they always cover the node."""
+    x0, x1, y0, y1 = (float(F(v)) for v in c['box'])
+    lo, hi = (x0, x1) if dim == 'x' else (y0, y1)
+    if not feas_on():
+        return lo, hi
+    r0 = G['full'][c['k0']]['rf']
+    return max(lo, r0), min(hi, LF - r0)
+
+
+def rational_cut(c, dim, target, grid):
+    """rational cut on the grid 1/grid strictly inside the NOMINAL box (any such cut splits the piece
+    into two closed halves covering it)"""
+    x0, x1, y0, y1 = (F(v) for v in c['box'])
+    lo, hi = (x0, x1) if dim == 'x' else (y0, y1)
+    cut = F(round(target * grid), grid)
+    if not lo < cut < hi:
+        cut = (lo + hi) / 2
+    return cut
+
+
 def geometric_split(classes, res_pos, res_deg):
     """(i, dim, cut) splitting the piece with the largest extent (x, y in T-units, t in degrees/30,
     weighted by 1 + 0.1 n) at its midpoint (rational grid 1/1024 for x, y; chain index for t)."""
     from bnb import k_to_deg
     best = None
     for i, c in enumerate(classes):
-        x0, x1, y0, y1 = (F(v) for v in c['box'])
+        (fx0, fx1), (fy0, fy1) = legal_range(c, 'x'), legal_range(c, 'y')
+        ex, ey = fx1 - fx0, fy1 - fy0
         tdeg = k_to_deg(c['k1']) - k_to_deg(c['k0'])
-        for dim, ext, ok in (('x', float(x1 - x0), float(x1 - x0) > res_pos),
-                             ('y', float(y1 - y0), float(y1 - y0) > res_pos),
+        for dim, ext, ok in (('x', ex, ex > res_pos),
+                             ('y', ey, ey > res_pos),
                              ('t', tdeg / 30.0, tdeg > res_deg and c['k1'] - c['k0'] >= 2)):
             if ok:
                 sc = ext * (1 + 0.1 * c['n'])
@@ -190,6 +268,9 @@ def geometric_split(classes, res_pos, res_deg):
     c = classes[i]
     if dim == 't':
         return (i, 't', (c['k0'] + c['k1']) // 2)
+    if feas_on():
+        flo, fhi = legal_range(c, dim)
+        return (i, dim, str(rational_cut(c, dim, (flo + fhi) / 2, 1024)))
     x0, x1, y0, y1 = (F(v) for v in c['box'])
     lo, hi = (x0, x1) if dim == 'x' else (y0, y1)
     mid = F(round(float((lo + hi) / 2) * 1024), 1024)
@@ -198,12 +279,76 @@ def geometric_split(classes, res_pos, res_deg):
     return (i, dim, str(mid))
 
 
+def choose_split_tied(classes, frac, res_pos, res_deg):
+    """bnb.choose_split (weighted median of the fractional dual mass, spread as the score) with the
+    x / y extents, the 'ok' test and the clamping interval of the median taken from the LEGAL centre
+    range (legal_range) instead of the nominal box (FEAS_BOX=1, default).  With FEAS_BOX=0 this is
+    exactly bnb.choose_split (tied classes carry one sign).  Only the choice of the split changes."""
+    if not feas_on():
+        return choose_split(classes, frac, res_pos, res_deg)
+    from bnb import k_to_deg
+    best = None
+    for i, c in enumerate(classes):
+        (fx0, fx1), (fy0, fy1) = legal_range(c, 'x'), legal_range(c, 'y')
+        wx = fx1 - fx0; wy = fy1 - fy0
+        tdeg = k_to_deg(c['k1']) - k_to_deg(c['k0'])
+        pts = frac[i]; tot = sum(m for m, p in pts)
+        for dim, ext, scale, ok in (('x', wx, 1.0, wx > res_pos), ('y', wy, 1.0, wy > res_pos),
+                                    ('t', tdeg, 30.0, tdeg > res_deg and c['k1'] - c['k0'] >= 2)):
+            if not ok:
+                continue
+            if tot > 1e-9:
+                if dim == 't':
+                    vals = [math.degrees(abs(p[2])) for m, p in pts]
+                else:
+                    vals = [p[0] if dim == 'x' else p[1] for m, p in pts]
+                mean = sum(m * v for (m, p), v in zip(pts, vals)) / tot
+                sd = math.sqrt(max(0.0, sum(m * (v - mean) ** 2 for (m, p), v in zip(pts, vals)) / tot))
+                sc = max(sd, 0.15 * ext) / scale
+            else:
+                sc = 0.25 * ext / scale
+            sc *= (1 + 0.1 * c['n'])
+            if best is None or sc > best[0]:
+                best = (sc, i, dim)
+    if best is None:
+        return None
+    sc, i, dim = best
+    c = classes[i]; pts = frac[i]
+    tot = sum(m for m, p in pts)
+    if dim == 't':
+        k0, k1 = c['k0'], c['k1']
+        lo = k0 + max(1, int(0.25 * (k1 - k0))); hi = k1 - max(1, int(0.25 * (k1 - k0)))
+        cut = (k0 + k1) // 2
+        if tot > 1e-9:
+            ks = sorted((tilt_index(p[2]), m) for m, p in pts); acc = 0
+            for k, m in ks:
+                acc += m
+                if acc >= tot / 2:
+                    cut = k; break
+        cut = min(max(cut, lo), hi)
+        return (i, 't', cut)
+    flo, fhi = legal_range(c, dim)
+    target = (flo + fhi) / 2
+    if tot > 1e-9:
+        vals = sorted(((p[0] if dim == 'x' else p[1]), m) for m, p in pts); acc = 0
+        for v, m in vals:
+            acc += m
+            if acc >= tot / 2:
+                target = v; break
+    a = flo + (fhi - flo) / 4; b = fhi - (fhi - flo) / 4
+    target = min(max(target, a), b)
+    return (i, dim, str(rational_cut(c, dim, target, 512)))
+
+
 def split_children_tied(classes, spl):
     """bnb.split_children for x / y / t; annulus split 'a' at R of a symmetric square piece
     [a, T-a]^2: every square with an image in the piece has an image in the ring
     [a, T-a] x [a, R] (its nearest wall at distance < R turned to the bottom) or in the core
     [R, T-R]^2 (all walls at distance >= R)."""
     i, dim, cut = spl
+    if dim == 'q':
+        from tbnb_certify import split_children_tied as exact_children
+        return exact_children(classes, tuple(spl))
     if dim != 'a':
         return split_children(classes, tuple(spl))
     c = classes[i]; R = F(cut)
@@ -236,6 +381,11 @@ def evaluate(task):
         thm = theorem_leaf(classes, lambda k1: min(k1 * WIDTH, THI))
         if thm:
             res.update(status=thm, secs=time.time() - t0)
+            return res
+    if os.environ.get('QUADRANT', '1') == '1':
+        qs = quadrant_split(classes)
+        if qs is not None:
+            res.update(status='split', split=list(qs), op='reduce', secs=time.time() - t0)
             return res
     fixed = []
     if os.environ.get('THM_LIBS', '1') == '1':
@@ -275,12 +425,19 @@ def evaluate(task):
         need = fcs[0]['n']
         nwarm = 0
         fbo = [fbox(classes[i]) for i in order]
-        for (p, b) in warm:
-            for j, i in enumerate(order):
-                if contains(classes[i], fbo[j], p):
-                    bb, th = _b_of(fcs[j], p[2])
-                    if bb is not None:
-                        lp.add_row(j, (p[0], p[1], th), bb); nwarm += 1
+        # rows are collected and added in one batch (fa-perf B; same rows in the same order)
+        batch = []
+        for (p0, b) in warm:
+            hit = False
+            for p in rot_points(p0):
+                for j, i in enumerate(order):
+                    if contains(classes[i], fbo[j], p):
+                        bb, th = _b_of(fcs[j], p[2])
+                        if bb is not None:
+                            batch.append((j, (p[0], p[1], th), bb)); nwarm += 1
+                        hit = True
+                        break
+                if hit:
                     break
         rng = np.random.default_rng(len(node['id']) + nwarm)
         for j, fc in enumerate(fcs):
@@ -289,7 +446,8 @@ def evaluate(task):
                 iv = fc['intervals'][rng.integers(len(fc['intervals']))]; r = iv['rf']
                 x0, x1, y0, y1 = max(r, box[0]), min(LF - r, box[1]), max(r, box[2]), min(LF - r, box[3])
                 if x0 <= x1 and y0 <= y1:
-                    lp.add_row(j, (rng.uniform(x0, x1), rng.uniform(y0, y1), iv['theta']), iv['b'])
+                    batch.append((j, (rng.uniform(x0, x1), rng.uniform(y0, y1), iv['theta']), iv['b']))
+        lp.add_rows(batch)
         from capped_lp import LPTimeout
         try:
           with contextlib.redirect_stdout(logf):
@@ -344,7 +502,7 @@ def evaluate(task):
         # the same fractional solution): split the largest piece geometrically instead
         spl = geometric_split(classes, task['res_pos'], task['res_deg'])
     if spl is None:
-        spl = choose_split(classes, frac, task['res_pos'], task['res_deg'])
+        spl = choose_split_tied(classes, frac, task['res_pos'], task['res_deg'])
     if spl is None:
         res.update(status='residual', secs=time.time() - t0)
         return res
@@ -412,6 +570,10 @@ def main():
                 task = dict(node=dict(id=nid, classes=nd['classes']), libs=nd.get('libs', []), warm=nd.get('warm'),
                             res_pos=res_pos, res_deg=res_deg)
                 pr = results.get(nd.get('parent')) or {}
+                anc = nd.get('parent')
+                while pr.get('op') == 'reduce' and nodes.get(anc, {}).get('parent'):
+                    # a quadrant reduction ('q') carries no LP: use the LP data of the node above it
+                    anc = nodes[anc]['parent']; pr = results.get(anc) or {}
                 task['parent_M'] = pr.get('M'); task['parent_width'] = pr.get('width')
                 # try the weights of already excluded siblings before the LP (cheap; exact check later)
                 sib = [results[k]['lib'] for k in nodes if k != nid and nodes[k].get('parent') == nd.get('parent')
