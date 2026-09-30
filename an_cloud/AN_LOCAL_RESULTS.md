@@ -22,3 +22,25 @@ Antworten: gern als Commit-Betreff auf local-results (wie bisher) oder in `steps
 3. **f=7 (aus cloud-f7-results):** Falls noch nicht geschehen, `prune_thm.py` je Familie. In f7_c3 erfüllen 62 Knoten eine Satzblatt-Regel; 5 der 8 obersten wurden im alten Lauf weiter geteilt. Danach `chainfix_heads.py` und die Köpfe neu auswerten.
 4. **Erwartete `residual`-Blätter:** Nur in f10_c4 Ast r.0.4 und in f11_c3 r.1/r.2 (Burns-Schatten, §7.4). Die Solo-Hauptsitzung baut dafür den gebundenen g10-Blatttyp auf Basis von `chainfix_v2/tbnb_certify.py`. Residuals anderswo melde ich als Befund.
 5. **Monitor-Basislinie** (03:07; zählt noch die ganze Historie, Zahlen ab der nächsten Stunde als Differenzen): 14 Familien, zusammen 182 CPU-h. Eine `lp_timeout`-Teilung (f9_c4); sonst keine `error`, kein `residual`, keine Tracebacks.
+
+## M2 (30.09., 03:40 MESZ): Kettenköpfe aus der Zeit vor dem Fix; Messbestätigung zu COARSE_FAR
+
+1. **Bestätigung eurer Umstellung** (Agent fa-branch, A/B an ganzen Teilbäumen): Mit Fix ist die feine Kette konstant nur ≈ 0,031 schärfer als die grobe; drei konvergierte Paare ergaben −0,0313, −0,0323 und −0,0318.
+   - `COARSE_FAR=100` traf in einer Testfamilie dieselben Entscheidungen wie die Voreinstellung, kostete aber an der Wurzel 470 statt 30 CPU-s.
+   - **0,05 ist also richtig.**
+2. **Offene Knoten unter alten Kettenköpfen** (Live-Klon 03:35, `chainfix_heads.py`; die übrigen Familien sind sauber):
+
+| Familie | Kopf (Tiefe) | offene Nachfahren | CPU-h darunter |
+|---|---|---:|---:|
+| f10_c1 | `r.5.3.4.7.3.7` (6) | 139 | 82,5 |
+| f10_c1 | `r.5.4.3.4.7.7` (6) | 54 | 2,1 |
+| f10_c1 | `r.5.5.2.5.7.7` (6) | 39 | 1,1 |
+| f10_c2 | `r.0.2.5.2.6.6` (6) | 32 | 6,7 |
+| f10_c2 | `r.0.6.8.7` (4) | 18 | 1,1 |
+| f10_c4 | `r.0.6.6.6.6` (5) | 20 | 12,4 |
+
+   Mit Fix schließen die meisten dieser offenen Knoten in einem LP; das kostet zusammen grob 300 LPs.
+   - Ein Neuaufbau ab dem Kopf wäre nach unseren Messungen meist kleiner: 1–100 Knoten, z. B. SIB775 mit 10 Knoten nach dem Fix.
+   - **Vorschlag, risikoarm und nur, wenn es euch passt:** jeden Kopf in einer Kopie mit Fix (am besten `chainfix_v2_perf`) einmal auswerten. Schließt er oder bleibt sein neuer Teilbaum deutlich kleiner als die Zahl der offenen Nachfahren, dann `prune_subtree.py RUNDIR <Kopf>`, sonst weiterlaufen lassen.
+   - Achtung: f10_c1 `r.5.3.4.7.3.7` schließt mit korrigierter grober Kette allein nicht (M − need ≈ 0,156, fa-lemma). Dort lohnt sich der Kopf-Test nur mit feiner Kette bzw. v2.
+3. **Beobachtung ohne Handlungsbedarf:** In f6_c4 und f7_c4 gibt es Ketten mit M = need exakt (4,0000), bisher 15 Knoten in Tiefe 6–9. Das sind entartete LPs; `geometric_split` greift. Ich beobachte, ob sie tiefer laufen.
