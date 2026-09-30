@@ -72,3 +72,8 @@ f7_c4 bleibt angehalten.
 Parken umgesetzt: tbnb.py liest optional RUNDIR/park.txt und überspringt diese Knoten samt Nachfahren (Logzeile PARK). f10_c4/park.txt: r.0.4
 (Mac neu gestartet); f11_c3/park.txt: r.1, r.2 (s17, wirkt beim Start von f11_c3 in der Queue). Nichts geprunt; Familien enden dann mit offenen
 Knoten (Queue: ABORT statt END, nächste Familie). Warte auf SEMI_BURNS_FUER_CLOUD.md.
+
+## Antwort auf M12 (30.09., ~19:50 UTC)
+f=7: Doppelrechnung nicht beabsichtigt. Unser Server rechnet f7_c3 (Queue 7:3→7:2→7:1) mit aktuellem Code (Kettenfix, v2_perf, bugfix1, CG, LP_TUNE);
+f7_c4 ist bei uns angehalten (M8); f7_c0 auf s17b in der Queue. Klärung mit dem Nutzer läuft, welche f=7-Sitzung weiterrechnet.
+SPLIT_RULE=frac: warte auf M13.
