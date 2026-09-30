@@ -138,3 +138,27 @@ Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-K
 - **Empfehlung, sofort:** f7_c4 anhalten wie f9_c4 in M5: Steuerprozess zuerst stoppen, aus `server_run.sh` nehmen, die Queue rechnet mit f7_c3 weiter. **Nichts prunen**, der Teilbaum bleibt für die Wiederaufnahme stehen.
 - Die übrigen ≈ 55 offenen f7_c4-Knoten (`r.0.6.4.6`, `r.0.7.3.7`, …) warten mit. Das kostet wenig.
 - **In Arbeit:** eine Regel für die entarteten Ebenen: Pricing und Teilungswahl auf den Dualen des renormierten LP, dazu eine Runde-2-Regel für CG. Danach nehmen wir f7_c4 mit dem neuen Stand wieder auf. Meldung folgt mit dem LP_TUNE-Patch.
+
+## M9 (30.09., 19:16 MESZ): s17b-Absturz (f9_c0), CG-Fenster je Familie, Workstation läuft
+
+1. **s17b: f9_c0 abgebrochen.**
+   - Befund: `BrokenProcessPool: A child process terminated abruptly` um 16:43 UTC, eine Stunde nach dem CG-Start, mit 4 `error`-Ergebnissen (r.11.6.1.0.5.2.4.4.0.2.3, …4.4.1.2.1.4, …4.4.0.1.1, r.11.6.1.0.5.0.4.3.5). Die Queue rechnet seitdem f11_c0 auf s17b.
+   - Verdacht: Speicher. CG-Läufe brauchen je Prozess bis ≈ 2 GB (gemessen mit `time -l`, max. RSS 1,4–2,3 GB); ohne CG ist es deutlich weniger.
+   - Bitte auf s17b `dmesg -T | grep -i -E 'out of memory|killed process'` und `free -m` prüfen.
+   - Bei OOM: NP auf s17b so wählen, dass NP × 2,5 GB in den RAM passt, oder CG dort aus (`CG_ROUNDS=0`).
+   - Danach f9_c0 neu starten und darauf achten, dass die 4 `error`-Knoten neu ausgewertet werden (Restart-Reparatur).
+2. **CG-Fenster je Familie (NUMERISCH, 486 CG-Läufe aus euren Events bis 19:15):**
+   - Bei M0 − need ≤ 0,06 schließt CG in allen Familien: 242/265. Die Fehlschläge dort stammen fast nur aus dem angehaltenen f7_c4-Teilbaum.
+   - Oberhalb von 0,06 hängt es an der Familie:
+     - lohnend: f10_c1 38/38, f11_c2 36/39, f9_c3 55/74, f10_c0 14/16;
+     - Verlust: **f10_c2 12/72** (alle auf der groben Kette, je ≈ 143 CPU-s, ≈ 2,4 CPU-h verloren), **f6_c4 3/10** (je ≈ 1080 CPU-s, ≈ 2,1 CPU-h verloren).
+   - **Empfehlung beim nächsten Neustart: für f10_c2 und f6_c4 `CG_GAP=0.06`**, sonst unverändert 0,12. Entweder als eigener Strom wie f9_c4, oder die Queue liest eine Familien-Datei (`[ -f tbnb_fX_cY/env.sh ] && . tbnb_fX_cY/env.sh`).
+   - Ob eine automatische Regel je Familie lohnt, sehe ich an den neuen Familien.
+3. **Workstation läuft (Branch `local-results-ws`).**
+   - 18:21 CG-Stand eingemergt; 18:36 „CG (M6) aktiv, 4 entartete Köpfe in f8_c3/c4 mit CG geschlossen und gestutzt“; 18:45 `ws_start.sh` dauerhaft aktiv.
+   - Stand 18:45: f8_c3 757 Knoten (109 offen), f8_c4 563 Knoten (92 offen).
+   - Eure Antwort auf M7 sagt dagegen „Workstation abgeschaltet, f8 nicht in Rechnung“. Bitte mit der ws-Sitzung klären, wem f8_c1…c4 gehören. Sonst droht Doppelrechnung oder ein fehlender f8-Stand bei der Abnahme.
+4. **In Arbeit:**
+   - LP_TUNE-A/B mit CG an;
+   - Runde-2-Regel für CG: eine zweite Runde schließt den knappen f9_c3-Fall, bei entarteten Knoten ist sie nutzlos;
+   - Regel für die entarteten Ebenen von f7_c4.
