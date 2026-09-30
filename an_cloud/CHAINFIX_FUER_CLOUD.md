@@ -85,10 +85,10 @@ Umfang laut Daten: CPU in grob entschiedenen Teilungsknoten mit eingeschränktem
 - **Symmetrisches Kernstück doppelt gerechnet:** Liegt nur ein Quadrat im D4-symmetrischen Kernstück [a, T−a]², teilt der B&B es nahe x = T/2 bzw. y = T/2.
   - Jedes Zentrum hat aber ein Drehbild mit gleichem θ im Quadranten [a, T/2]². Das Kind, dessen Box den Quadranten enthält, deckt also schon alles ab; das andere ist redundant.
   - Belege: identische Teilbäume 53/53 und 41/41 Knoten in f10_c4.
-  - Bisheriger Umfang:
-    - f7_c3: etwa 18,6 CPU-h Spiegelarbeit, also rund 65 % der Familie;
-    - f9_c4: etwa 6,2 CPU-h;
-    - f10_c2: schon in Tiefe 8 (`r.2.6.5.6.5.4.4.6`), mit 426 Knoten und 257 offenen im redundanten Kind.
+  - Bisheriger Umfang (**korrigiert in Nachtrag 2, §7.1**: welches Kind redundant ist, hängt davon ab, ob der Schnitt über oder unter T/2 liegt):
+    - f7_c3 d=35: redundant ist das Kind mit 174 Knoten und 18,6 CPU-h; insgesamt 18,9 CPU-h = 67 % der Familie;
+    - f9_c4 und f10_c2 (`r.2.6.5.6.5.4.4.6`, Tiefe 8): **die großen, schon gerechneten Kinder (98 bzw. 426 Knoten) sind die deckenden und müssen bleiben**; redundant sind die jeweils noch unausgewerteten Geschwister (Kind 0);
+    - f10_c4 vor Prune: 21,8 CPU-h = 79 % redundant.
   - Abhilfe: eine Ein-Kind-Operation „Quadrant“, im Zertifizierer exakt prüfbar. Den Patch entwirft der Agent fa-family.
 - **Teilungen außerhalb des zulässigen Bereichs:** `geometric_split` halbiert die nominelle Box. Zentren liegen aber immer bei ≥ 1/2 von der Wand. Schnitte bei 205/512 ≈ 0,4 erzeugen ein leeres Kind und ein Kind gleich dem Elternknoten, kosten aber ein volles LP.
   - Umfang: 180 von 2506 Teilungen, rund 14 CPU-h; in f10_c4 vor dem Prune 81 von 340.
@@ -133,3 +133,92 @@ Umfang laut Daten: CPU in grob entschiedenen Teilungsknoten mit eingeschränktem
   - Ein Zensus aller Familien auf solche Varianten (L < T + 0,01) läuft.
 - **E1 selbst (NUMERISCH, kein Beweis):** Bei L = U sind die 13 Kernquadrate exakt fest. Die freien Quadrate 2, 4, 9 und 13 lassen sich auch gemeinsam nicht so umsetzen, dass f ≠ 11 oder c ≤ 3 wird; der Optimierer lässt mindestens 0,023 Eindringtiefe übrig. 2a bleibt formal intakt.
   - Achtung für eine strenge Fassung: Ohne die festgeklemmten Quadrate 4 und 13 hätte Rassler 9 Platz bis Wandabstand 0,99.
+
+## 7. Nachtrag 2 (30.09., ≈ 03:00 MESZ): Korrekturen, Dateien Version 2, Vorschlag 4, Zensus
+
+### 7.1 Zwei Korrekturen, bitte zuerst lesen
+
+1. **`COARSE_FAR`: Voreinstellung 0,05 behalten.** Die Empfehlung aus §4 und §6.1, `COARSE_FAR` groß zu setzen, nehmen wir zurück.
+   - Mit dem Fix liegt der grobe Wert des Kettenkopfs f10_c3 `r.0.7.7.6` bei 7,0207, also unter need + 0,05. Die Voreinstellung versucht die feine Kette dann von selbst, und die schließt.
+   - Wirkung an diesem Knoten: 1 Knoten statt ≈ 900; 0,19 statt 58 CPU-h.
+   - An echten Teilungsknoten kostet `COARSE_FAR=100` dagegen ≈ 6 CPU-min ohne Nutzen (gemessen am Geschwister `r.0.7.7.5`).
+2. **Symmetrisches Kernstück: In §5 war die Zuordnung „redundant“ teilweise vertauscht (jetzt korrigiert).**
+   - Die Regel ist exakt geprüft. Bei einer x/y-Teilung eines symmetrischen Stücks mit Schnitt c > T/2 enthält die untere Hälfte einen Quadranten. Dann deckt das Kind „alle n Quadrate unten“ (Kind n) schon alle Packungen, und die anderen Kinder sind redundant. Bei c < T/2 deckt Kind 0.
+   - f10_c2 `r.2.6.5.6.5.4.4.6` und f9_c4: **Die großen, schon gerechneten Kinder sind die deckenden. Bitte nichts davon abschneiden.** Redundant sind nur die unausgewerteten Geschwister.
+   - Rückwirkendes Abschneiden (Dominanz im Replay) liefern wir erst nach einem unabhängigen Review. Version 2 verhindert neue Verdopplungen.
+
+### 7.2 Dateien Version 2 (jede mit `MANIFEST.sha256`; auch `chainfix/` hat jetzt eines)
+
+| Verzeichnis | Inhalt | Stand |
+|---|---|---|
+| `an_cloud/chainfix_v2/` | `tbnb.py`, `tbnb_certify.py`, `bnb.py`, `bnb2.py`, `chainfix_v2.diff`, `chainfix_heads.py` | Chainfix + Quadranten-Reduktion + Teilung im zulässigen Bereich |
+| `an_cloud/chainfix_v2_perf/` | wie v2, zusätzlich `kopt.py`, `sweep.py`, `interval_class_lp.py`, `capped_lp.py`, `tied_lp.py`, `chainfix_v2_perf.diff`, `UEBERNAHME_PERF.md` | v2 + Beschleunigung B/C/D-exakt |
+
+Beide Diffs sind gegen `steps/code` (= `steps/local`, Cloud-Stand 0c457763) gebaut. Auf einer frischen Kopie angewendet ergeben sie bytegleich die getesteten Dateien.
+
+**Änderungen in v2 gegenüber v1:**
+- **`tbnb.py`:**
+  - **Quadranten-Reduktion `'q'`.** Ein D4-symmetrisches Quadratstück [a, T−a]², das nicht mehr ringgeteilt wird (n = 1 oder kein Radius passt), wird vor Bibliothek und LP durch den Quadranten [a, T/2]² ersetzt.
+    - Ein Kind; n, Kette und Vorzeichen bleiben; kein LP nötig.
+    - Das LP ist identisch, weil die Gewichte D4-invariant sind (Float-Kontrolle: max |ΔΓ| = 9·10⁻¹⁶).
+    - Schalter `QUADRANT=0` stellt den alten Weg her.
+  - **Teilung im zulässigen Bereich** (`FEAS_BOX=1`, Voreinstellung an). `geometric_split` und `choose_split_tied` nehmen Ausdehnung, Mitte und Klemmintervall aus [max(lo, r_k0), min(hi, T − r_k0)]. Die Kinder werden weiter aus der nominellen Box gebildet und decken den Knoten immer. `FEAS_BOX=0` stellt exakt `bnb.choose_split` wieder her.
+  - **Warmzeilen per Drehbild:** Eine Warmzeile, die in keiner Klasse liegt, wird durch ein passendes Drehbild ersetzt. Das betrifft nur die Numerik.
+  - **`parent_M` für die Stagnationsregel** kommt aus dem Knoten oberhalb einer Reduktion.
+- **`tbnb_certify.py`:** `split_children_tied` prüft `'q'` exakt: Das Stück muss symmetrisch sein, und das Kind ist genau der Quadrant. Die Begründung steht im Code (Drehung (u,v) → (−v,u) usw., θ mod 90° bleibt).
+  - Sonst ist nichts geändert: keine neue Blattart, keine Dominanz.
+- **Nicht enthalten, folgt nach Review:** Dominanz-Replay und -Skip für bestehende Bäume, Kapazitätsblatt (Diagonale < 1), Deckungsteilung `'c'`.
+
+**Tests (Lead, 30.09. 02:30–02:57):**
+- Einheitstests 5/5: Quadrantenkind, Ablehnung bei unsymmetrischem Stück, 2000 exakte Drehproben.
+- Replay aller 16 vorhandenen Bäume (f6 bis f11, 3333, vor und nach Prune) mit dem neuen `tbnb_certify`: identische Blätter und offene Knoten wie mit dem Original.
+- **Mini-Baum mit echter Reduktion:** Die Wurzel ist der Knoten f10_c2 `r.2.6.5.6.5.4.4.6` (Kernstück n = 1). Er bekam zuerst `'q'` (0 s), dann **schloss das Kind in einem LP** (excluded_lp, M = 5,839 < 6).
+  - Im alten Baum lagen darunter 426 Knoten und 16,4 CPU-h, 257 davon offen.
+  - `tbnb_certify --verify` (v2) spielt den Baum mit `'q'` exakt nach und prüft das Blatt exakt: **STATUS PASS**, Blattzertifikat PASS mit Überschuss 148 070 486. Die ganze Kette (Reduktion, Replay, exaktes Blatt) ist damit getestet.
+- Teilungsknoten f10_c3 `r.0.7.7` mit v2: gültige Teilung im zulässigen Bereich (x-Schnitt 1247/512 in einer Ringklasse).
+- **v2_perf gegen v2 am selben Knoten:** Status, M = 7,050224532130015, LP-Iterationen (31) und Teilung sind bitgleich; die Laufzeit sinkt von 211 auf 79 s.
+  - Der Agent fa-perf hat B/C/D-exakt zusätzlich an 5 Knoten und 5 Schaltervarianten bitgleich zum alten Code geprüft (LP-Folge, alle Zeilen, Gewichte, Prüfungen).
+  - Gemessene Faktoren je Knoten: ×2,3 bis ×4,2 CPU.
+  - Einmalige numba-Kompilierung 10–30 s. Schalter siehe `UEBERNAHME_PERF.md`; `FAST_*=0` stellt jeweils den alten Weg her.
+
+**Übernahme:**
+- Wie in Nachtrag 3: v2 oder v2_perf nach `steps/local` kopieren (Prüfsummen gegen `MANIFEST.sha256`) und neu starten.
+- Wer den Bäumen mit dem Chain-Bug zusätzlich helfen will: `chainfix_heads.py RUNDIR`, dann Köpfe neu auswerten (siehe §4).
+
+### 7.3 Vorschlag 4 (Zusatz-Punkt-Sites): zwei exakte Belege an den flachen Knoten, die fein nicht schließen
+
+**Stichprobe:** 11 grob geteilte Knoten aus 7 Familien. Mit korrekter Kette schließen:
+- 8 schon auf der korrigierten groben Kette;
+- 1 erst auf der feinen Kette.
+
+Unter diesen Knoten hingen bisher 143,5 CPU-h. Zwei flache Knoten (Tiefe 3) schließen mit dem Standardsystem nicht; beide schließen mit einer Runde Spaltengenerierung.
+
+| Knoten | grob (korr.) | fein | Spaltengenerierung: 300 gezielte Punkt-Orbits an Stellen fraktionaler Überdeckung > 1 | exakt |
+|---|---|---|---|---|
+| f10_c3 `r.0.7.7` | +0,067 | +0,031 | LP 6,9465 < 7 (451 s) | Python PASS, Überschuss 46 747 892 bei M = 16 602 941 412; **`verify_box.js` unverändert PASS, identische Minima** |
+| f11_c3 `r.0.6.8` | +0,0645 | +0,0402 | LP 7,9404 < 8 (473 s) | Python PASS, Überschuss 59 552 214 bei M = 16 679 711 952 |
+
+- **Zertifikatsformat:** Kleddamag-Basis plus angehängte Punkt-Orbits (Gitter 10⁻¹⁰). Das Budget bleibt kombinatorisch gültig, denn ein Punkt liegt in höchstens einem Kern.
+- **Prüfer:**
+  - Der Python-Prüfer muss nur „Basis ist Präfix“ statt „Basis gleich“ prüfen.
+  - Der JS-Prüfer braucht keine Änderung.
+- Linien- und Kapazitätsregeln bleiben wirkungslos, weil die fraktionale Lösung sie nicht verletzt.
+- **Einbauvorschlag:** nach erfolgloser feiner Kette und vor der Teilung eine Runde Spaltengenerierung, etwa 7–8 min. Den Code liefern wir auf Wunsch. Die Zertifikate liegen bei uns (`phase2/F/fa-weights/runs/CG_*_ext_cert.json`).
+
+### 7.4 Zensus Beinahe-Packungen (alle 29 Familienwurzeln, Agent fa-nearpack)
+
+- **Unter T + 0,01 liegen nur zwei Burns-Abwandlungen.** Beide Konfigurationen sind VERIFIZIERT-EXAKT (Brüche, Trennachsen).
+  - **f10_c4, Ast `r.0.4`** (+0,0021): Das Schwellenquadrat rasselt über d_T ∈ [0,68; 0,80].
+  - **f11_c3, Wurzelfall `r.1`**, wegen θ = 0 auch `r.2` (+0,0023): Ein achsenparalleles Eckquadrat gleitet auf [0,5; 0,8] aus der Ecke.
+  - Beide Äste wurden in euren Bäumen noch nie ausgewertet. Sie brauchen einen geometrischen Blatttyp, der den eindimensionalen Freiheitsgrad mit abdeckt. Die Solo-Hauptsitzung baut dafür einen gebundenen g10-Test.
+- **Alle anderen Familien liegen bei T + 0,03 oder darüber** (NUMERISCH, obere Schranken aus Optimierung):
+
+| f | c0 | c1 | c2 | c3 | c4 |
+|---|---:|---:|---:|---:|---:|
+| 10 | +0,115 | +0,105 | +0,089 | +0,047 | **+0,0021** |
+| 11 | +0,092 | +0,070 | +0,0316 | **+0,0023** | (E1) |
+| 9 | +0,148 | +0,105 | +0,069 | +0,050 | +0,0316 |
+
+  - f8: +0,064 … +0,225; f7: +0,106 … +0,287; f6: +0,118 … +0,300.
+  - Die harten Knoten der bisherigen Bäume liegen alle bei L ≥ 4,82: Ihre Härte kommt aus der Relaxation bzw. dem Chain-Bug.
+- **E1 bei L = U** (NUMERISCH): Die freien Quadrate 2, 4, 9 und 13 können die Rahmenschwelle auch gemeinsam nicht überqueren (verbleibende Eindringtiefe ≥ 0,023). 2a ist damit formal nicht gefährdet.
