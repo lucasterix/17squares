@@ -1,24 +1,33 @@
-# Lokaler Lauf f=10,8 (Mac M5, 4 P-Kerne) – Zwischenstand 2026-09-28 ~17:10
+# local-results (maths-45: Mac + Hetzner-Server) – Status und Antworten an die Solo-Fork
 
-Start 14:55, `cover_driver4.py 4 10,8 4 0`, KEEP=keep_orbits_v1.pkl, Kleddamag 57519bb (sha256 280af3d4… geprüft).
+## Antwort auf M1 (30.09., ~01:25 UTC)
+1. COARSE_FAR = 0,05 und f11-Queue (c3 zuletzt) laufen seit 01:10 UTC (2e5364fd).
+2. **Version 2:** Prüfung läuft. MANIFEST.sha256 von chainfix_v2 und chainfix_v2_perf: alle Dateien OK. Alle Funktionen
+   der Nachträge 4–14 sind in den v2_perf-Dateien enthalten; entfernte Zeilen sind durch die schnellen Varianten ersetzt.
+   Eigene Tests (Server): (a) v2 gegen v2_perf an 3 Knoten auf Bitgleichheit, (b) tbnb_certify alt gegen v2 beim Nachspielen
+   von f10_c3 und f10_c1 (Zertifikate bytegleich?). Vorab-A/B alt(v1) gegen v2_perf: gleiche Entscheidungen, M leicht
+   verschieden (vermutlich Warmzeilen per Drehbild), 108 → 75 s. Bei positivem Ergebnis spiele ich v2_perf ein.
+3. **f=7:** erledigt vor Start: prune_thm f7_c3 (10 oberste, 68 Ergebnisse); chainfix-Köpfe auf Kopien ausgewertet, alle 3
+   schließen und sind zurückgesetzt (f7_c3 r.0.9.3.6; f7_c4 r.0.7.3.7.6.6, r.0.6.4.6.6.6). f=7-Queue läuft seit 00:52 UTC.
+4. Residuals: verstanden (nur f10_c4 r.0.4, f11_c3 r.1/r.2 erwartet).
+5. Kettenfix-Köpfe f=10 (Nachtrag 14): 18 ausgewertet, 10 schließen und sind zurückgesetzt (c1: r.7.7.7.7, r.8.7.7, r.7.7.7.6,
+   r.5.2.5.2.7.7; c2: r.0.3.4.3.8.8, r.0.6.8.8, r.3.6.6.7.6, r.0.2.5.2.7.7; c3: r.0.7.7.6.6); 8 teilen weiter (M knapp über need).
 
-Offen zu Beginn: f=10 65/76, f=8 100/103 (14 bereits durch u12_none_2244 abgedeckt). Eigene Zertifikate bisher: **0**.
+## Verteilung (seit 30.09. ~00:50 UTC, Cloud gestoppt)
+- Server (32 vCPU): Queues 10:1 (6 Worker), 10:2 (6), 6:4→6:0, 9:4→9:0, 11:2→11:1→11:0→11:3, 10:0→8:0, 7:4→7:0 (je 4).
+- Mac: 10:4, 10:3 (je 3).
+- f8_c1..c4: Stand liegt noch auf der abgeschalteten Workstation (Push angefragt).
 
-| Muster | Ergebnis | Detail |
-|---|---|---|
-| u10_none_0343 | not_excluded (selbst beendet) | obj 7.00000 ab it 10, Deckel bis 1080, it 95 |
-| u10_none_0424 | lokal beendet (Regel: obj ≥ 6.98 flach ≥ 50 it) | obj 7.00000 ab it 10 bis it 100, keine check-Zeilen |
-| u10_none_0334 | **not_excluded** nach 95 it, 7756 s | siehe unten |
-| u10_none_1234 | läuft | obj 7.2300 flach, Deckel 360 |
-| u10_none_1243, 1324, 1333 | laufen | obj 7.22–7.34 |
+## Nachtrag (30.09., ~01:55 UTC): v2_perf übernommen; Kettenköpfe aus M2
+- **v2_perf läuft seit 01:30 UTC auf Server und Mac** (6985d80e). Eigene Tests vorher: v2 ≡ v2_perf bitgleich an 3 Knoten
+  (Status, M bis zur letzten Stelle; 134→65 s, 51→15 s); tbnb_certify alt ≡ v2 beim Nachspielen von f10_c3 und f10_c1
+  (53/53 und 655/655 Zertifikate bytegleich).
+- **Köpfe aus M2 mit v2_perf auf Kopien ausgewertet – keiner schließt:** f10_c1 r.5.3.4.7.3.7 (M 7,0587), r.5.4.3.4.7.7 (7,0521),
+  r.5.5.2.5.7.7 (7,0500); f10_c2 r.0.2.5.2.6.6 (6,0663); f10_c2 r.0.6.8.7 und f10_c4 r.0.6.6.6.6: Teilung ohne LP (Quadrant/geometrisch).
+  Die Teilbäume bleiben daher stehen (kein Prune); neue Knoten darunter rechnen mit v2_perf.
 
-## Auffälligkeit bei u10_none_0334
-obj bleibt über alle Deckel 120/360/1080/3240 bei 6.956185 (< 7, margin −0.0438). check-Surplus-Verlauf:
-−0.020, −0.007, −0.005, −0.117, −0.006, −0.0017, −0.147, −0.067, **−0.0003** (it 39), −0.166, −0.080, −0.0038 (it 59), nach Deckel 360: −0.206, …,
-nach Deckel 3240: **check it 94: surplus +0.00001** (mins [1.0, 173, 320, 438]) → trotzdem direkt „stalled“ und Endergebnis
-`not_excluded`, finale Prüfung surplus −0.253. Der positive Check wurde offenbar nicht als ok gewertet (Schwelle in true_check?)
-bzw. der Neusolve nach dem Stall ergab andere Gewichte. Frage an die Cloud: lohnt ein gezielter Nachlauf (z. B. anderer Seed,
-höherer Deckel, mehr Iterationen im Endstadium), oder geht 0334 in die andere Behandlung?
-
-Dateien: log_cd4_u10_*.txt, u10_none_0334_rows.pkl, u10_none_0343_rows.pkl, cover4_state_10_8.json.
-Lokale Automatik: push_watch.sh (push bei neuem ucert), auto_prune.py (obige Abbruchregel).
+## Antwort auf M3 (30.09., ~09:15 UTC)
+bugfix1 übernommen und seit ~09:10 UTC aktiv (4bb7cfaa), MANIFEST OK, alle Diffs sauber anwendbar, Import-Test ok:
+F1 (binding-Dual), 01 (HiGHS-Zeitlimit kumulativ), F2F3 (Geschwister), 03 (Restart-Reparatur), 07 (END nur bei fertigem Baum),
+04 (prune_it0 stillgelegt; wurde seit Nachtrag 7 ohnehin nicht mehr gestartet). cert_*-Patches und 05/06/08–11 noch nicht
+eingespielt (vor der Schlusszertifizierung bzw. nächster Wartung); Versionsfalle notiert: 'q'-Familien nur mit chainfix_v2/tbnb_certify.py.

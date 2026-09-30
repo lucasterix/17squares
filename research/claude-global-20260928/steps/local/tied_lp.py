@@ -33,5 +33,5 @@ class TiedCappedLP(IntervalClassLP):
         return self.sweep_iv(iv, box, W, thr, K)
 
 
-for _name in ('add_row', 'set_margin', 'solve', 'update_age', 'purge_old', 'relax', 'binding', '_class_min', 'true_check'):
+for _name in ('add_row', 'add_rows', 'set_margin', 'solve', 'update_age', 'purge_old', 'relax', 'binding', '_class_min', 'true_check'):
     setattr(TiedCappedLP, _name, getattr(CappedLP, _name))

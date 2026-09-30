@@ -36,7 +36,7 @@ push_done() {
 seen=0
 while pgrep -f "tbnb_queue_local.sh $NP 8:" >/dev/null; do
   sleep 120
-  n=$(grep -c " END " log_tbnb_queue_local.txt 2>/dev/null || echo 0)
+  n=$(grep -c " END " log_tbnb_queue_local.txt 2>/dev/null); n=${n:-0}
   if [ "$n" -gt "$seen" ]; then seen=$n; push_done "$(grep ' END ' log_tbnb_queue_local.txt | tail -1 | awk '{print $3}') finished"; fi
 done
 push_done "f=8 queue finished"

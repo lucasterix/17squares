@@ -18,6 +18,7 @@ Usage: KLEDDAMAG_SRC=... python3 tbnb_certify.py RUNDIR [--build] [--verify] [--
 """
 if not __debug__:
     raise SystemExit('Run without -O')
+from tbnb_names import fname
 import os, sys, json, hashlib, subprocess, time
 from fractions import Fraction as F
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -79,6 +80,18 @@ def is_sym_square(c):
 def split_children_tied(classes, spl):
     i, dim, cut = spl
     c = classes[i]
+    if dim == 'q':
+        # quadrant reduction (ONE child): class i is a D4-symmetric square piece P = [a, T-a]^2, a < T/2;
+        # the child replaces P by the closed quadrant Q = [a, T/2]^2 with the same n, chain and signs.
+        # Validity: a square with a D4 image of centre p in P and canonical angle in the chain has, in
+        # centre coordinates (u, v) = p - (T/2, T/2) with |u|, |v| <= T/2 - a, a rotation image
+        # (u,v), (-v,u), (-u,-v) or (v,-u) with both coordinates <= 0, i.e. in Q; rotations by multiples
+        # of 90 degrees keep theta mod 90 and hence the canonical angle.  So every square of (P, chain)
+        # is a square of (Q, chain): the child's claim follows from the node's claim.
+        assert is_sym_square(c)
+        a0 = F(c['box'][0]); assert a0 < T / 2
+        Q = dict(c); Q['box'] = [str(a0), str(T / 2), str(a0), str(T / 2)]; Q['name'] = c.get('name', 'c') + '.q'
+        return [[dict(x) for j, x in enumerate(classes) if j != i] + [Q]]
     if dim == 'a':
         R = F(cut); assert is_sym_square(c)
         a0 = F(c['box'][0]); assert a0 < R < T / 2
@@ -135,8 +148,10 @@ def replay(root, nodes, results, partial=False):
         assert sorted(norm(c) for c in exp) == sorted(norm(c) for c in root['cases']), 'case list differs from the rule'
         for j, cl in enumerate(root['cases']):
             assert norm(nodes['r.%d' % j]['classes']) == norm(cl)
+        assert all(sum(c['n'] for c in cl) == 17 for cl in root['cases']), 'case profile sum != 17'
         stack = ['r.%d' % j for j in range(len(root['cases']))]
     else:
+        assert sum(c['n'] for c in nodes['r']['classes']) == 17, 'root profile sum != 17'
         stack = ['r']
     while stack:
         nid = stack.pop()
@@ -192,18 +207,36 @@ def build(rundir, do_verify, do_js, partial=False):
             ok = any(c['n'] >= 1 and bc.empty_class(c, chs) for c in cl)
             assert ok, 'not empty ' + nid
             rep['empty'].append(nid); continue
+        if r['status'] in ('thm_MT23', 'thm_TT14', 'thm_FT4'):
+            from tbnb_thm import theorem_leaf, THEOREMS
+            got = theorem_leaf(cl, lambda k1: chain[k1 - 1][1])
+            assert got is not None, 'theorem leaf condition fails ' + nid
+            rep.setdefault('theorem', []).append([nid, got]); continue
         if r['status'] not in ('excluded_lp', 'excluded_lib'):
             (rep['residual'] if r['status'] == 'residual' else rep['other']).append([nid, r['status']])
             continue
-        w = np.load(os.path.join(rundir, 'lib', '%s.npy' % r['lib']))
+        w = np.load(os.path.join(rundir, 'lib', '%s.npy' % fname(r['lib'])))
 
         class LPW:
             pass
         lpw = LPW(); lpw.w = w
         spec = leaf_spec(nid, cl, chain)
-        out = os.path.join(rundir, 'cert', 'leaf_%s_cert.json' % nid)
-        if not os.path.exists(out):
-            rc.export(spec, lpw, WIDTH, 10**9, out)
+        out = os.path.join(rundir, 'cert', 'leaf_%s_cert.json' % fname(nid))
+        # chain width of the LP that excluded the leaf (library checks use the fine chain)
+        width = F(r.get('width', str(WIDTH))) if r['status'] == 'excluded_lp' else WIDTH
+        # always rebuild the certificate from the replayed node and its weights and compare it with
+        # an existing file (review S1: node ids are reused after pruning); on any difference the file
+        # and its verification outputs are replaced
+        tmp = out + '.tmp'
+        rc.export(spec, lpw, width, 10**9, tmp)
+        if os.path.exists(out) and open(out, 'rb').read() == open(tmp, 'rb').read():
+            os.remove(tmp)
+        else:
+            for suf in ('_verify.json', '_js_out.json', '_cert_js.json'):
+                q = out.replace('_cert.json', suf)
+                if os.path.exists(q):
+                    os.remove(q)
+            os.replace(tmp, out)
         ent = dict(id=nid, lib=r['lib'], cert=os.path.basename(out),
                    cert_sha256=hashlib.sha256(open(out, 'rb').read()).hexdigest())
         rep['excluded'].append(ent)
@@ -227,11 +260,18 @@ def build(rundir, do_verify, do_js, partial=False):
         out = os.path.join(rundir, 'cert', ent['cert'])
         if do_js and js_selected(ent['id']):
             jo = out.replace('_cert.json', '_js_out.json')
+            jin = out.replace('_cert.json', '_cert_js.json')
+            if not os.path.exists(jin):
+                c = json.load(open(out)); c['normalized_target'] = c['target']; json.dump(c, open(jin, 'w'))
+            hin = hashlib.sha256(open(jin, 'rb').read()).hexdigest()
+            if os.path.exists(jo) and json.load(open(jo)).get('certificate_sha256') != hin:
+                os.remove(jo)          # JS output of another certificate (e.g. imported from the server): discard
             if not os.path.exists(jo):
-                c = json.load(open(out)); c['normalized_target'] = c['target']
-                jin = out.replace('_cert.json', '_cert_js.json'); json.dump(c, open(jin, 'w'))
+                if os.environ.get('JS_RUN', '1') != '1':
+                    ent['js'] = 'pending'; continue      # JS replay offloaded (server), result not yet imported
                 subprocess.run(['node', 'verify_box.js', jin, jo], capture_output=True, text=True)
             j = json.load(open(jo))
+            assert j.get('certificate_sha256') == hin, 'JS output does not belong to this certificate ' + jo
             ent.update(js=j['status'], js_surplus=j['surplus'])
             if do_verify:
                 v = json.load(open(out.replace('_cert.json', '_verify.json')))
@@ -239,6 +279,23 @@ def build(rundir, do_verify, do_js, partial=False):
                                    and [int(x) for x in j['class_minima']] == [c['gamma'] for c in v['classes']])
     allok = all(e.get('exact') == 'PASS' for e in rep['excluded']) if do_verify else None
     rep['open'] = openn
+    if rep.get('theorem'):
+        # theorem leaves rest on the separately verified tilt certificates: pin them (SHA-256, parameter)
+        from tbnb_thm import THEOREMS
+        cdir = os.environ.get('THM_CERT_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'thm_certs'))
+        rep['theorem_certs'] = {}
+        for name in sorted(set(t for _, t in rep['theorem'])):
+            th = THEOREMS[name]; fn = os.path.join(cdir, th['cert'])
+            raw = open(fn, 'rb').read(); h = hashlib.sha256(raw).hexdigest()
+            assert h == th['sha256'], 'theorem certificate hash ' + fn
+            if th.get('verify'):
+                vf = json.load(open(os.path.join(cdir, th['verify'])))
+                assert vf['status'] == 'PASS' and vf['certificate_sha256'] == h, 'theorem verification ' + th['verify']
+            assert th['key'] is None or F(json.loads(raw)[th['key']]) == th['t'], 'theorem parameter ' + fn
+            rep['theorem_certs'][name] = dict(file=th['cert'], sha256=h)
+        print('THEOREM leaves', len(rep['theorem']), rep['theorem_certs'], flush=True)
+    for fn_ in ('events.jsonl', 'root.json'):
+        rep[fn_.replace('.', '_') + '_sha256'] = hashlib.sha256(open(os.path.join(rundir, fn_), 'rb').read()).hexdigest()
     rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] and not openn else 'INCOMPLETE') if do_verify else 'BUILT'
     json.dump(rep, open(os.path.join(rundir, 'cert', 'report.json'), 'w'), indent=1)
     print('STATUS', rep['status'], 'leaves', len(leaves), 'excluded', len(rep['excluded']), 'empty', len(rep['empty']),

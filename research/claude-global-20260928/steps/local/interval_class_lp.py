@@ -6,8 +6,10 @@ midpoint angle with side B and conservative centre envelope r.
 Class 0 mass is maximised: min cost.w - sum_{c>=1} n_c G_c,  charge >= 1 on class 0,
 charge >= G_c on class c.  Excluded iff optimum < n_0 (then export + exact verification).
 """
+import os
 import numpy as np, highspy, time
 from sweep import sweep_multi, add_sentinel, legal_point_in_cell
+from sweep import FAST_SWEEP, boxes_vc, sweep_multi_fast, legal_point_in_cell_fast, FAST_EVORD, boxes_ev, sweep_multi_pre
 from anchor_lp import box_lines
 
 
@@ -20,7 +22,11 @@ class IntervalClassLP:
         inf = highspy.kHighsInf
         h.addVars(K, np.zeros(K), np.full(K, inf))
         h.changeColsCost(K, np.arange(K, dtype=np.int32), osys.cost)
-        lo = np.array([1.0] + [-inf] * (C - 1)); hi = np.array([1.0] + [inf] * (C - 1))
+        # class values G_c bounded by +-G_BOUND (server PERF_REPORT, proposal A): never binding for a class
+        # with rows (G_c <= a.w, far below 1e4 under the weight cap); keeps a class without rows from making
+        # the LP unbounded (then G_c = B, M << need, the separation adds the missing rows)
+        B = float(os.environ.get('G_BOUND', '1e4'))
+        lo = np.array([1.0] + [-B] * (C - 1)); hi = np.array([1.0] + [B] * (C - 1))
         h.addVars(C, lo, hi)
         h.changeColsCost(C, np.arange(K, K + C, dtype=np.int32), np.array([0.0] + [-cl['n'] for cl in classes[1:]]))
         self.h = h; self.K = K; self.C = C; self.nrows = 0
@@ -52,14 +58,27 @@ class IntervalClassLP:
         if ll is None:
             return []
         lo_a, lo_b, hi_a, hi_b, culo, cuhi = ll
-        u0, u1, v0, v1, w = self.S.fs.boxes(th, b, W)
-        u0, u1, v0, v1, w = add_sentinel(u0, u1, v0, v1, w, culo, cuhi)
-        vc = np.unique(np.concatenate([v0, v1, [-1e9, 1e9]]))
-        vals, cus, cvs, cb = sweep_multi(u0, u1, v0, v1, w, vc, culo, cuhi, lo_a, lo_b, hi_a, hi_b, len(lo_a), thr, K, 0.05)
+        if FAST_SWEEP and FAST_EVORD:
+            # fa-perf C: boxes, unique v-coordinates and the sorted box events shared per (W, theta, b)
+            evs_b, ord_b, vl_b, vr_b, w, vc = boxes_ev(self.S.fs, th, b, W)
+            vals, cus, cvs, cb = sweep_multi_pre(evs_b, ord_b, vl_b, vr_b, w, vc, culo, cuhi, lo_a, lo_b, hi_a, hi_b, len(lo_a), thr, K, 0.05)
+            lpc = legal_point_in_cell_fast
+        elif FAST_SWEEP:
+            # fa-perf C: boxes + unique v-coordinates shared per (W, theta, b); bit-identical sweep/point
+            u0, u1, v0, v1, w, vc = boxes_vc(self.S.fs, th, b, W)
+            u0, u1, v0, v1, w = add_sentinel(u0, u1, v0, v1, w, culo, cuhi)
+            vals, cus, cvs, cb = sweep_multi_fast(u0, u1, v0, v1, w, vc, culo, cuhi, lo_a, lo_b, hi_a, hi_b, len(lo_a), thr, K, 0.05)
+            lpc = legal_point_in_cell_fast
+        else:
+            u0, u1, v0, v1, w = self.S.fs.boxes(th, b, W)
+            u0, u1, v0, v1, w = add_sentinel(u0, u1, v0, v1, w, culo, cuhi)
+            vc = np.unique(np.concatenate([v0, v1, [-1e9, 1e9]]))
+            vals, cus, cvs, cb = sweep_multi(u0, u1, v0, v1, w, vc, culo, cuhi, lo_a, lo_b, hi_a, hi_b, len(lo_a), thr, K, 0.05)
+            lpc = legal_point_in_cell
         out = []
         for val, cell in zip(vals, cb):
             if val < 1e299:
-                p = legal_point_in_cell(cell, th, self.L, r, box=box)
+                p = lpc(cell, th, self.L, r, box=box)
                 if p is not None:
                     out.append((val, p))
         return out
