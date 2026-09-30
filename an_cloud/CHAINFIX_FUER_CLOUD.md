@@ -93,3 +93,43 @@ Umfang laut Daten: CPU in grob entschiedenen Teilungsknoten mit eingeschränktem
 - **Teilungen außerhalb des zulässigen Bereichs:** `geometric_split` halbiert die nominelle Box. Zentren liegen aber immer bei ≥ 1/2 von der Wand. Schnitte bei 205/512 ≈ 0,4 erzeugen ein leeres Kind und ein Kind gleich dem Elternknoten, kosten aber ein volles LP.
   - Umfang: 180 von 2506 Teilungen, rund 14 CPU-h; in f10_c4 vor dem Prune 81 von 340.
   - Abhilfe: nur den zulässigen Teil [r_k0, T − r_k0] der Box halbieren.
+
+## 6. Nachtrag 1 (30.09., ≈ 02:05 MESZ): Kettenköpfe, exakte Bestätigungen, Beinahe-Packung in f10_c4
+
+### 6.1 Wo schließt es? Ebenen der f10_c3-Hauptkette (Stand vor Prune, Standardsystem)
+
+| Knoten | Tiefe | korrigierte grobe Kette 1/1500 | feine Kette 1/6000 | darunter (alt) |
+|---|---:|---|---|---|
+| `r.0.7.7` | 3 | M − need = +0,067 | +0,031 | echter Teilungsknoten |
+| `r.0.7.7.6` (Kettenkopf, Klassen noch ohne k1-Grenze) | 4 | +0,021, bleibt offen | **excluded**, M = 6,9894, Float-Überschuss +0,061 % | 986 Knoten, 58,4 CPU-h = 99,7 % der Familie |
+| `r.0.7.7.6.6` (erste Winkelteilung, 6 Ringquadrate θ ≤ 14,93°) | 5 | **excluded**, M = 6,644 < 7, 101 s | – | 980 Knoten, 58,4 CPU-h |
+| `r.0.7.7.6.6.6.6.6` | 7 | **excluded**, Float +1,01 % | **excluded, exakt `verify_classprofile` PASS**, Überschuss 83 989 066 | 958 Knoten |
+
+**Folgerung: Der Fix allein schließt ab der ersten Winkelteilung. Die feine Kette schließt schon eine Ebene höher (Tiefe 4). Deshalb empfehlen wir beides: Patch einspielen und `COARSE_FAR` groß setzen, sodass vor jeder Teilung auch die feine Kette gerechnet wird.**
+- Kosten: etwa 5 CPU-min je Teilungsknoten.
+- Nutzen im Beispiel: 58 CPU-h.
+
+### 6.2 Weitere Belege
+
+- **f10_c4 `r.0.6.6.6.6.6.6.4`** (Tiefe 8, Kopf der 25-Ebenen-Stagnation):
+  - fein: **exakt `verify_classprofile` PASS**, Überschuss 319 769 287 bei M = 119 999 999 580;
+  - korrigiert grob: ebenfalls excluded (M = 5,667 < 6);
+  - darunter: 1007 Knoten = 27,4 CPU-h = 99,3 % der f10_c4-CPU.
+- **f9_c3 `r.0.8.8`** (Tiefe 3; darunter 221 Knoten, 99 % der f9_c3-CPU): derselbe Knoten mit altem und mit gepatchtem Produktionscode (`tbnb.evaluate`, ohne Satzvektoren und Warmzeilen):
+  - alt: Teilung, M = 8,050, Winkelteilung bei k = 621, 364 s;
+  - gepatcht: **excluded_lp** auf der korrigierten groben Kette, M = 7,975 < 8, Float-Überschuss +0,15 %, 479 s.
+  - Wandzeiten bei Last 35–58.
+- Zertifikate liegen bei uns: fa-weights `runs/B_std_cert.json` (SHA-256 98405e76…) und `runs/A_std_cert.json` (9472ca5b…). Sie sind Python-exakt, JS nicht gerechnet. Auf Wunsch legen wir sie hier ab; euer `tbnb_certify` erzeugt sie nach Übernahme ohnehin selbst.
+
+### 6.3 Wichtig für 2a: f10_c4 enthält eine Beinahe-Packung (Burns-Variante)
+
+- **VERIFIZIERT-EXAKT:** Die Wurzel von f10_c4 enthält eine überlappungsfreie Packung bei L = 4,677648296893556 = T + 0,0021182, nachgeprüft in rationaler Arithmetik (Trennachsen, Wände, Klassenzugehörigkeit).
+  - Es ist eine Burns-Variante. Ein gekipptes Quadrat des Blocks (≈ −39,6°) sitzt auf kanonischem Wandabstand 0,8 = D und zählt daher als Innenquadrat.
+  - Muster: f = 10, c = 4, Seiten B2 R2 T1 L1; 7 Innenquadrate, davon 4 im Ring und 3 im Kern bei R = 3/2. Sie liegt also im Ast `r.0.4`.
+  - Die Schwelle wird nur durch eine gemeinsame Bewegung der beweglichen Quadrate erreicht; die Einzelkäfige der gespeicherten Burns-Varianten überqueren D nicht.
+- Eine zweite Kandidatin: Stufe-1-Becken 15 (L = 4,683028) hat ein einzeln bewegliches Quadrat (16), das von der Seite R ins Innere wechseln kann (d_T 0,684–0,828, NUMERISCH).
+- **Folge:** Laut unserem B2-Ergebnis (`B2_FUER_CLOUD.md`) schließt das Ladungs-LP Boxen, die Burns enthalten, in keiner Größe aus (M − need = 0 auch bei ±0,0005/±0,01°). **Der Ast f10_c4 `r.0.4` terminiert daher nur mit einem geometrischen Blatttyp** (g10-Kettentest aus B2 nach Auflösen der D4-Bilder) oder als gelistete Restbox mit Übergabe an Schritt 3 wie in 2c.
+  - Die Datei mit exakten Koordinaten liegt bei uns (`phase2/F/fa-nearpack/burns_f10c4_exact.json`); wir legen sie auf Wunsch hier ab.
+  - Ein Zensus aller Familien auf solche Varianten (L < T + 0,01) läuft.
+- **E1 selbst (NUMERISCH, kein Beweis):** Bei L = U sind die 13 Kernquadrate exakt fest. Die freien Quadrate 2, 4, 9 und 13 lassen sich auch gemeinsam nicht so umsetzen, dass f ≠ 11 oder c ≤ 3 wird; der Optimierer lässt mindestens 0,023 Eindringtiefe übrig. 2a bleibt formal intakt.
+  - Achtung für eine strenge Fassung: Ohne die festgeklemmten Quadrate 4 und 13 hätte Rassler 9 Platz bis Wandabstand 0,99.
