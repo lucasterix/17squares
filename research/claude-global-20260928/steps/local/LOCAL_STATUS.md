@@ -17,3 +17,11 @@
 - Server (32 vCPU): Queues 10:1 (6 Worker), 10:2 (6), 6:4→6:0, 9:4→9:0, 11:2→11:1→11:0→11:3, 10:0→8:0, 7:4→7:0 (je 4).
 - Mac: 10:4, 10:3 (je 3).
 - f8_c1..c4: Stand liegt noch auf der abgeschalteten Workstation (Push angefragt).
+
+## Nachtrag (30.09., ~01:55 UTC): v2_perf übernommen; Kettenköpfe aus M2
+- **v2_perf läuft seit 01:30 UTC auf Server und Mac** (6985d80e). Eigene Tests vorher: v2 ≡ v2_perf bitgleich an 3 Knoten
+  (Status, M bis zur letzten Stelle; 134→65 s, 51→15 s); tbnb_certify alt ≡ v2 beim Nachspielen von f10_c3 und f10_c1
+  (53/53 und 655/655 Zertifikate bytegleich).
+- **Köpfe aus M2 mit v2_perf auf Kopien ausgewertet – keiner schließt:** f10_c1 r.5.3.4.7.3.7 (M 7,0587), r.5.4.3.4.7.7 (7,0521),
+  r.5.5.2.5.7.7 (7,0500); f10_c2 r.0.2.5.2.6.6 (6,0663); f10_c2 r.0.6.8.7 und f10_c4 r.0.6.6.6.6: Teilung ohne LP (Quadrant/geometrisch).
+  Die Teilbäume bleiben daher stehen (kein Prune); neue Knoten darunter rechnen mit v2_perf.
