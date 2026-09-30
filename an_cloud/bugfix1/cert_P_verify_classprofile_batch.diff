@@ -1,0 +1,36 @@
+--- ../../code_live/verify_classprofile_batch.py	2026-09-30 10:14:11
++++ src/verify_classprofile_batch.py	2026-09-30 10:38:24
+@@ -23,6 +23,18 @@
+     base = json.loads(base_raw)
+     data_cache = {}; min_cache = {}; allok = True
+     for path in paths:
++        try:
++            allok &= one(path, base, data_cache, min_cache)
++        except Exception as e:           # malformed certificate: record, continue with the others
++            allok = False
++            json.dump(dict(status='ERROR', error=repr(e)[:300], certificate_sha256=hashlib.sha256(open(path, 'rb').read()).hexdigest()),
++                      open(path.replace('_cert.json', '_verify.json'), 'w'), indent=1)
++            print(os.path.basename(path), 'ERROR', repr(e)[:200], flush=True)
++    return allok
++
++
++def one(path, base, data_cache, min_cache):
++    if True:
+         t0 = time.time()
+         cert = json.load(open(path))
+         T = F(cert['target']); A = LNAT / T
+@@ -58,13 +70,12 @@
+                 assert g is not None, 'class with positive count but empty region'
+                 total += nk * g
+         ok = total > M
+-        allok &= ok
+         res = dict(status='PASS' if ok else 'FAIL', target=str(T), profile=prof, budget_units=M, classes=rows,
+                    sum_n_gamma=total, surplus=total - M, seconds=time.time() - t0,
+                    certificate_sha256=hashlib.sha256(open(path, 'rb').read()).hexdigest())
+         json.dump(res, open(path.replace('_cert.json', '_verify.json'), 'w'), indent=1)
+         print(os.path.basename(path), res['status'], res['surplus'], round(res['seconds']), flush=True)
+-    return allok
++        return ok
+ 
+ 
+ if __name__ == '__main__':

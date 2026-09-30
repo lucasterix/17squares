@@ -1,0 +1,49 @@
+--- ../../code/verify_coverage.py	2026-09-30 00:35:47
++++ src/verify_coverage.py	2026-09-30 10:38:24
+@@ -17,6 +17,27 @@
+ certificates, *_ucert_pool.json of untied certificates)"""
+ import sys, json, itertools
+ from fractions import Fraction as F
++import os, hashlib
++T = F(4675530093604551, 10**15); THI = F(20711, 50000); DF = F(4, 5)
++STD = {'interior': [DF, T - DF, DF, T - DF], 'corner': [0, DF, 0, DF], 'side': [DF, T - DF, 0, DF], 'frame': [0, T, 0, DF]}
++
++
++def check_tied(fn, d):
++    # the gammas are only lower bounds for ALL squares of a type if the certificate's pieces are the standard ones
++    assert F(d['target']) == T, 'target ' + fn
++    assert sum(d['profile']) == 17, 'profile sum != 17 ' + fn
++    cf = fn.replace('_verify.json', '_cert.json'); raw = open(cf, 'rb').read()
++    assert hashlib.sha256(raw).hexdigest() == d['certificate_sha256'], 'certificate hash ' + fn
++    for c in json.loads(raw)['classes']:
++        b = [F(v) for v in c['box']]; s = STD[c['name']]
++        assert b[0] <= s[0] and b[1] >= s[1] and b[2] <= s[2] and b[3] >= s[3], 'non-standard piece ' + c['name'] + ' ' + fn
++        assert F(c['chain_start']) == 0 and F(c['chain_end']) >= THI, 'angle range ' + c['name'] + ' ' + fn
++
++
++def check_pool(fn, d):
++    cf = os.path.join(os.path.dirname(fn), d['certificate']); raw = open(cf, 'rb').read()
++    assert hashlib.sha256(raw).hexdigest() == d['certificate_sha256'], 'pool certificate hash ' + fn
++    assert F(json.loads(raw)['target']) == T, 'pool target ' + fn
+ h = F(1, 2)
+ pos = [(0, 0), (h, 0), (1, 0), (1, h), (1, 1), (h, 1), (0, 1), (0, h)]
+ cls_of = {(0, 0): 'corner_BL', (1, 0): 'corner_BR', (1, 1): 'corner_TR', (0, 1): 'corner_TL',
+@@ -49,15 +70,18 @@
+ for fn in files:
+     d = json.load(open(fn))
+     if 'gamma' in d:
++        check_pool(fn, d)
+         pools.append((fn, {k: int(v) for k, v in d['gamma'].items()}, int(d['budget_units'])))
+     elif 'tbnb_profile' in d:
+         # tied B&B family (tbnb_certify.py report with PASS): all patterns with the given frame
+         # count and number of occupied corners
+         assert d['status'] == 'PASS', fn
+         pr = d['tbnb_profile']
++        assert F(d['case_rule_D']) == DF and sum(pr.values()) == 17, 'family rule ' + fn   # needs tbnb_certify patch P1
+         families.append((fn, pr['corner'] + pr['side'], pr['corner']))
+     else:
+         assert d['status'] == 'PASS', fn
++        check_tied(fn, d)
+         gm = {c['name']: int(c['gamma']) for c in d['classes']}
+         prof = dict(zip([c['name'] for c in d['classes']], d['profile']))
+         tied.append((fn, prof, gm))

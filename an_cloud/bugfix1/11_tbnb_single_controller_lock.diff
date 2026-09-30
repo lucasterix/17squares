@@ -1,0 +1,15 @@
+--- a/tbnb.py
++++ b/tbnb.py
+@@ -533,6 +533,12 @@
+             elif e['kind'] == 'result':
+                 results[e['res']['id']] = e['res']
+     out = open(evf, 'a')
++    import fcntl
++    try:
++        # one controller per run directory: a second queue/restart on the same family would interleave events
++        fcntl.flock(out, fcntl.LOCK_EX | fcntl.LOCK_NB)
++    except OSError:
++        print('STOP another tbnb.py holds %s' % evf, flush=True); sys.exit(3)
+ 
+     def log(kind, **kw):
+         kw['kind'] = kind; out.write(json.dumps(kw) + '\n'); out.flush()

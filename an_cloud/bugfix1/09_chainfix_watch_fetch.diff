@@ -1,0 +1,13 @@
+--- a/chainfix_watch.sh
++++ b/chainfix_watch.sh
+@@ -10,7 +10,9 @@
+ while true; do
+   head=$($G ls-remote origin refs/heads/solo/step3 2>/dev/null | cut -f1)
+   if [ -n "$head" ] && [ "$head" != "$base" ]; then
+-    $G fetch -q origin solo/step3 2>/dev/null
++    # a failed fetch must not mark the new head as seen (the log would be empty and the commits skipped for good)
++    $G fetch -q origin solo/step3 2>/dev/null && $G cat-file -e "$head^{commit}" 2>/dev/null && $G cat-file -e "$base^{commit}" 2>/dev/null \
++      || { echo "$(date) fetch/Basis fehlt, neuer Versuch in 180 s"; sleep 180; continue; }
+     hits=$($G log --format="%h %ci %s" $base..$head 2>/dev/null | grep "an_cloud:")
+     echo $head > $STATE
+     if [ -n "$hits" ]; then echo "NEUE an_cloud-COMMITS:"; echo "$hits"; exit 0; fi

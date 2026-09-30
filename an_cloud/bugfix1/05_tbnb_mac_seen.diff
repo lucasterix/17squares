@@ -1,0 +1,11 @@
+--- a/tbnb_mac.sh
++++ b/tbnb_mac.sh
+@@ -13,7 +13,7 @@
+   $G add -- tbnb_f10_c*/root.json tbnb_f10_c*/events.jsonl tbnb_f10_c*/lib/*.npy log_tbnb_f10_c*.txt log_tbnb_queue_local.txt
+   $G diff --cached --quiet || { $G commit -q -m "local: tied family $1" && $G push -q origin local-results && echo "$(date) pushed $1"; }
+ }
+-seen=0
++seen=$(grep -c " END " log_tbnb_queue_local.txt 2>/dev/null); seen=${seen:-0}   # the log is appended across restarts
+ while pgrep -f "tbnb_queue_local.sh $NP 10:" >/dev/null; do
+   sleep 120
+   n=$(grep -c " END " log_tbnb_queue_local.txt 2>/dev/null); n=${n:-0}

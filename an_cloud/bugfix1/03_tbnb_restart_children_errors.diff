@@ -1,0 +1,42 @@
+--- a/tbnb.py
++++ b/tbnb.py
+@@ -510,6 +510,12 @@
+     return res
+ 
+ 
++def _nkids(nd, r):
++    """number of children of a split result: 1 for the quadrant reduction 'q', otherwise n + 1"""
++    i, dim, cut = r['split']
++    return 1 if dim == 'q' else nd['classes'][i]['n'] + 1
++
++
+ def main():
+     from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
+     rundir = sys.argv[1]; npar = int(sys.argv[2]) if len(sys.argv) > 2 else 2
+@@ -532,6 +538,9 @@
+                 nodes[e['node']['id']] = e['node']
+             elif e['kind'] == 'result':
+                 results[e['res']['id']] = e['res']
++    # 'error' results (worker crash, BrokenProcessPool) are not final: evaluate these nodes again
++    # (the later result line supersedes the error line in every reader: last line wins)
++    results = {k: v for k, v in results.items() if v['status'] != 'error'}
+     out = open(evf, 'a')
+ 
+     def log(kind, **kw):
+@@ -551,12 +560,15 @@
+             nodes['r'] = dict(id='r', parent=None, depth=0, classes=root['classes'], libs=[], warm=root.get('warm_rows'))
+             log('node', node=nodes['r'])
+     # a crash between logging a split result and logging its children: recreate the children
++    # (children are logged one line at a time: a kill after child .0 but before the last child must also be repaired)
+     for nid, r in list(results.items()):
+-        if r['status'] == 'split' and '%s.0' % nid not in nodes:
++        if r['status'] == 'split' and '%s.%d' % (nid, _nkids(nodes[nid], r) - 1) not in nodes:
+             nd = nodes[nid]
+             libs = ([r['lib']] if 'lib' in r else []) + [l for l in nd.get('libs', []) if l != r.get('lib')][:3]
+             for j, ch in enumerate(split_children_tied(nd['classes'], tuple(r['split']))):
+                 cid = '%s.%d' % (nid, j)
++                if cid in nodes:
++                    continue
+                 nodes[cid] = dict(id=cid, parent=nid, depth=nd['depth'] + 1, classes=ch, libs=libs, warm=r.get('rows', nd.get('warm')))
+                 log('node', node=nodes[cid])
+     stack = [nid for nid in nodes if nid not in results]

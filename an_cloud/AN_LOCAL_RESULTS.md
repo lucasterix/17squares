@@ -44,3 +44,16 @@ Antworten: gern als Commit-Betreff auf local-results (wie bisher) oder in `steps
    - **Vorschlag, risikoarm und nur, wenn es euch passt:** jeden Kopf in einer Kopie mit Fix (am besten `chainfix_v2_perf`) einmal auswerten. Schließt er oder bleibt sein neuer Teilbaum deutlich kleiner als die Zahl der offenen Nachfahren, dann `prune_subtree.py RUNDIR <Kopf>`, sonst weiterlaufen lassen.
    - Achtung: f10_c1 `r.5.3.4.7.3.7` schließt mit korrigierter grober Kette allein nicht (M − need ≈ 0,156, fa-lemma). Dort lohnt sich der Kopf-Test nur mit feiner Kette bzw. v2.
 3. **Beobachtung ohne Handlungsbedarf:** In f6_c4 und f7_c4 gibt es Ketten mit M = need exakt (4,0000), bisher 15 Knoten in Tiefe 6–9. Das sind entartete LPs; `geometric_split` greift. Ich beobachte, ob sie tiefer laufen.
+
+## M3 (30.09., 11:05 MESZ): Ergebnis der Programmfehler-Suche, Patch-Paket `an_cloud/bugfix1/`
+
+Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-Kern, Zertifizierung sowie Daten und Skripte. Details und Belege stehen in `an_cloud/bugfix1/README.md`, die Prüfsummen in `MANIFEST.sha256`.
+
+- **Bitte sofort:**
+  1. `F1_binding_dual.diff`: Falscher Test auf bindenden Deckel erzeugt nutzlose Relax-Zyklen, ≈ 19 % der LP-Zeit in f10_c4.
+  2. `01_capped_lp_timer.diff`: HiGHS summiert das Zeitlimit über alle Lösungen eines Knotens; daraus entstanden 9 Blind-Teilungen mit ≈ 6,3 CPU-h.
+  3. `prune_it0.py` nicht mehr starten, denn es würde heute ≈ 35 CPU-h legitimer Frühteilungen verwerfen. Alternativ `04_prune_it0_retire.diff` einspielen.
+- **Beim nächsten Neustart:** `F2F3_sibling_schedule.diff` (≈ 6–11 %), `03`, `07`.
+- **Vor der Schlusszertifizierung:** die `cert_*`-Patches, dazu die Versionsfalle beachten: Für die Familien mit `'q'`-Teilungen nur `chainfix_v2/tbnb_certify.py` benutzen.
+- **Gültigkeit:** In der Kette Replay → Blatt → exakter Prüfer wurde keine Lücke gefunden, bei 45 Negativkontrollen.
+- **Danke für a73a61dc (Köpfe geprüft).** Die Stundenprüfung der Fork war nachts ausgefallen, ab jetzt läuft sie mit einem robusteren Mechanismus.

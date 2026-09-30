@@ -1,0 +1,16 @@
+--- a/capped_lp.py
++++ b/capped_lp.py
+@@ -260,6 +260,13 @@
+                 lp.update_age()
+                 if eps_split is not None and lp.status == 'Optimal' and M >= need - eps_split and not lp.binding():
+                     return 'split', M, dict(it=it)
++                # opt-in (DEGEN_EXIT=1): at margin 0 the LP value only grows with further rows, so M >= need means
++                # the LP can no longer exclude; tbnb splits such a node geometrically (DEGEN rule) when M stays
++                # within DEGEN_TOL of need, i.e. the remaining iterations do not change the split (c=4 families:
++                # w = 0.5 e_o on a point orbit, M = need exactly)
++                if (os.environ.get('DEGEN_EXIT', '0') == '1' and lp.status == 'Optimal' and not getattr(lp, 'margin', 0)
++                        and need <= M < need + float(os.environ.get('DEGEN_TOL', '1e-3')) and not lp.binding()):
++                    return 'not_excluded', M, dict(it=it, degen_exit=True)
+                 if it % check_every == check_every - 1 and M < need - 0.02:
+                     ok, sp, mins = lp.true_check()
+                     if verbose:

@@ -1,0 +1,14 @@
+--- a/prune_it0.py
++++ b/prune_it0.py
+@@ -6,6 +6,11 @@
+ node stays open and is evaluated again.  Stop the run first.  Validity is unaffected either way
+ (splits always cover the node); this only removes wasted subtrees."""
+ import sys, json, os, time, shutil
++if '--legacy' not in sys.argv and '--dry' not in sys.argv:
++    # since the capped_lp fix (29.09.) an it-0 split is a legitimate early split (Optimal LP, M >= need + EARLY_SPLIT);
++    # the criterion below would now discard valid subtrees (30.09.: f11_c2 508 nodes / 18.6 CPU-h, f10_c0 138 / 9.5,
++    # f10_c2 180 / 7.1; bug-data/RESULT.md)
++    sys.exit('prune_it0.py: one-time cleanup for runs before the capped_lp fix; use --dry to inspect, --legacy to force')
+ rundir = sys.argv[1]; dry = '--dry' in sys.argv
+ evf = os.path.join(rundir, 'events.jsonl')
+ lines = open(evf).readlines()

@@ -1,0 +1,20 @@
+--- a/capped_lp.py
++++ b/capped_lp.py
+@@ -114,12 +114,15 @@
+         # guard against simplex stalls (observed: single dual-simplex solves hanging for hours on
+         # degenerate nodes): time-limit each solve, then fall back to IPM without crossover
+         tl = float(os.environ.get('LP_TLIM', '1200'))
+-        self.h.setOptionValue('time_limit', tl)
++        # HiGHS compares time_limit with the CUMULATIVE run time of this Highs object (all run() calls of the
++        # cutting-plane loop; bug-data/highs_timer_test.py, highspy 1.15.1): without the offset every solve
++        # after 1200 s of LP time in a node aborts at once (-> ipm) and the node dies at 2400 s (LPTimeout)
++        self.h.setOptionValue('time_limit', self.h.getRunTime() + tl)
+         self.h.run()
+         if self.h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit:
+             print('LP time limit %.0fs: switching to ipm' % tl, flush=True)
+             self.h.setOptionValue('solver', 'ipm'); self.h.setOptionValue('run_crossover', 'off')
+-            self.h.setOptionValue('time_limit', float(os.environ.get('LP_TLIM2', '2400')))
++            self.h.setOptionValue('time_limit', self.h.getRunTime() + float(os.environ.get('LP_TLIM2', '2400')))
+             self.h.run()
+             if self.h.getModelStatus() == highspy.HighsModelStatus.kTimeLimit:
+                 raise LPTimeout('simplex and ipm time limits exceeded')

@@ -1,0 +1,11 @@
+--- a/sync_server.sh
++++ b/sync_server.sh
+@@ -17,6 +17,8 @@
+ push() {
+   for f in tbnb_f*_c*; do
+     [[ " $MAC " == *" $f "* ]] && continue
++    # rsync may copy events.jsonl in the middle of an append: never commit a copy whose last line is incomplete
++    [ -n "$(tail -c1 $f/events.jsonl 2>/dev/null)" ] && { echo "$(date) $f: letzte Zeile unvollständig, nicht gepusht"; continue; }
+     $G add -- $f/root.json $f/events.jsonl $f/lib log_$f.txt 2>/dev/null
+   done
+   $G add log_tbnb_queue_server.txt 2>/dev/null

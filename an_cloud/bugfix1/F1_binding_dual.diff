@@ -1,0 +1,24 @@
+--- code_live/capped_lp.py	2026-09-30 10:14:11
++++ bug-core/code/capped_lp.py	2026-09-30 10:49:52
+@@ -172,7 +172,20 @@
+ 
+     def binding(self):
+         Mw = float(self.S.cost @ self.w)
+-        return Mw > self.cap * (1 - 1e-3) or float(self.w.max()) > self.wmax * (1 - 1e-3)
++        prim = Mw > self.cap * (1 - 1e-3) or float(self.w.max()) > self.wmax * (1 - 1e-3)
++        if not prim or os.environ.get('BIND_DUAL', '1') != '1':
++            return prim
++        # bug-core F1: an ACTIVE cap / weight bound limits the LP value only if it has a nonzero dual (row dual
++        # of the cap row 0, reduced costs of the weights at wmax).  With zero duals the same LP without cap and
++        # bounds has the same value on the same rows (dual-degenerate optimum: c.w grows along an optimal face,
++        # the simplex vertex sits on the cap), so relax() cannot change M and the early split is justified.
++        # Must be called right after solve() (as in run_capped).
++        sol = self.h.getSolution()
++        tol = float(os.environ.get('BIND_DUAL_TOL', '1e-9'))
++        if abs(float(sol.row_dual[0])) > tol:
++            return True
++        at = np.nonzero(self.w >= self.wmax * (1 - 1e-3))[0]
++        return bool(len(at)) and float(np.abs(np.asarray(sol.col_dual)[at]).max()) > tol
+ 
+     def _class_min(self, cl, W, stride=1):
+         m = math.inf

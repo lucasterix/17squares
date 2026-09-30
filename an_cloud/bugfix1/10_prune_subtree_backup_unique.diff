@@ -1,0 +1,11 @@
+--- a/prune_subtree.py
++++ b/prune_subtree.py
+@@ -7,6 +7,8 @@
+ rundir, nid = sys.argv[1], sys.argv[2]
+ evf = os.path.join(rundir, 'events.jsonl')
+ bak = evf + '.bak_prune_%d' % int(time.time())
++while os.path.exists(bak):            # several prunes within one second (PRUNE_CMDS) must not overwrite the first backup
++    bak += '_'
+ shutil.copy(evf, bak)
+ pre = nid + '.'
+ keep = []; drop_n = drop_r = 0; found = False

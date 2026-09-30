@@ -1,0 +1,11 @@
+--- a/ws_run.sh
++++ b/ws_run.sh
+@@ -33,7 +33,7 @@
+   git add -- tbnb_f8_c*/root.json tbnb_f8_c*/events.jsonl tbnb_f8_c*/lib/*.npy log_tbnb_f8_c*.txt log_tbnb_queue_local.txt
+   git diff --cached --quiet || { git commit -q -m "ws: tied family $1" && git push -q -u origin local-results-ws && echo "$(date) pushed $1"; }
+ }
+-seen=0
++seen=$(grep -c " END " log_tbnb_queue_local.txt 2>/dev/null); seen=${seen:-0}   # the log is appended across restarts
+ while pgrep -f "tbnb_queue_local.sh $NP 8:" >/dev/null; do
+   sleep 120
+   n=$(grep -c " END " log_tbnb_queue_local.txt 2>/dev/null); n=${n:-0}

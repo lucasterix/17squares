@@ -1,0 +1,110 @@
+--- ../../code_live/tbnb_certify.py	2026-09-30 10:14:11
++++ src/tbnb_certify.py	2026-09-30 10:42:13
+@@ -25,6 +25,7 @@
+ 
+ T = F(4675530093604551, 10**15); THI = F(20711, 50000); WIDTH = F(1, 6000); NFULL = 2486
+ LNAT = F(4613, 1000); A = LNAT / T
++DFRAME = F(4, 5)          # frame distance D of the framework (FRAMEWORK section 1); families are defined with it
+ 
+ 
+ def full_chain():
+@@ -143,6 +144,7 @@
+     if 'cases' in root:
+         assert r['status'] == 'cases'
+         rule = root['case_rule']; assert rule['type'] == 'corner_zones'
++        assert F(rule['D']) == DFRAME, 'case rule D differs from the framework constant 4/5'
+         exp = corner_zone_cases(rule)
+         assert len(exp) == len(root['cases']) == r['n']
+         assert sorted(norm(c) for c in exp) == sorted(norm(c) for c in root['cases']), 'case list differs from the rule'
+@@ -151,6 +153,7 @@
+         assert all(sum(c['n'] for c in cl) == 17 for cl in root['cases']), 'case profile sum != 17'
+         stack = ['r.%d' % j for j in range(len(root['cases']))]
+     else:
++        assert norm(nodes['r']['classes']) == norm(root['classes']), 'root node in events.jsonl differs from root.json'
+         assert sum(c['n'] for c in nodes['r']['classes']) == 17, 'root profile sum != 17'
+         stack = ['r']
+     while stack:
+@@ -197,6 +200,7 @@
+     rep = dict(leaves=len(leaves), empty=[], excluded=[], residual=[], other=[])
+     if 'case_rule' in root:
+         rep['tbnb_profile'] = root['case_rule']['profile']
++        rep['case_rule_D'] = str(F(root['case_rule']['D'])); rep['case_rule_W'] = str(F(root['case_rule']['W'])); rep['target'] = str(T)
+         rep['root_sha256'] = hashlib.sha256(open(os.path.join(rundir, 'root.json'), 'rb').read()).hexdigest()
+     base = os.path.join(os.environ['KLEDDAMAG_SRC'], '..', 'certificate.json')
+     for nid in sorted(leaves):
+@@ -242,14 +246,22 @@
+         rep['excluded'].append(ent)
+     if do_verify:
+         # exact verification of all leaf certificates in one batch (class minima shared per weights)
++        for e in rep['excluded']:
++            # a verification output of ANOTHER certificate (imported / older run) is stale: discard and re-verify
++            vf = os.path.join(rundir, 'cert', e['cert'].replace('_cert.json', '_verify.json'))
++            if os.path.exists(vf) and json.load(open(vf)).get('certificate_sha256') != e['cert_sha256']:
++                os.remove(vf)
+         todo = sorted((e for e in rep['excluded'] if not os.path.exists(os.path.join(rundir, 'cert', e['cert'].replace('_cert.json', '_verify.json')))),
+                       key=lambda e: e['lib'])
+         if todo:
+-            subprocess.run([sys.executable, 'verify_classprofile_batch.py'] + [os.path.join(rundir, 'cert', e['cert']) for e in todo])
++            here = os.path.dirname(os.path.abspath(__file__))
++            for i0 in range(0, len(todo), 400):     # bounded argument lists (ARG_MAX), absolute script path
++                subprocess.run([sys.executable, os.path.join(here, 'verify_classprofile_batch.py')] +
++                               [os.path.join(rundir, 'cert', e['cert']) for e in todo[i0:i0 + 400]])
+         for ent in rep['excluded']:
+             v = json.load(open(os.path.join(rundir, 'cert', ent['cert'].replace('_cert.json', '_verify.json'))))
+             assert v['certificate_sha256'] == ent['cert_sha256']
+-            ent.update(exact=v['status'], surplus=v['surplus'])
++            ent.update(exact=v['status'], surplus=v.get('surplus'))
+     frac = float(os.environ.get('JS_SAMPLE', '1'))
+ 
+     def js_selected(nid):
+@@ -261,15 +273,19 @@
+         if do_js and js_selected(ent['id']):
+             jo = out.replace('_cert.json', '_js_out.json')
+             jin = out.replace('_cert.json', '_cert_js.json')
+-            if not os.path.exists(jin):
+-                c = json.load(open(out)); c['normalized_target'] = c['target']; json.dump(c, open(jin, 'w'))
++            c = json.load(open(out)); c['normalized_target'] = c['target']; want = json.dumps(c)
++            if not os.path.exists(jin) or open(jin).read() != want:
++                # the JS input must be THIS certificate (a stale or imported one would be replayed instead)
++                open(jin, 'w').write(want)
++                if os.path.exists(jo):
++                    os.remove(jo)
+             hin = hashlib.sha256(open(jin, 'rb').read()).hexdigest()
+             if os.path.exists(jo) and json.load(open(jo)).get('certificate_sha256') != hin:
+                 os.remove(jo)          # JS output of another certificate (e.g. imported from the server): discard
+             if not os.path.exists(jo):
+                 if os.environ.get('JS_RUN', '1') != '1':
+                     ent['js'] = 'pending'; continue      # JS replay offloaded (server), result not yet imported
+-                subprocess.run(['node', 'verify_box.js', jin, jo], capture_output=True, text=True)
++                subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verify_box.js'), jin, jo], capture_output=True, text=True)
+             j = json.load(open(jo))
+             assert j.get('certificate_sha256') == hin, 'JS output does not belong to this certificate ' + jo
+             ent.update(js=j['status'], js_surplus=j['surplus'])
+@@ -278,6 +294,9 @@
+                 ent['js_match'] = (j['status'] == v['status'] and int(j['surplus']) == v['surplus']
+                                    and [int(x) for x in j['class_minima']] == [c['gamma'] for c in v['classes']])
+     allok = all(e.get('exact') == 'PASS' for e in rep['excluded']) if do_verify else None
++    rep['js_fail'] = [e['id'] for e in rep['excluded'] if e.get('js') not in (None, 'PASS', 'pending')]
++    if do_js and rep['js_fail']:
++        allok = False          # an independent JS replay that FAILS blocks PASS (minima may differ: hull rounding)
+     rep['open'] = openn
+     if rep.get('theorem'):
+         # theorem leaves rest on the separately verified tilt certificates: pin them (SHA-256, parameter)
+@@ -292,11 +311,15 @@
+                 vf = json.load(open(os.path.join(cdir, th['verify'])))
+                 assert vf['status'] == 'PASS' and vf['certificate_sha256'] == h, 'theorem verification ' + th['verify']
+             assert th['key'] is None or F(json.loads(raw)[th['key']]) == th['t'], 'theorem parameter ' + fn
+-            rep['theorem_certs'][name] = dict(file=th['cert'], sha256=h)
++            cj = json.loads(raw); assert F(cj.get('target', cj.get('L'))) >= T, 'theorem certificate side < T ' + fn
++            rep['theorem_certs'][name] = dict(file=th['cert'], sha256=h, verification=th.get('verify'))
++            if not th.get('verify') and os.environ.get('THM_UNPINNED_OK') != '1':
++                rep.setdefault('theorem_unpinned', []).append(name)     # no pinned verification record (FT4)
+         print('THEOREM leaves', len(rep['theorem']), rep['theorem_certs'], flush=True)
+     for fn_ in ('events.jsonl', 'root.json'):
+         rep[fn_.replace('.', '_') + '_sha256'] = hashlib.sha256(open(os.path.join(rundir, fn_), 'rb').read()).hexdigest()
+-    rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] and not openn else 'INCOMPLETE') if do_verify else 'BUILT'
++    rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] and not openn and not rep.get('theorem_unpinned')
++                     else 'INCOMPLETE') if do_verify else 'BUILT'
+     json.dump(rep, open(os.path.join(rundir, 'cert', 'report.json'), 'w'), indent=1)
+     print('STATUS', rep['status'], 'leaves', len(leaves), 'excluded', len(rep['excluded']), 'empty', len(rep['empty']),
+           'residual', len(rep['residual']), 'other', rep['other'], flush=True)
