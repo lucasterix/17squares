@@ -1,13 +1,19 @@
 #!/bin/bash
-# Hetzner-Server (32 vCPU): gebundene Familien f=10 c=2 und c=1, 2 Ströme à NP Worker.
-# Beide Familien mit Standard EARLY_SPLIT=0.05 (Nachtrag 7: Vorgabe B aus Nachtrag 6 entfällt).
+# Hetzner-Server (32 vCPU): alle offenen Familien außer f10_c3/c4 (Mac) nach Übernahme von Cloud und f=7-Session (30.09.2026).
+# Ströme laufen parallel, jede Familie nur einmal gleichzeitig; eine Queue arbeitet ihre Familien nacheinander ab.
 cd /root/s17/local
 . .venv/bin/activate
 export KLEDDAMAG_SRC=/root/s17/kleddamag/bounds/4.66001/global_src
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
 export COARSE_FAR=100   # CLOUD_DECISION Nachtrag 14: feine Kette vor jeder Teilung
-NP=${NP:-15}
-./tbnb_queue_local.sh $NP 10:2 &
-./tbnb_queue_local.sh $NP 10:1 &
+NP_BIG=${NP_BIG:-6}; NP=${NP:-4}
+./tbnb_queue_local.sh $NP_BIG 10:1 &
+./tbnb_queue_local.sh $NP_BIG 10:2 &
+./tbnb_queue_local.sh $NP 6:4 6:3 6:2 6:1 6:0 &
+./tbnb_queue_local.sh $NP 9:4 9:3 9:2 9:1 9:0 &
+./tbnb_queue_local.sh $NP 11:3 11:2 11:1 11:0 &
+./tbnb_queue_local.sh $NP 10:0 8:0 &
+# f=7 (aus cloud-f7-results) erst nach Nachholen von Satzblatt-Prune und Kettenfix-Köpfen: Marker f7_ready
+[ -f f7_ready ] && ./tbnb_queue_local.sh $NP 7:4 7:3 7:2 7:1 7:0 &
 wait
 echo "$(date) ALL DONE"
