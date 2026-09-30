@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S17 Baum-Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+:root{
+  --bg:#060a11; --bg2:#0a111c; --panel:#0c1422; --panel2:#0f192a; --line:#1a2940; --line2:#23385a;
+  --ink:#dfe8f5; --ink2:#9fb0c8; --muted:#62748f;
+  --cyan:#3fd0ff; --glow:rgba(63,208,255,.35);
+  /* status (reserved) */
+  --st-lp:#1ea35a; --st-lib:#3987e5; --st-thm:#d55181; --st-empty:#4a586d; --st-split:#7f93b0; --st-open:#e0a012; --st-err:#ff3b4e;
+  /* categorical families, fixed order */
+  --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500;
+  --up:#3fd98a; --down:#ff5d6a;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace; --sans:Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px}
+body{background:
+  radial-gradient(1200px 600px at 80% -10%, rgba(63,208,255,.08), transparent 60%),
+  radial-gradient(900px 500px at -10% 110%, rgba(181,140,255,.06), transparent 60%), var(--bg);
+  min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px)}
+.wrap{max-width:1600px;margin:0 auto;padding:0 20px 40px}
+/* top bar */
+.top{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-family:var(--mono);font-weight:700;letter-spacing:.14em;font-size:15px}
+.logo b{color:var(--cyan);text-shadow:0 0 12px var(--glow)}
+.meta{font-family:var(--mono);font-size:12px;color:var(--ink2);display:flex;gap:16px;flex-wrap:wrap}
+.meta span em{font-style:normal;color:var(--muted);margin-right:6px}
+.spacer{flex:1}
+.pill{font-family:var(--mono);font-size:11px;letter-spacing:.12em;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);display:inline-flex;align-items:center;gap:7px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.live i{background:var(--st-lp);box-shadow:0 0 10px var(--st-lp);animation:pulse 1.6s infinite}
+.pill.stale i{background:var(--st-err);box-shadow:0 0 10px var(--st-err)}
+@keyframes pulse{50%{opacity:.35}}
+.clock{font-family:var(--mono);font-size:13px;color:var(--ink)}
+/* ticker */
+.tape{overflow:hidden;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--bg2),transparent 8%,transparent 92%,var(--bg2));height:34px;position:relative}
+.tape-inner{position:absolute;white-space:nowrap;display:flex;gap:34px;align-items:center;height:34px;font-family:var(--mono);font-size:12px;animation:scroll 90s linear infinite}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tk b{color:var(--ink);font-weight:600;margin-right:6px}
+.tk .dim{color:var(--muted)}
+.tk .dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin:0 6px 1px 0;vertical-align:middle}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,var(--cyan),transparent)}
+.kpi .lb{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.kpi .v{font-family:var(--mono);font-size:28px;font-weight:600;margin-top:6px;letter-spacing:-.01em}
+.kpi .s{font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:4px}
+.up{color:var(--up)} .down{color:var(--down)}
+/* family cards */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card.run{border-color:#1d4666;box-shadow:0 0 0 1px rgba(63,208,255,.08),0 0 30px rgba(63,208,255,.05)}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ch .sw{width:10px;height:10px;border-radius:3px}
+.ch .nm{font-family:var(--mono);font-weight:700;font-size:15px;letter-spacing:.04em}
+.ch .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;padding:3px 8px;border-radius:4px;border:1px solid var(--line2);color:var(--ink2)}
+.badge.run{color:var(--cyan);border-color:#1f5577;background:rgba(63,208,255,.07)}
+.badge.done{color:var(--st-lp);border-color:#1d5a3b;background:rgba(52,214,127,.07)}
+.badge.abort{color:var(--st-open);border-color:#5f4a18}
+.btn{font-family:var(--mono);font-size:11px;background:transparent;color:var(--ink2);border:1px solid var(--line2);border-radius:5px;padding:4px 8px;cursor:pointer}
+.btn:hover{color:var(--ink);border-color:var(--cyan)}
+.cb{display:grid;grid-template-columns:minmax(0,1fr) 270px;min-height:380px}
+.treebox{position:relative;border-right:1px solid var(--line);background:radial-gradient(circle at 50% 50%, rgba(63,208,255,.05), transparent 65%)}
+.treebox canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.treebox .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);color:var(--muted);font-size:12px;letter-spacing:.1em}
+.side{padding:12px 14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.stats div{font-family:var(--mono)}
+.stats .lb{font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.stats .v{font-size:17px;font-weight:600}
+.bar{display:flex;gap:2px;height:10px;border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%}
+.tape2{font-family:var(--mono);font-size:11px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.tape2 .r{display:grid;grid-template-columns:10px minmax(0,1fr) 62px 44px;gap:6px;align-items:center;color:var(--ink2)}
+.tape2 .r .id{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.tape2 .r .g{text-align:right}
+.tape2 .r .t{text-align:right;color:var(--muted)}
+.tape2 .r i{width:8px;height:8px;border-radius:2px;display:block}
+.sect{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.sect::after{content:"";flex:1;height:1px;background:var(--line)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.chart h3{margin:0 0 2px;font-size:13px;font-weight:600}
+.chart p{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.chart svg{width:100%;height:220px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--ink2);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:3px;border-radius:2px;display:inline-block}
+.legend i.sq{width:9px;height:9px;border-radius:2px}
+.tip{position:fixed;pointer-events:none;z-index:60;background:rgba(8,14,24,.96);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:11.5px;color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.5);display:none;max-width:420px}
+.tip .k{color:var(--muted)}
+.foot{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(3,6,11,.86);z-index:40;display:none;padding:28px}
+.modal.on{display:block}
+.modal .mbox{position:relative;height:100%;border:1px solid var(--line2);border-radius:14px;background:var(--bg2);overflow:hidden}
+.modal canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.modal .mh{position:absolute;left:16px;top:12px;right:16px;display:flex;gap:12px;align-items:center;z-index:2;font-family:var(--mono)}
+table.tv{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
+table.tv td,table.tv th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.tv th{color:var(--muted);font-weight:400;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+table.tv td:first-child,table.tv th:first-child{text-align:left}
+details summary{cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--ink2);margin-top:10px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid,.charts{grid-template-columns:1fr}}
+@media (max-width:640px){.wrap{padding:0 16px 30px}.cb{grid-template-columns:1fr}.treebox{height:320px;border-right:0;border-bottom:1px solid var(--line)}.kpi .v{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">S17<b>//</b>BAUM-TERMINAL</div>
+    <div class="meta">
+      <span><em>HOST</em><span id="host">–</span></span>
+      <span><em>BRANCH</em><span id="branch">–</span></span>
+      <span><em>PROZESSE</em><span id="procs">–</span></span>
+      <span><em>LAST</em><span id="load">–</span></span>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill" id="live"><i></i><span id="livetxt">VERBINDE</span></span>
+    <span class="clock" id="clock"></span>
+  </div>
+</div>
+<div class="tape"><div class="tape-inner" id="tape"></div></div>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><div class="lb">Bäume fertig</div><div class="v" id="k-trees">–</div><div class="s" id="k-trees-s">&nbsp;</div></div>
+    <div class="kpi"><div class="lb">Blätter geschlossen</div><div class="v" id="k-closed">–</div><div class="s" id="k-closed-s">&nbsp;</div></div>
+    <div class="kpi"><div class="lb">Offene Knoten</div><div class="v" id="k-open">–</div><div class="s" id="k-open-s">&nbsp;</div></div>
+    <div class="kpi"><div class="lb">Durchsatz / h</div><div class="v" id="k-rate">–</div><div class="s" id="k-rate-s">&nbsp;</div></div>
+    <div class="kpi"><div class="lb">CPU-Stunden</div><div class="v" id="k-cpu">–</div><div class="s" id="k-cpu-s">&nbsp;</div></div>
+  </div>
+
+  <div class="legend" id="stlegend" style="margin:0 0 10px"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sect">Verlauf</div>
+  <div class="charts">
+    <div class="chart"><h3>Offene Knoten</h3><p>Arbeitsvorrat je Baum – fällt, wenn der Baum sich schließt</p><div class="legend" id="lg1"></div><svg id="ch-open"></svg></div>
+    <div class="chart"><h3>Geschlossene Blätter pro Stunde</h3><p>gleitend über 60 Minuten, je Baum</p><div class="legend" id="lg2"></div><svg id="ch-rate"></svg></div>
+  </div>
+  <details><summary>Tabellenansicht</summary><table class="tv" id="tv"></table></details>
+  <div class="foot"><span>Quelle: tbnb_f*_c*/events.jsonl · nur lesend · Aktualisierung alle 10 s</span><span id="upd"></span></div>
+</div>
+
+<div class="modal" id="modal"><div class="mbox"><div class="mh"><span class="nm" id="mname" style="font-weight:700"></span><span class="sub" id="msub" style="color:var(--muted);font-size:12px"></span><span class="spacer" style="flex:1"></span><button class="btn" id="mclose">SCHLIESSEN ✕</button></div><canvas id="mcanvas"></canvas></div></div>
+<div class="tip" id="tip"></div>
+
+<script>
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ST = {
+  excluded_lp:  {c:css('--st-lp'),   lb:'ausgeschlossen (LP)', leaf:1},
+  excluded_lib: {c:css('--st-lib'),  lb:'ausgeschlossen (Bibliothek)', leaf:1},
+  thm_MT23:     {c:css('--st-thm'),  lb:'Satzblatt', leaf:1},
+  thm_TT14:     {c:css('--st-thm'),  lb:'Satzblatt', leaf:1},
+  thm_FT4:      {c:css('--st-thm'),  lb:'Satzblatt', leaf:1},
+  empty:        {c:css('--st-empty'),lb:'leer', leaf:1},
+  residual:     {c:css('--st-err'),  lb:'Rest', leaf:1},
+  split:        {c:css('--st-split'),lb:'geteilt'},
+  cases:        {c:css('--st-split'),lb:'Fälle'},
+  open:         {c:css('--st-open'), lb:'offen'},
+  error:        {c:css('--st-err'),  lb:'Fehler'},
+};
+const LEG = [['excluded_lp'],['excluded_lib'],['thm_MT23'],['empty'],['split'],['open'],['error']];
+const FC = [css('--c1'),css('--c2'),css('--c3'),css('--c4')];
+const famColor = {}; let famOrder = [];
+const fmt = d3.format(','); const fmt1 = d3.format(',.1f');
+const short = n => n.replace('tbnb_','');
+const tip = document.getElementById('tip');
+function showTip(html, x, y){ tip.innerHTML = html; tip.style.display='block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(innerWidth - w - 10, x + 14) + 'px'; tip.style.top = Math.min(innerHeight - h - 10, y + 14) + 'px'; }
+function hideTip(){ tip.style.display='none'; }
+
+document.getElementById('stlegend').innerHTML = LEG.map(([k]) => `<span><i class="sq" style="background:${ST[k].c}"></i>${ST[k].lb}</span>`).join('');
+
+setInterval(() => { document.getElementById('clock').textContent = new Date().toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }, 1000);
+
+/* ---------- tree rendering ---------- */
+const trees = {};   // name -> {canvas, data, root, pts, qt, transform, done}
+function buildTree(nodes){
+  if (!nodes.length) return null;
+  const items = nodes.map((n,i) => ({id:n[0], p:n[1], s:n[2], g:n[3], t:n[4], i}));
+  const root = d3.stratify().id(d => d.i).parentId(d => d.p < 0 ? null : d.p)(items);
+  // sort children by child index so the picture is stable
+  root.sort((a,b) => (+a.data.id.split('.').pop()) - (+b.data.id.split('.').pop()));
+  let leaves = 0; root.each(d => { if (!d.children) leaves++; });
+  d3.cluster().size([2*Math.PI, 1]).separation((a,b) => (a.parent === b.parent ? 1 : 1.6) / Math.max(1, a.depth))(root);
+  const maxd = d3.max(root.descendants(), d => d.depth) || 1;
+  root.each(d => { d.r = Math.pow(d.depth / maxd, 0.8); });
+  return {root, leaves, maxd};
+}
+function mountTree(name, canvas, big){
+  const T = trees[name + (big?':big':'')] = trees[name + (big?':big':'')] || {name, canvas, transform: d3.zoomIdentity};
+  T.canvas = canvas;
+  const zoom = d3.zoom().scaleExtent([0.6, 40]).on('zoom', e => { T.transform = e.transform; drawTree(T); });
+  d3.select(canvas).call(zoom);
+  T.zoom = zoom;
+  canvas.addEventListener('mousemove', e => {
+    if (!T.qt) return;
+    const r = canvas.getBoundingClientRect(); const [x,y] = T.transform.invert([e.clientX - r.left, e.clientY - r.top]);
+    const d = T.qt.find(x, y, 14 / T.transform.k);
+    if (!d) { hideTip(); return; }
+    const n = d.node.data, s = ST[n.s] || {lb:n.s};
+    const kids = d.node.children ? d.node.children.length : 0;
+    showTip(`<div style="color:${s.c||'#fff'};margin-bottom:4px">● ${s.lb}</div>
+      <div><span class="k">Knoten </span>${n.id}</div>
+      <div><span class="k">Tiefe </span>${d.node.depth}${kids?` <span class="k">· Kinder </span>${kids}`:''}</div>
+      ${n.g!=null?`<div><span class="k">M − need </span><span class="${n.g<0?'up':'down'}">${n.g>0?'+':''}${n.g.toFixed(4)}</span></div>`:''}
+      ${n.t?`<div><span class="k">Rechenzeit </span>${n.t} s</div>`:''}`, e.clientX, e.clientY);
+  });
+  canvas.addEventListener('mouseleave', hideTip);
+  new ResizeObserver(() => drawTree(T)).observe(canvas);
+  return T;
+}
+function setTreeData(T, built){
+  T.built = built; drawTree(T);
+}
+function drawTree(T){
+  const cv = T.canvas, dpr = devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  if (cv.width !== W*dpr || cv.height !== H*dpr){ cv.width = W*dpr; cv.height = H*dpr; }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  if (!T.built) return;
+  const {root} = T.built; const R = Math.min(W,H)/2 - 16, cx = W/2, cy = H/2;
+  const tr = T.transform; ctx.save(); ctx.translate(tr.x, tr.y); ctx.scale(tr.k, tr.k);
+  const pts = []; const nodes = root.descendants();
+  for (const d of nodes){ const a = d.x - Math.PI/2, rr = d.r * R; d.px = cx + Math.cos(a)*rr; d.py = cy + Math.sin(a)*rr; pts.push(d); }
+  // depth rings
+  ctx.lineWidth = 1/tr.k; ctx.strokeStyle = 'rgba(63,208,255,0.07)';
+  for (let i=1;i<=4;i++){ ctx.beginPath(); ctx.arc(cx,cy,R*i/4,0,2*Math.PI); ctx.stroke(); }
+  // links: radial elbows (arc along parent radius, then radial)
+  ctx.lineWidth = 0.7/tr.k;
+  for (const d of nodes){ if (!d.parent) continue;
+    const p = d.parent; const pr = p.r*R;
+    ctx.strokeStyle = d.data.s==='open' ? 'rgba(255,176,32,0.35)' : 'rgba(127,147,176,0.22)';
+    ctx.beginPath(); ctx.moveTo(p.px, p.py);
+    const a0 = p.x - Math.PI/2, a1 = d.x - Math.PI/2;
+    ctx.arc(cx, cy, pr, a0, a1, a1 < a0); ctx.lineTo(d.px, d.py); ctx.stroke(); }
+  // nodes: leaves & open drawn larger; open nodes glow
+  const t = performance.now()/1000;
+  for (const d of nodes){
+    const s = d.data.s, col = (ST[s]||{c:'#fff'}).c;
+    let rad = s==='split'||s==='cases' ? 1.3 : s==='open' ? 2.6 : 2.0; rad = Math.max(rad/Math.sqrt(tr.k), rad*0.35);
+    if (s==='open'){ ctx.shadowColor = col; ctx.shadowBlur = 8; }
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(d.px, d.py, rad, 0, 2*Math.PI); ctx.fill();
+    ctx.shadowBlur = 0; }
+  // root
+  ctx.fillStyle = css('--cyan'); ctx.shadowColor = css('--cyan'); ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.arc(cx, cy, 4/Math.sqrt(tr.k), 0, 2*Math.PI); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.restore();
+  T.qt = d3.quadtree(pts, d => d.px, d => d.py);
+}
+
+/* ---------- cards ---------- */
+const grid = document.getElementById('grid');
+function card(f, idx){
+  let el = document.getElementById('card-'+f.name);
+  if (!el){
+    el = document.createElement('div'); el.className = 'card'; el.id = 'card-'+f.name;
+    el.innerHTML = `<div class="ch"><span class="sw" style="background:${famColor[f.name]}"></span>
+      <span class="nm">${short(f.name).toUpperCase()}</span><span class="sub"></span><span class="spacer" style="flex:1"></span>
+      <span class="badge"></span><button class="btn" title="groß anzeigen">⤢</button></div>
+      <div class="cb"><div class="treebox"><canvas></canvas><div class="empty">WARTET IN DER QUEUE</div></div>
+      <div class="side"><div class="stats"></div><div class="bar"></div><div class="tape2"></div></div></div>`;
+    grid.appendChild(el);
+    mountTree(f.name, el.querySelector('canvas'));
+    el.querySelector('.btn').onclick = () => openModal(f.name);
+  }
+  const q = f.queue, running = f.procs > 0;
+  const b = el.querySelector('.badge');
+  let state = 'WARTET', cls = '';
+  if (running){ state = 'LÄUFT · ' + (f.procs - 1) + ' WORKER'; cls = 'run'; }
+  else if (q && q.tag === 'END'){ state = 'FERTIG'; cls = 'done'; }
+  else if (q && q.tag.startsWith('ABORT')){ state = 'ABGEBROCHEN'; cls = 'abort'; }
+  else if (f.nodes){ state = 'PAUSIERT'; cls = 'abort'; }
+  b.textContent = state; b.className = 'badge ' + cls; el.classList.toggle('run', running);
+  const [ff, cc] = f.name.match(/f(\d+)_c(\d+)/).slice(1);
+  el.querySelector('.sub').textContent = `f = ${ff} · c = ${cc} Ecken`;
+  el.querySelector('.empty').style.display = f.nodes ? 'none' : 'flex';
+  const pct = f.nodes ? f.done / f.nodes : 0;
+  el.querySelector('.stats').innerHTML = `
+    <div><div class="lb">abgearbeitet</div><div class="v">${fmt(f.done)}</div></div>
+    <div><div class="lb">offen</div><div class="v" style="color:${f.open?'var(--st-open)':'var(--st-lp)'}">${fmt(f.open)}</div></div>
+    <div><div class="lb">Blätter zu</div><div class="v">${fmt(f.closed)}</div></div>
+    <div><div class="lb">Teilungen</div><div class="v">${fmt(f.splits)}</div></div>
+    <div><div class="lb">max. Tiefe</div><div class="v">${f.max_depth}</div></div>
+    <div><div class="lb">CPU-h</div><div class="v">${fmt1(f.cpu_h)}</div></div>`;
+  const order = ['excluded_lp','excluded_lib','thm','empty','split','open','error'];
+  const agg = {}; for (const [k,v] of Object.entries(f.status)) { const kk = k.startsWith('thm_') ? 'thm' : k; agg[kk] = (agg[kk]||0) + v; }
+  agg.open = f.open; const tot = d3.sum(Object.values(agg)) || 1;
+  el.querySelector('.bar').innerHTML = order.filter(k => agg[k]).map(k => {
+    const s = ST[k==='thm'?'thm_MT23':k]; return `<span title="${s.lb}: ${fmt(agg[k])}" style="flex:${agg[k]/tot};background:${s.c}"></span>`; }).join('');
+  el.querySelector('.tape2').innerHTML = f.tail.slice(0, 11).map(r => {
+    const s = ST[r.s] || {c:'#fff', lb:r.s}; const g = (r.m!=null && r.n!=null) ? r.m - r.n : null;
+    return `<div class="r" title="${r.id} · ${s.lb}"><i style="background:${s.c}"></i><span class="id">${r.id}</span>
+      <span class="g ${g==null?'':g<0?'up':'down'}">${g==null?'—':(g>0?'+':'')+g.toFixed(3)}</span><span class="t">${Math.round(r.t||0)}s</span></div>`; }).join('')
+    || '<div style="color:var(--muted)">noch keine Ergebnisse</div>';
+}
+
+/* ---------- modal ---------- */
+let modalName = null; let modalT = null;
+function openModal(name){
+  modalName = name; document.getElementById('modal').classList.add('on');
+  document.getElementById('mname').textContent = short(name).toUpperCase();
+  const cv = document.getElementById('mcanvas');
+  if (!modalT) modalT = mountTree('__modal', cv, true);
+  modalT.transform = d3.zoomIdentity; d3.select(cv).call(modalT.zoom.transform, d3.zoomIdentity);
+  setTreeData(modalT, trees[name] && trees[name].built);
+  document.getElementById('msub').textContent = 'Mausrad = Zoom · Ziehen = Verschieben · Hover = Knoten';
+}
+document.getElementById('mclose').onclick = () => { document.getElementById('modal').classList.remove('on'); modalName = null; };
+addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('mclose').click(); });
+
+/* ---------- charts ---------- */
+function lineChart(svgId, lgId, series, yLabel){
+  const svg = d3.select('#'+svgId); svg.selectAll('*').remove();
+  const W = svg.node().clientWidth, H = svg.node().clientHeight, m = {l:48, r:64, t:10, b:24};
+  const all = series.flatMap(s => s.pts);
+  document.getElementById(lgId).innerHTML = series.map(s => `<span><i style="background:${s.c}"></i>${short(s.name)}</span>`).join('');
+  if (all.length < 2){ svg.append('text').attr('x', W/2).attr('y', H/2).attr('text-anchor','middle').attr('fill', css('--muted'))
+      .attr('font-family','JetBrains Mono').attr('font-size', 11).text('Verlauf sammelt sich – ein Punkt pro Minute'); return; }
+  const x = d3.scaleTime().domain(d3.extent(all, p => p[0])).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, (d3.max(all, p => p[1]) || 1) * 1.1]).nice().range([H - m.b, m.t]);
+  const g = svg.append('g');
+  g.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y)
+    .attr('stroke', css('--line')).attr('stroke-width', 1);
+  g.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 8).attr('y', d => y(d) + 4).attr('text-anchor','end')
+    .attr('fill', css('--muted')).attr('font-family','JetBrains Mono').attr('font-size', 10.5).text(d => fmt(d));
+  g.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickSizeOuter(0).tickFormat(d3.timeFormat('%H:%M')))
+    .call(a => { a.selectAll('text').attr('fill', css('--muted')).attr('font-family','JetBrains Mono'); a.selectAll('line,path').attr('stroke', css('--line2')); });
+  const ln = d3.line().x(p => x(p[0])).y(p => y(p[1])).curve(d3.curveMonotoneX);
+  for (const s of series){
+    if (!s.pts.length) continue;
+    g.append('path').attr('d', ln(s.pts)).attr('fill','none').attr('stroke', s.c).attr('stroke-width', 2).attr('stroke-linejoin','round')
+      .style('filter', `drop-shadow(0 0 4px ${s.c}66)`);
+    const last = s.pts[s.pts.length - 1];
+    g.append('text').attr('x', x(last[0]) + 6).attr('y', y(last[1]) + 4).attr('fill', css('--ink2')).attr('font-family','JetBrains Mono')
+      .attr('font-size', 10.5).text(short(s.name).replace('f8_',''));
+  }
+  // crosshair + tooltip
+  const cross = g.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', css('--line2')).style('display','none');
+  const dots = g.append('g');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill','transparent')
+    .on('mousemove', e => {
+      const t = x.invert(d3.pointer(e)[0]); cross.attr('x1', x(t)).attr('x2', x(t)).style('display', null);
+      const rows = series.map(s => { const i = d3.bisector(p => p[0]).center(s.pts, t); return [s, s.pts[i]]; }).filter(r => r[1]);
+      dots.selectAll('circle').data(rows).join('circle').attr('r', 4).attr('cx', r => x(r[1][0])).attr('cy', r => y(r[1][1]))
+        .attr('fill', r => r[0].c).attr('stroke', css('--panel')).attr('stroke-width', 2);
+      showTip(`<div class="k">${d3.timeFormat('%d.%m. %H:%M')(t)}</div>` + rows.map(r => `<div><span style="color:${r[0].c}">■</span> ${short(r[0].name)} <b>${fmt1(r[1][1])}</b> ${yLabel}</div>`).join(''), e.clientX, e.clientY);
+    }).on('mouseleave', () => { cross.style('display','none'); dots.selectAll('*').remove(); hideTip(); });
+}
+function rateSeries(hist, name){
+  const pts = hist.filter(h => h.f[name]).map(h => [h.t*1000, h.f[name][2]]); const out = [];
+  let j = 0;
+  for (let i = 0; i < pts.length; i++){
+    while (pts[j][0] < pts[i][0] - 3600e3) j++;
+    const dt = (pts[i][0] - pts[j][0]) / 3600e3;
+    if (dt >= 5/60) out.push([pts[i][0], Math.max(0, (pts[i][1] - pts[j][1]) / dt)]);
+  }
+  return out;
+}
+
+/* ---------- polling ---------- */
+let lastDone = {}, lastOk = 0;
+async function poll(){
+  try{
+    const r = await fetch('/api/state'); const s = await r.json(); lastOk = Date.now();
+    document.getElementById('host').textContent = s.host; document.getElementById('branch').textContent = s.branch;
+    document.getElementById('procs').textContent = s.procs + ' tbnb';
+    document.getElementById('load').textContent = s.load != null ? s.load.toFixed(1) + ' / ' + s.cpus : '–';
+    famOrder = s.fams.map(f => f.name); famOrder.forEach((n,i) => famColor[n] = famColor[n] || FC[i % FC.length]);
+    s.fams.forEach(card);
+    // kpis
+    const fin = s.fams.filter(f => f.queue && f.queue.tag === 'END').length;
+    const run = s.fams.filter(f => f.procs > 0).length;
+    document.getElementById('k-trees').innerHTML = `${fin}<span style="color:var(--muted);font-size:18px"> / ${s.fams.length}</span>`;
+    document.getElementById('k-trees-s').textContent = `${run} laufen · ${s.fams.length - fin - run} warten/pausiert`;
+    const closed = d3.sum(s.fams, f => f.closed), open = d3.sum(s.fams, f => f.open), done = d3.sum(s.fams, f => f.done);
+    document.getElementById('k-closed').textContent = fmt(closed);
+    document.getElementById('k-closed-s').textContent = `${fmt(done)} Knoten ausgewertet`;
+    document.getElementById('k-open').textContent = fmt(open);
+    const h = s.hist; const hAgo = h.find(x => x.t >= s.now - 3600) || h[0];
+    const sumIdx = (x, k) => d3.sum(Object.values(x.f), v => v[k]);
+    if (hAgo && s.now - hAgo.t > 300){
+      const dtH = (s.now - hAgo.t) / 3600;
+      const dOpen = open - sumIdx(hAgo, 1); const rate = (closed - sumIdx(hAgo, 2)) / dtH;
+      document.getElementById('k-open-s').innerHTML = `<span class="${dOpen <= 0 ? 'up' : 'down'}">${dOpen <= 0 ? '▼' : '▲'} ${fmt(Math.abs(dOpen))}</span> seit ${Math.round(dtH*60)} min`;
+      document.getElementById('k-rate').textContent = fmt1(rate);
+      document.getElementById('k-rate-s').textContent = 'Blätter pro Stunde (60 min)';
+    } else {
+      document.getElementById('k-open-s').textContent = 'Trend nach 5 min Verlauf';
+      document.getElementById('k-rate').textContent = '…'; document.getElementById('k-rate-s').textContent = 'sammle Verlauf';
+    }
+    document.getElementById('k-cpu').textContent = fmt1(d3.sum(s.fams, f => f.cpu_h));
+    document.getElementById('k-cpu-s').textContent = `Summe der Knotenzeiten`;
+    // ticker
+    const all = s.fams.flatMap(f => f.tail.slice(0, 8).map(r => ({...r, f:f.name})));
+    const tk = all.map(r => { const st = ST[r.s] || {c:'#fff', lb:r.s}; const g = (r.m!=null&&r.n!=null) ? r.m - r.n : null;
+      return `<span class="tk"><span class="dot" style="background:${st.c}"></span><b>${short(r.f).toUpperCase()}</b><span class="dim">${r.id.length > 28 ? '…' + r.id.slice(-26) : r.id}</span>
+        <span style="margin-left:8px">${st.lb.toUpperCase()}</span> ${g==null?'':`<span class="${g<0?'up':'down'}">${g<0?'▼':'▲'} ${Math.abs(g).toFixed(3)}</span>`} <span class="dim">${Math.round(r.t||0)}s</span></span>`; }).join('');
+    document.getElementById('tape').innerHTML = (tk || '<span class="tk dim">keine Ereignisse</span>') + tk;
+    // charts
+    lineChart('ch-open', 'lg1', famOrder.map(n => ({name:n, c:famColor[n], pts: h.filter(x => x.f[n]).map(x => [x.t*1000, x.f[n][1]])})), 'offen');
+    lineChart('ch-rate', 'lg2', famOrder.map(n => ({name:n, c:famColor[n], pts: rateSeries(h, n)})), '/h');
+    // table
+    document.getElementById('tv').innerHTML = '<tr><th>Baum</th><th>Status</th><th>abgearbeitet</th><th>offen</th><th>Blätter</th><th>Teilungen</th><th>Tiefe</th><th>CPU-h</th></tr>' +
+      s.fams.map(f => `<tr><td>${short(f.name)}</td><td>${document.querySelector('#card-'+f.name+' .badge').textContent}</td><td>${fmt(f.done)}</td><td>${fmt(f.open)}</td><td>${fmt(f.closed)}</td><td>${fmt(f.splits)}</td><td>${f.max_depth}</td><td>${fmt1(f.cpu_h)}</td></tr>`).join('');
+    // trees: refetch only when something changed
+    for (const f of s.fams){
+      if (!f.nodes || lastDone[f.name] === f.done + ':' + f.nodes) continue;
+      lastDone[f.name] = f.done + ':' + f.nodes;
+      fetch('/api/tree?fam=' + f.name).then(r => r.json()).then(t => {
+        const built = buildTree(t.nodes); setTreeData(trees[f.name], built);
+        if (modalName === f.name) setTreeData(modalT, built);
+      });
+    }
+    document.getElementById('upd').textContent = 'zuletzt ' + new Date().toLocaleTimeString('de-DE');
+  } catch(e){ console.error(e); }
+  const live = Date.now() - lastOk < 30000;
+  document.getElementById('live').className = 'pill ' + (live ? 'live' : 'stale');
+  document.getElementById('livetxt').textContent = live ? 'LIVE' : 'KEINE VERBINDUNG';
+}
+poll(); setInterval(poll, 10000);
+// gentle pulse of open nodes
+setInterval(() => { for (const T of Object.values(trees)) if (T.built && T.canvas.offsetParent) drawTree(T); }, 2500);
+</script>
+</body>
+</html>

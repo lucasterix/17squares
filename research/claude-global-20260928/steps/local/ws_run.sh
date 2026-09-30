@@ -30,12 +30,14 @@ git checkout -B local-results-ws
 ./tbnb_queue_local.sh $NP 8:3 8:1 &
 
 push_done() {
-  git add -- tbnb_f8_c*/root.json tbnb_f8_c*/events.jsonl tbnb_f8_c*/lib/*.npy log_tbnb_f8_c*.txt log_tbnb_queue_local.txt
+  git add -- tbnb_f8_c*/root.json tbnb_f8_c*/events.jsonl tbnb_f8_c*/lib/*.npy tbnb_f8_c*/mincache_*.jsonl log_tbnb_f8_c*.txt log_tbnb_queue_local.txt
   git diff --cached --quiet || { git commit -q -m "ws: tied family $1" && git push -q -u origin local-results-ws && echo "$(date) pushed $1"; }
 }
-seen=0
+seen=0; last_backup=$(date +%s)
+BACKUP_EVERY=${BACKUP_EVERY:-7200}             # Sicherungsstand alle 2 h pushen (Fortsetzung auf anderem Rechner)
 while pgrep -f "tbnb_queue_local.sh $NP 8:" >/dev/null; do
   sleep 120
+  if [ $(( $(date +%s) - last_backup )) -ge "$BACKUP_EVERY" ]; then last_backup=$(date +%s); push_done "Sicherungsstand $(date +%d.%m.\ %H:%M)"; fi
   n=$(grep -c " END " log_tbnb_queue_local.txt 2>/dev/null); n=${n:-0}
   if [ "$n" -gt "$seen" ]; then seen=$n; push_done "$(grep ' END ' log_tbnb_queue_local.txt | tail -1 | awk '{print $3}') finished"; fi
 done
