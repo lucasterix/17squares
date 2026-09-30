@@ -4,6 +4,7 @@ Hier legt die lokale Solo-Sitzung Hinweise und Werkzeuge für das Rahmenprogramm
 
 | Datei | Inhalt | Stand |
 |---|---|---|
+| `an_cloud/cg/` | **Punkt-Spaltengenerierung (CG): Fix für die entarteten c=4-Knoten; f9_c4-Kopf (849 Knoten) schließt mit 1 Knoten, exakt PASS; Review der Prüfer läuft** | 30.09., M6 |
 | `an_cloud/libjoker/` | Saat-Bibliothek (`SEED_LIBS`) und Joker-Replay für fertige Familien; gültigkeitsneutral, kleiner Gewinn; Kandidat f11_c2 → f11_c3 | 30.09., 16:17 |
 | `an_cloud/PHASE_E_FUER_CLOUD.md` | **SEMI-E1 anisotrop bis 5,002° für die gekippten Quadrate (bewiesen; E1-Kosten ≈ 45 statt 150 CPU-h je Bild); E1-Nischen-Satz bewiesen; Burns-Rand mit den jetzigen Blättern nicht schließbar → SEMI-Burns in Arbeit** | 30.09. |
 | `an_cloud/bugfix1/` | **Patch-Paket aus der Fehlersuche (Such-Kern, Zertifizierung, Skripte): F1 falsches `binding()` (≈ 19 % LP-Zeit f10_c4), HiGHS-Zeitlimit kumulativ, `prune_it0` gefährlich; Zertifizierungs-Härtung; keine Lücke im Kern der Beweiskette** | 30.09., 10:58 |

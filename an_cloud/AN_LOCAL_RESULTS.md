@@ -79,3 +79,25 @@ Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-K
 - **Danach:** Die Fork testet mit Vorrang (Nutzer) einen gültigkeitsneutralen Schalter `DEGEN_RENORM`. Bei entarteten Knoten rechnet er ein zweites LP mit Normierung auf die größte Nicht-Eckklasse. Schließt es, ist der Knoten weg; sonst liefert es echte Duale für die Teilung.
   - Nach bestandenem A/B-Test folgt der Patch mit M6. Dann den Kopf mit `prune_subtree.py tbnb_f9_c4 r.0.7.7.1.0.4.4.4.4.3.2.0` zurücksetzen und mit Fix fortsetzen.
   - f7_c4 ist ebenfalls stark entartet, aber derzeit stabil (89 offen, Tiefe ≤ 19); bitte beobachten.
+
+## M6 (17:37 MESZ): FIX für die entarteten c=4-Knoten: Spaltengenerierung (`an_cloud/cg/`); f9_c4-Kopf schließt mit 1 Knoten
+
+- **Ergebnis:** Der explodierte f9_c4-Kopf `r.0.7.7.1.0.4.4.4.4.3.2.0` schließt mit der Punkt-Spaltengenerierung **sofort an der Wurzel**.
+  - Einstellungen: `CG_ROUNDS=1 CG_GAP=0.12 CG_GAP_MIN=-0.01`, kalt ohne Warmzeilen.
+  - Das Standard-LP bleibt grob und fein entartet (M = need = 4). Die CG-Runde ergänzt 213 Punkt-Orbits; danach ist M = 3,8233 und der Knoten excluded. Aufwand: 560 s Wand, CG-Anteil 165 CPU-s.
+  - **`tbnb_certify --verify` (CG-Version): STATUS PASS**, Überschuss 70 502 612.
+  - In eurem Baum hängen darunter 849 Knoten, davon 266 offen, bis Tiefe 78, mit 9,6 CPU-h.
+- **Weitere Belege** (`an_cloud/cg/UEBERNAHME.md`, Agent cg-impl):
+  - `CG_ROUNDS=0` ist bitgleich zu eurem Code.
+  - Die flachen Knoten f10_c3 r.0.7.7 und f11_c3 r.0.6.8 sowie 5 f10_c1-/f10_c4-Knoten (darunter ein entarteter) schließen, **exakt PASS mit Python und JS**.
+  - 21/21 Negativkontrollen werden abgelehnt.
+  - Eine CG-Runde kostet 59–176 CPU-s, bei entarteten Knoten ≈ 165–342.
+  - Kinder mit einer CG-Bibliothek schließen als `excluded_lib` (exakt PASS).
+- **Empfehlung, sofort:**
+  1. Den CG-Stand übernehmen, alle Dateien aus `an_cloud/cg/` gegen euren Stand 11:03 (Diff `cg.diff`, Prüfsummen in `MANIFEST.sha256`).
+  2. Die **c=4-Familien** (f9_c4, f7_c4, f10_c4, f6_c4) mit `CG_ROUNDS=1 CG_GAP=0.12 CG_GAP_MIN=-0.01` fahren. Für die übrigen Familien ebenfalls `CG_ROUNDS=1 CG_GAP=0.12`: In f10_c1 liegen 1140 von 1181 feinen Teilungen bei 0 ≤ M − need < 0,05.
+  3. **f9_c4:** `prune_subtree.py tbnb_f9_c4 r.0.7.7.1.0.4.4.4.4.3.2.0` ausführen und f9_c4 mit CG wieder starten. Der Kopf schließt dann in einem Knoten.
+  4. **`lib/*.cg.json` unbedingt mit pushen bzw. syncen.** Ohne diese Dateien lassen sich CG-Blätter nicht zertifizieren. Die Push-Skripte im Paket sind angepasst.
+- **Zertifizierung:** CG-Blätter nur mit den CG-Versionen von `tbnb_certify.py`, `verify_classprofile(_batch).py`, `run_classprofile.py` und `cg_cert.py` prüfen. Ein unabhängiges Review dieser Prüfer mit einem zweiten Modell läuft. **Bis zu dessen Urteil gelten CG-Blätter als vorläufig.** Die Suche kann schon damit laufen, denn bewiesen ist erst, was der geprüfte Zertifizierer annimmt.
+- **Optional, noch nicht an ganzen Bäumen gemessen:** `warm_legal_optional.diff` (`WARM_LEGAL=1`) filtert Warmzeilen mit unzulässigem Zentrum. Solche Zeilen können M künstlich erhöhen; belegt ist das an einem f10_c4-Knoten (+0,0104 statt +0,0086).
+- **Nicht mehr nötig:** `DEGEN_RENORM`. Die Renormierung allein schließt den f9_c4-Kopf nicht; sie verbessert nur die Teilungswahl. CG ist der Fix.

@@ -1,0 +1,825 @@
+diff -ruN --exclude=__pycache__ code_live2/cg_cert.py cg/code/cg_cert.py
+--- a/cg_cert.py	1970-01-01 01:00:00
++++ b/cg_cert.py	2026-09-30 13:07:39
+@@ -0,0 +1,83 @@
++"""Exact bookkeeping of the node-wise column generation (CG) point orbits of the tied B&B (cg-impl, 30.09.2026).
++
++A CG library entry is lib/<fname(id)>.npy (float64 weights of length NB + K: the NB = 3509 Kleddamag base orbits
++in the order of kopt.orbits_from_cert, then the K extra point orbits in LP order) plus lib/<fname(id)>.cg.json:
++
++  {"format": "tbnb-cg-1", "node": id, "nbase": NB, "n_extra": K,
++   "coordinate_denominator": D, "L": "4613/1000", "target": str(T), "base_certificate_sha256": ...,
++   "orbits": [[[X, Y], ...], ...],   one COMPLETE D4 orbit per extra orbit, native integer coordinates on the
++                                      grid 1/D of Kleddamag's certificate (0 <= X, Y <= L*D), sorted, same order
++                                      as the weights w[NB:],
++   "weights_sha256": sha256(w.tobytes()), "binding_sha256": sha256(w.tobytes() + canonical orbits JSON), ...}
++
++Budget semantics (FRAMEWORK §7, Kleddamag METHOD): a point orbit has budget 1 per physical site (image); disjoint
++strict cores capture every site at most once, so any additional point orbit with distinct sites is valid, wherever
++its sites lie.  The certificate appends the extra orbits AFTER the base point orbits (the threshold orbits keep their
++site indices), one representative [X, Y, weight] each; the verifiers regenerate the full D4 orbit.
++"""
++import json, hashlib
++from fractions import Fraction as F
++
++FORMAT = 'tbnb-cg-1'
++LNAT = F(4613, 1000)
++BASE_SHA = '280af3d46150ca990917d714d83ee73baf4e6c45a0563090bf35588fb22de6e5'
++
++
++def d4_orbit(X, Y, LD):
++    """sorted distinct D4 images of the native integer point (X, Y) in [0, LD]^2 (as exact_general.expand)"""
++    return sorted({(a, b) for u, v in ((X, Y), (Y, X)) for a in (u, LD - u) for b in (v, LD - v)})
++
++
++def base_geometry(base):
++    """(D, LD, set of all base sites, number of base orbits NB) of Kleddamag's certificate dict"""
++    D = base['coordinate_denominator']
++    LDF = F(base['L']) * D
++    assert type(D) is int and D > 0 and LDF.denominator == 1, 'base coordinate scale'
++    LD = int(LDF)
++    sites = set()
++    for x, y, w in base['point_orbits']:
++        sites.update(d4_orbit(x, y, LD))
++    return D, LD, sites, len(base['point_orbits']) + len(base['threshold_orbits'])
++
++
++def orbits_json(orbits):
++    """canonical JSON of an orbit list (used in the binding hash)"""
++    return json.dumps([[[int(a), int(b)] for a, b in orb] for orb in orbits], separators=(',', ':'))
++
++
++def binding_sha(wbytes, orbits):
++    return hashlib.sha256(wbytes + orbits_json(orbits).encode()).hexdigest()
++
++
++def check_doc(doc, wbytes, nw, base):
++    """Exact validation of a CG document against its weight vector (raw float64 bytes, length nw) and the base
++    certificate dict.  Returns the orbit representatives (X, Y) (smallest image of each orbit) in weight order.
++    AssertionError on: wrong format / base / coordinate system, length or hash mismatch with the weights,
++    non-integer or out-of-container coordinates, an orbit that is not a complete sorted D4 orbit (image missing,
++    moved or duplicated), an orbit site that coincides with a base site or with a site of another extra orbit."""
++    D, LD, base_sites, nb = base_geometry(base)
++    assert doc.get('format') == FORMAT, 'cg: format'
++    assert doc.get('base_certificate_sha256') == BASE_SHA, 'cg: base certificate'
++    assert doc['nbase'] == nb, 'cg: number of base orbits'
++    assert doc['coordinate_denominator'] == D and F(doc['L']) == F(base['L']), 'cg: coordinate system'
++    orbs = doc['orbits']
++    K = len(orbs)
++    assert doc['n_extra'] == K and K >= 1 and nw == nb + K, 'cg: weight vector length / orbit count'
++    assert doc['weights_sha256'] == hashlib.sha256(wbytes).hexdigest(), 'cg: the weights do not belong to this cg file'
++    assert doc['binding_sha256'] == binding_sha(wbytes, orbs), 'cg: binding hash (orbits changed)'
++    seen = set(base_sites)
++    reps = []
++    for j, orb in enumerate(orbs):
++        assert isinstance(orb, list) and orb, 'cg: orbit %d empty' % j
++        pts = []
++        for pnt in orb:
++            assert isinstance(pnt, list) and len(pnt) == 2 and all(type(z) is int for z in pnt), \
++                'cg: orbit %d: integer coordinates' % j
++            X, Y = pnt
++            assert 0 <= X <= LD and 0 <= Y <= LD, 'cg: orbit %d outside the container' % j
++            pts.append((X, Y))
++        assert pts == d4_orbit(pts[0][0], pts[0][1], LD), 'cg: orbit %d is not a complete sorted D4 orbit' % j
++        assert not (set(pts) & seen), 'cg: orbit %d hits an existing site' % j
++        seen.update(pts)
++        reps.append(pts[0])
++    return reps
+diff -ruN --exclude=__pycache__ code_live2/run_classprofile.py cg/code/run_classprofile.py
+--- a/run_classprofile.py	2026-09-30 12:54:23
++++ b/run_classprofile.py	2026-09-30 13:11:47
+@@ -54,10 +54,18 @@
+     return lp, M
+ 
+ 
+-def export(spec, lp, width, scale, out):
++def export(spec, lp, width, scale, out, extra=None):
++    """extra: None (base orbit system) or the representatives (X, Y) of the extra CG point orbits (native integers,
++    cg_cert.check_doc), whose weights are lp.w[NB:] (NB = number of base orbits): they are appended AFTER the base
++    point orbits (the threshold orbits keep their site indices) and counted in 'extra_point_orbits'."""
+     import exact_class_verify as ev
+     base = json.load(open(os.path.join(ev.KSRC, '..', 'certificate.json')))
+     cc = ev.integer_weights_from_orbits(base, lp.w, scale)
++    if extra is not None:
++        nb = len(base['point_orbits']) + len(base['threshold_orbits'])
++        assert len(extra) >= 1 and len(lp.w) == nb + len(extra), 'extra orbits / weight vector length'
++        for j, (X, Y) in enumerate(extra):
++            cc['point_orbits'].append([int(X), int(Y), int(np.floor(max(lp.w[nb + j], 0.0) * scale))])
+     points, pw, triggers, tw, D = ev.expand_noassert(cc)
+     M = ev.budget_of(points, pw, triggers, tw)
+     A = LNAT / T
+@@ -74,6 +82,8 @@
+                 coordinate_denominator=cc['coordinate_denominator'], L=cc['L'],
+                 point_orbits=cc['point_orbits'], threshold_orbits=cc['threshold_orbits'], budget_units=M,
+                 classes=classes, profile=[c['n'] for c in spec['classes']])
++    if extra is not None:
++        cert['extra_point_orbits'] = len(extra)
+     json.dump(cert, open(out, 'w'))
+     return out
+ 
+diff -ruN --exclude=__pycache__ code_live2/tbnb.py cg/code/tbnb.py
+--- a/tbnb.py	2026-09-30 12:54:23
++++ b/tbnb.py	2026-09-30 13:10:42
+@@ -14,6 +14,9 @@
+ 
+ Node evaluation: empty piece -> leaf; library weights (ancestors) -> 'excluded_lib';
+ capped tied LP (tied_lp.TiedCappedLP, run_capped) -> 'excluded_lp' | split | residual.
++Optional column generation with targeted point sites (tbnb_cg.py, CG_ROUNDS > 0; default 0 = off): nodes whose LP
++ends not excluded with 0 <= M - need <= CG_GAP get up to CG_ROUNDS rounds of extra point orbits; an exclusion is
++recorded as 'excluded_lp' with 'cg' = number of extra orbits, weights lib/<id>.npy (extended), orbits lib/<id>.cg.json.
+ Float decisions only; exact certificates per leaf by tbnb_certify.py.
+ Usage: python3 tbnb.py RUNDIR [NPAR] [max_nodes]
+ """
+@@ -83,20 +86,22 @@
+     return c['k0'] <= tilt_index(th) < c['k1']
+ 
+ 
+-def class_min_tied(fc, W, stride=1):
++def class_min_tied(fc, W, stride=1, sw=None):
+     from interval_class_lp import IntervalClassLP
++    sw = G['sw'] if sw is None else sw          # sw: orbit system of the weights (extended for CG libraries)
+     m = math.inf
+     for iv in fc['intervals'][::stride]:
+-        for v, p in IntervalClassLP.sweep_iv(G['sw'], iv, fc['box'], W, 1e300, 1):
++        for v, p in IntervalClassLP.sweep_iv(sw, iv, fc['box'], W, 1e300, 1):
+             if v < m:
+                 m = v
+     return m
+ 
+ 
+-def class_mins_tied_grouped(fcs, W, stride):
++def class_mins_tied_grouped(fcs, W, stride, sw=None):
+     """[class_min_tied(fc, W, stride) for fc in fcs], evaluated interval-major so that the boxes of one angle
+     are built once for all classes (fa-perf C); the minima are identical (min over the same sweep outputs)."""
+     from interval_class_lp import IntervalClassLP
++    sw = G['sw'] if sw is None else sw
+     ivss = [fc['intervals'][::stride] for fc in fcs]
+     jobs = {}
+     for si, ivs in enumerate(ivss):
+@@ -105,7 +110,7 @@
+     ms = [math.inf] * len(fcs)
+     for lst in jobs.values():
+         for si, j in lst:
+-            for v, p in IntervalClassLP.sweep_iv(G['sw'], ivss[si][j], fcs[si]['box'], W, 1e300, 1):
++            for v, p in IntervalClassLP.sweep_iv(sw, ivss[si][j], fcs[si]['box'], W, 1e300, 1):
+                 if v < ms[si]:
+                     ms[si] = v
+     return ms
+@@ -115,9 +120,10 @@
+     return os.path.join(G['rundir'], 'lib', '%s.npy' % fname(lid))
+ 
+ 
+-def _dcache(lid, w):
++def _dcache(lid, w, salt=b''):
+     import hashlib
+-    hw = hashlib.sha1(np.ascontiguousarray(w).tobytes()).hexdigest()[:16]
++    # salt: binding hash of the extra orbits of a CG library (empty for the base system: unchanged cache names)
++    hw = hashlib.sha1(np.ascontiguousarray(w).tobytes() + salt).hexdigest()[:16]
+     path = os.path.join(G['rundir'], 'mincache_%s_%s.jsonl' % (fname(lid), hw))
+     d = {}
+     if os.path.exists(path):
+@@ -136,13 +142,24 @@
+         fh.write(json.dumps([key, stride, v]) + '\n')
+ 
+ 
+-def lib_eval(classes, lid, safety=None):
++def lib_eval(classes, lid, safety=None, info=None):
+     """float check of library weights on the node's classes (stride-8 pre-check, then full minima
+-    with early abort; minima cached on disk per weight vector)."""
+-    w = np.load(lib_path(lid)); S = G['S']
++    with early abort; minima cached on disk per weight vector).
++    A CG library (more weights than base orbits) is evaluated with its own extended orbit system (extra point
++    orbits from lib/<id>.cg.json, exactly validated, tbnb_cg.lib_system); without a valid cg file it is skipped
++    (returns (False, None)).  info (dict, optional) receives 'cg' = number of extra orbits."""
++    w = np.load(lib_path(lid)); S = G['S']; sw = G['sw']; salt = b''
++    if len(w) != len(S.orbits):
++        import tbnb_cg
++        ext = tbnb_cg.lib_system(G, lib_path(lid), w)
++        if ext is None:
++            return False, None
++        S, sw, salt = ext
++        if info is not None:
++            info['cg'] = len(w) - len(G['S'].orbits)
+     W = {o: float(w[o]) for o in np.nonzero(w > 0)[0]}
+     Mw = float(S.cost @ w); thr = Mw * (1 + (SAFETY if safety is None else safety))
+-    dpath, dc = _dcache(lid, w)
++    dpath, dc = _dcache(lid, w, salt)
+     keys = [ckey(c) for c in classes]
+     ub = []
+     pre = {}
+@@ -152,11 +169,11 @@
+             if dc.get((key, 1), dc.get((key, 8))) is None and key not in miss:
+                 miss[key] = c
+         if miss:
+-            pre = dict(zip(miss, class_mins_tied_grouped([fclass(c) for c in miss.values()], W, 8)))
++            pre = dict(zip(miss, class_mins_tied_grouped([fclass(c) for c in miss.values()], W, 8, sw)))
+     for c, key in zip(classes, keys):
+         m = dc.get((key, 1), dc.get((key, 8)))
+         if m is None:
+-            m = pre[key] if key in pre else class_min_tied(fclass(c), W, 8)
++            m = pre[key] if key in pre else class_min_tied(fclass(c), W, 8, sw)
+             _dput(dpath, dc, key, 8, m)
+         ub.append(m)
+     tot = sum(c['n'] * m for c, m in zip(classes, ub))
+@@ -165,7 +182,7 @@
+     for i in sorted(range(len(classes)), key=lambda i: -classes[i]['n']):
+         m = dc.get((keys[i], 1))
+         if m is None:
+-            m = class_min_tied(fclass(classes[i]), W, 1)
++            m = class_min_tied(fclass(classes[i]), W, 1, sw)
+             _dput(dpath, dc, keys[i], 1, m)
+         tot += classes[i]['n'] * (m - ub[i]); ub[i] = m
+         if tot <= thr:
+@@ -404,9 +421,12 @@
+             continue
+         # the theorem vectors have a relative margin of only ~3.5e-4 (TT14): smaller float safety for them,
+         # the exact leaf certificate decides
+-        ok, sp = lib_eval(classes, lid, float(os.environ.get('THM_LIB_SAFETY', '5e-5')) if lid in fixed else None)
++        li = {}
++        ok, sp = lib_eval(classes, lid, float(os.environ.get('THM_LIB_SAFETY', '5e-5')) if lid in fixed else None, li)
+         if ok:
+             res.update(status='excluded_lib', lib=lid, surplus=sp, secs=time.time() - t0)
++            if li.get('cg'):
++                res['cg'] = li['cg']        # the library entry carries extra CG point orbits (certificate: + .cg.json)
+             return res
+     from tied_lp import TiedCappedLP
+     from capped_lp import run_capped
+@@ -473,9 +493,40 @@
+         if wi < len(widths) - 1 and M >= need + float(os.environ.get('COARSE_FAR', '0.05')):
+             break
+         warm = [(p, b) for (ci, p, b) in lp.placements]
++    cg = None
++    if os.environ.get('CG_ROUNDS', '0') != '0':
++        import tbnb_cg
++        if tbnb_cg.trigger(status, M, need, wi == len(widths) - 1):
++            # column generation with targeted point sites (tbnb_cg.py); same LP parameters as above
++            from capped_lp import run_capped as _run_capped
++
++            def _make_lp(S_, placements):
++                lp_ = TiedCappedLP(S_, LF, [fclass(classes[i], width) for i in order], cap=float(os.environ.get('CAP', '120')),
++                                   wmax=float(os.environ.get('WMAX', '2')))
++                lp_.add_rows(list(placements))
++                return lp_
++
++            def _run_lp(lp_, eps_split):
++                return _run_capped(lp_, need, maxit=int(os.environ.get('NODE_MAXIT', '400')), eps_split=eps_split,
++                                   t_budget=tbnb_cg.tbudget(), verbose=True, every=5,
++                                   cap_rows=int(os.environ.get('CAP_ROWS', '2000')), stall_it=int(os.environ.get('STALL_IT', '8')),
++                                   purge_min=int(os.environ.get('PURGE_MIN', '40000')))
++            with contextlib.redirect_stdout(logf):
++                print('CG start: status %s M %.6f need %d width %s' % (status, M, need, width), flush=True)
++                cg = tbnb_cg.run(lp, status, M, info, need, _make_lp, _run_lp, G['S'], float(os.environ.get('EARLY_SPLIT', '0.05')))
++                print('CG end: status %s M %.6f extra orbits %d wall %.1f cpu %.1f' % (cg['status'], cg['M'], len(cg['orbits']),
++                                                                                    cg['wall'], cg['cpu']), flush=True)
++            lp, status, M, info = cg['lp'], cg['status'], cg['M'], cg['info']
+     logf.close()
+     lid = node['id']
+-    np.save(lib_path(lid), lp.w)
++    if cg is not None and cg['orbits']:
++        tbnb_cg.save_lib(lib_path(lid), lp.w, cg['orbits'], dict(node=lid, width=str(width), M=M, need=need,
++                                                                 lp_status=status, cg_M0=cg['M0']))
++    else:
++        cgf = lib_path(lid)[:-4] + '.cg.json'
++        if os.path.exists(cgf):
++            os.remove(cgf)          # stale extra orbits of an earlier node with the same id (ids are reused after pruning)
++        np.save(lib_path(lid), lp.w)
+     res['width'] = str(width)
+     mu = np.array(lp.mu) if getattr(lp, 'mu', None) is not None else np.zeros(0)
+     mthr = 1e-6 * max(1.0, float(mu.max()) if len(mu) else 1.0)
+@@ -484,6 +535,10 @@
+     rf = os.path.join(G['rundir'], 'rows', '%s.pkl' % fname(node['id']))
+     pickle.dump(rows, open(rf, 'wb'))
+     res.update(M=M, need=need, lp_status=status, lib=lid, rows=rf, lp_iters=info.get('it'))
++    if cg is not None:
++        res.update(cg_M0=cg['M0'], cg_rounds=cg['rounds'], cg_hist=cg['hist'], cg_secs=cg['wall'], cg_cpu=cg['cpu'])
++        if cg['orbits']:
++            res['cg'] = len(cg['orbits'])    # extra point orbits in lib/<id>.npy / .cg.json (and in the certificate)
+     if status == 'excluded':
+         res.update(status='excluded_lp', surplus=info.get('surplus'), secs=time.time() - t0)
+         return res
+diff -ruN --exclude=__pycache__ code_live2/tbnb_certify.py cg/code/tbnb_certify.py
+--- a/tbnb_certify.py	2026-09-30 12:54:23
++++ b/tbnb_certify.py	2026-09-30 13:11:47
+@@ -14,6 +14,12 @@
+    'excluded_lp' / 'excluded_lib': one tied class-profile certificate per leaf (weights of the
+    recorded library entry, integer at scale 10^9), verified by verify_classprofile.py (exact),
+    optionally replayed by verify_box.js;  'residual': listed.
++   Column generation (tbnb_cg.py): a library entry with more weights than base orbits carries extra point
++   orbits in lib/<id>.cg.json; the file is validated exactly against the weights (binding hashes, complete D4
++   orbits, container, no site shared with the base or another extra orbit; cg_cert.check_doc) and the leaf
++   certificate is re-exported from the replayed node + weights + orbits: base orbits unchanged and in the same
++   order, then the extra point orbits ('extra_point_orbits' = K); the verifiers check the base prefix, the
++   extra orbits and the exact budget, verify_box.js reads all orbits.
+ Usage: KLEDDAMAG_SRC=... python3 tbnb_certify.py RUNDIR [--build] [--verify] [--js]
+ """
+ if not __debug__:
+@@ -173,6 +179,28 @@
+     return leaves
+ 
+ 
++_BASE = {}
++
++
++def cg_extra(rundir, r, w):
++    """representatives (X, Y) of the extra CG point orbits of the leaf's library entry, None for the base system"""
++    import numpy as np
++    import cg_cert
++    if not _BASE:
++        _BASE['cert'] = json.load(open(os.path.join(os.environ['KLEDDAMAG_SRC'], '..', 'certificate.json')))
++        _BASE['nb'] = len(_BASE['cert']['point_orbits']) + len(_BASE['cert']['threshold_orbits'])
++    nb = _BASE['nb']
++    assert len(w) >= nb, 'library vector shorter than the base orbit system: ' + r['id']
++    if len(w) == nb:
++        assert not r.get('cg'), 'result %s claims CG orbits, library vector has base length' % r['id']
++        return None
++    cgp = os.path.join(rundir, 'lib', '%s.cg.json' % fname(r['lib']))
++    assert os.path.exists(cgp), 'CG library without cg file: ' + cgp
++    reps = cg_cert.check_doc(json.load(open(cgp)), np.ascontiguousarray(w, dtype=np.float64).tobytes(), len(w), _BASE['cert'])
++    assert r.get('cg', len(reps)) == len(reps), 'result %s: cg count differs from the cg file' % r['id']
++    return reps
++
++
+ def leaf_spec(nid, classes, chain):
+     cls = []
+     for c in classes:
+@@ -228,7 +256,8 @@
+         # an existing file (review S1: node ids are reused after pruning); on any difference the file
+         # and its verification outputs are replaced
+         tmp = out + '.tmp'
+-        rc.export(spec, lpw, width, 10**9, tmp)
++        extra = cg_extra(rundir, r, w)
++        rc.export(spec, lpw, width, 10**9, tmp, extra=extra)
+         if os.path.exists(out) and open(out, 'rb').read() == open(tmp, 'rb').read():
+             os.remove(tmp)
+         else:
+@@ -239,6 +268,8 @@
+             os.replace(tmp, out)
+         ent = dict(id=nid, lib=r['lib'], cert=os.path.basename(out),
+                    cert_sha256=hashlib.sha256(open(out, 'rb').read()).hexdigest())
++        if extra is not None:
++            ent['cg'] = len(extra)
+         rep['excluded'].append(ent)
+     if do_verify:
+         # exact verification of all leaf certificates in one batch (class minima shared per weights)
+diff -ruN --exclude=__pycache__ code_live2/tbnb_cg.py cg/code/tbnb_cg.py
+--- a/tbnb_cg.py	1970-01-01 01:00:00
++++ b/tbnb_cg.py	2026-09-30 14:04:03
+@@ -0,0 +1,279 @@
++"""Node-wise column generation (CG) with targeted point sites for the tied B&B tbnb.py (cg-impl, 30.09.2026).
++
++Switched off by default (CG_ROUNDS=0: tbnb.evaluate is unchanged).  With CG_ROUNDS=R > 0, a node whose LP ends
++on its last chain with lp status 'not_excluded' or 'split' and CG_GAP_MIN <= M - need <= CG_GAP (defaults 0 and 0.15)
++gets up to R rounds:
++  0. an early split (EARLY_SPLIT) is first continued to convergence (the dual of the converged LP is priced);
++  1. pricing (fa-weights prototype fw_cg/fw_price): coverage of the fractional solution mu (row duals) on a
++     468 x 468 grid, D4-symmetrised; a point orbit can lower the LP value only if its mean coverage exceeds 1
++     (reduced cost < 0); candidates = local maxima (window CG_MINDIST) with coverage > 1 in the fundamental domain
++     x <= y <= T/2, the CG_POINTS largest;
++  2. each candidate is rounded to Kleddamag's native integer grid 1/D (D = coordinate_denominator), its exact
++     D4 orbit is formed; orbits that hit an existing site (base or earlier extra) are dropped;
++  3. the LP is rebuilt with the extended orbit system (base orbits + all extra orbits so far, new columns in the
++     existing rows: all placements of the previous LP are added again) and converged with the production
++     run_capped (separation sweeps and true checks with the extended FeatureSystem), time limit CG_TBUDGET s;
++     an early split at M >= need + CG_GAP (intermediate rounds) or need + EARLY_SPLIT (last round) ends CG.
++The float LP only proposes; exclusion is certified exactly per leaf (tbnb_certify.py: base orbits unchanged as a
++prefix, extra point orbits appended; verify_classprofile*.py check the prefix, the extra orbits and the budget;
++verify_box.js reads the orbits self-describingly).
++Library files: lib/<fname(id)>.npy (NB + K weights) and lib/<fname(id)>.cg.json (cg_cert.py).
++"""
++import os, json, math, time, hashlib
++from collections import OrderedDict
++from fractions import Fraction as F
++import numpy as np
++import cg_cert
++
++T = F(4675530093604551, 10**15)
++LF = float(T)
++LNAT = F(4613, 1000)
++A = LNAT / T                   # native units per T-unit
++_BASE = {}
++
++
++def rounds():
++    return int(os.environ.get('CG_ROUNDS', '0'))
++
++
++def gap_max():
++    return float(os.environ.get('CG_GAP', '0.15'))
++
++
++def gap_min():
++    """lower end of the CG window (default 0: 0 <= M - need <= CG_GAP); a negative value also admits nodes whose LP
++    value is marginally below the need but whose weights fail the float true check (status not_excluded)"""
++    return float(os.environ.get('CG_GAP_MIN', '0'))
++
++
++def tbudget():
++    return float(os.environ.get('CG_TBUDGET', '1800'))
++
++
++def trigger(status, M, need, last_width):
++    """CG for this node?  status/M of the LP after the chain loop; last_width: the loop ended on the last chain
++    of TB_WIDTHS (with CG_LAST_WIDTH_ONLY=1 only then; default: on whatever chain the loop ended, e.g. a
++    COARSE_FAR exit on 1/1500)."""
++    if rounds() <= 0 or status not in ('not_excluded', 'split') or M is None:
++        return False
++    if os.environ.get('CG_LAST_WIDTH_ONLY', '0') == '1' and not last_width:
++        return False
++    return gap_min() <= M - need <= gap_max()
++
++
++def base():
++    """Kleddamag's base certificate dict and its exact geometry (D, LD, base sites, NB), cached per process"""
++    if not _BASE:
++        c = json.load(open(os.path.join(os.environ['KLEDDAMAG_SRC'], '..', 'certificate.json')))
++        _BASE['cert'] = c
++        _BASE['geom'] = cg_cert.base_geometry(c)
++    return _BASE['cert'], _BASE['geom']
++
++
++# ------------------------------------------------------------------------------------------------ pricing
++def coverage_grid(pl, mu, N=468, thr=1e-9):
++    """C[i, j] = sum of mu_p over placements p whose strict core contains the grid point (g_i, g_j);
++    returned D4-symmetrised (mean over the 8 images), T-units (fa-weights fw_price.coverage_grid)"""
++    h = LF / N
++    C = np.zeros((N, N))
++    g = (np.arange(N) + 0.5) * h
++    for (ci, p, b), m in zip(pl, mu):
++        if m <= thr:
++            continue
++        x, y, th = p
++        c, s = math.cos(th), math.sin(th)
++        R = b * math.sqrt(2) + h
++        i0 = max(0, int((x - R) / h)); i1 = min(N, int((x + R) / h) + 2)
++        j0 = max(0, int((y - R) / h)); j1 = min(N, int((y + R) / h) + 2)
++        X = g[i0:i1][:, None] - x; Y = g[j0:j1][None, :] - y
++        u = c * X + s * Y; v = -s * X + c * Y
++        C[i0:i1, j0:j1] += m * ((np.abs(u) <= b) & (np.abs(v) <= b))
++    S = np.zeros_like(C)
++    for Q in (C, C.T):
++        S += Q + Q[::-1, :] + Q[:, ::-1] + Q[::-1, ::-1]
++    return S / 8.0, g
++
++
++def price_points(pl, mu, ntop, mindist=0.03, N=468):
++    """candidate point sites (x, y, coverage), T-units, fundamental domain x <= y <= T/2, largest coverage first"""
++    from scipy.ndimage import maximum_filter
++    cov, g = coverage_grid(pl, mu, N)
++    X, Y = np.meshgrid(g, g, indexing='ij')
++    size = max(3, int(round(mindist / (LF / N)))) | 1
++    mx = maximum_filter(cov, size=size, mode='nearest')
++    cand = np.argwhere((cov >= mx - 1e-12) & (cov > 1 + 1e-6) & (X <= Y + 1e-12) & (Y <= LF / 2 + 1e-9))
++    vals = cov[cand[:, 0], cand[:, 1]]
++    o = np.argsort(-vals, kind='stable')[:ntop]
++    pts = [(float(g[cand[q, 0]]), float(g[cand[q, 1]]), float(vals[q])) for q in o]
++    return pts, float(cov.max()), int(len(cand))
++
++
++def new_orbits(pts, existing):
++    """exact D4 orbits (sorted lists of native integer points) of the candidates rounded to the grid 1/D;
++    candidates whose orbit meets `existing` (set of integer sites) or an earlier candidate are dropped"""
++    _, (D, LD, _, _) = base()
++    out = []; taken = set()
++    for x, y, v in pts:
++        X = round(F(x) * A * D); Y = round(F(y) * A * D)
++        orb = cg_cert.d4_orbit(X, Y, LD)
++        if any(s_ in existing or s_ in taken for s_ in orb):
++            continue
++        taken.update(orb)
++        out.append(orb)
++    return out
++
++
++def ext_system(S_base, orbits):
++    """kopt.OrbitSystem = base orbits (unchanged order) + one point orbit (budget 1 per image) per extra orbit;
++    site coordinates in T-units computed exactly from the native integers (x_T = X / (D A))"""
++    from kopt import OrbitSystem
++    _, (D, LD, _, _) = base()
++    xy = []; orbs = []; i0 = len(S_base.xy)
++    for orb in orbits:
++        ims = []
++        for (X, Y) in orb:
++            xy.append((float(F(X, D) / A), float(F(Y, D) / A)))
++            ims.append((i0,)); i0 += 1
++        orbs.append(dict(kind='pt', images=ims, k=1, coeffs=(1,), masks=(), budget=1, extra=True))
++    allxy = np.vstack([S_base.xy, np.array(xy, float)]) if xy else S_base.xy.copy()
++    return OrbitSystem(allxy, list(S_base.orbits) + orbs)
++
++
++# ------------------------------------------------------------------------------------------------ CG driver
++def run(lp, status, M, info, need, make_lp, run_lp, S_base, early_eps):
++    """CG at one node.  lp/status/M/info: node LP after the chain loop (base system).
++    make_lp(S, placements) -> new LP (same classes/chain) with these rows; run_lp(lp, eps_split) -> run_capped(...)
++    with the production parameters and t_budget CG_TBUDGET (may raise capped_lp.LPTimeout).
++    Returns dict(lp, status, M, info, orbits, M0, hist, wall, cpu): status 'excluded' (lp = extended LP with the
++    excluding weights, orbits = its extra orbits) or the last CONVERGED non-excluding state (base or extended),
++    whose dual may be used for the split; an unconverged CG LP (early split, budget, LP timeout) is discarded."""
++    from capped_lp import LPTimeout
++    R = rounds(); gmax = gap_max(); gmin = gap_min()
++    npts = int(os.environ.get('CG_POINTS', '300')); mind = float(os.environ.get('CG_MINDIST', '0.03'))
++    t0, c0 = time.time(), time.process_time()
++    hist = []
++    out = dict(lp=lp, status=status, M=M, info=info, orbits=[], M0=M, hist=hist)
++
++    def fin():
++        out['wall'] = round(time.time() - t0, 1); out['cpu'] = round(time.process_time() - c0, 1)
++        out['rounds'] = sum(1 for h in hist if 'round' in h)
++        return out
++
++    if status == 'split':
++        # early split: continue the same LP to convergence (only here), its dual is priced
++        tt, cc = time.time(), time.process_time()
++        try:
++            s2, M2, i2 = run_lp(lp, None)
++        except LPTimeout:
++            hist.append(dict(step='converge', status='lp_timeout', wall=round(time.time() - tt, 1),
++                             cpu=round(time.process_time() - cc, 1)))
++            return fin()
++        hist.append(dict(step='converge', status=s2, M=M2, it=i2.get('it'), wall=round(time.time() - tt, 1),
++                         cpu=round(time.process_time() - cc, 1)))
++        out.update(status=s2, M=M2, info=i2, M0=M2)
++        if s2 != 'not_excluded':
++            return fin()
++    _, (D, LD, base_sites, NB) = base()
++    assert len(S_base.orbits) == NB, 'base orbit system and base certificate differ'
++    conv = dict(lp=out['lp'], M=out['M'], info=out['info'], orbits=[])
++    existing = set(base_sites)
++    for rnd in range(1, R + 1):
++        gap = conv['M'] - need
++        if not (gmin <= gap <= gmax):
++            hist.append(dict(step='stop', gap=round(gap, 6)))
++            break
++        tt, cc = time.time(), time.process_time()
++        cur = conv['lp']
++        n = min(len(cur.placements), len(cur.mu))
++        pts, covmax, ncand = price_points(cur.placements[:n], np.asarray(cur.mu)[:n], npts, mind)
++        new = new_orbits(pts, existing)
++        t_price = time.time() - tt
++        rec = dict(round=rnd, cov_max=round(covmax, 5), n_viol=ncand, n_new=len(new))
++        if not new:
++            rec.update(status='no_candidates', wall=round(time.time() - tt, 1), cpu=round(time.process_time() - cc, 1))
++            hist.append(rec)
++            break
++        orbits = conv['orbits'] + new
++        S = ext_system(S_base, orbits)
++        lp2 = make_lp(S, cur.placements)
++        t_build = time.time() - tt - t_price
++        try:
++            M_first = lp2.solve()        # lower bound of the converged extended LP value (more rows only raise it)
++            eps = gmax if rnd < R else early_eps
++            print('CG round %d: %d new point orbits (%d extra), rows %d, first solve on the old rows M=%.5f (was %.5f)'
++                  % (rnd, len(new), len(orbits), lp2.nrows, M_first, conv['M']), flush=True)
++            s2, M2, i2 = run_lp(lp2, -eps)
++        except LPTimeout:
++            rec.update(status='lp_timeout', wall=round(time.time() - tt, 1), cpu=round(time.process_time() - cc, 1))
++            hist.append(rec)
++            break
++        rec.update(status=s2, M_first=round(M_first, 6), M=M2, it=i2.get('it'), n_extra=len(orbits), rows=lp2.nrows,
++                   t_price=round(t_price, 1), t_build=round(t_build, 1), wall=round(time.time() - tt, 1),
++                   cpu=round(time.process_time() - cc, 1))
++        hist.append(rec)
++        print('CG round %d: %s' % (rnd, json.dumps(rec)), flush=True)
++        if s2 == 'excluded':
++            out.update(lp=lp2, status='excluded', M=M2, info=i2, orbits=orbits)
++            return fin()
++        if s2 != 'not_excluded':
++            break                          # early split / budget: keep the last converged LP
++        conv = dict(lp=lp2, M=M2, info=i2, orbits=orbits)
++        for orb in new:
++            existing.update(orb)
++    out.update(lp=conv['lp'], status='not_excluded', M=conv['M'], info=conv['info'], orbits=conv['orbits'])
++    return fin()
++
++
++# ------------------------------------------------------------------------------------------------ library files
++def cg_path(npy_path):
++    return npy_path[:-4] + '.cg.json'
++
++
++def save_lib(npy_path, w, orbits, meta=None):
++    """write lib/<id>.cg.json (exact extra orbits, binding hashes) and lib/<id>.npy (NB + K weights), atomically;
++    the cg file is validated exactly before it is written"""
++    cert, geom = base()
++    w = np.ascontiguousarray(np.asarray(w, dtype=np.float64))
++    wb = w.tobytes()
++    D, LD, _, NB = geom
++    doc = dict(format=cg_cert.FORMAT, nbase=NB, n_extra=len(orbits), coordinate_denominator=D, L=str(cert['L']),
++               target=str(T), base_certificate_sha256=cg_cert.BASE_SHA,
++               orbits=[[[int(a), int(b)] for a, b in orb] for orb in orbits],
++               weights_sha256=hashlib.sha256(wb).hexdigest(), binding_sha256=cg_cert.binding_sha(wb, orbits))
++    if meta:
++        doc.update({k: v for k, v in meta.items() if k not in doc})
++    cg_cert.check_doc(doc, wb, len(w), cert)
++    cgp = cg_path(npy_path)
++    with open(cgp + '.tmp', 'w') as fh:
++        json.dump(doc, fh)
++    os.replace(cgp + '.tmp', cgp)
++    with open(npy_path + '.tmp', 'wb') as fh:
++        np.save(fh, w)
++    os.replace(npy_path + '.tmp', npy_path)
++
++
++class _SW:
++    pass
++
++
++def lib_system(G, npy_path, w, cache_max=4):
++    """(S_ext, sw_ext, salt) for an extended library vector w (length NB + K) with a valid cg file, else None
++    (missing / inconsistent cg file: the library entry is skipped, never used with the wrong orbits)"""
++    cert, geom = base()
++    try:
++        doc = json.load(open(cg_path(npy_path)))
++        wb = np.ascontiguousarray(np.asarray(w, dtype=np.float64)).tobytes()
++        cg_cert.check_doc(doc, wb, len(w), cert)
++    except Exception:
++        return None
++    key = doc['binding_sha256']
++    cache = G.setdefault('cg_sys', OrderedDict())
++    if key not in cache:
++        S = ext_system(G['S'], [[tuple(p) for p in orb] for orb in doc['orbits']])
++        sw = _SW(); sw.S = S; sw.L = G['sw'].L
++        cache[key] = (S, sw)
++        while len(cache) > cache_max:
++            cache.popitem(last=False)
++    cache.move_to_end(key)
++    S, sw = cache[key]
++    return S, sw, key.encode()
+diff -ruN --exclude=__pycache__ code_live2/tbnb_mac.sh cg/code/tbnb_mac.sh
+--- a/tbnb_mac.sh	2026-09-30 12:54:23
++++ b/tbnb_mac.sh	2026-09-30 13:18:29
+@@ -10,7 +10,8 @@
+ caffeinate -i ./tbnb_queue_local.sh $NP 10:4 &   # c=2 läuft auf dem Hetzner-Server
+ caffeinate -i ./tbnb_queue_local.sh $NP 10:3 &   # c=1 läuft auf dem Hetzner-Server
+ push_done() {
+-  $G add -- tbnb_f10_c*/root.json tbnb_f10_c*/events.jsonl tbnb_f10_c*/lib/*.npy log_tbnb_f10_c*.txt log_tbnb_queue_local.txt
++  # lib/*.cg.json: extra point orbits of CG library entries (tbnb_cg.py), needed by tbnb_certify.py (null_glob: none -> dropped)
++  $G add -- tbnb_f10_c*/root.json tbnb_f10_c*/events.jsonl tbnb_f10_c*/lib/*.npy tbnb_f10_c*/lib/*.cg.json log_tbnb_f10_c*.txt log_tbnb_queue_local.txt
+   $G diff --cached --quiet || { $G commit -q -m "local: tied family $1" && $G push -q origin local-results && echo "$(date) pushed $1"; }
+ }
+ seen=0
+diff -ruN --exclude=__pycache__ code_live2/tbnb_queue_local.sh cg/code/tbnb_queue_local.sh
+--- a/tbnb_queue_local.sh	2026-09-30 12:54:23
++++ b/tbnb_queue_local.sh	2026-09-30 13:18:29
+@@ -1,7 +1,8 @@
+ #!/bin/bash
+ # Local runner for tied B&B families (f,c): tbnb_queue_local.sh NPAR f:c [f:c ...]
+ # Requires KLEDDAMAG_SRC (Kleddamag 57519bb, certificate.json SHA-256 280af3d4...).
+-# Results for the cloud: tbnb_f<f>_c<c>/{root.json,events.jsonl,lib/*.npy} (rows/ is not needed).
++# Results for the cloud: tbnb_f<f>_c<c>/{root.json,events.jsonl,lib/*.npy,lib/*.cg.json} (rows/ is not needed).
++# Column generation (tbnb_cg.py) is off unless CG_ROUNDS > 0 is exported by the caller (CG_POINTS, CG_GAP, CG_TBUDGET).
+ set -u
+ cd "$(dirname "$0")"
+ : "${KLEDDAMAG_SRC:?KLEDDAMAG_SRC must be set}"
+diff -ruN --exclude=__pycache__ code_live2/verify_classprofile.py cg/code/verify_classprofile.py
+--- a/verify_classprofile.py	2026-09-30 12:54:23
++++ b/verify_classprofile.py	2026-09-30 13:11:47
+@@ -14,6 +14,13 @@
+ in the piece (the charge is D4-invariant, so Gamma_k = min over the piece is a lower bound
+ for the charge of every square of class k).
+ 
++Orbit system: Kleddamag's base certificate (SHA-256 pinned) with new nonnegative integer weights: the base point
++orbits are an exact PREFIX of certificate['point_orbits'] (same coordinates, same order) and the threshold orbits
++equal the base ones; certificate['extra_point_orbits'] = K >= 0 (default 0) further point orbits [X, Y, w] may
++follow (column generation, cg-impl): integer native coordinates in the container [0, L*D]^2, the verifier forms
++the complete D4 orbit, no site may coincide with a base site or a site of another extra orbit, budget 1 per image.
++The budget M is recomputed exactly from all orbits and must equal certificate['budget_units'].
++
+ Claim checked: sum_k n_k * Gamma_k > M (budget).  Consequently no packing contains distinct
+ squares s_1..s_N with n_k of them in class k (for every k): the remaining squares carry
+ charge >= 0 and the disjoint cores would carry more than the budget allows.
+@@ -47,6 +54,51 @@
+     return gam, n
+ 
+ 
++def _d4(x, y, LD):
++    return {(a, b) for u, v in ((x, y), (y, x)) for a in (u, LD - u) for b in (v, LD - v)}
++
++
++def check_orbits(cert, base):
++    """Orbit system of a class-profile certificate against the (hash-checked) base certificate:
++    base point orbits = exact prefix (coordinates and order), integer weights >= 0; threshold orbits = base
++    (up to integer weights >= 0); K = cert['extra_point_orbits'] (default 0) extra point orbits after the prefix,
++    each [X, Y, w] with integers 0 <= X, Y <= L*D, w >= 0, whose complete D4 orbit shares no site with the base
++    or another extra orbit; budget recomputed exactly (budget 1 per point image, threshold orbits as expand).
++    Returns (K, budget of the extra orbits, recomputed total budget)."""
++    nb = len(base['point_orbits'])
++    K = cert.get('extra_point_orbits', 0)
++    assert type(K) is int and K >= 0, 'extra_point_orbits'
++    pts = cert['point_orbits']
++    assert len(pts) == nb + K, 'number of point orbits'
++    for p, q in zip(pts[:nb], base['point_orbits']):
++        assert p[0] == q[0] and p[1] == q[1] and type(p[2]) is int and p[2] >= 0, 'base point orbit prefix'
++    assert len(cert['threshold_orbits']) == len(base['threshold_orbits'])
++    for p, q in zip(cert['threshold_orbits'], base['threshold_orbits']):
++        assert {k: v for k, v in p.items() if k != 'weight'} == {k: v for k, v in q.items() if k != 'weight'}
++        assert type(p['weight']) is int and p['weight'] >= 0
++    D = base['coordinate_denominator']; LDF = F(base['L']) * D
++    assert cert.get('coordinate_denominator', D) == D and F(cert.get('L', base['L'])) == F(base['L']), 'coordinate system'
++    assert type(D) is int and D > 0 and LDF.denominator == 1
++    LD = int(LDF)
++    budget = 0; extra_budget = 0; seen = set()
++    for j, p in enumerate(pts):
++        assert isinstance(p, list) and len(p) == 3 and all(type(z) is int for z in p), 'point orbit entry %d' % j
++        x, y, w = p
++        orb = _d4(x, y, LD)
++        budget += w * len(orb)
++        if j >= nb:
++            assert 0 <= x <= LD and 0 <= y <= LD and w >= 0, 'extra point orbit %d outside the container' % (j - nb)
++            assert not (orb & seen), 'extra point orbit %d hits an existing site' % (j - nb)
++            extra_budget += w * len(orb)
++        seen |= orb
++    for e in cert['threshold_orbits']:
++        rules = e.get('winning_masks', ()); k = e.get('threshold', 2)
++        coeff = e.get('coefficients', [1] * len(e['sets'][0]))
++        budget += e['weight'] * len(e['sets']) * (1 if rules else sum(coeff) // k)
++    assert budget == cert['budget_units'], 'budget recomputation'
++    return K, extra_budget, budget
++
++
+ def main(path, base_cert_path):
+     cert = json.load(open(path))
+     base_raw = open(base_cert_path, 'rb').read()
+@@ -54,13 +106,7 @@
+     base = json.loads(base_raw)
+     T = F(cert['target']); A = LNAT / T
+     assert F(cert['A']) == A
+-    assert len(cert['point_orbits']) == len(base['point_orbits'])
+-    for p, q in zip(cert['point_orbits'], base['point_orbits']):
+-        assert p[0] == q[0] and p[1] == q[1] and type(p[2]) is int and p[2] >= 0
+-    assert len(cert['threshold_orbits']) == len(base['threshold_orbits'])
+-    for p, q in zip(cert['threshold_orbits'], base['threshold_orbits']):
+-        assert {k: v for k, v in p.items() if k != 'weight'} == {k: v for k, v in q.items() if k != 'weight'}
+-        assert type(p['weight']) is int and p['weight'] >= 0
++    K, extra_budget, _ = check_orbits(cert, base)
+     c = dict(base); c['point_orbits'] = cert['point_orbits']; c['threshold_orbits'] = cert['threshold_orbits']
+     c['budget_units'] = cert['budget_units']
+     data = expand(c)
+@@ -81,6 +127,8 @@
+     res = dict(status='PASS' if ok else 'FAIL', target=str(T), profile=prof, budget_units=M, classes=rows,
+                sum_n_gamma=total, surplus=total - M, seconds=time.time() - t0,
+                certificate_sha256=hashlib.sha256(open(path, 'rb').read()).hexdigest())
++    if K:
++        res.update(extra_point_orbits=K, extra_budget_units=extra_budget)
+     print(json.dumps(res, indent=1))
+     return ok
+ 
+diff -ruN --exclude=__pycache__ code_live2/verify_classprofile_batch.py cg/code/verify_classprofile_batch.py
+--- a/verify_classprofile_batch.py	2026-09-30 12:54:23
++++ b/verify_classprofile_batch.py	2026-09-30 13:11:47
+@@ -1,7 +1,8 @@
+ """Batch form of verify_classprofile.py for many tied class-profile certificates (B&B leaves).
+ 
+-Each certificate is checked exactly as by verify_classprofile.main (same assertions, same exact
+-class minima, same claim sum_k n_k Gamma_k > M).  Class minima are cached in memory for
++Each certificate is checked exactly as by verify_classprofile.main (same assertions incl. the base prefix and
++the extra CG point orbits of verify_classprofile.check_orbits, same exact class minima, same claim
++sum_k n_k Gamma_k > M).  Class minima are cached in memory for
+ identical (weights, piece) pairs: a piece is identified by its box and its full list of chain
+ entries, the weights by the SHA-256 of the canonical JSON of point_orbits + threshold_orbits.
+ Writes <cert>_verify.json (same format as verify_classprofile.py) next to every certificate.
+@@ -12,7 +13,7 @@
+ import os, sys, json, hashlib, time
+ from fractions import Fraction as F
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+-from verify_classprofile import class_min
++from verify_classprofile import class_min, check_orbits
+ from exact_general import expand
+ from verify_maxtilt_cert import LNAT, BASE_SHA
+ 
+@@ -27,13 +28,7 @@
+         cert = json.load(open(path))
+         T = F(cert['target']); A = LNAT / T
+         assert F(cert['A']) == A
+-        assert len(cert['point_orbits']) == len(base['point_orbits'])
+-        for p, q in zip(cert['point_orbits'], base['point_orbits']):
+-            assert p[0] == q[0] and p[1] == q[1] and type(p[2]) is int and p[2] >= 0
+-        assert len(cert['threshold_orbits']) == len(base['threshold_orbits'])
+-        for p, q in zip(cert['threshold_orbits'], base['threshold_orbits']):
+-            assert {k: v for k, v in p.items() if k != 'weight'} == {k: v for k, v in q.items() if k != 'weight'}
+-            assert type(p['weight']) is int and p['weight'] >= 0
++        K, extra_budget, _ = check_orbits(cert, base)
+         wkey = hashlib.sha256(json.dumps([cert['point_orbits'], cert['threshold_orbits'], cert['budget_units'],
+                                           cert['r_denominator'], cert['target']], sort_keys=True).encode()).hexdigest()
+         if wkey not in data_cache:
+@@ -62,6 +57,8 @@
+         res = dict(status='PASS' if ok else 'FAIL', target=str(T), profile=prof, budget_units=M, classes=rows,
+                    sum_n_gamma=total, surplus=total - M, seconds=time.time() - t0,
+                    certificate_sha256=hashlib.sha256(open(path, 'rb').read()).hexdigest())
++        if K:
++            res.update(extra_point_orbits=K, extra_budget_units=extra_budget)
+         json.dump(res, open(path.replace('_cert.json', '_verify.json'), 'w'), indent=1)
+         print(os.path.basename(path), res['status'], res['surplus'], round(res['seconds']), flush=True)
+     return allok
+diff -ruN --exclude=__pycache__ code_live2/ws_run.sh cg/code/ws_run.sh
+--- a/ws_run.sh	2026-09-30 12:54:23
++++ b/ws_run.sh	2026-09-30 13:18:29
+@@ -30,7 +30,8 @@
+ ./tbnb_queue_local.sh $NP 8:3 8:1 &
+ 
+ push_done() {
+-  git add -- tbnb_f8_c*/root.json tbnb_f8_c*/events.jsonl tbnb_f8_c*/lib/*.npy log_tbnb_f8_c*.txt log_tbnb_queue_local.txt
++  # lib/*.cg.json: extra point orbits of CG library entries (tbnb_cg.py), needed by tbnb_certify.py (nullglob: none -> dropped)
++  git add -- tbnb_f8_c*/root.json tbnb_f8_c*/events.jsonl tbnb_f8_c*/lib/*.npy tbnb_f8_c*/lib/*.cg.json log_tbnb_f8_c*.txt log_tbnb_queue_local.txt
+   git diff --cached --quiet || { git commit -q -m "ws: tied family $1" && git push -q -u origin local-results-ws && echo "$(date) pushed $1"; }
+ }
+ seen=0

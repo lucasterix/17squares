@@ -1,0 +1,30 @@
+--- a/tbnb.py	2026-09-30 13:10:42
++++ b/tbnb.py	2026-09-30 17:05:15
+@@ -73,6 +73,18 @@
+         if float(iv['a']) - 1e-12 <= t <= float(iv['tb']) + 1e-12:
+             return iv['b'], iv['theta']
+     return None, None
++
++
++def _legal_centre(fc, p, th, tol=1e-9):
++    """WARM_LEGAL=1: a warm row is (re)mapped onto the chain interval of the child class (angle th, core half-side b),
++    its centre is kept; with a finer chain the envelope radius r of the new interval can exceed the one the row was
++    legal for, the row is then a constraint of an impossible placement and can only raise the LP value.  True if the
++    centre lies in the legal range [r, T - r]^2 of the interval with midpoint angle th."""
++    for iv in fc['intervals']:
++        if iv['theta'] == th:
++            r = iv['rf']
++            return r - tol <= p[0] <= LF - r + tol and r - tol <= p[1] <= LF - r + tol
++    return True
+ 
+ 
+ def ckey(c):
+@@ -453,6 +465,8 @@
+                 for j, i in enumerate(order):
+                     if contains(classes[i], fbo[j], p):
+                         bb, th = _b_of(fcs[j], p[2])
++                        if bb is not None and os.environ.get('WARM_LEGAL', '0') == '1' and not _legal_centre(fcs[j], p, th):
++                            bb = None           # illegal centre for the mapped interval: skip the warm row
+                         if bb is not None:
+                             batch.append((j, (p[0], p[1], th), bb)); nwarm += 1
+                         hit = True
