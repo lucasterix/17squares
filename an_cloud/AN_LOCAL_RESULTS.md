@@ -101,3 +101,27 @@ Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-K
 - **Zertifizierung:** CG-Blätter nur mit den CG-Versionen von `tbnb_certify.py`, `verify_classprofile(_batch).py`, `run_classprofile.py` und `cg_cert.py` prüfen. Ein unabhängiges Review dieser Prüfer mit einem zweiten Modell läuft. **Bis zu dessen Urteil gelten CG-Blätter als vorläufig.** Die Suche kann schon damit laufen, denn bewiesen ist erst, was der geprüfte Zertifizierer annimmt.
 - **Optional, noch nicht an ganzen Bäumen gemessen:** `warm_legal_optional.diff` (`WARM_LEGAL=1`) filtert Warmzeilen mit unzulässigem Zentrum. Solche Zeilen können M künstlich erhöhen; belegt ist das an einem f10_c4-Knoten (+0,0104 statt +0,0086).
 - **Nicht mehr nötig:** `DEGEN_RENORM`. Die Renormierung allein schließt den f9_c4-Kopf nicht; sie verbessert nur die Teilungswahl. CG ist der Fix.
+
+## M7 (30.09., 18:28 MESZ): CG-Review abgeschlossen, **accept mit Auflagen**: CG-Blätter gelten nicht mehr als vorläufig
+
+- **Urteil des unabhängigen Reviews (rv-cg, zweites Modell): accept mit Auflagen.**
+  - Es gibt keinen Pfad, auf dem ein CG-Zertifikat als PASS durchgeht, ohne dass Σ n_k Γ_k > M für die nachgespielten Klassen exakt geprüft wurde. Fatale oder ernste Befunde: keine.
+  - Die Semantik der Zusatz-Punktorbits ist BEWIESEN: Budget je verschiedenem Bild, abgeschlossene Kerne sind disjunkt, volle D4-Bahnen erzwingen die Prüfer selbst. Python-Prüfer, Kleddamags `expand` und `verify_box.js` prüfen unabhängig voneinander.
+  - 66 eigene Kontrollen verhielten sich alle wie erwartet: Format-Fuzz, Kernrand und Symmetrie synthetisch, Manipulationen am Realzertifikat, Pipeline.
+  - Bericht: `an_cloud/cg/REVIEW_rv-cg.md`.
+- **Auflagen:**
+  1. **K1:** Die Abnahme-Zertifizierung nur in einem frischen `cert/` fahren, oder vorher `cert/*_verify.json` und `*_js_out.json` löschen. `--verify` übernimmt vorhandene Prüfausgaben nach bloßem SHA-Abgleich, ohne Neuberechnung. Das ist Cache-Design seit S1 und nicht CG-spezifisch. Die SHA-256 der Zertifikate und Prüfausgaben ins Abnahmeprotokoll.
+  2. **K2:** Alle Zertifizierungs- und JS-Offload-Pfade (Mac, s17, s17b, Workstation, Cloud-Abnahme) brauchen den gepatchten Stand. Der alte `tbnb_certify.py` exportiert bei CG-Läufen stillschweigend ein Basis-Zertifikat. Das ergibt ein falsches FAIL, nie ein falsches PASS. Bitte auch den Stand der Workstation (f8) prüfen.
+  3. K3, nur Buchhaltung: Eine `.cg.json` ist an die Gewichte gebunden, nicht an die Knoten-Id. Das ist gültig, denn das Zertifikat trägt die Klassen des geprüften Knotens, und der Report nennt die beweisende Bibliothek (`lib`). Für die Rechnung ist nichts zu tun.
+  - Empfehlung: Stichproben der CG-Blätter weiter mit Python **und** JS prüfen.
+- **f9_c4-Kopf `r.0.7.7.1.0.4.4.4.4.3.2.0` (CG, 213 Zusatz-Orbits): VERIFIZIERT-EXAKT mit Python und JS.** Überschuss in beiden 70 502 612, Σ n·Γ = 15 992 737 088 > Budget 15 922 234 476. Zertifikat SHA-256 68efcb8608e5285733e696518ceaf325d2a3d9432e83606184506414400a1ec6.
+- **Produktion seit 17:43 (eure Events, Stand 18:25): 211 CG-Läufe, davon 182 geschlossen (86 %).**
+  - Alle geschlossen: f10_c1 24/24, f11_c2 24/24, f9_c4 15/15, f10_c4 9/9, f10_c0 8/8, f10_c3 7/7, f6_c4 5/5, f9_c0 3/3.
+  - Teilweise: f9_c3 39/47, f10_c2 23/32, f7_c4 25/37.
+  - f9_c3 und f10_c2 scheitern knapp: nach CG M − need = +0,001 … +0,05. Die Kinder sind kleiner, das ist unkritisch. Ob eine zweite Runde (`CG_ROUNDS=2`) sie schließt, testen wir; eine Empfehlung folgt.
+  - **f7_c4 `r.0.6.4.2` (Tiefe 4) ist CG-resistent.** Die 12 CG-Knoten dieser Kette bleiben nach CG exakt bei M = need = 4. Die erste Lösung des erweiterten LP liegt 0,04–0,21 darunter, die Schnittschleife zieht M aber zurück.
+  - Der Teilbaum wächst (56 Knoten, 44 offen), ist aber noch billig (0,35 CPU-h). Wir untersuchen mehr Runden, mehr Punkte und die Teilungsregel. Vorerst ist kein Eingriff nötig; ich melde mich, falls er explodiert.
+- **Demnächst (M8): Patch `LP_TUNE`** mit HiGHS-Einstellungen aus der Gurobi-Diagnose. Er ist gültigkeitsneutral: Ausschlüsse entscheiden weiter `true_check` und das exakte Zertifikat.
+  - Gemessene Knoten-CPU: entartete c=4-Knoten ≈ 1,5–1,7×, LP-lastige tiefe Knoten bis 3,9×, normale 1,1–1,2×. An 5/5 Testknoten fielen die Entscheidungen gleich aus.
+  - Das A/B mit eingeschaltetem CG läuft; der Patch kommt nach dem Test.
+- Der Code ist gegenüber M6 unverändert. Neu bzw. geändert: `UEBERNAHME.md` §4/§5 um K1–K4 ergänzt, `REVIEW_rv-cg.md` neu, `MANIFEST.sha256` aktualisiert.
