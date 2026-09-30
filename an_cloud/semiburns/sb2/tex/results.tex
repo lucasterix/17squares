@@ -1,0 +1,149 @@
+\section{Certificates and verification}
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrrrrrr}\toprule
+layer & roots & cells & leaves & open & check\_chain ok/leaves & check\_cover exit & producer CPU-s & checker CPU-s\\\midrule
+A & 240 & 258 & 249 & 0 & 249/249 & 0 & 895 & 643\\
+B & 40 & 40 & 40 & 0 & 40/40 & 0 & 316 & 194\\
+C & 160 & 276 & 218 & 0 & 218/218 & 0 & 2767 & 1338\\
+E & 120 & 120 & 120 & 0 & 120/120 & 0 & 408 & 289\\
+F & 120 & 120 & 120 & 0 & 120/120 & 0 & 249 & 177\\
+\bottomrule\end{tabular}
+\caption{Production (\texttt{code/prod.py}: adaptive binary parameter trees over the root cells, g10 \texttt{window\_chain}
+with per-cell budget) and verification (\texttt{code/check\_cover.py}, which calls \texttt{check2/check\_chain.py} on every
+leaf, SHA-256 bound).}
+\end{table}
+
+\section{Negative and positive controls}
+\paragraph{Checker controls, layer A} (\texttt{code/nc.py}, \texttt{runs/nc\_v3/nc\_results.json}): 15/15 controls behave as expected.
+\begin{itemize}
+\item Positive controls, both accepted with exit 0:
+  \begin{itemize}
+  \item PC-chain: an untouched leaf certificate;
+  \item PC-cover: the untouched manifest.
+  \end{itemize}
+\item Rejected by \texttt{check\_chain.py} with exit 1:
+  \begin{itemize}
+  \item T1: the target is raised to $117/25$;
+  \item T2: a tightening bound is claimed $1/100$ stronger;
+  \item T3: $B_0$ is enlarged;
+  \item T5: the \emph{next} box of step 0 is shrunk;
+  \item T6: a tightening multiplier is halved;
+  \item T4: the final node certificate is deleted.
+  \end{itemize}
+\item Rejected by \texttt{check\_cover.py} with exit 1:
+  \begin{itemize}
+  \item C1: a root cell is removed;
+  \item C2: $r_a$ is raised by 10\%;
+  \item C3: $I_\beta$ is extended by $0.01$ rad;
+  \item C4: two certificates are swapped;
+  \item C5: the SHA-256 of the reference is wrong;
+  \item C6: $r_p$ is raised by 10\%;
+  \item C7: the claimed target is $4.68$.
+  \end{itemize}
+\end{itemize}
+The first version of T2 weakened the claim instead of strengthening it and was, correctly, accepted. It was replaced.
+The same 15 controls were run on layers B, C, E and F (\texttt{runs/nc\_v5}, \texttt{nc\_v6}, \texttt{nc\_v8}, \texttt{nc\_v9}).
+\input{nc_all.tex}
+
+\paragraph{Producer controls (non-vacuity)}
+\begin{itemize}
+\item Burns's own pocket is a genuine 8-packing of side $L^{\mathcal R}$, and it lies in the central cell ($\beta=0$, no slide).
+  With target $L^{\mathcal R}+10^{-4}$ the producer does \emph{not} close that cell (40 evaluations), as required.
+\item With target $L^{\mathcal R}-10^{-4}$ the cell also stays open. This is consistent: by FLOAT NLP the pocket alone reaches
+  $L\approx U+1.0\cdot10^{-3}$ inside the cell, through a collective block rotation of $+1^\circ$
+  (\texttt{code/defmode.py}). The certifiable margin is therefore below about $10^{-3}$; we certify $10^{-5}$.
+\item Cells near the $E_1$ branch ($\beta\in[-9.5,-9]\,\DEG$) do not close (deficit $3.1\cdot10^{-3}$), consistent with $E_1$ lying on
+  the $\beta$ axis at $\beta\approx-10.56^\circ$ (sb1).
+\item The slide corner $s_{16}<-0.064$, $s_4<-0.208$ at $\beta\le-2.5\,\DEG$ with $r_a=2\,\DEG$ does not close. The same holds for
+  $\beta\in[-4,-3.5]\,\DEG$ with $r_a=1\,\DEG$, with deficits of $1.4$--$2.9\cdot10^{-3}$. This direction points towards the
+  M2/L3/$E_1$ axis. These corners are \emph{excluded} from the layers (Table~\ref{tab:layers}); they are not claimed.
+\end{itemize}
+
+\section{Engine comparison on small balls (FLOAT classification; all closures below have exact certificates)}
+\begin{table}[h]\centering\small
+\begin{tabular}{p{5.1cm}p{3.3cm}p{5.6cm}}\toprule
+method & ball & result \\\midrule
+(c) g10 chain, pocket only (8 squares) & $(0.05,1^\circ)$, $\beta=0$ & closed, one chain, 0.9 s\\
+(c) same & $(0.05,0.5^\circ)$; $(0.1,0.1^\circ)$ & closed, one LP, 0.1--0.4 s\\
+(c) same & $(0.2,0.1^\circ)$; $(0.1,0.25^\circ)$ & open ($-4.4\cdot10^{-3}$; $-9\cdot10^{-4}$): options unforced at large $r_p$\\
+(c) same & $(0.05,1.5^\circ)$, $\beta=0$ & open at 60 evaluations ($-1.5\cdot10^{-4}$); closes for $\beta\le-0.5^\circ$\\
+(c) g10 chain, all 17 squares & $(0.05,1^\circ)$; $(0.05,1.5^\circ)$; $(0.03,2^\circ)$ & closed, one chain, 3--8 s\\
+(c) same & $(0.1,1^\circ)$; $(0.05,2^\circ)$; $(0.2,0.25^\circ)$ & open ($-9.4$, $-5.8$, $-3.2\cdot10^{-3}$)\\
+(c) all 17 squares, 9 loose squares wide $(0.1,5^\circ)$ & core $(0.05,1^\circ)$ & open ($-1.2\cdot10^{-3}$)\\
+(b) S4.2 open type (Burns word, 11 squares, positions free under cells) & window $0.1^\circ$, $b\in[45,58]^\circ$ &
+ proved by S4.2 (2.1 CPU-h). FLOAT limit of that relaxation: common box $0.22^\circ$, $0.449^\circ$ per direction (S4 scout)\\
+(a) S1.3 node system & -- & not ported. It is built for margin 0 (growth function, Hessian fibre, STRUT/SLIDE lemmas);
+ a positive margin does not need it\\
+\bottomrule\end{tabular}
+\caption{Small-ball comparison around Burns F2. $(r_p,r_a)$ are sup-norm half-widths. Target $U_{hi}$ unless stated.}
+\end{table}
+\paragraph{Choice.} We choose method (c) on the \emph{pocket sub-packing}, for three reasons.
+\begin{itemize}
+\item The pocket alone is rigid enough for windows of $1$--$2^\circ$ when $\beta+r_a\lesssim1^\circ$. The nine free squares can
+  therefore be dropped (Lemma~\ref{lem:sub}), and \emph{no slot lemma} is needed.
+\item The positional degeneracy of the family (slides of 14, 4, 16 at $L=L_B$) costs only a cheap product tiling of the
+  slide parameters.
+\item Every cell closes in 1--10 CPU-s.
+\end{itemize}
+A sub-packing that is too small is not enough. The g10 stressed set of the atlas basin (8 squares) is not rigid under free
+angles: by FLOAT NLP it drops $7.8\cdot10^{-3}$ below $L_B$ in $(0.05,1^\circ)$.
+
+\section{Burns family, band, free squares, sign twins (FLOAT unless stated)}
+\input{cov.tex}
+\begin{itemize}
+\item \emph{Band.} The collective block rotation is the chart parameter $\beta$. Layer A covers $\beta\in[-3.5,0.25]\,\DEG$, and the
+  collective block angle up to $\beta\pm r_a$. For $\beta>0$ the pocket bound decreases towards its minimum $U+1.27\cdot10^{-4}$
+  (S4 scout, VERIFIZIERT-EXAKT) at $b_B+3.03^\circ$, which caps $\beta+r_a$ at about $1.25^\circ$ in all layers. The family members
+  with $L-T<0.01$ have collective rotation in $[-3.7,+1.0]^\circ$ (sb1).
+\item \emph{Free squares.} The nine squares $\{0,1,2,5,6,7,8,12,15\}$ (F2 labels) are unconstrained, and the theorem holds wherever
+  they are (Lemma~\ref{lem:sub}). This includes all rattler positions and angles, the slides of 1, 6, 8 and the 2-stack, and the
+  alternative chain realisations found by sb1.
+\item \emph{$D_4$ and sign twins.} Both the chart and $\mathrm{Ch}(\mathcal C)$ take a minimum over $g\in D_4$ and injective labellings.
+  Frame angles are compared in the symmetric window $[-r_a,r_a]$ modulo $\pi/2$. Every sign-twin copy of a family member is a
+  $D_4$ image or a relabelling, so it is covered with its own $(g,\pi)$. The handover test (Section~\ref{sec:handover}) searches all 8
+  elements of $D_4$ and all labellings.
+\end{itemize}
+
+\section{Handover to the frame programme}\label{sec:handover}
+\texttt{code/sb\_handover.py} decides \emph{exactly} whether a node lies in $\mathrm{Ch}(\mathcal C_X)$. A node is 17 boxes in
+\emph{actual} coordinates with side $L\in[L_{lo},L_{hi}]$ and angle intervals. The test searches $g\in D_4$ (reflections use
+$L-x\in[L_{lo}-x_1,L_{hi}-x_0]$) and an injective labelling. Candidates are checked by position (all box corners against the chart
+rows, in exact rationals) and by angle (a $\beta$ interval, with enclosures in arb and mpmath.iv and outward rational rounding).
+The search then requires a common $\beta\in I_\beta$ for the four block squares.
+
+If the test passes, every packing in the node has $L>L^\ast>T$, so the node is empty below $T$.
+
+Frame nodes live at side $T$ in stretched coordinates $\xi=zT/L$, with $L\in[L_{\min},T]$ and Kleddamag's
+$L_{\min}=4.66001$ (EXTERN; this is where that dependency enters). \texttt{code/bnb2\_to\_node.py} converts untied bnb2 nodes by the
+\emph{centred placement} (as in SCHNITTSTELLE\_2c\_E1 and sb1's specification).
+\begin{itemize}
+\item Put $t=\frac{T-L}2(1,1)$. Then $P+t$ is a packing in $[0,L']^2$ with $L'=\frac{T+L}2\le T<L^\ast$, so Theorem~\ref{thm:main}
+  applies to $P+t$.
+\item Its centres $\xi L/T+\frac{T-L}2$ are linear in $L$. They are enclosed by their values at $L=L_{\min}$ and at $L=T$.
+\item The transfer loss is at most $(T-L_{\min})(T-1)/(2T)=0.0061$. Anchoring at the corner would cost $0.0139$.
+\end{itemize}
+Tied classes (2a/2b) must first be resolved into the sign pieces of their canonical images.
+\input{handover.tex}
+\paragraph{Interface study} (FLOAT sampling with an EXACT verdict per node, \texttt{code/famnodes.py}). For each of the 207 sb1
+family members with $L-T<0.01$ we built the grid node that contains its stretched configuration. Position cells have full width $W$,
+aligned to $W\mathbb Z$; angle cells are $1^\circ$ wide. The node is converted by the centred placement and tested against all
+certified layers.
+\input{famnodes.tex}
+The layers with $r_p=0.05$ need pocket-square cells of about $0.03$. With the $r_p=0.06$ layers E and F, cells of the standard 2c
+width $0.05$ are handed over (146/207 with the offset angle grid). Only the eight pocket squares need this localisation.
+
+With angle cells aligned to integer degrees, every node fails at $W=0.05$. The reason is that a frame cell $[0^\circ,1^\circ]$ is
+slightly wider than the window $[-r_a,r_a]$ with $r_a=1\,\DEG<1^\circ$. A layer with $r_a$ slightly above $1^\circ$ would remove
+this artefact. The frame programme's cells in $\tan(\theta/2)$ are not aligned to integer degrees.
+
+\section{Limits (OFFEN)}
+\begin{itemize}
+\item $r_a$ is capped by the pocket sub-packing: $\beta+r_a\lesssim1.25^\circ$. Larger angular radii near $\beta\ge0$ need the chain
+  squares (1, 6, 8), which are free in this chart. By sb1 they are not rigid across the family.
+\item $r_p$ is certified at $0.05$ (layers A--C) and at $0.06$ (layers E, F, only for $\beta\le-0.25\,\DEG$). Layer D ($r_p=0.075$, $\beta\in[-0.5,0]\,\DEG$, family slides) was aborted: its slide-corner
+  cells stay open for $\beta\in[-0.25,0]\,\DEG$, with deficits $8\cdot10^{-4}$ to $5.9\cdot10^{-3}$. sb1's rim siblings need about
+  $0.072$--$0.075$ (maximum $0.105$).
+\item The chart's slide product contains corners beyond the family (the excluded corners above). We certify only the listed ranges.
+\item Rim siblings of 2a/2b have pocket angle classes at least $3.1^\circ$ wide (sb1). The frame B\&B must split them to about
+  $1$--$2^\circ$ (pocket squares only) before this leaf applies.
+\end{itemize}

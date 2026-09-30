@@ -1,0 +1,131 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\DEG}{\mathrm{D}}
+\title{SEMI-Burns (pocket form):\\ an exactly certified bound $L>U+10^{-5}$ on a chart neighbourhood of the Burns family}
+\author{sb2-cert --- 17 unit squares, solo programme, phase 2 / F2}
+\date{30 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\input{status.tex}
+
+\section{Conventions}
+A closed unit square with centre $z\in\mathbb R^2$ and angle $\theta$ is $Q(z,\theta)=z+R(\theta)[-\tfrac12,\tfrac12]^2$.
+Since $Q(z,\theta)=Q(z,\theta+\pi/2)$, angles live in $\mathbb R/(\pi/2)\mathbb Z$.
+A \emph{packing of $n$ squares in $[0,L]^2$} is a family $Q_1,\dots,Q_n\subseteq[0,L]^2$ with pairwise disjoint interiors
+(boundary contact allowed). $D_4$ acts on $[0,L]^2$, with $L$ the side of the packing itself; reflections map $\theta\mapsto-\theta$.
+$U=4.675530093604550951634\ldots$ is the side of Bidwell's packing $E_1$; $U_{hi}$ is g10's rational upper bound of $U$.
+
+\paragraph{Reference.} $\mathcal R$ is Burns's packing in the frame F2 (S4 labels), exact rational data
+\path{phase2/E/le4-atlas-exact/data/burns_F2_exact.json} (verified exactly as a packing by le4 and by sb1-chart; its SHA-256 is bound
+in every manifest). It gives centres $z_q^{\mathcal R}\in\mathbb Q^2$ and rational unit vectors $(c_q,s_q)$ with
+$\theta_q^{\mathcal R}=\operatorname{atan2}(s_q,c_q)$, $q=0,\dots,16$. Its side is $L^{\mathcal R}=4677648294974493/10^{15}$ ($=L_B+9\cdot10^{-15}$).
+\begin{itemize}
+\item \emph{Pocket} $K=(3,14,11,10,16,13,9,4)$ (the sub-word with links L1, L6--L11 of S4).
+\item \emph{Block} $B=\{14,11,10,4\}$ (tilted, $\theta^{\mathcal R}\approx-39.632^\circ$). \emph{Frame} $F=\{3,16,13,9\}$ (axis-parallel).
+\item $u=(c_{14},s_{14})$ and $v=(-s_{14},c_{14})$ (exact rational unit vectors; $u$ is the block axis).
+\item $\DEG=314159265358979/(18\cdot10^{15})$, a rational just below $\pi/180$; ``$k\,\DEG$'' reads as ``$k$ degrees''.
+\end{itemize}
+
+\section{The chart}
+\begin{definition}[pocket chart]\label{def:chart}
+Let $r_p,r_a>0$ and let $I_\beta,I_{14},I_4,I_{16}$ be closed rational intervals. The chart set
+$\mathcal C=\mathcal C(r_p,r_a;I_\beta,I_{14},I_4,I_{16})$ consists of the 8-tuples $((z_q,\theta_q))_{q\in K}$ for which some
+$\beta\in I_\beta$ satisfies all of the following.
+\begin{align*}
+&z_{14}-z_{14}^{\mathcal R}\in\{su+tv:\ s\in I_{14}+[-r_p,r_p],\ |t|\le r_p\},\\
+&z_{4}-z_{4}^{\mathcal R}\in\{sv+tu:\ s\in I_{4}+[-r_p,r_p],\ |t|\le r_p\},\\
+&z_{16}-z_{16}^{\mathcal R}\in (I_{16}+[-r_p,r_p])\times[-r_p,r_p],\\
+&z_{q}-z_{q}^{\mathcal R}\in[-r_p,r_p]^2\quad(q\in\{3,11,10,13,9\}),\\
+&\theta_q\in\theta_q^{\mathcal R}+\beta+[-r_a,r_a]+\tfrac\pi2\mathbb Z\quad(q\in B),\\
+&\theta_q\in\theta_q^{\mathcal R}+[-r_a,r_a]+\tfrac\pi2\mathbb Z\quad(q\in F).
+\end{align*}
+For a packing $P$ of $n\ge 8$ squares in $[0,L]^2$ we write $P\in\mathrm{Ch}(\mathcal C)$ if there are $g\in D_4$ and an injective
+labelling $\pi:K\to\{1,\dots,n\}$ such that the poses $((z_{\pi(q)}(gP),\theta_{\pi(q)}(gP)))_{q\in K}$ lie in $\mathcal C$.
+\end{definition}
+This is the chart \texttt{pslide} of sb1-chart (\texttt{code/gauge.py}). It is anchored at the corner $(0,0)$ and compares positions
+directly. It has three slides (square 14 along $u$, square 4 along $v$, square 16 along the top wall) and a collective block rotation $\beta$.
+The other nine squares are \emph{free}: the chart does not constrain them at all.
+
+\section{Main theorem}
+\input{layers_def.tex}
+
+\begin{theorem}[SEMI-Burns, pocket form]\label{thm:main}
+Let $P$ be a packing of $n\ge8$ unit squares (in particular $n=17$) in $[0,L]^2$ with $P\in\mathrm{Ch}(\mathcal C_X)$ for some
+certified layer $X$ of Table~\ref{tab:layers}. Then
+\[ L\ >\ L^\ast:=4675540093604551/10^{15},\qquad L^\ast-U_{hi}-10^{-5}=4.84\cdot10^{-17}>0, \]
+so $L>U+10^{-5}$. In particular $P$ is not a packing in a square of side $\le T=4675530093604551/10^{15}$.
+\end{theorem}
+The theorem needs no hypothesis on the nine free squares, none on $L$ (such as $L\le T$) and none on Kleddamag's bound.
+
+\begin{proof}
+Choose $g$ and $\pi$ as in Definition~\ref{def:chart}. $gP$ is a packing in $[0,L]^2$, and so is the sub-family
+$\{Q_{\pi(q)}(gP):q\in K\}$ of 8 squares (Lemma~\ref{lem:sub}). Its poses lie in $\mathcal C_X$. By Lemma~\ref{lem:cover}
+they lie in the box $B_0(\ell)$ of some leaf $\ell$ of the certified tiling of layer $X$. By Lemma~\ref{lem:chain}, no packing of
+8 unit squares in $[0,L']^2$ with $L'\le L^\ast$ has its poses in $B_0(\ell)$. Hence $L>L^\ast$.
+\end{proof}
+
+\begin{lemma}[sub-packing; BEWIESEN]\label{lem:sub}
+Any sub-family of a packing in $[0,L]^2$ is a packing in $[0,L]^2$.
+\end{lemma}
+\begin{proof}Containment and disjointness of interiors are inherited by sub-families.\end{proof}
+
+Each chart point gets \emph{parameters} $(\beta,\hat s_{14},\hat s_4,\hat s_{16})$:
+\begin{itemize}
+\item $\beta$ is a witness from Definition~\ref{def:chart};
+\item $\hat s_{14}$ is $u\cdot(z_{14}-z^{\mathcal R}_{14})$ clamped to $I_{14}$;
+\item $\hat s_4$ is $v\cdot(z_4-z^{\mathcal R}_4)$ clamped to $I_4$;
+\item $\hat s_{16}$ is the $x$-component of $z_{16}-z^{\mathcal R}_{16}$ clamped to $I_{16}$.
+\end{itemize}
+Because clamping moves a value by at most $r_p$, a chart point whose parameter lies in a leaf box $[a,b]$ (for a slide) satisfies
+$s\in[a-r_p,b+r_p]$. This is the set that is checked.
+\begin{lemma}[cover; VERIFIZIERT-EXAKT]\label{lem:cover}
+For each layer, the root cells (the product of the listed pieces of $I_\beta,I_{14},I_4,I_{16}$) and their binary parameter
+trees tile $I_\beta\times I_{14}\times I_4\times I_{16}$. Take a leaf $\ell$ with parameter box
+$[\beta_0,\beta_1]\times[a_{14},b_{14}]\times[a_4,b_4]\times[a_{16},b_{16}]$. The chart points with parameters in that box lie in
+the certificate box
+$B_0(\ell)=\prod_{q\in K}[X_q\pm r^x_q]\times[Y_q\pm r^y_q]\times(\varphi^0_q+[e^{lo}_q,e^{hi}_q])$, where $\varphi^0_q=2\arctan t_q$
+and $t_q\in\mathbb Q$:
+\begin{itemize}
+\item positions: the chart sets are convex, and all corners are checked in exact rationals;
+\item angles: $\theta_q^{\mathcal R}+[\beta_0-r_a,\beta_1+r_a]$ ($q\in B$), resp.\ $\theta_q^{\mathcal R}+[-r_a,r_a]$ ($q\in F$), lies inside
+$\varphi^0_q+[e^{lo}_q,e^{hi}_q]+\tfrac\pi2m$ for one $m\in\mathbb Z$. This is checked with enclosures in two interval libraries,
+mpmath.iv and python-flint arb, at 200 bits.
+\end{itemize}
+\end{lemma}
+The check is \texttt{code/check\_cover.py}, which is independent of the producer (\texttt{code/tile.py}, \texttt{code/prod.py}).
+It recomputes every chart set from the reference file and the specification.
+
+\begin{lemma}[chain certificates; BEWIESEN mod VERIFIZIERT-EXAKT]\label{lem:chain}
+For every leaf $\ell$, the g10 chain certificate proves that no packing of the 8 squares with side $\le L^\ast$ has its poses in
+$B_0(\ell)$. The certificate consists of:
+\begin{itemize}
+\item tightening steps under $L\le L^\ast$;
+\item node certificates with exact Neumaier--Shcherbina dual bounds or Farkas certificates;
+\item angle splits and option splits.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+The proof is in g10-local-tables, \texttt{tex/local\_tables.tex}: Lemmas OCT, WALL, CHORD, PAIR-LIN, PAR2, FORCE/EMPTY, TIGHT and
+Theorem CHAIN. These hold for any number $n$ of squares; here $n=8$. Every instance is re-verified by g10's independent second
+checker \texttt{check2/check\_chain.py}. That checker uses mpmath.iv and Fractions, is independent of the producer
+(\texttt{assemble.py}, \texttt{tighten.py}, \texttt{window\_chain.py}), and was accepted by the review rv-leaves.
+\end{proof}
+
+\input{results.tex}
+
+\section{Data and files}\label{sec:data}
+\input{files.tex}
+
+\end{document}

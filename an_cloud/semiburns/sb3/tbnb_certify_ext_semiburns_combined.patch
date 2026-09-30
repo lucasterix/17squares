@@ -1,0 +1,55 @@
+--- tbnb_certify.sbx_fix2.py	2026-09-30 20:53:06
++++ tbnb_certify.py	2026-09-30 20:54:11
+@@ -14,6 +14,16 @@
+    'excluded_lp' / 'excluded_lib': one tied class-profile certificate per leaf (weights of the
+    recorded library entry, integer at scale 10^9), verified by verify_classprofile.py (exact),
+    optionally replayed by verify_box.js;  'residual': listed.
++   'excluded_g10' (d1-tied-g10, tg10_ext.py; also 'residual' leaves upgraded through RUNDIR/cert/ext/index.jsonl):
++   tied g10 leaf certificate RUNDIR/cert/ext/tg10_<fname(id)>.json, bound by content (sha256 of the canonical class
++   list of the REPLAYED node) and checked by the independent checker check_tg10.py (D4 image cover, n2 nogood
++   proofs, coverage search, g10_contain_exact.py + check_chain.py per survivor piece, target U_hi); only with
++   --verify; a refused leaf is listed under 'other' (status INCOMPLETE).
++   'excluded_semiburns_tied' (sb3-handover, tsb_ext.py; also via RUNDIR/cert/ext/index.jsonl for 'residual' leaves):
++   tied SEMI-Burns leaf certificate RUNDIR/cert/ext/tsb_<fname(id)>.json, bound by content to the REPLAYED node and
++   checked by the independent checker check_tsb.py (D4 image cover, n2 nogood proofs, coverage search incl. core-first
++   partial survivors, SEMI-Burns witness per survivor by path B sbh_check.py); only with --verify; a refused leaf is
++   listed under 'other'.
+ Usage: KLEDDAMAG_SRC=... python3 tbnb_certify.py RUNDIR [--build] [--verify] [--js]
+ """
+ if not __debug__:
+@@ -199,8 +209,26 @@
+         rep['tbnb_profile'] = root['case_rule']['profile']
+         rep['root_sha256'] = hashlib.sha256(open(os.path.join(rundir, 'root.json'), 'rb').read()).hexdigest()
+     base = os.path.join(os.environ['KLEDDAMAG_SRC'], '..', 'certificate.json')
++    import tg10_ext
++    g10idx = tg10_ext.index(rundir)
++    import tsb_ext                                                   # sb3-handover: tied SEMI-Burns leaves
++    tsbidx = tsb_ext.index(rundir)
+     for nid in sorted(leaves):
+         r = results[nid]; cl = nodes[nid]['classes']
++        g10rec = tg10_ext.record_for(rundir, nid, r, g10idx)
++        if g10rec is not None:
++            ent = tg10_ext.verify_leaf(rundir, nid, cl, g10rec) if do_verify else dict(id=nid, cert=g10rec.get('cert'), ok=None)
++            rep.setdefault('g10_tied', []).append(ent)
++            if do_verify and not ent['ok']:
++                rep['other'].append([nid, 'excluded_g10 refused: %s' % ent.get('reason')])
++            continue
++        tsbrec = tsb_ext.record_for(rundir, nid, r, tsbidx)
++        if tsbrec is not None:
++            ent = tsb_ext.verify_leaf(rundir, nid, cl, tsbrec) if do_verify else dict(id=nid, cert=tsbrec.get('cert'), ok=None)
++            rep.setdefault('semiburns_tied', []).append(ent)
++            if do_verify and not ent['ok']:
++                rep['other'].append([nid, 'excluded_semiburns_tied refused: %s' % ent.get('reason')])
++            continue
+         if r['status'] == 'empty':
+             import bnb_certify as bc
+             chs = [[str(v) for v in e] for e in chain]
+@@ -299,6 +327,8 @@
+     rep['status'] = ('PASS' if allok and not rep['residual'] and not rep['other'] and not openn else 'INCOMPLETE') if do_verify else 'BUILT'
+     json.dump(rep, open(os.path.join(rundir, 'cert', 'report.json'), 'w'), indent=1)
+     print('STATUS', rep['status'], 'leaves', len(leaves), 'excluded', len(rep['excluded']), 'empty', len(rep['empty']),
++          'g10_tied', [(e['id'], e['ok']) for e in rep.get('g10_tied', [])],
++          'semiburns_tied', [(e['id'][:40], e['ok']) for e in rep.get('semiburns_tied', [])],
+           'residual', len(rep['residual']), 'other', rep['other'], flush=True)
+ 
+ 

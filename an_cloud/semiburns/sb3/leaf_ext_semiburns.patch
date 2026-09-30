@@ -1,0 +1,110 @@
+--- leaf_ext.orig.py	2026-09-30 20:49:24
++++ leaf_ext.py	2026-09-30 20:50:47
+@@ -27,7 +27,7 @@
+   RUNDIR/cert/ext_report.json                  report of the last verify_ext (hashes, per-leaf verdicts)
+ 
+ CLI:
+-  leaf_ext.py produce RUNDIR [--kinds semi,g10] [--g10-mode auto] [--ancestors] [--ids ID ...]
++  leaf_ext.py produce RUNDIR [--kinds semi,semiburns,g10] [--g10-mode auto] [--ancestors] [--ids ID ...]
+                                                                  post-hoc: certify residual leaves, append index
+   leaf_ext.py verify RUNDIR                                      replay-free check of all ext leaves (debug)
+   leaf_ext.py pin                                                check the pinned E1 data (U < U_hi exactly)
+@@ -65,7 +65,7 @@
+ CORE = (0, 1, 3, 5, 6, 7, 8, 10, 11, 12, 14, 15, 16)
+ D4_NAMES = ('id', 'r90', 'r180', 'r270', 'mx', 'my', 'md', 'ma')
+ R_THEOREM = {F(3, 100): 'SEMI-E1 Theorem C(i)', F(17, 500): 'SEMI-E1 Theorem x(i)'}
+-EXT_STATUSES = ('excluded_semi', 'excluded_g10')
++EXT_STATUSES = ('excluded_semi', 'excluded_g10', 'excluded_semiburns')   # sb3-handover: + SEMI-Burns (sbh_ext.py)
+ FMT_SEMI = 'excluded_semi/1'
+ FMT_G10 = 'excluded_g10/1'
+ 
+@@ -529,6 +529,12 @@
+         rec = produce_semi(rundir, nid, classes)
+         if rec and (not check or verify_semi(rundir, nid, classes, rec)['ok']):
+             return rec
++    # sb3-handover: SEMI-Burns handover (pocket of 8 squares; cheap exact search, ~0.1-0.5 s when it fails)
++    if ev('C3_SEMIBURNS', '1') == '1' and gate(classes, float(ev('C3_SB_MAXPOS', '0.12')), float(ev('C3_SB_MAXDEG', '8.0')), 8):
++        import sbh_ext
++        rec = sbh_ext.produce(rundir, nid, classes)
++        if rec and (not check or sbh_ext.verify(rundir, nid, classes, rec)['ok']):
++            return rec
+     if gate(classes, float(ev('C3_G10_MAXPOS', '0.25')), float(ev('C3_G10_MAXDEG', '5.0')),
+             len(classes) - int(ev('C3_G10_FREE', '1'))):
+         rec = produce_g10(rundir, nid, classes)
+@@ -586,10 +592,17 @@
+             d = json.loads(raw)
+             if rec['status'] == 'excluded_semi':
+                 exp = export_semi(nid, cls, d['labels'], d['g'], d['r'], d['L_min'])
++            elif rec['status'] == 'excluded_semiburns':                     # sb3-handover
++                import sbh_ext
++                exp = sbh_ext.export(nid, cls, d['pieces'])
+             else:
+                 exp = export_g10(nid, cls, d['L_min'], d['splits'], d['pieces'])
+             e['reexport_identical'] = exp.encode() == raw
+-            e['binding_ok'] = rec.get('binding_sha256') == binding_sha256(cls) == d.get('binding_sha256')
++            if rec['status'] == 'excluded_semiburns':
++                import sbh_ext
++                e['binding_ok'] = rec.get('binding_sha256') == sbh_ext.binding_sha256(cls) == d.get('binding_sha256')
++            else:
++                e['binding_ok'] = rec.get('binding_sha256') == binding_sha256(cls) == d.get('binding_sha256')
+         except (Refused, OSError, ValueError, KeyError, TypeError) as ex:
+             e['reexport_identical'] = False
+             e['error'] = repr(ex)[:200]
+@@ -600,7 +613,7 @@
+ def verify_ext(rundir, nodes, results, leaves):
+     """exact verification of all ext leaves of a replayed tree (nodes = logged nodes whose multisets the replay has
+     checked; leaves = replay output).  Returns (covered ids, report); writes RUNDIR/cert/ext_report.json."""
+-    rep = dict(pin=None, checkers=checker_hashes(), semi=[], g10=[], refused=[], upgraded_from_residual=[])
++    rep = dict(pin=None, checkers=checker_hashes(), semi=[], g10=[], semiburns=[], refused=[], upgraded_from_residual=[])
+     covered = set()
+     try:
+         rep['pin'] = check_pin()
+@@ -613,10 +626,13 @@
+             e = dict(id=nid, kind=rec['status'], ok=False, reason='pinned E1 data check failed')
+         elif rec['status'] == 'excluded_semi':
+             e = verify_semi(rundir, nid, cls, rec)
++        elif rec['status'] == 'excluded_semiburns':                         # sb3-handover (SEMI-Burns, 2 paths)
++            import sbh_ext
++            e = sbh_ext.verify(rundir, nid, cls, rec)
+         else:
+             e = verify_g10(rundir, nid, cls, rec, cache)
+         e['origin'] = origin
+-        rep['semi' if rec['status'] == 'excluded_semi' else 'g10'].append(e)
++        rep[{'excluded_semi': 'semi', 'excluded_semiburns': 'semiburns'}.get(rec['status'], 'g10')].append(e)
+         if e['ok']:
+             covered.add(nid)
+             if origin == 'index':
+@@ -632,6 +648,7 @@
+     if os.path.exists(ip):
+         rep['index_sha256'] = sha256_file(ip)
+     rep['summary'] = dict(semi_pass=sum(1 for e in rep['semi'] if e['ok']), g10_pass=sum(1 for e in rep['g10'] if e['ok']),
++                          semiburns_pass=sum(1 for e in rep['semiburns'] if e['ok']),
+                           refused=len(rep['refused']), upgraded=len(rep['upgraded_from_residual']))
+     json.dump(rep, open(os.path.join(rundir, 'cert', 'ext_report.json'), 'w'), indent=1, default=str)
+     return covered, rep
+@@ -763,12 +780,15 @@
+     use_ancestors: if the leaf's own chain fails, try the chains of its ancestors (root first) by matching"""
+     root, nodes, results = load_run(rundir)
+     todo = ids or sorted(n for n, r in results.items() if r['status'] == 'residual' and n in nodes)
+-    stat = dict(tried=0, semi=0, g10=0, none=0, reuse=0)
++    stat = dict(tried=0, semi=0, semiburns=0, g10=0, none=0, reuse=0)
+     acache, ccache = {}, {}
+     for nid in todo:
+         cls = nodes[nid]['classes']
+         stat['tried'] += 1
+         rec = produce_semi(rundir, nid, cls) if 'semi' in kinds else None
++        if rec is None and 'semiburns' in kinds:                            # sb3-handover
++            import sbh_ext
++            rec = sbh_ext.produce(rundir, nid, cls)
+         if rec is None and 'g10' in kinds:
+             rec = produce_g10(rundir, nid, cls, mode=g10_mode)
+         if rec is None and 'g10' in kinds and use_ancestors:
+@@ -787,7 +807,7 @@
+             stat['none'] += 1
+             print('PRODUCE', nid[:60], 'none', flush=True)
+             continue
+-        stat['semi' if rec['status'] == 'excluded_semi' else 'g10'] += 1
++        stat[{'excluded_semi': 'semi', 'excluded_semiburns': 'semiburns'}.get(rec['status'], 'g10')] += 1
+         append_index(rundir, nid, rec)
+         print('PRODUCE', nid[:60], rec['status'], rec.get('mode', rec.get('theorem', '')), flush=True)
+     print('PRODUCE_SUMMARY', json.dumps(stat), flush=True)
