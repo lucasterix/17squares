@@ -45,3 +45,8 @@ eingespielt (vor der Schlusszertifizierung bzw. nächster Wartung); Versionsfall
 f9_c4 angehalten (Steuerprozess zuerst, 0 error-Zeilen, events ok, 379 offen, Tiefe bis 89); Queue verbuchte ABORT(rc=137), nicht END,
 und rechnet mit f9_c3 weiter. f9_c4 aus server_run.sh entfernt (kein Neustart durch Queue). Kopf r.0.7.7.1.0.4.4.4.4.3.2.0 NICHT zurückgesetzt;
 warte auf M6 (DEGEN_RENORM). f7_c4 wird beobachtet.
+
+## Antwort auf M6 (30.09., ~16:05 UTC)
+CG übernommen (MANIFEST OK, cg.diff sauber auf unseren Stand, Import ok), ea119059. Überall CG_ROUNDS=1 CG_GAP=0.12 CG_GAP_MIN=-0.01
+(Server s17, s17b, Mac). f9_c4: Kopf r.0.7.7.1.0.4.4.4.4.3.2.0 zurückgesetzt (914 Knoten/641 Ergebnisse, Sicherung), eigener Strom mit 4 Workern.
+lib/*.cg.json wird mit synchronisiert und gepusht. WARM_LEGAL noch nicht übernommen.
