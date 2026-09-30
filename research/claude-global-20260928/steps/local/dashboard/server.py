@@ -120,7 +120,7 @@ def queue_state():
 
 
 def procs():
-    """count tbnb.py controller and worker processes (workers are forks with the same cmdline)"""
+    """running tbnb.py controllers per family -> number of workers (NPAR, the argument after the run directory)"""
     per = {}; tot = 0
     for pid in os.listdir('/proc'):
         if not pid.isdigit():
@@ -130,9 +130,12 @@ def procs():
         except OSError:
             continue
         cmd = [c.decode(errors='replace') for c in cmd if c]
-        if any(c.endswith('tbnb.py') for c in cmd):
-            fam = next((os.path.basename(c.rstrip('/')) for c in cmd if 'tbnb_f' in c), '?')
-            per[fam] = per.get(fam, 0) + 1; tot += 1
+        k = next((j for j, c in enumerate(cmd) if c.endswith('tbnb.py')), None)
+        if k is None or k > 2 or k + 1 >= len(cmd) or "tbnb_f" not in cmd[k + 1]:   # controller only, not its forkserver/workers
+            continue
+        fam = os.path.basename(cmd[k + 1].rstrip('/'))
+        npar = int(cmd[k + 2]) if k + 2 < len(cmd) and cmd[k + 2].isdigit() else 2
+        per[fam] = per.get(fam, 0) + npar; tot += npar
     return per, tot
 
 

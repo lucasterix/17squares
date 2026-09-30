@@ -123,7 +123,7 @@ details summary{cursor:pointer;font-family:var(--mono);font-size:11px;color:var(
     <div class="meta">
       <span><em>HOST</em><span id="host">–</span></span>
       <span><em>BRANCH</em><span id="branch">–</span></span>
-      <span><em>PROZESSE</em><span id="procs">–</span></span>
+      <span><em>RECHNET</em><span id="procs">–</span></span>
       <span><em>LAST</em><span id="load">–</span></span>
     </div>
     <div class="spacer"></div>
@@ -280,7 +280,7 @@ function card(f, idx){
   const q = f.queue, running = f.procs > 0;
   const b = el.querySelector('.badge');
   let state = 'WARTET', cls = '';
-  if (running){ state = 'LÄUFT · ' + (f.procs - 1) + ' WORKER'; cls = 'run'; }
+  if (running){ state = 'LÄUFT · ' + f.procs + ' WORKER'; cls = 'run'; }
   else if (q && q.tag === 'END'){ state = 'FERTIG'; cls = 'done'; }
   else if (q && q.tag.startsWith('ABORT')){ state = 'ABGEBROCHEN'; cls = 'abort'; }
   else if (f.nodes){ state = 'PAUSIERT'; cls = 'abort'; }
@@ -377,7 +377,7 @@ async function poll(){
   try{
     const r = await fetch('/api/state'); const s = await r.json(); lastOk = Date.now();
     document.getElementById('host').textContent = s.host; document.getElementById('branch').textContent = s.branch;
-    document.getElementById('procs').textContent = s.procs + ' tbnb';
+    document.getElementById('procs').textContent = s.procs + ' Worker';
     document.getElementById('load').textContent = s.load != null ? s.load.toFixed(1) + ' / ' + s.cpus : '–';
     famOrder = s.fams.map(f => f.name); famOrder.forEach((n,i) => famColor[n] = famColor[n] || FC[i % FC.length]);
     s.fams.forEach(card);
