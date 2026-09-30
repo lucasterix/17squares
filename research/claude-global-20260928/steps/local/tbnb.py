@@ -627,6 +627,14 @@ def main():
                 nodes[cid] = dict(id=cid, parent=nid, depth=nd['depth'] + 1, classes=ch, libs=libs, warm=r.get('rows', nd.get('warm')))
                 log('node', node=nodes[cid])
     stack = [nid for nid in nodes if nid not in results]
+    # M11: geparkte Knoten (RUNDIR/park.txt, eine Id je Zeile) samt Nachfahren nicht auswerten; sie bleiben offen,
+    # die Familie endet dann mit offenen Knoten (kein END), nichts wird geprunt
+    _pk = os.path.join(rundir, 'park.txt')
+    if os.path.exists(_pk):
+        _park = [l.strip() for l in open(_pk) if l.strip() and not l.startswith('#')]
+        _n0 = len(stack)
+        stack = [nid for nid in stack if not any(nid == q or nid.startswith(q + '.') for q in _park)]
+        print('PARK', len(_park), 'Knoten geparkt,', _n0 - len(stack), 'offene übersprungen', flush=True)
     stack.sort(key=lambda s: (-nodes[s]['depth'], s), reverse=True)
     done = len(results); pend = {}; t_start = time.time()
     with ProcessPoolExecutor(max_workers=npar, initializer=init_worker, initargs=(rundir,)) as ex:

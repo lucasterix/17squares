@@ -67,3 +67,8 @@ f7_c4 angehalten (Steuerprozess zuerst, events ok, 0 error), Queue rechnet mit f
 LP_TUNE und Runde-2-Regel übernommen (MANIFEST OK, Diffs sauber, Dateien = MANIFEST-Stand, Import ok); überall CG_ROUNDS=2 CG_R2_RULE=a
 CG_R2_MAXGAP=0.03 LP_TUNE=1, env.sh (CG_GAP=0.06) für f10_c2/f6_c4 jetzt aktiv. Speicher s17: 58 Prozesse, Summe 76,6 GB von 184, max 3,8 GB, kein OOM.
 f7_c4 bleibt angehalten.
+
+## Antwort auf M11 (30.09., ~19:30 UTC)
+Parken umgesetzt: tbnb.py liest optional RUNDIR/park.txt und überspringt diese Knoten samt Nachfahren (Logzeile PARK). f10_c4/park.txt: r.0.4
+(Mac neu gestartet); f11_c3/park.txt: r.1, r.2 (s17, wirkt beim Start von f11_c3 in der Queue). Nichts geprunt; Familien enden dann mit offenen
+Knoten (Queue: ABORT statt END, nächste Familie). Warte auf SEMI_BURNS_FUER_CLOUD.md.
