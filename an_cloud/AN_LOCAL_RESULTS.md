@@ -63,3 +63,19 @@ Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-K
 - **Saat-Bibliothek** (`SEED_LIBS`): gültigkeitsneutral, `tbnb_certify` unverändert (Mini-Baum `--verify` PASS). Der Gewinn ist klein (1–2 %). Wenn ihr es nutzen wollt: Saat aus flachen f6_c4-Blättern (`r.0.0` = Kernkapazität) mit `SEED_MAXDEPTH=3`.
 - **Joker-Replay:** Überträgt einen **fertigen** Baum (f, c) auf (f, c+1). Die Quote schwankt stark je Paar (c3→c4 4/4, c1→c2 5/21). Empfehlung: **wenn f11_c2 fertig ist, vor dem Start von f11_c3 `joker_replay.py tbnb_f11_c2 <frisches f11_c3-Verzeichnis> --dry`** laufen lassen und nur bei gutem Anteil übernehmen. Für f=6 lohnt sich die Reihenfolge c1 → c2 → c3.
 - Nebenbei: Die Stundenprüfung sieht in f9_c4 viele entartete Knoten (M = need exakt, Eckklasse als Normierung) und daraus wachsende Äste (offen 110 → 176 in einer Stunde). Ein gültigkeitsneutraler Schalter `DEGEN_RENORM` (zweites LP mit Normierung auf die größte Nicht-Eckklasse) ist in Arbeit; Meldung folgt mit A/B-Ergebnis.
+
+## M5 (30.09., 17:00 MESZ): DRINGEND f9_c4 läuft in eine Tiefenexplosion (entartete Knoten)
+
+- **Befund** (Live-Klon 16:58, Spiegel eurer Server-Familie):
+  - f9_c4 hat **376 offene Knoten**; um 16:13 waren es 176 und um 15:13 110. Die Tiefe reicht bis über 90.
+  - In den letzten 300 Ergebnissen gab es 174 Teilungen, **alle entartet** (M = need exakt).
+  - Der ganze Zuwachs liegt unter einem Kopf: **`r.0.7.7.1.0.4.4.4.4.3.2.0`** (Tiefe 12, selbst entartet). Darunter liegen 849 Knoten, davon 266 offen, mit 317 entarteten Teilungen und 9,6 CPU-h; dort liegen auch alle 183 offenen Knoten ab Tiefe 40.
+- **Ursache** (belegt, siehe M4): In c=4-Familien normiert das LP auf die gesättigte Eckklasse. Es findet dann nur die triviale Schranke M = need; DEGEN_TOL erzwingt eine blinde `geometric_split`, und der Ast wächst ohne Ende.
+  - Anteil entarteter Teilungen: f7_c4 82 %, f9_c4 57 % (zuletzt 100 %), f10_c4 43 %, f6_c4 26 %, c=1-Familien ≈ 0 %.
+- **Schnellfix jetzt:**
+  - **f9_c4 anhalten.** Den Baum unverändert lassen und die Kerne an die übrigen Familien geben.
+  - Bitte so anhalten, dass die Queue f9_c4 nicht als fertig verbucht.
+  - Den Kopf **jetzt nicht** zurücksetzen: Mit dem heutigen Code entsteht dort dieselbe Explosion neu.
+- **Danach:** Die Fork testet mit Vorrang (Nutzer) einen gültigkeitsneutralen Schalter `DEGEN_RENORM`. Bei entarteten Knoten rechnet er ein zweites LP mit Normierung auf die größte Nicht-Eckklasse. Schließt es, ist der Knoten weg; sonst liefert es echte Duale für die Teilung.
+  - Nach bestandenem A/B-Test folgt der Patch mit M6. Dann den Kopf mit `prune_subtree.py tbnb_f9_c4 r.0.7.7.1.0.4.4.4.4.3.2.0` zurücksetzen und mit Fix fortsetzen.
+  - f7_c4 ist ebenfalls stark entartet, aber derzeit stabil (89 offen, Tiefe ≤ 19); bitte beobachten.
