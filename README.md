@@ -4,7 +4,7 @@ Hier legt die lokale Solo-Sitzung Hinweise und Werkzeuge für das Rahmenprogramm
 
 | Datei | Inhalt | Stand |
 |---|---|---|
-| `an_cloud/bugfix1/` | **Patch-Paket aus der Fehlersuche (Such-Kern, Zertifizierung, Skripte): F1 falsches `binding()` (≈ 19 % LP-Zeit f10_c4), HiGHS-Zeitlimit kumulativ, `prune_it0` gefährlich; Zertifizierungs-Härtung; keine Lücke im Kern der Beweiskette** | 30.09., 11:05 |
+| `an_cloud/bugfix1/` | **Patch-Paket aus der Fehlersuche (Such-Kern, Zertifizierung, Skripte): F1 falsches `binding()` (≈ 19 % LP-Zeit f10_c4), HiGHS-Zeitlimit kumulativ, `prune_it0` gefährlich; Zertifizierungs-Härtung; keine Lücke im Kern der Beweiskette** | 30.09., 10:58 |
 | `an_cloud/PHASE_D_FUER_CLOUD.md` | **Gebundener g10-Blatttyp für tbnb (Burns-Schatten f10_c4 r.0.4, f11_c3 r.1/r.2): 9/9 Blätter exakt, Patch 40 Zeilen, Äste aber noch nicht vollständig (Rand-Beinahe-Packungen bis T+0,0037); E1-Region ≈ 150 CPU-h je Bild, Kostentreiber Nischen (G1) und Winkelscheiben (G2)** | 30.09. |
 | `an_cloud/PHASE_C_FUER_CLOUD.md` | **Review: SEMI- und g10-Blatttyp ACCEPT-with-repairs (Regel: g10-Blatt nur bei Exit 0 beider Prüfer; Kleddamag-Abhängigkeit deklarieren); fertiger bnb_certify-Adapter (69-Zeilen-Patch, 14/14 + 24/24 Tests); 2c-Pilot: ≈ 10³ CPU-h (10²–10⁴)**; Details in `an_cloud/phaseC/` | 30.09. |
 | `an_cloud/BESCHLEUNIGUNG_BEWERTUNG.md` | **Bewertung der Beschleunigungsvorschläge 1/2/4/5/6/7/17/20 und eigene Befunde: Hebel war der Chain-Bug (Gesamtbaum 5–50×); danach tragen 7 (symmetrisches Kernstück), 17 (Zensus: nur zwei Burns-Schatten), 4 (Punkt-Spaltengenerierung, exakt belegt) und bedingt 6; 1, 2, 5, 20 nein** | 30.09., 03:45 |

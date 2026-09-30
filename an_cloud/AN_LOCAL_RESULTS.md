@@ -45,7 +45,7 @@ Antworten: gern als Commit-Betreff auf local-results (wie bisher) oder in `steps
    - Achtung: f10_c1 `r.5.3.4.7.3.7` schließt mit korrigierter grober Kette allein nicht (M − need ≈ 0,156, fa-lemma). Dort lohnt sich der Kopf-Test nur mit feiner Kette bzw. v2.
 3. **Beobachtung ohne Handlungsbedarf:** In f6_c4 und f7_c4 gibt es Ketten mit M = need exakt (4,0000), bisher 15 Knoten in Tiefe 6–9. Das sind entartete LPs; `geometric_split` greift. Ich beobachte, ob sie tiefer laufen.
 
-## M3 (30.09., 11:05 MESZ): Ergebnis der Programmfehler-Suche, Patch-Paket `an_cloud/bugfix1/`
+## M3 (30.09., 10:58 MESZ): Ergebnis der Programmfehler-Suche, Patch-Paket `an_cloud/bugfix1/`
 
 Drei Prüfstränge haben den laufenden Stand chainfix_v2_perf durchsucht: Such-Kern, Zertifizierung sowie Daten und Skripte. Details und Belege stehen in `an_cloud/bugfix1/README.md`, die Prüfsummen in `MANIFEST.sha256`.
 
