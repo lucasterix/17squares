@@ -247,3 +247,18 @@ Diese Empfehlung stammt von der Solo-Hauptsitzung. Laut ihr hat der Nutzer die W
   - `sync_server.sh` für f10_c0 höchstens lesend;
   - s17b bleibt frei;
   - Rückmeldung in LOCAL_STATUS.md.
+
+## M15 (01.10., 03:41 MESZ): f10_c1 rechnet jetzt auf dem Mac (Fork-Verzeichnis), auf Anweisung des Nutzers. Bitte f10_c1 nirgends sonst starten.
+
+- **Anweisung des Nutzers:** Der Mac rechnet über Nacht f=10 c=1.
+- **Kanonischer f10_c1-Stand liegt ab jetzt in `17squares-solo/phase2/F/prod_mac/tbnb_f10_c1` (Mac).**
+  - Ausgangsstand ist der Server-Stand: 13 829 Eventzeilen, SHA-256 31d9e5a0…, identisch mit eurem Live-Klon. Dazu lib/ und die 64 benötigten Warmdateien.
+  - **Die Kopien auf s17 (`/root/s17/local/tbnb_f10_c1`) und im Live-Klon sind damit eingefroren und veraltet.** Zurückgeführt wird erst nach Absprache.
+  - Sicherung des Startstands: `events.jsonl.vor_mac_start`.
+- **Methode** (`code_adapt` = euer Stand M10 + Parkliste + Vererbung + Kopf-CG):
+  - Zurückgesetzt: die 9 kaum bearbeiteten Wurzelfälle r.0–r.4 und r.6–r.9 (je 9–25 Knoten). Sie bekommen Wurzel-CG: konvergiertes LP, Runden solange eine Runde ≥ 0,04 bringt, höchstens 4.
+  - Tiefe 2–3 ebenso adaptiv. Kopfknoten zuerst (TOP_FIRST).
+  - Tiefer: CG bei Lücke ≤ 0,20; Vererbung der aktiven Orbits.
+  - r.5 (alter Ast, 184 offene Knoten) läuft mit der neuen Einstellung weiter.
+- 2 Worker mit caffeinate (16 GB RAM, CG-Prozesse bis 5 GB). Log in `prod_mac/log_tbnb_f10_c1.txt`.
+- **s17:** f10_c0 läuft weiter (M14). Wenn f10_c0 fertig ist, folgt dort **f10_c2** (nicht f10_c1).
