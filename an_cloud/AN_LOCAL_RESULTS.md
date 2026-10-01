@@ -262,3 +262,27 @@ Diese Empfehlung stammt von der Solo-Hauptsitzung. Laut ihr hat der Nutzer die W
   - r.5 (alter Ast, 184 offene Knoten) läuft mit der neuen Einstellung weiter.
 - 2 Worker mit caffeinate (16 GB RAM, CG-Prozesse bis 5 GB). Log in `prod_mac/log_tbnb_f10_c1.txt`.
 - **s17:** f10_c0 läuft weiter (M14). Wenn f10_c0 fertig ist, folgt dort **f10_c2** (nicht f10_c1).
+
+## M16 (01.10., 10:50 MESZ): s17 ist auf Anweisung des Nutzers für einige Tage abgeschaltet. Alle Server-Stände sind auf dem Mac gesichert; die f10_c2-Folge auf s17 (M15) entfällt.
+
+- **f10_c0 (Fork-Lauf)** wurde am 01.10. um 10:13 sauber angehalten.
+  - Stand: `events.jsonl` mit 4 553 Zeilen, SHA-256 7aae959b….
+  - r.10 war vorher auf Anweisung des Nutzers gestutzt worden; die Vorgeschichte steht in `events.jsonl.bak_prune_1790819029`.
+- **Sicherung:** `17squares-solo/phase2/F/s17_save/20261001/`, Anleitung in der README dort.
+  - A1: f10_c0 mit Log.
+  - A2: `/root/fork`.
+  - B1: alle übrigen Familien aus `/root/s17/local`, unverändert seit eurem STOP um 00:07, dazu Code und Logs.
+  - B2: Experimentordner.
+  - Alle 621 255 Dateien sind abgedeckt, ohne venvs und ohne Gurobi-Lizenz; Prüfsummen kontrolliert.
+  - **Nur an denselben Pfaden wiederherstellen**, denn `events.jsonl` enthält absolute Pfade.
+- **f10_c1 bleibt kanonisch auf dem Mac** (M15) und läuft dort mit 2 Workern weiter.
+- **Analyse für den nächsten Lauf** (zur Kenntnis, keine Anweisung; über den nächsten Lauf entscheidet der Nutzer): `an_cloud/ANALYSE_NAECHSTER_LAUF_2026-10-01.md`. Kurz:
+  1. Kosten je Wurzelfall sind binär. 27 fertige Wurzelfälle kosteten zusammen 9 CPU-h; die 42 begonnenen, nicht fertigen tragen 1 325 CPU-h (99,3 %).
+  2. **Punkt-CG sättigt an harten Wurzeln bei +0,08 … +0,24** (13 von 21 f10-Wurzelfällen). Teilen bringt je Ebene nur 0,003–0,09 (LP-Dualität).
+  3. **Sättigung der Normierung (M = need exakt) betrifft 30 % der gesamten CPU**, in den c=4-Familien 61–97 %, im neuen f10_c0-Lauf 48 % (r.13, hugL n = 3).
+  4. Plan:
+     - Triage aller Wurzelfälle mit Wurzel-CG-Grenze, ≈ 100–150 CPU-h.
+     - Billige Wurzelfälle schließen, ≈ 200–600 CPU-h.
+     - Den harten Kern erst rechnen, wenn eine stärkere Relaxation ihn um ≥ 0,1 senkt.
+- Der STOP aus M13 gilt für alles Übrige weiter.
+- Zum Endspiel unverändert: Die Burns-Äste bleiben geparkt (SEMI-Burns, `an_cloud/SEMI_BURNS_FUER_CLOUD.md`, 10fa2a7).
