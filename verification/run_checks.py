@@ -93,6 +93,7 @@ def main():
             package = Path('research/master') / name
             shutil.copytree(ROOT/package, target/package, ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copytree(ROOT/'verification/kernels', target/'verification/kernels', ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copy2(ROOT/'verification/si20_admission_portable.py', target/'verification/si20_admission_portable.py')
         for script in ('certify_chord_core.py', 'certify_four_tilted.py', 'replay_with_independent_kernel.py'):
             result = subprocess.run([sys.executable, str(target/rel/script)], cwd=target,
                                     text=True, capture_output=True, timeout=180)
@@ -191,7 +192,10 @@ def main():
         print('EXT461 full recorded rows reconciled; historical SI20 counting reproduced.')
         for name in ('h16w-admission-20260924', 'si20-admission-20260924'):
             package = Path('research/master') / name
-            result = subprocess.run([sys.executable, str(target/package/'check_admission.py')],
+            checker = (target/'verification/si20_admission_portable.py'
+                       if name == 'si20-admission-20260924'
+                       else target/package/'check_admission.py')
+            result = subprocess.run([sys.executable, str(checker)],
                                     cwd=target, text=True, capture_output=True, timeout=180)
             if result.returncode:
                 print(result.stdout); print(result.stderr, file=sys.stderr)

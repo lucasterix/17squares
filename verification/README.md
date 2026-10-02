@@ -66,3 +66,18 @@ closed angle unions. The fast suite binds all recorded results to pinned
 inputs, rechecks rational cuts and freshly recomputes the SI20 closed-domain
 union. It does not rerun either full geometric traversal. Follow each
 package's REPORT.md for that separate replay. Keep Python assertions enabled.
+
+## SI20 Windows pin-key adapter (27 September 2026)
+
+`python3 verification/si20_admission_portable.py` is the versioned entry point
+used by the suite for SI20. It verifies seven frozen source/pin-file hashes and
+normalizes only the closure child's relative pin keys to `/`. It leaves the
+frozen programs, geometry, hashes and recorded results unchanged. The adapter
+uses a module-local path facade; it does not patch `os.path` globally.
+
+`python3 verification/test_si20_portable.py` reproduces the 68 Windows key
+mismatches with `ntpath`, runs one recorded-admission/closed-union check in a
+temporary copy, and requires rejection of changed headers, pin manifests,
+closure source and optimized Python. It traverses no geometric leaves.
+The master run passed on macOS; the native Windows consumer check is pending
+as B017. See `research/master/p10-portability-20260927/REPORT.md`.
