@@ -1,3 +1,25 @@
+# P10 portable adapter checked; native Windows pending — A59 / B43
+
+2 October 2026 publication of the 27 September bounded regression.
+Frozen 70b7d7afe2c42cd9ff6d508d5bbdc70026252973, `research/master/p10-portability-20260927/REPORT.md`, RR-136.
+No new Team A/B delivery. The versioned SI20 adapter normalizes only relative
+pin-key separators while retaining frozen source and input hash checks.
+One macOS regression passed in 11.093 elapsed seconds, including 68 Windows-key
+simulations, exact recorded-admission output and four rejection controls.
+All 143 frozen SI20 manifest members remain unchanged. No geometric leaf or
+full verification suite was replayed; native Windows remains untested.
+
+**Technical progress; no new theorem, packing exclusion or scalar bound.**
+B017 revision 1 is queued for one native Windows consumer regression, after
+higher-priority B016, with 180 elapsed seconds total and no new worker or setup.
+If Windows is unavailable, record that fact and wait. Do not repeat macOS
+checks, weaken pins or restart old geometry. P10 stays open awaiting this input.
+A59, A030/A031/B016 and all existing tasks are unchanged; receipts remain A44/B35.
+**23099/5000 < s17 <= U** persists. Full C14, whole k7 and OPT remain open.
+All unrelated pending/deferred checks and construction STOP rules persist.
+
+## Earlier checkpoints
+
 # ISC source gate complete; full admission deferred — A59 / B42
 
 27 September 2026. Frozen b0971cf8d8c91529b6c29a08ed03549e86884048, `research/master/isc-scope-gate-20260927/REPORT.md`, RR-135.
