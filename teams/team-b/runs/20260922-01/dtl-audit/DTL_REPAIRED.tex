@@ -1,0 +1,266 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\fold}{\operatorname{fold}}
+\newcommand{\inte}{\operatorname{int}}
+\title{Directional Transversal Lemma: repaired statement, exact counterexamples\\
+and certified reach (Team B, worker \texttt{dtl-audit}, round 20260922-01)}
+\author{Independent audit of DTL-DRAFT (archive r4 family-E2, baseline \texttt{c91f22d})}
+\date{22 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Every statement below is proved here; the finite inequalities are
+checked in exact rational arithmetic by \texttt{cert\_dtl\_audit.py} (parts A--G) and
+\texttt{check\_facts.py}. Floats appear only in the discovery scripts
+\texttt{scan\_*.py}, whose outputs are labelled ``float'' below; \texttt{e1\_consistency.py} is a
+consistency test on E1's 60-digit data, not a certificate. $V=11689/2500$,
+$U\approx 4.67553009360455<V$. Nothing here is conditional on RP3/RP4.
+
+\section{Setting and conventions}
+$B=[0,L]^2$; $Q_i=a_i+R_{\theta_i}[-\frac12,\frac12]^2$ ($i=1,\dots,n$), $Q_i\subseteq B$,
+$\inte Q_i\cap\inte Q_j=\varnothing$ ($i\ne j$); boundary contact allowed.
+For a unit vector $u=(\cos\varphi,\sin\varphi)$ (a \emph{normal}) put
+$\ell_c=\{x:\langle x,u\rangle=c\}$ and, for a convex body $X$ with nonempty interior,
+$\chi_X(c)=|\ell_c\cap\inte X|$ (length of an open segment, possibly empty).
+$\fold(t)=\operatorname{dist}(t,\frac{\pi}{2}\mathbb Z)\in[0,\frac{\pi}{4}]$; this is the
+draft's fold and it is a metric on $\mathbb R/\frac{\pi}{2}\mathbb Z$.
+$\alpha_i=\fold(\theta_i-\varphi)$, $\beta=\fold(\varphi)$, $w(a)=\cos a+\sin a$,
+$M(a)=1/\cos a$, $\lambda(a,h)=w(a)-h\sin 2a$, $m_X=\min_{x\in X}\langle x,u\rangle$.
+\textbf{Tilt data are signed:} $\Theta=\{\theta_i \bmod \frac{\pi}{2}\}$, not the unsigned
+multiset $\{\fold\theta_i\}$.
+
+\section{The single-direction lemma (audited, with repairs)}
+
+\begin{lemma}[Fact 1, chord profile --- SOUND]\label{f1}
+Let $a=\alpha_i$, $t=c-m_{Q_i}$. If $0<a\le\pi/4$ then
+$\chi_{Q_i}(c)=\min\bigl(\tfrac{t}{\sin a\cos a},\tfrac1{\cos a},\tfrac{w(a)-t}{\sin a\cos a}\bigr)$
+for $0<t<w(a)$ and $0$ otherwise; if $a=0$ then $\chi_{Q_i}(c)=1$ for $0<t<1$ and $0$ otherwise.
+In particular the interior chord vanishes on both supporting lines (STATUS correction 9).
+\end{lemma}
+\begin{proof}
+Rotate so that $u=(0,1)$ and translate so that the lowest vertex is $0$; after a reflection
+$x\mapsto -x$ if necessary (chord lengths are invariant) $Q_i=\{s e_1+r e_2:0\le s,r\le1\}$
+with $e_1=(\cos a,\sin a)$, $e_2=(-\sin a,\cos a)$. The point $se_1+re_2$ has height
+$y=s\sin a+r\cos a$ and abscissa $x=s\cos a-r\sin a$. On the line $y=t$, $r=(t-s\sin a)/\cos a$
+and $x=s/\cos a-t\tan a$, so the chord length is $(s_{\max}-s_{\min})/\cos a$ where
+$s\in[\max(0,(t-\cos a)/\sin a),\min(1,t/\sin a)]$ ($a>0$). Using $\sin a\le\cos a$: for
+$0<t\le\sin a$ this is $[0,t/\sin a]$; for $\sin a\le t\le\cos a$ it is $[0,1]$; for
+$\cos a\le t<w$ it is $[(t-\cos a)/\sin a,1]$. This gives the three branches. For lines
+meeting $\inte Q_i$ the open and closed chords have equal length; for $t\in\{0,w\}$ the line
+is a supporting line and meets $\inte Q_i$ in $\varnothing$. The case $a=0$ is immediate.
+(The endpoint $a=\pi/4$ is the case $\sin a=\cos a$: plateau of zero length.)
+\end{proof}
+\noindent Exact check: \texttt{check\_facts.py} Part 1 compares the formula with a brute-force
+polygon/line intersection for ten Pythagorean angles (incl.\ $a=0$ and $a=2\arctan\frac{41}{99}$
+just below $\pi/4$), the exact $\pi/4$ case (square of side $\sqrt2$), and verifies
+$\int\chi=1$; Part 5 does the same for the container in all four quadrants of $\varphi$.
+
+\begin{lemma}[Windows --- SOUND WITH NOTATIONAL REPAIR]\label{win}
+For $0<h\le M(\alpha_i)$ let $W_i(h)=\{c:\chi_{Q_i}(c)\ge h\}$. Then
+$W_i(h)=m_{Q_i}+[h\sin a\cos a,\;w(a)-h\sin a\cos a]$ (closed, contained in
+$(m_{Q_i},m_{Q_i}+w)$) if $a>0$, and $W_i(h)=m_{Q_i}+(0,1)$ (open) if $a=0$.
+In all cases $|W_i(h)|=\lambda(\alpha_i,h)$.
+\end{lemma}
+\noindent\emph{Repair.} The draft writes the window without the shift $m_{Q_i}$ (it is given
+in the $t$-coordinate of Fact 1). \emph{Conventions that cannot be changed:} with the strict
+window $\{\chi>h\}$ the set is empty at $h=M(a)$, $0<a<\pi/4$, although $\{\chi\ge h\}=[\sin a,\cos a]$
+(checked exactly, Part 2); for $h>M(\alpha_i)$ the window is empty and the square is never
+counted.
+
+\begin{lemma}[Monotonicity and universal admissibility --- SOUND, extended]\label{mono}
+$\partial_a\lambda(a,h)=(\cos a-\sin a)(1-2h\,w(a))$. Hence for $h\ge\frac12$, $\lambda(\cdot,h)$
+is nonincreasing on $[0,\pi/4]$; for $0<h<\frac12$ it is nondecreasing then nonincreasing.
+Consequently, for $0<h\le1$,
+$\min_{a\in[0,\pi/4]}\lambda(a,h)=r^*(h):=\min(1,\sqrt2-h)$, and $h\le 1\le M(a)$.
+So $(\varphi,h,\rho,c_0)$ with $0<h\le1$, $0<\rho<r^*(h)$ is admissible for every $\Theta$,
+and $h\le1$ is necessary for universality ($M(0)=1$).
+\end{lemma}
+\begin{proof}
+$\partial_a(\cos a+\sin a-2h\sin a\cos a)=\cos a-\sin a-2h(\cos^2a-\sin^2a)$. Since $w$
+increases from $1$ to $\sqrt2$, the second factor changes sign at most once, from $+$ to $-$;
+a function increasing then decreasing attains its minimum at an endpoint:
+$\lambda(0,h)=1$, $\lambda(\pi/4,h)=\sqrt2-h$.
+\end{proof}
+\noindent The draft states this only for $h\in[\frac12,1]$ (correct but incomplete).
+
+\begin{lemma}[Fact 2 --- SOUND]
+If $0<\rho<|I|$ for an interval $I$ (open or closed), every progression $c_0+\rho\mathbb Z$
+meets $I$. (The least progression point $>\inf I$ is $\le\inf I+\rho<\sup I$.)
+For closed intervals $\rho\le|I|$ suffices; strictness is needed only for $a=0$:
+\textbf{exact counterexample C1}: $n=1$, $L=1$, $Q_1=B=[0,1]^2$, $\varphi=0$, $h=1$,
+$\rho=1=\lambda(0,1)$, $c_0=0$: the lines $x=0,1$ carry interior chord $0$, so $N=0<1=n$.
+\end{lemma}
+
+\begin{lemma}[Fact 3 --- SOUND]
+The sets $\ell_c\cap\inte Q_i$ are pairwise disjoint open segments inside
+$\ell_c\cap\inte B$, of length $S(c):=\chi_B(c)$; if $m$ of them have length $\ge h>0$ then
+$mh\le S(c)$, so $m\le\lfloor S(c)/h\rfloor$. \textbf{Exact counterexample C2} to the closed-chord
+reading: the four unit squares tiling $[0,2]^2$ have four \emph{closed} chords of length $1$
+on $x=1$, but $\lfloor S/h\rfloor=2$; their interior chords there are empty.
+\end{lemma}
+
+\begin{lemma}[Container profile --- SOUND, incl.\ $\beta>0$]
+$S(c)=L\,\chi_{\mathrm{unit}}\bigl((c-m_B)/L;\beta\bigr)$ with $\chi_{\mathrm{unit}}$ as in
+Lemma~\ref{f1} (angle $\beta$): support $(m_B,m_B+Lw(\beta))$, plateau $L/\cos\beta$, ramp
+slope $1/(\sin\beta\cos\beta)$; $S\equiv L$ on $(m_B,m_B+L)$ if $\beta=0$. $S$ is unimodal and
+$\int S=L^2$.
+\end{lemma}
+
+\begin{theorem}[DTL --- SOUND]\label{dtl}
+If $0<h\le\min_iM(\alpha_i)$ and $0<\rho<\min_i\lambda(\alpha_i,h)$, then for \emph{every}
+$c_0\in\mathbb R$: $\;n\le N(L;\varphi,h,\rho,c_0):=\sum_{k\in\mathbb Z}\lfloor S(c_0+k\rho)/h\rfloor$.
+\end{theorem}
+\begin{proof}
+Count pairs $(i,k)$ with $\chi_{Q_i}(c_0+k\rho)\ge h$: each $i$ occurs (Lemma~\ref{win},
+Fact 2), and line $k$ occurs at most $\lfloor S(c_0+k\rho)/h\rfloor$ times (Fact 3).
+\end{proof}
+
+\begin{proposition}[Monotonicity in $L$; $\Phi$ --- SOUND WITH REPAIR]\label{phi}
+For fixed absolute $(\varphi,h,\rho,c_0)$, $N$ is nondecreasing in $L$, because
+$[0,L'']^2\subseteq[0,L']^2$ for $L''\le L'$. Define
+\[\Phi(\Theta)=\sup\{L:\exists(\varphi,h,\rho,c_0)\text{ admissible for }\Theta\text{ with }N(L)\le n-1\}.\]
+Then every packing with signed angle set $\Theta$ has $L\ge\Phi(\Theta)$.
+\textbf{Repaired quantifier:} admissibility of $(\varphi,h,\rho)$ depends on $\varphi$ and on the
+\emph{set of signed angles} $\Theta\subset\mathbb R/\frac{\pi}{2}\mathbb Z$ (multiplicities are
+irrelevant); it depends only on the unsigned tilts $\{\fold\theta_i\}$ when
+$\varphi\in\frac{\pi}{4}\mathbb Z$ (then $\alpha_i=\fold\theta_i$ or $\frac{\pi}{4}-\fold\theta_i$).
+Moreover $\Phi(\Theta)=\Phi(-\Theta)$ and $\Phi(\Theta)\le\min_{\theta\in\Theta}\Phi(\{\theta\})$
+($\Phi$ is antitone under inclusion). $c_0$ is free (any value, chosen after $\Theta,L$).
+\end{proposition}
+\noindent\textbf{Exact counterexample C3} to the unsigned reading: $a=2\arctan\frac1{10}$,
+one square of angle $-a$, lines with normal angle $\varphi=+a$, $h=1$. The unsigned reading
+gives $\alpha=0$, $\lambda=1$, so $\rho=\frac{99}{100}$ ``is admissible''; the true
+$\alpha=2a$ has $\lambda(2a,1)=\frac{61839641}{104060401}\approx0.594<\rho$, and with
+$c_0=m_Q+h\sin2a/2-\frac1{1000}$ the only lattice line through the square has chord
+$\approx0.9972<h$: the covering step fails. On the \emph{actual} E1 packing
+(\texttt{e1\_consistency.py}, Test 2) the draft's Part A parameters (computed from the
+unsigned set $\{0,36.62^\circ,39.80^\circ\}$) leave square 5 (angle $50.195^\circ\equiv-39.805^\circ$,
+true $\alpha\approx30.30^\circ$, $\lambda\approx0.466<\rho\approx0.618$) uncovered for 380 of 400
+tested offsets (margins $\ge9\cdot10^{-3}$).
+
+\section{Reach of single-direction DTL}
+
+\begin{lemma}[Riemann bound]\label{riem}
+Let $f\ge0$ be nondecreasing on $[0,m]$, nonincreasing on $[m,E]$, $f=0$ off $(0,E)$,
+$\int f=A$, $\max f=F$. For any progression, $\rho\sum_{t_k\in(0,E)}f(t_k)\ge A-\rho F$.
+Hence, under the hypotheses of Theorem~\ref{dtl} with $A=L^2$, $E=Lw(\beta)\le\sqrt2L$,
+$F=L/\cos\beta\le\sqrt2L$ and any $r>\rho$:
+\[N>\frac{L^2/h-E}{\rho}-\frac Fh-1>\frac{L^2/h-\sqrt2L}{r}-\frac{\sqrt2L}{h}-1=:g_L(h,r)\quad(L^2>\sqrt2hL).\]
+\end{lemma}
+\begin{proof}
+Let $p_1<\dots<p_a$ be the points in $(0,m]$, $q_1<\dots<q_b$ those in $(m,E)$. Monotonicity gives
+$\rho f(p_i)\ge\int_{p_i-\rho}^{p_i}f$ and $\rho f(q_j)\ge\int_{q_j}^{q_j+\rho}f$; these
+intervals cover $[0,p_a]\cup[q_1,E]$ because $p_1-\rho\le0$ and $q_b+\rho\ge E$; the uncovered
+gap has length $\le\rho$ (also when $a=0$ or $b=0$), where $f\le F$. Then
+$N=\sum_K\lfloor S_k/h\rfloor\ge\sum_KS_k/h-|K|$ with $|K|<E/\rho+1$ lines meeting $(0,E)$.
+\end{proof}
+
+\begin{theorem}[Universal no-go --- certified, part B]\label{nogoU}
+For every universally admissible $(\varphi,h,\rho,c_0)$ (i.e.\ $0<h\le1$, $\rho<r^*(h)$) and every
+$L\ge\frac{41}{10}$: $N\ge17$. Hence the best universal bound obtainable from one direction with
+universally admissible parameters is at most $4.1<\sqrt{17}<4.5625$: it is weaker than the trivial
+area bound and than L1.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{riem} with $r=r^*(h)$ it suffices that $g_{41/10}(h,r^*(h))\ge16$ on $(0,1]$. On
+$(0,\frac25]$, $r^*=1$ and $g$ is decreasing in $h$; on $[\frac25,1]$ use $3000$ subintervals with
+$g\ge (L^2/h_2-\overline{\sqrt2}L)/\min(1,\overline{\sqrt2}-h_1)-\overline{\sqrt2}L/h_1-1$
+($\overline{\sqrt2}$ a rational upper bound). Certified minimum $16.21$. Monotonicity in $L$
+(Proposition~\ref{phi}) extends it to all $L\ge4.1$.
+\end{proof}
+\noindent\textbf{Lower side (part A, exact):} $\varphi=0$, $h=\frac{70711}{100000}$,
+$\rho=c_0=\frac{7071}{10000}$ is universally admissible and $N(\frac{35355}{10000})=4\cdot4=16$.
+For $\varphi=0$ the exact supremum is $5/\sqrt2$: $N=K\lfloor L/h\rfloor$ with
+$K\ge\lceil L/\rho\rceil-1$ lines, and $K\lfloor L/h\rfloor\le16$ forces
+$L\bigl(\frac1{K+1}+\frac1{\lfloor L/h\rfloor+1}\bigr)<\sqrt2$, maximised by $(4,4)$.
+(Float scans over $\beta\in[0,45^\circ]$ find nothing better.)
+
+\begin{theorem}[Tilt-dependent no-go --- certified, part C]
+Let $\Theta_{\rm spr}=\{k\pi/34:0\le k\le16\}$. For every $(\varphi,h,\rho,c_0)$ admissible for
+$\Theta_{\rm spr}$ and every $L\ge\frac{41}{10}$, $N\ge17$; so $\Phi(\Theta_{\rm spr})\le4.1$
+(float estimate $\approx3.50$), and no single-direction DTL argument, even with tilt-dependent
+parameters, yields a universal lower bound $\ge4.1$.
+\end{theorem}
+\begin{proof}
+For every $\varphi$ some $\alpha_{i}\le\delta:=\pi/68$ and some $\alpha_j\ge\pi/4-\delta$. Hence
+$h\le1/\cos\delta$ and $\rho<r_T(h):=\min(1+\delta,\sqrt2-h\cos2\delta)$ (using
+$\lambda\le w\le1+\sin\alpha$ and $\sin2\alpha_j\ge\cos2\delta$). Apply Lemma~\ref{riem} with
+$\delta\le\frac{22}{476}$, $\cos\delta\ge1-\delta^2/2$, $\cos2\delta\ge1-2\delta^2$;
+certified minimum of $g$: $16.10$.
+\end{proof}
+
+\begin{theorem}[Common-tilt corollary, precise --- certified instances, part D]\label{common}
+Let $F(\beta)=V(\cos\beta+\sin\beta)-\sin2\beta$ (nondecreasing on $[0,\pi/4]$ since
+$F'=(\cos\beta-\sin\beta)(V-2w(\beta))$ and $V>2\sqrt2$). Let $0\le\varepsilon<\pi/4$,
+$\beta_2\in[0,\pi/4]$ with $F(\beta_2)<5\lambda(\varepsilon,1)$ and $V/\cos\beta_2<5$.
+Then there is no admissible packing with $L\le V$ whose signed angles satisfy
+$\fold(\theta_i-\theta_0)\le\varepsilon$ ($\forall i$) for some $\theta_0$ with
+$\fold\theta_0\le\beta_2$.
+\end{theorem}
+\begin{proof}
+Take $\varphi=\theta_0$, $h=1$; then $\alpha_i\le\varepsilon$, $h\le M(\alpha_i)$, and
+$\lambda(\alpha_i,1)\ge\lambda(\varepsilon,1)$ (Lemma~\ref{mono}). Let $\beta=\fold\theta_0$,
+$\sigma=\sin\beta\cos\beta$, $E=Vw(\beta)$. Pick $\rho$ with $F(\beta)/5<\rho<\lambda(\varepsilon,1)$
+and, if $\beta>0$, $t_0\in(\max(0,E-\sigma-5\rho),\sigma)$ (nonempty as $E-2\sigma<5\rho$),
+$c_0=m_B+t_0$ for $B=[0,V]^2$. Since $\sigma\le\frac12<V/5<\rho$, $t_{-1}<0$; $S(t_0)<1$;
+$S(t_1),\dots,S(t_4)\le V/\cos\beta<5$; $t_k>E-\sigma$ gives $S(t_k)<1$ for $k\ge5$.
+So $N(V)\le16$, and by Proposition~\ref{phi} $N(L)\le16<17$ for $L\le V$, contradicting
+Theorem~\ref{dtl}. If $\beta=0$ take $V/5\le\rho<\lambda(\varepsilon,1)$, $t_0=V-4\rho$:
+four lines, $N=16$.
+\end{proof}
+\noindent Certified instances (Pythagorean $\beta_2=2\arctan\tau_b$, $\varepsilon=2\arctan\tau_e$):
+$(\tau_b,\tau_e)=(\frac{131}{2000},\frac{3}{2500})$ [$7.495^\circ$, $0.1375^\circ$],
+$(\frac{42}{625},\frac1{2000})$ [$7.689^\circ$, $0.0573^\circ$],
+$(\frac{681}{10000},\frac1{10000})$ [$7.792^\circ$, $0.0115^\circ$],
+$(\frac{343}{5000},0)$ [$7.849^\circ$, exact common tilt]. The exact common-tilt threshold
+$b^*$ ($F(b^*)=5$) lies in $(2\arctan0.0686,2\arctan0.0687)\approx(7.849^\circ,7.861^\circ)$.
+FC1 ($2+3/w(\beta)$) does not reach any $\beta_2$ above $7.4516^\circ$ (checked), so the
+configurations with $\fold\theta_0\in(7.4516^\circ,\beta_2]$ are newly excluded.
+\textbf{E1 control:} E1 has angle classes at folded distance $\approx39.80^\circ>2\varepsilon$,
+so E1 (and every rotation/reflection) lies in none of these domains.
+\textbf{Reach (float only):} $\Phi(\{b\})$ drops below $V$ for $b>b^*$ (e.g.\ $4.6742$ at
+$7.9^\circ$, $4.611$ at $10^\circ$, $4.650$ at $21^\circ$, $4.506$ at $30^\circ$, $4.596$ at
+$45^\circ$); since $\Phi(\Theta)\le\min_\theta\Phi(\{\theta\})$, single-direction DTL at $V$
+excludes (float evidence) nothing outside near-common tilts with fold $\le b^*$.
+
+\begin{theorem}[Diagonal obstruction --- certified, part E]
+Let all squares have the common signed angle $\pi/4$ and use the aligned family of the
+draft's plan: $\varphi=\pi/4$ (so $\alpha_i=0$, $\beta=\pi/4$), any $0<h\le1$, any $0<\rho<1$,
+any $c_0$. Then $N(V)\ge17$. Hence ``common tilt $45^\circ$ via $u$ = diagonal'' excludes nothing
+at $V$ (float over all $(\varphi,h,\rho,c_0)$: $\Phi(\{\pi/4\})\approx4.596<V$).
+\end{theorem}
+\begin{proof}
+$N$ is nonincreasing in $h$, so take $h=1$; $S(t)=2\min(t,D-t)$, $D=V\sqrt2$, and by
+layer-cake $N=\sum_{j\ge1}\#\{k:t_k\in[\frac j2,D-\frac j2]\}$. For $\rho\le\frac9{10}$ a closed
+interval of length $D-j$ holds $\ge\lfloor (D-j)/\rho\rfloor$ points: total $\ge18$. For
+$\rho\in[\frac9{10},1]$, $t_0\in[0,1]$: exact branch and bound (35 boxes); on a box line $k$
+lies in $[p_1+k\rho_1,p_2+k\rho_2]$ and contributes at least
+$\lfloor2\min(a_k,\underline D-b_k)\rfloor$; every leaf has lower bound $\ge17$.
+\end{proof}
+
+\begin{proposition}[E1-like tilt sets --- certified, part G]
+Every packing whose signed angles lie in the three Pythagorean brackets (width
+$2\cdot10^{-7}$ in $\tan(\theta/2)$, about $4\cdot10^{-7}$ rad) around E1's angle classes
+$0,\ 36.6238^\circ,\ 50.1950^\circ$ has $L>3.57$ ($\varphi=2\arctan\frac{138}{625}$,
+$h=\frac{197}{200}$, $\rho=\frac{285197}{500000}$). E1 lies in the brackets (data accuracy
+$\sim10^{-58}$) and $3.57<U$, as Theorem~\ref{dtl} requires (float: $\Phi(\Theta_{E1})\approx3.573$).
+The draft's Part A value $3.89$ concerns the same-sign set $\{0,36.62^\circ,39.80^\circ\}$,
+which is neither E1's set nor its mirror image.
+\end{proposition}
+
+\section{Remaining gap}
+Single-direction DTL is sound but reaches, universally, less than $\sqrt{17}$; at $V$ it
+excludes only near-common tilts with fold $\le b^*\approx7.856^\circ$ (float evidence for the
+``only''), i.e.\ a sliver beyond FC1. Any useful extension must couple several directions
+through shared square identities (not a sum of independent one-direction bounds) or add
+non-lattice information. The full-parameter $45^\circ$ obstruction and the ``only'' part of the
+reach statement are float evidence, not certificates.
+\end{document}

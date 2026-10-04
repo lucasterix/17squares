@@ -1,0 +1,47 @@
+{
+  "id": "TEAM-B-R01-VOIDBUDGET",
+  "family": "B-STRUCT void budget (interface triangles + mixed walls)",
+  "status": "candidate",
+  "statement": "(Lemma 1) If X is a unit square, e an edge, Delta the right triangle on e with legs parallel to a frame (u,v) not parallel to e, lying across e from X, then every unit square K with edges parallel to u,v, int K disjoint from int X and meeting int Delta has K cap Delta equal to the corner rectangle, |K cap Delta| <= |Delta|/2 (sharp), and no two such interior-disjoint K both meet int Delta. (Lemma 2) With tau fixed and cos t(X) + 4 sin tau < 1, for the shrunken triangle Delta^-(X,e) (base angles reduced by tau) at most one square of tilt <= tau of a packing meets int Delta^-, covering <= beta = sin(min(2t+2tau, pi/2))/8. (Lemma 3, MW) For every admissible packing and 0<h<=L/2, h<1, with h <= b_i + cos t_i for squares meeting the width-h floor strip: void(T_b(h)) >= h g + sum_D d_i - 2 sum_i tan(t_i) e_i (h - e_i/2). (Theorem 4) L^2 - n >= sum_{all-apex walls} psi(L,h_w) + sum_{MW walls} MW_w + |U minus T| - sum_C min(beta, |Delta^- minus T|) - c_tilt. (Corollary 5) With h* = 6686/10000, tan tau = 1/64, tan t0 = 3/4, v0 = 87831/819400, ve = 23782/102425: no admissible 17-packing with L <= V has k all-apex walls at h* (every square within distance < h* of the wall has sin(tilt) >= h*) and m1 + m2 pairwise interior-disjoint clean shrunken triangles (owner tilt >= t0; every other square meeting the interior has tan(tilt) <= 1/64; m2 of them met by no other square), interior-disjoint from those k trapezoids, with k psi(V,h*) + m1 v0 + m2 ve > V^2 - 17; for m2 = 0: (k, m1) with k=3, m1>=12; k=2, m1>=23; k=1, m1>=35; k=0, m1>=46.",
+  "domain": "All admissible packings of closed unit squares in [0,L]^2 (interiors pairwise disjoint, boundary contact allowed, arbitrary real rotations). tilt = dist(theta, (pi/2)Z). Corollary 5: n = 17, L <= V = 11689/2500. Walls not among the k all-apex walls, the interior, and all squares not owning a counted triangle are unrestricted (near-axis squares allowed there, including the squares half-filling the counted triangles).",
+  "dependencies": [
+    "TEAM-B-R01-HALFVOID per-wall lemma (candidate, internal adversary SOUND); re-proved in VOID_BUDGET.tex Remark 1 (only the k all-apex walls of Corollary 5 use it)"
+  ],
+  "evidence": [
+    "teams/team-b/runs/20260922-01/struct-void/VOID_BUDGET.tex",
+    "teams/team-b/runs/20260922-01/struct-void/check_void_budget.py",
+    "teams/team-b/runs/20260922-01/struct-void/vb_geom.py"
+  ],
+  "producer_commit": null,
+  "independent_audit": {
+    "status": "pending",
+    "commit": null,
+    "report": null
+  },
+  "replay": [
+    "python teams/team-b/runs/20260922-01/struct-void/check_void_budget.py  (expected last line: VERDICT: PASS; ~15 s; Fraction only; inputs struct-extremal/e1v_certificate.json sha256 c0e039ef..., lp-branch/e1_rational_at_V.json sha256 7d50ae64...)"
+  ],
+  "coverage_gain": "Removes from P(V) the mixed domains of Corollary 5: e.g. three walls whose width-0.6686 strips hold only squares tilted >= 41.96 deg, the fourth wall and the interior unrestricted (near-axis squares allowed), provided at least 12 pairwise-disjoint clean interface triangles of squares tilted >= 36.87 deg lie outside those three trapezoids; or no all-apex wall and >= 46 such triangles. New relative to HALFVOID/FRAME (which need every near-boundary square tilted). Thin. Configuration-level value: on E1V Theorem 4 certifies 3.53435 of the actual void 4.86124 (72.7%). E1V/E1R: k = 0, m = 8 (corollary value 1.1075 vs > 4.8612), outside every branch.",
+  "remaining_gap": "Every packing with fewer all-apex walls or fewer clean interface triangles than the thresholds, in particular all E1-like configurations (near-axis squares on all four walls). Exact obstruction on E1V: of the unexplained 1.32688, 0.03105 is the MW shift loss at the right wall, 0.31805 is clean-triangle void above the sharp half-fill bound, 0.35099 lies in same-tilt/mixed-tilt interfaces between tilted squares (not locally forceable: flush contact gives 0), 0.62679 lies elsewhere, mostly in two concave-corner pockets of the axis frame near (1,1) and (L-1,1). Needed: a concave-corner (inner corner) void lemma and a relative-angle interface lemma.",
+  "internal_adversary": {
+    "worker": "team-b/struct-void-adv",
+    "reviewed_commit": "working copy later committed as f01df2d (auditor header shows HEAD 0270184; producer files were uncommitted at audit start; content identical modulo CRLF)",
+    "verdict": "SOUND: Lemmas 1-3, Remark 1, Theorem 4, Corollary 5 hold as stated; thresholds (4,0),(3,12),(2,23),(1,35),(0,46) reproduced exactly; no counterexample (exact or numerical)",
+    "report": "teams/team-b/runs/20260922-01/struct-void-adv/AUDIT.md",
+    "repairs": [
+      "R1 Theorem 4 proof should state Delta^- in bbox(X) in [0,L]^2 (void counted only inside the container)",
+      "R2 E1V triangle row 0.81114 is the conservative variant; Theorem 4 permits 0.81520 (total 3.53841; unexplained 1.32283)",
+      "R3 'tilt >= 41.96 deg' means sin t >= h* (asin h* = 41.9591 deg)"
+    ],
+    "thin_margins": "k=1 with 34 triangles short by 0.00135; k=4 branch clears by 0.000534"
+  },
+  "team_a_cross_audit": {
+    "auditor": "Team A",
+    "team_a_commit": "3952f75",
+    "verdict": "SOUND (VOIDBUDGET); presentation: state in the proof of thm:vb that U lies in [0,L]^2 (same as Team B internal repair R1)",
+    "report": "teams/team-a/runs/20260923-01/xaudit-b-struct/RESULT.md",
+    "repairs": [
+      "presentation: U subset [0,L]^2 stated explicitly"
+    ]
+  }
+}

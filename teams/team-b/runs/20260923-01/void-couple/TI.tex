@@ -1,0 +1,326 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\capa}{\operatorname{cap}}
+\title{B-STRUCT void budget III: transversal integrality,\\
+a coupling lemma for same-orientation families\\
+(TEAM-B-R02-TRANSINT, candidate)}
+\author{Team B worker \texttt{void-couple}, run 20260923-01, base \texttt{4ea6138}}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Candidate, not independently audited. Nothing here changes the recorded bound
+$s_{17}\ge4.5625$; obligation G stays open; no configuration domain of positive measure is excluded.
+Theorem~\ref{thm:ti} and Corollary~\ref{cor:cap} are proved below and use no earlier candidate.
+Everything about E1V/E1R is exact rational arithmetic in
+\texttt{check\_ti.py} (last line \texttt{VERDICT: PASS}, about one minute):
+\begin{center}\small\texttt{python teams/team-b/runs/20260923-01/void-couple/check\_ti.py}\end{center}
+Inputs (committed bytes, sha256): \texttt{struct-extremal/e1v\_certificate.json} at \texttt{8788a6b}
+(\texttt{e6198777\dots}) and \texttt{lp-branch/e1\_rational\_at\_V.json} at \texttt{532630f}
+(\texttt{80517f41\dots}), both under \texttt{teams/team-b/runs/20260922-01/}; $V=11689/2500$.
+
+\paragraph{Summary.} The void between squares of one orientation cannot be forced by any lemma about a
+single contact, because a flush contact leaves no void (VOID2, Remark after Table 2). In E1 it is even
+freely redistributable: squares 13 and 4 slide along their edge direction by about $\pm0.024$ at fixed
+$L$ (Proposition~\ref{prop:flex}). The coupling mechanism proved here is one-dimensional integrality.
+Take a line parallel to an edge of a same-orientation family $\cF$ and cut it at every square not
+in~$\cF$. On each resulting segment, the squares of $\cF$ can only contribute disjoint chords of length
+\emph{exactly} one. The uncovered length is therefore at least the fractional part of the segment length
+(Theorem~\ref{thm:ti}), whatever the positions of the squares of~$\cF$. The resulting bound is
+invariant under every motion of $\cF$. On E1V it certifies $79.24\%$ of the void for the six squares
+of angle $50.195^\circ$, $99.22\%$ for the ten axis squares, $99.99\%$ after an exact flex
+of E1V, and $99.993\%$ with a fault line. However, a pure measurement that uses \emph{all} seventeen
+positions already reaches $99.35\%$ (Proposition~\ref{prop:base}). So the configuration-level
+``certified fraction of E1V's void'' does \emph{not} measure robustness. The robust quantity is the
+\emph{capacity slack} of Corollary~\ref{cor:cap}, which must become negative on a domain for that domain
+to be excluded. Section~\ref{sec:gap} states what this means for E1's neighbourhood.
+
+\paragraph{Conventions.} A square is $X=a+R_\theta[-\frac12,\frac12]^2$ (closed). A packing
+$P$ in $[0,L]^2$ is admissible if every square lies in $[0,L]^2$ and interiors are pairwise disjoint;
+contact is allowed. Two squares have the \emph{same orientation} if their angles agree modulo
+$\frac\pi2$ (exact equality). $\operatorname{void}(R)=|R|-|R\cap\bigcup_{X\in P}X|$; for
+admissible $P$ with $n$ squares, $\operatorname{void}([0,L]^2)=L^2-n$. For $x\in\RR$,
+$\lfloor x\rfloor$ is the floor and $\{x\}=x-\lfloor x\rfloor$.
+
+%=====================================================================
+\section{The transversal integrality lemma}
+
+\textbf{Setting.} Let $P$ be admissible in $[0,L]^2$ and let $\cF\subseteq P$ be a family of squares
+with one common orientation. Let $d$ be a unit vector parallel to an edge of the squares of $\cF$,
+$n=d^\perp$, and $\ell_w=\{z:\ n\cdot z=w\}$, parametrised by $t=d\cdot z$ at unit speed.
+Let $H$ be either $\varnothing$ or a closed half-plane $\{d\cdot z\le h\}$ or $\{d\cdot z\ge h\}$ (a
+\emph{cut}) such that the line $\{d\cdot z=h\}$ meets the interior of no square of $\cF$. Put
+\[
+O=\bigl(\RR^2\setminus(0,L)^2\bigr)\ \cup\ \bigcup_{Y\in P\setminus\cF}Y\ \cup\ H ,
+\]
+a closed set (the \emph{obstacles}). For each $w$, $\ell_w\setminus O$ is a finite union of pairwise
+disjoint open segments, its \emph{components}; write $\Sigma(w)$ for the set of components. For
+$\sigma\in\Sigma(w)$ let $n_\cF(\sigma)$ be the number of $X\in\cF$ with $\intr X\cap\sigma\ne\varnothing$.
+
+\begin{theorem}[transversal integrality, TI]\label{thm:ti}
+In this setting, for every $w$ outside a finite set and every $\sigma\in\Sigma(w)$:
+\begin{enumerate}
+\item[(a)] each $X\in\cF$ with $\intr X\cap\ell_w\ne\varnothing$ has $\intr X\cap\ell_w$ equal to an
+open segment of length exactly $1$, contained in a single component, or in $H$;
+\item[(b)] the uncovered length of $\sigma$ is $|\sigma|-n_\cF(\sigma)$, and
+$n_\cF(\sigma)\le\lfloor|\sigma|\rfloor$.
+\end{enumerate}
+Consequently, for every $w_1<w_2$ (possibly infinite),
+\[
+\operatorname{void}\bigl(\{z\in(0,L)^2\setminus H:\ w_1<n\cdot z<w_2\}\bigr)\ \ge\
+\int_{w_1}^{w_2}\sum_{\sigma\in\Sigma(w)}\{|\sigma|\}\,dw ,
+\]
+with equality if and only if $n_\cF(\sigma)=\lfloor|\sigma|\rfloor$ for almost every $w$ and every
+$\sigma\in\Sigma(w)$ (``every component is saturated''). The right side depends only on $L$, $d$, $H$ and
+the squares \emph{not} in $\cF$.
+\end{theorem}
+
+\begin{proof}
+Let $X\in\cF$. Its edges are parallel to $d$ and $n$, so $X=\{m\le n\cdot z\le m+1,\ m'\le d\cdot z\le
+m'+1\}$. The finite exceptional set consists of the values $w=m,m+1$ for $X\in\cF$; on those lines
+$\ell_w\cap X$ lies in $\partial X$. For any other $w$ with $m<w<m+1$, $\intr X\cap\ell_w=\{m'<t<m'+1\}$
+is an open segment of length exactly $1$.
+
+This open chord is disjoint from $O$. First, $\intr X\subseteq(0,L)^2$ because $X\subseteq[0,L]^2$.
+Second, if $z\in\intr X\cap Y$ for a square $Y\ne X$ of $P$, then, as $Y=\overline{\intr Y}$, the open
+set $\intr X$ meets $\intr Y$, which is impossible. Third, the chord misses $\partial H$ by the hypothesis
+on the cut, so it lies in $\intr H$ or misses $H$. A connected subset of $\ell_w\setminus O$ lies in one
+component, which proves (a).
+
+Chords of distinct squares of $\cF$ are disjoint, because the interiors are. Squares not in $\cF$ are
+contained in $O$ and do not meet $\sigma$. For $w$ outside the exceptional set, a square
+$X\in\cF$ whose interior misses $\ell_w$ has $X\cap\ell_w=\varnothing$. So $\sigma\cap\bigcup_P X$ is the union of the
+$n_\cF(\sigma)$ open unit chords in $\sigma$, up to finitely many end points. This gives the uncovered
+length $|\sigma|-n_\cF(\sigma)$. Disjoint open unit segments in a segment of length $|\sigma|$ number at
+most $|\sigma|$, hence at most $\lfloor|\sigma|\rfloor$, which proves (b).
+
+The uncovered set is a finite Boolean combination of polygons, hence measurable. In the orthonormal
+coordinates $(t,w)$, Fubini gives $\operatorname{void}=\int(\text{uncovered length of the slice})\,dw$.
+The slice of $\{z\in(0,L)^2\setminus H:\ w_1<n\cdot z<w_2\}$ at level $w$ is $\ell_w\setminus(\RR^2\setminus(0,L)^2\cup H)$.
+Its uncovered points lie in the components (points of the non-$\cF$ squares are covered), so its
+uncovered length is $\sum_\sigma(|\sigma|-n_\cF(\sigma))\ge\sum_\sigma\{|\sigma|\}$. Equality holds
+exactly in the saturated case. The components are defined by $O$ alone.
+\end{proof}
+
+\begin{corollary}[capacity form]\label{cor:cap}
+Let $\capa_d(P\setminus\cF;H):=\int\sum_{\sigma\in\Sigma(w)}\lfloor|\sigma|\rfloor\,dw$ (the \emph{line capacity}
+left for the orientation of $\cF$). Then
+\[
+\#\{X\in\cF:\ X\not\subseteq H\}\ \le\ \capa_d(P\setminus\cF;H),
+\]
+and the \emph{slack} $\capa_d-\#\{X\in\cF:X\not\subseteq H\}$ equals the void of $(0,L)^2\setminus H$
+minus the certificate of Theorem~\ref{thm:ti}; it is $\ge0$ for every admissible packing. A family of
+configurations of the squares \emph{not} in $\cF$ (and of $L$, $H$) is excluded by Theorem~\ref{thm:ti}
+exactly when the capacity is smaller than the number of squares of $\cF$ that must be placed.
+With a $w$-range $(w_1,w_2)$ the same holds with each square of $\cF$ counted by the length of
+$(m_X,m_X+1)\cap(w_1,w_2)$.
+\end{corollary}
+\begin{proof}
+$\int\sum_\sigma n_\cF(\sigma)\,dw=\sum_{X\in\cF,\,X\not\subseteq H}|\{w:\ m_X<w<m_X+1\}|$, and each term
+is $1$ (a square of $\cF$ on the kept side lies in the kept half-plane). Now apply
+Theorem~\ref{thm:ti}(b) and integrate.
+\end{proof}
+
+\begin{remark}[cuts, bands, fault lines]\label{rem:cut}
+Cuts and $w$-ranges allow Theorem~\ref{thm:ti} to be used in two directions on disjoint regions. For
+example, take $\{n'\cdot z<h\}$ with lines parallel to $d'=n$ in the band, and lines parallel to $d$ cut
+at $\{d\cdot z=h\}$ above it. This is valid whenever the \emph{fault line} $\{d\cdot z=h\}$ meets no interior
+of a square of $\cF$. Such a line is positional information about $\cF$ itself (E1's bottom row, for
+instance) and must be listed as a hypothesis when used.
+\end{remark}
+
+\begin{proposition}[flex invariance]\label{prop:inv}
+The certificate of Theorem~\ref{thm:ti} is unchanged by any motion of the squares of $\cF$ that keeps
+the packing admissible, keeps their common orientation and keeps them off the cut line. In particular it
+is constant along every continuous deformation that moves only squares of $\cF$ by translations.
+\end{proposition}
+\begin{proof}
+The components, and hence the right side, are determined by $L$, $d$, $H$ and the squares not in $\cF$.
+\end{proof}
+
+\begin{remark}[relation to the blocked B-DTL family]\label{rem:dtl}
+If $\cF=P$, so that all squares share one orientation, the obstacle set is the container alone and
+Corollary~\ref{cor:cap} is the continuum form of Fact~3 of \texttt{dtl-audit/DTL\_REPAIRED.tex}. The
+certified no-go of that family ($\le1+\sqrt{19/2}$ for container-only single-direction counts) applies to
+that use. The new ingredient here is that the components are cut by the squares of the \emph{other}
+orientations. Theorem~\ref{thm:ti} is therefore a void or capacity bound \emph{relative to} their
+positions. It is not a universal single-direction count and does not reopen B-DTL.
+\end{remark}
+
+%=====================================================================
+\section{E1V and E1R: exact values}\label{sec:e1}
+
+E1V and E1R are exact rational admissible packings at $L=V$ derived from E1. Each has three exact
+orientation classes: $\Phi=\{0,3,4,5,8,13\}$ (angle $\approx50.195^\circ$), the ten near-axis squares
+$A=\{1,2,6,9,10,11,12,14,15,16\}$ (a common angle $2\arctan10^{-7}$ in E1V, exactly $0$ in E1R), and
+$\{7\}$ ($\approx36.62^\circ$). The total void is $V^2-17=4.86124$ (exact:
+$V^2-17=\frac{30385721}{6250000}$).
+
+\begin{proposition}[TI on E1V and E1R; checker C1]\label{prop:vals}
+For each class $\cF$ and each of its two edge directions, with $H=\varnothing$, Theorem~\ref{thm:ti}
+certifies the values in Table~\ref{tab:vals}; E1R agrees with E1V to $10^{-5}$. On every piece (a
+maximal $w$-interval on which the component structure is fixed, times one component) the certificate is
+$\le$ the exact actual void of that piece. The pieces' actual voids sum to $V^2-17$ exactly.
+\end{proposition}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{llrrrl}\hline
+family $\cF$ & lines $\parallel$ & certified & of $V^2-17$ & slack & input used\\\hline
+$\Phi$ (six at $50.195^\circ$) & $u=(\cos,\sin)$ & 3.47510 & 71.49\% & 1.38613 & 11 squares not in $\Phi$\\
+$\Phi$ & $u^\perp$ & 3.85183 & 79.24\% & 1.00941 & same\\
+$A$ (ten axis) & horizontal & 4.22604 & 86.93\% & 0.63519 & the 7 tilted squares\\
+$A$ & vertical & 4.82325 & 99.22\% & 0.03799 & same\\
+$\{7\}$ & its two edge directions & 4.16362 / 4.10156 & 85.65 / 84.37\% & & the other 16\\\hline
+\multicolumn{6}{l}{for comparison: VOID2 (TEAM-B-R01-VOID2, Theorem 7) certifies 4.13208 = 85.00\%}\\\hline
+\end{tabular}
+\caption{Theorem~\ref{thm:ti} on E1V (exact; printed to 5 digits). Slack = void minus certificate =
+capacity minus $|\cF|$ (Corollary~\ref{cor:cap}).}\label{tab:vals}
+\end{table}
+
+\paragraph{Region-by-region (checker C1).} For $\cF=\Phi$ with lines $\parallel u^\perp$, the lines
+crossing two squares of $\Phi$ (the three stacked pairs $13/3$, $4/8$, $5/0$) are saturated on a set of
+$w$-measure $2.8164$ (out of $2.8960$). There the certificate equals the actual void, $1.29844$, which
+includes the shear notches at the top and bottom of each pair. The loss is on components that contain no square of $\Phi$ and have
+length $\ge1$ ($1.51101$ actual, $0.72912$ certified). Further loss is on lines through a single
+square of $\Phi$ with room for a second, for instance the lines inside the slits $13|4$ and $4|5$
+($0.28314$ actual, $0.07507$ certified; the slit lines have $|\sigma|\approx2.79$ and $2.62$ and contain
+only square 3, respectively 8). With lines $\parallel u$ the slits are crossed transversally. The
+saturated pieces crossing two or three squares of $\Phi$ carry $0.40019$ of actual void, all certified.
+The unsaturated ones are components with room for one more square ($n_\cF=2$: $0.12146$ actual,
+$0.06027$ certified; $n_\cF=3$: $1.11116$ actual, $0.44997$ certified, e.g.\ $|\sigma|=4.179$ from
+frame to frame). For $\cF=A$ with vertical lines, $127$ of
+$158$ pieces are saturated. The only unsaturated piece with loss $>10^{-4}$ is
+$x\in(2.00002,2.13004)$, the floor slot under square 13 between squares 9 and 12. There the component
+from the floor to the lower-left edge of 13 is longer than $1$ for $x<2.0376$ but holds no axis square
+(loss $0.037609$). All other losses are slivers of E1V's uniform inflation gaps.
+
+\begin{proposition}[baseline: pure measurement; checker C2]\label{prop:base}
+Theorem~\ref{thm:ti} with $\cF=\varnothing$, where every square is an obstacle and the components are the
+maximal void segments, says only that a void segment is void. Weakened by the floor, it still certifies
+on E1V $4.82954=99.35\%$ with horizontal lines, $4.82327=99.22\%$ with vertical lines, and
+$4.19739=86.34\%$, $4.03207=82.94\%$ with lines along the edges of $\Phi$.
+\end{proposition}
+
+So a statement that uses the positions of all seventeen squares ``certifies'' more of E1V's void than
+VOID2's local lemmas and as much as TI for the axis family. \emph{The configuration-level certified
+fraction of E1V's void is not a measure of progress of the void route.} What matters is which
+information a certificate uses, and whether it exceeds $L^2-17$ on a \emph{domain}
+(Section~\ref{sec:gap}).
+
+\begin{proposition}[exact flex of E1V; checker C3]\label{prop:flex}
+Let $u$ be the edge direction of $\Phi$. With all other squares fixed, square 13 of E1V can be
+translated by $tu$ exactly for $t\in[-0.024070\ldots,\,0.024015\ldots]$ and square 4 for
+$t\in[-0.024015\ldots,\,0.023177\ldots]$. The end points are exact rationals computed by the separating-axis
+theorem; admissibility at both ends is checked exactly. Along $u^\perp$ both are blocked to within
+$2\cdot10^{-5}$ (the inflation gaps). Let E1V$'$ be E1V with 13 translated to touch 9, and E1V$''$
+be E1V$'$ with 4 then translated to touch 13. Both are exact admissible packings at $L=V$, and:
+\begin{enumerate}
+\item[(i)] the two certificates for $\cF=\Phi$ are \emph{exactly} equal on E1V, E1V$'$ and E1V$''$
+(Proposition~\ref{prop:inv});
+\item[(ii)] for $\cF=A$ with vertical lines, the certificate rises to $4.860849$ ($99.992\%$), and
+the slack falls from $0.037985$ to $0.000386$. Each of the 31 remaining unsaturated pieces has
+$w$-width $\le2\cdot10^{-5}$, or a length within $5\cdot10^{-5}$ of an integer at one end: an artifact
+of the inflation from $U$ to $V$.
+\end{enumerate}
+\end{proposition}
+
+In E1 the two slides are the two directions in which squares 13 and 4 each have exactly two contacts
+with antipodal normals: 13 touches 3 flush and the corner of 12, and 4 touches 8 flush and the corner
+of 16. MINRED (c) permits this; it does \emph{not} say such squares are pinned. The archived
+candidate data record a null space of dimension 8 for E1's active constraints, which is consistent with
+this (inherited, not re-verified here). Any certificate for the void between same-orientation squares
+must be constant along this flex. Theorem~\ref{thm:ti} with $\cF=\Phi$ is.
+
+\begin{proposition}[fault line; checker C4]\label{prop:fault}
+In E1V the line $\{d_A\cdot z=h\}$, with $d_A$ the vertical edge direction of $A$ and
+$h=1.0000144\ldots$ exact, lies strictly between the tops of the bottom row $\{2,9,12,11\}$ and the
+bottoms of the other axis squares. Theorem~\ref{thm:ti} with horizontal lines in the band
+$\{d_A\cdot z<h\}$ and vertical lines cut at $h$ above it (Remark~\ref{rem:cut}) certifies
+$0.575534+4.285369=4.860903$ of $4.861235$ ($99.9932\%$; uncertified $0.000332$, all inflation
+slivers). E1R gives the same values.
+\end{proposition}
+
+%=====================================================================
+\section{What this means for the void route}\label{sec:gap}
+
+\paragraph{1. The target ``100\% of E1's void'' is mis-specified at configuration level.}
+Every valid certificate is $\le\operatorname{void}=L^2-17$ on every admissible packing. A void budget
+excludes a domain $D$ only through a bound $\Phi(D)$ computed from information available on all of $D$,
+with $\Phi(D)>L^2-17$. Propositions~\ref{prop:vals}--\ref{prop:fault} show that $99.99\%$ of E1V's void
+is certified as soon as the positions of the squares \emph{outside} the family are inputs, and
+$99.35\%$ is certified when all positions are inputs. The percentage therefore says nothing about
+exclusion power. For Theorem~\ref{thm:ti} the correct measure is the capacity slack of
+Corollary~\ref{cor:cap}. A domain is excluded exactly when the slack is negative throughout it.
+
+\paragraph{2. E1 is TI-tight.} After the exact flex, or with the fault line, E1V's axis family fills
+the vertical line capacity left by the seven tilted squares up to the inflation slivers (slack
+$0.000386$, respectively $0.000332$, at $L=V$). This is the first void-type certificate in this family that is
+sharp on E1 itself. Without the flex or the fault line the slack is $0.037985$, the floor slot under
+13.
+
+\paragraph{3. Exact probe (checker C6; illustration, not coverage).} Keep E1V's seven tilted squares
+rigid, translate them by $(-\varepsilon,-\varepsilon)$ or $(-\varepsilon,0)$, and shrink the container to
+$L=V-\varepsilon$. With the fault line (moved with the squares), the axis capacity then drops below
+$10$:
+$-0.000368$ and $-0.000380$ at $\varepsilon=10^{-4}$, $-0.0067$ at $\varepsilon=10^{-3}$. By
+Corollary~\ref{cor:cap}, no admissible packing contains those seven squares in those exact positions
+together with ten squares of E1V's axis orientation off the fault line. These are finitely many
+configurations, so nothing of positive measure is excluded. The vertical-only capacity stays above
+$10$ in all four probes.
+
+\paragraph{4. Remaining gap (precise).}
+\begin{enumerate}
+\item[(a)] \emph{Local question near E1, open.} Does every perturbation of the seven tilted squares
+(21 parameters, interior-disjoint among themselves, inside $[0,L]^2$, $L<U$) make a TI capacity smaller
+than the number of squares it must hold? The candidates are the axis family with the fault line, or
+several families and directions on disjoint regions. At E1 the slack is (up to inflation) zero, so the answer is
+decided by first-order variations of the capacity, a finite linear problem at the contact structure.
+It is not solved here. The probe (item~3) covers four motions only.
+\item[(b)] \emph{Exact common orientation is required.} Theorem~\ref{thm:ti} needs the family to share
+one orientation exactly, because chords must have length exactly $1$. A neighbourhood argument needs a
+robust version for near-common orientations, with chords in $[1,1/\cos\delta]$ away from the vertex
+regions. This is not done here.
+\item[(c)] \emph{Globally TI gives no count-level feature.} Its certificate is a function of the
+positions of all squares outside $\cF$. The fractional parts can be arbitrarily small, so no lower
+bound in terms of feature counts follows. The count-level void route for E1 stays where VOID2 left it:
+E1's features sum to $2.78$ of the required $4.86$.
+\item[(d)] The fault line is positional information about the axis family (Remark~\ref{rem:cut}).
+Near E1 a straight fault line need not exist, since the bottom-row tops and second-row bottoms can
+interleave.
+\end{enumerate}
+Thus the void route, with TI added, does not certify E1's void \emph{robustly}, which is what
+excluding E1's neighbourhood below $U$ requires. What it gains is a sharp, flex-invariant certificate
+that makes the local question well posed (item (a)). The global complement is untouched.
+
+\paragraph{Attack first.} (1) Theorem~\ref{thm:ti}(a): the claim that an open unit chord of a family
+square cannot contain a point of any other square or of the cut, especially for chords ending exactly at
+an obstacle (flush contacts). (2) The exceptional set and the Fubini step with cuts and $w$-ranges.
+(3) \texttt{ti\_kernel.ti}: breakpoints must include every vertex value and every crossing of the cut
+line with an obstacle edge; the component structure must be constant between breakpoints (asserted);
+integer crossings of the linear length functions must be split exactly. (4) The flex end points
+(\texttt{free\_slide\_range}) and the ``inflation sliver'' criterion of Proposition~\ref{prop:flex}(ii).
+
+%=====================================================================
+\section{Replay}
+\begin{verbatim}
+python teams/team-b/runs/20260923-01/void-couple/check_ti.py      # VERDICT: PASS (about 1 min)
+\end{verbatim}
+C1 Theorem~\ref{thm:ti} on E1V/E1R, all classes and directions: exact certificates, the identity
+$\sum\text{actual}=V^2-17$, and per piece: certified $\le$ actual, unit family chords inside one
+component, and $n_\cF\le\lfloor|\sigma|\rfloor$ (asserted). C2 the empty-family baseline. C3 the exact
+flex. C4 the fault line. C5 seeded randomized exact \emph{tests} of Theorem~\ref{thm:ti} on 60 random
+admissible mixed-orientation packings (lattice-snapped and random, with cuts). These are tests, not
+proofs. C6 the exact probe. \texttt{ti\_kernel.py} is the exact kernel. \texttt{discovery/} holds float
+exploration only (not evidence).
+\end{document}

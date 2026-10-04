@@ -1,0 +1,129 @@
+{
+ "campaign_id": "TEAMB-CONSINFL-C1v4",
+ "family": "B-CONS/cons-infl: Gensane-Ryckelynck (GR05) inflation / feasible-motion comparator, own reimplementation, runner v4 (angle-reduction fix). Stage 1 BilliardOfSquares(C,0.1,1e-8,1000) from random starts; stage 2 WithPerturbations(C*,0.1,1e-12,1.5,1000) on the top-90 stage-1 outputs by side; post-hoc SLP (baseline slp_polish.js) for structure identification only; stage 3 (Na 1000 and labelled Na 10000) repeated WithPerturbations on the best stage-2 output; stage 2b (labelled variant) WithPerturbations with Na 10000 on the top-30 stage-1 outputs",
+ "runner_path": "teams/team-b/runs/20260924-02/cons-infl/gr_infl_v4.js",
+ "runner_files": [
+  "gr_infl_v4.js",
+  "tools/slp_post_v1.js",
+  "baseline/slp_polish.js"
+ ],
+ "seed": {
+  "stage1": [
+   1701,
+   1702,
+   1703
+  ],
+  "stage2_wpSeed": 1711,
+  "stage3_wpSeed": {
+   "Na1000": 1721,
+   "Na10000": 1722
+  },
+  "stage2b_wpSeed": 1731,
+  "rng": "as C1; the same (seed,k) as C1 give the same initial configurations (runner v4 differs from v2 only in angle storage)"
+ },
+ "start_family": {
+  "gr": "GR-style random start: n centres i.i.d. uniform in the unit container [0,1]^2, angles i.i.d. uniform in [0, pi/2); initial common side = omega(C) (tiny, squares overlap-free by definition of omega)"
+ },
+ "free_variables": [
+  "all 17 centre coordinates (unit container)",
+  "all 17 orientations (unrestricted reals)",
+  "common square side (maximal inflation omega); container side L = 1/omega in unit-square units"
+ ],
+ "imposed_restrictions": [
+  "none on geometry; procedure choices only: Na = 1000 moves per RandomWalking, billiard eps 0.1 -> 1e-8, WP eps 0.1 -> 1e-12, factor 1.5, position radius eps/2 in [0,1]^2 (= GR radius eps in [-1,1]^2), cap maxRW = 4000 RandomWalking calls per billiard call, cap maxWP = 1500 WP cycles, stage-2 selection = the 90 lowest stage-1 sides (ties by file order)",
+  "stage 3: WithPerturbations repeated up to 20 times while improving on the best stage-2 output (ranked by its own side), Na 1000 (GR05 value) and Na 10000 (LABELLED VARIANT)",
+  "stage 2b: WithPerturbations(C*,0.1,1e-12,1.5,10000) on the top-30 stage-1 outputs (LABELLED VARIANT: Na ten times GR05)"
+ ],
+ "termination_reason": [
+  "stage 1: starts_exhausted (3 x 3000)",
+  "stage 2: ranks_exhausted (0-89)",
+  "stage 3: first non-improving call",
+  "stage 2b: ranks_exhausted (0-29)",
+  "post-hoc SLP: all outputs below 4.70"
+ ],
+ "sub_runs": [
+  {
+   "name": "stage1_s1701",
+   "dir": "campaigns/C1v4/gr_s1701",
+   "kind": "gr"
+  },
+  {
+   "name": "stage1_s1702",
+   "dir": "campaigns/C1v4/gr_s1702",
+   "kind": "gr"
+  },
+  {
+   "name": "stage1_s1703",
+   "dir": "campaigns/C1v4/gr_s1703",
+   "kind": "gr"
+  },
+  {
+   "name": "stage2_r0",
+   "dir": "campaigns/C1v4/wp_r0",
+   "kind": "gr"
+  },
+  {
+   "name": "stage2_r30",
+   "dir": "campaigns/C1v4/wp_r30",
+   "kind": "gr"
+  },
+  {
+   "name": "stage2_r60",
+   "dir": "campaigns/C1v4/wp_r60",
+   "kind": "gr"
+  },
+  {
+   "name": "stage3_Na1000",
+   "dir": "campaigns/C1v4/s3_r0_Na1000",
+   "kind": "gr"
+  },
+  {
+   "name": "stage3_Na10000",
+   "dir": "campaigns/C1v4/s3_r0_Na10000",
+   "kind": "gr"
+  },
+  {
+   "name": "stage2b_Na10000_r0",
+   "dir": "campaigns/C1v4/wpNa10k_r0",
+   "kind": "gr"
+  },
+  {
+   "name": "stage2b_Na10000_r10",
+   "dir": "campaigns/C1v4/wpNa10k_r10",
+   "kind": "gr"
+  },
+  {
+   "name": "stage2b_Na10000_r20",
+   "dir": "campaigns/C1v4/wpNa10k_r20",
+   "kind": "gr"
+  },
+  {
+   "name": "posthoc_slp_r0",
+   "dir": "campaigns/C1v4/wp_r0",
+   "kind": "slp",
+   "file": "slp.jsonl"
+  },
+  {
+   "name": "posthoc_slp_r30",
+   "dir": "campaigns/C1v4/wp_r30",
+   "kind": "slp",
+   "file": "slp.jsonl"
+  }
+ ],
+ "retained_globs": [
+  "FROZEN/C1v4*.jsonl",
+  "NEAR_U/C1v4*.jsonl"
+ ],
+ "next_experiment": "none of this family planned: GR basin entry into E1's structure is ~1 in 9000 random starts; see REPORT for the recommendation",
+ "observations": [
+  "best_numerical_side of this record is the post-hoc SLP value 4.675530093604556; the best side produced by the GR procedures alone is 4.6755300936075885 (stage 3, Na 10000; exact reconstruction PASS, greater than U, exact/INDEX_v2.json RAW_NEAR_U_C1v4S3_wp_s1722_r0_0024)"
+ ],
+ "exact_check": {
+  "status": "run: every retained record decided by exact/INDEX.json (config export) and, for runner records, exact/INDEX_v2.json (raw_container1, exact angle reduction); pool/pool_C1v4.json representatives (18) in exact/INDEX.json; master verifier PASS and own exact check PASS for all, all greater than U",
+  "input_commit": "uncommitted worktree",
+  "output_path": [
+   "teams/team-b/runs/20260924-02/cons-infl/exact/INDEX.json",
+   "teams/team-b/runs/20260924-02/cons-infl/exact/INDEX_v2.json"
+  ]
+ }
+}

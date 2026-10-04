@@ -1,0 +1,503 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\fold}{\operatorname{fold}}
+\title{Coupled directional incidence for seventeen squares:\\
+decoupling, the octagon principle, and an exact obstruction below $U$\\ in the E1 tilt class}
+\author{Team B worker \texttt{dtl-coupled}, round 20260922-01 (base commit \texttt{c91f22d})}
+\date{22 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Candidate, not independently audited. Nothing here changes
+the recorded bounds $4.5625\le s_{17}\le U\approx4.67553$; no new tilt domain is
+excluded. The main result is an \emph{exact obstruction} (deliverable (b)):
+Theorem~\ref{thm:witness}. RP3/RP4 are not used. The r4 DTL draft is not used; the
+single-direction facts needed are re-proved in Section~\ref{sec:one}.
+Labels: \textsc{proved} = complete written proof here; \textsc{exact} = verified by
+rational arithmetic (replay commands in Section~\ref{sec:replay});
+\textsc{numerical} = floating-point discovery only.
+
+\section*{Summary}
+\begin{enumerate}
+\item (\textsc{proved}) Coupled counting lemma (Theorem~\ref{thm:count}): probe lines in
+several directions and crossing-point probes, with one shared centre and tilt per
+square; the joint per-square minimum carries the identity coupling.
+\item (\textsc{proved}) Decoupling (Theorem~\ref{thm:decouple}): any constraint system
+built only from chord-length data on horizontal and vertical lines, with shared square
+identities, is feasible iff its one-direction restriction is. Coupling needs genuinely
+two-dimensional information.
+\item (\textsc{proved}) Octagon principle (Theorems~\ref{thm:octagon},
+\ref{thm:signblind}, Lemma~\ref{lem:oblique}): every point certified by chord thresholds
+on two perpendicular probe lines, or by any sign-blind rule in the four directions
+$0,\pi/4,\pi/2,3\pi/4$, lies in $\intr O(Q)$ where $O(Q)=Q\cap\sigma Q$ is the square
+intersected with its mirror image (an octagon). Oblique pairs certify nothing beyond
+$O(Q)$.
+\item (\textsc{proved}) Four concurrent directions with sign-aware thresholds certify
+every interior point of the square (Theorem~\ref{thm:four}).
+\item (\textsc{proved}) One-direction probe counting with the best probe set equals the
+one-direction continuum depth relaxation (Proposition~\ref{prop:tu}, total unimodularity).
+\item (\textsc{exact}) Obstruction (Theorem~\ref{thm:witness}): the relaxation $R_\perp$
+(containment, all line budgets in the four directions, pairwise disjoint octagon cores),
+which implies every DTL count in these directions, every horizontal/vertical or
+diagonal $(k,l)$-cell Hall/flow bound with the cross lemma, the typed box relaxation of
+FC1, and the long-chord budgets used by the chord-core method, is feasible at
+$L=93/20<U$ for a signed tilt vector within $0.02^\circ$ of E1's. The witness is not a
+packing for any choice of signs.
+\item (\textsc{exact}) The first witness violates the anchoring condition (R4) (chords
+must contain their certified points), but a second exact witness satisfies
+$R_\perp$ \emph{and} (R4) at $L=233/50=4.66<U$ for the same tilt vector
+(Theorem~\ref{thm:witness2}); it too is not a packing for any choice of signs.
+\end{enumerate}
+
+\section{Setting and conventions}\label{sec:setting}
+$Q=[-\frac12,\frac12]^2$, $Q_i=c_i+R_{\theta_i}Q\subseteq B=[0,L]^2$, $i=1,\dots,N$,
+pairwise disjoint interiors; boundary contact allowed. Signed tilts are taken modulo
+$\pi/2$. For $t\in\mathbb R$, $\fold(t)\in[0,\pi/4]$ is defined by
+$\{|\cos t|,|\sin t|\}=\{\cos\fold t,\sin\fold t\}$; $\fold$ is even and
+$\pi/2$-periodic. $w(a)=\cos a+\sin a$.
+For a direction $\varphi$ put $u_\varphi=(\cos\varphi,\sin\varphi)$ and
+$\ell_\varphi(t)=\{p:\langle p,u_\varphi\rangle=t\}$. The \emph{interior chord}
+$\chi_i(\varphi,t)$ is the length of $\ell_\varphi(t)\cap\intr Q_i$ (an open segment,
+possibly empty; it vanishes on supporting lines), and the \emph{section}
+$S_\varphi(t)$ is the length of $\ell_\varphi(t)\cap\intr B$. The relative fold is
+$\alpha_i(\varphi)=\fold(\theta_i-\varphi)$.
+
+\begin{remark}[sign dependence]\label{rem:sign}
+$\alpha_i(\varphi)$ depends on the sign of $\theta_i$ in general, but for
+$\varphi\in\frac\pi4\mathbb Z$ it does not:
+$\fold(-\theta-\varphi)=\fold(\theta+\varphi)=\fold(\theta-\varphi+2\varphi)=\fold(\theta-\varphi)$
+because $2\varphi\in\frac\pi2\mathbb Z$. Concretely $\alpha_i(0)=\alpha_i(\pi/2)=\fold\theta_i$
+and $\alpha_i(\pi/4)=\alpha_i(3\pi/4)=\pi/4-\fold\theta_i$.
+(This agrees with the repair in \texttt{dtl-audit/AUDIT.md}: for other directions,
+admissibility depends on signed angles.)
+\end{remark}
+
+\section{One-direction facts (re-proved)}\label{sec:one}
+\begin{lemma}[chord profile]\label{lem:profile}
+Fix $\varphi$, write $a=\alpha_i(\varphi)$, $s=\sin a$, $c=\cos a$ and
+$r=|t-\langle c_i,u_\varphi\rangle|$. If $a=0$ then $\chi_i(\varphi,t)=1$ for $r<\frac12$
+and $0$ for $r\ge\frac12$. If $0<a\le\pi/4$ then
+\[
+\chi_i(\varphi,t)=\begin{cases}1/c,& r\le (c-s)/2,\\ (w(a)/2-r)/(sc),& (c-s)/2\le r<w(a)/2,\\
+0,& r\ge w(a)/2.\end{cases}
+\]
+\end{lemma}
+\begin{proof}
+Rotate and translate so that $u_\varphi=(0,1)$ and $c_i=0$; by the dihedral symmetry
+of $Q$ and the evenness of the profile in $r$ we may assume the edge normals are
+$m_1=(-s,c)$ and $m_2=(c,s)$ with $r=\eta\ge0$ the height of the line. The line meets
+$\intr Q_i$ in $\{\xi: |{-s}\xi+c\eta|<\frac12,\ |c\xi+s\eta|<\frac12\}$.
+If $a=0$ this is $|\xi|<\frac12$ when $|\eta|<\frac12$ and empty otherwise.
+If $a>0$ it is the intersection of $I_1=((c\eta-\frac12)/s,(c\eta+\frac12)/s)$ and
+$I_2=((-\frac12-s\eta)/c,(\frac12-s\eta)/c)$. The right ends satisfy
+$\frac{c\eta+1/2}{s}-\frac{1/2-s\eta}{c}=\frac{\eta+(c-s)/2}{sc}\ge0$, so the right end is
+that of $I_2$; the left ends satisfy
+$\frac{c\eta-1/2}{s}-\frac{-1/2-s\eta}{c}=\frac{\eta-(c-s)/2}{sc}$. Hence the length is
+$|I_2|=1/c$ for $\eta\le(c-s)/2$ and
+$\frac{1/2-s\eta}{c}-\frac{c\eta-1/2}{s}=\frac{w/2-\eta}{sc}$ otherwise, when positive.
+\end{proof}
+
+\begin{corollary}[windows]\label{cor:window}
+For $0<h\le1/\cos a$ the set $W=\{t:\chi_i(\varphi,t)\ge h\}$ is the closed interval
+$\{r\le\lambda(a,h)/2\}$, $\lambda(a,h)=w(a)-h\sin2a$, if $a>0$, and the open interval
+$\{r<\frac12\}$ if $a=0$ (for every $h\in(0,1]$). As $h$ runs over $(0,1/\cos a]$ the
+half-length $\lambda/2$ runs bijectively (decreasingly) over $[p(a),w(a)/2)$, where
+$p(a)=(\cos a-\sin a)/2$ is the plateau half-width, the smallest possible window.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:profile}, for $a>0$, $\chi\ge h$ iff $r\le(c-s)/2$ or
+$(w/2-r)/(sc)\ge h$, i.e.\ $r\le w/2-hsc$; since $h\le 1/c$ gives $w/2-hsc\ge(c-s)/2$,
+$W=\{r\le w/2-hsc\}$ and $2(w/2-hsc)=w-h\sin2a$. The map $h\mapsto w/2-hsc$ is
+decreasing with value $(c-s)/2$ at $h=1/c$ and limit $w/2$ at $h\to0$.
+\end{proof}
+The window is centred at $\langle c_i,u_\varphi\rangle$, i.e.\ translated by the lowest
+support value $m_i=\langle c_i,u_\varphi\rangle-w/2$ as in the repaired DTL.
+
+\begin{lemma}[line budget]\label{lem:budget}
+For all $\varphi,t$: the chords $\ell_\varphi(t)\cap\intr Q_i$ are pairwise disjoint
+subsets of $\ell_\varphi(t)\cap\intr B$; hence $\sum_i\chi_i(\varphi,t)\le S_\varphi(t)$ and
+$\#\{i:\chi_i(\varphi,t)\ge h\}\le\lfloor S_\varphi(t)/h\rfloor$.
+\end{lemma}
+\begin{proof}
+Interiors are disjoint and $\intr Q_i\subseteq\intr B$.
+\end{proof}
+
+\section{The coupled counting lemma}\label{sec:count}
+\begin{definition}[probes]\label{def:probe}
+A \emph{line probe} is $(\varphi,t,h,\omega)$ with $h>0$, $\omega\ge0$. A \emph{crossing
+probe} is $(p;(\varphi_1,h_1),\dots,(\varphi_k,h_k);\nu)$ with $k\ge2$ distinct directions
+mod $\pi$, a point $p$, thresholds $h_j>0$ and $\nu\ge0$. It \emph{certifies} a square
+$Q'=c'+R_\theta Q$ if $\chi(Q',\ell_{\varphi_j}(\langle p,u_{\varphi_j}\rangle))\ge h_j$ for all
+$j$ and the probe is \emph{valid for} $\theta$, meaning: for every centre $c'$, these
+chord conditions imply $p\in\intr(c'+R_\theta Q)$. Equivalently, by
+Corollary~\ref{cor:window}, the \emph{core}
+$K_\theta(h)=\{v:\ \langle v,u_{\varphi_j}\rangle\in W_j\ \forall j\}$ (with $W_j$ the
+window of $h_j$ centred at $0$) satisfies $K_\theta(h)\subseteq\intr R_\theta Q$, and then
+$Q'$ is certified iff $p-c'\in K_\theta(h)$. A rule is \emph{sign-blind} for an unsigned
+fold $a$ if it is valid for both $\theta$ and $-\theta$ with $\fold\theta=a$.
+\end{definition}
+
+For a finite probe system $\Pi$ define the score and capacity
+\[
+\sigma_\Pi(Q')=\sum_{\text{line}}\omega\,[\chi\ge h]+\sum_{\text{crossing}}\nu\,[\text{certifies }Q'],
+\qquad
+\mathrm{Cap}_\Pi(L)=\sum_{\text{line}}\omega\lfloor S/h\rfloor+\sum_{\text{crossing}}\nu .
+\]
+\begin{theorem}[coupled counting]\label{thm:count}
+For every admissible packing in $[0,L]^2$, $\sum_i\sigma_\Pi(Q_i)\le\mathrm{Cap}_\Pi(L)$.
+Consequently, if the squares are split into types $\tau$ with counts $N_\tau$ and
+$m_\tau=\inf\{\sigma_\Pi(Q'):Q'\subseteq[0,L]^2\text{ of type }\tau\}$, then
+$\sum_\tau N_\tau m_\tau\le\mathrm{Cap}_\Pi(L)$.
+\end{theorem}
+\begin{proof}
+Line probes: Lemma~\ref{lem:budget}. Crossing probes: a certified point lies in
+$\intr Q_i$, and at most one interior contains it.
+\end{proof}
+\begin{remark}[where the identity coupling lives]
+$m_\tau$ is an infimum of a \emph{joint} score over one centre and one signed tilt; it
+can exceed the sum of per-direction infima only through (i) tilt coupling between
+non-perpendicular directions, (ii) containment, (iii) linear relations among offsets in
+three or more directions, or (iv) crossing probes. The same ingredients underlie
+assignment (Hall, $b$-matching, flow) bounds on the bipartite incidence between squares
+and probe lines/cells: all of them use only the \emph{incidence constraints}
+``each line carries at most $\lfloor S/h\rfloor$ chords of length $\ge h$'' (or any
+consequence of $\sum\chi\le S$) and ``each certified point is certified for at most one
+square''. Theorem~\ref{thm:decouple} shows that for the axis pair only (iv) can help.
+\end{remark}
+
+\section{What the coupling can and cannot see}\label{sec:see}
+\begin{theorem}[decoupling of the axis pair]\label{thm:decouple}
+Let $P_H$ be any predicate of the indexed family of horizontal chord functions
+$(t\mapsto\chi_i(\pi/2,t))_i$ and $P_V$ any predicate of the vertical ones
+$(t\mapsto\chi_i(0,t))_i$. For every signed tilt vector, the set of centre vectors
+satisfying $P_H$, $P_V$ and containment is the product of
+$\{(x_i): P_V,\ x_i\in[w_i/2,L-w_i/2]\}$ and $\{(y_i):P_H,\ y_i\in[w_i/2,L-w_i/2]\}$,
+$w_i=w(\fold\theta_i)$. If $P_V$ is $P_H$ transported by $(x,y)\mapsto(y,x)$, the system is
+feasible iff the one-direction system $\{(y_i):P_H,\ y_i\in[w_i/2,L-w_i/2]\}$ is.
+\end{theorem}
+\begin{proof}
+(Here lines with normal $u_{\pi/2}=(0,1)$ are horizontal.) By Lemma~\ref{lem:profile} the
+horizontal chord function of $Q_i$ depends only on $(\fold\theta_i,y_i)$ and the vertical
+one only on $(\fold\theta_i,x_i)$ (Remark~\ref{rem:sign}). Containment is
+$x_i,y_i\in[w_i/2,L-w_i/2]$, since both axis projections of $Q_i$ are intervals of length
+$w_i$ centred at the coordinates of $c_i$. Hence the product structure. In the symmetric
+case, a feasible $(y_i)$ yields the feasible configuration $x_i:=y_i$.
+\end{proof}
+So every certificate that uses only horizontal and vertical chord \emph{lengths}
+(DTL counts, chord budgets, knapsack capacities, boundary-aware sections), even with the
+same identities in both directions, is exactly as strong as its one-direction part.
+For two other directions $\varphi_1\not\equiv\varphi_2$ the offsets
+$(\langle c,u_1\rangle,\langle c,u_2\rangle)$ are again independent coordinates; coupling
+enters only through the tilt (when $\varphi_2-\varphi_1\notin\frac\pi2\mathbb Z$, a square
+cannot be aligned with both frames), through containment (a product only for the axis
+pair), or through linear relations among three or more offsets.
+
+\begin{theorem}[reflection/octagon principle]\label{thm:octagon}
+Let a crossing probe use two perpendicular directions $\varphi,\varphi+\pi/2$ and be
+valid for $\theta$. If it certifies $Q'=c'+R_\theta Q$ at $p$, then
+$p\in\intr(Q'\cap\rho Q')$, where $\rho$ is the reflection in the line through $c'$
+with direction $u_\varphi$; $\rho Q'=c'+R_{2\varphi-\theta}Q$. For
+$\varphi\in\frac\pi4\mathbb Z$ this is $\intr O(Q')$, where
+$O(Q'):=Q'\cap(c'+R_{-\theta}Q)$ (the square intersected with its mirror image in the
+horizontal line through its centre).
+\end{theorem}
+\begin{proof}
+The core $K=K_\theta(h)$ is a rectangle $\{|\langle v,u_\varphi\rangle|\in W_1,\
+|\langle v,u_\varphi^\perp\rangle|\in W_2\}$ (closed or open factors), invariant under
+$v\mapsto$ its reflection in $\mathbb Ru_\varphi$. Validity gives
+$K\subseteq\intr R_\theta Q$, so $K=\rho_0K\subseteq\intr\rho_0R_\theta Q$ with $\rho_0$ the
+reflection in $\mathbb R u_\varphi$; hence $p-c'\in K\subseteq\intr(R_\theta Q\cap\rho_0R_\theta Q)$.
+A reflection in a line of angle $\varphi$ maps edge directions $\psi$ to $2\varphi-\psi$,
+so $\rho_0R_\theta Q=R_{2\varphi-\theta}Q$. If $\varphi\in\frac\pi4\mathbb Z$ then
+$2\varphi\in\frac\pi2\mathbb Z$ and $R_{2\varphi-\theta}Q=R_{-\theta}Q$.
+\end{proof}
+
+\begin{theorem}[sign-blind rules]\label{thm:signblind}
+Let a crossing probe use any $k\ge2$ directions from $\{0,\pi/4,\pi/2,3\pi/4\}$ and be
+sign-blind for the fold $a$. Then every point it certifies for a square of fold $a$
+(either sign) lies in $\intr O$ of that square.
+\end{theorem}
+\begin{proof}
+By Remark~\ref{rem:sign} and Corollary~\ref{cor:window} the windows, hence the core
+$K_\theta(h)$, are the same sets for $\theta$ and $-\theta$. Validity for both signs gives
+$K\subseteq\intr R_\theta Q\cap\intr R_{-\theta}Q=\intr O$ (relative to the centre).
+\end{proof}
+
+\begin{lemma}[oblique pairs]\label{lem:oblique}
+A crossing probe using one axis direction ($0$ or $\pi/2$) and one diagonal direction
+($\pi/4$ or $3\pi/4$) certifies only points of $\intr O$; if $\fold\theta\in(0,\pi/4)$
+it is valid for no thresholds at all.
+\end{lemma}
+\begin{proof}
+If $\fold\theta\in\{0,\pi/4\}$ then $O=Q'$ and certified points are interior points.
+Otherwise use the symmetries of the direction set (reflections in the axes and
+diagonals, rotation by $\pi/2$), which permute the four line families and act on tilts,
+to reduce to $0<\theta<\pi/4$, $c=\cos\theta>s=\sin\theta>0$, with the horizontal family
+(normal $(0,1)$, plateau half-width $(c-s)/2$) and one diagonal family, measured by
+$\sigma=v_x+v_y$ or $\delta=v_x-v_y$ (plateau $|\sigma|\le s$, resp.\ $|\delta|\le s$,
+since the $\sigma$-values of the vertices $R_\theta(\pm\frac12,\pm\frac12)$ are
+$\pm c,\pm s$). Every admissible core contains the minimal (plateau) core. For the
+$\sigma$-family the minimal core has the vertex $V_1=R_\theta(-\frac12,\frac12)=
+(-(c+s)/2,(c-s)/2)$, with $v_y=(c-s)/2$ and $\sigma=-s$, a vertex of $Q$, so no core lies
+in $\intr R_\theta Q$. For the $\delta$-family the minimal core contains
+$v=((c+s)/2,(c-s)/2)$ ($v_y=(c-s)/2$, $\delta=s$) with
+$\langle v,(c,s)\rangle=\frac12+s(c-s)>\frac12$, so again no core is valid. The pairs
+with the vertical family follow by the rotation by $\pi/2$.
+\end{proof}
+
+\begin{theorem}[four concurrent directions recover the square]\label{thm:four}
+For every signed $\theta$ and every $v_0\in\intr R_\theta Q$ there are thresholds
+$h_1,\dots,h_4$ for the directions $0,\pi/4,\pi/2,3\pi/4$ such that the crossing probe
+with these thresholds is valid for $\theta$ and, for every centre $c'$, certifies
+$c'+R_\theta Q$ at $c'+v_0$. (The thresholds depend on the sign of $\theta$.)
+\end{theorem}
+\begin{proof}
+If $\fold\theta=0$ (resp.\ $\pi/4$) the axis (resp.\ diagonal) perpendicular pair already
+has core $\intr R_\theta Q$. Otherwise reduce by the symmetries above to
+$0<\theta<\pi/4$, $c>s>0$, $Q^\circ:=\intr R_\theta Q=\{|cv_x+sv_y|<\frac12,
+|{-s}v_x+cv_y|<\frac12\}$. Put $a=(c-s)/2$, $b=s$ (plateaus in the coordinates
+$v_x,v_y,\sigma=v_x+v_y,\delta=v_x-v_y$), and for $v_0=(\xi,\eta)$:
+$X=\max(|\xi|,a)$, $H=\max(|\eta|,a)$, $\Sigma=\max(|\xi+\eta|,b)$, $\Delta=\max(|\xi-\eta|,b)$.
+Since $v_0\in Q^\circ$: $|\xi|,|\eta|<(c+s)/2$ and $|\xi\pm\eta|<c$ (maximal
+$\sigma,\delta$ values on $Q$), so by Corollary~\ref{cor:window} there are thresholds with
+exactly these window half-lengths. The core is
+$K=\{|v_x|\le X,|v_y|\le H,|\sigma|\le\Sigma,|\delta|\le\Delta\}\ni v_0$; we show
+$K\subseteq Q^\circ$. For $v\in K$,
+$cv_x+sv_y=(c-s)v_x+s\sigma\le(c-s)X+s\Sigma=:M$ and
+$-sv_x+cv_y=(c-s)v_y-s\delta\le(c-s)H+s\Delta=:N$; as $K=-K$ it suffices that
+$M,N<\frac12$. We use (F1) $|c\xi+s\eta|<\frac12$, (F2) $|{-s}\xi+c\eta|<\frac12$,
+(F3) $|\xi|,|\eta|<(c+s)/2$, $cs\le\frac12$, $c>s$, and assume $\xi\ge0$ (replace $v_0$ by
+$-v_0$). Useful identities: $(c-s)a+s^2=\frac12-s(c-s)$,
+$(c-s)a+s(c+s)/2=\frac12-\frac{s(c-s)}2$ and $ca+s(c+s)/2=\frac12$.
+
+\emph{Case $\eta\ge0$.} $M$: if $\xi\ge a,\ \xi+\eta\ge s$: $M=c\xi+s\eta<\frac12$ (F1).
+If $\xi\ge a,\ \xi+\eta<s$: $M=(c-s)\xi+s^2<(c-s)s+s^2=cs\le\frac12$.
+If $\xi<a,\ \xi+\eta\ge s$: $M=(c-s)a+s\xi+s\eta<ca+s\eta<ca+s(c+s)/2=\frac12$ (F3).
+If $\xi<a,\ \xi+\eta<s$: $M=\frac12-s(c-s)<\frac12$.
+$N$: if $\eta\ge a,\ |\xi-\eta|\ge s$: for $\eta\ge\xi$, $N=c\eta-s\xi<\frac12$ (F2); for
+$\xi>\eta$, $N=(c-2s)\eta+s\xi$ and $(c\xi+s\eta)-N=(c-s)\xi-(c-3s)\eta\ge2s\eta\ge0$, so
+$N<\frac12$ (F1). If $\eta\ge a,\ |\xi-\eta|<s$: $N=(c-s)\eta+s^2<(c-s)(c+s)/2+s^2=\frac12$.
+If $\eta<a,\ |\xi-\eta|\ge s$: $N\le(c-s)a+s\max(\xi,\eta)$, which is
+$<(c-s)a+s(c+s)/2=\frac12-\frac{s(c-s)}2$ when the maximum is $\xi$ (F3), and
+$\le ca=c(c-s)/2<\frac12$ when it is $\eta<a$. If $\eta<a,\ |\xi-\eta|<s$: $N=\frac12-s(c-s)<\frac12$.
+
+\emph{Case $\eta<0$}, $r:=-\eta>0$; then (F1) reads $|c\xi-sr|<\frac12$, (F2) reads
+$s\xi+cr<\frac12$, $|\xi+\eta|=|\xi-r|$, $|\xi-\eta|=\xi+r$.
+$N$ ($H=\max(r,a)$, $\Delta=\max(\xi+r,s)$): if $r\ge a,\ \xi+r\ge s$: $N=cr+s\xi<\frac12$;
+if $r\ge a,\ \xi+r<s$: $N=(c-s)r+s^2<cs\le\frac12$; if $r<a,\ \xi+r\ge s$:
+$N<ca+s\xi<\frac12$ (F3); if $r<a,\ \xi+r<s$: $N=\frac12-s(c-s)$.
+$M$ ($X=\max(\xi,a)$, $\Sigma=\max(|\xi-r|,s)$): if $\xi\ge a,\ |\xi-r|\ge s$: for
+$\xi\ge r$, $M=c\xi-sr<\frac12$; for $r>\xi$, $M=(c-2s)\xi+sr$ and
+$(s\xi+cr)-M=(c-s)r-(c-3s)\xi\ge2s\xi\ge0$, so $M<\frac12$ (F2). If $\xi\ge a,\
+|\xi-r|<s$: $M=(c-s)\xi+s^2<\frac12$ (F3). If $\xi<a,\ |\xi-r|\ge s$:
+$M\le(c-s)a+s\max(\xi,r)<\frac12$ as before. If $\xi<a,\ |\xi-r|<s$:
+$M=\frac12-s(c-s)$.
+\end{proof}
+
+\begin{proposition}[octagon facts]\label{prop:oct}
+For fold $a$, with $c=\cos a$, $s=\sin a$, in the square's axis frame
+$O=\{c|v_x|+s|v_y|\le\frac12,\ s|v_x|+c|v_y|\le\frac12\}$, with vertices
+$(\pm\frac1{2c},0),(0,\pm\frac1{2c}),(\pm\frac1{2w},\pm\frac1{2w})$ and area
+$2/(1+\cos2a+\sin2a)$. It contains the centred box of side $1/w(a)$ (FC1) and the disc of
+radius $\frac12$; $O=Q$ iff $a\in\{0,\pi/4\}$. The loss $Q\setminus O$ is four corner
+triangles (at most $17\%$ of the area, at $a=\pi/8$ where $O$ is a regular octagon).
+\end{proposition}
+\begin{proof}
+$|cv_x+sv_y|\le\frac12$ and $|cv_x-sv_y|\le\frac12$ together are
+$c|v_x|+s|v_y|\le\frac12$; similarly for the other pair of normals. The quadrant piece is
+the quadrilateral $(0,0),(T,0),(\beta,\beta),(0,T)$, $T=\frac1{2c}$, $\beta=\frac1{2w}$,
+of area $T\beta$; $4T\beta=1/(c(c+s))=2/(1+\cos2a+\sin2a)$. The box corner is
+$(\beta,\beta)$; the disc lies in both squares.
+\end{proof}
+\begin{remark}[relation to FC1's witness]
+In FC1's typed-box witness (\texttt{box\_relaxation\_witnesses.py}, W1) two squares of tilt
+$7.5^\circ$ sit at displacement $(b,0)$, $b<0.8914$; their octagons have horizontal tips
+at distance $1/(2\cos7.5^\circ)>0.5043$ from their centres and therefore overlap. So
+octagon disjointness already recovers part of the information FC1's boxes lose.
+\end{remark}
+
+\begin{proposition}[one-direction probes = continuum depth]\label{prop:tu}
+Fix one direction and a finite family $\mathcal E$ of candidate windows (intervals, any
+lengths, open or closed) and a capacity function $\kappa:\mathbb R\to\mathbb Z_{\ge0}$
+taking finitely many values on finitely many intervals. Then
+\[
+\max\Big\{\sum_{e}x_e:\ x\in\mathbb Z_{\ge0}^{\mathcal E},\ \sum_{e:\,t\in W_e}x_e\le\kappa(t)\ \forall t\Big\}
+=\min\Big\{\sum_{t\in P}\kappa(t):\ P\text{ finite},\ P\cap W_e\ne\varnothing\ \forall e\Big\}.
+\]
+\end{proposition}
+\begin{proof}
+The window endpoints cut $\mathbb R$ into finitely many cells (points and open
+intervals) on which membership $t\in W_e$ is constant; on each cell $C$ choose $t_C$
+minimising $\kappa$ (finitely many values). The constraints reduce to $Ax\le\kappa(t_C)$
+with $A_{C,e}=[C\subseteq W_e]$. Each column has consecutive ones (a window is a union of
+consecutive cells), so $A$ is totally unimodular; the LP and its dual
+$\min\{\kappa^Ty:A^Ty\ge1,y\ge0\}$ have integral optima, and $y$ may be taken $0/1$. The
+set $P=\{t_C:y_C=1\}$ hits every window, and strong duality gives equality. Any hitting
+set gives an upper bound (weak duality), so the minimum is attained this way.
+\end{proof}
+With $\kappa=\lfloor S/h\rfloor$ this says that DTL with the best (not necessarily
+lattice) probe set is exactly the one-direction depth relaxation: no probe placement can
+beat it, consistent with the certified no-go in \texttt{dtl-audit}.
+
+\section{The coupled relaxation $R_\perp$}\label{sec:rperp}
+\begin{definition}
+A signed tilt vector $\theta$ and $L$ are \emph{$R_\perp$-feasible} if there are centres
+with (R1) $Q_i\subseteq[0,L]^2$; (R2) $\sum_i\chi_i(\varphi,t)\le S_\varphi(t)$ for all
+$\varphi\in\{0,\pi/4,\pi/2,3\pi/4\}$ and all $t\in\mathbb R$; (R3) the octagons $O(Q_i)$
+have pairwise disjoint interiors.
+\end{definition}
+\begin{proposition}[soundness and domination]\label{prop:dom}
+(a) Every admissible packing is $R_\perp$-feasible ($O(Q_i)\subseteq Q_i$).
+(b) Let a configuration satisfy (R1)--(R3), and let $\Pi$ consist of line probes in the
+four directions and crossing probes in these directions that are sign-blind or use
+exactly two directions. Then $\sum_i\sigma_\Pi(Q_i)\le\mathrm{Cap}_\Pi(L)$, and every
+incidence constraint (Section~\ref{sec:count}) holds. Hence no certificate of the form
+$\sum_\tau N_\tau m_\tau>\mathrm{Cap}_\Pi(L)$, and no Hall/flow bound built from incidence
+constraints of such $\Pi$, excludes any domain containing the configuration's tilt vector
+at this $L$.
+(c) (R3) implies disjointness of FC1's centred boxes, hence FC1's five-chain
+conclusions; (R1)--(R2) imply the long-chord window and per-line budget statements of
+the chord-core method (\texttt{CHORD\_CORE\_THEOREM.tex}, Lemmas ``five-chain
+principle'' and ``long-chord interval''), which as written use only boxes,
+Lemma~\ref{lem:profile}, containment and $\sum\chi\le S$ on axis lines (our reading; that
+theorem is not assumed or audited here).
+\end{proposition}
+\begin{proof}
+(b) Line probes: by (R2), at most $\lfloor S/h\rfloor$ chords of length $\ge h$ (and any
+consequence of $\sum\chi\le S$). Crossing probes: certified points lie in $\intr O(Q_i)$
+(Theorems~\ref{thm:octagon}, \ref{thm:signblind}, Lemma~\ref{lem:oblique}); by (R3) each is
+certified for at most one square. Since $m_\tau\le\sigma_\Pi(Q_i)$ for each square of type
+$\tau$, $\sum_\tau N_\tau m_\tau\le\sum_i\sigma_\Pi(Q_i)\le\mathrm{Cap}$. (c) Box $\subseteq O$
+(Proposition~\ref{prop:oct}).
+\end{proof}
+\begin{definition}[anchoring]\label{def:anchor}
+(R4): for every line $\ell$ in the four directions, the squares whose octagon interior
+meets $\ell$ admit pairwise disjoint closed intervals in the closed section
+$\overline{\ell\cap B}$, of lengths equal to their interior chords, each containing the
+closure of its octagon chord.
+\end{definition}
+(R4) holds in every packing (the actual chords serve), and it contains every constraint
+of the form ``the chord of $Q_i$ on a probe line contains the certified crossing points
+of $Q_i$ on that line''. By the greedy placement in anchor order, (R4) on a line is
+equivalent to: for anchored items listed in anchor order with anchors $[\alpha_k,\beta_k]$
+and chord lengths $\ell_k$, section $[s_0,s_1]$, and all $i<k$:
+$\sum_{i<j<k}\ell_j\le\alpha_k-\beta_i$, $\sum_{j<k}\ell_j\le\alpha_k-s_0$,
+$\sum_{j>i}\ell_j\le s_1-\beta_i$ (and $\ell_k\ge\beta_k-\alpha_k$). All quantities are
+affine in the line offset between consecutive projections of vertices of squares,
+octagons and container, the anchor order is constant there (disjoint anchors cannot
+cross), and at a breakpoint items can only disappear; so (R4) for all lines reduces to
+the one-sided limits, which \texttt{exact\_geom.anchored\_check} evaluates exactly.
+
+\textbf{Not dominated} (stated explicitly): sign-aware crossing probes with $\ge3$
+concurrent directions (Theorem~\ref{thm:four}: four directions are exact); probe frames
+outside $\frac\pi4\mathbb Z$ (a frame $\varphi\equiv\theta\pmod{\pi/4}$ gives
+$\rho Q'=Q'$ in Theorem~\ref{thm:octagon}); constraints using chord \emph{positions}
+(e.g.\ ``the chord of $Q_i$ on line $k$ contains the certified point $p_{kl}$''; these
+are covered by (R4) below and Theorem~\ref{thm:witness2}), and genuine pairwise
+separation (SAT) of the squares.
+
+\section{Exact obstruction below $U$ in the E1 tilt class}\label{sec:witness}
+\begin{theorem}[\textsc{exact}]\label{thm:witness}
+Let $\theta_B=2\arctan\frac{37}{79}$ ($\cos=\frac{2436}{3805}$, $\sin=\frac{2923}{3805}$,
+$\approx50.1925^\circ$, fold $\approx39.8075^\circ$) and
+$\theta_C=2\arctan\frac{43}{130}$ ($\cos=\frac{15051}{18749}$, $\sin=\frac{11180}{18749}$,
+$\approx36.6053^\circ$). The configuration in \texttt{witness\_E1class\_L465.json}
+(17 unit squares: ten of tilt $0$, six of tilt $\theta_B$, one of tilt $\theta_C$; all
+centres rational) satisfies (R1)--(R3) with $L=93/20=4.65$. For each of the $2^7$ sign
+choices of its tilted squares, some two squares have an exact common interior point, so
+neither it nor any sign variant is an admissible packing.
+\end{theorem}
+E1's signed tilts are $0$ ($\times10$), $50.1950^\circ$ ($\times6$), $36.6238^\circ$;
+$\theta^*$ is within $0.0025^\circ$ and $0.019^\circ$ of them.
+\begin{corollary}
+No certificate covered by Proposition~\ref{prop:dom} --- in particular no DTL count in
+any of the four directions, no $(k,l)$-cell Hall/flow argument with the cross lemma on
+horizontal/vertical or diagonal grids, no chord-budget argument with shared identities,
+and no combination of these with FC1's boxes --- can prove $L\ge93/20$ on any tilt domain
+containing $\theta^*$; a fortiori none proves $L\ge U$ in the E1 class or $G$.
+\end{corollary}
+\begin{theorem}[\textsc{exact}, anchored]\label{thm:witness2}
+The configuration in \texttt{witness\_E1class\_anchored.json} (same tilt vector
+$\theta^*$, rational centres) satisfies (R1)--(R4) with $L=233/50=4.66$, and for each of
+the $2^7$ sign choices two of its squares have an exact common interior point.
+\end{theorem}
+Hence the corollary extends to certificates that in addition use chord positions
+anchored at certified points (on every line of the four directions), at $L\ge233/50$.
+
+\emph{How the certificate works.} (R1) is checked coordinatewise. For (R2), for each of
+the four integer normals $n\in\{(0,1),(1,0),(1,1),(1,-1)\}$ the function
+$G(t)=\sum_i\chi_i-S$ (all lengths scaled by $|n|$) is affine on each open interval between
+consecutive breakpoints (projections of all vertices of all squares and of $B$): each
+chord of a convex polygon along parallel lines is affine between consecutive vertex
+projections. $G$ is evaluated exactly at two interior points of each interval and
+extrapolated to both one-sided limits, all of which are $\le0$ (the maximum is $0$,
+attained only at the container's corner lines). At a breakpoint itself, interior chords
+equal the one-sided limits except for squares supported by that line, whose interior
+chord is $0$, and $S$ is continuous on the open support of $B$; hence $G\le0$
+everywhere. For (R3) a separating axis among the eight octagon edge normals is
+exhibited for each of the 136 pairs (non-strict separation of projections suffices for
+disjoint interiors). The non-packing claim exhibits, for every sign mask, a rational
+point strictly inside two squares (centroid of the clipped intersection polygon, then
+checked by strict inequalities).
+
+\section{Replay}\label{sec:replay}
+From \texttt{teams/team-b/runs/20260922-01/dtl-coupled/} (Python 3.12, stdlib only):
+\begin{verbatim}
+python check_witness.py witness_E1class_L465.json --signs   # primary exact kernel
+python check_witness_alt.py witness_E1class_L465.json       # second exact kernel
+python check_witness.py witness_E1class_anchored.json --anchored --signs
+python check_witness_alt.py witness_E1class_anchored.json --anchored
+python selftest_checkers.py witness_E1class_L465.json       # negative controls
+python control_e1.py                                         # E1 satisfies R_perp
+python test_concurrent4.py 3000                              # sanity test (four concurrent / oblique)
+\end{verbatim}
+Expected: \texttt{VERDICT: WITNESS VALID} and \texttt{ALT VERDICT: PASS} for both
+witnesses (\texttt{check\_witness.py witness\_E1class\_L465.json --anchored} reports
+(R4) FAIL, slack $\approx-0.1002$, identically in both kernels);
+\texttt{SELFTEST: ALL NEGATIVE CONTROLS REJECTED}; \texttt{CONTROL: E1 satisfies R\_perp
+up to 1e-40}; \texttt{0 failures}, \texttt{0}. The witness was found by floating-point
+local search (\texttt{explore/}, discovery only) and rounded by \texttt{make\_witness.py};
+nothing in the certificate depends on the discovery code.
+
+\section{What is missing, and reopening criteria}\label{sec:missing}
+The loss of $R_\perp$ is exactly $Q_i\setminus O(Q_i)$: four corner triangles per tilted
+square, invisible to crossings of two perpendicular probe lines and to all sign-blind
+rules in the four fixed directions. Three kinds of additional information recover it:
+(1) sign-aware crossings with four concurrent directions (Theorem~\ref{thm:four}; three
+concurrent directions recover $85$--$96\%$ of the area in float samples, \textsc{numerical});
+(2) probe frames matched to the tilt class; (3) chord positions (anchoring chords at
+certified crossing points, condition (R4) below): the witness of
+Theorem~\ref{thm:witness} violates (R4) (\textsc{exact}:
+\texttt{check\_witness.py --anchored} reports minimal slack $\approx-0.100$ on a horizontal
+line near $y\approx3.045$), yet the second witness (Theorem~\ref{thm:witness2}) satisfies
+(R4) at $L=233/50$, so anchoring alone does not reach $U$ in the E1 class either.
+With (1) or (2) the point layer of Theorem~\ref{thm:count} becomes exact point incidence,
+so the method becomes weighted unavoidable points (family of L1) plus integer line
+capacities $\lfloor S/h\rfloor$; the only new ingredient is the floor. Reopening criterion
+for this family: a concrete sign-aware, concurrent (or tilt-matched) probe system with an
+exact typed lower bound on $m_\tau$ over tilt boxes whose total exceeds
+$\mathrm{Cap}_\Pi(V)$ on a domain outside FC1/FF1, or an exact fractional/abstract witness
+showing that line floors cannot add to the point-weight bound.
+
+\paragraph{Coverage-ledger row.} Removes no configurations. Blocks: every certificate
+covered by Proposition~\ref{prop:dom}(b) on any domain containing $\theta^*$ at
+$L\ge93/20$, and every such certificate augmented by anchored chord positions (R4) at
+$L\ge233/50$ (including E1's class up to $0.02^\circ$). Structural results
+(Theorems~\ref{thm:decouple}--\ref{thm:four}, Proposition~\ref{prop:tu}) remove nothing by
+themselves.
+
+\paragraph{Where an adversary should attack first.} (i) Theorem~\ref{thm:signblind} and
+Lemma~\ref{lem:oblique} (the scope of Proposition~\ref{prop:dom}); (ii) the breakpoint
+argument for the continuum line budgets in the checker; (iii) whether the listed
+certificate classes really use only incidence constraints (anything using chord positions
+or SAT is outside the scope).
+\end{document}

@@ -1,0 +1,15 @@
+{
+ "prereg": "census premise rule (step 1)",
+ "written_utc": "2026-09-24T14:48:06.121100Z",
+ "history": "A first pass (census_v1 pass 0, as-exported flush tests + nearest-slot relocation of non-frame squares) showed that the U level (a single structure, E1) splits into 4 as-exported vectors purely because loose squares (E1's sliding bottom row, slack ~0.008) are exported off their wall/corner positions. The loose-square treatment below was fixed after that pass and BEFORE the premise decision was computed; the pass-0 as-exported vectors remain in census_v1.json (fields vector, reloc).",
+ "definitions": {
+  "tilted": "fold(theta) > 1e-6 rad; axis otherwise",
+  "G(T)": "maximum number of frame squares (exactly axis, wall-flush) placeable around the tilted set T (float, intrusion intervals shrunk by 1e-8; empty owned corners keep squares >= 1e-6 from the corner position)",
+  "frame_complete": "G(T) >= number of axis squares: then f = number of axis squares",
+  "relocatable tilted square": "t with G(T - t) >= |A|+1 (a loose tilted square that can be replaced by a frame square): adds f = |A|+1 vectors",
+  "feasible vector set of a structure": "all D4-canonical count vectors (per-wall counts incl. corners, corner flags) with the structure's f that can be placed around its core",
+  "level": "|L - level| <= 6e-8 for U, 4.6776483, 4.6785748, 4.6789264, 4.6801253"
+ },
+ "premise_rule": "The premise holds iff some set of at most 3 (f, vector) pairs meets the union (over the level's structures) of feasible-vector sets of every one of the five levels. Also reported: the union of per-structure representative vectors (max corners). If the premise fails: re-scope to the top-3 vectors or stop T (per prompt).",
+ "scope": "classification of float structures with stated tolerances; proves nothing, excludes nothing"
+}

@@ -1,0 +1,31 @@
+{
+ "campaign_id": "TEAMB-CONSFREE-B2",
+ "family": "B-CONS/cons-free: free-centre free-signed-angle SAT-penetration penalty; deep monotonic basin hopping at FIXED side L0=4.69 (below the 4+1/sqrt2 attractor), moveset v2 (adds rigid local-cluster rotations and strip shifts), then continuation in L and in-line SLP polishing (runner v2)",
+ "producer_commit": "uncommitted worktree on codex/team-b at 4ea6138 (runner snapshot + sha256 in campaign dir; spawner commits)",
+ "start_family": {
+  "uniform": "as B1 (i.i.d. uniform centres in [0.5,L0-0.5]^2, i.i.d. uniform signed angles in [-pi/4,pi/4)) at L0=4.69",
+  "grid": "as B1 stratified jittered grid at L0=4.69",
+  "insert": "as B1 sequential largest-hole insertion at L0=4.69"
+ },
+ "imposed_restrictions": [
+  "none on geometry; procedure choices: fixed target L0=4.69, up to 1500 hops per start (local L-BFGS capped at 600 iterations during hops), restart kick after 150 non-improving hops; if E<=1e-20 is reached at 4.69 the B1 continuation (delta0=0.03..2e-5) and polish follow, then SLP polishing when L<4.70"
+ ],
+ "objective": "same penalty E(z;L) as B1 (E=0 iff admissible); SLP stage: min dL over linearized wall and fixed-axis separation constraints in a trust region, every accepted iterate dilation-repaired to float feasibility",
+ "replay_flags": "--mode fixed --L0 4.69 --moveset v2 --hops 1500 --mbhIter 600 --stagn 150 --slpBelow 4.70 (use campaigns/B2/runner_snapshot.js with campaigns/B2/slp_polish.js beside it)",
+ "outcome": "no_improvement_found (search outcome only; excludes nothing)",
+ "next_experiment": "B3: fixed target L0=4.675 < U (direct improvement search; any E=0 is frozen), moveset v2, deeper hops; near-feasible optima are dilation-repaired and SLP-polished to map which basins come closest; then B4 tabu-diversified search at 4.69 excluding the two basins found so far.",
+ "candidate_paths": [
+  "teams/team-b/runs/20260923-01/cons-free/campaigns/B2/{uniform,grid,insert}/starts.jsonl (266 records; feasible ones carry config (runner) and config_slp (SLP-polished))",
+  "teams/team-b/runs/20260923-01/cons-free/pool/pool_B1B2.json"
+ ],
+ "observations": [
+  "266 starts; 97 reached E<=1e-20 at the fixed side 4.69 (169 did not within 1500 hops; their best dilation-repaired sides are >= 4.7128)",
+  "36 feasible starts SLP-converge to U within 1.2e-14 (same structure as B1 best); 19 more end 1e-6..1.4e-4 above U in the same structure family (SLP stalls, see pool distances)",
+  "42 feasible starts end in the 4.67764829496514 basin; isolated others at 4.67628, 4.67653, 4.67796, 4.67814, 4.67857 (SLP-polished upper bounds of their basins)",
+  "no numerical configuration with side below U (FREEZE rule not triggered)"
+ ],
+ "extra": {
+  "best_side_after_in_line_SLP": "4.675530093604555 (insert 27, grid 5, grid 65)",
+  "post_hoc_slp2": "campaigns/B2/*/slp2.jsonl: stable-LP SLP (slp_polish.js sha256 6ed31667...) applied to every feasible record with side < 4.70; all converge to exactly three local optima over B1+B2+B3: 4.67553009360455x (U-level structure), 4.67764829496514, 4.67857482711990; earlier stalls (1e-6..1e-4 above U) were artefacts of the first SLP simplex (Bland rule, tiny pivots)"
+ }
+}

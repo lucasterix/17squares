@@ -1,0 +1,356 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\title{Line chord budgets, three-core availability with ten near-axis squares,\\
+and an exact obstruction to the at-most-one aggregation}
+\author{Team B worker \texttt{iface}, task B-20260924-011, stage 2 (author candidate, not audited)}
+\date{25 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+For closed unit squares with pairwise disjoint interiors in a closed square
+container $[0,L]^2$ we prove an elementary \emph{band budget}. Take a vertical line
+$x=X$ and designated \emph{owner} squares whose interiors meet it, with total chord
+length $H$ on the line. Every other square whose centre lies in the open band
+$|x-X|<\tfrac12$ contributes at least $\min(1,\sqrt2-2|x-X|)$, and these contributions
+sum to at most $L-H$. The input is an exact chord formula for a unit square of
+arbitrary orientation. No notch rectangle and no orientation variable is needed.
+Two consequences follow. (i) With four near-axis owners (the full lines that exist at
+every generic lattice phase when at least thirteen squares are near-axis), at most one
+further centre lies in the whole two-sided band. This is the same numerical threshold
+as the one-sided strip statement of the master candidate FULL-COLUMN-FENCE. (ii) In the
+unresolved class with exactly seven exceptional squares ($k=7$, ten near-axis squares),
+at every generic phase there are lines with three near-axis owners in each direction.
+For each such line the band budget gives at most four further centres, and at most one
+of them within $(\sqrt2-1)/2$ of the line. We prove that the at-most-one conclusion
+cannot be obtained from these three-owner lines. The admitted legal packing E1V
+(exactly ten near-axis squares, $L=V$) has a lattice row meeting exactly three
+near-axis cores whose band contains two further centres. The missing input at $k=7$ is
+therefore a fourth owner. We show that a square of any tilt centred within
+$(\sqrt2-1)/2$ of the line qualifies. No argument here forces a fourth owner.
+We also compare with the admitted NOTCH theorem, the collective gap budget,
+FULL-COLUMN-FENCE, MULTI-NOTCH and our stage-1 interface stress certificate, using
+exact values on E1V and on two admitted model witnesses.
+\end{abstract}
+
+\section{Scope, conventions and dependencies}
+
+Squares are closed, $Q(c,\theta)=c+R(\theta)[-\tfrac12,\tfrac12]^2$; a family is
+\emph{packed} in $[0,L]^2$ when every square lies in the closed container and interiors
+are pairwise disjoint (boundary contact allowed). The \emph{unsigned tilt}
+$t\in[0,\pi/4]$ of a square is the distance of $\theta$ to $\frac\pi2\Z$. A square is
+\emph{near-axis} if $t\le1/64$ and \emph{exceptional} otherwise; $A$ and $k$ count them.
+$V=11689/2500$ and $s=3937/4000$. For a near-axis square with centre $(x_i,y_i)$ its
+\emph{core} is the open axis-parallel square of side $s$ centred at $(x_i,y_i)$.
+
+\emph{Dependencies.} Only elementary convexity and calculus. The counting step of
+Lemma~\ref{lem:count} is the counting step of the master candidate FULL-COLUMN-FENCE
+(RR-20260925-061, audit pending). It is reproved here in full, so nothing depends on
+that candidate. The admitted NOTCH theorem (file
+\texttt{NOTCH\_AND\_CENTRES\_V2.tex}, review RR-20260925-056) and
+the candidate MULTI-NOTCH are used only in the comparison of Section~\ref{sec:comp}.
+Inputs for the controls are pinned by SHA-256 in \texttt{check\_availability.py}.
+
+\section{Chords of a unit square}
+
+\begin{lemma}[chord formula]\label{lem:chord}
+Let $Q$ be a closed unit square with centre $(x_0,y_0)$ and unsigned tilt $t$; put
+$c=\cos t$, $\sigma=\sin t$, $w=c+\sigma$. For $|\delta|<w/2$ the line $x=x_0+\delta$
+meets $Q$ in a segment of length
+\[\ell(\delta)=1\ \ (\sigma=0),\qquad
+\ell(\delta)=\min\Bigl(\frac1c,\ \frac{w/2-|\delta|}{c\sigma}\Bigr)\ \ (\sigma>0).\]
+Consequently:
+(a) if $|\delta|<\tfrac12$ then $\ell(\delta)\ge\min(1,\sqrt2-2|\delta|)>\sqrt2-1$, and
+$\ell(\delta)\ge1$ whenever $|\delta|\le(\sqrt2-1)/2$, whatever the tilt;
+(b) if $|\delta|\le(c-\sigma)/2$ then $\ell(\delta)=1/c\ge1$;
+(c) if $t\le1/64$ and $|\delta|<s/2$ then $\ell(\delta)=1/c\ge1$.
+The same statements hold for horizontal lines.
+\end{lemma}
+\begin{proof}
+With $n_1=(\cos\theta,\sin\theta)$ and $n_2=(-\sin\theta,\cos\theta)$, a point $z$ lies in
+$Q$ iff $|(z-c_0)\cdot n_1|\le\frac12$ and $|(z-c_0)\cdot n_2|\le\frac12$. A quarter turn of
+$\theta$ permutes $\{\pm n_1,\pm n_2\}$ and leaves $Q$ unchanged. The reflection in the
+horizontal line through the centre maps the vertical line to itself and $\theta$ to
+$-\theta$. The point reflection in the centre maps $Q$ to itself and $\delta$ to $-\delta$.
+Hence we may assume $\theta=t\in[0,\pi/4]$ and $\delta\ge0$. For $z=(x_0+\delta,y_0+\tau)$
+the conditions read $|\delta c+\tau\sigma|\le\frac12$ and $|-\delta\sigma+\tau c|\le\frac12$.
+
+If $\sigma=0$ the first condition is $|\delta|\le\frac12$, true since $\delta<w/2=\frac12$,
+and the second is $|\tau|\le\frac12$; the length is $1$. If $\sigma>0$, $\tau$ must lie in
+$[p_1,q_1]=[(-\frac12-\delta c)/\sigma,(\frac12-\delta c)/\sigma]$ and in
+$[p_2,q_2]=[(\delta\sigma-\frac12)/c,(\delta\sigma+\frac12)/c]$. The intersection of two
+closed intervals has length $\max\{0,\min(q_1-p_1,q_2-p_2,q_1-p_2,q_2-p_1)\}$. Here
+$q_1-p_1=1/\sigma\ge1/c=q_2-p_2$. Using $c^2+\sigma^2=1$,
+$q_1-p_2=(w/2-\delta)/(c\sigma)\le(w/2+\delta)/(c\sigma)=q_2-p_1$. This proves the formula,
+and the length is positive for $\delta<w/2$.
+
+(a) Let $\delta<\frac12$. If $\sigma=0$, $\ell=1$. Otherwise $1/c\ge1$ and, with
+$2c\sigma=w^2-1>0$, the second entry is $f(w)=(w-2\delta)/(w^2-1)$ with
+$w\in(1,\sqrt2]$. Now $(w^2-1)^2f'(w)=-w^2+4\delta w-1<-w^2+2w-1\le0$. So $f$ is
+decreasing and $f(w)\ge f(\sqrt2)=\sqrt2-2\delta$. Hence $\ell\ge\min(1,\sqrt2-2\delta)$.
+This is $1$ exactly when $\delta\le(\sqrt2-1)/2$, and it exceeds $\sqrt2-1$ because
+$\delta<\frac12$.
+(b) $(w/2-\delta)/(c\sigma)\ge1/c$ iff $\delta\le(c-\sigma)/2$.
+(c) $\cos t-\sin t$ decreases on $[0,\pi/4]$. At $t=1/64$ we have
+$\cos t\ge1-t^2/2$ and $\sin t\le t$, so $c-\sigma\ge8063/8192>3937/4000=s$. Thus
+$\delta<s/2$ implies (b).
+A rotation by $\pi/2$ about the centre maps $Q$ to itself and vertical lines to
+horizontal ones.
+\end{proof}
+
+\section{The band budget}
+
+\begin{lemma}[line budget]\label{lem:line}
+Let $Q_1,\dots,Q_N$ be packed in $[0,L]^2$ and let $\ell_i(X)$ be the length of
+$Q_i\cap\{x=X\}$ if $\operatorname{int}Q_i$ meets the line, and $0$ otherwise. Then
+$\sum_i\ell_i(X)\le L$. If $|x_i-X|<\frac12$ then $\operatorname{int}Q_i$ meets the line.
+\end{lemma}
+\begin{proof}
+Let $\operatorname{int}Q_i$ meet the line at $p$, with $B(p,r)\subset Q_i$. For a point
+$q$ of the chord and $0\le\lambda<1$, the point $z=(1-\lambda)p+\lambda q$ satisfies
+$B(z,(1-\lambda)r)=(1-\lambda)B(p,r)+\lambda q\subset Q_i$ by convexity. So the chord
+minus its endpoints is an open segment of length $\ell_i(X)$ inside
+$\operatorname{int}Q_i$. These open segments are pairwise disjoint and lie in
+$\{X\}\times[0,L]$, so their lengths sum to at most $L$. If $|x_i-X|<\frac12$, the point
+$(X,y_i)$ lies in the open inscribed disc, hence in $\operatorname{int}Q_i$.
+\end{proof}
+
+\begin{theorem}[band budget]\label{thm:band}
+In the setting of Lemma~\ref{lem:line}, let $O$ be a set of squares whose interiors meet
+the line $x=X$, and put $H=\sum_{i\in O}\ell_i(X)$. Let $P$ be the set of the other
+squares $j\notin O$ with $\delta_j:=|x_j-X|<\frac12$. Then
+\begin{equation}\label{eq:band}
+\sum_{j\in P}\min\bigl(1,\sqrt2-2\delta_j\bigr)\ \le\ L-H .
+\end{equation}
+Consequently: (i) $(\sqrt2-1)|P|<L-H$ if $P\neq\varnothing$; (ii) at most $\lfloor L-H\rfloor$
+members of $P$ satisfy $\delta_j\le(\sqrt2-1)/2$; (iii) if $L-H\le2(\sqrt2-1)$ then
+$|P|\le1$, and a member $j$ of $P$ satisfies $\min(1,\sqrt2-2\delta_j)\le L-H$.
+The same holds for horizontal lines and bands.
+\end{theorem}
+\begin{proof}
+$O$ and $P$ are disjoint, every member of $P$ meets the line in its interior
+(Lemma~\ref{lem:line}), and $\ell_j(X)\ge\min(1,\sqrt2-2\delta_j)$ by
+Lemma~\ref{lem:chord}(a). Lemma~\ref{lem:line} gives \eqref{eq:band}. Each term exceeds
+$\sqrt2-1$, which gives (i) and (iii). Terms equal to $1$ give (ii).
+\end{proof}
+
+\begin{remark}
+The owners need not be axis-parallel, near-axis or aligned in any other sense. Their
+only role is their chord length on the common line. In the notch setting the cost
+$\sqrt2-2d$ of an occupied gap (NOTCH V2, proof of Theorem~2; FULL-COLUMN-FENCE,
+Lemma~2) is exactly the chord bound of Lemma~\ref{lem:chord}(a). The band budget adds
+the two-sidedness and removes the need for rectangles. It loses the positional
+information of the sharp notch criterion; see Section~\ref{sec:comp}.
+\end{remark}
+
+\section{Lattice counting and the two classes}
+
+\begin{lemma}[lattice counting]\label{lem:count}
+Let $N$ unit squares be packed in $[0,L]^2$, $L\le V$, with $A$ near-axis squares.
+Each near-axis square contains its core. Put $d=V-4s=3693/5000$. Take $a\in(d,s)$
+such that no endpoint of a core $x$-projection lies in $a+s\Z$ (all but finitely many $a$).
+Let $X_k=a+ks$ ($k=0,1,2,3$), and let $n_k$ be the number of cores whose $x$-projection
+contains $X_k$. Then $\sum_kn_k=A$ and $n_k\le4$. With $F_3=\#\{k:n_k\ge3\}$ and
+$F_4=\#\{k:n_k=4\}$,
+\[F_3+F_4\ge A-8,\qquad F_4\ge A-12.\]
+The same holds for rows, with an independent generic phase $b$.
+\end{lemma}
+\begin{proof}
+The core lies in the square: its support on a unit edge normal of the square is at most
+$\frac s2(\cos t+\sin t)\le\frac s2(1+\frac1{64})=\frac{51181}{102400}<\frac12$. The $x$-projection
+of a core is an open interval of length $s$ inside $(0,L)$, since $\frac12\le x_i\le L-\frac12$.
+Its endpoints avoid $a+s\Z$, so it contains exactly one point of $a+s\Z$. The points of
+$a+s\Z$ in $(0,V)$ are exactly $X_0,\dots,X_3$, because $a-s<0$ and $a+4s>d+4s=V$.
+Hence $\sum n_k=A$. Two cores whose projections contain $X_k$ have disjoint
+$y$-projections: a common $y^*$ would put $(X_k,y^*)$ in both open cores, which lie in
+disjoint interiors. So $n_ks\le L\le V<5s$ and $n_k\le4$. Finally
+$A\le4F_4+3(F_3-F_4)+2(4-F_3)=8+F_3+F_4$ and $A\le4F_4+3(4-F_4)=12+F_4$.
+\end{proof}
+
+\begin{corollary}[four owners: a two-sided band]\label{cor:four}
+Let $L\le2+2\sqrt2$ (in particular $L\le V$). Suppose four squares whose interiors meet
+$x=X$ each have chord at least $1$ on it. For instance, they may be near-axis squares
+whose cores meet the line (Lemma~\ref{lem:chord}(c)), or squares of any tilt centred
+within $(\sqrt2-1)/2$ of $X$ (Lemma~\ref{lem:chord}(a)). Then at most one further
+square has its centre in the open band $|x-X|<\frac12$. If it exists, its distance
+$\delta$ from the line satisfies $\min(1,\sqrt2-2\delta)\le L-4$. For $L\le V$ this means
+$\delta\ge(\sqrt2-1689/2500)/2>0.3693$. By Lemma~\ref{lem:count}, four such near-axis
+owners exist on some lattice line at every generic phase whenever $A\ge13$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:band} with $H\ge4$ and $L-H\le L-4\le2\sqrt2-2=2(\sqrt2-1)$. For the
+depth bound note $L-4\le1689/2500<1$.
+\end{proof}
+
+\begin{remark}[relation to FULL-COLUMN-FENCE]
+The master candidate states at most one further centre in \emph{each} open half-strip
+$X<x<X+\frac12$ and $X-\frac12<x<X$, under $V-4s\le2\sqrt2-2$. The same threshold in
+Corollary~\ref{cor:four} (with core heights, $L-4s\le2\sqrt2-2$ also suffices) bounds the
+union of both half-strips and the line itself by one. It also admits owners of arbitrary
+tilt. The candidate's end-gap weighting $e/2$ is one-sided and is not reproduced here.
+\end{remark}
+
+\begin{corollary}[three-core lines: the class $A\ge9$, in particular $k=7$]\label{cor:three}
+Let $N$ unit squares be packed in $[0,L]^2$, $L\le V$, with $A\ge9$ near-axis squares.
+At every generic phase some lattice column meets at least three near-axis cores, and
+$F_3+F_4\ge A-8$. For $A=10$ ($k=7$ when $N=17$) there is a full column or at least two
+columns meeting exactly three cores. For $A=12$ there is a full column or all four
+columns meet exactly three cores. The same holds for rows. For every vertical line $X$
+meeting the cores of three near-axis squares (the owners), the other centres in the open
+band $|x-X|<\frac12$ satisfy
+\[\sum_{j\in P}\min(1,\sqrt2-2\delta_j)\le L-3\le\frac{4189}{2500}.\]
+Hence $|P|\le4$, at most one member of $P$ lies within $(\sqrt2-1)/2$ of $X$, and if one
+does, then $|P|\le2$.
+\end{corollary}
+\begin{proof}
+The statements about lines follow from Lemma~\ref{lem:count}; for $A=10$ with $F_4=0$ we
+get $F_3\ge2$, and for $A=12$ with $F_4=0$ all $n_k=3$. The owners have chords $\ge1$
+(Lemma~\ref{lem:chord}(c)), so Theorem~\ref{thm:band} applies with $H\ge3$. Five terms would
+exceed $5(\sqrt2-1)$, and $5(\sqrt2-1)>4189/2500$ because $50>(5+4189/2500)^2=278522721/6250000$.
+Theorem~\ref{thm:band}(ii) gives the second claim, since $L-3<2$. If a member $p$ of $P$ has
+$\delta_p\le(\sqrt2-1)/2$, then $\ell_p\ge1$. Adding $p$ to the owners gives $H\ge4$, and
+Corollary~\ref{cor:four} leaves at most one further member.
+\end{proof}
+
+\section{Exact controls on the legal packing E1V}\label{sec:e1v}
+
+E1V is the admitted exact rational legal packing at $L=V$ (file
+\texttt{research/\allowbreak master/\allowbreak spatial-structure-20260924/\allowbreak inputs/\allowbreak e1v.json},
+SHA-256 \texttt{80517f41\ldots dc70}). Its near-axis squares are $1,2,6,9,10,11,12,14,15,16$
+(all axis-parallel), so $A=10$ and $k=7$. All statements below are checked exactly by
+\texttt{check\_availability.py}, which also re-checks all 136 pairs and containment.
+
+\begin{proposition}[obstruction to at-most-one on three-core lines]\label{prop:obs}
+For the generic row phase $b=2989/4000$ the top lattice row $y=37/10$ meets exactly the
+cores of squares $1,10,14$. The open band $|y-37/10|<\frac12$ contains the centres of
+the two further squares $7$ and $0$, both below the line, at distances $0.32746$ and
+$0.31191$. Both exceed $(\sqrt2-1)/2$. Consequently the implication
+\begin{quote}
+(P3) \emph{for $L\le V$, the band (or one adjacent open half-strip) of a line meeting
+three near-axis cores contains at most one further centre}
+\end{quote}
+is false, even for actual packings in the class $A=10$, $k=7$. At-most-one needs a fourth
+owner, which Lemma~\ref{lem:count} does not supply for $A\le12$.
+\end{proposition}
+
+\begin{proposition}[the bound of Corollary~\ref{cor:four} is attained]\label{prop:attain}
+At the generic phase $a=19/20$ the column $x=19/20$ meets the cores of $1,2,6,15$ and its
+band contains exactly one further centre, square $7$, at $\delta=0.48048$.
+The row $y=19/20$ meets the cores of $2,9,11,12$ and its band contains exactly square
+$13$, at $\delta=0.44047$. E1V has a full column and a full row at every generic phase:
+the common core intervals of $\{1,2,6,15\}$ and $\{2,9,11,12\}$ contain $[d,s]$.
+\end{proposition}
+
+\begin{example}[a fourth owner of arbitrary tilt]\label{ex:mixed}
+At the generic phase $a=3789/4000$ the column $x=39/10$ meets the cores of $11,14,16$ only.
+The exceptional square $5$ (unsigned tilt about $39.8^\circ$) is centred at distance
+$0.07139<(\sqrt2-1)/2$, with exact chord $\approx1.28673$ (Lemma~\ref{lem:chord}). The
+owners' chords give $L-H\approx0.38887<\sqrt2-1$, so no further centre may lie in the
+band, and E1V has none. So E1 has a mixed four-owner line; this is not claimed for other
+packings.
+\end{example}
+
+\section{Comparison with NOTCH, the gap budgets, MULTI-NOTCH and ISC}\label{sec:comp}
+
+All values are exact rational comparisons in \texttt{CHECKS\_STAGE2.json}. They are
+decimals here. NOTCH values use the actual axis-parallel owner squares as rectangles
+(truncated to their common edge). The intruder's orientation is free.
+$M^2<\frac14$ means that no orientation of the intruder avoids both owners at the given
+positions (NOTCH V2, Theorem~1).
+\begin{center}\small
+\begin{tabular}{lccc}\toprule
+notch (owners $\mid$ intruder) & E1V & joint witness & ceiling witness\\\midrule
+column $15/1\mid7$ & $0.250018$ & $0.248618$ & $0.248611$\\
+row $1/10\mid7$ & $0.250053$ & $0.248353$ & $0.250012$\\
+row $10/14\mid0$ & $0.250018$ & $0.249636$ & $0.249718$\\
+row $9/12\mid13$ & $0.258408$ & $0.249274$ & $0.250013$\\
+MULTI-NOTCH value at $7$ (candidate) & $0.2500179$ & $0.248345$ & $0.248611$\\\bottomrule
+\end{tabular}
+\end{center}
+The column notch $15/1\mid7$ also has $M^2=\frac14$ exactly in the legal stage-1
+counterexample S1, and $M^2\approx0.250175$ at the adversary's drop point `4-16'.
+
+\paragraph{What each mechanism excludes that the others do not.}
+\begin{itemize}
+\item \emph{NOTCH (admitted, sharp criterion).} It eliminates the orientation of one
+intruder given two forced rectangles. With the owners at their exact positions it
+excludes the joint witness at all four notches above, and the 4.6743 centre-star ceiling
+witness at $15/1\mid7$ and $10/14\mid0$, for every intruder orientation. Neither our
+stage-1 certificate ISC nor the band budget can free an intruder's orientation in this way.
+The legal ten-square counterexample S1 of stage 1 rotates square 7 by $2\arctan(1/250)$.
+It lies on the notch boundary ($M^2=\frac14$ exactly), as a legal configuration must.
+\item \emph{ISC (stage 1, audited SOUND with repairs).} It uses ten squares at frames within
+$10^{-3}$\,rad of the common frames $u^*$ and centre boxes up to $1/100$
+(INTERFACE\_v2, repair R1). The ceiling witness has exactly the frames $u^*$, lies in the
+open polyhedron $D(u^*)$ and has $L-\Phi^*\approx-0.00123$, so ISC excludes it. ISC also
+excludes its $(\eta,\rho)=(1/1000,1/200)$ box, with bound $\approx4.674561>4.6743$.
+The adversary's exact drop point `4-16' lies in the witness box $\rho=1/200$ at
+$L=2337/500$. Only the non-notch interface $(4,16)$ overlaps there, and the notch at $7$
+holds ($M^2\approx0.250175$). ISC excludes that box region. The only notch among the ten
+squares that hosts an intruder, $15/1\mid7$, is satisfied there. Of the five cross interfaces of ISC, $(1,7)$ and $(7,15)$ are the contacts
+of $7$ in the column notch $15/1$, and $(12,13)$ is a contact of $13$ in the row notch
+$9/12$. The interfaces $(3,15)$ and $(4,16)$ are not notch-type: the centres of $3$ and $4$
+lie at distances $0.648$ and $0.572$ from the fence edges, outside every half-unit band.
+\item \emph{Collective gap budget and FULL-COLUMN-FENCE; band budget.} These are counting
+constraints and do not exclude the witnesses. At the lines $x=19/20$ and $y=19/20$ the
+four-owner bands of E1V and of both witnesses contain exactly one further centre
+(squares $7$ and $13$). The frame-free centre version of
+\eqref{eq:band} (all squares as potential intruders, no owners) has supremum at most
+$4.0662$ on E1V, $4.0637$ on the joint witness and $4.0634$ on the ceiling witness, all
+below $L$. The band budget adds two-sidedness and owners of arbitrary tilt
+(Corollary~\ref{cor:four}, Example~\ref{ex:mixed}). It supplies an actual available input
+at $k=7$: the three-core lines of Corollary~\ref{cor:three}.
+\item \emph{MULTI-NOTCH (master candidate, not a dependency).} Square $7$ sits in two notches
+in all three configurations, a column notch and a row notch. On the ceiling witness the
+common-angle value equals the single column value. On the joint witness it is slightly
+below both single values. On E1V it stays above $\frac14$. In both witnesses a single notch
+already excludes square 7, so the candidate adds no exclusion here; it is only reported.
+\item \emph{Accepted shared-angle, wall-core and all-chord information} (stage 1, unchanged).
+The joint witness passes all 136 distance-angle rows. WALL-ADAPTIVE-CORE excludes
+radius-$10^{-6}$ neighbourhoods through single pairs, with one square's angles free. The
+all-chord failure of the witness uses squares $0$ and $10$. The ceiling witness passes all
+directed square/incircle constraints, and both NOTCH and ISC (at its frames) reject it.
+\end{itemize}
+
+\section{The class $k=7$: what is available, and the remaining gap}
+
+\emph{Available (proved).} In every packing of seventeen squares in $[0,L]^2$, $L\le V$,
+with exactly ten near-axis squares: at every generic phase there are, in each direction,
+a full line or at least two lattice lines meeting exactly three near-axis cores
+(Lemma~\ref{lem:count}). Along each of them the band budget of Corollary~\ref{cor:three}
+holds. These owners satisfy the size requirement (chords $\ge1$, cores of side
+$s\ge4809/5000$) and the alignment requirement (one common line), with no centre box and no
+XR or S1J input.
+
+\emph{Not available.} A fourth owner on a three-core line, or a full line. By
+Proposition~\ref{prop:obs}, three-core lines alone do not give at-most-one, even in an
+actual packing of the class. By Corollary~\ref{cor:four}, a fourth owner of any tilt
+centred within $(\sqrt2-1)/2$ of the line would suffice. Nothing here forces one. The
+statement ``every packing with $k=7$ and $L<U$ has a line whose owners carry chord at
+least $L-2(\sqrt2-1)$'' is a global availability claim. It is \emph{not} proved and is not
+presented as a lemma. E1V satisfies it (Proposition~\ref{prop:attain} and
+Example~\ref{ex:mixed}). That is no evidence for other packings, and E1's structure is not
+assumed.
+
+\emph{Stage-1 mechanism.} ISC does not reach the $k=7$ complement. Its boxes are local
+and are not supplied by any theorem in an unresolved class.
+
+\paragraph{Replay.}\
+\texttt{python teams/team-b/runs/20260924-07/iface/check\_availability.py}\\
+(prints one PASS line, writes \texttt{CHECKS\_STAGE2.json}; stdlib only, exact arithmetic).
+
+\end{document}

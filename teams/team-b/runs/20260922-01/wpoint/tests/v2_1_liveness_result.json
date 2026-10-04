@@ -1,0 +1,262 @@
+{
+ "status": "ALL LIVENESS TESTS OK",
+ "note": "wp_verify_v2_1.py is NOT part of the pinned WP147 evidence",
+ "platform": "Windows-11-10.0.26200-SP0",
+ "python": "3.12.10",
+ "implementation": "CPython",
+ "mp_start_method": "spawn",
+ "verifier_v2_1_sha256": "1d76cf4fc1f27f166097ad06d6bf7df23026f93c9388550220549837b99f6f3d",
+ "verifier_v2_sha256": "67d20201549a0e4d6aa48c2908c87d029b149b91eef8fc05caa2e73aba18f068",
+ "tests": [
+  {
+   "test": "T0 pinned files byte-identical (sha256)",
+   "ok": true,
+   "got": {
+    "wp_verify_v2.py": "67d20201549a0e4d6aa48c2908c87d029b149b91eef8fc05caa2e73aba18f068",
+    "WP147_PROOF.tex": "6dec42b0f93853bfe52f7b272995577d51d13b1b55ed1529288740dc29431aa1",
+    "wp_verify.py": "30cd14c96c2ead20792467c635f6ed8ef86f6ecc28cc791c9f848c432b3f6836",
+    "certs/WP_L1176_256.txt": "b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f"
+   }
+  },
+  {
+   "test": "T0 make_manifest_wp147.py --check",
+   "ok": true,
+   "got": "MANIFEST OK"
+  },
+  {
+   "test": "T1 kernel AST identical in v1, v2, v2_1 (init_globals, rlow, process_box)",
+   "ok": true
+  },
+  {
+   "test": "T1 unchanged definitions have identical source text in v2 and v2_1",
+   "ok": true,
+   "got": []
+  },
+  {
+   "test": "T1 exactly the expected definitions changed/added, none removed",
+   "ok": true,
+   "got": {
+    "changed": [
+     "VERSION",
+     "__doc__",
+     "__main__block",
+     "main",
+     "traverse",
+     "worker_init"
+    ],
+    "added": [
+     "SHUTDOWN_GRACE",
+     "SHUTDOWN_INFO",
+     "_exited",
+     "bounded_shutdown",
+     "import:import multiprocessing",
+     "import:import multiprocessing.connection as mp_connection"
+    ],
+    "removed": []
+   }
+  },
+  {
+   "test": "T2 v2_1 workers: SIGINT/SIGBREAK ignored, SIGTERM default",
+   "ok": true,
+   "got": {
+    "SIGINT": "SIG_IGN",
+    "SIGBREAK": "SIG_IGN",
+    "SIGTERM": "SIG_DFL"
+   }
+  },
+  {
+   "test": "T2 contrast: pinned v2 workers ignore SIGTERM (the L1 mechanism)",
+   "ok": true,
+   "got": {
+    "SIGINT": "SIG_IGN",
+    "SIGBREAK": "SIG_IGN",
+    "SIGTERM": "SIG_IGN"
+   }
+  },
+  {
+   "test": "T3 external kill of a worker mid-run: v2_1",
+   "ok": true,
+   "prog": "wp_verify_v2_1.py",
+   "workers_found": 4,
+   "victim_pid": 15332,
+   "victim_cmd": "\"C:\\Users\\Lucas\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; ",
+   "terminated": true,
+   "seconds_after_kill": 0.1,
+   "rc": 3,
+   "last_line": "NOT VERIFIED: worker-failure: process pool broken: BrokenProcessPool('A process in the process pool was terminated abruptly while the future was running or pending.'); 1071 of 2048 top-level tasks did",
+   "log_status": "NOT VERIFIED",
+   "log_reason": "worker-failure",
+   "pool_shutdown": {
+    "immediate": true,
+    "workers": 3,
+    "killed": 0,
+    "still_alive": 0,
+    "manager_thread_stopped": true
+   },
+   "workers_left": [],
+   "seconds": 11.3,
+   "got": [
+    "worker-failure",
+    3
+   ]
+  },
+  {
+   "test": "T3 external kill of a worker mid-run: v2 (pinned, information only)",
+   "ok": true,
+   "prog": "wp_verify_v2.py",
+   "workers_found": 4,
+   "victim_pid": 9248,
+   "victim_cmd": "\"C:\\Users\\Lucas\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" \"-c\" \"from multiprocessing.spawn import spawn_main; ",
+   "terminated": true,
+   "seconds_after_kill": 0.1,
+   "rc": 3,
+   "last_line": "NOT VERIFIED: worker-failure: process pool broken: BrokenProcessPool('A process in the process pool was terminated abruptly while the future was running or pending.'); 1159 of 2048 top-level tasks did",
+   "log_status": "NOT VERIFIED",
+   "log_reason": "worker-failure",
+   "pool_shutdown": null,
+   "workers_left": [],
+   "seconds": 11.1,
+   "got": [
+    "worker-failure",
+    3
+   ],
+   "note": "terminated"
+  },
+  {
+   "test": "T4 stubborn survivors ignore SIGTERM, one worker dies: v2_1 terminates",
+   "ok": true,
+   "got": [
+    false,
+    "worker-failure"
+   ],
+   "seconds": 2.2,
+   "shutdown": {
+    "immediate": true,
+    "workers": 3,
+    "killed": 0,
+    "still_alive": 0,
+    "manager_thread_stopped": true
+   },
+   "no_child_left": true,
+   "platform_note": "Windows: Process.terminate() is TerminateProcess; this checks termination only"
+  },
+  {
+   "test": "T5 v2_1: exception + busy worker (300 s) -> returns within 30 s, workers killed",
+   "ok": true,
+   "got": [
+    false,
+    "worker-failure"
+   ],
+   "seconds": 0.6,
+   "shutdown": {
+    "immediate": true,
+    "workers": 2,
+    "killed": 2,
+    "still_alive": 0,
+    "manager_thread_stopped": true
+   },
+   "no_child_left": true
+  },
+  {
+   "test": "T5 contrast: pinned v2 waits for the busy task (20 s variant) before returning",
+   "ok": true,
+   "got": [
+    false,
+    "worker-failure"
+   ],
+   "seconds": 60.3,
+   "note": "control is live: v2 shutdown(wait=True) waits for running and already queued tasks"
+  },
+  {
+   "test": "T6 WP-1 case --grid 0 on the empty certificate",
+   "ok": true,
+   "got": [
+    "invalid-option",
+    2
+   ],
+   "seconds": 0.3,
+   "log_status": null,
+   "last_line": "NOT VERIFIED: invalid-option: argument --grid: grid must be >= 1, got 0"
+  },
+  {
+   "test": "T6 empty certificate, default options",
+   "ok": true,
+   "got": [
+    "failing-box",
+    1
+   ],
+   "seconds": 2.2,
+   "log_status": "NOT VERIFIED",
+   "last_line": "NOT VERIFIED: failing-box: task 408 has a box with weight < W0"
+  },
+  {
+   "test": "T6 W0 raised 0.5% (tests/neg_W0_up.txt)",
+   "ok": true,
+   "got": [
+    "failing-box",
+    1
+   ],
+   "seconds": 4.1,
+   "log_status": "NOT VERIFIED",
+   "last_line": "NOT VERIFIED: failing-box: task 408 has a box with weight < W0"
+  },
+  {
+   "test": "T6 --node-budget 50 on the positive certificate",
+   "ok": true,
+   "got": [
+    "incomplete-traversal",
+    3
+   ],
+   "seconds": 6.6,
+   "log_status": "NOT VERIFIED",
+   "last_line": "NOT VERIFIED: incomplete-traversal: task 408 stopped by node budget; task 416 stopped by node budget; task 424 stopped by node budget; task 456 stopped by node "
+  },
+  {
+   "test": "T6 interrupt hook after 5 tasks",
+   "ok": true,
+   "got": [
+    "interrupted",
+    3
+   ],
+   "seconds": 1.9,
+   "log_status": "NOT VERIFIED",
+   "last_line": "NOT VERIFIED: interrupted: signal test-hook received after 9 completed tasks; 2039 of 2048 top-level tasks did not return"
+  },
+  {
+   "test": "T6 real console interrupt during traversal",
+   "ok": true,
+   "got": [
+    "interrupted",
+    3
+   ],
+   "seconds_after_kill": 0.4,
+   "log_status": "NOT VERIFIED"
+  },
+  {
+   "test": "T7 recorded v2_1 positive replay reproduces the v2 counts",
+   "ok": true,
+   "got": {
+    "status": "VERIFIED",
+    "stats": {
+     "top_level_tasks": 2048,
+     "tasks_returned": 2048,
+     "tasks_complete": 2048,
+     "nodes": 749512,
+     "closed": 374871,
+     "empty": 909,
+     "split": 373732,
+     "failures": 0,
+     "tasks_missing": 0
+    },
+    "pool_shutdown": {
+     "immediate": false,
+     "workers": 10,
+     "killed": 0,
+     "still_alive": 0,
+     "manager_thread_stopped": true
+    },
+    "verifier_sha256_matches_file": true
+   }
+  }
+ ]
+}

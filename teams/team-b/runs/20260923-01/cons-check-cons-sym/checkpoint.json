@@ -1,0 +1,37 @@
+{
+ "worker": "cons-check-cons-sym",
+ "role": "internal non-author replay check of cons-sym (B-CONS)",
+ "status": "COMPLETE: verdict CONSISTENT-WITH-NOTES (no candidate below U; both exact checkers agree on all 6 exports + control)",
+ "done": [
+  "created dir; copied master verifier + control from ba22bc4 (sha256 f81c4eab.../80517f41..., identical to producer copies)",
+  "check_exact.py (own exact checker) + crosscheck.py: all 6 exports + control feasible, all 'greater' than U; exact agreement with master verifier on L, min wall margin and all 136 pair best-gaps; negative tests pass; master verifier outputs identical to producer's stored verify JSONs",
+  "scan_logs.py: 12 gz logs decompress to manifest sha/bytes/lines (lossless); 586106 log records + top.json: no Lf/deep.L/L_sym/config.L below U (float); FREEZE correctly not triggered",
+  "records: all 7 campaigns have required fields; no runner hash field; producer_commit null (uncommitted); B4/B6/B5 campaign best = top.json min, log/summary min lower by <=4.6e-13 (documented quirk); start counts and CPU total match reply",
+  "pool recount: 731 deep, 600 clustered (--max 600, omitted all >=4.7071), 136 clusters, 82 <4.70, 73 L classes; exports vs pool: L increase <=9.1e-14, centre move <=1.3e-13",
+  "e1_match.py: S000 exact vs E1 under swap symmetry: 13 squares within 4.0e-13 (centre+angle), 4 loose 1.6e-3..8.1e-2",
+  "runner FREEZE threshold is L < U-1e-9 (dead band 1e-9) in sym_search/release/compress_mc: no effect here (no logged L<U)",
+  "cell-completeness remark re-derived: 16 cells correct (B1 campaign family text says 15: typo)",
+  "replay: exact_export S000,S007 byte-identical (PYTHONDONTWRITEBYTECODE=1, output in replay/exact)",
+  "replays (current runner files, outputs in replay/): compress_mc seed 402 2 min = first 2146 records of B4 p2 identical except ms (491 deep polishes); compress_mc seed 301 1 min = first 1818 records of B3 identical; release seed 201 first 101 records identical then time-based source allocation diverges; sym_search seed 102 first 10 records identical then time-based cell allocation diverges; selftest PASS",
+  "compare_consfree.py: all 10 cons-free L classes <4.70 found; 63 new classes = S007's 4.681690 + 62 in (4.6817,4.70); lowest 5 classes = F0-F5 L values, 6th (4.681690) new",
+  "sym_and_cells.py: per-cell table matches B1/B1b summaries (16 cells); no pool entry <4.70 symmetric within 1e-6, but S019 (L=4.685293) is midline-mirror symmetric within 1.04e-6",
+  "replay logs gzipped (mtime=0); out/ LF-normalised"
+ ],
+ "in_progress": [],
+ "next_steps": [
+  "none for this check; spawner: commit cons-sym without tools/__pycache__, decide on runs/smoke and gz logs"
+ ],
+ "open_questions": [],
+ "replay_commands": [
+  "python check_exact.py inputs/control_packing_at_V.json ../cons-sym/exact/S00{0,1,4,5,6,7}_rational.json",
+  "python inputs/verify_rational_packing.py ../cons-sym/exact/S000_rational.json [--require-improvement]",
+  "python crosscheck.py",
+  "python scan_logs.py",
+  "python e1_match.py",
+  "(cwd cons-sym) PYTHONDONTWRITEBYTECODE=1 python tools/exact_export.py pool/pool.json S000 ../cons-check-cons-sym/replay/exact/S000",
+  "(cwd cons-sym) node src/compress_mc.js --families uniform --seed 402 --minutes 2 --out ../cons-check-cons-sym/replay/B4p2 --deep 1 --deep-max 4.70; then python compare_replay.py replay/B4p2/results.jsonl ../cons-sym/runs/B4-mc-deep/p2/results.jsonl.gz",
+  "(cwd cons-sym) node src/compress_mc.js --families uniform --seed 301 --minutes 1 --out ../cons-check-cons-sym/replay/B3p1",
+  "python compare_consfree.py",
+  "python sym_and_cells.py"
+ ]
+}

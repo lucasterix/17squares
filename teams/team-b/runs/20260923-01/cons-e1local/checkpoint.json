@@ -1,0 +1,62 @@
+{
+ "worker": "cons-e1local",
+ "status": "complete (session 1)",
+ "done": [
+  "read rules/policy",
+  "copied verifier+control; control PASS geometry, FAIL require-improvement",
+  "e1_contacts.py: 22 tight pairs, 29 tight wall-vertex contacts (analysis/e1_contacts.json)",
+  "e1_firstorder.py: all 512 first-order option combinations have Farkas residual <= 4e-16 (no first-order descent); dropping the 7 disjunctive pairs gives residual 0.263; free coords in critical cone (combo 0): sq2 dx+, sq4 slide, sq9 rattler, sq13 slide",
+  "B0-smallkick (90): all return to U+1.2e-13",
+  "B1-release1 (148+24): all final at U or at U+0.002118 / U+0.003396",
+  "B3-flip (91), B4-permute (123), B5-kick (160): no final L below U",
+  "C1-cluster-angle, C2-sq7-angle: L(delta) V-shaped kink minimum at delta=0",
+  "pool.js v2: value groups; exact export + verifier of top 4 groups: all PASS geometry, comparison greater (non-improvements): exact/cand_rank{1..4}.json, exact/verify_rank{1..4}.json",
+  "B6-rattler (92): best = E1 value; rattler into cluster gives U+0.003045",
+  "B2-release2: 283/1406 done (sessions s1 interrupted 3, s2 interrupted 30, s3 250)",
+  "rigidity.js all 512 selections",
+  "C3 partial: every stressed contact has positive initial slope dL/ddelta (0.018..0.324); unstressed (2-9, 6-9, sq2 x>=0, sq9 y>=0) cost 0 until delta~0.1-0.2; all L(delta) > U",
+  "B7 basin hopping 237 steps so far: best = E1 value; chain 1 trapped at U+0.002118",
+  "B2-release2 COMPLETE: 1332 branches (666 contact pairs x delta {0.03,0.15}); final values: U (1206), U+0.002118 (12), U+0.003396 (110), others >= U+0.0129",
+  "C3 COMPLETE: 37 contacts x 21 margins; all L(delta) > U for delta > 0 except unstressed contacts (flat at U until delta~0.1-0.2)",
+  "B7 (360 steps; RNG move-type defect recorded) and B8 (300 steps, hashed seeds): best = E1 value",
+  "final pool: 2720 final configs, 187 value groups; best 5 groups L-U = 1.2e-13 (E1), 2.118e-3, 3.045e-3, 3.396e-3, 4.595e-3",
+  "exact: cand_final_rank1..5 exported with kappa=1 (no inflation needed) and verified: geometry PASS, comparison greater (non-improvements)",
+  "e1group_stats.js: 1920 configs at U, max dist_E1 0.135, max core dist (excl 4,9,13) 0.102",
+  "no FROZEN candidate (no float-feasible configuration with L < U)"
+ ],
+ "in_progress": [],
+ "next_steps": [
+  "none inside E1 neighbourhood at this budget; spawner: commit directory, relay final report text (REPORT.md write was blocked)"
+ ],
+ "open_questions": [
+  "exact (algebraic) second-order local-optimality of E1 on the critical cone (sliders 4, 13, rattler 9, sq2) is not proved here"
+ ],
+ "replay_commands": [
+  "python inputs/verify_rational_packing.py inputs/control_packing_at_V.json",
+  "python e1_contacts.py",
+  "python e1_firstorder.py   (~70 s)",
+  "node smoke.js",
+  "node branches.js <campaign> [--limit N] [--out DIR]",
+  "node pool.js",
+  "python records.py",
+  "python exact_export.py exact/num_rankK.json exact/cand_rankK.json",
+  "python inputs/verify_rational_packing.py exact/cand_rankK.json",
+  "python dump_rows.py && node rigidity.js (~14 min)"
+ ],
+ "note_report": "Harness blocked writing REPORT.md after the initial skeleton; full report text goes into the final reply (per WORKER_RULES). Results persist in analysis/*.json, campaigns/*, pool/, exact/, checkpoint.json.",
+ "goal1": {
+  "contacts": "22 tight pairs (face-face axis [2,6],[2,9],[11,12],[11,16]; tilted [0,5],[0,8],[3,8],[3,13],[4,8]; corner [6,9],[12,16]; vertex-face [0,10],[0,14],[1,7],[3,6],[3,15],[4,16],[5,16],[7,8],[7,10],[7,15],[12,13]); 29 tight wall vertices; next pair residual 0.02316 (4,5)",
+  "firstorder": "512 distinct first-order cones (8192 raw selections; axis face-face options coincide to first order). Farkas/NNLS residual 1.9e-16..3.6e-16 for all -> no first-order descent. Dropping disjunctive pairs: residual 0.263. Selection-0 stress: 42 positive multipliers, sum 5.2363655076, min 0.00498 (matches legacy SOLUTION.tex numbers).",
+  "rigidity": "selection 0 critical cone: free coords only sq2 dx+, sq4 slide, sq9 rattler (dx+,dy+,dth+-), sq13 slide; other 13 squares immobile to first order",
+  "rigidity_all_selections": "rigidity.js (IPM LP) over all 512 selections: LP min dL >= -1.8e-21 (no descent; cross-checks NNLS); union of first-order mobile squares over all selections = {2,4,9,13}; other 13 squares immobile in every selection. analysis/e1_rigidity.json"
+ },
+ "budget": {
+  "campaign_process_wall_s_completed_sessions": 8991.5,
+  "interrupted_sessions": "C3 s1 (~35 min, 481 steps kept), B2 s1/s2 (3 and 30 branches kept), C3 s2 (1 step kept)",
+  "max_parallel_processes": 3,
+  "analysis_runs_s": {
+   "e1_firstorder.py": 67,
+   "rigidity.js": 836
+  }
+ }
+}

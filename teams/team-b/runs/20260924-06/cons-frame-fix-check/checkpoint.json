@@ -1,0 +1,25 @@
+{
+  "worker": "cons-frame-fix-check",
+  "task": "non-author check of cons-frame reuse repairs (B-20260923-004 rev 8; prompt teams/team-b/runs/20260924-06/prompts/checks.md section cons-frame-fix-check)",
+  "status": "complete",
+  "verdict": "CONSISTENT, with notes n1-n4 (see CHECK.md)",
+  "done": [
+    "item 1: check1_identity.py -> check1_identity.json: 1447 committed files (c02f73e3 = 702954e5) sha256-identical except checkpoint.json (expected) and 2 CRLF-only control_run/*.txt (pre-existing, mtime before the commit); census_v1.json and pins.json hashes match",
+    "item 2: check2_perm.py -> check2_perm.json: old key reproduces the defect (census order and 11/12 relabellings); capcache_v1 12/12 physically correct, 1 miss then hits, distinct keys for V2a/S971P; 4 adversarial mismatches raise PermutationMismatch",
+    "item 3: code-path inventory; check3_inject.py + both runners --retentionControl -> ret/; check3_verify.py -> ret/verify.json all_ok; check3_fixedtest.py -> ret/fixedtest/ FROZEN; check3_replay.py -> ret/replay_check.json (4 own replays, all_ok); exit 2 without retention base on all three runner modes",
+    "item 4: check4_exact.py -> check4_exact.json (V2a-S971 L3 realisation exact: containment, interior-disjoint, L > 11689/2500 > U, core = export squares 9,11..16); check4_scope.py -> check4_scope.json (dry recount equals the producer's numbers); gate numbers equal calibration/gate_v1.json and gate_addendum_v1.json; scope label and EXT461 wording checked"
+  ],
+  "in_progress": [],
+  "next_steps": [],
+  "open_questions": [
+    "label-free capacity fields of the 1411 inherited census_v1 rows are not recomputed (census rerun not requested)",
+    "S971P/S005/S006 literal-core equality with v3 cores taken from the producer's exact_levels_v3.json, not recomputed here"
+  ],
+  "replay_commands": [
+    "python teams/team-b/runs/20260924-06/cons-frame-fix-check/check1_identity.py",
+    "python teams/team-b/runs/20260924-06/cons-frame-fix-check/check2_perm.py",
+    "cd teams/team-b/runs/20260924-06/cons-frame-fix-check && rm -rf ret/fe_search_v4 ret/cmp_ret_v1 && python check3_inject.py ret/injections.json && node ../../20260924-05/cons-frame/fe_search_v4.js --retentionControl ret/injections.json --out ret/fe_search_v4 && node ../../20260924-05/cons-frame/comparator/cons_free_search_ret_v1.js --retentionControl ret/injections.json --out ret/cmp_ret_v1 && python check3_verify.py ret/injections.json ret/fe_search_v4 ret/cmp_ret_v1 > ret/verify.json",
+    "cd teams/team-b/runs/20260924-06/cons-frame-fix-check && python check3_fixedtest.py && python check3_replay.py",
+    "cd teams/team-b/runs/20260924-06/cons-frame-fix-check && python check4_exact.py && python check4_scope.py"
+  ]
+}

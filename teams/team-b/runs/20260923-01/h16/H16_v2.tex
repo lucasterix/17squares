@@ -1,0 +1,389 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\renewcommand{\thelemma}{\Alph{lemma}}
+\renewcommand{\thetheorem}{R3}
+\renewcommand{\thecorollary}{M}
+\renewcommand{\theproposition}{R2}
+\newcommand{\T}{\mathcal T}
+\newcommand{\Aa}{\mathcal A}
+\title{Conjecture H16 (family B-CM9X): falsification campaign and an unconditional
+tilt-$5.79^\circ$ theorem}
+\author{Team B worker \texttt{h16}, run 20260923-01 (queue task B-20260922-001 rev.~2, deliverable 3)\\
+Version 2: wording revision of \texttt{H16.tex} at producer commit \texttt{370fcae}}
+\date{2026-09-23}
+\begin{document}
+\maketitle
+\noindent\fbox{\begin{minipage}{0.97\textwidth}\small
+\textbf{Version 2 (2026-09-23): wording only.} This file revises \texttt{H16.tex} at producer commit
+\texttt{370fcae}, which stays byte-identical, after the internal adversary audit (\texttt{15ace68},
+objections O1--O4) and Team A's cross-audit (\texttt{ef27daf}, notes N1--N3), both SOUND. Theorem~R3,
+Corollary~M, Proposition~R2, Lemmas A--F, all proofs and the certificate are unchanged; the v2 scripts
+(\texttt{*\_v2.py}) have the same logic as the pinned v1 scripts with every \texttt{assert} replaced by an
+explicit check that raises (N1; checked by \texttt{tests/check\_v2\_equivalence.py}). Changes, as source
+line numbers of \texttt{H16.tex} (v1) $\to$ this file (v2); \texttt{diff} shows exactly these hunks:
+\begin{itemize}\setlength\itemsep{0pt}
+\item This note: new, v2 l.~25--43. Author line (version statement): v1 l.~16$\to$20--21. Layout only (\texttt{\string\emergencystretch}, so that the longer v2 file names cause no overfull lines): v1 l.~after 4$\to$5.
+\item O1 (lemma letters A--F everywhere): the printed letters were already A--F; the source label keys now equal them (\texttt{lem:C,I,G,S,B,J} $\to$ \texttt{lem:A--F}; lines touched by this renaming, two of which also carry replay pointers (last item): v1 l.~107$\to$133, 128$\to$154, 137--138$\to$163--164, 140$\to$166, 147--148$\to$173--174, 164$\to$190, 166$\to$192, 169$\to$195, 173$\to$199, 189--190$\to$215--216, 200$\to$226, 217$\to$243, 235--236$\to$262--263, 270$\to$300, 287--288$\to$317--318, 295$\to$326, 300--303$\to$331--336, 311$\to$344, 323$\to$358, 327$\to$362, 331$\to$366); letter key opening Section~3: v1 l.~83$\to$107--109; abstract names Lemma~D: v1 l.~31$\to$55; Theorem~R3, Corollary~M and Proposition~R2 are printed and referenced under these names (v1 printed ``Theorem 1 (R3)'', ``Corollary 1 (M)'', ``Proposition 1 (R2)''): v1 l.~after 11$\to$13--15, 205$\to$231, 248$\to$275, 268$\to$298. In \texttt{claim.json}'s statement ``Lemma~S'' means Lemma~D.
+\item O2 and N3 (Remark): ``Lemma AX is the case $w_0=1$'' $\to$ ``the tilt-0 case of H16 (the H16 consequence of Lemma AX) is the case $w_0=1$''; ``weaker than'' CM9 $\to$ ``incomparable with'' CM9, with the two witnessing tilt profiles; ``every tested $L$'' replaced by the replayed controls P1, M2: v1 l.~258--264$\to$285--294.
+\item N2 (exact $h_0$ width margin $\frac{61}{64291328705000}$): v1 l.~221$\to$247--248.
+\item O3 (Replay: correct timings, \texttt{random\_control} about 3\,s; v2 commands, tests, manifest check): v1 l.~334$\to$369--372, 337--341$\to$375--379, after 342$\to$381--383, after 343$\to$385--388.
+\item O4 (the chord-threshold remark is scoped to ``no grid of this type''): v1 l.~317$\to$350--352.
+\item Replay pointers in the text (v2 script names; mutation tests M2, M4 replace unreplayed claims of v1): v1 l.~273$\to$303, 287--288$\to$317--318, 290$\to$320--321, 297$\to$328, 300--303$\to$331--336.
+\end{itemize}
+\end{minipage}}
+\medskip
+
+\begin{abstract}
+H16 (CM9X, Task 3) asserts: for $L\le V=\frac{11689}{2500}$, sixteen closed unit squares with
+pairwise disjoint interiors in $[0,L]^2$, each of width $\le W=\frac{2289}{2000}$ (tilt $\le t_W
+\approx 9.026^\circ$), leave no open disk of radius $\frac12$ inside $[0,L]^2$ disjoint from their
+interiors. (i) A float falsification campaign (sixteen narrow squares plus a disk, nine start
+families, and the analogous actual $m=1$ packing search) found no configuration below
+$4.7071068\approx4+\frac1{\sqrt2}$; H16 is \emph{not} refuted, and no packing below $U$ was found.
+(ii) \textbf{Theorem R3 (unconditional, exact certificate):} H16 holds when every one of the
+sixteen squares has width $\le w_0=\frac{5479}{5000}$ (tilt $\le t_0\approx5.791^\circ$).
+Consequently every packing of seventeen unit squares in $[0,L]^2$ with $L\le V$ has at least two
+squares of width $>\frac{5479}{5000}$. (iii) A reusable structure lemma (Lemma~\ref{lem:D}): under the same width
+bound the sixteen squares carry a bijective $4\times4$ labelling in which square $Q_{kj}$ contains
+an explicit plus-shaped octagon. The method cannot pass $w\approx1.09588$ (tilt $5.796^\circ$);
+the tilt range $(5.79^\circ,9.03^\circ]$ of H16 remains open.
+\end{abstract}
+
+\section{Conventions and constants}
+A \emph{unit square} is a closed square of side $1$. Its orientation is represented by the unique
+$\theta\in(-\frac\pi4,\frac\pi4]$ such that $u=(\cos\theta,\sin\theta)$ and
+$u'=(-\sin\theta,\cos\theta)$ are its edge normals; its \emph{width} is
+$w=\cos\theta+|\sin\theta|\in[1,\sqrt2]$ (the length of both coordinate projections), and its
+\emph{tilt} is $|\theta|$. Width $\le w_0$ is equivalent to tilt $\le t_0$ where
+$\cos t_0+\sin t_0=w_0$, since $\cos t+\sin t$ increases on $[0,\frac\pi4]$.
+Squares may touch each other and the walls; interiors are pairwise disjoint.
+A \emph{free disk} for a family of squares in $[0,L]^2$ is an open disk $D$ of radius $\frac12$ with
+$D\subseteq[0,L]^2$ (equivalently its centre $p\in[\frac12,L-\frac12]^2$) and $D\cap\operatorname{int}Q
+=\emptyset$ for every square $Q$ of the family. Since $D$ is open and $Q=\overline{\operatorname{int}Q}$,
+$D\cap\operatorname{int}Q=\emptyset$ implies $D\cap Q=\emptyset$, i.e.\ $|p-z|\ge\frac12$ for all
+$z\in Q$.
+Constants: $V=\frac{11689}{2500}$, $W=\frac{2289}{2000}$ ($t_W\approx9.026^\circ$), $U\approx
+4.67553009360455$ (archived E1 side, $U<V$). For $w\in[1,\sqrt2]$ put
+\[
+  \ell(w)=1+w-w^2,\qquad A(w)=w-\tfrac{w^2-1}2 .
+\]
+Both are non-increasing on $[1,\sqrt2]$ ($\ell'=1-2w<0$, $A'=1-w\le0$), $\ell(1)=A(1)=1$, and
+$\ell(w)\le w$, $A(w)\le1$.
+
+\section{Discovery campaign (floats; no proof, no lower-bound implication)}
+Runner \texttt{discovery/h16search.js} (Node, labelled DISCOVERY ONLY). Mode \texttt{disk}:
+sixteen squares with tilt $\theta_i=t_W\sin\varphi_i$ (so width $\le W$ by construction), free
+centres, free disk centre; mode \texttt{sq17}: the disk replaced by an actual seventeenth unit
+square of tilt in $[t_W,\frac\pi2-t_W]$ (width $\ge W$), i.e.\ an actual $m=1$ packing search.
+Penalties: exact separating-axis penetration depth for square pairs, exact square--point distance
+for the disk, exact containment; L-BFGS at fixed $L$, continuation in $L$, then basin hopping by
+adjacency-changing perturbations (20--25 hops per start). Start families: \texttt{cross},
+\texttt{tiltblocks} (four $2\times2$ blocks, each block rotated and sheared), \texttt{crosstilt},
+\texttt{stagger} (staggered rows), \texttt{rows} (4-4-4-4 and 5-4-4-3-type rows with the disk in a
+row gap), \texttt{random} (uniform), \texttt{diskwall}, \texttt{diskcorner} (disk at a wall/corner),
+\texttt{e1derived} (E1 with one square removed/replaced). Budgets, seeds, per-start results and
+stopping reasons are in \texttt{campaign/*.json} and \texttt{campaign/*.log}, summarised in
+\texttt{campaign/CAMPAIGNS.json}.
+
+\emph{Outcome.} Every family's best configuration has $L\ge4.7071068$; the best configurations are
+all of the ``grid with one column gap and one row gap'' type (the cross is the special case with
+central gaps; the disk sits at the crossing of the two gaps, at any of the $3\times3$ interior
+crossings, e.g.\ near $(1.354,1.354)$ or $(3.354,3.354)$), with individual squares away from the disk
+tilted by up to $8.9^\circ$ without cost. Nothing at or below $V$ was found in either mode, so
+H16 is not refuted and the FREEZE rule was not triggered. Four of the best 16+disk configurations
+were exported exactly (\texttt{controls/exact\_*.json}, verified by \texttt{h16\_exact.py} as valid
+16+disk configurations with $L\approx4.707107>V$) and used as negative controls below.
+
+\section{The grid lemmas}
+Lemma letters, used everywhere in this version and in the v2 scripts: A chord, B interval hitting,
+C grid covering, D structure, E combined point, F junctions.
+\begin{lemma}[chord]\label{lem:A}
+Let $Q$ be a unit square with centre $c=(c_x,c_y)$ and width $w$. For every $x$ with
+$|x-c_x|<\ell(w)/2$ the open vertical chord $\{y:(x,y)\in\operatorname{int}Q\}$ is an open interval
+of length $\ge1$.
+\end{lemma}
+\begin{proof}
+Reflection in a vertical line preserves vertical chords and changes $\theta$ to $-\theta$, so let
+$\theta\in[0,\frac\pi4]$, $c_\theta=\cos\theta\ge s_\theta=\sin\theta\ge0$, $w=c_\theta+s_\theta$.
+In coordinates centred at $c$, $Q=\{z:|z\cdot u|\le\frac12,\ |z\cdot u'|\le\frac12\}$. For
+$\theta=0$ the chord at $|x-c_x|<\frac12=\ell(1)/2$ has length $1$. For $\theta>0$ the vertices are
+$\pm\frac12(c_\theta-s_\theta,c_\theta+s_\theta)$ (top/bottom) and
+$\pm\frac12(c_\theta+s_\theta,s_\theta-c_\theta)$ (right/left). For $|v|\le\frac{c_\theta-s_\theta}2$
+(horizontal offset $v=x-c_x$) the vertical line crosses the two edges with normal $\pm u'$, and the
+chord length is $1/c_\theta\ge1$. For $\frac{c_\theta-s_\theta}2\le|v|\le\frac w2$ it crosses one edge
+of each normal direction; the upper edge through the top and right vertices has slope
+$-c_\theta/s_\theta$, the lower edge through the bottom and right vertices has slope
+$s_\theta/c_\theta$, so the length is affine in $|v|$ with slope
+$-(c_\theta/s_\theta+s_\theta/c_\theta)=-1/(s_\theta c_\theta)$ and vanishes at $|v|=w/2$: it equals
+$(w/2-|v|)/(s_\theta c_\theta)$. It is $\ge1$ iff $|v|\le w/2-s_\theta c_\theta=w/2-(w^2-1)/2=\ell(w)/2$
+(using $w^2=1+2s_\theta c_\theta$), and $w/2-s_\theta c_\theta\ge(c_\theta-s_\theta)/2$ because
+$s_\theta(1-c_\theta)\ge0$. The open chord at an interior abscissa is the open segment between the
+two boundary crossings, of the same length.
+\end{proof}
+
+\begin{lemma}[interval hitting]\label{lem:B}
+If $(e,f)$ is an open interval and $x_1<x_2<x_3<x_4$ satisfy $x_1<f$, $x_4>e$ and
+$x_{i+1}-x_i<f-e$ for $i=1,2,3$, then some $x_i\in(e,f)$.
+\end{lemma}
+\begin{proof}
+Let $i$ be maximal with $x_i<f$. If $x_i\le e$ then $i<4$ (as $x_4>e$) and $x_{i+1}\ge f$, so
+$x_{i+1}-x_i\ge f-e$, a contradiction.
+\end{proof}
+
+Fix $L>0$ and $w_0\in[1,\sqrt2)$, and write $A=A(w_0)$, $\ell=\ell(w_0)$. A quadruple
+$x_1<x_2<x_3<x_4$ is \emph{tight} if $x_1<A$, $x_4>L-A$ and all gaps are $<\ell$; it is \emph{loose}
+if $x_1<1$, $x_4>L-1$ and all gaps are $<1$. Put, for $k=1,\dots,4$,
+\[
+  \T_k=\bigl(L-A-(4-k)\ell,\ A+(k-1)\ell\bigr),\qquad \Aa_k=(L-5+k,\ k).
+\]
+\emph{$\T_k$ is exactly the set of $k$-th entries of tight quadruples, $\Aa_k$ that of loose
+quadruples:} if $x$ is tight then $x_k<x_1+(k-1)\ell<A+(k-1)\ell$ and $x_k>x_4-(4-k)\ell>L-A-(4-k)\ell$;
+conversely for $\xi\in\T_k$ put $x_i=\xi+(i-k)\lambda$ with $\lambda\in(0,\ell)$ larger than
+$(\xi-A)/(k-1)$ (if $k>1$) and $(L-A-\xi)/(4-k)$ (if $k<4$), possible since both are $<\ell$. The
+same with $A=\ell=1$ gives $\Aa_k$. Since $A\le1$ and $\ell\le1$, $\T_k\subseteq\Aa_k$.
+
+\begin{lemma}[grid covering]\label{lem:C}
+Let $Q_1,\dots,Q_{16}$ be unit squares with pairwise disjoint interiors in $[0,L]^2$, each of width
+$\le w_0$. If $x$ is tight and $y$ is loose, then each of the sixteen points $(x_a,y_b)$ lies in the
+interior of exactly one $Q_i$, and each $Q_i$ contains exactly one of them. The same holds with $x$
+loose and $y$ tight.
+\end{lemma}
+\begin{proof}
+Let $Q$ have centre $c$ and width $w\le w_0$. Since $Q\subseteq[0,L]^2$, $w/2\le c_x\le L-w/2$. Put
+$J=(c_x-\ell(w)/2,\,c_x+\ell(w)/2)$. Its length is $\ell(w)\ge\ell$, its right end is
+$\ge w/2+\ell(w)/2=A(w)\ge A>x_1$ and its left end is $\le L-A(w)\le L-A<x_4$. By Lemma~\ref{lem:B}
+some $x_a\in J$, and by Lemma~\ref{lem:A} the open vertical chord of $Q$ at $x_a$ is an open interval
+$(e,f)\subseteq(0,L)$ with $f-e\ge1$; then $f\ge1>y_1$, $e\le L-1<y_4$ and the gaps of $y$ are
+$<1\le f-e$, so by Lemma~\ref{lem:B} some $y_b\in(e,f)$, i.e.\ $(x_a,y_b)\in\operatorname{int}Q$.
+Choosing one such point per square gives a map from the sixteen squares to the sixteen points; it
+is injective because the interiors are disjoint, hence bijective, and no point lies in two
+interiors. The second statement follows by reflecting everything in the diagonal $x=y$, which
+preserves unit squares, widths and $[0,L]^2$.
+\end{proof}
+
+\begin{lemma}[structure]\label{lem:D}
+In the situation of Lemma~\ref{lem:C} assume $L<2A+3\ell$ (equivalently every $\T_k\ne\emptyset$).
+Then for all $k,j\in\{1,\dots,4\}$ there is a square $Q_{kj}$ of the family with
+\[
+  (\T_k\times\Aa_j)\cup(\Aa_k\times\T_j)\subseteq\operatorname{int}Q_{kj},
+\]
+hence the closed octagon $O_{kj}=\operatorname{conv}\bigl(\overline{\T_k}\times\overline{\Aa_j}\cup
+\overline{\Aa_k}\times\overline{\T_j}\bigr)$ lies in $Q_{kj}$, and the sixteen squares $Q_{kj}$ are
+pairwise distinct. Writing $\T_k=(a_k,b_k)$, $\Aa_k=(\alpha_k,\beta_k)$, the vertices of $O_{kj}$
+are
+\[
+(b_k,\beta_j),\ (\beta_k,b_j),\ (a_k,\beta_j),\ (\alpha_k,b_j),\ (\alpha_k,a_j),\ (a_k,\alpha_j),\
+(b_k,\alpha_j),\ (\beta_k,a_j).
+\]
+\end{lemma}
+\begin{proof}
+Every point of the open rectangle $\T_k\times\Aa_j$ is the point $(x_k,y_j)$ of a tight $x$ and a
+loose $y$, hence interior to some square (Lemma~\ref{lem:C}). The rectangle is connected and the
+interiors are pairwise disjoint open sets, so it lies in a single interior. The same holds for
+$\Aa_k\times\T_j$ (second part of Lemma~\ref{lem:C}); the two rectangles share
+$\T_k\times\T_j\neq\emptyset$, so it is the same square $Q_{kj}$. $Q_{kj}$ is closed and convex, so it
+contains the closed convex hull. For distinctness fix one tight $x$ and one loose $y$; then
+$(x_k,y_j)\in\T_k\times\Aa_j\subseteq\operatorname{int}Q_{kj}$ and by Lemma~\ref{lem:C} these sixteen
+points lie in sixteen different squares.
+\end{proof}
+
+\begin{lemma}[combined point]\label{lem:E}
+Let $Q$ be a unit square with edge normals $u,u'$ and let $P,P'\in Q$. Then
+$q=(P\cdot u)\,u+(P'\cdot u')\,u'\in Q$.
+\end{lemma}
+\begin{proof}
+$Q=\{z:\alpha\le z\cdot u\le\alpha+1,\ \beta\le z\cdot u'\le\beta+1\}$ for some $\alpha,\beta$, and
+$q\cdot u=P\cdot u$, $q\cdot u'=P'\cdot u'$ since $u,u'$ are orthonormal.
+\end{proof}
+Applied to two vertices of $O_{kj}$ this puts into $Q_{kj}$ the corners of the smallest rectangle
+with sides along $u,u'$ containing $O_{kj}$. At $\theta=0$ these are the corners of
+$\overline{\Aa_k}\times\overline{\Aa_j}$ (the long arms of the plus-shaped octagon fix both
+coordinate extents); for $\theta\ne0$ they move by $O(|\sin\theta|)$, in directions that the
+certificate tracks exactly. The corner points of Proposition~\ref{prop:R2}, by contrast, are
+displaced inward by the full shrinkage $\beta_k-b_k$ of $\T_k$ against $\Aa_k$ whatever the actual
+tilt is. This is what lets the method reach tilt $5.79^\circ$ instead of $1.69^\circ$.
+
+\begin{lemma}[junctions]\label{lem:F}
+In the situation of Lemma~\ref{lem:C} assume every $\T_k\neq\emptyset$ and every closed complementary
+interval of $\bigcup_k\T_k$ in $[0,L]$ (the ``$\T$-gaps'' $[0,a_1]$, $[b_k,a_{k+1}]$, $[b_4,L]$) has
+length $<1$. If $D$ is a free disk with centre $p$ then $p_x\notin\bigcup_k\Aa_k$ and
+$p_y\notin\bigcup_k\Aa_k$; i.e.\ $p$ lies in a \emph{junction} $G_i\times G_{i'}$, where
+$G_0=[0,L-4]$, $G_k=[k,L-4+k]$ ($k=1,2,3$), $G_4=[4,L]$.
+\end{lemma}
+\begin{proof}
+Suppose $p_x\in\Aa_k$. The open interval $I=(p_y-\frac12,p_y+\frac12)\subseteq[0,L]$ has length $1$; if
+it missed $\bigcup\T_m$ it would, being connected, lie in one $\T$-gap, of length $<1$. So some
+$y\in I\cap\T_m$, and $(p_x,y)\in D$. But $(p_x,y)$ is the point $(x_k,y_m)$ of a loose $x$ and a
+tight $y$, hence interior to a square (Lemma~\ref{lem:C}), contradicting freeness. Symmetrically for
+$p_y$.
+\end{proof}
+
+\section{Theorem R3}
+\begin{theorem}\label{thm:R3}
+Let $L\le V$ and let $Q_1,\dots,Q_{16}$ be unit squares with pairwise disjoint interiors contained in
+$[0,L]^2$, each of width $\le w_0=\frac{5479}{5000}$ (tilt $\le t_0$, $t_0\approx5.7912^\circ$). Then
+there is no open disk of radius $\frac12$ contained in $[0,L]^2$ and disjoint from all
+$\operatorname{int}Q_i$.
+\end{theorem}
+\begin{proof}
+A configuration in $[0,L]^2$ with $L\le V$ is also one in $[0,V]^2$ (squares and disk), so let
+$L=V$. With $w_0=\frac{5479}{5000}$: $A=\frac{49770559}{50000000}$, $\ell=\frac{22375559}{25000000}$,
+$2A+3\ell-V\approx2.894\cdot10^{-4}>0$ (so every $\T_k\ne\emptyset$, each of length
+$2A+3\ell-V$), and the $\T$-gaps have lengths $\approx0.99512,\,0.89473,\,0.89473,\,0.89473,
+\,0.99512$, all $<1$ (all exact in the script). Let $D$ be a free disk with centre $p$. By
+Lemma~\ref{lem:F}, $p\in J_{ii'}:=(G_i\times G_{i'})\cap[\frac12,V-\frac12]^2$ for some
+$i,i'\in\{0,\dots,4\}$.
+
+\emph{Tilt parametrisation.} $h_0=\frac{8101}{160159}$ satisfies (exactly)
+$\frac{1-h_0^2+2h_0}{1+h_0^2}- w_0=\frac{61}{64291328705000}\approx9.5\cdot10^{-13}>0$ (the exact width
+margin: small, but every comparison is exact), i.e.\ $2\arctan h_0\ge t_0$, and $h_0<\frac25<\tan\frac\pi8$.
+Every square of the family has orientation $\theta=2\arctan h$ with $|h|\le h_0$. The script splits
+$[-h_0,h_0]$ into $32$ equal intervals $[h_1,h_2]$ (with $0$ an endpoint). On each,
+$c=\frac{1-h^2}{1+h^2}$, $s=\frac{2h}{1+h^2}$; $s^2$ is monotone (the interval lies on one side of $0$)
+and $sc=\frac12\sin2\theta$ is increasing ($|\theta|<\frac\pi4$), so $s^2\in S_2$, $sc\in S_{c}$ with
+exact rational endpoint values.
+
+\emph{Enclosures.} For each $(k,j)$, each corner type $\kappa\in\{\mathrm{NE,NW,SW,SE}\}$ with
+corresponding corner $Z$ of $\overline{\Aa_k}\times\overline{\Aa_j}$, and each tilt interval, the
+script chooses two vertices $P,P'$ of $O_{kj}$ (by a float rule; any choice is valid) and encloses
+$q(\theta)=(P\cdot u)u+(P'\cdot u')u'$. With $a=P-Z$, $b=P'-Z$ and $Z=(Z\cdot u)u+(Z\cdot u')u'$,
+\[
+  q-Z=\bigl(a_1+(b_1-a_1)s^2+(a_2-b_2)sc,\ \ b_2+(a_2-b_2)s^2+(a_1-b_1)sc\bigr),
+\]
+which is enclosed in a rational box $S$ by exact interval arithmetic. By Lemmas~\ref{lem:D}
+and~\ref{lem:E}, $q(\theta_{kj})\in Q_{kj}$ for the actual tilt $\theta_{kj}$ of $Q_{kj}$, and
+$q(\theta_{kj})$ lies in the box of the interval containing $\tan(\theta_{kj}/2)$.
+
+\emph{Covering.} Each $J_{ii'}$ is subdivided adaptively into closed rectangles $C$. A rectangle is
+accepted with $(k,j,\kappa)$ if for \emph{every} tilt interval
+$\max_{z\in C,\ q\in S}|z-q|^2=\max(|x_1-X_0|,|X_1-x_0|)^2+\max(|y_1-Y_0|,|Y_1-y_0|)^2<\frac14$
+($C=[x_0,x_1]\times[y_0,y_1]$, $S=[X_0,X_1]\times[Y_0,Y_1]$). The script accepts all $25$ junctions
+with $88$ rectangles in total (exact Fractions). Hence $p$ lies in an accepted $C$ with some
+$(k,j,\kappa)$, and $|p-q(\theta_{kj})|<\frac12$ with $q(\theta_{kj})\in Q_{kj}$, contradicting
+$D\cap Q_{kj}=\emptyset$.
+\end{proof}
+
+\begin{corollary}\label{cor:M}
+Every packing of seventeen unit squares in $[0,L]^2$ with $L\le V$ has at least two squares of width
+$>\frac{5479}{5000}$ (tilt $>5.79^\circ$).
+\end{corollary}
+\begin{proof}
+If sixteen had width $\le w_0$, the open disk of radius $\frac12$ inscribed in the seventeenth
+square lies in its interior, hence in $[0,L]^2$ and disjoint from the other interiors, contradicting
+Theorem~\ref{thm:R3}.
+\end{proof}
+
+\begin{remark}[relation to known results] The tilt-$0$ case of H16 (the H16 consequence of Lemma~AX
+of CM9X) is the case $w_0=1$ of Theorem~\ref{thm:R3}. The same script with $w_0=1$ also certifies
+$L=\frac{4707}{1000}<4+\frac1{\sqrt2}$ and fails at $L=4+\frac{985}{1393}$, where the cross
+configuration exists (\texttt{tests/test\_v2\_raises.py}, controls P1 and M2). Corollary~M is
+unconditional and does not use or depend on CM9. It is \emph{incomparable with} CM9's pending claim
+(every packing with $L\le V$ has a square of tilt $>9^\circ$): as exclusions, tilt profiles with one
+square of tilt $>9^\circ$ and all others of tilt $\le t_0$ are excluded by Corollary~M but not by
+CM9, and profiles with two squares of tilt in $(t_0,9^\circ]$ and all others smaller are excluded by
+CM9 but not by Corollary~M. It is weaker than the full consequence of H16 (at least two squares of
+width $>W$). It excludes nothing that E1 violates: E1 has seven squares of width $>W>w_0$.
+\end{remark}
+
+\section{Proposition R2 (weaker, independent cross-check)}
+\begin{proposition}\label{prop:R2}
+Theorem~\ref{thm:R3} with $w_0$ replaced by $\frac{1029}{1000}$ (tilt $\le1.69^\circ$) holds by an
+argument using only Lemmas~\ref{lem:C} and~\ref{lem:F}: the free disk must avoid the points
+$(t,z)$ with $t$ an endpoint of the $\T$-gap containing $G_i$ and $z$ a non-wall endpoint of
+$G_{i'}$ (and symmetrically), because these points lie in the closure of $\bigcup\T\times\bigcup\Aa$,
+which is covered; \texttt{r2\_certificate\_v2.py} covers all $25$ junctions by open disks of radius
+$\frac12$ around these points (exact, $136$ rectangles).
+\end{proposition}
+The corner-point method is limited by the middle junction: with $\tau=2-A-\ell=\frac{(3w-1)(w-1)}2$
+and $g=V-4$ it needs $(g/2+\tau)^2+g^2/4<\frac14$, which fails at $w=\frac{103}{100}$ (checked). An
+earlier draft of this worker also claimed a ``localisation'' statement (all junctions but the
+middle one excluded at $w=\frac{53}{50}$, wall junctions at $w=\frac{27}{25}$); the corner-point
+certificate \emph{fails} for it (junction $(1,2)$ at $w=\frac{53}{50}$), so that claim is
+withdrawn. Theorem~R3 makes it unnecessary.
+
+\section{Negative controls and consistency checks}
+\begin{enumerate}
+\item \emph{Cross.} At $L_c=4+\frac{985}{1393}>4+\frac1{\sqrt2}$ the cross configuration (sixteen
+axis squares in four corner $2\times2$ blocks, disk at the centre) is an exact valid 16+disk
+configuration (\texttt{h16\_exact\_v2.py selftest}); every necessary condition used (Lemma~\ref{lem:D}:
+each octagon in exactly one square, labels distinct; Lemma~\ref{lem:E} points inside their
+squares; disk centre at distance $\ge\frac12$ from all of them) holds exactly
+(\texttt{r3\_certificate\_v2.py}), and the covering certificate correctly \emph{fails} at $L_c$, $w_0=1$
+(\texttt{tests/test\_v2\_raises.py}, mutation M2).
+\item \emph{Tilted actual configurations.} Four float optima of the campaign were exported exactly
+(rational centres, rational half-angle tangents, uniform inflation by $1+10^{-7}$) and verified
+as valid 16+disk configurations with $L\approx4.7071074>V$ and maximal widths $1.02907$,
+$1.03115$, $1.07968$ (tilt $4.77^\circ$) and $1.00022$. For each, at its own $L$ and its own maximal
+width, all necessary conditions of Lemmas~\ref{lem:D}, \ref{lem:E} hold exactly (no
+contradiction), as they must.
+\item \emph{Random actual configurations at $L=V$.} \texttt{controls/\allowbreak random\_control\_v2.py} generates
+(seeded) forty exact configurations of sixteen squares with rational half-angle tangents
+$|h|\le h_0$, laid out in four rows or four columns with independent random offsets (columns not
+aligned), verifies them exactly, and checks exactly: Lemma~\ref{lem:C} on random tight/loose
+quadruples in both orientations, Lemma~\ref{lem:D} (each closed octagon in exactly one square,
+distinct labels) and Lemma~\ref{lem:E} (all vertex pairs). All hold. A mutation test (loose sets
+enlarged: loose quadruples drawn with $x_1<\frac{103}{100}$, $x_4>L-\frac{103}{100}$ and gaps
+$<\frac{103}{100}$) is detected (\texttt{tests/\allowbreak test\_v2\_raises.py}, mutation M4), so the test is
+sensitive.
+\item \emph{E1.} The exact E1-derived packing at $L=V$ (file
+\texttt{e1\_rational\_at\_V.json} in \texttt{lp-branch} of run 20260922-01) has seven squares
+of width $>W>w_0$; Corollary~M (at least two squares of width $>w_0$) is consistent with it, and
+Theorem~R3 does not apply to any sixteen of its squares.
+\end{enumerate}
+
+\section{Limits of the method and remaining gap}
+Lemma~\ref{lem:D} needs $\T_k\neq\emptyset$, i.e.\ $4w_0^2-5w_0+(V-4)<0$, i.e.\
+$w_0<\frac{5+\sqrt{25-16(V-4)}}8\approx1.095877$ (tilt $5.796^\circ$); the certified
+$w_0=\frac{5479}{5000}$ is within $8\cdot10^{-5}$ of this limit. Replacing ``chord $\ge1$'' by
+``chord $\ge h$'' ($h<1$) gives tight sets $\T^h$ nonempty iff $L<5w-4h(w^2-1)$ and loose sets
+$(L-(5-k)h,kh)$ nonempty iff $h>L/5$; at $w=W$ these are incompatible ($5W-4h(W^2-1)>V$ forces
+$h<0.845<V/5$), so no grid of this type reaches $t_W$, and for $h<0.992$ the junction side
+$L-4h$ exceeds $\frac1{\sqrt2}$ and the corner covering fails anyway. This is proved only for the
+one-parameter family of grids just described (one chord threshold $h$ for all squares); it says
+nothing about other grid variants or other mechanisms.
+
+\emph{Open:} H16 when at least one of the sixteen squares has tilt in $(5.79^\circ,9.03^\circ]$.
+For packings, Corollary~M leaves open the packings with $L\le V$ that have at least two squares of
+width $>w_0$ but at most one of width $>W$ (the case H16 would exclude). Targets T1 and T2 of
+CM9X are not addressed: their sixteen other squares are only assumed to have width $\le W$, beyond
+the range of Lemma~\ref{lem:D}. The float campaign found no 16+disk configuration below
+$4.7071068$ with tilts up to $t_W$; that is evidence only. (The statement ``the corner covering
+fails for $h<0.992$'' above is a heuristic remark about this method, not a theorem.)
+
+\emph{Adversary should attack first:} (1) Lemma~\ref{lem:C}/\ref{lem:D}: the claim that the good
+interval $J$ has right end $\ge A(w_0)$ and length $\ge\ell(w_0)$ for every width $w\le w_0$, and
+the connectedness step; (2) the enclosure formula for $q-Z$ and the monotonicity of $s^2$ and $sc$
+on each tilt interval; (3) the claim that every narrow square's orientation satisfies
+$|\tan(\theta/2)|\le h_0$; (4) Lemma~\ref{lem:F}'s $\T$-gap computation.
+
+\section*{Replay}
+From the repository root (Python 3.12 standard library; exact Fractions). Measured wall times
+(Windows 11, Python 3.12.10): about $0.2$\,s for each of \texttt{r3}, \texttt{r2} and
+\texttt{h16\_exact}; about $3$\,s for \texttt{random\_control}; about $7$\,s for each test script.
+The v2 checkers contain no \texttt{assert} and may also be run with \texttt{python -O}.
+\begin{verbatim}
+H=teams/team-b/runs/20260923-01/h16
+python $H/r3_certificate_v2.py            # -> R3 CERTIFICATE PASS (v2)
+python $H/r2_certificate_v2.py            # -> R2 CERTIFICATE PASS (v2)
+python $H/h16_exact_v2.py selftest        # -> H16 EXACT SELFTEST PASS (v2)
+python $H/controls/random_control_v2.py   # -> RANDOM CONTROL PASS (v2)
+python $H/h16_exact_v2.py disk $H/controls/exact_disk_cross_s11.json
+                        # -> VALID 16+DISK CONFIGURATION (L > V)
+python $H/tests/test_v2_raises.py         # -> V2 MUTATION TESTS PASS
+python $H/tests/check_v2_equivalence.py   # -> V2 EQUIVALENCE PASS
+python $H/make_manifest_h16_v2.py --check # -> MANIFEST H16 V2 CHECK PASS
+\end{verbatim}
+The pinned v1 files (byte-identical to commit \texttt{370fcae}) still replay without \texttt{-O} (never
+with it) and print the same PASS lines without ``(v2)'': \texttt{r3\_certificate.py},
+\texttt{r2\_certificate.py}, \texttt{h16\_exact.py}~\texttt{selftest} and
+\texttt{controls/\allowbreak random\_control.py}.
+\end{document}

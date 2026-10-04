@@ -1,0 +1,294 @@
+\documentclass[10pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=0.9in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Int}{\operatorname{int}}
+\begin{document}
+\title{B-LP: separating-axis branches, fixed-angle LP duality,\\
+and support obstructions for pair-supported certificates}
+\author{Team B worker \texttt{lp-branch}, round 20260922-01, base \texttt{c91f22d}}
+\date{22 September 2026 --- status: candidate (obstruction + machinery); no packing domain is excluded}
+\maketitle
+
+\noindent Throughout, $V=11689/2500=4.6756>U\approx 4.67553009360455$ and $s_{17}$, $Q$, $R_\theta$,
+admissibility are as in \texttt{PROBLEM.tex} (closed squares, boundary contact allowed, interiors disjoint).
+No accepted or pending project result (FC1, RP3, RP4, \dots) is used as a dependency.
+
+\paragraph{Summary.}
+(1) Theorem~\ref{thm:sat}: exact separating-axis disjunction with a \emph{common} threshold
+$\tau_{ij}=(1+|\cos\Delta|+|\sin\Delta|)/2$ for all $8$ signed branches; complete, non-redundant, touching and
+parallel cases included. (2) Proposition~\ref{prop:lp}: the fixed-angle branch LP, monotonicity in $L$, its Farkas
+dual as a force balance. (3) Lemma~\ref{lem:box}: a residual-form box-validity criterion with exact rational
+enclosures (implemented). (4) Theorem~\ref{thm:cover}: soundness of branch-covering certificates.
+(5) Theorem~\ref{thm:host} and Corollary~\ref{cor:support}: \textbf{exact obstruction}. Any pair-supported
+certificate on any angle box needs a pair graph of chromatic number $\ge 10$ (so $\ge 45$ pairs and $\ge10$
+squares), $\ge 15$ ($\ge 105$ pairs) on boxes meeting the common-tilt locus, and all $136$ pairs near the axis.
+Small pair-supported certificates on angle boxes therefore do not exist; the route is blocked in that form.
+(6) Proposition~\ref{prop:chain}: single-direction chain leaves stop refuting common-tilt boxes at
+$\varphi^*\approx 7.856^\circ$. (7) Validation: a complete toy certificate with full 8-branch coverage, and
+the E1 negative control as an exact rational packing at $L=V$.
+
+\section{Notation}
+$e_1(\theta)=(\cos\theta,\sin\theta)$, $e_2(\theta)=(-\sin\theta,\cos\theta)$, $Q_i=a_i+R_{\theta_i}Q$,
+$a_i=(x_i,y_i)$. Since $R_\theta Q=\{\alpha e_1(\theta)+\beta e_2(\theta):|\alpha|,|\beta|\le\frac12\}$, the support
+function of $Q_i-a_i$ is
+\begin{equation}\label{eq:supp}
+h_i(u)=\max_{z\in R_{\theta_i}Q}\ip uz=\tfrac12\big(|\ip u{e_1(\theta_i)}|+|\ip u{e_2(\theta_i)}|\big),\qquad u\in\mathbb R^2 .
+\end{equation}
+Put $w(\varphi)=|\cos\varphi|+|\sin\varphi|\in[1,\sqrt2]$ ($w^2=1+|\sin2\varphi|$), $w_i=w(\theta_i)$.
+Because $R_{\theta+\pi/2}Q=R_\theta Q$, only $\theta\bmod\pi/2$ matters; every angle has a representative in
+$[-\pi/4,\pi/4]$. We use $t=\tan(\theta/2)$, $c(t)=\frac{1-t^2}{1+t^2}$ and
+$s(t)=\frac{2t}{1+t^2}$; rational $t$ gives
+exact rational rotations, and representatives correspond to $|t|\le\sqrt2-1<T:=41422/100000$
+(checked: $(1+T)^2\ge2$).
+
+\section{Containment}
+\begin{lemma}\label{lem:cont}
+$Q_i\subseteq[0,L]^2$ iff $\frac{w_i}{2}\le x_i\le L-\frac{w_i}{2}$ and $\frac{w_i}{2}\le y_i\le L-\frac{w_i}{2}$.
+\end{lemma}
+\begin{proof}
+$\max_{Q_i}x=x_i+h_i(e_x)$, $\min_{Q_i}x=x_i-h_i(e_x)$ and by \eqref{eq:supp}
+$h_i(e_x)=h_i(e_y)=w_i/2$. The box is the intersection of four closed half-planes.
+\end{proof}
+Boundary contact is allowed, so all inequalities are non-strict. Any contained square has
+$a_i\in[\frac12,L-\frac12]^2$ since $w_i\ge1$.
+
+\section{The separating-axis disjunction}
+\begin{theorem}[complete branch set]\label{thm:sat}
+Let $d=a_j-a_i$, $\Delta=\theta_j-\theta_i$, $\tau_{ij}=\frac12(1+w(\Delta))$ and
+\[N_{ij}=\{e_1(\theta_i),e_2(\theta_i),e_1(\theta_j),e_2(\theta_j)\}.\] Then
+\[
+\Int Q_i\cap\Int Q_j=\varnothing\iff\exists\,n\in N_{ij},\ \sigma\in\{1,-1\}:\ \sigma\ip n d\ge\tau_{ij}.
+\]
+\end{theorem}
+\begin{proof}
+\emph{Step 0.} For $n\in N_{ij}$, $h_i(n)+h_j(n)=\tau_{ij}$: if $n=e_k(\theta_i)$ then $h_i(n)=\frac12$ and
+$\{|\ip n{e_1(\theta_j)}|,|\ip n{e_2(\theta_j)}|\}=\{|\cos\Delta|,|\sin\Delta|\}$, so $h_j(n)=\frac12w(\Delta)$;
+symmetrically for $n=e_k(\theta_j)$.
+
+\emph{($\Leftarrow$), for any unit $u$.} Suppose $\sigma\ip ud\ge h_i(u)+h_j(u)$; replacing $u$ by $\sigma u$
+(support functions of centrally symmetric sets are even) we may take $\sigma=1$. Then
+$\max_{Q_i}\ip u\cdot=\ip u{a_i}+h_i(u)\le\ip u{a_j}-h_j(u)=\min_{Q_j}\ip u\cdot$. The nonzero functional $\ip u\cdot$
+is an open map, so it sends $\Int Q_i$ into the open interval $(\ip u{a_i}-h_i(u),\ip u{a_i}+h_i(u))$ and
+$\Int Q_j$ into $(\ip u{a_j}-h_j(u),\ip u{a_j}+h_j(u))$; these are disjoint, hence so are the interiors.
+With $u=n\in N_{ij}$ and Step~0 this is the claimed direction.
+
+\emph{($\Rightarrow$).} Let $K=R_{\theta_j}Q+R_{\theta_i}Q$; since $-R_{\theta_i}Q=R_{\theta_i}Q$,
+$Q_j-Q_i=d+K$. For convex bodies $A,B\subset\mathbb R^2$ one has $\Int(A+B)=\Int A+\Int B$: the right side is
+open and inside $A+B$; conversely $A+B\subseteq\overline{C}$ with $C=\Int A+\Int B$ open convex, and
+$\Int\overline C=C$ for open convex $C$. Hence $\Int Q_i\cap\Int Q_j\ne\varnothing\iff 0\in\Int Q_j-\Int Q_i=\Int(d+K)$.
+The face of $K$ with outer normal $u$ is the sum of the faces of the two squares; it has positive length iff one of
+them is an edge, i.e.\ iff $u\in\pm N_{ij}$. A convex polygon with nonempty interior is the intersection of the
+closed half-planes $\{\ip ux\le h(u)\}$ over its outer edge normals, and its interior is the intersection of the
+open ones (if $\ip ux=h(u)$ then $x+\varepsilon u\notin P$ for all $\varepsilon>0$). Thus
+$0\notin\Int(d+K)$ iff some edge normal $u$ of $K$ has $0\ge\ip ud+h_K(u)$, i.e.\ $\ip{-u}d\ge h_K(u)=
+h_i(u)+h_j(u)=\tau_{ij}$ (Step~0, $h_K=h_{R_{\theta_j}Q}+h_{R_{\theta_i}Q}$). Writing $-u=\sigma n$ with $n\in N_{ij}$
+gives the branch.
+\end{proof}
+
+\begin{remark}[boundary, degeneracy, coverage, non-redundancy]\label{rem:branches}
+(a) Touching is equality in some branch and is admitted. (b) If $\Delta\equiv0\pmod{\pi/2}$ then $N_{ij}$ has two
+directions up to sign, $K$ is a square of side $2$, $\tau_{ij}=1$, and the $8$ labels collapse to $4$ distinct
+constraints; listing all $8$ is harmless. (c) The branch set
+$\mathcal B_{ij}=\{(o,k,\sigma):o\in\{i,j\},k\in\{1,2\},\sigma=\pm1\}$ with constraint
+$\sigma\ip{e_k(\theta_o)}{a_j-a_i}\ge\tau_{ij}$ is complete (Theorem~\ref{thm:sat}); changing representatives
+mod $\pi/2$ only relabels it. (d) If $\Delta\not\equiv0$, $K$ is an octagon with all eight outer normals $\pm N_{ij}$;
+for $-d$ just outside the midpoint of one edge exactly one of the eight inequalities holds. So no branch can be
+dropped in general; any pruning must be certified like every other leaf. The replay
+\texttt{check\_sat\_disjunction.py} compares the branch test with exact polygon clipping on 6003 exact instances
+(random, touching, parallel, $\pm10^{-6}$ perturbations): 0 mismatches (a sanity check, not part of the proof).
+\end{remark}
+
+\section{The fixed-angle branch LP and its dual}
+Fix representatives $\theta\in\mathbb R^{17}$, a pair set $S$ and a branch map $\beta:S\to\bigcup\mathcal B_{ij}$.
+$P(\theta,S,\beta)$ is the linear system in $(a,L)\in\mathbb R^{34}\times\mathbb R$:
+\begin{align*}
+\text{(W)}\quad & x_i-\tfrac{w_i}2\ge0,\ \ L-x_i-\tfrac{w_i}2\ge0,\ \ y_i-\tfrac{w_i}2\ge0,\ \ L-y_i-\tfrac{w_i}2\ge0 &&(i\text{ in the leaf}),\\
+\text{(B)}\quad & \sigma\ip{e_k(\theta_o)}{a_j-a_i}\ge\tau_{ij} && ((i,j)\in S,\ \beta(i,j)=(o,k,\sigma)).
+\end{align*}
+\begin{proposition}\label{prop:lp}
+(i) An admissible packing with angles $\theta$ and side $L$ satisfies $P(\theta,S,\beta)$ for every $\beta$ that
+selects, for each pair of $S$, a branch it satisfies; such $\beta$ exist by Theorem~\ref{thm:sat}.
+(ii) Dropping rows is a relaxation. (iii) If $(a,L)$ is feasible and $L'\ge L$ then $(a,L')$ is feasible; so
+``infeasible for all $L\le V$'' iff ``infeasible at $L=V$''.
+(iv) (Farkas) With $L=V$ the system $Aa\ge b$ is infeasible iff there is $y\ge0$ with $A^{\top}y=0$ and
+$b^{\top}y>0$. Writing $y=(\lambda,\mu)$ (walls, pairs), $A^\top y=0$ says: every square is in equilibrium,
+\[
+(\lambda^{x-}_i-\lambda^{x+}_i)e_x+(\lambda^{y-}_i-\lambda^{y+}_i)e_y+\sum_{p\ni i}\mu_pF_{p,i}=0,\qquad
+F_{p,j}=\sigma n,\ F_{p,i}=-\sigma n,
+\]
+and $b^\top y>0$ says
+$\sum_p\mu_p\tau_p+\sum_i(\lambda^{x-}_i+\lambda^{x+}_i+\lambda^{y-}_i+\lambda^{y+}_i)\frac{w_i}2>V\,(\Lambda_x+\Lambda_y)$,
+where summing the equilibria gives $\Lambda_x:=\sum\lambda^{x-}=\sum\lambda^{x+}$, $\Lambda_y:=\sum\lambda^{y-}=\sum\lambda^{y+}$.
+(v) Consequently $\min\{L:P\text{ feasible}\}=\sup\{\sum\mu\tau+\sum\lambda w/2\}$ over equilibrium stresses
+with $\Lambda_x+\Lambda_y=1$ ($+\infty$ if a stress with $\Lambda_x+\Lambda_y=0$ has positive load).
+\end{proposition}
+\begin{proof}
+(i) Lemma~\ref{lem:cont} and the choice of $\beta$. (ii)--(iii) Immediate. (iv) is Farkas' lemma for $Aa\ge b$ with
+free $a$; the displayed equations are the coordinates of $A^\top y$, and pair forces cancel in the sum over squares.
+(v) LP duality for $\min L$.
+\end{proof}
+So a leaf certificate is a self-equilibrated strut stress with wall reactions whose load per unit wall reaction
+exceeds $V$. Wall rows alone ($\mu=0$) give only $\sum\lambda w/2>V\Lambda$, impossible since $w_i\le\sqrt2<V$:
+pair rows are indispensable.
+
+\section{Validity on an angle box}
+An angle box is $\Theta=\prod_i\{\theta_i:t_i\in[l_i,u_i]\}$ with $-1\le l_i\le u_i\le1$; branch labels
+$(o,k,\sigma)$ are symbolic and keep their meaning on the box.
+
+\emph{Exact-coefficient form.} If $y(\theta)\ge0$, $A(\theta)^\top y(\theta)\equiv0$ and $b(\theta)^\top y(\theta)>0$
+on $\Theta$, the leaf is infeasible on $\Theta$. In $t$ all entries are rational functions except the absolute values in
+$w,\tau$, which are polynomial on sub-boxes of constant signs. We implement instead:
+
+\begin{lemma}[residual form]\label{lem:box}
+Fix labels (with the wall rows of every square of the leaf) and a constant $y\ge0$. Let $r_i(\theta)\in\mathbb R^2$
+be the coefficient vector of $a_i$ in $\sum_ky_k\,\mathrm{row}_k(\theta)$ and
+$R=\sum_ir_i=(\sum\lambda^{x-}-\sum\lambda^{x+},\ \sum\lambda^{y-}-\sum\lambda^{y+})$ (constant: pair rows cancel).
+If for all $\theta\in\Theta$
+\[
+\textstyle\sum_ky_kb_k(\theta)\;>\;\ip Rm+\frac{V-1}2\sum_{i}\sum_{c\in\{x,y\}}|r_{i,c}(\theta)|,\qquad m=(\tfrac V2,\tfrac V2),
+\]
+then no $(a,\theta)$ with $\theta\in\Theta$ satisfies the leaf at $L=V$ (hence at any $L\le V$).
+\end{lemma}
+\begin{proof}
+If $a$ is feasible then $a_i\in[\frac12,V-\frac12]^2$ by the wall rows, and
+$0\le\sum_ky_k(\mathrm{row}_k\cdot a-b_k)=\ip Rm+\sum_i\ip{r_i}{a_i-m}-y^\top b\le
+\ip Rm+\frac{V-1}2\sum|r_{i,c}|-y^\top b<0$.
+\end{proof}
+\begin{lemma}[exact enclosures]\label{lem:encl}
+On $[-1,1]$, $s'(t)=2(1-t^2)/(1+t^2)^2\ge0$ and $c'(t)=-4t/(1+t^2)^2$; hence on $[l,u]\subseteq[-1,1]$ the exact
+ranges of $s,c$ are given by endpoint values (with $\max c=1$ if $l<0<u$). All further quantities are enclosed by
+interval arithmetic with \texttt{Fraction} endpoints (no rounding), using $w\ge\mathrm{mig}\,C+\mathrm{mig}\,S$ and
+$\tau\ge\max(1,\frac12(1+\mathrm{mig}\cos\Delta+\mathrm{mig}\sin\Delta))$ (as $|\cos|+|\sin|\ge1$).
+\end{lemma}
+
+\section{Certificates with branch coverage}
+\begin{theorem}\label{thm:cover}
+Let $\Theta\subseteq\bigcup_m\Theta_m$ (finitely many boxes) and, for each $m$, let $\Pi_m$ be a finite set of partial
+branch maps on $S$ such that every full $\beta\in\prod_{(i,j)\in S}\mathcal B_{ij}$ extends some $\pi\in\Pi_m$, each
+$\pi$ carrying multipliers verified by Lemma~\ref{lem:box} on $\Theta_m$. Then no admissible packing has angles
+in $\Theta$ and $L\le V$.
+\end{theorem}
+\begin{proof}
+Given one, pick $m$ with $\theta\in\Theta_m$, satisfied branches $\beta$ (Theorem~\ref{thm:sat}) and $\pi\subseteq\beta$ in
+$\Pi_m$; the packing satisfies the leaf of $\pi$ (Lemma~\ref{lem:cont}), contradicting Lemma~\ref{lem:box}.
+\end{proof}
+The two combinatorial facts (box cover, branch cover) must be checked independently of the leaf arithmetic.
+
+\section{Exact obstruction: minimum support of pair-supported certificates}
+Let $G_S$ be the graph with edge set $S$ on the squares it touches.
+\begin{theorem}[hosting obstruction]\label{thm:host}
+Let $\theta^*\in\mathbb R^{17}$. Suppose points $P_1,\dots,P_m$ and angle sets $A_1,\dots,A_m$ satisfy:
+$P_r+R_\varphi Q\subseteq[0,V]^2$ for $\varphi\in A_r$, and $\Int(P_r+R_\varphi Q)\cap\Int(P_{r'}+R_\psi Q)=\varnothing$
+for $r\ne r'$, $\varphi\in A_r$, $\psi\in A_{r'}$. If $G_S$ has a proper colouring with classes $C_1,\dots,C_m$
+and $\theta^*_i\in A_r\ (\mathrm{mod}\ \pi/2)$ for $i\in C_r$, then some $\beta^*$ makes $P(\theta^*,S,\beta^*)$
+feasible at $L=V$, and no certificate as in Theorem~\ref{thm:cover} exists for $S$ on any box containing $\theta^*$.
+\end{theorem}
+\begin{proof}
+Put $a_i=P_r$ for $i\in C_r$ (other squares at $P_1$). Walls hold by containment; pairs of $S$ join different
+classes, so their squares are interior-disjoint and Theorem~\ref{thm:sat} yields satisfied branches $\beta^*$.
+A certificate would contain $\Theta_m\ni\theta^*$ and $\pi\subseteq\beta^*$ in $\Pi_m$ whose leaf is satisfied by
+$(a,V)$, contradicting Lemma~\ref{lem:box}. Squares in one class may overlap: their pairs are not in $S$.
+\end{proof}
+Hosting families (all verified exactly by \texttt{check\_obstruction.py}):
+\begin{itemize}
+\item[O1] $3\times3$ cells of side $17/12$ in $[0,17/4]^2\subseteq[0,V]^2$, centres $P_{ab}$; host set: \emph{all}
+angles ($w\le\sqrt2<17/12$ as $(17/12)^2=289/144>2$; distinct closed cells have disjoint interiors).
+\item[O2a] $4\times4$ cells of side $V/4$; host set $\{|t|\le 47/500\}$ (fold tilt $\le 2\arctan\frac{47}{500}\approx10.740^\circ$):
+$w(47/500)\le V/4$ exactly and $w$ increases in $|t|$ on $[0,\sqrt2-1]$.
+\item[O2b] column/row widths $(17/12,s,s,s)$, $s=(V-17/12)/3$: one cell hosting all angles, $15$ cells hosting
+$|t|\le 4529/100000$ (fold $\le5.186^\circ$).
+\item[O3] (common tilt) $[0,T]$ is cut into $90$ intervals $J_k$ with a lattice direction $\varphi_L=2\arctan t_L$
+($t_L$ the midpoint, exact Pythagorean $e_1,e_2$), $\sigma_k\ge\max_{J_k}w(\varphi-\varphi_L)$ and
+$W_k\ge\max_{J_k}w$ (Lemma~\ref{lem:encl}). Centres lie on rows $\ip{e_2(\varphi_L)}p=q_r$ with
+$q_{r+1}-q_r\ge\sigma_k$, spaced $\sigma_k$ along $e_1(\varphi_L)$, inside $[W_k/2,V-W_k/2]^2$. For distinct centres
+some $u\in\{e_1(\varphi_L),e_2(\varphi_L)\}$ has $|\ip u{p'-p}|\ge\sigma_k\ge h_\varphi(u)+h_\psi(u)$ because
+$h_\varphi(e_1(\varphi_L))=h_\varphi(e_2(\varphi_L))=\frac12w(\varphi-\varphi_L)$; the ($\Leftarrow$) argument of
+Theorem~\ref{thm:sat} (valid for any unit $u$) gives disjoint interiors. Host set $J_k$ (and $-J_k$ after the
+reflection $x\mapsto V-x$). Exact capacities $m_k$: $16$ for fold tilt in $[0^\circ,9.99^\circ]$, $15$ on
+$[9.99^\circ,13.65^\circ]$, $14$ on $[13.65^\circ,35.72^\circ]$, $15$ on $[35.72^\circ,45^\circ]$ (decimal
+boundaries only indicative; exact rational endpoints in \texttt{obstruction\_certificate.json}).
+\end{itemize}
+
+\begin{corollary}[minimum support]\label{cor:support}
+If a certificate as in Theorem~\ref{thm:cover} exists for $(\Theta,S)$ then:
+(i) $\chi(G_S)\ge10$ on every box; hence $|S|\ge45$ and $G_S$ has $\ge10$ vertices (in an optimal colouring any two
+classes are joined by an edge, so $\chi\ge k\Rightarrow|S|\ge\binom k2$). No certificate with $\le44$ pairs exists on
+any box, not even on a single angle vector.
+(ii) If $\Theta$ contains $\theta^*$ whose squares in $G_S$ all have representatives in one $J_k$ (or all in $-J_k$),
+then $\chi(G_S)\ge m_k+1\ge15$, so $|S|\ge105$.
+(iii) If $\Theta$ contains $\theta^*$ with all tilts of the squares of $G_S$ at most $2\arctan\frac{47}{500}$, or with at
+most one of them above $2\arctan\frac{4529}{100000}$, then $\chi(G_S)=17$: $S$ is all $136$ pairs.
+(iv) If $\Theta$ contains the angle vector of E1 (or of any rigid motion or reflection of it), no certificate exists.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:host} with O1 ($\chi\le9$), O3 ($\chi\le m_k$), O2a/O2b ($\chi\le16$; in O2b the class of the
+unique large square goes to the universal cell); (iv) E1 is a packing at $U<V$.
+\end{proof}
+
+\begin{remark}[what this implies]
+The obstruction is a statement about the relaxation, not about a certificate format: at $\theta^*$ the explicit
+$(a,V)$ satisfies every wall row and every row of $S$ in some branch, so \emph{no} sound argument that uses only
+containment and the non-overlap of the pairs in $S$ can exclude $\theta^*$. Certificates adding other valid
+inequalities (area, chord budgets, positional lemmas) are outside its scope.
+Pair-supported certificates on angle-only boxes cannot be small: $\ge10$ pairwise-coupled squares everywhere,
+$\ge15$ on the common-tilt locus, all $17$ near the axis, with the branch enumeration over $8^{|S|}\ge8^{45}$
+assignments reduced only by certified leaf pruning. Wall-strip certificates with few squares (e.g.\ several
+large-tilt squares in one strip) are impossible on angle boxes because Theorem~\ref{thm:host} ignores positions;
+they become possible only on domains carrying positional restrictions. We prove no lower bound on the number of
+leaves, and the universal constant $9$ is only what the $3\times3$ grid gives (the true capacity at every angle
+vector is presumably larger).
+\end{remark}
+
+\section{Limits of single-direction chain leaves}
+\begin{proposition}\label{prop:chain}
+Let all five squares have common angle $\varphi\in[0,\pi/4]$. The chain leaf
+$\ip{e_1(\varphi)}{a_{r+1}-a_r}\ge1$ ($r=1..4$) with walls is feasible in $[0,V]^2$ iff $(V-w(\varphi))w(\varphi)\ge4$,
+i.e.\ iff $w(\varphi)\ge w^*=\frac12(V-\sqrt{V^2-16})\approx1.12730$, i.e.\ $\varphi\ge\varphi^*\approx7.856^\circ$.
+\end{proposition}
+\begin{proof}
+Necessity: $\ip{e_1}{a_5-a_1}\ge4$ and $a_r\in[w/2,V-w/2]^2$ give $4\le(V-w)(\cos\varphi+\sin\varphi)$.
+Sufficiency: $a_r=(\frac w2,\frac w2)+\frac{r-1}{w}(1,1)$ has $\ip{e_1}{a_{r+1}-a_r}=1$ and last coordinate
+$\frac w2+\frac4w\le V-\frac w2$; parallel squares separated along $e_1$ are interior-disjoint.
+\end{proof}
+Exact witness at $t=\frac14$ ($(\cos,\sin)=(\frac{15}{17},\frac8{17})$) in \texttt{box\_certificate.py} (C). So the
+interval/Dilworth chain mechanism cannot refute common-tilt boxes beyond $\varphi^*$ (FC1's $7.45^\circ$ lies below).
+
+\section{Validation (not results about $s_{17}$)}
+(A) Complete toy certificate: two unit squares with arbitrary angles admit no packing in $[0,\frac{19}{10}]^2$.
+364 dyadic boxes cover $[-T,T]^2$ in $(t_1,t_2)$; for each box all $8$ branches of $\mathcal B_{12}$ carry leaf
+multipliers verified by Lemma~\ref{lem:box}; the replay re-checks cover (total area $(2T)^2$, pairwise disjoint
+interiors, boxes inside) and all leaves from serialized data (same arithmetic kernel).
+(B) A $5$-chain leaf is refuted at $L=V$ on the whole box $t_i\in[0,\frac1{100}]$.
+(D) E1 negative control: from \texttt{candidate\_data.json}, $t_i$ rationalised (denominators $\le10^6$), centres
+scaled by $V/U$ about $(\frac U2,\frac U2)\mapsto(\frac V2,\frac V2)$ and rounded to $10^{-8}$; exact check: all 17 squares
+contained in $[0,V]^2$ and every one of the 136 pairs satisfies a branch --- an exact rational admissible packing at
+$L=V$. The exact Farkas search on its satisfied-branch LP (9 squares, 36 pairs) returns no certificate, as it must.
+
+\section{Status, gap, reopening}
+\emph{Removed from $P(V)$:} nothing (no exclusion is claimed). \emph{Obstruction proved:}
+Corollary~\ref{cor:support}. \emph{Blocked:} pair-supported Farkas certificates on angle-only boxes with small support.
+A full-support certificate on a box is an 8-branch search over $\ge45$ (typically $\ge105$--$136$) pairs, i.e.\ an
+equivalent restatement of the packing problem on that box unless a new reduction is proved.
+\emph{Reopen with:} (1) a proved branch-class reduction for three or more normal classes bounding the leaves
+(Dilworth/Hall type, using container shape); or (2) domains with proved positional restrictions (e.g.\ a lemma forcing
+$k$ large-tilt squares into one wall strip), where Theorem~\ref{thm:host} does not apply and Lemma~\ref{lem:box} is
+ready to use; or (3) an angle box without common-tilt point whose hosting capacity is provably small, together with a
+certificate of matching size.
+
+\section{Replay}
+\begin{verbatim}
+python check_sat_disjunction.py   -> SAT-DISJUNCTION CHECK PASS  (mismatches = 0)
+python discovery_capacity.py 90 --emit   (discovery only; writes common_tilt_rows.json)
+python check_obstruction.py       -> O3 min robust capacity over the cover = 14
+                                     OBSTRUCTION CHECK PASS
+python box_certificate.py         -> BOX CERTIFICATE CHECKS PASS
+\end{verbatim}
+Run from \texttt{teams/team-b/runs/20260922-01/lp-branch/}; Python 3.12 standard library; each under 10 s.
+\end{document}

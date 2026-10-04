@@ -1,0 +1,36 @@
+{
+ "worker": "fd2",
+ "run": "20260924-05",
+ "status": "COMPLETE: all five pre-registered campaigns done; no FD_2 witness; exports written; final reply = report",
+ "done": [
+  "pinned inputs (inputs/, sha256 in inputs/MANIFEST.json)",
+  "gate.json (written before any computation)",
+  "fd_exact.py controls PASS (C-E1V 7/7 FD_6 accept + FD_5 reject; C-GDEF-ENDPOINT-01; C-witnesses; C-mutation)",
+  "discovery/fd_search.js (gradcheck OK, rel err 1e-9), fd_rationalise.py, discovery/summarize.py, discovery/run_campaign.sh",
+  "engineering smoke tests (scratchpad only, not campaign data): m=2 families reach r ~ 0.4777 = (V-4)/sqrt2 (cross value); m=6 e1v start hits r>=1/2 at V and the polish->rationalise->exact chain accepts it as an exact FD_6(21/20) witness and rejects FD_5",
+  "C-FD6-float control: campaign/C-m6_e1v.jsonl 32/32 starts reach r>=1/2 at V; exact/ctrl_fd6_e1v0_exact.json accepted as exact FD_6(21/20) witness, rejected as FD_5",
+  "fd_search.js lneed mode (continue in L at r=1/2) added after campaign launch (search code paths unchanged)",
+  "C-m0 (m=0, 5479/5000): 328 starts, 327 feasible, 0 hits, best r at V 0.4777213055 (= (V-4)/sqrt2 cross value to 1e-9); campaign/C-m0_summary.json",
+  "C-m1 (m=1, 21/20): 328 starts, 322 feasible, 0 hits, best r at V 0.4777212140; campaign/C-m1_summary.json",
+  "C-m2a (m=2, 21/20): 328 starts, 306 feasible, 0 hits, best r at V 0.4777212653 (wA idx 24; both free squares axis-parallel = cross value); best with both free squares tilted in [5,85] deg: 0.463859 (grid 21, tilts 27.4/27.4 deg); campaign/C-m2a_summary.json",
+  "C-m2b (m=2, 127/125): 328 starts, 309 feasible, 0 hits, best 0.4777209400",
+  "C-m6 (m=6, 21/20): e1v 32/32 hits; blind families 296 starts, 0 hits, best 0.4777211370 (search cannot rediscover E1 mechanism)",
+  "exact near-miss exports exact/nm_*_exact.json + exact/MANIFEST.json; lneed runs campaign/lneed/ (L = 4.70711 at r=1/2 from best m=2 configs)",
+  "determinism replay identical; campaign jsonl gzipped (tools read .gz)",
+  "result.json"
+ ],
+ "in_progress": [],
+ "next_steps": [
+  "none inside this gate; proposals in the report"
+ ],
+ "open_questions": [],
+ "replay_commands": [
+  "python -B D/fd_exact.py controls -> FD2 EXACT CONTROLS PASS",
+  "python -B D/fd_exact.py check D/exact/<file>_exact.json -> VALID configuration ... (verdict line)",
+  "cd D/discovery && bash run_campaign.sh C-m2a 2 21/20 (etc.; deterministic; outputs plain .jsonl)",
+  "python -B D/discovery/summarize.py C-m2a D/campaign/C-m2a_*.jsonl.gz"
+ ],
+ "notes": [
+  "smoke-test finding: many structured starts with free squares at grid junctions jam at L = 4+1/sqrt2 (and half-side growth at V jams at 0.49665 = V/(2(4+1/sqrt2)))"
+ ]
+}

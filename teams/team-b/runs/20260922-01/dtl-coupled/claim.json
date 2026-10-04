@@ -1,0 +1,60 @@
+{
+  "id": "TEAM-B-R01-DTLC",
+  "family": "directional-transversal (B-DTL, coupled directions)",
+  "status": "candidate",
+  "statement": "Exact obstruction (deliverable (b)) plus structural lemmas. (1) PROVED: coupled counting lemma (Theorem 6 of COUPLED.tex); decoupling of the axis pair (Theorem 8: any constraint system built from horizontal and vertical chord-length data with shared identities is feasible iff its one-direction restriction is); reflection/octagon principle (Theorems 9-10, Lemma 11: points certified by perpendicular crossing probes, by any sign-blind rule in the directions 0, pi/4, pi/2, 3pi/4, or by oblique pairs lie in int O(Q), O(Q) = Q cap (mirror of Q in the horizontal line through its centre)); four concurrent directions with sign-aware thresholds certify all of int Q (Theorem 12); one-direction probe counting with the best probe set equals the continuum depth relaxation (Proposition 15, total unimodularity). (2) EXACT: the relaxation R_perp = {containment; sum of interior chords <= section on every line in the four directions; octagon cores pairwise interior-disjoint} is feasible at L = 93/20 < U for the signed tilt vector theta* = (0 x10, 2atan(37/79) x6, 2atan(43/130) x1), within 0.02 deg of E1's signed tilts; the witness is not an admissible packing for any of its 128 sign variants (exact common interior points). (3) EXACT: adding the anchoring condition R4 (on every line in the four directions, the squares whose octagon meets the line admit disjoint intervals of their chord lengths containing their octagon chords, i.e. chords contain their certified points) the first witness fails, but a second witness (witness_E1class_anchored.json) satisfies R1-R4 at L = 233/50 < U for the same tilt vector and is again not a packing for any sign choice.",
+  "domain": "Witness: 17 unit squares, L = 93/20, signed tilts theta* (cos,sin) = (1,0) x10, (2436/3805, 2923/3805) x6, (15051/18749, 11180/18749) x1; rational centres in witness_E1class_L465.json. Boundary conventions: closed squares, interior chords (vanish on supporting lines), non-strict separation (contact allowed). The obstruction covers certificates whose line probes lie in the four directions and whose crossing-point probes are sign-blind or pairwise; it does NOT cover sign-aware probes with >= 3 concurrent directions, probe frames outside (pi/4)Z, or pairwise SAT; chord positions anchored at certified points are covered by the second witness at L >= 233/50.",
+  "dependencies": [],
+  "evidence": [
+    "teams/team-b/runs/20260922-01/dtl-coupled/COUPLED.tex",
+    "teams/team-b/runs/20260922-01/dtl-coupled/witness_E1class_L465.json",
+    "teams/team-b/runs/20260922-01/dtl-coupled/witness_E1class_anchored.json",
+    "teams/team-b/runs/20260922-01/dtl-coupled/exact_geom.py",
+    "teams/team-b/runs/20260922-01/dtl-coupled/check_witness.py",
+    "teams/team-b/runs/20260922-01/dtl-coupled/check_witness_alt.py",
+    "teams/team-b/runs/20260922-01/dtl-coupled/selftest_checkers.py",
+    "teams/team-b/runs/20260922-01/dtl-coupled/control_e1.py",
+    "teams/team-b/runs/20260922-01/dtl-coupled/test_concurrent4.py"
+  ],
+  "producer_commit": null,
+  "independent_audit": {
+    "status": "pending",
+    "commit": null,
+    "report": null
+  },
+  "replay": [
+    "python check_witness.py witness_E1class_L465.json --signs  -> VERDICT: WITNESS VALID",
+    "python check_witness_alt.py witness_E1class_L465.json  -> ALT VERDICT: PASS",
+    "python check_witness.py witness_E1class_anchored.json --anchored --signs  -> VERDICT: WITNESS VALID",
+    "python check_witness_alt.py witness_E1class_anchored.json --anchored  -> ALT VERDICT: PASS",
+    "python selftest_checkers.py witness_E1class_L465.json  -> SELFTEST: ALL NEGATIVE CONTROLS REJECTED",
+    "python control_e1.py  -> CONTROL: E1 satisfies R_perp up to 1e-40 (consistency, not a certificate)",
+    "python test_concurrent4.py 3000  -> 0 failures / 0 (randomised exact sanity test, not a proof)"
+  ],
+  "coverage_gain": "Removes no configurations. Blocks (exact): every certificate covered by Proposition 17(b) of COUPLED.tex -- DTL counts in the four directions (any probes, thresholds, weights), horizontal/vertical or diagonal (k,l)-cell Hall/flow bounds with the cross lemma, chord budgets with shared identities, FC1 boxes, and the long-chord budgets of the chord-core method -- on any tilt domain containing theta* at L >= 93/20, and the same certificates augmented by anchored chord positions at L >= 233/50; in particular such certificates cannot prove U (or G) in E1's tilt class. Structural: coupling horizontal and vertical line data gains nothing without 2-D information; the 2-D information of perpendicular crossings is exactly the octagon core.",
+  "remaining_gap": "Independent audit of Theorems 9-12 and of the continuum line-budget check. Stronger couplings (sign-aware >= 3 concurrent probe directions, tilt-matched frames, pairwise SAT) are not covered; with 4 concurrent sign-aware directions the point layer becomes exact point incidence, so the family reduces to weighted unavoidable points plus integer line capacities; whether the line floors add anything beyond the point-weight bound is open.",
+  "internal_adversary": {
+    "worker": "team-b/dtl-coupled-adv",
+    "reviewed_commit": "f01df2d",
+    "verdict": "Witnesses SOUND (continuum check, not packings for all 128 sign choices); Thms 6, 8 (as stated), 9 (via Def 5), 10, 12, Prop 15 SOUND; Lemma 11 and R4 wording SOUND-WITH-REPAIR; paraphrased scope OVERSTATED for non-concurrent sign-aware (k,l)-cell rules (exact counterexample offset_rule.py); Thm 8 paraphrase 'any H/V system with shared identities' FALSE (exact counterexample).",
+    "report": "teams/team-b/runs/20260922-01/dtl-coupled-adv/AUDIT.md",
+    "repairs": [
+      "Octagon: 'Q reflected through its centre' means mirror image in a line through the centre (point reflection returns Q)",
+      "R4: 'pairwise disjoint closed intervals' -> 'closed intervals with disjoint interiors'",
+      "Lemma 11: 'valid for no thresholds' -> 'no non-empty core is valid'",
+      "Prop 16: 'at most 17%' -> 3 - 2 sqrt2 ~ 17.16%",
+      "Corollary: witnesses block bounds L_* > 93/20 (> 233/50 anchored), not a proof of L >= 93/20",
+      "REPORT direction: each method's constraints are implied by R_perp (not the reverse)"
+    ]
+  },
+  "scope_as_repaired": "Let theta* be the signed tilt vector of the witnesses (or any of its 128 sign variants). No certificate all of whose inequalities and case distinctions are valid for every configuration of 17 unit squares satisfying (R1) containment, (R2) sum of interior chords <= section on every line with normal in {(1,0),(0,1),(1,1),(1,-1)} and (R3) pairwise interior-disjoint octagons Q cap mirror(Q), can prove a lower bound L_* > 93/20 on any tilt domain containing theta*; adding (R4) (per-line placements, with pairwise disjoint interiors, of the chords containing the closed octagon chords) the same holds for L_* > 233/50. This class contains: FC1; the complete arguments of RP3, RP4, MP6/MP7 and Team B's M5 as written; every DTL count (any probes, thresholds, weights, types) in the four directions; every Hall/flow/b-matching bound whose incidence constraints are per-line capacities floor(S/h) (or other consequences of sum chi <= S) on lines of the four directions and \"at most one square per certified point\", where each certification is concurrent in two perpendicular directions (crossing point of the two probe lines), oblique, or valid for both signs of the tilt (in any number of the four directions, concurrent or not); centre separation >= 1; and anchoring at such certified points (R4 version). It does NOT contain: sign-aware certification that is non-concurrent (exact counterexample above) or concurrent with >= 3 directions (Thm 12); probe lines outside the four directions; actual chord positions; pairwise SAT; area, void or weighted-point arguments. \"The master results do not reach theta*\" remains true independently: they assume max tilt <= 8.28 deg.",
+  "team_a_cross_audit": {
+    "auditor": "Team A",
+    "team_a_commit": "3952f75",
+    "verdict": "Witnesses SOUND; remark P4 NOT valid as written, repaired (Team A resolve/xaudit-b-dtl-f1, proved; robust witness robust_witness_E1tilts_L465.json)",
+    "report": "teams/team-a/runs/20260923-01/xaudit-b-dtl/AUDIT.md and teams/team-a/runs/20260923-01/resolve/xaudit-b-dtl-f1/RESOLUTION.md",
+    "repairs": [
+      "REPAIRED P4 WORDING: Let U be the tilt vectors whose folds are within 4e-6 rad of E1's folds (after relabelling), plus the fold class of theta*. No argument whose inferences all hold on R1-R3 can prove L >= L* > 93/20, or L > 93/20, on any domain D meeting U. In particular this covers any D containing E1's tilt vector. This class includes all arguments built from FC1/RP3/RP4/MP6/MP7 inference types, with any parameters. The written theorems' hypotheses are unsatisfiable on such D. The anchored 233/50 (R4) statement stays certified for theta* only."
+    ]
+  }
+}

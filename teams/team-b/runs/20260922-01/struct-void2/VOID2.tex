@@ -1,0 +1,520 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Tri}{\operatorname{Tri}}
+\title{B-STRUCT void budget II: inner corners and sealed wedge pockets\\
+(TEAM-B-R01-VOID2, candidate)}
+\author{Team B worker \texttt{struct-void2}, round 20260922-01, base \texttt{c91f22d}}
+\date{22--23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} Candidate, not independently audited. The recorded bound
+$s_{17}\ge 4.5625$ is unchanged and obligation G stays open. New results: Lemma~\ref{lem:ic}
+and Theorem~\ref{thm:ic} (inner corner, sharp forced region), Lemma~\ref{lem:sp} (sealed pocket),
+Corollary~\ref{cor:tw} (interface pocket of two squares at relative angle $\delta$) and
+Corollary~\ref{cor:ct} (a vertex--edge contact at relative tilt $\theta$ forces void
+$\ge\frac{49}{400}\sin2\theta-g$, sharp constant $\frac18\sin2\theta$ at central contact),
+Theorem~\ref{thm:vb2} (charging scheme), Corollary~\ref{cor:dom} (excluded domain). On E1V the certified
+fraction of the void rises from $72.8\%$ to $85.00\%$. Candidate dependencies: Lemmas 2 and 3 and
+Theorem 4 of TEAM-B-R01-VOIDBUDGET (\texttt{struct-void/VOID\_BUDGET.tex}; internal adversary SOUND;
+re-checked in Appendix~\ref{app:recheck}); they are used only for the wall trapezoids and the clean
+triangles, never inside the new lemmas. Exact replay (last line \texttt{VERDICT: PASS}):
+\begin{center}\small\texttt{python teams/team-b/runs/20260922-01/struct-void2/check\_void2.py}\end{center}
+
+\paragraph{Conventions.} A square is $X=a+R_\theta[-\frac12,\frac12]^2$ (closed). A packing in
+$[0,L]^2$ is admissible if all squares lie in $[0,L]^2$ and their interiors are pairwise disjoint;
+contact is allowed. $\operatorname{void}(R)=|R|-|R\cap\bigcup_iX_i|$. The \emph{tilt} is
+$t(X)=\operatorname{dist}(\theta,\frac\pi2\mathbb Z)\in[0,\frac\pi4]$. $V=11689/2500$. An
+\emph{obstacle} is a square of the packing or the closed set $\RR^2\setminus(0,L)^2$; a square
+$Z$ of the packing and an obstacle $A\ne Z$ satisfy $\intr Z\cap\intr A=\varnothing$
+(for the container: $\intr Z\subseteq(0,L)^2$).
+
+For $\varphi\in(0,\frac\pi2)$ put $n(\varphi)=(\cos\varphi,\sin\varphi)$,
+$n^\perp(\varphi)=(-\sin\varphi,\cos\varphi)$ and
+\[
+\Tri(\varphi)=\{z\in\RR^2:\ z_x>0,\ z_y>0,\ n(\varphi)\cdot z<\sin\varphi\cos\varphi\}
+=\{z_x,z_y>0,\ z_x/\sin\varphi+z_y/\cos\varphi<1\},
+\]
+the open right triangle cut from the positive quadrant by a unit segment (the ``ladder'') with
+end points $(\sin\varphi,0)$ and $(0,\cos\varphi)$. A square $X$ with no edge parallel to the
+coordinate axes has a unique \emph{orientation} $\varphi_X\in(0,\frac\pi2)$ with
+$X=\{u:\ m\le n(\varphi_X)\cdot u\le m+1,\ m'\le n^\perp(\varphi_X)\cdot u\le m'+1\}$; its edge on
+$\{n\cdot u=m\}$ is the \emph{lower-left edge}, from the leftmost vertex $v_L$ to the lowest vertex
+$v_B=v_L+(\sin\varphi_X,-\cos\varphi_X)$, and $t(X)=\min(\varphi_X,\frac\pi2-\varphi_X)$.
+
+%=====================================================================
+\section{Inner corners}
+
+\textbf{Setting.} Work in a \emph{corner frame}: a rigid motion, possibly composed with a
+reflection, taking a point $c$ (the corner) to the origin; tilts are invariant. Let
+\[
+R_1=[-w_1,0]\times[\beta,p],\qquad R_2=[\alpha,q]\times[-w_2,0]
+\]
+($w_1,w_2>0$, $0\le\alpha<q$, $0\le\beta<p$) be closed rectangles each contained in an obstacle.
+Typically $R_1$ is inscribed in a near-axis square whose right edge is the vertical flat edge of the
+corner, $R_2$ in a near-axis square whose top edge is the horizontal flat edge, and
+$\alpha,\beta$ are the widths of the slits at the corner; one of them may be a strip of the
+container's complement (a wall).
+
+\begin{lemma}[inner corner, support bound]\label{lem:ic}
+Let $0<\varphi_1\le\varphi_2<\frac\pi2$ and assume
+\[
+\text{(a) } p\ge\cos\varphi_1,\ q\ge\sin\varphi_2;\qquad
+\text{(b) } \alpha\le\sin\varphi_1,\ \beta\le\cos\varphi_2;
+\]
+\[
+\text{(c) } \beta\tan\varphi_2\le w_1,\ \alpha\cot\varphi_1\le w_2;\qquad
+\text{(d) } \alpha+\beta<1 .
+\]
+Let $X$ be a unit square with $\varphi:=\varphi_X\in[\varphi_1,\varphi_2]$ and
+$\intr X\cap\intr R_i=\varnothing$ ($i=1,2$), and suppose $X$ contains a point $z$ with
+$\alpha<z_x<q$, $\beta<z_y<p$. Then $m:=\min_{u\in X}n(\varphi)\cdot u\ \ge\ \sin\varphi\cos\varphi$.
+\end{lemma}
+
+\begin{proof}
+Write $s=\sin\varphi$, $c=\cos\varphi$, $n=n(\varphi)$, $n^\perp=n^\perp(\varphi)$, so
+$X=\{m\le n\cdot u\le m+1,\ m'\le n^\perp\cdot u\le m'+1\}$. Note $n\cdot z>0$ since $z_x,z_y>0$.
+Two convex polygons with disjoint interiors are separated by a line containing an edge of one of
+them, so $X$ and $R_1$ are separated by one of eight lines; we list them with the side containing
+$X$.
+
+\emph{Edges of $R_1$.} (1a) $X\subseteq\{x\ge0\}$. (1b) $X\subseteq\{x\le-w_1\}$: impossible, $z_x>0$.
+(1c) $X\subseteq\{y\le\beta\}$: impossible, $z_y>\beta$. (1d) $X\subseteq\{y\ge p\}$: impossible, $z_y<p$.
+
+\emph{Edges of $X$.} (1e) $R_1\subseteq\{n\cdot u\le m\}$: then $m\ge\max_{R_1}n\cdot u=ps$ (vertex $(0,p)$).
+(1f) $R_1\subseteq\{n\cdot u\ge m+1\}$: then $0<n\cdot z\le m+1\le\min_{R_1}n\cdot u=-w_1c+\beta s\le0$
+by (c); impossible. (1g) $R_1\subseteq\{n^\perp\cdot u\le m'\}$: then $n^\perp\cdot z\ge m'\ge
+\max_{R_1}n^\perp\cdot u=w_1s+pc$, but $n^\perp\cdot z=-z_xs+z_yc<pc$; impossible.
+(1h) $R_1\subseteq\{n^\perp\cdot u\ge m'+1\}$: then $m'+1\le\min_{R_1}n^\perp\cdot u=\beta c$ (vertex $(0,\beta)$).
+
+Symmetrically for $R_2$ (vertices $(\alpha,0),(q,0),(\alpha,-w_2),(q,-w_2)$): the possible cases are
+(2a) $X\subseteq\{y\ge0\}$; (2e) $m\ge qc$ (vertex $(q,0)$); (2h) $m'\ge\max_{R_2}n^\perp\cdot u=-\alpha s$
+(vertex $(\alpha,0)$); the other five are impossible: $X\subseteq\{y\le-w_2\}$, $\{x\le\alpha\}$,
+$\{x\ge q\}$ contradict $z$; $R_2\subseteq\{n\cdot u\ge m+1\}$ gives $0<m+1\le\alpha c-w_2s\le0$ by (c);
+$R_2\subseteq\{n^\perp\cdot u\ge m'+1\}$ gives $n^\perp\cdot z\le m'+1\le-qs-w_2c$, while
+$n^\perp\cdot z>-qs$.
+
+Now combine. If (1e) or (2e) holds, $m\ge\min(ps,qc)\ge sc$ by (a) ($p\ge\cos\varphi_1\ge c$,
+$q\ge\sin\varphi_2\ge s$). If (1h) and (2h) hold, the width of $X$ in direction $n^\perp$ is
+$1\le\beta c+\alpha s<1$ by (d); impossible. Recall $v_B=v_L+(s,-c)$ and $m=n\cdot v_L=n\cdot v_B$.
+(1a)\&(2a): $x_L\ge0$, $y_B\ge0$, so $y_L=y_B+c\ge c$ and $m=x_Lc+y_Ls\ge sc$.
+(1a)\&(2h): $x_B=x_L+s\ge s$ and $n^\perp\cdot v_B\ge m'\ge-\alpha s$, i.e.\ $y_B\ge(x_B-\alpha)s/c$;
+hence $m=x_Bc+y_Bs\ge(x_B-\alpha s^2)/c\ge s(1-\alpha s)/c\ge sc$ because $1-\alpha s\ge c^2$
+$\Leftrightarrow\alpha\le s$, true by (b) as $s\ge\sin\varphi_1$.
+(1h)\&(2a): $y_L=y_B+c\ge c$ and $n^\perp\cdot v_L\le m'+1\le\beta c$, i.e.\ $x_L\ge(y_L-\beta)c/s$;
+hence $m=x_Lc+y_Ls\ge(y_L-\beta c^2)/s\ge c(1-\beta c)/s\ge sc$ because $\beta\le c$ by (b).
+\end{proof}
+
+\begin{lemma}[window]\label{lem:win}
+For $0<\varphi_1\le\varphi_2<\frac\pi2$: $\Tri(\varphi_1)\cap\Tri(\varphi_2)\subseteq\Tri(\varphi)$ for
+every $\varphi\in[\varphi_1,\varphi_2]$. For $\varphi_1=t_0<\frac\pi4$, $\varphi_2=\frac\pi2-t_0$,
+$S=\sin t_0$, $C=\cos t_0$, the set $K_0(t_0):=\Tri(t_0)\cap\Tri(\frac\pi2-t_0)$ is the open
+quadrilateral with vertices $(0,0),(S,0),(P,P),(0,S)$, $P=SC/(S+C)$, and
+\[
+|K_0(t_0)|=\frac{S^2C}{S+C};\qquad \tan t_0=\tfrac34:\ |K_0|=\tfrac{36}{175}\approx0.205714;
+\]
+\[
+t_0\to\tfrac\pi4:\ |K_0|\to\tfrac14;\qquad |K_0(t_0)|\sim t_0^2\ (t_0\to0).
+\]
+\end{lemma}
+\begin{proof}
+For fixed $z$ with $z_x,z_y>0$, $G(\varphi)=z_x/\sin\varphi+z_y/\cos\varphi$ is convex on
+$(0,\frac\pi2)$ ($(1/\sin)''=(1+\cos^2)/\sin^3>0$, likewise for $1/\cos$), so
+$\{\varphi:\ z\in\Tri(\varphi)\}=\{G<1\}$ is an interval. The two lines $z_x/S+z_y/C=1$ and
+$z_x/C+z_y/S=1$ meet at $(P,P)$; the intercepts are $\min(S,C)=S$ on both axes; the area is
+$2\cdot\frac12 SP$.
+\end{proof}
+
+\begin{theorem}[inner-corner void]\label{thm:ic}
+In the setting above assume (a)--(d) for the window $[\varphi_1,\varphi_2]$ and let
+\[
+K=\Tri(\varphi_1)\cap\Tri(\varphi_2)\cap\{z_x>\alpha,\ z_y>\beta\}\ \subseteq(\alpha,q)\times(\beta,p).
+\]
+(i) No square of the packing with orientation in $[\varphi_1,\varphi_2]$ meets $K$.
+(ii) Hence, if every square of the packing that meets $K$ has orientation in $[\varphi_1,\varphi_2]$,
+then $K$ is void: $|K\cap\bigcup_iX_i|=0$. Two cases are used:
+
+\smallskip\noindent\textbf{Repair (internal adversary \texttt{struct-void2-adv}, 2026-09-23).}
+As stated, (i)/(ii) are false: Lemma~1 requires $\operatorname{int}X\cap\operatorname{int}R_i=\varnothing$,
+and a tilted square that itself holds $R_1$ or $R_2$ can meet $K$ (exact counterexample
+\texttt{struct-void2-adv/adv\_corner\_cex.py}). Repaired statement: in (i) read ``with orientation in
+$[\varphi_1,\varphi_2]$ and $\operatorname{int}X\cap\operatorname{int}R_1=\operatorname{int}X\cap\operatorname{int}R_2=\varnothing$'';
+in (ii), (U), (S), Theorem~\ref{thm:vb2} type (K) and Corollary~\ref{cor:dom} additionally require that
+the obstacles holding $R_1$ and $R_2$ do not meet the box $(\alpha,q)\times(\beta,p)$. No constant,
+threshold or E1V figure changes (E1V's holders 6, 9, 16, 12 stay off the boxes).
+\smallskip
+
+(U) \emph{unsigned window} $[t_0,\frac\pi2-t_0]$: hypothesis ``every square meeting $K$ (a fortiori every
+square meeting the box $(\alpha,q)\times(\beta,p)$) has tilt $\ge t_0$''; for $\alpha=\beta=0$, $K=K_0(t_0)$ of
+Lemma~\ref{lem:win}, and in general $|K|\ge|K_0(t_0)|-(\alpha+\beta)S$;
+
+(S) \emph{single orientation} $[\varphi,\varphi]$: hypothesis ``every square meeting $K$ has orientation exactly
+$\varphi$''; then $K=\Tri(\varphi)\cap\{z_x>\alpha,z_y>\beta\}$ is a right triangle and, with $s=\sin\varphi$,
+$c=\cos\varphi$,
+\[
+|K|=\tfrac12sc\bigl(1-\tfrac\alpha s-\tfrac\beta c\bigr)_+^2\ \ge\ \tfrac14\sin2\varphi-\alpha c-\beta s .
+\]
+(iii) Sharpness. Let $R_1=[-1,0]\times[0,1]$, $R_2=[0,1]\times[-1,0]$ ($\alpha=\beta=0$) and let $X_\varphi$ be the
+ladder square with lower-left edge from $(0,\cos\varphi)$ to $(\sin\varphi,0)$. Then $X_\varphi$ is admissible and
+covers exactly $B_\varphi\setminus\Tri(\varphi)$ of the box $B_\varphi=(0,\sin\varphi)\times(0,\cos\varphi)$. So in case (S)
+the least void of $B_\varphi$ over all configurations satisfying the hypothesis is \emph{exactly}
+$\frac14\sin2\varphi$ (sharp constant), and in case (U) the voids of $X_{t_0}$ and $X_{\pi/2-t_0}$ in $(0,S)^2$
+intersect exactly in $K_0(t_0)$: no point outside $K_0(t_0)$ is forced to be void (sharp region).
+\end{theorem}
+\begin{proof}
+$K\subseteq\{z_x<\sin\varphi_1\le q,\ z_y<\cos\varphi_2\le p\}$ by (a). If $z\in X\cap K$ with
+$\varphi_X\in[\varphi_1,\varphi_2]$, Lemma~\ref{lem:ic} gives $m\ge\sin\varphi_X\cos\varphi_X$, while
+$z\in\Tri(\varphi_X)$ by Lemma~\ref{lem:win}, i.e.\ $n(\varphi_X)\cdot z<\sin\varphi_X\cos\varphi_X\le m$,
+contradicting $z\in X$. (ii) follows; a square of tilt $\ge t_0>0$ has no axis-parallel edge and
+orientation in $[t_0,\frac\pi2-t_0]$. (U): the strips $\{z_x\le\alpha\}$, $\{z_y\le\beta\}$ meet $K_0$ in area
+at most $\alpha S$, $\beta S$. (S): $K$ has vertices $(\alpha,\beta)$, $(s(1-\beta/c),\beta)$, $(\alpha,c(1-\alpha/s))$, legs
+$s(1-\alpha/s-\beta/c)$ and $c(1-\alpha/s-\beta/c)$, and $(1-x)^2\ge1-2x$. (iii): $X_\varphi=\{sc\le n\cdot u\le sc+1,
+\ -s^2\le n^\perp\cdot u\le c^2\}$ has the vertices $(0,c),(s,0),(s+c,s),(c,c+s)$ in the closed quadrant, so it is
+interior-disjoint from $R_1,R_2$; $B_\varphi$ lies in the slab $-s^2\le n^\perp\cdot u\le c^2$ (check its vertices)
+and in $\{n\cdot u\le2sc\le sc+1\}$, so $X_\varphi\cap B_\varphi=B_\varphi\cap\{n\cdot u\ge sc\}=B_\varphi\setminus\Tri(\varphi)$.
+For (U), $(0,S)^2\subseteq B_\varphi$ for $\varphi\in\{t_0,\frac\pi2-t_0\}$. Checker C1 verifies these identities
+exactly for $\tan t_0=\frac34$ and three orientations.
+\end{proof}
+
+\begin{remark}[the right hypothesis]\label{rem:icsharp}
+Without a tilt bound nothing is forced: the axis square $[0,1]^2$ fills the corner, and
+$|K_0(t_0)|\sim t_0^2\to0$. The natural hypothesis is the \emph{signed} orientation window of the squares
+entering the corner: the forced region is $\Tri(\varphi_{\min})\cap\Tri(\varphi_{\max})$, between $K_0(t_0)$
+(both orientation senses present, case (U)) and the full ladder triangle (one orientation, case (S), larger
+by the factor $(S+C)/(2S)$ at the extreme orientation). In case (U) the least void \emph{area} over all
+admissible corner configurations can exceed $|K_0(t_0)|$ (two ladder squares of opposite sense overlap) and
+is not determined here. On E1V the two squares meeting each corner box ($3,13$ at corner 6/9; $4,13$ at
+corner 16/12) have the \emph{same} orientation in the corner frame --- all six squares $0,3,4,5,8,13$ of tilt
+$39.805^\circ$ share the signed angle $50.195^\circ$ --- so case (S) applies, $|K|=0.24588$ instead of $0.22352$
+from case (U). Near-axis flat squares are handled through inscribed axis rectangles: a square of tilt
+$\sigma\le\frac\pi4$ contains the axis box spanned by the second and third order statistics of its vertex
+coordinates (a two-line computation; verified exactly in the checker), and pokes at most $\sin\sigma$
+beyond it, which is absorbed into $\alpha,\beta$ (the checker takes $\alpha^*=\max(\alpha,\text{overhang})$, $\beta^*$
+likewise, so the flat squares do not meet the box).
+\end{remark}
+
+%=====================================================================
+\section{Sealed pockets and different-tilt interfaces}
+
+\begin{lemma}[sealed pocket, SP]\label{lem:sp}
+Let $\mathcal A$ be a set of obstacles, $R$ a compact set and $O_1,\dots,O_r$ closed segments with
+$|O_j|<1$, pairwise disjoint except possibly at end points, whose end points lie in
+$\bigcup\mathcal A$, such that $\partial R\subseteq\bigcup\mathcal A\cup\bigcup_jO_j$ and
+\[
+|R|+\tfrac14\textstyle\sum_j|O_j|^2<1 .
+\]
+Then every square $Z$ of the packing with $Z\notin\mathcal A$ satisfies
+$|Z\cap R|\le\frac14\sum_j|O_j\cap Z|^2$, and the total area of $R$ covered by such squares is at most
+$\frac14\sum_j|O_j|^2$. If moreover $|A\cap R|=0$ for $A\in\mathcal A$, then
+$\operatorname{void}(R)\ge|R|-\frac14\sum_j|O_j|^2$.
+\end{lemma}
+\begin{proof}
+A point $b\in A\in\mathcal A$ is not in $\intr Z$: otherwise $\intr Z$ is a neighbourhood of $b\in
+A=\overline{\intr A}$ and meets $\intr A$. Hence $\intr Z\cap\partial R\subseteq\bigcup_j\gamma_j$
+with $\gamma_j=O_j\cap\intr Z$, an open segment whose end points are not in $\intr Z$ (the end points of
+$O_j$ lie in obstacles), hence lie on $\partial Z$. A chord of the unit square $Z$ of length
+$|\gamma_j|<1$ joins two adjacent edges (same edge: it would lie in $\partial Z$; opposite edges:
+length $\ge1$; a chord through a vertex of $Z$ also has length $\ge1$ or lies in $\partial Z$), so its
+end points are interior points of two adjacent edges and it cuts off a corner cap: the closed right
+triangle $\kappa_j\subseteq Z$ with hypotenuse $\overline{\gamma_j}$ and legs $u_j,v_j$ on those edges,
+$|\kappa_j|=\frac12u_jv_j\le\frac14(u_j^2+v_j^2)=\frac14|\gamma_j|^2$. Let $H_j$ be the open half-plane
+bounded by the line of $\gamma_j$ not containing the cap's corner; then
+$M:=\intr Z\cap\bigcap_jH_j=\intr Z\setminus\bigcup_j\kappa_j$ is convex (hence connected) and
+open, and it misses $\partial R$ because $\intr Z\cap\partial R\subseteq\bigcup_j\gamma_j\subseteq
+\bigcup_j\kappa_j$. So $M\subseteq\intr R$ or $M\cap R=\varnothing$. By the union bound
+$|M|\ge1-\sum_j|\kappa_j|\ge1-\frac14\sum_j|O_j|^2>|R|$, so the first alternative is impossible.
+Hence $\intr Z\cap R\subseteq\bigcup_j\kappa_j$ and $|Z\cap R|\le\frac14\sum_j|\gamma_j|^2$ (no
+disjointness or nesting of the caps is needed). For fixed $j$ the segments $O_j\cap\intr Z$ of
+different squares are disjoint, so $\sum_Z|O_j\cap Z|^2\le(\sum_Z|O_j\cap Z|)^2\le|O_j|^2$.
+\end{proof}
+
+No convexity or diameter condition is needed; the area condition prevents the ``body'' of a square
+from sitting inside the pocket. Lemma~\ref{lem:sp} is orientation-free: it controls \emph{all}
+intruders at once, which is what the clean-triangle method (VOIDBUDGET Lemma~2) cannot do at
+interfaces between two tilted squares.
+
+\begin{corollary}[interface of two squares at relative angle $\delta$, TW]\label{cor:tw}
+Let $X,Y$ be squares of the packing and use coordinates in which an edge of $X$ contains
+$[0,a]\times\{0\}$ (so $X\subseteq\{y\le0\}$), and
+$Y=v+[0,1]f+[0,1]f^\perp$ with $v=(0,g)$, $g\ge0$ (the gap), $f=(\cos\delta,\sin\delta)$,
+$f^\perp=(-\sin\delta,\cos\delta)$, $0<\delta<\frac\pi2$ (the relative angle between the edge of $X$ and
+the edge $f$ of $Y$ at the vertex $v$; the other edge of $Y$ at $v$ makes the angle $\frac\pi2-\delta$ with
+the edge of $X$ on the other side, which is the same statement after the reflection $x\mapsto-x$).
+For $a>0$, $0<b\le1$ let $p_1=(a,0)$, $p_2=v+bf$ and $\Pi=\operatorname{conv}(0,p_1,p_2,v)$, a convex
+quadrilateral with openings $M=[p_1,p_2]$ and $[v,0]$. If $|M|<1$, $g<1$ and
+$|\Pi|+\frac14(|M|^2+g^2)<1$, then
+\[
+\operatorname{void}(\Pi)\ \ge\ |\Pi|-\tfrac14(|M|^2+g^2)
+= F(a,b,\delta)+\tfrac g2\bigl(a+b(\cos\delta-\sin\delta)\bigr)-\tfrac{g^2}2,
+\qquad F=\tfrac{ab}2(\sin\delta+\cos\delta)-\tfrac{a^2+b^2}4 .
+\]
+For fixed $a$, $\max_bF=\frac{a^2}4\sin2\delta$ at $b=a(\sin\delta+\cos\delta)$; for $a=b=1$,
+$F=\frac12(\sin\delta+\cos\delta-1)$ ($\approx\delta/2$ for small $\delta$, $=\frac{\sqrt2-1}2$ at $\frac\pi4$).
+$F$ is invariant under $\delta\mapsto\frac\pi2-\delta$ and increasing on $(0,\frac\pi4]$; for $\delta=0$ (same
+orientation) $F=-(a-b)^2/4\le0$: flush same-tilt contact forces nothing. The bound is sharp: for
+$g=0$, $b=a(\sin\delta+\cos\delta)$ and $p_1$ a vertex of $X$, the square
+$Z=k+[0,1]f+[0,1](\sin\delta,-\cos\delta)$, $k=a\cos\delta\,f$, is interior-disjoint from $X$ and $Y$ and
+$\operatorname{void}(\Pi)=\frac{a^2}4\sin2\delta$ exactly (checker C6).
+\end{corollary}
+\begin{proof}
+$\Pi$ has vertices $0,(a,0),(b\cos\delta,g+b\sin\delta),(0,g)$ in counter-clockwise order (all turns
+$\ge0$), area $\frac12(ab\sin\delta+ag+bg\cos\delta)$, and $|M|^2=a^2+b^2-2ab\cos\delta+2gb\sin\delta+g^2$.
+$\Pi\subseteq\{y\ge0\}$ and $\Pi\subseteq\{(u-v)\cdot f^\perp\le0\}$ (check the four vertices), so
+$|\Pi\cap X|=|\Pi\cap Y|=0$. $\partial\Pi\subseteq[0,p_1]\cup M\cup[p_2,v]\cup[v,0]$ with
+$[0,p_1]\subseteq X$, $[p_2,v]\subseteq Y$, and the end points of both openings lie in $X\cup Y$.
+Apply Lemma~\ref{lem:sp} with $\mathcal A=\{X,Y\}$. The identities are direct algebra. Sharpness:
+$Z$ is separated from $Y$ by the line of $f$ and from $X$ by the line through $p_1$ with direction
+$(\sin\delta,-\cos\delta)$ ($X\subseteq\{(u-p_1)\cdot f\le0\}$ as $p_1$ is the top-right vertex of $X$);
+$Z\cap\Pi$ is the isosceles right triangle $k,p_1,p_2$ with hypotenuse $M$, of area $|M|^2/4$.
+\end{proof}
+
+The following explicit form answers ``forced void along the contact of two squares at relative
+angle $\delta$'' without any hypothesis on the other squares.
+
+\begin{corollary}[vertex--edge contact at relative angle $\delta$, CT]\label{cor:ct}
+Let $X,Y$ be squares of the packing, $e$ an edge of $X$ and $v$ a vertex of $Y$ at distance
+$g\in[0,\frac1{100}]$ from the line of $e$, on the side away from $X$, whose foot $q_0$ lies in $e$ at
+distances $a_+,a_-$ ($a_++a_-=1$) from the two end points of $e$. Assume both edges of $Y$ at $v$ leave the
+line of $e$ on the side away from $X$, making the angles $\delta$ (towards the $a_+$ end) and
+$\frac\pi2-\delta$ (towards the $a_-$ end) with it, $0<\delta<\frac\pi2$. Put
+$\bar a_\pm=\min(a_\pm,\frac7{10})$, $\omega_+=\delta$, $\omega_-=\frac\pi2-\delta$, and let $\Pi_\pm$ be the
+pocket $\Pi$ of Corollary~\ref{cor:tw} on the respective side with $a=\bar a_\pm$,
+$b=\bar a_\pm(\sin\omega_\pm+\cos\omega_\pm)$. Then $\Pi_+,\Pi_-$ have disjoint interiors and
+\[
+\operatorname{void}(\Pi_+\cup\Pi_-)\ \ge\ \tfrac14\sin2\delta\,\bigl(\bar a_+^2+\bar a_-^2\bigr)-g
+\ \ge\ \tfrac{49}{400}\sin2\delta-g ,
+\]
+and $\ge\frac18\sin2\delta-g$ if $\frac3{10}\le a_+\le\frac7{10}$. In terms of the relative tilt
+$\theta=\min(\delta,\frac\pi2-\delta)\in(0,\frac\pi4]$ of the two squares, $\sin2\delta=\sin2\theta$. For
+$g=0$, $a_\pm=\frac12$ the value $\frac18\sin2\delta$ is attained: $X$, $Y$ and the two extremal squares
+$Z_\pm$ of Corollary~\ref{cor:tw} are pairwise interior-disjoint and leave exactly this void in
+$\Pi_+\cup\Pi_-$ (checker C6, exact, $\tan\delta=\frac34$: void $=\frac3{25}$).
+\end{corollary}
+\begin{proof}
+In the frame of Corollary~\ref{cor:tw} with $q_0=0$ ($\Pi_-$ after the reflection $x\mapsto-x$, which
+exchanges $\delta$ and $\frac\pi2-\delta$), write $a=\bar a_\pm\le\frac7{10}$, $\omega=\omega_\pm$, $s=\sin\omega$,
+$c=\cos\omega$, $x=s+c\le\sqrt2$, $b=ax\le\frac7{10}\sqrt2<1$. Then $a^2+b^2-2ab\,c=a^2(1+x^2-2xc)=2a^2s^2$, so
+$|M|^2=2a^2s^2+2gbs+g^2\le0.98+0.0198+0.0001<1$; and
+$|\Pi|+\frac14(|M|^2+g^2)=\frac12a^2s(2s+c)+\frac g2(a+bc+bs)+\frac{g^2}2\le\frac12\cdot0.49\,(1+\frac{\sqrt5}2)+0.02<1$,
+using $2s^2+sc=1-\cos2\omega+\frac12\sin2\omega\le1+\frac{\sqrt5}2$. So Corollary~\ref{cor:tw} applies and gives
+$\operatorname{void}(\Pi_\pm)\ge\frac14a^2\sin2\omega+\frac g2(a+bc-bs)-\frac{g^2}2\ge\frac14a^2\sin2\delta-\frac g2$
+(as $bs\le0.99$, $g\le\frac1{100}$). $\Pi_+\subseteq\{x\ge0\}$ and $\Pi_-\subseteq\{x\le0\}$ in this frame, so
+the voids add. Finally, if both $a_\pm\le\frac7{10}$ then $\bar a_+^2+\bar a_-^2=a_+^2+a_-^2\ge\frac12$; otherwise
+one of them is $\frac7{10}$ and the sum is $\ge\frac{49}{100}$.
+\end{proof}
+
+\begin{remark}[what Lemma~\ref{lem:sp} does not give]\label{rem:taut}
+Applied to a \emph{multi-square} pocket (a void component enclosed by several squares with narrow
+gaps) Lemma~\ref{lem:sp} certifies almost all of its area; on E1V this would certify nearly all of the
+void. That is circular for exclusion purposes: the pocket's area is not controlled by any forced
+feature, so a budget built on it only restates $\operatorname{void}=L^2-n$. In this file SP is used
+only for \emph{two-square} pockets (Corollary~\ref{cor:tw}), whose certified value is a function of the
+contact parameters $(a,b,\delta,g)$ alone and is sharp for them.
+\end{remark}
+
+%=====================================================================
+\section{The void budget with a charging scheme}
+
+\begin{theorem}[void budget II]\label{thm:vb2}
+Let $P$ be admissible in $[0,L]^2$ with $n$ squares. Let $T_w$ ($w\in\mathcal W_0$) be wall trapezoids
+with void lower bounds $\mathrm{MW}_w$ or $\psi(L,h_w)$ as in VOIDBUDGET Theorem~4, $T=\bigcup_wT_w$, and
+let $R_1,\dots,R_N\subseteq[0,L]^2$ be compact regions, each with a \emph{coverage bound} $c_k$: the
+area of $R_k$ covered by the squares of $P$ is at most $c_k$. Admissible types:
+\begin{itemize}
+\item[(U)] a clean shrunken triangle $\Delta^-(X,e)$ of VOIDBUDGET Lemma~2 (owner with
+$\cos t(X)+4\sin\tau<1$): $c_k=\beta(t(X),\tau)$, and $c_k=0$ if no square meets $\intr\Delta^-(X,e)$
+(``untouched''); $\Delta^-(X,e)\subseteq\Delta(X,e)\subseteq\operatorname{bbox}(X)\subseteq[0,L]^2$;
+\item[(K)] an inner-corner region $K$ of Theorem~\ref{thm:ic} whose hypothesis holds: $c_k=0$;
+\item[(W)] a pocket $R$ of Lemma~\ref{lem:sp} (e.g.\ $\Pi$ of Corollary~\ref{cor:tw}) with
+$|A\cap R|=0$ for its obstacles: $c_k=\frac14\sum_j|O_j|^2$.
+\end{itemize}
+Let $P_k=R_k\setminus(T\cup R_1\cup\dots\cup R_{k-1})$ (each point is charged to the first region that
+contains it). Then
+\[
+L^2-n\ \ge\ \sum_{w\in\mathcal W_0}(\text{wall bound})_w+\sum_{k=1}^N\bigl(|P_k|-\min(c_k,|P_k|)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+The sets $T_w$ (pairwise, VOIDBUDGET) and $P_1,\dots,P_N$ are pairwise interior-disjoint and disjoint
+from $T$, so $L^2-n=\operatorname{void}([0,L]^2)$ is at least the sum of their voids. The covered area of
+$P_k\subseteq R_k$ is at most $\min(c_k,|P_k|)$. For (U) this is VOIDBUDGET Lemma~2 (at most one
+near-axis square meets $\intr\Delta^-$, covering $\le\beta$; cleanness excludes tilted squares; the owner
+misses $\intr\Delta^-$, which lies across $e$; an untouched triangle is covered in a null set);
+(K) is Theorem~\ref{thm:ic}(ii); (W) is Lemma~\ref{lem:sp}. All regions lie in $[0,L]^2$, so their
+voids are parts of the total void.
+\end{proof}
+No disjointness of the $R_k$ is assumed; overlaps only shrink later pieces. Every region pays its
+coverage bound at most once, which is the only place where the order matters.
+
+%=====================================================================
+\section{Excluded domains at $L\le V$}
+
+\begin{corollary}\label{cor:dom}
+Let $h_*=6686/10000$, $\psi_*=\psi(V,h_*)$, $v_0=\frac{87831}{819400}$, $v_e=\frac{23782}{102425}$ (VOIDBUDGET
+Corollary~5), $\tan\tau=\frac1{64}$, $\tan t_0=\frac34$, $\varepsilon_0=\frac1{64}$, $g_0=\frac1{1000}$ and
+\[
+\kappa=|K_0(t_0)\cap\{z_x>\varepsilon_0,z_y>\varepsilon_0\}|=\tfrac{36}{175}-\tfrac65\varepsilon_0+\tfrac74\varepsilon_0^2
+=\tfrac{537289}{2867200}\approx0.187392,
+\]
+\[
+\kappa_s=\tfrac{6}{25}\Bigl(1-\tfrac{35}{12}\varepsilon_0\Bigr)^2=\tfrac{537289}{2457600}\approx0.218623,\qquad
+\pi_c=\tfrac{49}{400}\cdot\tfrac{24}{25}-g_0=\tfrac{583}{5000}=0.1166 .
+\]
+Call a corner (in any of the four orientations) \emph{clean} if it has rectangles $R_1,R_2$ as in
+Section~1 with $p,q\ge\frac45$, $w_1,w_2\ge\frac1{2}$, $\alpha,\beta\le\varepsilon_0$, if
+$K'=K_0(t_0)\cap\{z_x,z_y>\varepsilon_0\}$ (in its frame) lies in $[0,L]^2$, and if every square meeting the
+box $(\varepsilon_0,\frac45)^2$ of its frame has tilt $\ge t_0$; call it a \emph{same-orientation} clean corner if
+moreover all these squares have one orientation $\varphi$ in its frame and $\Tri(\varphi)\cap\{z_x,z_y>\varepsilon_0\}
+\subseteq[0,L]^2$ (in its frame). Call a vertex--edge contact
+\emph{qualifying} if it satisfies Corollary~\ref{cor:ct} with gap $g\le g_0$ and relative tilt
+$\theta\ge t_0$ (i.e.\ $\sin2\delta\ge\frac{24}{25}$). There is no admissible packing of $17$ unit squares in
+$[0,L]^2$ with $L\le V$ having $k$ all-apex walls at $h_*$ (VOIDBUDGET Remark~1), $m_1+m_2$ clean
+triangles $\Delta^-$ with owners of tilt $\ge t_0$ ($m_2$ of them met by no square), $c$ clean corners (region
+$K'$), $c_s$ same-orientation clean corners (region $\Tri(\varphi)\cap\{z_x,z_y>\varepsilon_0\}$), $\ell_c$ qualifying
+contacts (region $\Pi_+\cup\Pi_-$) and $\ell$ further pockets $\Pi_j$ as in
+Corollary~\ref{cor:tw}, all these regions pairwise interior-disjoint and disjoint from the $k$ trapezoids
+$T_w(h_*)$, such that
+\[
+k\psi_*+m_1v_0+m_2v_e+c\,\kappa+c_s\kappa_s+\ell_c\,\pi_c+\sum_{j\le\ell}\bigl(|\Pi_j|-\tfrac14(|M_j|^2+g_j^2)\bigr)\ >\ V^2-17 .
+\]
+Since $\pi_c>v_0$ and $\kappa_s>\kappa$, Table~\ref{tab:thr} (least $m_1$ for given $(k,c)$ with
+$m_2=c_s=\ell=\ell_c=0$, checker C7) remains a sufficient condition when $m_1$ counts half-filled clean
+triangles \emph{and} qualifying contacts and $c$ counts clean corners of both kinds.
+\end{corollary}
+\begin{proof}
+For a clean corner the window is $[t_0,\frac\pi2-t_0]$, $S=\frac35$, $C=\frac45$: (a) $p,q\ge\frac45$; (b)
+$\alpha,\beta\le\frac1{64}\le\frac35$; (c) $\beta\tan(\frac\pi2-t_0)=\frac43\beta\le\frac1{48}\le w_1$, same for
+$w_2$; (d) $\alpha+\beta<1$. By Lemma~\ref{lem:ic} and Lemma~\ref{lem:win} no square of tilt $\ge t_0$ meets
+$K\supseteq K'$; a square meeting $K'\subseteq(\varepsilon_0,\frac35)^2$ meets the box, hence has tilt $\ge t_0$;
+so $K'$ is void, $|K'|=\kappa$ (the area of $K_0$ in the strip $z_x\le\varepsilon$ is
+$\frac35\varepsilon-\frac38\varepsilon^2$, the two strips overlap in $[0,\varepsilon]^2$). For a same-orientation corner
+the window is $[\varphi,\varphi]$ with $\varphi\in[t_0,\frac\pi2-t_0]$, (a)--(d) hold as before ($\tan\varphi\le\frac43$), and
+Theorem~\ref{thm:ic}(S) makes $\Tri(\varphi)\cap\{z_x,z_y>\varepsilon_0\}$ void, of area
+$\frac12\sin\varphi\cos\varphi(1-\varepsilon_0(1/\sin\varphi+1/\cos\varphi))^2\ge\kappa_s$ (both factors are minimal at the ends of
+$[t_0,\frac\pi2-t_0]$). A clean triangle
+contributes $\ge v_0$ ($\ge v_e$ if untouched) exactly as in VOIDBUDGET Corollary~5, a qualifying contact
+$\ge\frac{49}{400}\sin2\delta-g\ge\pi_c$ by Corollary~\ref{cor:ct}, a pocket its Corollary~\ref{cor:tw} bound.
+Theorem~\ref{thm:vb2} with these pairwise disjoint regions (charging order irrelevant) and the
+monotonicity of $L^2-17-k\psi(L,h_*)$ in $L$ (VOIDBUDGET Corollary~5) give
+$V^2-17-k\psi_*\ge L^2-17-k\psi(L,h_*)\ge$ the displayed sum minus $k\psi_*$, a contradiction.
+\end{proof}
+
+\begin{table}[h]\centering
+\begin{tabular}{c|rrrrrrr}
+$k\backslash c$ & 0 & 1 & 2 & 4 & 6 & 8 & 10\\\hline
+0 & 46 & 44 & 42 & 39 & 35 & 32 & 28\\
+1 & 35 & 33 & 31 & 28 & 24 & 21 & 17\\
+2 & 23 & 21 & 20 & 16 & 13 & 9 & 6\\
+3 & 12 & 10 & 8 & 5 & 1 & 0 & 0
+\end{tabular}
+\caption{Least $m_1$ (half-filled clean triangles or qualifying contacts) excluded together with $k$ all-apex
+walls and $c$ clean corners (checker C7; column $c=0$ reproduces VOIDBUDGET Corollary~5).}\label{tab:thr}
+\end{table}
+
+\textbf{Negative control (exact, C7).} On E1V and on E1R: $k=0$; clean triangles with owner tilt $\ge t_0$:
+$m_1=6$, $m_2=2$; clean corners $c_s=2$, both of the same-orientation kind (corners 6/9 and 16/12; squares
+$3,13$ resp.\ $4,13$ of tilt $39.805^\circ\ge t_0$ and one orientation meet the boxes; slits $1.5\cdot10^{-5}$); qualifying contacts (Corollary~\ref{cor:ct}, all with a flat square, gaps $1.8\cdot10^{-5}$): $7$, worth
+$0.89275$ in total; the five pockets of C4: $0.33768$. The sum of \emph{all} these feature values,
+including overlapping ones, is $2.77519<V^2-17=4.86124$, so no disjoint subfamily reaches the threshold:
+E1V and E1R lie outside every excluded domain of Corollary~\ref{cor:dom} built from these features (and,
+by Theorem~\ref{thm:vb2}, from any features, since the certified total of a disjoint family never exceeds
+the void). All conditions are invariant under the symmetries of the square.
+
+%=====================================================================
+\section{Value on E1V and the remaining gap}
+
+Theorem~\ref{thm:vb2} on E1V (checker C4; heights and clean triangles as in VOIDBUDGET, $\tan\tau=\frac1{64}$;
+corners with the signed window of the actual orientations, a single orientation at both corners, i.e.\
+Theorem~\ref{thm:ic}(S); five contact pockets
+chosen by an exploratory exact greedy scan (\texttt{explore\_greedy.py}, re-run after the signed corners
+as \texttt{explore\_greedy2.py}, both in \texttt{discovery/}); any choice is valid and all
+hypotheses are re-verified exactly in C4). Every piece's certified void is compared with its exact actual
+void by polygon clipping and inclusion--exclusion.
+
+\begin{table}[h]\centering
+\begin{tabular}{lrrl}\hline
+region (charged in this order) & certified & actual void & mechanism\\\hline
+4 wall trapezoids & 2.72321 & 2.75426 & VOIDBUDGET MW\\
+11 clean $\Delta^-$ (minus $T$; 2 untouched) & 0.81520 & 1.12919 & VOIDBUDGET Lemma 2\\
+corner 6/9, $K\setminus$earlier & 0.20976 & 0.20976 & Theorem~\ref{thm:ic}(S), $|K|=0.24588$\\
+corner 16/12, $K\setminus$earlier & 0.18822 & 0.18822 & Theorem~\ref{thm:ic}(S), $|K|=0.24588$\\
+pocket 15$|$3 ($\delta=39.80^\circ$, $a=1$, $b=1$) & 0.11322 & 0.14647 & Corollary~\ref{cor:tw}\\
+pocket 3$|$7 ($\delta=76.43^\circ$) & 0.05829 & 0.05875 & Corollary~\ref{cor:tw}\\
+pocket 5$|$16 ($\delta=39.80^\circ$) & 0.02113 & 0.02607 & Corollary~\ref{cor:tw}\\
+pocket 15$|$3, other side ($50.20^\circ$) & 0.00187 & 0.00419 & Corollary~\ref{cor:tw}\\
+pocket 10$|$7 ($53.38^\circ$) & 0.00118 & 0.07665 & Corollary~\ref{cor:tw}\\\hline
+total certified & \textbf{4.13208} & 4.59354 & of $V^2-17=4.86124$: \textbf{85.00\%}\\\hline
+\end{tabular}
+\caption{E1V, exact (C4); E1R agrees to $10^{-5}$ (C5). ``$a|b$'': vertex of $a$ near an edge of $b$. The
+triangle row uses Theorem~4 of VOIDBUDGET as stated (untouched triangles pay nothing; internal adversary
+repair R2), which gives $0.81520$ instead of the conservative $0.81114$. With the unsigned window (U) the
+corner rows would be $0.19320$ and $0.18784$ ($|K|=0.22352$; total $4.11515$, $84.65\%$).}
+\label{tab:e1v}
+\end{table}
+
+\paragraph{How far from a robust exclusion, and what remains ($0.72916$, exact in C4).}
+A void budget excludes a neighbourhood of E1 at $L<U$ only if forced constants certify essentially all of
+E1's void, robustly under perturbation. The new lemmas close $0.39797$ (corners) $+0.19570$ (pockets) of the
+former gap $1.32283$ (VOIDBUDGET as audited); $85.00\%$ is certified, $0.72916$ is not:
+(i) wall slack $0.03105$ (MW shift term at the right wall, square 5);
+(ii) clean-triangle slack $0.31399$: void above the \emph{sharp} half bound of VOIDBUDGET Lemma~1;
+(iii) pocket slack $0.11643$: actual minus certified in the five pockets ($0.07547$ of it in pocket 10$|$7,
+whose area was mostly charged earlier while its coverage bound is paid in full); the bound of
+Corollary~\ref{cor:tw} is sharp only for the extremal intruder;
+(iv) void in no region, $0.26770$. A float attribution to the two nearest obstacles
+(\texttt{discovery/remaining\_float2.py}, not evidence) puts about $0.19$ of (iv) into \emph{same-orientation}
+interfaces among the six squares $0,3,4,5,8,13$ (signed angle $50.195^\circ$: $13|4$ $0.068$, $13|3$ $0.051$, $0|8$
+$0.021$, $4|5$ $0.015$, $0|4$ $0.012$, $0|5$ $0.011$, \dots), about $0.06$ into flat--tilted gaps beyond the
+charged regions ($10|8$ $0.015$ under the interior flat edge of square 10, $13|9$ $0.011$, $12|13$, $0|14$,
+$12|4$, $3|6$) and $0.015$ into the slit between the flat squares 15 and 6.
+Items (ii) and (iii) are losses of \emph{sharp} local constants (E1's intruders are not at the extremal
+positions); the same-tilt part of (iv) is not forced by any local lemma at all, because flush same-tilt
+contact leaves zero void (Corollary~\ref{cor:tw} with $\delta=0$). Hence local forced-void lemmas of the
+present type cannot certify $100\%$ of E1's void; an exclusion near E1 needs a mechanism that couples several
+contacts (rigidity of the contact graph, or a global count of same-tilt interfaces). At the count level
+(Corollary~\ref{cor:dom}) E1 is far outside: its features sum to $2.78$ of the required $4.86$.
+
+%=====================================================================
+\appendix
+\section{Re-check of the inherited lemmas}\label{app:recheck}
+I re-read the proofs of VOIDBUDGET Lemmas 1--3 and Theorem 4 line by line and found them correct, with
+one boundary remark: in Lemma 3 (MW) the chords $I_i(h)$ are pairwise interior-disjoint only if no square
+has a horizontal edge \emph{on} $\{y=h\}$; the hypothesis $h\le b_i+C_i$ allows $h=b_i+1$ for an
+axis-parallel square. My re-implementation (\texttt{sv2\_kernel.mw\_bound}) asserts that no edge lies on
+$\{y=h\}$; on E1V/E1R this holds. The wall and triangle values of Table~\ref{tab:e1v} are recomputed
+independently of the \texttt{struct-void} code and coincide with its printed values (triangle row: the
+as-stated value $0.81520$ of the internal adversary \texttt{struct-void-adv}, which returned SOUND with the
+cosmetic repairs R1--R3; R1, regions inside $[0,L]^2$, is built into Theorem~\ref{thm:vb2} here).
+
+\section{Replay}
+\begin{verbatim}
+python teams/team-b/runs/20260922-01/struct-void2/check_void2.py   # VERDICT: PASS
+\end{verbatim}
+Runtime about 20 seconds. C1 exact algebra of Lemma~\ref{lem:win}, $\kappa$, and the sharpness
+configurations of Remark~\ref{rem:icsharp}; C2 exact \emph{sweep} tests of Lemma~\ref{lem:ic}: for 4000
+seeded random windows, slits, rectangles, orientations and offsets $m'$ the exact set of all translates
+$m$ along $n$ with $X$ admissible and meeting the box is computed (separating-axis intervals) and its
+infimum compared with $\sin\varphi\cos\varphi$ (3754 non-empty cases, 64 with equality, 509 within $0.01$,
+no violation; tests, not proofs); C3 seeded randomized exact tests of the cap inequality of
+Lemma~\ref{lem:sp} for contact pockets (182 intruders entering, 65 within $10\%$ of equality, no violation);
+C4/C5 Theorem~\ref{thm:vb2} on E1V/E1R with the exact per-piece comparison certified $\le$ actual; C6
+algebra and sharpness of Corollaries~\ref{cor:tw} and~\ref{cor:ct}, and the hypotheses and value of
+Corollary~\ref{cor:ct} on a grid of 3960 exact pocket instances; C7 thresholds, negative control, and the
+enumeration of qualifying contacts on E1V/E1R. \texttt{discovery/}: exploration only (floats or exploratory
+parameter scans), not evidence.
+
+\paragraph{Attack first.} (1) The eight-case separation analysis in Lemma~\ref{lem:ic}, in particular the
+combinations (1a)\&(2h) and (1h)\&(2a) with slits; (2) the component argument of Lemma~\ref{lem:sp}
+(chords with end points on $\partial Z$, convexity of $M$, union bound) and its use with $\mathcal A=\{X,Y\}$
+only; (3) the constants in the proof of Corollary~\ref{cor:ct} ($|M|<1$ and the area condition for
+$\bar a\le\frac7{10}$, $g\le\frac1{100}$); (4) that the corner boxes on E1V are met only by squares 3, 13
+(resp.\ 4, 13) and that the flat squares 6, 9, 16, 12 do not meet them (C4 asserts it exactly).
+\end{document}

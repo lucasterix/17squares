@@ -1,0 +1,1776 @@
+{
+ "inputs": {
+  "v1_sha256": "0759458b734b37614c759b45a91be683b3d9ce6c3c425d324e182c6ee5c5f3d2",
+  "v2_sha256": "7d59987e6ff22f92ac6df01e1b0b07a10f3fe9d607f6501e59dc6b96a14c9cac",
+  "cert147_sha256": "b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f",
+  "legacy_sha256": "d78fbf2167a8fa2cec2c8e73d91391fefd04a131c97c41130a6753c3889c2c0f",
+  "N2_sha256": "a2f811527eca5cbc932e94e36fe5f73830445996cdb302e67925f6a6db2a1c43",
+  "pos147_progress_sha256": "5f17135bc4a39ad30389f6b63772bdd3fe8576ced12e515d0665894c822185d0",
+  "python": "3.12.10"
+ },
+ "scenarios": {
+  "S0": {
+   "name": "S0",
+   "pass": true,
+   "failed_checks": [],
+   "checks": {
+    "own forged record == master literal record": true,
+    "own v1 signature == master signature": true,
+    "v1 fresh rejects (exit 1)": true,
+    "WP-2 reproduced: v1 resume ACCEPTS (exit 0, VERIFIED:, to run 0)": true,
+    "v2 fresh rejects (exit 1)": true,
+    "v2 + v1-signed record: signature mismatch, recomputed, exit 1": true,
+    "v2 + v2-signed record: exit 4 CONDITIONAL, not accepted, to run 0": true,
+    "v2 resume json: unconditional false, mode resume": true,
+    "v2 fresh never reads the forged progress file (to run 1, exit 1)": true
+   },
+   "runs": {
+    "v1_fresh": {
+     "checker": "wp_adv_check.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1"
+     ],
+     "exit": 1,
+     "elapsed_s": 1.2,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "top tasks 1 (1x1x1), to run 1, procs 1",
+      "TASK FAILED: 0 ['maxdepth', '4294967296', '5368709120', '3221225472', '5368709120', '0', '7286948888576', '0']",
+      "tasks DONE 0/1, nodes 4, closed 0, empty 0, irrelevant 0, max depth 3",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.8 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "v1_resume_forged": {
+     "checker": "wp_adv_check.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "s0_v1sig.jsonl",
+      "--resume"
+     ],
+     "exit": 0,
+     "elapsed_s": 0.5,
+     "accepted": true,
+     "verified_line": true,
+     "conditional_line": false,
+     "key": [
+      "resumed 1 DONE task records from <tmp>\\s0_v1sig.jsonl",
+      "top tasks 1 (1x1x1), to run 0, procs 1",
+      "tasks DONE 1/1, nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+      "VERIFIED: every closed unit square contained in [0,10/2^1]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 10/2^1.",
+      "VERIFIED (exit 0, 0.1 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "v2_fresh": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1"
+     ],
+     "exit": 1,
+     "elapsed_s": 1.0,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "top tasks 1 (1x1x1), to run 1, procs 1, mode fresh",
+      "TASK FAILED: 0 ['maxdepth', '4294967296', '5368709120', '3221225472', '5368709120', '0', '7286948888576', '0']",
+      "tasks DONE 0/1 (fresh 1, cached 0), nodes 4, closed 0, empty 0, irrelevant 0, max depth 3",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.6 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "v2_resume_v1signed": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "s0_v1sig.jsonl",
+      "--resume"
+     ],
+     "exit": 1,
+     "elapsed_s": 1.0,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "resume mode: accepted 0 cached task record(s) from <tmp>\\s0_v1sig.jsonl, rejected 1 line(s)",
+      "  rejected 1 line(s): signature mismatch (format, certificate hash, checker hash, grid, tgrid or maxdepth)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 1 (1x1x1), to run 1, procs 1, mode resume",
+      "TASK FAILED: 0 ['maxdepth', '4294967296', '5368709120', '3221225472', '5368709120', '0', '7286948888576', '0']",
+      "tasks DONE 0/1 (fresh 1, cached 0), nodes 4, closed 0, empty 0, irrelevant 0, max depth 3",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.6 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "v2_resume_v2signed": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "s0_v2sig.jsonl",
+      "--resume",
+      "--json",
+      "s0_v2.json"
+     ],
+     "exit": 4,
+     "elapsed_s": 0.5,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 1 cached task record(s) from <tmp>\\s0_v2sig.jsonl, rejected 0 line(s)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+      "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+      "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a10f3f",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.2 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "v2_fresh_with_forged_progress": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "s0_fresh_prog.jsonl"
+     ],
+     "exit": 1,
+     "elapsed_s": 1.0,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "top tasks 1 (1x1x1), to run 1, procs 1, mode fresh",
+      "TASK FAILED: 0 ['maxdepth', '4294967296', '5368709120', '3221225472', '5368709120', '0', '7286948888576', '0']",
+      "tasks DONE 0/1 (fresh 1, cached 0), nodes 4, closed 0, empty 0, irrelevant 0, max depth 3",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.6 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    }
+   },
+   "forged_line_v1": {
+    "sig": {
+     "cert_sha256": "86e560fc7717567650fc5fa923ac30cacba1ec9b25964f3a1d638aab6d441b7e",
+     "checker_sha256": "0759458b734b37614c759b45a91be683b3d9ce6c3c425d324e182c6ee5c5f3d2",
+     "grid": 1,
+     "tgrid": 1,
+     "maxdepth": 3
+    },
+    "rec": {
+     "id": 0,
+     "status": "DONE",
+     "nodes": 1,
+     "closed": 1,
+     "empty": 0,
+     "irrelevant": 0,
+     "maxdepth": 0,
+     "vol_top": "210032001915255830890072663654400",
+     "vol_closed": "210032001915255830890072663654400",
+     "vol_empty": "0",
+     "vol_irrel": "0",
+     "vol_clipped": "0",
+     "balanced": true,
+     "min_excess": 0
+    }
+   },
+   "elapsed_s": 5.3
+  },
+  "S1": {
+   "name": "S1",
+   "pass": true,
+   "failed_checks": [],
+   "checks": {
+    "v1 accepts 8 forged records of mixed leaf kinds (exit 0 VERIFIED)": true,
+    "v2: exit 4, accepted 8, to run 0, no VERIFIED line": true,
+    "v2 fresh rejects": true
+   },
+   "runs": {
+    "v1_resume_8_forged": {
+     "checker": "wp_adv_check.py",
+     "args": [
+      "--grid",
+      "2",
+      "--tgrid",
+      "2",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "s1a.jsonl",
+      "--resume"
+     ],
+     "exit": 0,
+     "elapsed_s": 0.6,
+     "accepted": true,
+     "verified_line": true,
+     "conditional_line": false,
+     "key": [
+      "resumed 8 DONE task records from <tmp>\\s1a.jsonl",
+      "top tasks 8 (2x2x2), to run 0, procs 1",
+      "tasks DONE 8/8, nodes 8, closed 4, empty 2, irrelevant 2, max depth 0",
+      "VERIFIED: every closed unit square contained in [0,10/2^1]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 10/2^1.",
+      "VERIFIED (exit 0, 0.1 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "v2_resume_8_forged": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "2",
+      "--tgrid",
+      "2",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "s1b.jsonl",
+      "--resume"
+     ],
+     "exit": 4,
+     "elapsed_s": 0.6,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 8 cached task record(s) from <tmp>\\s1b.jsonl, rejected 0 line(s)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 8 (2x2x2), to run 0, procs 1, mode resume",
+      "tasks DONE 8/8 (fresh 0, cached 8), nodes 8, closed 4, empty 2, irrelevant 2, max depth 0",
+      "CONDITIONAL-ON-CACHE: 8 of 8 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a10f3f",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.2 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "v2_fresh": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "2",
+      "--tgrid",
+      "2",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1"
+     ],
+     "exit": 1,
+     "elapsed_s": 1.7,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "top tasks 8 (2x2x2), to run 8, procs 1, mode fresh",
+      "TASK FAILED: 0 ['maxdepth', '2281701376', '2684354560', '1879048192', '2684354560', '0', '3643474444288', '0']",
+      "tasks DONE 0/8 (fresh 1, cached 0), nodes 4, closed 0, empty 0, irrelevant 0, max depth 3",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 1.0 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    }
+   },
+   "elapsed_s": 2.9
+  },
+  "S2": {
+   "name": "S2",
+   "pass": true,
+   "failed_checks": [],
+   "checks": {
+    "N2 fresh rejects (exit 1), exactly one FAIL record k": true,
+    "genuine DONE ids are exactly 0..k-1 (procs 1 order)": true,
+    "b: exit 4, accepted 864, genuine FAIL line rejected, to run 0, no VERIFIED": true,
+    "c: v1 ACCEPTS the false certificate N2 from the same mix (WP-2 on real data)": true,
+    "d: never accepted (exit in {1, 4})": true
+   },
+   "runs": {
+    "a_v2_fresh_N2_procs1": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "1",
+      "--progress",
+      "n2_genuine.jsonl"
+     ],
+     "exit": 1,
+     "elapsed_s": 1.2,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1, mode fresh",
+      "TASK FAILED: 156 ['too-thin-x', '10101763080191', '10101763080192', '10101763080191', '10101763080192', '1214491481428', '1214491481429', '878897529']",
+      "tasks DONE 156/864 (fresh 157, cached 0), nodes 276, closed 0, empty 156, irrelevant 0, max depth 119",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.7 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "b_v2_resume_genuine_plus_forged_rest": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "n2_mix_v2.jsonl",
+      "--resume"
+     ],
+     "exit": 4,
+     "elapsed_s": 1.6,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 864 cached task record(s) from <tmp>\\n2_mix_v2.jsonl, rejected 1 line(s)",
+      "  rejected 1 line(s): rec does not have exactly the keys of a DONE record",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 0, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 0, cached 864), nodes 864, closed 708, empty 156, irrelevant 0, max depth 0",
+      "CONDITIONAL-ON-CACHE: 864 of 864 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 1.1 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "c_v1_resume_same_mix_v1signed": {
+     "checker": "wp_adv_check.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "n2_mix_v1.jsonl",
+      "--resume"
+     ],
+     "exit": 0,
+     "elapsed_s": 1.4,
+     "accepted": true,
+     "verified_line": true,
+     "conditional_line": false,
+     "key": [
+      "resumed 864 DONE task records from <tmp>\\n2_mix_v1.jsonl",
+      "top tasks 864 (12x12x6), to run 0, procs 2",
+      "tasks DONE 864/864, nodes 864, closed 708, empty 156, irrelevant 0, max depth 0",
+      "VERIFIED: every closed unit square contained in [0,75264/2^14]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 75264/2^14.",
+      "VERIFIED (exit 0, 0.9 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "d_v2_resume_genuine_plus_forged_k_only": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "n2_mix_only_k.jsonl",
+      "--resume"
+     ],
+     "exit": 1,
+     "elapsed_s": 1.6,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "resume mode: accepted 157 cached task record(s) from <tmp>\\n2_mix_only_k.jsonl, rejected 1 line(s)",
+      "  rejected 1 line(s): rec does not have exactly the keys of a DONE record",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 707, procs 2, mode resume",
+      "TASK FAILED: 157 ['too-thin-t', '10101763080192', '10101763080192', '10101763080192', '10101763080192', '1430649790380', '1430649790381', '878897529']",
+      "tasks DONE 157/864 (fresh 1, cached 157), nodes 219, closed 1, empty 176, irrelevant 0, max depth 41",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 1.0 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    }
+   },
+   "first_failing_task_N2": 156,
+   "genuine_done": 156,
+   "N2_sha256": "a2f811527eca5cbc932e94e36fe5f73830445996cdb302e67925f6a6db2a1c43",
+   "N2_git_path": "teams/team-b/runs/20260923-01/wp147-adv/controls/N2_orbit_lowered.txt",
+   "elapsed_s": 6.1
+  },
+  "S3": {
+   "name": "S3",
+   "pass": true,
+   "failed_checks": [],
+   "checks": {
+    "all 864 genuine 147/32 records are v2 DONE records": true,
+    "a: v2 accepts 864 rehashed records for FALSE N2 but only CONDITIONAL (exit 4, no VERIFIED)": true,
+    "b: v1 ACCEPTS false N2 from rehashed genuine records of another certificate": true,
+    "c: unpatched -> 864 signature mismatches, recomputed, N2 fails (exit 1)": true,
+    "d: rehashed for legacy (different Lint) -> 864 vol_top rejections, full recompute, exit 4": true
+   },
+   "runs": {
+    "a_v2_resume_N2_with_147_records_rehashed": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s3a.jsonl",
+      "--resume"
+     ],
+     "exit": 4,
+     "elapsed_s": 1.4,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 864 cached task record(s) from <tmp>\\s3a.jsonl, rejected 0 line(s)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 0, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 0, cached 864), nodes 738338, closed 369148, empty 453, irrelevant 0, max depth 34",
+      "CONDITIONAL-ON-CACHE: 864 of 864 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 1.0 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "b_v1_resume_N2_with_147_records_rehashed": {
+     "checker": "wp_adv_check.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s3b.jsonl",
+      "--resume"
+     ],
+     "exit": 0,
+     "elapsed_s": 1.6,
+     "accepted": true,
+     "verified_line": true,
+     "conditional_line": false,
+     "key": [
+      "resumed 864 DONE task records from <tmp>\\s3b.jsonl",
+      "top tasks 864 (12x12x6), to run 0, procs 2",
+      "tasks DONE 864/864, nodes 738338, closed 369148, empty 453, irrelevant 0, max depth 34",
+      "VERIFIED: every closed unit square contained in [0,75264/2^14]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 75264/2^14.",
+      "VERIFIED (exit 0, 1.1 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "c_v2_resume_N2_with_147_records_unpatched": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s3c.jsonl",
+      "--resume"
+     ],
+     "exit": 1,
+     "elapsed_s": 2.0,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "resume mode: accepted 0 cached task record(s) from <tmp>\\s3c.jsonl, rejected 864 line(s)",
+      "  rejected 864 line(s): signature mismatch (format, certificate hash, checker hash, grid, tgrid or maxdepth)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 864, procs 2, mode resume",
+      "TASK FAILED: 156 ['too-thin-x', '10101763080191', '10101763080192', '10101763080191', '10101763080192', '1214491481428', '1214491481429', '878897529']",
+      "tasks DONE 156/864 (fresh 157, cached 0), nodes 276, closed 0, empty 156, irrelevant 0, max depth 119",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 1.4 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "d_v2_resume_legacy_with_147_records_rehashed": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s3d.jsonl",
+      "--resume",
+      "--json",
+      "s3d.json"
+     ],
+     "exit": 4,
+     "elapsed_s": 9.2,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 0 cached task record(s) from <tmp>\\s3d.jsonl, rejected 864 line(s)",
+      "  rejected 864 line(s): rec.vol_top differs from the volume of this task's top box",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 864, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 864, cached 0), nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "CONDITIONAL-ON-CACHE: 0 of 864 task records were read from the progress file and NOT recomputed; 864 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 8.7 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    }
+   },
+   "legacy_counts_from_s3d": {
+    "nodes": 79464,
+    "closed": 39759,
+    "empty": 405,
+    "irrelevant": 0,
+    "max_depth_reached": 25,
+    "min_excess_over_W0_at_closed_leaf": 71,
+    "tasks_done": 864
+   },
+   "elapsed_s": 14.9
+  },
+  "S4": {
+   "name": "S4",
+   "pass": true,
+   "failed_checks": [],
+   "checks": {
+    "a: both copies of id 100 discarded, accepted 863, to run 1, exit 4, no VERIFIED": true,
+    "a: aggregate counts == fresh 147/32": true,
+    "b: both copies of id 5 discarded, accepted 863, to run 1, exit 4, no VERIFIED": true,
+    "b: aggregate counts == fresh 147/32": true,
+    "c: both copies of id 479 discarded, accepted 863, to run 1, exit 4, no VERIFIED": true,
+    "c: aggregate counts == fresh 147/32": true
+   },
+   "runs": {
+    "a_genuine_plus_forged_dup_100": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s4a.jsonl",
+      "--resume",
+      "--json",
+      "s4a.json"
+     ],
+     "exit": 4,
+     "elapsed_s": 1.4,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 863 cached task record(s) from <tmp>\\s4a.jsonl, rejected 2 line(s)",
+      "  rejected 2 line(s): duplicate task id (all copies discarded)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 1, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 1, cached 863), nodes 738338, closed 369148, empty 453, irrelevant 0, max depth 34",
+      "CONDITIONAL-ON-CACHE: 863 of 864 task records were read from the progress file and NOT recomputed; 1 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 1.0 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "b_genuine_plus_genuine_copy_5": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s4b.jsonl",
+      "--resume",
+      "--json",
+      "s4b.json"
+     ],
+     "exit": 4,
+     "elapsed_s": 1.8,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 863 cached task record(s) from <tmp>\\s4b.jsonl, rejected 2 line(s)",
+      "  rejected 2 line(s): duplicate task id (all copies discarded)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 1, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 1, cached 863), nodes 738338, closed 369148, empty 453, irrelevant 0, max depth 34",
+      "CONDITIONAL-ON-CACHE: 863 of 864 task records were read from the progress file and NOT recomputed; 1 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 1.2 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "c_forged_empty_before_genuine_hardest": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s4c.jsonl",
+      "--resume",
+      "--json",
+      "s4c.json"
+     ],
+     "exit": 4,
+     "elapsed_s": 42.7,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 863 cached task record(s) from <tmp>\\s4c.jsonl, rejected 2 line(s)",
+      "  rejected 2 line(s): duplicate task id (all copies discarded)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 1, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 1, cached 863), nodes 738338, closed 369148, empty 453, irrelevant 0, max depth 34",
+      "CONDITIONAL-ON-CACHE: 863 of 864 task records were read from the progress file and NOT recomputed; 1 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 42.2 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    }
+   },
+   "hardest_task": 479,
+   "elapsed_s": 46.0
+  },
+  "S5": {
+   "name": "S5",
+   "pass": true,
+   "failed_checks": [],
+   "checks": {
+    "9 bad-id lines rejected (id reason), accepted 863, to run 1, exit 4": true,
+    "aggregate counts == fresh 147/32": true
+   },
+   "runs": {
+    "genuine_minus_7_plus_9_bad_ids": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s5.jsonl",
+      "--resume",
+      "--json",
+      "s5.json"
+     ],
+     "exit": 4,
+     "elapsed_s": 1.8,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 863 cached task record(s) from <tmp>\\s5.jsonl, rejected 9 line(s)",
+      "  rejected 9 line(s): rec.id is not an integer task id of this task grid",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 1, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 1, cached 863), nodes 738338, closed 369148, empty 453, irrelevant 0, max depth 34",
+      "CONDITIONAL-ON-CACHE: 863 of 864 task records were read from the progress file and NOT recomputed; 1 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 1.3 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    }
+   },
+   "elapsed_s": 1.8
+  },
+  "S6": {
+   "name": "S6",
+   "pass": true,
+   "failed_checks": [],
+   "checks": {
+    "a: legacy partial run exit 3, 200 genuine DONE": true,
+    "b: legacy records on 147/32 -> 200 signature mismatches, exit 3 (--max-tasks)": true,
+    "c: 147/32 records on legacy -> 200 mismatches, full recompute, exit 4, counts == legacy fresh": true,
+    "d: FL is false (fresh exit 1)": true,
+    "e: FL + rehashed legacy partial -> never accepted (exit in {1,4})": true,
+    "f: legacy fresh VERIFIED": true,
+    "g: FL + rehashed legacy FULL genuine cache -> exit 4 (CONDITIONAL on a false cert), no VERIFIED": true,
+    "h: v1 ACCEPTS false FL from rehashed genuine legacy records": true
+   },
+   "runs": {
+    "a_v2_legacy_partial_200": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "legacy_partial.jsonl",
+      "--max-tasks",
+      "200"
+     ],
+     "exit": 3,
+     "elapsed_s": 2.3,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "top tasks 864 (12x12x6), to run 200, procs 2, mode fresh",
+      "tasks DONE 200/864 (fresh 200, cached 0), nodes 978, closed 378, empty 211, irrelevant 0, max depth 13",
+      "NOT VERIFIED (negative-control option used; traversal deliberately incomplete) (exit 3, 1.6 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "b_v2_resume_147_with_legacy_partial": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "legacy_partial.jsonl",
+      "--resume",
+      "--max-tasks",
+      "2"
+     ],
+     "exit": 3,
+     "elapsed_s": 1.8,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "resume mode: accepted 0 cached task record(s) from <tmp>\\legacy_partial.jsonl, rejected 200 line(s)",
+      "  rejected 200 line(s): signature mismatch (format, certificate hash, checker hash, grid, tgrid or maxdepth)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 2, procs 2, mode resume",
+      "tasks DONE 2/864 (fresh 2, cached 0), nodes 2, closed 0, empty 2, irrelevant 0, max depth 0",
+      "NOT VERIFIED (negative-control option used; traversal deliberately incomplete) (exit 3, 1.1 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "c_v2_resume_legacy_with_147_partial": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "p147_first200.jsonl",
+      "--resume",
+      "--json",
+      "s6c.json"
+     ],
+     "exit": 4,
+     "elapsed_s": 10.3,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 0 cached task record(s) from <tmp>\\p147_first200.jsonl, rejected 200 line(s)",
+      "  rejected 200 line(s): signature mismatch (format, certificate hash, checker hash, grid, tgrid or maxdepth)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 864, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 864, cached 0), nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "CONDITIONAL-ON-CACHE: 0 of 864 task records were read from the progress file and NOT recomputed; 864 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 9.8 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "d_v2_fresh_FL_procs1": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "1",
+      "--progress",
+      "fl_fresh.jsonl"
+     ],
+     "exit": 1,
+     "elapsed_s": 1.8,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1, mode fresh",
+      "TASK FAILED: 186 ['too-thin-x', '10033043603455', '10033043603456', '26754782942548', '26754782942549', '1214491481428', '1214491481429', '92038838']",
+      "tasks DONE 186/864 (fresh 187, cached 0), nodes 514, closed 102, empty 187, irrelevant 0, max depth 121",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 1.0 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "e_v2_resume_FL_with_legacy_partial_rehashed": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s6e.jsonl",
+      "--resume"
+     ],
+     "exit": 1,
+     "elapsed_s": 2.1,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "resume mode: accepted 200 cached task record(s) from <tmp>\\s6e.jsonl, rejected 0 line(s)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 664, procs 2, mode resume",
+      "TASK FAILED: 204 ['too-thin-x', '10033043603455', '10033043603456', '35951739579050', '35951739579051', '837698384399', '837698384400', '96130276']",
+      "tasks DONE 204/864 (fresh 5, cached 200), nodes 1180, closed 446, empty 215, irrelevant 0, max depth 121",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 1.3 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "f_v2_legacy_fresh_full": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "legacy_full.jsonl"
+     ],
+     "exit": 0,
+     "elapsed_s": 10.7,
+     "accepted": true,
+     "verified_line": true,
+     "conditional_line": false,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 2, mode fresh",
+      "tasks DONE 864/864 (fresh 864, cached 0), nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "VERIFIED: every closed unit square contained in [0,74752/2^14]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 74752/2^14.  All 864 top tasks were computed in this invocation (fresh mode; no cached reco",
+      "VERIFIED (exit 0, 10.1 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "g_v2_resume_FL_with_legacy_full_rehashed": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s6f.jsonl",
+      "--resume"
+     ],
+     "exit": 4,
+     "elapsed_s": 2.7,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 864 cached task record(s) from <tmp>\\s6f.jsonl, rejected 0 line(s)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 0, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 0, cached 864), nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "CONDITIONAL-ON-CACHE: 864 of 864 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 2.0 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "h_v1_resume_FL_with_legacy_full_rehashed": {
+     "checker": "wp_adv_check.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "s6g.jsonl",
+      "--resume"
+     ],
+     "exit": 0,
+     "elapsed_s": 2.0,
+     "accepted": true,
+     "verified_line": true,
+     "conditional_line": false,
+     "key": [
+      "resumed 864 DONE task records from <tmp>\\s6g.jsonl",
+      "top tasks 864 (12x12x6), to run 0, procs 2",
+      "tasks DONE 864/864, nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "VERIFIED: every closed unit square contained in [0,74752/2^14]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 74752/2^14.",
+      "VERIFIED (exit 0, 1.3 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    }
+   },
+   "FL_orbit_halved": [
+    [
+     13724,
+     32412
+    ],
+    [
+     13724,
+     42340
+    ],
+    [
+     32412,
+     13724
+    ],
+    [
+     32412,
+     61028
+    ],
+    [
+     42340,
+     13724
+    ],
+    [
+     42340,
+     61028
+    ],
+    [
+     61028,
+     32412
+    ],
+    [
+     61028,
+     42340
+    ]
+   ],
+   "FL_orbit_old_weight": 15989151,
+   "FL_first_failing_task": [
+    186
+   ],
+   "FL_sha256": "1a778e6fc02934924b00467a4148b41d36311be2cf530d13efedf52057f8c120",
+   "legacy_counts_s6c": {
+    "nodes": 79464,
+    "closed": 39759,
+    "empty": 405,
+    "irrelevant": 0,
+    "max_depth_reached": 25,
+    "min_excess_over_W0_at_closed_leaf": 71,
+    "tasks_done": 864
+   },
+   "elapsed_s": 35.2
+  },
+  "S7": {
+   "name": "S7",
+   "pass": true,
+   "failed_checks": [],
+   "checks": {
+    "a: fresh with --progress = cert: exit 0 VERIFIED for the ORIGINAL bytes (hash in json == pre-run hash)": true,
+    "a: the certificate file on disk was modified by the run (hygiene only)": true,
+    "b: resume with --progress = cert: exit 4, no VERIFIED": true,
+    "c: progress is a directory -> exit 2 (fresh and resume)": true,
+    "d: --json == --progress (resume, forged): exit 4, json says CONDITIONAL/unconditional false": true,
+    "e: argparse abbreviations --res / --prog --resu select resume mode: exit 4": true,
+    "f: --help exits 0 with no VERIFIED: line (help text contains the substring VERIFIED)": true,
+    "g: unwritable --json: VERIFIED lines printed but exit != 0 (conservative direction)": true
+   },
+   "runs": {
+    "a_fresh_progress_is_cert": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "legacy_copy.txt",
+      "--json",
+      "s7a.json"
+     ],
+     "exit": 0,
+     "elapsed_s": 10.6,
+     "accepted": true,
+     "verified_line": true,
+     "conditional_line": false,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 2, mode fresh",
+      "tasks DONE 864/864 (fresh 864, cached 0), nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "VERIFIED: every closed unit square contained in [0,74752/2^14]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 74752/2^14.  All 864 top tasks were computed in this invocation (fresh mode; no cached reco",
+      "VERIFIED (exit 0, 9.9 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "b_resume_progress_is_cert": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--progress",
+      "legacy_copy.txt",
+      "--resume"
+     ],
+     "exit": 4,
+     "elapsed_s": 9.5,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 0 cached task record(s) from <tmp>\\legacy_copy.txt, rejected 437 line(s)",
+      "  rejected 437 line(s): unparseable JSON",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 864 (12x12x6), to run 864, procs 2, mode resume",
+      "tasks DONE 864/864 (fresh 864, cached 0), nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "CONDITIONAL-ON-CACHE: 0 of 864 task records were read from the progress file and NOT recomputed; 864 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a1",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 8.8 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "c1_fresh_progress_dir": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "adir"
+     ],
+     "exit": 2,
+     "elapsed_s": 0.2,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "top tasks 1 (1x1x1), to run 1, procs 1, mode fresh",
+      "UNWRITABLE PROGRESS FILE: [Errno 13] Permission denied: 'C:\\\\Users\\\\Lucas\\\\Documents\\\\Programmieren\\\\17squares-team-b\\\\teams\\\\team-b\\\\runs\\\\20260923-02\\\\wp2-audit\\\\runs\\\\_tmp\\\\S7_wi61gff_\\\\adir'",
+      "NOT VERIFIED (unwritable progress file) (exit 2, 0.0 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "c2_resume_progress_dir": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "adir",
+      "--resume"
+     ],
+     "exit": 2,
+     "elapsed_s": 0.2,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [
+      "UNREADABLE PROGRESS FILE: [Errno 13] Permission denied: 'C:\\\\Users\\\\Lucas\\\\Documents\\\\Programmieren\\\\17squares-team-b\\\\teams\\\\team-b\\\\runs\\\\20260923-02\\\\wp2-audit\\\\runs\\\\_tmp\\\\S7_wi61gff_\\\\adir'",
+      "NOT VERIFIED (unreadable progress file) (exit 2, 0.0 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "d_resume_json_equals_progress": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "s7_json_eq_progress.jsonl",
+      "--resume",
+      "--json",
+      "s7_json_eq_progress.jsonl"
+     ],
+     "exit": 4,
+     "elapsed_s": 0.3,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 1 cached task record(s) from <tmp>\\s7_json_eq_progress.jsonl, rejected 0 line(s)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+      "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+      "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a10f3f",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.1 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "e_abbrev_res": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--progress",
+      "s7_res.jsonl",
+      "--res"
+     ],
+     "exit": 4,
+     "elapsed_s": 0.4,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 1 cached task record(s) from <tmp>\\s7_res.jsonl, rejected 0 line(s)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+      "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+      "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a10f3f",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.1 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "e2_abbrev_prog_res": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--grid",
+      "1",
+      "--tgrid",
+      "1",
+      "--maxdepth",
+      "3",
+      "--procs",
+      "1",
+      "--prog",
+      "s7_res.jsonl",
+      "--resu"
+     ],
+     "exit": 4,
+     "elapsed_s": 0.3,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": true,
+     "key": [
+      "resume mode: accepted 1 cached task record(s) from <tmp>\\s7_res.jsonl, rejected 0 line(s)",
+      "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+      "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+      "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+      "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 7d59987e6ff22f92ac6df01e1b0b07a10f3f",
+      "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.1 s)"
+     ],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "f_help": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [],
+     "exit": 0,
+     "elapsed_s": 0.2,
+     "accepted": false,
+     "verified_line": false,
+     "conditional_line": false,
+     "key": [],
+     "stderr_tail": [],
+     "stdout_has_substring_VERIFIED": true
+    },
+    "g_fresh_unwritable_json": {
+     "checker": "wp_adv_check_v2.py",
+     "args": [
+      "--procs",
+      "2",
+      "--json",
+      "adir"
+     ],
+     "exit": 1,
+     "elapsed_s": 8.2,
+     "accepted": false,
+     "verified_line": true,
+     "conditional_line": false,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 2, mode fresh",
+      "tasks DONE 864/864 (fresh 864, cached 0), nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "VERIFIED: every closed unit square contained in [0,74752/2^14]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 74752/2^14.  All 864 top tasks were computed in this invocation (fresh mode; no cached reco",
+      "VERIFIED (exit 0, 8.0 s)"
+     ],
+     "stderr_tail": [
+      "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "PermissionError: [Errno 13] Permission denied: 'C:\\\\Users\\\\Lucas\\\\Documents\\\\Programmieren\\\\17squares-team-b\\\\teams\\\\team-b\\\\runs\\\\20260923-02\\\\wp2-audit\\\\runs\\\\_tmp\\\\S7_wi61gff_\\\\adir'"
+     ],
+     "stdout_has_substring_VERIFIED": true
+    }
+   },
+   "a_hash_before": "d78fbf2167a8fa2cec2c8e73d91391fefd04a131c97c41130a6753c3889c2c0f",
+   "a_hash_after": "736d8520b68bedfe1a3b1504df22f710586a28ccbe3a4e54a8bc13bf89cc7042",
+   "f_help_stdout_contains_substring_VERIFIED": true,
+   "g_verified_line_printed": true,
+   "elapsed_s": 30.1
+  },
+  "S8": {
+   "name": "S8",
+   "pass": true,
+   "failed_checks": [],
+   "checks": {
+    "N1: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "N2: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "N3: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "N4: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "D1: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "D2: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "D3a: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "D3b: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "D3c: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "D3d: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "D3e: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "C1: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "C3: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "E: same exit code, nonzero, identical summaries (v1 vs v2)": true,
+    "C2a: exit 2 on both, same argparse message": true,
+    "C2b: exit 2 on both, same argparse message": true,
+    "C2c: exit 2 on both, same argparse message": true,
+    "C2d: exit 2 on both, same argparse message": true,
+    "C2e: exit 2 on both, same argparse message": true,
+    "C2f: exit 2 on both, same argparse message": true,
+    "C2g: exit 2 on both, same argparse message": true,
+    "C2h: exit 2 on both, same argparse message": true,
+    "C4: empty task list -> exit 1 on both": true,
+    "legacy fresh: both exit 0 VERIFIED, identical counts": true
+   },
+   "runs": {
+    "N1_v1": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1",
+      "TASK FAILED: 156 ['maxdepth', '10101763073571', '10101763080192', '10101763073571', '10101763080192', '1214491476904', '1214491481429', '1004000017']",
+      "tasks DONE 156/864, nodes 237, closed 0, empty 156, irrelevant 0, max depth 80",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.3 s)"
+     ]
+    },
+    "N1_v2": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1, mode fresh",
+      "TASK FAILED: 156 ['maxdepth', '10101763073571', '10101763080192', '10101763073571', '10101763080192', '1214491476904', '1214491481429', '1004000017']",
+      "tasks DONE 156/864 (fresh 157, cached 0), nodes 237, closed 0, empty 156, irrelevant 0, max depth 80",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.3 s)"
+     ]
+    },
+    "N2_v1": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1",
+      "TASK FAILED: 156 ['maxdepth', '10101763073571', '10101763080192', '10101763073571', '10101763080192', '1214491476904', '1214491481429', '878897529']",
+      "tasks DONE 156/864, nodes 237, closed 0, empty 156, irrelevant 0, max depth 80",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.3 s)"
+     ]
+    },
+    "N2_v2": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1, mode fresh",
+      "TASK FAILED: 156 ['maxdepth', '10101763073571', '10101763080192', '10101763073571', '10101763080192', '1214491476904', '1214491481429', '878897529']",
+      "tasks DONE 156/864 (fresh 157, cached 0), nodes 237, closed 0, empty 156, irrelevant 0, max depth 80",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.4 s)"
+     ]
+    },
+    "N3_v1": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1",
+      "TASK FAILED: 156 ['maxdepth', '10087879559540', '10087879566160', '10081582293453', '10081582300073', '1214491476904', '1214491481429', '878897529']",
+      "tasks DONE 156/864, nodes 270, closed 33, empty 156, irrelevant 0, max depth 80",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.6 s)"
+     ]
+    },
+    "N3_v2": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1, mode fresh",
+      "TASK FAILED: 156 ['maxdepth', '10087879559540', '10087879566160', '10081582293453', '10081582300073', '1214491476904', '1214491481429', '878897529']",
+      "tasks DONE 156/864 (fresh 157, cached 0), nodes 270, closed 33, empty 156, irrelevant 0, max depth 80",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.4 s)"
+     ]
+    },
+    "N4_v1": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1",
+      "TASK FAILED: 156 ['maxdepth', '9978110505337', '9978110512981', '10157012910459', '10157012918103', '1214491476904', '1214491481429', '895901260']",
+      "tasks DONE 156/864, nodes 273, closed 36, empty 156, irrelevant 0, max depth 80",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.4 s)"
+     ]
+    },
+    "N4_v2": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1, mode fresh",
+      "TASK FAILED: 156 ['maxdepth', '9978110505337', '9978110512981', '10157012910459', '10157012918103', '1214491476904', '1214491481429', '895901260']",
+      "tasks DONE 156/864 (fresh 157, cached 0), nodes 273, closed 36, empty 156, irrelevant 0, max depth 80",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.5 s)"
+     ]
+    },
+    "D1_v1": {
+     "exit": 1,
+     "key": [
+      "DATA CHECK FAILED: not invariant under X -> Lint-X at (8768, 16320)",
+      "DATA CHECK FAILED: not invariant under (X,Y) -> (Y,X) at (8768, 16320)",
+      "NOT VERIFIED (exact data checks) (exit 1, 0.0 s)"
+     ]
+    },
+    "D1_v2": {
+     "exit": 1,
+     "key": [
+      "DATA CHECK FAILED: not invariant under X -> Lint-X at (8768, 16320)",
+      "DATA CHECK FAILED: not invariant under (X,Y) -> (Y,X) at (8768, 16320)",
+      "NOT VERIFIED (exact data checks) (exit 1, 0.0 s)"
+     ]
+    },
+    "D2_v1": {
+     "exit": 1,
+     "key": [
+      "DATA CHECK FAILED: not invariant under X -> Lint-X at (8832, 16320)",
+      "DATA CHECK FAILED: not invariant under (X,Y) -> (Y,X) at (8832, 16320)",
+      "NOT VERIFIED (exact data checks) (exit 1, 0.0 s)"
+     ]
+    },
+    "D2_v2": {
+     "exit": 1,
+     "key": [
+      "DATA CHECK FAILED: not invariant under X -> Lint-X at (8832, 16320)",
+      "DATA CHECK FAILED: not invariant under (X,Y) -> (Y,X) at (8832, 16320)",
+      "NOT VERIFIED (exact data checks) (exit 1, 0.0 s)"
+     ]
+    },
+    "D3a_v1": {
+     "exit": 2,
+     "key": [
+      "MALFORMED CERTIFICATE: header says n = 1849 but the file has 1848 point lines",
+      "NOT VERIFIED (malformed certificate) (exit 2, 0.0 s)"
+     ]
+    },
+    "D3a_v2": {
+     "exit": 2,
+     "key": [
+      "MALFORMED CERTIFICATE: header says n = 1849 but the file has 1848 point lines",
+      "NOT VERIFIED (malformed certificate) (exit 2, 0.0 s)"
+     ]
+    },
+    "D3b_v1": {
+     "exit": 2,
+     "key": [
+      "MALFORMED CERTIFICATE: header says n = 1848 but the file has 1849 point lines",
+      "NOT VERIFIED (malformed certificate) (exit 2, 0.0 s)"
+     ]
+    },
+    "D3b_v2": {
+     "exit": 2,
+     "key": [
+      "MALFORMED CERTIFICATE: header says n = 1848 but the file has 1849 point lines",
+      "NOT VERIFIED (malformed certificate) (exit 2, 0.0 s)"
+     ]
+    },
+    "D3c_v1": {
+     "exit": 2,
+     "key": [
+      "MALFORMED CERTIFICATE: line 2: token '-8768' is not a nonnegative decimal integer",
+      "NOT VERIFIED (malformed certificate) (exit 2, 0.0 s)"
+     ]
+    },
+    "D3c_v2": {
+     "exit": 2,
+     "key": [
+      "MALFORMED CERTIFICATE: line 2: token '-8768' is not a nonnegative decimal integer",
+      "NOT VERIFIED (malformed certificate) (exit 2, 0.0 s)"
+     ]
+    },
+    "D3d_v1": {
+     "exit": 2,
+     "key": [
+      "MALFORMED CERTIFICATE: line 2: token '508.5' is not a nonnegative decimal integer",
+      "NOT VERIFIED (malformed certificate) (exit 2, 0.0 s)"
+     ]
+    },
+    "D3d_v2": {
+     "exit": 2,
+     "key": [
+      "MALFORMED CERTIFICATE: line 2: token '508.5' is not a nonnegative decimal integer",
+      "NOT VERIFIED (malformed certificate) (exit 2, 0.0 s)"
+     ]
+    },
+    "D3e_v1": {
+     "exit": 1,
+     "key": [
+      "DATA CHECK FAILED: total weight 16973646912 is not < 17*W0 = 16973646906",
+      "NOT VERIFIED (exact data checks) (exit 1, 0.0 s)"
+     ]
+    },
+    "D3e_v2": {
+     "exit": 1,
+     "key": [
+      "DATA CHECK FAILED: total weight 16973646912 is not < 17*W0 = 16973646906",
+      "NOT VERIFIED (exact data checks) (exit 1, 0.0 s)"
+     ]
+    },
+    "C1_v1": {
+     "exit": 3,
+     "key": [
+      "top tasks 864 (12x12x6), to run 100, procs 1",
+      "tasks DONE 100/864, nodes 100, closed 0, empty 100, irrelevant 0, max depth 0",
+      "NOT VERIFIED (negative-control option used; traversal deliberately incomplete) (exit 3, 0.3 s)"
+     ]
+    },
+    "C1_v2": {
+     "exit": 3,
+     "key": [
+      "top tasks 864 (12x12x6), to run 100, procs 1, mode fresh",
+      "tasks DONE 100/864 (fresh 100, cached 0), nodes 100, closed 0, empty 100, irrelevant 0, max depth 0",
+      "NOT VERIFIED (negative-control option used; traversal deliberately incomplete) (exit 3, 0.4 s)"
+     ]
+    },
+    "C3_v1": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1",
+      "EXCEPTION DURING TRAVERSAL: RuntimeError: injected fault in task 7 (negative control)",
+      "tasks DONE 7/864, nodes 7, closed 0, empty 7, irrelevant 0, max depth 0",
+      "NOT VERIFIED (exception during traversal) (exit 1, 0.3 s)"
+     ]
+    },
+    "C3_v2": {
+     "exit": 1,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 1, mode fresh",
+      "EXCEPTION DURING TRAVERSAL: RuntimeError: injected fault in task 7 (negative control)",
+      "tasks DONE 7/864 (fresh 7, cached 0), nodes 7, closed 0, empty 7, irrelevant 0, max depth 0",
+      "NOT VERIFIED (exception during traversal) (exit 1, 0.3 s)"
+     ]
+    },
+    "E_v1": {
+     "exit": 1,
+     "key": [
+      "top tasks 1 (1x1x1), to run 1, procs 1",
+      "TASK FAILED: 0 ['maxdepth', '4294967296', '5368709120', '3221225472', '5368709120', '0', '7286948888576', '0']",
+      "tasks DONE 0/1, nodes 4, closed 0, empty 0, irrelevant 0, max depth 3",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.3 s)"
+     ]
+    },
+    "E_v2": {
+     "exit": 1,
+     "key": [
+      "top tasks 1 (1x1x1), to run 1, procs 1, mode fresh",
+      "TASK FAILED: 0 ['maxdepth', '4294967296', '5368709120', '3221225472', '5368709120', '0', '7286948888576', '0']",
+      "tasks DONE 0/1 (fresh 1, cached 0), nodes 4, closed 0, empty 0, irrelevant 0, max depth 3",
+      "NOT VERIFIED (a task failed / gave up) (exit 1, 0.3 s)"
+     ]
+    },
+    "C2a_v1": {
+     "exit": 2,
+     "key": []
+    },
+    "C2a_v2": {
+     "exit": 2,
+     "key": []
+    },
+    "C2b_v1": {
+     "exit": 2,
+     "key": []
+    },
+    "C2b_v2": {
+     "exit": 2,
+     "key": []
+    },
+    "C2c_v1": {
+     "exit": 2,
+     "key": []
+    },
+    "C2c_v2": {
+     "exit": 2,
+     "key": []
+    },
+    "C2d_v1": {
+     "exit": 2,
+     "key": []
+    },
+    "C2d_v2": {
+     "exit": 2,
+     "key": []
+    },
+    "C2e_v1": {
+     "exit": 2,
+     "key": []
+    },
+    "C2e_v2": {
+     "exit": 2,
+     "key": []
+    },
+    "C2f_v1": {
+     "exit": 2,
+     "key": []
+    },
+    "C2f_v2": {
+     "exit": 2,
+     "key": []
+    },
+    "C2g_v1": {
+     "exit": 2,
+     "key": []
+    },
+    "C2g_v2": {
+     "exit": 2,
+     "key": []
+    },
+    "C2h_v1": {
+     "exit": 2,
+     "key": []
+    },
+    "C2h_v2": {
+     "exit": 2,
+     "key": []
+    },
+    "C4_v1": {
+     "exit": 1
+    },
+    "C4_v2": {
+     "exit": 1
+    },
+    "legacy_v1": {
+     "exit": 0,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 2",
+      "tasks DONE 864/864, nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "VERIFIED: every closed unit square contained in [0,74752/2^14]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 74752/2^14.",
+      "VERIFIED (exit 0, 9.3 s)"
+     ]
+    },
+    "legacy_v2": {
+     "exit": 0,
+     "key": [
+      "top tasks 864 (12x12x6), to run 864, procs 2, mode fresh",
+      "tasks DONE 864/864 (fresh 864, cached 0), nodes 79464, closed 39759, empty 405, irrelevant 0, max depth 25",
+      "VERIFIED: every closed unit square contained in [0,74752/2^14]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 74752/2^14.  All 864 top tasks were computed in this invocation (fresh mode; no cached reco",
+      "VERIFIED (exit 0, 9.2 s)"
+     ]
+    }
+   },
+   "table": {
+    "N1": {
+     "exit_v1": 1,
+     "exit_v2": 1,
+     "tasks_done": 156,
+     "nodes": 237,
+     "verdict_v2": "NOT VERIFIED (a task failed / gave up)",
+     "summary_diffs": []
+    },
+    "N2": {
+     "exit_v1": 1,
+     "exit_v2": 1,
+     "tasks_done": 156,
+     "nodes": 237,
+     "verdict_v2": "NOT VERIFIED (a task failed / gave up)",
+     "summary_diffs": []
+    },
+    "N3": {
+     "exit_v1": 1,
+     "exit_v2": 1,
+     "tasks_done": 156,
+     "nodes": 270,
+     "verdict_v2": "NOT VERIFIED (a task failed / gave up)",
+     "summary_diffs": []
+    },
+    "N4": {
+     "exit_v1": 1,
+     "exit_v2": 1,
+     "tasks_done": 156,
+     "nodes": 273,
+     "verdict_v2": "NOT VERIFIED (a task failed / gave up)",
+     "summary_diffs": []
+    },
+    "D1": {
+     "exit_v1": 1,
+     "exit_v2": 1,
+     "tasks_done": null,
+     "nodes": null,
+     "verdict_v2": "NOT VERIFIED (exact data checks)",
+     "summary_diffs": []
+    },
+    "D2": {
+     "exit_v1": 1,
+     "exit_v2": 1,
+     "tasks_done": null,
+     "nodes": null,
+     "verdict_v2": "NOT VERIFIED (exact data checks)",
+     "summary_diffs": []
+    },
+    "D3a": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "tasks_done": null,
+     "nodes": null,
+     "verdict_v2": "NOT VERIFIED (malformed certificate)",
+     "summary_diffs": []
+    },
+    "D3b": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "tasks_done": null,
+     "nodes": null,
+     "verdict_v2": "NOT VERIFIED (malformed certificate)",
+     "summary_diffs": []
+    },
+    "D3c": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "tasks_done": null,
+     "nodes": null,
+     "verdict_v2": "NOT VERIFIED (malformed certificate)",
+     "summary_diffs": []
+    },
+    "D3d": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "tasks_done": null,
+     "nodes": null,
+     "verdict_v2": "NOT VERIFIED (malformed certificate)",
+     "summary_diffs": []
+    },
+    "D3e": {
+     "exit_v1": 1,
+     "exit_v2": 1,
+     "tasks_done": null,
+     "nodes": null,
+     "verdict_v2": "NOT VERIFIED (exact data checks)",
+     "summary_diffs": []
+    },
+    "C1": {
+     "exit_v1": 3,
+     "exit_v2": 3,
+     "tasks_done": 100,
+     "nodes": 100,
+     "verdict_v2": "NOT VERIFIED (negative-control option used; traversal deliberately incomplete)",
+     "summary_diffs": []
+    },
+    "C3": {
+     "exit_v1": 1,
+     "exit_v2": 1,
+     "tasks_done": 7,
+     "nodes": 7,
+     "verdict_v2": "NOT VERIFIED (exception during traversal)",
+     "summary_diffs": []
+    },
+    "E": {
+     "exit_v1": 1,
+     "exit_v2": 1,
+     "tasks_done": 0,
+     "nodes": 4,
+     "verdict_v2": "NOT VERIFIED (a task failed / gave up)",
+     "summary_diffs": []
+    },
+    "C2a": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "stderr_equal_mod_name": true,
+     "error_line_v2": [
+      "X: error: argument --grid: 0 not in [1, 4096]"
+     ]
+    },
+    "C2b": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "stderr_equal_mod_name": true,
+     "error_line_v2": [
+      "X: error: argument --grid: '-1' is not a positive decimal integer"
+     ]
+    },
+    "C2c": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "stderr_equal_mod_name": true,
+     "error_line_v2": [
+      "X: error: argument --tgrid: 0 not in [1, 4096]"
+     ]
+    },
+    "C2d": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "stderr_equal_mod_name": true,
+     "error_line_v2": [
+      "X: error: argument --procs: 0 not in [1, 8]"
+     ]
+    },
+    "C2e": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "stderr_equal_mod_name": true,
+     "error_line_v2": [
+      "X: error: argument --procs: 9 not in [1, 8]"
+     ]
+    },
+    "C2f": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "stderr_equal_mod_name": true,
+     "error_line_v2": [
+      "X: error: argument --maxdepth: 0 not in [1, 10000]"
+     ]
+    },
+    "C2g": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "stderr_equal_mod_name": true,
+     "error_line_v2": [
+      "X: error: argument --grid: '1.5' is not a positive decimal integer"
+     ]
+    },
+    "C2h": {
+     "exit_v1": 2,
+     "exit_v2": 2,
+     "stderr_equal_mod_name": true,
+     "error_line_v2": [
+      "X: error: --resume requires --progress"
+     ]
+    },
+    "C4": {
+     "exit_v1": 1,
+     "exit_v2": 1
+    },
+    "legacy_fresh": {
+     "tasks_done": 864,
+     "nodes": 79464,
+     "closed": 39759,
+     "empty": 405,
+     "irrelevant": 0,
+     "max_depth_reached": 25,
+     "min_excess_over_W0_at_closed_leaf": 71
+    }
+   },
+   "elapsed_s": 44.8
+  }
+ }
+}

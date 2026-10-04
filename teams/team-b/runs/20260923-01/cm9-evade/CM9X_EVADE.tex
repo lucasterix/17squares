@@ -1,0 +1,402 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\cV}{\mathcal V}
+\title{What a wide square evades: exact failure points of the nine-degree\\
+chord-mass argument, an exact one-wide-square obstruction,\\
+and a conditional wall constraint (TEAM-B-R02-CM9X, candidate)}
+\author{Team B worker \texttt{cm9-evade}, run 20260923-01}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status and dependencies.} Candidate, not independently audited.
+Everything labelled \emph{(conditional on CM9)} depends on the master's theorem CM9
+(file \url{NINE_DEGREE_THEOREM.tex} in the directory
+\url{research/master/chain-chord-mass-20260922/}, producer
+commit \texttt{04b96a7}), which is not accepted: Team B's conditional ledger records Team A
+audits SOUND (\texttt{31385c8}, \texttt{aba2542}) with the master's review pending, and this
+work did not audit CM9; nothing here is claimed accepted. The relaxation witnesses of Section~5 are \emph{not packings} (their
+squares overlap; the checker counts the overlapping pairs). Nothing here changes the
+recorded unrestricted lower bound $s_{17}\ge 4.5625$. Exact replay (repository root):
+\begin{verbatim}
+python teams/team-b/runs/20260923-01/cm9-evade/failure_analysis.py
+python teams/team-b/runs/20260923-01/cm9-evade/check_witness.py
+python teams/team-b/runs/20260923-01/cm9-evade/e1v_control.py
+python teams/team-b/runs/20260923-01/cm9-evade/cross_packing.py
+\end{verbatim}
+All four use exact rational arithmetic only. Expected last lines, in order:
+\texttt{FAILURE ANALYSIS: ALL EXACT CHECKS PASS}; \texttt{ALL WITNESS CHECKS PASS ( 6 files )};
+\texttt{E1V CONTROL PASS}; \texttt{CROSS PACKING PASS}.
+
+\section{Setting}
+A packing consists of seventeen closed unit squares with pairwise disjoint interiors in
+$[0,L]^2$; boundary contact is allowed. The folded tilt $t\in[0,\pi/4]$ of a square is its
+rotation angle folded modulo quarter turns and reflection; write $c=\cos t$, $s=\sin t$ and
+$w=c+s$ for its width in both coordinate directions. We use CM9's constants
+\[
+V=\tfrac{11689}{2500},\quad W=\tfrac{2289}{2000},\quad b=\tfrac1W,\quad E=\tfrac{(W-1)^2}2,
+\]
+\[
+q=1-E-10^{-6},\quad T=W^2-1,\quad B=\tfrac{6W-2V+4q}{T},
+\]
+and $G=V-2-2b$, $w_0=1/G$, $D=V-1-\tfrac52b-q$. A square is \emph{narrow} if $w\le W$ and
+\emph{wide} if $w>W$; $m$ denotes the number of wide squares. CM9 states: at $L\le V$ there is
+no packing with $m=0$. Its surplus is
+\[
+\sigma:=B-(4V-14)=\tfrac{42136531}{774700625}\in(0.05439,0.05440).
+\]
+For a vertical line $\{x=\xi\}$ and a square $Q$, $C_Q(\xi)$ is the length of the line's
+intersection with $\operatorname{int}Q$. The box of $Q$ is the centred axis-parallel square of
+side $1/w$; it lies in $Q$. A \emph{five-chain} along $x$ is a set of five squares whose boxes
+have pairwise disjoint open $x$-projections; ordered by centre, the middle three are
+\emph{pinned}. CM9's adaptive probes for pinned centres $u_1<u_2<u_3$ are
+$q_0=q$, $q_1=\frac{u_1+u_2}2$, $q_2=\frac{u_2+u_3}2$, $q_3=V-q$ (container enlarged to
+$[0,V]^2$). The \emph{four-probe mass} of $Q$ is $M_Q=\sum_{j=0}^3C_Q(q_j)$.
+
+\paragraph{Chord profile (CM9 Lemma~2; elementary).} For $t>0$ and offset $d=|\xi-p|$ from
+the centre coordinate $p$: $C=1/c$ for $d\le\frac{c-s}2$, $C=\frac{w/2-d}{cs}=\frac{w-2d}{w^2-1}$
+for $\frac{c-s}2\le d<\frac w2$, and $C=0$ for $d\ge\frac w2$ (intersect the four edges; note
+$w^2-1=2cs$). In particular $C\ge1$ iff $d\le\ell_1/2$ with $\ell_1=w-(w^2-1)$, and
+$\ell_1/2-\frac{c-s}2=s(1-c)\ge0$. Every checker re-verifies this profile against a direct
+edge-intersection kernel at every point it uses.
+
+\section{Step (a): the exact four-probe mass of one square}
+Let $0<q_0<q_1<q_2<q_3<V$ and define the five cells $I_0=[0,q_0]$, $I_j=[q_{j-1},q_j]$
+($j=1,2,3$), $I_4=[q_3,V]$ with lengths $G_0,\dots,G_4$. Put
+\[
+\Phi_w(G):=\frac{2(w-G)}{w^2-1},\qquad 1-\Phi_w(G)=\frac{(w-1)^2-2(1-G)}{w^2-1}.
+\]
+
+\begin{theorem}[exact four-probe mass]\label{thm:mass}
+Let $Q\subseteq[0,V]^2$ have width $w\in(1,\sqrt2]$ and centre coordinate $p$.
+\begin{enumerate}
+\item[(i)] If $M_Q<1$, then $p$ lies in the interior of a unique cell $I_k$ and
+$M_Q\ge\Phi_w(G_k)$; if moreover $k=0$ then $M_Q\ge\frac{2w-2q_0+2a}{w^2-1}$ with $a=p-\frac w2$
+(symmetrically for $k=4$). In particular $M_Q\ge\min\bigl(1,\min_{0\le k\le4}\Phi_w(G_k)\bigr)$.
+\item[(ii)] Suppose every $G_k\le1$ and every two consecutive cells have total length $\ge w$.
+If $\mu:=\min_k\Phi_w(G_k)<1$, then $\min_pM_Q=\mu$ over all admissible positions: it is
+attained at the midpoint of a minimising interior cell, or with $Q$ touching the wall if a
+wall cell minimises.
+\item[(iii)] $\Phi_w(G)<1$ iff $G>1-\frac{(w-1)^2}2$; for fixed $G<1$, $\Phi_w(G)$ is strictly
+decreasing in $w$, so over all wide widths the infimum is $\Phi_{\sqrt2}(G)=2(\sqrt2-G)$
+(tilt $45^\circ$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Suppose $M_Q<1$. Then every probe has offset $d_j>\ell_1/2\ge\frac{c-s}2$ from $p$, so
+each chord equals $\max\bigl(0,\frac{w-2d_j}{w^2-1}\bigr)\ge\frac{w-2d_j}{w^2-1}$; also $p$
+is not a probe, so $p$ lies in the interior of a unique cell $I_k$. If $1\le k\le3$ the two
+end probes of $I_k$ have offsets summing to $G_k$, so their chords sum to at least
+$\Phi_w(G_k)$. If $k=0$ then $p=\frac w2+a$ with $a\ge0$ (containment), so the chord at $q_0$
+is at least $\frac{w-2(q_0-p)}{w^2-1}=\frac{2w-2q_0+2a}{w^2-1}\ge\Phi_w(G_0)$; $k=4$ is symmetric.
+(ii) Let $\Phi_w(G_k)=\mu<1$. By (iii) $G_k>1-\frac{(w-1)^2}2$, and
+$1-\frac{(w-1)^2}2\ge c$ because $(w-1)^2\le s^2$ and $\frac{s^2}2\le 2\sin^2\frac t2=1-c$.
+For an interior cell put $p$ at its midpoint (admissible: e.g.\ for $k=1$,
+$p=G_0+\frac{G_1}2\ge\frac{G_0+G_1}2\ge\frac w2$): both end offsets are $G_k/2\in[\frac{c-s}2,\frac w2]$,
+so both chords lie on the sloping part and sum to exactly $\Phi_w(G_k)$; the neighbouring
+probes are at offsets $\ge G_k/2+G_{k\pm1}\ge\frac w2$ by the consecutive-sum hypothesis and
+contribute $0$. For a wall cell put $p=w/2$: the offset $q_0-w/2$ lies in
+$[\frac{c-s}2,\frac w2]$ since $c\le G_0\le 1<w$, the chord is $\Phi_w(G_0)$, and $q_1-p\ge
+G_0+G_1-\frac w2\ge\frac w2$. With (i) this gives equality.
+(iii) The displayed identity for $1-\Phi$; and $\partial_w\Phi_w(G)$ has the sign of
+$(w^2-1)-2w(w-G)=-(w^2-2Gw+1)<0$ as $G<1$.
+\end{proof}
+
+\begin{corollary}[CM9's layout; exact]\label{cor:layout}
+In CM9's layout (all pinned squares narrow) $G_0=G_4=q$, $G_1,G_3\le G_{\rm out}:=V-1-2b-q
+=\frac{17186785081}{18312000000}$, $G_2\le G_{\rm mid}:=\frac{V-2-b}2=\frac{10311121}{11445000}$,
+and consecutive cells sum to at least $1+2b-q>\sqrt2$ (CM9's pins give $q_1\ge1+b$,
+$q_2\ge u_1+\frac32b\ge1+2b$ and symmetrically), so Theorem~\ref{thm:mass}(ii) applies. Hence:
+\begin{enumerate}
+\item \emph{Wall cells.} The four-line mass lemma of CM9 fails for every width $w$ with
+$(w-1)^2>2(1-q)=\frac{83529}{4000000}$, i.e.\ for every width above
+$W^+=1+\sqrt{83529}/2000\approx W+6.9\cdot10^{-6}$: such a square touching a wall has
+$M_Q=\Phi_w(q)<1$ (exact instance: half-angle tangent $987/12500$, $M_Q\approx0.99996$).
+At tilt $45^\circ$ the deficit is $1-2(\sqrt2-q)=2q+1-2\sqrt2\in(0.150690,0.150691)$; the
+rational square with half-angle tangent $12/29$ (width $1393/985$) attains
+$M_Q=\Phi_{1393/985}(q)$ exactly.
+\item \emph{Outer cells} (a wide square falling between $q_0$ and $q_1$): a deficit needs
+$(w-1)^2>2(1-G_{\rm out})$, i.e.\ $w>1.35056$, and is at most $2G_{\rm out}+1-2\sqrt2\in
+(0.048679,0.048680)<\sigma$.
+\item \emph{Middle cell}: never a deficit, since $2G_{\rm mid}+1-2\sqrt2<-0.0265<0$.
+\end{enumerate}
+\end{corollary}
+All numbers are checked by \texttt{failure\_analysis.py}, which also computes the exact
+minimum of $M_Q$ over all positions (a continuous piecewise-linear function of $p$, minimised
+at breakpoints) for 8 wide tilts in 6 extreme CM9 layouts (48 instances) and confirms (i)
+and the equality in (ii) in every instance.
+
+\section{Step (b): the chain step with a wide pinned square}
+\begin{proposition}\label{prop:chain}
+Let a five-chain have pinned box sides $b_1,b_2,b_3$ (so $b_1+b_2+b_3\le V-2$ by CM9's chain
+lemma).
+\begin{enumerate}
+\item If one pinned square has width $w_*>W$ and the other two are narrow, the only width
+lower bound the chain gives for a narrow pinned square is $1/(V-2-b-1/w_*)$, which is $\le1$
+(vacuous) iff $w_*\ge w_{\rm crit}:=\frac1{V-3-b}=\frac{5722500}{4588621}\approx1.247107$.
+Thus CM9's pinned-profile hypotheses fail: the wide square violates $w\le W$, and for
+$w_*\ge w_{\rm crit}$ the chain no longer forces $w\ge w_0$ (or even $w>1$) on the other two.
+\item The wide pinned square's own chord is below CM9's profile $h(d)=\frac{W-2d}T$ on the
+relevant offsets: e.g.\ for half-angle tangent $12/29$, $C<h(d)$ at $d=b/2,\,9/20,\,D$.
+\item \emph{Exact extremal chain:} axis-parallel end at centre $\frac12$, axis-parallel pinned
+square at $\frac32$, the $12/29$ square at $2+\frac{985}{2786}$, a narrow square with
+half-angle tangent $1/60$ (width $\frac{3719}{3601}$) at $2+\frac{985}{1393}+\frac{3601}{7438}$,
+axis-parallel end at $V-\frac12$. It is a valid five-chain in $[0,V]$. CM9's pin bound
+$u_1\le V-1-\frac52b$ fails ($u_1=\frac32$), so the first offset $u_1-q\approx0.5104$ exceeds
+$D$; the first pinned square has chords $0,1$ at $q_0,q_1$ (at that offset the profile would
+claim $h>0$, as in the master's axis counterexample). The six pinned chords sum to
+$\approx3.7859<4V-14=4.7024<B\approx4.7568$.
+\item The probe-gap bounds $G_{\rm out},G_{\rm mid}<q$ used by CM9's four-line mass lemma
+rely on pinned boxes $\ge b$ and also fail: the outer gap $q_1-q_0$ is only bounded by
+$V-1-b_3-\frac{b_1+3b_2}4-q$, which exceeds $1$ when all pinned boxes are near $1/\sqrt2$
+(value $\approx1.27$). In E1V below, the CM9-type probes of its chains have gaps up to
+$1.0281$ and leave narrow squares with four-probe mass exactly $0$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) The narrow pinned box is at most $V-2-b-1/w_*$; the bound is $\le1$ iff $1/w_*\ge V-3-b$.
+(2), (3) are exact evaluations in \texttt{failure\_analysis.py}. (4): the chain inequalities
+give $u_3\le V-1-\frac{b_3}2$, $u_2\le V-1-b_3-\frac{b_2}2$, $u_1\le V-1-b_3-b_2-\frac{b_1}2$,
+so $q_1=\frac{u_1+u_2}2\le V-1-b_3-\frac{b_1+3b_2}4$, and this bound is attained by a tight
+chain; the E1V numbers are exact evaluations in \texttt{e1v\_control.py}.
+\end{proof}
+\noindent\emph{E1 evades CM9 exactly here.} In the exact rational packing E1V at $L=V$
+($m=7$), all $144$ five-chains (both axes) have a wide pinned square, and the ten narrow
+squares contain no five-chain (\texttt{e1v\_control.py}). For every chain, the refined
+Theorem~\ref{thm:mass}(i) holds on every square of E1V (2448 instances; 464 have mass $<1$,
+32 of them narrow squares with mass $0$; the bound is attained with equality in some instances).
+
+\section{Step (c): the capacity count}
+\begin{proposition}[conditional on CM9]\label{prop:count}
+Let a packing with $L\le V$ have a five-chain whose three pinned squares are narrow, and let
+$\mathcal Z$ be the set of wide squares (none pinned). With CM9's probes,
+\[
+4V\ \ge\ \sum_{\text{all }Q}M_Q\ \ge\ (14-|\mathcal Z|)+B+\sum_{Z\in\mathcal Z}M_Z,
+\qquad\text{i.e.}\qquad \sum_{Z\in\mathcal Z}(1-M_Z)\ \ge\ \sigma .
+\]
+CM9's contradiction survives exactly when the wide squares' total four-probe deficit is
+$<\sigma$. By Corollary~\ref{cor:layout} one wide square breaks it only from a wall cell; two
+wide squares can break it from the outer cells ($2\times0.04868>\sigma$).
+\end{proposition}
+\begin{proof}
+CM9's derivation is unchanged for the chain (pins, probe order and gaps use only the pinned
+boxes $\ge b$ and end contributions $\ge1$), its pinned-profile lemma gives pinned mass $\ge
+B$ (pinned widths lie in $[w_0,W]$), its four-line mass lemma gives $M_Q\ge1$ for the
+$14-|\mathcal Z|$ narrow unpinned squares, and each line carries at most $V$ of disjoint open
+chords.
+\end{proof}
+
+\section{Task 2: an exact obstruction for one wide square}
+We consider the following relaxations of admissibility at side $L$ (all squares closed unit
+squares with rational half-angle tangents and rational centres):
+\begin{itemize}
+\item[R3] containment in $[0,L]^2$; a five-chain along $x$; for \emph{every} vertical and
+\emph{every} horizontal line, the sum of interior chords is at most $L$.
+\item[R4] R3 plus: the seventeen boxes have pairwise disjoint interiors (the hypothesis of
+CM9's chain lemma).
+\item[R4D] R4 plus: for every line $x+y=s$ and every line $x-y=s$ the sum of interior chords
+is at most the chord of the container.
+\end{itemize}
+Every admissible packing satisfies R4D (open chords of disjoint interiors are disjoint), and
+CM9's whole argument uses only information contained in R3 at its four probes.
+
+\begin{theorem}[exact one-wide-square witnesses]\label{thm:witness}
+The following rational configurations, each with exactly one wide square ($m=1$), satisfy
+the stated relaxation. None is a packing.
+\begin{center}\footnotesize
+\begin{tabular}{llllll}
+\toprule
+\texttt{witness\_*.json} & rel. & $L$ & slack vert./horiz. & overlaps & wide width\\
+\midrule
+\texttt{R4D\_m1\_L466} & R4D & $233/50=4.66$ & $0.00155/0.01132$ & 16 & $1.41290$\\
+\texttt{R4D\_m1\_V} & R4D & $V$ & $0.00972/0.00492$ & 16 & $1.40723$\\
+\texttt{R4\_m1\_L466} & R4 & $233/50$ & $0.01053/0.01053$ & 18 & $1393/985$\\
+\texttt{R4\_m1\_V} & R4 & $V$ & $0.06757/0.06757$ & 14 & $1.41405$\\
+\texttt{R3diag\_m1\_caseC\_L462} & R3 & $231/50=4.62$ & $0.01961/0.01961$ & 41 & $1.41421$\\
+\texttt{R3diag\_m1\_caseA\_V} & R3 & $V$ & $0.00074/0.00074$ & 41 & $1.35329$\\
+\bottomrule
+\end{tabular}
+\end{center}
+(``R3diag'': centres on the diagonal $y=x$, so the horizontal-line sums equal the vertical ones.)
+In the first five the wide square is the middle pinned square of the declared chain (CM9
+step (b) fails); the R4 and R4D witnesses have no five-chain of narrow squares in either axis.
+In the last one all five chain squares are narrow and the wide square hugs a wall (CM9 steps
+(a),(c) fail); its pinned mass exceeds CM9's bound $B$ by less than $10^{-8}$, and it
+satisfies the conclusion of Theorem~\ref{thm:A} below (wall gap $0.01197\le0.02936$).
+\end{theorem}
+\begin{proof}[Verification]
+\texttt{check\_witness.py} checks, in exact arithmetic: widths ($m=1$), containment, the chain,
+box disjointness (R4, R4D), and the supremum of every line-sum function. A line sum is a
+continuous piecewise-linear function of the line parameter (all tilts are positive, and no
+rational half-angle tangent gives a rotation of exactly $45^\circ$, so no edge is parallel to a
+diagonal family); its supremum is attained at a breakpoint, and all breakpoints are evaluated
+with a direct edge-intersection kernel (for the axis families also with the closed-form
+profile, both kernels agreeing, and with an affinity check at every interval midpoint). It
+also records CM9's probes, probe sums and pinned masses for the declared chain, counts
+overlapping square pairs by an exact separating-axis test, and verifies the Theorem~\ref{thm:A}
+instance where it applies. Positive control (\texttt{e1v\_control.py}): the same kernels accept
+the actual packing E1V (vertical/horizontal suprema $4.675466$, $4.675481\le V$; diagonal
+excesses $0$; boxes disjoint).
+\end{proof}
+
+\begin{corollary}[obstruction]\label{cor:obs}
+No argument whose premises hold on R4D, e.g.\ any combination of the chain lemma (in either
+axis), box disjointness, and chord capacities of arbitrarily many lines in the four
+directions $0^\circ,45^\circ,90^\circ,135^\circ$ (CM9-type probes, adaptive or not), can
+exclude a configuration with exactly one wide square at any $L\in[233/50,V]$ (a witness in
+$[0,233/50]^2$ also satisfies R4D in every larger container); in particular it
+cannot prove ``at most $m$ squares of width $>W$ is impossible'' for any $m\ge1$, not even
+below $U\approx4.67553$. The smallest $m$ for which CM9's system (extended to R4D) is
+feasible is therefore $m=1$ ($m=0$ being CM9 itself, conditional).
+\end{corollary}
+\begin{remark}[anatomy]
+In \texttt{witness\_R4\_m1\_V} the overlaps are ten narrow--narrow pairs (penetration depth up
+to $0.10$: near-axis squares whose boxes are disjoint but whose corners overlap) and four
+wide--narrow pairs (depth up to $0.31$). The missing information is therefore pairwise
+non-overlap of actual squares (SAT), including among narrow squares, not further line
+capacities. Float discovery (labelled so, in \texttt{discovery/}) found R3 witnesses of the
+case-C type down to $L\approx4.61$; not certified.
+\end{remark}
+
+\section{A conditional wall constraint and a dichotomy for $m=1$}
+\begin{lemma}[dichotomy; unconditional]\label{lem:D}
+Let $N$ be any sixteen squares of a packing. Then either (A) five squares of $N$ form a
+five-chain along some axis, or (G) for each axis, no point lies in five of the open
+projections of the boxes of $N$, and $N$ splits into four classes of four squares whose box
+projections on that axis are pairwise disjoint.
+\end{lemma}
+\begin{proof}
+Boxes have disjoint interiors, so if two open $x$-projections meet, the open $y$-projections are
+disjoint. If five open $x$-projections have a common point (equivalently pairwise meet), they
+form a chain along $y$: case (A). Otherwise the interval graph of the open $x$-projections
+has clique number $\le4$ and is properly coloured with $\le4$ colours by processing left
+endpoints in increasing order. A colour class of size $\ge5$ is a chain along $x$: case (A).
+Otherwise the sixteen vertices fill four classes of exactly four (and the clique number is
+exactly $4$). If this happens in both axes, (G) holds.
+\end{proof}
+
+\begin{theorem}[wall constraint; conditional on CM9]\label{thm:A}
+Let a packing with $L\le V$ have a five-chain along $x$ whose three pinned squares are narrow.
+Then $\sum_{Z\text{ wide}}(1-M_Z)\ge\sigma$. If exactly one square $Z$ is wide, then
+\begin{enumerate}
+\item the centre of $Z$ lies in a wall cell of CM9's probes, and $Z$ lies against the left
+or right wall: its distance $a$ to the nearer vertical wall of $[0,L]^2$ satisfies
+\[
+a\ \le\ \tfrac{(1-\sigma)(w_Z^2-1)}2-w_Z+q\ \le\ \tfrac{1-\sigma}2-\sqrt2+q\ <\ 0.04815;
+\]
+\item $w_Z\ge w_A$, the larger root of $(1-\sigma)(w^2-1)=2(w-q)$, with
+$w_A\in[1.216867,1.216868]$; hence the tilt of $Z$ exceeds $14^\circ$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The first claim is Proposition~\ref{prop:count}. With one wide square, $M_Z\le1-\sigma<1$.
+By Theorem~\ref{thm:mass}(i) and Corollary~\ref{cor:layout}, if $Z$'s centre lay in an interior
+cell then $M_Z\ge\min(1,\Phi_{\sqrt2}(G_{\rm out}))=2(\sqrt2-G_{\rm out})>1-\sigma$ (exact
+check), a contradiction. So its centre lies in a wall cell, say $I_0$, and with $a=p-w_Z/2$ the
+proof of Theorem~\ref{thm:mass}(i) gives $1-\sigma\ge M_Z\ge\frac{2w_Z-2q+2a}{w_Z^2-1}$, which is
+the first inequality. The right side is increasing in $w$ for $w>1/(1-\sigma)$ and
+$1/(1-\sigma)<w_A$, so it is at most its value at $\sqrt2$. Nonnegativity of $a$ forces
+$(1-\sigma)(w_Z^2-1)\ge2(w_Z-q)$; the smaller root is $<1$, so $w_Z\ge w_A$. The quadratic's
+sign at the two rational endpoints, and $\cos14^\circ+\sin14^\circ<w_A$ (alternating Taylor
+bounds with $\pi\in(3.14159265,3.14159266)$), are exact checks. If $L<V$, the distance to
+$x=V$ exceeds the distance to $x=L$, so ``near $x=0$ or $x=V$'' implies ``near $x=0$ or
+$x=L$''.
+\end{proof}
+
+\begin{corollary}[conditional on CM9]\label{cor:m1}
+In every packing with $L\le V$ and exactly one wide square $Z$, either (A-wall) the narrow
+squares contain a five-chain along some axis, and $Z$ has tilt $>14^\circ$ and lies within
+$0.04815$ of a container wall perpendicular to that axis; or (G) the sixteen narrow squares
+are bi-4-partite as in Lemma~\ref{lem:D}.
+\end{corollary}
+\begin{proof}
+Lemma~\ref{lem:D} with $N$ the narrow squares, and Theorem~\ref{thm:A} for the chain in case (A).
+\end{proof}
+\noindent\textbf{Sharpness against line information.} The case-A witness of
+Theorem~\ref{thm:witness} satisfies R3 with a narrow chain and $m=1$; hence Theorem~\ref{thm:A}
+cannot be upgraded to an exclusion by line capacities alone. The R4/R4D witnesses are in case
+(G). \textbf{Negative control:} E1/E1V ($m=7$) is outside the domain of Corollary~\ref{cor:m1},
+which therefore excludes nothing that contains E1 or its rotations/reflections;
+Theorem~\ref{thm:A} is vacuous for E1V because none of its $144$ five-chains has three narrow
+pinned squares (so no instance can fail there), while Theorem~\ref{thm:mass}(i) is verified on
+all $2448$ square/chain incidences of E1V.
+
+\section{Task 3: what information is still missing}
+The witnesses violate only pairwise non-overlap of actual squares. The cleanest statement that
+would settle $m\le1$ is purely about near-axis squares:
+
+\begin{conjecture}[H16; falsifiable]\label{conj:H16}
+For $L\le V$, sixteen unit squares with pairwise disjoint interiors, contained in $[0,L]^2$,
+each of width $\le W$ (tilt $\le t_W\approx9.03^\circ$), leave no open disk of radius $\frac12$
+disjoint from their interiors.
+\end{conjecture}
+\noindent\emph{Consequence.} Every square contains an open disk of radius $\frac12$, so H16
+implies: every packing with $L\le V$ has at least two wide squares (and implies CM9's
+theorem without CM9's argument). \emph{H16 cannot be proved by R4D-type information}: in each
+R4D witness, replace the wide square by its inscribed disk, with the disk's inscribed box of
+side $1/\sqrt2$ (contained in the wide square's box of side $1/w_Z\ge1/\sqrt2$) in place of
+its box; every line constraint survives (chords only shrink), as do box disjointness and the
+chain.
+
+\begin{lemma}[AX: the tilt-zero case of H16, exact]\label{lem:AX}
+If $4<L<5$ and sixteen axis-parallel unit squares with disjoint interiors lie in $[0,L]^2$, then
+every open axis-parallel box of side $>L-4$ in $[0,L]^2$ meets one of their interiors. Hence
+for $L<4+\frac1{\sqrt2}$ no packing of seventeen squares has sixteen axis-parallel squares (for
+$L\le4$ already by area), and H16 holds for tilt $0$ (note $V<4+\frac1{\sqrt2}$).
+\end{lemma}
+\begin{proof}
+Let $S=\bigcup_{k=1}^4(L-5+k,\,k)$. For $\xi\in(L-5+k,k)$ choose
+$x_j=\xi+(j-k)\lambda$ ($j=1,\dots,4$) with $\lambda<1$ close to $1$; then $x_1<1$,
+$x_4>L-1$, $0<x_1$, $x_4<L$ and gaps $<1$, so every open unit interval in $(0,L)$ contains
+some $x_j$. Choosing $y_l$ likewise through any $\eta\in S$, each open square contains a
+grid point $(x_j,y_l)$, and each grid point lies in at most one; sixteen squares and sixteen
+points force every grid point, in particular $(\xi,\eta)$, to be covered. The complement of
+$S$ consists of five closed intervals of length $L-4$, so an open box of side $>L-4$ has both
+projections meeting $S$ and contains a covered point. The last claim uses the box of side
+$1/w\ge1/\sqrt2$ of the seventeenth square (for H16: the disk contains a box of side $1/\sqrt2$).
+\end{proof}
+\noindent\emph{Sharpness.} \texttt{cross\_packing.py} verifies exactly an admissible packing at
+$L=4+\frac{985}{1393}\approx4.70711$ with sixteen axis-parallel squares in four corner
+$2\times2$ blocks and one square of half-angle tangent $12/29$ in the centre: a packing with
+$m=1$ only $0.0315$ above $V$. So H16 asserts that tilts up to $9^\circ$ cannot buy back
+$0.0315$ from the classical cross construction.
+
+\noindent\emph{Status of H16.} Open. The float search in \texttt{discovery/hole\_anneal.py} is
+too weak to be evidence (it did not even find the cross construction at $4.7071$). Team A's
+candidate fifteen-core closure (tilts $\le1/64$ rad) is the strongest nearby result; H16 would
+extend Lemma~AX from tilt $0$ to tilt $t_W$.
+
+\noindent\emph{Intermediate targets} (each falsifiable, each implied by H16): (T1) exclude
+case (A-wall) of Corollary~\ref{cor:m1}: a wide square of tilt $>14^\circ$ within $0.0482$
+of a wall, with all other squares narrow. (Heuristic remark, not certified: for a
+$45^\circ$ square $Z$ at the left wall and an axis-parallel square $N$ resting on $Z$'s upper
+right edge with left side at $e\in(p,q)$, the vertical line $x=q$ sees only the gap $q-e$
+between $Z$ and $N$, which can be made arbitrarily small, while a large empty pocket forms
+left of $x=e$. So a waste lemma localised on CM9's line $x=q$ near $Z$ fails, and the needed
+information is area-type or on other lines.) (T2) exclude case (G): four $x$-classes and four
+$y$-classes of four narrow squares plus one wide square.
+
+\section{Remaining gap}
+Apart from Lemma~AX (a tilt-zero exclusion, weaker than Team A's candidate fifteen-core
+results), nothing here excludes a packing unconditionally. Unconditional: Theorem~\ref{thm:mass},
+Corollary~\ref{cor:layout} and Proposition~\ref{prop:chain} (statements about CM9's constants
+and explicit configurations, not about CM9's truth), Lemma~\ref{lem:D}, Lemma~AX,
+Theorem~\ref{thm:witness} and Corollary~\ref{cor:obs} (exact relaxation witnesses). Conditional
+on CM9's lemmas (chain, chord profile, four-line mass, pinned profile; audit pending):
+Proposition~\ref{prop:count}, Theorem~\ref{thm:A}, Corollary~\ref{cor:m1}.
+Open: H16, or any argument using pairwise square non-overlap that excludes $m=1$; the domain
+$m\ge2$ (E1 has $m=7$). The first things an adversary should attack: the breakpoint argument
+for the line-sum suprema, especially the diagonal families (Theorem~\ref{thm:witness}); and the
+step in Theorem~\ref{thm:A} that an interior-cell centre forces $M_Z\ge2(\sqrt2-G_{\rm out})$,
+which uses $G_1,G_3\le G_{\rm out}$ and $G_2\le G_{\rm mid}$ from CM9's pins (valid because the
+pinned squares are narrow).
+\end{document}

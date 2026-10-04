@@ -1,0 +1,46 @@
+{
+  "id": "TEAM-B-R01-FRAME",
+  "family": "B-LARGE wall/strip (frame) waste for large folded tilts",
+  "status": "candidate",
+  "statement": "Let h=49/80, V=11689/2500. In every admissible packing of 17 unit squares in [0,L]^2 with L<=V, some square Q_i not contained in [h,L-h]^2 has sin(fold tilt) < 49/80 (fold tilt < 37.8 deg). General form: if 0<h<=1/sqrt2, L>2h+sqrt2 and every square not contained in [h,L-h]^2 has sin(fold tilt)>=h, then L^2-N >= 2h(L-h)-4*gamma(h), gamma(h)=(h/2)(1-h*sqrt2)(sqrt2-sqrt(1-h^2)).",
+  "domain": "Unrestricted rotations; boundary contact allowed; interiors disjoint. Excluded domain at L<=V: every square meeting the frame F_h=[0,L]^2 minus (h,L-h)^2 in positive area has fold tilt >= 37.8 deg (sin >= 49/80); squares inside [h,L-h]^2 are unrestricted (any tilt). In particular: all 17 fold tilts >= 37.8 deg is impossible at L<=V.",
+  "dependencies": [],
+  "evidence": [
+    "teams/team-b/runs/20260922-01/large-band/FRAME_THEOREM.tex",
+    "teams/team-b/runs/20260922-01/large-band/FRAME_THEOREM_part2.tex",
+    "teams/team-b/runs/20260922-01/large-band/certify_frame.py"
+  ],
+  "producer_commit": null,
+  "independent_audit": {
+    "status": "pending",
+    "commit": null,
+    "report": null
+  },
+  "replay": [
+    "python teams/team-b/runs/20260922-01/large-band/certify_frame.py  (expected last line: ALL CHECKS PASS; Fraction arithmetic; margin 0.01379)"
+  ],
+  "coverage_gain": "First exclusion reaching the large-tilt regime without near-axis hypotheses: removes every packing at L<=V whose frame of width 0.6125 is met only by squares of fold tilt >= 37.8 deg, with arbitrary interior. E1 (ten axis squares on the walls) is outside the domain (certificate Part C).",
+  "remaining_gap": "Nothing about packings with at least one square of fold tilt < 37.8 deg meeting the frame; this contains E1 and every E1-like tilt multiset. Frame waste alone provably cannot reach count statements (one near-axis wall square costs >= 0.31 against slack 0.0138); needs interface waste along flat edges of near-axis squares. Accounting limit of the method: about 36.57 deg even with perfect corners.",
+  "internal_adversary": {
+    "worker": "team-b/large-band-adv",
+    "reviewed_commit": "f20a049",
+    "verdict": "SOUND (Theorem 1, Corollary 2); certified margin Phi(V) = -0.0138319847...; FRAME's domain strictly contains HALFVOID's at L <= V",
+    "report": "teams/team-b/runs/20260922-01/large-band-adv/AUDIT.md",
+    "repairs": [
+      "R1 stray CR byte in place of the backslash-r of \\ref (part2 line 132) fixed by spawner",
+      "R2 certify_frame.py checks p'>0 at one point only; not needed since sin x >= sin x_lo >= T7(x_lo) (no code change)",
+      "R3 margin wording 0.0137 -> 0.01383 fixed by spawner",
+      "R4 docstring Lemma 4 -> Lemma 6 fixed by spawner"
+    ],
+    "optional_sharpening_unproved": "if G(A)(c) is increasing in c, gamma could drop to (1-h sqrt2)(h sqrt2 - 1/2)/2 and the margin rise to 0.0181"
+  },
+  "team_a_cross_audit": {
+    "auditor": "Team A",
+    "team_a_commit": "3952f75",
+    "verdict": "SOUND (FRAME); cosmetic: stray control byte in a Lemma ratio reference (already fixed by Team B at e4fcf62); method cannot pass ~36.56 deg (producer's own remark)",
+    "report": "teams/team-a/runs/20260923-01/xaudit-b-struct/RESULT.md",
+    "repairs": [
+      "cosmetic reference fix (already applied)"
+    ]
+  }
+}

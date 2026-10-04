@@ -1,0 +1,608 @@
+{
+  "v2_sha256": "7d59987e6ff22f92ac6df01e1b0b07a10f3fe9d607f6501e59dc6b96a14c9cac",
+  "suite": "test_wp2_resume FAST",
+  "suite_size": 44,
+  "unmutated_v2_all_pass": true,
+  "mutants": {
+    "MA_drop_static_resume_guard": {
+      "replacements": [
+        {
+          "old": "    if a.resume:\n        # WP-2 guard 1 (static)",
+          "new": "    if False:\n        # WP-2 guard 1 (static)"
+        }
+      ],
+      "mutant_sha256": "72ef1f117ea5a5f73b162166546e0f5bc5b852d278373b0cd852972091d7b055",
+      "killed": true,
+      "failing_tests": [
+        "forged_resume"
+      ],
+      "designated_killers": [
+        "forged_resume"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": null,
+      "failing_details": {
+        "forged_resume": {
+          "failed_checks": [
+            "exit_code == 4",
+            "CONDITIONAL-ON-CACHE line",
+            "json verdict CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 3,
+              "elapsed_s": 0.9,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\001_forged.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "PROVENANCE GUARD FAILED: 1 cached task record(s) present",
+                "NOT VERIFIED (provenance guard) (exit 3, 0.3 s)"
+              ],
+              "last_line": "NOT VERIFIED (provenance guard) (exit 3, 0.3 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "MB_drop_both_guards": {
+      "replacements": [
+        {
+          "old": "    if a.resume:\n        # WP-2 guard 1 (static)",
+          "new": "    if False:\n        # WP-2 guard 1 (static)"
+        },
+        {
+          "old": "        require_fresh_provenance(fresh, cached, ntask)\n",
+          "new": "        pass\n"
+        }
+      ],
+      "mutant_sha256": "90430a3e7c738cba07504f336fb16a94adc5c4a23f997d3d41d3547209852e5a",
+      "killed": true,
+      "failing_tests": [
+        "forged_resume"
+      ],
+      "designated_killers": [
+        "forged_resume"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": true,
+      "failing_details": {
+        "forged_resume": {
+          "failed_checks": [
+            "exit_code == 4",
+            "no unconditional VERIFIED line",
+            "CONDITIONAL-ON-CACHE line",
+            "json verdict CONDITIONAL",
+            "json unconditional false"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 0,
+              "elapsed_s": 0.7,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\001_forged.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "VERIFIED: every closed unit square contained in [0,10/2^1]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 10/2^1.  All 1 top tasks were computed in this invocation (fresh mode; no cached record used)."
+              ],
+              "last_line": "VERIFIED (exit 0, 0.3 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "MC_fresh_mode_reads_cache": {
+      "replacements": [
+        {
+          "old": "    if a.resume:\n        if os.path.exists(a.progress):",
+          "new": "    if a.progress:\n        if os.path.exists(a.progress):"
+        }
+      ],
+      "mutant_sha256": "20135454cbc3c9b2edffcf774fd410e0a604cd3908d258bdb7ece77742182985",
+      "killed": true,
+      "failing_tests": [
+        "fresh_ignores_progress"
+      ],
+      "designated_killers": [
+        "fresh_ignores_progress"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": null,
+      "failing_details": {
+        "fresh_ignores_progress": {
+          "failed_checks": [
+            "exit_code == 1",
+            "file not read (no resume-mode line)",
+            "task computed (to run 1)",
+            "progress appended, original line kept"
+          ],
+          "runs": {
+            "fresh": {
+              "exit_code": 3,
+              "elapsed_s": 0.6,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\004_forged_fresh_progress.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode fresh",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "PROVENANCE GUARD FAILED: 1 cached task record(s) present",
+                "NOT VERIFIED (provenance guard) (exit 3, 0.2 s)"
+              ],
+              "last_line": "NOT VERIFIED (provenance guard) (exit 3, 0.2 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "MD_fresh_reads_cache_no_dynamic_guard": {
+      "replacements": [
+        {
+          "old": "    if a.resume:\n        if os.path.exists(a.progress):",
+          "new": "    if a.progress:\n        if os.path.exists(a.progress):"
+        },
+        {
+          "old": "        require_fresh_provenance(fresh, cached, ntask)\n",
+          "new": "        pass\n"
+        }
+      ],
+      "mutant_sha256": "1cb851c06a50d0698c88153b6577ffd9f9f6b586e5950f097378c78240a43804",
+      "killed": true,
+      "failing_tests": [
+        "fresh_ignores_progress"
+      ],
+      "designated_killers": [
+        "fresh_ignores_progress"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": true,
+      "failing_details": {
+        "fresh_ignores_progress": {
+          "failed_checks": [
+            "exit_code == 1",
+            "no VERIFIED",
+            "file not read (no resume-mode line)",
+            "task computed (to run 1)",
+            "progress appended, original line kept"
+          ],
+          "runs": {
+            "fresh": {
+              "exit_code": 0,
+              "elapsed_s": 0.5,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\004_forged_fresh_progress.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode fresh",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "VERIFIED: every closed unit square contained in [0,10/2^1]^2 carries weight >= W0 and the total weight is < 17 W0; by the weight theorem s_17 >= 10/2^1.  All 1 top tasks were computed in this invocation (fresh mode; no cached record used)."
+              ],
+              "last_line": "VERIFIED (exit 0, 0.1 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "ME_no_signature_check": {
+      "replacements": [
+        {
+          "old": "    if canonical(obj['sig']) != canonical(sig):",
+          "new": "    if False:"
+        }
+      ],
+      "mutant_sha256": "e63bbf02456bb28ed5827a2c011169040f718010dfbef257057e8d4540198fbd",
+      "killed": true,
+      "failing_tests": [
+        "master_record_resume",
+        "var_sig_cert_sha_wrong",
+        "var_sig_checker_sha_wrong",
+        "var_sig_checker_sha_is_v1",
+        "var_sig_format_missing",
+        "var_sig_grid_2",
+        "var_sig_tgrid_2",
+        "var_sig_maxdepth_4",
+        "var_sig_grid_true",
+        "var_sig_extra_key"
+      ],
+      "designated_killers": [
+        "master_record_resume",
+        "var_sig_checker_sha_wrong",
+        "var_sig_cert_sha_wrong",
+        "var_sig_grid_2"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": null,
+      "failing_details": {
+        "master_record_resume": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason signature mismatch",
+            "task recomputed (to run 1)",
+            "no CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 4,
+              "elapsed_s": 0.6,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\003_master_record.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 e63bbf02456bb28ed5827a2c011169040f718010dfbef257057e8d4540198fbd) on this certificate, then ever..."
+              ],
+              "last_line": "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.2 s)"
+            }
+          }
+        },
+        "var_sig_cert_sha_wrong": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"signature mismatch\"",
+            "recomputed (to run 1) and failed",
+            "no CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 4,
+              "elapsed_s": 0.8,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\007_var_sig_cert_sha_wrong.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 e63bbf02456bb28ed5827a2c011169040f718010dfbef257057e8d4540198fbd) on this certificate, then ever..."
+              ],
+              "last_line": "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.2 s)"
+            }
+          }
+        },
+        "var_sig_checker_sha_wrong": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"signature mismatch\"",
+            "recomputed (to run 1) and failed",
+            "no CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 4,
+              "elapsed_s": 0.7,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\008_var_sig_checker_sha_wrong.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 e63bbf02456bb28ed5827a2c011169040f718010dfbef257057e8d4540198fbd) on this certificate, then ever..."
+              ],
+              "last_line": "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.2 s)"
+            }
+          }
+        },
+        "var_sig_grid_2": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"signature mismatch\"",
+            "recomputed (to run 1) and failed",
+            "no CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 4,
+              "elapsed_s": 0.7,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\011_var_sig_grid_2.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 e63bbf02456bb28ed5827a2c011169040f718010dfbef257057e8d4540198fbd) on this certificate, then ever..."
+              ],
+              "last_line": "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.2 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "MF_plain_equality_signature": {
+      "replacements": [
+        {
+          "old": "    if canonical(obj['sig']) != canonical(sig):",
+          "new": "    if obj['sig'] != sig:"
+        }
+      ],
+      "mutant_sha256": "391c772fc68bb57d5f5f89550f15d1f49a589c325ccc2ac26ff21c01863befcb",
+      "killed": true,
+      "failing_tests": [
+        "var_sig_grid_true"
+      ],
+      "designated_killers": [
+        "var_sig_grid_true"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": null,
+      "failing_details": {
+        "var_sig_grid_true": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"signature mismatch\"",
+            "recomputed (to run 1) and failed",
+            "no CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 4,
+              "elapsed_s": 1.1,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\014_var_sig_grid_true.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 391c772fc68bb57d5f5f89550f15d1f49a589c325ccc2ac26ff21c01863befcb) on this certificate, then ever..."
+              ],
+              "last_line": "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.4 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "MG_no_vol_top_check": {
+      "replacements": [
+        {
+          "old": "    if vt != task_vol[tid]:",
+          "new": "    if False:"
+        }
+      ],
+      "mutant_sha256": "48b9d9c9e56571ade9204f16bfd7aea6a85183243c57d1a7a2548d6f187fc998",
+      "killed": true,
+      "failing_tests": [
+        "var_vol_top_plus_1"
+      ],
+      "designated_killers": [
+        "var_vol_top_plus_1"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": null,
+      "failing_details": {
+        "var_vol_top_plus_1": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"vol_top differs\"",
+            "recomputed (to run 1) and failed"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 3,
+              "elapsed_s": 0.6,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\025_var_vol_top_plus_1.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "NOT VERIFIED (incomplete traversal accounting) (exit 3, 0.1 s)"
+              ],
+              "last_line": "NOT VERIFIED (incomplete traversal accounting) (exit 3, 0.1 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "MH_duplicates_overwrite": {
+      "replacements": [
+        {
+          "old": "            if tid in dup_ids:\n",
+          "new": "            if False:\n"
+        },
+        {
+          "old": "            elif tid in accepted:\n",
+          "new": "            elif False:\n"
+        }
+      ],
+      "mutant_sha256": "6795b780f5aa016c7f6fa82bf1fc1dab2842d0f399734eabe00df731903e806c",
+      "killed": true,
+      "failing_tests": [
+        "var_duplicate_valid_record"
+      ],
+      "designated_killers": [
+        "var_duplicate_valid_record"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": null,
+      "failing_details": {
+        "var_duplicate_valid_record": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"duplicate task id\"",
+            "recomputed (to run 1) and failed",
+            "no CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 4,
+              "elapsed_s": 1.2,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\043_var_duplicate_valid_record.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 6795b780f5aa016c7f6fa82bf1fc1dab2842d0f399734eabe00df731903e806c) on this certificate, then ever..."
+              ],
+              "last_line": "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.4 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "MI_no_tree_identity": {
+      "replacements": [
+        {
+          "old": "    if leaves < 1 or nodes != 2 * leaves - 1:",
+          "new": "    if False:"
+        }
+      ],
+      "mutant_sha256": "87a6f302dac02fdb441c9c5efda1455821112e1e41984992bfb064ae5b02dae5",
+      "killed": true,
+      "failing_tests": [
+        "var_nodes_2"
+      ],
+      "designated_killers": [
+        "var_nodes_2"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": null,
+      "failing_details": {
+        "var_nodes_2": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"full binary tree\"",
+            "recomputed (to run 1) and failed",
+            "no CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 4,
+              "elapsed_s": 1.4,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\032_var_nodes_2.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 2, closed 1, empty 0, irrelevant 0, max depth 0",
+                "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 87a6f302dac02fdb441c9c5efda1455821112e1e41984992bfb064ae5b02dae5) on this certificate, then ever..."
+              ],
+              "last_line": "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.4 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "MJ_fail_status_accepted": {
+      "replacements": [
+        {
+          "old": "    if rec['status'] != 'DONE':\n        raise CacheRecordError('status is not DONE')",
+          "new": "    if False:\n        raise CacheRecordError('status is not DONE')"
+        }
+      ],
+      "mutant_sha256": "6e9b2e2386659f9e2badf9dc829175aa93015320bd9e68fd83d197904e7108aa",
+      "killed": true,
+      "failing_tests": [
+        "var_status_FAIL"
+      ],
+      "designated_killers": [
+        "var_status_FAIL"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": null,
+      "failing_details": {
+        "var_status_FAIL": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"status is not DONE\"",
+            "recomputed (to run 1) and failed"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 3,
+              "elapsed_s": 1.2,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\022_var_status_FAIL.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 0/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "NOT VERIFIED (incomplete traversal accounting) (exit 3, 0.2 s)"
+              ],
+              "last_line": "NOT VERIFIED (incomplete traversal accounting) (exit 3, 0.2 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    },
+    "MK_no_type_check_on_id": {
+      "replacements": [
+        {
+          "old": "    if type(tid) is not int or tid not in task_vol:",
+          "new": "    if tid not in task_vol:"
+        }
+      ],
+      "mutant_sha256": "09ba09db251fff33c103d29e0686fa3b495da8b8a9549499f588e5e33d64015c",
+      "killed": true,
+      "failing_tests": [
+        "var_id_bool_false",
+        "var_id_float"
+      ],
+      "designated_killers": [
+        "var_id_float",
+        "var_id_bool_false"
+      ],
+      "designated_killers_fail": true,
+      "forged_case_yields_unconditional_VERIFIED_exit0": null,
+      "failing_details": {
+        "var_id_bool_false": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"rec.id is not an integer task id\"",
+            "recomputed (to run 1) and failed",
+            "no CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 4,
+              "elapsed_s": 1.4,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\020_var_id_bool_false.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 09ba09db251fff33c103d29e0686fa3b495da8b8a9549499f588e5e33d64015c) on this certificate, then ever..."
+              ],
+              "last_line": "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.5 s)"
+            }
+          }
+        },
+        "var_id_float": {
+          "failed_checks": [
+            "exit_code == 1",
+            "accepted 0",
+            "reason \"rec.id is not an integer task id\"",
+            "recomputed (to run 1) and failed",
+            "no CONDITIONAL"
+          ],
+          "runs": {
+            "resume": {
+              "exit_code": 4,
+              "elapsed_s": 2.2,
+              "key_lines": [
+                "resume mode: accepted 1 cached task record(s) from <tmp>\\021_var_id_float.jsonl, rejected 0 line(s)",
+                "resume mode: cached records are NOT recomputed; this run ends at best CONDITIONAL-ON-CACHE (exit 4), never VERIFIED",
+                "top tasks 1 (1x1x1), to run 0, procs 1, mode resume",
+                "tasks DONE 1/1 (fresh 0, cached 1), nodes 1, closed 1, empty 0, irrelevant 0, max depth 0",
+                "CONDITIONAL-ON-CACHE: 1 of 1 task records were read from the progress file and NOT recomputed; 0 were computed in this run.  IF every cached record is a genuine output of run_task of this checker (sha256 09ba09db251fff33c103d29e0686fa3b495da8b8a9549499f588e5e33d64015c) on this certificate, then ever..."
+              ],
+              "last_line": "CONDITIONAL-ON-CACHE (not a proof; rerun without --resume) (exit 4, 0.3 s)"
+            }
+          }
+        }
+      },
+      "as_designed": true
+    }
+  },
+  "all_as_designed": true
+}
