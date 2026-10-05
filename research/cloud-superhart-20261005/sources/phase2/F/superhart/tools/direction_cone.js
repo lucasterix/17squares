@@ -1,0 +1,8 @@
+// Unabhängiger Ausschluss der falschen Winkelhälfte einer Trennnormalen.
+const {R,Z,HALF}=require('./poly_math.js'),{boxes}=require('./verify_axis_pair_normalform.js'),{possible}=require('./unit_projection_options.js');
+function assert(b,s){if(!b)throw Error(s)}
+function prove(d,i,j,opt,fromSquare,quadrant){const owner=opt<4?i:j,edge=opt%4,sigma=(edge%2===0?1:-1)*(owner===fromSquare?1:-1),isU=edge<2,expected=isU||quadrant==='NE'?1:-1;assert(sigma===expected,'wrong directed normal');const positiveAngle=isU?quadrant==='NE':quadrant==='SE',[lo,hi]=boxes(d)[owner][2],r={option:opt,owner,normal:isU?'u':quadrant==='NE'?'v':'-v'};
+ if((positiveAngle&&lo.cmp(Z)<0)||(!positiveAngle&&hi.cmp(Z)>0)){const a=positiveAngle?lo:(lo.cmp(Z)>0?lo:Z),z=positiveAngle?(hi.cmp(Z)<0?hi:Z):hi,bad=JSON.parse(JSON.stringify(d));bad.center[3*owner+2]=a.add(z).mul(HALF).str();bad.radii[3*owner+2]=z.add(a.neg()).mul(HALF).str();const p=possible(bad,i,j);if(!p.allowed.includes(opt))r.off_cone_exclusion={parameter_interval:[a.str(),z.str()],pair_proof:p};else{const pieces=[];function cover(lo,hi,depth,proof=null){const q=JSON.parse(JSON.stringify(d));q.center[3*owner+2]=lo.add(hi).mul(HALF).str();q.radii[3*owner+2]=hi.add(lo.neg()).mul(HALF).str();proof=proof||possible(q,i,j);if(!proof.allowed.includes(opt)){pieces.push({parameter_interval:[lo.str(),hi.str()],pair_proof:proof});return}assert(depth<4&&lo.cmp(hi)<0,'mixed normal survives wrong angle half');const mid=lo.add(hi).mul(HALF);cover(lo,mid,depth+1);cover(mid,hi,depth+1)}cover(a,z,0,p);r.off_cone_exclusion={parameter_interval:[a.str(),z.str()],partition:pieces}}}
+ return r;
+}
+module.exports={prove};
