@@ -186,6 +186,10 @@ andernfalls `M` in der ersten Zeile anpassen.
 
 ## 5. Was offen ist und wo ihr ansetzen könnt
 
+**Nachtrag 23:20:** Punkt 2 rechnet die Solo-Sitzung inzwischen selbst. Kind .1 ist in allen drei Fällen aus
+(3,98894 / 3,76021 / 3,80481, need 4); der exakte Blattbau läuft. An .3 und .4 laufen alle sechs Wandfälle auf s17.
+Bitte dort nichts doppelt rechnen. Wichtiger sind Punkt 1 (Audit) und Punkt 3 (Hug).
+
 1. **Unabhängiges Audit.**
    - Den Beweis `PHYSISCHES_BLATT_BEWEIS.md` gegen superhart §1–§3 lesen; geprüft hat ihn bisher nur die Solo-Sitzung.
    - Die Prüfer gegen den Beweis lesen.
