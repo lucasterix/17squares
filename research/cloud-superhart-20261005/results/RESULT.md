@@ -468,3 +468,38 @@ $P/work/fresh/tools/fresh_certloop.sh ft_f10_c3r2 f10_c3 r.2 r.2.4.3 1
 # Struktur-Replay des Teilbaums nur mit frischen Quittungen:
 "$PY" $P/work/fresh/tools/fresh_subtree_certify.py ft_f10_c3r2 f10_c3 r.2 r.2.4.3
 ```
+
+## 11. Fortsetzung 05.10. abends: Recherche umgesetzt und Befunde einzeln geprüft (Stand 20:25 UTC)
+
+Neustart nach Containerneustart (18:22): Treiber f10_c3 r.2 (par 2), r.1 (par 1, 19:16–19:57 pausiert für Tests) und
+Prüfschleifen. Recherche: `results/recherche/RECHERCHE_2026-10-05.md`. Alle Tests unten sind Start-LPs (I0) mit den
+Produktionsparametern (`work/prod/exp_*.sh`), also NUMERISCH; Ausschlüsse gelten erst nach frischer Python-/JS-Prüfung.
+
+| Befund | Prüfung | Urteil |
+|---|---|---|
+| Bibliotheksartefakt als Ursache der Sättigung (f9_c4) | Mehr Spalten können den LP-Wert nur senken (Monotonie des Minimums, BEWIESEN, elementar). Gefilterter Import bricht M = need also nicht. | kein Nutzen |
+| ECK_WAND_HOHE_NEIGUNG (+ Ecknormierung) an r.0.5.3.0 | 6 Kinder mit Satz gegen 6 Kinder ohne Satz (gleiche Teilung mid t 1680): Lücken −0,142/−0,053/−0,0003/+0,023/+0,026/−0,017 gegen −0,149/−0,044/−0,011/+0,022/+0,026/−0,022 | kein Zusatznutzen; die **Teilung** wirkt |
+| **Teilung mid t 1680 an entarteten Knoten** | r.0.5.3.0 (Baum: int.ring t 1495, danach bis Tiefe 46 entartet, 69 offene Knoten): 4 von 6 Kindern bei I0 ausgeschlossen (66–244 CPU-s je Kind). r.0.6.2: 3 von 6 aus, Rest +0,002/+0,017/+0,021. r.0.5.3.1/.2: nur das Kind „alle steil“ aus, Rest +0,02…+0,08 | **nützlich** an r.0.5.3.0 |
+| NACHBARWAND_NEIGUNG | braucht ein Wandquadrat der Nachbarwand in fester Lage neben dem Hug-Quadrat; das gebundene Modell faltet Klassen unabhängig | im gebundenen Modell nicht anwendbar |
+| ZWEI_HOCHGENEIGTE / WAND_NEIGUNG_KAPAZITAET | Zählzeilen erst ab |t| ≥ 2/5 bzw. mit achsennahen Ecken je Wand; nicht gesondert gerechnet | offen, geringe Erwartung |
+| **Eck-Normalform (ECK_BEGRADIGUNG, ab 17/100)** als Leerblatt | im Treiber (`NF_CORNER_K=1020`, Patch `results/tools/pilot/tree_driver_nf.patch`), Prüfer `results/tools/nf_leaf_check.py` | **nützlich**: q.0 8 Leerblätter, r.1 3 (darunter r.1.5.2.5.0–.2) |
+| Kleddamag „ein Quadrat > 4,09°“ (GLOBAL_PROOF_ROUTE.md @17d1824) | Rechnung neu nachvollzogen: cos+sin bei t = 1/28 ist 839/785; U·839/785 < 5 exakt | BEWIESEN (elementar); als Leerblattregel `NF_TILT=1` eingebaut, noch nicht ausgelöst |
+| Kleddamag 4,6601 / Guzhou R071 als Spalten | 4,6601 hat dieselben Orbits/Gewichte wie 4,66001; R071 ändert zwei Punktorbits | kein Nutzen (R071 außerdem nur Autorenangabe) |
+| jlevy n17 (24 Zellen, Teilmuster W7/A/SW9/N1) | Übersetzung in Klassenprofile grundsätzlich möglich, bedingt auf deren Zertifikate | offen (Probe nötig) |
+| Prüfung bündeln | Γ_k hängt nur von Gewichten und Klasse ab (verify-Ausgabe je Klasse) | möglich, nur bei gemeinsamen Gewichten; nicht umgesetzt |
+| Nagamochi Lemma 1 (falsch) | keine Abhängigkeit in Quellen/Code | – |
+
+**Ersatzteilbaum q.0 für f9_c4 r.0.5.3.0** (`ft_f9_c4/state/tree_f9_c4_q.0.json`). Gleiche Klassen wie r.0.5.3.0. Die
+Bindung an den Hauptbaum über exakte Profilgleichheit ist noch zu dokumentieren. Erste Teilung mid t 1680, Treiber mit
+`NF_CORNER_K=1020`. Stand 20:25: 3 Blätter ausgeschlossen (q.0.0 frisch exakt geprüft, Überschuss 122 128 163,
+VERIFIZIERT-EXAKT; q.0.1, q.0.5 warten auf Prüfung), 8 Normalform-Leerblätter (Prüfer PASS), 9 offen/laufend. Die
+Kinder mit gemischten Wandneigungen (q.0.3, q.0.4) werden nach einer Runde wieder exakt entartet. Erst die Eckteilung bei
+1057 macht dort 4 von 5 Kindern leer.
+
+**Muster in allen entarteten Knoten** (r.0.5.3.0 und hugR r.1.5.2.5.3): Jede Neigungsteilung schließt alle Kinder außer
+dem achsennahen; dieses bleibt bei M = need. Im hugR-Burns-Knoten r.1.5.2.5.3 gilt das für mid.t1 bei 1680, hugR bei 1680
+und die Ecken bei 620 (je ein entartetes Kind). Das passt zur bekannten Burns-Beinahe-Packung (L−T = 0,028) in diesem Ast.
+
+**Urteil.** Keine Wurzel ist geschlossen. Neu und tragfähig sind zwei billige Bausteine: Normalform-Leerblätter
+(BEWIESEN, Prüfer vorhanden) und die Wandneigungsteilung an entarteten Knoten (NUMERISCH, große Wirkung an
+r.0.5.3.0). Der entartete achsennahe Rest bleibt die Lücke.

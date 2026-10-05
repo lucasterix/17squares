@@ -1,0 +1,44 @@
+--- work/runtime/phase2/F/schranke/tools/tree_driver.py.bak_pre_nf	2026-10-05 19:46:54.832325071 +0000
++++ work/runtime/phase2/F/schranke/tools/tree_driver.py	2026-10-05 19:46:54.862499821 +0000
+@@ -405,6 +405,22 @@
+     return json.loads(r.stdout.strip().splitlines()[-1])
+ 
+ 
++def nf_empty(nd):
++    """Cloud-Lauf 05.10.2026: Eck-Normalform als Leerblatt (NF_CORNER_K, z. B. 1020 = tan(theta/2) >= 17/100).
++    ECK_BEGRADIGUNG_BEWEIS.md (BEWIESEN; Zertifikat corner_straighten_017.json VERIFIZIERT-EXAKT): an der Wurzel mit voller
++    Eckklasse besitzt jede Packung eine Packung gleicher Klassenzahlen mit allen Eckquadraten |tan(theta/2)| < 17/100.
++    Ein Knoten mit einer Eckklasse (Name 'corner...', n >= 1) ganz im Band k0 >= NF_CORNER_K enthält keine normalisierte
++    Packung.  Nur für Bäume, deren Wurzelprofil die volle Eckklasse hat.  Status 'nf_empty' (eigene Blattart, kein LP)."""
++    K = os.environ.get('NF_CORNER_K')
++    if not K or nd.get('status') not in ('pending', None):
++        return False
++    hit = [c['name'] for c in nd['classes'] if str(c.get('name', '')).startswith('corner') and c['n'] >= 1 and int(c['k0']) >= int(K)]
++    if not hit:
++        return False
++    nd['status'] = 'nf_empty'; nd['nf'] = dict(rule='ECK_BEGRADIGUNG_017', k_min=int(K), classes=hit)
++    return True
++
++
+ def materialize(tr, p, parent, src_state, parent_M, depth, extra=None):
+     """Knoten aus einer prep-Antwort anlegen (rekursiv für Quadrant-Reduktionen); extra: Zusatzfelder der auszuwertenden
+     Knoten (Band-Gitter: grid=True)"""
+@@ -418,6 +434,8 @@
+         nd['kind'] = 'eval'
+     if nd['kind'] == 'empty':
+         nd['status'] = 'empty'
++    elif nf_empty(nd):
++        pass
+     elif nd['kind'] == 'reduce':
+         nd['status'] = 'split'; nd['split'] = p['split']; nd['why'] = 'quadrant'; nd['children'] = [p['child']['id']]
+     tr.add(nd)
+@@ -716,6 +734,9 @@
+         p = node_ops(tr, ['prep', '--fam', a.fam, '--id', a.rid, '--classes', cf])
+         materialize(tr, p, 'r', None, None, 1)
+         tr.save()
++    nnf = sum(1 for n in tr.t['nodes'].values() if n['status'] == 'pending' and nf_empty(n))
++    if nnf:
++        tr.log('Eck-Normalform (NF_CORNER_K=%s): %d offene Knoten leer' % (os.environ.get('NF_CORNER_K'), nnf)); tr.save()
+     if a.max_cpu_h == 0 or tr.t.get('cpu_s', 0.0) < a.max_cpu_h * 3600.0:
+         for n in tr.t['nodes'].values():          # Budget wieder offen: wegen Budget offene Knoten fortsetzen
+             if n['status'] == 'open_budget':
