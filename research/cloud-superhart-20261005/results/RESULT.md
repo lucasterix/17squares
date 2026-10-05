@@ -2,11 +2,39 @@
 
 Laufender Bericht der Cloud-Session vom 05.10.2026 (Beginn 13:49 UTC). Evidenzstufen: BEWIESEN / VERIFIZIERT-EXAKT /
 NUMERISCH / VERMUTUNG / OFFEN. Diese Datei wird während des Laufs fortgeschrieben; der jeweils letzte Abschnitt
-„Stand“ ist maßgeblich. **Keine der drei Wurzeln und keiner der drei Piloten ist geschlossen.**
+„Stand“ ist maßgeblich. Abschlussstand 16:35 UTC. **Keine der drei Wurzeln und keiner der drei Piloten ist
+geschlossen.**
 
 Arbeitsbranch: `claude/serene-goodall-2h2lgf`. Er ist ein Fast-Forward des Auftragsbranchs
 `cloud/superhart-f9c4-f10c3-r1-r2-20261005` (Commit `8225994c`). Gepusht wird nur auf den Arbeitsbranch der Session;
 der Auftragsbranch bleibt unverändert und kann diesen Stand per Fast-Forward übernehmen.
+
+## Kurzfassung
+
+1. **Einrichtung auf Linux** (erstmals ausgeführt): venv mit den deklarierten Paketen, `prepare.py`, `audit.py`: PASS.
+   Die Befunde stimmen mit `VALIDATION.json` überein.
+2. **Restpartition neu ermittelt:** f9_c4 r.0 hat 87 offene Knoten, f10_c3 r.1 66, f10_c3 r.2 70. Die Fronten aus
+   Replay und Erreichbarkeit sind identisch.
+3. **Pilotbindung:** r.2.4.3 und r.1.5 sind profilgleich mit den historischen Piloten. Die ID **f9_c4 r.0.5.3.1 wurde
+   für ein anderes Profil wiederverwendet**. Das historische Profil liegt im aktuellen Knoten r.0.5.3 (76 offene Knoten);
+   das ist exakte Enthaltenheit, elementar geprüft.
+4. **Pilot f10_c3 r.2.4.3 (hugL) bearbeitet, nicht geschlossen.**
+   - Start-LPs für alle 18 offenen Enkel. Bei I0 ausgeschlossen: 2. Konvergiert unter 0,02: 2. Bei ≥ +0,020 … +0,087
+     (untere Schranken): 14.
+   - Der **Burns-Schatten-Knoten r.2.4.3.5.0** ist nach einer Bibliotheksrunde ausgeschlossen. Er enthält die bekannte
+     Beinahe-Packung mit L−T = 0,028. Die frische Python- und JS-Prüfung bestand: **VERIFIZIERT-EXAKT**, Überschuss
+     2 670 620.
+   - Frisch exakt geprüft (Python + JS, Klassenbindung, ohne historische Quittungen) sind damit 6 Blätter: die 3
+     vorhandenen und die neuen r.2.4.3.5.4, r.2.4.3.4.3 und r.2.4.3.5.0.
+   - 15 Enkel bleiben offen. Der Pilot ist **nicht** geschlossen.
+   - Prüfrückstand Pilot r.1.5: Alle 7 vorhandenen Blätter sind frisch exakt geprüft, auch r.1.5.2.1.3.2.0.0 ohne
+     exportierte Zertifikateingaben. Die 45 offenen Knoten wurden nicht gerechnet.
+5. **Kontrolle andere Händigkeit:** Der hugR-Burns-Knoten r.1.5.2.5.3 ist im Start-LP exakt entartet (M = need). Der
+   hugL-Knoten ist dagegen informativ. Die Händigkeiten verhalten sich also verschieden.
+6. **G1/G2 nicht erreicht.** Die G3-Hochrechnung (NUMERISCH, grob) ergibt mehrere hundert CPU-h auf s17-Niveau für die
+   drei Wurzeln. Das liegt über dem Rahmen.
+7. **Fehlender Schritt:** eine gültige Kopplung der Neigungsbänder verschiedener Klassen bzw. ein Brecher der Sättigung
+   (§9). Ohne ihn ist kein Abschluss im Budget zu erwarten.
 
 ## 0. Ressourcen dieser Session (gemessen, 13:49 UTC)
 
@@ -226,7 +254,17 @@ Weitere Dateien:
 |---|---|---:|---:|---|
 | f10_c3 r.2.4.3.6 (I0) | **PASS_FRESH_EXACT** (VERIFIZIERT-EXAKT) | 19 354 095 | 253 s / 991 s | ja (SHA-256 `ce1f2442…1bb6`) |
 | f10_c3 r.2.4.3.0 (PR1) | **PASS_FRESH_EXACT** (VERIFIZIERT-EXAKT) | 39 597 050 | 491 s / 1 713 s | ja |
+| f10_c3 r.2.4.3.1 (PR3) | **PASS_FRESH_EXACT** (VERIFIZIERT-EXAKT) | 2 534 836 | 888 s / 2 795 s | ja |
 | f10_c3 r.2.4.3.5.4 (I0, **neu in diesem Lauf**) | **PASS_FRESH_EXACT** (VERIFIZIERT-EXAKT) | 5 651 861 | 396 s / 1 548 s | – (neues Blatt) |
+| f10_c3 r.2.4.3.4.3 (I0, **neu in diesem Lauf**) | **PASS_FRESH_EXACT** (VERIFIZIERT-EXAKT) | 67 899 847 | 189 s / 896 s | – (neues Blatt) |
+| f10_c3 r.2.4.3.5.0 (PR1, **neu in diesem Lauf**, Burns-Schatten-Knoten) | **PASS_FRESH_EXACT** (VERIFIZIERT-EXAKT) | 2 670 620 | 408 s / 1 580 s | – (neues Blatt) |
+
+Reichweite dieser Stufe: Jedes Zertifikat schließt genau das gebundene Klassenprofil seines Knotens (Box, Kettenbereich,
+Anzahl, Vorzeichen [1]) im T-Modell. Der Prüfweg ist der etablierte Blattweg der Quelle. Dessen dokumentierte Vorbehalte
+gelten unverändert (schranke RESULT §3.4):
+- Der für Regel-Bahnen erweiterte Python-Prüfer hat noch kein unabhängiges Review.
+- Der JS-Prüfer gleicht nicht gegen das Basiszertifikat ab.
+- Der unveränderte Produktionsprüfer greift nur ohne Zusatzregeln.
 
 **Start-LP-Sweep im Pilot r.2.4.3** (`--i0_only`, NUMERISCH):
 - `EARLY_OPEN = 0,02` wie in der Produktion. Ein Start-LP mit Lücke ≥ 0,02 ab Iteration 10 wird früh als offen gemeldet.
@@ -243,12 +281,12 @@ Weitere Dateien:
 | r.2.4.3.5.2 | 5 achsennah, 1 geneigt; Ring 2 < 36°, 2 ≥ 36° | ≥ +0,0203 | 331 s |
 | r.2.4.3.5.4 | 5 achsennah, 1 geneigt; alle 4 Ringquadrate < 36° | **ausgeschlossen bei I0, −0,0037** (It. 144; Float-Überschuss +9,7·10⁻⁵); frisch exakt geprüft: **VERIFIZIERT-EXAKT** | 1 380 s |
 
-- Laufzeit je Start-LP hier 350–1 380 CPU-s. Auf s17 waren es 76–174 s.
+- Laufzeit je Start-LP hier 94–1 380 CPU-s, Median 349 s. Auf s17 waren es 76–174 s.
 - Ein Teil des Unterschieds kommt von der Überbuchung: bis zu 7 Prozesse auf 4 vCPU während der Prüfungen.
 - r.2.4.3.5.4 pendelte im Start-LP lange an der Grenze (Float-Überschuss um −0,0001 bis It. ≈ 95). Bei It. 144 bestand
-  die Float-Prüfung mit +9,7·10⁻⁵. Das ist ein NUMERISCHER Ausschluss, bis die frische exakte Prüfung (Python + JS) PASS
-  meldet.
-- Der Burns-Schatten-Knoten r.2.4.3.5.0 hat mit +0,0085 die **kleinste** Start-LP-Lücke der bisher gemessenen Enkel.
+  die Float-Prüfung mit +9,7·10⁻⁵. Die anschließende frische exakte Prüfung (Python + JS) bestand (Tabelle oben).
+- Der Burns-Schatten-Knoten r.2.4.3.5.0 hat mit +0,0085 die **kleinste** Start-LP-Lücke der nicht sofort
+  ausgeschlossenen Enkel.
   Die Knoten ohne Beinahe-Packung im Zensus (r.2.4.3.2.x: L−T ≥ 0,07 bzw. kein Fund) liegen bei ≥ +0,020 … +0,048.
   Die Lücke folgt also der Bandbreite der gemischten Klassen, nicht der Nähe einer echten Konfiguration. Im Knoten
   r.2.4.3.5.0 sind Wand und Ring schon schmal, in r.2.4.3.2.x mischen Wand, Ring, Kernring und Ecken über weite
@@ -259,18 +297,17 @@ Weitere Dateien:
 
   | Knoten | Profil | Start-LP-Lücke | CPU |
   |---|---|---:|---:|
-  | r.2.4.3.3.1 | 3 achsennah, 1 Wand 11,8–36°, 2 Wand ≥ 36° | ≥ +0,0804 | – |
-  | r.2.4.3.4.0 | 4 achsennah, 2 geneigt; Kernring alle 3 ≥ 20° | ≥ +0,0858 | – |
-  | r.2.4.3.4.1 | 4 achsennah, 2 geneigt; Kernring 1 < 20°, 2 ≥ 20° | ≥ +0,0868 | – |
-  | r.2.4.3.5.3 | 5 achsennah, 1 geneigt; Ring 3 < 36°, 1 ≥ 36° | **+0,0121** (konvergiert) | – |
-  | r.2.4.3.2.2 | 2 achsennah, 2 Wand 11,8–36°, 2 Wand ≥ 36° | ≥ +0,0517 | – |
-  | r.2.4.3.2.4 | 2 achsennah, 4 Wand 11,8–36° | ≥ +0,0262 | – |
-  | r.2.4.3.3.2 | 3 achsennah, 2 Wand 11,8–36°, 1 Wand ≥ 36° | ≥ +0,0784 | – |
-  | r.2.4.3.4.2 | 4 achsennah, 2 geneigt; Kernring 2 < 20°, 1 ≥ 20° | ≥ +0,0202 | – |
-  | r.2.4.3.4.3 | 4 achsennah, 2 geneigt; Kernring alle 3 < 20° | **ausgeschlossen bei I0, −0,0882** (NUMERISCH; frische exakte Prüfung läuft) | – |
-  | r.2.4.3.3.3 | 3 achsennah, 3 Wand 11,8–36° | ≥ +0,0564 | – |
+  | r.2.4.3.3.1 | 3 achsennah, 1 Wand 11,8–36°, 2 Wand ≥ 36° | ≥ +0,0804 | 314 s |
+  | r.2.4.3.4.0 | 4 achsennah, 2 geneigt; Kernring alle 3 ≥ 20° | ≥ +0,0858 | 177 s |
+  | r.2.4.3.4.1 | 4 achsennah, 2 geneigt; Kernring 1 < 20°, 2 ≥ 20° | ≥ +0,0868 | 167 s |
+  | r.2.4.3.5.3 | 5 achsennah, 1 geneigt; Ring 3 < 36°, 1 ≥ 36° | **+0,0121** (konvergiert) | 556 s |
+  | r.2.4.3.2.2 | 2 achsennah, 2 Wand 11,8–36°, 2 Wand ≥ 36° | ≥ +0,0517 | 714 s |
+  | r.2.4.3.2.4 | 2 achsennah, 4 Wand 11,8–36° | ≥ +0,0262 | 276 s |
+  | r.2.4.3.3.2 | 3 achsennah, 2 Wand 11,8–36°, 1 Wand ≥ 36° | ≥ +0,0784 | 393 s |
+  | r.2.4.3.4.2 | 4 achsennah, 2 geneigt; Kernring 2 < 20°, 1 ≥ 20° | ≥ +0,0202 | 94 s |
+  | r.2.4.3.4.3 | 4 achsennah, 2 geneigt; Kernring alle 3 < 20° | **ausgeschlossen bei I0, −0,0882**; frisch exakt geprüft: **VERIFIZIERT-EXAKT** | 180 s |
+  | r.2.4.3.3.3 | 3 achsennah, 3 Wand 11,8–36° | ≥ +0,0564 | 216 s |
 
-  Die CPU-Werte stehen am Ende in der Kostenbilanz (§7).
 - **Kontrollmessung andere Händigkeit (hugR):** Start-LP des Burns-Schatten-Knotens r.1.5.2.5.3 (Zensus L−T = 0,028)
   auf einer eigenen Laufkopie von r.1, mit `--only r.1.5.2.5.3 --i0_only`.
   - Profil: hugR 1, int.ring 5, int.core.ring 2, Wand θ < 0,11° (k < 6) 5, Wand geneigt 1, Ecken < 20° 3.
@@ -285,9 +322,18 @@ Weitere Dateien:
 - **Ergebnis Phase B:** r.2.4.3.5.0 (Burns-Schatten-Knoten, hugL) ist nach **einer** Runde PR1 numerisch ausgeschlossen.
   - Werte: M = 4,99808, Lücke −0,0019, Float-true_check-Überschuss +2,2·10⁻⁵ > `CHECK_SAFETY` 10⁻⁵, It. 148.
   - Kosten: 2 492 CPU-s, 3 285 s Wanduhr, 1,57 GB RSS.
-  - Die frische exakte Prüfung wurde um 15:37 UTC gestartet; ihr Ergebnis steht in §7.
+  - Frische exakte Prüfung (15:37–16:10 UTC): Python PASS, JS PASS, Überschuss 2 670 620, Klassenbindung exakt.
+    Der Knoten ist damit **VERIFIZIERT-EXAKT** ausgeschlossen, genau in seinem gebundenen Profil (Zertifikat-SHA-256 im
+    Paket `results/pilot_f10_c3_r.2.4.3/MANIFEST.json`).
   - Die Bibliotheksrunde schließt damit genau den Knoten, der die bekannte Beinahe-Packung (L−T = 0,028) enthält.
   - Das bestätigt am vollständigen gebundenen Knoten den Quellbefund: Schmale Bänder machen das LP auch dort scharf.
+- **Abbruchregel aus §5 erfüllt:** Nach Phase A schlossen 2 statt mindestens 4 der 18 Enkel bei I0. Der Median der
+  Start-LP-Lücken der offenen Enkel lag bei ≥ +0,047 (untere Schranken), also über 0,03. Ein Pilotabschluss war damit im
+  Fenster nicht mehr erreichbar.
+  - Phase B wurde deshalb auf den einen Knoten mit kleiner konvergierter Lücke beschränkt, der zugleich die
+    Beinahe-Packung trägt (r.2.4.3.5.0).
+  - r.2.4.3.5.3 (+0,0121) bekam aus Zeitgründen keine Runde mehr.
+  - Die übrige CPU ging in frische exakte Prüfungen, auch in den Prüfrückstand von r.1.5 (§7), und in die G3-Schätzung.
 - **Betriebsende Phase B:** Um 15:24 UTC wurde `STOP_TREES` gesetzt. Danach startete kein neuer Schritt; die laufende
   Runde rechnete zu Ende. Der Treiber endete um 15:37 regulär (`Treiber Ende`).
 - **Phase B ab 14:42 (Verlauf):** Runde PR1 für r.2.4.3.5.0, mit Bibliotheksimport wie in der Produktion. Die Rundenzeit ist auf
@@ -298,15 +344,28 @@ Weitere Dateien:
 
 | Pilot | Ausgangszustand (Snapshot) | neu vollständig exakt geprüft (VERIFIZIERT-EXAKT) | ganzer Pilot zu? | offene Verpflichtungen | CPU Suche / Prüfung | G1 / G2 / G3 |
 |---|---|---|---|---|---|---|
-| **f10_c3 r.2.4.3** (hugL, Burns-Schatten) | 26 Knoten: 3 Blätter nur numerisch, 18 ungerechnete offene Enkel | @R243_EXACT@ | **nein** | 15 offene Enkel; je ein I0-Zustand ist gespeichert | @R243_CPU@ | G1 nein · G2 nein (Teilbaum unvollständig) · G3 siehe §8 |
-| **f10_c3 r.1.5** (hugR) | 68 Knoten: 7 Blätter, 45 offen | @R15_EXACT@ | **nein** | 45 (nicht bearbeitet bis auf Kontrolle und Prüfrückstand) | @R15_CPU@ | nicht bearbeitet |
+| **f10_c3 r.2.4.3** (hugL, Burns-Schatten) | 26 Knoten: 3 Blätter nur numerisch, 18 ungerechnete offene Enkel | 6 Blätter: r.2.4.3.0, .1, .6 (vorhanden; Zertifikat bytegleich neu exportiert) und **neu** r.2.4.3.5.4, r.2.4.3.4.3, **r.2.4.3.5.0 (Burns-Schatten)** | **nein** | 15 offene Enkel; je ein I0-Zustand ist gespeichert | 3,10 / 3,38 CPU-h | G1 nein · G2 nein (Teilbaum unvollständig) · G3 siehe §8 |
+| **f10_c3 r.1.5** (hugR) | 68 Knoten: 7 Blätter, 45 offen | alle 7 vorhandenen Blätter frisch exakt geprüft (Zertifikate bis auf eines bytegleich neu exportiert). Darunter ist **r.1.5.2.1.3.2.0.0**, dem im Export die Zertifikateingaben fehlten; sein Zertifikat wurde aus dem gebundenen Endzustand neu erzeugt (Überschuss 2 478 478). Neue Blätter: keine | **nein** | 45; Prüfrückstand des Teilbaums abgebaut | 0,06 (Kontroll-I0) / 2,55 CPU-h | nicht bearbeitet |
 | **f9_c4 r.0.5.3.1** (historisches Familie-1-Profil) | ID wiederverwendet, aktueller Knoten ≠ Pilot; Profil in r.0.5.3 enthalten (520 Knoten, 76 offen) | – | **nein** | 76 (über r.0.5.3) | 0 / 0 | nicht bearbeitet |
 
 **Teilbaum r.2.4.3 nach dem Lauf** (Struktur-Replay mit dem unveränderten `tbnb_certify.replay`, nur frische
-Quittungen; `results/pilot_f10_c3_r.2.4.3/fresh/subtree_r.2.4.3_replay.json`): @R243_REPLAY@
+Quittungen; `results/pilot_f10_c3_r.2.4.3/fresh/subtree_r.2.4.3_replay.json`): Status `INCOMPLETE`: 6 Blätter frisch exakt, 0 wartend, 0 Fehler, **15 offene Knoten** (r.2.4.3.2.0–.2.4, .3.0–.3.3, .4.0–.4.2, .5.1–.5.3). Baum-SHA-256 nach dem Lauf `d06a8583…c278`.
 
 **CPU-Bilanz des ganzen Laufs** (aus den RESULT-Zeilen und Prüfprotokollen; Wanduhr 13:49–16:45 UTC, 4 vCPU):
-@CPU_TABLE@
+
+| Posten | Anzahl | CPU-s | CPU-h |
+|---|---:|---:|---:|
+| Einrichtung: prepare.py + audit.py (gemessen mit `time`) | 2 | 152 | 0.04 |
+| Suche: Start-LPs Pilot r.2.4.3 | 18 | 8686 | 2.41 |
+| Suche: Runden Pilot r.2.4.3 | 1 | 2492 | 0.69 |
+| Suche: Kontroll-Start-LP r.1.5.2.5.3 | 1 | 224 | 0.06 |
+| Prüfung (frisch, Python + JS) ft_f10_c3r1: r.1.5.0.0 PASS, r.1.5.1.0 PASS, r.1.5.2.1.0 PASS, r.1.5.2.1.3.0 PASS, r.1.5.2.1.3.1.1 PASS, r.1.5.2.1.3.2.0.0 PASS, r.1.5.2.6 PASS | 7 | 9176 | 2.55 |
+| Prüfung (frisch, Python + JS) ft_f10_c3r2: r.2.4.3.0 PASS, r.2.4.3.1 PASS, r.2.4.3.4.3 PASS, r.2.4.3.5.0 PASS, r.2.4.3.5.4 PASS, r.2.4.3.6 PASS | 6 | 12179 | 3.38 |
+| **Summe abgeschlossener Schritte** | | 32909 | **9.14** |
+
+Entwicklung (Skripte, Inventur, Paketierung) lag unter 0,05 CPU-h. Es gab keine eigenen Abbrüche: Die
+Treiber-Neustarts übernahmen laufende Schritte, und kein Rechenschritt wurde verworfen. Die Wanduhr der Prüfungen war
+wegen bis zu 7 gleichzeitiger Prozesse auf 4 vCPU länger als ihre CPU-Zeit.
 
 ## 8. G3 – begründete Hochrechnung (NUMERISCH, grobes Modell)
 
@@ -315,9 +374,9 @@ Quittungen; `results/pilot_f10_c3_r.2.4.3/fresh/subtree_r.2.4.3_replay.json`): @
 | Schritt | Anzahl | CPU je Schritt | Summe |
 |---|---:|---|---:|
 | Start-LP (I0) f10_c3 | 18 + 1 Kontrolle | 167–1 380 s, Median 349 s | 2,48 CPU-h |
-| Runde (PR) mit Bibliotheksimport | 1 | (siehe §7) | (siehe §7) |
-| frische Blattprüfung Python | 3+ | 253–884 s | (siehe §7) |
-| frische Blattprüfung JS | 3+ | 991–1 713 s | (siehe §7) |
+| Runde (PR) mit Bibliotheksimport | 1 | 2 492 s (Wanduhr 3 285 s) | 0,69 CPU-h |
+| frische Blattprüfung Python | 13 | 42–888 s | 1,18 CPU-h |
+| frische Blattprüfung JS | 13 | 580–2795 s | 4,73 CPU-h |
 
 Zum Vergleich die Quelle (s17): Start-LP 76–174 s, Runde 1 300–1 900 s (Median), Blattprüfung 10–20 CPU-min.
 
