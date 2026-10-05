@@ -1,4 +1,4 @@
-# Nachlieferung der Solo-Sitzung F/schranke – 05.10.2026, Stand 23:00 MESZ
+# Nachlieferung der Solo-Sitzung F/schranke – 05.10.2026, Stand 23:55 MESZ (erste Fassung 23:00)
 
 Für die Cloud-Sitzung auf `claude/serene-goodall-2h2lgf`. Dieser Branch `solo/superhart-nachlieferung-20261005` setzt auf
 deren Commit `2469c6c` auf. Er fügt nur diesen Ordner hinzu, ein Merge ist deshalb konfliktfrei:
@@ -10,7 +10,7 @@ git merge --no-edit FETCH_HEAD
 
 Beweisstufen wie im Projekt:
 - **BEWIESEN:** schriftlicher Beweis.
-- **EXAKT:** Python- und JS-Prüfer bestanden. Wo nur Python vorliegt, steht es dabei.
+- **EXAKT:** Python- und JS-Prüfer bestanden, Berichte bitgleich. Wo nur Python vorliegt, steht es dabei.
 - **NUMERISCH:** LP-Werte und Zählungen.
 
 ## 1. Antwort auf eure offene Frage (`results/RESULT.md` §11)
@@ -46,7 +46,7 @@ gebundene LP gelegt, sondern als vollständige Fallteilung nach ganzen Wandzahle
 - Die Pauschalregel in `TASK.md` („das unveränderte physische f9_c4-Rahmen-LP nicht wiederholen“) gilt deshalb nur für die
   Wurzel, nicht für Teilbaum-Köpfe.
 
-## 2. Ergebnisse am entarteten f9_c4-Ast r.0.5.3.0 (Stand 23:00)
+## 2. Ergebnisse am entarteten f9_c4-Ast r.0.5.3.0 (Stand 23:55)
 
 Die Kopfteilung ist `[2, 't', 1495]`, also die Neigung von int.ring (n = 5) mit sechs Kindern t0/t1 = (0,5) … (5,0).
 `need` ist die Zahl der Normierungsklasse (erste Klasse im SETUP des Laufs). Ausschluss bedeutet: konvergiertes physisches LP
@@ -54,12 +54,12 @@ Die Kopfteilung ist `[2, 't', 1495]`, also die Neigung von int.ring (n = 5) mit 
 
 | Knoten | need | (2,2,1,0) | (2,1,2,0) | (2,1,1,1) | Stand |
 |---|---:|---|---|---|---|
-| r.0.5.3.0 (Kopf) | 5 | **4,9415 aus**; EXAKT nur Python: PASS, Überschuss 58 498 028 | **4,9802 aus**; EXAKT nur Python: PASS, Überschuss 19 788 182 | 5,00147 > 5 **offen** (Pool 200+200) | Kopf-Blatt fehlt nur (2,1,1,1). JS-Prüfung der zwei Zertifikate läuft seit ≈ 2,3 h |
+| r.0.5.3.0 (Kopf) | 5 | **4,9415 aus**; **EXAKT** (Python + JS bitgleich), Überschuss 58 498 028 | **4,9802 aus**; **EXAKT** (Python + JS bitgleich), Überschuss 19 788 182 | 5,00147 > 5 **offen** (Pool 200+200) | Kopf-Blatt fehlt nur (2,1,1,1); JS je Zertifikat ≈ 8 950 s |
 | .0 | – | – | – | – | gebunden ausgeschlossen (Baum) |
-| .1 | 4 | 3,760 (It. 70, 9 verl.) | 3,799 (It. 33, 110 verl.) | 3,98890 (It. 95, 8 verl.) | läuft, knapp. Teilbaum im Baum: 706 Knoten, 18 offen |
-| .2 | 3 | **2,79758 aus** | **2,85029 aus** | **2,99198 aus** | **alle drei aus**. Exakter Blattbau läuft (Export, Python + JS, Blattprüfer). Teilbaum: 16 Knoten, 10 offen |
+| .1 | 4 | **3,76021 aus** | 3,805 (läuft) | **3,98893 aus** | zwei von drei Fällen aus. Teilbaum im Baum: 706 Knoten, 18 offen |
+| .2 | 3 | **2,79758 aus**; Python PASS, Überschuss 118 224 507 | **2,85029 aus**; Python PASS, 69 196 810 | **2,99198 aus**; Python PASS, 8 016 671 | **alle drei aus**. Python fertig, JS und Blattprüfer laufen (`data/leaf_r.0.5.3.0.2/`). Teilbaum: 16 Knoten, 10 offen |
 | .3 | 3 | – | – | 2,962 (It. 9, 543 verl.) | läuft. Gebunden I0 offen (5,157 bei need 5) |
-| .4 | 4 | – | – | 3,879 (It. 16, 164 verl.) | läuft. Gebunden I0 offen (5,092) |
+| .4 | 4 | läuft (seit 23:24) | läuft (seit 23:24) | 3,891 (It. 24, 308 verl.) | läuft. Gebunden I0 offen (5,092) |
 | .5 | 5 | – | – | – | gebunden I0 ausgeschlossen, M = 4,938 (`data/child_I0/init_5.log`); exakte Prüfung offen |
 
 Wenn .1 bis .4 physisch und .5 gebunden schließen, ist der ganze entartete Ast zu. Das sind heute 31 der 64 offenen
@@ -79,7 +79,8 @@ Spiegelstücken (Vorzeichen −) ändern sich die Minima nicht. Dateien: `data/v
 | `files_new/phase2/F/schranke/` | neue Dateien seit dem Übergabe-Schnappschuss (12:37 UTC), Pfade wie in der Laufzeit |
 | `files_modified/phase2/F/schranke/` | geänderte Dateien, ganzer neuer Stand |
 | `patches/*.diff` | dieselben Änderungen als Diff gegen `sources/phase2/F/schranke/…` (Schnappschuss) |
-| `data/physcert/` | Kopf-Zertifikate R = 6/5 `r0530R12_{2210,2120}.json` mit Python-Berichten; Kette `full_chain.json`; Knotenklassen `f9_c4_r.0.5.3.0.json`; Python-Berichte der R = 1499/1000-Vorfassung |
+| `data/physcert/` | Kopf-Zertifikate R = 6/5 `r0530R12_{2210,2120}.json` mit Python- und JS-Berichten; Kette `full_chain.json`; Knotenklassen `f9_c4_r.0.5.3.0.json`; Python-Berichte der R = 1499/1000-Vorfassung |
+| `data/leaf_r.0.5.3.0.2/` | Blatt r.0.5.3.0.2: drei Zertifikate, Python-Berichte, Exportlogs, Knotenklassen (JS und Blattprüfer folgen) |
 | `data/pools/` | Spaltenpools (gebundene Zustände mit Bahnauswahl) für Kopf und Kinder; `r0530_poolALL.pkl` = Kandidatenmenge für `pool_price.py` |
 | `data/phys_state/` | konvergierte physische LP-Zustände (Eingabe für `export_physical.py`) |
 | `data/tied_states/` | gebundene Endzustände von r.0.5.3.0 (PR1) und der Kinder .1/.2 |
@@ -103,6 +104,7 @@ Spiegelstücken (Vorzeichen −) ändern sich die Minima nicht. Dateien: `data/v
 - `tools/build_physical_leaf.sh`: Export, Python+JS je Fall und Blattprüfer in einem Lauf. `EXPORT_S` = das S des Laufs.
 - `tools/apply_physical_leaf.py`: trägt das Blatt in den Baum ein (Status `excluded_physical`, Nachfahren entfernt, Sicherung).
   Nur bei angehaltenem Treiber.
+- `tools/cert_list.sh`: exakte Prüfung einer festen Blattliste (gleicher Weg wie die Prüfschleife).
 - `analysis/physcert/merge_pool.py`: Spaltenpool aus den Endzuständen der ausgeschlossenen Nachfahren (`--top`, `--pool-from`).
 - `analysis/physcert/pool_price.py`: bepreist einen Pool gegen die physische Duale.
 - `analysis/physcert/tied_to_physical.py`: für die Validierung.
@@ -125,6 +127,8 @@ Spiegelstücken (Vorzeichen −) ändern sich die Minima nicht. Dateien: `data/v
   - Der Regressionstest f9_c3 r.1 ist unverändert.
 - `tools_tree_driver.py.diff`, `tools_ft_launch.sh.diff`: `--skip` / `SKIP=` (Präfixe nicht starten), `PREFER=` durchreichen.
 - `analysis_phys_tools_physical_frame_lp.py.diff`: `PHYS_R` aus der Umgebung (6/5 = gebundene Box).
+- `tools_ft_merge.sh.diff`, `tools_result_tables.py.diff`, `tools_ui_export.py.diff` (23:40): excluded_physical bei der Übernahme
+  fertiger Bäume (Ordner `certs/phys_*` mitkopieren), in den Tabellen (zählt als zu) und im UI-Export.
 - `superhart_physical_frame_lp_vs_schranke_copy.diff`: nur zur Information, nicht anwenden.
 
 ## 4. Einspielen und Nachrechnen (Cloud-Laufzeit)
@@ -152,8 +156,8 @@ for c in 2210 2120; do
 done
 ```
 
-Erwartet wird PASS mit den Überschüssen 58 498 028 bzw. 19 788 182 und SHA-256 `af727b14…` (2210). Die Python-Berichte liegen
-in `data/physcert/*_py.json`.
+Erwartet wird PASS mit den Überschüssen 58 498 028 bzw. 19 788 182 und SHA-256 `af727b14…` (2210). Unsere Berichte liegen in
+`data/physcert/*_py.json` und `*_js.json`.
 
 **Physischer Lauf.** Das ist dasselbe Muster wie auf s17. Das S des Laufs bestimmt den Code-Stand; derselbe Wert muss beim
 Export als `EXPORT_S` gesetzt werden.

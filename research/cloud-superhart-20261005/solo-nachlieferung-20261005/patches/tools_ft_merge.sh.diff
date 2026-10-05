@@ -1,0 +1,12 @@
+--- a/phase2/F/schranke/tools/ft_merge.sh
++++ b/phase2/F/schranke/tools/ft_merge.sh
+@@ -14,6 +14,9 @@
+ cp -p $FT/state/tree_${FAM}_${RID}.json state/
+ for f in $FT/state/${FAM}_${RID}.*_*.pkl; do [ -f "$f" ] && cp -p "$f" state/; done
+ for f in $FT/certs/${FAM}_${RID}.*_*; do [ -f "$f" ] && cp -p "$f" certs/; done
++# 05.10. 23:40: physische Blätter (Status excluded_physical) haben ihre Berichte in certs/phys_<NID>/ (Pfade relativ zu S);
++# ohne Treffer bleibt der Glob als Literal stehen, [ -d ] fängt das ab
++for d in $FT/certs/phys_*; do [ -d "$d" ] && cp -pR "$d" certs/; done
+ $PY tools/tree_certify.py $FAM $RID
+ $PY tools/ui_export.py > logs/ui_export.log 2>&1
+ $PY tools/result_tables.py >> logs/result_tables.log 2>&1

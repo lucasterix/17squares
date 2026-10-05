@@ -1,0 +1,29 @@
+--- a/phase2/F/schranke/tools/result_tables.py
++++ b/phase2/F/schranke/tools/result_tables.py
+@@ -189,7 +189,7 @@
+             continue
+         a['started'] += 1; a['nodes'] += len(tn)
+         st = [n['status'] for n in tn.values()]
+-        a['semi'] += st.count('excluded_semiburns_tied'); a['empty'] += st.count('empty'); a['excl'] += st.count('excluded')
++        a['semi'] += st.count('excluded_semiburns_tied'); a['empty'] += st.count('empty'); a['excl'] += st.count('excluded') + st.count('excluded_physical')
+         a['carve'] += sum(1 for n in tn.values() if n.get('why') == 'carve')
+         op = sum(1 for x in st if x in ('pending', 'running', 'error', 'open_budget', 'residual'))
+         a['open'] += op
+@@ -266,7 +266,7 @@
+             tc = {}
+         cs = tc.get('status') or 'none'
+         tot[cs] = tot.get(cs, 0) + 1
+-        leaves = st.get('excluded', 0) + st.get('empty', 0)
++        leaves = st.get('excluded', 0) + st.get('empty', 0) + st.get('excluded_physical', 0)     # 05.10.: physische Blätter zählen als zu
+         opn = st.get('pending', 0) + st.get('running', 0) + st.get('error', 0) + st.get('open_budget', 0) + st.get('residual', 0)
+         what = sorted({w for (f, nid), w in run.items() if f == fam and (nid == rid or nid.startswith(rid + '.'))})
+         if cs == 'PASS':
+@@ -280,7 +280,7 @@
+         cls = profile(rn.get('classes'))
+         ex = '%s/%s' % (tc.get('excluded_exact', 0), leaves) if tc else '–'
+         rows.append('| %s | %s | %s | %s | %d (zu %d, leer %d, offen %d) | %s | %s | %s | %s h |' % (
+-            fam, rid, host_label(tree.get('host', '?')), cls, len(tn), st.get('excluded', 0), st.get('empty', 0), opn, steps, stand,
++            fam, rid, host_label(tree.get('host', '?')), cls, len(tn), st.get('excluded', 0) + st.get('excluded_physical', 0), st.get('empty', 0), opn, steps, stand,
+             ('%s, Blätter exakt %s' % (cs, ex)) if cs != 'none' else '–', de(cpu, 2, sign=False)))
+     out = [TB, '', '### 9.2 Stand je Wurzelfall (automatisch erzeugt, Stand %s)' % t, '',
+            '**Summe:** %d Bäume, davon %d exakt geschlossen (PASS), %d unvollständig, %d FAIL, %d noch ohne Prüfung; %d Knoten; %s CPU-h in den Knoten.'
