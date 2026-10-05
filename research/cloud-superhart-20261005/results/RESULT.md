@@ -192,13 +192,23 @@ breitenorientiert und mit vollständiger Kostenbilanz:
 
 `work/runtime/phase2/F/schranke/tools/tree_driver.py`:
 - Laufkopie vor der Anpassung: SHA-256 `7a55fe31…8704` (Prefix-Relokation durch `prepare.py`).
-- Nach der Anpassung: SHA-256 `ced7b53a…e8f8`.
+- Nach der ersten Anpassung (14:00): SHA-256 `ced7b53a…e8f8`; nach der zweiten (14:42, `--full`): `acebf074…272f`.
+  Vollständiger Diff: `results/tools/pilot/tree_driver_cloud.patch`.
 - Änderungen:
   1. `TIMEF = []`, wenn `/usr/bin/time` fehlt. Das betrifft nur das Ressourcenprotokoll der Schritte.
   2. `--only PREFIX`: Nur Knoten unter dem Präfix werden gerechnet; alle anderen bleiben unberührt.
   3. `--i0_only`: nur Start-LP. Der Knoten bleibt `pending` mit gespeichertem I0-Zustand. Ein späterer normaler Lauf
      übernimmt diesen Zustand unverändert über `lp_step`.
+  4. `--full PREFIXES`: Mit `--i0_only` werden diese Präfixe trotzdem normal gerechnet (Runden, Teilung).
 - Teilungsregeln, LP und Prüfweg sind unverändert.
+- Betrieb: Der Treiber wurde dreimal mit anderer Reihenfolge (`--prefer`) neu gestartet. Dabei wurde nur die eigene,
+  registrierte PID beendet (`work/pilot/pids.txt`). Laufende Rechenschritte liefen weiter; der neue Treiber wartet auf
+  sie (`inflight`) und übernimmt ihr Ergebnis. Es wurde nichts doppelt gerechnet und nichts verworfen.
+- Gespeicherte `running`-Status: Der Snapshot von r.2 enthielt keine. Die Laufkopie von r.1 wurde nur für die
+  Kontrollmessung an r.1.5.2.5.3 geöffnet. Ihre eine gespeicherte `running`-Markierung (r.1.3.4) setzt der Treiber
+  beim Laden nur in dieser Laufkopie auf `pending`; Klassen und Eingabedateien bleiben unverändert. r.1.3.4 liegt
+  außerhalb von `--only` und wurde nicht gerechnet. Die vier `running`-Knoten von f9_c4 (Ast r.0.5.3.0) blieben
+  unberührt; der f9_c4-Baum wurde in diesem Lauf nicht geöffnet.
 
 Weitere Dateien:
 - Pilot-Umgebung `work/pilot/pilot_env.sh`: Sie sourct nur `work/env.sh` und übernimmt die eingefrorenen
@@ -207,4 +217,195 @@ Weitere Dateien:
 
 ### 6.2 Messungen
 
-(wird fortgeschrieben)
+**Frische exakte Blattprüfungen** (`fresh_cert.sh` → `fresh_match.py`):
+- Weg: Verdichtung → `export_rules.py` → `verify_classprofile_rules.py` (Python) → `verify_box.js` (JS).
+- Abgleich: Status, Überschuss, Klassenminima, SHA-256 der JS-Eingabe, Ziel T, exakte Klassenbindung an den Baumknoten.
+- Es werden keine historischen Quittungen gelesen.
+
+| Blatt | Status | Überschuss (Einheiten 10⁻⁹·Budget-Skala) | CPU Python / JS | Zertifikat bytegleich zum historischen Export |
+|---|---|---:|---:|---|
+| f10_c3 r.2.4.3.6 (I0) | **PASS_FRESH_EXACT** (VERIFIZIERT-EXAKT) | 19 354 095 | 253 s / 991 s | ja (SHA-256 `ce1f2442…1bb6`) |
+| f10_c3 r.2.4.3.0 (PR1) | **PASS_FRESH_EXACT** (VERIFIZIERT-EXAKT) | 39 597 050 | 491 s / 1 713 s | ja |
+| f10_c3 r.2.4.3.5.4 (I0, **neu in diesem Lauf**) | **PASS_FRESH_EXACT** (VERIFIZIERT-EXAKT) | 5 651 861 | 396 s / 1 548 s | – (neues Blatt) |
+
+**Start-LP-Sweep im Pilot r.2.4.3** (`--i0_only`, NUMERISCH):
+- `EARLY_OPEN = 0,02` wie in der Produktion. Ein Start-LP mit Lücke ≥ 0,02 ab Iteration 10 wird früh als offen gemeldet.
+- Mehr Schnittzeilen erhöhen M nur; die gemeldete Lücke ist dann eine **untere Schranke** des konvergierten Start-LP.
+
+| Knoten | Profil (Zählkind) | Start-LP-Lücke | CPU |
+|---|---|---:|---:|
+| r.2.4.3.2.0 | 2 Wand achsennah, 4 Wand ≥ 36° | ≥ +0,0201 | 418 s |
+| r.2.4.3.2.1 | 2 achsennah, 1 Wand 11,8–36°, 3 Wand ≥ 36° | ≥ +0,0467 | 1 081 s |
+| r.2.4.3.2.3 | 2 achsennah, 3 Wand 11,8–36°, 1 Wand ≥ 36° | ≥ +0,0478 | 1 311 s |
+| r.2.4.3.3.0 | 3 achsennah, 3 Wand ≥ 36° | ≥ +0,0674 | 189 s |
+| r.2.4.3.5.0 | 5 achsennah, 1 geneigt; alle 4 Ringquadrate ≥ 36° (**Burns-Schatten-Knoten**, Zensus L−T = 0,028) | **+0,0085** (konvergiert, It. 37) | 542 s |
+| r.2.4.3.5.1 | 5 achsennah, 1 geneigt; Ring 1 < 36°, 3 ≥ 36° | ≥ +0,0221 | 349 s |
+| r.2.4.3.5.2 | 5 achsennah, 1 geneigt; Ring 2 < 36°, 2 ≥ 36° | ≥ +0,0203 | 331 s |
+| r.2.4.3.5.4 | 5 achsennah, 1 geneigt; alle 4 Ringquadrate < 36° | **ausgeschlossen bei I0, −0,0037** (It. 144; Float-Überschuss +9,7·10⁻⁵); frisch exakt geprüft: **VERIFIZIERT-EXAKT** | 1 380 s |
+
+- Laufzeit je Start-LP hier 350–1 380 CPU-s. Auf s17 waren es 76–174 s.
+- Ein Teil des Unterschieds kommt von der Überbuchung: bis zu 7 Prozesse auf 4 vCPU während der Prüfungen.
+- r.2.4.3.5.4 pendelte im Start-LP lange an der Grenze (Float-Überschuss um −0,0001 bis It. ≈ 95). Bei It. 144 bestand
+  die Float-Prüfung mit +9,7·10⁻⁵. Das ist ein NUMERISCHER Ausschluss, bis die frische exakte Prüfung (Python + JS) PASS
+  meldet.
+- Der Burns-Schatten-Knoten r.2.4.3.5.0 hat mit +0,0085 die **kleinste** Start-LP-Lücke der bisher gemessenen Enkel.
+  Die Knoten ohne Beinahe-Packung im Zensus (r.2.4.3.2.x: L−T ≥ 0,07 bzw. kein Fund) liegen bei ≥ +0,020 … +0,048.
+  Die Lücke folgt also der Bandbreite der gemischten Klassen, nicht der Nähe einer echten Konfiguration. Im Knoten
+  r.2.4.3.5.0 sind Wand und Ring schon schmal, in r.2.4.3.2.x mischen Wand, Ring, Kernring und Ecken über weite
+  Neigungsbereiche.
+- Das stützt den Quellbefund vom 02.10. 20:21: Das LP wird erst bei schmalen Bändern mehrerer Klassen zugleich scharf
+  (NUMERISCH).
+- Weitere Start-LPs (NUMERISCH):
+
+  | Knoten | Profil | Start-LP-Lücke | CPU |
+  |---|---|---:|---:|
+  | r.2.4.3.3.1 | 3 achsennah, 1 Wand 11,8–36°, 2 Wand ≥ 36° | ≥ +0,0804 | – |
+  | r.2.4.3.4.0 | 4 achsennah, 2 geneigt; Kernring alle 3 ≥ 20° | ≥ +0,0858 | – |
+  | r.2.4.3.4.1 | 4 achsennah, 2 geneigt; Kernring 1 < 20°, 2 ≥ 20° | ≥ +0,0868 | – |
+  | r.2.4.3.5.3 | 5 achsennah, 1 geneigt; Ring 3 < 36°, 1 ≥ 36° | **+0,0121** (konvergiert) | – |
+  | r.2.4.3.2.2 | 2 achsennah, 2 Wand 11,8–36°, 2 Wand ≥ 36° | ≥ +0,0517 | – |
+  | r.2.4.3.2.4 | 2 achsennah, 4 Wand 11,8–36° | ≥ +0,0262 | – |
+  | r.2.4.3.3.2 | 3 achsennah, 2 Wand 11,8–36°, 1 Wand ≥ 36° | ≥ +0,0784 | – |
+  | r.2.4.3.4.2 | 4 achsennah, 2 geneigt; Kernring 2 < 20°, 1 ≥ 20° | ≥ +0,0202 | – |
+  | r.2.4.3.4.3 | 4 achsennah, 2 geneigt; Kernring alle 3 < 20° | **ausgeschlossen bei I0, −0,0882** (NUMERISCH; frische exakte Prüfung läuft) | – |
+  | r.2.4.3.3.3 | 3 achsennah, 3 Wand 11,8–36° | ≥ +0,0564 | – |
+
+  Die CPU-Werte stehen am Ende in der Kostenbilanz (§7).
+- **Kontrollmessung andere Händigkeit (hugR):** Start-LP des Burns-Schatten-Knotens r.1.5.2.5.3 (Zensus L−T = 0,028)
+  auf einer eigenen Laufkopie von r.1, mit `--only r.1.5.2.5.3 --i0_only`.
+  - Profil: hugR 1, int.ring 5, int.core.ring 2, Wand θ < 0,11° (k < 6) 5, Wand geneigt 1, Ecken < 20° 3.
+  - Ergebnis: **exakt entartet**, M = 5,000000000008 = need (It. 119, 224 CPU-s). Die automatische Umnormierung findet
+    keine Zielklasse (`used: none`).
+  - Der hugL-Gegenknoten r.2.4.3.5.0 ist dagegen informativ (+0,0085).
+  - Die beiden Händigkeiten verhalten sich im gebundenen LP also verschieden. Im hugR-Ast r.1.5.2.5 tritt dieselbe
+    Sättigung auf wie im f9_c4-Ast r.0.5.3.0 (NUMERISCH; Elternknoten r.1.5.2.5 war schon entartet und wurde nach
+    Ecken-Neigung geteilt).
+  - Eine weitere f9_c4-Kontrolle wurde nicht gerechnet. Die Sättigung dort ist in der Quelle an 23 Knoten belegt, und
+    die CPU dieses Fensters reichte nicht.
+- **Ergebnis Phase B:** r.2.4.3.5.0 (Burns-Schatten-Knoten, hugL) ist nach **einer** Runde PR1 numerisch ausgeschlossen.
+  - Werte: M = 4,99808, Lücke −0,0019, Float-true_check-Überschuss +2,2·10⁻⁵ > `CHECK_SAFETY` 10⁻⁵, It. 148.
+  - Kosten: 2 492 CPU-s, 3 285 s Wanduhr, 1,57 GB RSS.
+  - Die frische exakte Prüfung wurde um 15:37 UTC gestartet; ihr Ergebnis steht in §7.
+  - Die Bibliotheksrunde schließt damit genau den Knoten, der die bekannte Beinahe-Packung (L−T = 0,028) enthält.
+  - Das bestätigt am vollständigen gebundenen Knoten den Quellbefund: Schmale Bänder machen das LP auch dort scharf.
+- **Betriebsende Phase B:** Um 15:24 UTC wurde `STOP_TREES` gesetzt. Danach startete kein neuer Schritt; die laufende
+  Runde rechnete zu Ende. Der Treiber endete um 15:37 regulär (`Treiber Ende`).
+- **Phase B ab 14:42 (Verlauf):** Runde PR1 für r.2.4.3.5.0, mit Bibliotheksimport wie in der Produktion. Die Rundenzeit ist auf
+  3 600 s Wanduhr begrenzt (`TREE_ROUND_TBUDGET`, nur Suche). Gleichzeitig läuft der Start-LP-Sweep für die übrigen
+  Enkel weiter (`--full r.2.4.3.5.0,r.2.4.3.5.4`, Treiber-SHA-256 `acebf074…272f`).
+
+## 7. Stand je Pilot (Abschluss des Laufs)
+
+| Pilot | Ausgangszustand (Snapshot) | neu vollständig exakt geprüft (VERIFIZIERT-EXAKT) | ganzer Pilot zu? | offene Verpflichtungen | CPU Suche / Prüfung | G1 / G2 / G3 |
+|---|---|---|---|---|---|---|
+| **f10_c3 r.2.4.3** (hugL, Burns-Schatten) | 26 Knoten: 3 Blätter nur numerisch, 18 ungerechnete offene Enkel | @R243_EXACT@ | **nein** | 15 offene Enkel; je ein I0-Zustand ist gespeichert | @R243_CPU@ | G1 nein · G2 nein (Teilbaum unvollständig) · G3 siehe §8 |
+| **f10_c3 r.1.5** (hugR) | 68 Knoten: 7 Blätter, 45 offen | @R15_EXACT@ | **nein** | 45 (nicht bearbeitet bis auf Kontrolle und Prüfrückstand) | @R15_CPU@ | nicht bearbeitet |
+| **f9_c4 r.0.5.3.1** (historisches Familie-1-Profil) | ID wiederverwendet, aktueller Knoten ≠ Pilot; Profil in r.0.5.3 enthalten (520 Knoten, 76 offen) | – | **nein** | 76 (über r.0.5.3) | 0 / 0 | nicht bearbeitet |
+
+**Teilbaum r.2.4.3 nach dem Lauf** (Struktur-Replay mit dem unveränderten `tbnb_certify.replay`, nur frische
+Quittungen; `results/pilot_f10_c3_r.2.4.3/fresh/subtree_r.2.4.3_replay.json`): @R243_REPLAY@
+
+**CPU-Bilanz des ganzen Laufs** (aus den RESULT-Zeilen und Prüfprotokollen; Wanduhr 13:49–16:45 UTC, 4 vCPU):
+@CPU_TABLE@
+
+## 8. G3 – begründete Hochrechnung (NUMERISCH, grobes Modell)
+
+**Gemessene Stückkosten dieses Laufs** (4 vCPU, zeitweise 6–7 Prozesse, daher eher obere Werte):
+
+| Schritt | Anzahl | CPU je Schritt | Summe |
+|---|---:|---|---:|
+| Start-LP (I0) f10_c3 | 18 + 1 Kontrolle | 167–1 380 s, Median 349 s | 2,48 CPU-h |
+| Runde (PR) mit Bibliotheksimport | 1 | (siehe §7) | (siehe §7) |
+| frische Blattprüfung Python | 3+ | 253–884 s | (siehe §7) |
+| frische Blattprüfung JS | 3+ | 991–1 713 s | (siehe §7) |
+
+Zum Vergleich die Quelle (s17): Start-LP 76–174 s, Runde 1 300–1 900 s (Median), Blattprüfung 10–20 CPU-min.
+
+**Modell.**
+- Die Quelle passt ein Teilbaummodell S(g) = exp(1,52 + 42,3·g) an 89 aufgelöste Teilbäume an (`worth_round` im
+  Treiber). Es ist NUMERISCH und nur bis g ≈ 0,15 kalibriert.
+- Je offenem Ast wird die konvergierte Lücke des nächsten Vorfahren mit LP-Wert eingesetzt, je Vorfahr genau einmal
+  (`results/tools/g3_estimate.py`).
+- Kosten je Knoten: 1 500 CPU-s auf s17-Niveau (Start-LP, Runden, anteilige Blattprüfung; Treiberparameter
+  `NODE_S`). Auf dieser Cloud-Maschine ist es etwa das Dreifache.
+
+| Wurzel | offene Verpflichtungen | Modell: weitere Knoten | CPU-h (s17-Niveau) | CPU-h (diese Cloud) |
+|---|---:|---:|---:|---:|
+| f10_c3 r.1 | 66 | ≈ 440 | ≈ 180 | ≈ 690 |
+| f10_c3 r.2 | 70 | ≈ 465 | ≈ 190 | ≈ 730 |
+| f9_c4 r.0 | 87 | ≥ 226 außerhalb des entarteten Asts; Ast r.0.5.3.0 nicht kalibrierbar | ≥ 95 + entarteter Ast | – |
+
+**Gegenprobe am Pilot.**
+- Für den Pilot r.2.4.3 sagt das Elternmodell ≈ 232 weitere Knoten voraus, also ≈ 97 CPU-h auf s17-Niveau.
+- Die gemessenen Start-LPs der 18 Enkel liegen **nicht** unter den konvergierten Elternwerten: 14 von 18 bei
+  ≥ +0,020, bis +0,087. Nur 2 von 18 (11 %) schlossen sofort; die Quelle nennt 35 % für Teilungskinder in f10_c3.
+- Die Hochrechnung ist daher eher optimistisch.
+- Entwicklung, eigene Neustarts und Prüfungen dieses Laufs sind in §7 getrennt ausgewiesen.
+
+**Urteil G3.**
+- Mit der vorhandenen Methode (gebundenes B&B, Bibliotheksrunden, exakte Blattprüfung) liegt der Restaufwand für die
+  drei Wurzeln in der Größenordnung **mehrerer hundert CPU-h auf s17-Niveau**. Die Unsicherheit beträgt etwa Faktor 3
+  in beide Richtungen; für den entarteten f9_c4-Ast gibt es keine belastbare Zahl.
+- Das liegt über dem Rahmen von 40 CPU-h je Wurzel und voraussichtlich auch über 300 CPU-h gesamt.
+- Eine Abschlusszeit wird deshalb **nicht** angegeben.
+- Ohne einen der Schritte aus §9 ist ein Abschluss im Budget nicht zu erwarten (VERMUTUNG auf Basis der Messungen).
+
+## 9. Der konkret fehlende Schritt
+
+Die Gesamtbefunde dieses Laufs (NUMERISCH, außer wo anders vermerkt) grenzen ein, was fehlt.
+
+1. **Gemischte breite Bänder.**
+   - Die offenen Enkel von r.2.4.3 mit großer Lücke (≥ +0,047 … +0,087) mischen Wandquadrate über 11,8–45°. Ring,
+     Kernring und Ecken sind dort ungeteilt (0–45°).
+   - Die Lücke fällt erst, wenn mehrere Klassen zugleich auf schmale Bänder beschränkt sind:
+     - r.2.4.3.4.3 (Kernring < 20°) −0,088;
+     - r.2.4.3.5.4 (Ring < 36°) −0,004;
+     - dagegen r.2.4.3.4.0/.4.1 (Kernring ≥ 20°) ≥ +0,086.
+   - Im gebundenen B&B entstehen dadurch Zählprodukte über mehrere Klassen: (n+b−1 über b−1) je Klasse bei b Bändern.
+   - Fehlend ist eine **gültige Kopplungsungleichung zwischen den Neigungen verschiedener Klassen**. Sie müsste im
+     gebundenen LP oder im physischen Modell eine Mischung „Wand achsennah + Innen steil“ ausschließen, ohne alle
+     Zählvektoren aufzuzählen.
+   - Kandidat aus den Quellen: Wand-Neigungs-Kapazität mit tatsächlicher Wandzuordnung. Sie braucht die physische
+     Zerlegung, die bisher zu langsam bzw. entartet war.
+   - Status: OFFEN (kein Beweis, keine Implementierung in diesem Lauf).
+2. **Sättigung (M = need)** in f9_c4 r.0.5.3.0 und nach dieser Messung auch im hugR-Ast r.1.5.2.5 (r.1.5.2.5.3: M =
+   need bis 10⁻¹¹).
+   - Die Relaxation lässt dort eine fraktionale Packung mit exakt erfüllten Klassenzahlen zu.
+   - Spalten und Normierung ändern daran nichts (F/degen, BEWIESEN für c = 4 mit Ecknormierung).
+   - Fehlend ist eine Einschränkung, die diese fraktionale Lösung abschneidet: eine bewiesene Kopplung der
+     Eck-/Hug-Neigung an die Wandquadrate oder ein Satz über die Lage gesättigter Eckklassen.
+   - Gegenwärtig wirkt nur das Verengen der Eckneigung, mit großem Baum.
+   - Status: OFFEN.
+3. **Geometrische Route.**
+   - Weiterhin fehlt der vollständige Überdeckungssatz, der jede hypothetische Packung eines Restprofils in exakt
+     geprüfte Normalform-/Kartenkästen oder Ladungsblätter legt (superhart RESULT, „fehlende universelle Brücke“).
+   - Die Pilotknoten erfüllen das Lokalisierungs-Gate (Breite ≤ 0,12, Winkel ≤ 8°) nicht.
+   - Status: OFFEN.
+4. **Kosten statt Beweislücke** im LP-Teil.
+   - Dort, wo das LP informativ ist (r.2.4.3.5.x, r.2.4.3.2.0/.2.4/.4.2 bei +0,02), fehlt kein Beweisschritt, sondern
+     Rechenzeit: Runden mit Bibliotheksimport, Teilungen und exakte Blattprüfungen.
+   - Ein Blatt kostet hier 25–45 CPU-min Prüfung (Python + JS).
+
+## 10. Reproduktion
+
+Alle Befehle aus dem Repository-Wurzelverzeichnis; die Umgebung kommt ausschließlich aus `work/env.sh`.
+
+```bash
+P=research/cloud-superhart-20261005
+python3.12 -m venv $P/.venv && $P/.venv/bin/python -m pip install -r $P/requirements.txt
+$P/.venv/bin/python $P/tools/prepare.py
+source $P/work/env.sh && "$PY" "$CLOUD_PACKAGE/tools/audit.py"
+# Inventur und Pilotbindung (liest nur die eingefrorenen Bytes):
+"$PY" $P/results/tools/inventory.py
+# Laufkopie des Treibers wie in diesem Lauf anpassen (nur work/, dokumentiert):
+patch -p0 -d $P/work/runtime/phase2/F/schranke < $P/results/tools/pilot/tree_driver_cloud.patch   # Pfade im Patch sind relativ zu schranke/
+# Werkzeuge in die eigene Laufumgebung kopieren:
+mkdir -p $P/work/fresh/tools $P/work/pilot && cp $P/results/tools/fresh/* $P/work/fresh/tools/ && cp $P/results/tools/pilot/*.sh $P/results/tools/pilot/*.py $P/work/pilot/
+# Pilot-Sweep (Start-LPs) und Runde im Burns-Knoten:
+$P/work/pilot/launch_driver.sh r.2.4.3 4 --i0_only --full r.2.4.3.5.0,r.2.4.3.5.4 --prefer r.2.4.3.5
+# frische exakte Blattprüfung eines Knotens bzw. Dauerschleife für den Teilbaum:
+$P/work/fresh/tools/fresh_cert.sh ft_f10_c3r2 f10_c3 r.2.4.3.6 I0
+$P/work/fresh/tools/fresh_certloop.sh ft_f10_c3r2 f10_c3 r.2 r.2.4.3 1
+# Struktur-Replay des Teilbaums nur mit frischen Quittungen:
+"$PY" $P/work/fresh/tools/fresh_subtree_certify.py ft_f10_c3r2 f10_c3 r.2 r.2.4.3
+```

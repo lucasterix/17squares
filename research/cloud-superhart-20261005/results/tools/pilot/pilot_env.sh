@@ -19,3 +19,4 @@ export STALL_GAIN=0.006
 export RR_ZERO_STOP=6 RR_ZERO_TOL=5e-5
 export NICE=5
 cloud_use_tree ft_f10_c3r2
+export TREE_ROUND_TBUDGET=3600   # Cloud-Lauf 14:43: Runden im 3-h-Fenster auf 1 h Wanduhr begrenzt (nur Suche; Rundenende am Budget wie in der Quelle)
