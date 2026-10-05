@@ -1,0 +1,7 @@
+#!/bin/bash
+cd /Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase2/F2/sb2-cert/code
+PY=/Users/lucas/Documents/ChatGPT/maths/17squares-solo/phase1/venv/bin/python
+for spec in "all17 0.05 1" "all17 0.05 2" "all17 0.1 1" "all17 0.1 0.5" "all17 0.2 0.25" "all17 0.05 3" "all17 0.1 2" "word 0.02 0.25" "pocket 0.02 0.25" "word 0.05 0.1" "pocket 0.1 0.1"; do
+  ./run.sh 240 $PY g10probe.py $spec Uhi 12 250 >> ../runs/probe_batch1.jsonl 2>>../logs/probe_batch1.err
+done
+echo DONE >> ../runs/probe_batch1.jsonl

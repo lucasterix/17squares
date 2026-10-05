@@ -1,0 +1,83 @@
+"""Die Endbilanz aus unveränderten Mess- und Prüfdateien dokumentieren."""
+import json
+import os
+import re
+from pathlib import Path
+
+S = Path(os.environ["S"])
+def read(p):
+    return json.loads((S / p).read_text())
+stamp = (S / "data/report_date.txt").read_text().strip()
+doc = (S / "RESULT.md").read_text()
+doc = doc.split("## 20.")[0]
+paragraphs=doc.split("\n\n")
+doc="\n\n".join(p for p in paragraphs if not p.lstrip().startswith("Die HiGHS-Umgebungsvariablen allein verhinderten"))
+doc = doc.replace("# Superharter Kern – Arbeitsplan und Ergebnisprotokoll", "# Superharter Kern – Ergebnis und Prüfprotokoll")
+doc = doc.replace("G2 ist nur für einzelne Profile und partielle Mehrprofillisten erreicht.", "Python-, JS- und Replay-Prüfungen liegen für einzelne Profile und partielle Mehrprofillisten vor; G2 für ganze Testknoten bleibt verfehlt.")
+doc = doc.replace("Stand der Planung: 03.10.2026, 00:10 CEST; unmittelbar vorher mit `date` gelesen.",
+                  f"Stand der Endbilanz: {stamp}; unmittelbar vorher mit `date` gelesen. §§1–8 dokumentieren den ursprünglichen Plan und Quellenstand; abgeschlossene Messungen folgen ab §9, die maßgebliche Endbilanz in §§20–23.")
+doc = re.sub(r"^Stand der Endbilanz:.*$", f"Stand der Endbilanz: {stamp}; unmittelbar vorher mit `date` gelesen. §§1–8 dokumentieren den ursprünglichen Plan und Quellenstand; abgeschlossene Messungen folgen ab §9, die maßgebliche Endbilanz in §§20–23.", doc, flags=re.M)
+old = "**OFFEN:** Noch kein eigener rechnerischer Pilot, kein neuer geschlossener Testknoten und kein erreichtes Gate. Dieses Dokument ist zunächst der ausführliche Plan. Die Vorbereitung hat nur Quellen und Zustände gelesen, eigene Schnappschüsse gespeichert und die Umgebung geprüft. Fremde Treiber, Wächter, Plätze und Daten wurden nicht verändert. Keine Unteragenten."
+doc = doc.replace(old, "**Endergebnis: G1 NICHT ERREICHT, 0/5 Testknoten vollständig geschlossen. Alle 14 Wurzelfälle bleiben durch diese Arbeit offen.** A wurde mit adaptiven Pools, gemeinsamen Nachbarschaftsgewichten, kompakter Stützfunktion, ausgewogenen Saatprofilen und gleichmäßigeren Bändern gemessen. B wurde bewiesen, exakt endlich geprüft und im LP getestet. C wurde anhand des vorhandenen Fräsbaums und seiner Anwendungsvoraussetzungen diagnostiziert; ein neuer lokaler Einschlusssatz wurde nicht bewiesen. G2 ist nur für einzelne Profile und partielle Mehrprofillisten erreicht. G3 für vollständige Wurzeln ist nicht belastbar.\n\nDie konkreten exakten Teilnachweise und numerischen Restzeugen stehen in `HANDOVER.json`; ihre Grenzen sind ausdrücklich markiert. Fremde Treiber, Wächter und Daten wurden nicht verändert. Keine Unteragenten, Installation oder Veröffentlichung.")
+doc = doc.replace("Für die eigentliche Rechnung ist ein unabhängiger Remote-Spiegel `/root/superhart/` vorgesehen.", "Die Rechnung lief im unabhängigen Remote-Spiegel `/root/superhart/`.")
+doc = doc.replace("Die direkt lesbaren Remote-Bäume sind für vier Testknoten verfügbar.", "Zum Quellen-Snapshot waren die direkt lesbaren Remote-Bäume für vier Testknoten verfügbar.")
+doc = doc.replace("**NUMERISCH, fremde Rechnung:** Die Lücken sind aus den vorhandenen Zuständen übernommen.", "**Historischer Ausgangsstand, NUMERISCH, fremde Rechnung:** Die Lücken sind aus den vorhandenen Zuständen übernommen.")
+doc = doc.replace("**OFFEN:** Ob die fraktionalen Lösungen oder die ungedeckten Zählprofile der fünf Testknoten diese Bedingung hinreichend verletzen. Eine mathematisch gültige Regel ist noch kein gemessener Gewinn.", "Die gemessene Wirkung steht in §§11–13 und §17.2: endliche Aussonderungen, aber kein ganzer Elternabschluss und kein LP-Gewinn.")
+doc = doc.replace("Abschließende Minima und CPU folgen nach dem Pilot. Dies ist bislang **NUMERISCH**, kein neuer exakter Elternabschluss.", "Abschließende Minima und CPU stehen in §17.2. Diese LP-Auswertung ist **NUMERISCH**, kein neuer exakter Elternabschluss.")
+doc = doc.replace("Radius drei bei den beiden positiven Fällen sowie ein warm gestarteter Radius-zwei-Lauf bei Familie 1 werden noch gemessen.", "Radius drei, Radius vier und der warm gestartete Familie-1-Lauf sind abgeschlossen; Ergebnisse in §20.")
+doc = doc.replace("Drei Läufe mit bereits gewonnenen gültigen Zeilen wurden gestartet; Ergebnis steht noch aus.", "Die drei verbesserten Läufe erreichten ebenfalls nur einzelne Profile: Burns erster Schritt zu, zweiter bei Budget offen (624 CPU-s, relative Marge −0,001732); Familie 1 erster Schritt bei Budget offen (632,94 CPU-s, −0,006020); r.0.5 erster Schritt zu, nächster bei Budget offen (614,09 CPU-s, −0,006897). Keine ausreichende Effizienzsteigerung und kein Elternabschluss.")
+doc = doc.replace("Die Forschung wird innerhalb des vorgegebenen Fensters fortgesetzt;", "Die Forschung ist beendet;")
+doc = doc.replace("eine exakt geprüfte Mehrprofil-Teilliste", "exakt geprüfte Mehrprofil-Teillisten")
+doc += "\nDie HiGHS-Umgebungsvariablen allein verhinderten einen internen Threadpool nicht. Dies wurde bei den letzten LPs festgestellt. Die eigenen kopierten HiGHS-Module setzen jetzt zusätzlich `threads=1`; noch laufende eigene LP-Arbeiter wurden explizit je Prozess auf einen CPU-Kern begrenzt (`data/thread_caps.json`). Die Prozess-CPU-Messung enthält alle Threads. Für die früheren Läufe wird keine wörtliche Ein-Thread-Ausführung behauptet. Fremde Module und Prozesse wurden nicht angepasst.\n"
+if "Eine Mehrquellen-rsync-Kopie" not in doc:
+    doc += "\nEine Mehrquellen-rsync-Kopie legte während der abschließenden Übergabe eigene Dateien vorübergehend zusätzlich im Wurzelordner `/root/superhart/` ab. Die Daten wurden anschließend in die richtigen Unterordner gespiegelt. 573 identische eigene Duplikate wurden nach Hashvergleich mit ihren erhaltenen Kopien entfernt (`data/delivery_duplicate_cleanup.json`). Es wurden keine fremden Pfade verändert; die endgültigen Manifeste werden nach dieser Korrektur geprüft.\n"
+doc += "\n## 20. Abgeschlossene weitere A-Varianten – NUMERISCH\n\n"
+doc += "Ein Nachbarschaftsüberschuss ist `ΣnΓ−M` aus vollständigen Float-Minima: positiv schließt jedes verlangte Profil, negativ lässt mindestens eines offen. Budget bedeutet hier keinen bewiesenen LP-Optimalwert.\n\n"
+doc += "| Test | Variante | Nachbarn | Saatüberschuss | schlechtester Nachbar | CPU s | Status |\n|---|---|---:|---:|---:|---:|---|\n"
+for index,label in [(0,"radius3"),(3,"radius3"),(0,"support4"),(3,"support4"),(2,"support2"),(2,"radius2warm"),(0,"centroid"),(1,"centroid"),(2,"centroid"),(3,"centroid"),(4,"centroid"),(0,"uniform8"),(2,"uniform8"),(3,"uniform8")]:
+    d = read(f"data/robust_{index}_{label}.json")
+    doc += f"| {index} | {label} | {d['neighbors']} | {d['seed_margin']:+.9f} | {d['neighbor_margin']:+.9f} | {d['cpu']:.3f} | {d['status']} |\n"
+doc += "\nDie Pilotnummern 0–4 folgen der Reihenfolge der fünf Testknoten. `support4` und `support2` nutzen die bewiesene kompakte Stützfunktion; `radius2warm` dieselbe Radius-zwei-Zielmenge mit geerbten gültigen Platzierungszeilen. `centroid` verteilt die Zählung möglichst gleichmäßig auf sechs Nicht-Eck-Bänder (Radius zwei bei 0/2/3, Radius eins bei 1/4). `uniform8` benutzt die Kettenpartition `[0,419,843,1275,1720,2183,2486]` mit ungefähr 8°-Bändern, Radius eins. Die Ecken bleiben in diesen Varianten breit.\n\n"
+doc += "Keiner dieser Piloten schließt einen vollständigen Testelternknoten. Größere Nachbarschaftslisten sind kein Beleg für entsprechend große globale Überdeckung.\n"
+handover = read("HANDOVER.json")
+cpu = read("data/final_cpu_accounting.json")
+doc += "\n## 21. Endbilanz der vollständigen numerischen Poolzählungen\n\n"
+doc += "Gemeinsame Partition aller abgeschlossenen Gewichte je Test: Nicht-Eck-Bänder `[0,620,1057,1495,1949,2243,2486]`, Ecke ungeteilt. Bei Gewichten mit anderer Partition wurden die tatsächlichen Klassenminima für diese gemeinsame Partition neu berechnet; es wurden keine Minima unzulässig übertragen. Alle Zählvektoren wurden enumeriert. Sicherheitsbedingung: `max_w(ΣnΓ(w)/M(w)−1)>10⁻⁵`. Das bleibt NUMERISCH. Die bislang getrennten B-Leertests sind in diesen A-Zahlen nicht als Ausschlüsse eingerechnet.\n\n"
+doc += "| Testknoten | Ausgangslücke M−need | A-Pool: ausgeschlossen / alle | Anteil | Rest | schlechteste relative Poolmarge | vollständig zu? | adaptive Profil-LPs / Poolgewichte | beobachtete CPU h |\n|---|---:|---:|---:|---:|---:|---|---:|---:|\n"
+baseline = [.183621,.125550,.109732,.124795,.102877]
+for p in handover["pilots"]:
+    i = p["index"]
+    doc += f"| {p['fam']} {p['node']} | +{baseline[i]:.6f} | {p['numerical_covered']:,} / {p['V']:,} | {100*p['numerical_covered']/p['V']:.5f} % | {p['numerical_remaining']:,} | {p['worst_relative_pool_margin']:+.9f} | nein | {p['adaptive_evaluated_profiles']} / {p['pool_size']} | {p['observed_cpu_seconds']/3600:.3f} |\n"
+doc += "\nDie Poolmarge ist relativ zum Budget des jeweiligen Gewichts und deshalb nicht unmittelbar von der absoluten Ausgangslücke abzuziehen. Nach A gibt es keinen einzigen gemeinsamen Wert M−need für den ganzen Elternknoten. Jeder `final_census_*_final.json` enthält einen konkreten ungedeckten Zählvektor mit allen Einzelgewichtsmargen rekonstruierbar. Das belegt den Rest des gefundenen Pools, nicht die geometrische Realisierbarkeit des Vektors oder die Unmöglichkeit anderer Gewichte.\n\n"
+doc += f"Beobachtete eigene Prozess-CPU einschließlich Prüfungen: **{cpu['observed_seconds']/3600:.3f} CPU-h**, davon **{cpu['observed_unassigned_seconds']/3600:.3f} CPU-h** nicht nach Test zugeordnet. Die frühen fünf Saat-LPs sind separat mit insgesamt 0,254 CPU-h protokolliert; sehr kurze direkte Diagnosen und Prozessenden können der 5-s-Abtastung entgehen. Diese Zahlen werden nicht als exakte Gesamt-CPU oder nachträglich bewiesene Obergrenze ausgegeben. Die beobachteten Einzelaufwände liegen weit unter 20 CPU-h; das geforderte Abschlusskriterium fehlt trotzdem. Der letzte unvollendete eigene adaptive LP wurde vor der Übergabe angehalten und liefert keinen übernommenen Ausschluss.\n\n"
+doc += "**G1: NICHT ERREICHT, 0/5. G2: NICHT ERREICHT für ganze Testknoten. G3: keine belastbare Hochrechnung für vollständige Wurzeln.** Aus Restgrößen und Teilgewinnen lässt sich weder eine endliche Abschlusszeit noch <40 CPU-h je Wurzel ableiten. Es wurde keine Skalierung auf die 14 Wurzeln begonnen. Die freigegebenen 300 CPU-h wurden nicht ausgeschöpft; das Wanduhrfenster begrenzt die Fortsetzung.\n"
+doc += "\n## 22. Exakte Teilergebnisse und Übergabe\n\n"
+doc += f"**VERIFIZIERT-EXAKT:** {len(handover['exact_partial_certificates'])} eigene Profilgewichte mit Python PASS, unabhängigem JS PASS, identischen ganzzahligen Klassenminima und gewöhnlichem t-Replay samt Zertifikatsbindung. Davon besitzen {handover['exact_partial_pool_count']} eine vollständig enumerierte, mit BigInt geprüfte Mehrprofil-Teilliste. Alle enthalten `full_node_closed=false`.\n\n"
+doc += "| Gewicht | Saatüberschuss (Skala 10⁹) | exakte Mehrprofil-Liste / Grundmenge | Rest | Python / JS / Replay |\n|---|---:|---:|---:|---|\n"
+for r in handover["exact_partial_certificates"]:
+    pool = r.get("exact_partial_pool")
+    label = f"{pool['covered']:,} / {pool['V']:,}" if pool else "nur Saatprofilpfad"
+    rest = str(pool["remaining"]) if pool else f"{r['open_sibling_front']} offene Geschwister"
+    doc += f"| {r['base']} | {r['exact_seed_surplus_units']:,} | {label} | {rest} | PASS / PASS / PASS_PARTIAL |\n"
+doc += "\nDie Listen überlappen. Ihre Ausschlusszahlen werden nicht addiert. Exakte Vierband-Listen und numerische Sechsband-Pools besitzen verschiedene Grundmengen. Keine exakte Teilliste ist ein vollständiges Mehrprofil-Blatt für einen Testknoten.\n\n`HANDOVER.json` enthält alle Zertifikatpfade, SHA-256, Python-/JS-Protokolle, ordinary Teilbäume, Replay-Berichte, Poollisten und die fünf numerischen Restzeugen. `SHA256SUMS.txt` bindet die fertiggestellten Artefakte; `tools/final_handover.py` prüft zusätzlich ihre gegenseitigen Hash- und Minima-Bindungen. Die zugrundeliegende Geometrie wird durch die gespeicherten unabhängigen Prüfergebnisse belegt, nicht allein durch das Manifest. Quellenstände sind als eigene Kopien erhalten; fremde Originalbäume wurden nicht verändert.\n"
+doc += "\nDie Vereinigung kompatibler exakter Vierband-Listen wurde zusätzlich unabhängig in JS geprüft. `diagnostic_union_of_exact_partial_lists_v1` ist eine Diagnose, kein neuer geometrischer Blatttyp: Die endliche Vereinigung gültiger Ausschlussmengen ist gültig (§2.1), und jede Zuordnung auf einen Zählindex muss dieselben Eltern und Bandgrenzen benutzen. Der Prüfer kontrolliert Paket- und Prüfberichtshashes, identische Indexräume und die vollständige Mengenvereinigung.\n\n"
+doc += "| Testknoten | exakte Vereinigung / Grundmenge | Rest | Status |\n|---|---:|---:|---|\n"
+for path in sorted((S/"data").glob("exact_union_?.json")):
+    union = json.loads(path.read_text())
+    check = json.loads(path.with_name(path.stem+"_js_verify.json").read_text())
+    assert check["status"] == "PASS_EXACT_PARTIAL_LIST_UNION"
+    doc += f"| {union['fam']} {union['source_node']} | {union['covered']:,} / {union['V']:,} | {union['remaining']:,} | PASS, partiell |\n"
+doc += "\n## 23. Empfehlung und offener Architekturwechsel\n\n"
+doc += "**Gemessene Empfehlung:** Die getestete Level-1-Poolstrategie A nicht auf alle 14 Wurzeln skalieren. Selbst gezieltes Integer-Pricing, gemeinsames Gewicht für Nachbarn und zentrale Saatprofile lassen sehr große Restmengen. Die bewiesenen B-Kapazitäten reichen weder als Leertest noch als LP-Zeile. Das ist ein negatives Ergebnis für diese konkreten Varianten, kein allgemeiner Unmöglichkeitssatz über A oder B.\n\n"
+doc += "**OFFEN:** C braucht zunächst einen bewiesenen Einschluss potentieller Packungen in hinreichend kleine Lage-/Neigungscharts oder eine deutlich stärkere lokale geometrische Konsistenz. Der gelesene Fräsbaum ist offen, und keines der fünf Quellfronten erfüllt das vorhandene Acht-Klassen-Lokalisierungsgate. Ein Beispiel bei L>T liefert keinen Starrheitsradius und keinen unteren Seitenlängenbeweis. Ein neuer geometrischer Ausschluss müsste das gesamte Fenster und sein Komplement überdecken, alle möglichen Kontakte bzw. Trennachsen erhalten und die Klassenhypothesen exakt binden. Level 2 / neue Paarladungen wurden in dieser Sitzung nicht implementiert.\n\n"
+doc += "**Zertifikat/Prüfer/Lean:** Die vorhandene Mehrprofil-Hülle ist implementiert und an mehreren exakten Teilpaketen geprüft. Für Lean genügt hierfür ein endlicher Kompositions-/Indexsatz plus der bestehende Ladungswiderspruch; der geometrische Kern ändert sich nicht. Für die neuen Wandzählungen sind der Sehnenbeweis und die endliche Wand-/Eckzuordnung zu formalisieren. Die elementaren Beweise und unabhängigen Python/JS-Zähltabellen liegen vor. Für einen neuen C-Einschlusssatz fehlen Hypothesen und Pilotmessungen; daher ist keine belastbare CPU-, Implementierungs- oder Lean-Aufwandsschätzung möglich. Erst ein solcher Pilot mit vollständigem Abschluss mindestens eines Burns-Schatten-Falls würde eine erneute G1- und anschließende G3-Bewertung tragen.\n"
+(S / "RESULT.md").write_text(doc)
+
+brief = f"# Superhart: Endbilanz\n\nStand: {stamp}, nach `date`.\n\n**G1 verfehlt: 0/5 Testknoten vollständig geschlossen. Die 14 Wurzeln bleiben offen.**\n\n"
+brief += "| Test | numerische Überdeckung | ungedeckte Profile | vollständiger Abschluss |\n|---|---:|---:|---|\n"
+for p in handover["pilots"]:
+    brief += f"| {p['fam']} {p['node']} | {100*p['numerical_covered']/p['V']:.5f} % | {p['numerical_remaining']:,} | nein |\n"
+brief += f"\n{len(handover['exact_partial_certificates'])} Profilgewichte sind mit Python und JS exakt geprüft und durch gewöhnliche t-Teilpfade gebunden; {handover['exact_partial_pool_count']} partielle Mehrprofillisten zusätzlich durch BigInt-Enumeration. Sie erfüllen G2 für ganze Testknoten nicht. Beobachtete Prozess-CPU: {cpu['observed_seconds']/3600:.3f} CPU-h; Abtastlücken und separat gemessene frühe Piloten sind in RESULT.md ausgewiesen.\n\n"
+brief += "Die getesteten Pool- und Winkelkapazitätsvarianten rechtfertigen keine Skalierung und keine G3-Hochrechnung. C wurde diagnostiziert, aber kein neuer lokaler Einschlusssatz bewiesen; Level 2 bleibt ungetestet. Nächster erforderlicher Schritt ist ein vollständiger geometrischer Lokalisierungs-/Konsistenzpilot am Burns-Schatten.\n\nPrüfpfade und SHA-256: `HANDOVER.json` und `SHA256SUMS.txt`. Ausführliche Tabellen, Gültigkeitsbeweise, Quellen und Grenzen: `RESULT.md`.\n"
+(S / "KURZBERICHT.md").write_text(brief)
+print(f"Endbilanz mit {len(handover['exact_partial_certificates'])} exakten Profilgewichten geschrieben")
