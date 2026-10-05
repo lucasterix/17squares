@@ -503,3 +503,31 @@ und die Ecken bei 620 (je ein entartetes Kind). Das passt zur bekannten Burns-Be
 **Urteil.** Keine Wurzel ist geschlossen. Neu und tragfähig sind zwei billige Bausteine: Normalform-Leerblätter
 (BEWIESEN, Prüfer vorhanden) und die Wandneigungsteilung an entarteten Knoten (NUMERISCH, große Wirkung an
 r.0.5.3.0). Der entartete achsennahe Rest bleibt die Lücke.
+
+### 11.1 jlevy-Zellmuster (n17) an allen offenen Knoten (Stand 21:00 UTC)
+
+Vorgehen (`results/tools/jlevy_cell_probe.py`, exakt rational, Daten `results/recherche/jlevy_probe/`):
+- **Quelle:** jlevy/squares, PR #307, Kopf 1525d4e03.
+- **Zellen:** Design `ring-3-voronoi-8-tabbed-unique`, 24 Zellen im Behälter U = 1169/250, aus
+  `check_n17_capacity_one_cover.build_cover` ausgelesen.
+- **Zugelassene verbotene Teilmuster:** W7, A, SW9, N1 samt allen D4-Bildern.
+- **Einbettung:** Eine Packung in [0,T]² wird konzentrisch in [0,U]² gelegt.
+- **Kandidatenzellen einer Klasse:** alle Zellen, die eines der 8 D4-Bilder ihrer Zentrumsbox treffen. Das ist eine
+  Obermenge, also sicher.
+- **Test:** Für jede 17er-Zellmenge mit zulässiger Zuordnung der Klassenquadrate wird geprüft, ob sie ein verbotenes
+  Muster enthält.
+- **Bedingung:** Ein Ausschluss wäre nur BEDINGT gültig, nämlich auf jlevys Zellkapazität und Musterzertifikate, die wir
+  nicht nachgerechnet haben.
+
+Ergebnis:
+- Untersucht wurden 240 Knoten: die drei Wurzeln, alle offenen Knoten von f9_c4 r.0, f10_c3 r.1 und r.2 sowie q.0.
+- **0 Knoten ausgeschlossen.** Je Knoten bleiben 28 368 bis 40 228 von 46 816 bis 77 520 Zellzuständen ohne verbotenes
+  Muster.
+- Grund: Unsere Klassen lokalisieren nur radial (Ecke, Wand, Ring, Kern), nicht entlang der Wand. Jede Ring- oder
+  Kernklasse erreicht über die D4-Bilder 16 bzw. 8 Zellen. Die verbotenen Muster sind dagegen einseitige Ansammlungen
+  (z. B. W7: Ecke SW, drei Westwandzellen, zwei Innenzellen) und werden durch keine Klassenvorgabe erzwungen.
+
+Urteil:
+- Im gebundenen Klassenmodell bringen die Zellmuster **keinen Nutzen**.
+- Nutzbar wären sie erst in einem physisch lokalisierten Modell (Zellzustände statt Klassen). Das wäre jlevys globale
+  Route mit 15 953 offenen Orbits, also kein billiger Weg.
