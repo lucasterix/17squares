@@ -5,6 +5,16 @@ für **f9_c4 r.0, f10_c3 r.1 und f10_c3 r.2**. Der aktuelle Auftrag ist
 [TASK.md](TASK.md). Die Quellen dokumentieren auch andere Fälle; sie bleiben
 historische Belege und wiederverwendbare Bausteine.
 
+## Ergänzung zum achsennahen Rest
+
+Die [Ergänzung vom 5. Oktober 2026](results/axis-rest-20261005/README.md)
+präzisiert die fehlende geometrische Kopplung im entarteten Rest. Sie enthält
+den Autorenbeweis, 62 positive rationale Rahmenbeispiele, zwei unabhängige
+netzfreie Prüfer und SHA-256-Bindungen. [TASK.md](TASK.md), insbesondere §3.5,
+ist entsprechend angepasst. Alle drei Zielwurzeln bleiben offen.
+Die Ergänzung liegt getrennt in `results/`; der eingefrorene Quellsnapshot,
+Payload und `SNAPSHOT_MANIFEST.json` behalten ihre ursprünglichen Bytes.
+
 ## Inhalt und Herkunft
 
 `SNAPSHOT_MANIFEST.json` bindet jeden Eingangsdateinamen, seine Größe und seinen

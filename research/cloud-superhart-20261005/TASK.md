@@ -13,15 +13,23 @@ Alle folgenden Pfade sind Repository-Pfade oder beziehen sich auf deinen eigenen
 - Nach `tools/prepare.py`: F = `P/work/runtime/phase2/F`; `CLOUD_RUNTIME`, `S`, `PY` und `KLEDDAMAG_SRC` werden von `P/work/env.sh` passend gesetzt.
 - Neue lieferbare Ergebnisse: `P/results/`.
 
+Die aktuelle Ergänzung zur achsennahen Sättigung steht in
+`P/results/axis-rest-20261005/README.md` und
+`P/results/axis-rest-20261005/ENTARTETER_ACHSENREST_BEWEISSTAND.md`.
+Lies sie zusätzlich zum unveränderten Quellsnapshot. Sie präzisiert den
+fehlenden geometrischen Schritt, erweitert aber weder die drei Zielwurzeln
+noch das Budget. Der Vergleich mit sieben Mid-Quadraten ist ein allgemeiner
+Baustein; f11_c3 wird dadurch nicht zu einer zusätzlichen Cloud-Zielwurzel.
+
 Lies zuerst `P/README.md`, bereite die Cloud-Umgebung nach dessen Befehlen vor und führe den Handoff-Audit aus. Lies danach die beiden vollständigen RESULT.md und die Pflichtquellen unten. Die alten absoluten Dateinamen in den unveränderten Zertifikaten werden von der mitgelieferten Startschicht auf deinen eigenen Lauf abgebildet. Lade immer die neue Cloud-Umgebung; verwende keine historische env.sh.
 
 Du arbeitest an einem rechnergestützten Optimalitätsbeweis für die Packung von 17 Einheitsquadraten. Dein Auftrag betrifft ausschließlich diese drei Wurzeln von Schritt 2a/2b:
 
 | Wurzel | Ursprüngliches Klasseninventar |
 |---|---|
-| f9_c4 r.0 | 561 | 192 | 282 | 87 |
-| f10_c3 r.1 | 120 | 32 | 22 | 66 |
-| f10_c3 r.2 | 126 | 32 | 24 | 70 |
+| f9_c4 r.0 | int 8, corner 4, mid 5 |
+| f10_c3 r.1 | int 7, corner 3, hugR 1, mid 6 |
+| f10_c3 r.2 | int 7, corner 3, hugL 1, mid 6 |
 
 Alle übrigen Wurzeln sind aus diesem Auftrag entfernt. Bearbeite auch keine zusätzlichen Endspielwurzeln. Vorhandene global gültige Gewichte und geometrische Beweise aus anderen Fällen darfst du als Quellen lesen und kopieren; deren frühere Abschlüsse zählen nicht als Fortschritt dieses Auftrags.
 
@@ -117,11 +125,71 @@ Bei einem x/y-Schnitt eines symmetrischen kanonischen Stücks kann das größere
 
 Neigungsmediane bei 0,1°, 0,2° oder 1,4° trennten häufig nur exakt achsenparallele von minimal gekippten Lagen; nach Neu-Separation verschwand der scheinbare Gewinn. Sinnvolle Kandidaten sind unter anderem die bewährten Grenzen 11,8°, 20°, 28°, 36° und 41°, umgesetzt als exakte native Kettenschnitte.
 
-### 3.5 f9_c4 besitzt einen eigenen Sättigungsengpass
+### 3.5 Achsennaher Sättigungsrest: vorhandene Wandzählung, fehlende Innenkopplung
 
-NUMERISCH: Ein großer Ast blieb wiederholt exakt bei M = need. Vergrößerte Budget-/Gewichtsgrenzen und andere Normierungen beseitigten die Sättigung nicht. Das ist ein Befund für die getesteten LPs, kein universeller Unmöglichkeitssatz über weitere Regeln.
+NUMERISCH: Ein großer f9_c4-Ast blieb wiederholt bei M = need. Vergrößerte
+Budget-/Gewichtsgrenzen und andere Normierungen beseitigten diese Sättigung
+nicht. Selbst eine exakt bewiesene LP-Optimalitätsgleichheit liefert keinen
+geometrischen Gleichheitsfall: Die Relaxation darf unterschiedliche Lagen,
+Neigungen und physische Wandbilder fraktional mischen. Ein gerundeter
+Float-Wert bestätigt noch keine exakte Gleichheit. Ein Ausschluss verlangt
+weiterhin den strikt geprüften Ladungswiderspruch.
 
-Der jüngste physische Rahmenpilot vom 05.10., 14:02, erreichte an der f9_c4-Wurzel im Wandzahlfall (2,2,1,0) mit allen Bildern der 412 aktiven Quellbahnen ebenfalls genau M = need = 8. Er wurde nicht unter die Ausschlussgrenze gebracht. Ein weiterer Knotenpilot war sehr teuer und wurde ohne belastbaren Abschluss abgebrochen. Das bloße Entbinden derselben Bilder ist daher kein belegter Durchbruch und soll nicht unverändert wiederholt werden.
+BEWIESEN, vorhandener Autorenbeweis: Bei vier verschiedenen Eck-/Hugankern
+in den angegebenen Klassen gilt m_W ≤ 2 für die gewöhnlichen Mid-Quadrate
+an jeder tatsächlichen Wand W, unabhängig von ihrer Neigung. Der Satz steht
+in F/superhart/MITTENKAPAZITAET_BEWEIS.md, die gemeinsame physische
+Zuordnung in PHYSISCHE_PROFILE_BEWEIS.md. Diese allgemeine Wandzählung
+muss nicht erneut erfunden werden. Sie setzt c+h=4 und alle dort genannten
+Klassen-/Markerbedingungen voraus.
+
+VERIFIZIERT-EXAKT, neue positive Rahmenbeispiele: Die Ergänzung
+`P/results/axis-rest-20261005/data/axis_frame_count_sharpness.json`
+enthält 62 rationale achsenparallele Rahmen, frisch von Python/Fraction
+und unabhängig von JS/BigInt geprüft. Jede zulässige Wandzahl in {0,1,2}^4
+mit fünf, sechs oder sieben Mid-Quadraten ist sowohl mit vier echten Ecken
+als auch mit drei Ecken und einem Hug-R als reiner Rahmen realisierbar;
+hinzu kommen die beiden maximalen Rahmen mit acht Mid. Diese Beispiele
+haben keine Innenquadrate, behaupten keine 17er-Packung und erfüllen
+nicht automatisch die zusätzlichen Lageklassen eines konkreten Knotens.
+Eine strengere Zählgrenze folgt daher nicht allein aus den allgemeinen
+Rahmenbedingungen. Sie benötigt konkrete Klassenlagen oder die Kopplung
+an die Innenquadrate. Der neue Autorenbeweis und die beiden Rechenkerne
+ersetzen keinen unabhängigen analytischen Audit; dessen Status ist OFFEN.
+
+BEWIESEN: (5/4,5/4,5/4,5/4) ist das Mittel der vier zyklischen Bilder von
+(2,1,1,1). Jede lineare Wandzahlbedingung, die alle vier Rahmenfälle zulässt,
+lässt auch ihren Mittelwert zu. Die reine Zeile m_W≤2 entfernt deshalb
+diese Mischung nicht. Erforderlich ist eine vollständige ganzzahlige
+physische Fallunterscheidung oder eine zusätzliche gültige Kopplung.
+
+Für f9_c4 sind alle 16 Wandzahlvektoren zu überdecken; die drei gemeinsamen
+D4-Vertreter sind (2,1,1,1), (2,2,1,0) und (2,1,2,0), sofern die ganze
+gemeinsame Symmetrie noch zulässig ist. Für die beiden f10_c3-Wurzeln mit
+sechs Mid und einem fixierten Hug sind alle zehn Vektoren erforderlich;
+hugR+ und hugL+ dürfen nicht ohne den passenden Vorzeichennachweis
+identifiziert werden. Eine nur fallweise stärkere Ladung ist erst dann
+ein Ganzknotenbeweis, wenn auch sämtliche übrigen Wand-/Klassenfälle
+ausgeschlossen sind.
+
+Der historische physische Rahmenpilot vom 05.10., 14:02, erreichte an der
+f9_c4-Wurzel im Fall (2,2,1,0) mit allen Bildern der 412 aktiven Bahnen
+ebenfalls M = need = 8. Ein weiterer Knotenpilot wurde wegen Kosten ohne
+belastbaren Abschluss abgebrochen. Das bloße Entbinden unveränderter
+Bilder bleibt kein belegter Durchbruch. Die Ergänzung behauptet keinen
+neuen Wurzel- oder Pilotabschluss.
+
+OFFEN: Ein konkreter anschließender Satz könnte aus den Innenklassen
+erzwingen, dass bestimmte Wände höchstens ein Mid tragen, oder über eine
+gemeinsame Trennachsen-/Abstandskette sämtliche übrigen Belegungen
+ausschließen. Für sieben Mid würde bereits eine geometrisch bewiesene
+Begrenzung auf zwei verschiedenen Wänden auf jeweils eins genügen:
+Σm_W≤1+1+2+2=6<7. Unsere f10_c3-Ziele haben aber sechs Mid; dort reicht
+dieser Schluss nicht. Eine reine Zählwiderspruchsroute bräuchte etwa drei
+verschiedene Wände mit m_W≤1 (Summe höchstens fünf) oder gleichzeitig eine
+Wand mit m_W=0 und eine andere mit m_W≤1 (ebenfalls höchstens fünf).
+Die geometrischen Voraussetzungen all dieser Beispiele sind OFFEN und
+dürfen nicht als gültige Zusatzzeilen eingesetzt werden.
 
 ### 3.6 Lokale Geometrie funktioniert; eine universelle Brücke fehlt
 
@@ -157,7 +225,7 @@ B. Ordne die Restprofile nach tatsächlichem Engpass: Burns-Schatten, andere Wan
 
 C. Prüfe zuerst günstige Übernahmen: vorhandene globale Gewichte, exakt leere Winkel-/Wandfälle und Enthaltenheit in bereits vollständig ausgeschlossenen größeren Profilen. Übertrage keinen engen Quellbeleg ohne Zielbindung.
 
-D. Wähle einen Architekturpilot, der eine bisher offene vollständige Verpflichtung schließen kann. Besonders relevant sind eine vollständige physische Wand-/Nachbarschaftszerlegung mit den bewiesenen Ankern, ein neuer analytischer Lokalisierungs- oder Normalformsatz mit geprüftem Komplement, oder ein gemeinsamer geometrischer Ausschluss eines ganzen größeren Klassenprofils. Für f9_c4 muss er konkret gegen die beobachtete Sättigung helfen; für beide f10_c3-Wurzeln muss er die passende Hug-Händigkeit erhalten.
+D. Wähle einen Architekturpilot, der eine bisher offene vollständige Verpflichtung schließen kann. Im achsennahen entarteten Rest beginne mit der vorhandenen physischen Wandzählung aus §3.5 und einer nachgewiesenen Kopplung an die tatsächlichen Innenklassen. Erfasse die vollständigen 16 beziehungsweise zehn Wandzahlfälle, die zulässigen signierten Klassenbilder und alle Komplementfälle. Eine Zählauswahl muss alle tatsächlich möglichen Zuordnungen erhalten. Reine Wiederholung der Zeile m_W≤2 oder der unveränderten Bildentbindung ist kein neuer Pilot. Besonders relevant sind eine vollständige physische Wand-/Nachbarschaftszerlegung mit den bewiesenen Ankern, ein neuer analytischer Lokalisierungs- oder Normalformsatz mit geprüftem Komplement, oder ein gemeinsamer geometrischer Ausschluss eines ganzen größeren Klassenprofils. Für f9_c4 muss er konkret gegen die beobachtete Sättigung helfen; für beide f10_c3-Wurzeln muss er die passende Hug-Händigkeit erhalten.
 
 E. Falls gewöhnliches Klassen-B&B als Teil der Methode dient, übernimm die jüngsten Suchbefunde: Ringteilungen sind häufig stark; sinnvolle Neigungsgrenzen haben Vorrang vor Kopie-Schnitten; Bibliotheksimport muss vor vorschnellem Band-Schnellteilen wirken. Beurteile Teilungen anhand aller Kinder und der gesamten Folgekosten, einschließlich exakter Blattprüfungen. Beurteile Rundengewinne anhand vergleichbarer vollständig separierter Werte bzw. dokumentierter Flach-Werte, nicht anhand einer bloßen unteren Schranke nach Auffrischung.
 
@@ -220,6 +288,8 @@ Die Lean-Sitzung liest die Belege später. Liefere ihr Voraussetzungen, exakte r
 ## 8. Pflichtlektüre und mitgelieferte Codequellen
 
 Lies zuerst ausführlich:
+
+- `P/results/axis-rest-20261005/README.md` und `ENTARTETER_ACHSENREST_BEWEISSTAND.md`; führe den netzfreien, nicht schreibenden Python-/JS-Replay der 62 positiven Rahmenbeispiele aus und prüfe die dort gebundenen unveränderten Grundquellen. Die Beispiele widerlegen eine strengere allgemeine Rahmenzählung, schließen aber keine 17er-Packung aus;
 
 - F/superhart/RESULT.md vollständig, insbesondere die ursprünglichen Pool-/Geometriepiloten, den späteren lokalen Normalformfortschritt und das Schlussurteil zur fehlenden universellen Brücke;
 - F/superhart/ANALYTISCH.md, HANDOVER.json, CURRENT_STATUS.json und HANDOVER_FOKUS.md; der zwischenzeitliche andere Fokus dient ausschließlich als Bausteinquelle;
