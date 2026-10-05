@@ -1,4 +1,4 @@
-# Nachlieferung der Solo-Sitzung F/schranke – 05.10.2026, Stand 23:55 MESZ (erste Fassung 23:00)
+# Nachlieferung der Solo-Sitzung F/schranke – 05.10.2026, Stand 23:15 MESZ (erste Fassung 23:00)
 
 Für die Cloud-Sitzung auf `claude/serene-goodall-2h2lgf`. Dieser Branch `solo/superhart-nachlieferung-20261005` setzt auf
 deren Commit `2469c6c` auf. Er fügt nur diesen Ordner hinzu, ein Merge ist deshalb konfliktfrei:
@@ -46,7 +46,7 @@ gebundene LP gelegt, sondern als vollständige Fallteilung nach ganzen Wandzahle
 - Die Pauschalregel in `TASK.md` („das unveränderte physische f9_c4-Rahmen-LP nicht wiederholen“) gilt deshalb nur für die
   Wurzel, nicht für Teilbaum-Köpfe.
 
-## 2. Ergebnisse am entarteten f9_c4-Ast r.0.5.3.0 (Stand 23:55)
+## 2. Ergebnisse am entarteten f9_c4-Ast r.0.5.3.0 (Stand 23:15)
 
 Die Kopfteilung ist `[2, 't', 1495]`, also die Neigung von int.ring (n = 5) mit sechs Kindern t0/t1 = (0,5) … (5,0).
 `need` ist die Zahl der Normierungsklasse (erste Klasse im SETUP des Laufs). Ausschluss bedeutet: konvergiertes physisches LP
@@ -59,7 +59,7 @@ Die Kopfteilung ist `[2, 't', 1495]`, also die Neigung von int.ring (n = 5) mit 
 | .1 | 4 | **3,76021 aus** | 3,805 (läuft) | **3,98893 aus** | zwei von drei Fällen aus. Teilbaum im Baum: 706 Knoten, 18 offen |
 | .2 | 3 | **2,79758 aus**; Python PASS, Überschuss 118 224 507 | **2,85029 aus**; Python PASS, 69 196 810 | **2,99198 aus**; Python PASS, 8 016 671 | **alle drei aus**. Python fertig, JS und Blattprüfer laufen (`data/leaf_r.0.5.3.0.2/`). Teilbaum: 16 Knoten, 10 offen |
 | .3 | 3 | – | – | 2,962 (It. 9, 543 verl.) | läuft. Gebunden I0 offen (5,157 bei need 5) |
-| .4 | 4 | läuft (seit 23:24) | läuft (seit 23:24) | 3,891 (It. 24, 308 verl.) | läuft. Gebunden I0 offen (5,092) |
+| .4 | 4 | läuft (seit 23:08) | läuft (seit 23:08) | 3,891 (It. 24, 308 verl.) | läuft. Gebunden I0 offen (5,092) |
 | .5 | 5 | – | – | – | gebunden I0 ausgeschlossen, M = 4,938 (`data/child_I0/init_5.log`); exakte Prüfung offen |
 
 Wenn .1 bis .4 physisch und .5 gebunden schließen, ist der ganze entartete Ast zu. Das sind heute 31 der 64 offenen
@@ -127,7 +127,7 @@ Spiegelstücken (Vorzeichen −) ändern sich die Minima nicht. Dateien: `data/v
   - Der Regressionstest f9_c3 r.1 ist unverändert.
 - `tools_tree_driver.py.diff`, `tools_ft_launch.sh.diff`: `--skip` / `SKIP=` (Präfixe nicht starten), `PREFER=` durchreichen.
 - `analysis_phys_tools_physical_frame_lp.py.diff`: `PHYS_R` aus der Umgebung (6/5 = gebundene Box).
-- `tools_ft_merge.sh.diff`, `tools_result_tables.py.diff`, `tools_ui_export.py.diff` (23:40): excluded_physical bei der Übernahme
+- `tools_ft_merge.sh.diff`, `tools_result_tables.py.diff`, `tools_ui_export.py.diff` (23:10): excluded_physical bei der Übernahme
   fertiger Bäume (Ordner `certs/phys_*` mitkopieren), in den Tabellen (zählt als zu) und im UI-Export.
 - `superhart_physical_frame_lp_vs_schranke_copy.diff`: nur zur Information, nicht anwenden.
 

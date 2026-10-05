@@ -14,7 +14,7 @@ trap 'rmdir $M/tmp/rr_lib/close.lock 2>/dev/null' EXIT
 cp -p $FT/state/tree_${FAM}_${RID}.json state/
 for f in $FT/state/${FAM}_${RID}.*_*.pkl; do [ -f "$f" ] && cp -p "$f" state/; done
 for f in $FT/certs/${FAM}_${RID}.*_*; do [ -f "$f" ] && cp -p "$f" certs/; done
-# 05.10. 23:40: physische Blätter (Status excluded_physical) haben ihre Berichte in certs/phys_<NID>/ (Pfade relativ zu S);
+# 05.10. 23:10: physische Blätter (Status excluded_physical) haben ihre Berichte in certs/phys_<NID>/ (Pfade relativ zu S);
 # ohne Treffer bleibt der Glob als Literal stehen, [ -d ] fängt das ab
 for d in $FT/certs/phys_*; do [ -d "$d" ] && cp -pR "$d" certs/; done
 $PY tools/tree_certify.py $FAM $RID
