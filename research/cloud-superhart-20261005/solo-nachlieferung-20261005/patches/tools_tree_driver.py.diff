@@ -1,0 +1,20 @@
+--- a/phase2/F/schranke/tools/tree_driver.py
++++ b/phase2/F/schranke/tools/tree_driver.py
+@@ -676,6 +676,7 @@
+     ap.add_argument('--carve', default='', help='Knoten-Präfixe (Komma), in denen um Familienmitglieder ausgefräst wird (Pilot)')
+     ap.add_argument('--warm', choices=('all', 'support'), default='all', help='Warmzeilen für node_init (support: nur Stützzeilen)')
+     ap.add_argument('--prefer', default='', help='Knoten-Präfixe (Komma), deren Knoten vor allen anderen gerechnet werden')
++    ap.add_argument('--skip', default='', help='Knoten-Präfixe (Komma), deren Knoten nicht gestartet werden (05.10.: physisches Blatt in Arbeit)')
+     ap.add_argument('--urgent', type=int, default=0, help='Dringlichkeitsplätze slots/urgent_XX.lock zuerst (außerhalb der Fenster)')
+     ap.add_argument('--tilt_first', action='store_true', help='Teilung: Neigung der stärksten Mischungsklasse zuerst; Stillstand -> teilen')
+     ap.add_argument('--band_fast', action='store_true', help='mit --tilt_first: solange eine Klasse über eine Bandgrenze mischt, ohne Runden teilen')
+@@ -722,7 +723,9 @@
+                 if any(n['id'] == q or n['id'].startswith(q + '.') for q in pref):
+                     return (-1, -n['depth'], n['id'])
+                 return (0, n['depth'], n['id']) if n['depth'] <= D0 else (1, -n['depth'], n['id'])
++            skip = [q for q in a.skip.split(',') if q]
+             pend = [] if stop else sorted((n for n in tr.t['nodes'].values() if n['status'] == 'pending' and n['kind'] == 'eval'
++                                           and not any(n['id'] == q or n['id'].startswith(q + '.') for q in skip)
+                                            and n.get('not_before', 0) <= now), key=okey)
+             for n in pend:
+                 if len(running) >= a.par:

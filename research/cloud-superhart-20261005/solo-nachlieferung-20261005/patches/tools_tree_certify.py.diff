@@ -1,0 +1,82 @@
+--- a/phase2/F/schranke/tools/tree_certify.py
++++ b/phase2/F/schranke/tools/tree_certify.py
+@@ -34,6 +34,8 @@
+             results[nid] = dict(id=nid, status='empty')
+         elif stt == 'excluded_semiburns_tied':
+             results[nid] = dict(id=nid, status='excluded_semiburns_tied', burns=nd.get('burns'))
++        elif stt == 'excluded_physical':
++            results[nid] = dict(id=nid, status='excluded_physical', physical=nd.get('physical'))
+         elif stt == 'residual':
+             results[nid] = dict(id=nid, status='residual')
+     return nodes, results
+@@ -92,6 +94,36 @@
+         return None if isinstance(e, OSError) else False, 'SEMI: %r' % e
+ 
+ 
++def phys_ok(p, classes, chain):
++    """Physisches Blatt (PHYSISCHES_BLATT_BEWEIS.md, 05.10.2026): die Knotenklassen der Blattprüfung sind genau die Klassen
++    des nachgespielten Knotens (Vorzeichen [1]), die Kette ist die Baumkette, beide Blattprüfer (tools/verify_physical_leaf.py,
++    code/verify_physical_leaf.js) melden PASS für dieselben drei Zertifikate, deren SHA-256 die Dateien bestätigen.  Die
++    Blattprüfer selbst haben die Profilherleitung, die Wandzahl-Vertreter und die Profilprüfer-Berichte (Python, JS) geprüft."""
++    try:
++        for c in classes:
++            if c.get('signs', [1]) != [1]:
++                return False, 'PHYS: Vorzeichenstück'
++        can = lambda cl: sorted(json.dumps(dict(name=str(c.get('name')), n=int(c['n']), box=[str(F(str(v))) for v in c['box']], k0=int(c['k0']),
++                                                 k1=int(c['k1'])), sort_keys=True) for c in cl)
++        if can(json.load(open(os.path.join(SDIR, p['node_classes'])))) != can(classes):
++            return False, 'PHYS: Knotenklassen der Blattprüfung weichen ab'
++        ch = json.load(open(os.path.join(SDIR, p['chain'])))['full']
++        if len(ch) != len(chain) or any(F(a) != F(str(e[0])) or F(b) != F(str(e[1])) for (a, b), e in zip(ch, chain)):
++            return False, 'PHYS: Kette weicht ab'
++        lp = json.load(open(os.path.join(SDIR, p['leaf_py']))); lj = json.load(open(os.path.join(SDIR, p['leaf_js'])))
++        if lp.get('status') != 'PASS' or lj.get('status') != 'PASS':
++            return False, 'PHYS: Blattprüfer nicht PASS'
++        sp = [c['sha256'] for c in lp['certificates']]; sj = [c['sha256'] for c in lj['certificates']]
++        if sp != sj or len(sp) != 3:
++            return False, 'PHYS: Zertifikate der beiden Blattprüfer verschieden'
++        for c in lp['certificates']:
++            if hashlib.sha256(open(os.path.join(SDIR, c['certificate']), 'rb').read()).hexdigest() != c['sha256']:
++                return False, 'PHYS: Zertifikat-SHA weicht ab'
++        return True, None
++    except (OSError, ValueError, KeyError, TypeError) as e:
++        return None if isinstance(e, OSError) else False, 'PHYS: %r' % e
++
++
+ def certify(fam, rid, chain, chs):
+     import tbnb_certify as tc, bnb_certify as bc
+     tree = json.load(open(os.path.join(SDIR, 'state', 'tree_%s_%s.json' % (fam, rid))))
+@@ -111,7 +143,7 @@
+     pre = rid + '.'
+     leaves = [x for x in leaves if x == rid or x.startswith(pre)]
+     openn = [x for x in openn if x == rid or x.startswith(pre)]
+-    ex_ok, ex_wait, empty, bad, other, semi = [], [], [], [], [], []
++    ex_ok, ex_wait, empty, bad, other, semi, phys = [], [], [], [], [], [], []
+     surpl = []
+     for nid in sorted(leaves):
+         r = results[nid]; cl = nodes[nid]['classes']
+@@ -128,6 +160,15 @@
+             else:
+                 bad.append([nid, info])
+             continue
++        if r['status'] == 'excluded_physical':
++            ok, info = phys_ok(r.get('physical') or {}, cl, chain)
++            if ok is True:
++                ex_ok.append(nid); phys.append(nid)
++            elif ok is None:
++                ex_wait.append([nid, info])
++            else:
++                bad.append([nid, info])
++            continue
+         if r['status'] == 'excluded_lp':
+             ok, info = cert_ok(fam, nid, r['final_tag'], cl, chain)
+             if ok is True:
+@@ -152,7 +193,7 @@
+         status = 'PASS'
+     else:
+         status = 'INCOMPLETE'
+-    rep.update(status=status, nodes=nodes_t, leaves=len(leaves), open=len(openn), excluded_exact=len(ex_ok), excluded_waiting=len(ex_wait), orig_python_pass=orig, semiburns_tied=len(semi),
++    rep.update(status=status, nodes=nodes_t, leaves=len(leaves), open=len(openn), excluded_exact=len(ex_ok), excluded_waiting=len(ex_wait), orig_python_pass=orig, semiburns_tied=len(semi), physical=len(phys),
+                empty=len(empty), other=other, bad=bad, min_surplus=min(surpl) if surpl else None, open_nodes=openn[:50],
+                waiting=ex_wait[:50], checker='tools/tree_certify.py + code/tbnb_certify.replay (unverändert)')
+     return rep

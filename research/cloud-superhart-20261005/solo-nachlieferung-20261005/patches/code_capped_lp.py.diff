@@ -1,0 +1,23 @@
+--- a/phase2/F/schranke/code/capped_lp.py
++++ b/phase2/F/schranke/code/capped_lp.py
+@@ -364,6 +364,20 @@
+                     if verbose:
+                         print(f'  round flat at it {it}: obj {M:.5f} (+{hist[-1] - hist[-1 - rf_it]:.2e} in {rf_it} it)', flush=True)
+                     return 'not_excluded', M, dict(it=it, round_flat=True)
++                # NEAR_FLAT (F/schranke, 05.10. 16:10, Übernahme): M flach in der toten Zone [need - CHECK_BELOW, need +
++                # ROUND_FLAT_MARGIN): dort prüft die Runde nicht (CHECK_BELOW) und endet nicht flach (ROUND_FLAT_MARGIN).  Messung 05.10.
++                # (analysis/superhart2/deadzone_scan2.py, 48 h): s17 ~21 h, Mac ~10 h Iterationszeit nach dem ersten flachen Abschnitt
++                # in der Zone (Runden bis NODE_MAXIT, z. B. f10_c3 r.0.4.3.2 PR2 > 6 h bei M = 5,0000...5,0013).  Ändert sich M über
++                # NEAR_FLAT_IT Iterationen um weniger als NEAR_FLAT, 'not_excluded' mit near_flat melden (rulecg frischt dann auf oder
++                # beendet die Runde).  Nur wenn gesetzt; nur Suche, Ausschluss weiter nur über true_check und die exakte Prüfung
++                nfl = float(os.environ.get('NEAR_FLAT', '0'))
++                nfl_it = int(os.environ.get('NEAR_FLAT_IT', '10'))
++                if nfl > 0 and len(hist) > nfl_it and lp.status == 'Optimal' \
++                        and need - float(os.environ.get('CHECK_BELOW', '0.02')) <= M < need + float(os.environ.get('ROUND_FLAT_MARGIN', '0.005')) \
++                        and abs(hist[-1] - hist[-1 - nfl_it]) < nfl:
++                    if verbose:
++                        print(f'  near flat at it {it}: obj {M:.5f} (|dM| {abs(hist[-1] - hist[-1 - nfl_it]):.1e} in {nfl_it} it, tote Zone)', flush=True)
++                    return 'not_excluded', M, dict(it=it, near_flat=True)
+                 # EARLY_MARGIN (F/schranke, 03.10. 00:10): liegt M schon deutlich unter need, die Robustheits-Marge (wie nach
+                 # der Konvergenz, s. unten) sofort setzen, damit die periodische Prüfung früher besteht; nur Suchphase,
+                 # ausgeschlossen wird weiterhin nur über true_check und die exakte Prüfung

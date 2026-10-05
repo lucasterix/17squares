@@ -1,0 +1,25 @@
+--- a/phase2/F/schranke/tools/rulecg.py
++++ b/phase2/F/schranke/tools/rulecg.py
+@@ -315,6 +315,7 @@
+         status, M, info = 'budget', M_first, dict(it=0)
+         mode = 'chunk'     # chunk: Abschnitte von refresh_it Iterationen; full: bis zur Konvergenz (Schrittweiten 16, 4, 1)
+         n_degen = 0        # 04.10. 23:00: Auffrischungen in Folge mit M exakt auf need (entartet)
++        n_near = 0         # 05.10. 16:10: Abschnitte, die flach in der toten Zone endeten (run_capped NEAR_FLAT)
+         while True:
+             t_left = a.tbudget - (time.time() - tr)
+             if t_left <= 60:
+@@ -370,6 +371,14 @@
+                     print('  entartet: M = need bei %d Auffrischungen in Folge, Rundenende' % n_degen, flush=True)
+                     status = 'not_excluded'; M = M_re
+                     break
++                # 05.10. 16:10 (Übernahme): Abschnitt endete flach in der toten Zone (run_capped NEAR_FLAT) -> nach RR_NEAR_STOP solchen
++                # Abschnitten Rundenende (der Treiber rundet weiter oder teilt).  Anlass f10_c3 r.0.4.3.2 PR2: nach jeder Auffrischung
++                # sinkt M um 0,0005-0,005 (weniger Zeilen) und steigt mit den Schnitten wieder auf 5,0000-5,0013.  Nur Suche
++                n_near += 1 if info.get('near_flat') else 0
++                if n_near >= int(os.environ.get('RR_NEAR_STOP', '3')):
++                    print('  %d Abschnitte flach in der toten Zone (M %.5f -> %.5f), Rundenende' % (n_near, M, M_re), flush=True)
++                    status = 'not_excluded'; M = M_re; rec['near_stop'] = n_near
++                    break
+                 mode = 'full' if abs(M - M_re) < float(os.environ.get('RR_REFRESH_DM', '0.002')) else 'chunk'
+                 M = M_re
+                 if it_tot >= maxit_all:

@@ -1,0 +1,31 @@
+--- a/phase2/F/superhart/tools/physical_frame_lp.py
++++ b/phase2/F/schranke/analysis/phys/tools/physical_frame_lp.py
+@@ -13,7 +13,7 @@
+ from capped_lp import CappedLP
+ from interval_class_lp import IntervalClassLP
+ 
+-T=F('4675530093604551/1000000000000000');D=F(4,5);R=F(1499,1000)
++T=F('4675530093604551/1000000000000000');D=F(4,5);R=F(os.environ.get('PHYS_R','1499/1000'))  # F/schranke 05.10.: Wandabstand der Mid-Boxen per Umgebung (6/5 = gebundene Box, 1453/1000 = einfacher Eckabstand)
+ class PhysicalLP(CappedLP):
+     def sweep(self,iv,box,mirror,W,thr,K=3):
+         if bool(box[4])!=mirror:return []
+@@ -88,7 +88,7 @@
+             for _ in range(35):
+                 iv=cl['ivs'][rng.integers(len(cl['ivs']))];r=iv['rf'];x0,x1,y0,y1=max(r,box[0]),min(float(T)-r,box[1]),max(r,box[2]),min(float(T)-r,box[3])
+                 if x0<=x1 and y0<=y1:batch.append((j,(rng.uniform(x0,x1),rng.uniform(y0,y1),(-1 if box[4] else 1)*iv['theta']),iv['b']))
+-    lp.add_rows(batch);need=classes[0]['n'];capped_lp.FAST_SEP=False;capped_lp.EARLY_OPEN_ENABLED=True;os.environ['EARLY_OPEN']='0.001';os.environ['EARLY_OPEN_IT']='3'
++    lp.add_rows(batch);need=classes[0]['n'];capped_lp.FAST_SEP=False;capped_lp.EARLY_OPEN_ENABLED=True;os.environ['EARLY_OPEN']=os.environ.get('PHYS_EARLY_OPEN','0.001');os.environ['EARLY_OPEN_IT']='3'
+     print('SETUP '+json.dumps(dict(columns=lp.K,warm_rows=len(batch),classes=[(c['name'],c['n']) for c in classes],need=need,cpu=time.process_time()-start)),flush=True)
+     # Quellgewichte liefern eine zulässige symmetrische Startbasis. Bei festen
+     # Gewichten presolviert HiGHS auf wenige freie Klassenminima. Danach werden
+@@ -97,7 +97,9 @@
+     seed=np.asarray([ws[oi]/normal if oi>=0 else 0. for oi,j in parents],dtype=float)
+     assert float(seed.max())<lp.wmax and float(lp.S.cost@seed)<lp.cap
+     idx=np.arange(lp.K,dtype=np.int32);lp.h.changeColsBounds(lp.K,idx,seed,seed);lp._dirty=True
+-    seed_obj=lp.solve();assert lp.status=='Optimal'
++    seed_obj=lp.solve()
++    if lp.status!='Optimal':
++        print('FIXED_SEED_SKIPPED '+json.dumps(dict(status=lp.status)),flush=True)  # F/schranke 05.10.: Startbasis nur Hilfe; ohne sie weiter
+     print('FIXED_SEED '+json.dumps(dict(M=seed_obj,cpu=time.process_time()-start)),flush=True)
+     lp.h.changeColsBounds(lp.K,idx,np.zeros(lp.K),np.full(lp.K,lp.wmax));lp._dirty=True;lp.h.setOptionValue('presolve','off')
+     if os.environ.get('PHYSICAL_PRIMAL','0')=='1':

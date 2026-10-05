@@ -1,0 +1,38 @@
+--- a/phase2/F/schranke/tools/node_ops.py
++++ b/phase2/F/schranke/tools/node_ops.py
+@@ -191,6 +191,26 @@
+     spl = tbnb.annulus_split(classes) if os.environ.get('ANNULUS', '1') == '1' else None
+     # SAT_FIX: nach einer Umnormierung geometrisch nur, wenn auch das umnormierte LP exakt entartet ist; sonst unverändert
+     dtol = float(os.environ.get('SAT_TOL', '1e-6')) if a.renormed else float(os.environ.get('DEGEN_TOL', '1e-3'))
++    face_info = None
++    if spl is None and abs(M - need) < dtol and os.environ.get('FACE_SPLIT', '0') == '1':
++        # 05.10. 17:10 (Übernahme): an exakt entarteten Knoten die Teilung mit den wenigsten Kindern wählen, die den Elternwert
++        # behalten können (Breite der optimalen Dualfläche, tools/face_split.py); die übrigen Kinder liegen schon mit den vererbten
++        # Spalten unter need.  Nur die Wahl; gewöhnliche gebundene Teilung (tbnb_certify.replay prüft exakt)
++        import time as _t
++        sys.path.insert(0, os.path.join(SDIR, 'tools'))
++        import sysbuild, face_split
++        c0 = _t.process_time()
++        lf = open(os.path.join(SDIR, 'logs', 'face_%s_%s.log' % (a.fam, a.id)), 'w')
++        try:
++            fs, ftab = face_split.face_split(st, tbnb, sysbuild, log=lambda s_: (lf.write(s_ + '\n'), lf.flush()))
++        except Exception as e:
++            fs, ftab = None, []
++            lf.write('face_split Fehler %r\n' % (e,))
++        lf.close()
++        if fs is not None:
++            spl = (fs[0], fs[1], int(fs[2]) if fs[1] == 't' else fs[2]); why = 'face'
++            b_ = [r_ for r_ in ftab if r_['i'] == fs[0] and r_['dim'] == fs[1] and str(r_['cut']) == str(fs[2])]
++            face_info = dict(cpu=round(_t.process_time() - c0, 1), surv=(b_[0]['surv'] if b_ else None), ncand=len(ftab))
+     if spl is None and abs(M - need) < dtol:
+         # 04.10. 23:30 (Übernahme): erst die Bandregel auf der fraktionalen Packung (auch bei entartetem LP vorhanden), sonst
+         # geometrisch ohne wirkungslose Achsenschnitte symmetrischer Stücke (geometric_split_sym)
+@@ -251,7 +271,7 @@
+         return
+     kids = tbnb.split_children_tied(classes, tuple(spl))
+     out = [prep(a.fam, '%s.%d' % (a.id, k), ch, chs) for k, ch in enumerate(kids)]
+-    print(json.dumps(dict(id=a.id, split=list(spl), why=why, M=M, need=need, norm_key=key, children=out, probe=probe_info), default=str))
++    print(json.dumps(dict(id=a.id, split=list(spl), why=why, M=M, need=need, norm_key=key, children=out, probe=probe_info, face=face_info), default=str))
+ 
+ 
+ if __name__ == '__main__':
