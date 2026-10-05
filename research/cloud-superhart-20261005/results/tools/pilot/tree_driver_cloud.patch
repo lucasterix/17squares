@@ -1,0 +1,57 @@
+--- tools/tree_driver.py.bak_cloud_orig	2026-10-05 13:49:37.881786642 +0000
++++ tools/tree_driver.py	2026-10-05 14:00:20.955889042 +0000
+@@ -21,6 +21,8 @@
+ from concurrent.futures import ThreadPoolExecutor, FIRST_COMPLETED, wait
+ SDIR = os.environ['S']; PY = os.environ['PY']
+ TIMEF = ['/usr/bin/time', '-l'] if sys.platform == 'darwin' else ['/usr/bin/time', '-v']
++if not os.path.exists('/usr/bin/time'):      # Cloud-Lauf 05.10.2026: Linux-Container ohne /usr/bin/time; nur Ressourcenprotokoll
++    TIMEF = []
+ 
+ 
+ class Stop(Exception):
+@@ -618,6 +620,14 @@
+     tag0, rec0 = renorm_step(tr, nd, tag0, rec0)
+     if tag0 == 'N0':
+         nd['steps'].append(dict(tag='N0', status=rec0.get('status'), M=rec0.get('M'), gap=rec0.get('gap')))
++    if getattr(tr.a, 'i0_only', False) and rec0.get('status') != 'excluded':
++        # Cloud-Lauf 05.10.2026 (--i0_only): nur Start-LP (Breitensuche über die Front); Knoten bleibt offen, ein späterer
++        # normaler Lauf übernimmt den vorhandenen I0-Zustand (lp_step) und setzt mit Runden/Teilung fort.
++        nd['final_tag'] = tag0; nd['final_state'] = state_path(tr.fam, nid, tag0)
++        nd['M'] = rec0.get('M'); nd['need'] = rec0.get('need') or nd.get('need'); nd['gap'] = rec0.get('gap')
++        nd['status'] = 'pending'; nd['i0_done'] = True
++        tr.log('%s I0 (nur Start-LP) Lücke %+.4f' % (nid, rec0.get('gap') or 0))
++        return
+     tag, rec = rounds(tr, nd, tag0, rec0)
+     nd['final_tag'] = tag; nd['final_state'] = state_path(tr.fam, nid, tag)
+     nd['M'] = rec.get('M'); nd['need'] = rec.get('need') or nd.get('need'); nd['gap'] = rec.get('gap')
+@@ -682,6 +692,8 @@
+     ap.add_argument('--sib_warm', action='store_true', help='Start-LP mit dem I0-Zustand des nächsten schon ausgewerteten Knotens als Quelle')
+     ap.add_argument('--grid', default='', help='Band-Gitter zuerst (Grad, z. B. 20): die Wurzel ohne LP-Teilung über alle Klassen an diesen '
+                                              'Neigungsschnitten in Zählkinder zerlegen (seit 02.10. 23:55)')
++    ap.add_argument('--only', default='', help='Cloud-Lauf: nur Knoten unter diesen Präfixen (Komma) rechnen; übrige bleiben unberührt')
++    ap.add_argument('--i0_only', action='store_true', help='Cloud-Lauf: nur Start-LPs (I0) der offenen Knoten, keine Runden/Teilungen')
+     a = ap.parse_args()
+     global PRIO, URGENT, TREE_TAG
+     PRIO = max(0, a.prio); URGENT = max(0, a.urgent); TREE_TAG = '%s_%s' % (a.fam, a.rid)
+@@ -722,8 +734,11 @@
+                 if any(n['id'] == q or n['id'].startswith(q + '.') for q in pref):
+                     return (-1, -n['depth'], n['id'])
+                 return (0, n['depth'], n['id']) if n['depth'] <= D0 else (1, -n['depth'], n['id'])
++            only = [q for q in a.only.split(',') if q]   # Cloud-Lauf 05.10.2026: nur Knoten unter diesen Präfixen
++            inside = lambda n: (not only) or any(n['id'] == q or n['id'].startswith(q + '.') for q in only)
++            i0skip = lambda n: a.i0_only and n.get('i0_done')
+             pend = [] if stop else sorted((n for n in tr.t['nodes'].values() if n['status'] == 'pending' and n['kind'] == 'eval'
+-                                           and n.get('not_before', 0) <= now), key=okey)
++                                           and n.get('not_before', 0) <= now and inside(n) and not i0skip(n)), key=okey)
+             for n in pend:
+                 if len(running) >= a.par:
+                     break
+@@ -731,7 +746,7 @@
+                 running[ex.submit(process, tr, n['id'])] = n['id']
+             tr.save()
+             if not running:
+-                if stop or not any(n['status'] == 'pending' and n['kind'] == 'eval' for n in tr.t['nodes'].values()):
++                if stop or not any(n['status'] == 'pending' and n['kind'] == 'eval' and inside(n) and not i0skip(n) for n in tr.t['nodes'].values()):
+                     break
+                 time.sleep(30)                   # nur noch zurückgestellte Wiederholungen: warten
+                 continue
