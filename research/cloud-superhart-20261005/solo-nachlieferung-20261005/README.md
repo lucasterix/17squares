@@ -9,7 +9,7 @@
 > - Die Tabelle in §2 unten ist der Zwischenstand von 23:15.
 > - Offen in f9_c4 sind nur noch die nicht entarteten Äste r.0.5.3.1, r.0.5.3.2 und r.0.6.2 (41 Knoten).
 > - Für die Cloud bleibt vor allem Punkt 1 (Audit) in §5.
-> - **06.10. 02:25:** Die lokale Ursprungssitzung baut die Hug-Erweiterung (c = 3, h = 1, m = 6: zehn Vektoren, m = 5: sechzehn
+> - **06.10. 02:20:** Die lokale Ursprungssitzung baut die Hug-Erweiterung (c = 3, h = 1, m = 6: zehn Vektoren, m = 5: sechzehn
 >   Vektoren) jetzt selbst, für f10_c3 r.1/r.2 und die Hug-Knoten von f9_c3. Eine eigene Cloud-Fassung ist nur als unabhängige
 >   Gegenprüfung sinnvoll; bitte vorher auf diesem Branch nachsehen, was schon vorliegt.
 
