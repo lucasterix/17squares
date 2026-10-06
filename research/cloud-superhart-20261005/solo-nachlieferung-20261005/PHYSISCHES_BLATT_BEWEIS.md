@@ -34,6 +34,9 @@ Zentrum. Die vier Eckquadrate besetzen also die vier Eckzonen eineindeutig.
 
 Die D4-Elemente, die eine Ecke auf die linke untere bringen, sind eine Drehung ρ und δρ, wobei δ die Diagonalspiegelung ist.
 Die Box `[0, D]²` ist δ-invariant. Das physische Stück der Ecke i ist deshalb die Zone i mit beiden Vorzeichen.
+Im Profil steht für Zone i das Bild von `[0, D]²` mit beiden Vorzeichen. Das ist eine **Obermenge** der möglichen
+Zentren, nämlich von `[1/2, D]²` und der Box der Klasse `corner`. Eine Obermenge schwächt nur die Voraussetzung des
+Zertifikats und ist daher zulässig.
 
 **Mid-Quadrate.** Ein Mid-Quadrat hat ein Bild mit Zentrum `(x, y)`, `x ∈ [6/5, T−6/5]`, `y ≤ D`. Im physischen Rahmen hat
 sein Zentrum also von genau einer Wand W einen Abstand ≤ D, von den beiden Nachbarwänden ≥ 6/5 > D und von der
@@ -57,7 +60,7 @@ Vertreter `(2,1,1,1)`, `(2,2,1,0)`, `(2,1,2,0)` äquivalent; die Prüfer zählen
 
 Für den Vertreter c besteht P_c(N) aus folgenden physischen Klassen:
 - je `int`-Klasse die acht Stücke aus §2 mit ihrer Zahl und Kette;
-- vier Eckklassen mit Zahl 1, Zone i, beide Vorzeichen, Kette der Klasse `corner`;
+- vier Eckklassen mit Zahl 1, Zone i (Bild von `[0, D]²`, Obermenge nach §3), beide Vorzeichen, Kette der Klasse `corner`;
 - je Wand W mit `c_W > 0` eine Klasse mit Zahl `c_W`, gedrehte Box `[6/5, T−6/5] × [0, D]`, beide Vorzeichen, Kette der
   Klasse `mid`.
 
@@ -89,3 +92,15 @@ Für den Vertreter c besteht P_c(N) aus folgenden physischen Klassen:
   gebundenen Gewichte verlangt.
 - Die Herleitung von P_c(N) aus den Klassen von N und die Vollständigkeit der Wandzahl-Vertreter prüft der Blattprüfer
   `tools/verify_physical_leaf.py` (Python) und `code/verify_physical_leaf.js` (JS) gesondert.
+- Unabhängiges Audit 06.10.2026, nur c = 4 (Cloud-Sitzung, `claude/serene-goodall-2h2lgf`, results/AUDIT_PHYSISCHES_BLATT_2026-10-06.md):
+  kein Fehler in Beweis und Prüfern. Umgesetzt wurden die Empfehlungen „Eckzonen als Obermenge benennen“ (§3, §4) und
+  „L der Basis = LNAT in Python prüfen“ (`tools/verify_physical_profile.py`).
+- Vorzeichen-Mutationstest 06.10.2026 (`analysis/physcert/sign_mutation_test.py`, Ergebnisse in `analysis/physcert/sign_test/`):
+  - Aufbau: ein Punktbild mit Gewicht 1, Budget 1, eine Klasse mit Zahl 2 und einem Stück, Halbwinkel tan(θ/2) in
+    [11/125, 13/125]. Der Punkt liegt im Kern jedes Quadrats der Box bei +θ und in keinem bei −θ (Ränder ≈ 0,03 nativ).
+  - Ergebnis in Python und JS: A (Stück −, Punkt p) FAIL Γ = 0, B (+, p) PASS Γ = 1, C (−, gespiegelt) PASS Γ = 1,
+    D (+, gespiegelt) FAIL Γ = 0.
+  - Das Muster A = D ≠ B = C zeigt, dass Stücke mit Vorzeichen − als Orientierung −θ ausgewertet werden, wie es die
+    Geometrie verlangt. Bei ignoriertem Vorzeichen wäre A = B.
+
+<!-- §6 (Hug-Blatt, c = 3, h = 1) steht lokal in F/schranke und stammt von der Ursprungssitzung; nicht Teil dieser Nachlieferung. -->

@@ -86,6 +86,7 @@ def main(path, base_cert_path):
     assert type(D) is int and D > 0 and LDF.denominator == 1
     LD = int(LDF)
     assert cert.get('coordinate_denominator', D) == D and F(cert.get('L', base['L'])) == F(base['L']), 'coordinate system'
+    assert F(base['L']) == LNAT, 'Spiegelachse: L der Basis = LNAT (Audit 06.10.)'
     # --- orbit structure (coordinates only; weights come per image)
     nb = len(base['point_orbits'])
     K = cert.get('extra_point_orbits', 0)

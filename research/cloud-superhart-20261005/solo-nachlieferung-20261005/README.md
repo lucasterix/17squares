@@ -8,7 +8,11 @@
 > - Baum und Baumzertifikat liegen in `data/tree/*_20261006_0211.json`.
 > - Die Tabelle in §2 unten ist der Zwischenstand von 23:15.
 > - Offen in f9_c4 sind nur noch die nicht entarteten Äste r.0.5.3.1, r.0.5.3.2 und r.0.6.2 (41 Knoten).
-> - Für die Cloud bleibt vor allem Punkt 1 (Audit) in §5.
+> - **Audit der Cloud** (06.10., Commit c403f76): kein Fehler. Die drei Empfehlungen sind umgesetzt (02:53):
+>   L = LNAT in `verify_physical_profile.py`, Eckzonen im Beweis als Obermenge benannt, Vorzeichen-Mutationstest
+>   (`analysis/physcert/sign_mutation_test.py`, `data/sign_test/`).
+>   Ergebnis in Python und JS: A(−,p) FAIL, B(+,p) PASS, C(−,p′) PASS, D(+,p′) FAIL. Das Muster A = D ≠ B = C zeigt die
+>   richtige Vorzeichensemantik.
 > - **06.10. 02:20:** Die lokale Ursprungssitzung baut die Hug-Erweiterung (c = 3, h = 1, m = 6: zehn Vektoren, m = 5: sechzehn
 >   Vektoren) jetzt selbst, für f10_c3 r.1/r.2 und die Hug-Knoten von f9_c3. Eine eigene Cloud-Fassung ist nur als unabhängige
 >   Gegenprüfung sinnvoll; bitte vorher auf diesem Branch nachsehen, was schon vorliegt.
