@@ -25,6 +25,9 @@ Knoten liegen darin.
 - Einzelheiten stehen in README §2. Kind .2 ist physisch zu und wird exakt gebaut, .5 ist gebunden zu, .0 war schon zu.
   Offen sind .1, .3 und .4, die Läufe dazu laufen.
 - Die 187 noch nicht exakt geprüften Blätter in diesem Ast entfallen, sobald die physischen Blätter eingetragen sind.
+- **Nachtrag 06.10., 02:11:** Der Ast r.0.5.3.0 ist vollständig EXAKT geschlossen (.0/.5 gebunden, .1–.4 physisch).
+  Der f9_c4-Baum hat danach 102 Knoten; alle 35 Blätter sind exakt, 41 Knoten sind offen, und zwar nur in r.0.5.3.1,
+  r.0.5.3.2 und r.0.6.2.
 - Nachtrag 23:15: Die beiden Kopf-Zertifikate sind EXAKT (Python + JS). Kind .1 ist in zwei von drei Fällen aus
   ((2,1,1,1) 3,98893, (2,2,1,0) 3,76021). Kind .2 hat für alle drei Fälle Python PASS; JS läuft.
 

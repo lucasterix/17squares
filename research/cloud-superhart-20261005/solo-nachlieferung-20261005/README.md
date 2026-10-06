@@ -1,5 +1,15 @@
 # Nachlieferung der Solo-Sitzung F/schranke – 05.10.2026, Stand 23:15 MESZ (erste Fassung 23:00)
 
+> **Stand 06.10., 02:11: Der entartete Ast f9_c4 r.0.5.3.0 ist vollständig EXAKT geschlossen.**
+> - .0 und .5 sind gebundene Blätter.
+> - .1–.4 sind physische Blätter, in `data/leaf_r.0.5.3.0.{1..4}/`: je drei Zertifikate, Python- und JS-Berichte bitgleich,
+>   Blattprüfer in Python und JS PASS.
+> - `tools/tree_certify.py`: 35/35 Blätter exakt, 4 davon physisch, keine Fehler.
+> - Baum und Baumzertifikat liegen in `data/tree/*_20261006_0211.json`.
+> - Die Tabelle in §2 unten ist der Zwischenstand von 23:15.
+> - Offen in f9_c4 sind nur noch die nicht entarteten Äste r.0.5.3.1, r.0.5.3.2 und r.0.6.2 (41 Knoten).
+> - Für die Cloud bleiben Punkt 1 (Audit) und Punkt 3 (Hug-Erweiterung für f10_c3 r.1/r.2) in §5.
+
 Für die Cloud-Sitzung auf `claude/serene-goodall-2h2lgf`. Dieser Branch `solo/superhart-nachlieferung-20261005` setzt auf
 deren Commit `2469c6c` auf. Er fügt nur diesen Ordner hinzu, ein Merge ist deshalb konfliktfrei:
 

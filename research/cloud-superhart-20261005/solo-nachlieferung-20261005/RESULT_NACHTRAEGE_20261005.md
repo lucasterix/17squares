@@ -1,4 +1,4 @@
-# Nachträge 05.10.2026, 13:23–23:00 (Auszug aus F/schranke/RESULT.md)
+# Nachträge 05.10.2026, 13:23 bis 06.10.2026, 02:11 (Auszug aus F/schranke/RESULT.md)
 
 **Nachtrag 13:23 (05.10.) – Kerne auf die schließenden Wurzeln; Analyse der superharten Wurzeln f9_c4 r.0, f10_c3 r.1/r.2 (Auftrag des Nutzers):**
 - **Kapazität (13:00):**
@@ -134,4 +134,54 @@
   - Kopf-Zertifikate mit Python-Berichten;
   - Pools, physische und gebundene Zustände sowie Logs;
   - den f9_c4-Baum und den Stand aller Wurzeln.
+
+**Nachtrag 00:50 (06.10.) – Zwei physische Blätter im f9_c4-Baum eingetragen (EXAKT):**
+- **r.0.5.3.0.2** (00:18) und **r.0.5.3.0.1** (00:50) haben jetzt den Status `excluded_physical`.
+  - Je Blatt gibt es drei Wandfall-Zertifikate (PHYS_R = 6/5). Python- und JS-Prüfer sind bitgleich PASS (gleiche Überschüsse,
+    Klassenminima und SHA-256). Blattprüfer: Python PASS und JS PASS.
+  - Eingetragen mit `tools/apply_physical_leaf.py` bei angehaltenem Treiber, mit den Sicherungen `.bak_phys_221830` und
+    `.bak_phys_224924`.
+  - `tools/tree_certify.py` nimmt beide Blätter an (physical 2, keine Fehler).
+
+  | Blatt | need | (2,1,1,1) M / Überschuss | (2,2,1,0) | (2,1,2,0) | JS je Zertifikat | ersetzt |
+  |---|---:|---|---|---|---|---|
+  | r.0.5.3.0.2 | 3 | 2,99198 / 8 016 671 | 2,79758 / 118 224 507 | 2,85029 / 69 196 810 | 4 660–5 040 s | 15 Knoten, 10 offen |
+  | r.0.5.3.0.1 | 4 | 3,98894 / 11 062 982 | 3,76021 / 188 279 465 | 3,80481 / 101 097 714 | 5 080–5 450 s | 705 Knoten (432 zu, 255 geteilt), 18 offen |
+
+- **Kopf r.0.5.3.0:** (2,2,1,0) und (2,1,2,0) sind EXAKT (Python + JS, Überschüsse 58 498 028 / 19 788 182). (2,1,1,1) bleibt am
+  Kopf offen; deshalb geht der Weg über die Kinder.
+- **Übrige Kinder von r.0.5.3.0:**
+  - .0 und .5 sind gebunden zu; .5 im Baum bei I0 mit Lücke −0,0618, Prüfung läuft.
+  - .4 ist physisch in allen drei Fällen aus (3,89628 / 3,67994 / 3,71728, need 4). Python PASS für alle drei, JS läuft.
+  - .3: (2,1,1,1) 2,98406 und (2,1,2,0) 2,80671 sind aus (need 3); (2,2,1,0) bei 2,766 ist fast konvergiert.
+- **f9_c4-Baum jetzt:** 87 statt 804 Knoten, 34 offen, davon .3 und .4 in Arbeit; 31 Blätter, davon 27 exakt.
+  - Die Prüfschleife läuft wieder (STOP_CERT aufgehoben), weil nur noch gebundene Blätter mit billiger Prüfung übrig sind.
+  - Die übrigen 32 offenen Knoten (r.0.5.3.1, r.0.5.3.2, r.0.6.2) sind nicht entartet (Lücken +0,002 bis +0,068) und
+    bleiben im gewöhnlichen Baum.
+- Die Zeitangaben dieses und des vorigen Nachtrags stammen von `date`. Die Einträge 23:08/23:13 in `queue.log` sind
+  nachträglich korrigiert worden.
+
+**Nachtrag 02:11 (06.10.) – f9_c4: entarteter Ast r.0.5.3.0 vollständig EXAKT geschlossen:**
+- **Ast r.0.5.3.0:** Kopfteilung `[2, 't', 1495]` mit sechs Kindern.
+  - **.0** und **.5**: gebundene Blätter, Python + JS PASS (Überschüsse 4 399 812 bzw. 68 415 351).
+  - **.1–.4**: physische Blätter (`excluded_physical`), je drei Wandfall-Zertifikate mit PHYS_R = 6/5. Python- und
+    JS-Prüfer bitgleich PASS, Blattprüfer in Python und JS PASS.
+
+  | Blatt | need | (2,1,1,1) M / Überschuss | (2,2,1,0) | (2,1,2,0) |
+  |---|---:|---|---|---|
+  | .1 | 4 | 3,98894 / 11 062 982 | 3,76021 / 188 279 465 | 3,80481 / 101 097 714 |
+  | .2 | 3 | 2,99198 / 8 016 671 | 2,79758 / 118 224 507 | 2,85029 / 69 196 810 |
+  | .3 | 3 | 2,98406 / 15 940 919 | 2,76560 / 139 382 079 | 2,80671 / 75 690 191 |
+  | .4 | 4 | 3,89628 / 61 343 360 | 3,67994 / 154 211 189 | 3,71728 / 65 156 750 |
+
+  - Die JS-Prüfung dauerte 4 150–5 450 s je Zertifikat.
+  - Eingetragen mit `tools/apply_physical_leaf.py`; Sicherungen `.bak_phys_221830/224924/232852/001103`.
+  - Ersetzt sind 720 Knoten des gebundenen Baums, davon 28 offene.
+- **`tools/tree_certify.py` f9_c4 r.0:** 102 Knoten, 35 Blätter, **alle 35 exakt** (physical 4), keine Fehler; INCOMPLETE nur
+  wegen 41 offener Knoten.
+- **Offen bleiben die nicht entarteten Äste:** r.0.5.3.1, r.0.5.3.2 und r.0.6.2 (Lücken +0,002 bis +0,068). Sie werden im
+  gewöhnlichen Baum weitergerechnet; der Treiber bevorzugt jetzt r.0.6.2 und r.0.5.3.2, deren Kinder kleine Elternlücken haben.
+- **Folgerung:** Die physischen Wandzahl-Profile schließen exakt entartete c = 4-Teilbäume, die das gebundene Modell nicht
+  schließen kann. Für die Hug-Knoten von f10_c3 r.1/r.2 fehlt noch die Hug-Erweiterung (superhart §5, 10 Wandzahlvektoren);
+  das liegt bei der Ursprungssitzung bzw. der Cloud.
 
