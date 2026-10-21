@@ -1,0 +1,177 @@
+# Objection resolution h16w-release-diff-f0: Task 3, rounding of Corollary M3 at cfe8ee4
+
+(REPORT.txt because the harness refused the REPORT.md write.)
+
+- Objection source: worker h16w-release-diff (run 20260924-04), Task 3. Auditor's verdict: REPAIRABLE.
+- Resolver: teams/team-a/runs/20260924-04/resolve/h16w-release-diff-f0/. I did not author H16W, the
+  release or the audit.
+- Object: the Team B formal release cfe8ee49b15e93d5b482805b389dea335dea3c2f, directory
+  teams/team-b/runs/20260923-01/h16w/. Pinned sha256 of the content read with git show:
+  - H16W_results.tex 0c6a658774f47428ffa89b85baefd1870a063e411efbe30bade4d92f117d98a2
+    (blob c38094195e6b..., identical to the preview b80738a)
+  - REPORT.md cf785d095060c8de2387fe66f3e40778e41624054cef92991e51cb86d2039b8d (new at cfe8ee4)
+  - H16W.tex dafaaa52f25788300e1958e7b6b290a8ed857dd69b9f68edfe7107579e456815
+  - H16W_limits.tex d7654075fdccd6c614a64820d27caaea79d62adfaca3ef86039e869d97538fe9
+  - claim.json 41ca0d77251c3601c87e0e50ff0c540ba5a816e960966cf02814a9ad23328f66
+  - the commit subject of cfe8ee4
+- RESOLUTION: REPAIR. The step is invalid as written. I supply an explicit repair and prove it
+  sufficient.
+- Severity: statement. Three summary statements assert more than the proof gives. The theorem-level
+  Corollary M3 (H16W_results.tex l.42-51, "tau_3 > t(21/20)") is correct and is not disputed.
+- Labels: the derivation is PROVED; the exact checker is COMPUTED_RIGOROUS (Fraction/integers).
+
+## 1. The disputed step
+
+Three places state tau_3 > 2.9416 deg as the content of M3:
+- (S1) H16W_results.tex l.104: "tau_1>9 deg, tau_2>5.79 deg, tau_3>2.9416 deg (the last one candidate)".
+- (S2) REPORT.md l.11: "Corollary M3. Every admissible 17-square packing with L <= V has at least 3
+  squares of width > 21/20, i.e. tau_3 > 2.9416 deg".
+- (S3) The cfe8ee4 commit subject: "Corollary M3 tau3 > 2.9416 deg".
+
+## 2. Domain, conventions and dependencies
+
+Domain:
+- Admissible packings as in PROBLEM.tex: seventeen closed unit squares in [0,L]^2, interiors
+  pairwise disjoint, boundary contact allowed, L <= V = 11689/2500.
+- Unsigned tilt tau in [0, pi/4]: the distance from theta to the nearest multiple of pi/2.
+- Width: w = |cos theta| + |sin theta| = f(tau), where f(x) = cos x + sin x = sqrt2 sin(x + pi/4).
+- tau_1 >= ... >= tau_17 are the sorted tilts.
+
+Dependencies:
+- M3, and hence every tau_3 bound below, rests on H16W(21/20) and Theorem PR(a),(b) of the release.
+  This is the Team B candidate TEAM-B-R02-H16W. The Team A cross-audit is SOUND (xaudit-b-h16w,
+  transferred to cfe8ee4 by h16w-release-diff). It is NOT master-accepted.
+- H16W itself uses H16.tex at 370fcae, which is master-accepted with H16-R3.
+- This resolution uses none of CM9, F15, RP3/RP4, MP6/MP7, WP147, RC1 or the admission prototype.
+
+## 3. Derivation
+
+(D1) Monotonicity.
+- f'(x) = cos x - sin x > 0 on [0, pi/4), so f is strictly increasing on [0, pi/4].
+- f(0) = 1 < 21/20 < sqrt2 = f(pi/4). Hence there is a unique t1 = t(21/20) in (0, pi/4) with
+  f(t1) = 21/20.
+- t1 = arcsin(21/(20 sqrt2)) - pi/4, because t1 + pi/4 lies in [pi/4, pi/2], where arcsin inverts sin.
+
+(D2) Half-angle form.
+- Put m = tan(x/2). Then f(x) = w(m) = (1 + 2m - m^2)/(1 + m^2).
+- 20(1 + 2m - m^2) - 21(1 + m^2) = -(41m^2 - 40m + 1). This is a degree-2 polynomial identity,
+  checked at four points. So w(m) = 21/20 iff 41m^2 - 40m + 1 = 0.
+- w'(m) = -2(m^2 + 2m - 1)/(1 + m^2)^2 > 0 on [0, sqrt2 - 1).
+- The root m* = (20 - sqrt359)/41 lies in (0, sqrt2 - 1). The other root exceeds 20/41 > sqrt2 - 1.
+- Hence t1 = 2 arctan(m*).
+
+(D3) M3 in tilt form. By (D1), "at least three squares of width > 21/20" iff "at least three tilts
+> t1" iff tau_3 > t1. So the correct tilt form of M3 is exactly tau_3 > t1, as l.46 states.
+
+(D4) When a decimal form is valid. The inference "tau_3 > t1, hence tau_3 > c deg" is valid for all
+packings iff t1 >= c*pi/180.
+- If t1 >= c deg, then tau_3 > t1 >= c deg.
+- If t1 < c deg, any real tau in (t1, c deg] satisfies the premise and not the conclusion.
+
+(D5) Exact enclosure of t1, by two independent routes.
+- Both routes use the bracket pi in (pi_lo, pi_hi), of width < 1e-25, from Machin's formula. The
+  formula is proved from the Gaussian-integer identity (5+i)^4 (239-i) = 114244 (1+i), which is
+  checked exactly, plus the range argument, with alternating-series bounds for arctan.
+- Route A (algebraic): sqrt359 bracketed to 1e-30 by integer isqrt, giving a bracket on m*; then
+  alternating-series bounds for arctan at the bracket endpoints (arctan is increasing). Result:
+  - t1 in (0.05134016783593, 0.05134016783594) rad
+  - t1 in (2.941574936492, 2.941574936493) deg
+- Route B (trigonometric, independent of A): for 0 < x < 1,
+  x - x^3/6 < sin x < x - x^3/6 + x^5/120 and 1 - x^2/2 < cos x < 1 - x^2/2 + x^4/24.
+  Together with (D1), with lower/upper bounds taken at the pi-bracketed arguments, this gives:
+  - f(2.9416 deg) > 21/20, with margin >= 1.2197e-7, so t1 < 2.9416 deg.
+  - f(2.9415 deg) < 21/20 and f(2.94157 deg) < 21/20, so t1 > 2.94157 deg > 2.9415 deg.
+  - f(0.05134) < 21/20 < f(0.051341), so 0.05134 < t1 < 0.051341 rad.
+
+Conclusion of the derivation:
+- t1 < 2.9416 deg, so by (D4) with c = 2.9416 the step fails.
+- Certified counterexample to the inference: tau = 2.94158 deg has tau > t1 (t1 < 2.94158 deg) and
+  tau <= 2.9416 deg.
+- S1-S3 therefore also exclude every packing with tau_3 in (t1, 2.9416 deg]. That would need H16W(w)
+  for w = f(2.9416 deg) > 21/20. The release does not prove this: its certificate and rules are for
+  w1 = 21/20 exactly.
+- This is NOT a counterexample to the packing statement "tau_3 > 2.9416 deg". No admissible packing
+  with L <= V and tau_3 in (t1, 2.9416 deg] is known. E1 has seven widths > f(2.9416 deg). The
+  statement is unproved, not refuted. Hence the resolution is a repair, not a counterexample.
+
+## 4. Repair (proved sufficient)
+
+- R-S1 (H16W_results.tex l.104): "... tau_2 > 5.79 deg, tau_3 > t(21/20) = arcsin(21/(20 sqrt2)) - pi/4
+  (> 2.9415 deg, > 0.05134 rad) (the last one candidate)". The sharper "> 2.94157 deg" is also
+  certified.
+- R-S2 (REPORT.md l.11): "... width > 21/20, i.e. tau_3 > t(21/20) = arcsin(21/(20 sqrt2)) - pi/4
+  (> 2.9415 deg, > 0.05134 rad)".
+- R-S3 (commit subject): a commit message is immutable, and no history rewrite is allowed. Team B
+  should record the correction in its next commit or handoff. Registry entries must use the
+  repaired form.
+
+Why the repair is sufficient:
+- By (D3) the main inequality of R-S1/R-S2 is exactly M3.
+- By (D5), t1 > 2.94157 deg > 2.9415 deg and t1 > 0.05134 rad, so each parenthetical follows by
+  transitivity.
+- The status is the same as M3's: CONDITIONAL on H16W(21/20) + Theorem PR (candidate).
+- The rest of S1 is safe. tau_1 > 9 deg is CM9's exact threshold. tau_2 > 5.79 deg needs
+  t(5479/5000) > 5.79 deg, which is certified here (f(5.79 deg) < 5479/5000).
+
+The auditor's detail is confirmed:
+- The auditor's bracket [2.9415749365, 2.9415749365] deg agrees with mine.
+- The auditor's proposed replacement is sufficient.
+
+## 5. Forms checked and acceptable
+
+- "~ 2.9416 deg" (H16W.tex l.27; H16W_results.tex l.5, 45, 70; REPORT.md l.7; claim.json statement
+  and coverage_gain): a correct nearest 4-decimal rounding and an approximation, not a bound.
+  Recommendation: write "~ 2.94157 deg", which is certified to lie in (2.94157, 2.94158).
+- "~ 2.942 deg" (H16W.tex l.33): correct.
+- "~ 0.051340 rad": certified, since 0.05134 < t1 < 0.051341.
+- H16W_limits.tex l.72-74 and REPORT.md l.111 ("tau_3 > 2.94 deg ... untouched/open") describe the
+  remainder. Since 2.94 deg < t1, they describe a superset of the true remainder. That overstates
+  the gap, not the coverage, so it is safe.
+- r3 = 110276394/2^32 (H16W_results.tex part (i)): w(r3) < 21/20 <= w(r3 + 2^-32) exactly, and
+  r3 + 2^-32 < sqrt2 - 1. So m <= r3 implies w(m) <= w(r3) < 21/20, and removing the boxes
+  {m_i <= r3} is safe.
+- M3 contains F15, since 1 + 1/64 < 21/20.
+
+## 6. Replay
+
+Command (from the worktree root; never -O):
+
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260924-04/resolve/h16w-release-diff-f0/m3_rounding_exact.py
+
+- Expected last line: M3 ROUNDING RESOLUTION PASS (35 checks).
+- Log: m3_rounding_exact.log.
+- Runs in under 1 s. Standard library only.
+- Every certified comparison is Fraction or integer arithmetic; no floats are used anywhere.
+- No producer code is used.
+- Input: archive/legacy_workspace/candidate_data.json (sha256 3928c7e5...), for the E1 control only.
+- sha256 of m3_rounding_exact.py at the time of the logged run: b8ba4d5e7f4bb52641e8b6ced270b162b0a433112eb01e8c8c5877c1d36dd1c2.
+
+## 7. Adversarial checks and negative control
+
+- E1 (an actual packing at U < V): I read its 60-digit decimals as exact rationals, with a 1e-50
+  error margin. It has 7 squares of width > 21/20, so M3 and the repair do not exclude E1. It also
+  has 7 widths > f(2.9416 deg), so E1 does not refute the unsafe form either.
+- Routes A and B agree. They share only the Machin pi bracket.
+- Independence:
+  - My checker is my own code, independent of the auditor's own_constants.py.
+  - It is also independent of the earlier resolver xaudit-b-h16w-f0, which resolved the same
+    rounding at the preview b80738a with the same outcome.
+  - I read that resolver's report and the auditor's log only after my checker had passed.
+- Disclosure: besides git show/log/ls-tree, I ran read-only `git rev-parse <commit>:<path>` and
+  `git cat-file -t` once each to confirm blob identity. Nothing was mutated. The blob identity of
+  H16W_results.tex also follows from the equal sha256 above.
+
+## 8. Coverage and remaining gap
+
+- This resolution adds no new coverage.
+- The GAP stays open for Team B: apply R-S1 and R-S2 in its files, and record R-S3.
+- M3 remains a candidate: CONDITIONAL on H16W(21/20) + Theorem PR, and not master-accepted.
+- H16W for widths in (21/20, 1.0958768) is open.
+- G is open.
+
+## Files
+
+- REPORT.txt
+- m3_rounding_exact.py
+- m3_rounding_exact.log
+- resolution.json

@@ -1,0 +1,67 @@
+OK   sha v2
+OK   sha v2_1
+OK   v2 unchanged at 5849d32
+OK   no definition removed: []
+OK   new definitions are exactly the liveness helpers: ['=SHUTDOWN_GRACE', '=SHUTDOWN_INFO', '_exited', 'bounded_shutdown']
+OK   AST-changed definitions are exactly worker_init, traverse, main, VERSION: ['=VERSION', 'main', 'traverse', 'worker_init']
+     AST-identical: 22 definitions, incl. decide=True, process_box=True, solve_task=True, parse_cert_bytes=True, exact_checks=True, build_tasks=True, positive_int=True, positive_decimal=True, GuardedParser=True, _on_signal=True, write_log=True, =EXIT_FOR=True
+OK   unchanged: decide
+OK   unchanged: process_box
+OK   unchanged: solve_task
+OK   unchanged: parse_cert_bytes
+OK   unchanged: exact_checks
+OK   unchanged: build_tasks
+OK   unchanged: positive_int
+OK   unchanged: positive_decimal
+OK   unchanged: GuardedParser
+OK   unchanged: _on_signal
+OK   unchanged: write_log
+OK   unchanged: =EXIT_FOR
+OK   unchanged: init_globals
+OK   unchanged: rlow
+OK   unchanged: =INT_RE
+OK   unchanged: =INTERRUPTED
+     replace v2 2-2 -> v2_1 2-34
+     replace v2 42-42 -> v2_1 74-74
+     insert  v2 49-48 -> v2_1 81-82
+     replace v2 50-50 -> v2_1 84-86
+     replace v2 221-222 -> v2_1 257-261
+     insert  v2 229-228 -> v2_1 268-273
+     insert  v2 371-370 -> v2_1 416-471
+     replace v2 374-374 -> v2_1 475-476
+     insert  v2 378-377 -> v2_1 480-481
+     replace v2 417-417 -> v2_1 521-523
+     insert  v2 587-586 -> v2_1 693-696
+     replace v2 608-608 -> v2_1 718-725
+     --- v2[2-2] '"""wp_verify_v2.py -- repaired EXACT-INTEGER verifier for weighted unavoidable point sets.'
+     +++ v2_1[2-34] '"""wp_verify_v2_1.py -- wp_verify_v2.py plus the liveness fix L1 (EXACT-INTEGER verifier f'
+     --- v2[42-42] 'Usage: python wp_verify_v2.py CERT [--nsq 17] [--procs 10] [--grid 16] [--tgrid 8]'
+     +++ v2_1[74-74] 'Usage: python wp_verify_v2_1.py CERT [--nsq 17] [--procs 10] [--grid 16] [--tgrid 8]'
+     --- v2[49-48] ''
+     +++ v2_1[81-82] 'import multiprocessing\nimport multiprocessing.connection as mp_connection'
+     --- v2[50-50] 'VERSION = "wp_verify_v2 (2026-09-23, WP-1 repair)"'
+     +++ v2_1[84-86] 'VERSION = "wp_verify_v2_1 (2026-09-23, WP-1 repair + L1 liveness fix; not pinned WP147 evi'
+     --- v2[221-222] '    # workers ignore interrupts; the parent decides and always rejects on interrupt\n    fo'
+     +++ v2_1[257-261] '    # v2.1 (L1): workers ignore only the console interrupts SIGINT/SIGBREAK (the parent de'
+     --- v2[229-228] ''
+     +++ v2_1[268-273] "    sig = getattr(signal, 'SIGTERM', None)\n    if sig is not None:\n        try:\n          "
+     --- v2[371-370] ''
+     +++ v2_1[416-471] 'def _exited(p):\n    """True if process p has terminated (its sentinel is ready).  Does not'
+     --- v2[374-374] '    Stops early ONLY on the way to a rejection (failure count reached, interrupt, error)."'
+     +++ v2_1[475-476] '    Stops early ONLY on the way to a rejection (failure count reached, interrupt, error).\n'
+     --- v2[378-377] ''
+     +++ v2_1[480-481] '    pending = set()\n    SHUTDOWN_INFO.clear()'
+     --- v2[417-417] '        ex.shutdown(wait=True, cancel_futures=True)'
+     +++ v2_1[521-523] '        # v2.1 (L1): bounded shutdown instead of ex.shutdown(wait=True, cancel_futures=Tru'
+     --- v2[587-586] ''
+     +++ v2_1[693-696] "    rec['pool_shutdown'] = dict(SHUTDOWN_INFO)       # v2.1: liveness record only\n    if S"
+     --- v2[608-608] '    sys.exit(main())'
+     +++ v2_1[718-725] "    _code = main()\n    if SHUTDOWN_INFO and not SHUTDOWN_INFO.get('manager_thread_stopped'"
+OK   traverse: identical AST after undoing the liveness edits (docstring excluded)
+OK   main: identical AST after removing the pool_shutdown record and print
+OK   worker_init: v2 ignores SIGINT,SIGBREAK,SIGTERM; v2_1 ignores SIGINT,SIGBREAK and sets SIGTERM default
+     exit constants: {'EXIT_OK': 0, 'EXIT_MATH': 1, 'EXIT_INPUT': 2, 'EXIT_INCOMPLETE': 3}
+OK   only EXIT_OK is 0
+OK   EXIT_OK used once in main, in finish(True, ...) right after the VERIFIED print
+OK   __main__: exit code is main()'s return value (os._exit only when the pool thread did not stop)
+V21 STATIC CHECK OK

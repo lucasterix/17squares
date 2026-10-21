@@ -1,0 +1,129 @@
+Claim or experiment -- rd-area (regime R-D: area budgets combined with chord budgets)
+(Plain text: the harness refuses .md report writes for this worker.  Full write-up: RD_AREA.txt.)
+
+- Claim IDs / approach family: TEAM-A-R03-RD-ZONE, TEAM-A-R03-RD-EMPTY, TEAM-A-R03-RD-EXT,
+  TEAM-A-R03-RD-MAP.  Family: A-AREA (weighted band budgets + chord zones), regime R-D.
+- Producer and immutable base commit: Team A worker rd-area, run 20260923-01 wave 5.  Inputs at
+  7bac6d4; worktree files read are hash-pinned in the scripts.  No producer commit exists yet for this
+  directory; the spawner commits.
+- Status: candidate (exact-replayed by the producer only).  No independent audit yet.
+- Exact domain and quantifiers: all admissible packings of 17 closed unit squares in [0,L]^2 with
+  L <= V = 11689/2500; pairwise disjoint interiors; boundary contact allowed; unsigned tilts
+  t in [0,45] deg; chords are open; s = 3937/4000, d = V-4s, h = s-d, o = d+h/2.
+- Exact statements:
+  * TEAM-A-R03-RD-EMPTY: no such packing has all unsigned tilts <= 8.28 deg.  So every packing with
+    L <= V has a square of unsigned tilt > 8.28 deg, and regime R-D of COVERAGE_A.md is empty at
+    every level.
+  * TEAM-A-R03-RD-EXT: no such packing has all unsigned tilts <= 9 deg (10x10 weight, certified).
+    So every packing with L <= V has a square of unsigned tilt > 9 deg.
+  * TEAM-A-R03-RD-ZONE: Theorem WB (sum of I_W over the 17 squares <= 16 for every band weight W),
+    Lemma Z (zone lemma), Lemma C (walls), Theorem ZC (if w(T) <= w* = (1+sqrt(1-s^2))/s,
+    2 sigma_T^2 < 1 and m_W >= theta on [0,T], then all tilts <= T forces theta <= 8/9).
+  * TEAM-A-R03-RD-MAP (task 1): inside R-D, every L0-L2 count rule is implied by BGA + BGA-CURVE;
+    BGA gives min k = 10/9/8/7 by tau_1 band.  Corollary ZC-UNIF: the uniform weight with the BGA-CURVE
+    bins excludes all tilts <= 7.5 deg.
+- Dependencies: RD-ZONE, RD-EMPTY and RD-EXT use NOTHING outside this directory: no RP3/RP4 (Team-A audited,
+  not master-accepted), no MP6/MP7, no TEAM-A-R01-STRUCT or TEAM-A-R01-RP4O1, no FC1, no BGA.
+  RD-MAP uses BGA/BGA-CURVE (Team-A audited SOUND, NOT master-accepted) and FC1 (inherited-audited).
+
+## Proof or certified construction
+
+Summary (full text in RD_AREA.txt, Sections 2-5):
+1. Theorem WB.  Let W >= 0 be s-periodic in x and y, vanish outside the band grid, and have
+   integral 1 per period cell.  [0,V]^2 contains exactly 16 band cells, so sum_i I_W(Q_i) <= 16.
+2. Lemma Z.  If the centre's x-coordinate (mod s) is outside (l/2-h, s-l/2), l = w - s(w^2-1), then
+   some band column lies within l/2 of the centre.  There every vertical chord of the square has
+   length >= s (chord profile), so the chords collect a full y-period of W, and I_W >= 1.  This is the
+   CHORD-BUDGET ingredient, and it holds for every band weight.
+3. Lemma C.  For w <= w*, containment in [0,V]^2 keeps centres out of the zone cells next to the walls
+   (g(w) = w - s(w^2-1)/2 >= s).
+4. Theorem ZC.  A square with I_W < 1 has its centre in one of nine open zone cells, each of diameter
+   < 1.  Disjoint unit squares have centres >= 1 apart, so at most 9 squares have a deficit, and
+   16 >= 17 - 9(1-theta).
+5. Certificate.  An explicit rational 8x8 D4-symmetric weight W* (weights/W_T8.28.json) has
+   I_W*(Q) >= 9005/10000 for every unit square of unsigned tilt in [0,8.28] deg at every position.
+   The proof is exact branch and bound (rd_cert.py) with rational inner rectangles
+   (rotation + translation erosion, Lemma IR), a D4/rotation symmetry reduction to orientation +t and
+   centres in o+[0,s/2]^2, and outward-rounded tangent bounds.  3 bins, 15,166 accepted leaves, all
+   PASS.  Since 9005/10000 > 8/9, Theorem ZC gives RD-EMPTY.
+
+## Reproduction
+
+From teams/team-a/runs/20260923-01/rd-area (Python 3.14 standard library; never python -O):
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_zone.py 8.28 weights/W_T8.28.json certs/T828_lo.json certs/T828_mid.json certs/T828_hi.json
+      -> (Z1)-(Z4) True, "ZONE THEOREM CHECK PASS: no packing with L <= V has all unsigned tilts <= 207/25 deg."
+  Re-certification from scratch: move certs/T828_*.json away, then
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_run.py jobs_rdempty.txt 3
+      -> T828_lo/mid/hi PASS (recorded wall times 49 s / 66 s / 208 s on a machine with load ~29 on
+         10 CPUs).  The leaf hashes must match: f54b8799..., cbd3a200..., 614eb4d2...
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_zone.py 9 weights/W10_T9.0.json certs/T90_a.json certs/T90_b.json certs/T90_c.json certs/T90_d.json
+      -> "ZONE THEOREM CHECK PASS: no packing with L <= V has all unsigned tilts <= 9 deg."  (RD-EXT;
+         re-certify with rd_run.py jobs_t90.txt 2 after moving certs/T90_*.json away; 44/59/75/389 s)
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_map.py        -> RD_MAP: ALL CHECKS PASS
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_controls.py   -> RD_CONTROLS: ALL PASS
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 rd_negctl.py     -> NEGATIVE CONTROL BEHAVED (see below)
+Certificate files (sha256): certs/T828_lo.json 14156b28..., certs/T828_mid.json f7f415a5...,
+certs/T828_hi.json 5adc9c16...; weight 5d5fa46c6dd0dcb3eb929a45977d703eab3b1f96bb0064b575285aea3939e355.
+Scope of the computation: continuum coverage of the whole tilt interval x centre torus (not
+sampling).  Enclosure directions: inner rectangles are contained in every square of their cell
+(lower bound on I_W).  Tangent bounds are outward.  Areas are exact rationals.  Floats only choose
+splits.
+
+## Adversarial checks
+
+- Controls (rd_controls.py; all exact except C7):
+  C1: an independent chord-integration area routine equals the clipping routine EXACTLY (24 cases).
+  C2: E1 at L = V (Team B exact rational, git show 49d4f23): unit rotations, contained, pairwise
+      disjoint (exact separating axes); sum I_W = 15.058456 (uniform) and 15.064372 (W*), both <= 16.
+      E1 (theta_max ~39.8) is outside every exclusion here.
+  C3: E1 at U (60-digit data; information): 15.058401 / 15.064291.
+  C4: the 4x4 axis grid attains WB with equality (each square = 1, total exactly 16).
+  C5: an ACTUAL 16-square packing with all tilts = 8.27900 deg <= 8.28 (tilted 4x4 block) fits in
+      [0,V]^2 (exact containment and disjointness).  Its total is 16 and no centre is in a zone.  So
+      RD-EMPTY is about the 17th square and is not vacuous.
+  C6: the FC1 20-box witness (RELAXATION, 12 at 7.5 deg): 31 overlapping square pairs, 9 tilted
+      centres in zones, and every 17 of its 20 squares have budget >= 16.29 > 16.
+  C7: float Monte Carlo minimum of I_W* on [0,8.28] is 0.91231 >= 0.9005 (information).
+- Negative control (rd_negctl.py): theta = 0.912, above the float minimum ~0.9094, must FAIL near
+  the minimiser, and theta = 0.9005 must PASS on the same domain.  Both behaved as expected (see the
+  last section).
+- Independent owner/commit: none yet.  Vulnerable steps for the adversary are listed in RD_AREA.txt
+  Section 10: Lemma Z mod-s bookkeeping, Lemma C, nestedness and one centre per cell, WB total, and
+  certificate soundness (Lemma IR, symmetry reduction, tangent bounds, bin coverage).
+
+## Coverage gained and exact remaining gap
+
+- Newly excluded: every packing with theta_max <= 8.28 deg at L <= V, for all k.  Regime R-D is
+  empty.  With RD-EXT, every packing with theta_max <= 9 deg is excluded as well.  R-B and R-C at level L0 now need theta_max > 8.28 without RP3/RP4.  Every count rule with
+  beta <= 8.28 (FC1-uniform, FF1, RP3, RP4, O1, MP6, MP7) is implied, so for coverage their audit
+  status no longer matters in that band.
+- New mechanism: the chord zone lemma plus a packing count of deficit squares.  This turns the
+  weighted band budget from "needs m_W > 16/17" into "needs m_W > 8/9".
+- Task-2 negatives (HEURISTIC, recorded to avoid duplication): FC1 chain pins give <= 0.01 per
+  pinned square with optimised weights.  RP/MP count rules are implied by BGA inside R-D.  Before the
+  zone count, the weights alone gave only k >= 11-14 in R-D (superseded).
+- Remaining gap: G unresolved.  R-A, R-B (theta_max > 11.18 by the C13-AREA by-product, Team-A candidate, not master-accepted), R-C (> 11.18 by C13-AREA-W, likewise) and R-E
+  (k >= 5, theta_max > 9 by RD-EXT, contains E1 at U < V) remain.  The plain zone count stops near 9.1-9.2 deg
+  with 10x10 D4 weights (float: 0.887 at 9.3 < 8/9).  Going further needs a refined count (pairs of
+  adjacent zone cells), which was not built.  All claims need a
+  non-author adversary and master review.
+
+## Extension and pending runs
+
+- TEAM-A-R03-RD-EXT (COMPUTED_RIGOROUS + PROVED from Theorem ZC).  With 10x10 D4 weights and
+  theta = 8895/10000 > 8/9:
+  * T = 8.8 deg: weights/W10_T8.8.json (sha256 922ec9b8...), certs/T88_a/b/c/d.json, all PASS
+    (1,944 + 1,698 + 2,153 + 7,967 leaves).  rd_zone.py 8.8 prints ZONE THEOREM CHECK PASS.
+    So NO packing with L <= V has all unsigned tilts <= 8.8 deg.
+  * T = 9.0 deg: weights/W10_T9.0.json (sha256 6dec5ac8...), certs/T90_a/b/c/d.json: all four bins PASS (2,143 + 1,552 + 2,417 + 13,208 leaves; 59 s / 44 s / 75 s / 389 s).  rd_zone.py 9 prints ZONE THEOREM CHECK PASS.  So NO packing with L <= V has all unsigned tilts <= 9 deg (TEAM-A-R03-RD-EXT).
+- Float frontier (HEURISTIC): the plain zone count with 10x10 D4 weights stops at about 9.1-9.2 deg
+  (0.887 at 9.3 < 8/9).
+- Determinism: all three RD-EMPTY bins ([0,6], [6,7.6], [7.6,8.28]) were re-run from scratch.  Each
+  gives the identical accepted-leaf hash (f54b8799..., cbd3a200..., 614eb4d2...).
+- Second exact kernel (rd_second_kernel.py, chord-integration area routine in the branch and bound):
+  on certs/T828_mid.json the result is PASS, 3,140 leaves, and the leaf hash is IDENTICAL to the stored
+  one (SECOND KERNEL AGREES).  The extension bins T90_c and T90_d were also re-run from scratch, and
+  their leaf hashes are identical.
+- Negative control (rd_negctl.py, strip x in [s+0.37, s+0.39], tilt [8.27, 8.28]): theta = 0.912 FAILS (21 unresolved leaves at the size limit near centre (1.372690, 1.369173), float bound 0.9119999...; 25,071 leaves accepted before that); theta = 0.9005 PASSES (1,433 leaves).  NEGATIVE CONTROL BEHAVED (rd_negctl.json).
+- Auxiliary: certs/T755_hi, T765_hi, T765_mid, T800_hi and T800_mid are PASS bins of the
+  superseded k-staircase (RD_AREA.txt Section 7).  Nothing depends on them.

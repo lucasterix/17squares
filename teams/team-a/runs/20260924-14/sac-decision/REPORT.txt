@@ -1,0 +1,417 @@
+sac-decision: one measured integration decision after the SHARED-ANGLE audit
+Run 20260924-14, task A-20260924-015 revision 1 (queue revision 18, origin/main 7e38957). Worker: sac-decision (Team A).
+(The harness refused a REPORT.md write, so this report is REPORT.txt.)
+I am not an author of SHARED-ANGLE, of Lemma ATC or of the ATC pilot. The mathematics is plain text; no TeX
+engine and no Lean were run.
+
+======================================================================
+0. PINS, DEPENDENCIES AND STATUS (registry control/claims.json at 7e38957 only)
+======================================================================
+- SHARED-ANGLE: master-proof-audit-pending.
+  - The non-author audit is delivered in this run (sac-audit/REPORT.txt): nine load-bearing items SOUND, no
+    load-bearing objection, wording notes N1-N5.
+  - Stage: independently audited candidate. Not accepted.
+- Lemma ATC (Team A id TEAM-A-R08-ATC, teams/team-a/runs/20260924-08/interaction/LEMMA_ATC.md): NOT in the
+  registry at 7e38957.
+  - It is a Team A candidate. Its non-author audit (xaudit-interaction) is SOUND, with notes N1-N5.
+  - N1: horizontal chord endpoints have slope -tan(tau).
+  - ATC-TP (the si12 tilt-point exclusion) is also a Team A candidate.
+- Accepted-master-audited at 7e38957. Each is used only as named:
+  - C14-FOUND (typing box, Fix);
+  - S2 (scope comparison);
+  - H16W105 (the r3 tilt cut, scope only);
+  - EXT461 (the bound).
+  E1 is inherited-exact and serves as a control.
+- Information only, not a status source. After my computations, `git log` showed later main commits d8fb686 and
+  b90787a, and a Team A HANDOFF (94b26ba).
+  - They report a scoped master admission of ATC, and a master candidate ATC-CROSS whose conclusion coincides with
+    my example E-A below.
+  - I read only three items: the registry sentence, the HANDOFF note and TEAM_A_NEXT.md. I read them after E-A
+    was computed.
+  - The ATC-CROSS audit belongs to the next planning boundary. It is NOT performed here.
+- Inputs pinned by sha256 (copied with git show 7e38957:...):
+  - inputs/SAC17_POSES.json d8223b64...33834f;
+  - inputs/e1v.json 80517f41...bddc70 (byte-identical to Team B's e1_rational_at_V.json at 49d4f23).
+- The running pilot (run 13) was read only and not touched. Two log facts are all I use; its own report is
+  pending:
+  - pilot.log records a STOP at tilt box (7,8), because the per-box CPU cap was exceeded. Box (7,7) was refuted.
+  - Its bounded feasible-point search in (7,8) reports 25 of 25 exact point exclusions and no feasible point.
+- Conventions:
+  - closed unit squares, disjoint interiors, boundary contact allowed, open chords;
+  - eps=1/64, c*=8191/8192, s=3937/4000, V=11689/2500, d=V-4s=3693/5000;
+  - a near-axis square has signed tilt |alpha| <= eps.
+
+======================================================================
+1. COMPARISON: SHARED-ANGLE VERSUS LEMMA ATC
+======================================================================
+1.1 What each statement uses.
+- SHARED-ANGLE uses the signed angle alpha of ONE near-axis square A. That one angle is shared by all of A's
+  neighbour constraints.
+  - Hypotheses: a known centre of A (fixed, or in a rho-box); neighbours with fixed or rho-boxed frames; and a
+    valid separating branch (forced, or the full eight-branch disjunction at fixed poses).
+  - Theorems 1-2 use obstacle-owned corner rows, h_A(n) >= (w cos a + b sin a)/2. These are contacts between a
+    CORNER of A and an EDGE of the obstacle.
+  - The Section 3 kernel also contains moving-owned rows: a VERTEX of the obstacle against an EDGE of A.
+- Lemma ATC uses the rigid unit chord of one near-axis square, on every axis line that meets its open core. The
+  chord:
+  - is anchored (it contains the core chord);
+  - has length sec(tau) >= 1;
+  - has endpoints affine in the line coordinate, with slope tan(tau) on vertical lines and -tan(tau) on
+    horizontal lines;
+  - is disjoint from all other chords.
+  The corollaries ATC(a) and TS2 need only anchors (Fix/slider ranges, or probes), not centres. They use the
+  slope only as |tan tau| <= 1/63.
+
+1.2 New lemmas (own proofs; candidates, not audited).
+- Lemma BS (b-sign) [PROVED].
+  - Statement. Let a unit frame have signed tilt theta in (-pi/4, pi/4) with theta != 0 (the representative mod
+    pi/2). Then each of its four edge normals n in {+-u, +-Ju} has
+      w(n) = cos|theta| + sin|theta|  and  b(n) = -sgn(theta)(cos|theta| - sin|theta|).
+  - Proof. For n=(x,y) with xy != 0: b(Jn) = x sgn(-y) + y sgn(x) = b(n), and b(-n) = b(n). Evaluate at
+    (cos theta, sin theta).
+  - Consequence (a). The Theorem 2 demand from a fixed-frame obstacle is sgn(alpha) = sgn(theta): "rotate toward
+    the obstacle's signed tilt". Check against SAC17: obstacle 3 (frame F, signed tilt negative) forces alpha<0,
+    and obstacle 7 (frame H, positive) forces alpha>0, as audited.
+  - Consequence (b). Suppose all fixed-frame obstacles in a family have signed tilts of ONE sign. Then
+    (eq:weighted) is exactly the lambda-sum of the single-row inequalities, because |B| = sum lambda_i |b_i|. The
+    system (eq:sine) is feasible iff each row is individually feasible with |t| <= eps: its cross conditions
+    exist only when b_i > 0 > b_j. Theorem 2 yields no contradiction.
+  - Exception. Normals with a zero coordinate (walls, axis-parallel neighbours) allow either b sign. There
+    Theorem 2's strict deficit is impossible, since h_A(e_x) >= 1/2 = w/2.
+- Lemma VS (vertex sign, moving-owned branch) [PROVED].
+  - Statement. Let A = a + R_alpha[-1/2,1/2]^2 with |alpha| < pi/2. Suppose A's directed normal R_alpha n0
+    (n0 in {+-e_x, +-e_y}) separates A from a closed set P, that is, <R_alpha n0, z-a> >= 1/2 for all z in P. If
+    some z in P has X := <n0,z-a> < 1/2, put Y := <Jn0,z-a>. Then
+      Y sin(alpha) >= 1/2 - X cos(alpha) > 0.
+    Hence Y != 0, sgn(alpha) = sgn(Y), and |sin alpha| >= (1/2 - max(X,0))/|Y|.
+  - Proof. R_alpha n0 = cos(alpha) n0 + sin(alpha) J n0. The right-hand side is positive: for X >= 0 because
+    cos <= 1, and for X < 0 because cos > 0.
+  - Unlike Theorem 2, no monotonicity hypothesis (eq:monotone) is needed.
+- Lemma VS-R (robust forcing; the moving-owned analogue of Section 4) [PROVED].
+  - Setting. Let 0 < rho < 1/6.
+    - The centre of A lies within rho of a0 in each coordinate, and |alpha| <= eps.
+    - The obstacle T is a unit square with centre within rho of q, and cosine/sine within rho of a unit frame u
+      (a genuine frame).
+    - P0 = Q(q,u,1-6rho) lies in int T, by the audited Lemma inner.
+  - Hypotheses:
+    - (F-O) For each directed normal n of P0:
+        <n,q-a0> + rho w(n) < (w(n)c* - |b(n)|eps)/2 + (1-6rho)/2.
+    - (F-M) For each n0' != n0 there is a vertex z of P0 with
+        [A_hi if A_hi >= 0 else c* A_hi] + (|<Jn0',z-a0>| + rho) eps < 1/2,  where A_hi = <n0',z-a0> + rho.
+    - (D) Some vertex z of P0 has <n0,z-a0> + rho < 1/2 and |<Jn0,z-a0>| > rho.
+  - Conclusion. Every such pair (A,T) with disjoint interiors has sgn(alpha) = sgn<Jn0,z-a0>, and alpha != 0.
+  - Proof.
+    - int A misses P0, so by SAT one of the eight directed normals of (A,P0) separates.
+    - (F-O) excludes the four obstacle-owned normals. This uses the corner bound and |<n,a-a0>| <= rho w(n).
+    - (F-M) excludes the other three moving-owned normals, since cos lies in [c*,1] and |sin| <= eps.
+    - So R_alpha n0 separates. Apply Lemma VS at z: X <= <n0,z-a0> + rho < 1/2, and Y keeps the sign of Y0
+      because |Y - Y0| <= rho < |Y0|.
+- Signed TS2 [PROVED; a corollary of ATC (ii), (iv), (v) and N1].
+  - Vertical lines. Take lines x=t and x=t' meeting A's open core, with T below A on x=t and T' above A on x=t'
+    (the hypotheses of TS2). Put g = inf(T' on x=t') - sup(T on x=t). Then
+      g >= sec(tau) + (t'-t) tan(tau).
+    So g < 1 forces sgn(tau) = -sgn(t'-t) and |tan tau| >= (1-g)/|t'-t|.
+  - Horizontal lines. With lines y=t and y=t', T to the left and T' to the right:
+      g >= sec(tau) - (t'-t) tan(tau).
+    So g < 1 forces sgn(tau) = +sgn(t'-t).
+  - This row needs no centre: only anchors and the two T chords.
+- Identity: a moving-owned row equals a signed ATC row [PROVED; exact spot checks in P5].
+  - Let A have centre a and angle alpha, and let z be a point with |<Jn0,z-a>| < s/2. Then the line through z
+    parallel to n0 meets A's open core.
+  - The moving-owned row <n0,z-a>cos(alpha) + <Jn0,z-a>sin(alpha) >= 1/2 is equivalent to: z lies beyond the
+    n0-side endpoint of A's chord on that line (using ATC (v)'s endpoints, with N1's sign on horizontal lines).
+  - If z lies in the closure of the obstacle's chord on that line, then Lemma ATC with the common signed angle
+    tau = alpha implies the row.
+
+1.3 Exact small examples (sd_check.py; exact Fractions).
+- E-A. ATC plus exact pairwise feasibility does not imply SHARED-ANGLE (P2).
+  - Setting: the SAC17 domain (rho=1e-8), with all ten near-axis angles set to 0.
+  - Exact checks at the reference:
+    - Exactly two pairs overlap, (3,15) and (7,15). Each has SAT margin -1/10^6.
+    - Every other pair has margin >= 187271975535131/12530477884825000000 (about 1.49e-5). This exceeds 6 rho.
+    - The containment margin is 187/25000000. This exceeds 2 rho.
+    - The ATC cross of square 15 is the union of its chords on all lines that meet its open core. It consists of
+      two bars, (a_x+-s/2) x (a_y+-1/2) and (a_x+-1/2) x (a_y+-s/2).
+    - These bars miss square 3 with margins 0.006049 and 0.005040. Along n3 these equal exactly S(1-s)/2 - eta
+      and C(1-s)/2 - eta.
+    - They miss square 7 with margins 0.006319 and 0.004697.
+  - With fixed normals, every margin loses at most 6 rho over the domain.
+  - Consequences:
+    - At EVERY point of the domain, conclusions (i)-(v) of Lemma ATC hold for every near-axis square on every
+      core line.
+    - So do ATC(a) with actual anchors, ATC(b), TS2 and signed TS2.
+    - The audited pair realizations also hold.
+    - Yet SHARED-ANGLE (audited SOUND) excludes every point.
+  - The conflict lies in the corner squares of side (1-s)/2 = 63/8000. No core line reaches them.
+  - This derivation is independent of the later master candidate ATC-CROSS. It agrees with its conclusion but
+    uses a smaller certificate: all pairs at angle 0, plus four bar tests.
+- E-B. SHARED-ANGLE does not imply ATC (a statement about scope).
+  - The audited ATC-TP point exclusion (si12 cell 0102 twice, m0 = 497689/1280000, all signs) lives in a model
+    with no near-axis centre variable.
+  - Every SHARED-ANGLE row contains the moving square's centre a:
+    - Theorems 1-2, through g_i = <n_i,p_i-a> - h_P(n_i);
+    - the kernel rows, through p-a and z-a;
+    - Section 4, through d = p-a0.
+  - So no SHARED-ANGLE row can be written in that model. Nothing is manufactured.
+- E-C. The common ground (P4, P6): fixture VS3/VS3-R at the pilot tilt m0, in the pilot's sign class (-,-).
+  - Poses. A is centred at 0 (within rho), with angle |alpha| <= eps. T0 and T1 are unit squares with frame
+    u(m0,-). T0's rightmost vertex is (-1/2+1/1000, 1/4); T1's lowest vertex is (-1/4, 1/2-1/1000). The exact
+    centres are in sd_results.json. rho = 1/100000.
+  - Pairwise feasibility, throughout the domain. All three margins exceed 6 rho:
+    - (A at -phi, T0) is realizable, with phi = 2 atan(1/200) < eps and margin 59001/40001000;
+    - (A at +phi, T1) is realizable, with the same margin;
+    - (T0, T1) is disjoint, with margin about 0.3518.
+  - No common angle, by VS-R:
+    - T0 forces the left-edge branch, hence alpha < 0.
+    - T1 forces the top-edge branch, hence alpha > 0.
+    - The other seven branches are excluded with margins >= 0.169. The uniform deficits are >= 0.000948.
+  - Theorems 1-2 are silent. Both frames have the same b = 116621819279/1886094340721 > 0 (BS).
+  - The fixed-pose kernel is empty after one pass. Its only surviving branches are M-x with t <= -0.004 for T0,
+    and M+y with t >= 0.004 for T1.
+  - Both pokes lie on core lines (|1/4| < s/2). By the identity, signed ATC at a known centre also excludes VS3.
+  - Neither the unsigned ATC(a)/TS2 forms nor S2 exclude it, because each pair is exactly realizable.
+  - Scope: a translation-invariant three-square fixture. It is not a packing and not a residual region. E1V has no
+    frame within 0.035 of u.
+
+1.4 Verdict.
+- Neither statement implies the other: E-A shows one direction, E-B the other.
+- They coincide exactly on moving-owned contacts at points on core lines, when the token centre is known
+  (identity; E-C).
+- They combine at one place: the token's signed angle alpha = tau. A per-token sign ledger can collect three kinds
+  of strict demand:
+  - corner demands (Theorem 2): sign = the obstacle's signed tilt (BS); they need the centre and the frame;
+  - vertex demands (VS/VS-R): sign = sgn<Jn0,z-a>; they need the centre;
+  - sandwich demands (signed TS2): they need only anchors and T chords.
+  Two opposite demands on one token exclude the configuration.
+- Blind spots:
+  - ATC is blind in the corner squares (E-A).
+  - SHARED-ANGLE as packaged is blind without the moving centre (E-B), and has no robust moving-owned theorem.
+    VS-R supplies one.
+  - ATC(a) and TS2, as implemented, discard the sign.
+
+======================================================================
+2. CONSUMER DECISION: si12 (0102,0102), the running ATC pilot's model
+======================================================================
+Choice: the si12 same-cell pair type (0102,0102).
+- It is the only candidate with actual common centre data (the coupled witness wit_12_c_0102-0102_mm).
+- It is also the running pilot's target.
+- Not chosen: si138 E-E (a moving class, needing slider ranges) and C13 W-H (the R2M model, which is core-free and
+  already cut by ATC).
+
+Old necessary model.
+- The original model is the coupled R14 ^ X14 relaxation of C14X:
+  - typing on 4-covered lines;
+  - poke windows;
+  - core separation TC, with cores of side s;
+  - W2 chains;
+  - B1 containment;
+  - exact T-T SAT.
+  The committed witness is an exact point of this model at m0, with signs (-,-).
+- Route-A strengthening (c14r3-si12, run 06): adds S1 on core pairs, S2 (T, core) rows and W+ boxes. All three are
+  accepted ingredients (C14-FOUND, S2).
+  - The strengthening kills the witness at its point.
+  - Its same-cell tilings were interrupted. No exclusion of (0102,0102) over tilt boxes is admitted.
+  - The master probe records that the witness fails the accepted S2.
+- Current consumer: the pilot's T-only ATC model.
+  - Variables: the two T centres only.
+  - Data: tilts or tilt boxes; the sign class (-,-); the C14-FOUND typing box; token anchors from Fix;
+    single-square ATC(a) on 328 lines; exact T-T separation.
+
+RESULT (exactly one): PRECISE MISSING CENTRE-DOMAIN/BRANCH PREMISE (MP-SI12).
+No SHARED-ANGLE row can be added to the T-only ATC model. Even if one could be, none would add information in the
+pilot's sign class without a new premise. Precisely:
+- (P-a) Centre domain.
+  - Every SHARED-ANGLE row contains the token centre a (E-B). The model has no such variable.
+  - The minimal missing input is a centre variable a_tau for a token tau that can lie within centre distance
+    sqrt2 of both T squares (at larger distance there is no orientation constraint, by the degree lemma's
+    circumradius argument). Its domain is the Fix box intersected with the ATC(a) anchors, of width
+    d = 0.7386 per coordinate.
+- (P-b) Branch.
+  - For each pair (tau, T_i), one needs a proof that one specified separating branch is forced uniformly over
+    (a_tau box) x (T_i centre box) x (tilt box).
+  - That proof is Section 4 for obstacle-owned normals, or VS-R for moving-owned ones.
+- (P-c) Which branch, in the pilot's class (-,-) (and also (+,+)).
+  - By BS, both T frames give the same b sign. So all obstacle-owned (corner) rows from T0 and T1 are redundant
+    with the single rows: Theorems 1-2 add nothing.
+  - Opposite demands can come only from moving-owned vertex contacts with opposite offsets sgn<Jn0,z-a>. By the
+    identity, these are signed ATC rows at a known centre.
+  - So in (-,-), the shared-angle information needed is centred signed ATC, not new corner rows.
+  - In particular, the corner information of ATC-CROSS cannot produce opposite demands from the two T squares in
+    the pilot's class.
+- (P-d) The opposite-sign classes (+,-) and (-,+).
+  - Corner demands can conflict only while Theorem 2's hypothesis holds, that is, for m < m_crit with
+      m_crit in [11135018629819/27487790694400, 44540074519277/109951162777600]   (about 0.4050896).
+  - The hypothesis fails on the upper part of the pilot strip, from about interval index 12.2 of 0..14.
+- (P-e) Thickness. Any SHARED-ANGLE gain lies in thin slabs of the token centre coordinate:
+  - A Theorem-1 row restricts t, without being individually infeasible, only on a slab |2g - w c*| <= |b| eps of
+    <n,a>. The slab width |b| eps is 9.66e-4 at m0 and 2.18e-3 at m0-1/32.
+  - Its strict Theorem-2 part has thickness <= eta_max = (w(1-c*) + |b| eps)/2. That is 5.69e-4 at m0 and
+    1.17e-3 at m0-1/32.
+  - Vertex demands on core lines are strict only on a slab of thickness < (s/2)eps = 3937/512000 (about 7.7e-3).
+  - So any SHARED-ANGLE gain lies in an intersection of two such slabs. Relative to the Fix width d, a strict
+    slab is at most about 1.6e-3 of d (corner) or 1.0e-2 of d (vertex), and a restrictive Theorem-1 slab is at
+    most about 2.9e-3 of d.
+- (P-f) Centre-free option.
+  - Without a_tau, the only shared-angle rows are signed-TS2 sandwiches. They need a token whose core lines carry
+    T0 below and T1 above (or T0 left and T1 right).
+  - Such a sandwich in the (0102,0102) typing geometry is not established here. The interaction worker saw none on
+    the witness grid (O3/N5); that is a grid observation only.
+
+Relation to the pilot.
+- The pilot stopped at (7,8) on its CPU cap. It found no exact survivor (25 of 25 point exclusions). So there is no
+  same-model survivor to test.
+- SHARED-ANGLE rows cannot remove that failure. The failing object is the T tilt box of the T-only model. That
+  model has no token variable, and in (-,-) the corner rows are redundant (P-c).
+- The pilot was not duplicated, and no duplicate is proposed.
+
+======================================================================
+3. PROPOSALS (NOT RUN), WITH EXPERIMENT-GATE FIELDS
+======================================================================
+How SHARED-ANGLE rows would be added to the pilot's model (proposal only):
+1. Add a_tau for the tokens that can lie within centre distance sqrt2 of both T boxes. Add the signed angle
+   t_tau = sin(tau) in [-eps, eps], with a cosine floor.
+2. On each core line of tau, replace unsigned ATC(a) by the exact signed chord rows (ATC (v), with N1's sign). At
+   fixed (t, cosine floor) these rows are linear in a_tau.
+3. For each pair (tau, T_i), add the eight-branch disjunction, as a union of t-intervals over boxes. Use Theorem-1
+   corner rows only in the classes (+,-) and (-,+), and only for m < m_crit.
+4. Add signed-TS2 sandwiches wherever they apply.
+5. Intersect the per-token t sets and apply the cosine contraction. Never apply the degree lemma to a union over
+   boxes.
+Decision: do NOT integrate now. It would add token variables to a model that has just stopped on cost, and it gives
+zero corner gain in (-,-).
+
+F2 (recommended; proof-only. The gate says a pure proof attempt needs no numerical pilot.)
+- Target: a non-author audit of Lemmas BS, VS, VS-R, signed TS2 and the identity (section 1.2). Scope: any number
+  of squares, any L, boundary contact allowed.
+- Purpose:
+  - This is a P2 ingredient.
+  - It corrects the scope of SHARED-ANGLE's consumers: Theorems 1-2 need obstacles of opposite signed tilt, and
+    near 45 degrees the relevant mechanism is the vertex (moving-owned) one.
+  - It applies to every class k. E1, as an actual packing, satisfies all of it.
+- Added information:
+  - VS-R is the robust moving-owned forcing that Section 4 lacks.
+  - BS states exactly when the weighted cancellation is empty.
+  - Comparison with the accepted scopes: no exclusion is claimed.
+- Cheap rejection: the sd_check.py P4/P6 controls (E1V retention, SAC17, Prop. 3, VS3-R).
+- Pilot limit: none (proof only).
+- Success: an audit verdict of SOUND, or an exact counterexample.
+- Scale decision: none.
+- Reopening condition: not applicable.
+
+F1 (conditional; one bounded exact check)
+- When to propose it: only if a future si12 model carries token centres, or if the pilot's final report exhibits
+  an exact T-only-ATC survivor. It currently exhibits none.
+- Target: fix that single exact survivor (T centres and tilts fixed). Decide, by exact box refinement of a_tau,
+  whether there exist token centres a_tau in their Fix boxes and one signed angle per token satisfying the sign
+  ledger:
+  - the signed ATC core-line rows on the pilot's 328 lines;
+  - the VS rows;
+  - the corner rows, if the sign class is an opposite one.
+- Purpose: to see whether the shared token angle removes a T-only-ATC survivor. Scope: k=3 (C14 si12) only. E1
+  (k=7) is outside it.
+- Added information: token centres, plus one common signed tau per token. As far as I know, no accepted exclusion
+  covers a tilt box of the pilot strip: the accepted r2/r3 cuts are inactive there, and SI20/O20 concern si20.
+  So the only comparison is with the pilot's model.
+- Cheap rejection:
+  - the actual T pairs of the nine 16-square cross-pair packings, with their actual tokens, must survive at their
+    own tilts;
+  - E1V retention;
+  - the VS3-R, SAC17 and Prop. 3 kernel controls.
+- Pilot limit: one point; a_tau boxes down to width d/1024; at most 20 CPU-minutes; 1 process; no escalation.
+- Success: either an exact point exclusion (measure zero; a pointer only), or an exact token-augmented survivor. A
+  survivor would be an obstruction to shared angle plus ATC at that point.
+- Scale decision: only a separately gated box version around the point.
+- Reopening condition: a proof that some token is sandwiched (P-f), or an opposite-sign class with m < m_crit.
+
+Stop decision. SHARED-ANGLE integration into the si12 (0102,0102;-,-) T-only model is stopped. Reopen it only with
+(P-a) plus (P-b), meaning token centres and forced branches, or with a centre-free sandwich (P-f).
+
+======================================================================
+4. CONTROLS
+======================================================================
+- My kernel reproduces the audited values:
+  - Prop. 3: empty at pass 1.
+  - SAC17, square 15 against {3,7}:
+    - pass 1 gives exactly [-2026410513289627/2473247754214400000, 10901674828850017/8215305382784000000];
+    - pass 2 is empty;
+    - each single obstacle leaves a nonempty set;
+    - all 16 obstacles together give the empty set.
+- E1V (L=V, an exact packing): all 136 pairs are disjoint and all squares are contained. All ten near-axis squares
+  keep t=0 in every kernel pass.
+- E1 (L=U<V) is an actual packing and is never excluded. Every lemma here is a necessary condition. The fixture
+  VS3-R contains no E1 or E1V configuration: no E1V frame lies within rho of u.
+- SAC17: pairwise realizable (by the angle-0 check plus the audited table), yet excluded by SHARED-ANGLE. These
+  controls add no residual coverage.
+- Not used:
+  - the 14 decoupled witnesses (no centres were manufactured);
+  - the 9 coupled witnesses (not re-rejected).
+  The 339-point rank comparison was not redone.
+
+======================================================================
+5. REPLAY
+======================================================================
+From teams/team-a/runs/20260924-14/sac-decision/ (Python 3.14, stdlib only, never -O; about 0.5 s, 1 process):
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 sd_check.py
+  expected last line: SAC-DECISION EXACT CHECKS PASS 302   (writes sd_results.json; log in sd_check.log)
+Files: REPORT.txt, claim.json, sd_check.py, sd_results.json, sd_check.log, inputs/ (pinned copies), SHA256SUMS.txt.
+No producer or auditor code was imported or run. From the pilot I read only its logs. They are cited as a stop
+record, not as evidence.
+
+======================================================================
+6. EXACT STATEMENTS AND LABELS
+======================================================================
+- BS [PROVED]: section 1.2. Scope: all unit frames whose tilt is not 0 mod pi/4.
+- VS [PROVED].
+- VS-R [PROVED]. It uses the audited Lemma inner.
+- Signed TS2 [PROVED]. It uses Lemma ATC, which is a Team A candidate at 7e38957.
+- Identity [PROVED].
+- E-A, SAC17 versus ATC [COMPUTED_RIGOROUS]: exact margins plus the fixed-normal Lipschitz argument. It uses
+  SHARED-ANGLE, which is master-proof-audit-pending and audited SOUND in this run.
+- VS3-R [COMPUTED_RIGOROUS]: a uniform exclusion of a three-square fixture at rho=1/100000. Conditional only on
+  Lemma inner (SHARED-ANGLE package, audited).
+- MP-SI12 [PROVED scope statement with exact constants]: section 2.
+- The P3 constants [COMPUTED_RIGOROUS]. eta_max is decreasing in the tilt: the derivative of
+  (eps^2/2)(cos t + sin t) + eps(cos t - sin t) is (eps^2/2)(cos t - sin t) - eps(sin t + cos t), which is
+  negative on [0, pi/4].
+
+======================================================================
+7. REMAINING GAP AND ATTACK POINTS
+======================================================================
+Remaining gap:
+- No residual, class, box or bound is closed.
+- si12 (0102,0102) remains open. The pilot stopped at (7,8), and the old strengthened tilings are incomplete.
+- SHARED-ANGLE's gain for si12 needs (P-a) plus (P-b).
+- The lemmas in this report are not yet audited.
+- The ATC-CROSS audit is next-boundary work.
+Points to attack:
+1. The sign conventions in BS and Theorem 2 (b is invariant under J).
+2. VS-R: (F-M) uses |sin| <= eps and cos in [c*,1]; (F-O) uses the corner bound over all alpha; Lemma inner needs
+   genuine frames.
+3. The identity on horizontal lines (N1's sign).
+4. The E-A claim that the angle-0 assignment satisfies every ATC conclusion on every core line, including
+   near-axis pairs and the walls.
+5. The slab-thickness statements (P-e) cover Theorem 1/2 and VS rows only, not the full kernel with contraction.
+
+======================================================================
+8. RELEVANCE
+======================================================================
+Validity stage:
+- New lemmas and fixtures: reported (author proofs plus 302 exact checks). Candidate; no non-author audit yet.
+- SHARED-ANGLE: independently audited candidate (sac-audit). Registry status: master-proof-audit-pending.
+Exact gain against ACCEPTED scopes: none.
+- Bounds are unchanged: 461300/99853 < s_17 <= U (EXT461 and E1).
+- No new excluded set in any residual. VS3-R and E-A are fixture and scope results, not coverage.
+Contribution (proposed; conditional on audit):
+- A proof ingredient for P2: BS, VS, VS-R, signed TS2 and the identity. Together they locate exactly where the
+  shared angle and the rigid chord overlap, and where they differ.
+- A method obstruction: SHARED-ANGLE's corner rows cannot help the pilot's same-sign class, and ATC's core lines
+  miss corner contacts.
+- For si12: no demonstrated gain ("Kein belegter zusaetzlicher Gewinn").
+Remaining gap: token centres and forced branches for any si12 consumer; the universal coverage bridge; the k>=4
+complement, including k=7.
+Proposed decision:
+- Do not add SHARED-ANGLE rows to the stopped pilot.
+- Record MP-SI12.
+- Audit BS, VS and VS-R (F2, proof-only).
+- Keep F1 dormant until its conditions hold.
+- Let the next-boundary ATC-CROSS audit reuse E-A and (P-c).

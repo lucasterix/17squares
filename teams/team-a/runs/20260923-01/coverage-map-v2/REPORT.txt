@@ -1,0 +1,139 @@
+REPORT -- coverage-map-v2 (Team A, run 20260923-01, wave 5)
+(The harness refused a REPORT.md write, so this is the report. REPORT.md in this directory is an early
+IN-PROGRESS stub, superseded by this file.)
+
+# Claim or experiment
+- Claim ID / approach family: TEAM-A-R02-COVMAP2 (claim.json). This is a coverage synthesis. It proves
+  no new packing theorem; it combines the literal statements of audited results.
+- Producer and immutable base commit: worker coverage-map-v2. All inputs were read at 7bac6d4. The
+  checker proves byte equality of every data file with its blob at 7bac6d4, and of Team B's E1 file
+  with its blob at 49d4f23.
+- Not used:
+  - the untracked, still-running c14-struct-decide/;
+  - every wave-5 output (pin-route2/3, resolvers fw5f0-2, rd-area, c13-residual, ledger-draft).
+- Status: candidate. check_coverage2.py passes. A non-author adversary is pending.
+- Domain: sorted unsigned folded tilt profiles of admissible packings of 17 closed unit squares in
+  [0,L]^2, L <= V = 11689/2500.
+  - Interiors are disjoint, and boundary contact is allowed.
+  - All excluded sets are closed orthants or budget sets, exactly as in the sources.
+  - The map is profile-level. Non-profile results are listed but not represented: SC1 at A0, Team B
+    FRAME/HALFVOID/VOIDBUDGET/DTLCOMMON, and hole geometry. So the complement given here is an
+    over-approximation.
+- Dependencies: claim.json; COVERAGE_A2.md Sections 2-3.
+  - RP3/RP4 are Team-A-audited, not master-accepted.
+  - MP6/MP7 are unaudited per WORKER_RULES (two wave-1 Team-A audits found them SOUND).
+  - TEAM-A-R01-STRUCT and TEAM-A-R01-RP4O1 are candidates.
+  - None of these four is needed for the A1 map: RP3/RP4 and MP6/MP7 are subsumed, and STRUCT and
+    RP4O1 only give redundant or conditional routes.
+
+# Results
+R1. Fifteen-core closure: R-A disappears at level A1 (Team-A-audited, not master-accepted).
+  - The level is carried by route I-R. It uses TKPG, the TA1 steps, family C's R, T1 and SC1, but not
+    STRUCT. Its certificates are pinned by 108 SHA-256 values and replayed by two non-author kernels.
+  - Independent support:
+    - Route II uses no T1 or STRUCT. Its CERT-PROVENANCE pinning is pending (pin-route2).
+    - Route III uses no R, T1 or STRUCT, but does use AH1 and CF1. Its r=0 pinned replay is pending
+      (pin-route3).
+  - Route I-X uses STRUCT but not SC1. It is CONDITIONAL on STRUCT (A3) and matters only if SC1 fails.
+  - Result: n(1/64 rad) >= 3 at L <= V.
+  - Single points of failure: TKPG, the TA1 steps, gamma+d < sqrt2, s <= ell(1/64).
+  - Without FIFTEEN, k = 2 would still need tau_1 > 13.81 (T15 row at 0.9 deg).
+R2 (F1, RIGOROUS). Every orthant of RP3 C1-C12, RP4 F1-F13, MP6a/b, MP7a/b, O1 C1-C12 and C13-NURP
+  (192 rows) lies inside the A1 union.
+  - The uniform-area envelope or FC1-bsum excludes each generator. 64 NURP rows are pure FC1, which
+    reproduces the adversary's note N3.
+  - FF1, M1 and FC1-uniform are also implied.
+  - The smallest margin is MP7b's: 6 x 262929/5000000 + 11 x 595623/10000000 = 0.9707001
+    > 16 h^2 = 0.9655028. These are the BGA-CURVE bins [31/4, 8] and [5, 21/4].
+  - Consequence: the profile-level map does not depend on RP3/RP4/MP6/MP7/O1/NURP.
+    A1 = A2noMP = A2 = A3 as profile sets.
+  - Ablation: if the uniform budget fails, MP6/MP7 remain the fallback (k = 5, 6: 8.17 and 7.82).
+R3 (F2, PROVED by down-closure + RIGOROUS exact evaluation). Every packing at L <= V with exactly k
+  tilts > 1/64 rad has tau_1 > T*(k):
+  - k <= 2: impossible.
+  - k = 3, 4: 11.18 (edge-weight budget).
+  - k = 5: 9.00; k = 6: 8.50; k = 7: 8.25; k = 8: 7.75; k = 9: 7.50 (uniform budget).
+  - k >= 10: 7.4516 (FC1).
+  - Each value is sharp for the rule set to 1e-4 deg: an explicit profile at T*+1e-4 escapes every
+    true rule.
+  - v1-L1 (with RP/MP) had 8.28, 8.28, 8.17, 7.82, 7.45.
+  - In the moderate band tau_1 <= 8.28, every survivor has k >= 7.
+  - With tau_1 <= 8: n(5) >= 8, n(5.25) >= 7, n(6) >= 4.
+  - With tau_1 <= 7.5: n(5) >= 10, n(6) >= 6, n(7) >= 3.
+R4 (F3). The requirement table, the tau_2 staircases and the tau_3 tables for k = 3..8. Example for
+  k = 3: tau_1 <= 12 forces tau_2 > 10.25 and tau_3 > 8.5, and tau_1 <= 20 forces tau_2 > 5.75.
+R5. Residual regimes. All are nonempty as profile sets, with explicit profiles checked.
+  - R-B': k = 3, tau_1 > 11.18, plus the staircase and budget deficit >= 1. It contains (12,12,12) and
+    the HOME relaxation witness.
+  - R-C': k = 4, tau_1 > 11.18. It contains (12,12,12,12).
+  - R-D': beta_FC1 < tau_1 <= 8.28 and k >= 7 (k = 7 only in (8.25, 8.28], k = 8 above 7.75, k = 9
+    above 7.5). It contains 10 x 7.46 and 7 x 8.26.
+  - R-E': k >= 5 and tau_1 > 8.28 (k = 5 above 9, k = 6 above 8.5). It contains E1 (k = 7).
+R6. E1 control (RIGOROUS): E1 is excluded by no rule at any level, both the legacy decimals at U and
+  Team B's exact packing at V. An early encoding error (FC1-uniform as the generator 45 x 17) was
+  caught exactly by this control. It is fixed and asserted by the checker.
+R7. Row re-certification (RIGOROUS): all 45 T16 and 47 T15 rows of c14_map.json satisfy the
+  hypotheses of FOURTEEN Thms 5.2 and 5.4 exactly. The adversaries had replayed only the quoted rows.
+  Negative control: every T15 row fails at +0.5 deg.
+R8. FCUB is an upper witness only: an actual packing at 4+1/sqrt2 > V, with profile k = 1.
+  Conditional on FIFTEEN (and on the compactness step of xaudit O3), the fifteen-core class
+  threshold lies in (V, 4+1/sqrt2].
+
+# Proof or certified construction
+- Each profile rule excludes a down-closed set. For a budget this is the monotone envelope
+  Mbar(t) = inf_{u<=t} lb(u) <= lb, which excludes a subset of the true budget set.
+- A union of down-closed sets is down-closed. Every profile with k tilted squares and tau_1 <= T lies
+  below Pmax(k,T) = (T x k, 1/64 rad x (17-k)). So excluding Pmax excludes the whole slice. The same
+  holds for the orthant generators in F1.
+- Every survival statement is an explicit profile checked against the true rules.
+- Budget identity (C13 Thm 3.2 = BGA):
+  - area(Q ∩ J^2) >= m(tau). A near-axis square contains a side-s axis core, and such a core meets
+    J_per^2 in exactly h^2.
+  - The squares are interior-disjoint in [0,V]^2, and J^2 ∩ [0,V]^2 consists of 16 boxes of area h^2.
+  - The edge weight works the same way, with band integral h.
+- Curves:
+  - C13 uniform (177 pieces) and BGA (94 bins) bound the same function m(t), because
+    G = J_per^2 ∩ [0,V]^2. So their maximum is a valid lower bound.
+  - Each piece equals the adversary's independent re-certification: 177/177, 99/99 and 94/94.
+
+# Reproduction
+Run from the worktree root:
+  cd teams/team-a/runs/20260923-01/coverage-map-v2
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 cm2_kernel.py        # CM2_KERNEL SELFTEST PASS
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 build_coverage2.py   # writes coverage2.json (log: build.out)
+  PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 check_coverage2.py   # last line: COVERAGE2 CHECK: ALL PASS
+- Standard library only, and Fraction throughout. The build uses git show read-only, for the pins.
+- Run times on a loaded machine: build about 10-15 min, check about 15-20 min.
+- The checker covers: pins; row re-certification with a negative control; thresholds and witnesses;
+  staircases; tau_3 and requirement tables; ablation; subsumption (238 orthants); monotonicity;
+  6000 random profiles (COMPUTED); 25 published implications; E1 at every level; nonempty regimes.
+
+# Adversarial checks
+- Negative controls:
+  - E1 legacy and E1V at every level.
+  - FCUB best_forced is flagged by FIFTEEN, which is correct: it is at L > V.
+  - The T15 +0.5 deg rows fail.
+  - Envelope-survival at +1e-4 for every threshold.
+- Vulnerable steps for my adversary:
+  1. The direction of the envelope, and closed piece endpoints (lb = max over pieces containing t;
+     Mbar = min over open elementary segments left of t).
+  2. That the C13 and BGA curves bound the same m(t).
+  3. Orthant prefix-minimum normalisation (no row needed it).
+  4. That near-axis squares contribute exactly lb = 1 in both budgets.
+  5. The decimal parsing of the table strings.
+  6. That F1 is a profile-level statement only.
+- Disclosure: no producer or auditor code was imported or run. The tables were read as data.
+
+# Coverage gained and exact remaining gap
+- Gained (as a map): a profile-level map at A1 that is independent of every master theorem and every
+  conditional candidate; sharp per-k thresholds; RP/MP/O1/NURP demoted to fallbacks.
+- Frontier ranking:
+  1. R-B': pending PAT/HP-CLASS repairs, plus R14/LP per hole orbit (c14-struct-decide).
+     Obstruction: 19 level-A+L relaxation witnesses.
+  2. R-C': c13-residual. Obstruction: weaker 13-core tokens (W13 refutations).
+  3. R-D': rd-area. Obstruction: the budget is fractional; the FC1 box witness.
+  4. R-E': contains E1; needs a sharp L >= U argument.
+- Remaining gap:
+  - Every A1 input except FC1/M1/FF1 is a candidate, not master-accepted.
+  - The budget identity and the two certified curves are now load-bearing for k = 3..9.
+  - G is unresolved. The recorded lower bound stays 73/16 = 4.5625. Lean is untouched.

@@ -1,0 +1,216 @@
+cost-pcap REPORT: A-20260925-029 rev 1, lens 2 (PARALLEL-CAP and its consumer)
+(Written as .txt: the harness refused the .md write.)
+
+Worker: cost-pcap (Team A, NON-AUTHOR). Run 20260925-18, queue revision 44, pinned commit 8e161af.
+Start: Fri Sep 25 05:33:18 UTC 2026. End: Fri Sep 25 05:37:09 UTC 2026 (analysis complete).
+
+Computation: NONE, as required for this lens. Every check below is exact hand arithmetic, shown in full.
+Not opened: REPLAY.json and the master's checker.
+Not examined: the strip-cut theorem (Team B scope).
+
+Object: git show 8e161af:research/master/alignment-admission-20260925/NEW_GEOMETRY_SECTION.tex
+  - lines 169-231: thm:parallelcap
+  - lines 232-260: the consumer proposition and the four-square control
+  - the same text appears in GEOMETRIC_CONTINUATION.tex, lines 1522-1613
+
+DEPENDENCIES (status from control/claims.json at 8e161af)
+
+- BOUNDARY-APEX (thm:apex, GEOMETRIC_CONTINUATION.tex l.782-852): accepted-master-audited.
+- BOUNDARY-TRANSFER (used via BOUNDARY-APEX): accepted-master-audited.
+- ALIGNMENT-RIGIDITY: accepted-master-audited.
+  - It carries lem:capangle (l.1119-1142).
+  - Only the metric first sentence of that lemma is used. I re-derived it independently (Step A below).
+- PARALLEL-CAP (the object of this audit): master-proof-audit-pending.
+
+CONVENTIONS
+
+- Q_x is the closed unit square centred at x.
+- A set of squares packs when the interiors are disjoint. Boundary contact is allowed.
+- K = conv P; C = [1/2, L-1/2]^2; F = [0,L]^2 \ C; f_x = |Q_x cap F|.
+- Delta is the unsigned triangle area.
+- m = 1/max(|cos phi|, |sin phi|), as in thm:apex.
+
+INDEPENDENT DERIVATION (written before comparing with the author's proof)
+
+Setup
+- Translate o to 0. Use the common frame: Q = [-1/2,1/2]^2.
+- For parallel unit squares, int Q_0 meets int Q_x iff x lies in int(Q-Q) = int(2Q) = (-1,1)^2.
+- So packing holds iff ||p||_inf >= 1 and ||r||_inf >= 1. The pair (p,r) is never used.
+
+Step A (obtuse apex)
+- Let a = |p|^2 and b = |r|^2, both in [1,2], and c = |p-r|^2 > 2.
+- Suppose the apex angle is nonobtuse, so c <= a+b.
+- H(a,b,c) = 2(ab+bc+ca) - a^2 - b^2 - c^2 = 16 Delta^2, and dH/dc = 2(a+b-c) >= 0 on [2, a+b].
+- Hence 16 Delta^2 >= H(a,b,2) = 4(a+b) - 4 - (a-b)^2.
+- Take a <= b and d = b-a in [0,1], so a+b >= 2+d. Then H(a,b,2) - 4 >= 4d - d^2 >= 0.
+- So Delta >= 1/2. This contradicts Delta < 1/2.
+- Therefore the apex angle is strictly obtuse. The angles at p and r are acute, and the foot F of the perpendicular from 0 lies in the open segment (p,r).
+
+Step B (bracketing)
+- h = 2 Delta / l with l = |p-r| > sqrt2, so 0 < h < 1/sqrt2.
+- |F| = h < 1, so F lies in the open unit disk, which is contained in int(2Q). The reason is that |x| < 1 implies |x_i| < 1.
+- The line meets int(2Q). So the relative interior of the chord [A,B] = line cap 2Q is an open interval. It contains F and contains neither p nor r, by packing.
+- F lies strictly between p and r, so [A,B] is contained in [p,r].
+- The chord of 2Q at level h is twice the chord of Q at level h/2.
+- Hence l >= 2 w(h/2) and Delta = l h / 2 >= h w(h/2).
+
+Step C (section function)
+- By the dihedral symmetry of Q (it preserves 2Q, all distances and all areas), take the normal n = (c,s) with c >= s >= 0 and c^2 + s^2 = 1. Then c >= 1/sqrt2.
+- The support value of Q in direction n is a = (c+s)/2.
+- For 0 <= t <= (c-s)/2 the chord joins y = -1/2 to y = +1/2 and has length 1/c.
+- For s > 0 and (c-s)/2 <= t <= a the line cuts off the corner (1/2,1/2). The legs are (a-t)/c and (a-t)/s, and the hypotenuse is (a-t)/(cs).
+- The two pieces agree at t = (c-s)/2, since s/(cs) = 1/c.
+- So on [0,a], w = min{1/c, (a-t)/(cs)}. When s = 0, w = 1 on [0,1/2].
+- A minimum of affine functions is concave. So w is concave on [0,a], including at the kink.
+
+Step D (h < a)
+- Suppose h >= a. Then h < 1/sqrt2 <= c and h >= a >= s.
+- Case h <= c-s: w(h/2) = 1/c, so Delta >= h/c >= a/c >= 1/2.
+- Case h > c-s: here s > 0, because s = 0 would give h > 1. Then w(h/2) = (c+s-h)/(2cs).
+  - h(c+s-h) - cs = (h-s)(c-h) >= 0.
+  - So Delta >= 1/2.
+- Both cases contradict Delta < 1/2. Hence 0 < h < a.
+
+Step E (cap area)
+- Concavity at the midpoint gives w(t) + w(h-t) <= 2 w(h/2).
+- Integrate over [0,h]: int_0^h w <= h w(h/2) <= Delta.
+- Central symmetry gives |Q cap {n.x >= 0}| = 1/2.
+- The coarea formula with a unit normal gives |Q cap {0 <= n.x <= h}| = int_0^h w.
+- So A_o = 1/2 - int_0^h w >= 1/2 - Delta. That is, Delta + A_o >= 1/2.
+
+Comparison: this is the same route as the author's proof: difference body 2Q, bracketing by the foot, concave chord function, midpoint integration.
+
+ITEM VERDICTS
+
+1. Bracketing: PROVED.
+   - 2Q = Q-Q is the right object: it is the exact non-overlap body for parallel squares, with contacts included.
+   - The square that contains the open unit disk is 2Q = [-1,1]^2. The text's "that square" refers to 2Q, so it is correct.
+   - Q itself contains only the disk of radius 1/2. The brief's wording "each square" would be false for Q, but the proof never claims it.
+   - The chord [A,B] lies inside [p,r], so p and r bracket the ENTIRE section of 2Q.
+   - Only h < 1 is needed for this step.
+
+2. Obtuse apex and perpendicular foot: PROVED.
+   - The metric part of lem:capangle is re-derived in Step A.
+   - Strict obtuseness puts the foot in the open segment.
+   - Both branches of the "h >= support" contradiction are correct, including the identity (h-s)(c-h) = h(c+s-h) - cs.
+   - Editorial note (not a gap): the cited lemma is stated for "deficient boundary caps", but it is used here in its purely metric form: a,b in [1,2], c > 2 and Delta < 1/2 imply an obtuse apex. The citation should say "the metric part of lem:capangle".
+
+3. Section function, concavity and sharpness: PROVED.
+   - The formula for w is correct.
+   - w is continuous and concave at the kink.
+   - The case s = 0 is covered, since h < 1 = c-s.
+   - The midpoint pairing gives int_0^h w <= h w(h/2) <= Delta.
+   - The identity A_o = 1/2 - int_0^h w is exact because h < a.
+   - Sharpness, exact check with p = (1,-v), r = (-v,1), 0 < v < 1:
+     - ||p||_inf = ||r||_inf = 1 and ||p-r||_inf = 1+v, so the three squares pack.
+     - |p|^2 = |r|^2 = 1+v^2, which lies in [1,2].
+     - |p-r|^2 = 2(1+v)^2 > 2.
+     - Delta = (1-v^2)/2, which lies in (0,1/2).
+     - The line pr is x+y = 1-v, with h = (1-v)/sqrt2 and c = s = a = 1/sqrt2.
+     - A_o = v^2/2, the area of the corner with legs v.
+     - So Delta + A_o = 1/2 exactly.
+     - l = sqrt2(1+v) < 2 sqrt2 = 2m.
+     - The bound is attained on the whole family.
+
+4. Actual cap area versus the strip bound 1/2 - mh: PROVED.
+   - The largest chord parallel to pr is max w = 1/c = m. So int_0^h w <= mh, and A_o >= (1/2 - mh)_+.
+   - Consequently (A_o - f_o)_+ >= (1/2 - mh - f_o)_+, so the new estimate is never worse.
+   - This comparison needs only Q_o. Parallelism is needed only for Delta + A_o >= 1/2.
+   - The charged set is the same: R = Q_o beyond the line pr, which is contained in Q_o \ K.
+   - So the new estimate REPLACES the earlier lower bound for that apex. It is not an extra charge, and the text says so.
+
+5. Consumer proposition: PROVED.
+   (a) Disjoint charges. Each charge is contained in (Q_x \ K) cap C for a distinct packed square: one for each distinct interior apex in J, and one for each boundary centre. Pairwise intersections therefore have measure zero, and every charge lies in C \ K, because K is contained in C (thm:wallframe).
+   (b) Wall subtraction. R lies in Q_o, which lies in [0,L]^2. So |R cap C| = |R| - |R cap F| >= A_o - f_o, and also >= 0. R lies outside K because pr is a supporting hull edge. Hence the charge is at least (A_o - f_o)_+.
+   (c) No overlap with boundary-centred squares. An interior apex is never a boundary centre.
+   (d) No repeated charge of E_T. The admitted regrouping E_{T_e} + B_e = Delta - 1/2 is unchanged. Only 1/2 - Delta and the area credit are used, so E_{T_e} is not reused. Only E_rem remains available.
+   (e) The contribution is at most f_o. It equals 1/2 - Delta - (A_o - f_o)_+ <= 1/2 - Delta - A_o + f_o <= f_o.
+       - The only edge conditions used are those already built into S: l > sqrt2, both other edges <= sqrt2, and Delta < 1/2.
+       - When Delta >= 1/2 the bound <= f_o holds trivially.
+       - The condition l < 2sqrt2 is not used, and neither is l >= 2m.
+       - So "no additional condition on its long edge" is correct.
+   (f) Where the parallel hypothesis is used. It is used exactly once: to identify the non-overlap bodies of the pairs (o,p) and (o,r) with int(2Q), whose chord function is 2w(./2) for the same charged square Q_o.
+       - The pair (p,r) is never used.
+       - "Three parallel squares" is equivalent to "p and r parallel to o".
+       - Steps A, D and E (after the bracketing), item 4, and the accounting do not use parallelism.
+       - With mixed frames the difference bodies are octagons and Step B fails. That case is lens 3's CAP-LINEAR-OBSTRUCTION and was not audited here.
+
+FOUR-SQUARE CONTROL (exact hand check)
+
+Centres: O(0,0), P(1,-1/2), R(-1/2,1), D(-1,-1).
+
+- Packing: the sup-norm differences are 1, 1, 1, 3/2, 2 and 2, all at least 1.
+- Container: translation by (3/2,3/2) places the squares in [0,3]^2. Q_O = [1,2]^2 lies in C = [1/2,5/2]^2, so f_O = 0.
+- O is strictly interior. The signed tests are:
+  - x+y: 0 at O, -2 at D, both below 1/2
+  - x/2 - 2y - 3/2: -3/2 at O and -15/4 at R
+  - 2x - y/2 + 3/2: 3/2 at O and 15/4 at P
+- The fan from O is therefore the only triangulation.
+- Cap OPR:
+  - |OP|^2 = |OR|^2 = 5/4 and |PR|^2 = 9/2
+  - Delta = 3/8
+  - h = 1/(2sqrt2), m = sqrt2, mh = 1/2
+  - A_o = 1/8
+- Old per-edge value: min{1/8, h(m - l/2)} = min{1/8, 1/8} = 1/8.
+- New value: at most 0 = f_O. The local gain of 1/8 is confirmed.
+- This is also an equality case: v = 1/2 in the sharpness family.
+- Caveat: PD qualifies for S with the same apex O (|OD|^2 = 2, |PD|^2 = 17/4). Only one edge may use O's credit. The control is local, as the author states.
+
+COUNTEREXAMPLE ATTEMPTS
+
+All attempts failed. The reason each one fails is a proof:
+- a foot outside [p,r]: impossible by Step A
+- p or r inside the chord: impossible by packing
+- h outside the concavity range: impossible by Step D
+- overlapping charges: impossible, since the squares are interior-disjoint and the interior apices are distinct
+- reuse of E_{T_e}: impossible by the admitted regrouping
+
+No objection is raised, and nothing load-bearing remains open for this lens.
+
+CLAIM (PROVED; non-author, independent derivation)
+
+- Theorem, with its quantifiers:
+  - For all triples of pairwise parallel, interior-disjoint closed unit squares (contact allowed)
+  - with 1 <= |p-o|, |r-o| <= sqrt2, |p-r| > sqrt2 and 0 < Delta < 1/2,
+  - the inequality Delta + A_o >= 1/2 holds.
+  - It is sharp on the family (1,-v), (-v,1).
+- Consumer: in thm:apex, each e in J whose three cap squares are parallel contributes at most f_{q_e}.
+- Dependencies: BOUNDARY-APEX and ALIGNMENT-RIGIDITY (both accepted-master-audited).
+- Replay: no program. Run
+  git show 8e161af:research/master/alignment-admission-20260925/NEW_GEOMETRY_SECTION.tex | sed -n 169,260p
+  and follow Steps A-E above.
+- Remaining gap:
+  - mixed frames
+  - boundary apices
+  - several caps sharing one interior apex
+  - a lower bound for E_rem
+  - global allocation and coverage
+
+RELEVANCE
+
+Validity stage
+- Independently audited candidate (Team A lens 2).
+- Verdict PROVED, which maps to SOUND, for thm:parallelcap and its consumer.
+- One editorial citation fix (the metric part of lem:capangle).
+- Master acceptance is pending.
+
+Exact gain against ACCEPTED scopes
+- BOUNDARY-APEX gives a contribution of min{1/2 - Delta, f + h(m - l/2)}. This is at most f only when l >= 2m.
+- PARALLEL-CAP gives at most f_o for every parallel deficient cap with a distinct interior apex, for every l in (sqrt2, 2sqrt2).
+- The local gain is up to 1/2 - Delta per cap. It is exactly 1/8 in the four-square control.
+- There is no scalar gain. The accepted interval remains 23099/5000 < s_17 <= U.
+- Named consumer: thm:apex, with E_rem retained.
+
+E1
+- E1 is an actual packing at U < V.
+- The theorem is a true local inequality for actual packings and excludes nothing, so E1 is untouched.
+
+Remaining gap
+- Exact parallelism is a codimension condition.
+- A mixed-frame bound is needed. By lens 3, its error cannot be uniformly quadratic.
+- Still open: boundary apices, shared apices, a lower bound for E_rem, and the global allocation.
+
+Proposed decision
+- ADMIT PARALLEL-CAP and its consumer proposition in the stated scope, after the editorial citation fix.
+- Category: proof_ingredient, with zero scalar gain.
+- Do not extend the result to mixed frames.

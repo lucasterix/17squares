@@ -1,0 +1,189 @@
+Objection resolution -- xaudit-c14-hole-placement, item PAT (LINE-near)
+(The harness refuses .md writes; this REPORT.txt is the report. Template sections of templates/REPORT.md.)
+
+- Claim ID / family: TEAM-A-R03-C14P-PAT (family A-14, hole placement), Theorem PAT, part (LINE-near).
+  New lemma supplied here: DFO ("diagonal forces orthogonal"), PROVED.
+- Producer: c14-hole-placement (run 20260923-01, wave 3). Its files are untracked working-tree files, so
+  there is no producer commit (worktree HEAD at resolution time 350180e). SHA-256 prefixes of the inputs
+  read: PLACEMENT.txt b974575c7b2bcf10, holes_classify.py d3258119ac44041c, line_bins.txt 7ea40622c76b9dd2,
+  home_bins.txt 6f35fc68d99bc112, line_cert.json ceae8b256eb16d26, home_cert.json 9b4e957aa02d874b,
+  claim_c14p_pat.json 64794476f28a84db. These are the same versions the auditor audited (the prefixes match
+  its REPORT.txt). Auditor inputs: xaudit REPORT.txt 64d88e9839a8eae6, xa_line.json 06c005649481df9e,
+  xa_home.json e6cb1fead05aaedf.
+- Resolver: resolve/xaudit-c14-hole-placement-fw5f2 (this directory).
+- RESOLUTION: REPAIR. Severity: proof-gap. The statement and every numerical conclusion are unchanged.
+- Status of PAT (LINE-near) after repair: CONDITIONAL, with the same dependencies as before (listed below).
+  It needs no new computation. Lemma HOME is not needed on the main route.
+
+====================================================================================================
+1. The objection and my verdict on it
+====================================================================================================
+The disputed step. The proof of Theorem PAT, part (LINE-near) (PLACEMENT.txt, Sec. 5) says
+"LINE: Lemma LINE applies to S(T)" for every T square in every LINE-near pattern. Lemma LINE's hypothesis
+is "S(T) lies in one row or one column". Here S(T) is the set of band boxes that T meets with positive area.
+
+What the objection gets right. PAT's proof only gives that S(T) is contained in S1 u S2 and that its boxes
+are pairwise king-adjacent. holes_classify.py puts a pattern in class LINE when every king-clique of S1 u S2
+lies in a line OR is a diagonal/anti-diagonal pair: it skips diagonal cliques with `continue`. Section 1's
+prose describes LINE differently, as "every set a T square can meet lies in one row or one column". The text
+never justifies the skipping, so as written Lemma LINE is applied to sets S(T) it has not been shown to
+cover.
+
+My own enumeration (check_pat_repair.py, Part A; own code, not imported) confirms this. Exactly 17 of the 35
+LINE-near orbits admit a diagonal king-clique: 11 of type X/Y, all 6 of type XY, none of type C. One example
+is supports {(0,0)} and {(1,1),(2,1)}, with the clique {(0,0),(1,1)}. No LINE-far orbit admits a diagonal
+king-clique. No LINE-class orbit, near or far, has a king-clique of 3 or more boxes (Part A also checks
+this). The orbit counts C 21, X/Y 154, XY 42 and LINE-near 4+25+6, LINE-far 74+12 are all reproduced.
+
+What the objection's premise overstates. "A T square may meet a diagonal box pair" holds only at the level
+of the clique enumeration. Lemma DFO below shows that no unit square, at any tilt, meets two diagonally
+opposite boxes of a 2x2 block unless it also meets one of the block's other two boxes. So in a LINE-class
+pattern S(T) never contains a diagonal pair, and every S(T) does lie in a row or a column. The step's
+conclusion is therefore true: the statement was correct and only its justification was missing. Hence the
+resolution is REPAIR, not counterexample and not proof-step-valid-as-written.
+
+====================================================================================================
+2. Lemma DFO (PROVED, analytic; all tilts; no computation)
+====================================================================================================
+Conventions. Squares are closed with side 1 and any orientation. Band boxes are open. "T meets the open box
+B with positive area" is equivalent to "int T meets B": the boundary of T has measure zero, and a nonempty
+open set has positive area.
+
+Statement. Let a > 0 and h > 0. Use coordinates centred at a gap intersection and put
+  B- = (-a-h,-a)^2,  B+ = (a,a+h)^2,  O1 = (a,a+h) x (-a-h,-a),  O2 = (-a-h,-a) x (a,a+h).
+No unit square T satisfies all four of: int T meets B-; int T meets B+; int T misses O1; int T misses O2.
+The same holds with the roles of {B-,B+} and {O1,O2} exchanged, by the reflection x -> -x.
+Application. With a = d/2 and h = s-d, the four boxes are B(k,l), B(k+1,l+1), B(k+1,l) and B(k,l+1) of the
+band grid around the point ((k+1)s+d/2, (l+1)s+d/2). For example, B(k,l) has x-range
+(ks+d,(k+1)s) - ((k+1)s+d/2) = (d/2-s, -d/2) = (-a-h, -a).
+
+Proof.
+Step 1 (separation by an edge normal). int T and O1 are disjoint, nonempty, open and convex. By the
+separation theorem there is a unit vector n with max_T n.x <= min_{cl O1} n.y. So Delta = T + (-cl O1),
+a convex polygon, has support function h_Delta(n) <= 0, and 0 is not in int Delta. Delta is the
+intersection of its finitely many edge half-planes {z : n_E.z <= h_Delta(n_E)}. If 0 satisfied every
+one of them strictly, 0 would lie in int Delta. So some edge E has h_Delta(n_E) <= 0. The edge normals of
+Delta are among those of T and of -cl O1, the latter being +-e_x and +-e_y. Hence there is an n1 in
+{edge normals of T} u {+-e_x, +-e_y} with
+   (*)  max_T n1.x <= min_{cl O1} n1.y.
+Step 2 (axis normals are impossible). If n1 = e_x, (*) gives T in {x <= a}, but int T meets B+, which lies
+in {x > a}. If n1 = -e_x, T lies in {x >= a+h}, which misses B- in {x < -a}. If n1 = e_y, T lies in
+{y <= -a-h}, which misses B+. If n1 = -e_y, T lies in {y >= -a}, which misses B-. So n1 = (u,v) is an edge
+normal of T.
+Step 3 (quadrant). Pick p+ in int T n B+ and p- in int T n B-. An interior point cannot attain the maximum
+of a nonzero linear functional, so n1.p+ and n1.p- are both < max_T n1.x <= min_{cl O1} n1.y.
+The corner formulas are:
+   inf_{B+} n.x = a u + h min(u,0) + a v + h min(v,0);
+   inf_{B-} n.x = -a u - h max(u,0) - a v - h max(v,0);
+   min_{cl O1} n.y = a u + h min(u,0) - a v - h max(v,0).
+inf_{B+} < min_{O1} is equivalent to v(2a+h) < 0. Given v < 0, inf_{B-} < min_{O1} is equivalent to
+u(2a+h) > 0. So u > 0 > v, that is, n1 lies in the open fourth quadrant.
+The same argument for O2 (equivalently, Steps 1-3 applied to the square -T via the point reflection
+x -> -x, which swaps B+ with B- and O1 with O2) gives an edge normal n2 of T in the open second quadrant with
+max_T n2.x <= min_{cl O2} n2.y.
+Step 4 (opposite edges). The edge normals of a square differ by multiples of 90 degrees. The angle from n1
+(in (-90,0) degrees) to n2 (in (90,180) degrees) lies strictly between 90 and 270 degrees, so it is 180
+degrees and n2 = -n1.
+Step 5 (width in direction n1). T has width exactly 1 in the direction of an edge normal. Since u > 0 > v:
+min_{cl O1} n1.y = a(u-v) and max_{cl O2} n1.y = -a u + a v = -a(u-v). The two separations give
+max_T n1.x <= a(u-v) and min_T n1.x >= -a(u-v). Hence 1 <= 2a(u-v).
+Step 6 (width in direction e = (-v,u)). e is the other edge normal of T, so max_T e.x - min_T e.x = 1.
+Because p+ and p- are interior points, e.p+ - e.p- < 1. But e = (|v|,u) has both components positive, both
+coordinates of p+ exceed a, and both coordinates of p- are below -a. So
+e.p+ - e.p- > 2a(u+|v|) = 2a(u-v) >= 1, a contradiction. QED
+Remarks. (i) The proof uses only that T is a square: its widths in its two edge-normal directions are
+equal. It holds for all a, h > 0. (ii) The two inequalities 2a(u-v) >= 1 and 2a(u-v) < 1 are complementary.
+With a = d/2 the dividing tilt is 45 - arccos(1/(d sqrt2)) = 28.22 deg, the same threshold that PLACEMENT's
+float discovery reports. (iii) A consequence: the "diagonal pair" alternative in Lemma HOME's hypothesis can
+never occur. A square whose S(T) lies in a diagonal pair meets at most one box.
+
+====================================================================================================
+3. The repair of PAT (LINE-near): replacement text for the proof, and its proof
+====================================================================================================
+Replace "LINE: Lemma LINE applies to S(T)" with:
+"LINE: in a LINE-class pattern (every king-clique of S1 u S2 lies in a row or column or is a
+diagonal/anti-diagonal pair), S(T) lies in a row or a column for every T square, so Lemma LINE applies.
+Proof: S(T) is contained in S1 u S2 and its boxes are pairwise king-adjacent. Suppose S(T) contains two
+diagonally opposite boxes B, B' of a 2x2 block. Both other boxes of the block are band boxes of G, since
+their indices lie between those of B and B'. By Lemma DFO, int T meets one of them, say O, so O is in S(T).
+Then {B, B', O} is a king-clique of three boxes in S1 u S2. It lies in no line and is not a pair, which
+contradicts the LINE class. So S(T) has no diagonal pair. Its boxes are therefore pairwise orthogonally
+adjacent. The grid graph has no triangles, so |S(T)| <= 2 and S(T) lies in a row or a column."
+The rest is unchanged. BGA with N = 14 gives sum_i area(T_i n G) <= 2h^2. Lemma LINE gives
+area(T_i n G) >= ML(t_i) (for a tilt outside every LINE bin, ML = 0 and the bound is trivial). Hence
+sum ML(t_i) <= 2h^2. The Section 1 prose should also define LINE the way the script does; by the argument
+above, the two definitions then agree on what any T square can actually meet.
+
+Alternative repair (the auditor's), also valid. Checked exactly in Part C, which compares the certified step
+functions. The facts: 603/10000 > max ML = 60237569/10^9; the 7 HOME bins tile [0,28] deg with theta =
+603/10000; ML vanishes above 55/2 deg; and ML(t) <= (HOME bound at t) at every bin endpoint and on every
+open elementary piece of [0,45]. So for S(T) inside a diagonal pair, Lemma HOME gives
+area(T n G) >= 603/10000 >= ML(t) when t <= 28, and ML(t) = 0 when t > 28. This route depends on the
+COMPUTED_RIGOROUS Lemma HOME. The DFO route does not, and DFO also shows that this case never occurs.
+
+Conclusions after the repair (Part D, exact, from ML only). Sum ML <= 2h^2 holds for all 35 LINE-near
+orbits and for all 86 LINE-far orbits. All three tilts <= 12.5 deg is impossible:
+3 min ML[0,12.5] = 304677/2500000 > 2h^2 = 24137569/200000000. t_min <= t_mid <= 5 deg forces
+t_max > 26 deg. The LINE-far part was already sound: its supports are lines and no cross-support clique
+exists, and Part A confirms that it has no diagonal clique. The HOME part is untouched.
+
+====================================================================================================
+4. Dependencies (named explicitly)
+====================================================================================================
+- Lemma DFO: PROVED here, analytic, no dependency.
+- Theorem BGA: the auditor re-derived it (SOUND). It uses only the core lemma (TKPG / FOURTEEN Lemma 1.2,
+  inherited-audited).
+- Lemma LINE: COMPUTED_RIGOROUS. The producer certificate plus the auditor's independent kernel replay
+  (46/46 PASS). I read only the status fields of the certificate files; I did not re-run them.
+- HP-CLASS pattern list: CONDITIONAL on TEAM-A-R02-C14-TOK (a)-(e),(g). That candidate was audited SOUND by
+  xaudit-fourteen-core but is not master-accepted. The list also relies on the auditor's HP-CLASS repair
+  ("one column per breakpoint", contiguous supports). My enumeration builds in the contiguity it asserts.
+- "S(T) is contained in S1 u S2" (constant patterns: TOK(g); moving patterns: U_j): the auditor checked it
+  sound, and I re-derived it. Here area(T n O) > 0 means O carries positive measure of U1 u U2, so O is in
+  S1 u S2.
+- Not used: RP3/RP4 (Team-A-audited SOUND, not master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-STRUCT and
+  TEAM-A-R01-RP4O1 (candidates). Lemma HOME is not used on the DFO route.
+
+====================================================================================================
+5. Reproduction
+====================================================================================================
+  cd teams/team-a/runs/20260923-01/resolve/xaudit-c14-hole-placement-fw5f2
+  /opt/homebrew/bin/python3 -B check_pat_repair.py      -> last line "PAT_REPAIR PASS" (about 8 s)
+  Log: check_pat_repair.log. SHA-256 prefix of the final check_pat_repair.py: 04e9d998389a2179.
+Parts: A = enumeration (exact, combinatorial); B1 = the corner identities of Steps 5-6 at 4000 rational
+normals (exact); B2 = 6000 exact random rational squares near a gap intersection with tilt <= ~30 deg,
+of which 1396 meet both diagonal boxes, and every one of those also meets an orthogonal box (the minimum of
+the larger orthogonal area is 3.25e-5; SAMPLED, information only, not a proof); B3 = controls; C = the
+auditor's repair (exact comparisons on bin data and certificate status fields); D = consequences (exact).
+HEURISTIC (floats, discovery only, not evidence): flt_diag_explore.py and flt_diag_minkowski.py. The
+Minkowski-sum scan over t in [0,45] at 0.1-deg steps found no centre set of positive area where a square
+meets exactly the diagonal pair. Meeting both diagonal boxes at all is possible only up to about 28.2 deg.
+
+====================================================================================================
+6. Adversarial checks and negative controls
+====================================================================================================
+- E1 (mandatory). Team B's exact rational E1 at L = V (git show 49d4f23:...) has 10 axis-parallel squares
+  and 7 squares with tan(tilt) >= 1/2, so seven tilts exceed 1/64 rad. It is therefore not in C14, and no
+  part of PAT, repaired or not, applies to it. Nothing here excludes E1. All 17 E1 squares satisfy DFO on
+  all 9 blocks, and so do all 57 exact witness squares. Both controls are VACUOUS for DFO: none of those
+  squares meets a diagonal or anti-diagonal pair at all. The non-vacuous test is the sampled B2 above.
+- PAIR-WITNESS, N1, s' and NCORE_r1 are relaxation witnesses of other statements. No relaxation is
+  declared infeasible here, so they are not applicable.
+- Disclosure. I imported no producer or auditor code and ran none of their checkers. For information I read
+  holes_classify.py, bga_local_cert.py (its hypothesis definitions), pattern_consequences.py and
+  xa_consequences.py. Data files read: bin lists, the status fields of certificate JSONs, witness squares,
+  and E1.
+- Vulnerable steps, for the next reader: Step 1 (edge-normal separation for polygons with disjoint
+  interiors, including boundary contact); Step 4 (strict quadrants, so n2 = -n1); the reduction in Sec. 3
+  that uses "no 3-clique in LINE class" (by definition; also checked in Part A).
+
+====================================================================================================
+7. Coverage gained and exact remaining gap
+====================================================================================================
+Coverage: none new for G. PAT (LINE-near) is restored as stated, for all 35 LINE-near orbits, with an
+analytic justification. DFO is a reusable structural fact: no square meets a diagonal pair of a 2x2 band-box
+block without meeting a third box of it. It also simplifies Lemma HOME and HP-CLASS locality, since HOME
+reduces to S(T) being at most one box.
+Remaining gap: PAT stays CONDITIONAL on C14-TOK and on the HP-CLASS repair. HOME-pattern survivors have
+t_max > 28 deg, and LINE/GLOBAL triples inside the budgets are not excluded. No whole pattern is excluded,
+G is unresolved, and the recorded bound 73/16 is unchanged.

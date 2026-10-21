@@ -1,0 +1,133 @@
+A-026 lens 3 (tri-global): conditional global consequence of TRIANGLE-AREA
+(REPORT.md write was refused by the harness; this REPORT.txt is the report.)
+
+Worker: tri-global, Team A, run 20260925-13, queue A-20260925-026 revision 1.
+NON-AUTHOR. Start 2026-09-25 03:36:43 UTC. End Fri Sep 25 03:43:22 UTC 2026.
+Object: git show 36ab10e:research/master/triangle-ports-20260925/TRIANGLE_PORTS.tex
+lines 407-465 (prop:global, "Controls and scope") and .../REPORT.md, TEAM_A_NEXT.md.
+Computation: NONE (analysis only, as the brief requires). All arithmetic is by hand
+with exact integers. I did not open check_formulas.py or CHECKS.json.
+
+DEPENDENCIES (status from control/claims.json at 36ab10e only)
+- TRIANGLE-AREA (master-proof-audit-pending): thm:main is TREATED AS GIVEN, per the
+  brief; lenses 1-2 audit it. Everything below is conditional on it.
+- SHORT-NEIGHBOUR (accepted-master-audited): only through thm:main.
+- EXT46198 (accepted-master-audited): 23099/5000 < s_17.
+- E1 (inherited-exact): s_17 <= U, U in (4.6755, 4.6756), so U < V = 11689/2500.
+- CM9, H16-R3, F15 (accepted-master-audited): only for qualitative facts about E1.
+
+CONVENTIONS. Squares closed, interiors pairwise disjoint, contacts allowed, container
+[0,L]^2. P = centre set, K = conv P, C = [1/2, L-1/2]^2, F = [0,L]^2 \ C (wall frame of
+width 1/2). b = |P ∩ ∂K| (ALL centres on the boundary of K, collinear ones included);
+h = number of extreme points of K (h <= b). "Triangulation of K with vertex set P" =
+finite edge-to-edge (simplicial) complex of non-degenerate straight triangles with
+union K and vertex set exactly P.
+
+ITEM 1. prop:global -- PROVED (given thm:main), with two editorial precisions.
+Claim: for all n >= 1 and L, every admissible packing of n unit squares in [0,L]^2
+whose centres admit a triangulation T of K with vertex set P and all edges <= sqrt2
+satisfies n <= (L-1)^2 + b/2 + 1.
+(a) Centre domain. The x-projection of Q_i has length w_i = |cos t_i|+|sin t_i| >= 1
+and is centred at x_i; containment gives x_i in [w_i/2, L-w_i/2] ⊆ [1/2, L-1/2];
+same for y. So P ⊂ C, K ⊂ C, area K <= (L-1)^2 (L >= 1 for every packing).
+(b) Euler, P not collinear (so n >= 3, b >= 3). f = #triangles, e = #edges; the graph
+is connected planar with f+1 faces: n - e + f + 1 = 2. The b boundary centres are
+vertices of T and, T being simplicial, no edge contains a vertex in its relative
+interior, so ∂K is the union of exactly b edges (each in one triangle); all other
+edges lie in two triangles: 3f = 2e - b. Hence f = 2n - b - 2. (Angle check:
+pi f = 2 pi (n-b) + (b-2) pi.)
+(c) Each triangle has vertices at three distinct centres = three distinct packed
+squares, pairwise interior-disjoint unit squares; its sides are edges of T, so all
+three centre distances are <= sqrt2. These are exactly thm:main's hypotheses (no
+container needed), so area >= 1/2. Three collinear packed centres cannot have all
+distances <= sqrt2 (two distances >= 1 sum to >= 2 > sqrt2), consistent with thm:main.
+(d) Triangles tile K: (2n-b-2)/2 <= area K <= (L-1)^2. QED.
+Degenerate case (not covered by the text's Euler sentence): if P is collinear or
+n <= 2 there are no triangles, and "2n-b-2 faces" is false. The inequality is still
+TRUE: consecutive collinear centres are >= 1 apart in C, so n <= sqrt2 d + 1 with
+d = L-1. If b = n (topological boundary) the claim n <= 2d^2+2 follows from
+2d^2 - sqrt2 d + 1 > 0 (discriminant -6); if b = 2 (relative boundary), n <= d^2+2
+follows from d^2 - sqrt2 d + 1 > 0 (discriminant -2); n = 1 is trivial. For n = 17 at
+L <= V collinearity is impossible (needs length >= 16 > sqrt2 (V-1)).
+Repair (editorial): state "P not collinear" in the proof or cite this line.
+Simplicial requirement: if T-junctions were allowed, each interior junction loses pi
+of corner angle, f drops, and the count fails. Read as simplicial (standard), the
+proof is complete. Repair (editorial): say "edge-to-edge".
+Hull vertices versus boundary centres -- certified counterexample to b -> h: the
+3x3 axis-parallel grid in [0,3]^2, centres (1/2+i, 1/2+j), i,j in {0,1,2}, each unit
+cell cut by one diagonal; actual packing, edges in {1, sqrt2}, n = 9, b = 8, h = 4,
+(L-1)^2 = 4. With b: 9 <= 4+4+1 = 9 (equality). With h: 9 <= 4+2+1 = 7 is FALSE.
+Sharpness: every k x k grid (L = k, n = k^2, b = 4(k-1)) gives equality.
+
+ITEM 2. Seventeen-square corollary -- PROVED (exact, by hand).
+L <= 11689/2500 gives L-1 <= 9189/2500; 9189^2 = 81000000 + 3402000 + 35721 = 84437721;
+(L-1)^2 <= 84437721/6250000 < 87500000/6250000 = 14. With n = 17, b <= 4 the
+proposition needs 17 <= (L-1)^2 + 3 < 17: contradiction. Correct.
+Full integer content (remark, same premises): b >= 32 - 2(L-1)^2. At L = V this is
+(200000000 - 168875442)/6250000 = 31124558/6250000 ≈ 4.98, larger for smaller L; so
+"b <= 4" is the complete integer content at V. Where (L-1)^2 < 27/2, i.e.
+L < 1 + 3 sqrt6/2 ≈ 4.67423, it forces b >= 6. Since U-1 > 3.6755 and
+3.6755^2 = 13.50930025 > 27/2, this sub-window ends below U (E1 unaffected); since
+(18099/5000)^2 = 327573801/25000000 < 27/2 it meets the window above 23099/5000.
+Conditional remark only; no scalar bound.
+
+ITEM 3. Missing premises, no scalar bound, E1 -- SOUND (author's scope statement correct).
+(M1) existence of a triangulation of K with vertex set P and ALL edges <= sqrt2;
+(M2) b <= 4 (b = all boundary centres), precisely b < 32 - 2(L-1)^2.
+Neither is proved for any class of packings.
+Why no scalar bound: (i) the proposition excludes only packings with M1 and M2; a
+bound s_17 > L0 would need "every packing at L <= L0 satisfies M1 and M2", which is
+theorem-strength and unproved. (ii) Without M2 it is trivial: under M1 each of the b
+boundary edges joins distinct centres (length >= 1) and per(K) <= per(C) = 4(L-1)
+(K ⊆ C convex), so b <= 4(L-1) and n <= (L-1)^2 + 2(L-1) + 1 = L^2, i.e. only
+L >= sqrt17 ≈ 4.123 < 23099/5000. The grids show thm:main's sharp 1/2 carries
+density exactly 1; all non-trivial content sits in the boundary term. Gains must come
+from a proved boundary-population bound, long-edge structure, or strict area excess
+(not supplied by thm:main, which is sharp).
+(iii) E1 (inherited-exact) is an actual packing at U < V. Given thm:main,
+prop:global at L = U yields: E1 has no short triangulation (not M1) OR b >= 5
+(32 - 2(U-1)^2 > 32 - 28 = 4). Hence "every packing at L <= V satisfies M1 and M2" is
+FALSE at L = U (given thm:main), not merely unproved; no argument can supply it on a
+window containing U. I do not decide which disjunct holds (no census, per brief).
+HEURISTIC only: by accepted CM9/H16-R3/F15 at U <= V, E1 has an unsigned tilt > 9 deg,
+two > 5.79 deg, three > 1/64 rad; the master cross-admission replay at 36ab10e
+(research/master/cross-admission-20260924/REPLAY.json) reports ten axis-parallel
+squares in E1V, and interface-integration notes k=7 tilted squares. Wall-flush
+axis-parallel squares put collinear centres on the lines x = 1/2 etc. (raising b);
+tilted clusters leave voids where edges > sqrt2 are plausible. Nothing here excludes E1.
+
+ITEM 4. One next implication -- PROPOSAL, not a claim (needs non-author audit).
+N1 (wall-frame / long-triangle ledger). For every n >= 3, every L, every admissible
+packing of n unit squares in [0,L]^2 with non-collinear centres, and EVERY
+triangulation T of K with vertex set P (e.g. a Delaunay refinement; no edge bound):
+  n = (L-1)^2 + 1 + b/2 - area(C \ K) - SUM_{tau in T} (area tau - 1/2)     [exact]
+and hence
+  n <= (L-1)^2 + 1 + SUM_{p in P ∩ ∂K} min{1/2, area(Q_p ∩ F)}
+       + SUM_{tau in T with some edge > sqrt2} max{0, 1/2 - area tau}.
+Sketch: identity = item-1 Euler plus area K = (L-1)^2 - area(C\K). Short triangles
+have excess >= 0 by thm:main. For p on ∂K a supporting line through p bisects the
+centrally symmetric Q_p, so area(Q_p \ K) >= 1/2; the sets (Q_p \ K) ∩ C are
+interior-disjoint subsets of C \ K with area >= max{0, 1/2 - area(Q_p ∩ F)}.
+Meaning: M1 becomes an explicit long-triangle deficit and M2 becomes the wall-frame
+mass of boundary squares; a boundary centre whose square misses F costs nothing, a
+wall-flush axis-parallel one costs 1/2. For 17 squares at L <= V it would require
+boundary wall-frame mass + long deficit >= 16 - (L-1)^2 > 15562279/6250000.
+Limits: does not exclude E1-like packings (it must not); drops the short-triangle
+excess, where any real gain must be proved. Next bounded step if adopted: small
+non-author audit of N1; no census, no mesh.
+
+RELEVANCE
+- Validity stage: prop:global and the 17-square corollary PROVED given thm:main
+  (TRIANGLE-AREA, master-proof-audit-pending); two editorial repairs (non-collinear P;
+  edge-to-edge triangulation); b -> h substitution refuted by the exact 3x3 grid.
+  N1 is a proposal only.
+- Exact gain against ACCEPTED scopes (23099/5000 < s_17 <= U, EXT46198): ZERO. No
+  scalar bound changes, no tilt-count class (incl. k = 7) closes, no packing is
+  excluded unconditionally.
+- Remaining gap: M1 and M2 for all packings at L <= L0 (false at L = U given thm:main,
+  by E1); thm:main itself (lenses 1-2); any excess-area mechanism.
+- Proposed decision: admit the conditional consequence as stated, with the two
+  editorial precisions, contingent on thm:main passing lenses 1-2; record that
+  without a boundary bound it yields only L >= sqrt17. Optionally a small non-author
+  audit of N1. No triangulation census or scalar-bound campaign. Construction search
+  stays outcome-open.

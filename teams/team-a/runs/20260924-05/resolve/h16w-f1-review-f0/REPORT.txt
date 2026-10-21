@@ -1,0 +1,145 @@
+# Resolution h16w-f1-review-f0: item 4, "No remaining flat tau_3 > 2.9416"
+
+- Objection source: worker h16w-f1-review (run 20260924-05), Task 4 / verdict item 5, marked REPAIRABLE.
+- Object: Team B release TEAM-B-R02-H16W at c49fc63359ef6f96a8a57465da52f40120679358. This commit contains fa952bce: `git merge-base --is-ancestor fa952bce c49fc63` succeeds.
+  - Scope: teams/team-b/runs/20260923-01/h16w/, teams/team-b/HANDOFF.md and teams/team-b/registry.json.
+  - Informational: the current origin/codex/team-b head (8a2edb9e) has no diff against c49fc63 on these paths.
+- Resolver: Team A, run 20260924-05. Status: RESOLVED BY REPAIR. Severity: statement.
+  - A decimal overstates a proved bound in a summary file.
+  - No proof, certificate or .tex theorem is affected.
+- Dependencies: M3 is exactly what the H16W release proves: at least three widths > 21/20 at L <= V.
+  - Its status is candidate. It is audited SOUND by Team A (xaudit 8603ff1), and the release transfer is SOUND. It is not master-accepted.
+  - This resolution does not certify M3. It only fixes how M3's already-proved content is written in decimals.
+  - Nothing here depends on WP147, RC1 or the admission prototype.
+
+## 0. Definitions and conventions
+
+- The unsigned tilt tau is in [0, 45 deg]. The width is w(tau) = cos tau + sin tau = sqrt2 sin(tau + pi/4).
+- w is strictly increasing on [0, pi/4]. For w in [1, sqrt2], t(w) is the unique tilt in [0, pi/4] with w(t) = w.
+- tau_1 >= ... >= tau_17 are the sorted unsigned tilts of an admissible packing: closed squares, interiors pairwise disjoint, boundary contact allowed.
+- Because w is strictly increasing, "at least three widths > 21/20" is equivalent to "tau_3 > t(21/20)". This equivalence is used in both directions.
+
+## 1. Facts (checked independently at the immutable commits by git show/grep)
+
+Asserted flat "> 2.9416" in the release scope (the only one):
+- h16w/REPORT.md:11: "Corollary M3. ... at least 3 squares of width > 21/20, i.e. tau_3 > 2.9416 deg".
+- The same line is unchanged at origin/codex/team-b 8a2edb9e.
+- Team B's own checkpoint.json:50 lists it as a to-do item.
+
+Outside the release scope:
+- the historical prompt teams/team-b/runs/20260924-03/prompts/rev8-notes.md:15;
+- the immutable subject line of commit cfe8ee4.
+
+Same class of problem (an "=" to a decimal above t):
+- HANDOFF.md:23 and registry.json:155: "tau3 > t(21/20) = 2.941575 deg".
+- claim.json:50 (internal adversary verdict): "= 2.941575... deg < 2.9416 deg".
+
+N1 leftovers (understatements):
+- REPORT.md:111: "The C14 domain and its complement with tau_3 > 2.94 deg" listed as open.
+- claim.json:45 remaining_gap: "tau1 > 9, tau2 > 5.79, tau3 > 2.94 deg ... untouched".
+
+Acceptable:
+- Approximations: H16W.tex:27 and :33, results.tex:5, :45 and :70, REPORT.md:7, claim.json:44.
+- Negated or quoted forms: results.tex:106-107, HANDOFF.md:37, claim.json:29, WORDING_FIX_F1.md.
+- Conditional forms: limits.tex:71, "which would give tau_3 > 5.79".
+
+A wider grep for any lower bound on tau_3 (tau_3 or τ₃ followed by >, ≥ or \ge) found no other decimal bound on tau_3 in the scope.
+
+## 2. Exact value of t(21/20) (PROVED + COMPUTED_RIGOROUS)
+
+Closed form:
+- Put m = tan(t/2). Then cos t = (1 - m^2)/(1 + m^2) and sin t = 2m/(1 + m^2).
+- This gives the polynomial identity 20(1 + m^2)(w - 21/20) = -(41m^2 - 40m + 1). Both sides are quadratics in m, and the checker verifies them at 7 rationals.
+- So w(t) = 21/20 if and only if 41m^2 - 40m + 1 = 0, that is, m = (20 +- sqrt359)/41.
+- The smaller root m* = (20 - sqrt359)/41 satisfies 0 < m* < sqrt2 - 1 = tan(pi/8), checked as (m*+1)^2 < 2. Hence t(21/20) = 2 atan m*, which lies in (0, pi/4).
+
+Route B (closed form):
+- sqrt359 is enclosed by isqrt at 1e-40, with a sign change of the quadratic checked on the m-interval.
+- atan is enclosed by its alternating series, and atan is increasing.
+- pi is enclosed by Machin's formula with alternating series; t_deg = 360 atan(m*)/pi, so the lower end uses the upper bound for pi.
+- Result: t(21/20) is in [2.941574936492, 2.941574936493] deg.
+
+Route A (independent of the closed form):
+- For each decimal d, enclose w(d deg) using the Machin bounds for pi and alternating Taylor bounds for sin and cos (argument < 1).
+- The enclosure is monotone: the lower end uses theta_lo = d pi_lo/180 and the upper end uses theta_hi.
+- Then w(d) > 21/20 implies t < d, and w(d) < 21/20 implies t > d.
+
+Both routes agree:
+- t(21/20) > 2.94, 2.9415, 2.94157, 2.941574 and 2.94157493 deg;
+- t(21/20) < 2.94157494, 2.941575, 2.94158 and 2.9416 deg.
+
+Consequences:
+- (i) "tau_3 > 2.9416 deg" and "tau_3 > 2.941575 deg" are each strictly stronger than M3. The band t(21/20) < tau_3 <= 2.9416 deg, which is nonempty, is not excluded by any cited result.
+  - So these texts assert more than is proved.
+  - This is an overstatement, not a refutation. No packing with tau_3 in that band is known, and none is claimed.
+  - A counterexample in the sense of an actual packing is not available and not asserted.
+- (ii) "t(21/20) = 2.941575" is false as an equation. As a rounding to 6 decimals it is correct: the value is 2.94157494 to 8 digits.
+  - "2.941575..." with an ellipsis reads as a truncation, and the truncated digit string is 2.941574. The inequality "< 2.9416" in claim.json:50 is still true.
+- (iii) "tau_3 > 2.9415" and "tau_3 > 2.94157" are implied by M3.
+- (iv) "tau_3 > 2.94" is implied by M3. So listing "{tau_3 > 2.94}" as open (REPORT.md:111 and claim.json remaining_gap) names a strict superset of the uncovered tau_3-range.
+  - This understates coverage. It is safe but inaccurate.
+
+## 3. Repair (each replacement proved sufficient)
+
+1. h16w/REPORT.md:11.
+   - Replace: "i.e. tau_3 > 2.9416 deg".
+   - By: "i.e. tau_3 > t(21/20) = 2 arctan((20 - sqrt359)/41) in (2.94157, 2.94158) deg; safe decimal tau_3 > 2.9415 deg".
+   - Why it is valid: the first form is equivalent to M3 (Section 0), and the second is implied by (iii).
+2. HANDOFF.md:23 and registry.json:155.
+   - Replace: "t(21/20) = 2.941575 deg".
+   - By: "t(21/20) ~ 2.941575 deg" or "t(21/20) in (2.94157, 2.94158) deg".
+   - Why it is valid: the enclosure in Section 2. The adjacent "safe 2.9415" is already correct.
+3. claim.json:50.
+   - Replace: "= 2.941575... deg".
+   - By: "= 2.9415749... deg" or "in (2.94157, 2.94158) deg".
+   - Why it is valid: 2.941574 < t < 2.941575 (checked).
+4. REPORT.md:111.
+   - Replace: "its complement with tau_3 > 2.94 deg".
+   - By: "the set {L <= V: tau_1 > 9 deg, tau_2 > t(5479/5000), tau_3 > t(21/20)}, inside or outside C14 (as H16W_limits.tex 77-79)".
+   - Why it is valid: this is exactly the complement of CM9 u H16-R3 u M3 within L <= V (see below).
+5. claim.json:45 remaining_gap.
+   - Mark it "superseded by remaining_gap_as_repaired", or replace it with that text. It is the same set.
+
+The historical prompt (rev8-notes.md) and the commit subject of cfe8ee4 are immutable history, so they are recorded as superseded and not edited.
+
+The complement set in repair 4 is exact:
+- CM9 (accepted) gives tau_1 > 9.
+- H16-R3 (accepted) is "at least two widths > 5479/5000", which is equivalent to tau_2 > t(5479/5000).
+- M3 gives tau_3 > t(21/20).
+- The packings with L <= V that none of these three results excludes are exactly the conjunction of the three strict inequalities.
+- F15 adds nothing: t(21/20) > 2.9415 deg > 0.8953 deg > 1/64 rad.
+- "Inside or outside C14" is kept, so the text does not depend on the C14 pair-rank equivalence.
+- Scope: tilt conditions only. It does not claim that bounds on L, such as EXT461, are absent.
+
+Sufficiency:
+- After replacements 1-5, no text in the release scope asserts a lower bound on tau_3 above t(21/20).
+- Every remaining decimal is an approximation, a negated or quoted form, or a bound implied by M3.
+- The certificate, verifier and proof files are untouched. Their byte identity with the audited cfe8ee4 is established by h16w-f1-review Task 1, which I did not repeat.
+- So the SOUND verdict transfers once the summary lines are fixed. Until then, the summary layer (REPORT.md:11) overstates M3, while the .tex and statement_as_repaired are correct.
+
+## 4. Negative control
+
+- E1 (L = U < V), from archive/legacy_workspace/candidate_data.json with 60-digit decimals read as exact rationals.
+- It has 7 squares with width > 21/20, each by more than 0.349. The rounding tolerance is 1e-55.
+- So E1 satisfies M3 and every repaired wording.
+- The repairs only weaken or restate claims, so they cannot exclude E1.
+
+## Reproduction (from the worktree root)
+
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260924-05/resolve/h16w-f1-review-f0/t_bounds.py     # last line: T21_20 PASS
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260924-05/resolve/h16w-f1-review-f0/e1_control.py   # last line: E1 CONTROL PASS
+
+- Arithmetic: fractions.Fraction and math.isqrt only. Floats are used only to print the display line.
+- The logs are t_bounds.log and e1_control.log. The enclosure is written to t_bounds.json (scale 1e-12 deg, floor/ceil).
+- sha256:
+  - t_bounds.py: ae6077aa4588ba9ae454840ecb52aabe082e4d61c3254e5a96a22de0f65e809c
+  - e1_control.py: 29678b684de03b36f1d32608f97b8adede4bcd9085fde4f28310ca2b05131b8d
+- Disclosure:
+  - No producer code or code from the h16w-f1-review worker was imported or run.
+  - Both checks were written independently for this resolution.
+
+## Remaining gap
+
+- The repair must be applied by Team B, the owner of those paths.
+- M3 remains a candidate pending master review.
+- The flat "> 2.9416" in the cfe8ee4 subject and in rev8-notes.md is immutable. Any citation must use the repaired form.

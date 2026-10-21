@@ -1,0 +1,75 @@
+{
+ "summary": "Replay-only closeout for the five resolve/ directories at commit 8a8f82d. The worktree was at HEAD 479b329, and those five directories were byte-identical to 8a8f82d before and after the runs. There are six checker entry points; rperp_exact.py is a library module that check_p4.py and crosscheck.py both use. Each was run from the worktree root as perl alarm 1500 /opt/homebrew/bin/python3 -B <script>, all six at the same time. Every one exited 0 and printed its documented final line. Every committed output file the checkers write came out with an identical sha256 (check_item9.json, check_X5.json, check_p4_output.json, robust_witness_E1tilts_L465.json), so diffs/ is empty and nothing had to be restored. No checker failed, hung or was missing an input. The mathematics was not judged. Full report text: 'Closeout replay - resolve/ group. Status COMPUTED (replay complete). All six delivered checker entry points exit 0 with the documented final lines, and every committed output reproduces byte-for-byte. Dependencies: python3 standard library, archive candidate_data.json, the inputs/ copies in lp-f0, and read-only git objects c91f22d4/dc6dba0/49d4f23. Wall times: rf_check 1.48 s, check_item9 7.91 s, check_resolution 1.21 s, check_p4 183.43 s, crosscheck 10.50 s, check_X5 3.57 s. Informational notes: check_item9 part G diffs against the moving HEAD. Two REPORT.md files are stale IN PROGRESS skeletons. The -B and PYTHONDONTWRITEBYTECODE conventions are mixed. The crosscheck R2 step is sampling. Remaining gap: soundness is outside the brief.'",
+ "rows": [
+  {
+   "directory": "resolve/xaudit-b-lp-f0",
+   "script": "rf_check.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/resolve/xaudit-b-lp-f0/rf_check.py (from worktree root)",
+   "exit_code": 0,
+   "seconds": 1.48,
+   "outputs_identical": "n/a (writes no files)",
+   "note": "last line RF CHECK PASS; no FAIL lines; script sha256 e9dbfa01...45e4 matches RESOLUTION.md"
+  },
+  {
+   "directory": "resolve/adversary-rp4o1-f0",
+   "script": "check_item9.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/resolve/adversary-rp4o1-f0/check_item9.py",
+   "exit_code": 0,
+   "seconds": 7.91,
+   "outputs_identical": "yes (check_item9.json fe686e05...2ea4)",
+   "note": "ITEM 9 CHECKS: ALL PASS; part G diffs against the current HEAD, so the result depends on the checkout HEAD (passed at 479b329)"
+  },
+  {
+   "directory": "resolve/xaudit-b-dtl-f0",
+   "script": "check_resolution.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/resolve/xaudit-b-dtl-f0/check_resolution.py",
+   "exit_code": 0,
+   "seconds": 1.21,
+   "outputs_identical": "n/a (writes no files)",
+   "note": "32 ok lines; X-DTL-1 RESOLUTION CHECKS: ALL EXPECTATIONS MET"
+  },
+  {
+   "directory": "resolve/xaudit-b-dtl-f1",
+   "script": "check_p4.py (+ rperp_exact.py)",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/resolve/xaudit-b-dtl-f1/check_p4.py",
+   "exit_code": 0,
+   "seconds": 183.43,
+   "outputs_identical": "yes (check_p4_output.json 1fa9db3e...68f8; robust_witness_E1tilts_L465.json 15b95094...6dd6)",
+   "note": "34 PASS; CHECK-P4: ALL EXPECTATIONS MET"
+  },
+  {
+   "directory": "resolve/xaudit-b-dtl-f1",
+   "script": "crosscheck.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/resolve/xaudit-b-dtl-f1/crosscheck.py",
+   "exit_code": 0,
+   "seconds": 10.5,
+   "outputs_identical": "n/a (writes no files; the f1 JSONs were unchanged)",
+   "note": "CROSSCHECK: ALL EXPECTATIONS MET; the producer labels its R2 step as sampling only"
+  },
+  {
+   "directory": "resolve/adversary-struct-f0",
+   "script": "check_X5.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/resolve/adversary-struct-f0/check_X5.py",
+   "exit_code": 0,
+   "seconds": 3.57,
+   "outputs_identical": "yes (check_X5.json 1d6509c7...30ef)",
+   "note": "ALL CHECKS PASS"
+  }
+ ],
+ "findings": [
+  "No checker failed, hung past the alarm or needed missing inputs: all 6 entry points exited 0 with their documented final lines.",
+  "All 4 committed output files came out with identical sha256; diffs/ is empty and nothing was restored.",
+  "Informational: check_item9.py part G runs 'git diff <commit> HEAD' on the O1 directory and CHORD_CORE_THEOREM.tex. Its pass/fail therefore depends on the moving HEAD (it passed at 479b329), not only on 8a8f82d.",
+  "Record hygiene: adversary-rp4o1-f0/REPORT.md and xaudit-b-dtl-f1/REPORT.md at 8a8f82d are early skeletons still marked IN PROGRESS; the final text is in RESOLUTION.md/RESULT.json. xaudit-b-dtl-f0 has no REPORT.md.",
+  "The documented replay commands mix -B, PYTHONDONTWRITEBYTECODE=1 and neither (check_X5). All were run with -B per the brief, and no __pycache__ was created.",
+  "rperp_exact.py is a library module with no __main__; check_p4.py and crosscheck.py exercise it.",
+  "The six runs were concurrent, so wall times include contention."
+ ],
+ "files_written": [
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-01/closeout/replay-resolve/REPLAY.md",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-01/closeout/replay-resolve/REPORT.md",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-01/closeout/replay-resolve/run_one.sh",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-01/closeout/replay-resolve/files_before.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-01/closeout/replay-resolve/logs/"
+ ]
+}

@@ -1,0 +1,122 @@
+--- 20260923-04/admission-release/build_release.py
++++ 20260924-04/admission-release-v11/build_release.py
+@@ -1,12 +1,15 @@
+-"""Build the compressed release asset dist/team-a-admission-v1.tar.gz deterministically.
++"""Build the compressed release asset dist/team-a-admission-v1.1.tar.gz deterministically.
+ 
++Release v1.1 (run 20260924-04): the same method as release v1's build_release.py; only the
++source directory (v11/) and the release name (team-a-admission-v1.1) differ.
++
+ Usage: /opt/homebrew/bin/python3 -B build_release.py [--check]
+-The archive holds exactly the files listed in v1/SHA256SUMS plus SHA256SUMS itself, under the
+-directory team-a-admission-v1/, in sorted order, as ustar entries with mtime 0, uid/gid 0,
++The archive holds exactly the files listed in v11/SHA256SUMS plus SHA256SUMS itself, under the
++directory team-a-admission-v1.1/, in sorted order, as ustar entries with mtime 0, uid/gid 0,
+ empty owner names and mode 0644 (directory 0755); gzip level 9 with header mtime 0 and no file
+ name. Before writing, every file is checked against SHA256SUMS; the archive is built twice in
+ memory and must be byte-identical. With --check the existing archive must equal a fresh build.
+-Writes dist/team-a-admission-v1.tar.gz and dist/team-a-admission-v1.tar.gz.sha256.
++Writes dist/team-a-admission-v1.1.tar.gz and dist/team-a-admission-v1.1.tar.gz.sha256.
+ Standard library only.
+ """
+ import gzip
+@@ -17,9 +20,9 @@
+ import tarfile
+ 
+ HERE = Path(__file__).resolve().parent
+-V1 = HERE/'v1'
++V1 = HERE/'v11'
+ DIST = HERE/'dist'
+-NAME = 'team-a-admission-v1'
++NAME = 'team-a-admission-v1.1'
+ 
+ 
+ def listed():
+--- 20260923-04/admission-release/make_sums.py
++++ 20260924-04/admission-release-v11/make_sums.py
+@@ -1,6 +1,6 @@
+-"""Write v1/MANIFEST.json (repository paths under --dest) and v1/SHA256SUMS.
++"""Write v11/MANIFEST.json (repository paths under --dest) and v11/SHA256SUMS (release v1.1; same method as v1).
+ 
+-Usage: /opt/homebrew/bin/python3 -B make_sums.py [--dest research/master/admission-release-v1] [--check]
++Usage: /opt/homebrew/bin/python3 -B make_sums.py [--dest research/master/admission-release-v1.1] [--check]
+ MANIFEST.json lists every release file except itself and SHA256SUMS; SHA256SUMS lists every
+ release file except itself (so it covers MANIFEST.json). With --check nothing is written and
+ the exit code is 0 iff both files are up to date. Standard library only.
+@@ -11,8 +11,8 @@
+ import sys
+ 
+ HERE = Path(__file__).resolve().parent
+-V1 = HERE/'v1'
+-RELEASE = 'team-a-admission-v1'
++V1 = HERE/'v11'
++RELEASE = 'team-a-admission-v1.1'
+ 
+ 
+ def files():
+@@ -25,14 +25,19 @@
+ 
+ 
+ def main(argv):
+-    dest = 'research/master/admission-release-v1'
++    dest = 'research/master/admission-release-v1.1'
+     if '--dest' in argv:
+         dest = argv[argv.index('--dest') + 1].rstrip('/')
+     names = files()
+     manifest = {
+         'schema_version': 1,
+         'release': RELEASE,
+-        'source': 'teams/team-a/runs/20260923-04/admission-release/v1',
++        'source': 'teams/team-a/runs/20260924-04/admission-release-v11/v11',
++        'supersedes': {'release': 'team-a-admission-v1', 'source': 'teams/team-a/runs/20260923-04/admission-release/v1',
++                       'asset_sha256': '9a0523a8bd75744eebb0386d1fcb9fdce886532a8e26f78b89a1c96363a429c6'},
++        'v1_1_changes': ['test_verifier_v1.py: S1 4001-digit numerator over a 1-digit denominator and 4001-digit string integer, with 4000-digit controls (non-author check item 6); S7 argv checks of the repaired R2 and its new pin (O-R2-help)',
++                         'admit_indep_R2.py: add_help=False, allow_abbrev=False (objection O-R2-help); re-pinned in crosscheck_v1.py and test_verifier_v1.py',
++                         'mutants_v1.py: mutant A7c-num-len-off-by-one added'],
+         'status': 'TEAM_A_RELEASE_CANDIDATE_AWAITING_NON_AUTHOR_CHECK_AND_MASTER_ACCEPTANCE',
+         'frozen_base': {'commit': '00050cf', 'path': 'research/master/open-search-20260923/verify_rational_packing.py',
+                         'sha256': 'f81c4eabb5a64bf99849250db3e05117586bf17b873157c4ab4af9edc6c4904a'},
+--- 20260923-04/admission-release/corpus_check.py
++++ 20260924-04/admission-release-v11/corpus_check.py
+@@ -1,4 +1,4 @@
+-"""Regression of release v1 on the 75-file admission-audit corpus (run 20260923-03), read-only.
++"""Regression of release v1.1 (run 20260924-04; verifier unchanged from v1, R2 repaired) on the 75-file admission-audit corpus (run 20260923-03), read-only.
+ 
+ For every corpus file and both modes (plain, --require-improvement):
+   (a) v1's exit code must equal the corpus expectation 'mine' (the independent checker's
+@@ -9,7 +9,7 @@
+       (v1 only ADDS keys);
+   (c) crosscheck_v1.py must report AGREE or BOTH_REJECTED with the same exit code.
+ Standard library only; no assert statements. Usage (from the worktree root):
+-  /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-04/admission-release/corpus_check.py
++  /opt/homebrew/bin/python3 -B teams/team-a/runs/20260924-04/admission-release-v11/corpus_check.py
+ Expected last line: CORPUS OK
+ """
+ import json
+@@ -19,9 +19,10 @@
+ import tempfile
+ 
+ HERE = Path(__file__).resolve().parent
+-V1DIR = HERE/'v1'
++V1DIR = HERE/'v11'
+ CORPUS = HERE.parents[1]/'20260923-03'/'admission-audit'/'controls'
+-PROTOTYPE = HERE/'inputs'/'verify_rational_packing.py'
++INPUTS = HERE.parents[1]/'20260923-04'/'admission-release'/'inputs'   # frozen 00050cf copies (checked by replay.sh)
++PROTOTYPE = INPUTS/'verify_rational_packing.py'
+ CHANGED = {'I30_duplicate_L_key.json', 'I31_duplicate_square_key.json', 'I32_deep_nesting.json',
+            'I33_extra_theta_key.json', 'I34_unicode_digit.json', 'I35_leading_zero.json'}
+ NEW_KEYS = {'undocumented_top_level_members', 'reference_U', 'U_definition_sha256', 'program_sha256',
+@@ -42,11 +43,11 @@
+     expected = json.loads((CORPUS/'EXPECTED.json').read_text())
+     problems, n, diff_files = [], 0, set()
+     counts = {}
+-    with tempfile.TemporaryDirectory(prefix='corpus-v1-') as tmp:
++    with tempfile.TemporaryDirectory(prefix='corpus-v11-') as tmp:
+         stage = Path(tmp)/'prototype'
+         stage.mkdir()
+         (stage/'verify_rational_packing.py').write_bytes(PROTOTYPE.read_bytes())
+-        (stage/'reference_U.json').write_bytes((HERE/'inputs'/'reference_U.json').read_bytes())
++        (stage/'reference_U.json').write_bytes((INPUTS/'reference_U.json').read_bytes())
+         for name in sorted(expected):
+             path = CORPUS/name
+             for flag in (False, True):

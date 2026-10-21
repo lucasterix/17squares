@@ -1,0 +1,13 @@
+29a30,31
+> # [shard const-0 change] optional split weights, see tile(); None = producer behaviour
+> SPLIT_W = [F(x) for x in os.environ["C14X_SPLIT_WEIGHTS"].split(",")] if os.environ.get("C14X_SPLIT_WEIGHTS") else None
+307c309,315
+<         wi = max(range(N), key=lambda i: box[i][1] - box[i][0])
+---
+>         # [shard const-0 change] optional per-dimension weights (env C14X_SPLIT_WEIGHTS,
+>         # e.g. "1,32"): split the dimension maximising weight*width (ties: lowest index).
+>         # Any bisection sequence is accepted by the verifier's covers(); default unchanged.
+>         if SPLIT_W is not None:
+>             wi = max(range(N), key=lambda i: (box[i][1] - box[i][0]) * SPLIT_W[i])
+>         else:
+>             wi = max(range(N), key=lambda i: box[i][1] - box[i][0])

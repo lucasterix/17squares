@@ -1,0 +1,74 @@
+{
+  "summary": "global-map: global k-partition coverage map GM-v1 (A-20260924-014 rev 1, part 1)\n(The harness refused REPORT.md, so the report is in REPORT.txt. GLOBAL_MAP.md was written.)\n\n- Claim ID: none new. GM-v1 is a bookkeeping addendum to the frozen ledger teams/team-a/runs/20260924-06/c14-residual-ledger/. That ledger was not edited; its ledger.json has sha256 627ee0d1.\n- Producer: Team A worker global-map, run 20260924-08, branch codex/team-a, HEAD 156abe70.\n- Status: DONE (bookkeeping only). The exact bookkeeping and controls are COMPUTED_RIGOROUS. Every proposed exclusion quoted here is CONDITIONAL on its own admission. Nothing is promoted.\n- Deliverables: GLOBAL_MAP.md (102 lines, sha256 0ab902db), global_map.json (b16527ae), global_map_build.py (f3fa3f0e), REPORT.txt.\n- Pinned inputs (sha256 recorded in global_map.json):\n  - d17ef22:control/claims.json\n  - d17ef22:research/master/status-review-20260924-r10/inputs/zb-spec.json\n  - 49d4f23 E1V (e1_rational_at_V.json)\n  - archive/legacy_workspace/candidate_data.json (E1)\n  - the frozen ledger.json\n  - the T12-RC claim file claim_c13r2_t12rc.json\n\nDomain and notation\n- A = {(L,P) : 461300/99853 < L <= V = 11689/2500, P admissible in [0,L]^2}. Squares are closed, interiors are disjoint and boundary contact is allowed.\n- eps = 1/64 rad and k = #{tau_i > eps}. A tilt equal to eps counts as near-axis. The classes K_k (k = 0..17) are disjoint and exhaustive.\n- RANK = {tau_(1) > t_{2289/2000}} n {tau_(2) > t_{5479/5000}} n {tau_(3) > t_{21/20}}, where t_a = w^{-1}(a) and w = cos + sin.\n- D_k(e) = {tau_(i) <= e_i degrees for i <= k} inside K_k (closed).\n\n## Bounds\n- The bounds are unchanged: 461300/99853 < s_17 <= U.\n- EXT461 enters the map only as the lower end of the L range. It is not a class exclusion. WP147 is implied by it.\n\n## New covered sets or proof ingredients\nNo new covered set.\n\n1. GM-ACC (accepted claims only):\n   - A = union over k = 3..17 of (K_k n RANK), minus C14[const si20] in k = 3. That orbit is excluded by C14-SI20-FULL, and C14-O20-POINT lies inside it.\n   - K_0, K_1 and K_2 are empty. F15 gives this, and so does H16W105 on its own, because w(eps) <= 1 + eps < 21/20.\n   - Exact enclosures: t_{2289/2000} is in (9.02, 9.03) degrees, t_{5479/5000} in (5.79, 5.80) and t_{21/20} in (2.94, 2.95).\n   - In every class k >= 3 the rank cuts constrain only ranks 1 to 3. Ranks 4 to k are only known to exceed eps.\n2. GM-PROP (candidates, CONDITIONAL on admission):\n   - RDZB's 60 orthants reduce, class by class, to maximal generators: 9, 8, 8, 7, 5, 5 and 3 generators for k = 3 to 9.\n   - For every k = 10..17 there are 3 generators: (21/2, 9^(k-1)), (99/10, (19/2)^(k-1)) and (39/4, 39/4, 9^(k-2)).\n   - Every generator has e_1 > 9.03, e_2 > 5.80 and e_3 > 2.95. So each D_k(e) meets the accepted remainder as a set of tilt profiles.\n   - In k = 4, T12-RC is K_4 n {tau_(1) <= 12}. Three of RDZB's 8 class-4 generators lie inside it. The other five do not: (19,9,9,9), (18,(19/2)^3), (16,10^3), (13,13,19/2,19/2) and (25/2,(21/2)^3).\n   - ER6's five neighbourhoods lie inside K_6. This is exact: every frame within 1/128 of an E1V tilted frame keeps tilt > eps, and ER6 has 11 near-axis squares.\n   - MOM's neighbourhood lies in the si20 orbit, which is already closed at the accepted level.\n3. GM-K3 (bookkeeping):\n   - After the proposed L2 merge and the accepted SI20, the C14 remainder is:\n     - constant si12: 28 multisets, 137 sign classes;\n     - moving si4: 2 multisets, 7 sign classes;\n     - moving si138: 11 multisets, 67 sign classes.\n   - These are producer counts. They are CONDITIONAL on C14-TOK/C14X, including exhaustiveness of the 21 + 190 orbit list, and on the coupled rows and triple semantics.\n   - The c14-cut3 comparison is PENDING. Its report is still in progress; an unreported cut3_result.json exists and was not used.\n4. Proof ingredient (PROVED): in K_3, CM9 also forces at least one exceptional half-angle m > r1 = 339002070/2^32.\n   - r1 is exact and tight: w(r1) < 2289/2000 <= w(r1 + 2^-32).\n   - With the master's r3 (all three m) and r2 (at least two), reproduced exactly here, the triple domain is: all three m >= r3, at least two >= r2, at least one >= r1.\n   - The c14-cut3 brief does not list the r1 cut; this is flagged for the spawner. It must not be applied to pairs or triples when k >= 4.\n\n## Obstructions\n- E1 has k = 7 and is an actual packing at U < V. So no universal exclusion of K_7 at L <= V is possible; the obligation there is K_7 n {L < U}.\n- The C14 counts (19/21, 188/190, SI20) say nothing about K_7:\n  - K_3 and K_7 do not intersect.\n  - E1 has only 10 near-axis squares, so it has no fourteen-core and no hole orbit.\n  - Even a complete C14 closure would leave K_4 to K_17 open, including E1's class.\n- For k >= 10, only four RDZB orthants reach the class, all with tau_(1) <= 21/2.\n- For k = 5 and every k >= 7, RDZB is the only candidate that touches K_k n RANK.\n\n## Verification / infrastructure\n- Replay: /opt/homebrew/bin/python3 teams/team-a/runs/20260924-08/global-map/global_map_build.py\n  - Expected output: GLOBAL MAP BUILD PASS, with problems [], in under 2 seconds.\n  - Two runs give identical JSON. The c14_cut3 field snapshots an external in-progress file.\n- Method: own code, exact Fractions. Degree comparisons use pi in [3.14159265358979, 3.14159265358980] and alternating Taylor enclosures. Widths are tested by (1+r)^2 > a^2(1+r^2). Floats appear only in a labelled display.\n- Checks in the builder:\n  - The claim statuses at d17ef22 are as listed.\n  - The master's r2 and r3 are reproduced.\n  - The ledger hash and L2 residual match the frozen ledger.\n  - E1 and E1V both have k = 7, tilted labels {0,3,4,5,7,8,13}, and 7 widths > 2289/2000. This is consistent with CM9, H16-R3, H16W105 and F15.\n  - E1 and E1V lie outside all 60 RDZB orthants.\n- Every decision margin is above 1e-3, so the 60-digit E1 decimals decide the same way as the exact E1.\n- Not done: no re-audit of any quoted claim, no kernel replay, no new tiling.\n\n## Remaining gap\n- Master admission of the round-2 merge, RDZB, T12-RC, ER6 and MOM.\n- The C14 residual orbits si12, si4 and si138.\n- The c14-cut3 result.\n- The accepted remainders K_k n RANK for k = 4..17, in particular K_7 n {L < U}.\n- G and OPT are unresolved.",
+  "status": "partial",
+  "exact_statements": [
+    {
+      "label": "GM-ACC",
+      "statement": "Using only accepted claims (d17ef22): at 461300/99853 < L <= V, every admissible packing lies in the union over k = 3..17 of (K_k n RANK), minus the constant si20 orbit of K_3. K_0, K_1 and K_2 are empty. Exact enclosures: t_{2289/2000} in (9.02, 9.03) degrees, t_{5479/5000} in (5.79, 5.80) and t_{21/20} in (2.94, 2.95).",
+      "domain": "All admissible 17-square packings, closed squares, boundary contact allowed; k = #{tau > 1/64 rad}, with a tilt equal to 1/64 rad counted as near-axis",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/global-map/GLOBAL_MAP.md",
+        "teams/team-a/runs/20260924-08/global-map/global_map.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-08/global-map/global_map_build.py"
+    },
+    {
+      "label": "GM-PROP",
+      "statement": "Per-class maximal generators of RDZB's 60 orthants: 9, 8, 8, 7, 5, 5 and 3 for k = 3..9, and 3 for each k = 10..17. Every generator has e1 > 9.03, e2 > 5.80 and e3 > 2.95. T12-RC is K_4 n {tau_(1) <= 12}; 5 of the 8 class-4 RDZB generators lie outside it. ER6's neighbourhoods lie inside K_6. MOM's neighbourhood lies inside the accepted si20 orbit.",
+      "domain": "Candidate exclusions at L <= V; the bookkeeping is exact, the exclusions depend on master admission",
+      "status": "CONDITIONAL",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/global-map/global_map.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-08/global-map/global_map_build.py"
+    },
+    {
+      "label": "GM-K3",
+      "statement": "After the L2 round-2 merge and SI20, the remaining C14 complement is constant si12 (28 multisets, 137 sign classes), moving si4 (2, 7) and moving si138 (11, 67). These are producer counts from the frozen ledger. The c14-cut3 comparison is pending.",
+      "domain": "The exactly-three class K_3 at L <= V",
+      "status": "CONDITIONAL",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c14-residual-ledger/ledger.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-08/global-map/global_map_build.py"
+    },
+    {
+      "label": "GM-R1",
+      "statement": "In K_3, CM9 implies at least one exceptional half-angle m = tan(tau/2) > r1 = 339002070/2^32, where w(r1) < 2289/2000 <= w(r1 + 2^-32). Combined with the master's cuts: all three m >= r3, at least two >= r2, at least one >= r1 (closed cut boundaries).",
+      "domain": "K_3 only, at L <= V; not transferable to pairs or triples when k >= 4",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/global-map/global_map_build.py"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-08/global-map/global_map_build.py"
+    },
+    {
+      "label": "GM-E1",
+      "statement": "E1 at U and E1V at V both have k = 7 (tilted labels 0,3,4,5,7,8,13), seven widths > 2289/2000, and lie outside all 60 RDZB orthants, T12-RC and ER6. Hence no C14 statement applies to them, and no universal exclusion of K_7 at L <= V is possible.",
+      "domain": "Exact rational data; E1 decimals read as exact rationals, with decision margins above 1e-3",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/global-map/global_map.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-08/global-map/global_map_build.py"
+    }
+  ],
+  "remaining_gap": "- Master admission of the round-2 merge, RDZB, T12-RC, ER6 and MOM.\n- The C14 residual orbits si12, si4 and si138.\n- The c14-cut3 result, which is still pending.\n- The accepted remainders K_k n RANK for k = 4..17, in particular K_7 n {L < U}.\n- G and OPT are unresolved; the bounds 461300/99853 < s_17 <= U are unchanged.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-08/global-map/GLOBAL_MAP.md",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-08/global-map/global_map.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-08/global-map/global_map_build.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-08/global-map/REPORT.txt"
+  ],
+  "witnesses": [
+    {
+      "name": "E1 and E1V controls",
+      "what_it_shows": "Both have k = 7 and satisfy all accepted rank conditions. Neither lies in any proposed exclusion, which is consistent with U < V.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/global-map/global_map.json"
+      ]
+    }
+  ],
+  "adversary_should_attack": "- The RDZB tail semantics in eff_gen: a 1/64rad tail with n entries meets only classes k <= n, and a degree tail meets every class.\n- The claim that ER6 lies in K_6, which assumes ER6's reference frames are the E1V frames from 49d4f23.\n- The r1 cut, and its restriction to K_3.\n- The rigour of the degree enclosures: the pi bounds and the Taylor bracketing."
+}

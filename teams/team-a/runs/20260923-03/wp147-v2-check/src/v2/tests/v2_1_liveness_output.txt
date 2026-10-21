@@ -1,0 +1,23 @@
+$ python teams/team-b/runs/20260922-01/wpoint/tests/test_v2_1_liveness.py
+OK   T0 pinned files byte-identical (sha256)  {'got': {'wp_verify_v2.py': '67d20201549a0e4d6aa48c2908c87d029b149b91eef8fc05caa2e73aba18f068', 'WP147_PROOF.tex': '6dec42b0f93853bfe52f7b272995577d51d13b1b55ed1529288740dc29431aa1', 'wp_verify.py': '30cd14c96c2ead20792467c635f6ed8ef86f6ecc28cc791c9f848c432b3f6836', 'certs/WP_L1176_256.txt': 'b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f'}}
+OK   T0 make_manifest_wp147.py --check  {'got': 'MANIFEST OK'}
+OK   T1 kernel AST identical in v1, v2, v2_1 (init_globals, rlow, process_box)
+OK   T1 unchanged definitions have identical source text in v2 and v2_1  {'got': []}
+OK   T1 exactly the expected definitions changed/added, none removed  {'got': {'changed': ['VERSION', '__doc__', '__main__block', 'main', 'traverse', 'worker_init'], 'added': ['SHUTDOWN_GRACE', 'SHUTDOWN_INFO', '_exited', 'bounded_shutdown', 'import:import multiprocessing', 'import:import multiprocessing.connection as mp_connection'], 'removed': []}}
+OK   T2 v2_1 workers: SIGINT/SIGBREAK ignored, SIGTERM default  {'got': {'SIGINT': 'SIG_IGN', 'SIGBREAK': 'SIG_IGN', 'SIGTERM': 'SIG_DFL'}}
+OK   T2 contrast: pinned v2 workers ignore SIGTERM (the L1 mechanism)  {'got': {'SIGINT': 'SIG_IGN', 'SIGBREAK': 'SIG_IGN', 'SIGTERM': 'SIG_IGN'}}
+OK   T3 external kill of a worker mid-run: v2_1  {'seconds_after_kill': 0.1, 'seconds': 11.0, 'got': ['worker-failure', 3]}
+OK   T3 external kill of a worker mid-run: v2 (pinned, information only)  {'seconds_after_kill': 0.1, 'seconds': 11.7, 'got': ['worker-failure', 3], 'note': 'terminated'}
+OK   T4 stubborn survivors ignore SIGTERM, one worker dies: v2_1 terminates  {'got': [False, 'worker-failure'], 'seconds': 2.2}
+OK   T5 v2_1: exception + busy worker (300 s) -> returns within 30 s, workers killed  {'got': [False, 'worker-failure'], 'seconds': 0.7}
+OK   T5 contrast: pinned v2 waits for the busy task (20 s variant) before returning  {'got': [False, 'worker-failure'], 'seconds': 60.4, 'note': 'control is live: v2 shutdown(wait=True) waits for running and already queued tasks'}
+OK   T6 WP-1 case --grid 0 on the empty certificate  {'got': ['invalid-option', 2], 'seconds': 0.3}
+OK   T6 empty certificate, default options  {'got': ['failing-box', 1], 'seconds': 1.5}
+OK   T6 W0 raised 0.5% (tests/neg_W0_up.txt)  {'got': ['failing-box', 1], 'seconds': 4.4}
+OK   T6 --node-budget 50 on the positive certificate  {'got': ['incomplete-traversal', 3], 'seconds': 5.9}
+OK   T6 interrupt hook after 5 tasks  {'got': ['interrupted', 3], 'seconds': 1.3}
+OK   T6 real console interrupt during traversal  {'got': ['interrupted', 3], 'seconds_after_kill': 0.2}
+OK   T7 recorded v2_1 positive replay reproduces the v2 counts  {'got': {'status': 'VERIFIED', 'stats': {'top_level_tasks': 2048, 'tasks_returned': 2048, 'tasks_complete': 2048, 'nodes': 749512, 'closed': 374871, 'empty': 909, 'split': 373732, 'failures': 0, 'tasks_missing': 0}, 'pool_shutdown': {'immediate': False, 'workers': 10, 'killed': 0, 'still_alive': 0, 'manager_thread_stopped': True}, 'verifier_sha256_matches_file': True}}
+19/19 tests passed; platform Windows-11-10.0.26200-SP0, Python 3.12.10, start method spawn
+ALL LIVENESS TESTS OK
+exit=0

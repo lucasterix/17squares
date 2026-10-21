@@ -1,0 +1,261 @@
+# xaudit-b-h16: Team A cross-audit of TEAM-B-R02-H16-R3 (Theorem R3, Corollary M)
+
+(The harness refused a REPORT.md write, so this REPORT.txt is the report. The same text is returned in the structured output.)
+
+- **Claim ID / family:** TEAM-B-R02-H16-R3 (Team B, family B-CM9X, H16 subdomain).
+  - Audited by: Team A worker `xaudit-b-h16`, run 20260923-03, queue revision 3. I authored none of the object.
+- **Producer and immutable commits:**
+  - Producer `370fcae2fe3293c676aca305052481c7cf7ddf37`; audit record `15ace68`. Between them only `claim.json` changed (`git diff --stat`).
+  - `H16.tex` sha256 2bcce605...b0b99d, identical at both commits. `r3_certificate.py` sha256 24c29954...b40b167. Both equal the hashes Team B's internal adversary audited.
+- **Status of this document:** independent cross-team audit. It is not master acceptance.
+- **Object audited:**
+  - Theorem R3: for L <= V = 11689/2500, sixteen closed unit squares with disjoint interiors in [0,L]^2, each of width |cos t|+|sin t| <= w0 = 5479/5000, admit no open disk of radius 1/2 in [0,L]^2 that is disjoint from their interiors.
+  - Corollary M: every admissible packing at L <= V has at least two squares of width > w0.
+- **Dependencies:** none (verified). RP3/RP4, MP6/MP7, CM9, WP147, RC1, STRUCT, RP4O1 and the fifteen-core closure are not used, either by the object or by this audit.
+
+## VERDICT TABLE
+
+| # | Item | Verdict |
+|---|---|---|
+| 1a | Lemma A (chord >= 1 on \|x-c_x\| < l(w)/2) | SOUND |
+| 1b | Lemma B (interval hitting) | SOUND |
+| 1c | Lemma C (grid covering): endpoint claims, bijection, transpose | SOUND |
+| 1d | T_k / A_k are exactly the sets of k-th entries | SOUND |
+| 1e | Lemma D (structure): connectedness, same square, octagon, distinct labels | SOUND |
+| 1f | Lemma E (combined point) | SOUND |
+| 1g | Lemma F (junctions), T-gaps < 1 (exact) | SOUND |
+| 1h | q - Z formula; monotonicity of s^2 and sc on each tilt interval; box enclosure | SOUND |
+| 1i | h0 = 8101/160159 (every width <= w0 has \|tan(theta/2)\| <= h0) | SOUND (exact margin 61/64291328705000) |
+| 1j | Theorem R3 | SOUND |
+| 2 | Corollary M from R3 | SOUND |
+| 3 | Own exact covering certificate | PASS: `own_r3_cover.py`, a different enclosure, 88 cells |
+| 4 | Controls and counterexample attempt | CONSISTENT. No counterexample: E1, E1V and FCUB agree; float search found none (DISCOVERY) |
+| 5 | Relation to Team A results | Tabulated below. M implies M1, M1+ and T16, is incomparable with FIFTEEN, CM9, RD-EXT and BGA-COUNT, and invalidates 3 of the 19 C14 witnesses |
+
+**Load-bearing objections:** none. Minor, non-load-bearing notes N1-N3 are at the end.
+
+## 1. Re-derivation of the mechanism from PROBLEM.tex (task 1)
+
+**Conventions.**
+- The container is closed. Squares are closed; interiors are disjoint and contact is allowed.
+- Orientation theta is taken in (-pi/4, pi/4], with edge normals u = (c, s) and u' = (-s, c), and width w = c + |s|.
+- Width <= w0 < sqrt2 is equivalent to tilt <= t0, where cos t0 + sin t0 = w0.
+- **Rigorous t0 bracket** (Machin pi plus Taylor brackets in `own_controls.py`): t0 lies in (5.7912, 5.7913) degrees. So "tilt > 5.79 deg" is rounded in the safe direction.
+
+**Lemma A (chord).**
+- Let theta in (0, pi/4) and v = x - c_x >= 0. For v <= (c-s)/2 the vertical line crosses the two edges with normal +-u', and the chord is 1/c >= 1.
+- For v in [(c-s)/2, w/2], the upper boundary is z.u = 1/2 and the lower one is z.u' = -1/2.
+  - Solving gives y_top = (1/2 - vc)/s and y_bot = (vs - 1/2)/c.
+  - The length is (w/2 - v)/(sc). It is >= 1 iff v <= w/2 - sc = l(w)/2, using 2sc = w^2 - 1.
+- l(w)/2 >= (c-s)/2 is equivalent to s(1-c) >= 0. Theta = 0 has chord 1 for |v| < 1/2 = l(1)/2. Negative theta follows by vertical reflection.
+- The open chord of int Q at an interior abscissa is the open segment between the two boundary crossings. SOUND.
+
+**Lemma B (interval hitting).**
+- Take i maximal with x_i < f. If x_i <= e, then i != 4 (else x_4 would lie in (e, f)).
+- Then x_{i+1} >= f, so the gap is >= f - e, a contradiction. SOUND.
+
+**Lemma C: the endpoint claims (attacked first, as Team B asked).**
+- Q is contained in [0,L]^2, so its x-projection [c_x - w/2, c_x + w/2] lies in [0, L]. Hence w/2 <= c_x <= L - w/2.
+- The good interval J = (c_x - l(w)/2, c_x + l(w)/2) has:
+  - right end >= w/2 + l(w)/2 = (1 + 2w - w^2)/2 = A(w);
+  - left end <= L - A(w).
+- A'(w) = 1 - w <= 0 and l'(w) = 1 - 2w < 0. So for every w <= w0 we get A(w) >= A(w0) and l(w) >= l(w0).
+- Hence x_1 < A <= f, x_4 > L - A >= e and gaps < l <= f - e, and Lemma B gives some x_a in J. Lemma A gives a chord (e', f') inside (0, L) of length >= 1.
+  - (Here int Q lies inside int [0,L]^2 = (0,L)^2.) So f' >= 1 > y_1 and e' <= L - 1 < y_4.
+  - The loose gaps are < 1 <= f' - e', so Lemma B gives some y_b in (e', f').
+- **Bijection:** 16 squares map injectively to 16 distinct points, because a point cannot lie in two disjoint open interiors.
+- "Each Q_i contains exactly one of them" is true even for the closed square. If a point p' of int Q_j were in Q_i (i != j), then int Q_j would be a neighbourhood of p' in closure(int Q_i), and so would meet int Q_i.
+- **Transpose:** the map (x,y) -> (y,x) preserves unit squares, widths and the container; orientation theta becomes -theta. SOUND.
+
+**Lemma D: the connectedness step (attacked).**
+- Every point of the open rectangle T_k x A_j is (x_k, y_j) for SOME tight x and SOME loose y (by the characterisation, chosen independently). By Lemma C it lies in exactly one interior.
+- The open, connected rectangle is covered by pairwise disjoint open sets, so it lies in one of them.
+- Idem for A_k x T_j. The two rectangles share T_k x T_j, which is nonempty because:
+  - L < 2A + 3l gives T_k != empty;
+  - T_k is inside A_k, since A <= 1 and l <= 1.
+  So both lie in the same square Q_kj.
+- Q_kj is closed and convex, so it contains the octagon (the hull of the closures).
+- **Distinctness:** use one fixed tight/loose grid.
+- **Characterisation "T_k = k-th entries":** both inclusions re-derived. For xi in T_k, choose lambda in (0, l) above (xi - A)/(k-1) and above (L - A - xi)/(4-k); both of these are < l.
+- SOUND.
+
+**Lemma E (combined point).**
+- q.u = P.u and q.u' = P'.u', since u, u' are orthonormal. The slab description of Q gives q in Q.
+- Useful restatement (used in my certificate): |q - v|^2 = ((P-v).u)^2 + ((P'-v).u')^2 for any point v. SOUND.
+
+**Lemma F (junctions).**
+- p_y is in [1/2, L - 1/2], so I = (p_y - 1/2, p_y + 1/2) lies in [0, L].
+- If I missed every T_m, then I, being connected, would lie in one closed T-gap. The gaps are disjoint because the T's are ordered: a_{k+1} - b_k = L - 2A - 2l > 0.
+- An open interval of length 1 cannot fit in a closed interval shorter than 1. So some y in I lies in T_m, and (p_x, y) is in D and is a loose x tight grid point, hence interior to a square. Contradiction.
+- **Exact values at L = V:**
+  - end gaps 49756087/50000000 (about 0.99512);
+  - inner gaps 22368323/25000000 (about 0.89473);
+  - 2A + 3l - V = 1809/6250000 > 0.
+- The complement of the A_k in [1/2, V - 1/2] is exactly the five G'_i. SOUND.
+
+**Enclosure of q - Z (attacked).**
+- Expanding (a.u)u + (b.u')u' with c^2 = 1 - s^2 gives exactly the displayed formula. It is also checked as an exact identity on 300 random rational instances (`own_r3_cover.py selftest`).
+- **Monotonicity:** the producer splits [-h0, h0] with 0 as an endpoint (N = 16 per side), so each interval lies on one side of 0.
+  - s = 2h/(1+h^2) is increasing on |h| < 1, so s^2 is monotone in |h| on each side.
+  - sc = sin(2 theta)/2 is increasing because |2 theta| <= 4 arctan(h0) < pi/2.
+- The expression is affine in (s^2, sc), each appearing once. So exact interval (box) arithmetic encloses its range.
+- The producer's `cell_ok` bound max(|x1 - X0|, |X1 - x0|) is the exact maximum of |x - X| over the two intervals.
+- The label (k, j) is fixed per cell, while (P, P') may vary with the tilt interval. That is valid, because the tilts of different squares are unknown and independent, and Lemma E holds for every pair. SOUND.
+
+**h0 (attacked).**
+- Exact: width(2 arctan h0) - w0 = 61/64291328705000 > 0, and h0 < 2/5 < sqrt2 - 1 = tan(pi/8), since (7/5)^2 < 2.
+- On [0, sqrt2 - 1] the width (1 - h^2 + 2h)/(1 + h^2) = cos(2 arctan h) + sin(2 arctan h) is strictly increasing. So |h| > h0 would force width > w0.
+- Controls: h0' = 8100/160159 is correctly rejected by my hypothesis check.
+- The margin is tiny (about 9.5e-13) but exact. SOUND.
+
+**Theorem R3.**
+- Reduction to L = V: squares and disk in [0,L]^2 also lie in [0,V]^2.
+- Lemma F places p in a junction.
+- In each certified cell, the certified label (k, j) gives a point q(theta_kj) in Q_kj with |p - q| < 1/2. The open disk D then meets Q_kj, and hence int Q_kj, because Q = closure(int Q) and D is open.
+- SOUND, with the covering certified twice by independent enclosures (the producer's and mine; the Team B adversary's Thales-arc certificate is a third).
+
+## 2. Corollary M (task 2)
+
+**Quantifiers.** Every admissible packing of 17 closed unit squares in [0,L]^2 with L <= V (vacuous below s_17). If at most one square has width > w0, choose it as the 17th (or any square, if none has). The other sixteen all have width <= w0, and R3 applies to them with the same L.
+
+**Disk.**
+- The inscribed open disk of the 17th square (centre at its centre, radius 1/2) lies in its interior. That interior lies in (0,L)^2, so the disk lies in [0,L]^2.
+- The disk is disjoint from every other interior, since the interiors are pairwise disjoint.
+- Boundary contact between the 17th square and the others is irrelevant: the disk is open and inside int Q_17.
+
+**Width convention.** |cos t| + |sin t| is invariant under quarter turns, and equals H16.tex's c + |s| on (-pi/4, pi/4]. This is the same as Team A's folded tilt tau: width > w0 iff tau > t0.
+
+Verdict: SOUND, unconditional.
+
+## 3. Own exact covering certificate (task 3): own_r3_cover.py
+
+**Method (independent; no producer or adversary code imported or copied).**
+- For a cell C (closed rectangle), a label (k, j) and a pair (P, P') of octagon vertices, and for every vertex v of C, consider the quartic
+  G_v(h) = (1+h^2)^2/4 - (a1(1-h^2) + 2 a2 h)^2 - (b2(1-h^2) - 2 b1 h)^2, with a = P - v and b = P' - v.
+  It equals (1+h^2)^2 (1/4 - |q(theta) - v|^2), with theta = 2 arctan h. This is Lemma E's point, by the identity |q - v|^2 = ((P-v).u)^2 + ((P'-v).u')^2; an exact selftest checks it on 300 random rational instances.
+- G_v > 0 on an h-interval is certified by strictly positive exact Bernstein coefficients (convex-hull property).
+- z -> |z - q|^2 is convex, so the four vertices of C suffice.
+- Differences from the producer's method:
+  - no s^2/sc boxes, and no decoupling of the cell from the point;
+  - no monotonicity argument;
+  - the h-range is not pre-split (adaptive splitting was available but never needed).
+
+**Result:**
+- The hypotheses are checked exactly: T_k nonempty, T_k inside A_k, T ordered, gaps < 1, and width(h0) >= w0.
+- All 25 junctions are covered by 88 cells (corner junctions 1 cell, the others 4 quadrants).
+- One (P, P') pair per cell holds on the whole of [-h0, h0]. That is 352 exact quartic checks.
+- An independent re-verification pass re-checks every cell and checks:
+  - containment in its junction;
+  - exact pairwise interior-disjointness;
+  - exact area sum equal to the junction area, which gives covering.
+- Float diagnostic (not a proof): the maximum sampled |q - v| is 0.494425 < 0.5.
+
+**Controls (`own_r3_cover.py control`, all behave as required):**
+- Cross at L = 4 + 985/1393 > 4 + 1/sqrt2, w0 = 1: the covering FAILS, as it must, since the 16+disk cross exists there.
+- L = 4.707, w0 = 1: PASS. This is the tilt-0 case of H16.
+- w0 = 1.0959 at V: hypothesis FAIL (T_k empty; the method limit is 1.0958768).
+- h0 = 8100/160159: hypothesis FAIL.
+- L = V + 1/1000 with w0: T_k empty. R3 does not claim this.
+
+**Disclosure.** For information only, I ran the producer's `r3_certificate.py` (sha256 24c29954...) on a scratch copy outside the worktree. It printed R3 CERTIFICATE PASS (88 cells, 32 tilt intervals). It is not used as evidence.
+
+## 4. Controls and counterexample attempt (task 4): own_controls.py
+
+**[A] Actual packings (exact).**
+- **E1 (legacy 60-digit decimals as rationals, L = U < V):** 7 of 17 squares have width > w0.
+  - The minimum |width - w0| is 0.0958, and the unit-norm defect is < 1e-50, so the classification is robust.
+  - Consistent with M (>= 2).
+- **E1V (Team B, exact, L = V):** admissible by my own exact SAT test over 136 pairs, with exact unit rotations.
+  - 7 squares have width > w0 and 7 have width > W. Consistent.
+- **FCUB `best_forced` (exact, L - V = 0.0315 > 0):** admissible, with 2 squares of width > w0.
+- **FCUB P_h (L = 4 + 1/sqrt2 > V):**
+  - 4 + 1/sqrt2 > V exactly: 2(V-4)^2 = 2852721/3125000 < 1.
+  - It has exactly one square of width > w0 (the 45 deg square). So Corollary M's conclusion FAILS at 4 + 1/sqrt2: the hypothesis L <= V is essential.
+  - The threshold for "at least two widths > w0" lies in (V, 4 + 1/sqrt2]. That lower end is conditional on M's acceptance.
+
+**[B] Relaxation witnesses (NOT packings; placement only).**
+- **CM9X m = 1 witnesses** (6 files in `rd-zone-2/inputs`, half-angle convention): each has one width > W and 6 to 14 widths > w0 (2nd width at least 1.1385 > w0).
+  - They do not contradict M, and M does not apply to them.
+- **C14 level-A+L witnesses (19 files).** Three files have T-square tilts (36.87, 5.4527, 5.4527) deg: `witness_b_0_3_3_0`, `witness_b_1_3_3_0` and `witness_b_1_3_3_1`.
+  - Their COVER width is exactly 241/221 < w0. With the 14 near-axis cores, 16 squares have width <= w0.
+  - So Corollary M excludes these profiles for actual packings at L <= V. See section 5.
+
+**[C] Own exact configurations at L = V.** 24 configurations, 16 squares each, with |tan(theta/2)| <= h0:
+- constructions: column stacks, transposed row stacks, and configurations jammed by exact compression with vertex-edge contacts;
+- all verified exactly as valid.
+- Checks on each configuration:
+  - Lemma C: random tight and loose quadruples in both orientations; every grid point lies in exactly one interior, as a bijection.
+  - Lemma D: every octagon lies in exactly one square, and the labels are distinct.
+  - Lemma E: all 64 vertex pairs.
+  - R3 conclusion: exactly, at 61 x 61 disk centres.
+- All hold. The mutation (loose sets enlarged by 3/100) is detected in 8 of 8 configurations.
+
+**[D] Counterexample search (floats, DISCOVERY ONLY; `float_search.py 480 17`, log `float_search.log`).**
+- Setup: 16 squares with tilt <= t0 plus a disk at L = V. Penalty descent over SAT depths, disk distance and containment.
+- Starts: cross, gap-grid (one column gap and one row gap anywhere), staggered rows, and random.
+- Result: 117 starts (1200 momentum-GD iterations each, 480 s, seed 17); best final penalty 1.870e-3 (cross start; the tilt-0 cross has 4 x 0.0223^2 = 2.0e-3); every start stayed >= 1.87e-3, i.e. penetration ~0.02, no candidate.
+- Calibration: the axis cross at L = 4.7072 has penalty 0.
+- This is evidence only. It is consistent with R3 and with the producer's campaign, whose optimum is at about 4 + 1/sqrt2.
+
+**Structural reason no counterexample exists near V (HEURISTIC remark; the proof is R3 itself).** In the tilt-0 cross the free-disk centre is at distance g/sqrt2 = 0.4777 < 1/2 from the four block corners, with g = V - 4. The tilted Lemma E corners move by at most about delta*sc (0.03 at most here), and the certified worst case is 0.4944.
+
+## 5. Relation to Team A results (task 5; coverage-map input)
+
+**Coordinates.** Sorted unsigned tilts tau_1 >= ... >= tau_17 at L <= V, as in COVERAGE_A2. Corollary M is the orthant rule {tau_2 <= t0}, i.e. generator (45, t0 x 16), excluded unconditionally.
+
+| Result (status) | Excluded set / statement | Comparison with M | Stronger where |
+|---|---|---|---|
+| M1 (inherited-audited) | n(1/64 rad) >= 2 (tau_2 > 0.8952) | implied by M | M everywhere |
+| M1+ (A candidate, SOUND adversary; uses TKPG + C14-M1PLUS) | n(1.28) >= 2 | implied by M, which has no dependencies | M everywhere; M1+ becomes redundant at profile level |
+| T16 rows (1, tau, T16(tau)), tau <= 3.1 | {tau_1 <= T16, tau_2 <= tau} | all 45 rows lie inside {tau_2 <= t0} | M |
+| FIFTEEN (A candidate) | k >= 3 (tau_3 > 0.8952) | incomparable (tau_3 vs tau_2) | FIFTEEN on tau_3; M on tau_2 |
+| T15 / T15NU / NUFF1 rows | constraints on tau_3 given tau_1, tau_2 | incomparable; M removes their tau_2 <= t0 part | complementary |
+| FC1 (tau_1 > 7.4516); BGA-COUNT / AREA-U / AREA-W per-k T*(k) >= 7.45 | theta_max thresholds | M implies only tau_1 > t0 | BGA-COUNT/FC1 on the (theta_max, k) table; M adds NOTHING there |
+| CM9 (width > W, tau_1 > 9.026; A-audited SOUND, not master-accepted), RD-EXT (tau_1 > 9), RDZ2-Z95 (tau_1 > 9.5, candidate) | theta_max | incomparable; neither implies the other | CM9/RD on tau_1; M on tau_2 |
+| H16 (conjecture) | n(t_W) >= 2 | would imply M | open for tau in (5.79, 9.03] |
+| SC1 (A0: k = 2, "both exceptional tilts > 2.40") | R-A at level A0 | M gives both > 5.79 | M (at A0; R-A is already empty at A1 via FIFTEEN) |
+
+**Profile-level consequences at A1.** These are PROVED given M, as set combinations. The COVERAGE_A2 tables were read, not replayed.
+- **R-B' tau_2 staircase:** x(T1) becomes max(x(T1), t0). The gain is strict for T1 >= 20:
+  - old values 5.75, 5.25, 5.0, 2.0, 1.6, 1.35, 1.28 at T1 = 20, 22, 25, 30, 35, 40, 45;
+  - all become 5.7912.
+- **R-C' staircase:** likewise. Old values 5.5, 5.0, 5.0, 2.0, 1.28 at T1 = 20, 22, 25, 30, 45 all become 5.7912.
+- **Requirement table:** n(5) >= 2 and n(5.25) >= 2 for every T. The old value was 1 for T = 25-45, and for n(5.25) from T = 18.
+- **R-E':** profiles with one large tilt and tau_2 <= t0 are removed. This is where the area budgets are weak (tau_1 > 27.25).
+- **(theta_max, k) threshold table:** unchanged.
+- **C14 (fourteen-core, k = 3):** M forces t_mid > t0.
+  - Three level-A+L witness files (COVER-COVER-HIDE blocks) violate this.
+  - D4-orbit analysis (my D4 action reproduces Team A's "17 of 21 orbits witnessed; 4 same-column orbits unwitnessed"): orbits {(0,0),(2,3)} and {(0,1),(2,3)} have no other witness file. With M added to level A+L, the witnessed orbits drop from 17 to 15.
+  - Orbit {(0,0),(3,3)} keeps the HOME witness (44.96, 18.92, 18.92).
+  - This is not an exclusion of those orbits. A new witness with COVER tilts > t0 might exist.
+  - Recorded as candidate claim TEAM-A-R02-XH16-MAP (`claim.json`), CONDITIONAL on Corollary M.
+
+## Minor notes (non-load-bearing; no repair of the mathematics needed)
+
+- **N1.** The producer's `r3_certificate.py` enforces its hypotheses and its final decision with `assert`. Under `python -O` it would print "R3 CERTIFICATE PASS" even on failure. The replay rules forbid `-O`, so the recorded replay is valid.
+  - Repair: explicit `raise SystemExit`. My checkers use explicit raises and contain no asserts.
+- **N2.** The h0 margin is only about 9.5e-13. It is exact and sufficient. A reader would benefit from H16.tex stating the exact margin 61/64291328705000.
+- **N3.** H16.tex's remark says Corollary M "is weaker than CM9's pending claim". The two are logically incomparable (tau_2 > 5.79 versus tau_1 > 9.03); neither implies the other. The remark should say "incomparable with".
+
+## Reproduction (worktree root; Python 3.14 stdlib; no -O)
+
+    /opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/xaudit-b-h16/own_r3_cover.py            # last line: OWN R3 COVER PASS (<1 s)
+    /opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/xaudit-b-h16/own_r3_cover.py selftest   # OWN SELFTEST PASS
+    /opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/xaudit-b-h16/own_r3_cover.py control    # OWN CONTROLS PASS
+    /opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/xaudit-b-h16/own_controls.py            # OWN CONTROLS (TASK 4) PASS (~2 min)
+    cd teams/team-a/runs/20260923-03/xaudit-b-h16 && /opt/homebrew/bin/python3 float_search.py 480 17   # DISCOVERY ONLY
+
+Hashes (sha256): own_r3_cover.py b32b51fcdd8761c18e1105edd20fc79ae4d05a07815f950357dfbbe323d19d51; own_controls.py 1f371bdcfad5623085c6994bfaf43d187d1bb56eabf6c6f47fa2581ed2259280; float_search.py 15de794d4e6fbc8ab48a6502bc6ab0f08eba24445e4cfc725e3f110860fdaffc.
+
+## Coverage gained and remaining gap
+
+- **Gained:** Theorem R3 and Corollary M are cross-audited SOUND and unconditional. At every L <= V, every packing has tau_2 > 5.7912 deg.
+  - This supersedes M1 and M1+ (and the T16 rows) at the profile level.
+  - It sharpens the tau_2 staircases for tau_1 >= 20 deg.
+  - It invalidates 3 of the 19 C14 relaxation witnesses.
+- **Not gained:** no change to the (theta_max, k) thresholds. No new lower bound on s_17. E1 (tau_2 = 39.8 deg) is untouched.
+- **Remaining:**
+  - H16 for tilts in (5.79, 9.03] deg. The grid method stops where T_k becomes empty, at w0 = 1.0958768 (tilt 5.796 deg).
+  - The two C14 orbits that lose their witness need a new witness or an exclusion.
+  - G is unresolved. The recorded lower bound stays 73/16.
+- **Master review is still required** before promotion.

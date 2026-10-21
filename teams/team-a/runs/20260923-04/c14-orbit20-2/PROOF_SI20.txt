@@ -1,0 +1,44 @@
+PROOF_SI20.txt -- worker c14-orbit20-2 (Team A run 20260923-04).  Logical structure of the si-20 exclusion
+(complete or partial as stated in REPORT.txt).  Plain text; no TeX engine was run.
+
+0. Setting.  V = 11689/2500, s = 3937/4000, d = V - 4s, gamma = V - 4, eps = 1/64.  Admissible packings of 17
+closed unit squares with pairwise disjoint interiors in [0,L]^2, L <= V, viewed in [0,V]^2 (boundary contact
+allowed; chords open; generic phases as in FOURTEEN).  C14^c(H), H = {(1,1),(2,2)} (orbit si 20): exactly three
+unsigned tilts lie in (1/64, pi/4] (the T squares), the other fourteen (A squares) are <= 1/64, and the missing
+cells of the fourteen cores are H (constant).  Dependencies: C14-TOK (e),(g) (candidate; Fix:
+p_kl in [ks, ks+d], q_kl in [ls, ls+d]); C14X.md sections 1-4 (typing, labels, rows); the coupled rows (tc
+coupled, ch, pk:lc/hc) re-derived in xaudit-c14-orbit20 section 1.3 and by c14r2-kernelA-coupled (candidate);
+Lemma W+ (uses Fix), Lemma S1, Lemma S2 of c14-orbit20/ORBIT20.md (all re-proved SOUND by xaudit-c14-orbit20;
+S2 re-derived again in REPORT.txt section 'S2 re-derivation').
+
+1. Types.  For a T square: m = tan(t/2) in (tan(1/128), sqrt2 - 1] which lies in [MMIN, MMAX] = [1/128, 41422/100000];
+sign sigma in {+1,-1}; cell = (x label, y label), labels in {1, 2, B} of its fat intervals in the unique live
+component J = [7937/8000, 147339/40000] (xaudit-c14-orbit20 1.2: labels exhaustive).  18 types (cell, sign).
+
+2. Relaxation points.  Given a packing in C14^c(H) and any sub-family F of its T squares (|F| = 1 or 2), the
+T centres of F, the fourteen A centres (= core centres, coupled mode), and the true tilts give a point of the
+coupled relaxation of the job (types of F) with strong = {wl, aa on the 11 diagonal pairs, ta}: every row family
+is a necessary condition (B1-B3, pk, tt, tc, ch: C14X section 3 + xaudit 1.3; wl: Lemma W+; aa: Lemma S1; ta:
+Lemma S2).  Dropping squares or disjunctions only weakens a relaxation.
+
+3. Certificates.  A certified tilt box B of a job (verified by o20_verify.py: every leaf an exact Farkas
+contradiction or an empty variable box over its spatial cell; every branch lists all options of its
+disjunction; spatial splits cover their parent) proves: the relaxation has no point with tilts in B.  Checked
+renamings (o20_symm.py) are verified from scratch as certificates of the image job; no equivariance is assumed.
+For two T squares of the SAME type the label exchange maps tilts (t0,t1) to (t1,t0) within the same job, so the
+swapped box is excluded as well.
+
+4. Coverage.  A type (single) or a pair type is CLOSED when the union of verified certified boxes of all its jobs
+(any strengthening, each checked under its own header) covers [MMIN,MMAX]^N (cover_union.py; exact dyadic cover
+test o20_verify.covered).
+
+5. Pigeonhole.  A packing in C14^c(H) has three T squares of types (tau_1, tau_2, tau_3).  If some tau_i is a closed
+single type, or some pair {tau_i, tau_j} is a closed pair type, then by 2-4 the packing does not exist.
+closure20.py enumerates all 1140 multisets of three types and prints those with no closed sub-multiset.
+
+6. Status.  Closed single types (14): 0102+-, 0201+-, 010B+-, 0B01+-, 020B+-, 0B02+-, 0B0B+-.  Hence every T
+square of a packing in C14^c(H) has type 0101+- or 0202+-.  The remaining multisets are those inside
+{0101+-, 0202+-}; they are excluded once the pair types (0101+,0101+), (0101+,0101-), (0101-,0101-) and their
+half-turn images (0202,0202) are closed (the pair (0101,0202) is NOT closable: exact relaxation point in REPORT.txt).
+These six pair types are closed (TEAM-A-R04-C14O20-TILE2; union coverage out/cover_replay.json), so every one of
+the 1140 multisets is excluded (out/closure_replay.json): si 20 is closed, conditionally on the dependencies of 0.

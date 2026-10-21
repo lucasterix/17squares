@@ -1,0 +1,141 @@
+verify-x5-repair: non-author check of the Theorem X(5) repair
+(This is REPORT.txt because the harness refused the REPORT.md write. The REPORT.md in this directory is an early "IN PROGRESS" stub; this file replaces it.)
+
+- Claim / family: TEAM-A-R01-STRUCT, Theorem X(5), family A-STRUCT. This is an audit, so it makes no new candidate claim and has no claim.json.
+- Object: the repair in teams/team-a/runs/20260923-01/resolve/adversary-struct-f0/RESOLUTION.md at 8a8f82d. It answers objection O1 of adversary-struct (AUDIT.md §5 and RESULT.md item 5 at 8a8f82d). The original text is STRUCT.md §2 at 70ac1e4 (identical at 8a8f82d).
+- Auditor: worker verify-x5-repair (Team A run 20260923-01, wave 2). I authored none of STRUCT, the adversary audit or the resolution.
+- Status: independently checked. Items 1-4 are below.
+- Inputs used: TKPG cor:packing and thm:tokens (inherited-audited; archive/packing17_proof_7pc6f5x7/responses/master-parallel-20260922/TOKEN_STRUCTURE.tex, lines 64-103), and STRUCT W1-W5 (a candidate). I did not use RP3/RP4 (Team-A-audited SOUND, not master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-RP4O1, TA1, SC1 or R.
+- Code: all of it is my own. I ran none of the producer, auditor or resolver checkers (check_X5.py, struct_lemma.py, check_W4_K_G.py), and I import nothing from them.
+
+SETTING (as in STRUCT §0)
+- Container [0,V]^2 with V = 11689/2500. Interiors are disjoint and boundary contact is allowed.
+- Fifteen near-axis squares have unsigned tilt <= 1/64.
+- Each near-axis square has an open centred core (p,p+s) x (q,q+s).
+- Constants: d = V-4s, I = (d,s), C_k = (ks+d,(k+1)s), iota = (1-s)/2, sigma0 = 1-d/64, delta0 = sigma0-s.
+- Official scale s = 3937/4000: d = 3693/5000, iota = 63/8000, sigma0 = 316307/320000, delta0 = 1347/320000.
+- Alternate scale s' = 12303/12500: d' = 9233/12500, iota' = 197/25000, delta0' = 27/6400.
+- Generic phase (TKPG cor:packing, lines 84-87, the same as STRUCT §0): a in I, where no probe a+ks, k = 0..3, equals an endpoint of a core interval.
+- The nongeneric set N in I is finite. Each of the 30 x-endpoints e of the 15 cores gives at most one phase e-ks in I, because the translates I+ks are pairwise disjoint (|I| = s-d < s). So |N| <= 30.
+- The row-r strip bounds are m_i = inf_a (k_i(a)s+a) and M_i = sup_a (k_i(a)s+a), both over generic a, with the recursions L_i, U_i of W4.
+- Definition: X_4 = (union_k G_k) ∩ (union_i (U_i, L_i+s)).
+
+ITEM 1: THE GAP. Verdict: CONFIRMED, as a proof gap. The statement is not false.
+STRUCT's proof of (5) writes m_i <= x <= M_i, U_i <= m_i and L_i+s >= M_i. These give only x in [U_i, L_i+s]. But X_4 uses the open strips (U_i, L_i+s), and the inference "core i contains x" needs the open interval.
+
+The closed bound is attained. Exact example at scale s, with kappa == 1 (so k_1 == 0, k_2 == 2, k_3 == 3):
+- m_1 = d = 3693/5000.
+- U_3 = 3s+d-iota = 147339/40000.
+- U_2 = 2s+d-iota-delta0 = 172481/64000.
+- U_1 = min(d, s+d-iota-2delta0) = d, since s-iota-2delta0 > 0.
+So U_1 = m_1 = d.
+
+The abstract row-r core triple p = (d, 2s, 3s+delta0) satisfies:
+- W4(iii): p^(1) >= iota, spacings >= sigma0, p^(3)+s <= V-iota;
+- W4(ii), with L_i <= p^(i) <= U_i;
+- the probe pattern kappa == 1.
+Here p^(1) = U_1 exactly, so the weak chain admits x = U_1 = p^(1), which is NOT in the open core (p^(1), p^(1)+s).
+
+The right end is attained too. For kappa == 0, L_1 = max(M_1-s, iota) = s, so L_1+s = M_1 = 2s.
+
+Classical points x = d+1/n approach U_1 (checked for n = 10, 10^3, 10^6). So no uniform margin exists, and strictness has to come from the phase being generic, not from the bounds. The point x = U_1 itself is never classical, because a > d. So the gap is a missing step, not a false statement. The same example holds at s'.
+
+ITEM 2: THE 5-STEP REPAIR. Verdict: SOUND.
+My own derivation follows. Fix a generic a, a k != kappa(a), and x = ks+a.
+
+Existence and uniqueness of i:
+- By cor:packing, some row-r core contains the probe x.
+- The row-r cores are pairwise disjoint (W2 with sigma0 > s), so exactly one does. Call it core i, so k_i(a) = k.
+
+Step 1.
+- N is finite and a is not in N ∪ {d,s}. So eps1 = dist(a, N ∪ {d,s}) > 0.
+- Core i is the open interval (p^(i), p^(i)+s) and contains x. It contains x strictly, because a generic means x is not an endpoint. So eps2 = min(x-p^(i), p^(i)+s-x) > 0.
+- Take eps = min(eps1, eps2). Then every a' with |a'-a| < eps is generic and ks+a' lies in core i.
+- Both quantifiers the brief asks about hold:
+  - a is generic in exactly TKPG's sense.
+  - The open core contains ks+a' for all a' within eps, not just for a.
+
+Step 2. An open interval of length s contains at most one point of a'+sZ. So core i contains no other probe, and k_i(a') = k. This is purely geometric: it needs neither kappa nor monotonicity.
+
+Step 3. Take a' = a ± eps/2, both generic. By the definitions of m_i and M_i:
+m_i <= x-eps/2 < x < x+eps/2 <= M_i.
+
+Step 4. U_i <= m_i (the min in the recursion) and L_i >= M_i-s (the max). So x is in (U_i, L_i+s). The step needs neither L_i <= U_i nor anything about kappa.
+
+Step 5. a in (d,s) gives x in C_k, and W3 gives C_k ⊂ G_k strictly. So x is in X_4.
+
+The auditor's "open piece" wording is equivalent:
+- At a generic phase all 15 core indices are locally constant (Step 2), so the probe counts and kappa are locally constant.
+- So every breakpoint of kappa, and of each k_i, lies in N, and a generic a lies in an open piece.
+
+Exact samples (check_x5_repair.py, part F; a consistency check, not the proof):
+- 800 abstract row-r core triples with exact rational positions, 80 of them extremal (at a wall bound with minimal spacing).
+- The code computes N exactly, the geometric probe indices between consecutive points of N, and m_i, M_i, L_i, U_i.
+- Results: k_i is constant on every component of I\N, L_i <= p^(i) <= U_i, and 9,342 classical sample points each lie in (U_i, L_i+s), in the open core and in X_4. There were 0 failures.
+
+Wording note (not load-bearing): the resolver's replacement text should say that the piece is a piece of k_i (or of kappa), and that its endpoints lie in N ∪ {d,s}.
+
+ITEM 3: STRICTNESS AND THE Y_4 EXTRAS. Verdict: SOUND. All values reproduced exactly.
+
+X_4, case 1: some generic a' has kappa(a') >= 1.
+- Then k_1(a') = 0, so m_1 <= a' < s directly from the definition. The resolver's appeal to monotonicity is valid but unnecessary.
+- So U_1 < s and L_1+s >= s+iota. The strip of core 1 contains (s, s+iota).
+- G_0 = (d-iota-3delta0, s+iota) also contains it.
+
+X_4, case 2: kappa == 0.
+- Then k_i == i. U_1 <= V-s-iota-2sigma0 = s+d-iota-2delta0 (an exact identity), and M_1 = 2s <= L_1+s.
+- The strip contains (s+d-iota, s+d), and so does G_1 = (s+d-iota-2delta0, ...).
+
+In both cases:
+- The interval lies in the gap [s, s+d], disjoint from every C_k.
+- The classical set lies inside the union of the C_k.
+- So |X_4 \ classical| >= iota > 0.
+The argument covers every kappa defined on the generic phases, monotone or not, and it works at both scales (part C, exact).
+
+Grid sample (part E): 455 step kappa on a 13-point breakpoint grid, 312 of them W4-feasible.
+- Every classical piece lies in its open strip, in G_k and in X_4.
+- The extra length is >= iota for all 455.
+- The minimum extra over the feasible kappa is 5127/160000 = (1709/420) iota at s. This matches the resolver's value on a different grid. At s' it is 12831/400000.
+
+Y_4 extras. My own W5 chain: a wall is used only when the wall row is full, and the chain restarts next to row r.
+- At s:
+  - r = 0 and r = 3: 7821/160000 = 3iota+6delta0.
+  - r = 1 and r = 2: 5127/160000 = 3iota+2delta0.
+- At s': 19581/400000, 12831/400000, 12831/400000, 19581/400000 for r = 0..3.
+- Each extra is >= iota, and C_l ⊂ G'_l for every l != r.
+
+ITEM 4: DOWNSTREAM DEPENDENCE ON (5)
+- X(1)-(4): independent of (5).
+  - (1) uses x in G_k (W3) and x in (U_i, L_i+s), which lies in core i (from L_i <= p^(i) <= U_i).
+  - (2) uses X_3 only. (3) uses Y_4 and W5. (4) uses (1), (3) and the level set of the chord.
+- Corollary K: independent. It uses W4(i)-(iii) and pinning only.
+- Proposition G:
+  - Independent of (5): the displayed containment (an end interval of length >= iota of every interior gap lies in X_4), the component bound d-iota, the margin f_j-(d-iota) > iota, and the wall-gap remark. They follow from W3/W4.
+    - The margin needs eps = sqrt2-gamma-d >= 339/25000000, which I checked exactly. It holds at the official scale only.
+  - Depends on (5): the final sentence, "each A_j meets the missing set". It uses the NON-STRICT containment half of (5) together with X(4).
+    - Derivation: a point of A_j ∩ C_k at a generic phase is either missing or classical. A classical point would lie in X_4, contradicting X(4). A_j meets some C_k in an open set, since it cannot lie in a gap. The nongeneric points are finite.
+    - The adversary's corollary |A_j ∩ M| > iota depends on (5) in the same way.
+- The strictness half of (5) is used by no proof. It is descriptive only (STRUCT §5 item 1, claim.json wording).
+- Since the repair proves both halves, every downstream use is covered.
+- Informational only (not at an immutable commit): the current working-tree joint-x-decide/JX.md defines X_4 semantically. It takes the full-probe and band facts from TA1 (its A3/A4), and not from X(5).
+
+E1 NEGATIVE CONTROL
+- This audit claims no exclusion.
+- e1_control.py (exact Fractions from the 60-digit decimals) finds 10 squares with tan t <= 1/64: indices 1,2,6,9,10,11,12,14,15,16. The other 7 have tan t > 1/63 > tan(1/64), and none is undecided.
+- So E1 (L < V) lies outside the fifteen-core class, and nothing here touches it.
+
+REPRODUCTION
+Checker:
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/verify-x5-repair/check_x5_repair.py
+- It runs in about 1 s. Expected output ends with "61 checks, 0 failures" and "ALL CHECKS PASS", and it writes check_x5_repair.json.
+- sha256 of check_x5_repair.py: ab7eb253f2432596da91766eba675b4497d07013e26106d11c215c0a968112be.
+- Parts A-D are exact. Parts E-F are exact arithmetic on samples, not continuum proofs.
+E1 control:
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/verify-x5-repair/e1_control.py
+- It prints the index lists above and "E1 is in the fifteen-core class: False".
+
+REMAINING GAP
+- (5) is repaired and proved, including strictness. The proofs are in the text above; the code only checks them.
+- Objection O1 is closed by the resolver's repair together with this non-author check.
+- TEAM-A-R01-STRUCT stays a candidate pending master review. Dependents such as A-JX stay CONDITIONAL on it.
+- Theorem X excludes no part of the fifteen-core class by itself. G is unresolved and the recorded bound stays 4.5625.

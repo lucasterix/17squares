@@ -1,0 +1,98 @@
+{
+  "summary": "A-021 rev1, profile-research (Team A run 20260925-06). Everything is pinned at 7250a76, and the registry control/claims.json@7250a76 decides dependency status. The full report text is below. The deliverable files are in /Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/profile-research/.\n\n# A-021 rev1 profile-research: sharp shared-angle chord profiles\nRegistry statuses: ATC, ATC-CROSS, SHARED-ANGLE, FREE-SQUARE-Q4, COREBAR-CEILING, UNIT-CHORD-FENCE, THREE-CORE-BUDGET, F15 and CM9 are accepted-master-audited. CORE-BUDGET-SCOPE (the brief calls it \"CHORD-BUDGET-SCOPE\") is master-proof-audit-pending. Bounds are unchanged: 461300/99853 < s_17 <= U. Nothing here assumes that E1 or U is optimal. I did not read order-research. Compute used: one process, about 2.5 CPU seconds. There was no tree search, LP, census or campaign.\n\nReplay command, run from the worktree root. It should print PASS as its last line and takes about 3 s:\n`/opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/profile-research/profile_check.py`\nThe output goes to profile_checks.json. The input copy COREBAR_WITNESS_7250a76.json matches its pinned sha256 (316506e1...7e28).\n\n## Conventions\n- Unsigned tilt t is taken in [0, pi/4]. Write c = cos t, z = sin t and S = c + z, which lies in [1, sqrt2]. Then cz = (S^2 - 1)/2.\n- A square is near-axis when t <= eps = 1/64. Chords are interior chords, so a tangent edge contributes 0.\n- The chord on any axis line, vertical or horizontal, depends only on the offset u of the line from the centre:\n  - for t > 0: l(u,t) = max(0, min(1/c, (S - 2u)/(S^2 - 1)));\n  - for t = 0: l(u,0) = [u < 1/2].\n- So a joint profile over several lines depends only on the offsets and on one common variable S. The sloped chords are rational in S.\n- Monotonicity (M):\n  - For u < 1/2, the function (S - 2u)/(S^2 - 1) is strictly decreasing. Its derivative has the sign of -(S - 2u)^2 + 4u^2 - 1.\n  - For a weighted mean offset ubar <= 1/2 it is decreasing.\n  - For ubar > 1/2 it is quasi-concave on S > 2ubar.\n- Constants, enclosed exactly:\n\n| Symbol | Definition | Value |\n|---|---|---|\n| u0 | (c-z)/2 at eps | 0.4921268 |\n| u* | S_eps/2 - cz | 0.4921287 |\n| U1 | S_eps/2 | 0.5077511 |\n| m_- | (S_eps - 1)/(2cz) | 0.4961542 |\n| kappa | 2 m_- | 0.9923085 |\n| sec eps - 1 | | < 1.23e-4 |\n\n## T1 (PROVED): sharp one-line envelope\n- m(u) = min over t in [0, eps] of l(u,t). It equals:\n  - 1 on [0, u*];\n  - (S_eps/2 - u)/(cos eps sin eps) on [u*, 1/2);\n  - 0 for u >= 1/2.\n- The minimum is attained. For u <= u* or u >= 1/2 it is attained at t = 0; on [u*, 1/2) it is attained at t = eps.\n- Proof: 1/c increases in t. h_u decreases by (M) and tends to +infinity as t tends to 0.\n- Tangent jump: m(1/2-) = m_- ~ 0.496 but m(1/2) = 0. The value 0 is reached only at t = 0, because l(1/2, t) >= m_- for every t > 0.\n- Gain over the angle-free band g(u) = min(1, sqrt2 - 2u): on [s/2, 1/2), m - g > m_- - (sqrt2 - 1) > 0.0819. Exact Fraction check.\n\n## T2 (PROVED): complete two-line common-angle classification\nLine types: F is u <= u*; D is u* < u < 1/2; Z is 1/2 <= u < U1; N is u >= U1.\n- (a) Pairs whose separate minima fall at the same endpoint: the gap is 0.\n- (b) D+F: 0 <= gap <= b(sec eps - 1).\n- (c) D+Z with weights a, b >= 0, any line directions and any sum u+v:\n  - min over t = min(a, 2a(v-u)/(4v^2-1), (a(S_eps - 2u) + b(S_eps - 2v))/(2 cos eps sin eps)).\n  - The gap is positive if and only if a, b > 0 and u > u*.\n  - With equal weights and u + v <= 1, the gap is min(1 - m(u), l(v, eps)).\n  - Proof: split S at S_v = 2v. Below S_v use (M). Above it the sum is min(a/c + b h_v, K), and K is quasi-concave, so the minimum sits at an endpoint. Every term of the formula is attained.\n  - Float discovery check only: 60 random cases, maximum difference 7.1e-6.\n  - Example: two lines at distance 1 with u -> 1/2-. The common minimum is kappa ~ 0.992 while the separate minima sum to ~ 0.496. At u = v = 1/2 both are 0.\n\n## T3 (PROVED): one D line plus n Z lines\n- Hypotheses: equal weights and u + sum v_j <= (n+1)/2.\n- Result: min = min(1, h_u(S_eps) + sum over active j of h_{v_j}(S_eps)), where a Z line is active if v_j < U1. The gap is min(1 - m, sum of l(v_j, eps)).\n- Unweighted pairs are strictly weaker than this three-line profile.\n- CONJECTURED, not proved: optimally weight-split pairs recover it.\n\n## Lemma W (PROVED): containment is a Z line of infinite weight\n- Setting: a unit square of any tilt, contained in {x >= W}, whose centre is at distance v from the wall with v in (1/2, 1).\n- Result: its chord on the line x = W+1 is >= min(1, 2/(2v+1)). The bound is sharp.\n- Proof: S <= 2v, then apply (M).\n- At v = 1/2 the chord is 0.\n\n## Obstruction P (PROVED)\n- Take any centre box whose offsets contain (1/2, 1/2). There the infimum of the common-angle profile and the infimum of the sum of separate minima are both 0.\n- The same holds for Lemma W on any box that contains v = 1/2.\n- E1's axis-parallel stacks sit exactly at these tangencies.\n\n## Controls (validation only, not new coverage)\nC1, COMPUTED_RIGOROUS, on the COREBAR witness at L0 = 2337/500:\n- T1 alone, all lines, complete event set: the maximum is below L0 - 0.0244 on x and below L0 - 0.0129 on y. So per-line sharpness does not escape the ceiling.\n- Lemma W coupling on the lines x = 1 (squares 1, 2, 6, 15) and y = 1837/500 (squares 1, 10, 14), with all near tilts quantified: the sum exceeds L0 + 1/125. The separate envelopes on those lines give about L0 - 2.0 and L0 - 1.5.\n- The model was already excluded, so this is not a new exclusion.\n\nC2, COMPUTED, on E1 (60-digit decimals): the sums are at most V with margin >= 3. Every wall square is exactly tangent. E1 is not excluded.\n\n## Comparison with accepted and candidate scopes\n- ATC: covers core lines only, one line at a time.\n- ATC-CROSS: says the off-core regions carry information. T2 and Lemma W quantify that information exactly in S.\n- SHARED-ANGLE: a common-sine relaxation of support constraints. It has no coupling to chord lengths.\n- Overlap with the accepted wall-adaptive tests: unknown.\n- CORE-BUDGET-SCOPE: its b can be improved by more than 0.0819 per square, but that improvement alone still passes its witness. The coupling is what escapes.\n- FREE-SQUARE-Q4: not used.\n\n## Remaining gap\n- No packing class is excluded.\n- Every gain needs a near-tangent incidence: a D band of width about 0.0079 together with a Z line or a wall.\n- The gain vanishes at exact tangency, which is where E1 sits.\n- A consumer would need a global incidence lemma in an unresolved class (k >= 5, or k = 4 beyond 13.5 degrees). No such lemma is assumed.\n\n## Relevance\n- Validity stage: reported and author-checked. No non-author adversary has reviewed it yet.\n- Exact gain against accepted scopes: no change to any bound or domain. The result is a proof ingredient.\n- Remaining gap: as stated above.\n- Proposed decision: classify as proof_ingredient plus method_obstruction. Assign a bounded non-author adversary to T2(c), Lemma W and C1. Start no consumer and no scan.",
+  "status": "partial",
+  "exact_statements": [
+    {
+      "label": "T1",
+      "statement": "For all u>=0: min_{t in [0,1/64]} interior chord l(u,t) = 1 on [0,u*], (S_eps/2-u)/(cos eps sin eps) on [u*,1/2), 0 for u>=1/2 (attained; zero at 1/2 only at t=0; left limit m_-~0.49615). Gain over angle-free g on [s/2,1/2) > 0.0819.",
+      "domain": "one unit square, unsigned tilt in [0,1/64], any axis line, interior chords",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/profile-research/REPORT.md",
+        "teams/team-a/runs/20260925-06/profile-research/profile_check.py"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/profile-research/profile_check.py"
+    },
+    {
+      "label": "T2",
+      "statement": "Exact common-angle two-line profile: gap 0 for same-preference pairs, <= b(sec eps-1) for D+F, and for D+Z (u<1/2<=v<S_eps/2, weights a,b>=0): min_t = min(a, 2a(v-u)/(4v^2-1), (a(S_eps-2u)+b(S_eps-2v))/(2 cos eps sin eps)); gap>0 iff a,b>0 and u>u*.",
+      "domain": "one unit square, tilt in [0,1/64], two axis lines of any directions, all offsets",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/profile-research/REPORT.md"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/profile-research/profile_check.py"
+    },
+    {
+      "label": "T3",
+      "statement": "One D line plus n Z lines, equal weights, u+sum v_j<=(n+1)/2: min_t = min(1, h_u(S_eps)+sum over active h_{v_j}(S_eps)). Whether optimally weight-split pairs recover it is conjectured, not proved.",
+      "domain": "one square, tilt in [0,1/64], n+1 axis lines",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/profile-research/REPORT.md"
+      ]
+    },
+    {
+      "label": "LEMMA-W",
+      "statement": "Unit square of any tilt contained in {x>=W}, centre offset v in (1/2,1): interior chord on x=W+1 >= min(1,2/(2v+1)), sharp; equals 0 in the tangent case v=1/2.",
+      "domain": "any unit square, any tilt, any wall direction by symmetry",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/profile-research/REPORT.md"
+      ]
+    },
+    {
+      "label": "OBSTRUCTION-P",
+      "statement": "On any centre box containing the doubly tangent offsets (1/2,1/2), or v=1/2 for Lemma W, the infimum common-angle gain is 0; E1 stacks sit exactly there.",
+      "domain": "centre-box quantification of T2 and Lemma W",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/profile-research/REPORT.md"
+      ]
+    },
+    {
+      "label": "C1",
+      "statement": "COREBAR witness (control only): the T1 single-line envelope passes on all lines (max < L0-0.0244 on x, < L0-0.0129 on y); the Lemma W coupled sums at x=1 and y=1837/500 exceed L0+1/125 with near tilts quantified over [0,1/64].",
+      "domain": "pinned witness at L0=2337/500 (not a packing)",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/profile-research/profile_checks.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/profile-research/profile_check.py"
+    },
+    {
+      "label": "C2",
+      "statement": "E1 negative control: budgets <= V with margin >= 3 on x,y in {1, L_E-1}; all wall squares exactly tangent; E1 not excluded.",
+      "domain": "E1 60-digit decimals",
+      "status": "COMPUTED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/profile-research/profile_checks.json"
+      ]
+    }
+  ],
+  "remaining_gap": "No packing class is excluded and no bound changes. Every gain needs a near-axis square with an offset in the D band (u*,1/2) paired with a Z line or a wall at offset in (1/2,1). The gain vanishes at exact tangency, which is where E1 sits. A consumer would need a proved global near-tangency incidence lemma in an unresolved class (k>=5, or k=4 beyond 13.5 deg); none is assumed. Novelty against the accepted wall-adaptive tests is unknown. Whether optimally weight-split pairs recover the three-line profile (T3) is only conjectured.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/profile-research/REPORT.md",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/profile-research/profile_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/profile-research/profile_checks.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/profile-research/claim.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260925-06/profile-research/COREBAR_WITNESS_7250a76.json"
+  ],
+  "witnesses": [
+    {
+      "name": "COREBAR control, lines x=1 and y=1837/500",
+      "what_it_shows": "The per-line sharp envelope passes, while the Lemma W shared-angle coupling (with near tilts quantified) exceeds L0+1/125. The coupling, not per-line sharpness, carries the escape.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/profile-research/profile_checks.json"
+      ]
+    },
+    {
+      "name": "Unit-distance straddling pair, u->1/2-",
+      "what_it_shows": "The common-angle minimum is kappa~0.9923 while the separate minima sum to ~0.4962. The gap drops to 0 at exact tangency u=v=1/2.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260925-06/profile-research/REPORT.md"
+      ]
+    }
+  ],
+  "adversary_should_attack": "Attack the T2(c) endpoint argument: the quasi-concavity of K(S)=(a+b)(S-2ubar)/(S^2-1) on [2v,S_eps], and the attainment claims. Check the monotonicity (M) derivative. Check Lemma W for 2v>sqrt2. Check the tilt-0 tangent conventions at u=1/2 and v=1/2. For C1, check that the event set and the closed-upper values of the single-line envelope form a complete continuum certificate, and that the Taylor enclosures run in the correct direction."
+}

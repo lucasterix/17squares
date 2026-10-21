@@ -1,0 +1,136 @@
+c13-t14 -- extension of T12-RC: exactly four tilts > 1/64 rad, max tilt in (12, theta*]
+(The harness refused REPORT.md; this REPORT.txt takes its place. Proofs: T14RC.txt. Plain text; no TeX engine or
+Lean available, nothing compiled.)
+
+RESULT IN BRIEF
+- Theorem T(27/2)-RC [COMPUTED_RIGOROUS, candidate TEAM-A-R05-C13-T14RC, theta* = 27/2 = 13.5 deg]: no
+  admissible packing at L <= V = 11689/2500 has exactly four unsigned tilts > 1/64 rad with all four <= 13.5 deg.
+  Any hole pattern. New coverage over T12-RC: {R-C, 12 < t1 <= 13.5}. The target 14 deg was NOT reached.
+- Certificate: symmetric box [9/10,27/2]^4, all 8 roots closed, 0 leaves; LEDGER PASS
+  (t14_ledger.py ledger_T135_min.json). Roots 3,5,6 own (3,642,964 nodes); roots 4,7 reused from my closed roots
+  4,7 of [9/10,14]^4 (669,667 nodes); roots 0,1,2 reused from the committed base roots of [9/10,14]^4
+  (1,841,746 nodes). Total 6,154,377 nodes in 256 shard files.
+- First step, kept as a second decomposition: T13-RC via the rank-labelled slab [12,13] x [9/10,13]^3
+  (48 roots; 34 own = 4,984,229 nodes, 14 reused); LEDGER PASS (ledger_T13_reuse.json).
+- Task 1 answer (measured): the ranked region is NOT cheaper. The rank-order test cannot act near the
+  diagonal t1 = t2 = t3 = t4, where the search is hardest, so each of the 6 ranked roots of a sign pattern
+  re-explores it (pattern (-,-,+): 359k-480k nodes per ranked root on [12,13]). The symmetric box is cheaper.
+  My initial volume heuristic was wrong; the correction is recorded in T14RC.txt Section 1.
+
+HEADER
+- Claim ID / family: TEAM-A-R05-C13-T14RC (candidate; claim_c13_t14rc.json); family A-13, regime R-C.
+- Producer and base: Team A worker c13-t14, run 20260924-06 (queue revision 10, A-20260923-007 rev 4). Base,
+  read-only: teams/team-a/runs/20260923-03/c13-residual-2 at 642e0dc (T12-RC) and its non-author audit
+  teams/team-a/runs/20260923-04/xaudit-c13-residual-2 (all SOUND). No commit by this worker.
+- Domain: admissible packings of seventeen closed unit squares in [0,L]^2, L <= V; interiors disjoint, boundary
+  contact allowed; R-C = exactly four unsigned tilts > 1/64 rad (the T squares), the other thirteen <= 1/64 rad
+  (open cores of side s = 3937/4000); open chords; generic phases avoid the finitely many core endpoints.
+- Dependencies: the core lemma only (inherited-audited), through the base lemmas R2M-SOUND, P3, FREE, PIN'
+  (to 17 deg), container, SIDE, FOLD-SUM, HM, SYMMETRY (base Sections 1-5, audited SOUND). New lemmas here:
+  RANK-NORM and ROOT-REUSE (T14RC.txt Section 1). Reused certificate data: the committed base shards of the
+  symmetric roots 0,1,2 of [9/10,14]^4.
+- Not used: the T12-RC certificate (only re-checked), CM9, WP147, F15, RC1, H16-R3, RP3/RP4, MP6/MP7, C13-TOK,
+  C13-AREA-RC, C14-*, RD-EXT, ZB, SI20, EXT461, S1/S2/W+, rank-cut adapters.
+
+PROOF (T14RC.txt)
+- RANK-NORM: for an R-C packing with all tilts <= theta <= 17, every T tilt exceeds 9/10 deg (Free nonempty
+  forces s w(t) >= 1). After one of the 8 symmetries of [0,V]^2, the chosen square is at corner (d,d) with sign
+  +1: rank 1 for ranked boxes, or the square whose free set contains (d,d) for symmetric boxes. The swap fixes
+  (d,d) and reverses all signs. The configuration then lies in a root of the box, with initial e-boxes
+  R = r_max w_max taken from the upper end of each interval.
+- ROOT-REUSE: a ranked root of a box inside [a,b]^4 whose corner-sign pattern equals that of a closed
+  symmetric root r of [a,b]^4 is covered by r. The same holds for root r of a symmetric sub-box
+  [a',b']^4 of [a,b]^4 (tilt intervals and e-boxes are contained).
+- Certifier: the unchanged base code (sha256 = pf/FROZEN_SHA256_T12/T14 = git show 642e0dc), p3fold_ck.py,
+  minexp 9, tmin 1/16000, adaptive, 900 s checkpoints.
+  - Every refutation is exact: option invalid; rank order; P3; FOLD-HM with site tuples; container; distinct
+    sites.
+  - Validity above 12.4 deg: sites -1..3 are container-filtered.
+  - LB-REACH margin sqrt2(h+R+r) <= 0.7116 < s at 17 deg (t14_facts.py).
+  - Canonical indices lie in {0,1}, so xaudit objection O1 stays unreachable.
+  - The code asserts that every tilt is <= 17 deg.
+
+REPRODUCTION (from teams/team-a/runs/20260924-06/c13-t14, /opt/homebrew/bin/python3)
+- t14_ledger.py ledger_T135_min.json -> LEDGER PASS. Checks: code pins; T12 component re-check; closure
+  recursion of every shard file (box, root, path, parameters, hashes, 0 leaves); reuse conditions; exact cover
+  of S(27/2).
+- t14_ledger.py ledger_T13_reuse.json -> LEDGER PASS. The same without reuse FAILS on exactly the 14 reused
+  roots (ledger_T13_noreuse.out), as expected.
+- Other checks, each printing PASS: controls_t14.py; t14_facts.py; cert/core_check.py; cert/pin_check.py;
+  cert/selftest_pf.py 31 40.
+- determinism_check.py: 6 base and 3 own PASS shards re-run identically (DETERMINISM PASS). This is a spot
+  check, not a recomputation.
+- Full re-run commands are in claim_c13_t14rc.json (about 5 h CPU for theta* = 27/2). Checkpoint splits depend
+  on timing; the ledger verifies whatever closed tree results.
+- Ledger negative tests (controls/out/ledger_negative_tests.log): theta = 14 with the 27/2 box -> cover FAIL;
+  one tampered shard -> FAIL; no reuse -> FAIL.
+- Orphans: cert/pf/orphans/ holds 14 root-6 shards orphaned by overlapping drivers (NOTE.txt). They are outside
+  the tree and not needed.
+
+ADVERSARIAL CHECKS
+- E1 and Team B's exact packing at V each have 7 tilts > 1/64 rad (and 7 > 17 deg). They are not R-C and are
+  not excluded (controls_t14.py, exact).
+- Non-vacuity (budget 3 -> 4 mutant, never used in a certificate):
+  - [12.9,13]^4 root 6: original PASS in 13,649 nodes; mutant OPEN at the 60,000-node cap.
+  - [13.4,13.5]^4 root 6: original PASS in 19,613 nodes; mutant OPEN at the cap.
+- The non-author adversary is a separate worker.
+
+COVERAGE GAINED AND EXACT REMAINING GAP
+- Gained (candidate): R-C with 12 < t1 <= 13.5 deg is empty at L <= V for every hole pattern.
+- Remaining for 14:
+  - Roots 3,5,6 of [9/10,14]^4 are open; roots 0,1,2,4,7 are closed.
+  - Measured growth: T12 -> 13.5 is x8.7 to x10.1; T12 -> 14 is x19 to x25.
+  - Estimate (HEURISTIC): 7.7M-9.1M nodes, 9-12 h CPU.
+  - Resume with cert/pf/manifest_T14s_rest.json.
+- Beyond 14: growth is about x4.5-4.7 per degree, about 1e9 nodes at 17 deg. A stronger exact test or a new
+  mechanism is needed. The code is capped at 17 deg; PIN' fails beyond 17.45 deg.
+- Also open: the HOME class, other count regimes, G, and Lean.
+
+ADVERSARY SHOULD ATTACK: T14RC.txt Section 6
+1. RANK-NORM: the normalisation, t4 > 9/10, and the initial e-boxes.
+2. ROOT-REUSE: the containments, and the corner-sign pattern map in t14_ledger.py against p3fold_ck.roots.
+3. t14_ledger.py: the recursion, the parameter and hash checks, the reuse conditions, the coverage, and the
+   orphans.
+4. The certifier above 12.4 deg: sites -1..3, the LB-REACH margin, the canonical indices, and the 17-deg
+   assertion.
+5. The reused base roots 0,1,2: they are only spot re-run here. A full replay or an extension of the auditor's
+   own xc_cert.py to 13.5 deg would close this.
+
+APPENDIX: PROGRESS LOG (chronological, as written during the run)
+Progress log
+- Setup: code copied and hash-pinned (all 14 files identical to 642e0dc).
+- Checks in cert/ (copies): core_check.py CORE_CHECK PASS; pin_check.py PIN_CHECK PASS (incl. PIN' at 17 deg).
+- controls_t14.py: CONTROLS_T14 PASS (E1 and Team B's exact packing at V: 7 tilts > 1/64 rad each -> not R-C).
+- t14_facts.py: T14_FACTS PASS (LB-REACH margin sqrt2(h+R+r) <= 0.7116 < s at 17 deg; canonical indices {0,1}).
+- Task 1 decision (T14RC.txt Section 1, Lemma RANK-NORM): certify only rank-labelled slab boxes
+  B(a,b) = [a,b] x [9/10,b]^3 with 12 <= a (48 roots each, rank order active), plus the T12 box by reuse.
+  First slab [12,13] launched (2 processes, 900 s checkpoints). Roots 0 and 1 closed: 101,373 and 18,339 nodes.
+- Reuse option (Lemma ROOT-REUSE): 18 of the 48 ranked roots have a corner-sign pattern equal to one of the
+  closed symmetric roots 0,1,2 of the base [9/10,14]^4; the ledger can count them via the base shards (read-only
+  re-check of the closure recursion, 84 files, 1,841,746 nodes). Uncovered roots are run first.
+- Task 1 measured (slab [12,13], 21 roots closed so far): per-root cost depends on the corner-sign pattern;
+  pattern 6 = (-,-,+) roots cost 359k-468k nodes EACH (T12's whole symmetric root 6 cost 240k at minexp 7).
+  The rank-order test cannot act near the diagonal t1=t2=t3=t4, so every one of the 6 ranked roots of a
+  pattern re-explores the hardest region. Correction of my initial volume heuristic (recorded in T14RC.txt
+  Section 1): beyond 13 deg the symmetric box [9/10,theta]^4 (roots 0,1,2 of theta=14 already closed in the
+  committed base shards) is the cheaper route; the ranked slab is kept for [12,13] only.
+- RESULT (theta* = 13): slab [12,13] certified. t14_ledger.py ledger_T13_reuse.json -> LEDGER PASS:
+  code pins 10 files OK; T12 component LEDGER PASS (base shards read-only, 488,914 nodes);
+  reuse: base symmetric [9/10,14]^4 roots 0,1,2 CLOSED (84 files, 1,841,746 nodes, same frozen code/params);
+  box 12:13,9/10:13,9/10:13,9/10:13: 48 roots, 34 closed by own shards (all 30 uncovered + 0,1,9,17),
+  14 by ROOT-REUSE, 0 open; own shards 234 files, 9 checkpoints, 4,984,229 nodes, 0 leaves;
+  cover of S(13) by {T12 box, slab}: ok.  (Without reuse the same ledger FAILS on the 14 reused roots, as
+  expected: ledger_T13_noreuse.out.)
+- Controls: non-vacuity (budget 3 -> 4 mutant, controls/mut/p3fold_ck_mut.py, never used in a certificate):
+  symmetric [12.9,13]^4 root 6: original PASS 13,649 nodes; mutant OPEN at the 60,000-node cap (21 leaves).
+  selftest_pf.py (base soundness self-test, tilts ~1..17 deg): seeds 23 (6 trials) and 31 (40 trials,
+  12 with tilt >= 12 deg): SELFTEST_PF PASS (45,294 exact side attributions).
+- Next: symmetric [9/10,14]^4 roots 7,3 | 4,5 launched in my shard dir (then root 6) for theta* = 14.
+- theta = 14 via the symmetric box (my shard dir; base roots 0,1,2 reused): root 4 CLOSED (21 files incl.
+  partial root 7; root 4 alone see below); root 7 running.  Measured ratio T14/T12 for root 4 about 25
+  (T12 root 4: 13,069 nodes at minexp 7).  Extrapolated remaining cost for theta = 14 (roots 3,5,6 by the same
+  ratio): about 1.75M + 1.7M + 6M nodes, i.e. about 10 h CPU (5 h with 2 processes) -- too long for this run.
+- Switched target to theta* = 27/2 = 13.5: symmetric box [9/10,27/2]^4; roots 0,1,2 reused from the base
+  [9/10,14]^4 shards, roots 4 (and 7 when closed) reused from my own [9/10,14]^4 shards (symmetric ROOT-REUSE);
+  roots 5,3 and 6 of [9/10,27/2]^4 running (ledger_T135.json).  Ledger now accepts several reuse directories.
+- FINAL: roots 3,5,6 of [9/10,27/2]^4 closed (612,149 / 700,921 / 2,329,894 nodes); roots 4,7 of [9/10,14]^4 closed (328,360 / 341,307); ledger_T135_min.json LEDGER PASS. Run stopped at theta* = 27/2 (no compute left running).

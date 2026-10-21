@@ -1,0 +1,36 @@
+{
+ "id": "TEAM-A-R03-C14P-BGA",
+ "family": "A-14 hole placement (new mechanism: band-grid area)",
+ "status": "candidate",
+ "statement": "(Theorem BGA, PROVED) In every admissible packing of 17 unit squares in [0,L]^2 with L <= V = 11689/2500 in which exactly N squares have unsigned tilt <= 1/64 rad, the other 17-N squares T_i satisfy sum_i area(T_i cap G) <= (16-N) h^2, where G is the union of the 16 open band boxes C_k x C_l, C_k = (ks+d,(k+1)s), s = 3937/4000, d = V-4s, h = s-d. (Lemma BGA-CURVE, COMPUTED_RIGOROUS) For each of 94 tilt bins [a,b] (degrees) with threshold theta (bga_bins.txt), every square of signed tilt with tan t in [tan_lo(a), tan_hi(b)] and every centre in R^2 has area(T cap G_per) >= theta; in particular min area >= h^2-10^-4 for tilts <= 5 deg, >= 402293/10^7 > 2h^2/3 for tilts <= 221/20 deg, > 0 for tilts <= 27.25 deg. (Corollary BGA-C14) No C14 packing (exactly three tilts > 1/64 rad, t_max > 8.03 deg; any hole pattern) has t_max <= 221/20 deg, or t_mid <= 5 deg with t_max < 25.75 deg, or M(t_min)+M(t_mid)+M(t_max) > 2h^2 for the certified step function M. (Corollary BGA-COUNT) With exactly n tilts > 1/64 rad, all tilts <= tau_n is impossible, tau_n = 12.75, 11.05, 9.75, 9.0, 8.5, 8.25 deg for n = 2..7 (list to n = 17 in bga_consequences.json); hence at most seven tilts > 1/64 rad forces a tilt > 8.25 deg.",
+ "domain": "All admissible packings at L <= V (closed unit squares, disjoint interiors, boundary contact allowed); generic phases exclude the finitely many core-endpoint phases; unsigned tilts in [0,45] deg; the curve covers signed tilts via the mirror x -> d-x.",
+ "dependencies": [
+  "core lemma only: a square of unsigned tilt <= 1/64 rad contains the open axis-parallel square of side s = 3937/4000 centred at its centre (FOURTEEN.tex Lemma 1.2 = TKPG, inherited-audited; re-derived there). Proof of BGA: area(G) = 16h^2, each core meets G in exactly h^2 (an s-interval meets the s-periodic band set in exactly h), cores disjoint, T interiors avoid cores (PLACEMENT.txt Sec. 2)."
+ ],
+ "evidence": [
+  "teams/team-a/runs/20260923-01/c14-hole-placement/PLACEMENT.txt",
+  "teams/team-a/runs/20260923-01/c14-hole-placement/bga_kernel.py",
+  "teams/team-a/runs/20260923-01/c14-hole-placement/bga_cert.py",
+  "teams/team-a/runs/20260923-01/c14-hole-placement/bga_bins.txt",
+  "teams/team-a/runs/20260923-01/c14-hole-placement/bga_curve.json",
+  "teams/team-a/runs/20260923-01/c14-hole-placement/bga_consequences.py",
+  "teams/team-a/runs/20260923-01/c14-hole-placement/bga_consequences.json",
+  "teams/team-a/runs/20260923-01/c14-hole-placement/bga_controls.py",
+  "teams/team-a/runs/20260923-01/c14-hole-placement/bga_identity_test.py",
+  "teams/team-a/runs/20260923-01/c14-hole-placement/flt_bga_sanity.py (HEURISTIC, information only)"
+ ],
+ "producer_commit": null,
+ "independent_audit": {
+  "status": "pending",
+  "commit": null,
+  "report": null
+ },
+ "replay": [
+  "/opt/homebrew/bin/python3 bga_cert.py bga_bins.txt bga_curve.json   (from the worker directory; ~6-15 min; every bin line ends PASS; 94 bins, 662,657 leaves)",
+  "/opt/homebrew/bin/python3 bga_consequences.py   (last line BGA_CONSEQUENCES PASS)",
+  "/opt/homebrew/bin/python3 bga_controls.py   (last line BGA_CONTROLS PASS; E1 at U and Team B E1 at V: N=10, 0.30138 <= 6h^2)",
+  "/opt/homebrew/bin/python3 bga_identity_test.py   (configurations tested: 192 BGA_IDENTITY PASS)"
+ ],
+ "coverage_gain": "Unconditional exclusion inside C14 of t_max <= 11.05 deg (above the conditional RP/MP frontier 8.28/8.17 deg), of t_mid <= 5 & t_max < 25.75 deg, and of the region sum M > 2h^2; for regime R-C (four tilts > 1/64): all tilts <= 9.75 deg excluded; for at most seven tilts > 1/64: some tilt > 8.25 deg.",
+ "remaining_gap": "Tilt triples with sum M(t_i) <= 2h^2 (in particular any triple with t_max >= 28.2 deg, where mu = 0) are not excluded; G unresolved. The certificate needs an independent adversary (inner-rectangle containment, symmetry reduction, enclosure directions)."
+}

@@ -1,0 +1,193 @@
+corebar-audit-f0: resolution of corebar-audit finding V14 (D1 registry dependencies, D4 review bookkeeping)
+Team A run 20260924-17. The harness refused a .md write, so this report is REPORT.txt.
+Object: the master candidate COREBAR-CEILING, research/master/coreline-ceiling-20260924/ at 10e8a54
+(queue revision 21). I am not an author of COREBAR-CEILING, of the corebar-audit report, or of any row source.
+RESOLUTION: REPAIR (both parts). The objection is confirmed, and the proposed repairs are sufficient once
+refinements R1-R3 are added. Neither part is load-bearing.
+
+0. PINS, STATUS, CONVENTIONS
+- Dependency status is read only from control/claims.json at 10e8a54 (the HEAD pin of the audited report):
+  - COREBAR-CEILING: master-proof-audit-pending, with dependencies [E1, S2, FC1-RANK].
+  - E1: inherited-exact.
+  - ATC, C14-FOUND (source of S1), S2, CM9, H16-R3, H16W105, FC1-RANK: accepted-master-audited.
+  - ROTATION-ARC: master-proof-audit-pending.
+- E1V control: Team B 49d4f23 teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json.
+- Bounds: 461300/99853 < s_17 <= U. E1 is never assumed to be optimal.
+- Conventions:
+  - Squares are closed. "Admissible" means the interiors are disjoint; boundary contact is allowed.
+  - g(R,S) is the largest separating-axis margin over the edge normals of both polygons. g >= 0 iff the
+    interiors are disjoint, and g > 0 iff the closed sets are disjoint.
+- Independence:
+  - check_v14.py is my own Fraction code. It reads every input with git show.
+  - I read none of the producer's .py files for evidence, and I did not import the corebar-audit worker's
+    audit_check.py.
+
+1. THE OBJECTION (D1 and D4, as stated by corebar-audit)
+D1: the registry lists the dependencies {E1, S2, FC1-RANK}, but the model rows also come from ATC,
+C14-FOUND (S1), CM9, H16-R3 and H16W105.
+D4: RR-20260924-033 records contribution_category=method_obstruction at validity 'reported', and its
+potential_category is null.
+
+2. D1: FACTS (COMPUTED_RIGOROUS, check_v14.py part A)
+Model rows (TeX Theorem items 1-6) and their sources:
+- M1 (containment) and M3 (disjointness of the seven T squares) follow from the definition of a packing.
+- M2 (owned core bars) comes from ATC. The admitted text:
+  - uses open chords ("disjoint from every other square's open chord");
+  - needs "no hypothesis on the total number of squares";
+  - excludes lines through core edges.
+- M4 comes from S1, which is registered under C14-FOUND.
+  - The lemma in MASTER_LEMMAS.tex is a two-body statement ("two unit squares of unsigned tilt at most eps
+    ... disjoint interiors").
+  - It has no count and no container hypothesis, so the registry domain "fourteen near squares" does not
+    limit its use for ten.
+- M5 comes from S2. The TeX K is the registry constant (1+W)/2, with W = w(1-eps^2/2) - b eps, w_lo = w and
+  b = ||c|-|s|| (the frames are exact).
+- M6 uses four theorems:
+  - CM9 (2289/2000), H16-R3 (5479/5000) and H16W105 (21/20), each stated for L <= 11689/2500;
+  - FC1-RANK (N >= 17).
+  L = 2337/500 < V = 11689/2500 holds exactly.
+- E1 supplies the root enclosure (4.6755, 4.6756), so L < 4.6755 < U.
+All five omitted sources (ATC, C14-FOUND, CM9, H16-R3, H16W105) are accepted-master-audited, and each
+registry statement contains the constant that the TeX uses.
+Precedents:
+- ATC-CROSS, the analogous model obstruction, lists its row source: [ATC, SHARED-ANGLE].
+- C14-SI20-FULL lists [C14-FOUND, S2].
+No criterion separates {S2, FC1-RANK} from the other five, so the current list is inconsistent. The objection
+is CONFIRMED.
+
+3. D1: PROOF THAT THE REPAIR IS SUFFICIENT
+Typing T: a set A of ten indices with signed angle |tau_i| <= 1/64, and seven indices with exact frames F
+(six) and H (one). For L' <= V, let N(L') be the configurations (p, tau) that satisfy:
+- N1 (closed containment): every Q_i(tau_i) lies in [0,L']^2.
+- N2 (ATC form): for i in A and every axis line meeting the OPEN core of side 3937/4000, the open chord of
+  Q_i(tau_i) misses the open chord of every Q_j, j != i.
+- N3: the interiors of all T-T pairs are disjoint.
+- N4: S1 holds on all 45 A-A pairs.
+- N5: S2 holds on all 70 A-T pairs, with the eps-uniform K.
+- N6: the CM9, H16-R3 and H16W105 width conditions and the FC1-RANK inequality hold.
+
+Claim 1 (PROVED, from the sources). Every admissible 17-square packing with typing T at side L' <= V lies in
+N(L'). The rows come from:
+- N1 and N3: the definition of a packing;
+- N2: ATC, applied with tau equal to the actual angle;
+- N4: S1 in C14-FOUND (both unsigned tilts are <= eps);
+- N5: S2 (one square has |tau| <= eps; the other has an exact frame);
+- N6: CM9, H16-R3, H16W105 (L' <= V, seventeen squares) and FC1-RANK (N = 17).
+
+Claim 2 (PROVED). The witness W, with every tau_i = 0, lies in N(L') for every L' in [2337/500, V].
+TeX items 1-6 hold in the CLOSED STRICT form. My own recomputation (part B) gives:
+- wall minimum 337/250000000;
+- closed bar minimum 337/125000000 over 320 tests;
+- T-T minimum 337657428568897/125304778848250000000;
+- S1 minimum 337/125000000;
+- S2 minimum 9690073188110319/3001342794656000000000;
+- FC1-RANK slack 191985247885621/352959581516500;
+- the same ten overlaps as the author.
+Closed strict implies the N-forms:
+- At tau_i = 0, the open chord of Q_i on x = t, with |t-x_i| < sigma/2, is {t} x (y_i-1/2, y_i+1/2), which
+  lies inside V_i. The chord of Q_j on that line lies inside Q_j, and V_i and Q_j are disjoint as closed
+  sets. Horizontal lines use H_i in the same way.
+- g > 0 implies that the interiors are disjoint.
+- Items 4 and 5 are literally N4 and N5, which do not involve tau.
+- Item 6 is literally N6.
+- For L' >= 2337/500, N1 only relaxes, and the FC1-RANK inequality is monotone in L'.
+
+Claim 3 (ceiling, PROVED). Let an argument use only N1-N6 on typing T as its premises about a configuration.
+By Claim 2 it cannot exclude any L' in [2337/500, V]. In particular it cannot exclude L = 4.674 < 4.6755 < U
+(E1). By Claim 1 its premises are valid for actual packings.
+
+Dependency roles:
+- The TRUTH of the COREBAR-CEILING statement (exact arithmetic plus L < U) uses only E1.
+- Its RELEVANCE (Claim 1: that the model is a relaxation of actual packings, which the TeX's first sentence
+  asserts and the method_obstruction category requires) uses exactly {ATC, C14-FOUND, S2, CM9, H16-R3,
+  H16W105, FC1-RANK}.
+Hence the repaired list [E1, ATC, C14-FOUND, S2, CM9, H16-R3, H16W105, FC1-RANK] is complete for both roles.
+Every entry is accepted-master-audited or inherited-exact. So the dependency closure of the ceiling contains
+no pending item, and the status is unchanged.
+
+4. REFINEMENT R1 (needed; certified counterexample to the unqualified reading)
+Listing ATC as the source of TeX item 2 is correct only for the open (interior) reading. Item 2 read with
+CLOSED sets is NOT a necessary condition.
+
+E1V-contact (COMPUTED_RIGOROUS, check_v14.py part C):
+- Construction: take E1V at L = V, which has the witness's typing index by index, and move square 6 down by
+  299/20000000 to the centre (12500187/25000000, 37500187/25000000).
+- Admissibility:
+  - all 136 pairs have g >= 0 (minimum 0), and the only contact is (2,6);
+  - the wall minimum is 187/25000000.
+  The result is an exact admissible packing at L = V.
+- Failure of the closed reading: the closed bar V_2 and the closed square Q_6 share the explicit point
+  (12500187/25000000, 25000187/25000000). The closed bar margin is exactly 0, attained only at (2,V,6) and
+  (6,V,2).
+- Everything else holds, as it must: S1 (minimum 0, non-strict), S2 (minimum > 0), T-T disjointness, the
+  widths and FC1-RANK.
+- Sign control: moving square 6 down by a further 1/10^9 gives g(2,6) = -1/10^9, the only overlap.
+
+Repair wording: "The rows hold as necessary conditions in their open-chord/interior forms N1-N6 (sources as
+listed). The witness satisfies the stronger closed strict forms of TeX items 1-6." The same qualifier applies
+to item 3. I do not certify a T-T contact example for item 3, and no conclusion depends on one.
+
+5. REFINEMENT R2 (scope of the list)
+The registry domain also asserts that "exact contained-pair models fail this witness". In the package, that
+assertion rests on check_scope.py, which imports exact_rotation.py from
+research/master/spatial-structure-20260924 (the ROTATION-ARC package, master-proof-audit-pending).
+This limitation sentence is not part of the ceiling's truth, and it belongs to D2. It must not be counted as
+covered by accepted dependencies. Either:
+- cite corebar-audit's Lemma PW (a Team A candidate), or
+- mark the sentence as resting on pending tooling.
+Alternative (b) of D1 ("rows as explicit hypotheses") is sufficient for TRUTH only. It must then list [E1]
+alone, dropping S2 and FC1-RANK for consistency, and it must move the Claim 1 sources into the relevance
+record. I recommend option (a).
+
+6. D4: FACTS AND REPAIR (COMPUTED_RIGOROUS, check_v14.py part D)
+Facts:
+- RR-20260924-033 has:
+  - validity_stage 'reported';
+  - contribution_category 'method_obstruction';
+  - potential_category null;
+  - the German card "Konkrete Grenze des angegebenen Modells ... Gegenprüfung steht aus", with no "Kandidat".
+- RESULT_REVIEW.md: "For an unaccepted result, list its potential category explicitly as conditional".
+- The analogous RR-20260924-019 (also 'reported') has potential_category method_obstruction and the card
+  "Kandidat für eine nachgewiesene Methodengrenze". It is compliant.
+- The package REPORT itself says "candidate method obstruction".
+The objection is CONFIRMED.
+
+Repair, refined as R3: RESULT_REVIEWS.json is append-only. Its scope_note says "Append a superseding review
+rather than silently changing historical verdicts". So RR-033 must not be edited. Instead, the master appends a
+superseding record that refers to RR-20260924-033, with:
+- potential_category = method_obstruction;
+- a German card beginning "Kandidat für eine nachgewiesene Grenze eines Ansatzes; Prüfung offen";
+- validity_stage 'reported', or 'independently_audited_candidate' once this audit is consumed.
+The contribution_category may follow the RR-019 precedent. These are exactly the fields that the policy
+requires, and the compliant RR-019 has the same shape, so the repair is sufficient. On admission, a further
+record removes the conditional.
+
+7. REPLAY
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260924-17/resolve/corebar-audit-f0/check_v14.py
+Expected output:
+  V14 RESOLVER PASS: 100 exact checks; registry omits ['ATC', 'C14-FOUND', 'CM9', 'H16-R3', 'H16W105'];
+  E1V-contact closed-bar margin 0 with pair min 0; RR-033 potential null
+- The run takes about 0.5 s on one process.
+- It is deterministic and writes CHECK_RESULT.json
+  (sha256 1803933f6e7c990c40f84a5605beda129ac0627c6b5aaae43121767b4dce2d13).
+- It refuses -O.
+- The checker sha256 is fccc4cfd5bfd499c621bd0bc40dfc699d0102fe4def9980c25b1e547579ba346.
+
+8. RELEVANCE
+Validity stage: this is a non-author resolution of one audit finding. It is a verification and bookkeeping
+repair. E1 was checked as an actual packing: the E1V-contact packing is admissible at V, and nothing here
+claims an exclusion at L <= V.
+Exact gain against ACCEPTED scopes: none. The bounds 461300/99853 < s_17 <= U are unchanged.
+New exact fact: the closed-set reading of the bar rows is not a necessary condition (E1V-contact). The
+open-chord reading is.
+Remaining gap:
+- COREBAR-CEILING still awaits master admission.
+- D2 (the pair/wall evidence) is separate.
+- G and OPT are open.
+Proposed decision. Master (owner of control/) should:
+- set the COREBAR-CEILING dependencies to [E1, ATC, C14-FOUND, S2, CM9, H16-R3, H16W105, FC1-RANK], annotating
+  E1 as truth and the rest as row necessity;
+- add the R1 open-form qualifier to the TeX framing sentence and to the registry statement;
+- handle the pair-model sentence under D2;
+- append a superseding RR record for D4.
+None of these repairs blocks admission.

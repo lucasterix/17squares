@@ -1,0 +1,76 @@
+{
+  "summary": "I built the per-orbit C14 residual ledger. It is bookkeeping only: nothing new is excluded and nothing is promoted to a theorem. My own code (ledger_build.py, which runs no kernel code) recomputes the status of all 211 orbits (21 constant, 190 moving) at each evidence level, using the two kernels' verdict files and the refined order-free closure rule. The coverage audit already found that rule SOUND.\n\n**Levels and results**\n- **L1** (decoupled certificates, both kernels complete): 19/21 constant and 185/190 moving orbits excluded. Open:\n  - si 12: 34 multisets, 185 sign classes\n  - si 20: 88 multisets, 632 sign classes\n  - moving 4: 2; 111: 1; 120: 6; 138: 39; 185: 9 (multisets)\n- **L2** (coupled certificates allowed): 19/21 constant and 188/190 moving excluded. Open:\n  - si 12: 28 multisets, 137 sign classes\n  - si 20: 72 multisets, 540 sign classes\n  - moving si 4: 2 multisets, 7 sign classes\n  - moving si 138: 11 multisets, 67 sign classes, all containing the hole cell 1e220e22\n- **L3** (the earlier two-kernel criterion, round-1 merge cbdaffe): reproduced exactly as 175/190. The 15 open moving orbits are 4, 8, 30, 111, 112, 120, 123, 136, 138, 155, 166, 168, 182, 185 and 186; si 12 and si 20 are also open.\n  - L3 uses the same criterion as L1. It differs only because round-2 certificates were verified after that snapshot, so it is a timing difference, not a change of criterion.\n  - The earlier kernel-A-only lists are superseded by L1 and L2.\n- **SI20**: si 20 is closed by the separate release (candidate).\n  - I checked only that its 9 cells equal the merge's cells for si 20 (18 types, 1140 type multisets).\n  - With L2 plus SI20, what remains is constant si 12 and moving si 4 and si 138.\n\n**Cross-checks** (all pass, `problems: 0`)\n- My both-kernels-complete job set equals the audit's aud_and_jobs.txt (6966 jobs); 0 jobs are complete in one kernel only.\n- The L1/L2 open multisets equal OPEN_SET_R2.json and the audit's open lists.\n- The sign classes equal open_signs.json.\n- L3 equals the audit's reconstruction of the earlier state.\n- The output is deterministic (two runs give identical hashes).\n\n**Dependencies per orbit**\n- si 155 needs triple-level certificates at L1; at L2 coupled pairs also suffice.\n- si 111, 120 and 185 need the coupled rows.\n\n**Obstacles per open orbit** (taken from the shard reports)\n- si 12: exact witnesses, loose tilt-box enclosures, and the flt_lp \"unbounded dual\" crash, which left cpairs_12_0101-0102_pm not run.\n- si 20: pair witnesses block only those pair jobs.\n- si 4: compute time only.\n- si 138: compute cost only.\n- si 111 and si 120 at L1: exact decoupled ppp witnesses, so decoupled jobs can never close them.\n- si 185 at L1: LP-feasible triples found in float discovery only.\n\nE1 has 7 tilts above 1/64 (my own exact check), so it is outside C14. Bounds are unchanged: 461300/99853 < s_17 <= U.\n\nFull report text (REPORT.txt; the harness refused .md):\n\n# c14-residual-ledger: per-orbit C14 residual evidence ledger (A-20260923-007 rev 5)\nSTATUS: DONE 2026-09-24. Bookkeeping only; no new exclusion, no theorem promotion.\n\n- **Claim:** none new. This is a ledger over:\n  - c14r2-merge @ cff8876f (release team-a-c14r2-20260924)\n  - c14-merge @ cbdaffe\n  - the SI20 release team-a-si20-20260924\n  - the coverage audit c14r2-coverage-audit (SOUND, read first). As it recommends, I cite r2_closure.json and OPEN_SET_R2.json, not the missing prelim file.\n- **Label:** COMPUTED_RIGOROUS for the bookkeeping. Every exclusion is CONDITIONAL.\n- **Domain:**\n  - 17 closed unit squares in [0,L]^2 with L <= V = 11689/2500; interiors disjoint, boundary contact allowed.\n  - Open chords and generic phases as in C14-TOK.\n  - Exactly three unsigned tilts in (1/64, pi/4], with m in [1/128, 41422/100000] and both signs.\n  - 21 constant orbits and 190 moving orbits.\n- **Deliverables:**\n  - LEDGER.txt\n  - ledger.json (627ee0d1...)\n  - ledger_jobs.json (c7bd9580...)\n  - ledger_build.py (28f297a3...)\n  - e1_check.py (f4403841...)\n\n**Method**\n- **Jobs:** 8606 summary records. Legacy producer regions (ix, iy) are read as (ix, '*', iy, '*').\n- **Kernel B:** the round-2 views kB_out where present (2002 jobs). Otherwise the cbdaffe verify.json (6604 jobs), used only when the summary record and the certificate sha256 are unchanged.\n- **Kernel A:** kA_out for singles and pairs; the non-author kc (last record) for triples and coupled levels.\n- **Counting:** a job counts only if both kernels report it complete. That gives 6966 jobs, equal to the audit's set.\n- **Cells:** from the cbdaffe verify.json, equal to every round-2 kernel-B view.\n- **Closure rule:** an orbit is excluded if, for every multiset of three cells and every one of the 8 sign vectors, some nonempty sub-multiset has a counted job.\n- **Levels:**\n  - L1: decoupled levels only.\n  - L2: all levels.\n  - L3: round-1 jobs, both round-1 kernels, decoupled.\n  - SI20: taken from the release, cells checked only.\n\n**Results**\n\n| level | constant excluded | moving excluded | open multisets (constant / moving) | open sign classes (constant / moving) |\n|---|---|---|---|---|\n| L1 | 19/21 | 185/190 | 122 / 57 | 817 / 415 |\n| L2 | 19/21 | 188/190 | 100 / 13 | 677 / 74 |\n| L3 | 19/21 | 175/190 | 253 / 1223 | 1772 / 8801 |\n\nPer orbit (open multisets / sign classes; x = excluded):\n\n| orbit | L1 | L2 | L3 | note |\n|---|---|---|---|---|\n| const 12 | 34/185 | 28/137 | 165/1140 | |\n| const 20 | 88/632 | 72/540 | 88/632 | SI20: x |\n| mov 4 | 2/7 | 2/7 | 59/452 | |\n| mov 8 | x | x | 3/6 | |\n| mov 30 | x | x | 165/1140 | |\n| mov 111 | 1/8 | x | 7/52 | needs coupled rows |\n| mov 112 | x | x | 2/16 | |\n| mov 120 | 6/48 | x | 24/192 | needs coupled rows |\n| mov 123 | x | x | 2/16 | |\n| mov 136 | x | x | 50/371 | |\n| mov 138 | 39/280 | 11/67 | 165/1140 | |\n| mov 155 | x | x | 19/140 | needs triples at L1; mcpairs suffice at L2 |\n| mov 166, 168, 182 | x | x | 165/1140 each | |\n| mov 185 | 9/72 | x | 220/1760 | needs coupled rows |\n| mov 186 | x | x | 12/96 | |\n\n- **L3 versus L1:** L3 is the criterion reported earlier, and I reproduce it exactly. The difference from L1 comes only from round-2 certificates verified after that snapshot. It is a timing difference, not a change of criterion.\n\n**Dependency status**\n- Master-accepted: only the scoped C14-FOUND and the twelve orbit-20 point certificates.\n- L1 is CONDITIONAL on:\n  - C14-TOK: constant parts (c),(e),(g); moving parts (c),(e). Producers also cite (d), which c14-dep-audit found not needed.\n  - C14X sections 1-4 and 6.\n  - For si 155 and the si 4 reduction, also the triple-level semantics.\n- L2 adds the coupled rows (DERIVATION.md, candidate).\n- L3 is historical, with the same dependencies as L1.\n- SI20 is CONDITIONAL on C14-FOUND, Lemma S2 (candidate) and the certificate premise.\n- None of L1-L3 uses S1, S2, W+, the rank cut, WP147, CM9, F15, RC1, RP3/RP4, MP6/MP7, H16-R3 or EXT461.\n\n**Remaining complement**\n- At L2:\n  - si 12: 28 multisets.\n  - si 20: 72 multisets (closed only by the SI20 candidate).\n  - si 4: {0e001e11, 0e111e22, 0e111e22}, one sign class (a-, h-, h+); and {0e111e11, 0e111e22, 0e111e22}, 6 sign classes.\n  - si 138: 11 multisets (AEE, BDE, BEE, BEG, BEH, CDE, CEE, DEE, EEE, EEG, EEH).\n- L1 adds si 12 (+6), si 20 (88), si 111 (1), si 120 (6), si 138 (39) and si 185 (9).\n\n**Obstacles**\n\n| orbit | obstacle |\n|---|---|\n| si 12 | exact witnesses; loose enclosures (floats, discovery only); flt_lp crash left cpairs_12_0101-0102_pm not run; 22 sign vectors need coupled triples |\n| si 20 | pair witnesses block only those pair jobs; triples were never run |\n| si 4 | compute time only |\n| si 138 | compute cost only |\n| si 111, 120 | exact ppp witnesses mean decoupled jobs can never close them |\n| si 185 | LP-feasible triples found in float discovery only |\n\n**Replay** (from the worktree root; python = /opt/homebrew/bin/python3)\n- `python3 teams/team-a/runs/20260924-06/c14-residual-ledger/ledger_build.py` \u2192 `LEDGER BUILD PASS` (about 30 s)\n- `python3 teams/team-a/runs/20260924-06/c14-residual-ledger/e1_check.py` \u2192 `E1 CONTROL PASS` (7 / 10 / 0)\n\n**Disclosures**\n- I did not re-run any Farkas arithmetic.\n- I did not re-audit the foundations or the witnesses.\n- I read aud_closure.py for information only.\n- The builder does not re-hash certs/ on disk.\n\n**Gap**\n- Master acceptance of C14-TOK/C14X, the coupled rows, the triple semantics, Lemma S2 and the certificate premise.\n- The residual orbits si 12, si 4 and si 138.\n- G is unresolved.",
+  "status": "partial",
+  "exact_statements": [
+    {
+      "label": "LEDGER-L1",
+      "statement": "Using only counted decoupled jobs (both kernels complete; 6966 AND-complete jobs in round 2), the refined order-free closure excludes 19/21 constant and 185/190 moving C14 orbits. Open: constant si 12 (34 multisets, 185 sign classes) and si 20 (88, 632); moving si 4 (2, 7), si 111 (1, 8), si 120 (6, 48), si 138 (39, 280) and si 185 (9, 72).",
+      "domain": "C14: 17 closed unit squares in [0,L]^2 with L <= 11689/2500; interiors disjoint; exactly three unsigned tilts in (1/64, pi/4]; open chords and generic phases; relaxation R14^X14 without coupled rows",
+      "status": "CONDITIONAL",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c14-residual-ledger/ledger.json",
+        "teams/team-a/runs/20260924-06/c14-residual-ledger/LEDGER.txt"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/c14-residual-ledger/ledger_build.py"
+    },
+    {
+      "label": "LEDGER-L2",
+      "statement": "Also allowing coupled certificates (cpairs, mcpairs, mctriples; kernel A is the non-author kc), the closure excludes 19/21 constant and 188/190 moving orbits. Open: si 12 (28 multisets, 137 sign classes), si 20 (72, 540), moving si 4 (2, 7) and moving si 138 (11, 67). Orbits 111, 120 and 185 close only with the coupled rows.",
+      "domain": "C14 as in LEDGER-L1, with the coupled rows added",
+      "status": "CONDITIONAL",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c14-residual-ledger/ledger.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/c14-residual-ledger/ledger_build.py"
+    },
+    {
+      "label": "LEDGER-L3-RECONCILE",
+      "statement": "The earlier two-kernel criterion (round-1 merge cbdaffe, both round-1 kernels, decoupled) is reproduced exactly: 175/190 moving orbits excluded; the open orbits are the 15 moving orbits {4, 8, 30, 111, 112, 120, 123, 136, 138, 155, 166, 168, 182, 185, 186} with 1223 open multisets, plus si 12 (165) and si 20 (88). It uses the same criterion as L1 and differs only because of the round-2 certificates.",
+      "domain": "bookkeeping over the round-1 verdict files",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c14-residual-ledger/ledger.json"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/c14-residual-ledger/ledger_build.py"
+    },
+    {
+      "label": "LEDGER-XCHECK",
+      "statement": "My AND-complete job set equals the audit's aud_and_jobs.txt (6966 jobs), and 0 jobs are complete in one kernel only. The L1/L2 open multisets equal OPEN_SET_R2.json (AD, BD, AC, BC refined) and the audit's open lists. The sign classes equal open_signs.json. The si 20 cells equal the 9 CELLS of the SI20 closure.",
+      "domain": "file-level bookkeeping",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c14-residual-ledger/ledger_build.py"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/c14-residual-ledger/ledger_build.py"
+    },
+    {
+      "label": "E1-CONTROL",
+      "statement": "E1 at U has exactly 7 unsigned tilts > 1/64 and 10 tilts <= 1/64 (exact Fractions, 0 undecided), so E1 lies outside C14 and no C14 exclusion contains it.",
+      "domain": "archive/legacy_workspace/candidate_data.json, with the 60-digit decimals read as exact rationals",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c14-residual-ledger/e1_check.py"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-06/c14-residual-ledger/e1_check.py"
+    }
+  ],
+  "remaining_gap": "- Master acceptance of C14-TOK/C14X beyond the scoped C14-FOUND.\n- Master acceptance of the coupled rows, the triple-level semantics, Lemma S2 and the SI20 certificate premise.\n- The residual orbits const si 12, moving si 4 and moving si 138 (and si 20 at L1/L2 unless SI20 is accepted).\n- The wording and registry repairs DEPMAP I5-I8.\n- C14 covers only the exactly-three class. G is unresolved, and the bounds 461300/99853 < s_17 <= U are unchanged.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c14-residual-ledger/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c14-residual-ledger/LEDGER.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c14-residual-ledger/ledger.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c14-residual-ledger/ledger_jobs.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c14-residual-ledger/ledger_build.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/c14-residual-ledger/e1_check.py"
+  ],
+  "adversary_should_attack": "- The legacy-region normalisation, (ix, iy) read as (ix, '*', iy, '*'), for si 1, 2, 6, 7, 8, 14, 16 and 17.\n- The rule that uses a cbdaffe kernel-B verdict whenever the summary record and the manifest sha256 are unchanged; the builder does not re-hash certs/ on disk.\n- Treating kc as kernel A for the triple-level jobs of si 155 and si 4.\n- The obstacle transcriptions, especially the si 20 wording: pair witnesses block pair jobs, not triples.",
+  "witnesses": [
+    {
+      "name": "E1 negative control",
+      "what_it_shows": "E1 has 7 tilts > 1/64, so it lies outside C14 and is not excluded",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/c14-residual-ledger/e1_check.py"
+      ]
+    }
+  ]
+}

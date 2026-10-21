@@ -1,0 +1,307 @@
+# c14-rev5-lemmas: independent audit of master's pair rank cut and reduced diagonal S1, plus an exact integration module (A-20260923-007 rev 2)
+
+(The harness refused a REPORT.md write. This REPORT.txt is the report.)
+
+- Worker: c14-rev5-lemmas, Team A run 20260924-01 (queue revision 5, eb7d432). I authored none of
+  the audited items. Master inputs were read with `git show f2ed548:research/master/h16-c14-review-20260923/<file>`:
+  MASTER_LEMMAS.tex (section "A rank restriction obtained from H16-R3" and display (D)), REPORT.md,
+  TEAM_A_NEXT.md, check_master_math.py, inputs/h16/producer/H16_v2.tex (statement of Theorem R3 and
+  Corollary M), and the registry control/claims.json (the CM9 wording).
+- Claim ID: TEAM-A-R02-C14RKS1 (family A-14). Status: candidate. Parts are PROVED, COMPUTED_RIGOROUS,
+  or code.
+- Verdicts: item 1 (pair rank cut) SOUND. Item 2 (reduced diagonal S1) SOUND. Item 3 (integration)
+  is delivered, and both certificate kernels accept certificates that use the two devices.
+  New in this report:
+  - Generalisation (PROVED): the reduction applies to every sign-determined core pair. On the
+    real si-20 tile certificates it removes 44% of the exact leaves.
+  - Triple cut and closure Rule 2 (PROVED).
+  - Exact obstruction (COMPUTED_RIGOROUS, about the relaxation only): the rank cut cannot close
+    the si-20 cross pair (0101,0202).
+- Master's check_master_math.py was read for information only and was not run. None of its code
+  is imported.
+
+## 0. Conventions
+
+- Closed unit squares with pairwise disjoint interiors, in [0,L]^2 with L <= V = 11689/2500. Boundary
+  contact is allowed. The case L <= V reduces to L = V by containment.
+- Unsigned tilt t in [0, pi/4]. Width w = cos t + sin t. Half-angle parameter m = tan(t/2), so
+  w(m) = (1 - m^2 + 2m)/(1 + m^2).
+- Class C14: exactly three squares (T1, T2, T3) have t > 1/64, and the other fourteen have t <= 1/64.
+- W0 = 5479/5000. r = 54310919/2^30. MMIN = 1/128. M = MMAX = 41422/100000.
+- A pair or triple job lives in [MMIN, M]^N in m. Its tilt boxes are closed.
+
+## 1. Item 1: pair rank cut (verdict SOUND)
+
+### 1.1 Statement audited (MASTER_LEMMAS, Corollary "Pair restriction")
+
+In C14 at L <= V, every pair of the three exceptional squares contains a square of width > W0.
+Consequently the closed box [1/128, r]^2 in m contains no tilt pair of two exceptional squares. The
+complement is covered by [r,M] x [1/128,M] and [1/128,M] x [r,M], and these may be intersected with
+the sign-specific F-domains.
+
+### 1.2 My derivation
+
+1. **The fourteen near-axis squares are narrow (analytic, checked C1).** Take t <= 1/64. Then
+   cos t <= 1 and sin t <= t, so w <= 1 + 1/64 = 65/64 < W0 (margin 3207/40000).
+2. **H16-R3 (accepted).** Take sixteen unit squares with pairwise disjoint interiors in [0,L]^2,
+   L <= V, each of width <= W0. Then no open disk of radius 1/2 lies in [0,L]^2 disjoint from their
+   interiors (H16_v2.tex Thm R3; width = cos theta + |sin theta|).
+3. **Why a PAIR.** Suppose two exceptional squares Ti, Tj both have width <= W0.
+   - Together with the fourteen narrow squares they make sixteen squares that satisfy the
+     hypothesis of step 2.
+   - The inscribed open disk of the third square Tk lies in int(Tk), which is inside [0,L]^2.
+   - That disk is disjoint from the other sixteen interiors, which contradicts H16-R3.
+
+   So at most one of the three exceptional squares has width <= W0, and each of the three pairs
+   contains a wide square.
+
+   The argument needs H16-R3's count "at least two widths > W0". The count also forces both wide
+   squares to be exceptional, because the fourteen near-axis squares are narrow. If only the
+   maximum width were known to exceed W0, a pair job that does not contain the widest square could
+   have both squares narrow. The argument is specific to the exactly-three class: with four or more
+   exceptional squares, a pair can be narrow while two others are wide. This agrees with master's
+   caveat.
+4. **Width-to-m conversion, safe direction.**
+   - w(m) = W0 has the roots (5000 -/+ sqrt(19980559))/10479.
+   - The threshold is the smaller root m0 = (5000 - sqrt(19980559))/10479, which lies in
+     [0, sqrt2-1]. The other root is larger than 1/2.
+   - Exact integer squaring gives r < m0 <= r + 2^-32. Also w(r) < W0 < w(r + 2^-32), and
+     W0 - w(r) = 2398099916223/5779355902647357685000 (check C3).
+   - Monotonicity comes from the exact identity
+     (1+2b-b^2)(1+a^2) - (1+2a-a^2)(1+b^2) = 2(b-a)(1-a-b-ab),
+     verified by polynomial expansion (check C2). Since 1 - 2r - r^2 > 0, w is increasing on [0,r].
+     Hence m <= r implies w(m) <= w(r) < W0.
+
+   r is the lower enclosure of m0. It is correctly not H16's upper angle enclosure 8101/160159,
+   as master notes.
+5. **Boundaries.** The cut is closed. The true excluded set {m <= m0} is closed and contains
+   (r, m0] as well, so the cut is conservative. An exceptional square has m > tan(1/128) >= 1/128,
+   because tan x >= x. M > sqrt2 - 1 (check C4).
+6. **Two-rectangle cover (check C5).**
+   - Take any point of [MMIN,M]^2.
+   - If m1 >= r, it lies in [r,M] x [MMIN,M].
+   - Otherwise, if m2 >= r, it lies in [MMIN,M] x [r,M].
+   - Otherwise it lies in the cut.
+   - All three sets are closed and overlap only on the lines m_i = r, so nothing is lost at the
+     boundaries.
+   - The exact elementary-cell test, with breakpoints MMIN < r < M and closedness of the union,
+     confirms this for N = 2. For N = 3 it confirms the kept cover {at least N-1 coordinates >= r}
+     against the cut E'_3 = {at least two coordinates <= r}.
+7. **Sign-specific F-domains.**
+   - For sign pair (s1, s2), the pair domain is F(c1,s1) x F(c2,s2), a subset of [MMIN,M]^2.
+     F(c,s) is the union of the single job's open leaves.
+   - Configurations outside that domain are excluded by the single jobs.
+   - Width does not depend on the sign, so the same cut applies to all four sign pairs.
+   - On the real si-20 F-domains of (0101, 0202) (c14-merge singles, init 8), all four sign pairs
+     behave the same way:
+     - No initial box lies inside the cut, because the first box ends at 0.0586 > r. Mode 'drop'
+       therefore changes nothing.
+     - The corner box straddles the cut. Mode 'clip' replaces it by 2 pieces.
+     - clip + cut covers the product exactly, while clip alone does not (test P5).
+8. **Old witnesses (check C6).**
+   - The cross-pair witness (0101,0202) at m = (1/64,1/64) has width 4223/4097 ~ 1.0308 < W0 for
+     both squares. With the fourteen near-axis squares that makes sixteen narrow squares, and the
+     third square's disk contradicts H16-R3. Its point lies in the cut, so it is excluded.
+   - The shard's file disc_cross_20_input.jsonl has 1478 float-feasible points. Exactly 4 of them
+     lie in the cut: the four sign variants of (0101,0202) at (1/64,1/64).
+   - orbit20-2's exact R14X+ point at (1/128,1/128) lies in the cut.
+   - All 10 orbit-20 high-angle diagonal witnesses (w20_*.json) lie outside the cut, as master says.
+9. **E1 negative control (check C7).** E1 (L ~ 4.6755 < V) has 7 tilts > 1/64, so it is not in C14.
+   It has 7 widths > W0, which is consistent with H16-R3. Nothing here excludes E1.
+
+### 1.3 The triple version and closure Rule 2 (PROVED)
+
+- **Triple cut.** In a triple job, the region E'_3 = {at least two m_i <= r} is excluded, by the
+  same argument.
+- **Rule 2.** A triple multiset with signs (s1,s2,s3) is excluded if each of its three sub-pairs,
+  with the corresponding signs, is excluded on the wide-wide box [r,M]^2. The reason: at most one
+  square has m <= m0, so some pair has both m > r.
+- **Scope.** This holds only inside C14. It is an extra rule and does not replace the usual
+  closure (Rule 1).
+
+### 1.4 Remaining gap (item 1)
+
+- The cut is a proved branch. It is not a closure. See section 4 for why it does not close the
+  si-20 cross pair.
+- Every use is CONDITIONAL on the base relaxation (C14X, candidate). The scoped foundations are
+  accepted.
+
+## 2. Item 2: reduced diagonal S1 for 12:21 (verdict SOUND)
+
+- **Box hypotheses.** Take a constant hole structure in which both cells (1,2) and (2,1) are
+  occupied: 91 of the 120 hole pairs.
+  - C14-TOK (e),(g) (accepted scoped foundations) gives the Fix ranges p in [ks, ks+d] and
+    q in [ls, ls+d]. Here key "kl" means column k (x) and row l (y).
+  - Core centre = square centre, so X12 in [s + s/2, s + d + s/2] and X21 in [2s + s/2, 2s + d + s/2],
+    and similarly for Y.
+  - With A = X21 - X12 and B = Y12 - Y21, both A and B lie in [s-d, s+d] = [4913/20000, 34457/20000].
+  - These ranges do not depend on the holes. W14 and W+ boxes are subsets, so the ranges hold at
+    every kernel node.
+- **S1 re-derived.** The two A squares are convex with disjoint interiors, so an edge normal n of
+  one of them separates them:
+  - |n . (Cb - Ca)| >= 1/2 + 1/2, since each support half-width is at least 1/2 (inscribed disk).
+  - n = ±(cos th, sin th) or ±(-sin th, cos th) with |th| <= 1/64.
+  - Therefore |dX| + |dY|/64 >= 1 or |dY| + |dX|/64 >= 1.
+  - In kernel naming (a = '12', b = '21', D = Cb - Ca) the options are
+    x s1 s2 : s1 dX + s2 dY/64 >= 1 and y s1 s2 : s1 dY + s2 dX/64 >= 1.
+- **Equivalence.** On the closed quadrant dX >= 0 >= dY (that is, A, B >= 0):
+  - Every x-form is pointwise <= x+- = A + B/64. The coefficient differences are 0 or 2*sign, times
+    the known signs.
+  - Every y-form is pointwise <= y-+ = B + A/64.
+  - So the 8-option disjunction is equivalent to (A + B/64 >= 1) or (B + A/64 >= 1).
+  - Only A, B >= 0 is needed. The Fix boxes give A, B >= s-d > 0.
+- **Which options are impossible on the Fix box, and why.** The maximum of the form over the box
+  decides (check D3):
+
+  | Option | Form | Status on the Fix box |
+  |---|---|---|
+  | x-+ | -A - B/64 | Impossible: max -63869/256000 < 1 |
+  | x-- | -A + B/64 | Impossible: max -11199/51200 < 1 |
+  | y++ | -B + A/64 | Impossible: max -11199/51200 < 1 |
+  | y+- | -B - A/64 | Impossible: max -63869/256000 < 1 |
+  | x++ | A - B/64 | Satisfiable, but dominated by x+- |
+  | y-- | B - A/64 | Satisfiable, but dominated by y-+ |
+
+  This is a 2-branch replacement. The feasible set is unchanged.
+- **Generalisation (PROVED, same proof).**
+  - For any two cores whose node boxes give sx(Xb - Xa) >= 0 and sy(Yb - Ya) >= 0, the kept
+    options are x{sx}{sy} and y{sy}{sx}.
+  - On the Fix boxes this covers all 72 cell pairs that differ in both row and column. The 48
+    same-row or same-column pairs are refused.
+  - The adapter checks the signs at every node, so it stays sound wherever the node boxes are valid.
+- **Sanity test (not a proof).** 20000 exact pseudo-random points plus boundary points (D5).
+
+## 3. Item 3: integration module (code; both kernels accept it)
+
+- **c14_rankcut_s1red.py** (own code, exact, explicit raises):
+  - Rank cut: rank_cut_contains, rank_cut_kept_pieces, rank_cut_status, prefilter (drop / clip),
+    fdomain_expected (sign-specific products, with mode).
+  - Header validation.
+  - exact_cover: non-dyadic exact coverage, with the closedness argument.
+  - Reduced S1: s1_signs, s1_reduced_options_for, and reduce_tree (converts 8-option aa:a:b
+    branches into ad:a:b).
+- **Kernel adapters.**
+  - They load o20_verify.py and kernel A's kc_strong.py by sha256-pinned path and never modify
+    them.
+  - Each installs a subclass whose options('ad:a:b') returns the two kept options. The adapter
+    re-checks the signs on the node's variable box and requires 'aa' in strong.
+  - The subclass is installed as the module global, so z-split children use it.
+  - c14x_verify.py is used for its covers() with clipped F-domain roots.
+  - The adapters refuse python -O, because the host kernels use assert.
+- **Record formats.**
+  - {"box", "rk"}: the box must lie inside the cut.
+  - {"box", "rkclip": [{"box": piece, "tree"}]}: the verifier recomputes the pieces.
+  - Branch "ad:a:b".
+  - Header fields "rank_cut" (tag, r, class C14-exactly-three, dependencies naming H16-R3) and
+    "s1_reduced".
+- **Results (every certificate re-verified from scratch by both kernels):**
+  - The 8 orbit-20 point certificates that branch on aa:12:21 were reduced to ad:12:21. 92
+    branches were reduced and 552 one-leaf subtrees dropped (for example 2746 -> 2656 leaves).
+    o20 and kc both report 8 x CERT OK.
+  - Three demo tiles were built from c14-orbit20-2's certified tiles (build_demo_tiles.py). Each
+    has rk / rkclip records, and the two H1H1 demos also have ad branches:
+    - X_0101-0102_mm: 3 rk leaves and 1 rkclip record. This tile never branches on 12:21, so it
+      has no ad branch.
+    - H1H1_pm: all 11 aa pairs reduced; 72528 -> 40457 leaves.
+    - H1H1_pp: all 11 aa pairs reduced; 181688 -> 101598 leaves, which is 44% fewer.
+    - Both kernels accept all three: TILE VERIFY PASS, logs/verify_demo_tiles.log.
+    - Coverage is recomputed exactly. All three are INCOMPLETE, as their sources are; the demos
+      add no coverage claim.
+  - Tests (test_c14_rankcut_s1red.py): TESTS PASS.
+    - Both kernels reject 16 certificate mutations and 12 tile-record mutations (test_mutations.json).
+      They include a missing option, an unordered or undetermined pair, a row off the path, missing
+      'aa' or missing tag, an rk box outside the cut, a shifted rkclip piece, a wrong r, and a
+      header without the cut.
+    - The dyadic covers() of o20 and c14x accept rk leaves and clipped roots.
+    - Under -O the pure tests pass and every kernel loader refuses.
+- **Dependency statement for a certificate that uses the devices:**
+  - H16-R3 (master-accepted) and the C14 class definition, for rk / rkclip / E'_3 and Rule 2.
+  - The scoped C14 foundations (accepted: S1, Fix, W+) for ad.
+  - C14X rows (candidate) for everything else.
+- The plan for the si-20 closure workers is in INTEGRATION.txt.
+
+## 4. Exact obstruction: the rank cut does not close the si-20 cross pair (COMPUTED_RIGOROUS, relaxation)
+
+- **How the points were found.** DISCOVERY used the producer's float B&B (probe_outside_cut.py,
+  probe_save_point.py; disclosed, information only). The producer's exact_point.py then
+  rationalised the points. It read c14-orbit20-2 files and wrote only here.
+- **Exact check (my own, exact_point_check.py).** It uses the row definitions of BOTH kernels
+  (o20_verify and kernel A kc_strong), with strong wl + aa over ALL 91 core pairs (not only the
+  11 of the search) + ta over all cores. At each point it checks:
+  - the point lies in the variable box;
+  - all 36 base ch rows hold;
+  - all 156 disjunctions (pk, tt, tc, aa, ta) have a satisfied option.
+- **Points.** For (0101,0202):
+  - m = (r + 2^-20, 1/128), signs (+,+);
+  - m = (r + 2^-20, 1/64), signs (+,+) and (+,-). Here t = 2 atan(1/64) > 1/64, so these points
+    are in the class;
+  - m = (1/8, 1/8), signs (+,+).
+- **Slacks.** The minimum disjunction slack is 0.1096 for the first three points and 0.0152 at
+  (1/8,1/8).
+- **Float probes (discovery only).** The relaxation is also float-feasible at (1/4,1/128) and
+  (2/5,1/128) (probe_outside_cut.jsonl).
+- **Consequence.** No certificate of either kernel can exclude a tilt box containing these tilt
+  points: every Farkas leaf's rows would hold at a point of its node box. This uses the kernels'
+  own enclosure soundness, the same premise as their certificates: box rows enclose point rows,
+  and the box's Z contains the point's Z.
+  - (0101,0202) stays unclosable by pair certificates after the rank cut, and even on the
+    wide-wide box. Rule 2 cannot use it.
+  - The si-20 triples containing it need the same-cell pairs (Rule 1) or genuine triple jobs,
+    where E'_3 applies.
+  - These are points of the RELAXATION, not packings.
+
+## Reproduction (from the worktree root; /opt/homebrew/bin/python3; D = teams/team-a/runs/20260924-01/c14-rev5-lemmas)
+
+1. `python3 $D/rank_cut_check.py` prints `RANK CUT CHECK PASS` (< 1 s; also under -O).
+2. `python3 $D/s1_reduce_check.py` prints `S1 REDUCTION CHECK PASS` (~1 s; also under -O).
+3. For each `f` in teams/team-a/runs/20260923-03/c14-orbit20/certs_point/pt_*_aa.json, run
+   `python3 $D/c14_rankcut_s1red.py reduce-point $f $D/reduced_point/$(basename $f .json)_ad.json`.
+4. `python3 $D/c14_rankcut_s1red.py verify-point o20 $D/reduced_point/*_ad.json` gives 8 CERT OK and
+   `POINT VERIFY PASS` (~13 s). The same with `kc` takes ~9 s.
+5. `python3 $D/build_demo_tiles.py`, then
+   `python3 $D/c14_rankcut_s1red.py verify-tile o20 $D/demo_tiles/DEMO_X_0101-0102_mm_rk $D/demo_tiles/DEMO_H1H1_pm_rk_ad $D/demo_tiles/DEMO_H1H1_pp_rk_ad`
+   prints `TILE VERIFY PASS`, all INCOMPLETE (~160 s). With `kc` it takes ~125 s.
+6. `python3 $D/test_c14_rankcut_s1red.py` prints `TESTS PASS` (~15 s).
+   `python3 -O $D/test_c14_rankcut_s1red.py` prints `TESTS PASS (-O)`.
+7. `python3 $D/exact_point_check.py $D/obstruction/exact_*.json` prints `EXACT POINT CHECK PASS`.
+
+Use PYTHONDONTWRITEBYTECODE=1 for the discovery scripts; the module disables bytecode itself.
+
+## Adversarial notes and disclosures
+
+- **Imports from other workers.** o20_verify.py (c14-orbit20) and kc_strong.py, kc_coupled.py,
+  xa_lib.py, xa_math.py (c14r2-kernelA-coupled) are imported as host kernels, sha256-pinned. They
+  are evidence for item 3 only. Items 1 and 2 rest on my own checkers.
+  - c14x_verify.py is used only for covers().
+  - The producer's o20_bnb, exact_point.py and flt_lp were used for DISCOVERY of the section-4
+    points. Their exactness is established by my checker.
+- **Stray cache file (removed).** My first adapter run wrote a bytecode cache,
+  teams/team-a/runs/20260923-03/c14-orbit20/__pycache__/o20_verify.cpython-314.pyc (git-ignored),
+  into another worker's directory. I removed it at once, together with its empty directory. The
+  module now sets sys.dont_write_bytecode, and no other file outside this directory was touched.
+- **Objections raised:** none load-bearing.
+  - Minor: the registry at f2ed548 still lists H16-R3 as "master-review-pending", while the master
+    report and the run rules say it is accepted. My dependency statement follows REPORT.md.
+  - Clarification: master's display (D) needs only A, B >= 0.
+  - The domain point m = 1/128 corresponds to a tilt below 1/64. This is harmless, because the
+    domain is conservative.
+- **Attack surface for an adversary:**
+  - the monotonicity and bracketing of r;
+  - the pieces-plus-cut cover proof and exact_cover's closedness argument;
+  - the node-level sign check in the 'ad' options;
+  - the monkeypatching of the kernel class (z-split children must use the subclass);
+  - completeness of the disjunction list in exact_point_check.py.
+
+## Coverage gained and exact remaining gap
+
+- **Coverage gained.**
+  - The rank cut and the triple cut are proved branches in C14.
+  - The old (1/64,1/64) and orbit20-2 (1/128,1/128) cross-pair points are excluded.
+  - The 2-option S1 form gives an equivalent relaxation with 44% fewer leaves on real si-20 tiles.
+- **Remaining gap.**
+  - No new orbit is closed.
+  - si 20 still needs complete (0101,0101) pp/pm/mm and (0202,0202) pair tilings, or triple jobs.
+    The cross pair (0101,0202) is provably not closable by pair certificates.
+  - si 12 and the moving residuals are untouched.
+  - All C14 exclusions stay CONDITIONAL on C14X (candidate).
+  - G is unresolved. The interval is 147/32 <= s_17 <= U.

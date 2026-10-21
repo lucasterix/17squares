@@ -1,0 +1,156 @@
+# c13-residual-2 -- Family A-13: two-direction coupled relaxation for moving three-hole patterns
+(The harness refuses REPORT.md for this worker; this file carries the report, as the worker rules allow.
+Resumed in run 20260923-04 after the usage-limit interruption (INTERRUPTED.md); the pre-interruption
+report is kept as scratch/REPORT_run03_snapshot.txt.)
+
+- Claim IDs / family: TEAM-A-R04-C13R2-T12RC (candidate, claim_c13r2_t12rc.json); family A-13, regime
+  R-C.  The extension T14-RC is in production and NOT claimed (see log, item 5).
+- Producer and base: Team A worker c13-residual-2 (run 20260923-03 research wave, resumed in run
+  20260923-04, queue revision 4 at be99299); inputs read at 061367e (c13-residual, thirteen-core,
+  xaudit-c13-residual).  No commit by this worker (read-only git).  Status: candidate / exact-replayed
+  by the producer; independent audit pending.
+- Domain and quantifiers: every admissible packing of seventeen closed unit squares in [0,L]^2,
+  L <= V = 11689/2500, pairwise disjoint interiors, boundary contact allowed.  R-C: EXACTLY four unsigned
+  tilts > 1/64 rad (the T squares); the other thirteen (tilt <= 1/64 rad) carry open cores of side
+  s = 3937/4000.  Chords are open; generic phases avoid the finitely many core endpoints.
+- Exact statement (T12-RC): no R-C packing at L <= V has all four T tilts <= 12 deg.  No hole pattern
+  is assumed (constant, X, Y and XY patterns are all excluded).
+- Dependencies: the core lemma only (TKPG / THIRTEEN 0.1-0.2, inherited-audited; its two numerical facts
+  re-checked exactly by core_check.py).  NOT used: CM9, WP147, F15, RC1, RP3/RP4, MP6/MP7, C13-TOK,
+  C13-AREA-RC, C14-TOK, C14X, RD-EXT, H16-R3, S1/S2/W+.
+
+## Proof or certified construction (C13_RESIDUAL2.txt)
+Sections 0-4 (run 03): relaxation R2M (the four T squares with actual centres, tilts, signs; the hole
+field H(a,b) with marginals K(a), Lambda(b); MRS; hole motion; probe coupling; line packing in both
+directions) and Theorem R2M-SOUND (packing => relaxation, row by row); Lemma P3 (at every generic phase
+the four T squares contain at most three lattice points of (a,b)+sZ^2), Lemma FREE (the free set of a
+square of tilt t <= 28.6 deg is a tilted square of half-side r(t) = (s w(t) - 1)/2), Lemma PIN (tilts
+<= 12: a bijection of the four free squares onto the corners of cl(I^2); centres pinned to gap crosses
+at 1/3 or 2/3 of the gap, sites in {0,1,2}^2, distinct), symmetry.
+Section 5 (run 04, new): Lemma FOLD-SUM (at a generic a, sum over columns of the maximal number of probe
+cells over b is <= 3, because K(a) does not depend on b); Lemma HM (a square passed beside by the
+vertical phase segment has its probe of row l+1 before its probe of row l, while holes move up: two
+holes in that column); Lemma SIDE (the column/row of a probe from the side of the free square); Lemma
+PIN' (PIN up to 17 deg, sites -1..3 filtered by the container).  The exact certifier p3fold.py:
+branch and bound over options (tilt interval, sign, corner, offset box) with exact tests: option
+validity, rank order, P3 at sample phases (inner rectangles of Lemma K2 and the free-set reach test),
+FOLD-HM per x/y site tuple with inherited refutations, distinct sites; floating point (pf_fast.py) only
+proposes what to verify.
+Section 6: Theorem T12-RC from R2M-SOUND + PIN + FOLD-SUM/HM/SIDE + the certificate of the symmetric
+box [9/10,12]^4 (labels exchangeable; 8 sign patterns after normalising the square at corner (d,d)).
+Section 7 (task 3): Lemma CONST-REDUCTION (PROVED): for constant patterns R2M = labels + line packing,
+the new mechanisms are silent; level W+ (actual cores + anchored packing on band AND gap lines) is sound;
+float evidence only (below).
+
+## Reproduction (cd teams/team-a/runs/20260923-03/c13-residual-2; python = /opt/homebrew/bin/python3)
+  python core_check.py                      -> CORE_CHECK PASS
+  python pin_check.py                       -> PIN_CHECK PASS (12 deg and 17 deg facts)
+  python selftest_pf.py 5 8                 -> SELFTEST_PF PASS (exact soundness of every lower bound on
+                                               random exact configurations; 9072 side attributions)
+  python controls_pf.py                     -> CONTROLS_PF PASS
+  python pf_ledger.py pf/ledger_T12.json    -> "p3fold {'shards': 68, 'frontiers': 4, 'nodes': 488914}
+                                               cover cells 1" / LEDGER PASS
+  full re-run: PF_SHARDS=pf/replay python pf_run.py pf/manifest_T12.json 100000 4   (~1-2 h CPU;
+               expect PF_RUN ALL CLOSED; every shard is deterministic)
+Certificate data: pf/shards/9o10-12_*.json; per root nodes 58815, 11035, 12049, 70185, 13069, 69249,
+240027 (sharded), 14485.  Frozen hashes: pf/FROZEN_SHA256_T12.txt.  Continuum coverage: every node is a
+box of configurations; every refutation is an exact inequality valid on the whole box; sample phases may
+be non-generic, all used conditions are open and persist at nearby generic phases.  Enclosures: tau
+intervals enclose the degree boxes (tan_half_bounds_fast rounds outward); TD >= |tan(t - phi)|;
+rho = r_max (1 + TD) contains every free square; r_max (1 + TD^2/2) >= r_max sqrt(1 + TD^2).
+Independent partial replay: p3cert2.py (P3 only) closed [6,12]^3 x [9/10,6] (48 roots, 14,783,312 nodes,
+pf/A_p3cert2_6_12_low.* with provenance).  Non-vacuity: with the budget 3 replaced by 4 the certifier
+does not close [11.9,12]^4 root 6 within 20,000 nodes (the original closes it in 8,965;
+pf/controls_mutation.log).
+
+## Adversarial checks
+Negative controls (controls_pf.py, exact): E1 has seven tilts > 1/64 rad, so it is not R-C and lies
+outside every statement; the RS witnesses W-RS of c13-residual violate PIN (so the stronger R2M removes
+them, consistently); W-H has t1 = 40.2 deg, outside the domain.  PAIR-WITNESS, N1, s', NCORE_r1 concern
+the fifteen-core class (two exceptional squares), not R-C: not applicable.
+Vulnerable steps: see "Adversary should attack" below.
+
+## Coverage gained and exact remaining gap
+Gained (candidate, core lemma only): the count-refined domain {exactly four tilts > 1/64 rad, max tilt
+<= 12 deg} is empty at L <= V -- outside the accepted CM9 cube it removes {exactly four tilts > 1/64 rad,
+9 < t1 <= 12}.  This supersedes the conditional T12 / T12-C of c13-residual (which needed C13-AREA-RC
+and the C14P lemmas and left the XY patterns and the hard-profile X/Y patterns open).
+New mechanism: the pointwise probe budget pins the four squares (PIN) and the b-independence of the
+column multiset (FOLD-SUM) together with hole motion against a moving probe (HM) couple all phases of
+a line -- a genuinely two-directional coupling of moving patterns.
+Remaining: R-C with t1 > 12 (T14-RC in production, partial; the tools are valid up to 17 deg, the limit
+of PIN', but whether the relaxation is empty up to 17 deg is not known; beyond 17.45 deg a free square
+may contain two corners and the bijection must be replaced by an enumeration of corner-sharing and
+corner-free squares); the HOME class (constant patterns, t1 > 28 deg) -- R2M is
+provably silent there (CONST-REDUCTION); level W+ is the named next datum (float residuals >= 2e-2 in
+local searches versus 1.7e-6 without the gap-line packing; HEURISTIC, undecided); other count regimes;
+G and the Lean objective.
+
+## Progress log
+1. (run 03) R2M, R2M-SOUND, P3, FREE, PIN, container, symmetry.
+2. (run 04) FOLD-SUM, HM, SIDE, PIN'; p3fold.py; pf_fast.py; pf_run.py; pf_ledger.py; pf_cover.py;
+   selftest/controls/core/pin checks PASS.
+3. Box A (P3 only, started in run 03) PASS.
+4. T12-RC: LEDGER PASS (488,914 nodes).
+5. Extension (NOT claimed).  17 deg: exploration only (scratch/ext, scratch/t17_partial): one open
+   subtree of [16.9,17]^4 root 0 at resolution 7 was a resolution artefact (float samples violate P3)
+   and closes at resolution 9; a full [9/10,17]^4 run was started and stopped (estimated several million
+   nodes; root 0 alone > 275k nodes after two budgets).  14 deg: production with the checkpointing
+   certifier p3fold_ck.py (mathematics of p3fold.py; pf/FROZEN_SHA256_T14.txt), symmetric box
+   [9/10,14]^4, minexp 9, tau width 1/16000.  STATUS at the end of this run: see "T14 status" below.
+   Resumable: python3 pf_run_ck.py pf/manifest_T14a.json 1100; python3 pf_run_ck.py
+   pf/manifest_T14b.json 1100 (existing PASS/CHECKPOINT files are reused); then
+   python3 pf_ledger_ck.py pf/ledger_T14.json must print LEDGER PASS before any T14 claim.
+   Cost growth: T14 root 1 = 238,230 nodes versus 11,035 for T12 root 1.  An optional strengthening
+   DISJ (inner-rectangle disjointness of the squares for every admissible site pair) is prototyped in
+   scratch/p3fold_ck2_DISJ_experimental.py (would refute 43% of the surviving nodes in a sample) and is
+   not used by any certificate.
+6. Task 3: CONST-REDUCTION (PROVED); level W+ float searches (flt2/home_*.log; HEURISTIC).
+## Adversary should attack
+1. Lemma PIN / PIN': the covering argument (Free_j closed, generic phases dense, P3 => cl(I^2) in the
+   union), "one translate meets cl(I^2)", "no two corners in one free square" (12 deg: 8r^2 < h^2;
+   17 deg: d cos t + s sin t < 1), the bijection, and the container corollary (sites {0,1,2}).
+2. Lemma FREE (corner conditions X_1..X_4, the converse via D + W = s cos t < 1, the rotation argument,
+   the sigma = -1 reflection) and Lemma SIDE built on it (u > r => X_UR or X_LR; the reference-angle
+   bound p.n1(t) >= (p.n1(phi) - TD |p.n2(phi)|)/sqrt(1+TD^2) and r_max (1 + TD^2/2) >= r_max sqrt(1+TD^2);
+   p in [-s/2,s/2]^2 because |kappa - z| <= h and |e| <= R).
+3. Lemma HM: the direction of hole motion (T5: holes move up as b grows) versus the probe of one fixed
+   square (its point of index l+1 before its point of index l); the single-hole contradiction.
+4. Lemma FOLD-SUM: K(a) is independent of b (T3) and has three elements.
+5. p3fold.py: every refutation is recomputed exactly (lb, verify_cell, side_exact, hm_exact, exact
+   option validity); the float proposals (pf_fast.py) only choose what to verify; refuted site tuples
+   are inherited only by descendants; the symmetric-box root (bijection fixed, no rank order) and the
+   sign normalisation sigma = +1 at corner (d,d); initial e-boxes [-R,R]^2 with R = r_max w_max.
+6. Sample phases may be non-generic: every used condition is open (strict inequalities, open
+   rectangles) and persists at nearby generic phases in the same order.
+7. Sharding: frontier/path determinism, the ledger's recursive closure check and hash pinning, and
+   the exact coverage check (pf_cover.py, order tightening).
+8. Controls: E1 is not R-C (seven tilts > 1/64 rad); W-RS violates PIN; W-H is outside the domain.
+
+## T14 status at the end of this run (pf/T14_status.log; NOT a claim)
+Symmetric box [9/10,14]^4, 8 roots.  Closed (recursive ledger check): root 0 (1,153,161 nodes, 49
+files), root 1 (238,230 nodes, 14 files), root 2 (231,859 nodes, 20 files).  Root 4: 218,496 nodes,
+checkpointed (unexplored subtrees listed in its file).  Roots 3, 5, 6, 7: not started.  1,841,746 nodes
+in total.  pf_ledger_ck.py pf/ledger_T14.json -> LEDGER FAIL (roots 3-7 not closed), as it must.
+The run was stopped by this worker; it resumes from the files (commands in the log, item 5).
+
+## Final replay (pf/replay_checks_final.log)
+SELFTEST_PF PASS (9072 side attributions), CORE_CHECK PASS, PIN_CHECK PASS, CONTROLS_PF PASS,
+T12 ledger: p3fold {'shards': 68, 'frontiers': 4, 'nodes': 488914} cover cells 1 / LEDGER PASS;
+the frozen T12 code is unchanged (sha256 as in pf/FROZEN_SHA256_T12.txt).
+
+## Files (this directory)
+Text: C13_RESIDUAL2.txt (Sections 0-8; plain text, no TeX engine available, nothing compiled),
+REPORT.txt, claim_c13r2_t12rc.json.
+Exact programs: c13r2_kernel.py (kernel), p3fold.py (T12 certifier), pf_fast.py (float proposals only),
+p3fold_ck.py (checkpointing variant, T14 production), p3cert2.py (P3-only certifier, box A),
+pf_run.py / pf_run_ck.py (shard drivers), pf_ledger.py / pf_ledger_ck.py (ledger checkers),
+pf_cover.py (exact coverage), pin_check.py, core_check.py, selftest_pf.py, controls_pf.py.
+Certificate data: pf/shards/ (T12), pf/shards_ck/ (T14, partial), pf/A_p3cert2_6_12_low.* (box A),
+pf/manifest_*.json, pf/ledger_*.json, pf/FROZEN_SHA256_*.txt, pf/run_*.log, pf/replay_checks_T12.log,
+pf/controls_mutation.log.
+Discovery only (never evidence): flt/, flt2/ (float searches incl. HOME level W+), scratch/ (drafts,
+explorations, earlier code versions, the DISJ prototype, the mutant certifier).
+Run-03 leftovers not used by any claim: p3cert.py (superseded by p3cert2.py), pinarea_cert.py /
+pinarea_table.py / pinarea_table.json (a certified table of the band-grid area of a pinned square; it
+does not exclude anything by itself), pw1d.py (one-direction phase-wise sums).

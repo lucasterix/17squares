@@ -1,0 +1,178 @@
+RESOLVER wp147-analytic-f1 -- Item 5b: frozen implementation and WP-1
+(The REPORT.md write was refused by the harness; this REPORT.txt carries the report.)
+
+HEADER
+- Objection: finding of worker wp147-analytic (verdict REPAIRABLE).
+- Object: WP_THEOREM.tex Proposition prop:verifier.
+  - As written: "if wp_verify.py prints VERIFIED ... (a),(b) of thm:weights hold, hence
+    s_17 >= Lint/2^K".
+  - It has no hypotheses on the options.
+- Producer: Team B 58f2fd1 (wpoint). The frozen copy at master 04b96a7 has sha256
+  30cd14c9...f6836 and is byte-identical to the 58f2fd1 blob (checks A1, A2).
+- Resolver: Team A, non-author of both WP147 and the audit.
+- Own candidate: TEAM-A-R02-WP147F1 (claim.json).
+- RESOLUTION: repair. Severity: statement.
+  - The unconditional statement is false; exact counterexamples are given below.
+  - The repaired statement (explicit hypotheses) is PROVED.
+  - The recorded default run satisfies the repaired hypotheses.
+  - WP147 is not refuted.
+
+1. THE AUDITOR'S ASSERTIONS, RE-DERIVED
+Every component is CONFIRMED by my own derivation, with two refinements (R-i, R-ii below).
+
+(a) Only exit through VERIFIED (AST checks B8-B10, B14).
+- The single VERIFIED print is the second-to-last statement of main.
+- It is reached only after "if not ok: return 1" and "if fails: ... return 1".
+- Exit code 0 arises only from the return 0 that follows it.
+
+(b) Lemma task (proved in REPAIR_VERIFIER_PROP.tex).
+- Each popped node is exactly one of: empty, closed, failure (an append at line 174, 180, 186
+  or 192), or split (exactly 2 pushes).
+- Hence nodes_i = 2(C_i+E_i+F_i) + Rem_i - 1.
+- Every break in solve_task (lines 176, 180, 186, 192) comes right after fails.append (B1).
+- So an empty returned list means no break was taken and the stack was emptied. Every leaf
+  is then closed or empty.
+- Children cover the clipped parent box, because the integer midpoint is used and the clipped
+  x0,y0 are rebound at line 162.
+
+(c) The main loop.
+- Its only break is under len(fails) >= a.maxfail (B6).
+- With maxfail >= 1, a break implies a failure, so VERIFIED implies the loop ended normally.
+- Under R1 (below), that means one value per task, and every value had an empty list.
+
+(d) Tiling. The breakpoints floor(H*i/g) tile [0,H] when g >= 1. When g <= 0, range(g) is
+empty and no boxes are created (B12, C4, C5).
+
+2. THE UNCONDITIONAL PROPOSITION IS FALSE (exact)
+All cases below were observed on the frozen copy with procs 1. The mechanism of each is
+derived from the code.
+
+- grid <= 0 or tgrid <= 0 (grid 0, grid -1, tgrid 0, tgrid -1).
+  - tasks is empty, so fails stays empty, and every certificate that passes the checks is
+    VERIFIED.
+  - "1 10 1 0": L' = 5, W0 = 1, no points.
+  - [0,1]^2 lies in [0,5]^2 and has weight 0 < 1, so (a) is FALSE.
+  - The printed s_17 >= 5 contradicts E1 (U < 5).
+  - "2 12 1 1 / 6 6 1" with grid 0 behaves the same way.
+- maxfail <= 0 (0 and -1).
+  - main stops after the first delivered value. With one worker this is task 0.
+  - Task 0's clip is empty: floor(H/16) < 2^(S-1) = rlow(0), since L'/32 < 1/2.
+  - VERIFIED is printed for "1 10 1 0", and also for "2 12 1 1 / 6 6 1", where [0,1]^2
+    misses (3/2,3/2).
+  - The counters give R - Rem = 1.
+- nsq -1.
+  - "1 10 -1 0" and "2 12 -100 1 / 6 6 1" are VERIFIED with "s_{-1} >= ...".
+  - thm:weights needs W0 in Z_{>0} and total < 17 W0. Both fail, so prop:verifier as written
+    fails.
+  - nsq = 0 is rejected.
+- Total: 10 frozen acceptances in my matrix, namely the auditor's 9 plus my tiny_false grid 0
+  variant.
+  - R-i (refinement): 8 are FALSE acceptances, where (a) is false.
+  - The 2 nsq -1 rows print a literally true (a) and (b_{-1}) with a meaningless conclusion.
+- R-ii (new; literal wording only): "2 6 1 1 / 3 3 17" with --nsq 18 is VERIFIED.
+  - (a) is TRUE: a contained square's inscribed disc forces c in [1/2,1]^2, and
+    |c - (3/4,3/4)|^2 <= 1/8 < 1/4.
+  - The printed s_18 >= 3/2 is TRUE, since 18 <= L^2.
+  - But (b) of thm:weights (17 < 17) is FALSE.
+  - So the s_17 form of the statement needs nsq <= 17. The auditor's G3 ("nsq = 17, or name
+    s_nsq") already covers this.
+
+3. REPAIR (PROVED; REPAIR_VERIFIER_PROP.tex, Proposition 1)
+Runtime premises:
+- R1: imap_unordered delivers at most one value per task, namely solve_task's return value
+  in a worker set up by worker_init. The loop ends normally only after one value per task;
+  otherwise it raises or blocks.
+- R2: every process executes the pinned file.
+
+Statement: assume grid >= 1, tgrid >= 1, maxfail >= 1 and nsq = n >= 1. If VERIFIED is
+printed, then:
+- w_i > 0 and W0 >= 1 (from n >= 1 and total < n W0);
+- (a) holds;
+- (b_n): total < n W0;
+- hence s_n >= L';
+- if n <= 17, then (b) of thm:weights holds and s_17 >= L'.
+
+Proof outline: 1(a) to 1(d), then:
+- a required placement follows its path through clipped boxes (lem:clip) to a closed leaf;
+- the counted entries along the path are distinct, because each child receives only its
+  parent's undecided list;
+- each counted point is in the square (lem:surely);
+- lem:d4 extends the result to all squares;
+- thm:weights_n (17 replaced by n; the same proof) gives the conclusion.
+
+Sharpness: section 2 shows every hypothesis is needed.
+Dependencies: lem:d4, lem:clip on tau <= sqrt2-1 (item 3 repair) and lem:surely.
+wp147-analytic audited all three as SOUND; I did not re-audit them.
+
+4. RECORDED DEFAULT RUN (Corollary; premise E = master's default_replay.json at 04b96a7)
+- The command gives only --procs 4, so grid 16, tgrid 8, maxfail 1 and nsq 17 are in force
+  (argparse defaults, B13, C0).
+- The record shows exit code 0, which occurs only via VERIFIED.
+- So Proposition 1 gives s_17 >= 147/32, conditional on:
+  - E, R1 and R2;
+  - items 2-4;
+  - the certificate identity (sha256 b91dc884...).
+- A second argument that does not use the break analysis:
+  - R - Rem = 2(C+E+F) - N = 2*375780 - 749512 = 2048.
+  - R <= 2048 and Rem >= 0 force R = 2048 and Rem = 0.
+  - So all 2048 tasks were delivered and every stack was emptied (C2, C3). There were
+    373,732 splits.
+- No WP-1 mechanism was in force; WP-1 does not affect this run.
+- Information only: this is not independent verification; it reruns the producer's traversal.
+  - Run: my guarded copy on the pinned certificate, with --procs 1 (one worker plus the idle
+    resource tracker), Python 3.14.6. Output: info_run/guarded_147_32_procs1.txt.
+  - Result: top-level 2048, nodes 749512, closed 374871, empty 909, failures 0; the G4
+    completeness check passed; VERIFIED; exit 0; 749.6 s.
+  - The counters equal master's record, so the guards do not break the positive run.
+
+5. GUARDS (Proposition 3, PROVED)
+- G1-G3 alone are sufficient: reject grid < 1, tgrid < 1, maxfail < 1, nsq < 1 and W0 < 1
+  before any VERIFIED, and require a non-empty fails for the loop break.
+  - A VERIFIED then occurs only under the hypotheses of Proposition 1.
+  - The remaining code is unchanged.
+- G4 (indexed results, per-task Rem = 0, exact index set, F = 0) weakens R1 to "each (i,v) is
+  solve_task(task i)".
+- G5-G9 are hygiene and regression:
+  - python -O drops only the assert at line 211. This affects the certificate's identity,
+    not soundness.
+  - procs < 1 and minw nan/inf crash the program and never accept.
+- Demonstration (INFORMATION ONLY; not Team B's repair):
+  - derived/wp_verify_guarded.py (sha 04d89024...) implements G1-G4, G6, part of G7, and G8.
+  - It rejects all 10 false or meaningless rows and accepts tiny_true and heavy17 nsq 18
+    (E4, E5).
+  - Two mutants were applied to both copies: a truncated stack in solve_task, and skipped
+    tasks in the task list.
+  - On the false tiny_false certificate, the frozen copy ACCEPTS both mutants and the guarded
+    copy REJECTS them (E6, E7). This shows why G4 is useful.
+
+6. REPLAY (worktree root; at most 2 processes)
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260923-02/resolve/wp147-analytic-f1/resolve_checks.py
+    -> 37 PASS lines, then "ALL RESOLVER CHECKS PASSED" (about 12 s). Output: resolve_checks_out.json.
+- Sections B and C are exact or structural (int/Fraction).
+- Section D is finite SANITY models: all arrival orders for up to 4 tasks, and 2,843
+  terminating control-skeleton runs.
+- Section E is information only.
+- The .tex file was checked structurally only (braces, environments, $ parity, refs); no TeX
+  engine is available.
+
+7. DISCLOSURES AND NEGATIVE CONTROL
+- The producer was executed only as the object under attack, on hash-checked copies and my
+  derived copies. It was never used as evidence for the 147/32 certificate.
+- None of the auditor's checkers were imported.
+- The Python stdlib source was not read; R1 is stated as a premise.
+- Negative control: 147/32 < U < V, so E1 and Team B's packings at V are not excluded. No
+  relaxation infeasibility is claimed.
+
+8. REMAINING GAP
+- WP-1 against a PINNED repaired Team B commit is BLOCKED on B-20260923-003. Team B's
+  HANDOFF.md at origin/codex/team-b says the repaired commit will be handed over after its
+  audits; nothing is fabricated here.
+  - Once handed over, run: wp1_cli_matrix.py --verifier <file> and
+    resolve_checks.py-style mutants.
+  - Also rerun the 147/32 certificate.
+- Still pending:
+  - items 1-4 as dependencies;
+  - the independent continuum replay (item 6);
+  - the article gaps;
+  - master review.
+- G and the Lean objective remain unresolved.

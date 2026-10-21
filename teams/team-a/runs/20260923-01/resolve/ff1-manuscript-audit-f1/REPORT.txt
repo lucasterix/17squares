@@ -1,0 +1,194 @@
+# Objection resolver: ff1-manuscript-audit, finding f1 (T3: is `sec:complement` exact?)
+(REPORT.md holds only the start-of-work stub; the harness refused the final .md write, so this file is the report.)
+
+- Claim ID / approach family: resolution of objection T3 of worker `ff1-manuscript-audit` against
+  `archive/legacy_workspace/SOLUTION.tex` (sha256 `abaf43c9…17916`), `\subsection{What these statements
+  leave open}\label{sec:complement}`, lines 1464-1490. Side result: candidate `TEAM-A-R02-FC1TWO` (`claim.json`).
+- Producer and immutable base commit: worktree `codex/team-a`, HEAD `479b329e`. Objects are archived and read-only.
+- Status: **RESOLVED: REPAIR** (explicit replacement text, with its validity and exactness proved below).
+  Severity: *statement*. The section's assertions are true, but two of them are attributed to results that
+  do not imply them, and the region it calls open is strictly larger than the one the named results leave open.
+  No theorem and no downstream claim depends on the section.
+- Domain: admissible packings (closed unit squares, disjoint interiors, boundary contact allowed) in `[0,L]^2`,
+  `L <= L0 = V = 11689/2500`. Unsigned tilts `tau_i in [0, pi/4]`, `w = cos tau + sin tau`.
+  `N_delta = #{i : tau_i > delta}` (strict), `N = N_{1/64}` (radians). `f(tau) = w - gamma (w^2-1)`,
+  `gamma = L0-4`, `D = 34457/20000`.
+- Dependencies (taken as given, not re-audited here): FC1 (`thm:fivechain`), M1 (`cor:onesixtyfour`),
+  FF1 (`thm:threetilted`, the inherited-audited theorem; its instances are replayed here by my own kernel),
+  and SC1 (`thm:samecell` and `cor:samecell`; SC1 depends on TA1 and TKPG). There is no dependence on
+  RP3, RP4, MP6, MP7, TEAM-A-R01-STRUCT or RP4O1.
+
+## Proof or certified construction
+
+### 1. Each assertion in the current text is valid
+
+Let `L < L_B`. Then `L < L0`, because E1 places `U = L_B` in `(4.6755, 4.6756)`.
+
+- *Two tilts above 0.895 deg.* This follows from M1 and `1/64 rad > 0.895 deg` [A].
+- *One tilt above 7.45 deg.* This is `cor:sevenfortyfive`.
+- *The five-chain inequality.* This is `thm:fivechain`.
+- *All tilts at most 8 deg implies at least four above 0.895 deg.* This does **not** follow from the cited
+  list. The count bound `cor:count` gives only `2+3/w(8 deg) ~ 4.656 < L0`. It does follow from
+  `cor:threetilted` at `delta = 1/64`, `b = 8 deg`, which gives `N >= 4`, together with
+  `N_{0.895 deg} >= N`.
+- *Only two above 0.895 deg implies both above 2.40 deg and one above 18.19 deg.* This does **not** follow
+  from `cor:thirteen`, which gives only one tilt above 13.83 deg. It does follow from `cor:samecell`:
+  - `N_{0.895} = 2` gives `N <= 2`, and M1 then gives `N = 2`.
+  - The two squares are the same in both counts, because `{tau > 1/64} ⊆ {tau > 0.895 deg}`.
+  - So Hypothesis `hyp:fifteen` holds.
+- *The E1 description.* E1 has ten tilts of 0, one near 36.6 deg and six near 39.8 deg. Its smallest
+  five-chain cost is about 4.130.
+
+So no assertion is false. The step "Collecting cor:sevenfortyfive, cor:onesixtyfour, cor:thirteen,
+thm:fivechain" is a citation gap: `cor:threetilted` and `thm:samecell`/`cor:samecell` must be added.
+
+### 2. The current text is not exact
+
+Two explicit tilt vectors satisfy every condition in the current text but are excluded by the named results [D].
+
+- **D1.** Fifteen tilts of 0, `w_a = 11/10`, `w_b = 27/20`, and `L = L0`.
+  - The five-chain cost is `1381/297 <= L0`.
+  - Both tilts exceed 2.40 deg, one exceeds 18.19 deg, and one exceeds 7.45 deg.
+  - But `f_a + f_b - D = 29593/1000000 > 0`, so SC1 excludes it.
+- **D2.** Fourteen tilts of 0 and three tilts of 8.02 deg.
+  - The five-chain cost is at most 4.65549 < L0.
+  - The current text says nothing here, because the largest tilt exceeds 8 deg.
+  - FF1 at 8.0317 deg excludes it.
+
+The text also weakens the hypotheses: it uses 0.895 deg for 1/64 rad, 8 deg for 8.03 deg, and `L < L_B` for `L <= L0`.
+
+### 3. The repair and a proof that it is exact
+
+Let `R` be the conjunction of the following:
+
+- `N >= 2` (M1);
+- `FIVE`, meaning that some ordered five distinct indices have cost at most `L` (FC1);
+- `N <= 2  =>  f_a + f_b <= D` for the pair with tilt above 1/64 (SC1; `hyp:fifteen` holds exactly when `N <= 2`);
+- `N_delta <= 3  =>  max tau > b_delta` for `(delta, b_delta)` in `{(1/64, 8.0317), (pi/360, 8.1416), (0, 8.2892)}`
+  degrees (FF1 instances).
+
+**Claim.** On packings with `L <= L0`, `R` holds if and only if `FIVE` holds together with one of:
+
+- (a) `N = 2` and `f_a + f_b <= D`;
+- (b) `N = 3` and `max > 8.0317 deg`; moreover `max > 8.1416 deg` if no tilt lies in `(1/2 deg, 1/64]`,
+  and `max > 8.2892 deg` if the other fourteen squares are axis-parallel;
+- (c) `N >= 4`.
+
+**Proof.** Since `pi/360 < 1/64`, we have `N_0 >= N_{pi/360} >= N` [A].
+
+- If `N <= 1`, M1 fails, and the right-hand side fails too.
+- If `N >= 4`, then `N_delta >= 4` for all three values of `delta`. So the FF1 instances are vacuous. SC1 is
+  also vacuous, since only `17 - N < 15` squares have tilt at most 1/64. Hence `R` reduces to `FIVE`.
+- If `N = 3`, SC1 is vacuous and `N_delta <= 3` is the same as `N_delta = 3`. Also:
+  - `N_{pi/360} = 3` holds exactly when no tilt lies in `(pi/360, 1/64]`;
+  - `N_0 = 3` holds exactly when the other fourteen tilts are 0.
+- If `N = 2`, SC1 gives `f_a + f_b <= D`. This implies that some `w > 6311/5000` [A: `2f(6311/5000) > D`, and
+  `f` is decreasing because `2 gamma > 1`]. So some tilt exceeds 18.19 deg [A: `w(18.19 deg) <= 6311/5000`],
+  which is more than 8.2892 deg. So every FF1 instance holds automatically.
+
+`FIVE` together with `L <= L0` forces a tilt above 7.45 deg [A], so class (c) contains its 7.45 deg bound.
+An exhaustive truth-table check over all 140163 assignments that are consistent with these proved implications
+confirms both the equivalence and that `R` implies the current text [C]. ∎
+
+**Scope qualifier (load-bearing).** The repair is exact only *relative to these instances, with the constants of L0*.
+
+- `thm:threetilted` also holds at `delta = 1 deg`, `b = 7.8 deg` [B0, exact].
+  - Take 13 tilts of 0, one of 0.95 deg and three of 7.8 deg.
+  - This vector is in class (c), with `N = 4` and five-chain cost at most 4.66321.
+  - But the general theorem excludes it [D3].
+- `thm:twotilts` and `thm:threetilted` also have instances at `L < L0`.
+- In class (a), the TKPG/pinned-gap position constraints are not tilt-level conditions and are not included.
+
+The replacement text states all of this.
+
+**Side result: FC1 implies M1.** Suppose at most one tilt exceeds `delta`. Then every five-chain has two
+interior tilts at most `delta`. Its end terms are at least 1 each and its third interior term is at least
+`1/sqrt2`. So `cost >= 2 + 2/w(delta) + 1/sqrt2`. At `delta = 0.924 deg` this is at least `4.6756183 > L0` [G].
+
+So at `L <= V`, at least two tilts exceed 0.924 deg, and condition (ii) is implied by (i). This gives no new
+exclusion beyond FC1. It is recorded as candidate `TEAM-A-R02-FC1TWO`.
+
+### 4. The pair-witness sentence (lines 1483-1488)
+
+The sentence is valid, but it leaves one step implicit, and its phrase "every necessary condition known to us"
+is vague. I verified the following exactly [F]:
+
+- containment in `[0, L0]^2` and disjoint interiors;
+- `A_1` meets only `C_1`, `A_2` meets only `C_2`, and `T_1 < T_2`;
+- `A_1' = A_2'` meets only `C_3`;
+- each square avoids its 24 pinned open rectangles;
+- `59/20` lies in `C_2` and is interior to both y-projections;
+- the chord sum at `y = 59/20` is `511433/400000 > gamma`.
+
+**Missing step.** Suppose the pair were the two remaining squares of a fifteen-core packing.
+
+1. By the forced-column step, `kappa = 1` on generic points of `T_1` and `kappa = 2` on generic points of `T_2`.
+   So `kappa` is not constant.
+2. By `thm:tokens`, `lambda` is then constant, and the forced-row step on `A_1' ∩ C_3` gives `lambda = 3`.
+3. So row 2 is full at every generic `b`.
+4. The chord sum stays above `gamma` near `59/20`, because chords are continuous in the interior of the projections.
+5. On a generic row line near `59/20`, the four full-row chords plus the two remaining chords then exceed `4 + gamma = L0`.
+   This is a contradiction.
+
+So `r = 3` is forced by the witness's own data, and the auditor's remark ("full only because r = 3") is correct and harmless.
+
+### Replacement text
+
+`REPLACEMENT_sec_complement.tex` replaces lines 1466-1488. It uses the auditor's M4/M5 with these changes:
+
+- the (b) refinements are stated precisely;
+- the scope qualifier is added;
+- there is an optional sentence stating FC1 implies M1;
+- a proof is given that `r = 3` is forced.
+
+If the master keeps 8.031/8.141/8.289 in `cor:threetilted`, use those values instead.
+
+## Reproduction
+
+```
+cd teams/team-a/runs/20260923-01/resolve/ff1-manuscript-audit-f1
+/opt/homebrew/bin/python3 complement_check.py   # 48 [PASS], 0 [FAIL], last line: ALL [CERT] CHECKS PASS  (about 50 s)
+/opt/homebrew/bin/python3 tex_snippet_check.py  # last line: TEX STRUCTURE OK
+```
+
+- **Dependencies.** Python standard library and Fraction only. The script reads E1-at-V through
+  `git show 49d4f23:…/e1_rational_at_V.json`, and E1-at-U from `archive/legacy_workspace/candidate_data.json`.
+- **Enclosures.**
+  - pi comes from Machin's formula with Leibniz brackets, rounded outward to `1e-40`.
+  - sin and cos use alternating Taylor brackets for `0 < x <= 1`.
+  - `w` is increasing on `[0, 3/4]`, which lies inside `[0, pi/4]`.
+- **FF1 instances.** For `z` I use `z_lo = w_lo(b)/2 - rho * sin(2 b_hi)/2 <= z`. The (C3) interval only grows
+  with `z`, so this is safe. The values of `sigma` and `b_min` are rationals below `1/w_hi`.
+  - The windows are `2.7e-7`, `2.4e-6` and `2.7e-6`.
+  - Just above each threshold, the grid windows are negative. This is labelled a grid search, not a proof of failure.
+- **Hashes (sha256).**
+  - `complement_check.py` `73335ed7…449b`, output `755acee3…0708`
+  - `tex_snippet_check.py` `53ab324a…faa`
+  - `REPLACEMENT_sec_complement.tex` `c901ad1a…460`
+- **Structural check.** There is no TeX engine. The snippet was checked only structurally (braces, `$`,
+  environments, 13 refs against the labels of SOLUTION.tex).
+
+## Adversarial checks
+
+- **Negative control E1 (mandatory).**
+  - Team B's exact rational packing at `L = V`: my own replay confirms orthonormal frames, containment, and
+    136 pairs separated by an edge-normal SAT with contact allowed.
+  - It has `N = N_{1/2} = N_0 = 7` and minimum five-chain cost `4.130070 <= V`, so it lies in class (c) and is
+    not excluded.
+  - E1 at U, from its 60-digit decimals (LABELLED): the same class, with cost 4.130070 <= U.
+- **No new exclusion is claimed**, so the relaxation witnesses (PAIR-WITNESS, N1, s', NCORE_r1) are not at
+  issue. PAIR-WITNESS is itself replayed in section 4.
+- **Disclosures.**
+  - I read `check_phase_witness.py` only for the definitions of the witness. Nothing is imported from it.
+  - I did not run or import the auditor's checkers. I only read `ff1_replay.out` to compare numbers.
+- **Vulnerable points.**
+  - Exactness depends on the scope qualifier.
+  - The four-decimal thresholds rely on my own (C1)-(C3) kernel, applied to the manuscript's statement of
+    `thm:threetilted` (FF1, taken as given).
+
+## Coverage gained and exact remaining gap
+
+- No new exclusion. The open region relative to FC1, M1, FF1 and SC1 is now stated exactly as classes (a)-(c).
+  The general `thm:threetilted` can shrink class (c) further, for example at (1 deg, 7.8 deg).
+- Still open: class (a) with `f_a + f_b <= D`; class (b) above the thresholds; and all of class (c). G is unresolved.
+- `TEAM-A-R02-FC1TWO` needs a non-author adversary. The master decides whether to adopt the replacement text.

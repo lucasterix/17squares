@@ -1,0 +1,52 @@
+% resolve/wp1-repaired-check-f0: drop-in wording repair for WP147_PROOF.tex at 65d74da
+% (sha256 6dec42b0...31aa1).  Fragment, not a standalone document.  Checked for structure
+% only (no TeX engine).  Uses the article's own macros \tv, \RR.  Replaces text; no lemma,
+% proposition or theorem of the article changes.
+%
+% (RW-1..RW-3) replace the two sentences of the "Complete-task accounting" paragraph that begin
+% "The verifier prints \tv{VERIFIED} and exits with code $0$ only if:" and "Any other outcome
+% prints ..." (source lines 375-384) by:
+
+The verifier prints \tv{VERIFIED} and exits with code $0$ only if: every numeric option that
+is given is a positive integer (the give-up width a positive exact decimal); the certificate
+parses strictly and passes all exact checks (plain decimal integers, $0\le K\le1024$,
+$L_{\rm int}\ge1$, $W_0\ge1$, $n\ge0$, exactly $4+3n$ tokens, $w_i\ge1$, points in
+$[0,L_{\rm int}]^2$, distinct, invariant under all seven non-identity maps of $G$,
+total $<\text{nsq}\cdot W_0$ where $\text{nsq}\ge1$ is the value of \tv{--nsq} (default $17$),
+$\sqrt2-1<T_M<1$, $2L_{\rm int}\ge3\cdot2^K$); every identifier $0,\dots,N-1$ has returned
+exactly once, with its own box, status \tv{complete} and both identities; the number of
+failures is $0$; no collected task raised an exception or reported a broken pool; and the
+traversal loop found no recorded interrupt (it checks before each wait while tasks are
+outstanding, and once more if tasks remain outstanding when the loop ends). An interrupt
+recorded after the last of these checks, or the death of a worker after all $N$ results have
+been received, does not cause a rejection (the latter may prevent termination, see the
+controls); acceptance then rests on the completion of all $N$ tasks, which is all that
+Proposition~\ref{prop:verifier} uses. Every rejection decided by the program (reasons
+\tv{invalid-option}, \tv{malformed-certificate}, \tv{exact-check-failed}, \tv{failing-box},
+\tv{incomplete-traversal}, \tv{interrupted}, \tv{worker-failure}, \tv{accounting-mismatch})
+prints \tv{NOT VERIFIED: <reason>} and exits with a nonzero code.
+Help output (\tv{-h}, exit code $0$), an uncaught exception (for example an integer token
+longer than the interpreter's integer-conversion limit; traceback, exit code $1$) and a run
+that does not terminate print no verdict line; none of them prints \tv{VERIFIED}.
+
+% (RW-4) replace the control bullet "worker failures in a real process pool (an exception in
+% one task; a worker that dies) $\to$ \tv{worker-failure};" (source line 455) by:
+
+\item worker failures in a real process pool: an exception in one task $\to$
+\tv{worker-failure}; a worker that dies $\to$ \tv{worker-failure} in the recorded control run
+(\tv{tests/v2\_controls\_result.json}, which does not record the interpreter or platform).
+On POSIX platforms the pool's forced shutdown sends \tv{SIGTERM}, which
+the workers of \tv{wp\_verify\_v2.py} ignore, so the run can instead block in the shutdown
+and not terminate (observed with CPython~3.14.6 on macOS). It never prints \tv{VERIFIED},
+because \tv{VERIFIED} is printed only after the traversal has returned and the acceptance rule
+has passed;
+
+% (RW-5, optional identity items) in the "Inputs" list, after "Verifier \tv{wp\_verify\_v2.py}
+% (repaired; SHA-256 in \tv{MANIFEST\_WP147.json})" insert:
+
+SHA-256 \texttt{\seqsplit{67d20201549a0e4d6aa48c2908c87d029b149b91eef8fc05caa2e73aba18f068}};
+the recorded run used Python~3.12.10.
+
+% and after "The total weight is $16\,973\,646\,912=17W_0-26\,353\,088$." insert:
+
+The $1848$ points form $227$ orbits of size $8$ and $8$ orbits of size $4$ under $G$.

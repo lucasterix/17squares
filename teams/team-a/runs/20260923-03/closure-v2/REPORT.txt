@@ -1,0 +1,107 @@
+closure-v2 (Team A run 20260923-03): repaired write-up of the fifteen-core closure
+(The harness refused a REPORT.md write; this REPORT.txt is the report. REPORT.md in this directory is an early stub and is superseded.)
+
+# Claim or experiment
+- Claim ID / approach family: TEAM-A-R02-FIFTEEN (fifteen-core closure synthesis), write-up version 2. Documentary repairs only; no new mathematical claim.
+- Producer and immutable base commit: version 1 = teams/team-a/runs/20260923-01/closure-writeup/FIFTEEN_CORE_CLOSURE.tex and claim.json at 7bac6d4 (sha256 c3809c47c0e6132703a7ef85ad97545e11f6d33435f47eea7eb64e686ef89b68 and 9288aa382753771d...b20). Both were re-hashed (working tree = git blob) and left untouched. Version 2 is by worker closure-v2, who authored no route and not version 1.
+- Status: candidate, unchanged. No label or status is upgraded. Route I-X stays CONDITIONAL on TEAM-A-R01-STRUCT. The claim is not master-accepted. Version 2 has not yet been checked by a non-author.
+- Domain and quantifiers (unchanged):
+  - For every L <= V = 11689/2500, no admissible packing of 17 closed unit squares in [0,L]^2 has >= 15 unsigned tilts <= 1/64 rad.
+  - Interiors are disjoint, contact is allowed, rotations are unrestricted.
+  - Chords are open; supporting lines have empty chords.
+  - C_k are open, H_m are closed, kappa-pieces are open.
+  - Generic phases exclude probes at core endpoints.
+  - Nothing is claimed for L > V; this is not a lower bound for s_17.
+- Dependencies (unchanged):
+  - TKPG and the TA1 steps: inherited-audited, shared by all routes.
+  - SC1: inherited-audited; used by I-R, II and III.
+  - packing => R and T1: archived PROVED.
+  - STRUCT: candidate; used by I-X only.
+  - AH1 and CF1: used by III only.
+  - Not used:
+    - RP3/RP4, MP6/MP7 and CM9 (Team-A-audited SOUND, not master-accepted);
+    - WP147, RC1 and the admission prototype;
+    - RP4O1 and M1.
+
+# Proof or certified construction (what was done)
+
+1. make_v2.py builds FIFTEEN_CORE_CLOSURE_v2.tex (sha256 c6eac1a3ce861d96f7f53d264e2bc4562794fc0a70ab84e0c254394d8e461bc8) from the pinned version 1 by 25 replacements. Each is asserted to match exactly once, and none overlap. CHANGES.md gives one line per change: id, version 1 lines, reason and source finding.
+
+   The brief's items were handled as follows.
+   - D1 (line 184): the formula became {$E\subset[0,L]$}. A scripted scan of every \begin{..}[ and \item[ optional argument finds no other bracket at brace depth 0. It also finds no \\[, \item [ or \section[ pitfall.
+   - D2, T1-T4 applied:
+     - T1: the false continuity sentence is removed from (C2) (lines 93-94) and from the Prop. R sketch (lines 274-277). The replacement states lower semicontinuity, gives the exact example Q=[0,1]^2 at x=1, and says continuity is used only near a strict poke. Line 497 is qualified in the same sense.
+     - T2: the breaking pairs are completed to eight. I re-derived the list by hand from the dependency table; it agrees with xc_robustness.json.
+     - T3: psum now takes the limit from lines just outside the end.
+     - T4: the Lemma 7 sentence is corrected.
+   - CONSTANTS: lines 80-85 now carry the resolver's replacement text. The true caveat about cited audit margins is kept. Replay item 2 adds rs_constants.py.
+   - CERT-PROVENANCE:
+     - Route II cites closeout/pin-route2: 24 files, 3,086,627 leaves, COMPLETE 6/6 (061367e).
+     - Route III cites closeout/pin-route3: 41 files, B0 and B1 VALID (061367e).
+     - Route I cites Team B's regeneration and replay.
+     - A per-set pin/replay table was added.
+     - The appendix wording was narrowed.
+   - D4: "with separate producers and non-author verifiers".
+   - F1: new Remark rem:F1, recorded as the cross-auditor's finding for the master's decision. It is not adopted.
+   - New Section "Audit record":
+     - Team A adversaries: xaudit-joint-x-decide, xaudit-joint-lp-decide, xaudit-core-plus-x, xaudit-closure-writeup, audit-shared-deps.
+     - The resolvers and the pinned replays.
+     - Team B's cross-audit: Route I SOUND; the document SOUND-WITH-REPAIR; Routes II and III not audited by B; SC1 not re-audited by B.
+     - A table of findings and their disposition.
+   - Consequential status updates:
+     - The items pending in version 1 have now reported.
+     - "MP6/MP7 (unaudited)" now reads: since audited SOUND by Team A (mp-audit-analytic, 8a8f82d), not master-accepted.
+
+2. make_claim_v2.py writes claim_v2.json (D3).
+   - producer_commit = 7bac6d4; status = candidate.
+   - independent_audit is an array of 11 entries, each with a verdict. The last one, the non-author check of version 2, is pending.
+   - The T2 and D4 wording is repaired, the supersedes pin is recorded, and F1 is recorded.
+
+3. New provenance result from canonical_compare.py (COMPUTED; information, not a proof).
+   - Team A's 38 local certs_R files equal LARGE_CERT_MANIFEST.
+   - Canonical digest: records with 'secs' removed, serialised by json.dumps(sort_keys=True). The digests of all 36 R-mode certificate files equal those of Team B's regeneration (git show ac19a81:.../regen_R_hashes.json).
+   - The convention is calibrated on the 36/36 committed sha256_canonical values in certs/verify_X.json.
+   - So Team B's non-author replay applies to Team A's pinned certs_R record by record, assuming SHA-256 collision resistance.
+
+# Reproduction
+All commands run from the worktree root with /opt/homebrew/bin/python3, never with -O.
+
+- teams/team-a/runs/20260923-03/closure-v2/make_v2.py -> MAKE V2: OK (25 replacements).
+- .../check_v2.py -> CHECK V2: ALL PASS.
+  - Structure only; no TeX engine exists here.
+  - Structural checks:
+    - braces;
+    - environments;
+    - optional arguments;
+    - labels and refs (38 unique labels, all 29 refs defined);
+    - $ parity;
+    - \path arguments.
+  - Invariance checks:
+    - all 24 theorem-like environments of version 1 are byte-identical (lem:gaps up to the D1 braces);
+    - so are the constants block, the 31 fractions and the appendix verbatim block;
+    - the only new environment is rem:F1.
+  - Negative control: on version 1 the checker flags exactly line 184 and nothing else.
+- .../make_claim_v2.py writes claim_v2.json.
+- .../canonical_compare.py -> CANONICAL COMPARE: PASS (about 30 s).
+- .../e1_control.py -> E1 CONTROL: near=10 far=7 unclear=0 L<V True -> outside the class.
+
+Disclosure:
+- For information only, I ran an unmodified copy of the resolver's rs_constants.py (info_copies/, sha256 equal to the blob at 061367e): RS-CONSTANTS PASS (228 checks).
+- pin-route2 and pin-route3 were not rerun. Their committed outputs at 061367e were read, and the Route II totals re-summed: 3,086,627 + 2,756,014 + 1,774,752 = 7,617,393, with 24/24 manifest matches.
+
+# Adversarial checks
+- E1 negative control (exact Fractions): 10 squares with tilt <= 1/64 and 7 larger, none unclear, and L_E1 < V. E1, an actual packing at U < V, lies outside the class; nothing here excludes it.
+- The version 1 files are untouched: hashes were re-checked after the build.
+- No mathematical change, by construction and by check_v2.py.
+
+# Coverage gained and exact remaining gap
+- No new exclusion; this is documentation and provenance.
+- Ledger items R2-25 (CERT-PROVENANCE) and R2-26 (CONSTANTS) are now cited as closed by committed evidence.
+- Remaining:
+  - a non-author check of version 2;
+  - master review, including the decision on F1;
+  - a real TeX compile of version 2.
+- R-B to R-E remain for L in [4.5625, U); R-E contains E1. G is unresolved, the recorded lower bound stays 73/16, and the Lean objective is untouched.
+
+# Files
+FIFTEEN_CORE_CLOSURE_v2.tex, claim_v2.json, CHANGES.md, REPORT.txt, make_v2.py, check_v2.py, make_claim_v2.py, canonical_compare.py, e1_control.py, out/check_v2.json, out/canonical_compare.json, info_copies/rs_constants.copy.py, info_copies/out/rs_constants.json.

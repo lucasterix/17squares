@@ -1,0 +1,194 @@
+# fifteen-core-sanity: numerical falsification test of the fifteen-core closure
+
+(The harness refused a REPORT.md write from the Write tool, so this is REPORT.txt. REPORT.md in this
+directory is an early interim stub and is superseded by this file.)
+
+- Claim ID / approach family: experiment (family A-SANITY, falsification search), plus one small exact
+  candidate, TEAM-A-R02-FCUB (an upper bound on the class threshold; see claim.json).
+- Producer: Team A worker fifteen-core-sanity, run 20260923-01, wave 4. Immutable input: c6f8e6f
+  (the closure under test). Controls: archive/legacy_workspace/candidate_data.json (E1), and Team B's
+  49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json, copied verbatim to
+  controls/e1_rational_at_V.json (sha256 80517f416215e07ae4202a28d53c9fdbb0f3e6d27ebf00de9d059d82ddbddc70).
+- Status: the search is HEURISTIC and found no counterexample. One exact statement is PROVED, with an
+  exact replay: the class contains a packing at L = 4 + 1/sqrt2.
+- Domain: ACTUAL admissible packings of 17 closed unit squares in [0,L]^2, as in PROBLEM.tex
+  (interiors pairwise disjoint, boundary contact allowed). No relaxation and no tokens are used.
+  "Class" means at least fifteen squares with unsigned tilt tau_k = dist(theta_k, (pi/2)Z) <= 1/64 rad.
+  The closure under test claims that no class packing has L <= V = 11689/2500.
+
+## Results
+
+R1 (HEURISTIC). The search found no class configuration with L <= V. The runs produced 900 class
+   records and 166 control records. Among the class records, none has L <= V, whether the record is
+   feasible or not. The best class value found is L = 4.7071115 ~ 4 + 1/sqrt2. Every structured start
+   family reached it: relaxation-witness starts (39 of 84 records), 4x4 grid starts (11 of 160), E1
+   projections (3 of 21), hopping (40 of 120) and basin-hopping chains (9 of 12). In these optima,
+   16 squares have tilt 0 and one has tilt 45 deg, or 15 squares have tilt 0 and two have tilt 45 deg.
+   The gap to V is 0.03151, which is more than 100 times the optimiser's local precision (R4).
+R2 (PROVED, exact replay). The explicit packing P_h at L = 4 + 1/sqrt2 (proof below) has 16 squares
+   at tilt 0. So the class threshold is at most 4 + 1/sqrt2 < 4.7071068. If the closure is accepted,
+   the class threshold lies in (V, 4 + 1/sqrt2]. The float search also gave two exact rational class
+   packings (exact_out/). One of them lies in the F <= D regime: both exceptional tilts are certified
+   >= 44.87 deg, at L = 4.707122045.
+R3 (HEURISTIC). F <= D probe. |tilt_15| was forced into [18.19, 45] deg and |tilt_16| into [2.40, 45] deg
+   (the consequences of SC1), with both relative signs, which covers all cases up to reflection.
+   Out of 240 starts, the best is L = 4.7071228, with both exceptional squares near 45 deg. The next
+   local optima are 4.71297 and 4.71307, where the second square is pinned at its forced lower bound of
+   2.40 deg: the constraint is active and pulls that square toward tilt 0.
+R4 (controls). (a) Engine validation. Started near E1 without the tilt constraint, the optimiser
+   returns L - U in [2.0e-4, 3.2e-4] for noise sigma <= 0.1, and L - U = 1.7e-8 from exact E1 with a
+   gentle schedule (mu = 1e4..1e9). The class optima are resolved to 5e-6.
+   (b) CALIBRATION CAVEAT. Without the constraint and from random starts, the search never found E1.
+   The best values were 4.7071141 (100 random starts), 4.7071143 (60 starts with a slow schedule) and
+   4.7071208 (6 basin-hopping chains of 40 moves each). So the random-start search misses the one known
+   packing below V even without the constraint. The random-start part of this test is weak evidence,
+   and the substantive evidence is the structured starts (R1), the F <= D probe (R3) and the homotopy
+   (R5). One unconstrained slow-schedule record has L = 4.0438 but E = 0.153 (maximum depth 0.16). It
+   is a collapsed, grossly infeasible configuration, correctly rejected by the feasibility criterion.
+R5 (HEURISTIC). Homotopy from E1 into the class. E1 has 10 axis squares and 7 tilted ones. For each of
+   the 21 choices of 2 tilted squares that stay free, the other 5 get a tilt cap, lowered stepwise from
+   45 deg to 1/64 rad (15 steps), with re-optimisation at each step. At the 35 deg cap, L is already
+   >= 4.7041. At the final class step, L is in [4.8853, 4.9997]. No continuation passes below V once
+   any cap binds. (Twelve curves have non-monotone steps: a later re-optimisation found a better local
+   rearrangement. These are local continuations, not optima.)
+
+Nothing here proves the closure or any lower bound. A failed search is not a theorem.
+
+## Engine (discovery, floats): sq.py
+
+- Overlap depth of unit squares i and j, with d = c_i - c_j, Delta = th_i - th_j,
+  u = (cos, sin) and v = (-sin, cos):
+  depth = (1 + |cos Delta| + |sin Delta|)/2 - max(|u_i.d|, |v_i.d|, |u_j.d|, |v_j.d|).
+  This is the minimum SAT overlap over the four edge normals. Interiors are disjoint iff depth <= 0.
+- Containment: the half-extent is w = (|cos th| + |sin th|)/2, and the violations are w - c and c + w - L.
+- The energy is E = sum depth_+^2 + sum wall_+^2. The optimiser minimises the objective L + mu E for
+  mu = 10 .. 1e8, using L-BFGS with Armijo backtracking.
+- Feasibility is re-checked at a fixed L_feas = L (1 + 1e-6) by minimising E alone. A record counts as
+  feasible iff E(L_feas) < 1e-20. The brief's threshold ("penalty < 1e-9") is weaker. No record at
+  L <= V met either threshold.
+- Class constraint: theta_k = sin(phi_k)/64 for k = 0..14, so |theta_k| <= 1/64 holds exactly. Squares
+  15 and 16 are free, or range-forced in R3 via theta = a + b sin phi. The labels are
+  interchangeable.
+- Gradient check against finite differences: maximum error 2.3e-9.
+
+## Runs (runs/*.jsonl, one JSON line per start)
+
+| family | starts | feasible | best L_feas | records with L <= V | records with L < 4.7072 |
+|---|---|---|---|---|---|
+| relax (NCORE_r1, PAIRW_p, PAIRW_nop, N1_nop, ALT_nop, ctl_r0_01/02; 6 noise levels x 2 start sizes) | 84 | 84 | 4.7071115 | 0 | 39 |
+| e1proj (E1 with 5 of 7 tilted squares snapped to the axis; 21 choices) | 21 | 21 | 4.7071115 | 0 | 3 |
+| grid (16 missing cells x 10 tilt pairs: 45/2, 45/10, 45/20, 30/5, 20/20, 45/45, 25/-15, 40/-8, 18.2/3, 35/35) | 160 | 150 | 4.7071116 | 0 | 11 |
+| random (uniform) | 240 | 240 | 4.7095559 | 0 | 0 |
+| forced (F <= D probe: 16 cells x 5 pairs x 2 signs + 80 random) | 240 | 240 | 4.7071228 | 0 | 1 |
+| hop (12 perturbations of each of the 10 best distinct records) | 120 | 120 | 4.7071115 | 0 | 40 |
+| mbh_class_grid (monotonic basin hopping, 12 chains x 60 moves) | 12 | 12 | 4.7071115 | 0 | 9 |
+| homotopy (E1 -> class, 21 pairs) | 21 | 21 | 4.8853448 | 0 | 0 |
+| CONTROL random, unconstrained | 100 | 70 | 4.7071141 | 0 | 3 |
+| CONTROL random, unconstrained, slow schedule | 60 | 21 | 4.7071143 | 1 (infeasible, E = 0.15) | 1 |
+| CONTROL mbh, unconstrained (6 chains x 40 moves) | 6 | 6 | 4.7071208 | 0 | 2 |
+| CONTROL near E1 (control_e1.py -> out/control_e1.json) | 7 | 7 | U + 2.0e-4 | - | - |
+
+By-product outside the assignment: profile_k.py (m-core homotopy from E1, m = 14). It was stopped
+after 2 of 35 subsets to free CPU. The values are 4.7359 and 4.9740, which are local continuations
+only and not evidence about C14.
+
+## Tightness profile of the best class configuration (fallback for task 4)
+
+The best float record, e1proj:5,13 (L_feas = 4.707111492), has no core tilt at its 1/64 bound, and 10
+walls and 15 pairs tight to within 1e-5. The exact version P_h makes the profile explicit:
+- x-chain in rows 2 and 3: [0,1] | gap h | [1+h,2+h][2+h,3+h][3+h,4+h].
+- y-chain in columns 0 and 1: [0,1][1,2][2,3] | gap h | [3+h,4+h].
+- The 45 deg square sits where the two gaps cross (each gap has width h = 1/sqrt2). Its four edges
+  touch the corners (1,3), (1+h,3), (1,3+h) and (1+h,3+h). A 45 deg unit square needs a gap of width
+  h to pass through the crossing, which is why L = 4 + h.
+
+## PROVED: the class packing P_h at L = 4 + 1/sqrt2
+
+Let h = 1/sqrt2 and L = 4 + h. The squares are closed and axis-parallel unless stated otherwise:
+(i)   [i,i+1] x [j,j+1] for i = 0..3 and j = 0, 1 (8 squares);
+(ii)  [x,x+1] x [y,y+1] for x in {0, 1+h, 2+h, 3+h} and y in {2, 3+h} (8 squares);
+(iii) the square D with centre (1+h/2, 3+h/2) and angle pi/4, i.e.
+      D = {(x,y): |x-1-h/2| + |y-3-h/2| <= h}.
+Proof.
+- Containment. The squares in (i) and (ii) lie in [0,4+h]^2 by inspection. D lies in
+  [1-h/2, 1+3h/2] x [3-h/2, 3+3h/2], which is inside [0,4+h]^2 because h/2 < 1 and 3+3h/2 < 4+h.
+- Axis squares against each other. The squares in (i) have y <= 2 and those in (ii) have y >= 2.
+  Within (i) the squares are cells of a unit grid. Within (ii), consecutive x-values differ by >= 1
+  and the two y-values differ by 1+h >= 1.
+- D against the four squares around the crossing. Take A = [0,1]x[2,3]. On A we have
+  |x-1-h/2| >= h/2 and |y-3-h/2| >= h/2, so every point of A is at L1-distance >= h from the centre
+  of D, with equality only at the corner (1,3). The other three squares, [1+h,2+h]x[2,3],
+  [0,1]x[3+h,4+h] and [1+h,2+h]x[3+h,4+h], follow symmetrically, touching at (1+h,3), (1,3+h) and
+  (1+h,3+h).
+- D against the remaining squares. The squares in (i) have y <= 2 < 3-h/2 = min_D y. The squares in
+  (ii) with left edge x >= 2+h satisfy x - (1+h/2) >= 1 + h/2 > h.
+- Since int(D) = {L1-distance < h}, all interiors are pairwise disjoint.
+- Sixteen tilts are 0 <= 1/64. QED.
+Exact replay: exact_q2.py checks every containment and all 136 pairs with the SAT test in Q(sqrt2),
+deciding the sign of a + b sqrt2 exactly. A mutation (D moved up by 1/1000) is rejected (overlap 9,16).
+A class packing at L also gives one at every L' >= L.
+
+## Exact rationalisation pipeline (task 4): exact.py, exactify.py
+
+- Rotations are rational Pythagorean: t = tan(theta/2) is rational, cos = (1-t^2)/(1+t^2) and
+  sin = 2t/(1+t^2). Core squares are clipped to |t| <= 1/128.
+- Class test: the exact sufficient condition |s|/c <= 1/64 on the canonical quarter-turn
+  representative. This suffices because arctan z <= z.
+- Centres are rounded and scaled by 1 + 1e-6. L is the larger side of the exact vertex bounding box.
+- Admissibility means: exact containment of all vertices, plus an exact weakly separating edge normal
+  for every pair (SAT; for convex polygons, interiors are disjoint iff such a normal exists).
+- Certified tilt lower bounds use arctan z >= z - z^3/3, arctan z >= 0.785398 - (1-z)/(1+z) and
+  180/pi > 57.2957.
+- The pipeline was ready for any record with L <= V, but none existed. It was applied to the best
+  records:
+
+| file | source record | exact L | certified tilts <= 1/64 | exceptional tilt lower bounds |
+|---|---|---|---|---|
+| exact_out/best_relax.json | relax:PAIRW_p.json:s4 | 4.707110611 (exact rational) | 16 | 44.9893 deg |
+| exact_out/best_forced.json | forced+1:random:37 | 449394205122733/95471118200000 = 4.707122045 | 15 | 44.8939, 44.8732 deg |
+
+Both have L > V by exact comparison. best_forced lies in F <= D: for tilt >= 38 deg,
+w = cos + sin >= 1.4037 and f = w - gamma(w^2-1) <= 0.748, so F <= 1.50 < D = 1.72285.
+
+## Reproduction (from teams/team-a/runs/20260923-01/fifteen-core-sanity)
+
+  /opt/homebrew/bin/python3 replay.py      # exact; ~1 s; ends "SELFTEST PASS", 2 lines admissible/in_class True/L_le_V False, "REPLAY DONE"
+  /opt/homebrew/bin/python3 exact_q2.py    # exact; prints "P_h ADMISSIBLE ... L - V = 0.031506781 > 0"
+  /opt/homebrew/bin/python3 control_e1.py  # float control near E1
+  /opt/homebrew/bin/python3 run_class.py <relax|e1proj|grid|random|forced> runs/<f>.jsonl 5
+  HOPSRC=runs/relax.jsonl,runs/grid.jsonl,runs/e1proj.jsonl,runs/random.jsonl,runs/forced.jsonl HOPTOP=10 HOPN=12 \
+    /opt/homebrew/bin/python3 run_class.py hop runs/hop1.jsonl 3
+  NCORE=0 NRAND=100 /opt/homebrew/bin/python3 run_class.py random runs/control_random_unconstrained.jsonl 2
+  MUS=0.3,1,3,10,30,100,1e3,1e4,1e5,1e6,1e7,1e8 RL0=5.8 RSEED=60000 NCORE=0 NRAND=60 \
+    /opt/homebrew/bin/python3 run_class.py random runs/control_random_unconstrained_slow.jsonl 3
+  /opt/homebrew/bin/python3 mbh.py runs/mbh_class_grid.jsonl 15 12 60 3 grid
+  /opt/homebrew/bin/python3 mbh.py runs/mbh_ctl_random.jsonl 0 6 40 3 random
+  /opt/homebrew/bin/python3 homotopy.py 2
+  /opt/homebrew/bin/python3 summ.py runs/<f>.jsonl ; /opt/homebrew/bin/python3 profile.py runs/relax.jsonl runs/grid.jsonl runs/e1proj.jsonl
+  /opt/homebrew/bin/python3 exactify.py exact_out/best_forced.json 1/1000000 runs/forced.jsonl --tag forced
+  /opt/homebrew/bin/python3 exactify.py exact_out/best_relax.json 1/1000000 runs/relax.jsonl
+The float searches are discovery only. Their seeds are fixed, but results can differ in the last digits
+with process scheduling or platform. sha256 prefixes: sq.py 4d40a0f5, run_class.py 347cb292,
+exact.py c56970b5, exact_q2.py 10a750d4, replay.py c8ef2459, mbh.py 12b00ee5, homotopy.py f01bc8bc,
+exact_out/best_forced.json 4da7bfbc, exact_out/best_relax.json 4623dd2f.
+
+## Adversarial checks
+
+- Mandatory negative control: exact.py selftest accepts Team B's exact E1 at L = V as admissible, with
+  exactly 10 certified tilts <= 1/64, so it is correctly NOT in the class. A mutated copy is rejected.
+  This report excludes nothing, so it cannot wrongly exclude E1.
+- The float engine is used only for discovery. All exact decisions are made by Fraction or Q(sqrt2)
+  code.
+- Independence: no code is imported from the closure routes or from other workers. The relaxation
+  witness JSONs were read only as start positions.
+- Stated weakness (R4b): random-start search is weak. This experiment does not rule out a class packing
+  at L <= V in a basin that the structured starts did not reach.
+
+## Coverage gained and exact remaining gap
+
+- There is no coverage in the proof sense. The experiment is consistent with the closure: every start
+  family ends at L >= 4 + 1/sqrt2 - 5e-6 > V + 0.0315, and the continuation from E1 into the class
+  ends far above V.
+- New exact fact (TEAM-A-R02-FCUB, candidate): the class is non-empty for every L >= 4 + 1/sqrt2.
+- Remaining gap: the closure itself (three routes at c6f8e6f) still needs master review, and this
+  test cannot certify it. The class threshold in (V, 4 + 1/sqrt2] is not determined. G is unresolved.

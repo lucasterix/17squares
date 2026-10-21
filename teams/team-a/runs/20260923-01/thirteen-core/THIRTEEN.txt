@@ -1,0 +1,489 @@
+FAMILY A-13: THIRTEEN NEAR-AXIS CORES AND FOUR TILTED SQUARES (REGIME R-C)
+Team A, run 20260923-01, wave 3, worker thirteen-core.  Immutable inputs: commit f505750.
+(Plain text; the harness refuses .md files for this worker.  Statements are numbered as in
+REPORT.txt and the claim files.)
+
+SCOPE.  Nothing here proves G, changes the recorded unrestricted bound 73/16, or excludes all of
+R-C.  Every statement is (i) a necessary condition for an actual packing, (ii) an exclusion of an
+explicitly described sub-domain, or (iii) an explicit exact configuration refuting a proposed
+generalisation.  Labels: PROVED, COMPUTED_RIGOROUS (finite exact computation in a stated model),
+CONDITIONAL (names the unproved dependency), HEURISTIC (floating point discovery only), REFUTED
+(with the exact counterexample).
+
+======================================================================================
+0. SETTING, CONVENTIONS, DEPENDENCIES
+======================================================================================
+
+Constants (exact): V = 11689/2500 (> U), gamma = V - 4 = 1689/2500, s = 3937/4000,
+d = V - 4s = 3693/5000, h = s - d = 4913/20000, D = s + d = 34457/20000, iota = (1-s)/2 = 63/8000.
+Phases I = (d, s); bands C_k = (ks + d, (k+1)s), k = 0..3, J = C_0 u C_1 u C_2 u C_3; gaps
+G_k = [ks, ks + d], k = 0..4.  Bands and gaps tile [0, V].
+
+A packing: seventeen closed unit squares with pairwise disjoint interiors in [0,L]^2, L <= V.
+Boundary contact is allowed.  Since only containment is used, every statement is made in
+[0,V]^2.  Unsigned tilt t in [0, pi/4] (orientation reduced mod pi/2), width w(t) = cos t + sin t
+(the length of both coordinate projections).  A chord is the OPEN segment of a line inside the
+open square; chords of squares with disjoint interiors are disjoint.  Phases are generic when no
+probe a + ks is an endpoint of any of the finitely many core projections considered (cofinite).
+
+REGIME R-C (coverage map, COVERAGE_A.md at f505750): packings at L <= V with exactly four tilts
+> 1/64 rad (k = n(1/64 rad) = 4).  The thirteen others ("A squares") have tilt <= 1/64 rad.  The
+four "T squares" have tilts  t1 >= t2 >= t3 >= t4 > 1/64 rad  (DEGREES below unless marked).
+Level L0 of the map: t1 > beta_FC1 = 7.4516.. (FC1).  Level L1 (conditional on RP4 row F1,
+Team-A audited SOUND, not master-accepted): t1 > 8.28.
+
+Dependencies used, with status:
+  * FC1 (inherited-audited): five-chain lemma and chain inequality.  Also re-derived in
+    CHORD_CORE_THEOREM.tex lem:chain, whose proof I re-read (interval-graph colouring).
+  * TKPG (inherited-audited; fresh audit SOUND in chain-audit-tkpg-ta1 at f505750): chord
+    profile, cores, probes.  Re-derived below where used.
+  * C14-M1PLUS (Thm 5.2 of fourteen-core/FOURTEEN.tex): candidate, audited SOUND by
+    xaudit-fourteen-core at f505750; used only for the T16 rows (Section 2.1), arithmetic replayed.
+  * RP4 thm:four (CHORD_CORE_THEOREM.tex): Team-A audited SOUND (run 01), NOT master-accepted.
+    Theorem 2.4 below uses the same argument and is labelled CONDITIONAL on it.
+  * FF1 (inherited-audited): Theorem 2.3 re-derives its argument with per-rank bounds.
+  * Nothing else.  MP6/MP7, O1, O1R, STRUCT and RP4O1 are not used.
+
+Lemma 0.1 (chord profile; TKPG section 2).  A unit square of tilt t > 0, width w, has vertical
+chord 1/cos t at horizontal offsets |u| <= (cos t - sin t)/2 from its centre, (w/2 - |u|)/(sin t cos t)
+for (cos t - sin t)/2 <= |u| <= w/2, and none beyond.  For 0 < H <= 1 the set of offsets with chord
+>= H (resp. > H) is the closed (resp. open) interval of length ell_H(w) = w - H(w^2 - 1) centred at
+0 (since 2 sin t cos t = w^2 - 1).  ell_H is decreasing in w on [1, sqrt2] when H > 1/2.  For t = 0
+every line meeting the open projection has chord 1.  Same horizontally.
+Proof: intersect the line with the four edges.  QED.
+
+Lemma 0.2 (cores).  If s' <= ell(t) := ell_1(w(t)) = w - sin 2t, the open axis-parallel square of
+side s' centred at the centre of a square of tilt t lies in its interior, and every coordinate line
+through it has chord >= 1 there.  ell is decreasing and ell(1/64 rad) >= 1548095/1572864 > s.
+Proof: TKPG cor:packing (w ell = 1 - (w-1)^2(w+1) <= 1; Taylor bound).  QED.
+
+Lemma 0.3 (probes and counts).  For generic a in I the points of a + sZ in (0,V) are a + ks,
+k = 0..3; an open interval of length s contains exactly one of them.  At most four cores contain a
+common probe (five disjoint chords >= 1 exceed V < 5).  QED.
+
+======================================================================================
+1. TOKEN STRUCTURE FOR THIRTEEN CORES (TASK 1)
+======================================================================================
+
+Let the thirteen A squares carry their open cores (p_i, p_i + s) x (q_i, q_i + s).  For generic a,
+core i contains exactly one probe a + k_i(a)s; for generic b, l_i(b) likewise.  n_k(a) =
+#{i : k_i(a) = k}.  The MISSING MULTISET K(a) has multiplicity 4 - n_k(a) at k (size 3); sorted
+kappa_1 <= kappa_2 <= kappa_3.  Lambda(b), lambda_j likewise.  A column (row) with four tokens is
+FULL.  At generic (a,b) the thirteen cells (k_i(a), l_i(b)) are distinct (two tokens in one cell
+would put the point (a+ks, b+ls) in two disjoint open cores); the three empty cells are the HOLES.
+k_i is nonincreasing and k_i(a') in {k_i(a), k_i(a) - 1} for generic a < a' (a' - a < h < s).
+A token is a COLUMN MOVER if k_i is not constant, a ROW MOVER if l_i is not constant, a BOTH MOVER
+if both.
+
+Theorem 1.1 (T13-TOK).  For thirteen cores as above:
+ (a) PROVED.  1 <= n_k(a) <= 4, sum_k n_k = 13; kappa_1, kappa_2, kappa_3 (and lambda_j) are
+     nondecreasing on generic phases; sum_i k_i(a) = 24 - kappa_1 - kappa_2 - kappa_3.
+ (b) PROVED.  If row l is full at some generic b, its four tokens have constant column index
+     (symmetrically for columns).
+ (c) PROVED.  At most one token is a both mover.  REFUTED: "no token changes both indices"
+     (the C14-TOK (c) analogue) -- exact witness W13-DIAG.
+ (d) PROVED.  A column mover is never in a full row: l_i(b) in supp Lambda(b) for every generic b.
+     A both mover has p in C_{k-1}, q in C_{l-1} (its core's lower-left corner lies in a product of
+     bands), and at every generic (a,b) it lies in a non-full row and a non-full column.
+ (e) PROVED.  Core i has constant column index k iff p_i in [ks, ks + d]; otherwise p_i in C_k for
+     some k in {0,1,2} and the index is k+1 for a < p_i - ks and k for a > p_i - ks.
+ (f) PROVED.  At every generic (a,b) at least one column and at least one row are full; at most
+     nine tokens are column movers and at most nine are row movers (both attained, W13-SWEEP).
+     REFUTED: "some column is full at every generic phase" and "K(a1) and K(a2) share an element"
+     -- exact witness W13-SWEEP (K runs {0,0,0} -> {1,1,1} -> {2,2,2} -> {3,3,3}).
+ (g) PROVED.  If K is constant, every token has a constant column index; if Lambda is constant,
+     constant row index; if both, every token is fixed (p in [ks,ks+d], q in [ls,ls+d]).
+ (h) PROVED.  For generic a1 < a2, b1 < b2: supp K(a1) n supp K(a2) and supp Lambda(b1) n
+     supp Lambda(b2) are not both empty.  If supp K(a1) n supp K(a2) is empty, every row mover
+     is the unique both mover.  The K-part alone can fail: exact witness W13-XK
+     (K {0,0,2} -> {1,3,3}, Lambda {0,0,1} -> {0,1,1}).
+
+Proof.
+(a) N_{>=j}(a) = #{i : k_i(a) >= j} is nonincreasing and equals 4(4-j) - mu_j(a), mu_j(a) = number
+of elements >= j of K(a) with multiplicity; so mu_j is nondecreasing.  kappa_3 >= j iff mu_j >= 1,
+kappa_2 >= j iff mu_j >= 2, kappa_1 >= j iff mu_j = 3.  The sum identity: the occupied cells are
+all cells minus the holes.  n_k >= 1 because each multiplicity is at most 3.
+(b) The tokens in row l at b do not depend on a.  At every generic a they occupy four distinct cells
+of row l, so their columns are {0,1,2,3} with sum 6; each summand is nonincreasing, hence constant.
+(e) As in TKPG cor:packing: (p, p+s) contains a + ks for all a in I iff p <= ks + d and
+p + s >= (k+1)s (let a -> d+, s-); if p in C_k the probe index switches at a = p - ks; p in C_3 is
+impossible (p + s <= V).
+(d) First part: (b).  Second part: (e) for both coordinates; then (b) and its transpose.
+(f) supp K(a) has at most three elements, so some column is full; likewise rows.  A row full at
+some b contains four tokens of constant column (b), so at most 13 - 4 = 9 column movers.
+(g) sum_i k_i(a) = 24 - sum kappa is constant with nonincreasing summands.
+(c) Two auxiliary facts, for generic a1 < a2, b1 < b2:
+  RUN FACT.  If token i is a column mover in row r at b (k_i(a1) = k, k_i(a2) = k - 1), then at
+  (a1, b) row r has a hole at some column < k, and at (a2, b) a hole at some column > k - 1.
+  Proof: if (0,r),...,(k-1,r) were all occupied at (a1,b), those k tokens and i would occupy
+  k + 1 distinct cells among columns 0..k-1 of row r at (a2,b) (indices never increase).  The
+  mirror statement: if (k,r),...,(3,r) were all occupied at (a2,b), those 4-k tokens and i would
+  occupy 5 - k distinct cells among columns k..3 at (a1,b).  Transposed: a row mover in column c
+  at a (l = l_i(b1), l - 1 = l_i(b2)) has a hole below row l in column c at (a,b1) and a hole
+  above row l - 1 in column c at (a,b2).
+  HOLE MOTION.  At fixed generic a, the holes of column c move up as b increases: the number of
+  holes of column c in rows >= m is (4 - m) - #{tokens of column c with row >= m}, which is
+  nondecreasing in b.  In particular a column with exactly one hole has its hole row nondecreasing.
+ Now let i, j be two both movers with cells (k,l), (k',l') at (a1,b1).  Each is at (k-1, l),
+ (k, l-1), (k-1, l-1) at (a2,b1), (a1,b2), (a2,b2) respectively (same for j).
+ Case l = l' (k < k', say).  At (a1,b1) the RUN FACT gives: a hole in row l left of column k (for
+ i), a hole in row l left of k' (for j), a hole in column k below row l, a hole in column k' below
+ row l.  The two column holes are distinct (different columns) and differ from any row-l hole.  With
+ three holes, the row-l holes coincide: the holes are (x,l), (k,y), (k',y') with x < k < k',
+ y, y' < l, and K(a1) = {x, k, k'} has three distinct elements.  At (a1,b2) (i at (k,l-1), j at
+ (k',l-1)): a hole in row l-1 left of k, and holes in columns k and k' at rows >= l; again three
+ distinct cells, so the holes are (x2, l-1), (k, >=l), (k', >=l) and K(a1) = {x2, k, k'}, hence
+ x2 = x.  Column x has exactly one hole at a1; it is at row l when b = b1 and at row l-1 when
+ b = b2, contradicting HOLE MOTION.
+ Case k = k': the transpose of the previous case.
+ Case l != l', k != k' (say l < l').  If k < k': at (a1,b1) the four required holes (x,l) x<k,
+ (k,y) y<l, (x',l') x'<k', (k',y') y'<l' are pairwise distinct (checked: equal rows or columns are
+ excluded by l < l', k < k', y < l, x < k), contradiction.  If k > k': at (a1,b2) the required
+ holes (x,l-1) x<k, (k,y) y>=l, (x',l'-1) x'<k', (k',y') y'>=l' are pairwise distinct ((x,l-1) =
+ (k',y') would need l-1 = y' >= l' > l; (k,y) = (x',l'-1) would need k = x' < k' < k),
+ contradiction.  Hence at most one both mover.  The exhaustive two-phase enumeration
+ tok13_enum.py (18389 patterns in the model "distinct cells at the four phase pairs, drops of at
+ most one", which every configuration satisfies) independently finds maximum 1.
+ Refutation of "none": W13-DIAG (below).
+(h) Suppose both support intersections are empty.  A row mover is in a non-full column at a1 and
+at a2 (transpose of (b)), so its columns at a1 and a2 lie in the disjoint sets supp K(a1),
+supp K(a2): it is a column mover, hence the unique both mover.  So there is at most one row
+mover, and symmetrically at most one column mover.  But disjoint supports and sorted
+monotonicity give kappa_j(a2) >= kappa_j(a1) + 1 for j = 1,2,3, so sum_i k_i drops by at least 3,
+requiring at least three column movers.  Contradiction.  The second sentence is the first half of
+the argument.  QED.
+
+Exact witnesses (tok13_witness.py; thirteen axis-parallel unit squares in [0,4]^2, NOT seventeen-
+square packings; they show which token statements fail):
+ W13-DIAG: grid squares [X,X+1]x[Y,Y+1], (X,Y) in {0..3}^2 minus {0,1}^2, plus [3/4,7/4]^2.  The
+   last core has p = q = 6063/8000 in C_0: its token is (1,1) -> (0,1) -> ... -> (0,0);
+   K = {0,0,1} -> {0,1,1} at a = 6063/8000 and Lambda likewise.
+ W13-SWEEP: row 0 full; rows 1,2,3 each hold [3/4,7/4], [7/4,11/4], [11/4,15/4] (x).  K(a) =
+   {0,0,0}, {1,1,1}, {2,2,2}, {3,3,3} on (d, 6063/8000), (.., 6189/8000), (.., 6315/8000), (.., s);
+   Lambda = {1,2,3}; nine column movers.
+ W13-XK: rows 2,3 full; [3/4,7/4]x[0,1], [11/4,15/4]x[0,1], [3/4,7/4]x[1,2], [11/4,15/4]x[1,2] and
+   the both mover [7/4,11/4]x[3/4,7/4].  K = {0,0,2} -> {1,1,2} -> {1,2,2} -> {1,3,3} (first and
+   last supports disjoint) while Lambda = {0,0,1} -> {0,1,1}.
+
+What survives of TKPG / C14-TOK for thirteen cores: counting, sorted monotonicity, full-row
+constancy, the fixed criterion, (g), and the pinning of non-moving tokens.  Lost: a constant
+missing index (TKPG), "no token changes both indices" and the intersection property (h) of C14-TOK
+(only the weaker (h) above survives), and any always-full column.  New: at most one both mover.
+
+Lemma 1.2 (wall-chain insets, thirteen cores; PROVED, the C14 proof verbatim).  If rows l..3 are
+full at every generic b, their tokens are fixed and every T square satisfies
+A'_i n (ls + d - iota - (3-l) delta_0, ls + d] = empty, delta_0 = 1347/320000 (A'_i = open set of
+horizontal offsets with chord > gamma); symmetrically for walls at row 0 and for columns.
+Proof: rows 3, 2, .., l keep constant token sets (no token enters from above, a full row cannot
+lose a token), so by (b) their tokens are fixed; W1 (p >= iota) and W2 (|Delta c| >= sigma_0 =
+1 - d/64 for two near-axis squares with |Delta c_x| <= d) chain as in STRUCT.md W3/W5; then every
+horizontal line in the stated interval crosses four cores and each T chord there is <= gamma.  QED.
+
+======================================================================================
+2. COUNTING REDUCTIONS WITH CERTIFIED TABLES (TASK 2, FIRST HALF)
+======================================================================================
+
+2.0 Orthant monotonicity (PROVED).  Each criterion below is a list of rational inequalities in
+lower bounds of box sides 1/w(b), of chord-interval lengths ell_H(w(b)), and in upper bounds of
+wall excesses e_H(w(b)) = 1 - w + (H/2)(w^2-1) (convex, e_H(1) = 0), all evaluated at tilt UPPER
+bounds b.  For a smaller actual tilt t <= b the same rational numbers remain valid bounds (w
+increasing, ell_H decreasing for H > 1/2, e_H <= max(0, e_H(w(b))) on [1, w(b)]).  Hence a row
+certified at the corner (b1,..) excludes the whole closed orthant {t_i <= b_i}.  Every certificate
+uses fractions.Fraction; w upper bounds come from alternating Taylor enclosures at the upper angle
+enclosure (k13.py); lower bounds are rounded down and upper bounds up.
+
+2.1 Transfers (PROVED as consequences of the cited results; arithmetic re-certified by own
+kernel in c13_tables.py).  The following hold for every packing at L <= V, hence in R-C:
+ * FC1 (L0).  b(t1)+b(t2)+b(t3)+2 <= V, b = 1/w.  Table FC1: t2 <= x (so t3 <= x) forces
+   t1 > T_FC1(x): x = 2: 27.38; 3: 21.24; 4: 16.87; 5: 13.48; 5.5: 12.03; 6: 10.71; 6.5: 9.50;
+   7: 8.38; 7.25: 7.86 (0.01-degree grid maxima of the excluded T).
+ * M1+ (C14-M1PLUS, audited SOUND): t2 > 1.28.
+ * T16 (C14-M1PLUS): t2 <= tau and t1 <= T16(tau) is excluded: 1.30: 43.13, 1.40: 39.40,
+   1.50: 37.25, 1.75: 33.40, 2.00: 30.37, 2.50: 25.27, 3.00: 20.69, 3.10: 19.80.
+
+Theorem 2.2 (T15-NU: TA1 at scale s' with two unequal widths; PROVED).  Let s' be rational,
+V/5 < s' <= s, d' = V - 4s', D' = V - 3s', and 1 <= W2 <= W1 <= sqrt2 with f(W1) > d',
+f(W1) + f(W2) > D', (f(W1) + f(W2))/2 + 1/W1 > D', where f(w) = w - gamma(w^2 - 1).  No packing at
+L <= V has fifteen squares with ell(t) >= s' and two further squares of widths w_1 <= W1,
+w_2 <= W2.
+Proof (TKPG thm:tokens + thm:twoparameter at scale s'; the fourteen-core Thm 5.4 argument with
+unequal bounds).  The fifteen cores of side s' give, at generic a, one column with three cores
+(index kappa(a)) and three full columns; kappa and lambda are nondecreasing and one of them is
+constant (TKPG thm:tokens, a statement about tokens only); transpose so that lambda = r.  For the
+two remaining squares f_i := f(w_i) >= f(W_i) (f decreasing), so f_1, f_2 > d' and f_i <= 1 < D'.
+The open interval A_i of vertical chords > gamma has length f_i > d', so it meets a band
+C'_k = (ks'+d', (k+1)s'); a probe on a full column carries four core chords >= 1 and leaves at most
+gamma, so A_i meets C'_k only at phases with kappa = k, and meeting two bands would force kappa = k
+near s' and kappa = k+1 near d', contradicting monotonicity.  T_i := (A_i n C'_{k_i}) - k_i s' has
+length >= min(h', f_i - d'), h' = s' - d'.  If k_1 != k_2 the T_i are disjoint (kappa differs), so
+min(h', f_1-d') + min(h', f_2-d') <= h'; but f_1 + f_2 > D' = h' + 2d' with f_i > d' makes the left
+side > h'.  So k_1 = k_2 = k, and both A_i lie in [ks', (k+1)s' + d'] (length D'), giving
+|x_1 - x_2| <= D' - (f_1+f_2)/2; the horizontal footprints meet only C'_r, so the same holds for y.
+A separating edge normal n of one square gives |n . Delta z| >= 1 (half-widths >= 1/2 each) and
+|n . Delta z| <= (|n_x|+|n_y|) ||Delta z||_inf <= max(w_i) ||Delta z||_inf, so ||Delta z||_inf >= 1/W1.
+Then 1/W1 <= D' - (f(W1)+f(W2))/2, contradicting the hypothesis.  QED.
+In R-C: t3 <= tau gives fifteen squares with ell >= ell(tau) >= s' (13 A squares, T3, T4) and the
+other two have widths <= w(T1), w(T2).  Table T15NU (c13_tables.json, 86 rows): e.g. tau = 2:
+t2 <= 3 -> t1 > 12.51, t2 <= 6 -> 11.71, t2 <= 8 -> 11.15, t2 <= 10 -> 10.59.
+
+Theorem 2.3 (NU-FF1: FF1 with per-rank tilt bounds; PROVED from FC1's five-chain lemma).
+Let 0 <= delta < b_3 <= b_2 <= b_1 (tilts), sigma <= 1/w(delta) rational, beta_i <= 1/w(b_i)
+rational, room = V - 4 sigma, z_i <= ell_room(w(b_i))/2 rational.  Assume (C1) 2 + sigma + beta_1 +
+beta_2 > V; (C4) 5 sigma > V and 1/2 < room < 1; (C5) for every bijection pi from the chain slots
+{2,3,4} to the ranks {1,2,3} there is a spacing 0 < S <= sigma with a nonempty open window
+  max(V - 1 - 3S, max_k (P_k^+ - z_{pi(k+1)} - kS)) < c < min(S, min_k (P_k^- + z_{pi(k+1)} - kS)),
+  P_1^- = 1 + B_2/2, P_2^- = 1 + B_2 + B_3/2, P_3^- = 1 + B_2 + B_3 + B_4/2,
+  P_3^+ = V - 1 - B_4/2, P_2^+ = V - 1 - B_4 - B_3/2, P_1^+ = V - 1 - B_4 - B_3 - B_2/2,
+  B_j = beta_{pi(j)}.
+Then no packing at L <= V has at most three tilts > delta whose sorted values satisfy t_(i) <= b_i.
+Proof.  Enlarge the container to V.  Five-chain (FC1 / lem:chain): five squares whose centred
+axis boxes (side 1/w) have disjoint open projections on one axis, centres p_1 < ... < p_5,
+p_{j+1} - p_j >= (h_j + h_{j+1})/2, V >= end + h_2 + h_3 + h_4 + end with ends >= 1.  If an A square
+(tilt <= delta, box >= sigma) were interior, the cost would be >= 2 + sigma + (two other interior
+boxes) >= 2 + sigma + beta_1 + beta_2 > V (the two other interior squares have box sides bounded
+below by two distinct members of {beta_1, beta_2, beta_3, sigma, sigma, ...}, and
+beta_1 <= beta_2 <= beta_3 <= sigma).
+So the three interior members are T squares, i.e. all of them (exactly three exist), and the ends
+are A squares.  Pinning: p_2 >= w_1/2 + (1/w_1 + h_2)/2 >= 1 + h_2/2 etc. give P_k^- <= p_{k+1} <=
+P_k^+ for the slot permutation pi realised by the packing.  Lines q_j = c + jS (j = 0..3), c in the
+window and generic (no box endpoint on c + SZ).  Every A box (open projection of length >= sigma
+>= S) contains a lattice point; its left end is >= 0 > c - S and <= V - (w + 1/w)/2 <= V - 1 < q_3,
+so it contains some q_j, j in {0,..,3}.  On a line the A squares whose boxes it crosses have
+disjoint chords >= sigma, so at most four (5 sigma > V).  The slot-(k+1) T square is within
+distance < z of q_k, so (Lemma 0.1 with the strict threshold room < 1, room > 1/2 making
+ell_room decreasing) its chord on q_k exceeds room = V - 4 sigma; hence q_1, q_2, q_3 cross at most
+three A boxes each.  Fourteen A boxes <= 4 + 3 + 3 + 3 = 13, contradiction.  QED.
+(The spacing S <= sigma is free: FF1 used S = sigma; any smaller spacing keeps every step.)
+In R-C (L0): t4 <= tau means at most three tilts > tau.  Table NUFF1 (c13_tables.json, 499 rows
+for tau in {1.00, 1.28, 1.50, 2.00, 2.50, 3.00}); e.g. tau = 1.5: t2 = t3 <= 7 -> t1 > 9.70,
+<= 7.5 -> 8.63.  By-product for R-B (exactly three tilts > 1/64 rad; delta = 1/64 rad; NUFF1_RB):
+t_mid, t_min <= 7 -> t_max > 10.16; <= 7.5 -> 9.09; <= 8 -> 8.09 (uniform FF1: 8.03).
+
+Theorem 2.4 (NU-RP: reflected probes with per-rank bounds; CONDITIONAL on the RP4 argument,
+i.e. on CHORD_CORE_THEOREM.tex lem:chain, lem:chord and the steps of thm:four, Team-A audited
+SOUND, not master-accepted; the proof below repeats that argument with per-rank data).
+Let delta = 1/64 rad, b_1 >= b_2 >= b_3 >= b_4 > delta.  a <= 1/w(delta), beta_i <= 1/w(b_i)
+rational (a >= beta_i), 2 + a + beta_1 + beta_2 > V.  A triple of ranks T is ADMISSIBLE if
+2 + sum_{i in T} beta_i <= V.  For every rank X whose complement is admissible and every bijection
+pi from slots {2,3,4} to the complement, assume rationals 1/2 < R < H <= 1 (R = V - 4H, 5H > V),
+0 < S <= min(1, ell_H(w(delta)), ell_R(w(b_X))), E >= max(0, e_H(w(delta)), e_R(w(b_X))),
+Z_1 <= ell_H(w(b_{pi(2)}))/2, Z_2 <= ell_H(w(b_{pi(3)}))/2, Z_3 <= ell_R(w(b_{pi(4)}))/2, with a
+nonempty open window
+  max(V - 1 + E - 3S, max_k (P_k^+ - Z_k - kS)) < c < min(S, min_k (P_k^- + Z_k - kS))
+(P as in Theorem 2.3 with B_j = beta_{pi(j)}).  Then no packing at L <= V has at most four tilts
+> delta whose sorted values satisfy t_(i) <= b_i.
+Proof.  Enlarge to V.  Five-chain as before; an A square in the interior costs
+>= 2 + a + beta_1 + beta_2 > V, so the interior consists of three T squares, of some admissible
+rank triple (an inadmissible triple would cost > V).  In particular at least three T squares
+exist.  Let pi be the realised slot assignment and X the remaining rank (if only three T squares
+exist, the triple is {1,2,3} and X = 4).  Fix the case parameters and a generic c in the window.
+Covering: every A square's open interval of chord offsets >= H has length ell_H(w(t)) >=
+ell_H(w(delta)) >= S, left end >= 0 > c - S and <= V - 1 + e_H(w(t)) <= V - 1 + E < q_3; so it
+contains some q_j, j = 0..3 (an open interval of length >= S without lattice endpoints contains a
+lattice point; the smallest one is >= q_0 and, being preceded by a lattice point <= its left end,
+<= q_3).  The same holds for the interval of chords > R of the rank-X square Q* (length
+ell_R(w(t_X)) >= S, left end <= V - 1 + e_R <= V - 1 + E): Q* has a chord > R on some q_j.
+Pinned chords: the window gives |q_k - p_{k+1}| < Z_k, so the slot-2 and slot-3 squares have
+chords >= H on q_1, q_2 and the slot-4 square a chord > R on q_3 (all > R since H > R).
+Capacity: n_j := number of A squares with a chord >= H on q_j obeys n_0 <= 4 (5H > V) and
+n_j <= 3 for j = 1,2,3 (4H + R = V).  Since every A square is counted, 17 - m <= 13 where m is
+the number of T squares; so m = 4 and n = (4,3,3,3) exactly.  If Q* had a chord > R on q_0:
+4H + R = V is exceeded; on q_1 or q_2: 3H + H + R = V is exceeded.  So Q* has a chord > R on q_3,
+and its open x-projection contains q_3 > V - 1 + E >= V - 1.
+Reflection: apply the same argument to the reflected packing x -> V - x.  It has the same squares,
+the same five-chain in reverse order (slot assignment pi reversed, which is also a certified
+case, with its own parameters H', S', E', Z' and phase c'), the same interior triple and the same
+Q*.  So the reflected Q* has a chord > R' at c' + 3S' > V - 1 + E' >= V - 1, i.e. the original
+Q*'s projection also contains a point < 1.  Its projection has length w <= sqrt2 < V - 2.  Contradiction.  QED.
+The pruning by admissibility is new relative to RP4 (which needs every T square visible); it is
+a direct consequence of the chain inequality.  Certificates: c13_cert.nurp_row maximises the
+window width over S exactly (piecewise linear in S) with H = 1.  Negative controls: the uniform
+corner 8.28^4 passes with width 0.000182710.. (RP4 row F1 records 0.000182707); 8.29^4 fails.
+Table NURP (c13_tables.json, 192 rows; b4 = b3): e.g. (t2 <= 7, t3 <= 7) -> t1 > 10.85;
+(8, 8) -> 8.82; (8.28, 8.28) -> 8.29; (8.28, 7) -> 9.42; (10, 4) -> 10.04; (4, 1) -> 24.34.
+Applies verbatim to R-B (at most four tilts > 1/64 rad).
+
+======================================================================================
+3. THE BAND-AREA BUDGET: FOOTPRINT DEMAND OF FOUR T SQUARES AGAINST THREE HOLES (TASKS 2-3)
+======================================================================================
+
+Definitions.  J_per = {x in R : (x - d) mod s in (0, h)} (open bands of length h, period s).  On
+[0,V], J_per coincides with J: for x in [0,V] the condition means x in (ks+d, (k+1)s) for an integer
+k, and k = -1 gives (d - s, 0), k = 4 gives (V, 5s), both outside [0,V].  For a unit square Q of
+unsigned tilt t, m(t) := inf over all centres c in R^2 of |Q_t(c) n J_per^2| and mu(t) = m(t)/h^2.
+(m depends only on the unsigned tilt: J_per^2 is invariant under x -> 2d+h-x, y -> 2d+h-y and under
+x <-> y, which map orientation theta to -theta and pi/2 - theta.)
+
+Lemma 3.1 (band area of a core; PROVED).  Any interval (p, p+s) meets J_per in measure exactly h
+(one period).  Hence an open axis-parallel square of side s meets J_per^2 in area exactly h^2, and
+every square with ell(t) >= s satisfies |Q n J_per^2| >= h^2, i.e. mu(t) >= 1 when ell(t) >= s
+(in particular for t <= 1/64 rad, Lemma 0.2).
+
+Theorem 3.2 (AREA BUDGET; PROVED).  For every packing Q_1..Q_17 at L <= V:
+      sum_{i=1}^{17} |int Q_i n J^2| <= |J^2| = 16 h^2,   hence   sum_i mu(t_i) <= 16.
+If the squares with ell(t) >= s are replaced by their cores, the core terms equal h^2 exactly.
+Proof.  J^2 = J x J is a subset of [0,V]^2 of area (4h)^2; the interiors are pairwise disjoint and
+contained in [0,V]^2 (container [0,L]^2, L <= V); additivity of area.  |Q_i n J^2| =
+|Q_i n J_per^2| >= m(t_i) because Q_i lies in [0,V]^2 where J_per = J.  QED.
+
+Corollary 3.3 (four T squares against three holes; PROVED).  In R-C
+      mu(t1) + mu(t2) + mu(t3) + mu(t4) <= 3.
+More precisely sum_i |T_i n J^2| <= 3h^2 - |J^2 n (union of A squares minus their cores)|.
+Proof.  The thirteen A cores are disjoint, lie in [0,V]^2, and each meets J^2 in exactly h^2
+(Lemma 3.1); T interiors avoid them.  QED.
+Equivalent probe form (the integral of the C14 "hole certificates"): at every generic (a,b) the
+T squares contain at most three probe points (a+ks, b+ls) (13 of the 16 lie in cores);
+integrating the count over (a,b) in I^2 gives sum_i |T_i n J^2| <= 3h^2, because the translates
+(ks, ls) + I^2 are exactly the cells C_k x C_l.  Cell-resolved form (PROVED the same way):
+sum_i |T_i n (C_k x C_l)| <= |{(a,b) in I^2 : (k,l) is a hole at (a,b)}| for each cell; with K and
+Lambda constant all tokens are fixed (1.1(g)), the holes are three fixed cells, and every T square
+meets J^2 only inside those three cells.
+
+Theorem 3.4 (certified values of mu; COMPUTED_RIGOROUS, area_cert.py / area_run.py).  For each of
+the 177 closed tilt intervals of area_cert.json, covering [1/64 rad, 20 deg] without gaps, and every
+t in the interval, mu(t) >= mu_cert (listed).  Selected values (full step function in area_cert.json
+and c13_map.json):
+   [1/64 rad, 5.2]: 0.97        [7.0, 7.1]: 0.903      [8.2, 8.3]: 0.841      [9.0, 9.1]: 0.793
+   [9.75, 9.80]: 0.756          [10.0, 10.05]: 0.734   [11.0, 11.1]: 0.643    [12.0, 12.1]: 0.554
+   [13.0, 13.1]: 0.456          [14.9, 15.0]: 0.279    [17.0, 17.1]: 0.152    [19.9, 20.0]: 0.051
+(The floating point discovery curve flt_mu_curve.json gives mu = 1.0 up to 5.2, 0.864 at 8.3,
+0.754 at 10.0, 0.586 at 12.0, 0.302 at 15.0, 0.073 at 20.0; the certified values lie 0.01-0.03
+below it.)  Independent checks (controls13.py): 1500 random exact samples lie above the table
+(minimum excess 0.0126 h^2 relative), and a second exact area routine (integration of chord
+J-measures) agrees exactly with the clipping routine on 200 random squares.
+Method (exact): for a tilt interval choose a rational rotation (cos, sin) =
+((1-tau^2)/(1+tau^2), 2tau/(1+tau^2)), tau rational; enclose its angle by the alternating atan
+series and bound eps >= max |t - t_r| over the interval.  For a box of centres (half-width eta)
+every square in the family contains the square P_in of the same rational orientation, centre c0,
+half-side 1/2 - rho - eta(cos + sin), rho >= eps sqrt(2)/2 (proof in area_cert.py: rotation by at
+most eps moves a point at distance <= sqrt(2)/2 from the centre by at most eps sqrt(2)/2 in each
+coordinate; translation within the box moves every edge constraint by at most eta(|u_x|+|u_y|)).
+|P_in n J_per^2| is computed exactly (Sutherland-Hodgman clipping against each band cell,
+Fractions).  Boxes below target are split; the initial boxes tile the half period domain
+[d + h/2, d + h/2 + s/2] x [0, s), which suffices by periodicity and by the point reflection
+through (d + h/2, d + h/2) (J_per^2 is invariant, a square is centrally symmetric).
+
+Corollary 3.5 (R-C sub-domains excluded by the area budget; COMPUTED_RIGOROUS from 3.3 + 3.4).
+Let Mbar(b) = min of mu_cert over the certified intervals with left end < b (b <= 20) and 0 for
+b > 20; then mu(t) >= Mbar(b) for every t in (1/64 rad, b].  In R-C the closed orthant
+{t_i <= b_i} is empty whenever Mbar(b1)+Mbar(b2)+Mbar(b3)+Mbar(b4) > 3.  In particular
+      t1 > theta_star   (value in REPORT.txt; c13_map.json),
+and the implications "t1 <= T => t2 > y2(T), t3 > y3(T), t4 > y4(T)" of c13_map.json.  Pointwise
+form: every R-C packing satisfies sum_i M(t_i) <= 3, M(t) = min of mu_cert over the certified
+intervals containing t (M = 0 above 20).
+Certified consequences of the uniform weight (c13_map.py, 0.01-degree grid, exact):
+   4 Mbar(9.80) = 4*0.756 > 3, so t1 > 9.80 from this weight alone (superseded by Thm 3.6).
+   t1 <= 11.5 =>  t2 > 9.0,  t3 > 7.3                    t1 <= 12   =>  t2 > 8.7, t3 > 6.2
+   t1 <= 12.5 =>  t2 > 8.5   t1 <= 13 => t2 > 8.2        t1 <= 14   =>  t2 > 7.6
+   t1 <= 16   =>  t2 > 6.4   t1 <= 18 => t2 > 5.6
+   orthants (t2,t3,t4 <= b) => t1 > B:  b = 5: 18.6;  6: 17.0;  7: 14.9;  8: 13.3;  8.28: 12.8;
+   9: 11.5   (460 rows with unequal bounds in c13_map.json).
+
+Theorem 3.6 (weighted band budget; PROVED + COMPUTED_RIGOROUS, area_cert_w.py).  Let phi >= 0 be
+s-periodic, supported in J_per, with integral h over every band, and W = phi(x) phi(y).  Then every
+packing at L <= V satisfies sum_i m_W(t_i) <= 16 h^2, m_W(t) := inf_c integral of W over Q_t(c),
+and in R-C  sum over the four T squares of m_W(t_i) <= 3 h^2.
+Proof.  The integral of phi over any interval of length s is h (one period), so every core has
+W-integral exactly h^2; the W-integral over [0,V]^2 is (4h)^2; W >= 0, interiors disjoint.  Same
+steps as Theorem 3.2 / Corollary 3.3.  QED.
+Certificate: phi = (13/10, 2/5, 13/10) on the three equal thirds of each band (symmetric, mean 1).
+The same branch and bound as Theorem 3.4 (W >= 0, so the inner square gives a lower bound; W is
+invariant under the reflections used) certifies mu_W := m_W/h^2 >= 7501/10000 on 99 contiguous
+closed intervals from 1/64 rad to 11.18 degrees.  Since 4 * 7501/10000 > 3:
+      EVERY R-C PACKING HAS  t1 > 11.18 DEGREES.
+(The next interval [11.18, 11.20] fails at this resolution with lower bound 0.75009; the float
+discovery value of mu_W is about 0.751 at 11.2 and 0.748 at 11.4, so this weight cannot go much
+further.  The edge-heavy weight is worse than the uniform one at moderate tilts (float mu_W(8.28)
+about 0.81 against 0.865) and better above about 10 degrees; each weight gives its own valid budget,
+and the excluded sets are united.)
+
+Remarks (by-products OUTSIDE the brief, offered for audit; same proof):
+ * R-A (fifteen cores): mu(t1) + mu(t2) <= 1.  R-B (fourteen cores): mu(t1)+mu(t2)+mu(t3) <= 2.
+ * Any k: with 17 - k squares of tilt <= 1/64 rad, sum over the other k squares of mu <= k - 1.
+   With the certified tables (c13_map.json "byproducts_outside_RC"): R-A needs t1 > 12.6
+   (2 Mbar > 1 below), R-B needs t_max > 11.18 (3 * 7501/10000 > 2, Theorem 3.6; the uniform
+   weight gives 10.8), and a packing with all tilts
+   <= 8.28 (resp. <= 8.17, <= 7.82) needs k = n(1/64 rad) >= 7 (resp. >= 7, >= 8), because
+   (17 - k) + k Mbar(T) > 16 whenever k (1 - Mbar(T)) < 1, with Mbar(8.28) = 0.841,
+   Mbar(8.17) = 0.847, Mbar(7.82) = 0.863.  These are corollaries of TEAM-A-R03-C13-AREA for
+   other regimes of the map; they are offered for audit and not separately claimed.
+ * The budget is a weighted-area (fractional) argument: by the ceiling theorem in SOLUTION.tex
+   such arguments cannot by themselves prove an unrestricted bound beyond the fractional packing
+   threshold; they only constrain tilt profiles.  E1 satisfies it (ten tilt-0 squares, seven
+   large tilts with mu near 0: 10 + small <= 16), and the 4x4 axis grid attains equality 16 = 16.
+
+======================================================================================
+4. FOOTPRINTS OF FOUR T SQUARES AND THE WALL LEMMA (TASK 3)
+======================================================================================
+
+Let A_i (A'_i) be the open interval of horizontal (vertical) offsets where T_i's vertical
+(horizontal) chord exceeds gamma, length f_i = f(w_i) in [sqrt2 - gamma, 1], f_i > d.
+
+Lemma 4.1 (budgets and label capacities; PROVED).  On a generic probe line x = a + ks carrying
+n = n_k(a) cores, the T chords lie in windows [j, j + V - n] and sum to <= V - n.  Hence a label k
+is demanded (a + ks in A_i) only if n <= 3, i.e. k in supp K(a); a label with n = 3 is demanded
+by at most two T squares (3 gamma > 1 + gamma), with n = 2 by at most three (4 gamma > 2 + gamma),
+with n = 1 by at most four.  Chords > (1+gamma)/2 on a 3-core line: at most one.
+Lemma 4.2 (band types, wall lemma; PROVED).  Each A_i meets one band or two consecutive bands
+(length f_i > d and <= 1 < h + 2d).  sup A_i >= 1 > s and inf A_i <= V - 1, because the centre
+x_i >= w_i/2 and w + f - 2 = (w - 1)(2 - gamma - gamma w) >= 0 on [1, sqrt2].  So a T square whose
+footprint meets C_0 demands label 0 at all phases close to s, and one meeting C_3 demands label 3
+at all phases close to d; types "left end in a gap, right end in C_0" and its mirror at C_3 are
+impossible.
+Proposition 4.3 (the one-dimensional demand budget is vacuous for four against three; PROVED).
+At every generic a the label capacity sum_{k in supp K(a)} c(n_k(a)) is 6, 5 or 4 (supports of size
+3, 2, 1), never below the number of T squares.  The C14 bound sum_i min(h, f_i - d) <= 2h has no
+analogue.  Exact demand-level assignment satisfying Lemmas 4.1-4.2 with no restriction on the
+tilts: K = {1,1,2} at every phase, T1, T2 of type W on C_1, T3, T4 of type W on C_2 (capacities
+3 and 2 respected; walls irrelevant for bands 1 and 2).  So the footprint demand must be counted in
+two dimensions: Section 3 does exactly this (the integrated hole certificates), and that is the
+mechanism that excludes something.
+Lemma 4.4 (chain lemma in R-C; PROVED from FC1, margins as in C14-CHAIN).  Every five-chain has at
+least two T squares among its three interior members (2 + 2 sigma + 1/sqrt2 - V > 9.68e-4,
+sigma = 1/w(1/64)); if all tilts are <= 11.7, all three interior members are T squares
+(2 + sigma + 2/w(11.7) - V > 1.16e-3).  The admissibility pruning of Theorem 2.4 refines this.
+Lemma 1.2 (wall-chain insets) holds for thirteen cores.
+
+======================================================================================
+5. WHAT REMAINS OF R-C (TASK 4)
+======================================================================================
+
+Exclusions of R-C proved or certified here, by level (all at L <= V):
+ L0 (FC1, TKPG, FF1 argument, own proofs and exact certificates):
+   AREA-W : t1 <= 11.18                                      (Thm 3.6)              [new]
+   AREA   : sum_i M(t_i) > 3                                  (Cor. 3.3 + Thm 3.4)   [new]
+   FC1    : b(t1)+b(t2)+b(t3)+2 > V                             (inherited)
+   T15NU  : t3 <= tau, t2 <= T2, t1 <= T1 (table)               (Thm 2.2)             [new]
+   NUFF1  : t4 <= tau, t3 <= b3, t2 <= b2, t1 <= b1 (table)     (Thm 2.3)             [new]
+ L0 + C14-M1PLUS (candidate, audited SOUND): t2 <= 1.28; T16 rows.
+ L1 (RP4 argument): t1 <= 8.28 (RP4 F1, now superseded by AREA-W); NURP rows (Thm 2.4) [new rows]
+The surviving part of R-C (at any level) is contained in
+   { k = 4,  t1 > 11.18,  sum_i M(t_i) <= 3,  b(t1)+b(t2)+b(t3) <= V - 2,  t2 > 1.28 }
+minus the T16, T15NU and NUFF1 orthants (and, at L1, the NURP orthants).  As a set of tilt
+profiles it is nonempty: four tilts equal to 12 degrees satisfy every listed constraint
+(M(12) <= 0.563 so 4M <= 2.26 <= 3; FC1 cost 3/w(12) + 2 < 4.53 < V; no T15NU/T16/NUFF1/NURP
+row reaches t2 = t3 = t4 = 12; the float value of mu_W(12), about 0.736, would not exclude it
+either).  Whether it contains actual packings at L < U is exactly the open question.  E1 (k = 7)
+is not in R-C.
+Shape of the survivors: t1 > 11.18; if t1 <= 11.5 then t2 > 9.0 and t3 > 7.3; if t1 <= 12 then
+t2 > 8.7 and t3 > 6.2; t1 > 14.9 whenever t2 <= 7; t1 > 18.6 whenever t2 <= 5; above 20 degrees
+the certified budgets give nothing more.
+Team B: FRAME and HALFVOID lie in {n(37.7 deg) >= 6} (coverage map fact 7), hence miss R-C; the
+DTLCOMMON tube has all tilts within 0.275 deg of a common value (k = 17 or k = 0), hence misses R-C;
+VOIDBUDGET (wall/triangle data) is not compared here.
+
+======================================================================================
+6. VULNERABLE STEPS (for the adversary)
+======================================================================================
+ 1. Theorem 1.1(c) hand proof (RUN FACT, HOLE MOTION, case C sub-cases).
+ 2. Theorem 3.2 / Cor. 3.3: the identity |core n J^2| = h^2 (J_per = J on [0,V]) and the claim that
+    m(t) depends only on the unsigned tilt.
+ 3. area_cert.py: the inner-square containment (rotation + translation erosion), the half-domain
+    reduction, the rational rotation angle enclosure (2 atan tau), the clipping code, and the
+    claim that the 177 intervals cover [1/64 rad, 20] (checked in c13_map.py); the same for the
+    weighted variant area_cert_w.py (sub-band clipping, the symmetry of phi, contiguity to 11.18).
+ 4. Theorem 2.4: the admissibility pruning (a triple with 2 + sum beta > V cannot be the chain
+    interior) and the use of different parameters for the reflected packing.
+ 5. Theorem 2.3: the free spacing S <= sigma.
+ 6. Orthant monotonicity (2.0) for the NU criteria, in particular that S, E, Z chosen for the
+    corner remain admissible for smaller tilts.

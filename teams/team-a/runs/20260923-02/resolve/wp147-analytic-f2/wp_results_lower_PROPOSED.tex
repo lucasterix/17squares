@@ -1,0 +1,57 @@
+% Proposed drop-in for the missing file wp_results_lower.tex of WP_THEOREM.tex
+% (Team B WIP 58f2fd1; frozen at master 04b96a7).  Written by Team A resolver
+% wp147-analytic-f2 as an explicit repair; Team B owns the article, master integrates.
+% Requires the replacement Propositions R3 (labels prop:closing, prop:verifier) of
+% WP147_ARTICLE_REPAIR.tex.  Checked structurally only; no TeX engine is available.
+
+\paragraph{Certificate identity.} The certificate $\mathcal W$ is the file
+\texttt{teams/team-b/runs/20260922-01/wpoint/certs/WP\_L1176\_256.txt} at Team~B commit
+\texttt{58f2fd1b8b5d8e044d74ae3ad415a4964d6f5e4c}, preserved byte for byte at master commit
+\texttt{04b96a7} as \texttt{research/master/wp-review-20260923/inputs/WP\_L1176\_256.txt}, with
+sha256 \texttt{b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f}.
+It consists of $4+3\cdot1848$ canonical decimal integers:
+$K=14$, $L_{\rm int}=75264$, $W_0=10^9$, $n=1848$, so $L'=75264/2^{14}=147/32=4.59375$.
+Its $1848$ points are distinct, lie in $[0,L']^2$, have positive integer weights, and form
+$227$ orbits of size $8$ and $8$ orbits of size $4$ under the full symmetry group of the square
+(each of the eight maps preserves the weights). The total weight is
+$\sum_p w(p)=16{,}973{,}646{,}912<17W_0=17{,}000{,}000{,}000$, with slack $26{,}353{,}088$.
+The verifier is \texttt{wp\_verify.py} at the same commits, sha256
+\texttt{30cd14c96c2ead20792467c635f6ed8ef86f6ecc28cc791c9f848c432b3f6836}.
+
+\begin{theorem}[$s_{17}\ge147/32$, conditional on the certificate check]\label{thm:147}
+(i) The certificate $\mathcal W$ satisfies (b) of Theorem~\ref{thm:weights} and the exact
+checks~(A).
+(ii) Assume \textbf{(C)}: the verifier above, run under CPython on $\mathcal W$ with
+$\texttt{grid}=16$, $\texttt{tgrid}=8$, $\texttt{maxfail}=1$ and $\texttt{nsq}=17$ (its defaults),
+exits with status $0$ after printing \texttt{VERIFIED}. Then $\mathcal W$ satisfies (a) of
+Theorem~\ref{thm:weights}, and therefore
+\[ s_{17}\ \ge\ \tfrac{147}{32}=4.59375 . \]
+\end{theorem}
+\begin{proof}
+(i) consists of finitely many identities between integers, listed in the certificate identity
+above. (ii) The four options satisfy the hypotheses of Proposition~\ref{prop:verifier}, so (C)
+yields (a) for all closed unit squares in $[0,L']^2$. Together with (b), Theorem~\ref{thm:weights}
+gives $s_{17}\ge L'=147/32$.
+\end{proof}
+
+\begin{remark}[status of premise (C)]
+Master's execution record (\texttt{default\_replay.json} at \texttt{04b96a7}) reports the command
+\texttt{python3 -u wp\_verify.py WP\_L1176\_256.txt --procs 4}, exit status $0$, $2048$ top boxes,
+$749{,}512$ nodes, $374{,}871$ closed boxes, $909$ empty boxes and $0$ failures. These counters obey
+$R-\mathrm{Rem}=2(C+E+F)-N=2(374871+909+0)-749512=2048$, where $R$ is the number of consumed tasks and
+$\mathrm{Rem}$ the number of boxes left on stacks; so all $2048=16\cdot16\cdot8$ tasks were consumed
+and every stack emptied. This record is a reproduction with the unchanged producer program, not an
+independent verification. An independent exact continuum replay is pending. When it proves that
+every required placement of $\mathcal W$ (Proposition~\ref{prop:closing}) carries weight at least
+$W_0$, (C) can be replaced by that replay.
+\end{remark}
+
+\begin{remark}[scope and controls]
+The theorem is a lower bound. It uses only Lemma~\ref{lem:shrink}, Theorem~\ref{thm:weights},
+Lemmas~\ref{lem:d4}, \ref{lem:clip} and~\ref{lem:surely}, and
+Propositions~\ref{prop:closing} and~\ref{prop:verifier}. It uses no statement about the ceiling of the
+weight method and no structural or restricted-angle theorem. Negative control: $147/32<4.6755<U$,
+so the exact construction E1 at $U$ is consistent with it.
+Replay: \texttt{python3 research/master/wp-review-20260923/inputs/wp\_verify.py
+research/master/wp-review-20260923/inputs/WP\_L1176\_256.txt --procs 4} (about 200\,s on four processes).
+\end{remark}

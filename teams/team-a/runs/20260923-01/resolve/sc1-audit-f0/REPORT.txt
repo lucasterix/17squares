@@ -1,0 +1,99 @@
+Resolver sc1-audit-f0: evidence integrity of the SC1 replay logs
+(plain-text report; the harness refused REPORT.md; the same text is in the structured output)
+
+- Claim ID / family: SC1 (same-cell-geometry, inherited-audited). Finding of worker sc1-audit, item
+  "Evidence integrity: replay logs of the producer and the old auditor", auditor verdict REPAIRABLE.
+- Producer / immutable base: family-B r3 archive; the only commit touching it is c317736; read at worktree HEAD 479b329.
+- Status: RESOLVED by REPAIR (supplied below and proved sufficient; checks COMPUTED_RIGOROUS, exact).
+- Domain: the evidence records of SC1 only. No geometric statement of SC1 is changed.
+- Dependencies of SC1 (unchanged): TKPG, TA1 (inherited-audited; re-audited in parallel by chain-audit-tkpg-ta1).
+  Not used here: RP3/RP4 (Team-A-audited, not master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-STRUCT/RP4O1 (candidates).
+
+1. The disputed step
+SC1's proof uses the analytic lemmas of SAME_CELL.tex plus two finite exact facts about the 16 certificate files
+cert_k{k}r{r}.jsonl, with u_i = tan(theta_i/2) and D_u = [-UMAX,UMAX]^2, UMAX = 41422/100000:
+  (T) in each file the closed leaf boxes cover D_u and have pairwise disjoint interiors;
+  (V) every leaf passes an exact exclusion test (status OK: SAT separation certified on the whole box;
+      status F<=D: f_max1 + f_max2 <= D on the box).
+The record that (V) had been replayed consisted of the producer's replay_*.log (via replay.sh -> checker.py) and the
+old auditor's myreplay_A/B/C.log. Master's r3 check (update_certificate.json, committed) verified (T) and the counts,
+and its scope line says the per-leaf replay was NOT repeated.
+Facts (check_evidence.py parts A-C): SHA256SUMS.txt has 34 entries; 25 are present and match; 0 mismatch; 9 are absent,
+exactly driver_all.log and replay_{00_01,02_03,10_11,12_13,20_21,22_23,30_31,32_33}.log. git log --all shows none of
+them, and no .log of the old auditor, was ever committed. The old auditor's REPORT cites myreplay_A/B/C.log,
+attack_*.log, attack2_*.log, replay_master.log; none is present. The auditor's factual finding is correct.
+
+2. Is the step valid as written?
+No step of SC1 takes a log as a premise. (T) and (V) are finite exact statements about the certificate bytes, true or
+false independently of any transcript. So the missing logs neither refute SC1 nor remove its proof objects: the
+certificate and the checkers are present and hash-verified. As written, however, the record claim "independent geometry
+replay" rests on files that never survived, so before sc1-audit no surviving record showed that (V) had been replayed.
+Also, the auditor's repair as stated is incomplete:
+  (i) the sc1-audit record is uncommitted (at HEAD 479b329 only sc1-audit/BRIEF.md is tracked);
+  (ii) its per-cell JSONs record neither the certificate hash nor the verifier hash;
+  (iii) the aggregates cover (V) only; the missing logs also asserted (T) ("tiling OK").
+Hence: repair, not proof-step-valid.
+
+3. The repair (supplied here)
+R1 Binding. record_manifest.json pins sha256 of all 72 files in sc1-audit/ (out/*.json, logs/*.log, verifier
+   sources) and of 18 inputs (16 certificate files, SHA256SUMS.txt, master's update_certificate.json). The sc1-audit
+   replay read the certificates by path from the worktree. The archive is unchanged from c317736 to HEAD and in the
+   worktree (both git diffs are empty). The 16 file hashes equal SHA256SUMS and master's pins. So the replayed bytes
+   are the pinned bytes.
+R2 Completeness (recomputed from the record against the pinned certificates, both modes own and prod):
+   16/16 cells; done = total = the leaf count of each file (16120 in total); F<=D confirmed 2784 and OK certified 13336,
+   equal to the certificate status counts; 0 refined; 0 failures; empty failure lists; each recorded min-margin leaf
+   exists at its index with status OK; exact rational minimum margins positive (own 0.0047427... >= 47/10000;
+   prod 1.3318...e-5); aggregate_own/prod.json equal the recomputation; 16/16 per-cell log lines per mode agree with the JSONs.
+R3 Reproducibility (information only; this is the sc1-audit kernel, not an independent analytic audit). A
+   byte-identical copy of sc1_exact.py and leaf_replay.py (sha256 equal to the originals), re-run from empty outputs
+   on cells (0,0), (0,1), (1,1) [own] and (1,1) [prod], reproduces every recorded field except wall-clock seconds.
+   This includes the exact rational minimum margins, and cell (0,1) holds the global own minimum. The kernel uses
+   Fraction arithmetic and deterministic iteration only.
+R4 Tiling (T), own code (slab-chain method). For every file: every box lies in D_u with a < b and c < d; the distinct
+   u1-endpoints X contain -UMAX and UMAX; for every open slab (X_i, X_{i+1}) the u2-intervals of the leaves spanning it,
+   sorted, satisfy c_0 = -UMAX, d_j = c_{j+1} and d_last = UMAX; the area identity also holds.
+   Proof that this implies (T):
+   - Cover. Take p = (x,y) in D_u. If x lies in an open slab, the chain gives a spanning leaf whose u2-interval
+     contains y, so p is in that closed leaf. If x is a slab endpoint, p is a limit of such covered points from an
+     adjacent open slab. There are finitely many closed leaves, so one of them contains infinitely many of these
+     points, and therefore contains p.
+   - Disjoint interiors. Suppose two leaves have meeting interiors. Their common open box projects onto an open
+     u1-interval, which meets some open slab S. Every leaf that meets an open slab spans it, because its endpoints
+     are in X. So both leaves are in S's chain, and their open u2-intervals overlap. That is impossible, since
+     consecutive chain intervals share only endpoints.
+   Also 1 - UMAX^2 > 0 and 2 UMAX/(1 - UMAX^2) > 1, so theta(UMAX) = 2 atan(UMAX) > pi/4, and D_u represents all
+   orientations modulo pi/2. Result: PASS in 16/16 files. There are 90, 114 and 14 slabs per corner, boundary and
+   interior cell, the same as master's and the old auditor's strip counts.
+R5 What is permanently lost is not load-bearing:
+   - driver_all.log is the generation transcript. A certificate is checked, not trusted.
+   - the attack logs were float discovery, labelled COMPUTED.
+   - replay_master.log is the stale-line note S7.
+   The 6 present files not listed in SHA256SUMS (REPORT_log.md, dbg1.py, dbg2.py, explore_region.py, fregion.py,
+   fsearch.py) are not imported by checker.py or exact_core.py (checked by parsing with ast).
+
+4. Why the repair is sufficient
+R1 and R2 show that a surviving record asserts (V) on all 16120 leaves of the pinned bytes with 0 failures. R3 shows
+that this record can be regenerated from pinned code and inputs, which is the role the logs were meant to play. R4
+re-establishes (T) with independent code. Together they replace every load-bearing assertion of the 9 producer logs
+and of the old auditor's replay logs. The evidence gap closes once the spawner commits sc1-audit/ and this directory;
+the manifest then makes any later change detectable. The pins of sc1-audit REPORT.md, REPORT.txt and claim.json may
+change legitimately when the spawner materializes reports; the load-bearing pins are out/, logs/ and *.py.
+
+Proposed ledger/registry wording: in SC1's evidence, replace the reliance on the old auditor's myreplay logs with
+"per-leaf exact replay record teams/team-a/runs/20260923-01/sc1-audit/out/ (own and producer-parameter enclosures,
+16120/16120, 0 failures), pinned by resolve/sc1-audit-f0/record_manifest.json; the 9 log entries in family-B
+SHA256SUMS.txt were never committed and cannot be verified."
+
+5. Remaining gap (explicit)
+This repair re-establishes the RECORD of (V) and (T). It does not certify that sc1_exact.leaf_test's outer regions and
+angle/Lipschitz corrections are valid enclosures; that belongs to sc1-audit items 2-3 and to the non-author adversary
+of TEAM-A-R02-SC1U. SC1 remains conditional on TKPG and TA1. E1 and the relaxation witnesses are untouched: no
+exclusion is claimed here.
+
+Replay (from teams/team-a/runs/20260923-01/resolve/sc1-audit-f0; /opt/homebrew/bin/python3; stdlib only):
+  python3 -B check_evidence.py                  -> parts A-G as above, "EVIDENCE CHECK: PASS"   (output: check_evidence.out)
+  python3 -B repro_subset.py own 0 0 0 1 1 1    -> "REPRODUCED" for each cell (logs repro_own_*.log; about 2-3 minutes)
+  python3 -B repro_subset.py prod 1 1           -> "REPRODUCED"
+Files: check_evidence.py/.json/.out, record_manifest.json, repro_subset.py, copy_sc1audit/ (disclosed copy of
+sc1-audit's verifier), repro_out/, repro_*.log, REPORT.txt.

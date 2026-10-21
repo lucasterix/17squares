@@ -1,0 +1,60 @@
+REPORT -- closure-writeup (Team A run 20260923-01, wave 4). The harness refused REPORT.md; this file is the report.
+
+# Claim or experiment
+- Claim: TEAM-A-R02-FIFTEEN (synthesis of A-JX joint-x-decide, A-JOINT joint-lp-decide, A-CORE core-plus-x).
+- Producer / input commit: worker closure-writeup; routes and adversaries at c6f8e6f; chain audits at 8a8f82d, f505750;
+  STRUCT at 70ac1e4; archived inputs at c317736.
+- Status: candidate. Label COMPUTED_RIGOROUS relative to audited inputs (Routes I-R, II, III); Route I-X alone is
+  CONDITIONAL on TEAM-A-R01-STRUCT. Not master-accepted.
+- Statement: for every L <= V = 11689/2500 no admissible packing of 17 unit squares in [0,L]^2 has >= 15 squares of
+  unsigned tilt <= 1/64 rad; equivalently every such packing has >= 3 tilts > 1/64.
+- Domain/conventions: closed squares, disjoint interiors, contact allowed; container enlarged to V; open chords (supporting
+  line = empty chord); open bands C_k, closed windows H_m; generic phase = no probe at a core endpoint. M1 not used.
+- Dependencies: TKPG and TA1 steps (shared, freshly SOUND at f505750); SC1 (I-R, II, III); STRUCT (I-X only, candidate);
+  packing => R (I-X, I-R, II; archived PROVED, re-derived by two adversaries); T1/boundary columns (I-X, I-R); AH1, CF1
+  (III only). Not used: RP3, RP4, MP6, MP7, RP4O1, Corollary K, STRUCT X(5).
+
+# Proof or certified construction
+FIFTEEN_CORE_CLOSURE.tex (standalone English LaTeX, 13 sections + hash appendix): precise statement; TKPG (chord profile,
+core lemma, cor:packing, lem:gaps repaired, cor:pin + budgets); TA1 steps; R, packing => R, T1/boundary/type list; SC1;
+STRUCT W1-W5, X-lines, Prop G'; each with proof sketch, exact citation and audit record (file, commit). Three routes:
+- Route I (A-JX): 36 typed classes, component table (W3/W4/Pin), rows cont/fat/side-disjunction/psum/sat with direction
+  proofs; interval-Farkas tiling. X-mode: 20,844 leaf pairs (128 empty), 755,924 Farkas leaves, no F filter.
+  R-mode: 60,358 (128 empty) + 920 SC1 leaf pairs, 2,494,612 leaves. Adversary xaudit-joint-x-decide: all SOUND.
+- Route II (A-JOINT): JB-COVER (own component/boundary lemmas from R, six classes), Theorem J (no R configuration with
+  F <= D): 9,906 LP-inf + 1,742 regime boxes, 3,086,627 Farkas leaves; + SC1. Adversary: SOUND (one non-load-bearing
+  wording GAP on the C2 near-miss).
+- Route III (A-CORE): Proposition 1' (packing => R_cert), Lemma 6 / Theorem A, Lemma 6* cuts, Lemma 7, exact box B&B:
+  r=1 3,206,184 leaves, r=0 16,750,399 leaves; + SC1. Adversary: all SOUND, objection O1 (child-link check) repaired.
+Robustness table (sec. 10): the conclusion survives failure of any single non-shared dependency (STRUCT, SC1, R, T1, AH1,
+CF1, any one route analysis, any one certificate set). SC1 is the most load-bearing: alone it leaves only I-X (conditional on
+STRUCT). Breaking pairs: {SC1,STRUCT}, {SC1,R}, {SC1,T1}, {SC1, Route I analysis step}, {SC1, X-mode certs}. Shared: TKPG, TA1.
+
+# Reproduction
+- closure_hashes.py -> CLOSURE HASHES: ALL PASS. 62/62 manifest files; 117 tracked cert/summary files byte-identical to
+  c6f8e6f; 134 adversary pins (114 JX, 4 joint-lp prefixes, 16 core); 16 SC1 files = SHA256SUMS. Set digests + per-file
+  hashes in CERT_HASHES.json and TeX Appendix A.
+- closure_constants.py -> ALL PASS (52 exact checks). check_tex.py -> CHECK TEX: ALL PASS (structure only; no TeX engine).
+- make_hash_appendix.py regenerates Appendix A deterministically.
+- Information-only replays (copies of adversary verifiers in replay_copies/; xv_verify_copy.py has 2 lines patched: PROD
+  absolute, OUT -> replay_out/): Route I X-mode 36/36 AX-VERIFY PASS (755,924); R-mode --sc1 36/36 PASS (60,230 + 128 +
+  920 SC1, 2,494,612); Route II certs/ six classes COMPLETE (3,086,627), certs_full/switch1 COMPLETE; Route III r=1
+  xverify XREPLAY VALID (1,236 tasks, 3,206,184 leaves, 0 repairs/failures, per-task kills and reasons identical to the
+  adversary's records); r=0 replay stopped to free shared CPU. Not evidence.
+- cert2_consistency.py -> CERT2 CONSISTENCY: ALL PASS: committed cert2 task files (r=1: 1,236, r=0: 7,267 tasks) have
+  exactly the adversary's per-task kill counts (3,206,184 / 16,750,399); closes the gap that the Route III adversary
+  pinned no certificate hashes.
+
+# Adversarial checks
+- Own findings, none load-bearing: (1) joint-lp-decide RESULT.md "about 2.57M Farkas leaves" vs its table sum 3,086,627
+  (= adversary count); (2) CORE_PLUS.md sec. 4.2 lists engine-v1 tests (P3 with column budgets, P3o); engine v2 (bb2.py
+  node_kill) uses S1-S7, P1, PM, P4, P2, P3 without column budgets; the TeX states the v2 list; (3) Routes I and II share
+  ancestry (run-01 joint_lp.py) but certificates are checked by non-author kernels importing nothing from producers;
+  (4) the pkill incident can only have produced incomplete certificates, and all coverage checks passed.
+- E1 control: 10 near-axis squares, 7 larger tilts (36.62, 6 x 39.80 deg) -> outside the class, consistent.
+- Relaxation witnesses (not packings): PAIR-WITNESS, N1, NCORE_r1, s'-witness placement per route recorded (sec. 11).
+
+# Coverage gained and exact remaining gap
+Removes the k = 2 slice (coverage-map R-A); M1 upgraded to >= 3 tilts > 1/64 at L <= V. Remaining: R-B, R-C, R-D, R-E
+on [4.5625, U); R-E contains E1. G unresolved; bound 4.5625; Lean untouched. Pending: audit-shared-deps,
+fifteen-core-sanity, C2 wording resolver, and this synthesis's own non-author adversary.

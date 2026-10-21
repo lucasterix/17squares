@@ -1,0 +1,203 @@
+# adversary-rc1repair: non-author audit of TEAM-A-R02-RC1REPAIR (run 20260923-03)
+
+(The harness refused a REPORT.md write; this REPORT.txt is the authoritative report.)
+
+- Object: TEAM-A-R02-RC1REPAIR at immutable commit 8cff644,
+  teams/team-a/runs/20260923-03/rc1-audit/ (RC1_AUDIT.tex Lemma 1 = RC1-Q, Lemma 2 = RC1-A,
+  claim.json, REPORT.txt, rc1_construct_control.py, ref_U_sturm.py), read with git show.
+- Auditor: worker adversary-rc1repair. I authored none of the object, RC1, E1 or the checkers.
+- Status: COMPLETE.
+  - RC1-Q: SOUND.
+  - RC1-A: SOUND as stated. Its constant 1/(1-2 eps) is sharp for the stated form. I prove an
+    optional, strictly better repair (A').
+  - E1 controls: my own code replays them: strict rational packings at V and at
+    ceil(U*2^72)/2^72, both > U; the negative mutations are rejected.
+- Labels: PROVED (the analytic items); COMPUTED_RIGOROUS (exact Fraction checks). The random
+  counterexample searches are COMPUTED: finite samples, not proofs, and used only as attempts.
+- Dependencies: none for RC1-Q and RC1-A. Item 3 uses E1 (inherited-exact; audited by Team A
+  run 01) only through the decimal data. Each control certificate is checked exactly on its own,
+  so decimal accuracy is not load-bearing. The comparison with U uses my own Sturm enclosure of
+  the archived P_t root and the side formula L(t) = (t+1)(t+5)/(1+2t-t^2) from root_exact2.py.
+  The identity of that root with E1's geometry is the inherited E1 dependency.
+- Producer code: I read rc1_construct_control.py (the build, check and main functions) to
+  understand the controls. I did not import it or run it. All my evidence comes from
+  adv_rc1_check.py.
+
+## Item 1: exact quantifiers
+
+Conventions follow PROBLEM.tex:
+- Q = [-1/2,1/2]^2. A square is a + R Q with R = [[c,-s],[s,c]] and c^2+s^2 = 1.
+- u = (c,s), v = (-s,c), and h(n) = max_{q in RQ} n.q = (|n.u|+|n.v|)/2.
+- h(n) >= 1/2 for EVERY unit vector n, because |x|+|y| >= sqrt(x^2+y^2). Equality holds iff
+  n is in {±u, ±v}.
+
+RC1-Q (Lemma 1):
+- For all n >= 1 squares, all real a_i and theta_i (no sign or quarter-turn normalisation), all
+  L > 0 and all L' > L: if {a_i+R_iQ} is admissible in [0,L]^2, put lambda = L'/L and
+  r = (lambda-1)/2 = (L'-L)/(2L).
+- Then every choice of a_i' in R^2 and (c_i,s_i) on the unit circle with
+  delta_i = |a_i'-lambda a_i| + (sqrt2/2)|(c_i,s_i)-(cos th_i, sin th_i)| < r for all i gives
+  closed squares that are pairwise at distance >= lambda-1-delta_i-delta_j > 0 and lie inside
+  the OPEN square (0,L')^2.
+- Boundary convention: the input may touch walls and other squares. The output has no contact
+  at all.
+- The side L' is fixed before any rounding and never changes. So L' < U holds iff it was chosen
+  there: RC1-Q preserves L' < U exactly when applied to an ACTUAL packing at L < U, with
+  L' in (L,U).
+- It does not apply to numerical candidates that are not packings. The object's Remark and
+  item (iv) say so.
+
+RC1-A (Lemma 2):
+- For all n, all real a_i, all EXACT unit (c_i,s_i), all L > 0 and all eps in [0,1/2), assume:
+  - (walls) every vertex coordinate lies in [-eps, L+eps], that is,
+    a_{i,x} - h_i(e1) >= -eps and a_{i,x} + h_i(e1) <= L+eps, and likewise in y;
+  - (pairs) every pair i<j has n in {u_i,v_i,u_j,v_j} and a sign with directed gap
+    g = n.(a_j-a_i) - h_i(n) - h_j(n) >= -eps.
+- So "worst violation" = max(wall overshoot, pair SAT depth), where the pair SAT depth is
+  -max over the 4 edge normals and both orientations of g.
+  - For two convex polygons, max_n g over edge normals equals minus the penetration depth when
+    they overlap, because the Minkowski difference has only these edge directions. So eps is the
+    true minimum-translation overlap depth. The lemma only needs the weaker "some normal".
+  - The measure must be this SAT or edge-normal quantity, not vertex penetration. My exact
+    example: an axis square and a (21/29,20/29)-rotated square with centres 1/20 apart. No vertex
+    of either lies inside the other, yet the SAT depth is about 1.157 > 1/2. The object states
+    the correct quantity, so this is a scope warning, not an objection.
+- The scaling is about the ORIGIN, i.e. the container corner: a_i -> mu a_i, with rotations
+  kept. The resulting container is [0, mu L]^2 and the side is mu L for any mu > 1/(1-2 eps).
+  - Scaling about the container centre (or any point p), with the container scaled about the
+    same p, is the same up to a translation. Wall margins are then computed from the scaled
+    container, and the result is identical.
+- Resulting side:
+  - mu L > L/(1-2eps) = L(1+2eps+4eps^2+...).
+  - The Remark's "mu L ~ L(1+2eps)" is first order only. The exact bound is L/(1-2eps), strict.
+- Does it preserve L' < U? Only conditionally, and the object says an exact comparison is
+  needed. A rational mu with 1/(1-2eps) < mu < U/L exists iff eps < (U-L)/(2U). This is the
+  exact admissibility window for a candidate at side L. It is RC1-Q's budget with L and U
+  swapped in the denominator.
+- Verdict on item 1: the quantifiers in RC1_AUDIT.tex and claim.json agree with each other and
+  with PROBLEM.tex. No hidden sign, quarter-turn or boundary assumption.
+
+## Item 2: proofs re-derived, sharpness, and counterexample attempts
+
+RC1-Q, my derivation:
+- (a) For p = lambda a + R q with q in Q and |w| < r:
+  - p + w = lambda a + R(q + R^T w), and every coordinate satisfies |q_k + (R^T w)_k| <
+    1/2 + r = lambda/2;
+  - so S_i + B(0,r) is inside int(lambda(a_i+R_iQ)). These dilated interiors are pairwise
+    disjoint and lie in (0,L')^2, because x -> lambda x is a homeomorphism of [0,L]^2 onto
+    [0,L']^2.
+- (b) If |p-q| < 2r, the midpoint lies in both dilated interiors, which is impossible. So
+  dist(S_i,S_j) >= lambda-1.
+- (c) dist(S_i, complement of (0,L')^2) >= r.
+- (d) The displacement of a'+R'q from lambda a+Rq is at most |a'-lambda a| + ||R'-R|| |q|.
+  R'-R is a scaled rotation with norm |(dc,ds)|, and |q| <= sqrt2/2. So the displacement is at
+  most delta_i < r, and (b) and (c) give the conclusion. All steps check. SOUND.
+- Sharpness, exact:
+  - Parallel (3/5,4/5) squares in edge contact, each moved toward the other by exactly r, give
+    gap exactly 0. With 0.999r the gap is exactly (lambda-1)/1000.
+  - A flush wall square moved by r gives margin exactly 0.
+  - So the budget (L'-L)/(2L) cannot be enlarged for strictness, and "delta_i < r" must stay
+    strict.
+- Counterexample search: 540 random exact roundings of three exact contact-rich packings
+  (grid4; vertex-on-edge with a (4/5,3/5) square; parallel rotated edge contact), with
+  L'/L - 1 in {1/10, 1/1000, 1/10^6}.
+  - Each rounding used up to 99.9% of the budget. delta was bounded ABOVE by rational
+    square-root upper bounds, so the enclosure direction is safe.
+  - Result: 0 failures, as the proof predicts.
+
+RC1-A, my derivation:
+- Pairs: g' = mu n.(a_j-a_i) - h_i - h_j = mu g + (mu-1)(h_i+h_j) >= -mu eps + (mu-1) =
+  mu(1-eps) - 1. This is > 0 iff mu > 1/(1-eps), which is implied by mu > 1/(1-2eps).
+  - A positive gap along n means the projections [n.a - h(n), n.a + h(n)] are disjoint, so the
+    closed squares are disjoint. This holds for any unit n, not only edge normals.
+  - The identity and h >= 1/2 were checked exactly for 2000 random rational unit normals.
+- Walls: mu a_x - h = mu(a_x - h) + (mu-1)h >= -mu eps + (mu-1)/2 = mu(1/2-eps) - 1/2, which is
+  > 0 iff mu > 1/(1-2eps). The upper wall is symmetric. SOUND.
+- At mu = 1/(1-2eps) exactly: walls >= 0 and pair gaps >= eps/(1-2eps) > 0, so the result is
+  still admissible, but not strict at walls.
+- Sharpness, exact:
+  - An axis square overshooting x >= 0 by eps = 1/100 has margin exactly 0 at mu = 1/(1-2eps),
+    and a negative margin at mu - 10^-9. So 1/(1-2eps) is sharp for the lemma's form.
+  - For pairs alone the sharp threshold is 1/(1-eps): a parallel overlap of depth eps has gap
+    exactly 0 there.
+- Counterexample attempts (the brief's request), all exact:
+  - 3000 random 2-3 square configurations with eps in (0,1/2): strict at mu = 1/(1-2eps)+10^-12,
+    and admissible with pair gaps >= eps/(1-2eps) at mu = 1/(1-2eps) exactly;
+  - 1287 rotated pairs, placed at contact by bisection on the exact SAT gap and then pushed in by
+    10^-9 to 10^-1, including vertex-into-edge and near-corner cases;
+  - near-wall and corner cases are included through the random centres and the wall test.
+  - Result: no counterexample. None can exist by the proof.
+
+Optional improvement A' (PROVED; not load-bearing; not registered as a claim):
+- Under RC1-A's hypotheses with eps < 1, translate by (eps,eps) and then scale by any
+  mu > 1/(1-eps).
+- The squares mu(a_i+(eps,eps)) + R_iQ form a strict packing in [0, mu(L+2eps)]^2.
+  - Pairs: as above, mu(1-eps) - 1 > 0.
+  - Walls: the translated margins m >= 0 become mu m + (mu-1)h >= (mu-1)/2 > 0.
+- The side is > (L+2eps)/(1-eps), which beats L/(1-2eps) iff L > 2 - 4eps (always here).
+- The candidate window becomes eps < (U-L)/(U+2), about 1.40 times RC1-A's (U-L)/(2U) at
+  L ~ U. It was exercised strictly on the same 3000 cases.
+
+## Item 3: E1 controls with my own code (adv_rc1_check.py)
+
+U enclosure, own route:
+- The P_t list equals archive root_exact2.py (parsed).
+- My own Sturm chain gives exactly 1 root in (3/8,1/2], and P_t(3/8) < 0 < P_t(1/2).
+- Bisection to width 2^-240. N = (t+1)(t+5) and D = 1+2t-t^2 are positive and increasing, so
+  U is in (N(lo)/D(hi), N(hi)/D(lo)). The width is < 2^-200, and the enclosure lies inside
+  (9351/2000, 11689/2500).
+- U = 4.6755300936045509516341112704831466487671... This agrees with the producer's 45 digits
+  and with the E1 decimal L to 5e-61.
+
+My RC1-Q construction differs from the producer's scheme:
+- centres lambda*a rounded to 2^-k (not 10^-k);
+- t = s/(1+c) after my own quarter-turn normalisation, approximated with limit_denominator
+  (not decimal rounding);
+- lambda = L'/L_dec.
+
+| run | L' | exact result | min wall | min pair gap |
+|---|---|---|---|---|
+| A_V | V = 11689/2500 > U | strict packing | 7.4758e-6 = (lambda-1)/2 | 1.4952e-5 = lambda-1 |
+| B_up | ceil(U*2^72)/2^72 (= U + 1.30e-23) > U | strict packing | 1.3862e-24 | 2.7724e-24 = lambda-1 |
+| M1 (lambda = 1, rounding only) | as B_up | rejected | 0 | -5.9e-37, pair (3,13) |
+| M2 | floor(U*2^72)/2^72 < U | rejected | -3.0e-23 | -5.1e-23, pair (3,15) |
+
+- RC1-A repairs of M1 and M2 are strict, with sides +1.30e-23 and +2.80e-22 above U. An
+  E1-derived configuration never lands below U, as expected.
+- Team B's e1_rational_at_V.json (49d4f23), checked by my code, is a strict packing at V: min
+  wall 7.48e-6, min gap 1.495e-5, pair (3,13).
+- The certificates adv_cert_A_V.json and adv_cert_B_up.json are CONTROLS above U, not
+  improvements. E1 is not excluded anywhere, and no exclusion is claimed.
+
+## Objections
+
+- None load-bearing.
+- Cosmetic N-A1: the Remark's "mu L ~ L(1+2eps)" should read "mu L > L/(1-2eps)"; users must
+  apply the exact bound.
+- Cosmetic N-A2: the producer's rc1_control_output.txt prints float(L') to 22 significant
+  digits. For example "L'=4.675600000000000200373" for V, and 4.675530093604550074815 for M2,
+  where the tail digits are binary artefacts. The exact comparisons are correct (the code
+  compares Fractions), but the displayed digits are misleading. Suggested repair: print exact
+  truncated decimals, as adv_rc1_check.py does.
+- Scope note: eps must be the SAT (edge-normal) depth, as stated. The crossing example above
+  shows that vertex penetration is not a valid substitute.
+
+## Reproduction
+
+    /opt/homebrew/bin/python3 teams/team-a/runs/20260923-03/adversary-rc1repair/adv_rc1_check.py
+
+- Expected: 33 PASS lines, "RESULT: ALL PASS", exit 0, about 30 s.
+- The script is deterministic (seed 20260923) and uses only the standard library. float() is
+  used for display only.
+- It reads archive/legacy_workspace/{candidate_data.json, root_exact2.py} and runs git show
+  49d4f23:.../e1_rational_at_V.json.
+- It writes adv_rc1_summary.json, adv_cert_A_V.json and adv_cert_B_up.json. The output is saved
+  in adv_rc1_output.txt.
+- sha256 of adv_rc1_check.py: b1ac846299416dec1b3b42fedc2acdfb168bf6bb42220750a42858e104c6223b.
+
+## Coverage gained and remaining gap
+
+- Audit result: TEAM-A-R02-RC1REPAIR is SOUND in both parts (RC1-Q and RC1-A), with the
+  cosmetic notes above.
+- No exclusion and no improvement: s_17 < U remains open in both directions.
+- Remaining: master acceptance of RC1 and RC1REPAIR; G; the Lean objective.

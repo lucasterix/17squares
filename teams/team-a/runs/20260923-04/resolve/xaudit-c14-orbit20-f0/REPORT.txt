@@ -1,0 +1,147 @@
+# Resolver report: xaudit-c14-orbit20, finding 0 (TEAM-A-R04-C14O20-LOST, item L2)
+
+(The harness refused a REPORT.md write; this REPORT.txt is the report.)
+
+- Claim ID / approach family: TEAM-A-R04-C14O20-LOST (family A-14, the typed relaxation
+  R14 ^ X14, constant orbit si 20 with hole cells {(1,1),(2,2)}). The claim is CONDITIONAL on
+  C14-TOK only through the relaxation's setting. It is diagnostic and excludes nothing.
+- Producer: c14-orbit20 (run 20260923-03). Auditor: xaudit-c14-orbit20, verdict GAP on L2.
+- Resolver: teams/team-a/runs/20260923-04/resolve/xaudit-c14-orbit20-f0/ (run 20260923-04).
+- RESOLUTION: REPAIR. The L2 wording is false as written. It fails at 4 of the 8 witnesses,
+  including one H1H1 witness. The exact counterexample is below, followed by a repaired
+  wording that is proved by exact computation. Severity: statement (numeric detail of a
+  diagnostic claim). No proof gap. No exclusion or dependent claim changes.
+- Label of the repaired L2: COMPUTED_RIGOROUS (exact Fractions) over the 8 witness points.
+
+## 1. The disputed step
+
+- claim_lost.json, ORBIT20.md section 2 (row L2) and REPORT.txt line 41 say:
+  "L2 sharp A-A separation ... 14 pairs per H1H1 witness".
+- RESULT.md line 59 and RESULT.json say: "At each of the 8 coupled const-0 witnesses ...
+  sharp A-A separation fails on 14 pairs (L2)".
+- Object: the 8 coupled witness files of shard const-0. All 8 are byte-identical (sha256) in
+  c14-orbit20/witness_in/, in 20260923-01/c14-shards/const-0/witness/ and at commit 0b065d6.
+  - H1H1_{mm_mapD, mp, pm, pp}
+  - H2H2_{mm, mp_mapH, pm, pp}
+  They are relaxation points, not packings. Each gives exact rational T centres and 14 core
+  centres. The claim reads the core centres as A-square centres, since the core of an
+  A square is centred at its centre (C14X section 1.0).
+
+## 2. Definitions and re-derivation of the condition (Lemma S1)
+
+Two closed unit squares with disjoint interiors, unsigned tilts <= e = 1/64, centres c, c',
+D = c' - c.
+- Separating-axis theorem for convex polygons: the Minkowski difference has edge normals
+  that are edge normals of one of the two squares. So some edge normal n of one square (the
+  owner) has |n.D| >= h(n) + h'(n).
+- The owner has h(n) = 1/2. The other square has h'(n) = (|n.u'| + |n.v'|)/2 >= 1/2, because
+  |a| + |b| >= sqrt(a^2 + b^2) = 1. Hence |n.D| >= 1.
+- The owner's orientation, taken modulo pi/2, has a representative psi with |psi| <= e.
+  - For n = (cos psi, sin psi): |n.D| <= |Dx| + |sin psi| |Dy| <= |Dx| + |Dy|/64.
+  - For n = (-sin psi, cos psi): |n.D| <= |Dy| + |Dx|/64.
+- Therefore g(c,c') := max(|Dx| + |Dy|/64, |Dy| + |Dx|/64) - 1 >= 0 for every such pair.
+  This is Lemma S1 as the producer states it. It is valid as a necessary condition.
+- "S1 fails on a pair" at a witness means g < 0 for the two A centres. The count is over the
+  C(14,2) = 91 unordered pairs of occupied cells.
+
+## 3. Exact recount (own code, Fractions only)
+
+l2_count.py imports nothing from the producer or the auditor.
+- It reads centres_abs and determines the layout from the data: T0x, T0y, T1x, T1y, then the
+  14 cells in sorted key order "kl" (k = column, l = row), each as (x, y).
+- Justification: all 14 centres lie in their (Fix) boxes
+  [ks + s/2, ks + d + s/2] x [ls + s/2, ls + d + s/2], with s = 3937/4000 and d = 3693/5000.
+  The alternative "x...x, y...y" reading violates them (asserted).
+
+Results (exact; no pair has g = 0, so the strict and non-strict counts agree):
+
+| witness | S1-violating pairs | pairs that separate it from 14 (exact sign) |
+|---|---|---|
+| H1H1 mm (mapD) | 14 | - |
+| H1H1 mp | 14 | - |
+| H1H1 pm | 13 | 01-10 satisfies S1: g = +0.00865 > 0 |
+| H1H1 pp | 14 | - |
+| H2H2 mm | 13 | - (13 pairs, incl. 10-21 with g = -0.733) |
+| H2H2 mp (mapH) | 14 | - |
+| H2H2 pm | 11 | 02-12 and 20-21 satisfy S1 (g = +4.16e-4); both are violated at H2H2 mm/pp (g = -3.9e-5) |
+| H2H2 pp | 13 | - |
+
+- Total: 106 pair-instances. Range 11-14.
+- Exact rational values of the decisive margins are in l2_count.log. Examples:
+  - H2H2 pm, 01-12: g = -63176753842064146556232523350869570059/9327181214111803344544285372234654720000.
+  - H1H1 pm, 01-10: g = +792947247511745484908096457974701316947/91691039006623459028174250163273097216000.
+- Near misses (satisfied, not counted, exact positive): 10-20 at H2H2 mm (+2.95e-5) and at
+  H2H2 pp (+1.38e-5).
+- Consistency check: S1 is invariant under the 8 isometries of [0,V]^2 (they permute or
+  negate Dx, Dy).
+  - mapD = exact image of H1H1 pp under the diagonal reflection (x,y) -> (y,x).
+  - mapH = exact image of H1H1 mp under the rotation (x,y) -> (V-x, V-y).
+  - The counts agree (14 = 14 in both cases), as asserted.
+- The same counts appear in the producer's own log (out/wit_analyze.log, read for
+  information only, not used as evidence). They also match the auditor's counts.
+
+## 4. Certified counterexample to the wording
+
+- w20_H1H1_pm_coupled.json has exactly 13 S1-violating pairs. This refutes
+  "14 pairs per H1H1 witness".
+- w20_H2H2_pm_coupled.json has exactly 11. With H1H1 pm, H2H2 mm and H2H2 pp (13 each), this
+  refutes "fails on 14 pairs at each of the 8 witnesses".
+
+## 5. Repair (proved sufficient)
+
+Replace the L2 clause (claim_lost.json; RESULT.md/RESULT.json line 59; ORBIT20.md table row
+L2; REPORT.txt line 41) with:
+
+"L2 sharp A-A separation (Lemma S1, max(|dx|+|dy|/64, |dy|+|dx|/64) >= 1) fails at every
+coupled witness, on 11-14 of the 91 A-A pairs (A centres = core centres): 14 at H1H1 mm,
+mp, pp and H2H2 mp; 13 at H1H1 pm and H2H2 mm, pp; 11 at H2H2 pm. The pair 12-21 fails at
+all 8 by 0.0127-0.0133, and chain pairs fail too, e.g. 00-01 at all 8 by 0.0106-0.0114."
+
+Proof of the repaired clause:
+- Each count is a finite exact computation from the exact rational witness coordinates
+  (l2_count.py).
+- The safe-rounded ranges are asserted exactly in l2_ranges.py:
+  - 12-21: all 8 amounts lie strictly in (127/10000, 133/10000);
+  - 00-01: all 8 amounts lie strictly in (106/10000, 114/10000).
+- "Fails" is justified by Lemma S1 (section 2). S1 is a true necessary condition, so a pair
+  with g < 0 cannot be realised by A squares (tilt <= 1/64) with those centres.
+- The repaired statement matches the auditor's proposed repair. It is derived here
+  independently.
+
+## 6. Impact on dependents
+
+- LOST is diagnostic and excludes nothing.
+- No file under runs 20260923-03 or 20260923-04 uses the number 14 of L2 (grep).
+- TEAM-A-R04-C14O20-KILL (iii) uses only the violation of aa:12:21 at every coupled witness.
+  That is re-confirmed here at all 8 (g between -0.0133 and -0.0127).
+- The other LOST items L1 and L3-L5 are not in dispute (auditor: reproduced exactly). They
+  were not re-derived here.
+
+## 7. Negative control
+
+- E1 (archive/legacy_workspace/candidate_data.json, 60-digit decimals as exact rationals) is
+  an actual packing at U < V.
+- The 10 squares with min(|sin|,|cos|) <= 1/65 (tilt < 1/64) satisfy S1 on all 45 pairs
+  (min g = 0 at 4 touching pairs). So S1 does not exclude E1.
+- Output: e1_s1_control.py prints "E1 S1 CONTROL PASS". Nothing here excludes any packing.
+
+## 8. Reproduction
+
+(from teams/team-a/runs/20260923-04/resolve/xaudit-c14-orbit20-f0/)
+- `/opt/homebrew/bin/python3 l2_count.py ../../../20260923-03/c14-orbit20/witness_in`
+  prints COUNTS {H1H1: mm 14, mp 14, pm 13, pp 14; H2H2: mm 13, mp 14, pm 11, pp 13} and ends
+  with "L2 RECOUNT DONE".
+- `/opt/homebrew/bin/python3 l2_ranges.py ../../../20260923-03/c14-orbit20/witness_in`
+  ends with "L2 RANGES OK".
+- `/opt/homebrew/bin/python3 e1_s1_control.py /Users/lucas/Documents/ChatGPT/maths/17squares-team-a`
+  ends with "E1 S1 CONTROL PASS".
+- Hashes: SHA256SUMS.txt.
+- Disclosure: I read the producer's wit_analyze.log and the const-0 witness_check.py /
+  c14x_verify.py (for the variable layout) for information only. The layout was re-derived
+  from the data by the Fix-box test. No producer or auditor code was imported or run.
+
+## 9. Remaining gap
+
+- None for this item once the wording is replaced.
+- LOST stays diagnostic. C14 exclusions remain CONDITIONAL on C14-TOK. The si-20 tiling is
+  partial. G is unresolved.

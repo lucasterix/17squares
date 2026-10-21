@@ -1,0 +1,162 @@
+EXT461: independent non-author derivation of the proof chain
+ext461-analytic, Team A run 20260924-03 (A-20260924-010). Plain-text proof.
+(.txt because the harness refuses .md writes here. No TeX engine was used.)
+
+Object audited: Kleddamag (direction) with OpenAI Codex (research, code,
+certificate), "A verified lower bound for seventeen unit squares", repository
+Kleddamag/17-squares-certified-bound, tag v1.0.0, commit
+a499e2c739ce7853fa04c8bcdc85caf1c2b01b37 (MIT), PROOF.md; certificate
+global-certificate.json sha256 0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec.
+Method lineage credited by the authors: Mira-acc/17squares (ac464dd),
+Guzhou0806/N17 R038 (32edfd3), Joshua Levy / jlevy/squares. None of it was
+authored by Team A.
+
+Conventions. All squares closed. Q_s = [-s/2, s/2]^2. R_x = rotation by +x.
+Container [0,L]^2, L = 4613/1000; parent side A = 99853/100000;
+L/A = 461300/99853. "Packing" = the PROBLEM.tex definition (containment,
+pairwise disjoint interiors, contact allowed). Weights are integers in units
+of 10^-9. Sites S (8988 points of [0,L]^2), weights w_p >= 0; triples T (2008
+sets of 3 distinct sites), weights w_T >= 0. For any set X of the plane:
+   C(X) = sum_p w_p [p in X] + sum_T w_T [ |T cap X| >= 2 ].
+M = sum_p w_p + sum_T w_T = 16998427356; Gamma = 1000020517; 17 Gamma - M = 1921433.
+
+--------------------------------------------------------------------------
+Lemma 1 (capacity). If X_1,...,X_n are pairwise disjoint sets, then
+sum_i C(X_i) <= M.
+Proof. A site lies in at most one X_i. If X_i, X_j (i != j) both contained two
+elements of the 3-set T, the two 2-subsets would be disjoint, so |T| >= 4,
+false. Hence every feature is charged at most once; all weights are >= 0
+(checked exactly, P2/P3). Summing over features gives the bound.  QED
+(Neither closedness nor containment in the container is needed here.)
+
+Lemma 2 (strict concentric core). Let P = c + R_phi Q_A, K = c + R_theta Q_B,
+B > 0, delta = phi - theta. Then K is contained in int P iff
+B(|cos delta| + |sin delta|) < A.
+Proof. int P is convex and K = conv(vertices), so K in int P iff every vertex is
+in int P. In the frame of P a vertex of K is R_{-delta}(+-B/2, +-B/2); the
+largest absolute coordinate over the four vertices is (B/2)(|cos d|+|sin d|).
+int P = {|coords| < A/2}.  QED
+Corollary 2'. If int P_i are pairwise disjoint and K_i is in int P_i, then the
+closed sets K_i are pairwise disjoint (including boundary points), whatever
+boundary contacts the parents have: K_i cap K_j is in int P_i cap int P_j = empty.
+
+Lemma 3 (whole angle interval). Row (a,b,t,B), u in [a,b], phi = 2 atan u,
+theta = 2 atan t. With alpha = 1+ut > 0, beta = u-t: tan(delta/2) = beta/alpha,
+cos delta = (alpha^2-beta^2)/N, sin delta = 2 alpha beta/N,
+N = alpha^2+beta^2 = (1+u^2)(1+t^2) > 0.
+Condition of Lemma 2 for ALL u in [a,b] holds if on each piece of [a,b] split at
+u = t (s = sign beta):  Kq(u) = alpha^2-beta^2 > 0  and
+P_s(u) = A N - B(alpha^2 - beta^2 + 2 s alpha beta) > 0.
+Both are rational quadratics in u; their exact minima over closed intervals
+(endpoints plus an interior vertex if convex) were computed for all 7853 rows
+(premise_check.py): min Kq > 0.99999; min P > 0 (about 1.37e-12);
+the endpoint margin A - B max(g(a),g(b)), g = cos d + |sin d|, has minimum
+exactly 1/10^12, as the producer states.
+The producer's route (endpoint check only, PROOF.md l.60) is also valid:
+delta(u) is continuous and strictly increasing in u, so
+delta([a,b]) = [delta(a), delta(b)], inside [-pi/4, pi/4] when both endpoints
+are; g = sqrt2 cos(|delta| - pi/4) increases with |delta| there, so the maximum
+of g is at an endpoint. PROOF.md states the conclusion ("throughout each
+interval") without the monotonicity sentence; the code checks only endpoints.
+This is objection O-1 (textual), repaired by that sentence.
+
+Lemma 4 (D4 folding, wraparound, endpoints). Let G be the 8 isometries of
+[0,L]^2. The site weights and the triple weights are G-invariant (checked
+exactly for every one of the 8 maps, premise_check.py). Hence C(gX) = C(X).
+R_{phi+pi/2} Q_A = R_phi Q_A, so the orientation matters only mod pi/2.
+If phi mod pi/2 lies in [0,pi/4], take g = id; otherwise the diagonal reflection
+sigma(x,y) = (y,x) gives sigma P = sigma c + R_{-phi} Q_A, with orientation
+pi/2 - (phi mod pi/2) in (0, pi/4). g P is a legal parent (g preserves the
+container). The catalogue covers u in [0, b_last], b_last = 207107/500000,
+b_last^2 + 2 b_last - 1 > 0, i.e. phi in [0, pi/4 + ...]; rows are contiguous
+closed intervals starting at 0 (a_0 = 0, a_{k+1} = b_k). u = sqrt2 - 1 (phi = pi/4)
+is interior to the last row. A parent at a shared endpoint may use either row
+(both rows are verified at that endpoint). Select the core K' of gP from the
+row; K = g^{-1} K' lies in int P (isometry) and C(K) = C(K'). The choice is
+made parent by parent: no symmetry of the packing is assumed. QED
+(Sign convention: the sweep evaluates the core c + R_theta Q_B, matching the
+containment check. Even a sign error would be harmless: x -> L-x maps the
+row's domain onto itself and orientation theta to -theta, so the per-row minima
+for theta and -theta coincide. Own-code test on rows 6237, 2474, 7852 with
+theta negated: identical minima.)
+
+Lemma 5 (legal centre domain). P = c + R_phi Q_A is in [0,L]^2 iff
+c in [h, L-h]^2, h = (A/2)(|cos phi| + |sin phi|) (bounding-box half-width).
+For u in [0,1): h = (A/2) f(u), f(u) = (1+2u-u^2)/(1+u^2).
+Let m = min(f(a), f(b)) > 0. q(u) = (1+2u-u^2) - m(1+u^2) has leading
+coefficient -(1+m) < 0, so q is concave and q >= min(q(a), q(b)) >= 0 on [a,b];
+i.e. f >= m on [a,b], with equality at an endpoint. The legal domains are
+nested concentric squares, hence
+   union over u in [a,b] of legal domains = [r, L-r]^2,  r = A m / 2,
+exactly (not a subset; not a lossy superset). 0 < r < L/2 for every row
+(min H = L/2 - r > 1.6). Code reading: Python validate() passes H = L/2 - r to
+geometry(), which sweeps the rotated square [-H,H]^2 (container frame, centred
+at (L/2, L/2)); the JS checker uses H = (L/2 - r) G R in its units. Both are this
+exact set. Queried cells: Python takes, per slab, all y-cells meeting
+(ymin, ymax) of the polygon over the slab (floor/ceil against integer event
+coordinates, equivalent to exact comparison); JS computes the same interval by
+clamped extrema. For a convex region the projection of its interior on the
+y-axis is the open interval (ymin, ymax), so the queried cells are EXACTLY the
+open cells meeting the open domain. Own code reproduces the producer's per-row
+slab and cell counts exactly on 76 rows.
+
+Lemma 6 (arrangement, closed event cells, degeneracies). Fix a row; use
+core-frame coordinates (rotate by -theta about the container centre). For a
+site p, E_p = {c : p in c + R_theta Q_B} = p - R_theta Q_B is a closed square,
+axis-parallel in the core frame, side B. For T = {i,j,k}:
+{c : |T cap K_c| >= 2} = E_ij u E_ik u E_jk, E_ij = E_i cap E_j, and for Booleans
+[x+y+z >= 2] = xy + xz + yz - 2xyz. Hence, at EVERY centre c,
+   C(K_c) = sum_p w_p 1_{E_p}(c) + sum_T w_T (1_{E_ij}+1_{E_ik}+1_{E_jk}-2 1_{E_ijk})(c).
+Non-degeneracy (new, exact, degeneracy_check.py): every triple has Euclidean
+diameter^2 <= 318595502419709/2e15 (diameter < 0.39913) while every B >= 0.99836;
+spans in any rotated frame are <= the diameter, so every pair and triple
+rectangle is non-empty with both sides >= B - 0.39913 > 0.59, in every row and
+for every orientation. The producer's clause "omission of degenerate
+rectangles" is therefore vacuous for this certificate (the own sweep counts
+14776 = 6744 + 3*2008 + 2008 rectangles in every sampled row).
+Event lines: X, Y = all rectangle edge coordinates plus polygon vertex
+coordinates. On an open cell (x_k,x_{k+1}) x (y_i,y_{i+1}) every closed
+rectangle with edges in X x Y either contains the cell or misses it, so the
+charge is constant there. c -> C(K_c) is upper semicontinuous (non-negative
+combination of indicators of closed sets: E_p, and the finite union of closed
+E_ij). The closed domain D = [r,L-r]^2 has non-empty interior; every c in D is a
+limit of points of int D off all event lines, each in an open cell meeting
+int D. If every such cell has value >= Gamma, then
+C(K_c) >= limsup C(K_{c_n}) >= Gamma. This covers event lines, tangencies (edge
+coincidences), cell corners, the domain boundary and the domain corners.
+Own control: at 79 argmin cells the logical charge at an interior rational
+point equals the sweep value, and at all 4 corners it is >= the cell value.  QED
+
+Computational premise CP. For every one of the 7853 rows, the minimum over
+open cells meeting int D of the signed sum is >= Gamma = 1000020517 units.
+Status: asserted by two producer implementations (same method class: rectangle
+arrangement + slab sweep + range minimum). Own-code exact spot check: 76
+distinct rows (36 sampled incl. global-min row 6237 and 40 tightest rows by the
+producer's record) agree exactly in minimum, slab count and cell count.
+Full fresh replay: ext461-replay; code inspection: ext461-code. CP is the only
+premise of EXT461 not proved or fully re-verified in this report.
+
+Theorem assembly (conditional on CP). Suppose 17 unit squares are packed in
+[0,s]^2 with s <= L/A. They are also packed in [0,L/A]^2 (monotonicity in the
+container side). Scaling by A gives 17 parents of side A in [0,L]^2 with
+pairwise disjoint interiors. For each, Lemmas 3-5 give a core K_i in int P_i
+from its (folded) row, and Lemma 6 + CP give C(K_i) >= Gamma. By Corollary 2'
+the K_i are pairwise disjoint; Lemma 1 gives 17 Gamma <= sum C(K_i) <= M,
+contradicting 17 Gamma - M = 1921433 > 0. So no packing exists for s <= L/A.
+
+Lemma 7 (attainment, strictness). The set F of feasible sides is closed.
+Proof. Let s_n -> s* with packings (a_i^n, theta_i^n) in [0,s_n]^2, s_n <= s_1.
+Pose space [0, s_1]^2 x [0, 2pi]: compact; pass to a subsequence with poses
+converging to (a_i, theta_i). Each point of the limit square Q_i is a limit of
+points of Q_i^n in [0,s_n]^2, so Q_i is in [0,s*]^2. If int Q_i cap int Q_j
+contained a point x, pick eps with the disk B(x,2 eps) inside Q_i cap Q_j; for n
+large Q_i^n and Q_j^n contain B(x,eps) (a unit square whose pose is close to
+that of Q_i contains every compact subset of int Q_i at positive distance), so
+int Q_i^n cap int Q_j^n is non-empty, a contradiction. QED
+F is non-empty (E1), up-closed, closed, and disjoint from (0, L/A]; hence
+s_17 = min F exists and s_17 > L/A = 461300/99853.
+
+Dependencies on the internal registry: none. EXT461 does not use WP147, CM9,
+F15, RC1 or any candidate (C14-TOK, C14X, C13-TOK, RD-EXT, H16-R3, S1/S2/W+).
+If accepted, 461300/99853 = 4.61979... would supersede 147/32 = 4.59375 as the
+recorded lower bound; it is consistent with E1 (U = 4.67553... > L/A).

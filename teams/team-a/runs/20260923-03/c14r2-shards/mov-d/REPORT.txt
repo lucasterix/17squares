@@ -1,0 +1,83 @@
+# c14r2-shards/mov-d -- REPORT (C14 round 2, moving-hole structures si 4 and 136)
+(The harness refuses REPORT.md, so this is REPORT.txt.)  Producer: Team A worker mov-d, runs
+20260923-03 (interrupted) and 20260923-04 (this resume).  Directory:
+teams/team-a/runs/20260923-03/c14r2-shards/mov-d/.  Input certificates: c14-merge/certs @ cbdaffe
+(hard links, sha256 checked); code c14-struct-decide @ 08b11ad, byte-identical (COPIED_SHA256.txt).
+
+## Claim / experiment
+- Family: C14 residual tiling of the typed relaxation R14 AND X14 (C14X.md), decoupled mode,
+  moving-hole patterns si 4 and si 136 only (explicit list, not a range).
+- Status: COMPUTED_RIGOROUS for the certificate facts below (exact Farkas leaves re-checked by my
+  byte-identical copy of the producer verifier c14x_verify.py; the non-author kernel A has NOT
+  yet re-checked the round-2 certificates).  CONDITIONAL on C14-TOK and C14X (candidates, not
+  master-accepted).  Not a statement about the unrestricted problem.
+- Domain: packings at L <= V = 11689/2500 in the class C14 (exactly three unsigned tilts in
+  (1/64, pi/4], the rest <= 1/64), reduced by C14-TOK/C14X to the moving-hole pattern si; a
+  "multiset" is the region cells of the three tilted (T) squares; tilt boxes in m = tan(t/2) over
+  [1/128, 41422/100000]; interiors disjoint, boundary contact allowed (as in C14X.md).
+- Statement: for si 136 no region multiset of the three T squares admits a feasible point of the
+  relaxation (all 50 open 3-multisets of the merged OPEN_SET closed).  For si 4 the open
+  3-multisets are reduced from 59 to 4 (verified), of which 2 more are closed by complete
+  producer certificates whose verification is still pending (see below).
+
+## Per structure
+- si 136: CLOSED (decoupled), verify_v1.log (run 03): VERIFY PASS, 0 failures, closure 0 open.
+- si 4: OPEN.  Verified (verify_v2a, restricted run, VERIFY PASS, 0 failures): 4 open multisets
+    {a,h,h}, {b,c,h}, {c,h,h}, {c,h,e}
+  with h = 0e111e22 (the fixed-hole cell (1,2)), a = 0e001e11, b = 0e001e22, c = 0e111e11,
+  e = 0e011e22.  Producer state:
+    {b,c,h}, {c,h,e}: all 8 sign jobs COMPLETE (stage t1, run 03; 6.72M and 4.61M leaves) --
+      verification pending (too heavy for the loaded machine in this session).
+    {a,h,h}: 6 of 8 sign jobs complete (ppp ppm pmm mpp mmm computed, pmp derived); mpm has 31
+      open time-limit boxes (T), mmp will be derived from mpm.  Obstacle: time only (no LP-
+      feasible centre found; all open boxes are T boxes).
+    {c,h,h}: ppp 19 T, ppm 22 T; pmm, mpp, mpm, mmm not started; pmp, mmp to be derived.
+      Obstacle: time only (about 2 min per T box; estimated 8-9 CPU hours).
+  Mechanism: the decoupled pair h-h has an LP-feasible centre near 42.5 deg for signs mm, mp,
+  pm, and a-h, b-h, c-h, h-d, h-e are pair-feasible for some signs, so every open multiset
+  needs its triple job.  Closed this session (verified): {h,h,d}, {h,h,e}, {b,h,h}, {h,h,h};
+  and (run 03, verified now) {b,h,d}, {h,d,e}.
+
+## Proof / certificate
+Each complete job is a tiling of its F-domain (product of the singles' open leaves) by boxes,
+each with an exact Farkas tree over all options of valid disjunctions (C14X.md).  A multiset is
+excluded when some sub-multiset is excluded for every sign (verifier closure_of).  Exclusion of
+a multiset means: no configuration of the relaxation, hence no actual packing of that type.
+
+New producer-side tools (disclosed; no evidence by themselves; everything is re-checked by the
+unchanged verifier):
+1. c14x_cont.py -- checkpointed continuation: a job stopped by its time limit keeps its "T"
+   boxes, which are unexamined nodes of the bisection tree of its initial boxes; tiling them
+   further and appending leaves keeps a bisection refinement, which the verifier's covers()
+   accepts (it has no depth bound).  Test: {h,h,d} in 8-second slices reproduced the unsliced
+   leaf counts exactly and verified complete.
+2. c14x_msymm.py -- derives a job from the complete job with T squares of the SAME cell
+   relabelled (perm only; reuses Map of the round-1 c14x_symm.py, byte-identical copy; core
+   keys fixed).  Rows are per square or per unordered pair, so a relabelling maps the Farkas
+   certificate of one instance to that of the other.  9 derived jobs (perms (1,0,2), (0,2,1),
+   (1,2,0), (2,0,1)) all verified complete in verify_v2a.
+3. Split weights (round-1 option) were timed on chh T boxes and NOT used (no consistent gain).
+c14x_tile.py, c14x_run.py, c14x_verify.py, c14x_geom.py etc. are byte-identical to 08b11ad.
+
+## Reproduction (paths relative to this directory; Python /opt/homebrew/bin/python3, stdlib)
+- Restricted verification (expected: "VERIFY PASS", "jobs verified: 248, complete tilings:
+  200, failures: 0"; si-4 closure 4 open multisets as listed):
+  C14X_VERIFY_JOBS=verify_v2a_jobs.json C14X_VERIFY_PROCS=2 python3 c14x_verify.py certs
+- Full verification (all certificates; about 23.3M leaves):
+  C14X_VERIFY_PROCS=2 python3 c14x_verify.py certs
+- Producer summary view: python3 plan.py -v ; certificate hashes: verify_v2a_sha256.txt.
+- Negative control: python3 e1_control.py -> E1 at U and at V have 7 tilts > 1/64 (not in
+  C14): E1 CONTROL PASS (e1_control.log).  No exclusion here applies to E1.
+
+## Adversarial checks
+My verifier copy is byte-identical to the producer verifier (author-side kernel B); the
+non-author kernel A must still re-check round 2 in the planned two-kernel merge.  Coupled jobs
+(mcpairs h-h pp/pm, incomplete) are not used for any closure.  No R14 AND X14 witness found.
+
+## Coverage gained and remaining gap
+Gained (conditional on C14-TOK, C14X): si 136 closed; si 4 from 59 to 4 verified open multisets
+(2 of them closed by complete but unverified producer certificates).  Remaining: {a,h,h} (one
+sign job, 31 T boxes), {c,h,h} (about 8-9 CPU hours), verification of {b,c,h}, {c,h,e} and the
+{a,h,h} jobs, and the non-author kernel re-check.
+Resume (continue both multisets, then full verification):
+  zsh teams/team-a/runs/20260923-03/c14r2-shards/mov-d/run_resume.sh

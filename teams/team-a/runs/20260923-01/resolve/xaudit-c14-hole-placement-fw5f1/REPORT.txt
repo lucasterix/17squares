@@ -1,0 +1,159 @@
+# Resolver fw5f1: HP-CLASS objection (xaudit-c14-hole-placement, Sec. D)
+(The harness refused REPORT.md; this is REPORT.txt, as the task instructions allow. No TeX engine, no Lean.)
+
+- Item / family: Theorem HP-CLASS of TEAM-A-R03-C14P (family A-14, PLACEMENT.txt Sec. 1).
+  Objection: GAP from the auditor xaudit-c14-hole-placement, who proposed a same-row separation repair.
+- Inputs (identical to commit 350180e; producer content from 7bac6d4), SHA-256 prefixes:
+  - c14-hole-placement/PLACEMENT.txt b974575c7b2bcf10
+  - xaudit-c14-hole-placement/REPORT.txt 64d88e9839a8eae6
+  - fourteen-core/FOURTEEN.tex fa3bc7d4a0070647
+- Status: RESOLVED by REPAIR.
+  - The disputed inference is not valid as written.
+  - The supplied repair (Lemma S, Lemma R, Corollary H) is PROVED and sufficient.
+  - The HP-CLASS statement and every enumeration count are unchanged.
+  - Severity: proof-gap.
+- Domain and conventions:
+  - Closed unit squares with disjoint interiors in [0,L]^2 with L <= V = 11689/2500. Only containment in
+    [0,V]^2 is used. Boundary contact is allowed.
+  - s = 3937/4000, d = 3693/5000, I = (d,s).
+  - A squares have unsigned tilt <= 1/64 rad. Each carries its open core (p,p+s)x(q,q+s), centred at the
+    square's centre (the core lemma).
+  - A phase is generic when no probe is a core endpoint. For a slider with p in C_k, the only non-generic
+    phase in I is its breakpoint p-ks. For a fixed token, p-ks lies in [0,d], outside I.
+
+## Resolution
+
+1. The disputed step. PLACEMENT (X) says "each slide moves one token one column left (TOK(e)), i.e. one
+hole one column right". The "i.e." needs the slider's target cell to be a hole just before the breakpoint.
+The cited facts (TOK(a),(e) and the mu_j/column-sum argument) do not give this.
+
+Exact counterexample to the inference at the level of the cited facts (hp_sep_check.py, part P2):
+- Fourteen pairwise disjoint open s-cores in [0,V]^2, with beta = (d+s)/2 and q = l*s:
+  - row 0: p = beta, beta+s, 3s;
+  - row 1: p = 0, s, 2s;
+  - rows 2 and 3: p = 0, s, 2s, 3s.
+- They satisfy Lemma counts and every assertion of C14-TOK (a),(b),(c),(d),(e),(g).
+- The two row-0 sliders (p in C_0 and p in C_1, with p_i - p_j = s) share the breakpoint beta.
+- The holes change from {(0,0),(3,1)} to {(2,0),(3,1)}: the row-0 hole jumps two columns.
+- Such jumps would break the contiguous supports and the XY exclusion. The support pair
+  {(0,0),(2,0)}, {(3,1)} is absent from the enumerated list (hp_enum.py).
+So the gap is genuine. Only the geometry of the unit squares excludes the configuration (the tilt-0
+squares at these cores overlap), and the written proof does not use it.
+
+2. Repair.
+
+Lemma S (PROVED). If two squares of unsigned tilt <= 1/64 have disjoint interiors and centres c_i, c_j,
+then max(|dx|,|dy|) >= 64/65 > s.
+Proof.
+- Let the edge normals be u = (cos phi, sin phi) and v = (-sin phi, cos phi), with |phi| = t <= 1/64.
+- For |z_x|,|z_y| <= r we have |u.z| and |v.z| <= r(cos t + sin t) <= r(1+t) <= 65r/64.
+- With r = 32/65, the closed box c+[-r,r]^2 lies in Q, so the open box c+(-r,r)^2 lies in int Q.
+- If |dx| < 64/65 and |dy| < 64/65, the midpoint of c_i and c_j lies in both open boxes. This
+  contradicts disjoint interiors.
+- Exact margin: 64/65 - s = 19/52000. QED
+The auditor's separating-axis version is also correct: |n.dc| >= 1, while |n.dc| <= s(1+sin(1/64)) <=
+255905/256000 < 1. Lemma S is a shorter proof of a slightly stronger fact.
+
+Lemma R (PROVED: a slider enters a hole). Fix a generic b and a row l. Let token i be in row l at b,
+with p_i in C_k and breakpoint a0 = p_i - ks, so that it slides from column k+1 to k. Then for generic
+a < a0 near a0, no token in row l at b has column k.
+Proof.
+- Take delta below the distance from a0 to every other breakpoint.
+- Suppose a token j != i in row l at b has column k on (a0-delta, a0).
+- On (a0, a0+delta), token i has column k. The cells are distinct (Lemma counts), so j's column
+  differs from k there.
+- By TOK(e), j's column is constant or drops by exactly 1 at its single breakpoint. So beta_j = a0 and
+  p_j = a0 + (k-1)s, hence p_i - p_j = s.
+- Both cores contain b + ls in their y-projections, so |q_i - q_j| < s.
+- Then |dx| = s < 64/65 and |dy| < 64/65, which contradicts Lemma S. QED
+The transposed lemma (rows and columns swapped) holds by symmetry.
+
+Corollary H (PROVED: hole dynamics in one row). Fix a generic b, a row l and a breakpoint a0.
+- Notation:
+  - O-/O+ are the columns of row l occupied just below/above a0;
+  - H-/H+ are their complements;
+  - T is the set of target columns of the row-l sliders at a0.
+- (i) T is contained in H-, and T+1 is contained in O-.
+- (ii) H+ = (H- \ T) u (T+1).
+- (iii) If H- = {h_1 < ... < h_m}, then H+ = {h_r + [h_r in T]}, and this list is strictly increasing.
+  If h_r is in T, then h_r+1 lies in O-, so h_r+1 < h_{r+1}.
+  So each hole moves by 0 or 1 column, and by 1 exactly when a token of its row slides into it.
+  The sorted order is kept.
+- (iv) If m = 1, at most one token slides. If m = 0, no token slides.
+Proof. (i) is Lemma R. For (ii): the other tokens keep their columns, and row membership at a fixed b
+does not depend on a. (iii) is shown above. (iv): the targets are distinct cells of H-.
+Hence each sorted hole column is nondecreasing with unit jumps, and its set of values is an integer
+interval.
+
+Exhaustive check (P3): rows with 2 or 3 tokens have 15 admissible one-breakpoint transitions.
+- The 10 that satisfy Lemma R all have unit hole moves and keep the order. A 3-token row has at most
+  one slider. Two sliders occur only from columns {1,3}, which is allowed since p_i - p_j = 2s.
+- The 5 that violate Lemma R all contain adjacent sliders and a jump >= 2.
+
+3. Sufficiency.
+- (C): TOK(g), unchanged.
+- (X): TOK(g) makes the rows constant.
+  - If l1 != l2, H gives interval supports [a_j,b_j].
+  - If l1 = l2, it gives two ordered supports with a1 < a2 and b1 < b2.
+  - Full rows have no slider.
+- (Y): the transpose of (X).
+- (XY): the formula H(a,b) = {(kappa(a),l*),(k*,lambda(b))} comes from TOK(d) and is not disputed here.
+  - Take a generic b0 with lambda(b0) != l*; it exists because lambda is non-constant. At b0, row l*
+    has exactly one hole, in column kappa(a).
+  - By H, kappa attains every integer in [a1,b1]. By the transposed lemma, lambda attains every integer
+    in [a2,b2].
+  - If k* is in [a1,b1] and l* is in [a2,b2], choose a with kappa(a) = k* and b with lambda(b) = l*.
+    Both holes would then equal (k*,l*), which is impossible. This justifies the enumeration's exclusion.
+
+My own enumeration (hp_enum.py) reproduces the counts exactly:
+- C: 21 = 13 HOME-far + 4 HOME-near + 4 LINE-near;
+- X/Y: 154 = 55 GLOBAL + 74 LINE-far + 25 LINE-near;
+- XY: 42 = 24 GLOBAL + 12 LINE-far + 6 LINE-near.
+The list gives necessary conditions only; it does not claim that the patterns are realisable. The class
+definitions are the producer's. The diagonal-clique issue in PAT belongs to resolver fw5f2.
+
+Wording fix for PLACEMENT (X):
+- Replace the phrase "i.e. one hole one column right" with: "a token slides only into a hole of its own
+  row (Lemma R, from Lemma S), so at each breakpoint every hole moves by 0 or 1 column, keeping the sorted
+  order (Corollary H)".
+- Add Lemmas S and R to the proof.
+Precision on the auditor's wording:
+- "Each hole moves exactly one column per breakpoint" should read "by at most one, and by one exactly
+  when a token of its row enters it".
+- Two same-row tokens can slide together from columns two apart, and then both holes of a 2-token row
+  move at once. This does not affect contiguity. The auditor's repair is otherwise correct.
+
+4. Status after the repair.
+- (C), (X) and (Y) are PROVED from the core lemma, Lemma counts, TOK(a),(b),(e),(g) and Lemmas S and R.
+- (XY), and so the whole trichotomy, is CONDITIONAL on C14-TOK (c) through (d). TOK (c) is a
+  COMPUTED_RIGOROUS candidate, audited SOUND by xaudit-fourteen-core, and not master-accepted.
+- Not used: RP3/RP4 (Team-A-audited, not master-accepted), MP6/MP7 (unaudited), and the candidates
+  TEAM-A-R01-STRUCT and RP4O1.
+- Remaining gap for this item: only the named TOK(c) dependency. PAT and G are untouched.
+
+## Reproduction (run from this directory; standard library; exact Fractions)
+
+| command | expected last line |
+|---|---|
+| /opt/homebrew/bin/python3 -B hp_sep_check.py | HP_SEP_CHECK PASS (about 1 s; it reads E1 with git show 49d4f23:...) |
+| /opt/homebrew/bin/python3 -B hp_enum.py | HP_ENUM PASS C 21 X/Y 154 XY 42 |
+
+SHA-256 prefixes: hp_sep_check.py 0938d6f763468ae1, hp_enum.py 733fcb995237441c.
+P1-P4 are exact. P5 is a sampled sanity check of the inscribed square on exact rational rotations; it is
+not a proof, and the proof of Lemma S is analytic.
+
+## Adversarial checks and controls
+
+- Negative control (P4): Lemma S holds on every pair of near-axis squares.
+  - Team B's exact rational E1 at L = V (49d4f23): 10 near-axis squares, minimum Chebyshev distance
+    1.000015 >= 64/65 (exact).
+  - The 60-digit E1 at L = U: minimum distance about 1.000000 (numerical control).
+- Nothing is excluded here. E1 has seven tilted squares and lies outside C14. No relaxation is claimed
+  infeasible.
+- Disclosure: I read the producer's holes_classify.py and the header of the auditor's xa_classify.py to
+  understand the model. I neither imported nor ran them.
+
+## Coverage and remaining gap
+
+No new exclusion. This closes the HP-CLASS proof gap: supports are contiguous and the XY exclusion is
+valid. HP-CLASS stays CONDITIONAL on C14-TOK (c), in the XY branch only.

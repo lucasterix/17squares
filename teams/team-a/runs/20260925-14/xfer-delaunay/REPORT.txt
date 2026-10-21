@@ -1,0 +1,199 @@
+xfer-delaunay: non-author audit of lem:del, the empty-circle cotangent sign and the pairing step of thm:transfer
+==============================================================================================================
+
+Run 20260925-14, queue A-20260925-027 revision 1, lens 2 of 3. Worker: xfer-delaunay (NON-AUTHOR).
+Start date -u: Fri Sep 25 04:06:57 UTC 2026.  End date -u: Fri Sep 25 04:10:42 UTC 2026 (report written; see footer).
+Object: git show 9f56007:research/master/delaunay-transfer-20260925/BOUNDARY_TRANSFER.tex,
+lines 557-653 (section "Transfer through a Delaunay triangulation", lem:del, definitions of I, B, E,
+thm:transfer), read together with REPORT.md in the same directory.
+Compute: NONE. No process was run. check_transfer.py and TRANSFER_CHECKS.json were not opened or run.
+Every numerical example below is exact hand arithmetic with rationals, written out in full so that
+a reader can re-check it line by line.
+(A REPORT.md write was refused by the harness, so this report is REPORT.txt, as the rules require.)
+
+DEPENDENCIES (status from control/claims.json at 9f56007)
+- TRIANGLE-AREA: accepted-master-audited. Used only through prop:localq, i.e. only for E >= 0.
+- BOUNDARY-TRANSFER: master-proof-audit-pending. This is the object; this report is one of its audits.
+- lem:clip / prop:localq: part of BOUNDARY-TRANSFER, audited by lens 1 (xfer-clip). Treated as
+  GIVEN here, as the brief says. Items 1-3 do not depend on it, except through the E >= 0 step.
+- No other registry claim is used. The wall-frame theorem and the boundary-edge penalty are out of scope
+  (Team B) and were not used for any verdict.
+
+CONVENTIONS
+P is a finite set of distinct points in R^2, not all on one line, n = |P| >= 3, and K = conv P
+(a compact convex polygon with nonempty interior). A "triangulation" is a finite set of
+nondegenerate closed triangles with vertex set exactly P and union K. Their interiors are pairwise
+disjoint, and any two meet in a common face: nothing, a common vertex or a common full edge. An edge
+is "boundary" if it lies in the boundary of K, and "interior" otherwise. When a circumdisk is called
+"empty", it is the OPEN disk that is meant, so points ON the circle are allowed. For an edge e of T,
+alpha_{T,e} in (0,pi) is the angle of T at the vertex opposite e.
+
+ITEM 1: lem:del existence by the paraboloid lifting.  VERDICT: PROVED (SOUND), three editorial clarifications
+Claim, for all P as above: there is a triangulation of K with vertex set exactly P in which every
+triangle has an empty open circumdisk with respect to ALL of P. The local angle property follows
+(item 2). My own derivation follows.
+(a) Exposure, so that no point is dropped. Put phat = (p,|p|^2). For r in P with r != p,
+    |r|^2 - (2p.r - |p|^2) = |r-p|^2 > 0. So the nonvertical plane Pi_p: z = 2p.x - |p|^2 has every
+    lifted point on or above it, and it meets the lifted set only in phat. Hence
+    Pi_p ∩ Kh = conv(lifted points on Pi_p) = {phat}, where Kh = conv(lifted). So phat is an
+    exposed point of Kh, hence a vertex of Kh. It is also the lowest point of Kh over p. The text's
+    arithmetic is correct.
+(b) The lower subdivision covers K. Kh projects onto K. The function
+    f(x) = min{z : (x,z) in Kh} is convex (its epigraph over K is Kh plus a vertical ray) and
+    piecewise affine. Take x in int K. A supporting plane of Kh at (x,f(x)) cannot be vertical,
+    because then x would be on the boundary of K, and Kh lies above it. So (x,f(x)) lies in a
+    2-dimensional face with a nonvertical LOWER supporting plane. The closed projections of these
+    faces therefore cover int K, and hence cover K. Two faces of a polytope meet in a common face of
+    both. The projection is injective on the graph of f, so two projected cells meet in a common face
+    (a vertex, an edge or nothing). Vertical facets of Kh exist exactly when three or more points of P
+    are collinear on a hull edge. They project to boundary segments, not to cells.
+(c) Cells are cocircular, contain no other points, and every point is a vertex. A nonvertical plane
+    z = 2o.x + k contains phat iff |p-o|^2 = k + |o|^2, and phat lies strictly above that plane iff p
+    is strictly outside that circle. So a lower cell C is the convex hull of exactly the points of P
+    on one circle Gamma_C, and every other point of P is strictly outside Gamma_C. Points on a circle
+    are in strictly convex position, since a line meets a circle at most twice. So every point of
+    P ∩ Gamma_C is a vertex of C. Apart from its vertices, C contains no point of P in its interior
+    or on an edge, because points strictly outside Gamma_C are outside the closed disk. By (a), each
+    phat lies on the lower boundary and is a vertex of Kh, so p is a vertex of every cell that
+    contains it. The set of cell vertices is therefore all of P.
+(d) Refinement. Triangulate each cell by noncrossing diagonals, with any choice of diagonals. Every
+    triangle is inscribed in Gamma_C, so its open circumdisk contains no point of P.
+    Edge-to-edge across cells: let T1 lie in cell C1 and T2 in cell C2, with C1 != C2, and let
+    F = C1 ∩ C2, a common face. Then F = C1 ∩ H for a supporting line H of C1. H also supports T1, so
+    T1 ∩ F = T1 ∩ H is a face of T1. The only points of P on F are its endpoints (step c), so T1 ∩ F
+    is one of three things: F itself as a full edge of T1, an endpoint of F, or empty. The same holds
+    for T2, so T1 ∩ T2 = (T1∩F) ∩ (T2∩F) is a common face. Inside a cell, the diagonal triangulation
+    is edge-to-edge. The result is therefore an edge-to-edge triangulation of K with vertex set
+    exactly P.
+Coverage of the four cases in the brief:
+- ALL prescribed centres are vertices and none is dropped, by (a) and (c). PROVED.
+- Collinear boundary centres. A circle meets the line of a hull edge in at most two points, so a hull
+  edge containing m >= 3 points of P is split into m-1 triangulation edges. The boundary vertices are
+  therefore exactly the points of P ∩ boundary(K), and b equals the number of boundary edges, as the
+  Euler count |T| = 2n - b - 2 requires. I re-derived that count from 3|T| = 2E_int + b and
+  n - E + |T| = 1 for a triangulated disk.
+  Exact check: P = {(0,0),(1,0),(2,0),(1,1)} has lifts z = 0,1,4,2. The plane z = x+y passes through
+  the lifts of (0,0), (1,0) and (1,1), and the lift of (2,0) is strictly above it (4 > 2). So the
+  cells are (0,0)(1,0)(1,1) and (1,0)(2,0)(1,1). The point (1,0) is a vertex, and b = 4. PROVED.
+- Cocircular points, i.e. non-unique Delaunay triangulations. Step (d) allows an arbitrary refinement,
+  and every choice keeps every open circumdisk empty. If all of P lies on one circle, all lifts are
+  coplanar and there is a single cell. The text treats this case separately and correctly: the plane
+  cannot be vertical, because P is not collinear. Check: in the 3x3 unit grid, every cell is a unit
+  square with coplanar lifts, and either diagonal may be used in each cell. PROVED.
+- Non-collinear with n >= 3. Non-collinearity is needed only so that K has interior and the lower
+  faces are 2-dimensional. It is a hypothesis of both lem:del and thm:transfer. PROVED within the
+  stated scope.
+Editorial clarifications. These are not mathematical gaps: each is a standard fact, and its proof is
+supplied above.
+- C1. "Distinct projected faces have disjoint interiors and meet along common edges" should read
+  "... and meet in a common face (a common edge, a common vertex, or not at all)". Two cells can meet
+  in a single vertex. Edge-to-edge still holds, by (d).
+- C2. State that the "lower faces" are the 2-dimensional faces with a nonvertical supporting plane
+  that has Kh above it, and that vertical facets over collinear hull points project to boundary
+  segments.
+- C3. State why the third vertices C and D lie on opposite sides of line AB. The two triangles share
+  the full edge AB and have disjoint interiors. If C and D were on the same side, the two interiors
+  would overlap near the midpoint of AB.
+
+ITEM 2: empty circle to cotangent sign.  VERDICT: PROVED (SOUND)
+Take the setting of the text: A=(0,0), B=(l,0), C=(x,h), D=(y,-k) with l, h, k > 0 (C and D are on
+opposite sides of AB, by C3). The circle through A, B, C is X^2 + Y^2 - lX + vY = 0 with
+v = (lx - x^2 - h^2)/h. It vanishes at A, at B (l^2 - l^2 = 0), and at C by the choice of v.
+The power of D with respect to this circle is y^2 + k^2 - ly - kv. D is not in the OPEN disk iff this
+power is >= 0, which (after dividing by lk > 0) is
+    (x^2 + h^2 - lx)/(lh) + (y^2 + k^2 - ly)/(lk) >= 0.
+Cotangents: at C, CA = (-x,-h) and CB = (l-x,-h), with CA.CB = x^2 - lx + h^2 and |CA x CB| = lh.
+At D, DA = (-y,k) and DB = (l-y,k), with DA.DB = y^2 - ly + k^2 and |DA x DB| = lk. The two terms are
+therefore cot(ACB) and cot(ADB), as the text says.
+- Signs and weak equality. For alpha, beta in (0,pi), cot alpha + cot beta = sin(alpha+beta)/(sin alpha
+  sin beta), and the denominator is positive. Since alpha + beta is in (0,2pi), the sum is >= 0 iff
+  alpha + beta <= pi, and it is 0 iff alpha + beta = pi iff D is ON the circle. The weak inequality
+  corresponds exactly to allowing points on the circle. PROVED.
+- Nonconvex union of the two triangles. The derivation never uses convexity of ACBD. An exact instance
+  in an actual Delaunay triangulation: P = {A(0,0), B(2,0), C(6,2), D(6,-2)}. B lies inside triangle
+  ACD, so the only triangulation with vertex set P is the fan ABC, ABD, BCD, and this is the lifting
+  triangulation. The union of ABC and ABD has a reflex angle at B. With l = 2:
+  cot(ACB) = (36+4-12)/4 = 7 and cot(ADB) = 7, so the sum is 14 >= 0. The coefficient is 1/2, and the
+  paired contribution is 7. PROVED.
+- Obtuse opposite angles. The formula holds for every angle in (0,pi), and at most one of the two
+  angles can be obtuse. An exact instance: A(0,0), B(4,0), C(2,1), D(2,-5).
+  cot(ACB) = (4+1-8)/4 = -3/4, so the angle at C is obtuse. cot(ADB) = (4+25-8)/20 = 21/20. The sum
+  is 3/10 > 0. The circumcircle of ABC has centre (2,-3/2) and radius 5/2, so its lowest point is
+  (2,-4). With D at (2,-4) the sum would be -3/4 + 12/16 = 0 (weak equality). For D = (2,-k) with
+  k < 4 the sum is negative, and the configuration is not Delaunay, as the equivalence predicts. The
+  other diagonal, CD, has cot at A and at B equal to -1/12 each, with sum -1/6 < 0. So the lifting
+  triangulation uses AB. PROVED.
+- The local property holds for EVERY interior edge, including after refining cocircular cells. The
+  empty-circle property from item 1 is global: no triangle's open circumdisk contains ANY point of P.
+  So the local inequality holds for every interior edge, whichever cells its two triangles come from.
+  If AB is a diagonal inside a single cell, then C and D lie on the same circle and alpha + beta = pi
+  exactly (the cotangent sum is 0). If AB separates two different cells, the inequality is in fact
+  strict. Suppose D were on Gamma_{C1}. Then dhat would lie on the supporting plane of C1, so D would
+  be a vertex of C1. The cells C1 and C2 would then share the non-collinear points A, B, D, which
+  forces C1 = C2. Strictness is not needed. PROVED.
+
+ITEM 3: pairing coefficient and sign convention.  VERDICT: PROVED (SOUND)
+- Same coefficient. p(T,e) = ((l_e^2 - 2)_+/4) cot alpha_{T,e}, and the factor depends only on the
+  length of e. Let e = AB be an interior edge with triangles T1 = ABC and T2 = ABD. Then
+      p(T1,e) + p(T2,e) = ((l_e^2 - 2)_+/4) (cot ACB + cot ADB).
+  The angles used are the angles opposite e in each triangle, which are exactly the two angles in
+  lem:del. The factor is >= 0, so each paired term is >= 0 and I >= 0. PROVED.
+- Regrouping. Summing p(T,e) over all triangles T and their edges e gives I + B. Each interior edge
+  has exactly two incident triangles (the triangulation is edge-to-edge and K is convex), and each
+  boundary edge has exactly one. No edge is assumed to be short, and interior edges may have any
+  length.
+- Sign convention. q(T) = Delta(T) - sum_e p(T,e), so Delta(T) = q(T) + sum_e p(T,e): the corrections
+  are ADDED BACK to recover the area. Summing over T gives
+      |K| = |T|/2 + E + I + B = n - b/2 - 1 + E + I + B.
+  Hence n = |K| + b/2 + 1 - E - I - B. The step E >= 0 gives the displayed bound
+  n <= |K| + b/2 + 1 - I - B. The step I >= 0 is used only to DROP -I from this upper bound on n,
+  giving n <= |K| + b/2 + 1 - B. If every boundary edge is <= sqrt(2), then B = 0, which gives
+  eq:hullonly. The direction is correct. An individual p can be negative, and p is never replaced
+  by |p|.
+- Exact hand check of the whole identity. No process was run. Use the obtuse instance from item 2.
+  It is realised by axis-parallel unit squares centred at A(0,0), B(4,0), C(2,1), D(2,-5): every
+  pair of centres differs by at least 1 in x or in y, so the interiors are disjoint.
+  Counts: n = b = 4, |T| = 2, |K| = (1/2)*4*6 = 12.
+  Interior edge AB: l^2 = 16, coefficient 7/2, p(ABC,AB) = -21/8, p(ABD,AB) = 147/40, I = 21/20.
+  Boundary edges: AC and CB have l^2 = 5, coefficient 3/4 and opposite cotangent 2, giving 3/2 each.
+  BD and DA have l^2 = 29, coefficient 27/4 and opposite cotangent 2/5, giving 27/10 each.
+  So B = 42/5.
+  Triangles: q(ABC) = 2 - (-21/8 + 3) = 13/8 and q(ABD) = 10 - (147/40 + 27/5) = 37/40. Both are
+  >= 1/2, and both agree with lem:clip's formula N/(16 Delta): 52/32 and 148/160. E = 31/20.
+  Identity: n - b/2 - 1 + E + I + B = 1 + 31/20 + 21/20 + 42/5 = 12 = |K|. It holds exactly, with
+  one negative p, an obtuse angle and a long interior edge. The inequality reads 4 <= 111/20.
+  Sharp cocircular check, the 3x3 unit grid: |K| = 4, b = 8, n = 9. Diagonals have length sqrt(2),
+  so their coefficient is 0. Boundary edges have length 1, so B = 0. Every triangle is right
+  isosceles with q = 1/2, so E = 0. Then 9 - 4 - 1 = 4 = |K|, for every choice of diagonals.
+
+OBJECTIONS
+None affects validity. C1-C3 are editorial clarifications, and the proof of each is supplied above.
+Items 1-3 are fully proved above, so there is no counterexample to look for.
+
+NEGATIVE CONTROL (E1)
+The object makes no exclusion claim. thm:transfer consists of an identity and inequalities that hold
+for every packing with non-collinear centres, so they hold for E1 at U and for the rational E1 at V.
+They cannot exclude either one. Lens 2 ran no computation and did not check E1 numerically; lens 3
+owns the controls. E1 is never assumed optimal.
+
+REPLAY
+There is nothing to replay by machine. Every step above is written out in exact rationals.
+Source: /Library/Developer/CommandLineTools/usr/bin/git show 9f56007:research/master/delaunay-transfer-20260925/BOUNDARY_TRANSFER.tex | sed -n 557,653p
+
+RELEVANCE
+- Validity stage: an independently audited candidate for the lens-2 part (lem:del, the sign on
+  interior edges, the pairing, and the sign direction of the global identity). The verdict for
+  items 1-3 is PROVED, which maps to SOUND. Admitting BOUNDARY-TRANSFER still needs lens 1
+  (lem:clip / prop:localq), lens 3 (the identity, E/I/B and the controls) and master review.
+- Exact gain against the ACCEPTED scopes (23099/5000 < s_17 <= U): none on the scalar interval. The
+  gain is structural. Once BOUNDARY-TRANSFER is admitted, n <= |K| + b/2 + 1 - B holds for every
+  packing with non-collinear centres, with no premise about short interior edges. If all
+  consecutive hull centres are within sqrt(2), then n <= |K| + b/2 + 1. This removes the
+  interior-edge hypothesis from the conditional TRIANGLE-AREA counting consequence.
+- Remaining gap: the boundary term B has no sign and no uniform bound. Applying this to 17 squares
+  still needs quantitative control of long hull edges (the wall frame and the edge penalty, which
+  are Team B's). lem:clip must also pass lens 1.
+- Proposed decision: accept items 1-3 as SOUND with editorial clarifications C1-C3. Lens 2 needs no
+  resolver and no adversary. Leave the scalar interval unchanged, and do not treat E1 as optimal.
+
+Footer: start 04:06:57Z, final end 04:11:37Z (date -u). Caps respected: 0 CPU processes, well under 18 minutes.

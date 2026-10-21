@@ -1,0 +1,148 @@
+# Team A worker rules: run 20260924-03 (inherits run 20260923-01's rules; amendments below)
+
+Checkout: `/Users/lucas/Documents/ChatGPT/maths/17squares-team-a` (Git worktree
+on branch `codex/team-a`; baseline `c91f22d4`, `origin/main` `e2db457` merged).
+All paths are relative to that directory. Work there; do not `cd` elsewhere.
+
+## Read first
+
+`AGENTS.md`, `PROBLEM.tex`, `control/STATUS.md` (all Corrections),
+`control/PROTOCOL.md`, `control/APPROACHES.md`, `control/claims.json`,
+`control/dispatch/team-a.json`, `prompts/SPAWNER_TEAM_A.md`,
+`templates/REPORT.md`, `templates/claim.example.json`, this run's `PLAN.md`,
+`FAMILIES.md`, `../20260922-01/OBJECTION_LEDGER.md`, and your own `BRIEF.md`.
+
+## Hard rules
+
+1. Sources: original reasoning, computation and files inside this worktree only
+   (including remote-tracking refs read with `git show`). No web search or
+   fetch, no connected or external mathematical sources, no other projects, no
+   previous conversations, no MCP tools. Do not read or write anything under
+   `/Users/lucas/Documents/ChatGPT/maths/` outside this worktree.
+2. Files: create or modify files only inside your assigned directory
+   `teams/team-a/runs/20260924-03/<worker>/ (continuing workers: their existing run-03 directory)`. Never edit shared files, other
+   workers' directories, Team B paths, `research/`, `control/`, `scripts/`,
+   or `archive/`.
+3. Git: read-only only (`git show`, `git log`, `git ls-tree`, `git diff`) with
+   `/Library/Developer/CommandLineTools/usr/bin/git`. Never fetch, add, commit,
+   checkout, switch, stash, reset, merge or push. Read Team B inputs from the
+   immutable producer commits named in your brief:
+   `git ls-tree -r --name-only <commit> teams/team-b/runs/20260922-01/<dir>/`
+   and `git show <commit>:<path>`. Never check out `codex/team-b`.
+4. Tools: Python 3.14 standard library only, invoked as
+   `/opt/homebrew/bin/python3`. No pip, no network. Certificates use
+   `fractions.Fraction` or exact integers, or interval arithmetic with a written
+   proof of the enclosure direction. Floats are for labelled discovery only.
+   Never `python -O`. There is no `timeout` binary (use
+   `perl -e 'alarm shift; exec @ARGV' SECONDS cmd`). Keep single runs under
+   about 20 minutes and checkpoint long searches to files. No TeX engine, no
+   Lean: check LaTeX structurally and say so.
+5. Mathematical discipline: every claim states quantifiers, domain, boundary
+   conventions (interiors disjoint, boundary contact allowed, open chords,
+   generic phases defined), dependencies, proof, exact replay command and
+   remaining gap. Distinguish actual packings from relaxations and continuum
+   certificates from samples. Conditional dependencies must be named
+   explicitly: RP3/RP4 are Team-A-audited SOUND but NOT master-accepted;
+   MP6/MP7 are unaudited; TEAM-A-R01-STRUCT and TEAM-A-R01-RP4O1 are
+   candidates. Do not reassign refuted or blocked routes (`FAMILIES.md`).
+6. Objections and audits: an objection you raise must name the exact step,
+   give your own derivation, and come with either a proposed repair or a
+   counterexample attempt; an objection you resolve must be resolved by a
+   proof, an explicit repair or a certified counterexample, never by agreeing
+   or disagreeing with other reviewers. If you cannot resolve it, say
+   "unresolved" and the dependent claim stays pending. Do not import the
+   producer's checkers as evidence; you may read and run them on a copy for
+   information, and you must disclose that.
+7. Mandatory negative control: `V = 11689/2500 > U`, and E1
+   (`archive/legacy_workspace/candidate_data.json`, 60-digit decimals as exact
+   rationals; also Team B's exact rational packings at `L = V`,
+   `git show 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json`)
+   is an actual admissible packing. Any claimed exclusion at `L <= V` must not
+   contain it. Check known relaxation witnesses (PAIR-WITNESS, N1, the `s'`
+   witness, run-01 `NCORE_r1`) when you claim a relaxation is infeasible.
+8. Honesty: an exact counterexample to your own lemma is a result. Never call
+   partial work a proof, never convert a failed search or a zero floating
+   objective into a theorem, round certified thresholds in the safe direction.
+
+## Labels
+
+PROVED · COMPUTED_RIGOROUS · COMPUTED · HEURISTIC · CONDITIONAL (names its
+unproved dependency) · CONJECTURED · REFUTED (with the exact counterexample).
+
+## Deliverables and reporting
+
+- Create `REPORT.md` (template sections) early and update it after every
+  concrete result. Proofs in `.md` or `.tex`; exact checkers in `.py` with the
+  replay command and expected output in `REPORT.md`; a candidate claim gets
+  `claim.json` (id `TEAM-A-R02-<SHORT>`, status `candidate`).
+- Keep tool outputs and file writes moderate; never print large JSON.
+- Final reply: the structured object requested by the spawner, under about
+  600 words of prose fields. The files are the deliverable.
+
+## Amendments for run 20260923-02
+
+- Master inputs for CM9 and WP147 are read with
+  `/Library/Developer/CommandLineTools/usr/bin/git show 04b96a7:<path>` (`git ls-tree -r --name-only 04b96a7 research/master/`).
+  `origin/main` is NOT merged into this checkout.
+- CM9 is unaudited; use it only as the object of audit. WP147 is a Team B
+  candidate; the frozen producer inputs are pinned by sha256 in
+  `research/master/wp-review-20260923/PROVENANCE.json` at `04b96a7`.
+- Use at most two processes (CPUs are shared).
+- If the harness refuses a `.md` write, write `.txt`; your structured output
+  must contain the full report text in any case.
+
+## Amendments for run 20260923-03
+
+- Objective: outcome-open (`git show ba22bc4:control/RESEARCH_PROGRAM.md`).
+  Never assume E1 is optimal. A certified packing below U would refute G.
+- Master inputs: `git show 00050cf:research/master/open-search-20260923/<file>`.
+  Team B's repaired WP147 producer: `git show 65d74da:teams/team-b/runs/20260922-01/wpoint/<file>`
+  (`git ls-tree -r --name-only 65d74da teams/team-b/runs/20260922-01/wpoint/`).
+
+## Amendments for run 20260923-04 (queue revision 4, `be99299`)
+
+- Master-ACCEPTED (canonical registry): WP147 (s_17 >= 147/32), CM9 (some unsigned
+  tilt > 9 deg at L <= V), F15 via Route I-X (no packing at L <= V has fifteen
+  tilts <= 1/64), and the analytic RC1. The interval is 147/32 <= s_17 <= U.
+  The RP3/RP4 and MP6/MP7 numeric domains lie inside CM9.
+- Candidates (label CONDITIONAL): C14-TOK, C14X (W14/X14/G14), C13-TOK,
+  RD-EXT, the Team B H16-R3 (Team A cross-audit SOUND; awaiting master), S1,
+  S2, W+.
+- A new area/zone or count result must add an explicit domain OUTSIDE the
+  accepted CM9 cube (all tilts <= 9 deg). Decimals inside that cube are not
+  coverage.
+- Continuing an interrupted worker: read your directory's INTERRUPTED.md,
+  your own partial files and logs; continue and do not restart completed
+  jobs. Keep the directory; add to it.
+- Master inputs: `git show be99299:<path>`, `git show 4c58761:research/master/state-review-20260923/<file>`.
+
+## Amendments for run 20260924-01 (queue revision 5, `eb7d432`)
+
+- Also master-ACCEPTED now: H16-R3 (second-largest unsigned tilt > 5.79 deg at
+  L <= V), the scoped C14 analytic foundations (MASTER_LEMMAS.tex), and the
+  twelve orbit-20 point certificates. The FULL C14 continuum is NOT closed.
+- Master inputs: `git show f2ed548:research/master/h16-c14-review-20260923/<file>`.
+
+## Amendments for run 20260924-02 (queue revision 6, `14a1856`)
+
+- Master inputs: `git show 1184c11:research/master/new-routes-20260924/<file>` (MOM family, centre-capacity). The master's two arithmetic formulations are NOT independent authorship; floating power iterations only select a polynomial.
+
+## Amendments for run 20260924-03 (queue revision 7, `c5e9ba0`): EXT461
+
+- SOURCE POLICY CHANGE: public primary research is authorized
+  (`git show c5e9ba0:control/SOURCE_POLICY.md`). Cite authors, record the reading
+  depth, pin revisions. Evidence levels are separate (public release, author
+  verification, our partial checks, our full acceptance, master acceptance).
+- EXT461 workers may READ the acquired external repository at
+  `/private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/repo` (pinned a499e2c7), `/private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/exact_parent_side_scan.js`, and use the
+  venv `/private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/.venv` (Python 3.12.13, pinned numpy/numba/llvmlite). This is the
+  ONLY place outside the worktree you may read. Write external run outputs under
+  `/private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/runs/<worker>/`, and copy only SMALL summaries and hashes into your
+  team directory. Do not copy external archives or large files into the
+  repository.
+- No network access during execution. Acquisition is already done
+  (`ext461-acquisition/ACQUISITION.md`). `prepare_secondary.py` must be run
+  with `--source /private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/exact_parent_side_scan.js`.
+- Node.js is v26.0.0 locally (the release recorded 25.6.1): record this.
+- The master triage (`git show ed0775d:research/master/literature-review-20260924/`)
+  is NOT a verifier for your purposes. The jlevy review is informative only.

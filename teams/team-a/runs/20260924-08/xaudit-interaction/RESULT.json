@@ -1,0 +1,80 @@
+{
+  "summary": "Non-author adversarial audit of worker `interaction` (run 20260924-08). All three claimed statements are SOUND. No load-bearing objection was found. Five precision and labelling notes (N1-N5) are recorded. Bounds are unchanged: 461300/99853 < s_17 <= U. E1 (k=7) is an exact packing, satisfies every ATC form and is never excluded.\n\nWhat I checked, all with my own Fraction code (xa_*.py; the worker's code was read but never imported):\n- **Lemma ATC:** re-derived by hand. Covered: flat zone, the chord formula, the anchor, the 1/63 slope bound, the TS2 sandwich, the ATC(a) counting certificate and the ATC(b) probe form. The numerics were checked exactly, plus exact random tests on rational squares and an actual near-tight TS2 configuration (margin 3.65e-4 >= 0).\n- **Witness parse:** validated for all 24 witnesses against each witness's own relaxation rows. Covered: containment, T-T separation, the recorded tt and tc options, and, for coupled witnesses, exact T-vs-core separation with the stored core centres.\n- **ATC-CUTS:** all 24 worker certificates re-verify, with deficits equal to the worker's. The C14 deficits lie in [0.006937, 0.703381]; W-H has 0.147954. All 7 TS2 records re-verify, and the W-H TS2 margin is -0.241306. My own different line grid (V r/997) also cuts all 24.\n- **Typing boxes:** my own W14 and live-component computation reproduces them. They also match the verifier's structure data. Typing is inside master-accepted C14-FOUND (master REPORT at f2ed548).\n- **TP claim:** re-implemented with a different algorithm (bisection, half-plane envelope refutation, partner-pruning fixpoint) on the same 41 lines per band and axis. It excludes all 12 labelled instances: si12 --, ++, +-, -+ and si20 0101/0202 ++, --, +-, -+. The -+ cases were run directly, not by label exchange. The instance data match the eight distinct C14-O20-POINT instances.\n- **Controls:** a localized positive control around the nine actual cross-pair packings gives NOT EXCLUDED 9/9, so the search does not over-exclude. The negative controls pass. E1 has k=7, 24 applicable TS2 instances and minimum margin 0.006248. The nine cross pairs satisfy ATC. The unit-chord mutation behaves as the worker says.\n\nExtension beyond the claim: three further committed round-1 witnesses are also cut by ATC(a). They are the si12 decoupled pair (deficit 0.012125), the si12 decoupled triple 0001-0002-0102 pmp named in the brief (deficit 0.603, also cut by TS2), and an si15 coupled pair (deficit 0.015967). Together that is 26 exact C14 witnesses plus W-H, all cut. These are point cuts only; no job, orbit or class is closed.\n\nNotes, none load-bearing:\n- **N1:** in the original frame the transposed chord formula is x_L(t) = C_x - (t - C_y) tan tau - 1/(2 cos tau), so the slope sign flips.\n- **N2:** the W-H cut depends on Fix for constant C13 patterns. The argument is count-independent and I re-derived it, but it is not master-accepted at k=4, so it should be named on that row.\n- **N3:** the TP result's only non-accepted dependency is Lemma ATC. TP(ii) adds no coverage.\n- **N4:** \"strictly stronger there\" holds pointwise only.\n- **N5:** \"TS2 not applicable to the constant coupled witnesses\" is a grid observation only.\n\nInfrastructure: the worker's files verify unchanged against its SHA256SUMS (18/18) at the end of the audit. The harness refused REPORT.md, so the full report is in REPORT.txt; this summary covers it and the full detail is in that file. At most 2 compute processes were used.",
+  "verdicts": [
+    {
+      "statement_label": "TEAM-A-R08-ATC (Lemma ATC)",
+      "verdict": "SOUND",
+      "detail": "Re-derived by hand. Flat zone: c-|sn| >= 8063/8192 > s = 3937/4000, margin 96/32768000. Vertex offsets are +-(c+-|sn|)/2, so for |t-C_x| < s/2 the line meets only the two near-horizontal edges, at interior points. The chord is (y_B, y_B+1/cos tau) with y_B = C_y + (t-C_x)tan tau - 1/(2cos tau). Anchor: (s/2)(c+|sn|) <= 51181/102400 < 1/2. Slope: tan eps <= 128/8191 < 1/63. TS2: connectedness plus disjointness put T below y_B(t) and T' above y_T(t'), giving >= 1 - |t-t'|/63; using 1/63 is the safe direction. ATC(a) counting: J is confined to the free component of G; anchor order equals J order; B+r <= e and B+r-1 <= g_r. Range anchors [Q1, Q0+s] with strict strips are valid, and the closed slider band is a superset of the accepted open band. ATC(b): one probe per generic core. Exact numeric checks, 400 random rational squares with |m| <= 1/128 on 2400 lines per axis, and an actual near-tight TS2 configuration (margin 3.65e-4) all pass. Precision note N1: in the original frame the horizontal-line left end is x_L(t) = C_x - (t-C_y) tan tau - 1/(2cos tau), so the slope sign flips. The transposed statement is correct when read for the reflected packing (signed tilt -tau). The rigidity bound and TS2 are unaffected.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/xaudit-interaction/xa_lemma.py",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/xa_geom.py",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_lemma.log",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/REPORT.txt"
+      ],
+      "repair_or_counterexample": "No repair needed for soundness. Wording repair N1: state the transposed formula explicitly as x_L(t) = C_x - (t-C_y) tan tau - 1/(2 cos tau), or say that the transposition flips the signed tilt."
+    },
+    {
+      "statement_label": "ATC-CUTS",
+      "verdict": "SOUND",
+      "detail": "COMPUTED_RIGOROUS, replayed by independent code. The witness parse (T variables first, coupled cores in sorted key order, frame u=(c,g a), v=(-g a,c)) was validated for all 24 witnesses against their own recorded rows: B1, T-T SAT, the tt options, 28-42 tc options each, and exact T-vs-core SAT with the stored cores for coupled witnesses. Moving token lists were re-derived from the chains and equal w14_patterns.json. All 24 counting certificates re-verify with my chords (two routines that must agree), my anchors and my arithmetic; the deficits equal the worker's (C14 in [0.006937, 0.703381], W-H 0.147954). All 7 TS2 records re-verify, and the W-H TS2 margin is -0.241306. My own different grid (V r/997) cuts 24 of 24 with re-checked certificates. Dependency note N2: the W-H row uses Fix for the constant C13 class. The master's constant-pattern argument is count-independent (re-derived: distinct cells; sum of column indices = 24 - Sum K; monotone indices; per-token equivalence), but it is not master-accepted at k=4, so it must be named on that row. The C14 rows depend only on the accepted C14-FOUND. Extension: three further round-1 exact witnesses (si12 decoupled pair, si12 decoupled triple 0001-0002-0102 pmp, si15 coupled pair) are also cut, with deficits 0.012125, 0.603300 and 0.015967.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/xaudit-interaction/xa_cuts.py",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_cuts.log",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/xa_extra.py",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_extra.log",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/xa_w14.py"
+      ],
+      "repair_or_counterexample": "Labelling only: name the C13 constant-pattern Fix extension (count-independent MASTER_LEMMAS argument; candidate C13-TOK (e),(g)) as the W-H row's dependency."
+    },
+    {
+      "statement_label": "TEAM-A-R08-ATC-TP (tilt points)",
+      "verdict": "SOUND",
+      "detail": "COMPUTED_RIGOROUS, conditional only on master acceptance of Lemma ATC (itself SOUND). Typing boxes: my own W14 and live components match the verifier data (si12 x [0,172481/64000], y [7937/8000,147339/40000]; si20 [7937/8000,147339/40000]), and the sub-label boxes equal the worker's. Typing is inside master-accepted C14-FOUND (master REPORT at f2ed548, decision 2 and the X14 paragraph). The worker's method steps were re-derived: envelope convexity and concavity, skipping boxes whose chord may vanish, necessity of the slot test, dropping the other T square, SAT need 1/2+h_other(n) in the other square's frame, and the corner maximum. An independent algorithm (bisection plus a partner-pruning fixpoint) on the same 41 lines per band and axis excludes all 12 labelled instances: si12 0102 at m=497689/1280000 with --,++,+-,-+; si20 0101 and 0202 at (8490713/25600000,1828193/5120000) with ++,-- and at 2163319/6400000 twice with +-,-+. The -+ cases were run directly. The instance data match the eight distinct C14-O20-POINT instances. A localized positive control at the nine actual cross-pair packings gives NOT EXCLUDED 9/9, and the negative point controls pass. Notes: N3, TP(ii) adds no coverage (C14-O20-POINT and C14-SI20-FULL are accepted) and TP(i) is measure-zero; N4, 'strictly stronger than R14^X14 there' holds pointwise only.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-08/xaudit-interaction/xa_tp.py",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/run_xa_tp.sh",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si12_mm.log",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si20_0101_pm.log",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/xa_tp_poscontrol.py",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_poscontrol.log",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/xa_controls.py",
+        "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_controls.log"
+      ],
+      "repair_or_counterexample": "Labelling: in claim_tp.json cite C14-FOUND (master-accepted) for the typing rows, and name Lemma ATC as the only non-accepted dependency. Reword 'strictly stronger' as a pointwise statement at the tilt point."
+    }
+  ],
+  "files_written": [
+    "teams/team-a/runs/20260924-08/xaudit-interaction/REPORT.txt",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/SHA256SUMS.txt",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/replay_all.sh",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/run_xa_tp.sh",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/xa_geom.py",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/xa_lemma.py",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/xa_w14.py",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/xa_cuts.py",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/xa_controls.py",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/xa_extra.py",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/xa_tp.py",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/xa_tp_poscontrol.py",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_lemma.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_w14.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_cuts.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_controls.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_extra.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_poscontrol.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_poscontrol_cross_pp_8_8.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/run_xa_tp.out",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si12_mm.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si12_pp.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si12_pm.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si12_mp.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si20_0101_pp.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si20_0101_mm.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si20_0101_pm.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si20_0101_mp.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si20_0202_pp.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si20_0202_mm.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si20_0202_pm.log",
+    "teams/team-a/runs/20260924-08/xaudit-interaction/out/xa_tp_si20_0202_mp.log"
+  ]
+}

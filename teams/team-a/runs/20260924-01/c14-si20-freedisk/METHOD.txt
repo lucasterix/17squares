@@ -1,0 +1,42 @@
+METHOD.txt -- how the si-20 free-disk certificate is organised (worker c14-si20-freedisk).  Proofs: PROOF.md.
+
+1. Reduction.  A C14^c({(1,1),(2,2)}) packing with T squares T1 (cell 0101) and T2 (cell 0202) gives an element of
+   the class K: 14 A squares (Fix), T1, T2 (typing rows, CONDITIONAL on C14X), and the free open disk D = inscribed disk
+   of the third T square (radius 1/2, centre p).  Lemma SL: p in [Lam, V-Lam]^2.  Lemma SYM: WLOG p in
+   F' = {Lam <= x <= y, x + y <= V}.  Lemma RC (H16-R3): max(m1, m2) > R.
+
+2. p-boxes.  F' is covered by closed axis-parallel boxes B (quadtree; sides 1/8, 1/16, 1/32, 1/64, ...).  For a box with
+   centre P and half-diagonal <= h (rational), rho = 1/2 - h: every free D centred in B contains the disk of radius rho
+   about P, so every square Q has dist(P, Q) >= rho.
+
+3. Jobs.  For a p-box, a job is a cluster (a subset of the A squares, and T1 and/or T2 with a tilt box and a sign, or
+   'tilt-free' disks) with the exact rows of fd_core: W+ boxes and chains for the A centres, B1+typing boxes for T
+   centres, and disjunctions: clearance of P against every square of the cluster (Lemma CL, exact case split in 4 + 24
+   options), SAT between T and A squares (Lemma S2 support bound), between T1 and T2, and between diagonal A pairs (S1).
+   A job certificate is a branch-and-bound tree whose leaves are exact Farkas combinations (rows realised on the leaf
+   box by Lemma ROT), dead options (a row infeasible on the box) or empty boxes.
+
+4. Tilt coverage per p-box (for each of the 4 sign pairs): the union of
+     - the rank-cut box [MMIN, R]^2 (Lemma RC),
+     - T1 strips (T1-cluster jobs with tilt box [a,b], sign s1: all m2, both s2),
+     - T2 strips,
+     - all tilts (A-only or tilt-free jobs)
+   covers [MMIN, MMAX]^2 (exact elementary-cell test).
+
+5. Verification (exact, Fraction):  cert/fd_verify.py re-derives every row from the job header via fd_core, checks every
+   tree, every p-box radius condition and tilt coverage, and the cover of F'.  cert/fd_indep.py re-derives every row
+   used in a leaf by a second, independent implementation of the formulas (names -> rows) and compares exactly.
+   cert/fd_selftest.py: randomized exact soundness tests of every disjunction family against actual geometry.
+
+6. Discovery-side code (floats; never evidence): cert/fd_lp.py (bounded simplex), cert/fd_bnb.py (branch and bound),
+   cert/fd_run.py (per-box strategy), cert/fd_sched.py (rounds), disc/*.py (float optimisers of the free radius).
+
+7. Final generation settings (rounds r0-r3; queue files run/q0..q3.json; logs run/r*/log_*.txt):
+   r0 side 1/8 and r1 side 1/16: A-only / tilt-free jobs only; r2 side 1/32 and r3 side 1/64: cert/fd_run.py process3/4:
+   A-only (cells within 1.25 of P) -> single-T clusters (T_i + its 7 neighbouring A cells NB_Ti) tiled over the whole
+   tilt range if T_i is viable at three probe tilts -> rank-cut combination (T1 and T2 each on [R, MMAX]) -> tilt-free
+   -> (centre only) pair fallback (never needed in the final certificate).  Branching: fail-first among the 4 most
+   violated disjunctions.  Tilt tiling: adaptive bisection, fail-fast budgets, partition reuse between neighbouring boxes.
+   Helper scripts used only for discovery/diagnosis: cert/probe.py, cert/scan_rho.py, cert/scan_map.py, cert/prof.py,
+   cert/diag_tree.py, cert/diag_tile.py, cert/dbg_*.py, cert/tip_run.py, cert/boxlemma_probe.py, disc/*.py.
+8. Verification layout: run/verify_all.sh (chunked tree checks + cover), run/verify_chunks.sh, run/indep_tip.sh.

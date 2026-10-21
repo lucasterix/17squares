@@ -1,0 +1,212 @@
+# thirteen-core: family A-13 report (regime R-C)
+
+(The harness refused REPORT.md for this worker; this file carries the report, per WORKER_RULES.
+Proofs: THIRTEEN.txt, plain text, checked structurally.  No TeX engine, no Lean.)
+
+- Claim IDs / family: A-13.  Candidates TEAM-A-R03-C13-TOK, -C13-AREA, -C13-AREA-RC, -C13-NUFF1,
+  -C13-T15NU, -C13-NURP, -C13-FOOT (claim_c13_*.json).  None is audited yet.
+- Producer: Team A run 20260923-01 wave 3, worker thirteen-core, worktree codex/team-a.
+  Immutable inputs: f505750 (coverage-map, fourteen-core, xaudit-fourteen-core, TKPG audit).
+- Status: partial.  Nothing here proves G, changes the recorded bound 73/16, or excludes all of R-C.
+- Domain R-C: packings at L <= V = 11689/2500, exactly four tilts > 1/64 rad (t1 >= t2 >= t3 >= t4,
+  degrees), thirteen "A squares" with tilt <= 1/64 rad.  Closed squares, disjoint interiors,
+  boundary contact allowed, open chords, generic phases exclude probes at core endpoints.
+- Dependencies: FC1 (inherited-audited), TKPG (inherited-audited, fresh audit SOUND), the FF1
+  argument (inherited-audited) re-derived; C14-M1PLUS (candidate, audited SOUND) only for T16 rows;
+  RP4 thm:four (Team-A audited SOUND, NOT master-accepted) only for C13-NURP, which is labelled
+  CONDITIONAL.  MP6/MP7, O1, O1R, STRUCT, RP4O1 are not used.
+
+## Headline
+
+1. NEW MECHANISM, UNCONDITIONAL (L0): the band-area budget.  With J = union of the four bands
+   C_k = (ks+d, (k+1)s) (s = 3937/4000, d = V - 4s, h = s - d) and mu(t) = min over centres of
+   |Q_t n J_per^2| / h^2:
+      every packing at L <= V has  sum_{i=1}^{17} mu(t_i) <= 16,  and mu >= 1 for tilt <= 1/64 rad;
+   in R-C therefore  mu(t1)+mu(t2)+mu(t3)+mu(t4) <= 3  (PROVED: the 13 A cores cover exactly 13h^2
+   of the 16h^2 of J^2; it is the integral over phases of the C14 "hole certificates").
+   mu is certified exactly (branch and bound, Fractions) on 177 tilt intervals covering
+   [1/64 rad, 20 deg] (COMPUTED_RIGOROUS).  The same holds for any product weight phi(x)phi(y) with
+   phi supported in the bands and of band integral h; the edge-heavy weight (13/10, 2/5, 13/10) on
+   band thirds is certified >= 7501/10000 > 3/4 up to 11.18 deg.  Consequence: EVERY R-C PACKING
+   HAS t1 > 11.18 DEG (previously 7.4516 at L0 and 8.28 at L1, conditional on RP4), plus a
+   4-parameter excluded region (e.g. t1 <= 12 forces t2 > 8.7, t3 > 6.2; t2 <= 7 forces
+   t1 > 14.9; t2 <= 5 forces t1 > 18.6).
+2. Token structure for thirteen cores (Task 1): which C14-TOK statements survive, a hand proof that
+   at most one token changes both indices, and three exact 13-square witnesses refuting the
+   natural generalisations.
+3. Per-rank versions of FF1 (L0), TA1-at-scale-s' (L0) and RP4 (L1, CONDITIONAL) with exact tables;
+   in R-C they are mostly superseded by item 1.
+4. Footprints (Task 3): capacities, wall lemma, and a proof that the one-dimensional demand budget
+   is vacuous for four squares against three holes; the demand must be counted in two dimensions,
+   which is item 1.
+
+## Proof or certified construction (statements; proofs in THIRTEEN.txt)
+
+### C13-TOK (Theorem 1.1) -- PROVED, with exact witnesses (COMPUTED_RIGOROUS)
+(a) 1 <= n_k <= 4, sum 13; sorted kappa_1 <= kappa_2 <= kappa_3 nondecreasing; sum k_i = 24 - sum kappa.
+(b) tokens of a row full at some b have constant columns.
+(c) at most one token changes both indices (hand proof: RUN FACT + HOLE MOTION + three cases;
+    the enumeration tok13_enum.py agrees: 18389 two-phase patterns, maximum 1).  "No token changes
+    both indices" is REFUTED by W13-DIAG (12 grid squares + [3/4,7/4]^2).
+(d) column movers never lie in full rows; a both mover's core corner lies in C_{k-1} x C_{l-1}.
+(e) fixed criterion p in [ks, ks+d].
+(f) some column/row is full at every generic phase; at most 9 column and 9 row movers (attained).
+    "Some column is always full" and "K(a1) n K(a2) nonempty" are REFUTED by W13-SWEEP
+    (K = {0,0,0} -> {1,1,1} -> {2,2,2} -> {3,3,3}).
+(g) constant K (Lambda) => constant columns (rows); both => all tokens fixed.
+(h) supp K(a1) n supp K(a2) and supp Lambda(b1) n supp Lambda(b2) are never both empty (from (c));
+    the K-part alone fails: W13-XK (K {0,0,2} -> {1,3,3} while Lambda {0,0,1} -> {0,1,1}).
+Lemma 1.2: wall-chain insets hold verbatim for thirteen cores.
+Witnesses are 13-square configurations, not 17-packings.
+
+### C13-AREA (Lemma 3.1, Theorems 3.2, 3.4, 3.6) -- PROVED + COMPUTED_RIGOROUS
+Lemma 3.1: J_per (s-periodic bands) coincides with J on [0,V]; any interval of length s meets it
+in exactly h, so every core of side s meets J^2 in exactly h^2 and mu(t) >= 1 when ell(t) >= s.
+Theorem 3.2: sum_i |int Q_i n J^2| <= 16 h^2 (disjoint interiors in [0,V]^2), and
+|Q_i n J^2| >= m(t_i).  mu depends only on the unsigned tilt (J_per^2 is mirror symmetric).
+Theorem 3.4 (area_cert.py): for each interval, a rational rotation near its midpoint, eps >= the
+angular deviation (atan enclosure), rho >= eps sqrt(2)/2; for a box of centres every square of the
+family contains the inner square of half side 1/2 - rho - eta(cos + sin), whose band area is
+computed exactly by clipping; boxes below target are split.  Initial boxes tile the half period
+domain (periodicity + point reflection).  All 177 intervals certified at the first target.
+Selected certified values: 0.97 on [1/64 rad, 5.2]; 0.903 on [7.0,7.1]; 0.841 on [8.2,8.3];
+0.793 on [9.0,9.1]; 0.756 on [9.75,9.80]; 0.734 on [10.0,10.05]; 0.643 on [11.0,11.1];
+0.554 on [12.0,12.1]; 0.456 on [13.0,13.1]; 0.279 on [14.9,15.0]; 0.152 on [17.0,17.1];
+0.051 on [19.9,20.0].
+Theorem 3.6: the budget holds for W = phi(x)phi(y), phi >= 0 s-periodic, supported in the bands,
+band integral h (cores still get exactly h^2, total 16h^2).  area_cert_w.py certifies, for
+phi = (13/10, 2/5, 13/10) on band thirds, mu_W >= 7501/10000 on 99 contiguous intervals from
+1/64 rad to 11.18 deg (the next interval [11.18, 11.20] fails at this resolution, bound 0.75009).
+
+### C13-AREA-RC (Corollaries 3.3, 3.5) -- COMPUTED_RIGOROUS (from C13-AREA)
+In R-C: mu(t1)+mu(t2)+mu(t3)+mu(t4) <= 3, sharper: sum_i |T_i n J^2| <= 3h^2 minus the band area of
+the A squares outside their cores; cell-resolved: sum_i |T_i n (C_k x C_l)| <= measure of the
+phases at which (k,l) is a hole.  With Mbar(b) = min of mu_cert over intervals starting below b:
+  * t1 > theta_star = 11.18 (edge weight; the uniform weight alone gives 9.80);
+  * uniform weight: t1 <= 11.5 => t2 > 9.0, t3 > 7.3;  t1 <= 12 => t2 > 8.7, t3 > 6.2;
+    t1 <= 12.5 => t2 > 8.5;  t1 <= 13 => t2 > 8.2;  t1 <= 14 => t2 > 7.6;  t1 <= 16 => t2 > 6.4;
+    t1 <= 18 => t2 > 5.6;
+  * orthants (t2, t3, t4 <= b) => t1 > B: b = 5: 18.6; 6: 17.0; 7: 14.9; 8: 13.3; 8.28: 12.8;
+    9: 11.5 (460 rows in c13_map.json, unequal bounds included).
+
+### C13-T15NU (Theorem 2.2) -- PROVED
+TA1 at scale s' with unequal widths: f(W1) > d', f(W1)+f(W2) > D', (f(W1)+f(W2))/2 + 1/W1 > D'.
+In R-C: t3 <= tau, t2 <= T2, t1 <= T1 excluded (86 rows), e.g. tau = 2: t2 <= 6 -> t1 > 11.71.
+
+### C13-NUFF1 (Theorem 2.3) -- PROVED (FC1 five-chain + FF1 argument with per-rank bounds)
+At most three tilts > delta and per-rank bounds; spacing S <= sigma free.  In R-C with t4 <= tau
+(499 rows), e.g. tau = 1.5, t2 = t3 <= 7 -> t1 > 9.70.  By-product for R-B (delta = 1/64 rad):
+t_mid, t_min <= 7 -> t_max > 10.16; <= 7.5 -> 9.09; <= 8 -> 8.09.  Reproduces FF1 (8.03 passes,
+8.04 fails).
+
+### C13-NURP (Theorem 2.4) -- CONDITIONAL on the RP4 argument
+Per-rank reflected probes with admissibility pruning of interior triples (a triple with
+2 + sum beta > V cannot be the chain interior).  192 rows (b4 = b3), e.g. (t2, t3 <= 7) ->
+t1 > 10.85; (8.28, 7) -> 9.42; (4, 1) -> 24.34.  Reproduces RP4 F1 exactly (uniform 8.28: window
+width 0.00018271047, RP4 records 0.000182707) and fails at 8.29.  In R-C it adds to C13-AREA-RC
+only in the corner t2 <= 5, t3 <= 1 with t1 in (18.6, 24.34].  Applies verbatim to R-B.
+
+### C13-FOOT (Section 4) -- PROVED
+Label capacities 2/3/4 for lines with 3/2/1 cores; at most one chord > (1+gamma)/2 on a 3-core line;
+footprints meet one or two consecutive bands; wall lemma sup A_i >= 1, inf A_i <= V - 1
+(w + f - 2 = (w-1)(2 - gamma - gamma w) >= 0); the 1-D demand budget is vacuous (capacity >= 4 at
+every phase; explicit demand-level assignment); chain lemma (>= 2 interior T squares; all three
+if tilts <= 11.7).  FC1 table in R-C coordinates: t2 <= x => t1 > T_FC1(x): 4: 16.87, 5: 13.48,
+6: 10.71, 7: 8.38.
+
+## Reproduction
+
+From the worker directory teams/team-a/runs/20260923-01/thirteen-core (standard library only;
+PYTHONDONTWRITEBYTECODE=1 recommended; never python -O):
+
+    /opt/homebrew/bin/python3 tok13_witness.py     # TOK13_WITNESS PASS                    (< 1 s)
+    /opt/homebrew/bin/python3 tok13_enum.py        # patterns 18389, max both movers 1; TOK13_ENUM PASS (1 s)
+    /opt/homebrew/bin/python3 c13_tables.py        # C13_TABLES PASS; writes c13_tables.json (about 2 min)
+    /opt/homebrew/bin/python3 area_run.py run      # AREA_RUN PASS; area_cert.json (5 min CPU, ~10 min wall)
+    /opt/homebrew/bin/python3 area_cert_w.py       # AREA_CERT_W PASS; area_cert_w.json (3 min CPU, ~6 min wall)
+    /opt/homebrew/bin/python3 c13_map.py           # theta_star 559/50 (11.18); C13_MAP PASS (< 1 s)
+    /opt/homebrew/bin/python3 controls13.py        # CONTROLS13 PASS                       (2 s)
+
+Output hashes (sha256, first 16 hex): area_plan.json 857de46776184027; area_cert.json 5e62ff5fd361b44e; area_cert_w.json 22612f25e9a83466; c13_tables.json bc1861693a76f88e; c13_map.json c8b3a60ae21a522e; tok13_enum.json 42df87de2de22f88; tok13_witness.json 16561486f8ce476e; controls13.json c78dd706fe9f5c21; 
+All regenerated outputs are deterministic (area_cert.json and area_cert_w.json were regenerated from
+scratch and compared; c13_tables.json likewise).
+`area_run.py plan` regenerates area_plan.json from the float discovery curve flt_mu_curve.json
+(HEURISTIC, produced by flt_mu_curve.py); the plan only fixes the targets, the certificate is exact.
+Enclosures (k13.py, area_cert.py): pi from Euler's atan(1/2)+atan(1/3) with alternating brackets;
+sin/cos by Taylor with Lagrange remainder; degree angles enclosed outward; w bounded above at the
+upper angle; box sides, ell_H and zones rounded down, wall excesses rounded up (grid 1e-30);
+atan(tau) for the rational rotation enclosed by alternating partial sums; sqrt(2)/2 <= 0.7072.
+Continuum coverage: every certificate covers closed tilt intervals and all centres (no sampling).
+Floats appear only in flt_* discovery code and in the random sample generator of controls13.py.
+
+## Adversarial checks and controls
+
+- E1 (candidate_data.json, 60-digit rationals): 7 tilts > 1/64 rad, so E1 is NOT in R-C.  Its exact
+  band-area sum is 15.06 h^2 <= 16 h^2 (Theorem 3.2 not contradicted; E1 uses 94 percent of the
+  budget); its tilt-0 squares have band area >= h^2.  No R-C statement applies to E1 (k = 7), and
+  the general statement has no content at E1's large tilts (mu near 0 above 20 deg).
+- Tightness: the 4x4 axis grid (L = 4) attains 16 h^2 exactly.
+- Random exact cross-check: 1500 random (interval, rational angle inside, rational centre) samples
+  all lie above the certified table (minimum excess 0.0126 h^2 relative).
+- Independent area algorithm: exact integration of chord J-measures agrees exactly with the
+  clipping routine on 200 random squares.
+- Template controls: NU-RP reproduces RP4 F1 and fails at 8.29; NU-FF1 reproduces FF1's 8.03 and
+  fails at 8.04.
+- Known relaxation witnesses (PAIR-WITNESS, N1, s', NCORE_r1) live in R-A; no relaxation is claimed
+  infeasible here.  (Float-level remark only: NCORE_r1's tilts, about 44.99 and 2.79, give float
+  mu values about 0 and 1, so the R-A budget mu(t1)+mu(t2) <= 1 is not contradicted.)
+- No producer code was imported.  I read fourteen-core's c14common.py/c14_map.py/
+  sixteen_inset_cert.py and xaudit-fourteen-core's kernel for comparison only; my kernel (k13.py)
+  uses a different pi formula and remainder bounds; the T16/T15/M1+ values I re-certified agree
+  with the fourteen-core tables (M1+ 1.28 passes, 1.29 fails; T16(3.10) = 19.80; T15(2) = 10.46).
+
+Objections raised: none against other workers' claims.  Two map-level notes for the coverage-map
+maintainer (not objections): (i) R-C's minimal surviving theta_max becomes 11.18 at L0 (was 7.45 at
+L0 and 8.28 at L1); (ii) Theorems 3.2/3.6 applied to the other regimes (remarks in THIRTEEN.txt,
+offered for audit, NOT claimed here) give R-A: t1 > 12.6; R-B: t_max > 11.18; and all tilts
+<= 8.28 (8.17, 7.82) force k = n(1/64 rad) >= 7 (7, 8).
+
+## Coverage gained and exact remaining gap
+
+Gained (L0, subject to audit): R-C n {t1 <= 11.18} is empty, and the orthant tables / pointwise
+budget sum_i M(t_i) <= 3 of c13_map.json; small extra L0 orthants from T15NU and NUFF1 (t3 or t4
+small); at L1 the NURP rows.  New mechanism: integrating the hole certificates over phases turns
+the token count (13 cores, 3 holes) into a quantitative area budget that tilted squares cannot meet
+unless they are tilted enough.
+
+Remaining (exact): R-C packings with t1 > 11.18, sum_i M(t_i) <= 3, b(t1)+b(t2)+b(t3) <= V - 2,
+t2 > 1.28, outside the T16/T15NU/NUFF1 orthants (and at L1 outside the NURP orthants).  This set of
+tilt profiles is nonempty (e.g. all four tilts equal to 12 deg).  Its shape: if t1 <= 12 then
+t2 > 8.7 and t3 > 6.2; t1 > 14.9 when t2 <= 7; t1 > 18.6 when t2 <= 5; the certified budgets say
+nothing more above 20 deg.  Whether any actual packing at L < U lies there
+is open.  Next steps: (1) better weights (the budget is a linear program over weights W with core
+integral h^2 and total 16h^2): the edge-heavy product weight already moved theta_star from 9.80 to
+11.18, a graded certificate for it (targets below its float curve, as done for the uniform weight)
+would sharpen the implications for t1 in (11.18, 14], and non-product weights are untested; (2) the cell-resolved and line-resolved forms (every
+generic phase a: sum over T squares and columns of the J-measure of their chords on a + ks is at most
+3h) couple the budget to the token structure; (3) combine with the chain pinning of FF1/RP (three
+interior T squares) for the corner where all four tilts are near 12 degrees; (4) audit Theorem 3.2 and area_cert.py, whose
+consequences reach R-A, R-B and R-D as well.
+
+## adversary_should_attack
+
+(1) Theorem 3.2 / Lemma 3.1: J_per = J on [0,V]; |core n J^2| = h^2 for EVERY core position; mu
+depends only on the unsigned tilt.  (2) area_cert.py: inner-square containment (rotation erosion
+rho >= eps sqrt2/2, translation erosion eta(cos+sin) with cos, sin >= 0), the rational-rotation angle
+enclosure, the half-domain reduction by the point reflection through (d+h/2, d+h/2), clipping and
+floor_div, and that the 177 intervals cover [1/64 rad, 20] (checked in c13_map.py); the same for
+area_cert_w.py (sub-band clipping, symmetry of phi, contiguity of the 99 intervals to 11.18).  (3) The
+certified-table monotone use Mbar(b) (prefix minima) in c13_map.py.  (4) Theorem 1.1(c) hand proof
+(RUN FACT, HOLE MOTION, case C sub-cases).  (5) Theorem 2.4: admissibility pruning and different
+parameters in the reflected packing; CONDITIONAL on RP4.  (6) Theorem 2.3: free spacing S <= sigma.
+(7) Orthant monotonicity of the per-rank criteria.
+
+## Files written
+
+THIRTEEN.txt, REPORT.txt, k13.py, tok13_witness.py, tok13_witness.json, tok13_enum.py,
+tok13_enum.json, c13_cert.py, c13_tables.py, c13_tables.json, area_cert.py, area_run.py,
+area_plan.json, area_cert.json, area_cert_partial.json (checkpoint), area_run.log,
+area_cert_w.py, area_cert_w.json, area_cert_w_partial.json (checkpoint), area_cert_w.log, c13_map.py,
+c13_map.json, controls13.py, controls13.json, flt_mu_curve.py, flt_mu_curve.json (HEURISTIC),
+claim_c13_tok.json, claim_c13_area.json, claim_c13_area_rc.json, claim_c13_nuff1.json,
+claim_c13_t15nu.json, claim_c13_nurp.json, claim_c13_foot.json.

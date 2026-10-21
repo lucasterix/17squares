@@ -1,0 +1,53 @@
+# c14-shards/moving-0 — Team A run 20260923-01, wave 6 (IN PROGRESS)
+
+Assignment: moving-hole pattern orbits si in
+[0,4,12,14,21,28,34,49,51,69,110,113,121,131,134,136,141,145,150,152,156,160,162,163,170,176,179,184,185,187,188,189]
+of c14-struct-decide @ 08b11ad. Everything is CONDITIONAL on C14-TOK (candidate, audited SOUND,
+not master-accepted) and on C14X.md (Lemma W14, Theorem X14, typing, Lemma M, sections 3-4, 6).
+
+## Setup (done)
+- Producer code copied byte-identically; sha256 in COPIED_SHA256.txt (all equal to 08b11ad).
+- certs/: hard links to the 496 msingles certificate files of my 32 structures (sha256 checked
+  against LARGE_CERT_MANIFEST.json, 0 mismatches). certs/msingles_summary.json is the producer's
+  msingles summary restricted to my structures (a COPY, not a hard link: the driver rewrites
+  summaries with open(...,'w'), which through a hard link would truncate the producer's file).
+- No producer mpairs certificate exists for my structures (the 235 jobs the producer reported
+  complete were unverified and their files were removed; the 5 verified-summary entries for
+  si 4 and 51 are incomplete). All mpairs jobs are rerun here.
+
+## Status
+(updated below as results arrive)
+
+### Stage 1 (10:16-10:31): same-cell pairs with F-domain product <= 16
+- sel_same_le16.json (81 combos, 294 jobs), C14X_JOB_SECONDS=600, --depth 12, --procs 2.
+- Result (producer-side, unverified until the verifier run): 294/294 complete, 0 incomplete.
+- Work list (plan.py, information only): open 3-multisets 1370 -> 802.
+- Machine load 23-33 on 10 CPUs during the run (all shards), so wall-clock limits bite ~2x.
+
+### Stage 2 (launched 10:37): run_stages.sh, sequential
+- 2A sel_s2A.json: same-cell combos with producer timings < 50 s (22 combos), limit 600 s.
+- 2B sel_s2_cover16.json: greedy cross/same cover (cover.py, F-product <= 16; 173 combos), 600 s.
+- 2C sel_s2C.json: same-cell combos without producer timings (19 combos), 1800 s.
+- 2D sel_s2D.json: known-heavy same-cell combos (9 combos: si 0,4,12,51,113,131,134,136,185), 2400 s.
+
+### Stages 2A / P1 / P1b (10:38-11:25)
+- 2A (same-cell, cheap): 85 jobs complete, 0 incomplete.
+- 2B (greedy cover, F<=16) was stopped after 32 complete jobs (si 4 only) to re-prioritise
+  structures that can close; the queue runner run_queue.sh / queue.txt replaced it.
+- P1 (cover of si 14,21,28,69,110,145,150,34,49,121,156; 900 s): 159 jobs, 55 incomplete.
+  Most incomplete cross pairs abort at once with an LP-feasible centre ('F' flag): two T squares
+  in cells of DIFFERENT holes do not interact in the decoupled relaxation (expected, not a
+  witness of anything). cover.py never re-proposes an attempted incomplete combo.
+- Producer-side closure after P1/P1b (information, before verification): si 14, 21, 28, 34,
+  69, 110, 145, 150 have no open 3-multiset; 49: 6, 121: 12, 156: 18 left.
+- Verifier speed probe (copy of si 156 jobs in the scratchpad; 164,074 leaves): 31 s CPU,
+  VERIFY PASS.
+
+### P1c / P2 / P3 / P4 (11:25-13:03), producer-side closure (before verification)
+- P2 same-cell (si 141,160,162,170,176,179,187,188; 1800 s): 32/32 complete.
+- P3 heavy same-cell (si 0,12,51,113,131,134; 2400 s): 24/24 complete (51's hole pair
+  0e110e00 needed 708-1091 s per sign; the producer's 1200 s limit had left mm incomplete).
+- P4 cover (si 0,12,51,113,131,134,160,170): 78 jobs, 32 incomplete (mostly 'F' aborts).
+- Open 3-multisets now (plan.py): 0 for si 0,14,21,28,34,49,69,110,113,121,134,141,145,150,
+  156,160,162,170,176,179,187,188 (22 structures); 4:59, 12:6, 51:1, 131:3, 136:93, 152:38,
+  163:10, 184:10, 185:232, 189:32.

@@ -1,0 +1,246 @@
+rig-compact: A-20260925-028 rev 1, lens 2 (thm:alignment, thm:uniform)
+(REPORT.md write was refused by the harness; this is REPORT.txt per rules.)
+
+Worker: rig-compact (NON-AUTHOR). Run 20260925-16, queue revision 42, pinned
+master commit 2a892cb.
+Start date -u: Fri Sep 25 04:45:32 UTC 2026
+End   date -u: Fri Sep 25 04:49:56 UTC 2026
+Computation: NONE (per brief). Python was not invoked. check_alignment.py and
+ALIGNMENT_CHECKS.json were NOT opened.
+
+Object: git show 2a892cb:research/master/boundary-transfer-admission-20260925/ALIGNMENT_SECTION.tex,
+section "Consequences for the total excess" (lines 169-243). A read-only diff
+confirmed that its lines 179-239 match ALIGNMENT_RIGIDITY.tex lines 1040-1100
+at the same commit line for line. The definitions of q(T), N, Delta, H_0 and N_0 come from the
+admitted base: ALIGNMENT_RIGIDITY.tex l.474-560 (lem:clip, prop:localq) and
+l.556-620 (triangulation convention, definition of E).
+
+DEPENDENCIES (status from control/claims.json at 2a892cb)
+- TRIANGLE-AREA (thm:main): accepted-master-audited.
+- BOUNDARY-TRANSFER (lem:clip, prop:localq, lem:del, the definition of E and
+  the triangulation convention): accepted-master-audited.
+- BOUNDARY-APEX: accepted-master-audited (not used by this lens).
+- ALIGNMENT-RIGIDITY: master-proof-audit-pending. thm:rigidity is taken AS
+  GIVEN per the brief (lenses 1a/1b audit it). Every verdict below is
+  CONDITIONAL on thm:rigidity.
+- The accepted bounds are unchanged: 23099/5000 < s_17 <= U (EXT46198,
+  accepted-master-audited).
+
+CONVENTIONS
+- Packed: interiors pairwise disjoint; boundary contact is allowed.
+- Orientation: theta in R/(pi/2)Z. d_o is the quotient geodesic metric, with
+  values in [0, pi/4]. Spread: the maximum pairwise d_o.
+- Centre triangle: three non-collinear centres. q is undefined for collinear
+  centres.
+- Triangulation (base convention l.558-561): a straight, edge-to-edge
+  triangulation of K = conv P with vertex set exactly P.
+
+======================================================================
+ITEM 1. thm:alignment (E = 0 forces one orientation)
+VERDICT: PROVED (conditional on thm:rigidity), with one editorial precision
+(O-1, repairable by wording only).
+
+Claim. For every n >= 3, every packing of n unit squares with non-collinear
+centre set P, and every straight edge-to-edge triangulation of conv P with
+vertex set exactly P: if E = sum_T (q(T) - 1/2) = 0, then all n orientations
+are equal mod pi/2.
+
+Own derivation:
+1. Each triangle is nondegenerate with packed vertex squares. By prop:localq
+   (admitted), q(T) - 1/2 >= 0. A finite sum of nonnegative terms is zero only
+   if every term is zero, so q(T) = 1/2 for all T.
+2. By thm:rigidity (GIVEN), the three squares share one frame up to a rigid
+   motion and relabelling. A rigid motion, reflection included, preserves
+   parallel sides, so the three orientations are pairwise at d_o = 0.
+3. Every vertex is a vertex of some triangle: the vertex set of the
+   triangulation is exactly P. Every edge is an edge of some triangle, so the
+   two endpoints of each edge have d_o = 0.
+4. The graph is connected (own proof). The triangles are finitely many
+   closed sets, and their union K is convex, hence connected. Suppose the
+   triangles split into two nonempty classes with disjoint unions. Those two
+   unions would be disjoint nonempty closed sets covering K, which is
+   impossible. So the relation "the two triangles intersect" connects all
+   triangles. Two intersecting triangles share a vertex (edge-to-edge), and
+   the vertices within one triangle are pairwise adjacent.
+5. d_o = 0 is an equivalence relation, so it propagates along the paths.
+   QED.
+No Delaunay property is used, which is correct as stated.
+
+O-1 (editorial, REPAIRABLE). The statement says "any straight edge-to-edge
+triangulation using all centres" without naming the region. Step 4 needs
+that region to be connected. Here is an exact counterexample for the case
+where the region is left open:
+- Squares 1-3 have theta = 0, with centres (0,0), (1,0), (0,1).
+- Squares 4-6 have frame (4/5, 3/5), i.e. theta = arctan(3/4). Their centres
+  are (10,0), (10+4/5, 3/5) and (10-3/5, 4/5): the rigid image of the first
+  triple.
+Both triples have squared sides 1, 1, 2, so q = 1/2 by the equality case of
+lem:clip (and they are the u = 0 equality form). The two groups are
+interior-disjoint because their centre distance is >= 9 > sqrt(2). The two
+triangles form an edge-to-edge triangulation of their disconnected union,
+with vertex set exactly P. So E = 0, yet d_o = arctan(3/4) > 0 (it is below
+pi/4 because 3/4 < 1). The words "of conv P" (or "of a connected region") are
+therefore load-bearing. The standing convention at l.558-561 already imposes
+them. Repair: write "of conv P" in the statements of thm:alignment and
+thm:uniform.
+
+Converse. The text "Its converse is not asserted" is correct, and the
+converse is FALSE. Exact example: axis-parallel squares at (0,0), (2,0),
+(0,2), all aligned. The squared sides are 4, 4, 8, all >= 2. N = 2(a+b+c) = 32
+and Delta = 2, so q = 32/32 = 1. Directly: the two legs give p = (4-2)/4 * cot(pi/4) = 1/2
+each, the hypotenuse gives cot(pi/2) = 0, and q = 2 - 1 = 1. So E_T = 1/2 > 0
+even though the frames are aligned. Aligned frames alone do not imply E = 0.
+
+======================================================================
+ITEM 2. thm:uniform (eta(D, eps) > 0 exists by compactness)
+VERDICT: PROVED (conditional on thm:rigidity). No topological gap was found.
+
+Claim. For all real D > 0 and all eps in (0, pi/4] there is eta(D, eps) > 0
+with the following property. Every packed triple with non-collinear centres,
+centre diameter <= D and spread >= eps has q(T) - 1/2 >= eta(D, eps).
+If D < 1 the set is empty, and eta = 1/2 works.
+
+(a) Space. Translate c_1 to 0; all the relevant data are translation
+invariant. Define X = {(c_2, c_3, th_1, th_2, th_3) : |c_2|, |c_3|,
+|c_2 - c_3| <= D, th_i in R/(pi/2)Z}. A square depends only on th mod pi/2,
+so this quotient is correct. X is compact: a compact subset of R^4 times a
+3-torus.
+
+(b) Packing is closed. Own proof: suppose x_m -> x with each x_m packed, and
+the limit squares i, j overlap. Then some open disk B(p, r) lies in both limit
+interiors. The squares converge in the Hausdorff metric, so B(p, r/2) lies in
+both interiors at step m for all large m, a contradiction. The author's
+separating-axis disjunction is also valid. For convex polygons,
+interior-disjointness is equivalent to weak separation along one of the edge
+normals. Each such inequality |<c_i - c_j, n>| >= w_i(n) + w_j(n) is
+continuous, and the axis set is well defined on the quotient.
+Pair distances are >= 1 (each square contains the disk of radius 1/2).
+
+(c) Spread >= eps is closed: d_o is a metric, hence continuous, and a max of
+continuous functions is continuous. There is no semicontinuity issue.
+
+(d) Nondegeneracy on {q <= 1}. The non-collinear packed set is NOT closed (the
+limit can be three squares in a row). This is avoided by restricting to
+{q <= 1}. Let a <= b <= c be the squared sides, each >= 1.
+- If c <= 2, then q = Delta >= 1/2 (TRIANGLE-AREA).
+- If c > 2, then q = N/(16 Delta); the cotangent identity holds without case
+  distinctions. The three cases of lem:clip exhaust c >= 2. Re-expanding
+  N = min(a,2)(b+c-a) + min(b,2)(a+c-b) + min(c,2)(a+b-c):
+  * a, b <= 2 <= c, c = 2 + t:
+    N = -(a-b)^2 + 4(a+b) - 4 + (a+b-2)t = H_0 + (s-2)t >= H_0 >= 4.
+  * a <= 2 <= b <= c, b + c = 4 + t: N = a(b+c-a) + 4a = a(8-a+t) >= a(8-a)
+    >= 7, because a(8-a) is increasing on [1,4].
+  * a >= 2: N = 2(a+b+c) >= 12.
+  So N >= 4, and q <= 1 gives Delta >= N/16 >= 1/4.
+Hence S_eps ∩ {q <= 1} = K_1, where
+K_1 = {x in X : packed, spread >= eps, Delta >= 1/4, q <= 1}.
+
+(e) Compactness. Delta = sqrt(H)/4 is continuous. On {Delta >= 1/4},
+q = N/(16 Delta) is continuous (min(., 2) is continuous). So K_1 is a closed
+subset of the compact space X. Its points have non-collinear centres.
+
+(f) Attainment and positivity. If K_1 is empty, every admissible triple has
+q > 1, and eta = 1/2 works. Otherwise the minimum m* of q on K_1 is attained
+at some T*. T* is packed, nondegenerate and has spread >= eps, because those
+conditions are closed. q(T*) >= 1/2 by prop:localq. If q(T*) = 1/2, then
+thm:rigidity forces spread 0 < eps, a contradiction. So m* > 1/2. Put
+eta = min(m* - 1/2, 1/2) = m* - 1/2, which is valid because m* <= 1. Triples
+with q > 1 have excess > 1/2 >= eta. So the infimum over the whole set is
+>= eta > 0, and it is attained on K_1.
+
+(g) Quantifiers. eta depends only on (D, eps). The auxiliary facts N >= 4 and
+Delta >= 1/4 are both proved, and no other auxiliary quantity enters.
+Degenerate sequences with q -> infinity leave {q <= 1}. Collinear limits
+(q undefined) are excluded from K_1 by Delta >= 1/4.
+
+Observation (PROVED, informative). {q <= 1} is unbounded in diameter, so
+"diam <= D" is load-bearing for this compactness argument. Take an
+equilateral triangle of side l >= 2 with arbitrary frames. It is packed,
+because centre distance >= sqrt(2) implies disjoint interiors. Then
+N = 6 l^2 and Delta = sqrt(3) l^2/4, so q = sqrt(3)/2 <= 1 for every l.
+I make no claim about whether eta can be chosen independent of D.
+
+======================================================================
+ITEM 3. Global consequence E >= eta(D, delta/(n-1))
+VERDICT: PROVED (conditional on thm:rigidity; same wording precision O-1).
+
+Claim. Suppose n >= 3 and the packing has non-collinear centres with
+diameter <= D and spread >= delta > 0. Then every triangulation of conv P
+with vertex set P satisfies E >= eta(D, delta/(n-1)).
+
+Derivation.
+1. Pick v, w with d_o >= delta (P is finite). delta <= pi/4 holds
+   automatically, so delta/(n-1) lies in (0, pi/4], inside eta's domain.
+2. The graph is connected (item 1, step 4). Take a simple path from v to w.
+   Its vertices are distinct, so it has k <= n-1 edges.
+3. By the triangle inequality for d_o, some edge has d_o >= delta/k
+   >= delta/(n-1).
+4. That edge lies in some triangle T. The spread of T is a max over its three
+   pairs of the same d_o, so it is >= the edge's d_o.
+5. diam T <= diam P <= D automatically. So q(T) - 1/2 >= eta(D, delta/(n-1)).
+6. All other summands are >= 0 by prop:localq. QED.
+
+Answers to the brief's questions:
+- The path has at most n-1 edges: yes.
+- The same d_o is used throughout: yes.
+- The triangle-diameter bound is automatic: yes.
+Remark: n-1 could be replaced by the hop distance between v and w.
+
+The same path argument works inside one component of G_rem (l.292-297). Its
+edges belong to unconsumed triangles, so the incident triangle is unconsumed.
+That paragraph belongs to lens 3; I note only that the path step transfers.
+
+======================================================================
+ITEM 4. Scope
+VERDICT: CORRECTLY STATED.
+- l.200-201 says the result is "existence of a positive margin, not an
+  evaluated numerical margin".
+- l.239-243 says the margin is not shown large enough for n = 17, that no
+  positive spread is proved for candidate packings, and that the bounds are
+  unchanged.
+- The argument is non-effective: m* is an unevaluated minimum.
+  eta(D, delta/16) may be arbitrarily small as delta -> 0, and no lower bound
+  on delta is known for a packing at L < U.
+- Negative control: E1 (an actual packing at U < V, with tilted squares) gets
+  E > 0 from this theorem. That is consistent, because nothing is excluded.
+
+======================================================================
+OBJECTIONS LEDGER
+- O-1. Statements of thm:alignment and thm:uniform: the triangulated region is
+  unnamed. Editorial; REPAIRABLE by writing "of conv P". An exact
+  counterexample shows the wording is load-bearing. The standing convention
+  (l.558-561) already fixes it.
+- O-2. Non-collinearity is implicit: in "packed centre triangle", and for P in
+  the global part. Editorial; REPAIRABLE by wording.
+No load-bearing mathematical objection. I found no non-closed constraint, no
+d_o semicontinuity failure, no degenerate limit inside {q <= 1}, no
+path-length error and no quantifier error.
+
+REPLAY
+No computation (per brief). All arithmetic above is exact hand arithmetic,
+re-derivable from ALIGNMENT_RIGIDITY.tex l.484-541. Sources:
+  /Library/Developer/CommandLineTools/usr/bin/git show 2a892cb:research/master/boundary-transfer-admission-20260925/ALIGNMENT_SECTION.tex
+  (and ALIGNMENT_RIGIDITY.tex, TEAM_A_NEXT.md, REPORT.md, control/claims.json at 2a892cb)
+
+REMAINING GAP
+- thm:rigidity (lenses 1a/1b). All three items here are conditional on it.
+- eta is not evaluated, and no effective lower bound is known.
+- No lower bound on the orientation spread for L < U.
+- The signed boundary term B.
+- The connectivity of G_rem.
+
+RELEVANCE
+- Validity stage: non-author analytic audit of A-028 item 2. thm:alignment,
+  thm:uniform and the path consequence are PROVED, conditional on
+  thm:rigidity (ALIGNMENT-RIGIDITY, master-proof-audit-pending). There are two
+  editorial wording repairs (O-1, O-2) and no mathematical repair.
+- Exact gain against ACCEPTED scopes: zero. The bounds remain
+  23099/5000 < s_17 <= U, and nothing is excluded at any L. This is a
+  qualitative, non-effective proof ingredient for the E term (O3/O4), not a
+  bound.
+- Remaining gap: rigidity, an effective eta, a lower bound on the spread for
+  L < U, signed B, and the connectivity of G_rem.
+- Proposed decision: SOUND for lens 2, subject to the O-1/O-2 wording and to
+  confirmation of thm:rigidity by lenses 1a/1b. No mathematical repair needs
+  a resolver. An adversary may hand-check the O-1 counterexample. The optional
+  quantitative eta estimate was not attempted.

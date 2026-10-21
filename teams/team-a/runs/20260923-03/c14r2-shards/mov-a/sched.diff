@@ -1,0 +1,47 @@
+1c1,2
+< """sched.py -- shard moving-2 scheduler (NEW file; the producer code is unchanged).
+---
+> """sched.py -- shard mov-a scheduler (run 20260923-03). Derived from c14-shards/moving-2/sched.py
+> (run 20260923-01); changes: MINE list, optional --depth. The producer code is unchanged.
+30,31c31
+< MINE = [2, 5, 15, 22, 29, 30, 41, 53, 54, 58, 74, 76, 90, 118, 122, 135, 137, 138, 139, 143,
+<         147, 153, 158, 161, 164, 165, 166, 168, 174, 177, 182, 183]
+---
+> MINE = [30, 138]
+55a56,65
+>     depth = int(argv[argv.index("--depth") + 1]) if "--depth" in argv else 12
+>     # [mov-a] --skip-disc FILE[,FILE]: skip (si, pair, signs) whose float discovery (disc_pairs.py)
+>     # found an LP-feasible centre tilt -- such a job would abort as incomplete. Order/skip only.
+>     skipd = set()
+>     if "--skip-disc" in argv:
+>         for fn in argv[argv.index("--skip-disc") + 1].split(","):
+>             for l in open(os.path.join(HERE, fn)):
+>                 d = json.loads(l)
+>                 if d["feasible"] > 0:
+>                     skipd.add((d["si"], tuple(tuple(c) for c in d["pair"]), tuple(d["signs"])))
+115a126,137
+>     def want_ok(si, rs, sg):
+>         # [mov-a] --want-disc FILE: run only (si, pair, signs) that a float discovery file lists with
+>         # no LP-feasible centre (re-read on every call, the file may still be growing). Order/skip only.
+>         if "--want-disc" not in argv:
+>             return True
+>         ok = set()
+>         for l in open(os.path.join(HERE, argv[argv.index("--want-disc") + 1])):
+>             d = json.loads(l)
+>             if d["feasible"] == 0:
+>                 ok.add((d["si"], tuple(tuple(c) for c in d["pair"]), tuple(d["signs"])))
+>         return (si, tuple(tuple(c) for c in rs), tuple(sg)) in ok
+> 
+137a160,163
+>                     if (si, tuple(tuple(c) for c in rs), tuple(sg)) in skipd:
+>                         continue
+>                     if not want_ok(si, rs, sg):
+>                         continue
+151c177
+<         return (level, si, rs, sg, 4, 12, 20000, ib)
+---
+>         return (level, si, rs, sg, 4, depth, 20000, ib)
+195a222,224
+>                 if "--wait-more" in argv and time.time() < stop_at:
+>                     time.sleep(30)
+>                     continue

@@ -1,0 +1,251 @@
+KERNEL — wp_indep.py: an independent exact continuum checker for weighted-point certificates
+=========================================================================================
+Team A, run 20260923-02, worker wp147-kernel (queue A-20260923-005 item 6). Non-author of WP147.
+(Text file: the harness refuses .md report files for this worker; same content as a KERNEL.md.)
+
+0. Files and hashes
+-------------------
+See section 9 (filled in after the kernel was frozen). The shards must verify every hash
+before running and must not modify any kernel file.
+
+1. Statement checked and the weight principle (own derivation)
+---------------------------------------------------------------
+Notation: Q = [-1/2,1/2]^2, S(c,theta) = c + R_theta Q, the CLOSED unit square.
+Certificate: integers K, Lint, W0 > 0, and n triples (X_i, Y_i, w_i), meaning
+L' = Lint/2^K, p_i = (X_i,Y_i)/2^K, w_i > 0.
+
+(a) every closed unit square S (any centre, any angle) with S subset [0,L']^2 has
+    w(P cap S) >= W0;
+(b) w(P) < 17 W0.
+
+THEOREM W. (a) and (b) imply: every admissible packing of 17 unit squares in [0,L]^2
+(PROBLEM.tex: Q_i = a_i + R_{theta_i} Q subset [0,L]^2, pairwise disjoint interiors,
+boundary contact allowed) has L >= L'. Hence s_17 >= L'.
+Proof. Suppose such a packing exists with L < L'. Put lambda = L'/L > 1 and
+S_i = lambda a_i + R_{theta_i} Q (closed unit squares). Since Q subset (-lambda/2, lambda/2)^2
+= int(lambda Q), and a rigid motion maps interiors to interiors,
+S_i subset lambda a_i + R_{theta_i} int(lambda Q) = int(lambda Q_i) = lambda int(Q_i)
+(the dilation x -> lambda x is a homeomorphism). Also lambda Q_i subset lambda [0,L]^2 = [0,L']^2,
+so S_i subset [0,L']^2. For i != j, lambda int(Q_i) cap lambda int(Q_j) = lambda (int Q_i cap int Q_j)
+is empty, so the closed squares S_i are pairwise DISJOINT (this is exactly where boundary contact of
+the original packing is absorbed). Each point of P lies in at most one S_i and weights are positive,
+so w(P) >= sum_i w(P cap S_i) >= 17 W0 by (a), contradicting (b). So no admissible packing has L < L';
+as s_17 is the infimum of admissible L, s_17 >= L'. The argument does not exclude a packing at L = L'
+itself and makes no claim about it. []
+
+2. Reduction to a fundamental domain (own derivation; no symmetry of any packing is assumed)
+---------------------------------------------------------------------------------------------
+Exact check (A) verifies that the weighted set is invariant under ALL EIGHT affine symmetries
+g(x) = A x + b of [0,L']^2 (A a signed permutation matrix), each checked separately.
+
+LEMMA R. If (P,w) is invariant under the eight symmetries and every S(c,theta) subset [0,L']^2
+with c in [0,L'/2]^2 and theta in [0,pi/4] has weight >= W0, then (a) holds.
+Proof. R_{pi/2} Q = Q, so S(c,theta) = S(c,theta + k pi/2): take theta in (-pi/4, pi/4].
+For a symmetry g: g S(c,theta) = A c + b + A R_theta Q = S(g(c), det(A) theta), because A Q = Q and
+A R_theta = R_{det(A) theta} A for signed permutation matrices. g permutes P and preserves w, so
+w(P cap gS) = w(P cap S); and gS subset [0,L']^2 iff S subset [0,L']^2. Given S = S(c,theta) in
+[0,L']^2: if c_x > L'/2 apply (x,y) -> (L'-x,y) (det -1); if c_y > L'/2 apply (x,y) -> (x,L'-y)
+(det -1). The centre is now in [0,L'/2]^2 and the angle theta' = +-theta in [-pi/4,pi/4]. If
+theta' < 0 apply (x,y) -> (y,x) (det -1): the centre stays in [0,L'/2]^2 and the angle becomes
+-theta' in (0,pi/4]. The final square has the same weight, lies in [0,L']^2, has centre in
+[0,L'/2]^2 and angle in [0,pi/4]. []
+
+Parametrisation (differs from the producer's half-angle): slope m = tan(theta) in [0,1] covers
+theta in [0,pi/4] EXACTLY (m = 1 is theta = pi/4); no overshoot interval is needed.
+cos = 1/n, sin = m/n, n = n(m) = sqrt(1+m^2).
+
+LEMMA C (wall condition). If S(c,arctan m) subset [0,L']^2 with m in [0,1], then
+c_x >= r(m) and c_y >= r(m), where r(m) = (cos+sin)/2 = (1+m)/(2 n(m)); r is nondecreasing on
+[0,1] and r(0) = 1/2.
+Proof. The vertices are c +- u/2 +- v/2, u = (cos,sin), v = (-sin,cos). Their smallest x-coordinate
+is c_x - (cos+sin)/2 and their smallest y-coordinate is c_y - (sin+cos)/2 (cos, sin >= 0); both must
+be >= 0. r(m)^2 = (1 + 2m/(1+m^2))/4 and d/dm[2m/(1+m^2)] = 2(1-m^2)/(1+m^2)^2 >= 0 on [0,1]. []
+
+Hence the set of placements that must be covered is
+  Omega = {(c,m): m in [0,1], r(m) <= c_x <= L'/2, r(m) <= c_y <= L'/2}
+        subset D = [1/2, L'/2]^2 x [0,1].
+The upper containment bound is not needed: covering MORE placements than necessary is sound.
+
+3. Exact membership uniformly over a parameter box
+--------------------------------------------------
+Box B = [x0,x1] x [y0,y1] x [m0,m1], 0 <= m0 <= m1 <= 1. For d = p - c, p in S(c,arctan m) iff
+|d.u| <= 1/2 and |d.v| <= 1/2 with u = (1,m)/n, v = (-m,1)/n (since R_theta^T d = (d.u, d.v)).
+Multiplying by n > 0, p in S iff all four hold:
+  (1) d_x + m d_y <= n/2   (2) -d_x - m d_y <= n/2   (3) -m d_x + d_y <= n/2   (4) m d_x - d_y <= n/2.
+
+LEMMA 3.1 (corners). p lies in S(c,arctan m) for ALL (c,m) in B iff for k = 1..4
+  phi_k(m) = a_k + m b_k - n(m)/2 <= 0 for all m in [m0,m1], where
+  (a_1,b_1) = (p_x-x0, p_y-y0), (a_2,b_2) = (x1-p_x, y1-p_y),
+  (a_3,b_3) = (p_y-y0, x1-p_x), (a_4,b_4) = (y1-p_y, p_x-x0).
+Proof. For fixed m in [0,1], the left sides of (1)-(4) are affine in (c_x,c_y) with coefficient
+vectors (-1,-m), (1,m), (m,-1), (-m,1), whose signs do not depend on m (zero allowed). So the maximum
+over the rectangle is attained at the corners (x0,y0), (x1,y1), (x1,y0), (x0,y1) respectively,
+where the value is a_k + m b_k. []
+
+LEMMA 3.2 (primitive; exact). For real a, b and 0 <= m0 <= m1 <= 1 let phi(m) = a + m b - n(m)/2.
+Then max_{[m0,m1]} phi <= 0 iff all of
+  (E0) a + m0 b <= 0 or 4(a + m0 b)^2 <= 1 + m0^2;
+  (E1) a + m1 b <= 0 or 4(a + m1 b)^2 <= 1 + m1^2;
+  (I)  NOT[ a > 0 and b > 0 and 4b^2(1+m0^2) > m0^2 and 4b^2(1+m1^2) < m1^2 and 4(a^2+b^2) > 1 ].
+Proof. (E_i) iff phi(m_i) <= 0 (for s = a + m b > 0: s <= n/2 iff 4 s^2 <= n^2). phi is smooth and
+strictly concave (n'' = (1+m^2)^(-3/2) > 0). Let g(m) = m/n(m): strictly increasing (g' = n^-3),
+0 <= g < 1; phi'(m) = b - g(m)/2.
+(<=) Assume E0, E1, I and phi(m') > 0 for some m'. As phi(m0), phi(m1) <= 0, the maximum over
+[m0,m1] is attained at an interior m* with phi'(m*) = 0, i.e. 2b = g(m*) in (g(m0), g(m1)). Then
+b > 0; squaring 2b > g(m0) >= 0 gives 4b^2(1+m0^2) > m0^2; squaring 0 < 2b < g(m1) gives
+4b^2(1+m1^2) < m1^2. From g(m*) = 2b: n(m*) = (1-4b^2)^(-1/2), m* = 2b n(m*), hence
+phi(m*) = a + 2b^2 n(m*) - n(m*)/2 = a - sqrt(1-4b^2)/2 = a - sqrt(1/4 - b^2).
+phi(m*) > 0 gives a > 0 and a^2 > 1/4 - b^2, i.e. 4(a^2+b^2) > 1. So the bracket in (I) holds:
+contradiction.
+(=>) If max phi <= 0 then E0 and E1 hold. If the bracket of (I) held, then b > 0 and
+g(m0) < 2b < g(m1), so m* = g^{-1}(2b) lies in (m0,m1) and phi(m*) = a - sqrt(1/4-b^2) > 0:
+contradiction. []
+Soundness needs only (<=). Because the test is an equivalence, "surely inside" is decided exactly:
+a point is counted for a box iff it lies in every placement of the box (apart from the disc
+shortcut below, which is a sufficient condition consistent with this).
+
+Integer form (all decisions): positions at scale 2^S (S = K + 36), slopes at scale 2^T (T = 48).
+With A = 2^S a, B = 2^S b, M_i = 2^T m_i, all integers:
+  L_i := A 2^T + B M_i = 2^{S+T}(a + m_i b);  E_i  iff  L_i <= 0 or 4 L_i^2 <= 2^{2S}(2^{2T} + M_i^2);
+  bracket of (I) iff A > 0, B > 0, 4B^2(2^{2T}+M0^2) > M0^2 2^{2S}, 4B^2(2^{2T}+M1^2) < M1^2 2^{2S},
+  4(A^2+B^2) > 2^{2S}.
+Each is the rational inequality multiplied by a positive power of two, so signs are preserved.
+All box corners, points (X << 36) and slope breakpoints are integers at these scales, so no
+rounding occurs anywhere in a membership decision.
+
+Disc shortcuts. (in) If |p - c| <= 1/2 for all c in the rectangle then p lies in every S(c,theta)
+(|d.u|, |d.v| <= |d|); the maximum of |p - c| is at the farthest corner:
+  max(p_x-x0, x1-p_x)^2 + max(p_y-y0, y1-p_y)^2 <= 2^{2S}/4.
+(out) If |p - c| > sqrt(2)/2 for all c then p lies in no S(c,theta) (|d|^2 = (d.u)^2 + (d.v)^2 <= 1/2
+inside S); such a point is dropped from the candidate list. Dropping a point can only lower the
+counted weight, so it is always sound; the (out) test is an optimisation.
+
+Wall clip. R := isqrt( floor( 2^{2S}(2^T+M0)^2 / (4(2^{2T}+M0^2)) ) ) = floor(2^S r(m0)),
+using floor(sqrt(floor(x))) = floor(sqrt(x)) for real x >= 0 (k = floor(sqrt x): k^2 <= x gives
+k^2 <= floor x; (k+1)^2 > x >= floor x). By Lemma C every placement (c,m) of B that lies in Omega has
+c_x >= r(m) >= r(m0) >= R/2^S (same for y). So replacing x0, y0 by max(x0,R), max(y0,R) keeps
+every required placement of B; if then x0 > x1 or y0 > y1, B contains no required placement.
+
+4. Traversal, coverage theorem and accounting
+---------------------------------------------
+Top tasks. D = [1/2, L'/2]^2 x [0,1] is cut by breakpoints lo + floor(i (hi-lo)/g), i = 0..g
+(g = 20, 20, 8 on the x, y, m axes), which are nondecreasing from lo to hi; the 3200 closed boxes
+therefore cover D. Task index i = (ix*20 + iy)*8 + im. The list is fixed by the certificate and the
+recorded parameters; `wp_indep.py info CERT` prints it.
+
+Per task: depth-first processing of nodes (box, candidate list C, inherited weight h, depth).
+A node: clip (section 3); if the clipped box is empty -> EMPTY. Otherwise classify each candidate:
+counted (surely inside) / undecided / dropped (surely outside). If h + counted >= W0 -> CLOSED.
+Otherwise the clipped box is bisected along one axis whose width is >= the give-up width
+(2^-32 in position and in slope), choosing the largest of (w_x, w_y, (3/4) w_m) — a speed heuristic
+only; both children receive the UNDECIDED list and inherited weight h + counted.
+Children cover the clipped box: [lo,h] u [h,hi] = [lo,hi] with h = floor((lo+hi)/2).
+
+Invariant (induction on depth): every point counted in h_N lies in every placement of B_N, the
+counted points along a root-to-node path are pairwise distinct (a counted point is never passed
+down; candidate lists only shrink), and B_N is contained in its parent's clipped box.
+
+THEOREM T (coverage). If for every top task the traversal ends with status CLOSED, and the
+certificate passes (A), then (a) and (b) hold, hence s_17 >= L'.
+Proof. (b) is checked exactly in (A). Let S(c,theta) subset [0,L']^2; by Lemma R we may assume
+c in [0,L'/2]^2, theta in [0,pi/4]; with m = tan(theta), (c,m) in Omega subset D (Lemma C), so
+(c,m) lies in some top box. Descend: at a node whose box contains (c,m), the clipped box still
+contains it (clip lemma), so the node is not EMPTY. Under status CLOSED every processed node is
+CLOSED, EMPTY or split, and the loop ended only because the stack was empty, so both children of
+every split node were processed; (c,m) lies in one of them. Depth increases and the tree is finite,
+so the descent ends at a CLOSED node N. All points counted along the path (distinct points of P)
+lie in S(c,theta) and weigh >= W0. With the D4 invariance, Lemma R gives (a). Theorem W gives
+s_17 >= L'. []
+
+Redundant accounting checks (guards against implementation errors, not needed by the proof):
+nodes = 2*internal + 1, nodes = closed + empty + internal, and the exact integer volume identity
+vol(top box) = sum over closed nodes of clipped volume + sum over all nodes of clipped-away volume.
+Any violation gives ACCOUNTING_ERROR (a mutant that drops one child is caught: test V8).
+
+Termination: each split halves a width >= 2^-32 (>= 2^(S-32) integer units, S-32 >= K+4), so every
+path has at most about 3*32 + log(top widths) splits; plus a node budget (2,000,000 per task).
+
+States. Only CLOSED counts. COUNTEREXAMPLE: an exact admissible placement (rational centre and slope,
+contained in [0,L']^2 by the exact test 4 v^2 (1+m^2) >= (1+m)^2, v in {c_x, c_y, L'-c_x, L'-c_y})
+with exact weight < W0 was found (a certified refutation of (a) for that certificate).
+FAILED: a box reached the give-up widths without closing and no witness was found (undecided).
+GAVE_UP: node budget exceeded. ERROR: any exception. ACCOUNTING_ERROR: see above.
+A box whose certified-or-undecided weight h + counted + undecided is < W0 triggers an exact witness
+search at its corners (early certified failure); if no admissible corner is found it is split.
+
+5. CLI, task accounting and the WP-1 failure modes
+--------------------------------------------------
+  run CERT --tasks FIRST LAST --out FILE --procs P   (FIRST..LAST INCLUSIVE, P in {1,2})
+  merge CERT FILE1 [FILE2 ...] [--out VERDICT.json]
+  info CERT ;  weight CERT CX CY M
+Guards: grid, node budget and procs must be positive (procs in {1,2}), else exit 2; FIRST/LAST must
+satisfy 0 <= FIRST <= LAST <= N-1; certificate syntax is strict (integers only, exact token count,
+K in [0,64], Lint > 0, W0 > 0); (A) failures (outside, duplicate, weight <= 0, asymmetric, total >= 17 W0,
+L' < 1) give RANGE_NOT_VERIFIED; the output directory is checked before the run; the result file is
+written atomically only at the end (an interrupted run leaves no file). There is no "maxfail" option:
+every assigned task runs to CLOSED or to its own first failure, and a range is RANGE_VERIFIED only if
+the list of returned task indices equals FIRST..LAST and every one is CLOSED. `merge` accepts only if
+the files have identical parameters, the kernel hash equals the present wp_indep.py (or
+--expect-kernel), the certificate hash and (A) match, the ranges' per-task lists equal their declared
+ranges, every task is CLOSED, and the union is exactly 0..N-1 with no overlap. The WP-1 certificate
+"1 10 1 0" (L' = 5, no points) is reported NOT VERIFIED with certified counterexample placements of
+exact weight 0 (test V4-N2); none of the four WP-1 option patterns exists or is accepted here
+(grid 0 / -1 and a zero give-up count are rejected with exit 2; there is no maxfail).
+Limit: range files are not self-authenticating; a forged JSON is out of scope (replay is the check).
+
+6. Validation (tests/validate.py; log in validation_log.txt)
+------------------------------------------------------------
+See REPORT.txt for the exact results. Sections: V1 primitive vs exact brute force (endpoints and
+rational brackets of the stationary slope); V2 scan on random boxes vs the definitional slope form at
+18 corner/mid placements and vs the rotation-matrix form at Pythagorean angles; V3 clip vs exact
+Pythagorean half-extents; V4 tiny certificates with known answers; V5 forced failures on the real
+certificate; V6 coverage/option controls; V7 random exact placements; V8 mutation tests.
+
+7. Independence disclosure
+--------------------------
+I READ the frozen producer verifier inputs/wp_verify.py (04b96a7) for the certificate format and the
+claimed statement, as the brief allows. Nothing is imported, copied or called from it; the producer
+was not executed by this worker. Shared by necessity of the geometry: the four maximising corners
+(Lemma 3.1 is forced), the inscribed/circumscribed disc facts, a wall clip from the lowest vertex, and
+depth-first bisection. Different: slope parametrisation with exact coverage of [0,pi/4] (no T_M
+overshoot), the primitive (concave function with the closed-form interior maximum a - sqrt(1/4-b^2),
+instead of quadratic polynomials in the half-angle), the domain [1/2,L'/2]^2 x [0,1] and 20x20x8 grid,
+the split rule, the exact accounting identities, witness certification, and the CLI/merge guards.
+A second kernel is arithmetic verification of the certificate; it is not the analytic audit
+(wp147-analytic) and not the WP-1 resolution against a repaired producer commit.
+
+8. Performance and the six proposed ranges
+------------------------------------------
+Top tasks: N = 3200 (indices 0..3199; grid 20 x 20 x 8). A full run of all 3200 tasks by this
+worker (out/full_author_run.json, --procs 2, machine load average ~38 on 10 cores) took 329 s
+wall, 653 task-seconds, 972,670 nodes; 1885 tasks finish at the root; the most expensive task is
+1519 (39,657 nodes, 33 s). Contiguous INCLUSIVE ranges of about equal measured cost (tests/split_ranges.py):
+  shard 0: [0, 1373]     1374 tasks  109.2 task-s (16.7%)  234,772 nodes  min slack 166 (task 1366)
+  shard 1: [1374, 1597]   224 tasks  106.4 task-s (16.3%)  160,584 nodes  min slack 1114 (task 1525)
+  shard 2: [1598, 1757]   160 tasks  115.9 task-s (17.8%)  182,392 nodes  min slack 4116 (task 1662)
+  shard 3: [1758, 1902]   145 tasks  105.8 task-s (16.2%)  149,699 nodes  min slack 1329 (task 1902)
+  shard 4: [1903, 3031]  1129 tasks  107.1 task-s (16.4%)  134,117 nodes  min slack 2062 (task 1907)
+  shard 5: [3032, 3199]   168 tasks  108.7 task-s (16.6%)  111,106 nodes  min slack 7912 (task 3119)
+(min slack in weight units, W0 = 10^9.) The traversal is deterministic: a shard's per_task list
+(index, status, nodes, min slack) must equal the corresponding slice of out/full_author_run.json;
+only the "timing" block may differ. Expect about 1-2 minutes of wall time per shard at --procs 2
+on an idle machine, several minutes under the present load.
+
+9. Frozen files, hashes and commands
+------------------------------------
+Kernel (the ONLY file a shard runs):
+  10a51d84be9dcf9f82e14d6c569fe547ea3bb103547c1818075d4f2684b73746  wp_indep.py
+Certificate (must equal PROVENANCE.json at 04b96a7):
+  b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f  inputs/WP_L1176_256.txt
+Validation and evidence files: SHA256SUMS.txt (12 entries).
+
+Replay (from the worktree root; K = teams/team-a/runs/20260923-02/wp147-kernel):
+  shasum -a 256 $K/wp_indep.py
+  /opt/homebrew/bin/python3 $K/wp_indep.py info CERT
+  /opt/homebrew/bin/python3 $K/wp_indep.py run CERT --tasks FIRST LAST --out OUT.json --procs 2
+  /opt/homebrew/bin/python3 $K/wp_indep.py merge CERT OUT_1.json ... OUT_k.json [--out VERDICT.json]
+  (FIRST and LAST are INCLUSIVE; exit 0 = RANGE_VERIFIED / MERGE VERIFIED, 1 = not verified, 2 = invalid)
+Validation:
+  /opt/homebrew/bin/python3 $K/tests/validate.py            -> "VALIDATION SUMMARY: 37 PASS, 0 FAIL" (~3 min)
+  /opt/homebrew/bin/python3 $K/tests/make_e1_control.py && /opt/homebrew/bin/python3 $K/tests/e1_witness.py
+                                                             -> "E1-TARGETED-CONTROL PASS"

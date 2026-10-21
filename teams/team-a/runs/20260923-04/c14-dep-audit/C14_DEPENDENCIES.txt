@@ -1,0 +1,331 @@
+C14_DEPENDENCIES -- compact dependency audit of C14-TOK and C14X for master
+(Team A run 20260923-04, worker c14-dep-audit, task A-20260923-007 items 1-3.
+ .txt because the harness refuses .md report writes from this worker.)
+
+Scope. This file does not prove a new theorem. It assembles and checks the existing proofs and
+audits. For every statement it records where the proof is, who audited it (verdict, commit),
+what it uses, and whether a NON-AUTHOR has audited it. Worktree HEAD 26a6f15. Master inputs
+be99299 (STATUS.md, claims.json, fifteen-review) and 4c58761 (state-review). Evidence files are
+unchanged since their producer commits (git diff empty):
+  FOURTEEN.tex       f5057509  sha256 fa3bc7d4...5364
+  C14X.md            08b11ade  sha256 9389db6e...8e289
+  c14-merge OPEN_SET cbdaffeb  sha256 cae9d38c...d6b0
+  MERGED_CERT_MANIFEST.json  sha256 d63d90f6...96b6
+Paths: A1 = teams/team-a/runs/20260923-01, A3 = teams/team-a/runs/20260923-03,
+A4 = teams/team-a/runs/20260923-04.
+
+Conventions (the same in every audited file). Admissible packings of 17 closed unit squares in
+[0,L]^2, L <= V = 11689/2500, treated in [0,V]^2 (only containment is used). Interiors are
+disjoint and boundary contact is allowed. Chords are OPEN segments, so a supporting line carries
+an empty chord. A phase is generic when no probe is a core-projection endpoint. Class C14:
+EXACTLY three unsigned tilts in (1/64, pi/4], the other fourteen (the A squares) <= 1/64.
+C14X exclusions do not use t_max > 8.03 deg or t_mid > 1.28 deg. s = 3937/4000, d = V-4s,
+gamma = V-4, sigma0 = 1-d/64.
+
+Labels: NA = non-author audit completed; NA-partial = a non-author derivation exists but the worker
+is interrupted or its scope is narrower; NONE = no non-author audit. "Load-bearing" means
+the statement lies on the path from packing to "orbit excluded".
+
+======================================================================================
+1. TABLES PER STATEMENT
+======================================================================================
+
+1a. Foundations used by both C14-TOK and C14X (outside C14)
+--------------------------------------------------------------------------------------
+F1 Chord profile. {offset: chord > z} is an open centred interval of length
+   f_z(w) = w - z(w^2-1). {chord >= 1} has length ell(t) = w - sin 2t.
+   Proof: FOURTEEN.tex Lemma chord (= TOKEN_STRUCTURE Sec. 2).
+   Audits: chain-audit-tkpg-ta1 SOUND (f5057509); xaudit-fourteen-core SOUND (f5057509);
+   xaudit-c14-struct-decide SOUND (08b11ade); master fifteen-review (be99299) re-checks fat
+   lengths inside F15.
+   Uses: nothing. NA: yes. Load-bearing: yes.
+F2 Core lemma. ell(1/64) > s. The open side-s core lies in the interior of the square, and every
+   axis line through it meets the square in a chord >= 1. ell(1/64) - s >= 451/196608000
+   (exact; this is the margin the auditors recomputed).
+   Proof: FOURTEEN Lemma core; C14X Sec. 1.0.
+   Audits: the same three NA audits as F1, plus xaudit-c14-orbit20 (e07cb9d). The inherited-audited
+   TKPG foundation is in claims.json.
+   Uses: F1. NA: yes. Load-bearing: yes.
+F3 Gap lemma with m <= 4 chords (gapm). A free interval lies in [j, j+V-m], and free lengths
+   sum to <= V-m.
+   Proof: FOURTEEN Lemma gapm. It generalises TKPG's repaired lem:gaps.
+   Audits: xaudit-fourteen-core SOUND (budgets); xaudit-c14-struct-decide SOUND (inside X14);
+   chain-audit-tkpg-ta1 SOUND for the TKPG form. Master accepted the TKPG form (m=4) through F15.
+   Uses: F2. NA: yes. Load-bearing: yes.
+F4 f = f_gamma is decreasing on [1, sqrt2], and f >= sqrt2-gamma > d, because
+   (gamma+d)^2 = (7071/5000)^2 < 2.
+   Proof: FOURTEEN Lemma f.
+   Audits: xaudit-fourteen-core; xaudit-c14-struct-decide; master fifteen-review (be99299)
+   states the same inequality.
+   Uses: nothing. NA: yes. Load-bearing: yes (typing).
+F5 W1 (walls, p >= iota) and W2 (|dy| <= d gives |dx| >= sigma0 for two A squares).
+   Proof: C14X Sec. 1, by the separating axis theorem.
+   Audits: xaudit-c14-struct-decide SOUND. The MASTER proves the same W1/W2 in the F15
+   acceptance (fifteen-review REPORT, be99299, "W1-W5 discharged").
+   Uses: F2 and the separating axis theorem. NA: yes (and master-level). Load-bearing: yes.
+F6 Separating axis theorem for closed convex polygons with disjoint interiors (touching
+   allowed). Half-widths are 1/2 and (|n.u|+|n.v|)/2.
+   Standard; re-derived in C14X Sec. 3 and by both xaudits. NA: yes.
+Not used on the C14 exclusion path: TKPG's token theorem (it FAILS for 14 cores, C14-TOK (f)),
+TA1, SC1, FF1, FC1 (only C14-CHAIN uses FC1, and C14-CHAIN is off-path), RP3/RP4, MP6/MP7,
+STRUCT (apart from W1/W2, re-proved), RP4O1, CM9, WP147, F15 itself.
+
+1b. C14-TOK (TEAM-A-R02-C14-TOK, A1/fourteen-core/FOURTEEN.tex Sec. 2, claim_c14_tok.json)
+    Status: candidate, not master-accepted. Producer: fourteen-core (f5057509).
+    Non-author audit: xaudit-fourteen-core (f5057509). Resolvers f0/f1/f2 (7bac6d41) concern
+    FOOT, LABELWIT and VOIDBUDGET only, not TOK.
+--------------------------------------------------------------------------------------
+T0 Lemma counts. n_k <= 4, sum 14. At generic (a,b) the 14 cells are distinct. Each index is
+   nonincreasing, and drops by at most 1 between generic phases (a'-a < h < s).
+   Uses: F2, F3 (five chords >= 1 do not fit in V < 5).
+   NA: SOUND (xaudit). This worker re-derived it. Load-bearing: yes.
+T1 (a) kappa_1 <= kappa_2 and lambda_1 <= lambda_2 are nondecreasing; sum_i k_i = 24 - kappa_1 - kappa_2.
+   Uses: T0. NA: SOUND. Load-bearing: yes (for T3 and T7).
+T2 (b) In a row that is full at some generic b, every token has a constant column index
+   (and the same for columns).
+   Uses: T0. NA: SOUND. Load-bearing: yes (for T3 and Lemma M).
+T3 (c) No token changes both its column and its row index.
+   Producer: enumeration only (claim JSON remaining_gap: "no hand proof written").
+   NA: xaudit-fourteen-core gave a HAND PROOF and its own DFS enumeration (3932 unordered,
+   1560 ordered, 0 violations).
+   This worker: step-by-step re-derivation of that hand proof (REPORT.txt Sec. A1; no gap),
+   plus a third, independently written enumeration, tok_c_enum.py:
+   - drop <= 1 model: 1520 patterns, 0 violations;
+   - any-drop model: 3932 patterns and 1152 both-change patterns, 0 violations. These equal
+     the xaudit counts.
+   Uses: T0, T1, T2. NA: yes (twice). Load-bearing: yes (Lemma M, moving holes).
+   RECORD DEFECT: the only written hand proof is in xaudit-fourteen-core/REPORT.txt. It is not
+   in FOURTEEN.tex.
+T4 (d) A column slider has a constant row l*, and l* lies in Lambda(b) for every generic b.
+   Every other token is fixed.
+   Uses: T2, T3, T6. NA: SOUND.
+   Load-bearing: NO. xaudit-c14-struct-decide objection 2: Lemma M needs only (c) and (e).
+   The claim_move/mov-b/mov-c dependency lists still cite (d); this is harmless.
+T6 (e) The column index is constant iff p is in [ks, ks+d]. Otherwise p lies in C_k for some
+   k in {0,1,2}, and the index switches once, from k+1 to k.
+   Uses: T0 and the probe geometry. NA: SOUND. Load-bearing: yes (Fix, Lemma M).
+T7 (g) (numbering of FOURTEEN.tex) If Lambda is constant, every row index is constant; if K is
+   constant, every column index is constant. If both are constant, every token is fixed.
+   Uses: T1, T6. NA: SOUND (both xaudits).
+   Load-bearing: yes. It gives (Fix) and the hole set H in C14^c.
+   RECORD DEFECT: claim_c14_tok.json does NOT state this (g). Its item "(g)" is a different
+   statement (T9). C14X, c14-merge and every shard cite "C14-TOK (g)" in the FOURTEEN.tex sense.
+   Master should register T7 explicitly and renumber the JSON (g) as (h).
+T8 (f) Exact 14-square witness: K and Lambda both move, so TKPG's constancy fails for 14 cores.
+   NA: SOUND (own exact replay). Load-bearing: no (negative statement).
+T9 (h) = claim-JSON (g) = FOURTEEN Prop. enum (ii). If K changes, a column mover has a constant
+   row l* in Lambda(b) for all b; so if both K and Lambda change, K(a1)&K(a2) and
+   Lambda(b1)&Lambda(b2) are nonempty.
+   NA: hand proof by xaudit, 0 violations in three enumerations (including tok_c_enum.py).
+   Load-bearing: no.
+Off-path FOURTEEN statements, recorded for completeness:
+- C14-FOOT: GAP in the demand(ii) LLR step. Repaired by resolver f0 (7bac6d41); the statement
+  is unchanged. C14X explicitly does not use demand(ii).
+- LABELWIT: statement repaired by f1.
+- CHAIN, M1PLUS, M1+, RED15, MAP: SOUND.
+- VBC14: resolver f2's new lemma; this worker found no non-author audit of it. It is
+  bookkeeping only.
+None of these lies on the C14X exclusion path.
+
+1c. C14X (A1/c14-struct-decide/C14X.md; TEAM-A-R03-C14X-W14/-CONST/-MOVE)
+    Producer: c14-struct-decide (08b11ade). Non-author audit: xaudit-c14-struct-decide (08b11ade),
+    verdicts W14 SOUND, CONST SOUND, MOVE SOUND, all CONDITIONAL on C14-TOK. Its four objections
+    are textual and each has a repair.
+--------------------------------------------------------------------------------------
+X1 Class split. C14^c: K and Lambda constant. C14^m: the rest. In C14^c: (Fix) holds, the 14
+   distinct cells are constant, and there are 2 hole cells H; 21 dihedral orbits of the 120 pairs.
+   Uses: T0, T6, T7. NA: SOUND (item 1). Load-bearing: yes.
+X2 Lemma W14. Row/column chains; longest-path bounds P+-, Q+-; closed forms; table for the 21 orbits.
+   Uses: X1, F5. NA: SOUND (own exact table equals w14_struct.json). Load-bearing: yes.
+X3 Theorem X14. On lines through guaranteed rectangles, >= c_g chords >= 1; the window and sum
+   bounds; A_i misses X4.
+   Uses: X2, F2, F3. NA: SOUND. Load-bearing: yes.
+X4 Typing lemma. A_i lies in one closed live component (length >= sqrt2-gamma). A full band
+   C_k (k not in K) lies in X4.
+   Uses: X3, F4. NA: SOUND. Objection 3: the one-line proof "every column-k core covers C_k"
+   should be written out. Load-bearing: yes.
+X5 Prop G14 (end-cover table) and the central G_2 branch (dead with margin eps, removed by F4
+   uniformly in the tilt).
+   Uses: X2, X4. NA: SOUND (exact table match; the G_2 "iff" checked per axis).
+   Load-bearing: yes (constant orbits 8, 16).
+X6 Sub-labels (B3) for constant holes and "e j j'" for moving holes. Exhaustive, and every row
+   is necessary.
+   Uses: X4, F4. NA: SOUND. Objection 4: the lower piece is G_0 = [0,d] (textual).
+   Load-bearing: yes.
+X7 Direction proposition. The actual packing satisfies (B1) containment, (B2) typing, (B3),
+   the (P) poke windows (strict-poke depth < min(a,c), limit along a subsequence with fixed
+   window), (TT) and decoupled (TC) with the core centre anywhere in its W14 box.
+   Uses: X3, X4, X6, F6. NA: SOUND, with exact tests: 15,000 pokes, 1,660 TT pairs, 1,323 TC
+   pairs. The window-limit mechanism is the one the master checked in F15 / I-X (be99299).
+   Load-bearing: yes.
+X8 Tilt-box enclosures (w unimodal, f decreasing, weakest-direction rows) and centred
+   interval-Farkas leaf semantics, with spatial splits.
+   NA: SOUND (item 8); mutation tests rejected. Load-bearing: yes.
+X9 F-domains, pair jobs over F x F', the sign-wise pigeonhole closure (Sec. 4), and the dihedral
+   reduction (the reflection flips signs; both signs are covered).
+   Uses: X7, X8. NA: SOUND (item 9). Load-bearing: yes.
+X10 Lemma M (fixed / column-slider / row-slider; rules (i)-(iii); 14 + #chains <= 16;
+   190 pattern orbits, 80 one-chain and 110 two-chain).
+   Uses: T2, T3, T6 (not T4). NA: SOUND. Independent enumeration in the same order. HP-CLASS
+   cross-check: 6 extra HP-CLASS orbits are proved impossible. Load-bearing: yes (moving holes).
+X11 W14 for patterns (slider ranges = band closures; chains only between the same fixed index).
+   Uses: X10, F5. NA: SOUND. Load-bearing: yes (moving holes).
+X12 COUPLED ROWS: ch (W2 between core-centre variables), coupled TC (core centre as a shared
+   variable), linked windows lc/hc.
+   xaudit-c14-struct-decide did NOT audit these rows (it rejects them by design; they were not
+   load-bearing then).
+   Non-author derivations:
+   (i) xaudit-c14-orbit20 (A3, e07cb9d), Sec. 1.3: complete, SOUND, in the CONSTANT-hole setting
+       (si 20). Its verifier checked only the orbit-20 KILL/TILE certificates, not the c14-merge
+       cpairs.
+   (ii) c14r2-kernelA-coupled (A3, DERIVATION.md): constant and moving patterns, but the worker
+        is INTERRUPTED. Its own INTERRUPTED.md says it is "not evidence" until finished and
+        audited, and its claim.json asks for a further reviewer.
+   (iii) This worker: a derivation sketch (REPORT.txt Sec. A2) that finds no objection. It is
+        not a full audit.
+   Status:
+   - constant holes: NA-partial (one completed non-author derivation, not yet applied to the
+     merge cpairs by a completed kernel);
+   - MOVING patterns (mcpairs/mctriples): NONE completed.
+   Load-bearing: for si 185, 111, 120 and 155 (round 2), the 16 si-20 multisets, and the
+   planned si-12 ctriples. It is used by NO exclusion in the 19/21 + 175/190 statement.
+X13 TRIPLE jobs (mtriples, ctriples, mctriples). The Sec. 4 closure logic allows |S| = 3; that part
+   is audited (X9).
+   Certificate level: kernel A (xa_replay) has no triple level. Only the interrupted kc kernel
+   checks triples (KC_TRIPLE_SELFTEST PASS; 16 si-138 mctriples PASS, interim).
+   Status: NONE completed. Load-bearing: for round-2 si 4 (mov-d) and si 138 (mov-a), and the
+   planned si 12.
+X14 Round-1/2 driver changes: const-0 split weights, c14x_symm.py symmetry-derived certificates,
+   sched/status/runjobs launchers.
+   These do not bear on soundness: every leaf, F-domain box and tiling is rechecked by the
+   kernels. The shard REPORTs say so, and c14-merge confirmed it for round 1. NA: n/a.
+
+1d. Certificates and closures
+--------------------------------------------------------------------------------------
+C1 Wave 3 (08b11ade): 13/21 constant, 95/190 moving.
+   Kernel A = xaudit-c14-struct-decide's own Fraction code, NON-AUTHOR: 11,229,319 leaves,
+   0 failures. Two runs were identical.
+C2 Wave-6 MERGE (cbdaffe): 19/21 constant orbits (110/120 hole pairs), 175/190 moving orbits.
+   Checked by kernel A (non-author code, byte-identical, run by the c14-merge worker) and by
+   kernel B (the producer's verifier):
+   - 6461 decoupled jobs;
+   - identical leaf counts;
+   - 49,950,365 exact leaves;
+   - minimum normalised margin 1.03e-9;
+   - kernel A's closure equals kernel B's decoupled-only closure EXACTLY;
+   - no coupled row is used.
+   Availability: release asset team-a-c14-merge-certs-20260923.tar.gz (sha256 eb9b82b9...7804,
+   572,089,984 B), per A4/cert-release/CERT_RELEASE.md. This worker did not download it; the
+   rules forbid network use.
+   Master has not rerun it (4c58761). NA kernel: yes.
+C3 si 20: 16 further multisets are closed only by the 8 cpairs cpairs_20_0102-0102_* and
+   cpairs_20_0201-0201_*.
+   Kernel B only at the merge. The interrupted kc gives PASS for 8/8 (165,906 leaves in 29
+   coupled merge jobs).
+   Status: NONE completed (see X12). Used by no exclusion.
+C4 Round 2, DECOUPLED closures (producer-kernel copy only; c14r2-merge not started):
+   - si 166 and 168 (mov-b, final; 329 jobs, VERIFY PASS);
+   - si 182 (mov-c, final);
+   - si 30 (mov-a, interrupted);
+   - si 8, 112, 123, 186 (mov-coupled, interrupted checkpoint);
+   - si 136 (mov-d, resumed in run 04, verify_v1.log).
+   The kc kernel's interim own replays agree for mov-a (30), mov-c (182) and mov-coupled
+   (8, 112, 123, 155, 186). kc did not replay mov-b, mov-d or const12.
+   Status: NO completed non-author kernel check.
+C5 Round 2, closures that need COUPLED rows:
+   - si 185 (mov-c final: 36 mcpairs; decoupled-only leaves 9 multisets);
+   - si 111 and 120 (mov-coupled; kc interim decoupled-only 2 and 6 open);
+   - si 155 (producer snapshot 18:10: 19 decoupled-open, 0 with coupled; kc snapshot 19:09:
+     0 decoupled-open). These snapshots DISAGREE, probably because they come from different
+     times; resolve this in the round-2 merge.
+   Status: NONE completed (X12, X13).
+
+======================================================================================
+2. DEPENDENCY GRAPH (text): packing hypothesis => "orbit excluded"
+======================================================================================
+
+ P: an admissible packing, L <= V, exactly three tilts > 1/64 (class C14)
+  |
+  +-- F1 chord, F2 core [NA; TKPG-foundation, master-used in F15] --+
+  +-- F3 gapm [NA] ------------------------------------------------+--> T0 counts [NA]
+                                                                            |
+          T1 (a) [NA] <-----------------------------------------------------+
+          T2 (b) [NA] <-----------------------------------------------------+
+          T6 (e) [NA] <-----------------------------------------------------+
+          T3 (c) [NA x2 + this audit] <-- T0, T1, T2
+          T7 (g, FOURTEEN numbering) [NA; missing from claim JSON] <-- T1, T6
+  |
+  +== constant K, Lambda (C14^c) ==> X1 Fix + hole set H  <-- T6, T7
+  |        X2 W14 <-- X1, F5 (W1/W2: NA + master)
+  |        X3 X14 <-- X2, F2, F3 ; X4 typing <-- X3, F4 ; X5 G14/G_2 ; X6 (B3)
+  |        X7 direction (B1,B2,B3,P,TT,TC-decoupled) <-- X3,X4,X6,F6
+  |        X8 enclosures + interval Farkas ; X9 F-domains + sign-wise closure + symmetry
+  |          |
+  |          +-- DECOUPLED certificates, NON-AUTHOR kernel A:
+  |          |     C2 (cbdaffe): orbits si 0..11, 13..19 EXCLUDED (19/21, 110/120 pairs)
+  |          +-- COUPLED rows X12 [constant: NA-partial] -- C3 si-20 cpairs [kernel B only;
+  |          |     kc interim] -> no exclusion (si 20 open in all kernels)
+  |          +-- TRIPLES X13 [NONE] -> planned si 12 ctriples (in progress)
+  |
+  +== K or Lambda moving (C14^m) ==> X10 Lemma M <-- T2, T3, T6   (T4 (d) NOT needed)
+           X11 W14-patterns <-- X10, F5 ; then X3..X9 verbatim with ranges and "e j j'" labels
+             |
+             +-- DECOUPLED certificates, NON-AUTHOR kernel A:
+             |     C2: 175/190 pattern orbits EXCLUDED
+             +-- DECOUPLED round 2, PRODUCER kernel only (C4): 166, 168, 182, 30, 8, 112, 123,
+             |     186, 136 -> "closed" pending the non-author round-2 merge
+             +-- COUPLED rows on patterns X12 [NONE] and TRIPLES X13 [NONE] (C5):
+                   185, 111, 120, (155), 138-progress, 4-progress -> pending
+
+ Separation (the key output):
+ - DECOUPLED path (C2): every node has a completed non-author audit, and the certificates are
+   non-author-kernel-checked. Its remaining gates are (1) master review and acceptance of
+   C14-TOK and C14X and (2) the record defects below. There has been NO cross-team (Team B)
+   audit of C14-TOK or C14X: git grep for "C14-TOK|C14X" on origin/codex/team-b(-wip) and
+   on be99299:teams/team-b returns nothing.
+ - COUPLED and TRIPLE paths (C3, C5, parts of C4): no completed non-author audit. Only the
+   interrupted c14r2-kernelA-coupled covers moving-pattern coupled rows and triple certificates.
+   The orbit-20 audit covers the constant-hole coupled rows analytically.
+
+======================================================================================
+3. EXACT CURRENT C14 RESIDUAL
+======================================================================================
+The residual applies only inside C14 (exactly three tilts > 1/64). These numbers are orbit
+counts inside that class. They are NOT fractions of the unrestricted problem. Even full C14
+closure would only force a fourth tilt > 1/64. E1 has 7 tilts > 1/64 (own exact check,
+e1_class_check.py) and lies outside C14.
+
+(R1) Common decoupled closure, non-author kernel A = producer kernel B (cbdaffe). CONDITIONAL
+     on C14-TOK (c),(e),(g) and C14X Secs. 1-4, 6.
+     - Excluded: constant orbits si 0..11 and 13..19 (19/21; 110 of 120 hole pairs); moving
+       orbits all except the 15 listed below (175/190).
+     - OPEN, constant:
+       - si 12 {(0,1),(1,2)} (orbit size 8): all 165 multisets;
+       - si 20 {(1,1),(2,2)} (orbit size 2): 88 multisets.
+     - OPEN, moving: 15 orbits with 1223 multisets:
+       4:59, 8:3, 30:165, 111:7, 112:2, 120:24, 123:2, 136:50, 138:165, 155:19, 166:165,
+       168:165, 182:165, 185:220, 186:12.
+
+(R2) Coupled claims at the merge, kept apart. Kernel B alone closes 16 more si-20 multisets with
+     8 cpairs (72 open). This is not in any exclusion; si 20 stays open.
+
+(R3) Round-2 snapshot (A3/c14r2-shards, 23:40 CEST, 23 Sep). NOT yet merged or non-author
+     re-checked by a completed kernel:
+     - decoupled, producer kernel: 166, 168, 182 closed (final shards); 30, 8, 112, 123, 186
+       closed (interrupted shards, verified checkpoints); 136 closed (mov-d, run 04);
+     - coupled-dependent (producer kernel; kc interim PASS): 185 closed with 36 mcpairs
+       (9 decoupled-open); 111 (2-3 decoupled-open) and 120 (6) closed only with coupled;
+       155: the snapshots disagree (19 vs 0 decoupled-open), 0 open with coupled;
+     - still open: moving si 4 (6 multisets, each with two squares in the fixed-hole cell;
+       decoupled mtriples stage t2 running) and si 138 (39 decoupled-open, 15 with
+       coupled+triples, all containing hole cell 1e220e22); constant si 12 (projection: 12
+       multisets need ctriples; there is an exact coupled pair witness
+       wit_12_c_0102-0102_mm) and si 20.
+     - si 20: Lemma S1 (xaudit-c14-orbit20 SOUND) kills all 10 relaxation witnesses. The
+       certified tiling of R14 ^ X14 + S1 is partial: pp 0.40625 (with swaps), pm 0.208008,
+       mm not started. c14-orbit20-2 is running. The LOST record has a GAP with a repair
+       (resolver A4/resolve/xaudit-c14-orbit20-f0 in progress).
+     Best case after round 2, if every C4/C5 item passes the non-author merge and the coupled
+     and triple audits: open = constant {12, 20} and moving {4, 138}. Moving 185, 111, 120 and
+     possibly 155 are closed only if X12 (moving coupled rows) and X13 (triples) pass a
+     completed non-author audit.

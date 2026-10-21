@@ -1,0 +1,91 @@
+# GM-v2: FC1-RANK added to the global map (worker global-map-v2, run 20260924-11)
+(The harness refused a REPORT.md write; this is the report, per WORKER_RULES.)
+
+- Claim ID / approach family: TEAM-A-R11-GMV2 (map bookkeeping plus exact scope comparison; P0 map, P2 precheck).
+- Producer and base: worker global-map-v2, worktree codex/team-a; inputs pinned at fc5bfa7 (master package
+  research/master/watchdog-review-20260924-03/), 833d690 (registry, RESULT_REVIEW.md), d17ef22 (RDZB zb-spec),
+  49d4f23 (E1V); GM-v1 files re-verified by sha256, unchanged.
+- Status: candidate (COMPUTED_RIGOROUS comparisons plus short proofs; author checker only, no non-author audit).
+- Domain: A = {(L,P) : L0 = 461300/99853 < L <= V = 11689/2500, P admissible (closed unit squares, disjoint
+  interiors, boundary contact allowed)}; unsigned tilts in [0,45] deg; eps = 1/64 rad; k = #{tau_i > eps}
+  (tau = eps counts as near-axis). Profiles are sorted tilt vectors; orthants D_k(e) are closed (tau_(i) <= e_i).
+- Dependencies: FC1-RANK (master accepted, FC1_RANK.tex at fc5bfa7); CM9, H16-R3, H16W105, F15, EXT461,
+  C14-SI20-FULL (accepted; used only as scope predicates). Candidates compared, never used: RDZB, T12-RC.
+  Not used: RP3/RP4, MP6/MP7, WP147, RC1, admission prototype, TEAM-A-R01-STRUCT, RP4O1, fifteen-core closure.
+
+Deliverables: GLOBAL_MAP_V2.md (79-line addendum), gm_check_v2.py (new; gm_check.py untouched), gm_v2.json
+(deterministic output, sha256 231196154b5600b5...), gm_check_v2.out (replay log), claim.json.
+
+## Statements
+
+1. [PROVED, from FC1-RANK] For every k = 3..17 and every L in (L0, V], R_k(L) = K_k n RANK n {S > L-2},
+   S = 1/w_(1)+1/w_(2)+1/w_(3) over ALL squares, is a nonempty profile set removed by FC1-RANK and by none of the
+   accepted profile predicates (CM9, H16-R3, H16W105, F15, EXT461). Proof: sup of S over RANK is
+   1/A1+1/A2+1/A3, (A1,A2,A3) = (2289/2000, 5479/5000, 21/20), not attained, so R_k(L) is nonempty iff
+   L < L_RANK = 59430082/12541431 (about 4.7387) > V; exact witness: master control (half-angles 7/80, 13/250,
+   27/1000, k-3 tails 1/100, zeros; value 2558551085245749/541630288317671 > V). C14-SI20-FULL is a hole-orbit
+   predicate on K_3; FC1-RANK is orbit-independent. k = 0,1,2: already empty, nothing new.
+   Shape: R_k(V) has tau_(1) < 15.73, tau_(2) < 10.16, tau_(3) < 6.71 deg (certified 1/100-deg brackets of the
+   sups); as L decreases to L0: 24.52, 13.02, 9.10. Ranks 4..k free in (eps, tau_(3)].
+2. [COMPUTED_RIGOROUS] Versus candidate RDZB (60 orthants): FC1-RANK removes profiles outside RDZB_k at L exactly
+   when L < L*_k = 2 + 1/w(e_k deg) + 5000/5479 + 20/21, e_k = 21, 19, 17, 16, 14, 47/4, 21/2 for
+   k = 3, 4, 5, 6, 7, 8, >= 9 (L*_k about 4.638981, 4.651685, 4.665804, 4.673430, 4.689891, 4.710488, 4.722964).
+   L0 < L*_k < 4.6755 < U for k = 3..6; L*_k > V for k >= 7. T12-RC alone (k = 4): L* = 2 + 1/w(12 deg) +
+   5000/5479 + 20/21, about 4.708084 > V; RDZB_4 u T12-RC gives the same L*_4 as RDZB_4. Round-2 merge, ER6 and
+   MOM are not profile predicates: subsumption UNKNOWN.
+3. [COMPUTED_RIGOROUS] U1 = (45; 9^16), TP0 = (45,6,6; eps^14), TP1 = (45; 6^4; eps^12) (area-scope RESULT.md):
+   FC1-RANK rejects the whole orthant exactly when L < 2 + 1/sqrt2 + 2/w(e) (e = 9 deg: about 4.455171;
+   e = 6 deg for TP0 and TP1: about 4.526860). Both are below L0: the whole orthant is rejected at NO L in
+   (L0, V]. Master expectation CONFIRMED. Each orthant still loses a nonempty part at every L in (L0, V]
+   (the master control point lies in U1 and TP0 with k = 3, and in TP1 with k = 5).
+
+## Proof of Statement 2
+
+Class-k generators have all entries >= 9 deg. (i) Projection: a class-k profile (ranks 4..k in (eps, tau_(3)])
+is covered by D_k(e) iff tau_(j) <= e_j for all j. Coverage is monotone and the tails are free up to tau_(3), so
+(t1,t2,t3) extends to an uncovered class-k profile iff it is uncovered by g = (e_1, e_2, min(e_3..e_k)).
+(ii) Corners: for an uncovered sorted t in RANK pick, for each g, an index i(g) with t_i(g) > g_i(g); the corner
+is the componentwise max of the RANK floors and the chosen g-values, then sorted (a' = max of all three, b' = max
+of the last two). The corner is <= t componentwise, with t_3 strictly above its third entry, so S(t) < S(corner);
+corner + delta is uncovered, sorted and in RANK, with S tending to S(corner). So the sup is the max of S over the
+finite corner set, and since removal is strict (S > L-2) there is gain iff L < L*_k. The checker enumerates all
+sorted corners from the finite value set and decides each width comparison with separated rigorous enclosures
+(Machin pi, alternating Taylor series, w increasing on [0,45] deg), aborting on any undecided comparison.
+Exact rational witnesses (tau_(1) half-angle just above tan(e_k/2); ranks 2,3 at GM-v1 dyadic floors + 2 ulp;
+tails 1/100) reach every L*_k within 10^-6. They lie in RANK and K_k, outside RDZB_k (and for k = 4 outside T12).
+
+## Reproduction
+
+/opt/homebrew/bin/python3 teams/team-a/runs/20260924-11/global-map-v2/gm_check_v2.py   (worktree root, ~10 s)
+Expected: last line "GM-CHECK-V2 PASS", "checks passed: 310"; gm_v2.json rewritten with identical bytes.
+Floats appear only to GUESS a grid point (verified exactly afterwards) and in lines tagged [float display].
+
+## Adversarial checks
+
+- Negative controls: E1 at U and E1V at V pass (FC1-RANK value about 4.1301 < L0; the true-value upper bound uses
+  lower width bounds). Master control rejected for k = 3..17; a 10^-6 half-angle box around it rejected whole via
+  the sorted upper widths.
+- Label trap: three labelled squares of width 106/100 plus one of width 13/10. Label selection gives
+  2 + 300/106 > V (wrong rejection); the global sort gives a bound < V (correct pass).
+- Order-statistic lemma: proved in FC1_RANK.tex; here only a labelled 2000-sample implementation sanity test.
+- In K_3 the three exceptional squares are provably ranks 1..3 (they exceed eps, the other 14 do not); for k >= 4
+  the consumer never assumes labelled ranks.
+- Vulnerable points: the RDZB class reduction (re-derived, equal to GM-v1's for all k); the closed-orthant
+  convention; author code without an independent kernel.
+
+## Coverage gained and exact remaining gap
+
+New accepted-layer remainder in class k at L: K_k n RANK n {S <= L-2} (k = 3: also minus C14[const si20]).
+Everything in it stays open, in particular K_7 n {L < U} minus R_7(L) (E1 at U is never excluded), U1/TP0/TP1
+minus their trimmed parts, and for k = 3..6 the profiles outside RDZB whose S stays <= L-2. No class closed;
+no bound changes: 461300/99853 < s_17 <= U. G unresolved.
+
+## Relevance
+
+- Validity stage: FC1-RANK master accepted; this GM-v2 layer is a reported candidate, author checker only.
+- Gain versus accepted scopes: a nonempty profile set in every class k = 3..17 at every L in (L0, V]
+  (proof ingredient / progress in P0/P2; no scalar bound). Versus candidates: beyond RDZB u T12-RC on the whole
+  range only for k >= 7 (including the E1 class k = 7); for k = 3..6 only for L < L*_k (all below U).
+- Remaining gap: as above; U1, TP0, TP1 trimmed, none closed.
+- Proposed decision: admit the map layer after a non-author replay of gm_check_v2.py; use the sorted-upper-width
+  consumer as a cheap precheck in existing P2 candidates, mainly k >= 7. No new tiling campaign on this basis.

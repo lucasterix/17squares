@@ -1,0 +1,184 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\title{Non-author audit of RC1 and of the reference root $U$}
+\author{Team A, run 20260923-03, worker rc1-audit (object: master commit 00050cf)}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent Conventions are those of PROBLEM.tex: $Q=[-\tfrac12,\tfrac12]^2$,
+$R_\theta$ the rotation by $\theta$, an admissible packing in $[0,L]^2$ is a family
+$Q_i=a_i+R_{\theta_i}Q\subseteq[0,L]^2$ with $\operatorname{int}Q_i\cap\operatorname{int}Q_j=\varnothing$
+for $i\ne j$; boundary contact is allowed. For a unit vector $n$ put
+$h_i(n)=\max_{x\in R_{\theta_i}Q}n\cdot x=\tfrac12(|n\cdot u_i|+|n\cdot v_i|)$, where
+$u_i=(\cos\theta_i,\sin\theta_i)$, $v_i=(-\sin\theta_i,\cos\theta_i)$. Since
+$|n\cdot u_i|+|n\cdot v_i|\ge\bigl((n\cdot u_i)^2+(n\cdot v_i)^2\bigr)^{1/2}=1$,
+\begin{equation}\label{eq:h}
+  h_i(n)\ \ge\ \tfrac12\quad\text{for every unit vector }n,
+\end{equation}
+with equality iff $n\in\{\pm u_i,\pm v_i\}$.
+
+\section*{1. RC1 re-derived}
+
+\noindent\textbf{Statement audited.} For all real $U>0$, integers $n\ge1$ and reals $L<U$:
+if an admissible packing of $n$ unit squares in $[0,L]^2$ exists, then for every rational
+$L'\in(L,U)$ there are $a_i'\in\mathbb Q^2$ and $c_i,s_i\in\mathbb Q$ with $c_i^2+s_i^2=1$ such
+that the closed squares $Q_i'=a_i'+R_i'Q$, $R_i'=\begin{pmatrix}c_i&-s_i\\ s_i&c_i\end{pmatrix}$,
+are pairwise disjoint and contained in $(0,L')^2$. (RC1 says ``a rational $L'$''; the proof
+works for every rational $L'\in(L,U)$, which is the form used below.) Since
+$\det R_i'=c_i^2+s_i^2=1$, $R_i'=R_{\theta_i'}$ with $\theta_i'=\operatorname{atan2}(s_i,c_i)$, so
+$\{Q_i'\}$ is admissible in the sense of PROBLEM.tex.
+
+\begin{lemma}[RC1-Q: explicit slack]\label{lem:Q}
+Let $\{a_i+R_iQ\}$ be admissible in $[0,L]^2$, let $L'>L$, $\lambda=L'/L$, $r=(\lambda-1)/2$ and
+$S_i=\lambda a_i+R_iQ$. Then
+(a) $S_i+B(0,r)\subseteq\operatorname{int}(\lambda a_i+R_i\lambda Q)$ ($B$ the open disc);
+(b) $\operatorname{dist}(S_i,S_j)\ge\lambda-1$ for $i\ne j$;
+(c) $\operatorname{dist}(S_i,\mathbb R^2\setminus(0,L')^2)\ge(\lambda-1)/2$.
+(d) If $a_i'\in\mathbb R^2$ and $(c_i,s_i)$ with $c_i^2+s_i^2=1$ satisfy
+$\delta_i:=|a_i'-\lambda a_i|+\tfrac{\sqrt2}{2}\,|(c_i,s_i)-(\cos\theta_i,\sin\theta_i)|<r$
+for all $i$, then the closed squares $a_i'+R_i'Q$ are pairwise disjoint (at distance
+$\ge\lambda-1-\delta_i-\delta_j>0$) and lie in $(0,L')^2$.
+The bounds in (b), (c) are attained by edge-to-edge contacts of parallel squares and by
+squares flush with a wall.
+\end{lemma}
+\begin{proof}
+(a) For $p=\lambda a_i+R_iq$, $q\in Q$, and $|w|<r$: $p+w=\lambda a_i+R_i(q+R_i^{\mathsf T}w)$
+and each coordinate satisfies $|q_k+(R_i^{\mathsf T}w)_k|<\tfrac12+r=\tfrac\lambda2$, so
+$q+R_i^{\mathsf T}w\in(-\tfrac\lambda2,\tfrac\lambda2)^2=\operatorname{int}(\lambda Q)$.
+The map $x\mapsto\lambda x$ is a homeomorphism carrying $[0,L]^2$ onto $[0,L']^2$ and
+$a_i+R_iQ$ onto $D_i=\lambda a_i+R_i\lambda Q$, so the $\operatorname{int}D_i$ are pairwise
+disjoint and $\operatorname{int}D_i\subseteq(0,L')^2$.
+(b) If $p\in S_i$, $q\in S_j$ and $|p-q|<2r$, the midpoint $m$ satisfies
+$|m-p|=|m-q|<r$, so $m\in\operatorname{int}D_i\cap\operatorname{int}D_j=\varnothing$ by (a):
+impossible. (c) By (a), $S_i+B(0,r)\subseteq\operatorname{int}D_i\subseteq(0,L')^2$.
+(d) For $q\in Q$,
+$|(a_i'+R_i'q)-(\lambda a_i+R_iq)|\le|a_i'-\lambda a_i|+\|R_i'-R_i\|\,|q|\le\delta_i$, because
+$R_i'-R_i=\begin{pmatrix}\Delta c&-\Delta s\\ \Delta s&\Delta c\end{pmatrix}$ has operator norm
+$|(\Delta c,\Delta s)|$ and $|q|\le\sqrt2/2$. Containment follows from (c) and
+$\delta_i<r$; for points $p',q'$ of the new squares $i\ne j$ with partners $p,q$,
+$|p'-q'|\ge|p-q|-\delta_i-\delta_j\ge2r-\delta_i-\delta_j>0$ by (b).
+Tightness: two parallel squares in edge contact along a common edge normal $n$, and a
+square flush with a wall whose normal is an edge normal, give equality in the directed-gap
+formula \eqref{eq:scale} below with $h=\tfrac12$.
+\end{proof}
+
+\noindent\textbf{Verdicts on the steps of RC1's proof.}
+(S1) choice of rational $L'\in(L,U)$: density of $\mathbb Q$; SOUND.
+(S2) dilation: homeomorphism, interiors and containment preserved; SOUND.
+(S3) $S_i$ compact in $\operatorname{int}D_i$ because $Q\subset\operatorname{int}(\lambda Q)$; SOUND
+(Lemma~\ref{lem:Q}(a) makes the margin explicit).
+(S4) positive $\eta$: pair distances are between disjoint compact sets; the wall distance is
+between the compact $S_i$ and the \emph{closed} set $\mathbb R^2\setminus(0,L')^2$, disjoint
+from it, hence also positive (``compactness'' in RC1 means: one of the two sets is compact).
+SOUND; explicit admissible choice: any $\eta\in(0,(\lambda-1)/2)$ by (b), (c).
+(S5) rational circle points: $\varphi(t)=\bigl(\tfrac{1-t^2}{1+t^2},\tfrac{2t}{1+t^2}\bigr)$ is a
+bijection $\mathbb R\to S^1\setminus\{(-1,0)\}$ with continuous inverse $\psi(c,s)=s/(1+c)$
+(from $s^2=(1-c)(1+c)$ one gets $\varphi(\psi(c,s))=(c,s)$), $\varphi(\mathbb Q)\subseteq\mathbb Q^2$,
+and $|\varphi'(t)|=2/(1+t^2)\le2$. All four open quadrants ($t\in(0,1)$, $t>1$, $t<-1$,
+$t\in(-1,0)$) and the axis points $t=0,\pm1$ are reached; $(-1,0)$ is rational. No sign of
+$c$ or $s$ is assumed. Quarter-turn: $R_{\pi/2}Q=Q$, so one may (but need not) first replace
+$\theta_i$ by its representative in $[0,\pi/2)$, then $t=\tan(\theta_i/2)\in[0,1)$ and the
+omitted point is never needed; the square set $a+R_\theta Q$ is unchanged. SOUND.
+(S6) uniform displacement bound: as in (d); SOUND.
+(S7) conclusion with $\delta_i\le\eta/3$: containment since $\eta/3<\eta$; pairs at distance
+$\ge\eta-2\eta/3>0$; $|(c,s)|=1$ gives congruent unit squares. SOUND.
+Strictness of $L'<U$: $L'$ is fixed \emph{before} approximating and is never perturbed;
+only the squares move, inside the slack of Lemma~\ref{lem:Q}. SOUND.
+
+\begin{lemma}[RC1-A: exact penetration repair]\label{lem:A}
+Let $a_i\in\mathbb R^2$ and $(c_i,s_i)$ with $c_i^2+s_i^2=1$ ($i=1,\dots,n$), $L>0$ and
+$0\le\varepsilon<\tfrac12$. Assume every vertex coordinate lies in $[-\varepsilon,L+\varepsilon]$
+and every pair $i<j$ has a unit vector $n\in\{u_i,v_i,u_j,v_j\}$ and an orientation with
+directed gap $g=n\cdot(a_j-a_i)-h_i(n)-h_j(n)\ge-\varepsilon$. Then for every
+$\mu>1/(1-2\varepsilon)$ the squares $\mu a_i+R_i'Q$ ($R_i'$ the rotation with columns
+$(c_i,s_i)$, $(-s_i,c_i)$) form an admissible packing in
+$[0,\mu L]^2$ with all pairs strictly separated and all vertices in $(0,\mu L)^2$.
+\end{lemma}
+\begin{proof}
+Scaling the centres by $\mu$ and keeping the rotations, the directed gap along the same $n$ is
+\begin{equation}\label{eq:scale}
+ g'=\mu\,n\cdot(a_j-a_i)-h_i(n)-h_j(n)=\mu g+(\mu-1)\bigl(h_i(n)+h_j(n)\bigr)
+ \ge-\mu\varepsilon+\mu-1>0
+\end{equation}
+by \eqref{eq:h}, since $\mu(1-\varepsilon)\ge\mu(1-2\varepsilon)>1$. A strictly positive
+directed gap along a line direction separates the two closed squares. For the wall $x\ge0$:
+the margin $m=a_{i,x}-h_i(e_1)\ge-\varepsilon$ becomes $\mu m+(\mu-1)h_i(e_1)
+\ge\mu(\tfrac12-\varepsilon)-\tfrac12>0$; the wall $x\le\mu L$: $\mu L-\mu a_{i,x}-h_i(e_1)
+=\mu(L-a_{i,x}-h_i(e_1))+(\mu-1)h_i(e_1)>0$ likewise; similarly in $y$.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:A} is the exact form of ``add only enough container slack'' in the master
+PLAN: a rational configuration with Pythagorean rotations and exactly measured worst
+violation $\varepsilon$ yields a certificate at side $\mu L\approx L(1+2\varepsilon)$, and it is an
+improvement iff that rational side is $<U$ (exact comparator, Section 2). It does not apply
+to data whose $(c,s)$ are not exactly on the unit circle; such data must first be moved to
+exact rational circle points (S5), the resulting displacement being part of $\varepsilon$.
+\end{remark}
+
+\begin{corollary}
+$s_{17}<U$ if and only if there is an exactly verified rational certificate (rational
+centres, rational $(c,s)$ on the unit circle, rational side $L'<U$). Moreover
+$s_{17}=\inf\{L'\in\mathbb Q:\ \text{a strict rational certificate at }L'\text{ exists}\}$.
+\end{corollary}
+\begin{proof}
+If $s_{17}<U$, by definition of the infimum some admissible packing has $L<U$; apply RC1.
+Conversely a certificate verified exactly by vertex containment and, for each pair, a weakly
+separating edge normal is an admissible packing (convexity: vertex containment gives
+containment; a weakly separating line gives disjoint interiors), so $s_{17}\le L'<U$. The infimum statement follows by
+applying RC1 with $U$ replaced by any $M>s_{17}$.
+\end{proof}
+
+\noindent\textbf{What RC1 does not assert.} (i) No rational optimum: at $L=s_{17}$ there is no
+slack ($\lambda-1=(L'-L)/L$), E1 at $U$ is irrational (Section 2, C6). (ii) No existence of an
+improvement. (iii) No finite search: the denominators the proof supplies grow like $1/(\lambda-1)$ for
+centres and $1/(\lambda-1)^{2}$ for circle points, and no a priori bound exists since $L$ is
+unknown; an enumeration of rational
+certificates halts iff $s_{17}<U$ (the property is certifiable when true), and its failure
+gives no lower bound. (iv) Nothing about numerical candidates that are not packings (use
+Lemma~\ref{lem:A} on exact data). (v) No preservation of contacts or combinatorics: the
+certificate has none. (vi) Neither the soundness of the admission checker nor the identity of
+the comparison value $U$; the latter is Section 2.
+
+\section*{2. The reference $U$}
+
+Let $P_t$ (degree 18, monic) and $L(t)=(t+1)(t+5)/(1+2t-t^2)$ be as in
+archive/legacy\_workspace/root\_exact2.py and SOLUTION.tex (eq:Pt, eq:Lcs), and $P_L$ the
+degree-18 polynomial of reference\_U.json. The script ref\_U\_sturm.py verifies exactly:
+(C1) the $P_L$ lists in reference\_U.json, root\_exact3.py, SOLUTION.tex eq:PL and Team~A's
+e1\_exact\_verify.py coincide, the $P_t$ lists coincide, the bracket is
+$(9351/2000,11689/2500)=(4.6755,4.6756)$ and its upper end is $V$;
+(C2) Sturm: $P_t$ has exactly one root $t_0$ in $(3/8,1/2)$;
+(C3) $\sum_k p_kN^k D^{18-k}\equiv0\pmod{P_t}$ with $N=(t+1)(t+5)$, $D=1+2t-t^2$, hence
+$D(t_0)^{18}P_L(L(t_0))=0$ and $D(t_0)>0$;
+(C4) $N$ and $D$ are positive and increasing on $[3/8,1/2]$, so for $t_0\in(t_l,t_h)$,
+$L(t_0)\in\bigl(N(t_l)/D(t_h),\,N(t_h)/D(t_l)\bigr)$, an interval of width $<4.4\cdot10^{-60}$
+inside the bracket;
+(C5) Sturm: $P_L$ has exactly one root in the bracket, $P_L(9351/2000)<0<P_L(11689/2500)$,
+and the chain ends in a nonzero constant ($P_L$ squarefree);
+(C6) no rational number in the bracket is a root of $P_L$ (rational-root test over the
+divisors of 4775).
+Hence the unique root of $P_L$ in the bracket equals $L(t_0)$, the side of E1, i.e.\ $U$
+(E1's geometry is the separate dependency E1, audited SOUND by Team~A run 20260923-01).
+
+\begin{lemma}[comparator]
+For rational $r$: $r<U$ iff $r\le9351/2000$, or $9351/2000<r<11689/2500$ and $P_L(r)<0$;
+$r>U$ otherwise ($r=U$ is impossible by C6).
+\end{lemma}
+\begin{proof}
+$U$ is the only root in the bracket and is simple (C5), so $P_L<0$ on $(9351/2000,U)$ and
+$P_L>0$ on $(U,11689/2500)$ by the intermediate value theorem.
+\end{proof}
+
+\noindent Sign variations drop zero entries: at a zero of an intermediate chain element
+$p_k$, $p_{k-1}=q_kp_k-cp_{k+1}$ with $c>0$ gives opposite nonzero signs of $p_{k\pm1}$
+(no common root, as the chain ends in a nonzero constant), so the count is unaffected; this
+is tested at the rational root of the degree-1 chain element.
+\end{document}

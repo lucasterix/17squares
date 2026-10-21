@@ -1,0 +1,138 @@
+Objection resolver sc1-audit-f1: producer control statements (family-B REPORT Sec. 3, rectangles-disabled controls)
+(Plain-text report. The harness refused REPORT.md. The same text is in the structured output.)
+
+- Claim / family: SC1 (same-cell-geometry). The object is the control sentence in
+  archive/packing17_proof_7pc6f5x7/responses/r3_20260922/family-B/REPORT.md Sec. 3 and the S6 row:
+  "with the 24 rectangles DISABLED the test FAILS at (18,18) deg in cell (1,1) (TA1 slack 0.069) and at (0,45) deg
+  in cell (0,0) (margin -9.8e-6: TA1's razor-thin axis case), i.e. the test is not vacuous; enabled: 0.338 / 0.0111".
+- Auditor sc1-audit: REPAIRABLE. The (18,18) part fails; (0,45) is an enclosure artefact. The auditor proposes
+  reporting only, using the robust cell-wide counts from rects_loadbearing.py as the non-vacuity control.
+- Resolver verdict: REPAIR (severity: cosmetic for SC1). The auditor's finding is confirmed exactly, and
+  strengthened. The proposed repair is not enough as a certified control. I supply an exact certified replacement below.
+- Status of the work: COMPLETE. All checks pass.
+
+0. Definitions used (SAME_CELL.tex Sec. 1-3; own re-derivation)
+Take cell (k,r). Square j has Pythagorean frame (c,s) = ((1-u^2)/(1+u^2), 2u/(1+u^2)), with w = |c|+|s| and
+f = w - gamma(w^2-1). The relaxation R_j is:
+  (I1) containment, z in [w/2, V-w/2]^2 (closed);
+  (I2) eq:box, x in [ks+f/2, (k+1)s+d-f/2] and y in [rs+f/2, (r+1)s+d-f/2] (closed);
+  (I3) 24 rectangles: z is not in R (+) int Q_theta (open octagons), for R = C_k' x B_i (k' != k) and B_i x C_l (l != r);
+  (I4) Lemma-2 quadrants, removed only when k,r in {1,2}.
+"Rectangles disabled" drops (I3) only. The archived exact_core adds (I4) regardless of class_rects (I read the code;
+a copy run is disclosed below). Test at fixed exact orientations: for each of the 8 branches (n,sigma), with n a unit
+edge normal of Q1 or Q2,
+  margin = c_n - (max_{R1} sigma n.z1 - min_{R2} sigma n.z2),  where c_n = 1/2 + W(theta1-theta2)/2.
+Every margin > 0 is equivalent to: no pair in R1 x R2 has interior-disjoint squares (separating axis theorem).
+R_j is a closed box minus finitely many open convex polygons. So R_j is a union of faces of the line arrangement, and
+the max of a linear functional over R_j is attained at an arrangement vertex that lies in R_j. The kernel
+sc1f1_kernel.py enumerates all pairwise line intersections exactly. It keeps all 24 octagons and drops none.
+If some margin is <= 0, the vertices that attain the max and the min form an explicit separated pair. That pair is
+re-verified independently by exact polygon clipping: zero overlap area, containment of the vertices, eq:box, and
+the positive-area rectangle hits.
+
+1. The (18,18) deg, cell (1,1) control. Confirmed FALSE as written.
+At the producer's centre point u1 = u2 = 9039/57070 (limit_denominator(tan 9 deg, 10^5)), F - D = 0.00308 > 0,
+so the point is in the regime. Exact point margins:
+  rectangles and Lemma 2 on: +0.338509
+  rectangles off, Lemma 2 on: +0.0391957 (EXCLUDED)
+  both off: -0.0835173 (explicit separated pair, independently verified: contained, eq:box, zero overlap area,
+    and both squares double-poke, so Lemma 2 removes them)
+  rectangles on, Lemma 2 off: +0.338509
+A copy run of the archived controls.py (information only) prints "rects DISABLED ... (18.0,18.0) excluded=True
+margin=0.0391631". So the sentence contradicts the producer's own archived program. It is a stale figure from
+before Lemma 2 was added. As a control this point tests the box-only relaxation (I1)+(I2), that is, the rectangles
+and Lemma 2 together. It does not test the rectangles alone.
+The parenthetical "TA1 slack 0.069" is eye-level only. At exactly (18,18), D - F/2 - p12 is about 0.0663. A float
+grid (discovery) gives a supremum of about 0.068 near (18.2,18.1). This is immaterial.
+
+2. The (0,45) deg, cell (0,0) control. Confirmed: an enclosure artefact, not a rectangle control.
+(a) Exact analysis at theta1 = 0 and theta2 = pi/4 (surds a + b*sqrt2; signs decided by squaring).
+  R1 = [1/2, D-1/2]^2 and R2 = [sqrt2/2, D-(sqrt2-gamma)/2]^2. Checks: V-D-gamma/2 > 0, and sqrt2 <= D+gamma/2.
+  c_n = (1+sqrt2)/2 for all normals.
+  Branch margins:
+    1 + sqrt2 - D
+    sqrt2 - 21213/20000
+    3/2 - (14457/20000) sqrt2
+    3/2 - (3567/4000) sqrt2
+    3/2 - (21213/20000) sqrt2 (the minimum, about 1.43851e-5).
+  All are > 0. The minimum is positive because 30000^2 - 2*21213^2 = 17262 > 0.
+  TA1's excess F + 2p12 - 2D = (3/2)sqrt2 - 21213/10000 equals sqrt2 times this minimal margin, about 2.0344e-5.
+  So TA1's own box mechanism (I1)+(I2) already excludes the exact configuration, with no rectangles. The margin has
+  the same order as eps = sqrt2 - gamma - d, about 1.356e-5.
+(b) Enclosure decomposition. I implemented the SAME_CELL.tex Sec. 3 bounds myself. On the producer box
+  u1 in [-1/200000, 1/200000] and u2 in 33461/80782 +- 1/200000:
+    centre-frame margin +1.438339e-5
+    minus (3/4)(eps1+eps2) = 1.390166e-5
+    minus eps_n*Dg = 1.030320e-5
+    gives -9.821467e-6. This is the producer's printed figure (agreement to 1e-9).
+  The auditor's "+4.1e-6 with exact W" equals the centre margin minus only the eps_n*Dg term. So it still carries
+  part of the enclosure. The exact point value is +1.4385e-5.
+(c) Continuum (COMPUTED_RIGOROUS, continuum_045.py). Tile the whole producer box into 16x16 sub-boxes. All 256
+  sub-boxes are excluded WITHOUT rectangles by the same enclosure (min robust margin 1.287e-5). The 1x1 box fails
+  only by slack.
+  Hence for every orientation pair in that box, the rectangle-free relaxation of cell (0,0) has no separated pair.
+  The "FAIL -9.8e-6" says nothing about the rectangles. The old xaudit-family-B remark that this control "by itself
+  demonstrates that the rectangles are load-bearing" is also incorrect.
+(d) The third control in controls.py, (1,-44) deg in cell (0,1), is not quoted in the REPORT. Its exact point
+  margin is +0.0040877 without rectangles and +0.0147891 with them.
+  So none of the producer's three controls shows a configuration that needs the rectangles.
+
+3. The auditor's proposed repair is not sufficient as a certified control.
+rects_loadbearing.py counts robust leaf FAILs without rectangles: 142/714 in (0,0), 580/1264 in (0,1), 16/92 in (1,1).
+A robust FAIL is not a certificate that the weaker relaxation is non-empty; item 2 is exactly such a case.
+I evaluated the exact rectangle-free point test (Lemma 2 kept) at the centre and 4 corners of every OK leaf
+(discovery sampling, not continuum):
+  (0,0): 0 leaves with an exact witness; min sampled exact margin 1.4385e-5
+  (1,1): 0 leaves with an exact witness; min sampled exact margin 0.0409
+  (0,1): 2 leaves with exact witnesses (for example u = (-5/32,-5/32), margin -0.018969)
+A 41x41 exact grid (scan_rectfree.py) agrees: rectangle-free failures occur only in (0,1) (6 of 581 regime points).
+So the counts measure how much the certificate at its chosen leaf sizes relies on the rectangles, not whether the
+rectangles are mathematically necessary. They may be reported only with that meaning.
+
+4. REPAIR (supplied and proved)
+Replace the Sec. 3 control sentence and S6 with the following.
+"Controls (exact point tests, own kernel):
+(i) Rectangle non-vacuity. In cell (0,1) at u = (-1/6,-7/48) (theta about -18.92 and -16.59 deg),
+  F - D = 1061762560623/151592354420000 > 0.
+  The centres z1 = (35456673/27380000, 31202719/13690000) and z2 = (2927/4706, 31476982769/22146436000) satisfy
+  containment and eq:box.
+  Their squares are interior-disjoint: the gap along Q1's normal (-s1,c1) is 55561895030079/5608917113540000,
+  about 0.0099.
+  They overlap the open rectangles C1 x B1 and B0 x C2 (Q1) and B0 x C0 (Q2).
+  With the 24 rectangles, the exact test excludes every placement at this orientation pair (min margin +0.346289).
+(ii) Box-only control. At (18,18) deg in cell (1,1), removing the rectangles alone still gives exclusion (+0.0392).
+  Removing the rectangles and Lemma 2 admits an explicit separated double-poke pair (-0.0835). The full test gives
+  +0.3385.
+(iii) (0,45) deg in cell (0,0) is TA1's eps-thin case. Without rectangles it is excluded, with exact margin
+  3/2 - (21213/20000)sqrt2 (about 1.44e-5), certified over the whole control box. The robust -9.8e-6 is enclosure
+  slack. The enabled margin is 0.0111."
+Proof of sufficiency: a non-vacuity control must show two things. First, dropping the constraint under test makes
+the relaxation genuinely non-empty at a point in the regime. Second, the full test still excludes that point.
+Control (i) does both, exactly. The witness satisfies (I1) and (I2) and F > D, and it is interior-disjoint (checked
+twice: by SAT and by zero clipping area). With (I3), every branch margin at that orientation pair is > 0 by exact
+vertex enumeration. A test that silently dropped or mis-coded the rectangles would output FAIL at (i), so (i)
+detects that fault. The robust box-level controls cannot detect it, as the (0,45) case shows.
+
+5. Scope, dependencies, E1
+- SC1's statement, Lemmas 1-2, the certificate and the corollaries are unaffected. No proof step uses the controls.
+- My statements concern the SC1 relaxation of the fifteen-near-axis class (L <= V, s = 3937/4000; interiors
+  disjoint, boundary contact allowed; open rectangles and octagons, closed boxes). They are not exclusions of
+  packings.
+- E1 (at U) and Team B's exact packing at L = V each have 7 certified tilts > 1/64, so they lie outside the class
+  (e1_control.py: PASS).
+- Dependencies: the SAME_CELL.tex definitions only. TKPG/TA1 are needed only to link the relaxation to packings,
+  as in SC1.
+
+6. Replay (from this directory, /opt/homebrew/bin/python3, standard library Fractions)
+  check_controls.py -> CONTROLS RESOLUTION CHECKS: PASS (29/29)   [sections A-D, out/check_controls.json]
+  continuum_045.py -> N=1 0/1; N=16 256/256; PASS
+  leaf_sample_rectfree.py 00 01 11 -> 0 / 2 / 0 leaves with exact witnesses (discovery)
+  scan_rectfree.py -> (0,0) 0, (0,1) 6, (1,1) 0 of 581 grid points (discovery)
+  e1_control.py -> E1 CONTROL: PASS
+  Disclosure: producer_copy/ holds unmodified copies of exact_core.py and controls.py (sha256 matches
+  SHA256SUMS.txt). I ran them for information only; the output is in producer_controls_copy.out. Nothing above
+  imports them.
+
+7. Remaining gap
+Whether the rectangle-free relaxation (with Lemma 2) is empty on the WHOLE regime in the corner and interior cells
+is not decided. The sampling suggests it is (HEURISTIC). That question does not bear on SC1. G is unresolved.

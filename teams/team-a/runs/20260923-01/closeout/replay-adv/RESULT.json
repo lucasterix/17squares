@@ -1,0 +1,71 @@
+{
+ "summary": "Close-out replay of adversary-struct and adversary-rp4o1 at 8a8f82d is complete, and all six checkers pass. Every one exited 0 with its documented PASS line, well under the 1500 s alarm. All six output JSONs are byte-identical (sha256) to the committed blobs, both before and after the run, so nothing needed restoring and diffs/ is empty. Afterwards git status showed no changes in either target directory. This checks reproducibility only; the mathematics was not judged.\n\nFull report text (REPORT.md):\n\n# Report \u2014 closeout/replay-adv (wave 2, run 20260923-01)\n- Claim ID / approach family: none (close-out replay, LAUNCH.md after-run checklist step 1). No claim filed.\n- Producer and immutable base commit: wave-1 directories adversary-struct and adversary-rp4o1 at 8a8f82d.\n- Status: COMPLETE. Reproducibility only; the mathematics is not judged.\n- Domain: the six delivered checkers of the two directories, as committed at 8a8f82d.\n- Statement (COMPUTED): all six checkers exit 0 with their documented PASS lines, and every output JSON is byte-identical (sha256) to its committed version at 8a8f82d, before and after the run.\n\n## Reproduction\nRun /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/closeout/replay-adv/run_replay.py from the worktree root. It runs each checker as perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B <script>, with cwd = worktree root and six checkers at once. The full table and hashes are in REPLAY.md; the raw log is replay_log.json.\n\n| directory | script | exit | seconds | identical |\n| adversary-struct | check_W.py | 0 | 187.7 | yes |\n| adversary-struct | check_W4_K_G.py | 0 | 133.3 | yes |\n| adversary-struct | replay_witnesses.py | 0 | 83.4 | yes |\n| adversary-struct | e1_control_audit.py | 0 | 0.1 | yes |\n| adversary-rp4o1 | o1_audit_certificate.py | 0 | 11.7 | yes |\n| adversary-rp4o1 | o1_exact_geometry_search.py | 0 | 31.4 | yes |\n\n## Adversarial checks / findings\n- No failure, hang or missing input. Nothing was restored and diffs/ is empty. Both target directories were clean afterwards (git status).\n- Documentation only: the adversary-struct time estimates are lower than the observed times, which were measured under concurrent load. adversary-rp4o1 has no REPORT.md or AUDIT.md at 8a8f82d (that worker recorded a harness refusal), so its replay commands were taken from RESULT.md and claim.json.\n\n## Coverage gained and exact remaining gap\nNone mathematically. A replay confirms only determinism and exit status. It is not an independent audit of STRUCT, O1 or Lemma R, and TEAM-A-R02-O1R still needs its non-author adversary.",
+ "rows": [
+  {
+   "directory": "adversary-struct",
+   "script": "check_W.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/adversary-struct/check_W.py (cwd worktree root)",
+   "exit_code": 0,
+   "seconds": 187.7,
+   "outputs_identical": "yes (check_W.json sha256 2a770c10... = 8a8f82d)",
+   "note": "ALL_PASS check_W; producer estimate ~60 s, run concurrently"
+  },
+  {
+   "directory": "adversary-struct",
+   "script": "check_W4_K_G.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/adversary-struct/check_W4_K_G.py (cwd worktree root)",
+   "exit_code": 0,
+   "seconds": 133.3,
+   "outputs_identical": "yes (check_W4_K_G.json 170e9af2...)",
+   "note": "ALL_PASS check_W4_K_G"
+  },
+  {
+   "directory": "adversary-struct",
+   "script": "replay_witnesses.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/adversary-struct/replay_witnesses.py (cwd worktree root)",
+   "exit_code": 0,
+   "seconds": 83.4,
+   "outputs_identical": "yes (replay_witnesses.json dd5832ca...)",
+   "note": "ALL_PASS replay_witnesses"
+  },
+  {
+   "directory": "adversary-struct",
+   "script": "e1_control_audit.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/adversary-struct/e1_control_audit.py (cwd worktree root)",
+   "exit_code": 0,
+   "seconds": 0.1,
+   "outputs_identical": "yes (e1_control_audit.json 95253cdc...)",
+   "note": "ALL_PASS e1_control_audit; reads Team B file via read-only git show 49d4f23"
+  },
+  {
+   "directory": "adversary-rp4o1",
+   "script": "o1_audit_certificate.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/adversary-rp4o1/o1_audit_certificate.py (cwd worktree root)",
+   "exit_code": 0,
+   "seconds": 11.7,
+   "outputs_identical": "yes (o1_audit_certificate.json d586d4c7...)",
+   "note": "AUDIT CERTIFICATE: ALL CHECKS PASS; failures: []"
+  },
+  {
+   "directory": "adversary-rp4o1",
+   "script": "o1_exact_geometry_search.py",
+   "command": "perl -e 'alarm shift; exec @ARGV' 1500 /opt/homebrew/bin/python3 -B teams/team-a/runs/20260923-01/adversary-rp4o1/o1_exact_geometry_search.py (cwd worktree root)",
+   "exit_code": 0,
+   "seconds": 31.4,
+   "outputs_identical": "yes (o1_exact_geometry_search.json d61d4df2...)",
+   "note": "EXACT SEARCH: 0 violations"
+  }
+ ],
+ "findings": [
+  "No failing, hanging or missing-input checker: all 6 exit 0 with their documented PASS lines, and all outputs are sha256-identical to 8a8f82d. Nothing was restored.",
+  "kernel.py (adversary-struct) and o1_kernel.py (adversary-rp4o1) are imported modules with no __main__, so they are not checkers and were not run on their own.",
+  "Documentation only: the adversary-struct REPORT.md time estimates (60/40/12 s) are below the observed 188/133/83 s. The observed times were measured with six checkers running at once.",
+  "Documentation only: adversary-rp4o1 has no REPORT.md or AUDIT.md at 8a8f82d (that worker recorded a harness refusal), so its replay commands were taken from RESULT.md and claim.json."
+ ],
+ "files_written": [
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-01/closeout/replay-adv/REPORT.md",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-01/closeout/replay-adv/REPLAY.md",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-01/closeout/replay-adv/run_replay.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-01/closeout/replay-adv/replay_log.json"
+ ]
+}

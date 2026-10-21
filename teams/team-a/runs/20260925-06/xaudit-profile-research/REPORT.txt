@@ -1,0 +1,145 @@
+Non-author adversarial audit of profile-research (A-021 rev1, Team A run 20260925-06)
+
+Auditor: xaudit-profile-research (not the author). Pinned: origin/main 7250a76 (queue rev 32).
+Dependency status from control/claims.json@7250a76:
+- accepted-master-audited: ATC, ATC-CROSS, SHARED-ANGLE, FREE-SQUARE-Q4, COREBAR-CEILING,
+  UNIT-CHORD-FENCE, THREE-CORE-BUDGET, CM9, F15;
+- master-proof-audit-pending: CORE-BUDGET-SCOPE (used only as a comparison, never as a premise).
+Bounds unchanged: 461300/99853 < s_17 <= U. E1 is not assumed optimal, and U is not claimed optimal.
+Cap: 1 process, about 2 CPU-seconds, about 25 minutes wall. No tree, LP, census or campaign.
+The author's checker was read for information only, to check its directions. It was not imported and is not used as evidence.
+
+Replay (from the worktree root; expected last line PASS; about 2 s):
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/xaudit-profile-research/xaudit_check.py
+Output: xaudit_checks.json. The witness is read directly from git 7250a76
+(research/master/chord-admission-20260925/inputs/COREBAR_WITNESS.json, sha256 316506e1...7e28).
+It is byte-identical to the author's copy.
+
+CONVENTIONS RE-DERIVED
+Unit square, unsigned tilt t in [0,pi/4]; c=cos t, z=sin t, S=c+z, cz=(S^2-1)/2.
+Interior chord on an axis line at centre offset u:
+  l(u,t) = max(0, min(1/c, (S/2-u)/(cz)))   for t>0;
+  l(u,0) = [u<1/2]                          (a tangent edge gives 0).
+The same function holds for horizontal lines (90-degree symmetry) and for negative tilt (reflection). This agrees with the author.
+Discontinuity at u=1/2: l(1/2,t) -> 1/2 as t->0+, but l(1/2,0)=0. The minimum is attained at t=0.
+
+(M) The derivative d/dS (S-2w)/(S^2-1) has numerator
+  q(S) = -S^2+4wS-1 = -(S-2w)^2+4w^2-1   (exact identity checked).
+- If w<1/2: q<0, so the ratio is strictly decreasing on S>1.
+- If w>=1/2: the roots r1<=r2 are real with r1*r2=1, so r1<=1.
+  Then q>0 on (1,r2) and q<0 beyond r2. The ratio increases and then decreases on S>=1,
+  so it is quasi-concave on EVERY subinterval of [1,inf).
+This is stronger than the author's wording ("on S>2ubar"). The author's version still suffices, because S_v=2v>=2ubar.
+
+VERDICTS
+
+T1: SOUND.
+- Proof: for u<1/2 and t>0 we have S/2>u, so l=min(1/c,h_u(S)) with 1/c>=1.
+  Since min_t min(f,g) = min(min_t f, min_t g), and h_u decreases in S while S increases in t,
+  m(u) = min(1, h_u(S_eps)), attained at t=eps for u>=u*.
+- For u>=1/2: m=0 at t=0.
+- m(1/2) is attained only at t=0: for t>0, l(1/2,t)=1/(1+S)>0.
+- m_- = 1/(1+S_eps), in [0.49615423499, 0.49615423500].
+- Gain over g on [s/2,1/2):
+  - on [s/2,u*]: m=1 and g<=sqrt2-s;
+  - on (u*,1/2): the slope of m-g is -1/cz+2<0;
+  - so inf(m-g) = m_- - (sqrt2-1) >= 0.0819402 > 0.0819 (exact Fraction bound).
+- Ordering s/2 < u0 < u* < 1/2 < U1: checked exactly.
+- Discovery (floats, not evidence): |brute - m| <= 5e-15.
+
+T2: SOUND.
+(a),(b) re-derived:
+- F lines are >=1 everywhere, with value 1 at t=0.
+- Z lines are 0 at t=0; N lines are 0 for every t.
+- For D+F, the value at t=eps is at most b*sec(eps), and sec(eps)-1 < 1.2209e-4.
+(c) D+Z:
+- For S <= S_v = 2v, the Z chord is 0, so the sum is a*min(1/c,h_u) >= min(a, a*h_u(S_v)).
+- For S > S_v, h_v <= 1/c (because v >= (c-z)/2). So the sum is
+  min(a/c, a*h_u) + b*h_v >= min(a, K(S)), where K = a*h_u + b*h_v = (a+b)(S-2ubar)/(S^2-1).
+- By the root-product argument, K is quasi-concave on [S_v,S_eps]. So min K is at an endpoint, and K(S_v) = a*h_u(S_v).
+- Attainment:
+  - value a at t=0;
+  - value a*h_u(S_v) at S=S_v whenever it is <a;
+  - value at t=eps is <= K(S_eps).
+- v=1/2: the middle term is correctly omitted (S_v=1, and K is decreasing because ubar<1/2).
+- "gap>0 iff a,b>0 and u>u*": follows from strict decrease of h_u and h_v(S_eps)>0.
+- Equal weights with u+v<=1: ubar<=1/2, so K(S_eps)<=K(S_v), which gives the gap formula.
+- Straddling example: value 2/(1+S_eps)=kappa. Also 1-U1 > u*, because (1-c)(1-z)>0.
+Discovery (floats, not evidence): 120 random cases, 24 of them with the middle term binding,
+with the exact breakpoint and t=eps added to the grid. max|brute-formula| = 2.2e-14.
+
+T3 (the proved formula): SOUND.
+- For S in (1,S_eps]: sum >= min(1, h_u + sum over active h_vj) >= min(1, K_full(S)), because inactive h_vj(S) <= 0.
+- K_full is decreasing when ubar <= 1/2.
+- Value 1 at t=0; value <= K_full(S_eps) at t=eps.
+Discovery: difference 0.
+
+T3-ILLUSTRATION: REFUTED.
+The REPORT's side example reads "unweighted pairs strictly weaker: m=1/2, l(v1,eps)=l(v2,eps)=1/4, triple gap 1/2 vs 1/4 per pair".
+- m(u)=1/2 forces u = S_eps/2 - cz/2, about 0.499940.
+- l(v,eps)=1/4 forces v = S_eps/2 - cz/4, about 0.503846.
+- Then u+v1+v2, about 1.50763, exceeds 3/2. The example is OUTSIDE T3's hypothesis, and the value is wrong there.
+Exact certificate: u = 24997/50000, v1 = v2 = 251923/500000.
+- At S=2v both Z chords are tangent (0), and the sum is exactly 2(v-u)/(4v^2-1), about 0.50585.
+- The formula value min(1, h_u(S_eps)+2h_v(S_eps)) is > 0.99993.
+- So the true triple gap is <= 0.00586, not 1/2. The pair gap is equally small, because the middle term h_u(S_v) binds.
+Repair: delete the illustration. A strict-weakness example must satisfy u+sum v_j <= (n+1)/2; it remains open.
+The CONJECTURED weight-split statement keeps its label.
+
+LEMMA-W: GAP (with exact repair).
+- The bound "chord >= min(1,2/(2v+1)) = 2/(2v+1)" is valid for all tilts and all v in (1/2,1).
+  Containment gives S <= 2v, and h_{1-v} is decreasing on all of (1,inf).
+  So for 2v > sqrt2 we have h_u(sqrt2) > h_u(2v).
+- The unqualified word "sharp" in the claimed statement is false for v in (sqrt2/2,1).
+  - The exact minimum there is min(1, sqrt2-2+2v).
+  - This equals 1 for v >= (3-sqrt2)/2.
+  - Counterexample: v=4/5 gives the bound 10/13, but the true minimum is 1 (checked exactly).
+- Repair: "sharp (the wall-touching square at S=2v) for v in (1/2, sqrt2/2]; for v in (sqrt2/2,1) the exact minimum is min(1, sqrt2-2+2v)". This is already consistent with the proof line in the author's REPORT.md.
+- Tangent case v=1/2: forces S=1, t=0 and u=1/2, so the chord is 0. Correct.
+
+OBSTRUCTION-P: SOUND.
+The proof is elementary: every term is >=0, both chords vanish at t=0 when u=v=1/2, and the gain is always >=0.
+E1 check (COMPUTED): 60-digit decimals from archive/legacy_workspace/candidate_data.json, read as exact rationals.
+- Wall squares 1,2,6,9,10,11,12,14,15,16 have tilt 0.
+- Their wall offsets are exactly 1/2 at data precision.
+So E1 sits exactly at the obstruction, and E1 (an actual packing at U<V) is not excluded.
+
+C1: SOUND (COMPUTED_RIGOROUS, independently recomputed).
+Upper envelope:
+  mbar(u) = min(1, (S_hi/2-u)/cz_lo)   for u <= 1/2 (left limit at u=1/2);
+  mbar(u) = 0                          for u > 1/2.
+- S_hi and cz_lo come from alternating Taylor partial sums, which bound in the correct direction.
+  The numerator is >0, so mbar >= m.
+- Rational breakpoint: u' = S_hi/2 - cz_lo.
+- Events: 0 and L0; x_j +- u' and x_j +- 1/2 for near squares; x_j +- (c+z)/2 and x_j +- (c-z)/2 for exceptional squares.
+- Between events the sum is affine. This includes the points x_j, whose kinks lie in the flat parts.
+- At each event, the closed-upper values dominate both one-sided limits. This is a complete continuum certificate.
+Results (identical to the author's):
+- events: 54 (x) and 46 (y);
+- max - L0: -0.024405563 (x) and -0.012911328 (y).
+Lemma-W lines:
+- exceptional chords evaluated exactly;
+- exact 2/(2v+1) for squares {1,2,6,15} on x=1 and {1,10,14} on y=1837/500;
+- lower envelope for the other near squares;
+- sum - L0 = 0.0080289 and 0.0080329, both > 1/125.
+Minor label nit: the author's field "separate_envelope_only..._upper_estimate" is computed with the LOWER envelope m_lo.
+My upper-envelope values agree to 1e-13 (-2.00700 and -1.50324), so the stated approximate values hold.
+
+REMAINING GAP
+- No packing class is excluded, and no bound changes.
+- Every gain needs a near-tangent-but-not-tangent D/Z or wall incidence. The gain vanishes at exact tangency, which is where E1 sits.
+- A consumer needs a proved global incidence lemma in an unresolved class. It is not available and is not assumed here.
+- Novelty against the accepted "wall-adaptive" tests named in CHORD_BUDGET_SCOPE.tex is UNKNOWN; neither the author nor the auditor compared them.
+- T3's pair-reduction conjecture remains open.
+
+RELEVANCE
+- Validity stage: independently audited candidate (Team A non-author adversary). This is not master acceptance.
+  - SOUND: T1, T2, T3 formula, OBSTRUCTION-P, C1.
+  - GAP: LEMMA-W sharpness wording (exact repair above).
+  - REFUTED: the T3 illustration (exact certificate).
+- Exact gain against ACCEPTED scopes: none. There is no new excluded domain and no bound change.
+  Against the pending CORE-BUDGET-SCOPE: the band b improves by >0.0819 per near non-owner on [s/2,1/2), and the COREBAR witness still passes.
+- Remaining gap: the near-tangency incidence lemma; the T3 pair reduction; novelty against the wall-adaptive tests.
+- Proposed decision: proof_ingredient (candidate) plus method_obstruction (Obstruction P and the C1 single-line ceiling).
+  Before admission, the author should restate the sharpness domain of Lemma W and delete the T3 illustration.
+  Do not start a consumer or a scan.

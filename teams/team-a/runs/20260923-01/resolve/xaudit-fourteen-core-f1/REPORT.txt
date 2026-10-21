@@ -1,0 +1,159 @@
+Resolver report: objection C14-LABELWIT (xaudit-fourteen-core, finding f1)
+==========================================================================
+(The harness refused REPORT.md; this REPORT.txt carries the full report.)
+
+- Claim / family: FOURTEEN.tex Prop. prop:labelwit ("exact label-level witness"), family A-14,
+  producer fourteen-core, part of candidate TEAM-A-R02-C14-FOOT (limit statement, not an exclusion).
+- Inputs (immutable): commit f505750; FOURTEEN.tex sha256 fa3bc7d4...5364;
+  auditor finding xaudit-fourteen-core/RESULT.md (C14-LABELWIT, GAP).
+- Resolver: resolve/xaudit-fourteen-core-f1 (non-author of both the proposition and the audit).
+- RESOLUTION: REPAIR. The step is invalid as written (certified), the conclusion survives
+  with an explicit repaired witness that is proved sufficient. Severity: statement
+  (the proposition's data must be replaced; no exclusion depends on it).
+- Status labels: Part A (failure of the written witness) PROVED + COMPUTED_RIGOROUS;
+  Part C (repaired witness) PROVED + COMPUTED_RIGOROUS; Part B (rigidity) PROVED;
+  Part D (diagonal realisation) COMPUTED_RIGOROUS. Dependencies: none beyond the
+  definitions of FOURTEEN.tex (Lemma chord, band types, Prop. labels, Lemma budget,
+  wall lemma), all re-derived below. No RP3/RP4, MP6/MP7, STRUCT or RP4O1 is used.
+
+0. Definitions re-derived
+-------------------------
+Constants: V=11689/2500, s=3937/4000, d=V-4s=3693/5000, gamma=V-4=1689/2500, h=s-d,
+D=s+d, c=(1+gamma)/2=4189/5000. Phases I=(d,s); bands C_k=(ks+d,(k+1)s) (open);
+gaps G_k=[ks,ks+d] (closed). Chords are open segments; boundary contact allowed.
+Chord profile (Lemma chord): a unit square of tilt t in (0,pi/4], width w=cos t+sin t,
+has vertical chord at horizontal offset xi from its centre equal to 1/cos t for
+|xi|<=(cos t-sin t)/2, (w/2-|xi|)/(sin t cos t) up to |xi|=w/2, 0 beyond (from a
+vertex the edges have slopes tan t, cot t, sum 1/(sin t cos t)). For z<1<=1/cos t,
+{xi: chord>z} is the open interval |xi|<w/2-z sin t cos t, of length w-z(w^2-1)
+(since sin 2t=w^2-1). Hence A_i (chord>gamma) and E_i (chord>c) are CONCENTRIC open
+intervals of lengths f=w-gamma(w^2-1) and e=w-c(w^2-1), and
+   f-e=(c-gamma)(w^2-1)=((1-gamma)/2)(w^2-1) > 0 whenever w>1.       (*)
+Demands: Pi_i={(a,k): a in I generic, a+ks in A_i} (gamma level, used by Prop. labels);
+E-demands likewise with E_i. Prop. labels (re-derived): if a+ks in A_i then n_k(a)<=3,
+because four cores give four disjoint chords >=1 and a T chord >gamma would total
+>4+gamma=V on a line of length <=V. So every gamma-level demanded label lies in K(a),
+|distinct labels|<=2 at each generic a; three demands on one label force n_k=2.
+E-exclusivity (Lemma budget): on a column with n_k=3, two T chords >c would total
+>3+1+gamma=V, so at most one E-demand per 3-core label.
+
+1. Part A: the written witness fails Prop. labels (certified)
+-------------------------------------------------------------
+Written data: K=={1,2}; demands L:(d,d+3h/5)x{1}; S:(s-2h/5,s)x{1} u (d,d+h/5)x{2};
+R:(s-3h/5,s)x{2}; e_i-d=3h/5 for all three, i.e. e_i=e0:=d+3h/5.
+(i) These are E-demands (their measures equal e_i-d). They FORCE the E intervals:
+{a in I: a+s in (p,q)}=(max(d,p-s),min(s,q-s))=(d,d+3h/5) gives q=s+d+3h/5 (as
+d+3h/5<s), and p=q-e0=s. So E_L=(s,s+d+3h/5); likewise E_S=(2s-2h/5,2s+d+h/5),
+E_R=(3s-3h/5,3s+d) (checker reproduces the three written E-demands exactly).
+(ii) e is strictly decreasing on [1,sqrt2] (e'=1-2cw<=1-2c<0), e(1)=1>e0>e(1414/1000),
+so e0 fixes a unique width w0 in (1,sqrt2); exact bisection gives w0 ~ 1.1433247
+(tilt ~ 8.945 deg). By (*), A_i is E_i enlarged by g0=(f0-e0)/2 on both sides, with
+g0 > 0.0249070982 (exact rational lower bound in resolve_labelwit.json).
+(iii) Then A_L=(s-g0, ...) meets C_0 on (s-g0,s), A_R=(..., 3s+d+g0) meets C_3.
+Gamma-level demands on the phase window (s-g0,s): label 0 (L), label 1 (S, its
+label-1 demand is (s-2h/5-g0,s)), label 2 (R, its demand is (s-3h/5-g0,s)).
+On (d,d+g0): label 1 (L), label 2 (S), label 3 (R).
+THREE distinct labels are demanded at every phase of two open windows. Prop. labels
+allows at most two for ANY K(a); so the written data violate Prop. labels, not merely
+the choice K=={1,2}. (Certified with the lower bound g0_lo: the true demands contain
+the computed ones, since A_i only grows with g0.)
+(iv) No reading rescues it: if the listed sets were instead taken as the gamma-level
+demands Pi_i, the text's own bound for type L (beta_L-d>=f_L-d) would need
+3h/5>=f_L-d>e_L-d=3h/5, a contradiction.
+So the objection is CORRECT: as written the proposition verifies only the E-level form
+of the label condition, which is strictly weaker than the Prop. labels it cites.
+
+2. Part B (supplementary, PROVED): the written widths cannot be kept in this pattern
+------------------------------------------------------------------------------------
+Pattern: K=={1,2}; gamma types L on C_1, S on C_1 u C_2, R on C_2.
+Lower bounds on E-demand measures: L has A_L=(u,u+f), u in G_1 so u>=s, right end in
+C_1; E_L=(u+g,u+g+e), g=(f-e)/2, and |E_L n C_1|>=min(e,u+g+e-s-d)>=g+e-d (g<d).
+Symmetrically for R. S: since K=={1,2}, S has E-demands only on labels 1,2, of total
+measure |E_S n (C_1 u C_2)| = |E_S n bands|. Assume e_S<=s (true at e0<s): an interval
+of length e_S meeting two gaps contains a whole band (measure h>=e_S-d); otherwise it
+meets at most one gap (<=d). So S's E-demands total >=e_S-d. E-exclusivity on labels
+1 and 2 (n=3) gives, adding the two per-label budgets (each <=h),
+   (f_L+e_L)/2+(f_R+e_R)/2+e_S <= 2h+3d = 2s+d  (if e_S<=s);  equal widths: f+2e <= 2s+d.
+(g=(f-e)/2<=(1-gamma)/4<d was used for the L and R bounds.)
+At w0: f0+2e0 = 3e0+2g0 > 2s+d by more than 6.84e-4 (exact). Hence the written widths
+are infeasible in the written pattern: the repair must change the widths, not only
+the positions. Equal-width window of the pattern with no pair e_i+e_j<=D (necessary by the
+inequality above; the Part C placement works on it by the same algebra since d<f<s there,
+exactly verified only at w=23/20): w in [w_Phi, w_D) with exact brackets w_Phi ~ 1.143580, w_D ~ 1.169490 (tilts ~8.963
+to ~10.787 deg, floats for the tilt conversion only). w0 ~ 1.143325 lies just below.
+The remark "e_L+e_R+e_S<=2s+d" in FOURTEEN.tex stays a valid necessary condition but
+the sharper gamma-aware one above holds.
+
+3. Part C: the repair (auditor's witness, re-derived and proved sufficient)
+---------------------------------------------------------------------------
+w=23/20 for all three squares: e=1759619/2000000, f=932119/1000000,
+g=(f-e)/2=104619/4000000, y=(e-d)/2.
+   A_L=(s, s+f),  A_S=(2s-y-g, 2s+d+y+g),  A_R=(3s+d-f, 3s+d),  E_i concentric (length e).
+Checks (all exact, resolve_labelwit.py):
+- Types: A_L meets only C_1, left end s in G_1 (closed), right end s+f in C_1 (d<f<s);
+  A_R meets only C_2, left end in C_2, right end 3s+d in G_3; A_S meets C_1 and C_2 and
+  contains G_2 (y+g=(f-d)/2<h). No A meets C_0 or C_3 (type L not on band 0, R not on 3).
+- Gamma demands: L (d,f)x{1}; S (s-(f-d)/2,s)x{1} u (d,d+(f-d)/2)x{2}; R (s+d-f,s)x{2};
+  each of measure f-d=193519/1000000. Labels used = {1,2} = K; at most 2 users per label
+  (L,S overlap on label 1; S,R on label 2; allowed); at most 2 labels per phase; K constant.
+- E demands: L (d,(f+e)/2)x{1}; S (s-y,s)x{1} u (d,d+y)x{2}; R (s+d-(f+e)/2,s)x{2};
+  pairwise disjoint per label with gaps (2s+d-f-2e)/2 = 7681/1000000 each.
+  E-measures minus (e-d): L,R 104619/4000000 (=g), S 0.
+- Wall lemma: sup A_i>=1, inf A_i<=V-1; centres satisfy w/2<=x_i<=V-w/2.
+- 2e-D = 36769/1000000 > 0 (so no pair e_i+e_j<=D), and 2f-D = 35347/250000 > 0.
+- Tilt: sin t=(23-sqrt271)/40, cos t=(23+sqrt271)/40 (roots of z^2-wz+(w^2-1)/2,
+  discriminant 271/400). With pi_hi from Machin's formula (alternating-series brackets),
+  x_hi=8.03*pi_hi/180 and 271<(23-40x_hi)^2, so sin t > x_hi >= sin(8.03 deg): t>8.03 deg
+  (t ~ 9.407 deg) and t>1/64 rad. So the witness is in the C14 angle regime.
+These are exactly the three conditions cited by the proposition (Prop. labels at the gamma
+level, E-exclusivity on 3-core columns, the wall lemma), with no pair e_i+e_j<=D. Hence the
+repaired proposition holds, and its conclusion (Thm demand cannot be sharpened at demand
+level; no TA1-type pair dichotomy at demand level with two missing cells) survives.
+
+4. Part D (strengthening, COMPUTED_RIGOROUS): an actual triple of squares
+-------------------------------------------------------------------------
+Place three closed unit squares with the same signed tilt t (above) and centres
+(x_i,x_i), x_L=s+f/2, x_S=2s+d/2=V/2, x_R=3s+d-f/2. Consecutive centres differ by
+(a,a), a=1774981/2000000. u=(cos t, sin t) is an edge normal of all three and
+u.(a,a)=a w = 1+824563/40000000 >= 1 = sum of the half-projections, so interiors are
+pairwise disjoint (L,R differ by (2a,2a)). Containment in [0,V]^2 holds (bounding
+half-width w/2). Their vertical footprints A'_i equal A_i (same coordinate, same f, e),
+so the horizontal AND vertical demand-level conditions hold with K==Lambda=={1,2}.
+Scope: three squares only; NOT a C14 packing (the fourteen A squares are absent);
+it shows the demand-level conditions are realisable by actual disjoint T squares.
+
+5. Proposed replacement text for Prop. prop:labelwit
+----------------------------------------------------
+"Take K=={1,2} and three T squares of width w=23/20 (tilt ~9.41 deg), e=1759619/2000000,
+f=932119/1000000, g=(f-e)/2, y=(e-d)/2, A_L=(s,s+f), A_S=(2s-y-g,2s+d+y+g),
+A_R=(3s+d-f,3s+d), E_i concentric. Gamma-level labels are {1,2} with at most two users
+each; E-demands are disjoint per label (gap (2s+d-f-2e)/2>0); the wall lemma holds; and
+e_i+e_j-D=2e-D=36769/10^6>0. (Realised by three disjoint squares on the diagonal.)"
+Also replace "Each label is used by two demands on disjoint phase sets" by "... on disjoint
+phase sets at the E level (the gamma-level demands of L,S and of S,R overlap, which
+Prop. labels permits)". In the remark "what the budget does not give", the necessary
+condition may be sharpened to (f_L+e_L)/2+(f_R+e_R)/2+e_S<=2s+d (when e_S<=s).
+
+6. Reproduction
+---------------
+cd teams/team-a/runs/20260923-01/resolve/xaudit-fourteen-core-f1
+/opt/homebrew/bin/python3 resolve_labelwit.py
+Expected output (last line): RESOLVE_LABELWIT PASS, preceded by
+ A: ... g0 > 0.0249070982...;  B: f0+2e0-(2s+d) > 0.000684...; window [1.143580, 1.169490)
+ C: 2e-D = 0.036769; label E gaps 0.007681 0.007681;  D: a*w-1 = 0.020614075
+Writes resolve_labelwit.json (exact values as strings). Fraction arithmetic throughout;
+floats appear only in printed summaries and the tilt-degree conversions of Part B.
+sha256 resolve_labelwit.py a6360b3a... (pre-report); checker is standalone, stdlib only.
+
+7. Adversarial notes and controls
+---------------------------------
+- Independence: the checker imports nothing from fourteen-core or xaudit-fourteen-core.
+  I read the auditor's RESULT.md/REPORT.txt O2 section and grepped xa_controls.py for its
+  structure; I did not run or import it. My checks agree with the auditor's numbers.
+- Every check at the gamma level uses the lower bound g0_lo; enclosure direction: demands
+  are monotone in g0, so the certified label windows are subsets of the true ones.
+- Negative control: nothing here excludes any configuration; E1 (10 near-axis squares,
+  outside C14) is untouched. Part B is an infeasibility statement only for the fixed
+  pattern and fixed widths e0; no relaxation of actual packings is claimed infeasible.
+- Remaining gap: none for this objection. The proposition remains a demand-level limit
+  statement; realisability of the pattern together with fourteen cores (R14) is open.

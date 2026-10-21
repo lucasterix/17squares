@@ -1,0 +1,149 @@
+Resolver adversary-rks1-f0 -- objection item 3b/3c of adversary-rks1:
+"not closable even on the wide-wide box; Rule 2 cannot use it"
+(The harness refused a REPORT.md write; this REPORT.txt is the report.)
+
+- Worker: resolver adversary-rks1-f0, Team A run 20260924-01. I authored neither the object
+  (c14-rev5-lemmas, TEAM-A-R02-C14RKS1, commit 00eafc0) nor the objection (adversary-rks1).
+- RESOLUTION: REPAIR. Severity of the defect: proof-gap. The statement is true, but the object proved it
+  only for the same-sign sign pairs. Repair: exact points for all four sign pairs. The auditor's
+  pack16 points are verified as sufficient. There is also an independent repair that uses only the object's committed data.
+- Claim: TEAM-A-R02-RKS1F0 (candidate; claim.json). Labels: PROVED / COMPUTED_RIGOROUS as marked.
+- Conventions: closed unit squares, disjoint interiors, boundary contact allowed, container [0,V]^2 with
+  V = 11689/2500 (L <= V reduces to L = V). C14: exactly three unsigned tilts > 1/64. H = {(1,1),(2,2)} (si 20).
+  m = tan(t/2) in [1/128, M], M = 41422/100000, r = 54310919/2^30. Tilt boxes are closed. Cell key "kl" = column k,
+  row l. Cell code 0101 = typing component 0, label 1 in both axes; 0202 = label 2.
+
+1. THE DISPUTED STEP
+Object REPORT.txt s.4 "Consequence", INTEGRATION.txt s.5 and claim (5) state: "(0101,0202) stays unclosable
+by pair certificates after the rank cut, and even on the wide-wide box. Rule 2 cannot use it. The si-20
+triples containing it need the same-cell pairs (Rule 1) or genuine triple jobs." Its only evidence in
+[r,M]^2 is m = (1/8,1/8) with signs (+,+). Its other points have m2 in {1/128, 1/64}, both < r.
+
+2. RE-DERIVATION FROM THE DEFINITIONS
+Definitions (C14X.md s.4; object s.1.3). The job (c,c';s,s') is complete on a set S if every point of
+S intersected with F(c,s) x F(c',s') lies in a certified leaf. A multiset is closed sign-wise only if EVERY sign
+assignment is handled. Rule 2 works one sign vector (s1,s2,s3) at a time: it needs each of the three
+sub-pair jobs, with the corresponding signs, to be complete on [r,M]^2.
+(a) "Unclosable, even on the wide-wide box" (sign-wise). This needs ONE sign pair with a point of [r,M]^2 in
+    F x F' that lies outside every certified leaf. The object's (+,+) point at (1/8,1/8) supplies it
+    (Lemma L). VALID AS WRITTEN.
+(b) "Rule 2 cannot use it" and "triples containing it need Rule 1 or triple jobs". A triple must be excluded
+    for every sign vector. In a triple containing 0101 and 0202, the cross sub-pair carries the signs
+    (s(0101), s(0202)), and these take all four values. So (b) holds iff the cross job is not complete on
+    [r,M]^2 for EACH sign pair.
+    The symmetries of the square that fix H are id, transpose, rot180 and anti-transpose. Reflections
+    reverse orientation. rot180 maps C_k to C_{3-k}, so it swaps 0101 and 0202. On (s(0101),s(0202)) these
+    act as (a,b), (-a,-b), (b,a) and (-b,-a). The orbits are {(+,+),(-,-)} and {(+,-),(-,+)}.
+    The object's evidence reaches only the first orbit, and (-,-) only through a transpose argument that it
+    never states. Its only opposite-sign point is (r + 2^-20, 1/64). There m2 = 1/64 < r, so the point lies
+    outside [r,M]^2.
+    Hence the step, as written, has a GAP for every sign vector whose cross sub-pair has opposite signs.
+    For such a vector Rule 2 was not shown to fail, so the guidance built on the step was unsupported.
+    This is not a counterexample: the statement is true (section 3).
+
+3. REPAIR (PROVED plus COMPUTED_RIGOROUS; my own code, fractions.Fraction only)
+Lemma L (PROVED). Let P = (m1,m2) and signs s. Suppose some point (z1, z2, (X_c,Y_c)_c) satisfies every row of
+R14X+ at the degenerate box {P}. That means B1-B3, the wl core boxes, all ch base rows, and at least one
+option of every pk, tt and tc disjunction, of aa for all 91 core pairs and of ta for all 28 (T,core) pairs.
+Then:
+ (i) no certified leaf of the pair job (0101,0202; s) contains P;
+ (ii) no certified leaf of either single job contains m_i, so P is in F(0101,s1) x F(0202,s2);
+ (iii) the job is not complete on any set that contains P, and no single job is complete.
+Proof.
+ (i) Take a leaf box B that contains P, with its certificate tree, and walk down the tree. A branch lists all
+     options of its disjunction, so take an option that the point satisfies. At a spatial split, take the
+     side that contains the point. At the leaf, the point lies in Z: the weakest-form bounds over B are
+     implied at P, because the interval enclosures contain the point values. Every chosen row holds at the
+     point, with coefficients inside the leaf's interval coefficients. So the Farkas combination gives
+     -sum max|S_j| hw_j <= sum y_i rho_i(P) <= sum y_i rho_i^hi. This contradicts the certified margin.
+     This is the kernels' own soundness argument (C14X s.3, "Certificates"), applied to a relaxation point.
+     Its only premise is that the interval rows enclose the point rows, which every certificate already
+     assumes.
+ (ii) The single-job rows are B1-B3, pk, tc (coupled or decoupled), ch, and aa, ta, wl when strong. Each
+     involves one T square and the cores. The restricted point satisfies them. Decoupled tc follows from
+     coupled tc, because the actual core centre lies in its W14 box. Apply (i). Certified and open leaves
+     partition [1/128, M], so m_i lies in an open leaf.
+ (iii) This follows from (i) and (ii).
+ The rank cut plays no role, because m1 > r puts P outside [1/128, r]^2. The reduced S1 ('ad') is equivalent
+ to the eight aa options (item 1 was judged SOUND). QED.
+Points (COMPUTED_RIGOROUS; res_wide_check.py). Own family, all at the SINGLE tilt point (1/8,1/8), built without
+any search from the object's committed exact_pp_8_8.json (sha256 d1dcd0b0...; identical to its version at 00eafc0):
+  own_pp_8_8 (+,+): the object's configuration, with the A squares axis-parallel at the core centres;
+  own_pm_8_8 (+,-): the same centres, with the T square in 0202 rotated the other way;
+  own_mm_8_8 (-,-) and own_mp_8_8 (-,+): exact transposes of those two.
+Each file is checked DIRECTLY. No symmetry is used as evidence.
+ (A) ACTUAL 16-square configuration of the pair class:
+   - exact rational unit frames with c^2 + a^2 = 1;
+   - all vertices in [0,V]^2;
+   - every pair separated by an edge normal of one of the two squares (projection gap >= 0);
+   - A tilts 0, so <= 1/64;
+   - T: m in [r,M]; m > 1/64 >= tan(1/128), so t > 1/64; m <= sqrt2 - 1, so t <= pi/4;
+   - Fix holds for all 14 cores of H.
+   Minimum gap 0.015184 (A-A). T-involving gaps are >= 0.018849.
+ (B) Exact R14X+ point:
+   - Core boxes: the W14 and W+ boxes, from my own DAG sweeps, contain the cores.
+   - Typing components: J_x = J_y = [7937/8000, 147339/40000] = [s+iota, 3s+d-iota], under both the W14 and the
+     W+ bounds. The component contains C_1 and C_2.
+   - B1 and B2 hold. B3 holds in both axes: label 1 for 0101 (x + f/2 <= 2s+d), label 2 for 0202 (x - f/2 >= 2s).
+   - pk was checked at every non-wall end, in all four combinations: ends from the W14 or W+ components,
+     covering cores from the W14 or W+ boxes. Option np holds at every end except T0's bottom end (pp, pm)
+     or left end (mm, mp). There window m1 holds with rows p, lo, hi and the linked rows lc, hc, with slack
+     0.0267244. That equals the object's reported value, which independently checks my conventions.
+   - tt holds. Coupled tc holds for all 28 (T, core) pairs. aa holds for all 91 core pairs. ta holds for all
+     28, with K = (1+W)/2.
+   - ch holds for both box systems (72 rows), and the robust W2 form holds for every core pair.
+   Worst slack 0.015184 (aa).
+Auditor's repair (the pack16 files; untracked at resolution time) also passes (A) and (B) in my checker:
+  mm_8_8_transpose (-,-) at (1/8,1/8);
+  pm_wide_a (+,-) at (6661931/47055997, 10876115/86955139);
+  pm_wide_b (+,-) at (1/8, 7151956/57215625);
+  mp_wide_a_rot180 (-,+).
+  Minimum gaps are 0.002035 and 0.002000; worst aa slacks are 0.002616 and 0.005000. Pokes: none.
+  So the auditor's repair is SUFFICIENT. The own family makes the repair independent of their float search.
+Controls: every file gets 12 mutations, and all are rejected:
+  - T moved onto a core or onto the other T;
+  - m just below r, or above M;
+  - a core just outside Fix;
+  - an A square through the wall;
+  - cells swapped;
+  - an A tilt > 1/64;
+  - relaxation-only mutations that break B3, B2, or S1/tc.
+Two controls from my first design were NOT rejected, and both were valid configurations: moving core 21 up by 0.3,
+and flipping one T sign. That second observation produced own_pm_8_8.
+E1: L < V; 7 tilts > 1/64; E1 is not in C14. This resolution excludes nothing.
+
+4. REPAIRED STATEMENT
+Take any (s1,s2) in {+1,-1}^2. At m = (1/8,1/8), in the open box (r,M)^2, the si-20 cross pair (0101,0202) with
+signs (s1,s2) has an actual 16-square configuration in its pair class and an exact R14X+ point. Therefore:
+ - the pair job is not complete on [r,M]^2 for any sign pair, for certificates of either kernel, with or
+   without the rank cut and the reduced S1;
+ - Rule 2 fails for EVERY sign vector of every si-20 triple multiset that contains both 0101 and 0202;
+ - no sound pair-level argument, meaning one whose hypotheses concern only these 16 squares, excludes (1/8,1/8)
+   for any sign pair.
+Excluding those triples needs the third exceptional square (triple jobs with E'_3, or room arguments), or Rule 1
+through another sub-pair or a complete single job.
+Scope note: the object's "need the same-cell pairs" assumes the third cell is 0101 or 0202. For a third cell c3
+outside {0101,0202}, Rule 1 may also use (0101,c3) or (0202,c3). This is outside the disputed step.
+
+5. DEPENDENCIES AND REMAINING GAP
+- (A) uses only definitions: Fix as the class hypothesis, plus W14/X4 typing computed exactly. (B) uses the
+  written row definitions (C14X s.3; ORBIT20 s.3). It is a statement about the relaxation and is not
+  conditional on C14X's direction proposition.
+- Consequence for certificates: the kernels' enclosure premise.
+- H16-R3 (accepted): only for the meaning of Rule 2.
+- The auditor's 17-square float attempt is HEURISTIC and is not used. Whether any C14 packing realises
+  these tilts is open.
+- No orbit is closed. G is unresolved; 147/32 <= s_17 <= U.
+
+REPRODUCTION (from the worktree root; P=/opt/homebrew/bin/python3; R=teams/team-a/runs/20260924-01; D=$R/resolve/adversary-rks1-f0)
+1. $P $D/build_own_points.py $R/c14-rev5-lemmas/obstruction/exact_pp_8_8.json $D/points -> BUILT 4 files
+2. $P $D/res_wide_check.py $D/points/own_*.json $R/c14-rev5-lemmas/obstruction/exact_pp_8_8.json $R/adversary-rks1/pack16/{mm_8_8_transpose,pm_wide_a,pm_wide_b,mp_wide_a_rot180}.json -> 9 x OK, RES WIDE CHECK PASS (~2 s)
+3. $P $D/res_wide_check.py --controls $D/points/own_pm_8_8.json $D/points/own_mp_8_8.json $R/adversary-rks1/pack16/pm_wide_a.json -> RES CONTROLS PASS x3
+4. $P $D/e1_control.py archive/legacy_workspace/candidate_data.json -> E1 CONTROL PASS
+The full log is out/replay.log. Hashes are in MANIFEST_SHA256.txt. Pack16 sha256: mm 57e393ef..., pm_a ac0ac30d..., pm_b cf6cb6cc..., mp_a 7156041e....
+
+DISCLOSURES
+- Read for information only, with nothing imported: o20_verify.py rows, and kc_strong.py's ta constant (to match row semantics).
+- For information only, and not as evidence: I ran copies of the adversary's adv_row_eval.py and adv_pack16_exact.py
+  on my four points. Both passed; the log is info_copy/info_run.log.
+- Nothing was written outside this directory.

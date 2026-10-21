@@ -1,0 +1,78 @@
+{
+  "summary": "NO-GAIN (exact). Adding the accepted H16W105 third-angle cut and the pair rank cut to the current certificates closes no sign class and no multiset of the C14 residual. The witnesses below are exact uncovered points of the certificate relaxation that lie inside the cut domain. They are NOT packings.\n\nFULL REPORT (REPORT.txt; the harness refused REPORT.md):\n\n# c14-cut3: the H16W105 third-angle cut and the pair rank cut against the C14 residual boxes\n- Claim TEAM-A-R02-C14CUT3 (family A-14, bookkeeping), queue item A-20260924-013 rev 1. Worker c14-cut3, run 20260924-07, HEAD 18d118f4 (read-only).\n- Status: DONE, no gain. No adapter written. Nothing promoted.\n- Labels: cut derivation PROVED; box and class tests COMPUTED_RIGOROUS (exact Fraction/integer arithmetic).\n- Bounds unchanged: 461300/99853 < s_17 <= U. G is unresolved. E1 is never excluded.\n\n## 0. Domain\n- Packings: admissible packings of 17 closed unit squares in [0,V]^2, V = 11689/2500, interiors disjoint, boundary contact allowed, open chords and generic phases (C14-TOK/C14X).\n- Class C14: exactly three unsigned tilts in (1/64, pi/4]; m = tan(t/2) in [1/128, M], M = 41422/100000.\n- Constants: r3 = 110276394/2^32, r2 = 54310919/2^30.\n- Closed cut domains:\n  - D1 = [r3, M];\n  - D2 = [r3, M]^2 \u2229 ({m1 >= r2} \u222a {m2 >= r2});\n  - D3 = [r3, M]^3 \u2229 {#(m_i >= r2) >= 2}.\n- The cut is used only inside C14.\n\n## 1. Derivation of the cut (PROVED)\n- w(m) = (1 + 2m - m^2)/(1 + m^2) and w'(m) = 2(1 - 2m - m^2)/(1 + m^2)^2, so w is strictly increasing on [0, sqrt2 - 1].\n- H16W105 (accepted, e0e12a3) gives at least three widths > 21/20. The argument: keep one exceptional square as the arbitrary square and replace the other by its free inscribed disk.\n- H16-R3 (accepted, f2ed548) gives at least two widths > 5479/5000.\n- An A square has w <= 1 + 1/64 = 65/64 < 21/20.\n- Exact checks: w(r3) < 21/20, w(r2) < 5479/5000, r3 < r2 < sqrt2 - 1.\n- Hence every T square has m > r3, and at least two have m > r2. So every sub-tuple lies in D_N. The strict boundary convention gives identical counts: no box endpoint equals r3 or r2.\n\n## 2. Sign convention\n- C14X.md s3 and c14x_verify.tilt: box coordinates are the UNSIGNED m. The sign lives in the job key (orientation sigma*t).\n- So the cut on |m| applies directly and identically to every sign class.\n\n## 3. Method\n- Inputs:\n  - the 8 c14r2-merge summaries, sha256-pinned by the committed cff8876f manifest (18af8575...);\n  - ledger.json at 2ef5a28 (627ee0d1...), cross-checked equal to open_signs.json['C'].\n- Residual jobs: 39 (si 12: 21, si 4: 11, si 138: 7), equal to the ledger's attempted list.\n  - All 39 are incomplete, and neither kernel checked their certified leaves.\n  - 8 are summary-only (no certificate file).\n- Open boxes: every non-certified leaf, with tags '-', 'T', 'A' and 'F'.\n- Classification is exact: removed, reduced or unchanged, cross-checked by exact kept volume.\n- Class test: Omega = D3 \u2229 \u03a0F \u2229 (open-box cylinders of every job keyed by a sub-multiset, under every slot assignment). Three levels:\n  - V: singles only;\n  - C: plus the residual jobs with certificate files;\n  - U: all residual jobs, assuming every unverified leaf is valid. This is the strongest test for no-gain.\n- Decision procedures:\n  - an exact integer pair \"triangle join\" for pair-only constraints;\n  - an exhaustive DFS when triples are present. 0 undecided.\n- Every witness is re-checked strictly inside the true cut domain, the open single leaves and every constraint box.\n\n## 4. Results\n- Box level (L2, 36,148 open boxes): 2,483 removed, 149 reduced, 33,516 unchanged.\n  - Third-angle cut alone: the same numbers.\n  - Rank cut alone: 0 / 0 / 36,148.\n- Where the removals are: all removed boxes are depth-exhausted '-' boxes of pairs_12_0001-0002_{mp,pp} (550, 568) and pairs_12_0001-0B02_{mp,pp} (484, 881), where the hole cell 0001 has m < r3. They are 6.9% of the open boxes but only 0.9-2.1% of those jobs' open volume. Their '-' boxes extend up to m ~ 0.26 (discovery).\n- Class level: V / C / U closures are 0 / 0 / 0 in every orbit:\n  - si 12 (L2): 28 multisets / 137 sign classes;\n  - si 4 (L2): 2 / 7;\n  - si 138 (L2): 11 / 67;\n  - side check at L1, si 111 / 120 / 185: 1/8, 6/48, 9/72.\n- 1,017 exact witnesses in total; their coordinates are >= ~0.04 and typically 0.2-0.4.\n- All 41 L2 multisets are unchanged:\n  - si 12: 28 multisets;\n  - si 4: {0e001e11, 0e111e22, 0e111e22} and {0e111e11, 0e111e22, 0e111e22};\n  - si 138: AEE, BDE, BEE, BEG, BEH, CDE, CEE, DEE, EEE, EEG, EEH.\n- L1 plus the cut does not remove the coupled-row (CPL) dependency of si 111, 120 or 185. For si 111 and 120 the exact decoupled witnesses lie inside the cut, for example w111 with m3 ~ 0.0332 in (r3, r2).\n\n## 5. Adapter\nNot needed. No class closes, so there is nothing to bind. No file was modified; the repaired rank-cut adapter d02989df is untouched.\n\n## 6. Cost estimate (nothing was run)\n- The 149 reduced boxes break down as:\n  - si 12: 103 (94 '-', 9 'T');\n  - si 4: 24;\n  - si 138: 22.\n- Each keeps exactly one piece [r3, b], a kept fraction of 0.50-0.65.\n- The 'T'/'A' pieces cost at most the original boxes. The 94 '-' pieces need depth beyond 12.\n- Two 'F' boxes keep their discovery LP-feasible centre inside the cut.\n- Overall this is marginal against the 33,516 unchanged boxes.\n\n## 7. Controls\n- All 23 relaxation witnesses lie inside the cut domain, so they stay unexcluded.\n- E1: 7 tilts > 1/64 and 10 below, so it is outside C14. It has 7 widths > 21/20 and 7 widths > 5479/5000, consistent with H16W105 and H16-R3.\n- work4 snapshot (live file d621b4ef, informative only): mpm has 1 of 16 open boxes reduced; ppm 7 and ppp 8 unchanged; no job becomes complete relative to the cut.\n- Selftest: 16 classifier cases pass and 3/3 mutants are detected.\n- Determinism: cut3_result.json 49ae045d is identical across runs.\n\n## 8. Replay\nRun from the worktree root with /opt/homebrew/bin/python3:\n- cut3_compare.py prints CUT3 COMPARE PASS (about 35 s);\n- witness_recheck.py prints WITNESS RECHECK PASS;\n- cut3_controls.py prints CUT3 CONTROLS PASS;\n- cut3_selftest.py SCRATCH prints CUT3 SELFTEST PASS.\n\n## 9. Disclosures\n- Own code; imports no kernel code.\n- Read for semantics only: C14X.md, c14x_tile.py, c14x_verify.tilt, ledger_build.py, the merge REPORT and witness_control.py.\n- witness_recheck.py is a separate implementation by the same author, not an independent audit.\n\n## 10. Gap\n- si 12, 4 and 138 need completed tilings or a new mechanism at large tilts (m ~ 0.3-0.41).\n- C14 exclusions stay CONDITIONAL on C14-TOK/C14X (+CPL, TRI).\n- G is unresolved.",
+  "status": "exact-witness",
+  "exact_statements": [
+    {
+      "label": "CUT3-DOMAIN",
+      "statement": "In every C14 packing at L <= V, every T square has m = tan(t/2) > r3 = 110276394/2^32, and at least two T squares have m > r2 = 54310919/2^30. Hence every 1-, 2- or 3-subtuple of the T tilt vector lies in the closed cut domain D_N. The box coordinates are the unsigned m, so the cut applies identically to all sign classes.",
+      "domain": "C14: 17 closed unit squares in [0,L]^2 with L <= 11689/2500; interiors disjoint, boundary contact allowed; exactly three unsigned tilts in (1/64, pi/4]; closed cut boundaries (strict convention also valid).",
+      "status": "PROVED",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/REPORT.txt"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-07/c14-cut3/cut3_compare.py"
+    },
+    {
+      "label": "CUT3-BOXES",
+      "statement": "The 36,148 open boxes of the 39 L2 residual jobs (si 12: 21, si 4: 11, si 138: 7) at cff8876f split into 2,483 removed, 149 reduced and 33,516 unchanged against D_N, identically under the closed and strict conventions. The rank cut alone gives 0/0/36,148. All removed boxes are depth-exhausted boxes of the si-12 pair jobs with the hole cell 0001 at m < r3.",
+      "domain": "Bookkeeping over the pinned c14r2-merge summaries (manifest at cff8876f) and ledger.json at 2ef5a28; C14 only.",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_result.json",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_compare.log"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-07/c14-cut3/cut3_compare.py"
+    },
+    {
+      "label": "CUT3-NOGAIN",
+      "statement": "Each of the 211 L2 open sign classes (and the 128 L1-only classes of si 111, 120 and 185) has an exact rational point with three properties: it lies strictly inside the true cut domain; it lies strictly inside an open single leaf in each slot; and it lies strictly inside an open box of every merged job keyed by a sub-multiset, under every slot assignment. So no class or multiset closes with (existing certificates, verified or not) + cut, and no adapter is needed.",
+      "domain": "C14 residual at L2 (si 12, 4, 138) and L1 side check (si 111, 120, 185); certificate relaxation R14^X14 (+ coupled rows at L2); these are uncovered points of the relaxation, not packings.",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_result.json",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/witness_recheck.log"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-07/c14-cut3/cut3_compare.py && /opt/homebrew/bin/python3 teams/team-a/runs/20260924-07/c14-cut3/witness_recheck.py"
+    },
+    {
+      "label": "CUT3-CONTROLS",
+      "statement": "All 23 exact relaxation witnesses lie strictly inside the cut domain and stay unexcluded. E1 (exact rationals from the 60-digit data) has 7 tilts > 1/64 (outside C14), 7 widths > 21/20 and 7 widths > 5479/5000. The selftest detects 3/3 mutants.",
+      "domain": "Controls; E1 at U < V; witnesses from c14r2-shards and c14-shards.",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_controls.json",
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_selftest.log"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 teams/team-a/runs/20260924-07/c14-cut3/cut3_controls.py"
+    }
+  ],
+  "witnesses": [
+    {
+      "name": "1017 no-gain points (cut3_result.json, orbits.*.classes.*.{V,C,U}.witness_m)",
+      "what_it_shows": "For every open sign class at every evidence level there is an uncovered relaxation point inside the true cut domain, so the cut plus the existing leaves closes nothing. The coordinates are >= ~0.04, typically 0.2-0.4.",
+      "evidence_paths": [
+        "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_result.json"
+      ]
+    },
+    {
+      "name": "si 4 example: class m0e001e11 m0e111e22 p0e111e22, m ~ (0.38882, 0.35350, 0.33048)",
+      "what_it_shows": "This point is uncovered by all 6 residual-job constraints and still lies in an open box of the running work4 continuation."
+    }
+  ],
+  "adversary_should_attack": "- Sign mapping: box coordinates are the unsigned m, from C14X s3 and c14x_verify.tilt.\n- Treating 'A' and 'F' leaves as open, in addition to '-' and 'T'.\n- Completeness of the exact pair triangle join for positive-measure Omega, and the DFS for triples.\n- The witness strict-interior argument: an interior point of an open leaf lies in no certified leaf, because the leaves of a job partition its initial boxes.\n- That the ledger L2/L1 open-class lists are complete.\n- That the cut is applied only inside C14.\n- The monotonicity of w and the exact checks w(r3) < 21/20 and w(r2) < 5479/5000.\n- Whether some class could close with leaves the summaries under-report. This cannot create a false no-gain, because under-reporting only shrinks the computed Omega.",
+  "remaining_gap": "- The residual orbits si 12, si 4 and si 138 still need completed pair or triple tilings, or a new mechanism, at large tilts (m ~ 0.2-0.41), where neither cut acts.\n- L1 plus the cut does not remove the coupled-row dependency of si 111, 120 or 185.\n- All C14 exclusions remain CONDITIONAL on C14-TOK/C14X (+CPL, TRI).\n- G is unresolved; 461300/99853 < s_17 <= U is unchanged.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/claim.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_compare.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_compare.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_result.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/witness_recheck.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/witness_recheck.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_controls.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_controls.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_controls.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_selftest.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-07/c14-cut3/cut3_selftest.log"
+  ]
+}

@@ -1,0 +1,244 @@
+# c14-struct-decide — Team A run 20260923-01, wave 3 (family A-14)
+
+(The harness refused a write to REPORT.md, so this report is REPORT.txt, as the rules
+instruct. The structured output contains the same text.)
+
+- Claim IDs and family:
+  - TEAM-A-R03-C14X-W14 (`claim_w14.json`), label PROVED;
+  - TEAM-A-R03-C14X-CONST (`claim.json`), label COMPUTED_RIGOROUS;
+  - TEAM-A-R03-C14X-MOVE (`claim_move.json`), label COMPUTED_RIGOROUS.
+  All three are CONDITIONAL (see Dependencies) and belong to family A-14.
+- Producer and base commit: worker `c14-struct-decide`, inputs read at `f505750`. Nothing is
+  committed; the spawner commits.
+- Status: candidate. Exact-replayed by an independent verifier written by the same worker. No
+  non-author audit yet.
+- Exact domain:
+  - admissible packings of 17 unit squares in `[0,L]^2`, `L <= V = 11689/2500`, with the
+    container enlarged to `V`;
+  - rotations unrestricted, interiors disjoint, boundary contact allowed, open chords, generic
+    phases;
+  - **exactly three** unsigned tilts in `(1/64, pi/4]`, parametrised by
+    `m = tan(t/2) in [1/128, 41422/100000]`, both orientation signs.
+  - C14^c means the missing multisets `K, Lambda` of the fourteen near-axis cores are constant
+    on generic phases. C14^m is the rest (moving holes).
+  - The `t_max > 8.03 deg` and `t_mid > 1.28 deg` conditions of C14 are never used.
+- Dependencies:
+  - Used, candidate: TEAM-A-R02-C14-TOK (c),(d),(e),(g). Audited SOUND by
+    xaudit-fourteen-core, including a hand proof of (c). Not master-accepted. Every exclusion is
+    CONDITIONAL on it.
+  - Used, re-derived here: FOURTEEN.tex Lemmas `chord`, `core` (`ell(1/64) - s >= 451/196608000`,
+    exact) and `gapm`; STRUCT W2.
+  - Not used: RP3/RP4 (Team-A-audited, not master-accepted), MP6/MP7 (unaudited),
+    STRUCT as a whole, RP4O1, O1R, SC1, TA1, FF1, C14-FOOT (ii) (which carries the pending
+    repair), C14-LABELWIT.
+  - A-JX was read for technique only; nothing is imported from it.
+
+## Proof or certified construction
+
+Full text: `C14X.md`, §0–6. Every implication runs "actual packing => condition".
+
+1. **Lemma W14** (§1). PROVED, conditional on TOK (e),(g).
+   - With constant `K, Lambda` every token is fixed. The occupied cells are
+     `O = {0..3}^2 \ H`, with `|H| = 2`.
+   - Fix, W1 (walls, `iota`) and W2 (separating axis: `|dq| <= d` implies `|dp| >= sigma0`)
+     give row and column difference chains. Longest paths give `P^+-` and `Q^+-`.
+   - Closed forms. A full row gives exactly STRUCT W3. In a row with a hole in column `h`:
+     for `k < h`, `P^-_k = ks + iota + k*delta0` and `P^+_k = ks + d - (h-1-k)*delta0`; for
+     `k > h`, `P^-_k = ks + (k-h-1)*delta0` and `P^+_k = ks + d - iota - (3-k)*delta0`.
+   - Where two holes weaken it: a row whose hole is in column 0 (resp. 3) loses every left
+     (resp. right) wall inset.
+2. **Theorem X14, typing lemma and Prop G14** (§2). PROVED, conditional.
+   - For the guaranteed coverage count `c_g`, T chords lie in windows `[j, j+V-c_g]` and sum to
+     `<= V - c_g`.
+   - The fat interval `A_i` misses `X4 = {c_g >= 4}`. It lies in a live component of length
+     `>= sqrt2 - gamma` that meets a hole band.
+   - Prop G14 is an exact table of the X4 end covers of every gap, for all 21 orbits
+     (`w14_struct.json`).
+3. **Central G_2 branch**, treated separately.
+   - `G_2 = [2s, 2s+d]` is a dead component, with margin exactly `eps >= 339/25000000`, iff
+     `K = {0,3}` (x) or `Lambda = {0,3}` (y). That is 3 orbits in x and 4 in y.
+   - It is removed by the closed form `f >= sqrt2 - gamma > d`, uniformly in the tilt, and no
+     tilt box has to resolve eps.
+   - The corner-diagonal orbit {(0,0),(3,3)} is **EXCLUDED** (below).
+   - A second eps-phenomenon: when `G_2` is live next to a hole band, a 45 deg square has a
+     point LP margin of only 2e-6 to 5e-6. The binding rows are the two m=2 poke windows, which
+     force `x + y = V` up to eps, and coupling the cores does not remove it.
+   - It is certified by depth-14 single refinement: both off-diagonal cells of orbit
+     {(0,1),(2,3)} close.
+4. **Relaxation R14 ^ X14** (§3). Every row has a direction proof:
+   - container;
+   - typing and sub-labels (B3, and the generalised `e j j'`), which are exhaustive and
+     necessary;
+   - poke windows at component ends. The line at `E` crosses only the two edges at the extreme
+     vertex because `p <= gamma a c < min(a,c)`, and the limit of window chords from the
+     adjacent `X4` lines is taken;
+   - T-T separating axes;
+   - T-core separating axes, with the core centre anywhere in its W14 box (decoupled);
+   - coupled mode: shared core variables, W2 chain rows `ch`, and linked window rows
+     `lc`/`hc`.
+   Enclosures are used in their weakest form: `c` and `a` monotone, `w` unimodal, `f`
+   decreasing.
+5. **Certificates and closure** (§3–4).
+   - Leaves are exact interval Farkas contradictions:
+     `sum y rho_hi + sum_j max|S_j| hw_j < 0`.
+   - A branch lists every option. Spatial case splits and tilt bisection are allowed.
+   - Singles partition the tilt domain into certified leaves and an F-domain. Pairs tile
+     exactly the products of the F-domains.
+   - Sign-wise pigeonhole over labelled cells.
+   - Worked leaf (§5): a small-tilt square in the off-diagonal corner of {(0,0),(3,3)} must
+     overlap core (0,3); all 8 separating options fail by `>= 0.17`.
+6. **Moving holes** (§6).
+   - Lemma M, from TOK (c),(d),(e): tokens are fixed or one-step sliders; there are at most two
+     cell-disjoint chains, and `2 - #chains` fixed holes; there are 190 orbits.
+   - The same relaxation applies, with slider ranges.
+
+## Results (verified: `verify_final.log`, `certs/verify.json`, `verify_summary.txt`)
+
+**Verifier run.** VERIFY PASS with 0 failures. It checked 11,229,319 exact leaves:
+- singles: 204 jobs, 44 complete;
+- constant pairs: 140 complete;
+- moving singles: 3132 jobs, 2271 complete;
+- moving pairs: 189 complete.
+The smallest normalised Farkas slack is `1.0e-9`. It is an exact strict inequality, so every
+leaf is valid.
+
+**TEAM-A-R03-C14X-CONST** (COMPUTED_RIGOROUS, CONDITIONAL). No packing of the domain with
+constant missing multisets has its hole set in one of these 13 orbits, which cover 78 of the
+120 hole pairs:
+- {(0,0),(0,1)}, {(0,0),(0,2)}, {(0,0),(0,3)}, {(0,0),(1,2)}, {(0,0),(1,3)};
+- {(0,0),(2,2)}, {(0,0),(2,3)}, **{(0,0),(3,3)}** (the central G_2 branch);
+- {(0,1),(0,2)}, {(0,1),(1,1)}, {(0,1),(2,1)}, {(0,1),(2,3)}, {(0,1),(3,1)}.
+
+The mechanisms that close them:
+- off-hole cells are excluded by single-square certificates;
+- two T squares in the same hole are excluded, for every hole of these 13 orbits;
+- a hole T together with a spanning T is excluded in orbits {(0,0),(0,1)}, {(0,1),(0,2)} and
+  {(0,1),(1,1)}.
+
+**TEAM-A-R03-C14X-MOVE** (COMPUTED_RIGOROUS, CONDITIONAL, including Lemma M). 95 of the 190
+moving-hole pattern orbits are excluded: 25 of the 80 with one chain and 70 of the 110 with two.
+In 54 of them the single-square certificates alone suffice (no T square fits anywhere).
+
+**Coupled mode.** It is implemented and verified; the coupled positive control passes.
+- The decoupled relaxation is genuinely too weak in orbit {(1,1),(2,2)}: two 42–45 deg squares
+  in cell (1,2) are LP-feasible when decoupled.
+- In coupled mode they are infeasible, and all 8 jobs of cells (1,2) and (2,1) closed. The 4
+  jobs of cell (1,2) were verified in a scratch run with 0 failures; their files were not kept.
+- None of this is used in the claims, because the orbit stays open.
+
+## Reproduction
+
+From this directory, with `/opt/homebrew/bin/python3` (3.14, standard library):
+
+| command | output | expected |
+|---|---|---|
+| `python3 w14_struct.py` | `w14_struct.json` | `W14_STRUCT PASS` (and `ell(1/64)-s >= 451/196608000`) |
+| `python3 w14_patterns.py` | `w14_patterns.json` | `W14_PATTERNS PASS`, 190 orbits |
+| `python3 c14x_controls.py` | `controls.json` | `CONTROLS PASS` |
+| `python3 c14x_run.py singles --labels --procs 3 --batch 10 --depth 14` | `certs/singles_*` | 204 jobs |
+| `python3 c14x_run.py pairs --labels --fdomain --same-first --procs 4 --batch 2 --depth 12` | `certs/pairs_*` | F-domain pairs |
+| `python3 c14x_run.py msingles --procs 2 --batch 40 --depth 14` | `certs/msingles_*` | 3132 jobs |
+| `python3 c14x_run.py mpairs --fdomain --same-first --procs 5 --batch 4 --depth 12` | `certs/mpairs_*` | stopped deliberately (partial) |
+| `python3 c14x_run.py cpairs --labels --fdomain --select FILE ...` | `certs/cpairs_*` | coupled jobs |
+| `C14X_VERIFY_PROCS=6 python3 c14x_verify.py` | `certs/verify.json` | `VERIFY PASS` (about 10 min with 6 processes) |
+| `python3 c14x_summary.py` | text | `verify_summary.txt` |
+
+Notes on the runs:
+- The per-job time limit is `C14X_JOB_SECONDS` (default 1200 s). A job that hits it stays
+  incomplete and is never used.
+- The jobs run were the needed cross pairs (`--select`), chosen from the producer-side closure.
+  The verifier recomputes the closure from what it verifies, so a wrong selection can only
+  shrink the verified result.
+- `certs/` is 144 MB. It holds only verified certificates, plus the summaries of incomplete
+  jobs, whose files are removed.
+- `certs/unverified_jobs.json` lists 1,039 further jobs that the producer reports complete. They
+  belong to open orbits or patterns and were not verified; their files were removed. They are
+  not evidence.
+
+Scope:
+- Continuum coverage of the tilt domain, by boxes and never by samples.
+- Exact Fraction arithmetic in every certificate check.
+- Floats appear only in the simplex that proposes multipliers and in the discovery files
+  `flt_*.py`.
+- The producer and verifier results are deterministic, up to the timing field.
+
+## Adversarial checks
+
+- **Independent verifier** `c14x_verify.py`. It imports no producer module and recomputes:
+  - the 21 orbits;
+  - the W14 bounds, by Bellman-Ford (the producer uses two-pass longest paths);
+  - X4/Y4, the components and labels;
+  - every row from its name;
+  - the side normals, from the signs of the normal components (the producer uses a table);
+  - every Farkas leaf and the active-row discipline;
+  - the completeness of every disjunction branch;
+  - the partition of each single's domain, and the F-domain initial boxes of each pair,
+    recomputed from the verified singles;
+  - the sign-wise closure;
+  - the 190 moving patterns, enumerated by slider subsets rather than chain combinations,
+    giving an identical ordered list;
+  - coupled rows, with the chain conditions and covering cores checked from its own boxes.
+- **Incident, disclosed.** The verifier caught a producer bug.
+  - An `id()`-keyed cache of Problem rows returned stale rows after garbage collection, so
+    696 jobs contained leaves certified against the wrong rows.
+  - It was fixed (the cache now lives on the object), and every certificate was deleted and
+    regenerated.
+  - An early "spatial branching" speed-up was an artefact of that bug, and it is not claimed.
+- **Controls** (`c14x_controls.py`, exact):
+  - E1 at U and Team B's E1 at V have 10 near-axis squares, so they are outside the class and
+    nothing here excludes them.
+  - Positive control: an actual configuration (14 squares with holes (0,0),(3,3) plus 2 tilted
+    squares) satisfies typing, W14 and one option of every disjunction.
+    - Decoupled mode: verifier rows (33 disjunctions) and producer rows (11 disjunctions).
+    - Coupled mode: 36 chain rows and 33 disjunctions.
+  - 343 random disjoint T-T pairs and 186 T-core pairs each satisfy a separating option.
+  - In 800 random pokes, the window rows hold iff the exact chord lies in the window.
+  - Hole-cell singles are LP-feasible, as they must be, so the relaxation is not vacuous.
+  - The linked rows `lc`/`hc` are exercised only by derivation, not by a positive control.
+- **Known relaxation witnesses.** PAIR-WITNESS, N1, `s'` and NCORE_r1 are fifteen-core,
+  two-square objects, not instances of R14 ^ X14. The positive control plays their role.
+- **Vulnerable steps for an adversary.** See `adversary_should_attack` in the structured
+  output.
+
+## Coverage gained and exact remaining gap
+
+Gained, all conditional on C14-TOK and the proofs of C14X.md:
+- In the constant-hole part of C14, 13 of 21 orbits (78 of 120 hole pairs) are excluded,
+  including the corner-diagonal central-G_2 branch.
+- In the moving-hole part, 95 of 190 pattern orbits are excluded.
+- New mechanism: exact typing into live components of the complement of the guaranteed
+  4-covered set, plus certified separating-axis and poke-window relaxations, plus a sign-wise
+  pigeonhole over labelled cells. Off-hole cells, two squares in one hole, and hole-plus-spanning
+  pairs are each excluded by their own certificates.
+
+Remaining, exactly:
+1. **Open constant orbits:** {(0,0),(1,1)}, {(0,1),(1,0)}, {(0,1),(1,2)}, {(0,1),(1,3)},
+   {(0,1),(2,2)}, {(0,1),(3,2)}, {(1,1),(1,2)}, {(1,1),(2,2)} (42 hole pairs). The obstacles:
+   - two T squares in an interior hole next to the other hole: the branch-and-bound exceeded
+     20 min in the decoupled mode and 40 min in the coupled mode (for example
+     `pairs_03_0101-0101` pm/mm, `pairs_12_0102-0102`, `cpairs_03`);
+   - pairs that are feasible in the decoupled relaxation: {(1,1),(2,2)}, cells (1,2)/(2,1).
+     They close in coupled mode.
+   - triples were never attempted.
+   The open multisets are listed in `certs/verify.json`. They are upper bounds, since the pair
+   jobs of these orbits were not verified.
+2. **Moving holes:** 95 pattern orbits are open, mostly because their pair jobs were not run
+   before the deliberate stop.
+3. **Dependencies:** master acceptance of C14-TOK, and a non-author audit of Lemma W14, Theorem
+   X14, the typing lemma, the sub-labels, Lemma M, the poke and linked-window rows and the
+   closure argument.
+4. **Nothing here** proves G, changes 73/16, or touches E1 (10 near-axis squares). C14 is only
+   the "exactly three tilts > 1/64" class.
+
+## Log
+- Read WORKER_RULES, AGENTS, PROBLEM, STATUS, PROTOCOL, claims.json, templates, PLAN, BRIEF,
+  WAVE2 and WAVE3. At f505750: FOURTEEN.tex, RESULT.md, xaudit-fourteen-core, STRUCT.md, the
+  X(5) repair, and A-JX (technique only).
+- Built `w14_struct.py` (21 orbits) and wrote C14X.md §0–4. Controls.
+- Float discovery (`flt_*`): singles and pairs in holes vs off-hole cells.
+- Exact tiler; spatial branching; the id() cache bug (caught by the verifier), fixed, and
+  everything regenerated.
+- F-domain pairs and sign-wise closure. The per-job time limit. Coupled mode (producer and
+  verifier).
+- Moving patterns (190) and their singles; moving pairs (partial).
+- Final verification: VERIFY PASS.

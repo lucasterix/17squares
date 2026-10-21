@@ -1,0 +1,43 @@
+# c14r2 shard mov-a — Team A run 20260923-03, C14 round 2 (structures si 30, 138 ONLY)
+
+Status: SETUP (in progress). Updated as results arrive.
+
+- Immutable input: commit cbdaffe (c14-merge certs, MERGED_CERT_MANIFEST.json); producer code
+  c14-struct-decide @ 08b11ad, copied byte-identically (COPIED_SHA256.txt, via git show 08b11ad).
+- certs/: 54 HARD LINKS to c14-merge/certs/msingles_{30,138}_*.jsonl.gz (sha256 checked against
+  the merged manifest, LINKED_SHA256.txt); certs/msingles_summary.json is a NEW file with exactly
+  the 54 merged records of si 30 and 138 (setup_links.py).
+- Open at start (merged OPEN_SET): si 30: 165 multisets (9 open cells), si 138: 165 (9 open cells).
+- Everything is CONDITIONAL on C14-TOK (c),(d),(e) (candidate, audited SOUND, not master-accepted)
+  and on C14X.md §§1-4, 6 (candidates, audited SOUND by xaudit-c14-struct-decide).
+
+## Progress log
+- 16:00 float discovery (disc_pairs.py; DISCOVERY ONLY) of all 180 decoupled pair/sign jobs per
+  structure: si 30 had NO LP-feasible centre; si 138 had feasible centres for 21 pairs (all
+  involve cells with an x- or y-fat interval in band C_2, i.e. near the fixed hole (2,2)).
+- 16:01-16:49 decoupled mpairs (sched.py, 1200 s/job, --procs 2, depth 12, F-domain boxes).
+- si 30: producer-side view 165 -> 0 open multisets at ~16:04.
+- 16:51 verifier checkpoint (byte-identical c14x_verify.py, C14X_VERIFY_PROCS=2): VERIFY PASS,
+  0 failures; closure_moving si 30: 0 open multisets (CLOSED, decoupled only); si 138: 39 open.
+  (logs/verify_ckpt1.log, verify_ckpt1.json)
+- si 138 after decoupled pairs: 39 open multisets, exactly the float-predicted set. Obstacles:
+  decoupled-LP-feasible pairs (e.g. two T squares in the hole cell 1e220e22 = x band C_2 x y band
+  C_2: sign mp feasible centre at m in [0.3126,0.3634]^2 (34.7-39.9 deg); mm timed out at 1200 s
+  with 490k leaves; the same-cell pair 1e220e11 feasible near 38.7-45 deg).
+- 17:15 coupled discovery for the 21 decoupled-feasible pairs of si 138 (running) and mcpairs
+  (coupled) jobs for pairs with no coupled-feasible centre (running, 1800 s/job).
+- 17:27-17:56 coupled E-E (1e220e22 twice, sign pp), 1800 s: timed out, 542,736 leaves, only the
+  first row of initial boxes (m_1 in [1/128, 0.0586], ~300 s per box) examined; 57 of 64 initial
+  boxes unexamined. Coupled float discovery: 0/64 feasible centres for all four signs, so the
+  obstacle is COST, not an LP-feasible point. E-E stopped (a full sign would need ~5 h).
+- 17:15-18:23 coupled pairs closed: 1e110e11-1e220e11, 1e110e11-1e220e12, 1e220e11-1e220e11 (D-D),
+  1e220e11-1e220e12, 1e220e11-1e120e11, 1e220e12-1e120e11 (all four signs each, fast).
+- 18:05 coupled triples closed (all 8 signs): 1e110e22-1e220e12-1e120e11 and
+  1e220e12-1e120e11-1e120e22 (decoupled triple ppm of the first is LP-feasible at a centre).
+- producer-side view at 18:23: si 138 has 15 open multisets, all containing the hole cell
+  1e220e22.
+- 18:37 coupled triple 1e110e11-1e110e22-1e220e22 (all 8 signs), 3000 s/job, --procs 2 (running;
+  ~65 s per initial box, 32 boxes for ppp).
+- [run 04, 2026-09-24 03:45] RESUMED and stopped cleanly. The full report is REPORT.txt.
+  Verified closure: si 30 CLOSED; si 138 has 11 open multisets (4 closed in run 04, coupled
+  only). The resume command is in REPORT.txt.

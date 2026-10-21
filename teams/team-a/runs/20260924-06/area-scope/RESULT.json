@@ -1,0 +1,117 @@
+{
+  "summary": "DECISION (b): NO FURTHER AREA-ZONE ROUND IS JUSTIFIED NOW. The full report is below and in REPORT.txt (the harness refused REPORT.md).\n\n# area-scope: is a further area/zone round justified? (Team A run 20260924-06, A-20260924-012 rev 1, part 2)\n\n- **Claim / family:** scoping decision for the area/zone route (ZB band weights). By-product candidate TEAM-A-R06-UG (`claim_ug.json`), with no coverage gain. No theorem promotion.\n- **Base:** worktree HEAD d52f4619 (codex/team-a); master inputs at 8425ba2. ZB data: `20260923-03/rd-zone-2/r04/spec_ZB.json` (producer 1822393e). Coverage ledger: `20260923-04/coverage-map-v3/`.\n- **Conventions:** 17 closed unit squares with disjoint interiors, boundary contact allowed, in [0,L]^2 with L <= V = 11689/2500. Tilts are unsigned, in [0,45] deg; w(t) = cos t + sin t. Profiles are sorted, and (y ; x^m ; (1/64 rad)^r) denotes the down-closed orthant. Chords are open. Probe points count only in open interiors. Floats appear only in `disc/` and are labelled HEURISTIC.\n\n## 0. Decision\n\n**Named uncovered target:** U1 = (45 ; 9^16), \"every tilt but one is at most 9 deg\".\n- Test profiles: TP0 = (45, 6, 6 ; (1/64 rad)^14) (k=3) and TP1 = (45 ; 6^4 ; (1/64 rad)^12) (k=5).\n- All three lie outside CM9, F15, H16-R3, FC1, ZB60, H16W and T12-RC (exact).\n\nThree candidate mechanisms were tested for giving a 45-degree square a positive contribution:\n- **M1, a second weight family on gap phases at the same period s: refuted exactly.** Capacity grows by 9 per unit of gap weight, and the 45-degree square gains at most 1.\n- **M2, a unit-type probe period s' with gap d' < 1/sqrt2 (UG): new exact lemma, but obstructed.**\n  - Every square of every tilt now meets a corner-phase probe. This recovers the FCUB threshold 4 + 1/sqrt2 exactly.\n  - At L <= V, however, every admissible s' gives holes to all squares of tilt >= ~0.4535 deg.\n  - Exact placements show the corner count cannot exclude U1, TP0, TP1, or even F15's domain.\n  - A float game over general weights at 6 deg is far negative (HEURISTIC).\n- **M3, coupling with line budgets: no robust margin (exact).** The idealised margin is 1.36e-5. A 6-degree band-row square has chord 0.864 on the critical line.\n\nThe only unrefuted idea is an integral (pointwise) unit-type count that uses the double-cover arms. No method exists to certify it: rd-zone-2 \u00a79 could not certify (PW) at any T > 9.5.\n\n## 1. Task 1: exact map (as_map.py -> as_map.out; COMPUTED_RIGOROUS)\n\nThe rules, evaluated with my own exact enclosures:\n\n| Rule | Excludes |\n|---|---|\n| CM9 | w(tau_1) <= 2289/2000 |\n| F15 | k <= 2 |\n| H16-R3 | w(tau_2) <= 5479/5000 |\n| FC1 b-sum | sum of the three largest 1/w(tau) > V-2 |\n| ZB60 | the 60 orthants |\n| H16W | w(tau_3) <= 21/20 |\n| T12-RC | k = 4 and tau_1 <= 12 |\n\nFirst uncovered tau_1 (grid 1/4 deg, all rules):\n\n| family | x=6 | 7 | 8 | 9 | 9.5 | 10 | 11 | 12 |\n|---|---|---|---|---|---|---|---|---|\n| A (y;x^16) | 10.75 | 10.75 | 10.75 | 10.75 | 10.0 | 10 | 11 | 12 |\n| B (y,y;x^15) | 10.0 | 10.0 | 10.0 | 10.0 | 9.75 | 10 | 11 | 12 |\n| k=3 | 21.25 | 21.25 | 21.25 | 21.25 | 20.25 | 18.25 | 16.25 | 12.75 |\n| k=4 | 19.25 | 19.25 | 19.25 | 19.25 | 18.25 | 16.25 | 12.25 | 12.25 |\n| k=5 | 17.25 | 17.25 | 17.25 | 17.25 | 16.25 | 12.25 | 11 | 12 |\n| k=7 | 14.25 | 14.25 | 14.25 | 14.25 | 12.25 | 10 | 11 | 12 |\n| k=9 | 10.75 | 10.75 | 10.75 | 10.75 | 10.0 | 10 | 11 | 12 |\n\n- Above this staircase, every tau_1 up to 45 is uncovered.\n- There were no undecided cases, and the E1 control passes: E1 is excluded by no rule and lies outside U1.\n\n## 2. Mechanisms\n\nA **separable certificate** has the form sum_i L(t_i) > E_nu(capacity), with per-square infima; WB, KW, ZB and ZC are all of this form. It is refuted by one placement per square, overlaps allowed.\n\n### M1 (as_m1_gap.py, PASS)\n\nExact facts:\n- (G1) The gap-centre phase p* = (d/2,d/2) has 25 points; every non-band phase has at least 20.\n- (G2) Three placements inside [0,V]^2:\n  - A0 (tilt 0) and X6 (tilt 2atan(13/250), width in (5479/5000, w(6 deg))), both centred at (3/5,3/5). Each contains the closed band cell B_00 and misses the other 15, so N_p = 1 for every p in Pi. Each covers exactly 1 gap-centre point.\n  - E45 at g_11 misses all band cells and covers 1 gap-centre point.\n\nConsequences (PROVED):\n- For nu = (1-lam)W + lam\u00b7delta_{p*}, the per-square sum is 16 + lam <= 16 + 9 lam.\n- For a general non-band measure: averaging over the window J gives kappa = (1+(1-s)/(s+d-1))^2 = 1.044052 < 9/8. E45 covers at most 2 points of any coset, so (45;0^16) stays unexcluded for every lam.\n\n### M2 / UG (as_ug.py, PASS; claim_ug.json)\n\n**Hypotheses.** 0 < d' = L-4s', 2d'^2 < 1, h' = s'-d' > 0, 2h'^2 < 1, 5s' > L. There are four corner phases {d',s'}^2, each with 16 probes.\n- **UG1 (PROVED):** every unit square of any tilt contains a probe of some corner phase. The union of the corner lattices is X x X with gaps <= d', and the inscribed disc of radius 1/2 meets it.\n- **UG2 (PROVED):** if w < 1/s', then N_p >= 1 at every phase.\n- **Theorem UG (PROVED):** at most 15 squares have w < 1/s', since 64 >= 17 + 3a.\n- **Corollaries:** at L <= V, at least two widths are >= 100000/99213 (about 0.4535 deg). For every L < 4 + 1/sqrt2, no packing has 16 axis-parallel squares, which is sharp at FCUB.\n\n**Exact limitation at L <= V:**\n- (L-a) w(1/64 rad)(V-1/sqrt2) > 4, so every admissible s' exceeds 1/w(1/64 rad).\n- (L-b) Squares with corner count 3 exist: tilt 2atan(1/128) at (2.1954, 2.1906), and tilt 2atan(13/250) at (1.4895, 1.4895).\n- (L-c) E45 at the gap-cell centre has count 4; shifted by (1/20,0) it has count 2.\n- (L-d) So the corner count is at most 50 <= 64 on U1, TP0, TP1 and (45;(1/64 rad)^16).\n\n**HEURISTIC float game at 6 deg:** best values are -0.75 (plain) and -0.42 (zone) at s' = 0.993, and -0.88 / -0.48 at s' = 1. A +0.07 at 1 deg is a discretisation artefact.\n\n### M3 (as_m3_margins.py, PASS)\n\n- The idealised margin is 4 + sqrt2 + 4s - 2V, which lies in [1.350e-5, 1.360e-5].\n- A 6-degree square centred at (o, 2s - 46/100) contains B_01 and misses the other band cells, yet its chord on y = 2s is 0.864317.\n- The H16-R3 grid condition 4 + 5w - 4w^2 > V holds at w0 with margin 1809/6250000, but is negative (< -2.26e-4) for every width >= w(5.8 deg).\n\n## 3. Deliverable (b)\n\n**Obstruction package:**\n1. R45.\n2. Proposition M1.\n3. UG (L-a) to (L-d).\n4. The M3 margins.\n\n**Structural reason** (exact for the exhibited placements, HEURISTIC in general): capacity 16 per phase against 17 squares leaves slack 1. The exceptional square's minimum is at most the deficit of about two holes.\n\n**Reopening criteria:**\n- (R1) An exact infeasibility certificate for the pointwise unit-type count on TP0 or TP1, using the arms.\n  - Cheap first step: a float witness search, about 1 worker-hour.\n  - No full round is costed, because no certification method exists.\n- (R2) A zone/E disjointness lemma with an exact certificate.\n\nA ZB-style weight round, at about 2.5 CPU hours per weight, would only chase thresholds.\n\n## Reproduction\n\nRun `./final_checks.sh` in the area-scope directory. All checks pass, about 20 s.\n\n## Controls\n\nas_controls.py C1 to C6 all pass. E1 is never excluded. UG is consistent with E1 and FCUB.\n\n## Coverage\n\nNone gained. U1, TP0 and TP1 stay open. G is unresolved, and E1 is not assumed optimal.",
+  "status": "exact-witness",
+  "exact_statements": [
+    {
+      "label": "AS-MAP",
+      "statement": "On the 1/4-degree grid, the profiles U1=(45;9^16), U1b=(45;6^16), TP0=(45,6,6;(1/64rad)^14) and TP1=(45;6^4;(1/64rad)^12) are excluded by none of CM9, F15, H16-R3, FC1 b-sum, ZB60, H16W or T12-RC. The first uncovered tau_1 for the mixed families is tabulated. E1 is excluded by no rule.",
+      "domain": "sorted unsigned tilt profiles; rules at L<=V=11689/2500; tail 1/64 rad exact; no undecided cases",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/area-scope/as_map.py",
+        "teams/team-a/runs/20260924-06/area-scope/as_map.out",
+        "teams/team-a/runs/20260924-06/area-scope/as_kernel.py"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260924-06/area-scope && PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 as_map.py"
+    },
+    {
+      "label": "M1-GAP",
+      "statement": "Let W be any probability measure on the band phases Pi, let lam be in [0,1], and let nu=(1-lam)W+lam*delta_(d/2,d/2). The explicit placements A0 (tilt 0), X6 (tilt 2atan(13/250)) and E45 (at g_11) give a per-square sum of 16+lam, which is at most the capacity 16+9lam. Hence no separable count excludes U1, TP0 or TP1. For every phase measure of period s (band plus non-band), the separable count cannot exclude (45;0^16), since kappa=(1+(1-s)/(s+d-1))^2<9/8.",
+      "domain": "period s=3937/4000 probe counts, all mixtures; relaxation (overlaps allowed), not packings",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/area-scope/as_m1_gap.py",
+        "teams/team-a/runs/20260924-06/area-scope/REPORT.txt"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260924-06/area-scope && PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 as_m1_gap.py"
+    },
+    {
+      "label": "TEAM-A-R06-UG",
+      "statement": "Suppose 0<d'=L-4s', 2d'^2<1, h'=s'-d'>0, 2h'^2<1 and 5s'>L. Then every unit square of any orientation in [0,L]^2 contains, in its interior, a probe of one of the four corner phases {d',s'}^2, each of which has 16 probes. In every admissible 17-packing at most 15 squares have w(t)<1/s'. Corollaries: at L<=V at least two widths are >=100000/99213; for every L<4+1/sqrt2 no packing has 16 axis-parallel squares.",
+      "domain": "all admissible packings in [0,L]^2; closed squares, disjoint interiors, boundary contact allowed",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/area-scope/REPORT.txt",
+        "teams/team-a/runs/20260924-06/area-scope/as_ug.py",
+        "teams/team-a/runs/20260924-06/area-scope/claim_ug.json"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260924-06/area-scope && PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 as_ug.py"
+    },
+    {
+      "label": "UG-LIMIT",
+      "statement": "At L=V: w(1/64 rad)(V-1/sqrt2)>4, so every admissible s' exceeds 1/w(1/64 rad). At s'=993/1000, a square of tilt 2atan(1/128) centred at (21954/10000,21906/10000) and a square of tilt 2atan(13/250) at (3s'/2,3s'/2) each have total corner count 3. E45 at the gap-cell centre shifted by (1/20,0) has count 2. So the corner-atom separable count is at most 50<=64 on U1, TP0, TP1 and (45;(1/64rad)^16).",
+      "domain": "unit-type period, corner-phase measure; relaxation placements, not packings",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/area-scope/as_ug.py"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260924-06/area-scope && PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 as_ug.py"
+    },
+    {
+      "label": "UG-GAME",
+      "statement": "For general cell weights at s' in {0.993,1} and t=6 deg, the best separable value is far negative: -0.75 plain and -0.42 zone at s'=0.993.",
+      "domain": "float discovery, 6x6 cells, 16x16 centres",
+      "status": "HEURISTIC",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/area-scope/disc/flt_ug_game.py",
+        "teams/team-a/runs/20260924-06/area-scope/disc/flt_ug_game.log"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260924-06/area-scope && /opt/homebrew/bin/python3 disc/flt_ug_game.py 0.993 6 6 16"
+    },
+    {
+      "label": "M3-MARGINS",
+      "statement": "4+sqrt2+4s-2V lies in [1.350e-5,1.360e-5]. A square of tilt 2atan(13/250) centred at (o,2s-46/100) contains B_01, misses the other band cells, lies in [0,V]^2, and has open chord 0.864317 on y=2s. The quantity 4+5w-4w^2-V equals 1809/6250000 at w=5479/5000 and is <-2.26e-4 for every w>=w(5.8 deg).",
+      "domain": "exact arithmetic facts about the line-coupling mechanism",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/area-scope/as_m3_margins.py"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260924-06/area-scope && PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 as_m3_margins.py"
+    }
+  ],
+  "witnesses": [
+    {
+      "name": "M1 placements A0/X6/E45",
+      "what_it_shows": "Per-square values 1, 1 and lam under the gap-atom mixture, so the separable count fails for every lam on U1, TP0 and TP1.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/area-scope/as_m1_gap.py"
+      ]
+    },
+    {
+      "name": "UG count-3 and count-2 placements",
+      "what_it_shows": "Near-axis and 6-degree squares miss one corner phase, and E45 covers only 2 corner probes, so the corner count is at most 50<=64.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/area-scope/as_ug.py"
+      ]
+    },
+    {
+      "name": "M3-b 6-degree band-row square",
+      "what_it_shows": "It covers its band cell exactly once at every phase, yet its chord on the critical line is 0.864, which kills the line-coupling premise.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/area-scope/as_m3_margins.py"
+      ]
+    }
+  ],
+  "remaining_gap": "U1=(45;9^16), TP0 and TP1 remain open. The accepted frontier for one exceptional square is H16-R3 (tau_2>5.7912), and the candidate ZB staircase stops at tau_1<=10.5 over 9^16. The area/zone route needs an integral (pointwise) or joint (disjointness) certificate method (R1/R2) before a round is justified. The general-weight separable UG question is settled only heuristically. G is unresolved.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/claim_ug.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/as_kernel.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/as_geom.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/as_map.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/as_map.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/as_m1_gap.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/as_ug.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/as_m3_margins.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/as_controls.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/final_checks.sh",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/final_checks.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/disc/flt_ug_min.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/disc/flt_ug_min_0993.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/disc/flt_ug_find3.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/disc/flt_ug_find3.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/disc/flt_ug_game.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/area-scope/disc/flt_ug_game.log"
+  ],
+  "adversary_should_attack": "(1) The UG1 gap bound: that X x X equals the union of the four corner lattices, and that max(d',h') is the largest gap. (2) Proposition M1's general-G averaging: that |J|<2s-1 lets J meet at most one a=2 interval, and the claim that zone information cannot raise the A0/X6 values above 1. (3) Whether WB/KW/ZB/ZC really are 'separable' certificates in the sense used here. (4) The rule encodings in as_map.py: ZB orthant comparison, the 1/64 rad tail, and FC1 b-sum as inherited-audited. (5) Enclosure directions in as_kernel.py (outward rounding, monotone width). (6) The UG-FCUB corollary for general L<4+1/sqrt2, where only the sample L=47/10 is checked."
+}

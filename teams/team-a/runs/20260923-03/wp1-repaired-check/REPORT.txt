@@ -1,0 +1,290 @@
+wp1-repaired-check: WP-1 resolved against Team B's pinned repaired producer 65d74da
+(The harness refused the REPORT.md write, so this REPORT.txt is the authoritative report.
+REPORT.md on disk holds only interim checkpoints 1-2.)
+
+HEADER
+- Claim: WP147 (Team B, weighted unavoidable points, s_17 >= 147/32). Queue A-20260923-005,
+  deliverable 3; BRIEF items 1-5. Own candidate: TEAM-A-R02-WP1RES (claim.json).
+- Producer: Team B 65d74da, teams/team-b/runs/20260922-01/wpoint/. v1 provenance is at
+  58f2fd1 and d1b700c; master inputs are at 04b96a7 and 00050cf. Auditor: Team A, non-author.
+- Scope: WP-1, which concerns the program and the article. This is NOT an audit of the
+  147/32 certificate. That rests on Team A's own kernel replay (run 02: wp147-kernel,
+  wp147-merge; kernel audit still running).
+- Premises:
+  - A1: CPython executes the pinned file as written; integers are exact; the pool returns each
+    future's value or raises.
+  - A2: the file is unchanged during a run.
+  - No mathematical dependency. RP3/RP4, MP6/MP7, CM9, R01-STRUCT, RP4O1 and the fifteen-core
+    closure are not used. WP147 is the object of audit.
+- Disclosure:
+  - v2 was executed only as the object under attack, on a sha256-checked copy
+    (object_under_attack/). Its outputs are never evidence for 147/32.
+  - All harnesses are my own. Team B's controls and audits were not used as evidence. I read
+    Team B's guard review only after my own analysis; it independently lists W1 (its N7), W2
+    (its N4) and the stale log (its N2). It does not report the liveness hang L1.
+
+VERDICT: WP-1 RESOLVED against 65d74da.
+- Every Team A false or meaningless acceptance (the nine, plus resolver f1's tenth) is
+  rejected with a nonzero exit.
+- About 108 own CLI rows, 29 targeted and 20,000 random mutations of decide(), 5 hostile
+  process pools, a watchdogged worker-death case and 5 real-signal tests produced NO
+  acceptance of an invalid, incomplete or false input.
+- A line-by-line proof shows that VERIFIED plus exit 0 implies completion of all N >= 1
+  top-level tasks. The geometric path is identical to v1.
+- Remaining issues are non-blocking: two wording inaccuracies (W1, W2) and one liveness
+  defect (L1).
+
+  Item 1 pins ............................ SOUND
+  Item 2 guards and acceptance path ...... SOUND (plus liveness defect L1, never an acceptance)
+  Item 3 v1->v2 diff ..................... SOUND (geometry unchanged)
+  Item 4 positive default run ............ SOUND (reproducibility only, not independence)
+  Item 5 WP147_PROOF.tex vs R1-R6 ........ REPAIRABLE (wording W1, W2; identity items by reference)
+
+ITEM 1: PINS (SOUND)
+pin_check.py (own; git blobs only): 87 checks, 0 failures.
+- All 18 MANIFEST_WP147.json entries equal their 65d74da blobs in sha256 and bytes, and are
+  LF-only.
+- Every committed_at blob (58f2fd1, d1b700c, including the claim.json rename) carries the
+  pinned hash.
+- The 3 external master entries match at 04b96a7 and at 00050cf.
+- wp_verify_v2.py = 67d20201549a...f068; certificate = b91dc884d03b...588f;
+  WP147_PROOF.tex = 6dec42b0...31aa1.
+- The manifest itself (7c4269b4...94fe9) is pinned by the commit.
+- 76 unpinned wpoint files (discovery, legacy certificates, v1 logs) are unused by the proof.
+  I checked this by reading "No other file is used by the proof".
+
+ITEM 2: GUARDS (SOUND)
+
+2a. The nine cases plus the tenth (v2_cli_attack.py; ACCEPT means exit 0 AND a stdout line
+starting VERIFIED). All were rejected with "invalid-option", exit 2:
+- --grid 0, --grid -1, --tgrid 0, --maxfail 0 on "1 10 1 0";
+- --tgrid -1, --maxfail -1;
+- --maxfail 0 on the false "2 12 1 1 / 6 6 1";
+- --nsq -1 with W0 = -1; --nsq -1 with W0 = -100 plus one point;
+- f1's --grid 0 on "2 12 1 1 / 6 6 1".
+The W0 <= -1 certificates are also rejected by the grammar alone (exit 2).
+
+2b. Own fuzzing (108 rows, 0 nonconforming; v2_cli_attack_out.json).
+- Options. Rejected with exit 2:
+  - numeric forms 1e3, 0x10, +0, -0, 00, 2.0, " 0 ", 1_6, fullwidth and Arabic-Indic digits;
+  - --grid=0; a repeated option; abbreviations --gr, --tg, --maxf; the ambiguous --n;
+  - procs 0/-1/62; nsq 0/-1;
+  - minw nan/inf/-inf/0/-0/-1/1/0;
+  - node-budget 0/-1; test-interrupt-after 0;
+  - unknown options, two certificates, a missing file, a directory.
+- Certificates, grammar (exit 2): +3, 3.0, 3e0, 0x3, 1_0, non-ASCII, BOM, NUL, empty file,
+  whitespace only, 3 tokens, extra or missing token, K -1/1025, Lint 0/-10, W0 0/-1/-100,
+  n -1.
+- Certificates, exact checks (exit 1): weight 0/-1, a point outside, a duplicate, a non-D4
+  set, total = 17 W0, L = 1.
+- A 5000-digit token gives a ValueError traceback, exit 1. That is a crash, not an acceptance.
+- False certificates, rejected by failing-box (exit 1):
+  - "1 10 1 0", "2 12 1 1 / 6 6 1", "2 6 2 1 / 3 3 1", "1 3 1 0";
+  - the same with maxfail 2, grid 1 tgrid 1, grid 64 tgrid 1, minw 1e9, 1e-400 or 1/3,
+    nsq 10^6, tgrid 1;
+  - maxfail 10^9 hit my 300 s watchdog with no VERIFIED line;
+  - node-budget 1 gives incomplete-traversal, exit 3;
+  - test-interrupt-after 1 gives interrupted, exit 3.
+- Positive controls accept: "2 6 1 1 / 3 3 1" (TRUE: every closed unit square in [0,3/2]^2
+  has centre in [1/2,1]^2, so the point is within sqrt2/4 < 1/2), weight 16, grid 1 tgrid 1,
+  and CRLF, one-line and ASCII-separator layouts. The grammar is whitespace-token based,
+  which is harmless because the integers and the sha256 fix the certificate.
+- Information rows:
+  - -h, --help and --he exit 0 WITHOUT a VERIFIED line. Exit code alone is no acceptance
+    signal; prop:verifier correctly requires both.
+  - --nsq 18 prints a TRUE claim about s_18.
+  - B43 and B44 are the exact counterexamples for W1 and W2 (item 5).
+  - stale_log_test.py: an option error leaves an existing --log file untouched, and a stale
+    VERIFIED log survives. A log must never be read as acceptance.
+
+2c. Acceptance path, line by line (PROVED under A1, A2). Line numbers refer to v2 at 65d74da.
+Claim: VERIFIED plus exit 0 implies (i) + (ii) + (iii).
+  (i) Strict grammar; W0 >= 1; weights >= 1; points distinct and inside; invariant under all
+      7 maps; total < nsq*W0 with nsq >= 1; 2Lint >= 3*2^K.
+  (ii) grid, tgrid >= 1; N = grid^2*tgrid >= 1; the top boxes tile [0,H]^2 x [0,TM].
+  (iii) For every tid in 0..N-1, solve_task(tid, box_tid) returned status 'complete'. That
+      means its stack emptied with no failure, and its popped boxes form a tree whose leaves
+      are empty or closed, with split children [a,m] and [m,b] covering the clipped parent.
+Proof:
+ 1. Route to VERIFIED. The only VERIFIED print is line 602, after "if not verdict: return"
+    (598-600). The returns at 555, 561, 574, 579 and 600 all print NOT VERIFIED with an exit
+    code >= 1. Exit 0 arises only from finish(True, ..., EXIT_OK) or from argparse help (no
+    VERIFIED line).
+ 2. Options. positive_int accepts only -?[0-9]+ with value >= 1; positive_decimal accepts a
+    finite Fraction > 0; GuardedParser.error exits 2. build_tasks re-checks grid, tgrid >= 1,
+    the monotone breakpoints from 0 to H and TM, and len = grid^2*tgrid >= 1.
+ 3. Certificate. parse_cert_bytes and exact_checks give (i). A failure returns at 561 or 574.
+ 4. decide(). "ok" needs: no problems, missing = 0, tasks_complete = N, N >= 1,
+    failures = 0 and error None. tasks_complete counts only a first-seen int id in [0,N) whose
+    result has status == 'complete', nfails == 0 and the tree identities. Duplicate or unknown
+    ids and box mismatches add problems. So each id has exactly one complete result, carrying
+    its own box. Malformed dicts add a problem or raise; an uncaught exception exits 1.
+ 5. Meaning of 'complete'. Status starts at 'complete'. It becomes 'budget-exhausted' only at
+    the budget break (172), and 'failed' whenever fails is non-empty (212). Every other break
+    (190, 194, 200, 206) immediately follows fails.append. So 'complete' means the while-stack
+    loop ended with an empty stack and an empty fails list, and every popped node was empty,
+    closed or split. The id and box are those submitted at line 382.
+ 6. No early exit to acceptance. traverse breaks only on error (worker exception,
+    BrokenProcessPool, interrupt with tasks pending) or on nfail >= maxfail >= 1. Both
+    reject, and the missing tasks also reject.
+ 7. Interrupts. The handlers only append to INTERRUPTED; workers ignore SIGINT and SIGTERM.
+    An interrupt seen while tasks are pending sets error. An interrupt after the last result
+    is not rejected (W2), but then all N tasks are complete by 4-5.
+
+Conclusion: together with the article's lemmas d4, req, clip, surely, nodup and cover
+(re-derived in run 02: wp147-analytic, resolve f1/f2), this gives (a), and (b) with
+n = nsq. thm:main uses nsq = 17. The tree identities are consistency checks only:
+decide() accepts negative counters that satisfy them (my test), and solve_task never
+produces such counters. The load-bearing fact is step 5.
+
+2d. decide() and traverse() fuzz (v2_decide_fuzz.py): violations 0.
+- 29 targeted mutations were all rejected: a dropped result, all dropped, a duplicate, an
+  extra id, id -1, a str, float or None id, a wrong or missing box, 6 bad statuses, a missing
+  status, complete with nfails +1 or -1, 3 identity breaks, a missing counter, a non-dict,
+  None, an error with a complete list, and N = 0.
+- 20,000 random mutations: 6,330 were accepted, and all 6,330 satisfy property P (one
+  complete result per id with its own box, no error, no failures).
+- Hostile real pools (2 workers) were all rejected: an exception, a wrong id, a None result,
+  a forged status, slow tasks with the interrupt hook. The sanity run accepts. A hook after
+  ALL tasks accepts (W2; sound).
+- Real signals on the actual certificate (v2_signal_test.py; --procs 2):
+  - SIGINT, SIGTERM and process-group SIGINT each give "interrupted", exit 3, with the log
+    at NOT VERIFIED (about 7 s).
+  - SIGKILL of one worker: HANG over 300 s; the watchdog killed it; no VERIFIED line; log
+    RUNNING.
+  - SIGKILL of the parent: no VERIFIED line, log RUNNING. The orphaned workers kept the
+    pipe open until the watchdog killed the group.
+  - 5 of 5 without an acceptance.
+
+L1 (NEW; LIVENESS defect, not soundness): after a worker dies, v2 can hang forever.
+- Mechanism, derived and confirmed:
+  - CPython's ProcessPoolExecutor marks the pool broken and ends the surviving workers with
+    Process.terminate(), which sends SIGTERM.
+  - v2's worker_init (line 222) sets SIGTERM to SIG_IGN.
+  - The survivor stays in os_read, the manager thread blocks in waitpid, and
+    shutdown(wait=True) never returns.
+  - The parent stack sample shows the main thread in lock acquire and the manager in
+    waitpid. Killing the survivor with SIGKILL unblocks the run, which then rejects as
+    worker-failure.
+- Frequency (die_repeat.py): 4 hangs in 10 repetitions, 0 accepts.
+- Causal control: a one-line mutant that does not ignore SIGTERM
+  (mutant_no_sigterm_ignore/, sha 2791fad4...) gives 0 hangs in 10, all rejected.
+- It never yields VERIFIED, because the hang precedes decide(). But the article's control
+  claim "a worker that dies -> worker-failure" is platform-dependent: it fails on CPython
+  3.14.6/macOS (spawn).
+- Repair: ignore only SIGINT/SIGBREAK in the workers. Alternatively, on error call kill() on
+  the pool processes before shutdown, or use shutdown(wait=False) followed by a SIGKILL of the
+  children.
+- Related hygiene: a killed parent leaves orphaned workers that keep computing (they ignore
+  SIGTERM). I observed and SIGKILLed my own orphan.
+
+ITEM 3: v1 -> v2 DIFF (SOUND)
+diff_v1_v2.py (own; text and AST of the git blobs): 18 checks, 0 failures.
+- rlow, process_box and init_globals are source- and AST-identical.
+- TMN = 1697, TMD_LOG = 12 and EXTRA = 34 are identical.
+- The solve_task loop differs only by:
+  - the node-budget guard (default None, so inert; when it fires the result is a rejection);
+  - a split counter;
+  - a comment.
+  Split, close, empty and give-up logic, the direction rule, the midpoint, the child order and
+  the initial stack are unchanged.
+- The top-level box lists are identical (g, tg in 1..20, including the actual H and TM);
+  N = 2048.
+- minw: v1 uses a float, v2 an exact floor. The integers are equal at the default
+  (28147497 at S = 48, 7036874 at T = 46); otherwise only the give-up threshold differs, and
+  give-up is a failure.
+- All other changes are guards or accounting:
+  - the strict parser; checks on all 7 maps instead of 2 generators (equivalent);
+  - w < 1 in place of w <= 0;
+  - option types, the tiling check, ids and box echo, status and counters, decide(), signals
+    and logging;
+  - the transport moved from Pool.imap_unordered to ProcessPoolExecutor (covered by A1, 2d
+    and L1).
+The geometric decision path is unchanged.
+
+ITEM 4: POSITIVE DEFAULT RUN (reproducibility of the producer, NOT independence)
+- Command, from wp1-repaired-check/:
+    /opt/homebrew/bin/python3 object_under_attack/wp_verify_v2.py positive_run/WP_L1176_256.txt --procs 2 --log positive_run/v2_default_procs2.json
+- Result: certificate sha256 b91dc884...588f; exact checks PASS; top-level tasks 2048,
+  returned 2048, complete 2048, missing 0; nodes 749,512; closed 374,871; empty 909;
+  split 373,732; failures 0. Both identities hold (374871+909+373732 = 749512;
+  374871+909 = 373732+2048).
+- Final line: VERIFIED ... s_17 >= 75264/2^14. Exit code 0. Log status VERIFIED.
+- Environment: Python 3.14.6; 445.1 s on a shared machine.
+- These are identical to Team B's record (Python 3.12.10, procs 10).
+- Independence comes only from Team A's own kernel replay (run 02).
+
+ITEM 5: WP147_PROOF.tex vs R1-R6 (REPAIRABLE, wording only)
+tex_check.py: structural only, since no TeX engine is available. 40 checks, 0 failures;
+3 items noted as missing (information).
+
+Structure:
+- \begin/\end and braces are balanced; all 14 refs are defined; no \input; standard packages;
+  standalone document.
+- Certificate facts recomputed by my own code: 1848 distinct points; total 16,973,646,912;
+  slack 26,353,088; D4-invariant; orbits 227 of size 8 and 8 of size 4; 75264/2^14 = 147/32.
+
+Repairs:
+- R1 present: the tracked set is R ∩ B with tau <= sqrt2-1; lem:clip has an explicit
+  t0 > sqrt2-1 case; untracked placements are irrelevant; the split wording says "one side".
+- R2 present: R in lem:d4 has 0 <= tau <= sqrt2-1.
+- R3 present in substance:
+  - the acceptance rule lists positive options, the strict grammar, W0 >= 1, and every id
+    returned exactly once, complete, with zero failures;
+  - lem:nodup (distinct points and candidate removal, closing D5) and lem:cover;
+  - prop:verifier concludes with n = nsq, and thm:main uses nsq = 17;
+  - the guards are now enforced by the program (2c).
+- R4 present: the statement 147/32 = 75264/2^14; certificate sha256; K, Lint, W0 and n;
+  total and slack; the command and options; the counters with identities; exit 0.
+  Only by reference: the v2 sha256 (in MANIFEST_WP147.json) and the interpreter version
+  (3.12.10 in the replay JSON). The orbit structure is not stated.
+- R5 present: no ceiling in the title or sections; the abstract says no ceiling is used; a
+  "Not used" paragraph covers the witness and 1178/256. NO method-ceiling claim.
+- R6 handled differently: 2Lint >= 3*2^K is the hypothesis of lem:req, which is correct and
+  checked. Acceptable.
+
+W1: the acceptance paragraph says VERIFIED only if "total < 17W_0"; the code checks
+total < nsq*W0.
+- Exact counterexample (B43): "2 6 1 1 / 3 3 17" --nsq 18 prints "total = 17 (= 17.000000 W0,
+  need < 18)" and "VERIFIED ... s_18 >= 6/2^2", exit 0. The claim is true for s_18.
+- Harmless for s_17 (prop:verifier says n = nsq; thm:main uses nsq = 17).
+- Repair: write "< nsq*W_0", or fix nsq = 17 in the code.
+
+W2: "... and no interrupt signal ... occurred".
+- Exact counterexample (B44): --test-interrupt-after 2048 on "2 6 1 1 / 3 3 1" gives
+  VERIFIED, exit 0; the hook fires after all 2048 results. B45 (after 2047) rejects.
+- Sound, since all tasks are complete.
+- Repair: "no interrupt was observed while tasks were pending", or test INTERRUPTED in
+  decide().
+
+Article control claim: "a worker that dies -> worker-failure" is not reliable on
+macOS/CPython 3.14 (L1). Reword or repair the code.
+
+NEGATIVE CONTROL
+- 147/32 = 4.59375 < U ~ 4.67553 < V = 11689/2500. Nothing here excludes E1 or claims
+  anything at L >= 147/32.
+- The false "1 10 1 0" (L' = 5 > U, whose claim would contradict E1) is rejected with
+  default options.
+- The objective is outcome-open; E1 is not assumed optimal.
+
+COVERAGE AND REMAINING GAP
+- No new geometric coverage. WP-1 no longer blocks WP147 at 65d74da.
+- WP147 still needs Team A's independent kernel replay and its audit (run 02, running) and
+  master review.
+- Non-blocking fixes: W1, W2 and L1.
+- G, OPT and the Lean objective are open.
+
+REPLAY (worktree root; at most 2 processes; never python -O)
+  pin_check.py ............ "PIN CHECK: 87 checks, 0 failures"
+  diff_v1_v2.py ........... "DIFF CHECK: 18 checks, 0 failures"
+  tex_check.py ............ "TEX CHECK: 40 checks, 0 failures, 3 missing (information)"
+  v2_cli_attack.py ........ "v2 CLI attack: 108 rows, nonconforming 0"  (about 6 min)
+  v2_decide_fuzz.py ....... "DECIDE FUZZ: 29 targeted, 20000 random, 5 hostile pools; violations 0"
+                            (worker-death line: reject or HANG; never ACCEPT)
+  v2_signal_test.py ....... "SIGNAL TEST: 5 cases, violations 0"  (up to about 11 min)
+  die_repeat.py 10 ........ "hangs k, accepts 0"  (observed k = 4)
+  WP1_MUTANT=no_sigterm_ignore die_repeat.py 10 ... "hangs 0, accepts 0"
+  stale_log_test.py ....... "stale VERIFIED survives an option error (information)"
+  Item 4 command above .... VERIFIED, 2048/2048, 749512 nodes, 0 failures, exit 0
+All paths are under teams/team-a/runs/20260923-03/wp1-repaired-check/, run with
+/opt/homebrew/bin/python3.

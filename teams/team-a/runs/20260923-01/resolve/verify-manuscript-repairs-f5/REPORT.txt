@@ -1,0 +1,105 @@
+Resolver report, verify-manuscript-repairs finding M10 (resolver f5)
+(Plain text because the harness refused REPORT.md.)
+
+- Claim / item: manuscript repair M10. Target: Lemma lem:pinnedcols in archive/legacy_workspace/SOLUTION.tex,
+  proof lines 1343-1357 (disputed text at lines 1350-1352). SOLUTION.tex sha256 prefix abaf43c9a5badce7.
+  Auditor file: verify-manuscript-repairs/APPROVED_EDITS.md (sha256 prefix 68143b420f9fc8a9), section M10.
+  Branch head when read: f7a2bc1.
+- Resolution: REPAIR. The auditor's objection is correct, and the auditor's change is a sufficient repair. It is
+  proved below and checked exactly. Severity: proof-gap. The statement of the lemma is true and unchanged, and
+  no later result is affected.
+- Label: PROVED (the repaired step). COMPUTED_RIGOROUS (the Fraction checks of constants and of the two
+  interval-data models).
+
+1. Definitions used (SOLUTION.tex 1094-1100, 1203-1207, 1308-1309, 1334-1338; lem:chord)
+L0 = 11689/2500, s = 3937/4000, d = L0 - 4s = 3693/5000, gamma = L0 - 4 = 1689/2500, D = s + d.
+I = (d,s). C_k = (ks+d, (k+1)s). B = union over j=0..3 of (j+gamma, j+1).
+w_j = |cos th_j| + |sin th_j| lies in [1, sqrt2]. The closed x-projection of Q_j is [x_j - w_j/2, x_j + w_j/2].
+f_j = w_j - gamma(w_j^2 - 1). A_j = (x_j - f_j/2, x_j + f_j/2) (lem:chord).
+A phase a in I is x-generic when no endpoint of the fifteen CORE x-intervals lies in a + sZ. All but finitely many
+phases are generic.
+Standing assumptions: Hypothesis fifteen, lambda == r, f_1 + f_2 > D, A_j in [ks, (k+1)s + d] (from thm:twoangle).
+
+2. The defect is real (both parts of the auditor's objection)
+A_1 and A_2 lie in an interval of length D < f_1 + f_2, so they overlap. Their union is an open interval, and the
+union meets C_k. Put T = ((A_1 u A_2) n C_k) - ks = (inf T, sup T), a subset of I. Then
+inf T = max(min_i(x_i - f_i/2), ks + d) - ks >= d.
+
+The written proof treats generic a > inf T and generic a < inf T. It then asserts the conclusion "for every
+generic a in I". When inf T > d, the phase inf T lies in I. Genericity is defined only through the fifteen core
+intervals, and inf T is fixed by the remaining squares, so no stated hypothesis makes inf T non-generic. The phase
+a = inf T is therefore covered by neither branch. This is a proof gap.
+
+Suppose only "a < inf T" is changed to "a <= inf T". At a = inf T with k' = k - 1, we get
+a + k's = inf T + ks - s = min_i(x_i - f_i/2) - s exactly, so the displayed strict "<" is false. In general,
+(inf T + k's) - (inf T + ks - s) = (k' - k + 1)s <= 0, with equality iff k - k' = 1.
+
+Exact interval-data model B. It is not a packing, and it does not claim that the regime is realised
+(thm:samecell says it is not). Take k = 1, w_1 = w_2 = 21/20, left end of A_1 = s + d + 1/1000, and left end of
+A_2 = s + d + 2/1000. All standing interval assumptions hold, inf T = d + 1/1000 > d, and at a = inf T, k' = 0
+the probe equals min_i(x_i - f_i/2) - s. Mirror model C (k = 1, A_j starting at s + 2/1000 and s + 3/1000) has
+sup T < s, and the mirrored strict bound fails at a = sup T with k' - k = 1.
+
+3. Proof that the repaired step is valid
+Repaired text: "a generic $a\le\inf T$ has $a+k's\le\inf T+ks-s=\min_i(x_i-f_i/2)-s$".
+Let k' < k.
+
+Case A: generic a > inf T. The interval (inf T, min(a, sup T)) is nonempty and open, so it contains a generic a'.
+Then a' + ks lies in A_1 u A_2, and the forced column gives kappa(a') = k. Since kappa is nondecreasing
+(lem:hole), kappa(a) >= k > k'. So column k' is full, and cor:pin gives
+int Q_j n ({a + k's} x B) = empty.
+
+Case B: generic a <= inf T. Then d < a <= inf T, so inf T > d. Hence the infimum of (A_1 u A_2) n C_k exceeds
+ks + d, so it equals min_i(x_i - f_i/2), and inf T + ks = min_i(x_i - f_i/2). Since k - k' >= 1 and s > 0,
+  a + k's = a + ks - (k - k')s <= inf T + ks - s = min_i(x_i - f_i/2) - s.
+For i = 1, 2 we have x_i - w_i/2 = (x_i - f_i/2) - gamma(w_i^2 - 1)/2 >= min_i(x_i - f_i/2) - gamma/2, because
+w_i^2 <= 2. Also s - gamma/2 = 12929/20000 > 0. So min_i(x_i - f_i/2) - gamma/2 > min_i(x_i - f_i/2) - s, and
+therefore a + k's < x_i - w_i/2. The line x = a + k's lies strictly left of the closed projection of Q_j, so it
+misses Q_j, and a fortiori int Q_j.
+
+Every generic a in I falls in Case A or Case B. So the column misses int Q_j for every generic a in I.
+
+Density step. Suppose int Q_j n (C_{k'} x B) is nonempty. Being open, it contains a box
+(x0 - e, x0 + e) x (y0 - e, y0 + e). Each x in (x0 - e, x0 + e) has phase x - k's in I, and cofinitely many of
+these phases are generic. For such a phase, (x, y0) lies in int Q_j n ({a + k's} x B), a contradiction.
+
+Case k' > k ("symmetric"). The reflection x -> L0 - x maps
+- a to s + d - a (I to I),
+- column k to column 3 - k, and C_k to C_{3-k},
+- [ks, (k+1)s + d] to [(3-k)s, (4-k)s + d].
+It preserves B, f_j, lambda == r, f_1 + f_2 > D and core genericity, and 3 - kappa(s + d - .) is still
+nondecreasing. So the case k' > k reduces to the case k' < k. The explicit mirrored sentence reads: a generic
+a >= sup T has a + k's >= sup T + ks + s = max_i(x_i + f_i/2) + s > x_i + w_i/2, used when sup T < s. It must also
+use ">=", as model C shows.
+
+Alternative repair (not preferred): keep the strict text, and conclude "for every generic a in I \ {inf T}". The
+density step still works.
+
+Recommended text: REPLACEMENT_M10.tex. It is the auditor's change plus two clauses: "so that
+$\inf T+ks=\min_i(x_i-f_i/2)$" and "If $\inf T=d$ every $a\in I$ exceeds $\inf T$."
+
+4. Dependencies
+lem:chord, lem:hole (monotonicity of kappa), thm:twoangle (forced column, one band, A_j in [ks,(k+1)s+d]),
+lem:gaps and cor:pin. All of these lie inside the SC1 manuscript section. The step does not use RP3, RP4, MP6,
+MP7, TEAM-A-R01-STRUCT or RP4O1. Conventions: closed squares, interiors disjoint, boundary contact allowed,
+chords open, and the generic phases are those of the fifteen core x-intervals.
+
+5. Replay
+Run from the worktree root:
+/opt/homebrew/bin/python3 teams/team-a/runs/20260923-01/resolve/verify-manuscript-repairs-f5/m10_check.py
+Expected output: 27 PASS, 0 FAIL, "OVERALL: PASS" (m10_check.out; sha256 prefix be062669d5ec870a).
+The checker uses exact Fraction arithmetic. Models B and C are interval data, not packings. The w-samples in
+Part D only illustrate an algebraic identity; the proof is the identity itself.
+No producer code was imported.
+LaTeX in REPLACEMENT_M10.tex was checked structurally only (balanced $ and braces), because no TeX engine is
+available (tex_check.out).
+
+6. Negative control
+E1 (archived decimal data, exact comparison of 2|cos*sin| with rational bounds on sin(1/32)) has 7 tilts > 1/64
+and 10 tilts <= 1/64. So Hypothesis fifteen does not apply to E1. The repair changes no statement and excludes
+nothing.
+
+7. Remaining gap
+None for M10. Master has to integrate the text into the manuscript.
+
+Files: REPORT.txt, RESULT.json, REPLACEMENT_M10.tex, m10_check.py, m10_check.out, tex_check.out

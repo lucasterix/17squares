@@ -1,0 +1,107 @@
+# c14-merge -- merged C14 certificate set, non-author verification (Team A, run 20260923-01, wave 6)
+
+(The harness refused REPORT.md, so this is REPORT.txt. The merged statement is MERGED_STATEMENT.txt.)
+
+- Claim ID / family: TEAM-A-R02-C14X-MERGED (claim.json), family A-14; merges
+  TEAM-A-R03-C14X-CONST/-MOVE (c14-struct-decide @ 08b11ad) with the seven wave-6 shards.
+- Producer inputs: c14-struct-decide/certs (08b11ad; 3672 files, all equal to
+  LARGE_CERT_MANIFEST.json at 08b11ad) and c14-shards/{const-0..3, moving-0..2}/certs
+  (working tree, uncommitted; every file equal to the shard's own hash list).
+- Status: exact-replayed by the NON-AUTHOR kernel and by the producer kernel; candidate.
+  Label COMPUTED_RIGOROUS, CONDITIONAL.
+- Domain: admissible packings of 17 closed unit squares in [0,L]^2, L <= V = 11689/2500
+  (container enlarged to [0,V]^2), interiors disjoint, boundary contact allowed, open
+  chords, generic phases (C14-TOK); EXACTLY three unsigned tilts in (1/64, pi/4], covered by
+  m = tan(t/2) in [1/128, 41422/100000], both signs; t_max > 8.03 and t_mid > 1.28 deg unused.
+- Dependencies: TEAM-A-R02-C14-TOK (c),(e),(g) [candidate, audited SOUND, not
+  master-accepted]; C14X.md ss1-4, 6 = TEAM-A-R03-C14X-W14/-CONST/-MOVE [candidates, audited
+  SOUND by xaudit-c14-struct-decide, not master-accepted]. Not used: RP3/RP4 (Team-A-audited,
+  not master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-STRUCT, TEAM-A-R01-RP4O1
+  (candidates), SC1, TA1, FF1, coupled rows.
+
+## Result
+
+Excluded, CONDITIONAL on the dependencies (both kernels agree on these lists):
+- constant holes: 19 of 21 orbits, 110 of 120 hole pairs: si 0..11, 13..19
+  (wave 3: 13 orbits / 78 pairs; new: si 3, 10, 13, 15, 18, 19, +32 pairs);
+- moving holes: 175 of 190 Lemma M orbits (69/80 one-chain, 106/110 two-chain); all but
+  4, 8, 30, 111, 112, 120, 123, 136, 138, 155, 166, 168, 182, 185, 186 (wave 3: 95; +80).
+Open: constant si 12 {(0,1),(1,2)} (all 165 multisets of its 9 cells) and si 20
+{(1,1),(2,2)} (88 by kernel A; 72 by kernel B, see Disagreement); moving: 15 orbits with
+1223 open multisets (4:59, 8:3, 30:165, 111:7, 112:2, 120:24, 123:2, 136:50, 138:165,
+155:19, 166:165, 168:165, 182:165, 185:220, 186:12). Exact lists: MERGED_STATEMENT.txt,
+OPEN_SET.json. The merged closure contains the producer's (monotone check passed).
+
+## Proof or certified construction
+
+C14X.md s4 sign-wise pigeonhole (actual packing => a point of R14 ^ X14 for every
+sub-multiset of the three T cells => no certified leaf may contain it). A multiset is
+excluded when some sub-multiset is closed for every sign vector by complete exact
+tilings (singles; F-domain pairs). Kernel A recomputes the closure from its own replay
+results and its own structures/cells; kernel B from its own verify.json.
+
+## Reproduction (from c14-merge/, python = /opt/homebrew/bin/python3)
+
+| step | command | result |
+|---|---|---|
+| integrity | `python3 shard_integrity.py` | INTEGRITY PASS |
+| merge | `python3 merge_build.py` (only on empty certs/) | 6490 hard links, 5 new summaries, 151 conflicts (merge_log.json) |
+| kernel A | `python3 kA_run.py singles 6`, then msingles, pairs, mpairs | each level 'finished, failures 0' (logs/kA_*.log); resumed re-invocation exits 0 |
+| kernel A closure | `python3 kA_closure.py` | 19/21 constant, 175/190 moving (kA_closure.json) |
+| kernel B | `cd kernelB && C14X_VERIFY_PROCS=4 python3 c14x_verify.py ../certs` | exit 0, VERIFY PASS, 6970 jobs, 5469 complete, 0 failures, 50:57 wall |
+| kernel B closure | `python3 kB_closure.py` | same lists; decoupled-only closure = kernel A |
+| compare | `python3 compare_kernels.py` | 0 job differences; leaf counts equal on 6461 jobs; only si 20 differs (coupled) |
+| alt versions | `python3 kA_run.py singles 5 certs_alt kernelA_alt_out` (then pairs); `cd kernelB && python3 c14x_verify.py ../certs_alt` | 111/111 complete, 0 failures; VERIFY PASS; si 13/15/18 closed |
+| controls | `python3 kA_controls.py`; `python3 e1_control.py` | XA_CONTROLS PASS; E1 CONTROL PASS |
+| manifest | `python3 manifest_merged.py` | MERGED_CERT_MANIFEST.json |
+
+Counts. Kernel A: 204 singles (44 complete, 171,089 leaves), 549 complete pairs
+(22,949,790), 3132 msingles (2271 complete, 1,040,135), 2576 complete mpairs (25,789,351):
+49,950,365 exact leaves, min normalised margin 1.03e-9. Kernel B: the same 6461 jobs with
+identical leaf counts, plus 29 complete cpairs (165,906 leaves). 114 pair and 353 mpair
+records are incomplete; both kernels skip them by design; the closure never uses them.
+Hashes: certs/verify.json 36ea5189...0df5c; MERGED_CERT_MANIFEST.json d63d90f6...96b6
+(sha256 of all 6496 files of certs/ and 318 of certs_alt/, with hard-link origins);
+certs/ = 525,150,895 bytes, kept local like the producer's.
+
+Merge conflicts (merge_log.json lists all 151):
+- 10 producer-incomplete -> shard verified-complete, shard version kept:
+  pairs_10_0000-0001_{mm,pm}, pairs_10_0000-0100_{mp,pp}, pairs_10_0001-0B00_mm,
+  pairs_10_000B-0100_pp (const-2); pairs_13_001*-011*_pm, pairs_15_0*01-0*02_pm (const-1,
+  then replaced by the assigned shard, below); mpairs_51_0e110e00-0e110e00_mm (moving-0);
+  mpairs_90_0e110e00-0e110e00_pp (moving-2).
+- 30 producer-incomplete vs shard-incomplete (producer record kept, unused): pairs_20 x10,
+  pairs_13 x8, pairs_18 cross x8, pairs_10 x2, mpairs_04 x2.
+- 111 shard vs shard, both verified complete: const-1 vs const-3 (si 13: 15, si 18: 48) and
+  const-2 (si 15: 48). The assigned shard's version is in certs/; const-1's in certs_alt/.
+
+## Adversarial checks
+
+- Kernel A is the non-author adversary's code (byte-identical; the wrappers only rebind
+  PROD/OUT; one-line closure patch to return the open list, disclosed). Kernel B is the
+  producer's (arithmetic second kernel, not an independent analytic audit).
+- DISAGREEMENT (finding): si 20 -- kernel B closes 16 more multisets (those with a repeated
+  (0,1,0,2) or (0,2,0,1)) using the 8 coupled jobs cpairs_20_0102-0102_* and
+  cpairs_20_0201-0201_* (const-0); kernel A cannot check coupled rows. Si 20 stays open in
+  both, so no exclusion rests on a coupled certificate. Resolution needed only if si 20 is
+  ever closed through them: a non-author check of the coupled rows (ch/lc/hc).
+- Process finding: const-1 misread its assignment [12,19] as the range 12..19; the overlap
+  produced independent duplicate certificates for si 13, 15, 18 (both sets verified by both
+  kernels). No other overlap.
+- Shard-side code changes (const-0 split weights + symmetry-derived certificates, const-2
+  unset C14X_ZDEPTH, moving-0 recovered summary records) do not matter for soundness: every
+  leaf, every F-domain initial box and every tiling is re-checked by both kernels here.
+- E1 (U and V) has 7 tilts > 1/64: outside C14. Six exact actual configurations: no
+  certified leaf of the merged constant set contains them.
+- Disclosures: kernel B's single run took 51 min in the background (not resumable), above
+  the ~20 min guideline; a copy of the 08b11ad manifest was briefly written to the session
+  scratchpad (outside the repo) and deleted; nothing was written outside c14-merge/.
+
+## Coverage gained and exact remaining gap
+
+Gained (conditional): 6 constant orbits (+32 hole pairs) and 80 moving orbits, now
+non-author-verified; totals 19/21 (110/120) and 175/190. Remaining: si 12 and si 20
+(constant; shards report exact relaxation witnesses there, so pairs cannot close them:
+coupled triples or a stronger relaxation are needed); 15 moving orbits (mostly time-limited,
+some decoupled-feasible 'F' sub-pairs); master acceptance of C14-TOK and C14X.md. C14 is only
+the exactly-three-tilts class: G is unresolved, 73/16 unchanged, E1 untouched.

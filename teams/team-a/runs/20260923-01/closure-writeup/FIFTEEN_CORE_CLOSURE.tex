@@ -1,0 +1,1278 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{url}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\Fif}{\mathcal F_{15}}
+\newcommand{\MMAX}{m_{\max}}
+\title{No fifteen near-axis squares at side at most $11689/2500$:\\
+three independent closures of the fifteen-core class}
+\author{Team A, run 20260923-01, synthesis worker \texttt{closure-writeup}\\
+Candidate claim \texttt{TEAM-A-R02-FIFTEEN} (not master-accepted)}
+\date{23 September 2026}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status and scope.}
+This document consolidates three proofs of one restricted statement,
+Theorem~\ref{thm:main}. Three different Team A workers produced the proofs
+with separate code. A non-author adversary audited each proof and found every
+load-bearing statement SOUND. The routes and their audits are fixed at commit
+\texttt{c6f8e6f}. No route has been accepted by the master.
+Theorem~\ref{thm:main} is \emph{not} a lower bound for $s_{17}$, and it excludes
+nothing outside the fifteen-core class. The global obligation G is unresolved,
+and the certified unrestricted lower bound on record remains
+$73/16=4.5625$. The exact construction E1 has side $U\approx4.67553<V$. It has
+ten squares of tilt at most $1/64$ and seven of larger tilt, so it lies outside
+the class and is consistent with the theorem (Section~\ref{sec:controls}).
+This document proves nothing new. It states the theorem precisely, writes out
+the dependency chain, sets out the three proofs with their certificate data and
+audit records, and analyses which failures of a dependency the conclusion
+survives. No \TeX{} engine was available: the source was checked structurally
+by a script, not compiled.
+
+\medskip\noindent\textbf{Commits and paths.}
+All paths are relative to the repository root. The run directory is
+\path{teams/team-a/runs/20260923-01/}, abbreviated \texttt{RUN/}. The archived
+inputs \path{archive/packing17_proof_7pc6f5x7/responses/} are abbreviated
+\texttt{ARC/}. Commits:
+\texttt{c317736} (archived inputs), \texttt{70ac1e4} (STRUCT),
+\texttt{8a8f82d} (STRUCT adversary and resolver), \texttt{f505750} (fresh audits
+of TKPG, TA1 and SC1, the X(5) verification and the coverage map),
+\texttt{c6f8e6f} (the three routes and their adversaries). The large certificate
+sets kept out of Git are listed with their SHA-256 in
+\path{RUN/LARGE_CERT_MANIFEST.json}. Appendix~\ref{app:hashes} lists every
+certificate file.
+
+\tableofcontents
+
+\section{Setting, conventions and the statement}\label{sec:setting}
+
+\begin{definition}[packings; as in \texttt{PROBLEM.tex}]
+Let $Q=[-\frac12,\frac12]^2$. A family $Q_i=a_i+R_{\theta_i}Q$, $i=1,\dots,17$, is
+an \emph{admissible packing in $[0,L]^2$} if every $Q_i\subseteq[0,L]^2$ and
+$\intr Q_i\cap\intr Q_j=\varnothing$ for $i\ne j$. Rotations are unrestricted and
+boundary contact is permitted. The \emph{unsigned tilt} of $Q_i$ is
+$t_i=\operatorname{dist}(\theta_i,\frac\pi2\mathbb Z)\in[0,\frac\pi4]$. Both
+coordinate projections of $Q_i$ have length $w(t_i)=\cos t_i+\sin t_i\in[1,\sqrt2]$.
+\end{definition}
+
+\noindent\textbf{Constants.} Throughout,
+\begin{gather*}
+V=\tfrac{11689}{2500},\quad \gamma=V-4=\tfrac{1689}{2500},\quad
+s=\tfrac{3937}{4000},\quad d=V-4s=\tfrac{3693}{5000},\quad
+D=s+d=\tfrac{34457}{20000},\quad h=s-d=\tfrac{4913}{20000},\\
+\iota=\tfrac{1-s}2=\tfrac{63}{8000},\quad \sigma_0=1-\tfrac d{64},\quad
+\delta_0=\sigma_0-s=\tfrac{1347}{320000},\quad I=(d,s),\\
+C_k=(ks+d,(k+1)s)\ (k=0,\dots,3),\qquad H_m=[m,m+\gamma]\ (m=0,\dots,4),\qquad
+B=\textstyle\bigcup_{i=0}^3B_i,\ B_i=(i+\gamma,i+1),\\
+f(w)=w-\gamma(w^2-1),\qquad K=\sin t\cos t=\tfrac{w^2-1}2,\qquad
+\varepsilon=\sqrt2-\gamma-d .
+\end{gather*}
+Here $\gamma+d=7071/5000$ and $(\gamma+d)^2=49999041/25000000<2$, so
+$\varepsilon\in(1.356\cdot10^{-5},1.357\cdot10^{-5})$ is positive. The script
+\path{RUN/closure-writeup/closure_constants.py} re-checks exactly, in 52 checks,
+every constant of this setting and every elementary inequality used in the proof
+sketches below. Margins quoted from audits, such as certificate minima and the
+distances of witnesses from the relaxations, are the auditors' exact values and
+are cited, not re-checked there.
+
+\medskip\noindent\textbf{Conventions.}
+\begin{enumerate}
+\item[(C1)] Squares are closed. Admissibility means pairwise disjoint interiors,
+and boundary contact is allowed. Every inequality derived from disjointness is
+therefore non-strict.
+\item[(C2)] The \emph{chord} of a square $Q$ on a line $\ell$ is the open set
+$\ell\cap\intr Q$, possibly empty. A supporting line has an empty chord. Chord
+lengths of a fixed square vary continuously along parallel lines.
+\item[(C3)] A \emph{probe} is a line $x=ks+a$ with $a\in I$ (or $y=ls+b$). A phase
+$a$ is \emph{generic} if no probe $a+ks$ equals an endpoint of a core interval.
+This excludes finitely many phases (at most 30 in $I$). Statements proved at
+generic phases are extended to open sets only by the openness and continuity
+arguments stated where they are used.
+\item[(C4)] The bands $C_k$ and the windows $B_i$ are open, the windows $H_m$ are
+closed, and the pieces of the step function $\kappa$ are open intervals.
+\end{enumerate}
+
+\begin{definition}[fifteen-core class]
+For $L>0$ let $\Fif(L)$ be the set of admissible packings of seventeen unit
+squares in $[0,L]^2$ in which at least fifteen squares have unsigned tilt at most
+$1/64$ (radians).
+\end{definition}
+
+\begin{theorem}[main statement; candidate \texttt{TEAM-A-R02-FIFTEEN}]\label{thm:main}
+For every $L\le V=11689/2500$ the class $\Fif(L)$ is empty. Equivalently, every
+admissible packing of seventeen unit squares in $[0,L]^2$ with $L\le V$ has at
+least three squares of unsigned tilt greater than $1/64$.
+\end{theorem}
+
+\noindent\textbf{Label.} COMPUTED\_RIGOROUS relative to the audited inputs named in
+Section~\ref{sec:robust}. Each of Routes~II and III, and Route~I in its R-mode,
+gives a complete proof from inputs that are inherited-audited or have been
+audited by a non-author in this run. Route~I in its X-mode is CONDITIONAL on the
+candidate TEAM-A-R01-STRUCT. None of this is master-accepted.
+
+\begin{remark}[reduction to $L=V$, quantifiers]\label{rem:reduction}
+A packing in $[0,L]^2$ with $L\le V$ is also an admissible packing in $[0,V]^2$:
+containment only weakens, and interiors and tilts do not change. It therefore
+suffices to prove $\Fif(V)=\varnothing$. In a packing of $\Fif(V)$ we fix fifteen
+squares of tilt at most $1/64$, the \emph{selected} squares. The other two
+squares, $Q_1$ and $Q_2$, have arbitrary orientation; they may also be nearly
+axis-parallel. The equivalence in the theorem is plain counting: at most
+fourteen tilts are at most $1/64$ exactly when at least three exceed $1/64$. The
+audited result M1 (at least two tilts above $1/64$) is not used.
+\end{remark}
+
+\noindent\textbf{Notation for the remaining squares.} $Q_j$ ($j=1,2$) has centre
+$z_j=(x_j,y_j)$, signed orientation $\theta_j$, unsigned tilt $t_j$,
+$w_j=w(t_j)$, $f_j=f(w_j)$ and $F=f_1+f_2$. Its \emph{fat intervals} are
+$A_j=\{x:\text{the vertical chord of }Q_j\text{ at }x\text{ is longer than }\gamma\}$
+and the horizontal analogue $A_j'$.
+
+\section{Shared foundation: token structure and pinned gaps (TKPG)}\label{sec:tkpg}
+
+All three routes rest on the results of
+\path{ARC/master-parallel-20260922/TOKEN_STRUCTURE.tex} (sha256
+\texttt{4fd26bc2\dots9ef33b}, unchanged since \texttt{c317736}).
+
+\begin{lemma}[chord profile; TOKEN\_STRUCTURE \S2]\label{lem:profile}
+Let a unit square have tilt $t\in(0,\pi/4]$, $a=\sin t$, $c=\cos t$, $w=a+c$ and
+$K=ac$. Its vertical chord at horizontal offset $e$ from the centre has length
+$1/c$ for $|e|\le(c-a)/2$, length $(w/2-|e|)/K$ for $(c-a)/2\le|e|<w/2$, and
+length $0$ for $|e|\ge w/2$. For $t=0$ the length is $1$ on $|e|<1/2$ and $0$
+elsewhere. For $0\le z<1$ the set $\{e:\text{chord}>z\}$ is the open interval of
+length $f_z=w-z(w^2-1)$ centred at $0$. In particular $A_j$ is an open interval
+of length $f_j$ centred at $x_j$. Since $2\gamma>1$, $f$ is decreasing on
+$[1,\sqrt2]$, so $f_j\ge\sqrt2-\gamma>d$. The same holds for horizontal chords.
+\end{lemma}
+
+\begin{lemma}[cores; TOKEN\_STRUCTURE \S2]\label{lem:core}
+Put $\ell(t)=w(t)-\sin2t$, which is nonincreasing on $[0,\pi/4]$. If a square has
+tilt $t\le\delta$ and $0<s\le\ell(\delta)$, its centred open axis-parallel square
+of side $s$ (the \emph{core}) lies in the interior of the square. Every
+axis-parallel line through the core meets the square in a chord of length at
+least $1$. At $\delta=1/64$ one has
+$\ell(1/64)\ge1548095/1572864=s+451/196608000$.
+\end{lemma}
+
+\begin{theorem}[cor:packing]\label{thm:packing}
+Let $P\in\Fif(V)$. After possibly interchanging the coordinates, the fifteen
+cores split into three full rows $l\ne r$ of four cores and one row $r$ of three
+cores. Every core has a fixed row index $r_i$, its bottom coordinate lies in
+$[r_is,r_is+d]$, and it contains all vertical phase coordinates of $C_{r_i}$. In a
+full row each core has a fixed column index $k_i$ and left coordinate in
+$[k_is,k_is+d]$, and each full row has one core in each column. For generic
+$a\in I$ the four probes $a+ks$ ($0\le k\le3$) are all the points of $a+s\mathbb Z$
+in $(0,V)$. Each core interval contains exactly one of them. The numbers of cores
+containing the four probes are $4,4,4,3$, and the index $\kappa(a)$ of the count
+$3$ is a nondecreasing function of $a$.
+\end{theorem}
+\noindent\emph{Proof sketch.} Lemma~\ref{lem:core} with $s\le\ell(1/64)$. At most
+four disjoint chords of length at least $1$ fit on a line, since $V<5$. The
+counts sum to fifteen. The token theorem (\texttt{thm:tokens}) makes $\kappa$ and
+$\lambda$ nondecreasing, one of them constant, and the full-row columns constant.
+A core interval has index $j$ at every generic phase exactly when its left end
+lies in $[js,js+d]$.
+
+\begin{lemma}[lem:gaps, with the master's repair $E\subset[0,L]$]\label{lem:gaps}
+Let $4<L<5$ and $\gamma=L-4$. Let $D_1,\dots,D_4\subset[0,L]$ be intervals of length
+at least $1$ with pairwise disjoint relative interiors. Then every nonempty open
+interval $E\subset[0,L]$ disjoint from their relative interiors lies in one closed
+window $H_j=[j,j+\gamma]$, $0\le j\le4$. In particular $E$ avoids $B$.
+\end{lemma}
+
+\begin{corollary}[cor:pin and the chord budgets]\label{cor:pin}
+Let $P\in\Fif(V)$ with constant missing row $r$.
+(a) Let $a$ be generic and $k\ne\kappa(a)$. The probe $x=a+ks$ carries four
+disjoint open chords of length at least $1$ belonging to selected squares.
+Hence each chord of $Q_j$ on it lies in one $H_m$ (it avoids $B$), and the chords
+of $Q_1,Q_2$ there have total length at most $\gamma$.
+(b) Let $l\ne r$ and $y\in C_l$. The same holds for the horizontal line at height
+$y$. In particular $\intr Q_j\cap(B\times C_l)=\varnothing$.
+(c) On a missing probe ($k=\kappa(a)$) and on horizontal lines $y\in C_r$, three
+such chords give the total bound $\gamma+1$.
+\end{corollary}
+
+\noindent\textbf{Audit record (TKPG).} This result is inherited-audited
+(\texttt{control/claims.json}, entry TKPG). The fresh non-author audit
+\path{RUN/chain-audit-tkpg-ta1/} at \texttt{f505750} found it SOUND. That audit
+re-derived Lemmas~\ref{lem:profile}--\ref{lem:gaps} and Corollary~\ref{cor:pin},
+and it checked \texttt{thm:tokens} exhaustively on small boards. It showed that
+the repair $E\subset[0,L]$ is necessary: $E=(10,11)$ with $L=9/2$ is an exact
+counterexample to the unrepaired wording. Its five exact checkers pass 38/38,
+15/15, 14/14, 19/19 and 8/8. It found five presentation repairs, none
+load-bearing. It also records two thin exact margins that every route uses:
+$s\le\ell(1/64)$ by $451/196608000\approx2.3\cdot10^{-6}$, and
+$\gamma+d<\sqrt2$ by $\varepsilon\approx1.36\cdot10^{-5}$.
+
+\section{The TA1 steps used downstream}\label{sec:ta1}
+
+\begin{lemma}[proof steps of thm:twoparameter (TA1)]\label{lem:ta1}
+Let $P\in\Fif(V)$, transposed so that $\lambda\equiv r$. For $j=1,2$:
+\begin{enumerate}
+\item[(a)] if $a$ is generic and $a+ks\in A_j$, then $\kappa(a)=k$;
+\item[(b)] $A_j$ meets exactly one band $C_{k_j}$, and
+$A_j\subset[k_js,(k_j+1)s+d]$. The set $T_j=(A_j\cap C_{k_j})-k_js$ is a nonempty
+open subinterval of $I$, and $\kappa=k_j$ at its generic phases. Moreover
+$A_j'\subset[rs,(r+1)s+d]$;
+\item[(c)] if $F>D$, then $k_1=k_2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Proof sketch]
+(a) On a full probe the four selected chords of length at least $1$ and a chord
+longer than $\gamma$ would have total length greater than $4+\gamma=V$.
+(b) The complement of $\bigcup_kC_k$ in $(0,V)$ consists of pieces of length $d$,
+and $|A_j|=f_j>d$, so $A_j$ meets a band. If the interval $A_j$ met two bands it
+would meet two consecutive ones, $C_k$ and $C_{k+1}$. By (a) this forces
+$\kappa=k$ at generic phases just below $s$ and $\kappa=k+1$ at generic phases
+just above $d$, which contradicts monotonicity. The row statement follows from
+$\lambda\equiv r$ in the same way.
+(c) If $k_1\ne k_2$, the sets $T_1$ and $T_2$ are disjoint subsets of $I$ of
+lengths at least $\min(h,f_i-d)$. Their total length would exceed $h=D-2d$.
+\end{proof}
+
+\noindent\textbf{Audit record (TA1).} TA1 is inherited-audited
+(\texttt{control/claims.json}, entry TA1). The fresh non-author audit
+\path{RUN/chain-audit-tkpg-ta1/} (\texttt{f505750}) re-derived steps S1--S8 and
+found TA1 SOUND. Its exact checks include 48,060 band cases and 3,136 touching
+pairs. Its Task~5 confirms that SC1, family C's relaxation R, STRUCT, A-CORE and
+A-JX use only statements that TA1 actually proves.
+
+\section{Family C's relaxation R, the derivation packing $\Rightarrow$ R, and the type reduction}\label{sec:R}
+
+\begin{definition}[the relaxation $R(r,\kappa)$; \path{ARC/r3_20260922/family-C/REPORT.md} \S1]\label{def:R}
+The data are two closed unit squares $Q_1,Q_2$, an index $r\in\{0,1,2,3\}$, and a
+nondecreasing step function $\kappa$ on $I$ with breakpoints
+$d=a_0\le a_1\le a_2\le a_3\le a_4=s$ and $\kappa=k$ on $(a_k,a_{k+1})$. The atoms
+are:
+(R0) $Q_j\subset[0,V]^2$ and $\intr Q_1\cap\intr Q_2=\varnothing$;
+(R1) for $l\ne r$ and generic $y\in C_l$, each horizontal chord lies in one $H_m$
+(gap atom), and the two chord lengths sum to at most $\gamma$ (sum atom);
+(R2) for $y\in C_r$ the sum is at most $\gamma+1$;
+(R3) for full column probes $x=ks+\varphi$ ($\varphi\in I$ generic,
+$\kappa(\varphi)\ne k$), the gap atom holds and the sum is at most $\gamma$;
+(R4) for missing probes ($\kappa(\varphi)=k$) the sum is at most $\gamma+1$.
+Generic-phase rule: probes avoid knots and breakpoints, and suprema and infima
+are evaluated by one-sided limits on knot-free open pieces.
+\end{definition}
+
+\begin{proposition}[packing $\Rightarrow$ R; \path{ARC/r3_20260922/xaudit-family-C/REPORT.md} \S1]\label{prop:R}
+Every $P\in\Fif(V)$, after transposition, determines $r$ and $\kappa$ such that
+$(Q_1,Q_2,r,\kappa)$ satisfies every atom of $R(r,\kappa)$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+(R0) is admissibility. (R1) and (R2) are Corollary~\ref{cor:pin}(b),(c). For (R3)
+and (R4), the four chords on a full probe come from the three fixed cores of the
+rows $l\ne r$ and the row-$r$ core that contains the probe (Theorem~\ref{thm:packing});
+then apply Corollary~\ref{cor:pin}(a),(c). The atoms hold at every point of the
+open pieces, not only at generic phases: a violation of a pinned condition is
+an open set and would contain a generic probe, and the sum budgets pass to limits
+by continuity of chord lengths. A nondecreasing $\kappa$ defined off finitely many
+phases is a step function with at most four values, so the model is exhaustive.
+Transposition is without loss of generality.
+\end{proof}
+
+\noindent\textbf{Audit record (R).} The definition and the regression against the
+master's reflected pair are in \path{ARC/r3_20260922/family-C/REPORT.md} \S1
+(sha256 \texttt{fc0fb829\dots}). The derivation is PROVED in
+\path{ARC/r3_20260922/xaudit-family-C/REPORT.md} \S1 (sha256 \texttt{880a807c\dots}),
+at \texttt{c317736}. It is an archived audit, not a separate registry entry. In
+this run it was re-derived independently by two non-author adversaries: those of
+Route~I (\path{RUN/xaudit-joint-x-decide/}, verdict on TEAM-A-R02-JX-R: the rows use
+only audited inputs) and of Route~II (\path{RUN/xaudit-joint-lp-decide/}, verdict
+JB-COVER: the parts the LP uses were re-checked). A dedicated fresh audit
+(\path{RUN/audit-shared-deps/}, wave~4) was still running when this document was
+written; its verdict is not used here.
+
+\begin{lemma}[type reduction T1, boundary columns, type list]\label{lem:types}
+Let $P\in\Fif(V)$ with the data of Proposition~\ref{prop:R} and the bands $k_j$ of
+Lemma~\ref{lem:ta1}.
+\begin{enumerate}
+\item[(a)] (T1) Up to finitely many phases, the set $\{\kappa=k_j\}$ is an initial
+piece $(d,b)$, a final piece $(b,s)$ with $b\in(d,s)$, or all of $I$.
+\item[(b)] (boundary columns) If $k_j=0$ then $\kappa\equiv0$; if $k_j=3$ then $\kappa\equiv3$.
+\item[(c)] (types) Relabel so that $k_1\le k_2$. Then either $k_1=k_2=k$ and
+$\{\kappa=k\}$ is $I$ (type C$k$, $k=0,\dots,3$), or $(d,b)$ with $k\in\{1,2\}$
+(type C$k$i), or $(b,s)$ with $k\in\{1,2\}$ (type C$k$f). Otherwise $(k_1,k_2)=(1,2)$,
+with $\kappa=1$ on $(d,b)$ and $\kappa=2$ on $(b,s)$ (type SW).
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Proof sketch]
+(a) If $\{\kappa=k\}=(a_k,a_{k+1})$ with $d<a_k$ and $a_{k+1}<s$, the probes just below
+$ks+a_k$ and just above $ks+a_{k+1}$ are full. By (R3) the chords there are at most
+$\gamma$, so the interval $A_j$ (which contains $ks+a$ for some $a\in T_j$) lies
+in $[ks+a_k,ks+a_{k+1}]$. Its length is then less than $h<d<\sqrt2-\gamma\le f_j$, a
+contradiction.
+(b) If $k_j=0$ and $\kappa=0$ only on $(d,b)$ with $b<s$, the column-0 probes with
+phase in $(b,s)$ are full, so $A_j\subset[0,b]$. But $x_j\ge w_j/2$ gives
+$\sup A_j\ge(w_j+f_j)/2=w_j-\gamma(w_j^2-1)/2\ge1>s$. The middle expression is
+concave in $w_j$, with values $1$ and $\sqrt2-\gamma/2>1$ at the ends of
+$[1,\sqrt2]$. The case $k_j=3$ is the mirror image.
+(c) If $k_1<k_2$, monotonicity and (a) make $\{\kappa=k_1\}$ initial and
+$\{\kappa=k_2\}$ final. By (b), $k_1\ge1$ and $k_2\le2$.
+\end{proof}
+
+\noindent\textbf{Audit record (T1, boundary columns).} T1 and T2 of family C are
+PROVED in \path{ARC/r3_20260922/xaudit-family-C/REPORT.md} (finding C-T, one
+imprecision repaired by domination, F3). The boundary-column lemma comes from the
+master's r2 review; chain-audit Task~5 re-checked its identity. Route~I re-proves
+(a)--(c) in \path{RUN/joint-x-decide/JX.md} \S3.1--3.3. Route~II proves its own
+version from the atoms of R without citing T1
+(\path{RUN/joint-lp-decide/JOINT_BUDGET.md} Lemmas 3.1--3.4). Both adversaries
+re-derived these steps.
+
+\section{SC1: the same-cell regime is empty}\label{sec:sc1}
+
+\begin{theorem}[SC1; \path{ARC/r3_20260922/family-B/SAME_CELL.tex}, thm:samecell]\label{thm:sc1}
+For every $P\in\Fif(V)$ the two remaining squares satisfy $F=f_1+f_2\le D$.
+\end{theorem}
+\begin{proof}[Structure of the proof]
+Suppose $F>D$. By Lemma~\ref{lem:ta1}(c) both fat intervals meet the same band
+$C_k$. The following conditions then hold:
+\begin{itemize}
+\item eq:box: $A_j\subset[ks,(k+1)s+d]$ and $A_j'\subset[rs,(r+1)s+d]$;
+\item eq:rows: Corollary~\ref{cor:pin}(b);
+\item lem:cols: $\intr Q_j\cap(C_{k'}\times B)=\varnothing$ for every $k'\ne k$;
+\item lem:corner: in the interior cells $k,r\in\{1,2\}$ there is no double poke.
+This is an exact contradiction, $w(V-2-2s)\ge1$ against $V-2-2s=7071/10000$ and
+$2\cdot7071^2<10^8$.
+\end{itemize}
+So each centre $z_j$ lies in a closed set $\mathcal R_j(\theta_j)$: the container
+and the cell box, minus 24 open octagons $R\oplus\intr Q_{\theta_j}$, minus (in
+the interior cells) four open quadrants. Disjointness gives an edge normal $n$ and
+a sign $\sigma$ with $\sigma n\cdot(z_1-z_2)\ge\frac12+\frac12W(\theta_1-\theta_2)$,
+where $W(x)=|\cos x|+|\sin x|$. An exact certificate refutes all eight branches
+over every cell and every pair of orientations with $F>D$. The orientations are
+parametrised by $u_j=\tan(\theta_j/2)$ and tiled by dyadic boxes. On each leaf
+the outer regions are built from scaled inner squares $\rho Q_{\theta_c}$ with
+$\rho=1/(1+\varepsilon_j)$, and the support values are exact vertex maxima.
+The 16,120 leaves over the 16 cells split into 13,336 refuted leaves and 2,784
+leaves outside the regime ($F\le D$).
+\end{proof}
+
+\noindent\textbf{Audit record (SC1).} SC1 is inherited-audited
+(\texttt{control/claims.json}, entry SC1; dependencies TA1 and TKPG). The fresh
+non-author audit \path{RUN/sc1-audit/} at \texttt{f505750} found it SOUND,
+conditional on TKPG and the TA1 steps. Its own exact verifier
+\path{RUN/sc1-audit/sc1_exact.py} replayed all 16,120 leaves, certifying the
+13,336 regime leaves directly with exact minimum margin at least $47/10000$. Its
+own elementary-cell coverage check covers 16/16 cells exactly. The hashes of the
+16 certificate files equal the master's \texttt{SHA256SUMS}, which
+\path{RUN/closure-writeup/closure_hashes.py} re-checks. The audit found wording
+repairs only. It also closed an evidence gap: the archived replay logs were
+missing, and its own aggregates are now the surviving replay record. The wave-3
+adversary \path{RUN/adversary-sc1u/} independently re-certified the uniform
+margin (16,120/16,120 leaves, committed in part at \texttt{f7a2bc1}). That result
+is recorded here as information only.
+
+\section{STRUCT: full-square insets (used only by Route I, X-mode)}\label{sec:struct}
+
+The source is TEAM-A-R01-STRUCT, \path{teams/team-a/runs/20260922-01/structural-alternative/STRUCT.md}
+at \texttt{70ac1e4} (sha256 \texttt{8abb871a\dots}). Below we state what Route~I uses,
+following its own re-derivation in \path{RUN/joint-x-decide/JX.md} \S1--2. Let
+$(p,p+s)\times(q,q+s)$ denote a selected core, and let $p^{(1)}<p^{(2)}<p^{(3)}$ be
+the left ends of the three row-$r$ cores.
+
+\begin{lemma}[W1--W5]\label{lem:W}
+In $\Fif(V)$ with constant missing row $r$:
+\begin{enumerate}
+\item[(W1)] $p\ge\iota$ and $p+s\le V-\iota$, and the same for $q$;
+\item[(W2)] two selected squares with $|\Delta c_y|\le d$ satisfy
+$|\Delta c_x|\ge\sigma_0$, and the transposed statement holds;
+\item[(W3)] every full-row column-$k$ core has
+$P_k^-:=ks+\iota+k\delta_0\le p\le P_k^+:=ks+d-\iota-(3-k)\delta_0$, and the three such
+cores contain $G_k=(P_k^+,P_k^-+s)$;
+\item[(W4)] (i) at a generic phase $a$, core $i$ of row $r$ contains the probe
+$k_i(a)s+a$, where $k_i(a)$ is the $i$-th smallest element of
+$\{0,1,2,3\}\setminus\{\kappa(a)\}$;
+(ii) if core $i$ has constant index $k$ on a $\kappa$-piece $(lo,hi)$, then
+$p^{(i)}\le ks+lo$ and $p^{(i)}+s\ge ks+hi$;
+(iii) $(i-1)s+\iota+(i-1)\delta_0\le p^{(i)}\le is+d-\iota-(3-i)\delta_0$.
+(Pin) If core $i$ has index $k+1$ on $(lo,b)$ and index $k$ on $(b,hi)$, then
+$p^{(i)}=ks+b$;
+\item[(W5)] in full rows below $r$, $q\ge ls+\iota+l\delta_0$; in full rows above
+$r$, $q\le ls+d-\iota-(3-l)\delta_0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Proof sketch]
+(W1): the centre is at least $w/2\ge1/2$ from the wall.
+(W2): a separating edge normal $n$ gives $|n\cdot\Delta c|\ge1$. If
+$n=\pm(\cos\theta,\sin\theta)$ with $|\theta|\le1/64$, then
+$1\le|\Delta c_x|+d\sin(1/64)$, so $|\Delta c_x|\ge1-d/64$. The other normal would
+force $|\Delta c_x|\ge64(1-d)>V$, which is impossible.
+(W3) and (W5): chain the separations $\sigma_0$ from the walls, using (W1).
+(W4): counting (Theorem~\ref{thm:packing}), then (W1) and (W2).
+\end{proof}
+
+\noindent\textbf{X-lines (Theorem X (1),(3),(4) as used).} Suppose $x$ lies in the
+open $x$-ranges of the three full-row column-$k$ cores and of one row-$r$ core.
+Then the vertical line at $x$ carries four disjoint open chords of length at least
+$1$ of selected squares. So (Lemma~\ref{lem:gaps}) each chord of $Q_j$ there lies in
+one $H_m$, the two chords total at most $\gamma$, and $x\notin A_j$. $X_4$ denotes
+the set of such $x$ guaranteed by (W3) and (W4), and $Y_4$ is its horizontal
+analogue guaranteed by (W5).
+
+\begin{proposition}[Prop.~G$'$; JX \S2, independent of Corollary K]\label{prop:G}
+Let $k\in\{1,2,3\}$. If $\kappa(s^-)\ge k$, then
+$X_4\supseteq(ks,ks+\iota+(k-1)\delta_0)$. Otherwise
+$X_4\supseteq(ks+d-\iota-(3-k)\delta_0,ks+d)$.
+\end{proposition}
+
+\noindent\textbf{Audit record (STRUCT).} The non-author adversary
+\path{RUN/adversary-struct/} (\texttt{8a8f82d}) found every statement SOUND,
+except for a textual gap in Theorem X(5), which it rated REPAIRABLE. The resolver
+\path{RUN/resolve/adversary-struct-f0/} (\texttt{8a8f82d}) repaired the gap by
+local constancy of $k_i$ at generic phases. The non-author check
+\path{RUN/verify-x5-repair/} (\texttt{f505750}) found the repair SOUND. It also
+confirmed that X(1)--(4), Corollary K and Proposition G do not depend on the
+strictness half of X(5). Route~I uses neither X(5) nor Corollary K nor STRUCT's
+case list for Proposition G. Its adversary re-derived W1--W5, the component table
+and Proposition G$'$. STRUCT is a \emph{candidate} and is not master-accepted.
+Every conclusion that uses it is labelled CONDITIONAL.
+
+\section{Route I (family A-JX): typed LP relaxation, exact Farkas tiling}\label{sec:routeI}
+
+Producer: \path{RUN/joint-x-decide/} (\texttt{JX.md}, \texttt{jx\_lp.py},
+\texttt{jx\_tile.py}, \texttt{jx\_verify.py}). Adversary:
+\path{RUN/xaudit-joint-x-decide/} (own kernel \texttt{ax\_verify.py}). Both are at
+\texttt{c6f8e6f}. The route has two modes. The X-mode uses STRUCT. The R-mode does
+not use STRUCT, but uses SC1 on 920 leaves.
+
+\subsection{Classes}
+By Lemma~\ref{lem:types} every $P\in\Fif(V)$, after transposition and relabelling,
+belongs to one of $9\times4=36$ classes: the nine column types C0, C1c, C2c, C3,
+C1i, C2i, C1f, C2f, SW, times the missing row $r\in\{0,1,2,3\}$. Corollary~K is
+not needed: a skipped value of $\kappa$ does not change the cores used in the
+component table.
+
+\subsection{Components and the proof of direction}
+Put $E_L(k)=ks+\iota+(k-1)\delta_0$ for $k\ge1$ and
+$E_R(k)=(k+1)s+d-\iota-(2-k)\delta_0$ for $k\le2$. In X-mode the component
+containing $A_j$, and the parts of $X_4$ that abut it from outside, are:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+type & component of $A_j$ & left adjacent part of $X_4$ & right adjacent part of $X_4$\\
+\midrule
+C$k$ const & $[E_L(k),E_R(k)]^{*}$ & $((k-1)s+d,E_L(k))$ & $(E_R(k),(k+2)s)$\\
+C$k$i & $[E_L(k),ks+b]$ & $((k-1)s+d,E_L(k))$ & $(ks+b,(k+1)s)$\\
+C$k$f & $[ks+b,E_R(k)]$ & $(\max((k-1)s+b,P_k^+),ks+b)$ & $(E_R(k),(k+2)s)$\\
+SW & $Q_1$ as C1i, $Q_2$ as C2f & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+${}^{*}$For $k=0$ the left end is the wall $0$, and for $k=3$ the right end is
+the wall $V$; the adjacent part of $X_4$ on that side is then absent.
+Rows (by (W5)): $A_j'\subset[E_L(r),E_R(r)]$, with walls for $r=0,3$ and the analogous
+parts of $Y_4$ adjacent. \emph{Proof} (JX \S3.4). The adjacent open intervals lie
+in $X_4$ by (W4)(ii)--(iii), (Pin) and (W3). $A_j$ is an interval disjoint from
+$X_4$ (X-lines), and it contains a point $ks+a$, $a\in T_j$, strictly between the
+two ends. The R-mode (JX \S3.5) uses the same table with $\iota=\delta_0=0$; there
+the adjacent sets are full pieces of R, and only Lemma~\ref{lem:ta1},
+Proposition~\ref{prop:R} and Lemma~\ref{lem:types} are used.
+
+\medskip\noindent\textbf{Rows on a tilt box} (JX \S4.2; each is implied by every
+packing of the class). Tilts are parametrised by $m_j=\tan(t_j/2)\in[0,\MMAX]$,
+$\MMAX=41422/100000>\sqrt2-1$, with both signs $\sigma_j=\pm1$. The variables are
+$(x_1,y_1,x_2,y_2)$, together with $b$ in the classes that have a jump.
+\begin{itemize}
+\item \emph{cont}: $x_j-w_j/2\ge0$, $x_j+w_j/2\le V$, and the same in $y$.
+\item \emph{fat}: $x_j-f_j/2\ge X_L$ and $x_j+f_j/2\le X_R$ on non-wall sides, and the
+same in $y$ (the component table).
+\item \emph{side disjunction}, on every non-wall side: either \emph{np} (no poke,
+$x_j-w_j/2\ge X_L$) or, for some $m\in\{0,\dots,4\}$, \emph{pe}$\wedge$\emph{pw}($m$):
+the limit chord at the component end lies in $H_m$. This is written as two linear
+inequalities for the two edges at the extreme vertex.
+\emph{Proof:} a strict poke has depth $p\le(w-f)/2=\gamma K<\min(\sin t,\cos t)$,
+so the line at the end crosses exactly those two edges and the chord there has
+length $p/K$. At nearby points of the adjacent part of $X_4$ (in R-mode, the full
+piece) every chord lies in one closed window. The windows are closed and pairwise
+separated and chords vary continuously, so the limit chord lies in one $H_m$.
+\item \emph{psum}, at an end shared by both squares:
+$p_1K_2+p_2K_1\le\gamma K_1K_2$. On that line there are four near-axis chords of
+length at least $1$, so $p_1/K_1+p_2/K_2\le\gamma$; a non-positive poke makes its
+own term non-positive.
+\item \emph{sat}, eight options: $\sigma n\cdot(z_2-z_1)\ge\frac12+\frac12(|n\cdot u_o|+|n\cdot v_o|)$
+for $n\in\{u_1,v_1,u_2,v_2\}$ and $\sigma=\pm1$ (separating axis theorem, contact
+allowed).
+\end{itemize}
+
+\subsection{Certificate structure}
+Interval enclosures on a tilt box are used. $w$ is unimodal, with maximum $\sqrt2$
+at $m=\sqrt2-1$, so $w_{\mathrm{lo}}$ is the smaller endpoint value (this corrects the
+inherited run-01 code, which used $w(m_0)$). $f$ is decreasing in $w$, and
+$K=(w^2-1)/2$. Each row is relaxed to
+$\sum_i\mathrm{mid}(C_i)\delta_i\le R_{\mathrm{hi}}+\sum_i\mathrm{rad}(C_i)\max|\delta_i|$;
+the exact row implies this relaxation for every parameter in the box.
+
+For each class and each tilt-box pair, a case tree branches on every disjunction
+and lists all its options. Each leaf carries multipliers $y\ge0$. The verifier
+does not use the linearisation. With its own interval rows, it checks that the
+minimum over the whole variable box of the combination exceeds the upper bound of
+the combined right-hand side. A variable box that the \emph{fat} rows alone make
+empty is certified by that fact directly.
+
+Coverage: for each class and each sign pair, an initial $8\times8$ grid of $m$-cells
+is refined by quadrisection, to depth at most 6 (X-mode leaves in fact reach depth
+at most 3). The verifier checks that the leaves form a complete quadtree. For the
+32 same-component classes only the cell pairs with $(\sigma_1,i_1)\le(\sigma_2,i_2)$
+are processed; this is valid because relabelling $Q_1\leftrightarrow Q_2$ preserves
+the class. SW is processed on the full grid.
+
+\subsection{Results}
+\begin{theorem}[TEAM-A-R02-JX; CONDITIONAL on TEAM-A-R01-STRUCT]\label{thm:JX}
+In X-mode all 36 classes are infeasible on the whole tilt domain. There are
+20,844 leaf box pairs, 128 of them empty variable boxes (all in SW), and 755,924
+Farkas leaves, with no open leaf and no $F\le D$ filter. Consequently, given
+Sections~\ref{sec:tkpg}--\ref{sec:R} and STRUCT, $\Fif(V)=\varnothing$ in both
+regimes $F\le D$ and $F>D$, and SC1 is not used. The same holds at the
+alternative scale $s'=12303/12500$: 756,004 Farkas leaves, 36/36 classes.
+\end{theorem}
+
+\begin{theorem}[TEAM-A-R02-JX-R; no STRUCT]\label{thm:JXR}
+In R-mode, 60,358 leaf box pairs are certified infeasible (128 of them empty
+variable boxes), with 2,494,612 Farkas leaves. The remaining 920 leaf box pairs,
+230 in each of C1c $r=1$, C1c $r=2$, C2c $r=1$ and C2c $r=2$, satisfy
+$f_{1,\mathrm{lo}}+f_{2,\mathrm{lo}}>D$ exactly, so SC1 (Theorem~\ref{thm:sc1}) excludes them.
+Consequently $\Fif(V)=\varnothing$ from Sections~\ref{sec:tkpg}--\ref{sec:sc1}
+alone.
+\end{theorem}
+
+\noindent\textbf{Adversary verdict} (\path{RUN/xaudit-joint-x-decide/RESULT.md},
+\texttt{c6f8e6f}): all five statements are SOUND (JX, JX-R, JX-PROPG, JX-SPRIME,
+JX-CONTROLS), and no load-bearing objection was found. The adversary's own kernel
+\texttt{ax\_verify.py} re-derives every row from the geometry. It checks tree
+completeness and coverage by fine-grid marking (not the producer's quadtree),
+including mirror images, and it rejects all 12 tamper manipulations. Its counts
+equal the producer's in all three modes: X-mode 20,716 infeasible and 128 empty
+leaf pairs with 755,924 Farkas leaves; $s'$: 756,004 Farkas leaves; R-mode 60,230
+infeasible, 128 empty and 920 SC1 leaf pairs with 2,494,612 Farkas leaves.
+\texttt{ax\_rowtest.py} tested 3,000 exact random configurations against every
+row, with 0 failures. \texttt{ax\_components.py} checked the component table and
+Proposition~G$'$ on 2,925 step functions per scale, with 0 failures. As a
+cross-check, the 230 open boxes of C1c $r=1$ coincide box for box with Route~II's
+230 unresolved const11 boxes. Three notes are not load-bearing: N1,
+\texttt{jx\_verify.py} silently accepts the statuses \texttt{sc1}/\texttt{empty}
+(none occur; the adversary's kernel does not accept them); N2, the depth
+statement; N3, the depth-9 refinement behind ``SC1 is genuinely used'' is not in
+the deliverable, so that remark is COMPUTED, not proved.
+
+\medskip\noindent\textbf{Replay.} From \path{RUN/joint-x-decide/}:
+\texttt{/opt/homebrew/bin/python3 jx\_verify.py certs --mode X} (expected 36 OK,
+VERIFY PASS); \texttt{jx\_verify.py certs\_R --mode R --sc1};
+\texttt{jx\_verify.py certs\_alt --mode X --scale 12303/12500}.
+From \path{RUN/xaudit-joint-x-decide/}:
+\texttt{/opt/homebrew/bin/python3 ax\_verify.py ../joint-x-decide/certs --mode X}
+(expected AX-VERIFY PASS), and the same with
+\texttt{certs\_R --mode R --sc1} and with \texttt{certs\_alt --mode X --scale 12303/12500}.
+\texttt{certs\_R} is kept out of Git (Appendix~\ref{app:hashes}).
+
+\section{Route II (family A-JOINT): the LP relaxation of R and Theorem J}\label{sec:routeII}
+
+Producer: \path{RUN/joint-lp-decide/} (\texttt{JOINT\_BUDGET.md}, \texttt{jlp.py},
+\texttt{tile.py}, \texttt{verify\_certs.py}). Adversary:
+\path{RUN/xaudit-joint-lp-decide/} (own verifier \texttt{xv\_verify.py}). Both are
+at \texttt{c6f8e6f}.
+
+\subsection{Coverage (JB-COVER, PROVED)}
+Route~II derives everything from the atoms of $R$ (Definition~\ref{def:R}) and does
+not cite T1.
+\begin{itemize}
+\item Chord profile, fat interval (Lemma~\ref{lem:profile}), and fat containment:
+$A_j$ misses every open full column piece $(ks+d,ks+a_k)$ and
+$(ks+a_{k+1},(k+1)s)$.
+\item Poke rows: at a boundary $X$ with a full piece on the left and
+$A_j\subset[X,\infty)$, either there is no poke, or the poke has depth
+$p\le\gamma K<\min(\sin t,\cos t)$ and the limit chord lies in some $H_M$,
+$M\in\{0,\dots,4\}$. This is expressed by the two edge normals at the extreme
+vertex; the normals are tabulated for all four sides and both signs.
+\item Poke sums: $K_2p_1+K_1p_2\le\gamma K_1K_2$.
+\item Separation: the eight SAT options.
+\end{itemize}
+Lemma~3.1 identifies the components of $[0,V]$ minus the full set: the component
+$K_k=[\alpha_k,\beta_k]$ contains the missing piece $M_k$; every other component
+is a single gap or a point, of length at most $d$. Lemma~3.2 then puts $A_j$ in
+some $K_{k_j}$, since $f_j>d$. Lemma~3.3 gives the boundary columns,
+Proposition~3.4 shows that distinct columns can only be $(1,2)$ with
+$d<a_2<s$, and Lemma~3.5 shows that the rows hold. The reflections $x\mapsto V-x$
+(with $\kappa\mapsto3-\kappa(s+d-\cdot)$, $H_m\leftrightarrow H_{4-m}$), $y\mapsto V-y$
+($r\leftrightarrow3-r$) and relabelling reduce everything to six classes:
+const00, const01, const10, const11 (both fat intervals in $K_k$, $k,r\in\{0,1\}$)
+and switch0, switch1. Theorem~4.1 (direction): if every branch of the case tree
+for a class and a tilt box carries a valid Farkas certificate, then no
+configuration of $R$ in that class has its tilts in that box.
+
+\subsection{Certificates and Theorem J}
+\begin{theorem}[Theorem J, TEAM-A-R02-JOINT-TILE; COMPUTED\_RIGOROUS]\label{thm:J}
+At the official scale no configuration $(Q_1,Q_2,r,\kappa)$ satisfies every atom
+of $R(r,\kappa)$ with $f_1+f_2\le D$. Strong form: in the five classes switch0,
+switch1, const00, const01 and const10 there is no configuration of $R$ at all.
+\end{theorem}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+class & LP-inf boxes & regime boxes ($F>D$) & splits & Farkas leaves & verdict (both verifiers)\\
+\midrule
+switch0 & 744 & 328 & 16 & 22,677 & COMPLETE\\
+switch1 & 1,509 & 328 & 271 & 85,042 & COMPLETE\\
+const00 & 468 & 216 & 52 & 80,143 & COMPLETE\\
+const01 & 1,754 & 265 & 497 & 570,641 & COMPLETE\\
+const10 & 1,754 & 265 & 497 & 554,151 & COMPLETE\\
+const11 & 3,677 & 340 & 1,163 & 1,773,973 & COMPLETE\\
+\midrule
+total & 9,906 & 1,742 & 2,496 & 3,086,627 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+The tiling starts from a $16\times16$ grid per sign pair. A box is marked
+\emph{regime} only if its exact enclosure gives $f_{1,\mathrm{lo}}+f_{2,\mathrm{lo}}>D$; the
+adversary re-checked all 1,742 regime boxes with its own enclosure. The strong
+form (\path{certs_full/}, no pruning) has 2,756,014 Farkas leaves over the five
+classes, all COMPLETE. For const11 without pruning, 230 boxes of $m$-width
+$\MMAX/512$ remain LP-feasible, all inside $F>D$. So the strong form is \emph{not}
+established for const11, and Theorem~J does not need it.
+
+\begin{corollary}[JB-COR]\label{cor:JB}
+By Proposition~\ref{prop:R}, Theorem~\ref{thm:J} and SC1
+(Theorem~\ref{thm:sc1}), $\Fif(V)=\varnothing$.
+\end{corollary}
+
+\noindent\textbf{Adversary verdict} (\path{RUN/xaudit-joint-lp-decide/RESULT.md},
+\texttt{c6f8e6f}): JB-COVER, JB-TILE-WEAK (Theorem~J), JB-TILE-STRONG5, JB-COR
+and RUN01-W-BUG are all SOUND. The adversary re-derived every lemma by hand. Its
+own Fraction verifier \texttt{xv\_verify.py} imports nothing from the producer,
+derives the poke normals from sign logic instead of a table, and uses its own
+enclosures and partition checks. It replayed the weak run (six classes COMPLETE,
+3,086,627 Farkas leaves), the no-pruning run (five classes COMPLETE, 2,756,014
+leaves) and the const11 patch (INCOMPLETE as stated). Its tamper tests reject
+swapped normals, flipped signs, dropped options and false regime claims. Its
+exact controls include 40,800 chord and poke checks and 500 separation checks
+against exact clipped overlap area. One wording GAP was found, on the C2 near-miss
+(an exact configuration $\varepsilon$-close to R, not an R-configuration). It is
+not load-bearing, and a resolver is assigned in wave~4. The adversary's other
+corrections are about wording: in JB-COR drop ``with M1'' (M1 is not needed), and
+in \S5 the finest weak const11 boxes are $\MMAX/256$.
+\emph{Documentation discrepancy found in this synthesis:} the producer's
+\texttt{RESULT.md} gives ``about 2.57M Farkas leaves'' for the weak tiling, but
+its own per-class table sums to 3,086,627, which is also the adversary's replay
+count. It is not load-bearing.
+
+\medskip\noindent\textbf{Replay.} From \path{RUN/joint-lp-decide/}:
+\texttt{/opt/homebrew/bin/python3 verify\_certs.py switch0 switch1 const00 const01 const10 const11}
+(expected COMPLETE for each class). From \path{RUN/xaudit-joint-lp-decide/}:
+\texttt{/opt/homebrew/bin/python3 xv\_verify.py certs CLASS 4} for each class
+(expected verdict COMPLETE). All three certificate directories of this route are
+kept out of Git (Appendix~\ref{app:hashes}).
+
+\section{Route III (family A-CORE): actual row-$r$ cores, corner theorem, box certificates}\label{sec:routeIII}
+
+Producer: \path{RUN/core-plus-x/} (\texttt{CORE\_PLUS.md}, \texttt{bb2.py},
+\texttt{bb2\_search.py}, \texttt{bb2\_verify.py}, \path{cert2/}). Adversary:
+\path{RUN/xaudit-core-plus-x/} (own kernel \texttt{xk.py}, replay \texttt{xverify.py}).
+Both are at \texttt{c6f8e6f}. This route uses neither R, T1, TA1 (except through
+SC1) nor STRUCT.
+
+\subsection{The relaxation $R_{\mathrm{cert}}$ and Proposition 1$'$}
+Let $S_1,S_2,S_3$ be the three row-$r$ selected squares, with open cores
+$(p_i,p_i+s)\times(b_i,b_i+s)$ and $p_1<p_2<p_3$. $R_{\mathrm{cert}}$ consists of the
+data $(r;Q_1,Q_2)$ for which there exist $p_1,p_2,p_3$ with:
+\begin{itemize}
+\item (C0) containment and disjoint interiors;
+\item (SC) $f_1+f_2\le D$;
+\item (C1) $0\le p_1$, $p_1+s\le p_2$, $p_2+s\le p_3$, $p_3+s\le V$;
+\item (C2) $\intr Q_j\cap((p_i,p_i+s)\times C_r)=\varnothing$;
+\item (C4) $\intr Q_j\cap(B_i\times C_l)=\varnothing$ for $l\ne r$;
+\item (C5) $\intr Q_j\cap(((p_i,p_i+s)\cap C_k)\times B_m)=\varnothing$;
+\item (JB rows) the horizontal chord sums are at most $\gamma$ on $C_l$, $l\ne r$,
+and at most $\gamma+1$ on $C_r$;
+\item (AN) $\intr Q_j$ meets some $B_i\times C_r$ and some $C_k\times B_m$;
+\item (TA) and (CUT): the consequences of (C1), (C2), (C4), (C5) given by
+Theorem~A and Corollary~6$^*$ below.
+\end{itemize}
+Here (C1), (C2) and (C5) enter in the $p$-free form of run-01 Lemma~3: the three
+cores avoid $\Phi_1\cup\Phi_2$.
+
+\begin{proposition}[Proposition 1$'$; CORE\_PLUS \S9]\label{prop:core}
+Every $P\in\Fif(V)$ with missing row $r$ yields data of $R_{\mathrm{cert}}$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+(SC) is SC1. (C1) and (C2) follow from Lemma~\ref{lem:core}: the cores are
+disjoint, contain the strips $(p_i,p_i+s)\times C_r$, and lie in the interiors of
+the selected squares. (C4) is Corollary~\ref{cor:pin}(b). (C5) is a counting
+argument. At a generic $x=a+ks\in C_k$, each full row has exactly one core
+containing $x$, so $k\ne\kappa(a)$ holds exactly when $x$ lies in a row-$r$ core
+interval. Then cor:pin applies, and density and openness extend it to the whole
+strip. (JB rows): four (resp.\ three) disjoint chords of length at least $1$ lie
+on every horizontal line in $C_l$ (resp.\ $C_r$). (AN) is \texttt{thm:anisotropic}
+(AH1) combined with (C4).
+\end{proof}
+
+\begin{lemma}[Lemma 6, corner lemma]\label{lem:corner6}
+Let $Q$ be a unit square with first-quadrant outward normal $n=(\cos a,\sin a)$,
+$0<a<\pi/2$, and put $X=2s$, $Y=2s+d$. Suppose that the line $x=X$ meets the edge
+$e_-$ and $\intr Q$, that the line $y=Y$ meets the edge $e_+$ and $\intr Q$, that
+the vertical chord at $X$ has upper end greater than $2$, and that the horizontal
+chord at $Y$ has left end less than $2+\gamma$. Then $\intr Q$ meets
+$\{2s\}\times B_1$ or $B_2\times\{2s+d\}$.
+\end{lemma}
+\noindent\emph{Proof sketch.} On $x=X$ the function $n\cdot z$ increases with $y$,
+so the lowest point $P=(X,y_P)$ of $Q$ on that line lies on $e_-$. Likewise the
+rightmost point $R=(x_R,Y)$ on $y=Y$ lies on $e_+$. The width of $Q$ in direction
+$n$ is $1$, so $1=n\cdot(R-P)=\cos a\,(x_R-2s)+\sin a\,(2s+d-y_P)$. If the
+conclusion fails, the open chords avoid $(1+\gamma,2)$ and $(2+\gamma,3)$, which
+forces $y_P\ge2$ and $x_R\le2+\gamma$. Hence
+$1\le(\cos a+\sin a)(\gamma+d)/2\le\sqrt2(\gamma+d)/2<1$, using
+$2+\gamma-2s=2s+d-2=(\gamma+d)/2$. The margin $\varepsilon/\sqrt2$ enters as an
+exact inequality, not as a numerical margin.
+
+\noindent\textbf{Theorem A} (CORE\_PLUS \S3). For $r=1$, and for $r=2$ by
+$y\mapsto V-y$, no data of $R_{\mathrm{core}}^0$ (the atoms (C0), (C1), (C2),
+(C4), (C5)) contain a square $Q$ whose footprint
+$G_x(Q)=\mathrm{proj}_x(\intr Q\cap(\mathbb R\times C_1))$ meets $(s+d,3s)$ and
+such that $Q$ and its reflection in $x=V/2$ both satisfy the hypotheses of
+Lemma~\ref{lem:corner6}. The proof uses gap arithmetic from (C1); the
+connectedness of $G_x$, which rests on \texttt{lem:overlap} (CF1); and (C4) and
+(C5) on the two gaps next to $2s$.
+\textbf{Lemma 6$^*$ and Corollary 6$^*$} generalise this to all four corner
+orientations and to the other crossings of a column-gap end with a pinned row-band
+end (CORE\_PLUS \S5, in reflected coordinates): when the corner vector has length
+less than $1$, no row-$r$ core covers the band end from the band side (``core cuts''). \textbf{Lemma 7} (inner and outer
+squares): a box of square parameters contains, and is contained in, explicit
+concentric squares of half side $\frac12\mp m$, where
+$m\ge\sqrt2\max|t-t_m|+\sqrt{h_x^2+h_y^2}$.
+
+\subsection{Certificates: Theorems B1 and B0}
+The engine \texttt{bb2.py} runs an exact branch and bound over the 6-dimensional
+parameter space of $(Q_1,Q_2)$. $Q_1$ ranges over $t\in[0,1]$ ($t$ is the tangent
+of half the first-quadrant normal angle), $x\in[\frac12,\frac V2]$ (without loss of
+generality, by $x\mapsto V-x$) and $y\in[\frac12,V-\frac12]$. $Q_2$ ranges over
+$t\in[0,1]$ with centre in $[\frac12,V-\frac12]^2$.
+Single-square kill tests (producer codes of \texttt{bb2.py}):
+\begin{itemize}
+\item (S1) the tilt box forces $F>D$ whatever the partner is (SC);
+\item (S2) containment fails;
+\item (S3) (C4) is violated over the whole admissible $x$-range;
+\item (S4) the box lies inside the family of Corollary~A1 (Theorem~A);
+\item (S5) capacity: fewer than three $s$-intervals fit outside the
+$x$-certain forbidden set $\Phi$, counted with the core cuts;
+\item (S6/S7) the outer square of Lemma~7 misses every $B_i\times C_r$, or every
+$C_k\times B_m$ (AN).
+\end{itemize}
+Pair kill tests:
+\begin{itemize}
+\item (P1) $f_{\min,1}+f_{\min,2}>D$ (SC);
+\item (PM) the measure bound: $|G_1|+|G_2|$ minus the projection overlap exceeds $D$;
+\item (P4) a (JB) row chord sum exceeds its budget;
+\item (P2) the interiors meet for all centre positions of the box (Minkowski
+difference chord);
+\item (P3) fewer than three $s$-intervals fit outside $\Phi_1\cup\Phi_2$, counted
+with the core cuts.
+\end{itemize}
+The engine applies no column budget. The producer's small-box test with column
+budgets (P5) is not called by \texttt{node\_kill}.
+\emph{Documentation note found in this synthesis:} CORE\_PLUS \S4.2 lists the tests
+of the superseded engine v1, including a P3 with column budgets and a test P3o.
+The list above is that of engine v2, checked against \texttt{bb2.py}, which is
+consistent with the statement in CORE\_PLUS \S6.1 that the column budgets are not
+used. This is not load-bearing.
+A float search only steers. The verifier re-proves every leaf in exact
+\texttt{Fraction} arithmetic.
+\begin{theorem}[B1 and B0, TEAM-A-R02-CORE-INTERIOR and -WALL; COMPUTED\_RIGOROUS]\label{thm:B}
+$R_{\mathrm{cert}}$ has no data for $r=1$ (1,236 tasks, 3,206,184 leaves re-proved
+exactly, 0 repairs, 0 failures), hence none for $r=2$. It has no data for $r=0$
+(7,267 tasks, 16,750,399 leaves), hence none for $r=3$. Theorem~A is used only for
+$r\in\{1,2\}$, where its kill fires on 57,700 leaves. Neither the column budgets
+of (JB) nor vertical core positions are used.
+\end{theorem}
+\begin{corollary}[Corollary B]\label{cor:B}
+By Proposition~\ref{prop:core} and Theorem~\ref{thm:B}, and with SC1 used for (SC),
+$\Fif(V)=\varnothing$.
+\end{corollary}
+Controls: with (JB) off, the exact $R_{\mathrm{cert}}$ witnesses (PAIR-WITNESS, its
+$r=0$ reflection, and two $r=0$ controls) are never killed at depths 0--22, and
+with (JB) on they are killed only by P4. As a negative control, the same engine at
+$r=0$ with (JB) off does not close (27.2 million nodes, 3,496 pending).
+
+\noindent\textbf{Adversary verdict} (\path{RUN/xaudit-core-plus-x/RESULT.md},
+\texttt{c6f8e6f}): every statement is SOUND (CORE-FACTS, CORE-CORNER, Lemma
+6$^*$/7, B1, B0, Corollary~B). The adversary's analytic re-derivation from
+TOKEN\_STRUCTURE plus SC1 means that run-01 Proposition~1 and Lemma~3 are now
+audited. Its own exact replay \texttt{xverify.py} gives $r=1$ VALID (3,206,184
+leaves) and $r=0$ VALID (16,750,399 leaves); tree completeness holds and every
+parent-to-child link is checked. The point-level kill audits found 0 mismatches.
+The mutation test detects 6 of 7 injected unsound mutations. The undetected one,
+a $+0.1$ error in P2, cannot be detected because in every known witness the two
+squares are about $2$ apart. Objection O1: the producer's \texttt{bb2\_verify.py}
+does not check that a child task's boxes equal the parent's \texttt{U} leaf. The
+adversary repaired this in \texttt{xverify.py}, which checks every link, and all
+links match. Replays should therefore use \texttt{xverify.py}.
+
+\medskip\noindent\textbf{Replay.} From \path{RUN/xaudit-core-plus-x/}:
+\texttt{/opt/homebrew/bin/python3 xverify.py ../core-plus-x/cert2/r1\_jb out/NEW1.jsonl --procs 6 --alarm 1100},
+re-run while it prints \texttt{PAUSED} (expected \texttt{XREPLAY VALID ... r=1});
+the same with \texttt{cert2/r0\_jb}. Producer:
+\texttt{bb2\_verify.py cert2/r1\_jb --procs 8 --ckpt fresh.jsonl} (subject to O1).
+The certificates of this route are tracked in Git at \texttt{c6f8e6f}. The
+adversary pinned the hashes of its checkers and of \texttt{bb2.py} and
+\texttt{bb2\_verify.py}, but not those of the certificate files. This synthesis
+therefore checked the provenance structurally
+(\path{RUN/closure-writeup/cert2_consistency.py}). The committed task files have
+the same task ids as the adversary's per-task replay records
+(\path{RUN/xaudit-core-plus-x/out/xreplay_r1.jsonl} and \texttt{\_r0}). For every
+one of the $1{,}236+7{,}267$ tasks, the number of kill symbols \texttt{K} in its
+trace equals the adversary's count of re-proved kills. The totals are
+3,206,184 and 16,750,399, and every adversary record is clean.
+
+\section{Dependency table and robustness}\label{sec:robust}
+
+Route I-X is Route~I in X-mode, I-R is Route~I in R-mode, II is Theorem~J with
+SC1, and III is Theorems~B0/B1 with SC1. A mark ``$\bullet$'' means the route uses
+the dependency directly, ``via SC1'' means it uses it only through SC1, and
+``--'' means it does not use it. The last column lists the routes that survive if
+that single dependency fails.
+\begin{center}\small
+\begin{tabular}{@{}p{4.6cm}p{0.8cm}p{1.2cm}p{1.2cm}p{1.2cm}p{3.3cm}@{}}
+\toprule
+dependency (status) & I-X & I-R & II & III & survivors if it fails\\
+\midrule
+TKPG (inherited-audited; SOUND at \texttt{f505750}) & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & none (shared)\\
+TA1 steps (inherited-audited; SOUND at \texttt{f505750}) & $\bullet$ & $\bullet$ & via SC1 & via SC1 & none (shared)\\
+SC1 (inherited-audited; SOUND at \texttt{f505750}) & -- & $\bullet^{a}$ & $\bullet^{b}$ & $\bullet^{c}$ & I-X\\
+STRUCT (candidate; adversary SOUND after X(5) repair) & $\bullet$ & -- & -- & -- & I-R, II, III\\
+R: packing $\Rightarrow$ R (archived PROVED; re-derived by two adversaries) & $\bullet$ & $\bullet$ & $\bullet$ & -- & III\\
+T1 and boundary columns (archived PROVED) & $\bullet$ & $\bullet$ & --$^{d}$ & -- & II, III\\
+AH1 \texttt{thm:anisotropic} (inherited-audited) & --$^{e}$ & --$^{e}$ & -- & $\bullet$ & I-X, I-R, II\\
+CF1 \texttt{lem:overlap} (inherited-audited) & -- & -- & -- & $\bullet$ & I-X, I-R, II\\
+Route I's own analysis (types, components, rows, verifier; adversary SOUND) & $\bullet$ & $\bullet$ & -- & -- & II, III\\
+Route I certificates \path{certs/} resp.\ \path{certs_R/} & $\bullet$ & $\bullet$ & -- & -- & the other mode, II, III\\
+Route II's own lemmas and certificates (adversary SOUND) & -- & -- & $\bullet$ & -- & I-X, I-R, III\\
+Route III's own lemmas and certificates (adversary SOUND) & -- & -- & -- & $\bullet$ & I-X, I-R, II\\
+M1, RP3, RP4, MP6, MP7, RP4O1, Corollary~K & -- & -- & -- & -- & all\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\small ${}^{a}$Only for the 920 LP-open leaf pairs, which lie entirely in
+$F>D$. ${}^{b}$For the whole regime $F>D$ (the \emph{regime} boxes of
+Theorem~\ref{thm:J}). ${}^{c}$Atom (SC) of $R_{\mathrm{cert}}$ and the tests S1 and
+P1. ${}^{d}$Route~II proves its own component and boundary-column lemmas
+(JOINT\_BUDGET Lemmas 3.1--3.4) from the atoms of R. ${}^{e}$JX.md cites
+\texttt{cor:unique} as an alternative source for the one-band property.
+\texttt{cor:unique} is proved with \texttt{thm:anisotropic}. The property also
+follows from TA1's own proof (Lemma~\ref{lem:ta1}(b), which uses only $f_j>d$),
+so AH1 is not needed by Route~I.}
+
+\noindent\textbf{Reading of the table.}
+\begin{enumerate}
+\item The conclusion survives the failure of any single \emph{non-shared}
+dependency: STRUCT, SC1, R, T1, AH1, CF1, the analysis of any one route, or any
+one certificate set. The two modes of Route~I share its analysis, so a defect
+there removes both modes but leaves Routes~II and III. The shared dependencies are TKPG and the TA1 steps.
+Both were freshly re-audited SOUND in this run, and both consist of short exact
+arguments. The TA1 steps reach Routes~II and III only through SC1's use of
+$k_1=k_2$ and eq:box.
+\item SC1 is the most load-bearing non-shared dependency: if it fails, only I-X
+survives, and I-X is CONDITIONAL on the candidate STRUCT. The pairs of failures
+that break every route are therefore $\{$SC1, STRUCT$\}$, $\{$SC1, R$\}$, $\{$SC1,
+T1$\}$, $\{$SC1, a step of Route~I's analysis$\}$ and $\{$SC1, the X-mode
+certificates$\}$.
+\item Every input of Route~III is either an inherited-audited result (TKPG and
+SC1 have entries in \texttt{control/claims.json}; AH1 and CF1 are listed as
+audited in \texttt{control/STATUS.md}) or a statement audited SOUND by its
+non-author adversary.
+Route~III is the route that relies neither on the archived derivation of R nor
+on STRUCT.
+\item Routes I-R and II decide the same relaxation R and both use SC1, so they are
+not independent in their dependencies. They are independent computations: two
+producers, two non-author verifiers with their own enclosures. They agree box for
+box on the 230 LP-open boxes of the class C1c $r=1$ / const11.
+The producers of Routes~I and II both adapted the exact simplex and tilt code of
+run-01 \texttt{joint\_lp.py}. Both found and fixed the same enclosure defect
+($w_{\mathrm{lo}}=w(m_0)$ near $45^\circ$). This shared ancestry does not affect the
+validity of any certificate, since the certificates are checked by kernels that
+import nothing from the producers.
+\item A process incident (an over-broad \texttt{pkill} by the Route~II worker)
+may have killed pool workers of other runs. It could only have produced
+\emph{incomplete} certificates. Every certificate was checked for complete
+coverage by a non-author kernel (quadtree or fine-grid coverage for I and II;
+tree completeness with child-link checks for III), so no false exclusion can
+arise from it.
+\end{enumerate}
+
+\section{Negative controls}\label{sec:controls}
+
+\textbf{E1.} E1 is an actual packing at $U\approx4.67553009<V$, from
+\path{archive/legacy_workspace/candidate_data.json} (60-digit decimals read as
+exact rationals). Team~B's exact rational packing at $L=V$ is at
+\texttt{49d4f23}. E1 has exactly ten squares of tilt at most $1/64$ and seven of
+larger tilt: one at about $36.62^\circ$ and six at about $39.80^\circ$. So it lies
+outside $\Fif$ and is consistent with Theorem~\ref{thm:main}, which it satisfies
+with seven tilts above $1/64$. This was checked independently by the three route
+adversaries, by chain-audit, by sc1-audit and by verify-x5-repair.
+
+\textbf{Relaxation witnesses} (these are not packings).
+\begin{itemize}
+\item PAIR-WITNESS is rejected by X-mode ($|A\cap X_4|=47563/6728000$). The R-mode
+LP and Route~II reject it only through the poke-sum row, and Route~III only
+through a (JB) row budget (excess $5157563/8400000$).
+\item N1 and NCORE\_r1 are rejected by X-mode, with margins $7.9\cdot10^{-3}$ and
+$1.2\cdot10^{-2}$. NCORE\_r1 is removed exactly by Theorem~A.
+\item The exact R-witness at $s'=12303/12500$ satisfies every row of its (gap) type
+in the R-mode LP and in Route~II's LP, so those LPs are not over-constrained on a
+genuine R-configuration. This type is empty at the official scale because
+$f>d$, i.e.\ $\gamma+d<\sqrt2$. X-mode kills it by
+$5179048971/659181620000$.
+\end{itemize}
+Consequently the routes based on R \emph{need} the official scale: at $s'$, R
+alone is feasible.
+
+\section{Scope and remaining gap}\label{sec:scope}
+
+\begin{itemize}
+\item \textbf{Coverage gained.} With $k=n(1/64\ \mathrm{rad})$ the number of tilts
+above $1/64$, the class $k\le2$ is empty at every $L\le V$. The cases $k\in\{0,1\}$
+were already excluded by M1. The new content is the slice $k=2$. Its part that
+was not already excluded is the coverage-map regime R-A: fifteen-core with
+$F\le D$, outside Team~B's VOIDBUDGET (\path{RUN/coverage-map/COVERAGE_A.md} \S4
+and \S8 at \texttt{f505750}); SC1 had already removed $F>D$. Regime R-A
+disappears, and M1 is upgraded from $k\ge2$ to $k\ge3$.
+\item \textbf{What remains.} Regimes R-B (fourteen-core, $k=3$), R-C
+(thirteen-core, $k=4$), R-D (moderate band, $k\ge5$) and R-E (large angles,
+$k\ge5$) remain, intersected with $L\in[4.5625,U)$. R-E contains E1 at $U$, so no
+exclusion at $V$ can finish it; the final obligation there is the sharp bound
+$L\ge U$.
+\item \textbf{Not claimed.} No new lower bound for $s_{17}$: the bound on record
+remains $73/16=4.5625$. No statement for $L>V$. Nothing about packings with at
+least three tilts above $1/64$. G is unresolved. The Lean objective is untouched.
+The claim is not master-accepted. STRUCT, RP3/RP4 (Team-A-audited, not
+master-accepted) and MP6/MP7 (unaudited) keep their current statuses. Only
+Route~I-X uses STRUCT, and none of the routes uses RP3, RP4, MP6 or MP7.
+\item \textbf{Pending at the time of writing.} The wave-4 common-mode audit
+\path{RUN/audit-shared-deps/}, the wave-4 falsification search
+\path{RUN/fifteen-core-sanity/}, the wave-4 resolver of the C2-near-miss wording
+GAP, and this document's own non-author adversary.
+\end{itemize}
+
+\section{Reproduction}\label{sec:repro}
+
+All commands run from the repository root with \texttt{/opt/homebrew/bin/python3},
+standard library only; never use \texttt{python -O}. Certificates of Routes~I-R
+and II are local files. A fresh clone must first obtain them from the Team~A
+spawner machine, or regenerate them with the producers' tiling commands, which
+the producers state are deterministic. Their hashes are in
+\path{RUN/LARGE_CERT_MANIFEST.json} and Appendix~\ref{app:hashes}.
+\begin{enumerate}
+\item Provenance: \texttt{python3 RUN/closure-writeup/closure\_hashes.py}. Expected:
+\texttt{CLOSURE HASHES: ALL PASS}. It checks the 62 manifest files, 117 tracked
+certificate and summary files against \texttt{c6f8e6f}, 134 hashes pinned by the
+adversaries, and the 16 SC1 files against the master's \texttt{SHA256SUMS}.
+\item Constants: \texttt{python3 RUN/closure-writeup/closure\_constants.py}.
+Expected: \texttt{ALL PASS (52 checks)}.
+\item Route~III provenance:
+\texttt{python3 RUN/closure-writeup/cert2\_consistency.py}. Expected:
+\texttt{CERT2 CONSISTENCY: ALL PASS}.
+\item Foundations: \texttt{cd RUN/chain-audit-tkpg-ta1 \&\& ./run\_all.sh}
+(TKPG and TA1). For SC1, in \path{RUN/sc1-audit/}: \texttt{coverage\_check.py},
+then \texttt{leaf\_replay.py own} over all cells, then \texttt{aggregate.py own}.
+For STRUCT: \path{RUN/adversary-struct/check_W.py},
+\path{RUN/adversary-struct/check_W4_K_G.py} and
+\path{RUN/verify-x5-repair/check_x5_repair.py}.
+\item Route I: see the replay paragraph of Section~\ref{sec:routeI}. Route II:
+Section~\ref{sec:routeII}. Route III: Section~\ref{sec:routeIII}.
+\end{enumerate}
+\textbf{Replays run by this synthesis, for information only.} These use copies of
+the adversaries' verifiers, run from \path{RUN/closure-writeup/replay_copies/};
+the two-line path patch of \texttt{xv\_verify.py} is disclosed in the worker
+report. Outputs are in \path{RUN/closure-writeup/replay_out/}.
+\begin{itemize}
+\item Route~I, X-mode, all 36 classes: AX-VERIFY PASS, with 20,716 infeasible and
+128 empty leaf pairs and 755,924 Farkas leaves.
+\item Route~I, R-mode with \texttt{--sc1}, all 36 classes: AX-VERIFY PASS, with
+60,230 infeasible, 128 empty and 920 SC1 leaf pairs and 2,494,612 Farkas leaves.
+\item Route~II, \path{certs/}, all six classes: COMPLETE, with a total of 3,086,627
+Farkas leaves; also \path{certs_full/} switch1: COMPLETE.
+\item Route~III, $r=1$ (\texttt{xverify.py}): XREPLAY VALID, 1,236 tasks, 3,206,184
+leaves re-proved, 0 repairs, 0 failures, tree complete. For every task the kill
+counts and kill reasons are identical to the adversary's records. The $r=0$ replay
+was stopped to free shared CPU; it is covered by the adversary's replay and by
+\path{RUN/closure-writeup/cert2_consistency.py}.
+\end{itemize}
+These replays are not evidence for the theorem. The evidence is the adversaries'
+own replays at \texttt{c6f8e6f}.
+
+\appendix
+\section{Certificate files and SHA-256 hashes}\label{app:hashes}
+% BEGIN HASH APPENDIX (generated by make_hash_appendix.py from CERT_HASHES.json)
+The checker \path{RUN/closure-writeup/closure_hashes.py} verifies every hash below:
+local files against \path{RUN/LARGE_CERT_MANIFEST.json}, tracked files against their
+blobs at \texttt{c6f8e6f}, and the hashes pinned by the three non-author adversaries.
+For each set the \emph{set digest} is the SHA-256 of the concatenation, over its files
+sorted by name, of the lines ``\texttt{<sha256>\ \ <name>}'' each followed by a newline.
+Paths are relative to \texttt{RUN/} (the SC1 files to
+\path{ARC/r3_20260922/family-B/}).
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}lrl@{}}
+\toprule
+set & files & set digest (SHA-256)\\
+\midrule
+\texttt{joint-x-decide/certs} & 38 & \texttt{808b0906c09cb89cf67009147f57c0cd7802006d3a22365be542dcb461afd4cc}\\
+\texttt{joint-x-decide/certs\_alt} & 38 & \texttt{b0f77c5eb61329a90ed28770cbee717f0336f3b2219c5089f98f4fbb384481fc}\\
+\texttt{joint-x-decide/certs\_R} & 38 & \texttt{65c84195e9773caa7a48f093c65e1b2ec4af166612cd53c0f9f16026a31a0339}\\
+\texttt{joint-lp-decide/certs} & 12 & \texttt{3aae74bd4694997c798e71ee3b53b79860630a149b9d156acd22a340ee0d6ad7}\\
+\texttt{joint-lp-decide/certs\_full} & 10 & \texttt{c5d21125d96709950c4139bb21f3baf51cc1b2f4a815153f73b54f7fcfa211a3}\\
+\texttt{joint-lp-decide/certs\_patch} & 2 & \texttt{6facb496178d7f9a8153724e0c85d01128d7763402f6c4ecf598dcc10e368826}\\
+\texttt{core-plus-x/cert2/r1\_jb} & 14 & \texttt{33f64e1e54946a0ab61f349b2cbd60b6da2c394adfd13ed919d930589276a4cc}\\
+\texttt{core-plus-x/cert2/r0\_jb} & 18 & \texttt{a83ed4d4a5a7a5b114d3143dd76ebd00d7093ec2b5024b9577ccfa7ef4d761f9}\\
+\texttt{core-plus-x/cert2/ctl\_r0\_nojb} & 9 & \texttt{11c911cffeb7d01490c4ed202a4685b0a5eb471a6809f91d229e60b3b29177d8}\\
+\texttt{SC1 family-B} & 16 & \texttt{7c88550499d014b89cd507d6eff6a4c599d2ae3708100a5b727443e7ddf0cb3f}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Per-file hashes (SHA-256, then byte size, then file name):
+{\scriptsize
+\begin{verbatim}
+== joint-x-decide/certs -- Route I, X-mode (tracked at c6f8e6f)
+f53968792662b8da7fd0ee150a41d0220f3806cc2c7ed6a55ac6c9cf5b7b5bc4     57980 C0_r0.jsonl.gz
+7d3777b5efb4aaced6e8e140b9e7c4ff863a4660db335a37948b646270a1d8bd    521747 C0_r1.jsonl.gz
+50394d6e0eef0173ff6a6b88a9fff2232ce0fee80bcfca0a0657c0a3b69b8dff    516491 C0_r2.jsonl.gz
+0d695d6933ccf6e6e5d5d801799eda5cca08bd14277e487796427bcdbabd47a6     36558 C0_r3.jsonl.gz
+d5532114f8c3c6df7f5e0194a076c4564d1f0b2ee0ea7dd5fab465e412d571d8    519691 C1c_r0.jsonl.gz
+037b0d4338d0eab5eec2fafe43098b0ff134d5824ed4a85952cb28768345a8a2   1799492 C1c_r1.jsonl.gz
+ed053b74239a8e5b62ba024c85c154842015246067df05247cd08f36582937bb   1734890 C1c_r2.jsonl.gz
+7ac5d3807336f5af6caa13bdb8f38100573e1b3298623a2b8d8ed96e10826fc6    297651 C1c_r3.jsonl.gz
+c9cdf6c16ff0bd9b2fa1df8dc56f564ba6b0cda9ecd0ea3047fca36db89379ea      5517 C1f_r0.jsonl.gz
+525f4f9b20dd56a7db0bf55fad8dd68ba45f16261be608f3858a8c2bb8fb521d      3487 C1f_r1.jsonl.gz
+90a791a86b268119feda2df1a8eb486a6cef5eb4720cd447106a3f2c892dc34d      3496 C1f_r2.jsonl.gz
+632d4489df9a6d22c3e32ca0db4449c0df8aab45b1c08fdc5feded576df1dd09      3503 C1f_r3.jsonl.gz
+c0865880874c317965e2485bc58982ba0aee1ea2d6b02c75f3307109c7ae0960      4011 C1i_r0.jsonl.gz
+7d1e2b75ff559b2bb058da74285e85a8ac52705f1a81611de42daa89dd4c2eda      2439 C1i_r1.jsonl.gz
+1177c597a890483997b6316bfbbe95ce78e0456a8ca0113ac7082050dd135e23      2443 C1i_r2.jsonl.gz
+1bff0612399beb31ae13dab193079967547953210c386e7ba34e78f95450820b      2188 C1i_r3.jsonl.gz
+d14e9b76237cba43d3c5d79dda753bc202e1126113f095bc9dd9f8358d776e30    512133 C2c_r0.jsonl.gz
+544877744e8baba41c937477785173a412ebb1e7f2709d2ee72f9a1ce9150a3b   1720354 C2c_r1.jsonl.gz
+9e5fe4e68134af2c2e366b67c294c8f4061fd86a75a2f2041e5da5481e1a9b4d   1635562 C2c_r2.jsonl.gz
+9c4061919b73d452ffd605b1eee402a0c0bc0a7f82df31217e5c56a4012e324c    284042 C2c_r3.jsonl.gz
+9c2df4138e6a2675944cf901f16598cdc5537f52fa4e6f8ca4ba1935fe95ce9a      5456 C2f_r0.jsonl.gz
+61b2871f669233785f6b693ac2d218c00ed518baf0ff15505bf5034de872d3d7      3426 C2f_r1.jsonl.gz
+9b645d59db1e2f8a888bfb0fdb52d913a92376b1afce7508637fb0c304ef3154      3413 C2f_r2.jsonl.gz
+dc9965ba1db4ce3228850c0400ab9da5215903d57ee3ee5357620306d7afc032      3423 C2f_r3.jsonl.gz
+f044eecb8f78c661efcb8ba1b47c78684fc3e89f3cd7ea6c288666141a1a87e8      3920 C2i_r0.jsonl.gz
+0f7b4d2481e61787a0a2772ec27b271b0988ecc5c3a104e13454966fa0b947ec      2480 C2i_r1.jsonl.gz
+d9845100b527f685d79c75f158e22672c8bfa4503a0b32a831061ee6f175d9e2      2460 C2i_r2.jsonl.gz
+ba132ae3553ced50417aa9a9d6b35e6cdebc1bce6caf154854ae4dbc6a78afc0      2193 C2i_r3.jsonl.gz
+8a09fb69dfce02c7e7b8877a73889a9db48d06f2caa5dfded66d3ae593810057     36510 C3_r0.jsonl.gz
+17cc19f90eb9d063681a62ee80d52c6a51e22c9c5b8283cfd81d5634d6b7ab11    305946 C3_r1.jsonl.gz
+0a15b502d76af5a8c6b6795f0532b2da30a526311352e391ef236c2868cc278e    290190 C3_r2.jsonl.gz
+a2cb67138520567926e675727270a5b664f8dea560b897be29f40b12e93ad86b     17226 C3_r3.jsonl.gz
+f8a60c3ca4bb1bfd542fae2a4d43df8c6e3979c9ee82e1c91c7997762487a9b6     18615 SW_r0.jsonl.gz
+9b500b9fb9cddd0ae6adf48fda7ea48f452729dee14ebd55ca581bf4b7a8ac33     54426 SW_r1.jsonl.gz
+62ae7ef7294a5917aac2940695a0836be072b942552dfc1a73c1e32323cee88f     47505 SW_r2.jsonl.gz
+d2d9e902a4edd81e94cfe6b6fd7df33f08428849f8e8f3dcc610144d60b23785     13933 SW_r3.jsonl.gz
+ed89b225b794aa165266ed95daace1ffe5647f0fe9c94e00481c79ce7b008eb6     13644 tiling_summary.json
+ca1d103ba6dcf80c1d0b5414766516c61dcde42276a4eea67eeaf4d7d3279f81     17590 verify_X.json
+== joint-x-decide/certs_alt -- Route I, X-mode at s' = 12303/12500 (tracked at c6f8e6f)
+2256ab7c5b8ac59cf3ef06baba4a06c4352d1ca1cbbebe69b12f1c196b81f744     58054 C0_r0.jsonl.gz
+743fdc180e1638c5b2d04adf903ee8a07ef5de2ca781b27b558ab182121839df    522303 C0_r1.jsonl.gz
+f74e49dbec99c385bdd75c18ab0325e6eae7aa12cdda711e5a3a349768fecbb4    517094 C0_r2.jsonl.gz
+4ff0380ca5e3318b3b456a686c58ccf961ddf3c49e19a628a20d53151e5c05dc     36678 C0_r3.jsonl.gz
+90e568109708d9d8d4294d341b59ae7f8f921bef49cd97687c8e5523669f2e8b    520456 C1c_r0.jsonl.gz
+9ead251822ac418334d604874084a2decc21c5f9eaaef261e84e774435340ad1   1799235 C1c_r1.jsonl.gz
+e128b98a60f6b5db0c71b9cd70be6c5ddfc24161e0fac366e129201b7c276eaf   1734769 C1c_r2.jsonl.gz
+a4d9cb7f1a403b0b60d37da618c54dc664e8f61b1fe1b8b02f02554ad3cf1c03    297937 C1c_r3.jsonl.gz
+bc2c6ad4e8a447c159467df808909a40b46e8446a3e5da18f7eced715fca496c      5514 C1f_r0.jsonl.gz
+883e42656624aef02b0f94efffa3b2cb7f7c98b6390185c50bf857d89369d7b7      3512 C1f_r1.jsonl.gz
+ca3f6bb4014aa5c642a2fc4d6e6687a6169367567c9fe0a50e976e09ee80a91f      3481 C1f_r2.jsonl.gz
+a53454afa06929871919ffca9c5bbba6f2d6c2950940edfdd830c6a56ddcc1d2      3523 C1f_r3.jsonl.gz
+6fa1a22dfcd4368d9ab5f38f92cd4f1a2dd5234f6955e726cc3306ff9bfbc58c      4021 C1i_r0.jsonl.gz
+2f6dc6fb70f6b8fafe775df7704733a0d8c3b4696e28fe973d3061648033343e      2463 C1i_r1.jsonl.gz
+c8a2482401262126fe082602b32ff6fa55dacd9a771a9314b7696a17eea2ad54      2467 C1i_r2.jsonl.gz
+b33f138675ca4cc7cac01d30449286eaabf0626192a832d0881a9e6a9a036f95      2217 C1i_r3.jsonl.gz
+4ba87ccaee5bf5992bb86db0b9725b2509c4345db845693f31990b57f596122a    512621 C2c_r0.jsonl.gz
+770df75d5e95e0d8a461347097321b8dde8eca1b5f98148a0128cfd6df1015a2   1720174 C2c_r1.jsonl.gz
+d2d38a966cf6b29b5c3b1a2fc5d438163294c4c19d4baa825748f1a130e48ffa   1635437 C2c_r2.jsonl.gz
+0f373eb756a6bb607a9b8962611a3964f69dc5e66ce2b7f6653f4c72c2a0ecad    284526 C2c_r3.jsonl.gz
+dee186bfbf450a74b51daf801dc079a9be7015d3c934d8b38f640e3d5c360d41      5451 C2f_r0.jsonl.gz
+636b2c9f480af65009466621708f9ffb28382c43d8784537688608e9ed6abcc0      3444 C2f_r1.jsonl.gz
+40f01ff81aefe16665ff4c781ec072451b5ad8aa02f199c4f557aec49a9fa29d      3427 C2f_r2.jsonl.gz
+6d18887db01ff8f3692b83691bae2c5d306be0a8db1b2be02e45da8eab3ac3a1      3424 C2f_r3.jsonl.gz
+980ec0ef549a290580ebf900220743e2f30cb6ac854825401c79363cb9604896      3966 C2i_r0.jsonl.gz
+81f67781fadc8ed9019e696ea95a0d6b53dede9ddb2350e27b064b9b22859a75      2489 C2i_r1.jsonl.gz
+4bf9c7feb4370e6a9bc2e7df78e91a6d76d48e7840a1e0880afd0d4b351cd440      2484 C2i_r2.jsonl.gz
+d3a582e8d3801e4e2cceab0b5948add80939d9fd22a7eb9d3a547772a9f68f33      2200 C2i_r3.jsonl.gz
+6322ae4c7599f91627e81ea72e4cb26c1eb6c7814045c973bf9b81a75e3a08f3     36559 C3_r0.jsonl.gz
+9e4affce4461277378496a76494add3fcd8f47b988717acba120be5e38a6ddd0    306210 C3_r1.jsonl.gz
+056eeb30d90d8c0dcd634617d61f0fee410df8fa8529be0087cdce53a14cad46    290651 C3_r2.jsonl.gz
+7d96800bb5083dce603e81f6215e9125f28ef16aa9df0e47e73c65ace8d95af4     17322 C3_r3.jsonl.gz
+43d908273159a115be817be0f5952bee10f265d4d7c9a480a33ce629682e801d     18633 SW_r0.jsonl.gz
+d4fc2760c591681e0ff65ed10abe382ff11426b8eedc703b7f519fb8bf05b0f3     54472 SW_r1.jsonl.gz
+33cf944126016795852fa8a18a942f5a47d151e33c572de6945eb4a21d2673c3     47272 SW_r2.jsonl.gz
+7e1ece08528b8a832ada844a6c40d92318e7b332f01e64e7be63b937f5b3fb81     13836 SW_r3.jsonl.gz
+76e3085d3c5bac9d828ad2f85cb88060c9f8746bb302bc1f8483b0c9656874d0     13877 tiling_summary.json
+37f7b49ef565ecc1e2cc34f2c32c7c712b96b96bc18864d341cbabec95c8ca86     17704 verify_X.json
+== joint-x-decide/certs_R -- Route I, R-mode (kept local; LARGE_CERT_MANIFEST.json)
+29120d7be036719c5d6bf2b3b148544c45454c23f7344dca838dc9f86bb8d422    163420 C0_r0_R.jsonl.gz
+3a62e4ba4c2c7e37b1e8be56f4eb409a7ebf17811d53dfb4db2a4977e107f6bc   1263851 C0_r1_R.jsonl.gz
+984bdf3f7008e619e871157e9e17ff361a0efa0ed217dc1e6ddf8bbbd0304f89   1258980 C0_r2_R.jsonl.gz
+a3abce8371187e8fdfa3439baf49bccd47a800cc1bf4717e1b28ad4cd8090bb1    114691 C0_r3_R.jsonl.gz
+3019871a5b24cec683f56cb79f51c23cc5c64e6735d4387fc18535f71ecefee8   1251440 C1c_r0_R.jsonl.gz
+770a60244d50c7af5e21907a6592bcd959ffcf3c6c0cd971a843b2f715024c2a   7662680 C1c_r1_R.jsonl.gz
+c483464af550bb49f5452decbf9d33a66f503521e02dc2c70c323c8c62593eab   7266020 C1c_r2_R.jsonl.gz
+991df62f0870ad252aa3e49a490c356bead033568c53ce12d1d97701b16aca80    766613 C1c_r3_R.jsonl.gz
+321aeb249faf73449338401f187d6e8990020c0db0c43f1c0b196c5209f83cb6      5099 C1f_r0_R.jsonl.gz
+1687c64f05474e7653d9ba146d23d3014360ad3ce5517859d638c89dedf09598      4047 C1f_r1_R.jsonl.gz
+36d3f3f41f730594cc9bd97a0a9c4cbdeaaa0d0d4bf10119ce70893754cda659      4046 C1f_r2_R.jsonl.gz
+683287e057d48c4726c12409b80b082727be7ba614529427100ca2fb186291a7      3070 C1f_r3_R.jsonl.gz
+313c9702517bd0f40e89e83ea0bda4832374004fd79521471bb28151172d2808      4048 C1i_r0_R.jsonl.gz
+6e5de752f1b17c29b790b12d84026d1a140c594f5145495eef12b638a3ef259a      3181 C1i_r1_R.jsonl.gz
+fe49376bf7742b62d1bdb03514c15d6649705ba7e677236bd62f07de167b260a      3167 C1i_r2_R.jsonl.gz
+a988e8ed1ecae1bb2e46f17e85899e3ae93bcc7697a1c31b532d97620f7edd65      2205 C1i_r3_R.jsonl.gz
+10be9f45269b87972e1e6cf004b590692474f0dcf9e26c426a0bde0e45af8754   1239835 C2c_r0_R.jsonl.gz
+dcdd46405195e62153c078db9d0897e4175db5c7f639e48a10850939f9fd1c2d   7261639 C2c_r1_R.jsonl.gz
+260aea2d80701453416838258a1df89a3a731424c5f33b3d208b24c34eb072b0   6188911 C2c_r2_R.jsonl.gz
+5fd5b1b9bdfe46817a3b66b68d9ff3fd5b2dfe7d682526889aceea764b950431    741556 C2c_r3_R.jsonl.gz
+bda8abcab767bbd7ada88d86bdf9a0ce67642a26afaf6e6d67fb64542f246cf2      5070 C2f_r0_R.jsonl.gz
+2bc6c7a98390004ef94f7274df94bbe2018aa875c6093c6996e000c0209fcf03      3889 C2f_r1_R.jsonl.gz
+32f311b85dc43cc529f5cbed06fd2cf8da8eac6e318a099026182ea3b30c8a43      3886 C2f_r2_R.jsonl.gz
+1d95f294a2c6d51e83cfc3390875be496005138f5d396e4002367cca6abf4859      3053 C2f_r3_R.jsonl.gz
+9df0a5045ffe7810b74a9500fe1e85ac83d6c955991a208f59c7df238ad9cf2d      4041 C2i_r0_R.jsonl.gz
+8e8c1c1fb108bb566cd4aff4e74f8017bf4f5bbaad33fef2a294099debb5f787      3047 C2i_r1_R.jsonl.gz
+5f6058c190cf7b2618beb860fdef9dcc87d7de57eef9f6edddd3f4309b953d0e      3050 C2i_r2_R.jsonl.gz
+0a784993015169506c86c281c27a33a0eaaa95aa70f1c56b2c25cc37251c9ec7      2194 C2i_r3_R.jsonl.gz
+0d5a1602f46a6047114783b379d6010489b7b109acff407779021aa720b0733e    114218 C3_r0_R.jsonl.gz
+e1f243e96ae973e3fddeaacaf07095dad7dfb0d93d1f3ecf94443d2433c3c9bb    763503 C3_r1_R.jsonl.gz
+17b4e51f7e6a8e3cc17212d59547f145eb66f1fbd247fd991e049ac9597b4cc7    744207 C3_r2_R.jsonl.gz
+1acad9c4f84da0acac357e134aa906cf1aeadf8445730d9bd1c4e4ab57e9b12c     66449 C3_r3_R.jsonl.gz
+a7c8754fdf0cb269f58238dcecd503371169d8a8988f5e1178e419aafb9ccc42     23560 SW_r0_R.jsonl.gz
+af21eeaef3397d39e7fdcec86e1f4794e138e60f692858bfdce1573f42351bcb    166782 SW_r1_R.jsonl.gz
+b3877908d8f4e0c4501c4c9a7f7f21cf2a2c047eb4c018a1bc3d379c31895849    144831 SW_r2_R.jsonl.gz
+e174f67a56179d2a74cfe44c640fd2d7d84853d3a3b543e07ba11b0034647f3f     15975 SW_r3_R.jsonl.gz
+922deaff705865060d1d33b3eb0ce4175b8a59377b392f1fbc44a92ecc340b89     43589 tiling_summary.json
+5ee2a9fde99d5781538870a899253cb6dbbd85f22f8ec7e9e358fefe0ff1bd77     17569 verify_R.json
+== joint-lp-decide/certs -- Route II, Theorem J weak form (kept local)
+1b3427411ef7ee1d4b4685fb4fd997948430eb3a501ac1ccac31a3c98b09d7e4   2157798 const00.jsonl.gz
+d1e522984f50944280700dbaf0855040d7402e4f8e135d4d92bb89be86be04e5       185 const00.summary.json
+950c8a7db661d647b252ba29e66ced0b05d6c06e3a5ad0c7ac3e13e48a122d53  12842768 const01.jsonl.gz
+bf2628ff3ad223988a127b27d2c7df1cd87cf8e557041bbbfd602fdc55124b4d       188 const01.summary.json
+a97a14804e402e26f9996e49f62e7741feeed9a91907295f816a308f1bc941ba  13268090 const10.jsonl.gz
+b181dd896a24040ceec9e8687f649d7c2ec4a36ba755328a327f22484d3fa863       188 const10.summary.json
+181749fc66f4517a73867cee86b4b721734a1845dc1f42607f54ddf8f871101e  37939652 const11.jsonl.gz
+b4ab6731d99c5d366272980c187bc7fcca74dede347abe87b51305cc4463aec1       189 const11.summary.json
+8023fd95555bb4fb5121deb9f012f4650b9e5f86f88070f923491eead9238532    133817 switch0.jsonl.gz
+f19f3a7023c0816bc513a84955219ae732fbb552f4155823d00738a2269a0515       185 switch0.summary.json
+0e9a959ad0cf00263372bf2132e1452dd2c76d0f351699be1856e74bad32ee41    317254 switch1.jsonl.gz
+7e4cdbf6c4cfdb4439bb43339202168d15e049741d368c37cc53c1a65afb7443       187 switch1.summary.json
+== joint-lp-decide/certs_full -- Route II, strong form, five classes (kept local)
+960fa1051a8f51a9da8081b0d4938c03b8e9d362ac9bc1e9235cc19a408af37f   5723340 const00.jsonl.gz
+f7addc0a3ce6d189ae3314be78dba5b458807a9f20e802a4e80a92b7dee88921       186 const00.summary.json
+4d226bc227d424f321d7154de19b89b8aeff8cbc4dd6631a91dbe697eead0846  22986105 const01.jsonl.gz
+e2caa8a8bef332b80e8f1c2fd598966b8e4c8dca30753f9e11a19893c18dc485       187 const01.summary.json
+22f59bfbb1b3ac1987aec6b07fd7a2952528bfe7f51074d93fe96425dc24f980  23318040 const10.jsonl.gz
+9fdb8b1848181540a666d2eb0453d817015ed7820a2834365bca6743906d6516       187 const10.summary.json
+2ab43796ad59781280865748269d7b8368638102b1d546c89a7fd1fd11a72aa3    182081 switch0.jsonl.gz
+6344e219443d01e648b1403951f56f481cba28e4567b9868d98b430c52ddd08c       184 switch0.summary.json
+b5f83a880dda420f0085e44523fae61081c51f2245dde3aa19ffade42edaab36    365059 switch1.jsonl.gz
+b374a801ce52af058b86b71d963b37cf6176eca862c05f10e1d7fa6e6903a49c       185 switch1.summary.json
+== joint-lp-decide/certs_patch -- Route II, const11 patch, INCOMPLETE by design (kept local)
+9ff2a357d76cda0371435db0c884e2ce21310ca8c2c74c5c18b64b47cb347767  25299342 const11.jsonl.gz
+dcc3ca0c37531e2f3317a01ef45b6cfe7a50465351911d164faf7e0d024c2a21    573696 const11.summary.json
+== core-plus-x/cert2/r1_jb -- Route III, Theorem B1 (tracked at c6f8e6f)
+8e03e77200a989d2dd8a8ab076274cd93161a1f7313d0f27bcf21f0e1d99f6fe        20 domain.json
+48c4da8766b105e58f9c8b7b7317fb67890979bcdf9915abda62574132e0f887      3374 tasks_0000.jsonl
+7b6a767f6c546b251601a4fea8db4db87c714927c07efeb696f39cf234af91ee      7748 tasks_0001.jsonl
+52587075317982f0c3b2ca165945446f6c38533e0e4d619937b156c865342f07     36818 tasks_0002.jsonl
+a1c31dcefa04205c7481590548f641c47240a438507aa1a011ce50f6562e3405     83424 tasks_0003.jsonl
+19c8463f36b4a84d7ad164137e14424ef6ccb75783e57baedf2ae27d2b1a117c    156053 tasks_0004.jsonl
+53dbbd2037e09c518eb5127a2905816cfdab90cff378b088ed7d2e4cf5760cca    247874 tasks_0005.jsonl
+aafee7c9529c088b92d0fd468f1ac7995477fa500105c604da41da0d8ddaae94    300048 tasks_0006.jsonl
+06b61a0fb471d05894680e32493d6165b735b04893748715ff70a10c1115cf97    252602 tasks_0007.jsonl
+116fd4b84452505a94679081fba51a22d8afd374bd37166c927c11fffad21e79    102332 tasks_0008.jsonl
+6b1498a2e731b4bfb7d3085d32ff1414d2586cb87da37fda4d2335e90467d7dd     21290 tasks_0009.jsonl
+885bb7de29c3ec1f748c642b7a0408ff908587fcade82a19d42624eb00251164     15661 tasks_0010.jsonl
+f7f459c4d056a83fb6c3a5e17acbcabeb5a80d4786331c1ce2537302ea45979d      5099 tasks_0011.jsonl
+f87544c50c064a8238a2e6645c4505254974163e5edcbf9749326eeb09fb452d    266286 verify_progress.jsonl
+== core-plus-x/cert2/r0_jb -- Route III, Theorem B0 (tracked at c6f8e6f)
+7f57a80b07f81ec1026ac62aa497653066336bf3735448be8429f4b3665f12fc        20 domain.json
+0c6453edd516b5a5807d76d13ed1b39320cf7c935b39425960f21a9940511bd5      2716 tasks_0000.jsonl
+5ba37bbb5b6b39cc96988efe16868ea14cbe632a67d26a46cdb174f2b379262b     12040 tasks_0001.jsonl
+3f9b5acadb4ded1d2f761afc1a08bf1d8f9efe9d374e73bdf2396dd9d14c98c2     46233 tasks_0002.jsonl
+8c4188a58d5a956704024d870fd6fbcc542f5f49d42a99bdc187e562c467f234    169626 tasks_0003.jsonl
+fd7ca9afdc4fb3862b124eba795b630cd90d3114cb29063b239e97d6addaf10f    393074 tasks_0004.jsonl
+fa2b855658f2178adc9540e10521cbce2acee174526cbeb39bc9594e24902c56    693230 tasks_0005.jsonl
+373a333f21fd7b4a828b45afedededfe0fe8cb4aadc737eda99fe30af831cb2d    902406 tasks_0006.jsonl
+6d6fdcee600276adc8e5ee48c4eebbb6a4a16c5d94fc234c008443ccc54628de    838713 tasks_0007.jsonl
+701d0e34c67fe389fcb07330870d7b7767f68a8388ff5ae21ab993b78dd721d5    679381 tasks_0008.jsonl
+e351568bc88f9e1831f80e04bfb9c2f836210314b9d965714aa8b023935c47cd    521176 tasks_0009.jsonl
+68e5010a46293d3eef471617e834d44e4276e00bf408bb3c56383dbb390157da    368280 tasks_0010.jsonl
+9c27ba2cca73e768365504072c23f0ce1688a07bfac3dacf2a613638e70cc25d    279756 tasks_0011.jsonl
+6fd7b40e8fab48cb09e53817983de0e1e4beed97602059eabd40e48d71291e9a    194408 tasks_0012.jsonl
+f0f81cd55fee96c436e19302a932036ee842794bc6fb53bc1eb48fea0ae49ab8    113790 tasks_0013.jsonl
+be1c218441df6eb89aa37e3b04c0aef58346bd05ab8cd4019d23a6154d7415a8     40359 tasks_0014.jsonl
+60bcdfd0980d8a46a3e254479f5ed81fcd9157db10f3f22a61865054e0a1ff59      9283 tasks_0015.jsonl
+1225fc58c67f18a93af41bca4b40381d43902356ec2e723247551dd9f175a50a   1575810 verify_progress.jsonl
+== core-plus-x/cert2/ctl_r0_nojb -- Route III, negative control, not a certificate (tracked)
+ca58b3475ad27f9374943df83b92be6888f8d1e440c5992b3a4c653d096e125b        21 domain.json
+fd11348d3747ca4eef75fda7e4bec8f900162842db970b682d8461e26b473437      2755 tasks_0000.jsonl
+2dee8b3e9ce4599556eab308b3c49251bf67f3d3c05add5b095e236c4e074b2f     11906 tasks_0001.jsonl
+a5b8e51d3141c5965564cf32dafbf92b43cd475968dd5771409dfccdd7ea3a57     48740 tasks_0002.jsonl
+ca514bba12bdb5290517a7b9dd1a943ca6e521b3c61eea3b66b45fdde7f86ce0    190526 tasks_0003.jsonl
+ae16eea1878becd771734d531d1176f380c9d1f7bd021565bba0bdd20decaacd    516084 tasks_0004.jsonl
+d56cab495c530c593421a090fd9529e7eb45790e0910e0d0fe8ff1e1bba75b8c   1115617 tasks_0005.jsonl
+be2e2dbdffab2c3b8f76b71b7aff54ad190d5203d0a32ff108cbc2af4e46b7b7   1872972 tasks_0006.jsonl
+82b43bf97b9ebabfd2c67767c60171aaabfd2f04f52380cc67d5472b556555ac    294888 tasks_0007.jsonl
+== archive/.../family-B (SC1) -- SC1 certificate (archive, c317736; = family-B/SHA256SUMS.txt)
+dd2fda55900df8c8817a3a65323b1f046e9dcd734bb6a40d9c83b629ca5d6aad    101819 cert_k0r0.jsonl
+94163aae63284c5eb441ba4390989dfdd6975a7ef463596e99d3f1d6bac9262e    178181 cert_k0r1.jsonl
+b10e857782c4c542c1d2ce92b5c9897664767d383f506536cf9c41d3172818f1    178216 cert_k0r2.jsonl
+568c6b3e0af05259363fac60712390674af9d53256268bbf4d21a53e416dedbd    101819 cert_k0r3.jsonl
+587105c297c2e98002f6eca3230822d2ad26cbd3a5ae88ed4a8d1c1c760291d0    178216 cert_k1r0.jsonl
+2b1b39a7e07c6b2cb899c478e5407788444dddb0049901a8de26cd4fae8c57dd     20824 cert_k1r1.jsonl
+4ce1b11d74776980a3f782b176aafaed717bc6246198d2a20457cc562b7f8ce9     20824 cert_k1r2.jsonl
+09d764125c49a93de467e7ee1654d25c9da343545f09a7849cc28dc657420068    178181 cert_k1r3.jsonl
+97e92cc2aaba24f1ef6a58cf8efbb325ad0eb69338217f5c7e11c60dc8a6f37e    178181 cert_k2r0.jsonl
+558ea34e0288d3acad14efa8ec64d50de9b7e608fe38d796c0b3283262686914     20824 cert_k2r1.jsonl
+04ab27737d176fe5beea7c9433f48279aa43ad85f4c60d4894b32b88a7f1105a     20824 cert_k2r2.jsonl
+62b5ca04a1d2e71e4befef3b88c6f9cf37dd5640a281bdf90d7e0e7937bd8fa7    178216 cert_k2r3.jsonl
+10885feca440062c71f1d262b2e6c2cdfdefbfec5dd9f9666cc481b4b299955d    101819 cert_k3r0.jsonl
+e7a66cba342a3d36e24e736dcecaad233de06fac7180fb9cd83ed138e6d9c57f    178216 cert_k3r1.jsonl
+aaf26967b3d2e9e4cd3f421ec4458189b4fbd901542a3f8134c78f19d5da6e23    178181 cert_k3r2.jsonl
+062530e3ffdd0fe69fd4c62fcea2177d80976c84c9e4f96b48a1bffccc1e43c7    101819 cert_k3r3.jsonl
+== key documents and verifiers (all at c6f8e6f unless marked local)
+4b5a75c04abf5a5d9e0f72cbe5a6200f62a6197c5b000b58e5bf8f20eadff2f0 core-plus-x/CORE_PLUS.md
+0d5b0f93538afd3c64e63a555948bac2d861ec3a6dae8b167a000ca34b874244 core-plus-x/bb2.py
+c84c764694ac5ce1a77d8f02ddc7987654366c1e10e97bfc990f18668c86b326 core-plus-x/bb2_search.py
+378aa9881ea5cc74b95cce0cc3a90dc54ef6cff40cfb524138095a8b4b400af5 core-plus-x/bb2_verify.py
+f8a3d8a9c1b9c1dee3ae72b92b0d99109db7bdf8d8d24a3e0edd78b66fdf5bb9 core-plus-x/out/verify_r0_jb.json
+ef39c0e7f93679cbfd193ac9e66cc14ddbf6be2e2c658ab8633c1524afd3a8bc core-plus-x/out/verify_r1_jb.json
+63ba0e4cdd37f002d66c7e15bbe4ba5bd11ad158c615f59037a3f94fbdc51f61 joint-lp-decide/JOINT_BUDGET.md
+45bfaac431939d03a42e3b7ddd8189622cf0dae448cc2f1556ddbb2136cc4c20 joint-lp-decide/claim.json
+541be2acccfeaa41c184252ec92f5832687334e16ee69e04079a25f187b37155 joint-lp-decide/jlp.py
+b6c4510f0ac51b90727da9bb33b0bd1139897ba6fe5e4b3fb92030f0ac4e5c24 joint-lp-decide/verify_certs.py
+0a79759579bd4781c772e699a321d9acb13e18e611679e3f24754e0af99e8cd1 joint-x-decide/JX.md
+2462c1dafb5f2ba8b207c3857c16e6c660a7aa68470dce22e54fb2f0e1df1f34 joint-x-decide/REPORT.md
+ca1d103ba6dcf80c1d0b5414766516c61dcde42276a4eea67eeaf4d7d3279f81 joint-x-decide/certs/verify_X.json
+37f7b49ef565ecc1e2cc34f2c32c7c712b96b96bc18864d341cbabec95c8ca86 joint-x-decide/certs_alt/verify_X.json
+0ce18a0b4aeb2205e6efc0fe9ebb0fb61cba93951e75ed2cf597064693ce9d1e joint-x-decide/claim.json
+5b1046d98922205f39a67805722b817aebafba2cea07b8cb7282432e49e81502 joint-x-decide/claim_R.json
+3ec4266bd1351593be557003688e8e33b9b8366986a74fdb882fe09cad7671cb joint-x-decide/jx_lp.py
+cf4bf7cd8167efb4e2c3e7ffc97ed4fb901982db25cb8e297d6ec7e8627c779e joint-x-decide/jx_verify.py
+f6c49c96f2f6a7c59392a248a20667f41bf056544c6cdcc25c172c9c01cd80f5 xaudit-core-plus-x/out/xreplay_r0_summary.json
+3a0d85597dd61c15086daabe0bf0ff622fc4d27ad6cb8f0b4e30137c1b1409d1 xaudit-core-plus-x/out/xreplay_r1_summary.json
+2af19f8878cfbf407b7e691ba8a9363cd57666536967bf2e2abb6f96b45c9a5d xaudit-core-plus-x/xverify.py
+a68d9f23af3574f3a0efbfe2dab8d64e378fa7e5ff85b751473eda96c91b1153 xaudit-joint-lp-decide/xv_verify.py
+af44c72049c73234bee28b0c5480727eab6a860bfc1492c931a4816c4a180ac5 xaudit-joint-x-decide/ax_verify.py
+7a7ebfe019e9c5d2e1780c41bd94104c14022dc924145e80487ff00376637129 xaudit-joint-x-decide/ax_verify_R.json
+ea542d8e9150ee34294357daf4e3e379fd491365eaaced9713ccb32515c7e4df xaudit-joint-x-decide/ax_verify_X.json
+06146736817bf75c75f27cf1050d6b656b1f1f64e1e289debedd9c6030e41052 xaudit-joint-x-decide/ax_verify_alt.json
+\end{verbatim}
+}
+% END HASH APPENDIX
+
+\end{document}

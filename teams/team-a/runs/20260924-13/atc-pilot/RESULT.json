@@ -1,0 +1,134 @@
+{
+  "summary": "REPORT: atc-pilot (Team A run 20260924-13; A-20260924-014 P2 / A-20260923-007), the single gated pilot. The harness refused REPORT.md, so REPORT.txt is the report file. This summary gives its full substance.\n\nSTATUS: STOPPED by the predeclared stop condition. The result is partial. One closed tilt box of side 1/256 is certified exactly (candidate TEAM-A-R13-ATCBOX77). The strip is NOT covered, and no escalation was run. Bounds are unchanged: 461300/99853 < s_17 <= U. G and OPT are unresolved. E1 (k=7, outside C14) is not in this model's domain and is never excluded.\n\nProvenance and tools:\n- Worktree codex/team-a at HEAD 48c61f5e; queue revision 17 at 708739c.\n- Own code, Python standard library, exact Fractions. Git was used read-only. At most 2 processes ran at any time.\n- Interaction code was read and pinned, not imported: tp_point.py (c9fc5f86), tp_general.py (dc8a1c6a), tslib.py (38bc0a8c), w14_check.py (c0f51b4e), LEMMA_ATC.md (7a73b72b). All match the producer's SHA256SUMS.\n\n1. TARGET AND PREDECLARED CONFIGURATION (PILOT_CONFIG.txt, pinned in out/PRE_RUN_SHA256.txt)\n- Model: the T-only ATC model with three rows:\n  - the C14X typing box of cell 0102 (C14-FOUND);\n  - single-square ATC(a) on the 328 band lines of tp_point.py, using the Fix tokens of H={(0,1),(1,2)};\n  - disjoint interiors of the two T squares.\n- Signs are (-,-). The tilt variable is m=tan(t/2).\n- Strip: |m-M0|<=1/32 intersected with [r3,M], where M0=497689/1280000 and M=41422/100000.\n- Grid: I_j=[M0-1/32+j/256, min(.., M)] for j=0..14. That gives 120 boxes with i<=j (label exchange), processed in rings around (M0,M0).\n- Enclosures:\n  - Lemma OCT inner octagon K=kappa R_th0 Q cap kappa R_th1 Q, with kappa=(1+cos Delta)/2 <= cos(Delta/2).\n  - Chord extremes are taken at the corners of the centre box.\n  - Typing box Z(I) uses f_lb=f(w_up).\n  - Pair test: an exact aggregate Minkowski/SAT condition over the endpoint edge normals.\n- Centre quadtrees: start depth 5, maximum depth 18.\n- Caps: 1200 CPU-s per box, 6300 CPU-s for the pilot lane, 2 CPU-h overall.\n- Floats are used only to choose which line to try and which boxes to split. Every refutation is decided exactly.\n\n2. RESULTS\n- (R1) THEOREM ATCBOX77 (CONDITIONAL on TEAM-A-R08-ATC).\n  - Class: every admissible packing at L<=V in C14^c(H) (si12). Closed squares, disjoint interiors, contact allowed, open chords.\n  - Statement: no two sign(-1) T squares are both typed in cell 0102 with m_0 and m_1 in the closed interval I_7=[492689/1280000, 497689/1280000] (t in [42.1047, 42.4942] degrees).\n  - The witness tilt point (M0,M0) is a corner of this box.\n  - Certificate: 4756 leaves (2668 refuted on named lines, 2088 kept, depth <= 12); the exact pair condition holds on 8 normals.\n  - Replayed by the independent checker: PASS.\n- (R2) STOP at box I_7 x I_8 = [492689/1280000, 497689/1280000] x [497689/1280000, 502689/1280000]. It was not refuted because it exceeded the 1200 s per-box cap. The cap is only checked between rounds, so the process reached 1412 CPU-s; the worker then killed it. This is logged in out/pilot.log.\n- (R3) Uncovered: 119 boxes with i<=j (list in out/UNCOVERED.txt), plus their mirror boxes. Box (7,8) failed. The other 118, including (8,8), were not processed.\n- (R4) Feasible-point search in box (7,8) (51 CPU-s):\n  - All 25 exact tilt pairs of a 5x5 grid are point exclusions.\n  - No feasible point was found, so no model obstruction is exhibited.\n- (R5, HEURISTIC) In box (7,8), the worst aggregate excess is 0.0416, 0.0176 and 0.0068 at centre depths 12, 13 and 14. The opposite normal stays at -0.00057. Extrapolating the trend gives a limit near -0.002. The failure looks like a refinement-cost failure.\n- (R6, DISCOVERY, not counted) Box (8,8) was refuted at depth 16 in a run that was not saved.\n\n3. CONTROLS\n- Point mode reproduces TP POINT EXCLUDED (--) with the producer's exact round counts.\n- Cross-pair control on the nine actual 16-square packings (si20; used to test the box machinery):\n  - 20 tilt-interval combinations.\n  - No box containing an actual centre was refuted, at any depth from 0 to 18 or on any of the 328 lines.\n  - The pairs are admitted, so the soundness stop was not triggered.\n- The si12 coupled witness is refuted in its tilt boxes.\n- atcbox_check.py uses independent code (clipped polygon, edge-intersection chords, greedy decision, integer extremes): PASS.\n- All 8 certificate mutations were rejected.\n- Exact samples: 400 actual squares from refuted leaves violate ATC(a); 400 actual pairs from kept leaves overlap.\n\n4. FOR THE JOB\n- Implied: the si12 pair type (0102,0102;-,-) has no packing with both tilts in I_7. This is a positive-measure box. The coupled R14^X14 relaxation has a witness at its corner.\n- Not implied: the rest of the job's tilt domain, the other si12 types, the other signs, si4, si138, C13 or k>=4. No job, orbit or class is closed.\n\n5. BUDGET: at most about 2400 CPU-s in total (pilot 1412, discovery at most 820, checks and replays about 160). This is under 2 CPU-h.\n\n6. REPLAY: run zsh replay.sh from the directory (about 72 CPU-s). It prints PASS for check, mutations, sample and control, and then \"25 excluded, 0 not excluded\".\n\n7. RELEVANCE\n- Validity stage: reported, with an exact own-code independent replay. There is no non-author audit yet.\n- Dependency status in control/claims.json at 708739c:\n  - C14-FOUND: accepted-master-audited.\n  - H16W105: accepted-master-audited (inactive here).\n  - TEAM-A-R08-ATC: not registered (a Team A candidate with a SOUND non-author audit). It is the only non-accepted dependency.\n- Exact gain against ACCEPTED scopes: one box I_7 x I_7 of the si12 residual, which no accepted scope covers. It upgrades the point exclusion TP(i)(--) to a positive-measure box. The gate's success criterion is not met.\n- Remaining gap: 119 of 120 boxes, and everything beyond the strip.\n- Proposed decision: STOP per the gate, with no scale-up. Give the (7,7) certificate to the planned non-author adversary.\n  - Proposed category: a cost obstruction of this configuration, not a model counterexample, plus a tiny proof ingredient (candidate).\n  - Reopening condition: new information beyond ATC(a), such as ATC(b) probes or TS2 between T chords.\n  - A cheaper refinement schedule would be an algorithmic change. It is not new mathematics and is not authorised here.",
+  "status": "partial",
+  "exact_statements": [
+    {
+      "label": "TEAM-A-R13-ATCBOX77",
+      "statement": "No admissible packing at L<=V=11689/2500 in C14^c(H), H={(0,1),(1,2)} (si12), has two T squares of sign -1 that are both typed in cell 0102 with m_0 and m_1=tan(t/2) in the closed interval I_7=[492689/1280000,497689/1280000]. Equivalently, the T-only ATC model is empty on the closed tilt box I_7 x I_7 for (0102,0102;-,-). The committed witness tilt point (497689/1280000, 497689/1280000) is the corner of this box.",
+      "domain": "Closed tilt box I_7 x I_7 (side 1/256 in m; t in [42.1047,42.4942] degrees for both squares); all centres; closed squares; disjoint interiors; boundary contact allowed; open chords. Dependencies: TEAM-A-R08-ATC (not in claims.json at 708739c; Team A candidate, non-author audit SOUND) and C14-FOUND (accepted-master-audited).",
+      "status": "CONDITIONAL",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-13/atc-pilot/PROOF.txt",
+        "teams/team-a/runs/20260924-13/atc-pilot/cert/atcbox_cert.json.gz",
+        "teams/team-a/runs/20260924-13/atc-pilot/atcbox_check.py",
+        "teams/team-a/runs/20260924-13/atc-pilot/out/check.log",
+        "teams/team-a/runs/20260924-13/atc-pilot/claim.json"
+      ],
+      "replay_command": "cd teams/team-a/runs/20260924-13/atc-pilot && /opt/homebrew/bin/python3 make_cert.py && /opt/homebrew/bin/python3 atcbox_check.py"
+    },
+    {
+      "label": "LEMMA-OCT",
+      "statement": "For th0<th1 with Delta=th1-th0<pi/2 and 0<kappa<=cos(Delta/2), the octagon kappa R_th0 Q cap kappa R_th1 Q lies in R_theta Q for every theta in [th0,th1]. The pilot uses kappa=(1+cos Delta)/2, which is rational for rational m.",
+      "domain": "Unit square Q=[-1/2,1/2]^2; all such angle intervals.",
+      "status": "PROVED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-13/atc-pilot/PROOF.txt"
+      ],
+      "replay_command": "(analytic; exercised by /opt/homebrew/bin/python3 atcbox_sample.py 400)"
+    },
+    {
+      "label": "PILOT-STOP-7-8",
+      "statement": "Box I_7 x I_8 = [492689/1280000,497689/1280000] x [497689/1280000,502689/1280000] was not refuted within the predeclared limits. The per-box CPU cap of 1200 s was exceeded; the process was killed at 1412 CPU-s. The pilot stopped, and 119 of the 120 boxes with i<=j remain uncovered (out/UNCOVERED.txt).",
+      "domain": "Pilot configuration of PILOT_CONFIG.txt (centre depth <= 18; 328 lines).",
+      "status": "COMPUTED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-13/atc-pilot/out/pilot.log",
+        "teams/team-a/runs/20260924-13/atc-pilot/out/UNCOVERED.txt",
+        "teams/team-a/runs/20260924-13/atc-pilot/PILOT_CONFIG.txt"
+      ],
+      "replay_command": "zsh run_pilot.sh (not re-run: it would redo box (7,7) and stop at the cap on (7,8))"
+    },
+    {
+      "label": "FEAS-7-8-GRID",
+      "statement": "The T-only ATC model (328 lines, typing, T-T) is exactly empty at each of the 25 rational tilt pairs of the 5x5 grid of I_7 x I_8. No T-only-ATC-feasible point was found, so no obstruction is exhibited. These are measure-zero point statements only.",
+      "domain": "The 25 grid tilt pairs; signs (-,-); si12 cell 0102 twice.",
+      "status": "COMPUTED_RIGOROUS",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-13/atc-pilot/feas_search.py",
+        "teams/team-a/runs/20260924-13/atc-pilot/out/feas_7_8_n5.log"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 feas_search.py 7 8 5 580"
+    },
+    {
+      "label": "BOX-MACHINERY-CONTROL",
+      "statement": "For the nine actual 16-square cross-pair packings (si20, cells 0101/0202) and each 1/256 tilt interval containing their m (20 combinations): every dyadic box containing an actual centre, at depths 0 to 18, is refuted on none of the 328 lines, and the depth-18 box pairs are not certified as overlapping. In addition, 8 of 8 certificate mutations are rejected, and 400+400 exact samples pass.",
+      "domain": "Finite controls; a consistency check of the implementation, not a proof.",
+      "status": "COMPUTED",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-13/atc-pilot/out/control.log",
+        "teams/team-a/runs/20260924-13/atc-pilot/out/mutations.log",
+        "teams/team-a/runs/20260924-13/atc-pilot/out/sample.log"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 atcbox_control.py; /opt/homebrew/bin/python3 atcbox_mutations.py; /opt/homebrew/bin/python3 atcbox_sample.py 400"
+    },
+    {
+      "label": "FAILURE-DIAGNOSTIC-7-8",
+      "statement": "In box (7,8), the worst aggregate pair excess is 0.0416, 0.0176 and 0.0068 at max centre depth 12, 13 and 14 (the opposite normal is -0.00057). Extrapolating suggests a negative limit near -0.002, i.e. a refinement-cost failure rather than a model obstruction.",
+      "domain": "Float-guided diagnostic after the STOP.",
+      "status": "HEURISTIC",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-13/atc-pilot/out/disc_margin_7_8.log",
+        "teams/team-a/runs/20260924-13/atc-pilot/disc/README.txt"
+      ],
+      "replay_command": "/opt/homebrew/bin/python3 disc/margin.py 492689/1280000 497689/1280000 497689/1280000 502689/1280000 14"
+    }
+  ],
+  "witnesses": [
+    {
+      "name": "cross-pair positive control (9 actual 16-square packings, 20 tilt-interval combinations)",
+      "what_it_shows": "The box machinery never refutes a box that contains an actual configuration, so the soundness stop was not triggered.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-13/atc-pilot/out/control.log"
+      ]
+    },
+    {
+      "name": "si12 coupled witness wit_12_c_0102-0102_mm",
+      "what_it_shows": "This relaxation point lies in both witness tilt boxes and is refuted there, at chain depths 7 and 8 (consistency only).",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-13/atc-pilot/out/control.log"
+      ]
+    },
+    {
+      "name": "certificate mutations M1-M7",
+      "what_it_shows": "The independent checker rejects all 8 corrupted certificates.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-13/atc-pilot/out/mutations.log"
+      ]
+    }
+  ],
+  "remaining_gap": "The pilot stopped at box I_7 x I_8 (CPU cap exceeded; not refuted, and no feasible point found). 119 of the 120 strip boxes with i<=j, and their mirrors, are uncovered; the exact list is in out/UNCOVERED.txt. Only I_7 x I_7 is certified, and it is conditional on TEAM-A-R08-ATC. Also untouched:\n- the rest of the pair type's tilt domain [r3,M]^2;\n- the other five si12 same-cell types;\n- the other sign classes;\n- si4, si138, C13 and k>=4.\nNo job, orbit, class or bound is closed. The certificate has had no non-author audit yet. Per the gate there is no escalation. The reopening condition is new information beyond ATC(a), such as ATC(b) probes or TS2.",
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/PROOF.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/PILOT_CONFIG.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/claim.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/cert/atcbox_cert.json.gz",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/atcbox.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/atcbox_pilot.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/atcbox_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/atcbox_control.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/atcbox_mutations.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/atcbox_sample.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/feas_search.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/make_cert.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/replay.sh",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/run_pilot.sh",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/SHA256SUMS.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/UNCOVERED.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/PRE_RUN_SHA256.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/pilot.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/check.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/control.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/mutations.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/sample.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/feas_7_8_n5.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/disc_margin_7_8.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/replay.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/out/pilot_stdout.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/disc/README.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/disc/try_point.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/disc/try_pair.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-13/atc-pilot/disc/margin.py"
+  ],
+  "adversary_should_attack": "1. Lemma OCT: the nonnegative decomposition of n(theta), the bound alpha+beta <= 1/cos(Delta/2), kappa=cos^2(Delta/2) <= cos(Delta/2), and the sign convention theta=-t.\n2. Lemma TY: f is decreasing in w, and w_up=w(m_hi) is at least the maximum of w on I_7 ((m_hi+1)^2<2).\n3. Chord existence over the whole offset interval, and the convex/concave extremes at the corners of the centre box.\n4. The slot decision versus the checker's greedy decision; tokens below the T chord form an initial segment.\n5. Lemma PR: the Minkowski difference, the edge normals of K0-K1, and closed leaves on shared boundaries.\n6. The typing box of cell 0102 as an instance of C14-FOUND (B2/B3, live components).\n7. Rule compliance: the kill at 1412 s exceeded the 1200 s per-box cap because the cap is only enforced between rounds; the centre depth of 18 was fixed after discovery runs; no box was processed after the STOP."
+}

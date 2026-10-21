@@ -1,0 +1,42 @@
+{
+  "id": "TEAM-A-R02-C14X-COUPLED",
+  "family": "A-14 (typed relaxation R14 AND X14, coupled mode; S1/W+/S2 strengthening)",
+  "status": "candidate",
+  "statement": "(a) The coupled rows of C14X.md s3 are necessary conditions for actual packings of the class: ch:ax:a:b (W2 between two cores, hypotheses on the core boxes), coupled tc rows (separating axis between a T square and a closed core whose centre is a variable in its box), and the linked window rows pk:i:S:mK:lc/hc (Lemma LW of DERIVATION.md, offered only when exactly four cores with ordered other-axis boxes cover the lines just outside a valid end). (b) The strengthening rows of ORBIT20.md s3 are necessary conditions (DERIVATION_STRONG.md): Lemma S1 (aa:a:b, 8 options), Lemma W+ (tightened core boxes 'wl', constant structures), Lemma S2 (ta:i:c, 12 options). (c) With these rows, rebuilt independently in kc_coupled.py / kc_strong.py on top of kernel A (xa_lib.py, byte-identical copy), the following certificates are exact-verified (PASS): the 29 complete coupled jobs of c14-merge/certs (cbdaffe), including the 8 si-20 cpairs; the 36 complete mcpairs of si 185 (mov-c); the 6 complete si-12 cpairs (const12); 47 complete mcpairs/mctriples of si 138 (mov-a); 88 complete mcpairs of mov-coupled; the 12 point certificates and the 2 partial tile files of c14-orbit20 (run 03); snapshots of the c14-orbit20-2 tile files (see VERDICTS.json). 0 FAIL, 0 UNSUPPORTED; jobs whose own summary lists open boxes are INCOMPLETE and never counted. (d) From my own replays only (kernel A decoupled + my coupled rows), the moving structure si 185 has 0 open cell multisets (9 closed only by coupled mcpairs), CONDITIONAL on the dependencies.",
+  "domain": "Admissible packings of 17 closed unit squares in [0,L]^2, L <= V = 11689/2500 (container enlarged to [0,V]^2), interiors disjoint, boundary contact allowed, open chords, generic phases (C14-TOK); exactly three unsigned tilts in (1/64, pi/4] (m = tan(t/2) in [1/128, 41422/100000], both signs); constant-hole structures (TOK (e),(g)) and Lemma M moving patterns (TOK (c),(e)). The W+ boxes are derived for constant structures only.",
+  "dependencies": [
+    "TEAM-A-R02-C14-TOK (candidate; audited SOUND; not master-accepted) -- CONDITIONAL",
+    "TEAM-A-R03-C14X-W14 / -CONST / -MOVE = C14X.md ss1-4, 6 (candidates; audited SOUND by xaudit-c14-struct-decide; not master-accepted) -- CONDITIONAL",
+    "FOURTEEN Lemma core (an A square with tilt <= 1/64 meets every axis line through its open core in a chord of length >= 1), re-checked by kernel A",
+    "Lemmas S1, S2: unconditional (proved in DERIVATION_STRONG.md); Lemma W+: conditional on the Fix bounds of C14-TOK (e),(g)"
+  ],
+  "not_used": ["RP3", "RP4 (Team-A-audited, not master-accepted)", "MP6", "MP7 (unaudited)", "TEAM-A-R01-STRUCT", "TEAM-A-R01-RP4O1 (candidates)", "SC1", "TA1", "FF1", "master-accepted WP147, CM9, F15, RC1 (not needed by the rows)"],
+  "evidence": [
+    "teams/team-a/runs/20260923-03/c14r2-kernelA-coupled/DERIVATION.md",
+    "teams/team-a/runs/20260923-03/c14r2-kernelA-coupled/DERIVATION_STRONG.md",
+    "teams/team-a/runs/20260923-03/c14r2-kernelA-coupled/kc_coupled.py",
+    "teams/team-a/runs/20260923-03/c14r2-kernelA-coupled/kc_strong.py",
+    "teams/team-a/runs/20260923-03/c14r2-kernelA-coupled/VERDICTS.json",
+    "teams/team-a/runs/20260923-03/c14r2-kernelA-coupled/REPORT.md"
+  ],
+  "producer_commit": null,
+  "independent_audit": {"status": "pending (this worker is the non-author checker of the coupled mode and of the S1/W+/S2 rows; its own derivations need a further reviewer)", "commit": null, "report": null},
+  "replay": [
+    "python3 kc_replay.py ../../20260923-01/c14-merge/certs merge_cbdaffe 2 --dc 20   -> coupled verdicts {'INCOMPLETE': 25, 'PASS': 81} (29 coupled PASS incl. the 8 si-20 cpairs; 52 si-20 decoupled pairs PASS)",
+    "python3 kc_replay.py ../c14r2-shards/mov-c/certs r2_mov-c 2 --dm 182,185 ; python3 kc_closure.py r2_mov-c m:182,185   -> si 185: decoupled-only 9 open, with coupled 0",
+    "python3 kc_replay.py ../c14r2-shards/const12/certs r2_const12 1   -> {'PASS': 6, 'INCOMPLETE': 3}",
+    "python3 kc_replay.py ../c14r2-shards/mov-a/certs r2_mov-a 1   -> {'PASS': 233, 'INCOMPLETE': 7} (47 coupled PASS, 1 coupled INCOMPLETE; the rest decoupled, from the run-03 --dm 30,138 pass)",
+    "python3 kc_strong.py point ../c14-orbit20/certs_point/*.json   -> 12 CERT OK, KC_STRONG PASS",
+    "python3 kc_strong.py tile ../c14-orbit20/certs_tile/H1H1_pp ../c14-orbit20/certs_tile/H1H1_pm   -> all trees OK; covered 0.4062 / 0.2080; INCOMPLETE",
+    "python3 kc_strong_tests.py 200 -> KC_STRONG_TESTS PASS",
+    "python3 kc_strong_witness.py -> KC_STRONG_WITNESS DONE (all 9 coupled witnesses violate S1 and W+)",
+    "python3 kc_witness.py -> KC_WITNESS PASS",
+    "python3 kc_rowtests.py 900 -> KC_ROWTESTS PASS",
+    "python3 kc_controls.py -> KC_CONTROLS PASS",
+    "python3 kc_mutate.py -> KC_MUTATE PASS",
+    "python3 kc_e1_control.py -> KC_E1 PASS",
+    "python3 kc_verdicts.py -> VERDICTS.json"
+  ],
+  "coverage_gain": "No new unrestricted exclusion. Coupled and S1/W+-augmented certificates now have a non-author exact check, so the round-2 merge may count them: si 185 closes (with the coupled mcpairs, verified here); si 138 has 15 open multisets with coupled jobs (39 without); si 20 stays open (72 multisets with the round-1 coupled jobs; the c14-orbit20(-2) S1 tilings are partial).",
+  "remaining_gap": "All coupled certificates are relaxations (one centre per core; the third T square ignored in pairs); si 12, si 20, si 138 and other moving patterns remain open; C14-TOK and C14X await master acceptance; G unresolved; the recorded interval 147/32 <= s_17 <= U is unchanged; E1 (7 tilts > 1/64) is outside the C14 class and untouched."
+}

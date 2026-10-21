@@ -1,0 +1,339 @@
+PLACEMENT — family A-14: where can the two missing cells be?
+Team A, run 20260923-01, wave 3, worker c14-hole-placement. Inputs at f505750.
+(Plain-text proof document; the harness refuses .md writes. No TeX engine; nothing here is compiled.)
+
+Scope. Nothing here proves G, changes the recorded unrestricted bound 73/16, or excludes the whole
+class C14. Labels: PROVED, COMPUTED_RIGOROUS (finite exact computation with a stated model and a
+written soundness proof), CONDITIONAL (names its dependency), HEURISTIC (floats; never evidence).
+
+======================================================================================================
+0. Setting, conventions, dependencies
+======================================================================================================
+Constants (exact): V = 11689/2500, s = 3937/4000, d = V-4s = 3693/5000, gamma = V-4 = 1689/2500,
+h = s-d = 4913/20000, h^2 = 24137569/400000000 (= 0.060344), D = s+d, eps = sqrt2-gamma-d (~1.36e-5).
+Bands C_k = (ks+d,(k+1)s), gaps G_k = [ks,ks+d]; probes a+ks (a in I=(d,s)); band grid
+G = union_{k,l=0..3} C_k x C_l (16 open "band boxes", each h x h).
+Packings: closed unit squares in [0,L]^2, L <= V (only containment in [0,V]^2 is used), pairwise
+disjoint interiors, boundary contact allowed. Tilt t in [0,45deg] is the unsigned tilt; w = cos t+sin t.
+A square with t <= 1/64 rad has the open axis-parallel "core" of side s centred at its centre inside
+its interior (Lemma core of FOURTEEN.tex; TKPG). Chords are open. Generic phases exclude the finitely
+many phases at which a probe is a core endpoint (and, for moving holes, the breakpoints).
+C14: exactly three tilts > 1/64 rad (T squares, t_min <= t_mid <= t_max), t_max > 8.03 deg; the other
+fourteen are the A squares. (t_mid > 1.28 deg is forced by M1+.)
+
+Dependencies used:
+ - core lemma and probe lemma (FOURTEEN.tex Lemmas 1.2, 1.4; TKPG, inherited-audited; re-derived);
+ - C14-TOK (a)-(e),(g) (fourteen-core Thm 2.2; xaudit-fourteen-core verdict SOUND, with hand proofs of
+   (c) and a stronger (h)); used ONLY in Section 1 (classification) and Section 5 (hole locality);
+ - nothing else. In particular the BGA theorem and the curve certificate (Sections 2-4) use only the
+   core and probe lemmas. C14-FOOT (whose LLR repair is pending resolution) is quoted in Section 1 for
+   the per-pattern budget table only, marked CONDITIONAL there; no exclusion below depends on it.
+ - RP3/RP4 (Team-A-audited SOUND, not master-accepted), MP6/MP7 (unaudited), TEAM-A-R01-STRUCT and
+   TEAM-A-R01-RP4O1 (candidates) are NOT used; they appear only in comparisons.
+
+======================================================================================================
+1. Task 1 — classification of two-hole patterns (Theorem HP-CLASS)
+======================================================================================================
+For generic (a,b) the fourteen cores occupy fourteen of the sixteen probe cells (k,l); the other two
+are the holes H(a,b). K(a), Lambda(b) are their column/row multisets.
+
+Theorem HP-CLASS (PROVED from C14-TOK (a)-(e),(g)). Exactly one of the following holds.
+ (C)  K and Lambda are constant: every token is fixed and H(a,b) = {c1,c2} is constant.
+ (X)  K varies, Lambda = {l1,l2} constant: every token has a constant row; each hole stays in its row
+      and its column is nondecreasing in a, moving right one column per breakpoint (a breakpoint is
+      a phase a = p-ks at which a token with p in C_k slides from column k+1 to k). If l1 = l2 the two
+      holes of that row keep their order. (Y) is the transpose of (X).
+ (XY) Both vary. Then all column-sliders lie in one row l*, all row-sliders in one column k*, and
+      H(a,b) = {(kappa(a), l*), (k*, lambda(b))} where K(a) = {k*, kappa(a)}, Lambda(b) = {l*, lambda(b)};
+      kappa is nondecreasing and non-constant, lambda likewise, and never kappa(a) = k* together
+      with lambda(b) = l* (the holes are distinct).
+Proof. (C) is TOK(g). (X): TOK(g) gives constant rows, so each row has a constant token set; the
+missing column of a row with three tokens is 6 minus their column sum, which is nondecreasing since
+each column index is nonincreasing (TOK(a),(e)); for a row with two tokens the two missing columns
+are nondecreasing by the mu_j argument of TOK(a) applied to that row; each slide moves one token one
+column left (TOK(e)), i.e. one hole one column right. (XY): K varies, so some token changes column;
+by TOK(d) (from (b),(c)) its row l* lies in Lambda(b) for every b. Two sliders in different rows l*,l**
+would give Lambda(b) = {l*,l**} for all b, contradicting "Lambda varies"; so all column-sliders lie in
+row l*, and symmetrically all row-sliders in column k*. A token that is not a slider is fixed, so a
+cell outside row l* and column k* has constant occupancy. If kappa(a) != k* and lambda(b) != l*, the
+alternative pairing {(k*,l*),(kappa(a),lambda(b))} would make (kappa(a),lambda(b)) a hole outside
+row l* and column k*, hence a hole for all (a,b), forcing kappa constant; so the holes are
+(kappa(a),l*) and (k*,lambda(b)); the remaining cases (kappa(a) = k* or lambda(b) = l*) give the same
+formula, and both equalities at once would make the two holes coincide. QED
+
+The support of a hole is the set of cells it visits. Its "uncovered region"
+U_j = {(a+ks, b+ls) : (k,l) is hole j at (a,b)} lies in the band boxes of its support and has area
+exactly h^2 (measure-preserving bijection I^2 -> C_k x C_l per box; one hole per phase pair).
+
+Enumeration (holes_classify.py, exact): D4 orbits of patterns, by type and by the LOCALITY CLASS that
+decides which area lemma applies (a T square can meet two band boxes only if they are king-adjacent,
+since boxes two columns apart are s+d = 1.7229 > sqrt2 >= w apart in x):
+   type C : 21 orbits = 13 HOME-far + 4 HOME-near (diagonal) + 4 LINE-near (orthogonally adjacent)
+   type X/Y: 154 orbits = 74 LINE-far + 25 LINE-near + 55 GLOBAL
+   type XY : 42 orbits  = 12 LINE-far + 6 LINE-near + 24 GLOBAL
+ HOME  : every set of hole boxes a single T square can meet lies in one box or a diagonal pair;
+ LINE  : ... lies in one row or one column (far: no T meets both supports);
+ GLOBAL: otherwise.
+The 21 constant orbits with their class are printed by the script (e.g. (0,0),(3,3): far HOME;
+(2,2),(3,3): diagonal HOME; (2,1),(2,2): orthogonal LINE; (0,3),(3,0): far HOME).
+
+Per-pattern budgets the three T squares must meet (all patterns; statements with their status):
+ B1 (PROVED, FOURTEEN.tex Lemma budgets): on a generic probe line with n cores the T chords lie in
+    windows [j, j+V-n] and sum to <= V-n; a probe in a footprint A_i (chords > gamma) is in a
+    non-full line; three footprints on one line force a doubly-missing index.
+ B2 (PROVED here, line packing LP; strengthens B1): on such a line the n core chords (length >= 1)
+    and the T chords are pairwise disjoint, so n disjoint unit segments fit into [0,V] minus the T
+    chords: sum over the gaps g between consecutive T chords (and the walls) of floor(g) >= n.
+    (Each A chord lies in one gap; k disjoint chords of length >= 1 in a gap of length g need k <= g.)
+    It holds on every line of an open band by the same limit argument as R14's direction proof
+    (the set of admissible placements is closed).
+ B3 (PROVED, FOURTEEN.tex wall lemma): w+f >= 2, so a T square whose footprint meets C_0 demands
+    label 0 at all phases near s, and one meeting C_3 demands label 3 near d. Hence a pattern whose
+    K never contains 0 (resp. 3) forbids x-footprints on C_0 (resp. C_3); same for Lambda.
+ B4 (CONDITIONAL on the pending resolution of the C14-FOOT LLR repair by xaudit-fourteen-core):
+    demand budget: with no shared demand pairs sum min(h, f_i-d) <= 2h; three single-band footprints
+    on distinct bands give some f_i+f_j <= D. Applies to patterns with |K| = 2 distinct labels.
+ B5 (PROVED, FOURTEEN.tex Prop same-cell): two single-band T squares on the same band pair satisfy
+    f_i+f_j+2p_ij <= 2D (TA1-type pair bound). Relevant inside one hole cell.
+ B6 (NEW, PROVED + COMPUTED_RIGOROUS; Sections 2-5): the band-grid area budgets
+      GLOBAL: sum_i M(t_i) <= 2h^2;  LINE: sum_i ML(t_i) <= 2h^2 (+ per-hole capacity h^2 if far);
+      HOME: every T square with tilt <= 28 deg covers more than h^2/2 of its own hole box.
+ S-type footprints (meeting two bands C_k, C_{k+1}) exist only if {k,k+1} is contained in K (both
+ labels needed on one phase set); in constant patterns: only for K = {k,k+1}.
+
+======================================================================================================
+2. Theorem BGA (band-grid area inequality) — PROVED
+======================================================================================================
+Theorem BGA. Let an admissible packing of seventeen unit squares in [0,L]^2 with L <= V have exactly N
+squares of tilt <= 1/64 rad. Then the other 17-N squares T_i satisfy
+      sum_i area(T_i cap G) <= (16-N) h^2.
+Proof. Each near-axis square contains its open core Q = (p,p+s)x(q,q+s) (core lemma), and
+0 <= p, p+s <= V. Inside [0,V] the four bands C_0..C_3 coincide with the s-periodic set
+P = union_{k in Z} (ks+d,(k+1)s) (the neighbours C_{-1} = (-h,0) and C_4 = (V,5s) lie outside), and any
+interval of length exactly s meets P in total length exactly h (one period). Hence
+area(Q cap G) = |(p,p+s) cap P| * |(q,q+s) cap P| = h^2 for every core. The N cores are pairwise
+disjoint (they lie in the interiors of distinct squares), so they cover exactly N h^2 of G, and
+U = G minus the cores has area 16h^2 - N h^2. Every T_i has interior disjoint from every core, so
+area(T_i cap G) = area(int T_i cap U); the interiors of the T_i are pairwise disjoint, so the sum is
+at most area(U). QED
+Equivalent probe view (used in Sections 1 and 5): at generic phases (a,b) each core contains exactly
+one probe grid point (a+ks,b+ls), and a point (a+ks,b+ls) of C_k x C_l is covered iff the cell (k,l) is
+occupied at (a,b); integrating #occupied over I^2 again gives N h^2. The uncovered region of a hole is
+U_j = {(a+ks,b+ls): (k,l) is hole j at (a,b)}, of area h^2.
+Exact sanity test (bga_identity_test.py, information only): 192 random rational configurations of up
+to 16 disjoint axis-parallel unit squares; the cores cover exactly N h^2 of G in every case.
+Remarks. (i) Only containment in [0,V]^2 is used; no hypothesis on the T tilts. (ii) Equivalently,
+with mu(t) = inf over admissible positions of area(T cap G) and phi(t) = 1 - mu(t)/h^2:
+sum over squares with tilt > 1/64 of phi(t_i) >= 1. (iii) Controls (bga_controls.py): E1 at L=U and
+Team B's exact rational E1 at L=V both have N = 10 and sum = 0.30138 <= 6h^2 = 0.36206.
+
+======================================================================================================
+3. Lemma BGA-CURVE — COMPUTED_RIGOROUS (bga_cert.py, bga_bins.txt -> bga_curve.json)
+======================================================================================================
+Statement. For every line "a b theta" of bga_bins.txt (94 bins) and every signed tilt t with
+tan t in [m1,m2] (m1 <= tan a deg, m2 >= tan b deg, rational, outward-rounded from rigorous Taylor /
+Machin enclosures) and every centre z in R^2:  area(T(t,z) cap G_per) >= theta,  where
+G_per = union over k,l in Z of (ks+d,(k+1)s) x (ls+d,(l+1)s).
+Consequently mu(t) >= M(t) := max theta over the bins containing t, since for T inside [0,V]^2,
+T cap G = T cap G_per (the bands of G_per inside [0,V] are exactly C_0..C_3: C_{-1} = (-h,0),
+C_4 = (V,5s)). Unsigned tilts are covered by the mirror x -> d-x, which preserves G_per and maps a
+square of orientation -t to one of orientation t.
+Key values: M >= 60237569/10^9 = h^2 - 10^-4 on [0,5] deg; M >= 402293/10^7 > 2h^2/3 on [0,221/20] deg;
+0.25-deg bins from 5 to 27.25 deg (e.g. M >= 0.0525858 on [7.75,8], 0.045045 on [9.75,10],
+0.0291792 on [12.75,13], 0.0043797 on [19.75,20], 0.000013 on [27,27.25]).
+Soundness of the certificate (proof).
+ (a) Symmetry reduction. G_per is invariant under translations by s in x and y and under
+     rho(x,y) = (d-y, x) (rotation by 90 deg about o = (d/2,d/2)): rho maps (ks+d,(k+1)s) x (ls+d,(l+1)s)
+     to ((-l-1)s+d,(-l)s) x (ks+d,(k+1)s). rho maps T(t,z) onto T(t+90deg, rho z) = T(t, rho z).
+     Translating z-o into [-s/2,s/2)^2 and applying a power of rho (which permutes the four quadrants
+     about o) puts every centre into o+[0,s/2]^2 without changing the area.
+ (b) Inner rectangles. For a cell = (tilt interval [m1',m2'] within [m1,m2]) x (centre box B of
+     half-width r), choose a rational unit vector (c,sn) = ((1-u^2)/(1+u^2), 2u/(1+u^2)) with
+     T := sn/c in [m1',m2'], TD = max((T-m1')/(1+m1'T), (m2'-T)/(1+m2'T)) and lam = 1/(1+TD).
+     tan(t-phi) = (tan t - T)/(1+T tan t) is increasing in tan t, so |tan(t-phi)| <= TD for every t of
+     the cell; a square of side lam at relative angle Delta has half-extent
+     (lam/2)(|cos Delta|+|sin Delta|) <= (lam/2)(1+TD) = 1/2 in the frame of R_t Q, so
+     R_phi(lam Q) is contained in R_t Q. The eroded rectangle
+     K = c_B + {u n1 + v n2 : |u| <= lam/2 - r(|c|+|sn|), |v| <= lam/2 - r(|sn|+|c|)},
+     n1 = (c,sn), n2 = (-sn,c), equals the intersection over z in B of z + R_phi(lam Q) (support of B
+     in direction n is r(|n_x|+|n_y|)), hence K is contained in T(t,z) for every (t,z) of the cell.
+ (c) area(T(t,z) cap G_per) >= area(K cap G_per), and the latter is computed exactly (Sutherland-
+     Hodgman clipping of the rational rectangle K by the rational box edges, shoelace formula).
+ (d) A cell is accepted only if this exact area is >= theta; otherwise it is split (tilt interval
+     halved if (1-lam)/2 >= r(|c|+|sn|), else the box quartered). Floats only pre-screen which cells to
+     evaluate exactly. A cell at the size limit that is not accepted is recorded as unresolved and
+     the bin FAILS; all 94 bins PASS (662,657 accepted leaves, about 6.5 min in two processes).
+ (e) Negative controls: the certifier FAILS, as it must, for theta above the true minimum
+     (bin [10,10.1] with 0.046 > mu(10deg) = 0.0455; bin [0,1] with 0.061 > h^2; bin [20,21] with
+     0.004 > mu(21deg) = 0.0031). Float Monte Carlo (flt_bga_sanity.py, 60,000 samples, information
+     only): min(area - M) = +1.8e-5 >= 0.
+ Float discovery (flt_mu_periodic.py, HEURISTIC): mu(t) = h^2 for t <= ~5.2 deg; for t >= ~14 deg the
+ minimiser is the gap-intersection centre, where area = (1-dw)^2/(w^2-1) (four corner triangles) for
+ w < 1/d, i.e. mu(t) > 0 exactly for t < 45 - arccos(1/(d sqrt2)) = 28.22 deg.
+
+======================================================================================================
+4. Consequences of BGA for C14 and beyond — PROVED from Sections 2-3 (bga_consequences.py)
+======================================================================================================
+Corollary BGA-C14. No packing of C14 (any hole pattern) has
+ (i)  t_max <= 221/20 = 11.05 deg  (3 * 0.0402293 > 2h^2);
+ (ii) t_mid <= 5 deg and t_max < 25.75 deg  (2(h^2-10^-4) + M(t_max) > 2h^2 for t_max < 25.75);
+ (iii) M(t_min)+M(t_mid)+M(t_max) > 2h^2 (full elementary-interval table in bga_consequences.json;
+      e.g. t_min <= 5 & t_mid <= 8 forces t_max >= 18 deg; t_min,t_mid <= 8 forces t_max >= 15.5;
+      t_min <= 8 & t_mid <= 10 forces t_max >= 14; t_min,t_mid <= 10 forces t_max >= 12.75).
+Proof. BGA with N = 14 and mu >= M. QED
+Corollary BGA-COUNT (outside the A-14 brief; reported for the coverage map). For n = 17-N tilts above
+1/64 rad, all tilts <= tau_n is impossible, tau_n = 12.75, 11.05, 9.75, 9.0, 8.5, 8.25, 7.75, 7.5,
+7.25, 7.25, 7.0, 6.75, 6.75, 6.5, 6.5, 6.5 deg for n = 2..17. (n = 0 is impossible since 17 cores would
+cover 17h^2 > 16h^2 = area(G); for n = 1 the single tilted square has zero band-grid area, so its tilt
+exceeds 27.25 deg.) In particular: at L <= V, if at most seven squares have tilt > 1/64 rad, some tilt
+exceeds 8.25 deg; with exactly four (regime R-C) some tilt exceeds 9.75 deg. E1 (seven tilts, about
+36.6-39.8 deg) is consistent. (n = 2 is weaker than the fifteen-core F <= D bound of TA1/SC1; noted for
+completeness.) Comparison, not dependency: RP3/RP4 (at most four tilts > 1/64 => a tilt > 8.28 deg,
+Team-A-audited, not master-accepted) and MP6/MP7 are different statements; within C14 and R-C the BGA
+corollaries are unconditional and cover their domains.
+Coverage gained in C14 beyond C14-MAP: C14-MAP excluded t_min <= tau & t_max <= T15(tau) and
+t_mid <= tau & t_max <= T16(tau) for tau <= 3.1 deg. BGA-C14 adds, for every t_min, t_mid: all
+t_max <= 11.05 deg, and for t_mid in (3.1, 5] deg all t_max < 25.75 deg, and the table (iii).
+
+======================================================================================================
+5. Task 2 — hole locality: which patterns cannot host the three T squares
+======================================================================================================
+Lemma HOME (COMPUTED_RIGOROUS, bga_local_cert.py home, home_bins.txt -> home_cert.json, 7 bins PASS).
+For every signed tilt |t| <= 28 deg and every centre, if the set S(T) of band boxes of G_per met by
+T with positive area is contained in one box or in a diagonal / anti-diagonal pair of boxes, then some
+single box B has area(T cap B) >= 603/10000 (> h^2/2 = 0.030172; h^2 = 0.0603439).
+Lemma LINE (COMPUTED_RIGOROUS, bga_local_cert.py line, line_bins.txt -> line_cert.json, 46 bins PASS).
+If S(T) is contained in one row or one column of boxes, area(T cap G_per) >= ML(t), with
+ML >= h^2 - 10^-4 on [0,5] deg and 0.5-deg bins up to 27.5 deg (e.g. ML >= 0.0406236 on [12,12.5],
+0.0304316 on [14.5,15], 0.0087595 on [19.5,20], 0.0000149 on [27,27.5]).
+Soundness: as Lemma BGA-CURVE, using S(K) subset S(T) and area(K cap B) <= area(T cap B) for the inner
+rectangle K; a cell is accepted if S(K) already violates the hypothesis (then so does S(T)) or if the
+exact bound holds. Both hypotheses are invariant under translations, rho and the mirror (rho maps
+diagonal to anti-diagonal pairs and rows to columns). Negative controls FAIL as they must: home on
+[30,31] deg (a square can meet no box), home with theta = 0.060345 > h^2, line on [20,21] with
+0.009 > ML(20.5 deg).
+Float discovery (HEURISTIC): a square meeting exactly one box, or exactly a diagonal pair, has area
+>= h^2 up to 28 deg (it contains a whole box); ML equals the minimum over orthogonal pairs.
+
+Theorem PAT (PROVED from BGA, HP-CLASS, Lemmas HOME and LINE, Lemma BGA-CURVE). Let a C14 packing have
+hole pattern P with supports S1, S2 and uncovered regions U1, U2 (area h^2 each). Every T square has
+T cap G contained in U1 cup U2 up to measure zero, so S(T) is contained in S1 cup S2 and is a set of
+pairwise king-adjacent boxes.
+ (HOME) If P is constant and its two hole boxes are not orthogonally adjacent (17 of 21 constant
+     orbits), every T square with tilt <= 28 deg has a hole box B_T with area(T cap B_T) > h^2/2, and
+     B_T != B_T' for T != T' (interiors disjoint, area(B) = h^2). Hence at most two T squares have tilt
+     <= 28 deg: t_max > 28 deg. If moreover t_mid <= 28 deg, T_min and T_mid each cover >= 603/10000 of
+     the two hole boxes and area(T_max cap G) <= 2h^2 - 2*603/10000 = 8.78e-5.
+ (LINE-near) If every possible S(T) lies in a row or a column: ML(t_min)+ML(t_mid)+ML(t_max) <= 2h^2.
+     Consequences: all tilts <= 12.5 deg impossible; t_mid <= 5 deg forces t_max >= 26 deg.
+ (LINE-far) If moreover no T square meets both supports: each T square with tilt <= 27.5 deg meets
+     exactly one U_j (ML > 0), so if t_max <= 27.5 deg two T squares share one U_j and
+     ML(t_i)+ML(t_j) <= h^2 for some pair. Consequences: all tilts <= 15 deg impossible; t_mid <= 5 deg
+     forces t_max >= 26.5 deg.
+ (GLOBAL) Corollary BGA-C14 only.
+Proof. Constant patterns: TOK(g) makes all tokens fixed, so the core of an occupied cell (k,l)
+contains its band box, and int T misses it; moving patterns: T misses every covered point of G by
+definition of U. If S(T) contains two boxes of different supports, those boxes are king-adjacent
+(else they are s+d > w apart). HOME: a constant non-orthogonal pair is either not king-adjacent (S(T)
+is at most one box) or diagonal; Lemma HOME applies. LINE: Lemma LINE applies to S(T); far: pigeonhole
+over two regions of area h^2. The numerical consequences are evaluated exactly by
+pattern_consequences.py from the certified step functions. QED
+Answer to the brief's example: two constant non-adjacent holes in different rows and columns (a far
+HOME pattern, e.g. (0,0),(3,3) or (0,3),(3,0)) cannot host a C14 packing with t_max <= 28 deg; the same
+holds for diagonal holes and for holes in one row or column that are not adjacent. Wall holes play no
+special role in the area budgets; they enter only through B3.
+
+======================================================================================================
+6. Task 3 — survivors and exact counter-configurations
+======================================================================================================
+Surviving region per class (unconditional, within C14): HOME: t_max > 28 deg; LINE-near / LINE-far /
+GLOBAL: the complements of the tables in pattern_consequences.json and bga_consequences.json.
+
+Levels of the proved necessary conditions on the three T squares alone (constant pattern):
+ A   = container [0,V]^2, pairwise disjoint interiors, tilts in C14 (each > 1/64 rad, t_max > 8.03,
+       t_mid > 1.28) and outside C14-MAP / BGA / PAT, and R3 (int T misses every occupied band box);
+       every exclusion of Sections 4-5 is a consequence of level A;
+ A+L = A + footprint labels (x-footprint only on bands C_k with k in K, y-footprint only on rows in
+       Lambda; equivalently T chords <= gamma on every full band line);
+ B   = A+L + R14 windows and sums on every band line (B1; FOURTEEN.tex (R1),(R2));
+ C   = B + line packing (B2).
+Exact checker: witness_check.py (Fractions; every band line on the continuum: chord endpoints are
+linear between vertex coordinates, windows and sums are linear on each piece; for LP the gap lengths
+are linear, so floor(gap) is evaluated at every integer crossing and every sub-interval midpoint).
+
+W-HOME-FAR (witness_home_0033.json), holes (0,0),(3,3): T1 = centre (47/74,47/74), (cos,sin) =
+(35/37,12/37) (tilt 18.92 deg, touching both walls, containing box C_0 x C_0); T2 = its image under
+(x,y) -> (V-x,V-y); T3 = centre (134855/100000, 33338/10000), (697/985,696/985) (tilt 44.96 deg) in
+the gap intersection G_1 x G_3 with zero band-box area. Exact result: container, disjointness, tilts,
+R3, labels all hold (band-box areas h^2, h^2, 0: BGA holds with equality); the tilts (18.92, 18.92,
+44.96) lie outside every exclusion above. So level A+L cannot exclude this far HOME pattern for
+t_max > 28 deg. It FAILS level B: vertical band 0 (a 3-core column), x in [35/37, s]: T3's chord lies in
+no window [j, j+1+gamma]; it also fails LP there.
+W-HOME-DIAG (witness_home_diag_1122.json), holes (1,1),(2,2): T1 = centre (162/100,162/100),
+(35/37,-12/37); T2 = image under (x,y) -> (V-x,V-y); T3 = centre (136113/100000, 331216/100000),
+(4/5,3/5) (tilt 36.87 deg) hiding in G_1 x G_3. Levels A and A+L hold exactly; level B FAILS on the
+full column 0 (x in [d,s]): T3's left tip chord is in no window [j, j+gamma].
+
+The exact obstruction behind both failures (PROVED, 45-degree case; HEURISTIC in general).
+Lemma TIP-45. Let T be a square of tilt exactly 45 deg with centre (x0,y0),
+(k+1)s+d-sqrt2/2 < x0 <= (k+1)s+d (so T reaches the line x = (k+1)s+d) and x0 >= (k+1)s, whose
+x-footprint meets C_k, whose lines carry n0 = 3 cores, and does not meet C_{k+1}, whose lines carry
+4 cores (full). Then the windows of B1 fail on the pair of lines
+x = (k+1)s (limit from C_k) and x = (k+1)s+d (limit from C_{k+1}). (Mirror image likewise.)
+Proof. Chords of a 45-degree square at horizontal offset e are centred at height y0 with half-length
+sqrt2/2-|e|. The offsets of the two lines are x0-(k+1)s >= 0 and (k+1)s+d-x0 >= 0 (the latter is
+>= f/2 because the footprint misses C_{k+1}), so the half-lengths satisfy a+b = sqrt2-d = gamma+eps.
+Windows: the full-column chord needs y0 in [j1+b, j1+gamma-b]; the chord on C_k needs y0 in
+[j0+a, j0+1+gamma-a] for some integers j0, j1. If j0 >= j1: y0 >= j1+a and y0 <= j1+gamma-b give
+a+b <= gamma. If j0 <= j1-1: y0 <= j1+gamma-a and y0 >= j1+b give a+b <= gamma. Both contradict
+a+b = gamma+eps. QED (B1 holds on every open-band line and is a closed condition, so it holds on the
+two limit lines.) For n0 = 2 (two holes in column k) the case j0 = j1-1 is not excluded, and for a
+centre outside the gap column a+b < gamma+eps; the lemma says nothing there.
+HEURISTIC extension: rotating T by phi away from 45 degrees shifts the two tip chords' centres by
++-0.063 phi (x-direction) but by -+0.063 phi in y for the same sign, so a hiding square touching one
+hole label in x and one in y, each next to a full band, cannot satisfy both window pairs; a float
+optimisation of T3's position and tilt in W-HOME-FAR (band-end lines included) converges to exactly
+45 deg with residual 2.712e-5 = 2 eps.
+
+All constant orbits (witness_summary.py re-checks every witness file exactly). Exact level-A+L
+witnesses exist for 17 of the 21 constant orbits: 19 files witness_*.json (12 built from two blocks,
+COVER = tilt atan(21/220) = 5.45 deg centred on a hole box, HIDE = tilt atan(3/4) = 36.87 deg shifted
+13/2000 off a gap-intersection centre towards a hole band [witness_all_constant.py]; 5 rationalised
+float designs [flt_design_all.py -> rationalize_design.py]; the 2 hand witnesses above). Every
+witness also satisfies: t_mid > 3.1 deg and t_max > 13.81 deg exactly (so no C14-MAP row applies),
+t_max > 28 deg (HOME survivors), and hence all consequences of Sections 4-5 (they follow from level A).
+Covered: all 13 HOME-far orbits except (2,0),(2,3), (3,0),(3,3), (3,1),(3,3) [same column, both
+holes in one column]; all 4 HOME-diagonal orbits; 3 of the 4 LINE-orthogonal orbits (not (3,2),(3,3)).
+EVERY witness fails the R14 windows (and LP): no R14-level configuration is known for any pattern.
+The 4 orbits without witness all have both holes in one column (K = {k,k}), so all three x-footprints
+lie on the single band C_k: the float design with 2e-4 safety margins stays at residual 0.006-0.029
+(HEURISTIC); a hand analysis of (2,0),(2,3) shows the natural "cover + hide" configuration misses by
+about 5e-5 (an eps-level tightness), so no exclusion is claimed: status OPEN.
+Moving patterns (LINE-far, LINE-near, GLOBAL): no exact witness produced in this run (the checker
+handles constant patterns only). Status: OPEN.
+
+Information the relaxations lack.
+ - Level A (all exclusions of Sections 4-5) knows only which band boxes are free; it cannot see the
+   footprint labels, the R14 windows, the line packing or the A squares. The 19 witnesses show that
+   level A+L admits, for 17 of 21 constant orbits, configurations of the types "two T squares cover
+   the holes, one square of tilt > 28 deg hides in a gap intersection", "one covers, two hide" and
+   "three hide", so the area mechanism cannot be pushed below t_max > 28 deg on these patterns.
+ - Level B (R14) adds the windows; Lemma TIP-45 and the float evidence show that exactly the
+   eps = sqrt2-gamma-d margin decides hiding next to a full band; R14 itself still lacks the joint
+   placement of the A chords (LP), the positions of the fourteen A squares (insets, W-lemmas of
+   STRUCT) and the five-chain constraint.
+ - Level C (LP) is new here and strictly stronger than B on these witnesses (both fail it).
+
+======================================================================================================
+7. Vulnerable steps (for the adversary)
+======================================================================================================
+ V1 BGA: the core lemma (tilt <= 1/64 => the side-s axis core lies in the square's interior) and
+    "an interval of length s inside [0,V] meets the four bands in exactly h" (C_{-1}, C_4 lie outside
+    [0,V]). V2 BGA-CURVE soundness: inner-square containment
+    for a tilt interval ((lam/2)(1+TD) = 1/2 with TD >= |tan(t-phi)|), erosion by the centre box, the
+    p4 fundamental domain, the mirror for unsigned tilts, and enclosure directions of tan (Taylor
+    bounds with Machin pi, outward rounding to 10^-12). V3 HOME/LINE: hypothesis monotonicity
+    S(K) subset S(T); symmetry invariance of "diagonal pair" and "line". V4 PAT: constant pattern =>
+    band boxes of occupied cells covered (needs TOK(g)); moving patterns: U_j area h^2; king-adjacency
+    separation s+d > sqrt2. V5 HP-CLASS (XY case pairing argument). V6 witness_check.py window/LP
+    logic on pieces (linear endpoints between vertex abscissae).

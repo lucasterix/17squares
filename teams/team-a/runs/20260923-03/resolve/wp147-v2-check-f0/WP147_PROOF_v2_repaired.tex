@@ -1,0 +1,564 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{seqsplit}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\tv}{\texttt}
+\title{A certified lower bound $s_{17}\ge \frac{147}{32}$ by weighted unavoidable points\\
+\normalsize Team B worker \texttt{wpoint}; claim WP147; queue task B-20260923-003
+(status: \emph{candidate}, independent audits pending)\\
+Document version~2 (\tv{WP147\_PROOF\_v2.tex}): wording repair only}
+\author{Team B, worker \texttt{wpoint}}
+\date{23 September 2026}
+\begin{document}
+\sloppy
+\maketitle
+
+\paragraph{About this version (wording only).} This is version~2 of the article
+\tv{WP147\_PROOF.tex}. Version~1 is pinned at commit \tv{65d74da} (SHA-256
+\texttt{\seqsplit{6dec42b0f93853bfe52f7b272995577d51d13b1b55ed1529288740dc29431aa1}}) through
+\tv{MANIFEST\_WP147.json}; it and every other pinned file remain byte-identical. Version~2
+changes wording only. It applies the wording repairs RW-1 to RW-5 of Team~A's resolution
+\tv{resolve/wp1-repaired-check-f0} (branch \tv{codex/team-a}, commit \tv{8970130}) to
+descriptive sentences about the program \tv{wp\_verify\_v2.py}. Four of those sentences were
+literally false descriptions of the program; no inference used any of them.
+\emph{Unchanged:} Theorem~\ref{thm:main}, every lemma, proposition and proof, the certificate,
+and the pinned premise, namely that the pinned \tv{wp\_verify\_v2.py} (SHA-256
+\texttt{\seqsplit{67d20201549a0e4d6aa48c2908c87d029b149b91eef8fc05caa2e73aba18f068}}) prints
+\tv{VERIFIED} and exits with code $0$ on the certificate \tv{certs/WP\_L1176\_256.txt}.
+The changed places are:
+(RW-1, RW-2, RW-3) the acceptance description in the paragraph ``Complete-task accounting''.
+It now says total $<\text{nsq}\cdot W_0$ (default $17$) instead of total $<17W_0$. It now
+states which interrupts and worker deaths cause a rejection and which cannot. It no longer
+claims that every non-\tv{VERIFIED} outcome prints \tv{NOT VERIFIED} and exits nonzero.
+The producer adds two precisions to Team~A's text. First, the give-up width is a positive
+rational number, since \tv{--minw 1/3} is accepted. Second, the statement that an uncaught
+exception prints no verdict line is restricted to exceptions raised before the verdict line.
+(RW-4) the control bullet on worker failures, now qualified for liveness.
+(RW-5) inline identity items: the verifier's SHA-256, the recorded Python version and the
+orbit structure of the certificate. These are recomputed exactly by
+\tv{wp147\_v2\_facts.py}, which is not used by the proof. In the abstract, ``Version~2''
+now reads ``Version~2 of the verifier'', so that it is not confused with this document's
+version.
+A separate liveness fix, \tv{wp\_verify\_v2\_1.py}, exists; it is \emph{not} part of the pinned
+WP147 evidence and is not used by this document.
+
+\begin{abstract}
+We prove $s_{17}\ge 147/32=4.59375$ for the problem stated in \tv{PROBLEM.tex}: every
+admissible packing of seventeen closed unit squares, with arbitrary rotations and boundary
+contact allowed, in a square $[0,L]^2$ satisfies $L\ge 147/32$. The proof has an analytic
+part (a weight principle, a symmetry reduction for a single square, a containment clip and
+an exact membership test), proved completely below, and a finite exact computation: the
+program \tv{wp\_verify\_v2.py} decides, over the full continuum of centres and angles,
+that every closed unit square in $[0,\frac{147}{32}]^2$ contains points of total weight at
+least $W_0$ of an explicit weighted point set of total weight $<17W_0$. The program uses only
+integer arithmetic. Version~2 of the verifier repairs the command-line objection WP-1 of the master review
+(no traversal, or an incomplete one, was reported as success for non-positive options);
+acceptance now requires the completion of every top-level task. This document does not use
+any ceiling of the weight method.
+\end{abstract}
+
+\section{Statement, conventions and inputs}
+
+Let $Q=[-\frac12,\frac12]^2$ and let $R_\theta$ be the rotation by $\theta$. For $c\in\RR^2$
+and $\theta\in\RR$ let $S(c,\theta)=c+R_\theta Q$, a \emph{closed} unit square. As in
+\tv{PROBLEM.tex}, a family $Q_i=a_i+R_{\theta_i}Q$ ($i=1,\dots,n$) is an \emph{admissible
+packing} in $[0,L]^2$ if $Q_i\subseteq[0,L]^2$ for all $i$ and
+$\intr Q_i\cap\intr Q_j=\varnothing$ for $i\ne j$; and
+$s_n=\inf\{L>0:\text{an admissible packing of $n$ unit squares in $[0,L]^2$ exists}\}$.
+Rotations are unrestricted and boundary contact (between squares, and with the container) is
+allowed. No contact pattern, angle list, symmetry of the packing, or proximity to a known
+packing is assumed anywhere below.
+
+\begin{theorem}[WP147, candidate]\label{thm:main}
+$s_{17}\ge \dfrac{147}{32}=\dfrac{75264}{2^{14}}=4.59375$. Equivalently, if an admissible
+packing of $17$ unit squares in $[0,L]^2$ exists, then $L\ge 147/32$.
+\end{theorem}
+(The two formulations are equivalent: if $s_{17}\ge L'$ then every admissible $L$ satisfies
+$L\ge s_{17}\ge L'$; conversely the second statement makes $L'$ a lower bound of the set whose
+infimum is $s_{17}$.)
+
+\paragraph{Inputs (all present in the worker directory
+\tv{teams/team-b/runs/20260922-01/wpoint/}).}
+\begin{itemize}
+\item Certificate \tv{certs/WP\_L1176\_256.txt}, frozen, unchanged bytes, SHA-256
+\texttt{\seqsplit{b91dc884d03bf37afb95693596fb163094d0dccad32d2d43f41054e9125d588f}} (identical to
+\tv{research/master/wp-review-20260923/inputs/WP\_L1176\_256.txt} recorded in the master's
+\tv{PROVENANCE.json}). It lists $K=14$, $L_{\rm int}=75264$, $W_0=10^9$, $n=1848$ and $1848$
+integer triples $(X_i,Y_i,w_i)$; the points are $p_i=(X_i,Y_i)/2^{14}$ with weights $w_i$;
+$L'=L_{\rm int}/2^K=147/32$. The total weight is $16\,973\,646\,912=17W_0-26\,353\,088$.
+The $1848$ points form $227$ orbits of size $8$ and $8$ orbits of size $4$ under the group $G$
+of the eight symmetries of $[0,L']^2$ (defined in Section~\ref{sec:reduction}).
+\item Verifier \tv{wp\_verify\_v2.py} (repaired; SHA-256 in \tv{MANIFEST\_WP147.json}).
+SHA-256 \texttt{\seqsplit{67d20201549a0e4d6aa48c2908c87d029b149b91eef8fc05caa2e73aba18f068}};
+the recorded run used Python~3.12.10. Its
+geometric kernel (\tv{init\_globals}, \tv{rlow}, \tv{process\_box}) is syntactically identical
+(identical Python AST) to the frozen v1 program \tv{wp\_verify.py}, SHA-256
+\texttt{\seqsplit{30cd14c96c2ead20792467c635f6ed8ef86f6ecc28cc791c9f848c432b3f6836}}, which the master
+review preserved and replayed.
+\item Regression controls \tv{tests/test\_v2\_controls.py} and their record
+\tv{tests/v2\_controls\_result.json}; positive replay record
+\tv{certs/v2\_replay\_WP\_L1176\_256.json}.
+\end{itemize}
+No other file is used by the proof.
+
+\section{The weight principle}
+
+\begin{lemma}[dilation and shrinking]\label{lem:shrink}
+Let $Q_1,\dots,Q_n$ be an admissible packing in $[0,L]^2$ and let $L'>L$. Then there are $n$
+pairwise disjoint closed unit squares $S_1,\dots,S_n\subseteq[0,L']^2$.
+\end{lemma}
+\begin{proof}
+Put $\lambda=L'/L>1$ and $Q_i=a_i+R_{\theta_i}Q$. Since $R_{\theta_i}$ is linear,
+$\lambda Q_i=\lambda a_i+R_{\theta_i}(\lambda Q)$, and $\lambda Q_i\subseteq\lambda[0,L]^2=
+[0,L']^2$. Define $S_i=\lambda a_i+R_{\theta_i}Q$. Because $\lambda>1$,
+$Q=[-\frac12,\frac12]^2\subseteq(-\frac\lambda2,\frac\lambda2)^2=\intr(\lambda Q)$. The map
+$z\mapsto\lambda a_i+R_{\theta_i}z$ is a homeomorphism of the plane, so it maps interiors to
+interiors, and $S_i\subseteq\intr(\lambda Q_i)\subseteq\lambda Q_i\subseteq[0,L']^2$. The
+dilation $z\mapsto\lambda z$ is a homeomorphism too, so
+$\intr(\lambda Q_i)\cap\intr(\lambda Q_j)=\lambda(\intr Q_i\cap\intr Q_j)=\varnothing$ for
+$i\neq j$. Hence $S_i\cap S_j\subseteq\intr(\lambda Q_i)\cap\intr(\lambda Q_j)=\varnothing$.
+\end{proof}
+
+\begin{theorem}[weight principle]\label{thm:weights}
+Let $n\ge1$ and $L'>0$. Let $P\subset\RR^2$ be finite, $w:P\to\ZZ_{>0}$ and $W_0\in\ZZ_{>0}$,
+and write $w(A)=\sum_{p\in P\cap A}w(p)$. Assume
+\begin{itemize}
+\item[(a)] $w(S)\ge W_0$ for every closed unit square $S=S(c,\theta)\subseteq[0,L']^2$
+(every centre $c$, every angle $\theta$), and
+\item[(b)] $w(\RR^2)=\sum_{p\in P}w(p)<nW_0$.
+\end{itemize}
+Then $s_n\ge L'$.
+\end{theorem}
+\begin{proof}
+Suppose $s_n<L'$. By the definition of the infimum there is an $L<L'$ for which an admissible
+packing of $n$ unit squares in $[0,L]^2$ exists. Lemma~\ref{lem:shrink} gives pairwise
+disjoint closed unit squares $S_1,\dots,S_n\subseteq[0,L']^2$. Each point of $P$ lies in at
+most one $S_i$, so $\sum_{i}w(S_i)\le w(\RR^2)<nW_0$, while (a) gives
+$\sum_iw(S_i)\ge nW_0$. Contradiction.
+\end{proof}
+
+\begin{remark}
+Boundary contact is handled by the strict inequality $L<L'$: squares of the packing may touch
+each other and the container, and the shrinking produces disjoint \emph{closed} squares.
+Hypothesis (a) concerns closed squares contained in the closed container, including squares
+touching its boundary, and a point on the boundary of $S$ belongs to $S$. The conclusion is
+$s_n\ge L'$; the method does not exclude a packing at $L=L'$ itself, and it is not needed.
+\end{remark}
+
+\section{Reduction of hypothesis (a) to a three-parameter box}\label{sec:reduction}
+
+With $u_\theta=(\cos\theta,\sin\theta)$ and $v_\theta=(-\sin\theta,\cos\theta)$ we have
+$R_\theta^{-1}d=(d\cdot u_\theta,\,d\cdot v_\theta)$, hence
+\begin{equation}\label{eq:member}
+p\in S(c,\theta)\iff |(p-c)\cdot u_\theta|\le\tfrac12\ \text{ and }\ |(p-c)\cdot
+v_\theta|\le\tfrac12 .
+\end{equation}
+
+\paragraph{The group.} Let $G$ be the group of the eight maps $g(z)=Az+b$ with $A$ a signed
+permutation matrix ($A\in\{\pm1\}$-entries, one nonzero per row and column) and $b$ the unique
+vector with $g([0,L']^2)=[0,L']^2$. Explicitly the seven non-identity elements are
+$(x,y)\mapsto(L'-x,y),(x,L'-y),(L'-x,L'-y),(y,x),(L'-y,x),(y,L'-x),(L'-y,L'-x)$.
+The weighted set is called \emph{$G$-invariant} if $g(P)=P$ and $w(g(p))=w(p)$ for all
+$g\in G$, $p\in P$. The verifier checks this for all seven maps with exact integers
+($X\mapsto L_{\rm int}-X$, swaps), not only for generators.
+
+\begin{lemma}\label{lem:gsq}
+For $g(z)=Az+b\in G$ and every $c,\theta$: $g(S(c,\theta))=S(g(c),\det(A)\,\theta)$.
+Moreover $S(c,\theta)=S(c,\theta+k\pi/2)$ for every integer $k$.
+\end{lemma}
+\begin{proof}
+$g(c+R_\theta Q)=g(c)+AR_\theta Q$. Every signed permutation matrix satisfies $AQ=Q$. If
+$\det A=1$, $A$ is a rotation by a multiple of $\pi/2$ and commutes with $R_\theta$, so
+$AR_\theta Q=R_\theta AQ=R_\theta Q$. If $\det A=-1$, $A$ is a reflection and
+$AR_\theta A^{-1}=R_{-\theta}$, so $AR_\theta Q=R_{-\theta}AQ=R_{-\theta}Q$. Finally
+$R_{\pi/2}Q=Q$.
+\end{proof}
+
+\begin{lemma}[single-square $D_4$ reduction]\label{lem:d4}
+Assume $(P,w)$ is $G$-invariant. Let
+\[
+\mathcal R=\Bigl\{(c,\tau):\ c\in[0,\tfrac{L'}2]^2,\ 0\le\tau\le\sqrt2-1,\
+S(c,2\arctan\tau)\subseteq[0,L']^2\Bigr\}.
+\]
+If $w(S(c,2\arctan\tau))\ge W_0$ for every $(c,\tau)\in\mathcal R$, then hypothesis (a) of
+Theorem~\ref{thm:weights} holds.
+\end{lemma}
+\begin{proof}
+Let $S=S(c,\theta)\subseteq[0,L']^2$. For $g\in G$: $g(S)\subseteq[0,L']^2$ (as $g$ maps the
+container onto itself), and $P\cap g(S)=g(P)\cap g(S)=g(P\cap S)$ since $g$ is a bijection,
+so $w(g(S))=w(S)$ by invariance of the weights. We move $S$ by elements of $G$ without
+changing its weight. The centre satisfies $0\le c_x,c_y\le L'$ because $c\in S$.
+(1) If $c_x>L'/2$ apply $(x,y)\mapsto(L'-x,y)$; the new centre has $x$-coordinate
+$L'-c_x\in[0,L'/2)$. (2) If then $c_y>L'/2$ apply $(x,y)\mapsto(x,L'-y)$. Now
+$c\in[0,L'/2]^2$ and, by Lemma~\ref{lem:gsq}, the image is $S(c,\theta_1)$ for some
+$\theta_1$. (3) By Lemma~\ref{lem:gsq} choose $k$ with $\theta_2=\theta_1-k\pi/2\in
+[-\pi/4,\pi/4)$; the square is unchanged. (4) If $\theta_2<0$ apply $(x,y)\mapsto(y,x)$
+($\det=-1$): the centre $(c_y,c_x)$ stays in $[0,L'/2]^2$ and the angle becomes
+$-\theta_2\in(0,\pi/4]$. The result is $S(c',\theta')\subseteq[0,L']^2$ with
+$c'\in[0,L'/2]^2$, $\theta'\in[0,\pi/4]$ and the same weight as $S$. Put
+$\tau=\tan(\theta'/2)\in[0,\tan(\pi/8)]=[0,\sqrt2-1]$; then $\theta'=2\arctan\tau$ and
+$(c',\tau)\in\mathcal R$, so $w(S)=w(S(c',\theta'))\ge W_0$.
+\end{proof}
+Only single squares are moved; no symmetry of a packing is used. Signs are kept: reflections
+reverse the angle (Lemma~\ref{lem:gsq}), which is exactly why the swap in step (4) is needed.
+
+\paragraph{Half-angle coordinates.} For $\tau\in\RR$ and $\theta=2\arctan\tau$,
+$\cos\theta=\frac{1-\tau^2}{1+\tau^2}$ and $\sin\theta=\frac{2\tau}{1+\tau^2}$.
+
+\begin{lemma}[containment]\label{lem:contain}
+Let $0\le\tau<1$ and $\theta=2\arctan\tau\in[0,\pi/2)$. Then $S(c,\theta)\subseteq[0,L']^2$
+iff $r(\tau)\le c_x\le L'-r(\tau)$ and $r(\tau)\le c_y\le L'-r(\tau)$, where
+\[
+r(\tau)=\frac{\cos\theta+\sin\theta}2=\frac{1-\tau^2+2\tau}{2(1+\tau^2)} .
+\]
+Moreover $r(\tau)\le\frac{\sqrt2}2$, and $r$ is nondecreasing on $[0,\sqrt2-1]$ and strictly
+decreasing on $[\sqrt2-1,1)$.
+\end{lemma}
+\begin{proof}
+$S(c,\theta)$ is the convex hull of its vertices $c+\frac{\varepsilon_1}2u_\theta+
+\frac{\varepsilon_2}2v_\theta$, $\varepsilon_i=\pm1$, and $[0,L']^2$ is convex, so containment
+holds iff all four vertices lie in $[0,L']^2$. Their $x$-coordinates are
+$c_x+\frac12(\varepsilon_1\cos\theta-\varepsilon_2\sin\theta)$ and their $y$-coordinates
+$c_y+\frac12(\varepsilon_1\sin\theta+\varepsilon_2\cos\theta)$. Since $\cos\theta,\sin\theta
+\ge0$, the extreme values are $c_x\pm r$ and $c_y\pm r$. Next,
+$r=\frac{\sqrt2}2\sin(\theta+\frac\pi4)\le\frac{\sqrt2}2$. Finally
+$\frac{d}{d\tau}\frac{1-\tau^2+2\tau}{1+\tau^2}=\frac{2(1-2\tau-\tau^2)}{(1+\tau^2)^2}$, and
+$1-2\tau-\tau^2=2-(1+\tau)^2$ is $\ge0$ for $0\le\tau\le\sqrt2-1$ and $<0$ for $\tau>\sqrt2-1$.
+\end{proof}
+
+\begin{lemma}[the required set]\label{lem:req}
+If $L'\ge\frac32$ then $\mathcal R=\{(c,\tau): 0\le\tau\le\sqrt2-1,\ r(\tau)\le c_x\le
+\frac{L'}2,\ r(\tau)\le c_y\le\frac{L'}2\}$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:contain} (note $\sqrt2-1<1$), and because for $c_x\le L'/2$ the upper
+condition $c_x\le L'-r(\tau)$ follows from $r(\tau)\le\frac{\sqrt2}2<\frac34\le\frac{L'}2$;
+likewise for $c_y$.
+\end{proof}
+For the certificate $L'=147/32\ge3/2$; the verifier checks $2L_{\rm int}\ge3\cdot2^K$.
+
+\section{The exact decision procedure}
+
+\paragraph{Integer scales.} Put $S_c=K+34=48$ and $T_c=12+34=46$. Centre coordinates are
+integers at scale $2^{S_c}$ (a real $x$ is represented by the integer $x2^{S_c}$), the
+parameter $\tau$ by integers at scale $2^{T_c}$. The certificate points are exact at this
+scale ($X_i2^{S_c-K}$). The verifier's domain is
+\[
+D=[0,H]\times[0,H]\times[0,T_M],\qquad H=L_{\rm int}2^{S_c-K-1}\ (=\tfrac{L'}2\text{ at
+scale }2^{S_c}),\qquad T_M=1697\cdot2^{T_c-12},
+\]
+i.e.\ $\tau\in[0,1697/4096]$. The exact checks $(1697+4096)^2=33\,558\,849>2\cdot4096^2=
+33\,554\,432$ and $1697<4096$ give $\sqrt2-1<\frac{1697}{4096}<1$. Thus $D$ contains every
+$(c,\tau)\in\mathcal R$ (after scaling); the overshoot $\tau\in(\sqrt2-1,\frac{1697}{4096}]$
+contains no required placement and is examined only because it is convenient.
+
+A \emph{box} is $B=[x_0,x_1]\times[y_0,y_1]\times[t_0,t_1]\subseteq D$ with integer ends. Its
+\emph{tracked set} is $\mathcal R\cap B$ (identifying real placements with their scaled
+coordinates). Only tracked placements matter; the verifier may do anything with untracked
+ones.
+
+\begin{lemma}[clip]\label{lem:clip}
+Let $\rho=\bigl\lfloor 2^{S_c}\,r(t_0/2^{T_c})\bigr\rfloor$, computed exactly as the integer
+quotient $\lfloor N/M\rfloor$ with $N=(2^{2T_c}-t_0^2+2t_02^{T_c})2^{S_c}>0$ and
+$M=2(2^{2T_c}+t_0^2)>0$. Replace $x_0$ by $\max(x_0,\rho)$ and $y_0$ by $\max(y_0,\rho)$.
+Then the tracked set of the clipped box equals that of $B$. In particular, if the clipped box
+is empty ($x_0>x_1$ or $y_0>y_1$), $B$ has no tracked placement.
+\end{lemma}
+\begin{proof}
+Let $(c,\tau)\in\mathcal R\cap B$. Then $t_0\le\tau\le\sqrt2-1$ (scaled), so both $t_0$ and
+$\tau$ lie in $[0,\sqrt2-1]$, where $r$ is nondecreasing (Lemma~\ref{lem:contain}); by
+Lemma~\ref{lem:req}, $c_x\ge r(\tau)\ge r(t_0)\ge\rho/2^{S_c}$ (the floor rounds down), and
+likewise $c_y$. So the placement is in the clipped box. If $t_0>\sqrt2-1$ the tracked set is
+empty and there is nothing to prove; this covers the boxes in the overshoot, and boxes with
+$t_0\le\sqrt2-1<t_1$ are covered by the first case (only their part $\tau\le\sqrt2-1$ is
+tracked). The clipped box is a subset of $B$, so the tracked sets are equal.
+\end{proof}
+
+\begin{lemma}[exact ``surely in'' test]\label{lem:surely}
+Let $B=[x_0,x_1]\times[y_0,y_1]\times[t_0,t_1]$ (real numbers) with $0\le t_0\le t_1<1$, and let
+$p$ be a point. For a corner $(\xi,\eta)$ let $D_x=p_x-\xi$, $D_y=p_y-\eta$ and define
+\[
+\begin{array}{lll}
+q_1(t)=-(D_x+\tfrac12)t^2+2D_yt+(D_x-\tfrac12), & (\xi,\eta)=(x_0,y_0),\\[2pt]
+q_2(t)=(D_x-\tfrac12)t^2-2D_yt+(-D_x-\tfrac12), & (\xi,\eta)=(x_1,y_1),\\[2pt]
+q_3(t)=-(D_y+\tfrac12)t^2-2D_xt+(D_y-\tfrac12), & (\xi,\eta)=(x_1,y_0),\\[2pt]
+q_4(t)=(D_y-\tfrac12)t^2+2D_xt+(-D_y-\tfrac12), & (\xi,\eta)=(x_0,y_1).
+\end{array}
+\]
+If $\max_{t\in[t_0,t_1]}q_i(t)\le0$ for $i=1,2,3,4$, then $p\in S(c,2\arctan t)$ for every
+$(c,t)\in B$.
+\end{lemma}
+\begin{proof}
+Fix $(c,t)\in B$, $d=p-c$. By \eqref{eq:member} and the half-angle formulas, after
+multiplying by $1+t^2>0$, $p\in S(c,2\arctan t)$ iff $F_i\le0$ for $i=1,\dots,4$, where
+\[
+\begin{aligned}
+F_1&=d_x(1-t^2)+2d_yt-\tfrac{1+t^2}2, & F_2&=-d_x(1-t^2)-2d_yt-\tfrac{1+t^2}2,\\
+F_3&=-2d_xt+d_y(1-t^2)-\tfrac{1+t^2}2, & F_4&=2d_xt-d_y(1-t^2)-\tfrac{1+t^2}2
+\end{aligned}
+\]
+(these are $\pm(d\cdot u)\le\frac12$, $\pm(d\cdot v)\le\frac12$ times $1+t^2$). For fixed
+$t\in[0,1)$ each $F_i$ is affine in $(c_x,c_y)$ (as $d=p-c$) with partial derivatives
+\[
+F_1:(-(1-t^2),-2t),\quad F_2:(1-t^2,2t),\quad F_3:(2t,-(1-t^2)),\quad F_4:(-2t,1-t^2),
+\]
+whose signs do not depend on $t\in[0,1)$ (each entry is $\le0$ or $\ge0$ throughout). Hence
+the maximum of $F_i$ over the rectangle $[x_0,x_1]\times[y_0,y_1]$ is attained at the corner
+listed with $q_i$ (the smallest coordinate where the derivative is $\le0$, the largest where
+it is $\ge0$). Expanding $F_i$ at that corner gives exactly $q_i(t)$; e.g.\ for $F_1$,
+$D_x(1-t^2)+2D_yt-\frac{1+t^2}2=-(D_x+\frac12)t^2+2D_yt+(D_x-\frac12)$. Therefore
+$F_i(c,t)\le q_i(t)\le\max_{[t_0,t_1]}q_i\le0$.
+\end{proof}
+
+\paragraph{Deciding $\max_{[t_0,t_1]}q\le0$ exactly.} Write $q(t)=At^2+Bt+C$. If $A\ge0$, $q$
+is convex and its maximum on $[t_0,t_1]$ is $\max(q(t_0),q(t_1))$. If $A<0$, the maximum is
+$q(t^*)$ with $t^*=-B/(2A)$ when $t_0<t^*<t_1$, and an endpoint value otherwise; and for
+$A<0$, $q(t^*)=C-B^2/(4A)>0\iff B^2>4AC$ (multiply by $4A<0$). So
+$\max_{[t_0,t_1]}q\le0$ iff $q(t_0)\le0$, $q(t_1)\le0$, and not
+($A<0$, $2(-A)t_0<B<2(-A)t_1$ in the appropriate scale, and $B^2>4AC$). The program
+evaluates exactly these conditions (code lines \verb|A*a0+B*b0+C*E0 > 0| etc.) with $A,B,C$
+the integers $2^{S_c}\times$ the real coefficients ($\frac12\mapsto H_c=2^{S_c-1}$), and
+$t=t_{\rm int}/2^{T_c}$, multiplying each inequality by the positive number
+$2^{S_c}2^{2T_c}$ (values), $2^{S_c}2^{T_c}$ (vertex position) or $2^{2S_c}$
+($B^2>4AC$); positive scalings preserve
+all signs, so the decision is exact, not approximate. Equality ($q=0$, a point on a supporting
+line of the square) counts as ``in'', which is correct because the squares are closed.
+The test is applied with $t_1\le T_M<1$, so Lemma~\ref{lem:surely} applies to every box of $D$.
+
+\paragraph{Two disc shortcuts.} (i) If $\max_{c\in[x_0,x_1]\times[y_0,y_1]}|p-c|\le\frac12$
+(the maximum of $|p-c|^2$ over a rectangle is attained at the corner farthest from $p$ in each
+coordinate, which the program computes as $\max(p_x-x_0,x_1-p_x)$, $\max(p_y-y_0,y_1-p_y)$),
+then $p$ lies in the closed disc of radius $\frac12$ about every $c$, which is contained in
+every $S(c,\theta)$ by \eqref{eq:member} and $|d\cdot u|,|d\cdot v|\le|d|$; the point is
+counted as surely in. (ii) If the squared distance from $p$ to the rectangle exceeds
+$\frac12$, then $p\notin S(c,\theta)\subseteq\{z:|z-c|\le\frac{\sqrt2}2\}$ for all $c$ in the
+rectangle; the point is dropped. Dropping a point can only lower counted weights, so (ii)
+cannot cause a false acceptance even if it were wrong; only ``surely in'' decisions and the clip
+carry soundness.
+
+\paragraph{The traversal of one top-level box (function \tv{solve\_task}).} A stack initially
+holds the top-level box with the full point list as candidates and inherited weight $0$. Each
+popped box $B$ (a \emph{node}) is clipped (Lemma~\ref{lem:clip}); if empty it is an
+\emph{empty leaf}. Otherwise every candidate is classified by the shortcuts and
+Lemma~\ref{lem:surely} into surely-in (its weight is added), dropped, or undecided. Let
+$\mathit{tot}$ be the inherited weight plus the new surely-in weight. If
+$\mathit{tot}\ge W_0$ the box is a \emph{closed leaf}. Otherwise the box is split at the integer
+midpoint $m=\lfloor(\ell+h)/2\rfloor$ of one side $[\ell,h]$ into $[\ell,m]$ and $[m,h]$ (other
+sides unchanged, including the clipped $x_0,y_0$); both children are pushed with the
+\emph{undecided} list and inherited weight $\mathit{tot}$. If a box is too small to split
+(side $<2$ units in the chosen direction, or all sides below the give-up width), this is a
+\emph{failure}.
+
+\begin{lemma}[no duplicated sure weight]\label{lem:nodup}
+For every node $B$ with inherited weight $\mathit{inh}$ and candidate list $C_B$ there is a
+set $P_B\subseteq P$ with $w(P_B)=\mathit{inh}$, $P_B\cap C_B=\varnothing$, and every
+$p\in P_B$ lies in $S(c,2\arctan t)$ for all $(c,t)$ in the (clipped) box $B$.
+\end{lemma}
+\begin{proof}
+Induction along the stack. The root has $P_B=\varnothing$, $C_B=P$. If $B$ is split, each
+child $B'$ is a subset of the clipped $B$, gets $C_{B'}=$ the undecided points of $B$ (a
+subset of $C_B$) and $\mathit{inh}'=\mathit{tot}=w(P_B)+w(N_B)$, where $N_B\subseteq C_B$ is
+the set of points found surely in at $B$. Put $P_{B'}=P_B\cup N_B$: the union is disjoint
+because $N_B\subseteq C_B$; its points are in every square of $B$ (by the hypothesis for $P_B$
+and Lemma~\ref{lem:surely}/shortcut (i) for $N_B$), hence of $B'\subseteq B$; and
+$C_{B'}\cap P_{B'}=\varnothing$ since undecided points are neither in $N_B$ nor in
+$P_B$.
+\end{proof}
+Consequently, at a closed leaf every placement $(c,t)$ of the clipped box satisfies
+$w(S(c,2\arctan t))\ge w(P_B\cup N_B)=\mathit{tot}\ge W_0$ (weights are positive, so ignoring
+the undecided and dropped points only lowers the count).
+
+\begin{lemma}[coverage]\label{lem:cover}
+Suppose the traversal of a top-level box $B_0$ \emph{completes}: the stack becomes empty and
+no failure occurs. Then every $(c,\tau)\in\mathcal R\cap B_0$ lies in a closed leaf, and hence
+$w(S(c,2\arctan\tau))\ge W_0$.
+\end{lemma}
+\begin{proof}
+Let $(c,\tau)$ be tracked in $B_0$. Suppose it is tracked in a popped node $B$. By
+Lemma~\ref{lem:clip} it lies in the clipped box, which is therefore nonempty; so $B$ is not an
+empty leaf, and it is not a failure (none occurred). If $B$ is a closed leaf we are done.
+Otherwise $B$ was split, the two children cover the clipped $B$ (because $[\ell,m]\cup[m,h]
+=[\ell,h]$), so $(c,\tau)$ is tracked in a child, which was pushed and, since the stack became
+empty, was popped. The sequence of nodes so obtained has strictly increasing depth in a finite
+tree (the traversal made finitely many steps), so it ends at a closed leaf.
+\end{proof}
+
+\paragraph{Complete-task accounting (the WP-1 repair).} The domain $D$ is cut into $N=g^2g_t$
+top-level boxes by the breakpoints $\lfloor Hi/g\rfloor$ ($0\le i\le g$) and $\lfloor T_Mk/g_t
+\rfloor$ ($0\le k\le g_t$); defaults $g=16$, $g_t=8$, $N=2048$. For $g,g_t\ge1$ the breakpoints
+are nondecreasing from $0$ to $H$ (resp.\ $T_M$), so the closed top-level boxes cover $D$; the
+program checks this and $N\ge1$ at run time. Each top-level box has an identifier
+$0,\dots,N-1$ and is solved as an independent task. A task returns its identifier, its box,
+its status, and the counts of nodes, closed leaves, empty leaves and splits. It reports status
+\tv{complete} only if its stack became empty with no failure. In a completed traversal every
+pushed box is popped and every split pushes two boxes, so
+\[
+\text{nodes}=\text{closed}+\text{empty}+\text{splits},\qquad
+\text{closed}+\text{empty}=\text{splits}+1 ;
+\]
+a traversal that stopped early (node budget, interruption, give-up) violates the status or
+these identities. The verifier prints \tv{VERIFIED} and exits with code $0$ only if: every
+numeric option that is given is a positive integer (the give-up width a positive rational
+number, parsed exactly); the certificate parses strictly and passes all exact checks (plain
+decimal integers, $0\le K\le1024$, $L_{\rm int}\ge1$, $W_0\ge1$, $n\ge0$, exactly $4+3n$
+tokens, $w_i\ge1$, points in $[0,L_{\rm int}]^2$, distinct, invariant under all seven
+non-identity maps of $G$, total $<\text{nsq}\cdot W_0$ where $\text{nsq}\ge1$ is the value of
+\tv{--nsq} (default $17$), $\sqrt2-1<T_M<1$, $2L_{\rm int}\ge3\cdot2^K$); every identifier
+$0,\dots,N-1$ has returned exactly once, with its own box, status \tv{complete} and both
+identities; the number of failures is $0$; no collected task raised an exception or reported
+a broken pool; and the traversal loop found no recorded interrupt (it checks before each wait
+while tasks are outstanding, and once more if tasks remain outstanding when the loop ends).
+An interrupt recorded after the last of these checks, or the death of a worker after all $N$
+results have been received, does not cause a rejection (the latter may prevent termination,
+see the controls); acceptance then rests on the completion of all $N$ tasks, which is all
+that Proposition~\ref{prop:verifier} uses. Every rejection decided by the program (reasons
+\tv{invalid-option}, \tv{malformed-certificate}, \tv{exact-check-failed}, \tv{failing-box},
+\tv{incomplete-traversal}, \tv{interrupted}, \tv{worker-failure}, \tv{accounting-mismatch})
+prints \tv{NOT VERIFIED: <reason>} and exits with a nonzero code. Help output (\tv{-h}, exit
+code $0$), an uncaught exception raised before a verdict line is printed (for example an
+integer token longer than the interpreter's integer-conversion limit; traceback, exit
+code $1$) and a run that does not terminate print no verdict line. None of these outcomes
+prints \tv{VERIFIED}: that line is printed only after the traversal has returned and the
+acceptance rule has passed (an uncaught exception after it can arise, apart from failures of
+the interpreter itself such as memory exhaustion, only while the final record of the optional
+\tv{--log} file is written to \tv{<log>.tmp} and renamed onto the log file, for instance when
+the disk has become full, or on POSIX systems the directory of the log file read-only, after
+the initial \tv{RUNNING} record was written; it prints a traceback, ends the run with exit
+code $1$ and, if \tv{--log} was given, leaves that \tv{RUNNING} record in place). Early
+termination of the pool is
+used only after a failure, an interrupt or a worker error, i.e.\ only on the way to a
+rejection.
+
+\begin{proposition}[verifier soundness]\label{prop:verifier}
+Assume the Python~3.12 interpreter executes \tv{wp\_verify\_v2.py} as written (Python integers
+are exact; the process pool transports task tuples and result dictionaries unchanged). If
+\tv{python wp\_verify\_v2.py CERT} (any admissible options) prints \tv{VERIFIED} and exits $0$,
+then the weighted set of \tv{CERT} satisfies (a) and (b) of Theorem~\ref{thm:weights} with
+$L'=L_{\rm int}/2^K$ and $n=$\,\tv{nsq} (default $17$).
+\end{proposition}
+\begin{proof}
+(b) is the exact check $\sum w_i<\text{nsq}\cdot W_0$. For (a), by Lemma~\ref{lem:d4} (its
+hypothesis of $G$-invariance is an exact check) it suffices to show $w(S(c,2\arctan\tau))\ge
+W_0$ for $(c,\tau)\in\mathcal R$. By Lemma~\ref{lem:req} and $\sqrt2-1<T_M$, the scaled
+placement lies in $D$, hence in some top-level box $B_0$. The acceptance rule guarantees
+that the task of $B_0$ returned status \tv{complete} for this very box, i.e.\ its traversal
+completed; Lemma~\ref{lem:cover} and Lemma~\ref{lem:nodup} give the claim.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{proof}
+Run, from the repository root,
+\begin{verbatim}
+python teams/team-b/runs/20260922-01/wpoint/wp_verify_v2.py \
+  teams/team-b/runs/20260922-01/wpoint/certs/WP_L1176_256.txt --procs 10
+\end{verbatim}
+(all geometric options at their defaults: \tv{--grid 16 --tgrid 8 --minw 1e-7 --maxfail 1},
+\tv{--nsq 17}). Recorded output (\tv{certs/v2\_replay\_WP\_L1176\_256.txt} and \tv{.json}):
+certificate SHA-256 \tv{b91dc884\ldots 588f}; exact checks PASS; top-level tasks $2048$,
+returned $2048$, complete $2048$, missing $0$; nodes $749\,512$, closed $374\,871$, empty
+(inadmissible) $909$, splits $373\,732$, failures $0$ (identities: $374\,871+909+373\,732=
+749\,512$ and $374\,871+909=375\,780=373\,732+2048$); exit code $0$; $64.9$\,s with $10$
+processes on a machine shared with other jobs; final line (printed as one line)
+\begin{verbatim}
+VERIFIED: every closed unit square inside [0,75264/2^14]^2 carries weight
+>= W0 and the total weight is < 17 W0.  Hence s_17 >= 75264/2^14.
+\end{verbatim}
+By
+Proposition~\ref{prop:verifier}, (a) and (b) hold with $L'=75264/2^{14}=147/32$, $n=17$,
+$W_0=10^9$, and Theorem~\ref{thm:weights} gives $s_{17}\ge147/32$.
+\end{proof}
+
+\paragraph{Consistency with the known packing.} The admissible packing E1 at
+$U\approx4.67553$ (\tv{archive/legacy\_workspace/candidate\_data.json}) shows $s_{17}\le U$;
+since $147/32=4.59375<U$ the theorem does not contradict it. Conversely, any certificate at a
+side $L'>U$ must be rejected by a sound verifier (E1 dilated to $L'$ gives $17$ disjoint closed
+squares, Lemma~\ref{lem:shrink}); the regression controls include such a case.
+
+\section{The objection WP-1 and the regression controls}
+
+The frozen v1 accepted the empty certificate \tv{1 10 1 0} ($L'=5$, $W_0=1$, no points;
+the square $[0,1]^2$ has weight $0<W_0$) with \tv{--grid 0}, \tv{--grid -1}, \tv{--tgrid 0}
+(no top-level box, hence an empty failure list) and \tv{--maxfail 0} (the pool was stopped
+after the first result, which was an empty box). The same empty-task defect existed in
+\tv{wp\_recheck.py} (\tv{--grid 0}, \tv{--grid -1}). These objections are about the
+program's unconditional claim; they do not affect the recorded default runs, which used
+positive options and completed all tasks; the v2 run above re-establishes the result under the
+repaired acceptance rule. The file \tv{tests/test\_v2\_controls.py} checks, with the reason
+code of the final line and the exit code:
+\begin{itemize}
+\item the four WP-1 cases are still false-accepted by the frozen v1 (the control is live) and
+are rejected by v2 as \tv{invalid-option} (exit 2); likewise for \tv{wp\_recheck\_v2.py};
+further guards: \tv{--procs 0/-3/62}, \tv{--nsq 0}, \tv{--minw 0/-1e-7/nan/inf},
+\tv{--node-budget 0}, non-integer grids;
+\item empty grid: \tv{build\_tasks} with $g=0$ is refused, and the acceptance rule refuses an
+empty task list;
+\item early stop: \tv{--node-budget 50} on the positive certificate $\to$
+\tv{incomplete-traversal} (exit 3); interruption after $5$ tasks (test hook) and, where the
+console permits, a real \tv{CTRL\_BREAK}/\tv{SIGINT} $\to$ \tv{interrupted} (exit 3), with the
+JSON log never left in state \tv{VERIFIED};
+\item worker failures in a real process pool: an exception in one task $\to$
+\tv{worker-failure}; a worker that dies $\to$ \tv{worker-failure} in the recorded control run
+(\tv{tests/v2\_controls\_result.json}, which does not record the interpreter or platform; by
+the producer's statement it was made on Windows with CPython~3.12.10, where
+\tv{Process.terminate()} calls \tv{TerminateProcess}, which a worker cannot ignore).
+On POSIX platforms the pool's forced shutdown sends \tv{SIGTERM}, which the workers of
+\tv{wp\_verify\_v2.py} ignore, so the run can instead block in the shutdown and not terminate
+(observed by Team~A with CPython~3.14.6 on macOS). It never prints \tv{VERIFIED}, because
+\tv{VERIFIED} is printed only after the traversal has returned and the acceptance rule has
+passed. The separate program \tv{wp\_verify\_v2\_1.py} addresses this liveness defect (its
+workers do not ignore \tv{SIGTERM}, and its pool shutdown is bounded); it is not part of the
+pinned evidence, its own tests were run only on Windows, and it is not used here;
+\item synthetic accounting cases (missing task, duplicate, unknown id, wrong box, unfinished
+stack, violated tree identity, failing task) are rejected, and the complete synthetic case is
+accepted (sanity);
+\item malformed certificates (trailing or missing tokens, \tv{1\_0}, \tv{+1}, \tv{1.0},
+non-ASCII, $K<0$, $L_{\rm int}\le0$, $W_0\le0$, $n<0$) $\to$ \tv{malformed-certificate};
+exact-check violations (zero weight, point outside, $L'<\frac32$, total $\ge17W_0$, one point
+removed so that invariance fails) $\to$ \tv{exact-check-failed};
+\item mathematical negatives, rejected by a failing box: the empty certificate with default
+options; $W_0$ raised by $0.5\%$ (\tv{tests/neg\_W0\_up.txt}); the heaviest orbit of the
+certificate reduced to weight $1$; the certificate's points scaled to $L'=1200/256>U$ (must fail
+because of E1).
+\end{itemize}
+The outcomes are recorded in \tv{tests/v2\_controls\_result.json} (Section~\ref{sec:replay}).
+
+\section{Status, independent checks and what is not claimed}\label{sec:replay}
+
+\paragraph{Second implementation (same author).} \tv{wp\_recheck\_v2.py} decides (a) without
+the corner selection of Lemma~\ref{lem:surely}: since $Q=-Q$, $p\in S(c,\theta)\iff c\in
+S(p,\theta)$, and $S(p,\theta)$ is convex, so $p$ lies in the squares of all centres of a
+rectangle iff it does for the four corners; all $4\times4$ inequalities are decided as exact
+quadratics. It has its own scales ($2^{K+30}$, $2^{52}$) and grid ($8^3$) and the same
+complete-task acceptance rule. It shares Lemmas~\ref{lem:d4}--\ref{lem:clip} with the main
+verifier and is \emph{not} an independent audit. On the certificate it reports $512$ of $512$
+tasks complete, $521\,940$ nodes ($260\,479$ closed, $747$ empty, $260\,714$ splits; the two
+identities hold), \tv{VERIFIED}, exit code $0$ (\tv{certs/v2\_recheck\_WP\_L1176\_256.json}).
+
+\paragraph{Not used.} The separately reported ceiling witness for the weight method
+(\tv{witness/W1192\_f3.json}) is not used in this document and is not a lemma of
+Theorem~\ref{thm:main}; its status is independent of this claim. The stronger certificate
+\tv{certs/WP\_L1178\_256.txt} ($1178/256$) is a separate candidate and not part of WP147.
+
+\paragraph{Trusted base and remaining gaps.} The proof relies on the correct execution of
+Python~3.12 integer arithmetic and of the code as written; it is not formalized in Lean. Its
+acceptance requires the independent non-author analytic and code audits requested by the
+master (Team B \tv{wp147-adv}, Team A cross-audit) and master review. Theorem~\ref{thm:main}
+does not determine $s_{17}$: the range $[147/32,\,U]$ remains open.
+
+\paragraph{How the certificate was found (discovery only; not part of the proof).} A float
+column-generation LP for a $D_4$-symmetric covering problem with slightly shrunken squares,
+points frozen on the $1/256$ lattice, weights rounded up with a margin; placements missed by the
+float oracle were fed back from failing boxes of the exact verifier. None of this is used above:
+the certificate is a fixed file and is decided exactly.
+
+\end{document}

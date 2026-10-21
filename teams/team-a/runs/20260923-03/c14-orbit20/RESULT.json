@@ -1,0 +1,178 @@
+{
+ "summary": "REPORT (c14-orbit20, Team A run 20260923-03, family A-14, constant orbit {(1,1),(2,2)}; inputs at 0b065d6). Full text: REPORT.txt (the harness refused a later REPORT.md write, so REPORT.md is only the early stub). Proofs: ORBIT20.md. Every exclusion is CONDITIONAL on C14-TOK (e),(g), which is a candidate, audited SOUND but not master-accepted, and on C14X.md sections 1-4 (adversary-SOUND). Not used: RP3/RP4, MP6/MP7, CM9, STRUCT, RP4O1, the fifteen-core closure, C13-TOK, RD-EXT.\n\nDomain: 17 closed unit squares with disjoint interiors, boundary contact allowed, in [0,L]^2 with L <= V, treated in [0,V]^2. Exactly three tilts lie in (1/64, pi/4], and the constant hole set is {(1,1),(2,2)}. Chords are open and phases generic. Cell 0101 means both fat intervals of a T square meet C_1 and miss C_2.\n\nR1 Realizability (HEURISTIC). I ran 320 float penalty/L-BFGS searches over ACTUAL 17-square packings in the pattern: witness starts with the third square in the other hole, grids, diagonal chains and random starts, with free and forced tilt ranges. None reached L <= V.\n- Best L was 4.7071068, about 4+1/sqrt2, with two 45-degree squares.\n- With T0 and T1 forced into the witness range [35,40] degrees, the best was 4.7167890.\n- The pair alone (14 A + 2 T at L=V, typed 0101, Fix) never reached zero overlap in 78 starts; best max overlap 0.0072.\nNo candidate reached L <= V, so admit_indep_R2 was not needed.\n\nR2 Lost information (exact, own code). First, my own re-derivation of the rows confirms that all 8 coupled witnesses are points of R14^X14. Each of them violates constraints that the relaxation omits:\n- L1: the diagonal cores 12 and 21 overlap, by 0.012-0.013.\n- L2: the sharp A-A separation fails.\n- L3: the T square overlaps the full A square, by about 0.009.\n- L4: the full A chords of length >= 1 do not fit when counted from the walls.\n- L5: no third unit square of any tilt fits (exact box cover).\n\nR3 Strengthening. Lemmas W+, S1 and S2 are proved necessary conditions: packing implies condition. W+ uses Fix.\n- W+ (full-chord insets): q_kl >= #below, q_kl+s <= V-#above, q_kl'-q_kl >= s+#between.\n- S1: max(|dx|+|dy|/64, |dy|+|dx|/64) >= 1 for any two A squares.\n- S2: a condition for a T square against a full A square (12 options).\nKill: the coupled relaxation with the single extra disjunction aa:12:21 is infeasible at the exact witness tilts for all 8 instances (cells 0101/0202, signs pp/mm/pm/mp). This is shown by exact certificates checked with my independent verifier o20_verify.py. It kills all 10 witnesses: the 2 decoupled ones share cells, signs and tilts with coupled ones. W+ alone kills pp and mm but NOT pm and mp, which remain float-feasible. So the diagonal A-A separation is the decisive loss.\n\nR4 Further discovery, with wl + aa on the 11 diagonal pairs:\n- All 118 tested tilt points of (0101,0101), including tilts near 45 degrees, were certified infeasible.\n- 26 of the 28 shard cross-pair points were also certified infeasible. Still feasible: (0101,0202) at m=(1/64,1/64), and (010B,020B).\nCertified tilings over the whole tilt domain are INCOMPLETE but exact:\n- pp: 163 boxes, 0.4062 of the domain, with swap symmetry.\n- pm: 83 boxes, 0.2080.\n- mm: not started.\nAll boxes pass the verifier.\n\nReplay (run from the worker directory):\n- o20_verify.py certs_point/*.json gives O20 VERIFY PASS.\n- o20_verify.py tile certs_tile/H1H1_pp certs_tile/H1H1_pm gives ALL BOXES CERT OK.\n- o20_controls.py witness_in certs_point/pt_0101_pp_aa.json gives O20 CONTROLS PASS, including negative controls.\n- e1_control.py gives PASS: E1 has 7 tilts > 1/64 and is outside C14.\n\nCode changes are disclosed in ORBIT20.md section 4: copied c14x files, with a float-LP fix and new o20_* modules. The producer verifier was not used as evidence.",
+ "status": "partial",
+ "exact_statements": [
+  {
+   "label": "TEAM-A-R04-C14O20-SEARCH",
+   "statement": "320 float runs of actual 17-square packings in the orbit-20 pattern (14 squares of tilt <= 1/64 in non-hole cells, 3 T squares; witness, grid, diagonal, random starts; free and forced tilt ranges) found no L <= V; best L = 4.7071068 (~4+1/sqrt2); T0,T1 in [35,40] deg: 4.7167890; pair-level 16-square realisation at L=V never reached zero overlap (best 0.0072).",
+   "domain": "Float discovery over actual packings; class-restricted control evidence, not a proof.",
+   "status": "HEURISTIC",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/search.py",
+    "teams/team-a/runs/20260923-03/c14-orbit20/search16t.py",
+    "teams/team-a/runs/20260923-03/c14-orbit20/runs/",
+    "teams/team-a/runs/20260923-03/c14-orbit20/out/best_configs.json"
+   ],
+   "replay_command": "cd teams/team-a/runs/20260923-03/c14-orbit20 && /opt/homebrew/bin/python3 summ_search.py runs/*.jsonl"
+  },
+  {
+   "label": "TEAM-A-R04-C14O20-LOST",
+   "statement": "At each of the 8 coupled const-0 witnesses (exact): cores 12,21 overlap by 0.0122-0.0127 (L1), sharp A-A separation fails on 14 pairs (L2), T vs full A square fails on 4-6 pairs by ~0.009 (L3), full A chords >=1 from the walls infeasible on 484-781 of 999 rational lines per axis (L4), and no unit square of any tilt fits in the complement of the 2 T squares and 14 cores (L5, exact box cover). T-T separation is exact in the relaxation.",
+   "domain": "The 8 coupled witness points (relaxation points, not packings); every check is a necessary condition for an actual packing with those positions.",
+   "status": "COMPUTED_RIGOROUS",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/wit_analyze.py",
+    "teams/team-a/runs/20260923-03/c14-orbit20/geomq.py",
+    "teams/team-a/runs/20260923-03/c14-orbit20/out/wit_analyze.log"
+   ],
+   "replay_command": "cd teams/team-a/runs/20260923-03/c14-orbit20 && /opt/homebrew/bin/python3 wit_analyze.py --grid 1000 --depth 8 witness_in/*.json"
+  },
+  {
+   "label": "Lemma S1 (A-A separation)",
+   "statement": "Two closed unit squares with unsigned tilts <= 1/64 and disjoint interiors, centres differing by (dx,dy), satisfy max(|dx|+|dy|/64, |dy|+|dx|/64) >= 1.",
+   "domain": "All pairs of A squares; separating axis theorem.",
+   "status": "PROVED",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/ORBIT20.md"
+   ]
+  },
+  {
+   "label": "Lemma S2 (T vs full A square)",
+   "statement": "For a T square with tilt box m in [m0,m1] and an A square (tilt <= 1/64), D = C - z satisfies one of 12 options with K=(1+W)/2, W = w_lo(1-eps^2/2) - |c-a|_hi*eps: +-u.D >= K, +-v.D >= K, sx*Dx + sy*Dy/64 >= K, sy*Dy + sx*Dx/64 >= K.",
+   "domain": "All T/A pairs with disjoint interiors; implemented, not needed for the results.",
+   "status": "PROVED",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/ORBIT20.md",
+    "teams/team-a/runs/20260923-03/c14-orbit20/lemma_mc.py"
+   ]
+  },
+  {
+   "label": "Lemma W+ (full-chord insets)",
+   "statement": "In C14^c with hole set H: q_kl >= #occupied cells below in column k, q_kl + s <= V - #above, q_kl' - q_kl >= s + #occupied between; same for p along rows.",
+   "domain": "C14^c({(1,1),(2,2)}) (any constant hole set); uses Fix.",
+   "status": "CONDITIONAL",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/ORBIT20.md"
+   ]
+  },
+  {
+   "label": "TEAM-A-R04-C14O20-KILL",
+   "statement": "The coupled R14^X14 plus the single disjunction aa:12:21 (Lemma S1) is infeasible at the exact witness tilts for all 8 instances (cells 0101,0101 / 0202,0202; pp,mm at m=(8490713/25600000,1828193/5120000); pm,mp at m=(2163319/6400000,2163319/6400000)); hence all ten const-0 witnesses are killed. W+ alone kills pp,mm but not pm,mp. Depends on C14-TOK (e),(g) (candidate).",
+   "domain": "C14^c({(1,1),(2,2)}), L <= V, point tilt boxes at the witness tilts.",
+   "status": "CONDITIONAL",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/certs_point/",
+    "teams/team-a/runs/20260923-03/c14-orbit20/o20_verify.py",
+    "teams/team-a/runs/20260923-03/c14-orbit20/o20_controls.py",
+    "teams/team-a/runs/20260923-03/c14-orbit20/claim.json"
+   ],
+   "replay_command": "cd teams/team-a/runs/20260923-03/c14-orbit20 && /opt/homebrew/bin/python3 o20_verify.py certs_point/*.json && /opt/homebrew/bin/python3 o20_controls.py witness_in certs_point/pt_0101_pp_aa.json"
+  },
+  {
+   "label": "wl-only negative",
+   "statement": "R14^X14 with only the Lemma W+ boxes is float-feasible (B&B leaf with feasible LP satisfying every disjunction) at the pm/mp witness tilts of 0101 and 0202.",
+   "domain": "Point tilts; float discovery.",
+   "status": "COMPUTED",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/out/point_certs.log"
+   ]
+  },
+  {
+   "label": "TILE-PARTIAL (0101,0101)",
+   "statement": "With wl + aa on 11 diagonal core pairs, no packing of C14^c({(1,1),(2,2)}) has two T squares in cell 0101 with signs (+,+) and tilt pair in the 163 certified boxes or their swaps (0.4062 of the tilt domain), or signs (+,-) in the 83 certified boxes (0.2080). Depends on C14-TOK.",
+   "domain": "Tilt domain [1/128,41422/100000]^2 in m=tan(t/2); incomplete coverage.",
+   "status": "CONDITIONAL",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/certs_tile/",
+    "teams/team-a/runs/20260923-03/c14-orbit20/tile_area.py"
+   ],
+   "replay_command": "cd teams/team-a/runs/20260923-03/c14-orbit20 && /opt/homebrew/bin/python3 o20_verify.py tile certs_tile/H1H1_pp certs_tile/H1H1_pm && /opt/homebrew/bin/python3 tile_area.py certs_tile/H1H1_pp certs_tile/H1H1_pm"
+  },
+  {
+   "label": "Point scans",
+   "statement": "All 118 tested tilt points of (0101,0101) (pp 36, pm 61, mm 21, up to 44.9999 deg) and 26 of 28 shard cross-pair points are infeasible for the strengthened relaxation (exact certificates found, not saved); (0101,0202) at m=(1/64,1/64) and (010B,020B) stay feasible.",
+   "domain": "Point tilts only; discovery.",
+   "status": "COMPUTED",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/out/scan_summary.json",
+    "teams/team-a/runs/20260923-03/c14-orbit20/out/cross_R14Xplus.jsonl"
+   ]
+  },
+  {
+   "label": "E1 negative control",
+   "statement": "E1 has exactly 7 unsigned tilts > 1/64 (exact from 60-digit data), so it is not in C14 and no statement here can contain it.",
+   "domain": "archive/legacy_workspace/candidate_data.json",
+   "status": "COMPUTED_RIGOROUS",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/e1_control.py"
+   ],
+   "replay_command": "cd teams/team-a/runs/20260923-03/c14-orbit20 && /opt/homebrew/bin/python3 e1_control.py"
+  }
+ ],
+ "witnesses": [
+  {
+   "name": "certs_point/pt_*_aa.json (8 files)",
+   "what_it_shows": "Exact infeasibility certificates of R14^X14 + aa:12:21 at every witness tilt/sign/cell instance: all ten const-0 witnesses killed.",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/certs_point/"
+   ]
+  },
+  {
+   "name": "certs_point/pt_*_{pp,mm}_wl.json (4 files)",
+   "what_it_shows": "Lemma W+ boxes alone kill the pp/mm witness tilts.",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/certs_point/"
+   ]
+  },
+  {
+   "name": "certs_tile/H1H1_pp, H1H1_pm",
+   "what_it_shows": "Partial certified tilings (0.4062 and 0.2080 of the tilt domain) of the strengthened pair job (0101,0101).",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/certs_tile/"
+   ]
+  },
+  {
+   "name": "out/best_configs.json",
+   "what_it_shows": "Best float actual packings in the pattern (L >= 4.7071068 > V); heuristic.",
+   "evidence_paths": [
+    "teams/team-a/runs/20260923-03/c14-orbit20/out/best_configs.json"
+   ]
+  }
+ ],
+ "adversary_should_attack": "1. o20_verify.py's own re-derivation of the inherited rows: pk poke windows with the linked rows lc/hc (covering() now uses the Lemma W+ boxes), coupled tc, tt and the ch base-row preconditions. Also check the component computation, which uses the untightened W14 bounds, and the label box B3.\n2. Lemma W+, which uses Fix from C14-TOK. Check the ordering and disjointness of the core chords on lines in C_k, and the combination with W2 by Bellman-Ford.\n3. Lemma S1: the representative angle and the sin(1/64) <= 1/64 bound.\n4. The sym01 coverage argument: label swap for the same cell and the same sign.\n5. The float B&B 'feasible' verdict for wl alone at pm/mp. It is discovery only.\n6. The disclosed changes to flt_lp.py and c14x_geom/c14x_tile. Soundness should rest only on the exact checks in o20_verify.py.\n7. Whether the 26/28 cross-pair point certificates hint at full closure. They are only point tests.",
+ "remaining_gap": "The witnesses are killed only at their tilts. The pair job (0101,0101) is not fully tiled: pp covers 0.4062 of the domain, pm 0.2080, and mm was not started. The job (0202,0202) has not been run; it is the half-turn image. Closing orbit 20 also needs a closed sub-pair for every one of the 56 distinct-cell triples. Point data suggest that 26 of the 28 cross pairs might close under the strengthened relaxation, but each needs a full tiling for 4 sign pairs. Everything is CONDITIONAL on C14-TOK. G and the Lean objective are unresolved, and 73/16 and E1 are unchanged. The hard tiling region lies next to t = 45 degrees, where boxes of about 0.0032 in m are needed.",
+ "files_written": [
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/REPORT.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/REPORT.md",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/ORBIT20.md",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/claim.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/claim_lost.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/claim_search.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/o20_verify.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/o20_controls.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/geomq.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/wit_analyze.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/e1_control.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/lemma_mc.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/tile_area.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/search.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/search16.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/search16t.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/summ_search.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/run_search.sh",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/run_point_certs.sh",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/run_tile.sh",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/loop_tile.sh",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/run_scan.sh",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/run_scan2.sh",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/run_minimal.sh",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/c14x_COPIED_SHA256.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/c14x/",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/certs_point/",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/certs_tile/",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/out/",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/runs/",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/witness_in/",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260923-03/c14-orbit20/ref/"
+ ]
+}

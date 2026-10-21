@@ -1,0 +1,104 @@
+{
+ "summary": "EXT461 replay r2: PASS. I made the guard fix as a copy (ext461_guard_v2.py). It catches the killpg PermissionError, falls back to killing each group member, uses ps to check which processes are still alive, and always writes the sidecar record. Its self-test passes, including a case that forces the killpg PermissionError. I ran the approved plan changed only to use guard v2, a 14400 s limit for step 04 and --jobs 2, into a fresh r2 directory. Steps 02-08 all exited 0 (step 04 took 1968.8 s) and the postflight printed POSTFLIGHT PASS. The comparison with the published evidence found 42 fields equal and 0 differences. Comparing r2 with r1 and checking both engines range by range gave 0 fails. Results: all 7853 intervals, both engines with identical histograms, minimum 1000020517 (row 6237 only), budget 16998427356, surplus 1921433, margin 1/10^12. r1 is preserved untouched. The harness refused REPORT.md, so the report is REPORT.txt; REPORT.md is a stale early stub.",
+ "report_text": "# ext461-replay-2: the one retry of the EXT461 fresh complete replay (A-20260924-010, run 20260924-04)\n\nThe harness refused REPORT.md, so this REPORT.txt is the report. The REPORT.md in this directory is an early progress stub (it still says IN PROGRESS). This file supersedes it.\n\n- **Claim / family:** EXT461. This is the external claim that s_17 > 461300/99853 = 4.6197910929...\n  - Source: Kleddamag/17-squares-certified-bound v1.0.0, a weighted two-of-three covering with strict cores.\n  - This file is a replay record, not a new claim, so there is no claim.json.\n- **Pin:**\n  - External commit a499e2c739ce7853fa04c8bcdc85caf1c2b01b37 (MIT).\n  - Certificate sha256 0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec.\n  - Reconstructed secondary checker b145b1eb...faa4.\n  - Queue revision 8 (8aa475b).\n- **Status: REPLAY PASS (r2).**\n  - Setup PREFLIGHT PASS.\n  - Steps 02-08 all rc=0 under the sandboxed guard v2, including step 07's cmp.\n  - verify.py printed PASS_TWO_COMPLETE_EXACT_REPLAYS.\n  - The approved postflight printed POSTFLIGHT PASS with 0 fails.\n  - Compared with the published release-replay: COMPARE_EQUAL, 42 fields equal, 0 differences, fresh=True.\n  - Compared with r1 and per range across engines: R1R2_COMPARE_PASS, 0 fails.\n- **Evidence level:** \"our partial checks\", now with a complete fresh replay of the computational premise.\n  - Full acceptance still needs ext461-indep and the ledger integration with ext461-analytic (SOUND, CONDITIONAL on\n    this premise).\n  - Master acceptance is not reached.\n- **Notation:**\n  - E = /private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461\n  - RUN = $E/runs/ext461-replay-2/r2\n  - H = teams/team-a/runs/20260924-03/ext461-code\n  - D = teams/team-a/runs/20260924-04/ext461-replay-2\n- **r1 preservation:** r1 is untouched (last mtime 03:02 local, before this worker started) and was used read-only.\n\n## 1. Guard fix\n\n`ext461_guard_v2.py` (sha256 bef1dc7103fc5844e9fe58681c7b48c348f1d00c86e5861da8d1b4f75a589f9c) is a copy of the approved `$H/ext461_guard.py` (c9f4dcd2...091f). The diff is `ext461_guard_v2.diff`.\n\nThe only functional change is to the kill and liveness path (OBJ-R1):\n- `kill_group()` catches ProcessLookupError and PermissionError from killpg and falls back to `os.kill` on each live group member, found with /bin/ps. It never raises.\n- Liveness comes from ps (non-zombie members of the pgid), not from the EPERM of killpg(pgid, 0).\n- The sidecar is written in a `finally` block.\n- The sidecar gains three fields: guard_version, kill_log and remaining_members_after.\n\nEverything else is unchanged: the environment whitelist, the empty cwd, the proxy tripwire, the sandbox-exec profile, the new session and the exit codes.\n\nSelf-test `guard_v2_selftest.py` (69c31f13...0b81) printed SELFTEST PASS []:\n\n| Test | What it checks | Result |\n|---|---|---|\n| T1 | normal run in the sandbox | rc 0 |\n| T2 | exit status passed through | rc 3 |\n| T3 | timeout of a process tree that ignores TERM | rc 124; tree killed; remaining [] |\n| T4 | the same, with killpg forced to raise PermissionError on every call (the r1 crash path) | rc 124; per-member kill fallback; remaining []; sidecar written |\n| T5 | connect to TEST-NET 192.0.2.1 in the sandbox | refused locally with PermissionError |\n| T6 | child environment | keys within the whitelist |\n\n## 2. Plan copy\n\n`ext461_replay_plan_v2.sh` (089bb3f8...28c2) differs from the approved plan (a96de264...d390) only as the brief orders. The diff is `ext461_replay_plan_v2.diff`.\n1. The guard is v2.\n2. Step 04 runs under a 14400 s limit (was 3600).\n3. JOBS=2 (was 1).\n\nThe preflight (9a0cf419), postflight (763c2579) and compare_ext461.py (35c03b19) are unchanged; their hashes were checked before use.\n\nDisclosed: --jobs 2 means 4 compute processes while both engines run. The brief's order overrides the earlier two-process amendment. The load average was 43-55.\n\n## 3. Execution\n\nBefore starting, ps at 01:38Z showed no EXT461 verify, replay or secondary process. The ext461-indep sweeps had ended, and only the unrelated c14x_verify was running. RUN was fresh.\n\n| Step | Command (via guard v2) | Time (UTC) | Exit | Result |\n|---|---|---|---|---|\n| setup | plan `setup` | 01:38:32 | 0 | PREFLIGHT PASS (venv 3.12.13, optimize 0, node v26.0.0) |\n| 02 | check_integrity.py | 0.21 s | 0 | PASS, 81 files |\n| 03 | prepare_secondary.py --source (offline) | 0.19 s | 0 | sha gate and cmp passed |\n| 04 | verify.py --jobs 2, 14400 s limit | 01:38:39 \u2192 02:11:27, 1968.8 s | 0 | PASS_TWO_COMPLETE_EXACT_REPLAYS; JS 1004.2 s; Python 1966.3 s |\n| 05 | independent_controls.py | 364.7 s | 0 | PASS_INDEPENDENT_EXACT_CONTROLS |\n| 06 | verify_upper.py | 0.20 s | 0 | PASS |\n| 07 | schema audit + cmp | 0.32 s | 0 / 0 | byte-identical |\n| 08 | integrity post-check | 0.15 s | 0 | PASS |\n| run | whole run phase | 01:38:38 \u2192 02:17:33 | 0 | PHASE run DONE |\n| post | plan `post` | 02:17 | 0 | POSTFLIGHT PASS, fails [] |\n\nAfter the run, no process of RUN remained and cwd, home and tmp were empty.\n\n## 4. Postflight and comparisons\n\n### Postflight\n\nThe postflight re-derived the following from the raw outputs:\n- rows 0..7852, each exactly once;\n- every row minimum in [1000020517, 2^53) and not a sentinel;\n- slabs > 0 on every row;\n- the histogram recomputed from the rows;\n- the JS ranges [0,3926) and [3926,7853) contiguous, with empty escape rows;\n- the two engines' histograms and minima equal;\n- surplus 17*1000020517 - 16998427356 = 1921433 > 0;\n- the secondary checker bytes equal our own reconstruction;\n- all 81 manifest files unchanged afterwards;\n- the controls counts (7853 intervals, 31412 quadratic inequalities);\n- all 7 guard sidecars clean;\n- slab difference 15706 = 2\u00d77853;\n- JS stderr empty.\n\n### Output hashes\n\n| File | sha256 |\n|---|---|\n| RESULT.json | 1410a3c1...1910 (byte-identical to the shipped file, which has no time field) |\n| python.json | 7c351103...0fa5 |\n| secondary/RESULT.json | c93d3d3b...c90f |\n| controls.json | 508e1d0c...a09e |\n\n### Against the published evidence\n\n| Field | r2 = published |\n|---|---|\n| status | PASS_TWO_COMPLETE_EXACT_REPLAYS |\n| bound | 461300/99853 |\n| intervals | 7853 |\n| minimum | 1000020517 (row 6237 only) |\n| budget | 16998427356 |\n| surplus | 1921433 |\n| margin | 1/10^12 |\n| histograms | identical; 509 distinct values; smallest (1000020517,1), (1000026556,3), (1000029055,9) |\n| python slabs / cells | 124557987 / 1641130192125 |\n| JS slabs | 124542281 |\n| rows | all 7853 python rows equal |\n| controls | all fields equal |\n| upper side | 4675530093604551/10^15 |\n| schema-audit bytes | equal |\n\nOnly the run times differ: 1966.3 / 1004.2 / 364.6 s here against 233.3 / 121.9 / 96.5 s published.\n\n### Against r1 and per range (own compare_r1_r2.py, de41088f...)\n\n- **R1:** the r2 JS result equals the r1 JS result in 9 of 9 fields.\n- **R2:** the merged JS ranges equal r1's single range: 7853 rows, minimum 1000020517, slabs 124542281.\n- **R3:** r1's Python engine counted 5000 rows. The r2 Python rows 0..4999 all pass need() and equal the shipped rows.\n- **R4:** the per-range cross-engine histogram identity holds for all 7 range files (r2: 2, r1: 1, shipped: 4). It holds with both the fresh and the shipped Python rows.\n- **R5:** all 7853 fresh Python rows equal the shipped rows.\n\n## 5. Result\n\n**PASS**, with label COMPUTED (external code on our machine, sandboxed and offline). All 7853 intervals were replayed by both engines, with identical histogram, minimum, budget, surplus and margin.\n\nWhat this is not:\n- It is not an independent algorithm and not an analytic audit.\n- Residual trust remains in the local CPython, numba/llvmlite and Node.\n- OBJ-6 and OBJ-7 still apply.\n\n## 6. Adversarial checks and negative controls\n\n- Freshness: RUN was new, and the shipped files served only as comparison targets.\n- Integrity was checked before and after, and the environment was whitelisted.\n- Negative control (exact Fraction check): 147/32 < 461300/99853 < 46755/10000 < U, and 461300/99853 < V = 11689/2500. So E1 and every packing at V lie outside the claimed exclusion.\n- Objections:\n  - OBJ-R1 is repaired and demonstrated by T4.\n  - OBJ-R3 (runtime) is resolved: 1968.8 s against the 14400 s limit.\n  - OBJ-R2 was not triggered and remains a tooling note.\n  - No objection is raised against EXT461's code or mathematics.\n\n## 7. Reproduction\n\n```\n/opt/homebrew/bin/python3 -B $D/guard_v2_selftest.py <fresh dir>\n/bin/bash $D/ext461_replay_plan_v2.sh <NEW RUN> print|setup|run|post\n/opt/homebrew/bin/python3 -B teams/team-a/runs/20260924-03/ext461-replay/compare_ext461.py $RUN $E/repo out.json\n/opt/homebrew/bin/python3 -B $D/compare_r1_r2.py $RUN $E/runs/ext461-replay/r1 $E/repo out2.json\n```\n\n- Expected outputs: SELFTEST PASS []; PREFLIGHT PASS, PHASE run DONE and POSTFLIGHT PASS; COMPARE_EQUAL equal_fields=42 differences=0 fresh=True; R1R2_COMPARE_PASS fails=0 r1_python_rows=5000.\n- Time: about 40 min at load 45.\n- Small copies of the outputs are in r2_small/.\n\n## 8. Coverage gained and remaining gap\n\nGained: a complete, fresh, sandboxed replay of both engines over all 7853 intervals. This closes the replay premise that ext461-analytic was conditional on.\n\nRemaining:\n- the ext461-indep own-algorithm check;\n- the ledger integration;\n- master acceptance.\n\nIf EXT461 is accepted, the lower bound rises from 147/32 to > 461300/99853 \u2248 4.61979. G (L >= U \u2248 4.67553) stays unresolved.",
+ "all_passed": true,
+ "steps": [
+  {
+   "step": "guard v2 self-test",
+   "command": "/opt/homebrew/bin/python3 -B guard_v2_selftest.py $E/runs/ext461-replay-2/guardtest1",
+   "exit_code": 0,
+   "note": "SELFTEST PASS []; T4 forced killpg EPERM -> per-member fallback, rc 124, remaining []"
+  },
+  {
+   "step": "ps check",
+   "command": "ps -axo pid,etime,command | grep verify.py|replay_parallel|replay_secondary|secondary_mixed_scan",
+   "exit_code": 0,
+   "note": "no EXT461 replay running"
+  },
+  {
+   "step": "print",
+   "command": "/bin/bash ext461_replay_plan_v2.sh $RUN print",
+   "exit_code": 0
+  },
+  {
+   "step": "setup",
+   "command": "/bin/bash ext461_replay_plan_v2.sh $RUN setup",
+   "exit_code": 0,
+   "note": "PREFLIGHT PASS"
+  },
+  {
+   "step": "02-check_integrity",
+   "exit_code": 0,
+   "note": "0.206 s, PASS 81 files"
+  },
+  {
+   "step": "03-prepare_secondary",
+   "exit_code": 0,
+   "note": "0.193 s; sha b145b1eb and cmp ok"
+  },
+  {
+   "step": "04-verify",
+   "command": "verify.py --jobs 2 --output $RUN/out/verify (guard 14400 s)",
+   "exit_code": 0,
+   "note": "1968.8 s; PASS_TWO_COMPLETE_EXACT_REPLAYS; JS 1004.2 s, Python 1966.3 s"
+  },
+  {
+   "step": "05-independent_controls",
+   "exit_code": 0,
+   "note": "364.7 s PASS_INDEPENDENT_EXACT_CONTROLS"
+  },
+  {
+   "step": "06-verify_upper",
+   "exit_code": 0,
+   "note": "PASS 17 squares"
+  },
+  {
+   "step": "07-schema_audit+cmp",
+   "exit_code": 0,
+   "note": "byte-identical"
+  },
+  {
+   "step": "08-check_integrity_post",
+   "exit_code": 0,
+   "note": "PASS"
+  },
+  {
+   "step": "run phase",
+   "command": "/bin/bash ext461_replay_plan_v2.sh $RUN run",
+   "exit_code": 0,
+   "note": "01:38:38Z-02:17:33Z"
+  },
+  {
+   "step": "postflight",
+   "command": "/bin/bash ext461_replay_plan_v2.sh $RUN post",
+   "exit_code": 0,
+   "note": "POSTFLIGHT PASS, fails []"
+  },
+  {
+   "step": "compare vs published",
+   "command": "compare_ext461.py $RUN $E/repo r2_compare_shipped.json",
+   "exit_code": 0,
+   "note": "COMPARE_EQUAL 42 equal, 0 differences, fresh=True"
+  },
+  {
+   "step": "compare vs r1 + per-range",
+   "command": "compare_r1_r2.py $RUN $E/runs/ext461-replay/r1 $E/repo r2_compare_r1.json",
+   "exit_code": 0,
+   "note": "R1R2_COMPARE_PASS fails=0"
+  }
+ ],
+ "matches_published": "yes: all fields equal (42/42 in compare_ext461.py, plus all 7853 Python rows and per-range cross-engine histograms), except run times (fresh) and the JS range split (--jobs 2 vs 4)",
+ "files_written": [
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/REPORT.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/REPORT.md",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/ext461_guard_v2.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/ext461_guard_v2.diff",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/ext461_replay_plan_v2.sh",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/ext461_replay_plan_v2.diff",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/guard_v2_selftest.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/compare_r1_r2.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/r2_compare_shipped.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/r2_compare_r1.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-04/ext461-replay-2/r2_small/"
+ ]
+}

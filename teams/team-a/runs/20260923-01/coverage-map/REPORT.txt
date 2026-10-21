@@ -1,0 +1,85 @@
+# coverage-map — Team A run 20260923-01, wave 2
+
+The harness refused `REPORT.md`, so this file carries the report. The full map
+is in `COVERAGE_A.md` and `coverage.json`.
+
+- **Claim ID / approach family:** none. This worker does synthesis (the coverage map) and files no claim.
+- **Producer and immutable base commit:** Team A worker `coverage-map`. Inputs are Team A `8a8f82d`, Team B `49d4f23`, RP tex `c91f22d4` (sha256 0bb38b66…266c02) and MP tex `4973931` (sha256 764eca27…d60b6).
+- **Status:** delivered. Every assertion added here is labelled PROVED, RIGOROUS or COMPUTED, and none is a new exclusion of packings.
+- **Exact domain:** admissible 17-packings with `L <= V = 11689/2500`. Squares are closed with disjoint interiors, and boundary contact is allowed.
+- **Coordinates:**
+  - sorted unsigned folded tilts `tau_1 >= ... >= tau_17`;
+  - `n(delta) = #{tau_i > delta}`;
+  - `k = n(1/64 rad)`.
+  - A count rule `(m, delta, beta)` removes `{tau_1 <= beta, tau_{m+1} <= delta}`.
+
+## Results (tasks 1-5)
+
+1. **Every result is encoded in these coordinates** (`coverage.json`, `count_rules` and `other_predicates`), with its source, status level and dependencies.
+   - Levels:
+     - L0 is inherited-audited.
+     - L1 is audited SOUND by a non-author team audit but not master-accepted: RP3, RP4, MP6, MP7, FRAME, HALFVOID, VOIDBUDGET, DTLCOMMON.
+     - L2 is a candidate with a SOUND audit that is conditional: O1.
+     - H15 is the hypothetical fifteen-core closure.
+   - FC1 is used in its literal five-tuple form, `FC1-5tuple`. That form contains FC1 uniform, cor:count and M1.
+2. **Unions:** one exact band table per level (`COVERAGE_A.md` section 3).
+   - L1: `theta_max <= 7.45` is excluded.
+     - `(7.45, 7.82]` needs `n(5.25) >= 7`.
+     - `(7.82, 8.17]` needs `n(4.8) >= 6`.
+     - `(8.17, 8.28]` needs the RP staircase, down to `n(1/64 rad) >= 5` on `(8.27, 8.28]`.
+     - Above 8.28 only `k >= 2` is required.
+   - O1 (L2) changes only the bands `(8.17, 8.21]`.
+   - Minimal surviving `theta_max` by `k` at L1: `k = 2, 3, 4`: 8.28 (`k = 2` also needs `F <= D`, which forces `> 18.19`); `k = 5`: 8.17; `k = 6`: 7.82; `k >= 7`: 7.45.
+   - FC1 companion table: a survivor with `theta_max <= 8.28` has `tau_2 > 7.049` and `tau_3 > 5.890`. Every survivor has `tau_2 > 0.924`.
+   - The complement is partitioned into five regimes:
+     - **R-A:** `k = 2`, `F <= D`.
+     - **R-B:** `k = 3`, `theta_max > 8.28` (L0: 8.03).
+     - **R-C:** `k = 4`, `theta_max > 8.28` (L0: 7.4516).
+     - **R-D:** `k >= 5`, `theta_max` in `(7.4516, 8.28]`, with the band requirements.
+     - **R-E:** `k >= 5`, `theta_max > 8.28`, outside FRAME and VOIDBUDGET.
+3. **E1, E1R and E1V** (tilts 10 at 0, 1 at 36.624, 6 at 39.805; `k = 7`) lie in no excluded set at any level, H15 included, and fall in R-E (RIGOROUS).
+   - W* and W' fall in R-E.
+   - PAIR-WITNESS and NCORE_r1 fall in R-A, with exact F.
+   - The FC1 20-box witness falls in R-D.
+4. **Frontier and ranking:** R-A, then R-B, R-C, R-D, R-E. Nearest methods and obstructions are in `COVERAGE_A.md` section 6.
+5. **Fifteen-core closure:** it removes exactly R-A, which upgrades M1 to `n(1/64 rad) >= 3`. R-B, R-C, R-D and R-E remain (with `L < U`). R-E contains E1, so the remaining obligation there is the sharp bound `L >= U`.
+
+## Facts added here
+
+All are replayed by `check_coverage.py`:
+
+- The transcription of all 41 table rows.
+- The logical equivalence of each band table with its rules, plus a random cross-check.
+- `beta_FC1` lies in `(7.451628, 7.451629)` deg.
+- FC1-5tuple contains M1.
+- SC1's thresholds are re-checked (`tau_1 > 18.19`, `tau_2 > 2.41`).
+- **Lemma A:** FC1 removes nothing from R-A.
+- FRAME lies in `{n(37.7) >= 6}`, which is inside R-E.
+- HALFVOID lies in FRAME.
+- The FC1 companion table.
+- E1, E1R and E1V are not excluded.
+- The placement of every witness.
+
+## Reproduction
+
+    cd teams/team-a/runs/20260923-01/coverage-map
+    PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 build_coverage.py
+    PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 check_coverage.py   # 96 checks; last line: COVERAGE CHECK: ALL PASS
+
+The recorded output is in `check_coverage.out`. The Lemma A certified bound is 1.66726 < V-3 = 1.6756.
+
+## Adversarial checks and disclosures
+
+- No producer or auditor code was imported or run.
+- Data inputs are pinned by sha256 in the checker:
+  - Team B's E1R and E1V;
+  - the W* and W' witness files, via `git show`;
+  - E1's `candidate_data.json`.
+- One count was imported rather than recomputed: E1's clean-triangle count of at most 8, from `xaudit-b-struct`. It is used only for the VOIDBUDGET non-membership of E1. `k_w = 0` was recomputed.
+- The random-profile tests are COMPUTED consistency checks of the encoding, not theorems.
+- Brief correction: E1 has six tilts near 39.8 deg and one near 36.6 deg, not seven near 39.8.
+- `claims.json` lists FF1 only at `(1/64 rad, 8.03)`. The two further certified FF1 instances, `(0.5, 8.14)` and `(0, 8.28)`, are flagged as evidence-level. They affect only L0 bands above 8.03.
+
+## Coverage gained and exact remaining gap
+
+No new exclusion. The map shows that every surviving packing lies in R-A to R-E. G requires emptying all five within `L < U`. R-E contains E1, and R_perp-type methods are blocked there above 93/20 (W', repaired P4). The recorded lower bound stays 4.5625, and G is unresolved.

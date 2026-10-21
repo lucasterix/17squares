@@ -1,0 +1,113 @@
+Resolver wp147-analytic-f0: WP147 audit item 3 (containment clip)
+(REPORT.md was refused by the harness, so this file replaces it. The REPORT.md in this
+directory is only the stale skeleton from the start of the work.)
+
+- Claim / family: resolution of finding 0 of wp147-analytic (queue A-20260923-005),
+  item 3: TM overshoot, dyadic floor, straddling boxes, discarded boxes.
+- Object (immutable): master 04b96a7, research/master/wp-review-20260923/inputs/:
+  WP_THEOREM.tex (sha256 2c37e05a...), wp_verify.py (30cd14c9...), certificate
+  WP_L1176_256.txt (b91dc884...). All three re-hashed; they match PROVENANCE.json.
+  Producer: Team B 58f2fd1. WP147 is a candidate and the object of audit, never a dependency.
+- RESOLUTION: REPAIR. Severity: statement (an over-quantified sentence in the proof text).
+  The Proposition statement, the algorithm, the certificate and the recorded default run
+  are unchanged.
+- Domain: closed unit squares S(c, 2 arctan tau) in [0,L']^2, L' = 147/32. Boundary contact
+  is allowed. Certificate K = 14, so box coordinates are at scale 2^S (S = 48) and tau is at
+  scale 2^T (T = 46). TM = 1697/4096.
+
+1. The disputed step
+In (B), WP_THEOREM.tex says that "every admissible placement of the box stays in the clipped
+box" and that an empty clipped box "contains no admissible placement". The Proposition proof
+tracks tau in [0, TM] and repeats the parenthesis. The frozen code (l.80-85) replaces x0 and
+y0 by max(., R), with R = floor(2^S r(t0)) (l.66-73). It discards the box if x0 > x1 or
+y0 > y1. Children are split from the clipped box (l.162).
+
+2. Derivation from the definitions
+(i) Containment. For tau in [0,1), theta = 2 arctan tau lies in [0, pi/2), so cos and sin
+are both >= 0. The vertex x-coordinates are c_x + (e1 cos - e2 sin)/2 with e_i = +-1. Their
+minimum is c_x - r(tau), where r = (cos + sin)/2 = (1 - tau^2 + 2 tau)/(2(1 + tau^2)). The
+same holds for y. So S in [0,L']^2 implies r <= c_x, c_y <= L' - r.
+
+(ii) Monotonicity without calculus. The exact polynomial identity (check P1) is
+  (1+2b-b^2)(1+a^2) - (1+2a-a^2)(1+b^2) = 2(b-a)(2-(1+a)(1+b)).
+It gives r(b) - r(a) = (b-a)(2-(1+a)(1+b))/((1+a^2)(1+b^2)). So r is increasing on
+[0, sqrt2-1] and decreasing on [sqrt2-1, 1).
+
+(iii) Floor direction. We have r(t0/2^T) = (2^{2T} - t0^2 + 2^{T+1} t0)/(2(2^{2T} + t0^2)).
+Both parts are positive for t0 < 2^T, so the code's integer quotient equals
+floor(2^S r(t0)) <= 2^S r(t0). Check P4 confirms this on 2,005 dyadic t0, including the
+edges. The check samples; the algebra is the proof.
+
+(iv) Lemma C (repaired clip). Call (c, tau) "required" if c is in [0,L'/2]^2, tau is in
+[0, sqrt2-1] and S is in [0,L']^2. Lemma d4 needs only required placements. Take any box
+[x0,x1]x[y0,y1]x[t0,t1] with 0 <= t0 <= t1 < 1 and any rho <= r(t0). Every required
+(c, tau) in the box satisfies t0 <= tau <= sqrt2-1, so c_x >= r(tau) >= r(t0) >= rho and
+c_x >= x0. The same holds for y. Hence (c, tau) lies in the clipped box. It follows that:
+  - straddling boxes keep every required placement;
+  - a discarded (empty clipped) box contains no required placement;
+  - a box with t0 > sqrt2-1 contains no required placement at all.
+
+(v) Overshoot. We have (1+TM)^2 - 2 = 4417/16777216 > 0 and TM < 1 (P3). So the top boxes
+cover [0,L'/2]^2 x [0, sqrt2-1]. The extra tau-range (sqrt2-1, TM] can only produce spurious
+failures, never an acceptance.
+
+3. The literal wording is false (exact, certified; clip_check.py)
+- C1 (the auditor's example, re-derived). Take the box [0,L'/2]^2 x [13575/32768, TM], with
+  sqrt2-1 < t0 < TM, and the placement c = (r(TM), r(TM)), tau = TM. The placement is
+  contained, and its lowest vertex touches both walls (exact). It lies in the box. We have
+  r(t0) - r(TM) = (TM-t0)((1+t0)(1+TM)-2)/((1+t0^2)(1+TM^2)) > 2^-48, so the clip removes
+  the placement. It is not required.
+- C2. The box [X, X+1]^2/2^48 x [t0, TM], with X = floor(2^48 r(TM)), is discarded although
+  it contains that contained placement. This refutes "empty clipped boxes contain no
+  admissible placement".
+- C3/C4. The same removal happens for t-intervals of the exact dyadic form that t-bisection
+  of the default top box [7TM/8, TM] produces: [TM(1-2^-13), TM] (t0 > sqrt2-1) and the
+  straddling [TM(1-2^-12), TM]. I did not determine whether the recorded traversal processed
+  such a box. That is not needed: Lemma C holds for every box.
+
+4. Repair (drop-in text: REPAIR_CLIP.tex) and why it is sufficient
+  1. Define required placements.
+  2. Replace Lemma clip by Lemma C, parts (i)-(iii).
+  3. In (B), write "every REQUIRED placement ... stays; an empty clipped box contains no
+     REQUIRED placement".
+  4. In the Proposition proof, track only required placements. A required placement lies
+     in a top box. At each processed box it lies in the clipped box (Lemma C), so that box
+     is non-empty and not discarded. If the box is split, the placement lies in a child,
+     because the halves are subsets of the clipped box whose union is the clipped box.
+     VERIFIED means the trees are finite and have no failed leaf, so the descent ends at a
+     closed box. Every counted point was certified on a clipped ancestor box that contains
+     (c, tau), so it lies in S (Lemma surely). The counted points are distinct. So the
+     weight is >= W0.
+  5. Errata in comments only: the wp_verify.py docstring l.38-40 ("increasing in t",
+     "admissible placements ... satisfy c >= r(t0)") and the label "empty(inadmissible)".
+     No decision changes. Editing the frozen file would change its hash, so record these as
+     errata or fold them into Team B's repaired commit.
+The author's own Remark rem:tm already states the correct restricted version. The repair
+makes (B) and the Proposition consistent with it.
+
+5. Effect on the recorded default run
+None. Lemma C holds for every box of every run, so VERIFIED still implies (a). That
+conclusion is subject to the other audit items.
+
+Dependencies and remaining gap
+The repaired Proposition still depends on:
+  - item 1 (weight theorem);
+  - item 2 (Lemma d4);
+  - item 4 (Lemma surely and its exact tests);
+  - item 5 (traversal, distinctness, fail and give-up semantics, WP-1 on the default
+    options);
+  - item 6 (the independent replay of the certificate).
+This resolution closes item 3 only.
+Negative control: 147/32 = 4.59375 < U, so nothing here excludes E1.
+
+Reproduction
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260923-02/resolve/wp147-analytic-f0/clip_check.py
+Expected: 24 PASS lines, then "ALL CHECKS PASS", exit 0. It uses the standard library only,
+with Fraction and integer arithmetic, and imports no producer code. Hashes (sha256):
+  - clip_check.py: f7377ef7...
+  - clip_check_out.txt: 68dfa31e...
+  - REPAIR_CLIP.tex: 985ff42e...
+There is no TeX engine here, so REPAIR_CLIP.tex was checked structurally only: environments
+balanced and nested, braces balanced.
+One disclosure: my first C4 draft used the wrong constant (0.1414 instead of 1.4142). It
+failed, I found the test bug, and I fixed it. The lemma was not affected.

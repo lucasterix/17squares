@@ -1,0 +1,255 @@
+# si4-verify (Team A run 20260924-10; queue A-20260923-007 rev 10): both kernels + si 4 closure
+(The harness refused the full REPORT.md rewrite; this is the full report. REPORT.md holds the progress log.)
+
+STATUS: DONE (2026-09-24, 18:50 CEST). Nothing is running.
+
+- Claim ID / family: TEAM-A-R10-C14R3-SI4 (claim_c14r3_si4.json), family A-14 (C14 moving residual si 4).
+- Producer / object: c14r3-moving (run 20260924-06). The continuation work4/cont_rt.py ran on copies of the cff8876f
+  job state. The spawner froze the output in teams/team-a/runs/20260924-06/c14r3-moving/work4/certs/ (read-only).
+  FROZEN_SHA256_SPAWNER.txt is identical to the blob committed at HEAD 2c1c0c40. I did not modify the frozen directory.
+- Status: candidate. Label COMPUTED_RIGOROUS for the certificate facts (exact arithmetic, two kernels) and CONDITIONAL
+  for the geometry.
+- Domain:
+  - admissible packings of 17 closed unit squares in [0,L]^2, L <= V = 11689/2500;
+  - interiors disjoint, boundary contact allowed;
+  - class C14: EXACTLY three unsigned tilts in (1/64, pi/4], with m = tan(t/2) in [1/128, 41422/100000] and both
+    signs; the other fourteen tilts are <= 1/64;
+  - open chords and generic phases as in C14-TOK.
+- Statement: conditional on C14-TOK, C14X and TRI, and together with the round-2 merged set at cff8876f, no such packing
+  realises the moving pattern si 4 (key ((((0,0),(0,1)),),((1,2),)), one chain) or any of its 8 symmetric images. This
+  already holds in mode L1 (decoupled only); the coupled rows (CPL) are not used for si 4.
+- Dependencies:
+  - C14-TOK and C14X ss1-4, s6: candidates. The master-accepted C14-FOUND covers the token facts and the W14/X14 rows
+    in their stated domains. Its gap explicitly excludes merged tilings, the program orbit list and C14 completion.
+  - TRI: triple-level job semantics. Candidate.
+  - The round-2 merge TEAM-A-R02-C14X-MERGED-R2 at cff8876f: its closure rule and its verdicts for the other si-4 jobs.
+    Candidate; admission pending.
+  - Not used: CPL, WP147, CM9, F15, RC1, RP3/RP4, MP6/MP7, H16-R3, SI20. Floats are used nowhere; the margins printed
+    below are reports only.
+- Bounds unchanged: 461300/99853 < s_17 <= U. G is unresolved.
+
+## Task 1: integrity, prefixes and symmetry transfers (prefix_check.py -> PREFIX CHECK PASS)
+
+- Frozen files. All 12 files match FROZEN_SHA256_SPAWNER.txt, and the directory contains exactly these files:
+  - 10 triple certificates;
+  - msingles_summary.json (bf98a49f..., equal to the merged file);
+  - mtriples_summary.json (5926d2f0...).
+- Start state:
+  - The START_SHA256.txt files (ahh_mpm 771972e7, chh_ppm 6f84ce72, chh_ppp 7ad0b5d8) equal
+    MERGED_R2_CERT_MANIFEST.json, and c14r2-merge/certs still has those bytes.
+  - The 9 records of START_mtriples_summary_si4.json equal the merged records. They are exactly the merged records of
+    the two si-4 multisets.
+- Prefixes of the 3 continued jobs:
+  - The compressed files are NOT byte prefixes: c14x_cont.work rewrites the whole gzip stream.
+  - The DECOMPRESSED old lines ARE a byte-identical prefix of the decompressed new lines.
+
+  | job | old records | new records | old open T boxes | leaves old -> new |
+  |---|---|---|---|---|
+  | {a,h,h} mpm | 965 | 1556 | 31 | 1,296,591 -> 2,277,543 (3 new slices) |
+  | {c,h,h} ppm | 521 | 1187 | 22 | 647,580 -> 1,099,728 (2 new slices) |
+  | {c,h,h} ppp | 707 | 1322 | 19 | 1,249,112 -> 1,732,693 (2 new slices) |
+
+  For each of these jobs:
+  - the summary keeps job, si, regions, signs, init, depth and init_boxes;
+  - the old cont_slices are a prefix of the new ones, and the box counts add up;
+  - the first new slice starts from the old open boxes, which were all T;
+  - every NEW leaf box lies inside exactly one old T box;
+  - the tree-leaf counts equal the summary farkas_leaves.
+- Symmetry transfers (reported explicitly). Each is a perm-only relabelling, perm [0,2,1], which exchanges the two
+  squares in cell h = 0e111e22:
+  - {a,h,h} mmp <- mpm: 1556 records;
+  - {c,h,h} mmp <- mpm: 1152 records;
+  - {c,h,h} pmp <- ppm: 1187 records.
+
+  Each derived file is a full certificate file for its own sign class, not a pointer:
+  - one record per box, and every box is the permuted source box;
+  - init_boxes and signs are the permuted source values;
+  - the bytes differ from the source's.
+
+  46, 22 and 23 records respectively have tree text identical to the source's (trees invariant under the swap). Both
+  kernels verified every derived file independently as a certificate of its own sign class.
+- Under the merge's ORDER-FREE key {(cell, sign)}, each derived job has the same key as its source. So the transfers are
+  NOT load-bearing for the keyed closure: the open list is also empty without them. They matter only for the
+  producer's order-sensitive closure_of, which is also empty with them.
+- The 6 si-4 records already complete at cff8876f are unchanged and are not rewritten in the frozen directory.
+
+## Task 2: both kernels on every file
+
+Setup:
+- setup_views.py made byte copies of the 9 kernel files (sha256 = c14r2-merge/CODE_SHA256.txt).
+- It built views/ containing:
+  - hard links of the read-only frozen files;
+  - the 24 si-4 msingles files (sha256 = merged manifest);
+  - filtered summaries whose records equal the frozen ones.
+
+Kernel runs:
+- Kernel A (non-author): kernels/kc/kc_replay.py views/kc_all si4 2 --dm 4.
+  - It re-checks the 24 si-4 msingles with kernel A (24 ok, 6 complete).
+  - It checks the triples with kernel A's unchanged check_tree.
+  - It checks that the initial boxes equal the product of ITS OWN F-domains, and that the leaves are disjoint and fill
+    each initial box by exact volume.
+  - The sha256 of the bytes it read equals the frozen sha256.
+- Kernel B: byte-identical c14x_verify.py (930223c9...), one view per job via kB_runL.sh (1 process each, at most 3).
+  Every view gave VERIFY PASS with 0 failures and 25 jobs (24 singles, 6 of them complete, plus the complete triple).
+
+| job (si 4) | cells | kernel A | kernel B | records | leaves A = B = summary | initial boxes | derived from |
+|---|---|---|---|---|---|---|---|
+| mpm | a,h,h | PASS | complete | 1556 | 2,277,543 | 128 | - |
+| mmp | a,h,h | PASS | complete | 1556 | 2,277,543 | 128 | mpm |
+| ppp | c,h,h | PASS | complete | 1322 | 1,732,693 | 64 | - |
+| ppm | c,h,h | PASS | complete | 1187 | 1,099,728 | 64 | - |
+| pmp | c,h,h | PASS | complete | 1187 | 1,099,728 | 64 | ppm |
+| mpm | c,h,h | PASS | complete | 1152 | 1,127,193 | 64 | - |
+| mmp | c,h,h | PASS | complete | 1152 | 1,127,193 | 64 | mpm |
+| pmm | c,h,h | PASS | complete | 1274 | 1,410,089 | 64 | - |
+| mpp | c,h,h | PASS | complete | 1322 | 1,706,806 | 64 | - |
+| mmm | c,h,h | PASS | complete | 1234 | 1,540,805 | 64 | - |
+
+(a = 0e001e11, c = 0e111e11, h = 0e111e22; signs are listed in the job's cell order.)
+
+- Kernel disagreements: none at job level. Leaf-count and record-count disagreements: none.
+- Both kernels confirm that the initial boxes equal the product of their own single F-domains.
+- Smallest normalised Farkas margin: 1.56e-7 ({a,h,h}). This is a report only; the arithmetic is exact.
+- Totals: 10 files and 15,488,548 Farkas leaves, each checked by both kernels.
+- Operational note:
+  - The first kernel B runner passed view {a,h,h} mmp and was killed 1:41 min into {a,h,h} mpm.
+  - That view was rerun from scratch; no partial output was used.
+  - At most 3 compute processes ran at any time.
+
+## Task 3: si 4 closure (closure_si4.py -> closure_si4.json, sha256 8ea75dcd...)
+
+Round-2 state checks. The program imports c14r2-merge/r2_closure.py UNCHANGED; its blob equals cff8876f and no
+bytecode is written. Before using it, it checks:
+- the verdict files against HASHES.txt;
+- coupled.jsonl, kA_out mpairs/msingles, r2_closure.json, the manifest and the kernels against their cff8876f blobs;
+- all 234 load-bearing si-4 certificate files against the merged manifest;
+- that it REPRODUCES the committed round-2 si-4 open lists in all 8 variants (A/B x D/C x std/refined): 2 multisets
+  each.
+
+Round-3 jobs replace round-2 records only where the round-2 record was incomplete and unverified by both kernels
+(asserted: ahh_mpm, chh_ppm, chh_ppp). The rule is the merge's: order-free keys, std and refined, mode D = L1 decoupled
+and mode C = L2 with coupled jobs.
+
+| verdict source | L1 std / refined | L2 std / refined |
+|---|---|---|
+| kernel A | 0 / 0 | 0 / 0 |
+| kernel B | 0 / 0 | 0 / 0 |
+| AND (both) | 0 / 0 | 0 / 0 |
+| AND, without the 3 derived jobs | 0 / 0 | 0 / 0 |
+| kernel B's own order-sensitive closure_of | 0 | 0 |
+
+- Exact new si-4 open list: EMPTY in both modes. All 364 multisets of the 12 si-4 cells are excluded.
+- Uncovered sign classes of the two former multisets: 0 and 0 (before: 1 and 6, i.e. 7).
+- A trial run made before the ppp kernel B verdict arrived left exactly {c,h,h} open, with the single class
+  {c+,h+,h+}. So chh_ppp is load-bearing, and only jobs verified by both kernels are counted.
+
+Proof of the closure step (my check of the merge's rule on this instance). Let P be a packing in the class that realises
+si 4 (after one of the 8 symmetries). By C14-TOK and C14X, its three T squares lie in cells c1, c2, c3 with signs
+s1, s2, s3 and tilt parameters m_k.
+- If the single job (c_k, s_k) is complete, P is excluded. Otherwise m_k lies in that single's F-domain.
+- A complete job keyed by the sub-multiset {(c_k, s_k) : k in I} has certified leaves tiling the product of those
+  F-domains. Its rows are per square or per unordered pair, so any cell- and sign-matching slot assignment makes P a
+  point of its relaxation (TRI is used for |I| = 3). Then (m_k)_{k in I} lies in one certified leaf, which is a
+  contradiction.
+- Every one of the 364 multisets and each of its 8 sign vectors has such a sub-multiset with a job verified by both
+  kernels.
+
+Explicitly for the former residual:
+- {a-,h+,h-} is covered by the triple ahh_mpm.
+- The six sign multisets {c+/-} x {h+h+, h+h-, h-h-} are covered by the triples chh_ppp, ppm, pmm, mpp, mpm and mmm.
+
+## Task 4: release list (make_release.py -> RELEASE_SI4_FILES.txt, sha256 b724c37d..., 49 rows)
+
+- The 10 verified triple certificates (225,809,335 bytes) and the 2 frozen summaries (943,071 bytes), with path, sha256
+  and bytes.
+- The 24 si-4 msingles files: already in the round-2 release; listed for completeness.
+- Verdict files: kc_out/si4/{coupled,msingles}.jsonl, kB_out/*.json (10 x 6.66 MB) and closure_si4.json.
+- Packaging:
+  - Commit the compact kB_verdicts_si4.json (per-job kernel B records plus the sha256 of each full report).
+  - Keep kB_out/ (66 MB) and views/ (hard links to the frozen files) out of Git; they go to the release asset or can be
+    rebuilt.
+
+## Task 5: controls
+
+- E1. c14r2-merge/e1_control.py (Team A code, replayed unchanged, read-only) gives E1 CONTROL PASS:
+  - E1 at U: 7 tilts > 1/64 and 10 <= 1/64, 0 undecided;
+  - Team B's exact E1 at V: the same counts.
+
+  Enclosure checked: r > x/(1-x^2/2) implies t > 1/64, and r <= x implies t <= 1/64, using sin x <= x and
+  cos x >= 1 - x^2/2. Since 7 != 3, E1 is outside C14.
+- Witnesses:
+  - witness_control.py on the pinned round-2 state: WITNESS CONTROL PASS (23 witnesses, 0 violations).
+  - Its mutant control: 2/2 mutants detected.
+  - witness_si4.py: the witnesses are constant si 12 (1) and si 20 (10) and moving si 111 (2), si 120 (6) and si 155
+    (4). None is for si 4, so the new jobs cannot contain any witness restriction.
+  - No si-4 relaxation witness is known, which is consistent with the closure.
+- Kernel mutants (mutant_si4.py M1 M2 M3: MUTANTS REJECTED BY BOTH KERNELS):
+  - M1 (tt:1:2 branch option removed): both FAIL with 'options incomplete'.
+  - M2 (Farkas multiplier set to 0): both FAIL.
+  - M3 (last record deleted): kernel A FAIL ('leaves do not fill an initial box'); kernel B reports the job
+    INCOMPLETE. Kernel B treats a non-tiling leaf set as incomplete, not as a failure. That is correct for the closure,
+    but VERIFY PASS alone does not mean complete; my rule requires complete = True.
+
+## Objections, disclosures and notes
+
+- I raise no load-bearing objection against the frozen continuation. The continuation mechanism (appending T-box
+  refinements) is not load-bearing, because both kernels re-verify the full tiling of the F-domain initial boxes.
+- Disclosures:
+  - Team A merge controls were replayed unchanged.
+  - The kernels are the pinned c14r2-merge copies.
+  - My own code re-implements no kernel arithmetic.
+  - A second kernel is not an analytic audit.
+- Inputs: PLAN.md is absent from the working tree but committed at HEAD 2c1c0c40; I read it with git show.
+
+## Reproduction (from teams/team-a/runs/20260924-10/si4-verify/; /opt/homebrew/bin/python3, never -O)
+
+| step | command | expected |
+|---|---|---|
+| views | setup_views.py (only when views/ is absent) | 11 views |
+| task 1 | prefix_check.py | PREFIX CHECK PASS |
+| kernel A | -B kernels/kc/kc_replay.py views/kc_all si4 2 --dm 4 | {'PASS': 10} |
+| kernel B | zsh kB_runL.sh | 10 x VERIFY PASS |
+| closure | closure_si4.py | 0 open in all 12 variants |
+| controls | mutant_si4.py M1 M2 M3; witness_si4.py; in c14r2-merge: -B e1_control.py, -B witness_control.py, -B witness_control_mutant.py | all PASS / DETECTED |
+| release | make_release.py | RELEASE LIST OK |
+
+Hashes:
+- prefix_check.json b96d7fbe...
+- kB_verdicts_si4.json c1dbf902...
+- mutant_si4.json 8376401f...
+- closure_si4.json 8ea75dcd...
+- RELEASE_SI4_FILES.txt b724c37d...
+- kc coupled.jsonl eccbad84...
+
+## Coverage gained and exact remaining gap
+
+The following is CONDITIONAL on C14-TOK/C14X and TRI plus the round-2 merge.
+- si 4 is fully excluded in both modes (before: 2 multisets and 7 sign classes).
+- With the round-2 set, the moving orbits excluded become:
+  - L1: 186/190, one-chain 77/80. Open: si 111, 120, 138 and 185.
+  - L2: 189/190, one-chain 79/80 and two-chain 110/110. Open: only si 138, with 11 multisets and 67 sign classes.
+- Constant orbits are unchanged at 19/21. si 20 is closed separately by the accepted C14-SI20-FULL, which leaves si 12
+  (28 multisets and 137 sign classes at L2).
+
+Remaining:
+- si 12 and si 138.
+- Admission of the round-2 merge, C14-TOK/C14X as used, and TRI.
+- The class k >= 4.
+- G. E1 is untouched.
+
+## Relevance
+
+- Validity stage: reported; a candidate verified by two kernels. All 10 frozen files were checked by both kernels with
+  no disagreement, and the closure was recomputed. This is not an independent analytic audit; the spawner has launched
+  a non-author closure check.
+- Exact gain versus ACCEPTED scopes: none yet.
+  - The accepted C14 scopes are C14-FOUND, C14-O20-POINT and C14-SI20-FULL. None excludes a moving pattern.
+  - This result closes si 4 only together with the candidate round-2 merge.
+  - Bounds unchanged: 461300/99853 < s_17 <= U.
+  - Potential category: Fortschritt in Aufgabe C14 (proof_ingredient), conditional. Kandidat, Prüfung offen.
+- Remaining gap: si 12 and si 138, the admissions above, k >= 4 and G.
+- Proposed decision:
+  - Admit as a candidate extension of the round-2 merge.
+  - Publish RELEASE_SI4_FILES.txt.
+  - Spend no further compute on si 4.
+  - si 12 and si 138 stay parked until a named new constraint (PLAN.md).

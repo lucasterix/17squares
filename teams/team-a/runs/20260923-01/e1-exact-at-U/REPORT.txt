@@ -1,0 +1,262 @@
+# E1 independent exact verification at U — worker e1-exact-at-U (Team A run 20260923-01, wave 2)
+
+(REPORT.md in this directory is a stale early stub created before the harness refused
+.md writes; THIS file, REPORT.txt, is the authoritative report.)
+
+- Claim ID / approach family: E1 (control/claims.json, status inherited-exact, family
+  algebraic-construction). Independent audit, not a new claim.
+- Producer and immutable inputs: archived legacy construction.
+  archive/legacy_workspace/SOLUTION.tex (sha256 abaf43c9...17916; sec:constr, sec:verif,
+  lines 213-457) and archive/legacy_workspace/candidate_data.json (sha256 3928c7e5...96f53),
+  both unchanged between the wave-2 input commit 8a8f82d and worktree HEAD 479b329.
+  Team B input: 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json
+  (blob sha256 80517f416215e07ae4202a28d53c9fdbb0f3e6d27ebf00de9d059d82ddbddc70).
+- Auditor: Team A run 20260923-01 wave 2, worker e1-exact-at-U (not an author of E1).
+- STATUS: verification complete. VERDICT: E1 SOUND. Four cosmetic/provenance notes,
+  none load-bearing (section "Findings").
+- Labels: COMPUTED_RIGOROUS (exact computation plus written proof that it implies the
+  statement), PROVED.
+
+## Exact statement audited
+
+Let P_t be the degree-18 polynomial (eq:Pt), t0 its unique root in [3/8,1/2], K = Q[t]/(P_t),
+w = W(t) (eq:W), and L, c, s, c7, s7 and the centre coordinates as in (eq:Lcs), (eq:coords),
+(eq:x7), (eq:y7) evaluated at t0. Squares Q_i = a_i + R_{theta_i} Q, Q = [-1/2,1/2]^2, per
+Table tab:squares: (cos,sin) = (1,0) for squares 1,2,6,9,10,11,12,14,15,16; (c,s) for
+0,3,4,5,8,13; (c7,s7) for 7.
+
+Theorem E1 (audited). The family is an admissible packing in [0,U]^2 in the sense of
+PROBLEM.tex (each Q_i contained in [0,U]^2; int Q_i and int Q_j disjoint for i != j; boundary
+contact allowed), where U = L(t0) is the unique root in (4.6755, 4.6756) of the degree-18
+polynomial P_L (eq:PL). Hence s_17 <= U.
+
+Additionally verified exactly: P_t and P_L are irreducible over Q; Q(U) = Q(t0) and
+[Q(U):Q] = 18; U < V = 11689/2500 = 4.6756, with V - U >= 13981279/200000000000 (~6.99064e-5).
+
+Quantifiers: none hidden; one explicit configuration. The sliders (squares 4, 13) and the
+rattler (9) are audited at the tabulated positions only; the contact graph is that of this
+instance.
+
+## Verdict per task
+
+1. Root isolation — COMPUTED_RIGOROUS.
+   P_t(3/8) = -30646225230450551/2^54 < 0, P_t(1/2) = 138265/2^18 > 0; own Sturm chain:
+   exactly 1 distinct root in (3/8,1/2], 4 real roots in total. Exact bisection:
+   t0 in (A/2^280, (A+1)/2^280), A = 909910091111649957457875184001600435150194665094445624377560618669648937404009369933,
+   width 2^-280 (~5.1e-85). t0 = 0.46838145952353194203705134828297513606573470392479... (50 dec.)
+   P_L: Sturm gives exactly 1 root in (4.6755, 4.6756], 4 real roots in total; U refined from
+   P_L alone to width 2^-160 (~6.8e-49), interval intersects the enclosure of L(t0).
+   U = 4.675530093604550951634111270483146648767143855... (45 decimals, truncated).
+   Irreducibility: P_t mod 7 and P_L mod 7 are irreducible of degree 18 (own distinct-degree
+   factorisation; squarefree mod 7; 7 divides neither leading coefficient). Mod 3 both have
+   pattern [5,13] (consistent: same number field).
+2. Exact identities in K — COMPUTED_RIGOROUS.
+   Reduce to the zero polynomial mod P_t: c^2+s^2-1, c7^2+s7^2-1, the chain identity
+   L(c+s)-(2c+3s+3), P_L(L), t - g(L) (g stored in t_in_terms_of_U.json), all 29 wall-contact
+   values and every contact value (E/V/P zeros below). Every denominator in (eq:Lcs)-(eq:y7)
+   is invertible in K (own extended Euclid, N*N^{-1} == 1 checked), so every formula is a
+   well-defined real number at t0 (Proof P1).
+3a. Containment — COMPUTED_RIGOROUS. 272 vertex values (x, y, U-x, U-y at 68 vertices):
+   29 exact zeros, 243 certified > 0; min strict value >= 0.58328450468367 (square 0, vertex
+   v0, top wall) — matches (V3) of SOLUTION.tex.
+3b. Separation — COMPUTED_RIGOROUS. All 136 pairs on all 8 directed edge normals
+   (4352 exact sign determinations): every pair has a weakly separating edge line.
+   22 pairs are in contact (closed squares meet; maximal directed gap exactly 0);
+   114 pairs strictly separated; minimum strict gap >= 0.02316130312971 (pair (4,5),
+   normal +u of square 4) — a lower bound on their Euclidean distance.
+4. U < V and bracket — COMPUTED_RIGOROUS. 4.6755 < L(t0) < 4.6756 certified by sign
+   enclosures; V = 11689/2500 = 4.6756 exactly, hence U < V.
+5. Team B's packing at V — COMPUTED_RIGOROUS: exact rational admissible packing in [0,V]^2,
+   a different object from E1 (see "Relation to Team B").
+Decimal data — COMPUTED_RIGOROUS: candidate_data.json (x, y, cos, sin of all 17 squares, L, t0)
+   agrees with the exact data within 4.94e-60, so JSON, TeX formulas and table describe the
+   same object; P_t and P_L as transcribed from the TeX equal the lists in the archived
+   root_exact3.py.
+
+## Contact graph (exact)
+
+Vertex numbering in the square's own frame: v0=(+1/2,+1/2), v1=(-1/2,+1/2),
+v2=(-1/2,-1/2), v3=(+1/2,-1/2). Edge normals: +u=(cos,sin), -u, +v=(-sin,cos), -v.
+
+- E (edge on edge, certified overlap of positive length; overlap lower bound in brackets):
+  0-5 (0.943161303), 0-8 (0.723573233), 2-6 (1), 2-9 (1), 3-8 (0.871948073),
+  3-13 (0.896), 4-8 (0.92), 11-12 (1), 11-16 (1).                        [9 pairs]
+- V (single vertex on an edge): 0-10 (v3 of 10 on +v of 0), 0-14 (v2 of 14 on +u of 0),
+  1-7 (v3 of 1 on +v of 7), 3-6 (v0 of 6 on -u of 3), 3-15 (v3 of 15 on +v of 3),
+  4-16 (v1 of 16 on -v of 4), 5-16 (v2 of 5 on +v of 16), 7-8 (v3 of 7 on +v of 8),
+  7-10 (v2 of 10 on +u of 7), 7-15 (v0 of 15 on -u of 7), 12-13 (v1 of 12 on -v of 13).
+                                                                          [11 pairs]
+- P (corner meets corner: axis-parallel squares whose collinear edges meet in one point,
+  overlap exactly 0): 6-9 at (1,1), 12-16 at (U-1,1).                    [2 pairs]
+- Walls (29 vertex zeros): 1 {left, top}, 2 {left, bottom}, 5 {right; vertex v3 only},
+  6 {left}, 9 {bottom}, 10 {top}, 11 {right, bottom}, 12 {bottom}, 14 {right, top},
+  15 {left}, 16 {right}.
+- Pair-contact degrees: 0:4 1:1 2:2 3:4 4:2 5:2 6:3 7:4 8:4 9:2 10:2 11:2 12:3 13:2 14:1 15:2 16:4.
+- The paper's remark identities appear as exact zeros: the chain wall-2-6-3-8-0-14-wall
+  gives L(c+s) = 2c+3s+3; square 7 touches 1, 8, 10, 15.
+Full per-pair table (best axis, floor-rounded gap lower bound): e1_summary.json, key "pairs".
+
+## Relation to Team B's rational packing at V (task 5)
+
+Input 49d4f23:.../lp-branch/e1_rational_at_V.json, checked by my own exact code
+(teamb_V_relation.py; Team B's code not run or imported):
+- L = 11689/2500 = V; cos^2+sin^2 = 1 exactly for all 17 squares (rational Pythagorean
+  pairs); exact admissible packing in [0,V]^2 with NO contacts: all 272 containment values
+  strictly positive (min >= 0.00000748), all 136 pairs strictly separated (min gap
+  >= 0.0000149453179, pair (3,13)).
+- Relation: a rational perturbation of the dilation of E1 by lambda = V/U. Every centre is
+  within 4.94e-9 of lambda*a_i(E1), every angle within |sin(theta_B - theta_E1)| <= 4.04e-13
+  of E1's; undilated centres differ by up to 6.25e-5. So it is not E1 and not at U: same
+  combinatorics, every E1 contact opened to a gap of order (lambda-1)*O(1) ~ 1.5e-5.
+- Negative-control consequence: E1 (at U) and Team B's packing (at V) are both actual
+  admissible packings; any exclusion claimed at L <= V must exclude neither. At L = V the
+  dilation lemma of SOLUTION.tex (lines ~200-212) already yields a packing from E1; Team B's
+  version is valuable because its data are rational with strictly positive margins, usable
+  in exact rational replays without algebraic numbers.
+
+## Proofs (why the computations imply the statements)
+
+P1 (evaluation homomorphism). phi: Q[t] -> R, N |-> N(t0), is a ring homomorphism whose
+kernel contains P_t (P_t(t0)=0), so it factors through K. (i) N == 0 mod P_t implies
+N(t0) = 0: every "exact zero" in this report is such an identity (contacts, rotations),
+no interval involved. (ii) N*M == 1 mod P_t implies N(t0)M(t0) = 1: every denominator of
+(eq:Lcs)-(eq:y7) is nonzero at t0 and the K-element of a quotient is the real quotient.
+P1 needs no irreducibility.
+
+P2 (root isolation). Sturm's theorem with p0 = P, p1 = P', p_{k+1} = -rem(p_{k-1}, p_k):
+for a < b with P(a)P(b) != 0 the number of distinct real roots in (a,b) is Var(a) - Var(b).
+Exact rational arithmetic gives Var(3/8) - Var(1/2) = 1. Exact bisection keeps
+P(A/2^k)P(B/2^k) < 0 (exact integer signs), so each kept interval contains a root in
+(3/8,1/2) (IVT), which by uniqueness is t0. Same for P_L on (4.6755, 4.6756).
+
+P3 (enclosure 1: interval Horner, exact integers). Write N = M/d, M integer coefficients,
+d > 0; s = 2^k t0 in (A,B), A > 0. With y_n = m_n, y_i = y_{i+1}*s + m_i*2^{k(n-i)} we have
+y_0 = 2^{kn} M(t0). Inductively y_i lies in [lo_i, hi_i] with lo_i/hi_i = min/max of
+{lo_{i+1}A, lo_{i+1}B, hi_{i+1}A, hi_{i+1}B} plus m_i 2^{k(n-i)}, because (y,s) |-> y*s is
+bilinear and attains its extrema on a box at the corners. All operations are exact integers
+(no rounding), hence N(t0) in [lo_0, hi_0]/(d*2^{kn}).
+
+P4 (enclosure 2: mean value). With midpoint m and r = (b-a)/2,
+N(t0) = N(m) + N'(xi)(t0 - m) for some xi in [a,b] subset (0,inf), and
+|N'(xi)| <= sum i|n_i| b^{i-1}; so N(t0) in [N(m) - r*S, N(m) + r*S], exact in Q.
+A nonzero element's sign is accepted only if BOTH enclosures exclude 0 with the same sign;
+otherwise the run aborts ("undecided") — this never happened. Zero is never decided by an
+enclosure.
+
+P5 (containment). Q_i = conv{a_i + R_{theta_i}(+-1/2, +-1/2)} (R linear, Q the convex hull
+of its corners) and [0,U]^2 is convex, so the four vertex conditions 0 <= x, y <= U imply
+Q_i contained in [0,U]^2.
+
+P6 (separation implies disjoint interiors). For n in {+-u_i, +-v_i}, u_i = (c_i, s_i),
+v_i = (-s_i, c_i), exact c_i^2 + s_i^2 = 1 (task 2) gives max over Q_i of n.z = n.a_i + 1/2
+=: h. If the four vertices v_k of Q_j satisfy n.v_k - h >= 0, then Q_j lies in {n.z >= h} by
+convexity and Q_i in {n.z <= h}; the interior of a set inside a closed half-plane lies in
+the open half-plane, so int Q_i in {n.z < h} and int Q_j in {n.z > h} are disjoint.
+
+P7 (contact classification is exact). If Q_i and Q_j are disjoint then 0 is not in
+M = Q_j - Q_i, a convex polygon whose edge normals lie in {+-u_i, +-v_i, +-u_j, +-v_j};
+M is the intersection of its edge half-planes, so some edge normal n has max_M n.z < 0,
+i.e. with m = -n: min_{Q_j} m.z - max_{Q_i} m.z > 0. The code evaluates this directed gap
+for all 8 directions (m in {+-u_i,+-v_i} directly; m in {+-u_j,+-v_j} via the own=j tests,
+which compute the gap for -m, a set closed under negation). Hence "maximal directed gap
+exactly 0" implies the closed squares meet; with P6 they do not overlap in their interiors,
+so each of the 22 contacts is a genuine touching. E/P split: the two edge segments on the
+common supporting line are projected on its unit tangent and the overlap length
+min(right ends) - max(left ends) is decided by exact signs (E: > 0, P: = 0).
+
+P8 (irreducibility). If f in Z[x] has degree 18, p does not divide lc(f), and f mod p is
+irreducible, then f is irreducible over Q: a factorisation f = g*h over Q with nonconstant
+factors can be taken in Z[x] (Gauss's lemma) with leading coefficients prime to p, giving a
+nontrivial factorisation of f mod p. The DDF certifies irreducibility mod 7: f squarefree
+(gcd(f,f') = 1) and gcd(x^{7^i} - x, f) = 1 for i = 1..9, so every irreducible factor has
+degree >= 10, and as 18 < 20 there is exactly one. lc(P_t) = 1, lc(P_L) = 4775 = 5^2*191.
+
+P9 (Q(U) = K, degree 18). P_t irreducible, so K is a field and phi restricted to K is a field
+embedding into R. The 18 powers L^e are Q-linearly independent in K (exact rank 18), so
+Q(L) = K; P_L(L) = 0 with deg P_L = 18 makes P_L/4775 the minimal polynomial of L (a second
+proof of irreducibility of P_L). Applying phi: U = phi(L) has degree 18, Q(U) = phi(K)
+contains t0, and t0 = g(U) with g explicit — so every centre, cos and sin is an explicit
+element of Q(U). By P2 and task 4, phi(L) is THE root of P_L in (4.6755, 4.6756).
+
+## Reproduction
+
+Any working directory; /opt/homebrew/bin/python3 (3.14), standard library only; never -O.
+
+  D=teams/team-a/runs/20260923-01/e1-exact-at-U
+  /opt/homebrew/bin/python3 $D/e1_exact_verify.py   # ~40-60 s; last line ALL CHECKS PASS; exit 0
+  /opt/homebrew/bin/python3 $D/teamb_V_relation.py  # ~1 min; last line ALL CHECKS PASS; exit 0
+  /opt/homebrew/bin/python3 $D/mutation_tests.py    # ~2 min CPU; last line ALL CONTROLS BEHAVE AS EXPECTED
+
+Expected key lines of e1_exact_verify.py (full log run_output.txt):
+  P_t irreducible: True using [(3, [5, 13]), (7, [18])]
+  JSON cross-check: max |exact - decimal| <= 4.935e-60
+  Q(U)=K: rank 18; t = g(U) verified (max coeff string 214 chars)
+  containment: 29 exact zeros, 243 strict; min strict >= 0.583284504684 at sq0 v0 y<=L
+  pairs: 136, contacts (closed squares meet): 22, positive-gap pairs: 114, sign tests 4352
+  min strict pair gap >= 0.023161303130 at (4, 5, 4, '+u')
+Outputs: e1_verdict.json (compact verdict, ~1.5 KB), e1_summary.json (details incl. the
+136-pair table), t_in_terms_of_U.json (t0 = g(U)), teamb_V_summary.json, run_output.txt,
+mutation_output.txt, teamb_output.txt.
+Scope: certificate for one explicit configuration; no sampling; every sign is an exact
+identity in K or a two-sided rigorous enclosure (P3, P4).
+
+## Adversarial checks
+
+- Independence: verifier written from scratch, standard library only. Archived files were
+  read only to learn data formats (first 60 lines of root_exact3.py, function names of
+  exactsign.py, header and tail of exact_certificate.txt); no producer code imported or
+  executed. The producer used sympy (count_roots, gcdex); I use my own Sturm chain, extended
+  Euclid and DDF. After my run the producer's exact_certificate.txt was read as data to
+  compare contact sets (next item).
+- Comparison with producer data (post hoc, information only): my 22 contacts are a subset of
+  the producer's "24 with a contact"; the two extra pairs (1,9) and (12,14) have the chosen
+  separating edge line through two vertices of the other square but are far apart (1
+  top-left vs 9 bottom row; 12 bottom row vs 14 top-right); my 8-axis test certifies a
+  positive gap, so they are not contacts. My 29 wall zeros equal the 29 "wall" entries of
+  candidate_data.json["active"]; the 47 "pair" entries there are a numerical active set
+  containing my 22 contacts plus 25 collinear-supporting-line incidences.
+- Mutation controls (mutation_tests.py; expectations fixed in advance): FAIL as expected
+  for square 5 moved right by 1e-30, square 7 moved left by 1e-30, square 0 moved by
+  (-1e-30,-1e-30), side L - 1e-40, a sign error in one coefficient of x13, and square 7 given
+  the common tilt; PASS as expected for rattler 9 moved right by 1e-6 (contacts drop to 20)
+  and side L + 1e-6. The checker is sensitive at the 1e-40 level and does not over-reject.
+  (mutation_output.txt.)
+- Enclosure consistency: both enclosure methods agreed on every sign; the U interval refined
+  from P_L alone intersects the K-enclosure of L(t0).
+- Negative control (rule 7): nothing is excluded here; this audit confirms E1 at U < V is an
+  actual admissible packing, and confirms Team B's rational packing at V.
+
+## Findings (none load-bearing)
+
+1. archive/legacy_workspace/certificates/exact_certificate.txt states "136 pairs, 24 with a
+   contact"; the genuine contact count is 22 ((1,9) and (12,14) only have the separating line
+   through two vertices of the other square). The separation certificate itself is
+   unaffected. Proposed repair: "24 pairs with a vertex on the chosen separating line, 22
+   genuine contacts".
+2. The two copies archive/legacy_workspace/exact_certificate.txt and
+   .../certificates/exact_certificate.txt differ in one line (final isolating interval
+   [479/1024, 15/32] vs [239/512, 15/32]); both contain t0. Provenance note.
+3. The archived E1 replay depends on sympy (not standard library). This verifier is a
+   stdlib-only alternative, proposed to master (not applied; shared files are not mine).
+4. PROBLEM.tex quotes L_B ~ 4.67553009360455; U agrees in all displayed digits. Whether E1
+   IS Bidwell's construction cannot be audited without external sources; here "U" means the
+   E1 root defined above.
+
+## Coverage gained and exact remaining gap
+
+- Gained: an independent, stdlib-only, exact re-verification of the construction half of the
+  final theorem: s_17 <= U with U of degree 18, Q(U) = Q(t0), U < V; the exact contact graph
+  (22 pairs, 29 wall vertex zeros) with certified E/V/P types; documented 1e-40 mutation
+  sensitivity.
+- Proposed registry change (for master, not applied): E1 independent_audit -> "Team A run
+  20260923-01 e1-exact-at-U: SOUND, stdlib exact replay".
+- Remaining for the full problem, not addressed here: the universal lower bound G
+  (L >= U for every admissible packing) and the Lean formalisation of E1 and G. For Lean, the
+  certificate structure here maps to decidable facts: polynomial identities mod P_t, a
+  rational isolating interval with a Sturm count, interval sign certificates.
+
+## Status log
+- started: read rules, protocol, brief, data formats.
+- first full exact run: ALL CHECKS PASS (~40 s).
+- Team B relation: exact admissible at V, no contacts; mutation controls as expected.
+- contact typing (E/V/P) added; compact verdict JSON; report completed.

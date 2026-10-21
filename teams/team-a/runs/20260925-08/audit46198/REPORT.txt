@@ -1,0 +1,237 @@
+audit46198: non-author analytic audit of the 4.6198 candidate (EXT46198, RR-081)
+==================================================================================
+(Text fallback: the harness refused the REPORT.md write.)
+
+Worker: audit46198, Team A run 20260925-08, queue A-20260925-023 rev 1. I am a NON-AUTHOR.
+Object: research/master/global-geometry-20260925/ at main a0672b0 (read with git show).
+Certificate: candidate_46198.json, sha256 55bd4599...0056. The local copy in
+../replay46198/inputs/ is byte-identical to the a0672b0 blob; I verified the sha.
+
+DEPENDENCIES (status from control/claims.json at a0672b0)
+- EXT46198: master-proof-audit-pending. This is the object of the audit.
+- EXT461: accepted-master-audited. Background only; not rerun. It supplies:
+  - the charge framework, weights and triples;
+  - the 7853-row catalogue;
+  - the admitted reconstructed scanner body (b145b1eb);
+  - the admitted independent kernel indep_sweep.py (46da3547).
+- WP147: accepted-master-audited. Weaker; not used.
+- CLEARANCE-TRANSFER: master-proof-audit-pending. NOT a dependency of EXT46198; not used.
+
+SOURCES
+- Master files at a0672b0:
+  - REPORT.md, RESEARCH_THEOREMS.tex, TEAM_A_NEXT.md, REPLAY.md, PROVENANCE.json;
+  - GLOBAL_CANDIDATE_CHECKS.json, candidate_46198.json;
+  - scan_bounded_L.js (78b6322d), scan_general_L.js (7faea79b);
+  - check_global_candidate.py, run_global_gate.py;
+  - global_gate/range-*.json, *.run.json, RUN.json.
+- EXT461 base certificate global-certificate.json (sha 0288aaac) and the audited reconstructed
+  scanner (b145b1eb). Both read-only, from the EXT461 acquisition scratch directory that
+  WORKER_RULES authorises (run 20260924-03 amendment).
+- EXT461 per-row records, a0672b0:research/master/progress-review-20260924/records/ext461-full{A,B}.jsonl.gz.
+- No producer code was imported. The checkers audit_checks.py and monotone_check.py are my own.
+- Disclosure: I ran the frozen producer JS scanner and the audited scanner on scratch copies, on
+  single rows only. These runs are interface probes, not evidence.
+
+CLAIM UNDER AUDIT (quantifiers)
+For all L <= 23099/5000, no admissible packing (PROBLEM.tex) of 17 unit squares exists in [0,L]^2.
+Hence s_17 > 23099/5000.
+Conventions: closed containment, disjoint interiors, boundary contact allowed, arbitrary rotations.
+Route:
+1. Scale by A = 99853/100000. This gives 17 parents of side A in the closed container of side
+   L' = A*23099/5000.
+2. Apply a D4 reduction to orientation phi in [0, pi/4]. That orientation lies in some row interval
+   I_j, and the parent's centre lies in [-H_j, H_j]^2.
+3. A closed core K_j lies strictly inside the parent and has logical charge >= Gamma.
+4. The cores are pairwise disjoint, so the charge lemma gives 17*Gamma <= M, contradicting
+   17*Gamma > M.
+
+ITEM VERDICTS
+
+1. Integer point translation: SOUND (exact; audit_checks.py).
+   - All 1134 orbits map to (10x+4447, 10y+4447, w).
+   - Byte-identical to EXT461: threshold_orbits (253 orbits, 2008 triples), entries (7853 rows),
+     A, weight_denominator and budget.
+   - N_old = 461300000 and N_new = 4613008894 = 10*N_old + 8894.
+   - The shift 4447/10^9 equals (L' - 4613/1000)/2, so the pattern is centred.
+   - I expanded the sites as the scanner does (scan_bounded_L.js line 16: per-orbit D4 images,
+     sorted by (X,Y)). New site i = 10*old site i + 4447 for all 8988 indices. The map is strictly
+     increasing and commutes with the reflections: N' - (10x+4447) = 10(N-x)+4447. So the index
+     order, and every triple index, is preserved.
+   - Checked directly about the NEW centre: site set, site weights and the weighted triple
+     multiset are invariant under all 8 D4 elements.
+   - Triple indices are distinct and in range. All weights are nonnegative integers.
+
+2. A and L scaling: SOUND (exact).
+   - L' = 2306504447/500000000 = A*23099/5000, and L'/A = 23099/5000 = the 'bound' field.
+   - A unit-square packing in [0,s]^2 with s <= 23099/5000 scales to side-A parents in
+     [0,As]^2, which lies inside [0,L']^2.
+   - Sites are in physical container coordinates and the parent side is A. The charge argument
+     only needs disjoint closed cores inside the parents.
+   - Gain over EXT461: 4447/499265000, about 8.907e-6.
+   - The frozen outputs record parent_side = 99853/100000, which equals c.A. See item 9 for why
+     this must be checked.
+
+3. Closed orientation coverage: SOUND (exact).
+   - a_0 = 0, and a_k = b_{k-1} exactly.
+   - Each row has 0 <= a < b < 1 and a <= t <= b.
+   - Last b = 207107/500000, with (b+1)^2 - 2 = 309449/250000000000 > 0. So b > tan(pi/8), and the
+     irrational diagonal end phi = pi/4 lies strictly inside the last interval.
+   - u -> 2 arctan u is increasing, so the union of the rows covers the closed range [0, pi/4].
+   - Every row has (b-a)/(1+ab) < sqrt2 - 1, i.e. angular width < pi/4.
+   - D4 reduction: orientation is taken mod pi/2, and a reflection sends theta to -theta mod pi/2.
+
+4. Strict core containment: SOUND (exact, all 7853 rows).
+   - Core and parent are concentric, so the test does not depend on L; the rows are identical to
+     EXT461.
+   - With the TeX Lemma f_t(u) = cos(phi-psi) + |sin(phi-psi)|: width < pi/4 and t in [a,b], so the
+     maximum is attained at an endpoint.
+   - B*max(f_t(a), f_t(b)) < A holds for every row.
+   - Minimum half-clearance: exactly 1/(2*10^12), at row 7843.
+   - Hence the closed core lies in the open parent for every phi in I_j.
+
+5. Legal-centre domain direction: SOUND (exact).
+   - A parent of side A at orientation phi in [0, pi/2] lies in the centred container iff
+     |p_x|, |p_y| <= L'/2 - (A/2)w(phi), with w = cos + sin.
+   - w'' = -w < 0 on [0, pi/2] and all b < 1, so the minimum over I_j is attained at an endpoint.
+   - Therefore H_j = L'/2 - (A/2)min(w(a), w(b)) is >= every legal half-width. The scanned square
+     is a superset of the legal centres: the safe direction.
+   - Scanner line 14 takes the minimum of both endpoints; it does not assume which one is smaller.
+   - Exact: H_j(new) = H_j(old) + 4447/10^9 > 0 for every row. Min H is about 1.60044 (float label only).
+   - Consistency check (monotone_check.py):
+     - In centred coordinates the charge function is unchanged (item 1) and the domain only grows.
+       So each new row minimum must be <= the admitted old one.
+     - There are 0 violations over 7853 rows.
+     - 154 rows decreased (max decrease 1772918), so the scan visited centres outside the old domain.
+     - The global minimum is unchanged: 1000020517 at row 6237.
+
+6. Generic cell to closed domain: SOUND. The argument does not depend on L; it was audited in
+   EXT461, and I re-derived it here.
+   - Site capture is a closed box condition on the core centre. So
+     Ch(c) = sum_i w_i 1[c in Box_i] + sum_T w_T 1[c in Box_ab U Box_ad U Box_bd]
+     is a nonnegative combination of indicators of closed sets. It is therefore upper
+     semicontinuous and constant on the open cells of the box-edge arrangement.
+   - Signed form: ab + ad + bd - 2abd equals [>=2 of 3] pointwise, since C(k,2) - 2[k=3] does.
+   - Skipping degenerate boxes (put(), line 26) changes no open-cell value.
+   - The primary scanner (lines 30-33) works per open U-slab clipped to [-edge, edge]. It queries
+     every open V-cell meeting [min V_lo, max V_hi] over the CLOSED slab, i.e. the bounding box of
+     D ∩ slab. (V_lo is convex with its kink at 'vertex'; V_hi is concave with its kink at '-vertex'.)
+   - Every c in closed D lies in the closure of some queried open cell Q. This includes points on
+     event lines and on the boundary of D.
+   - Each box either contains Q or misses it. So Ch(c) >= Ch(Q) >= the row minimum.
+   - The independent kernel uses a different test: outward floor/ceil, cells meeting int D. It is
+     also safe.
+   - Documentation gap (REPAIRABLE, not blocking): RESEARCH_THEOREMS.tex does not state this
+     lemma or the concavity lemma of item 5 in its certificate section. Add both for a standalone
+     proof.
+
+7. Two-of-three mass count: SOUND (exact).
+   - The cores are closed subsets of pairwise interior-disjoint open parents, so they are disjoint.
+   - A site is charged at most once.
+   - A triple cannot have 2 of its 3 distinct sites in each of two disjoint cores (that needs 4 <= 3).
+   - All weights are >= 0.
+   - M, recomputed from 8988 site weights plus 2008 triple weights, is 16998427356.
+   - 17*1000020517 - M = 1921433 > 0.
+   - With the certificate threshold 999907492 (the scanner's PASS criterion): 17*999907492 - M = 8 > 0.
+
+8. Endpoint exclusion and compactness (strict bound): SOUND.
+   - The exclusion holds at L' itself: the container, the cores and the centre domain are all
+     closed. So every L <= 23099/5000 is excluded.
+   - Compactness:
+     - the admissible configurations for L in [s_17, s_17+1] form a compact set;
+     - containment is a closed condition;
+     - interior-disjointness passes to limits by taking a subsequence of separating lines (unit
+       normal, bounded offset).
+   - So s_17 is attained, and s_17 > 23099/5000 strictly.
+   - Negative control: E1 has side U = 4.67553 > 4.6198, so it is not excluded. No relaxation
+     infeasibility is claimed.
+
+9. Scanner container-constant change: REPAIRABLE.
+   This is interface hardening only. The load-bearing instance is verified, so the frozen result
+   is unaffected.
+   - Exact diff against the admitted reconstructed scanner b145b1eb shows three changes:
+     - line 1: comment;
+     - line 10: L parsed from c.L instead of the hard-coded 4613n*POSDEN/1000n;
+     - lines 35-36: per-row records, stderr progress, break at the first failing row, and the
+       'complete' and 'requested_range' fields.
+   - Lines 11-34 (the geometry) are identical.
+   - L enters only through LONG:
+     - line 16: D4 images about the new centre;
+     - line 23: li = G*L/2 and scale;
+     - line 24: site centring.
+   - Line 10 is exact: the divisibility check gives LONG = 4613008894 < 2^53.
+   - Lines 35-36: PASS means no break, so every row in [start, stop) was evaluated and is
+     >= c.minimum_units. A crash or timeout produces no final JSON.
+   Defects:
+   - (9a) --A is never cross-checked against c.A, and the default 99974999999/10^11 is larger than
+     A. A larger A gives a smaller centre domain, which is unsafe.
+     - Demonstrated: row 2474 without --A returns PASS 1002070341, but the correct value is
+       1000029055.
+     - check_global_candidate.py (lines 36-42) never asserts r['parent_side'] == c['A'].
+     - Repair: read A from the certificate or require equality, and add the assert.
+     - Checked directly: both frozen range outputs have parent_side 99853/100000, and both
+       run.json commands pass --A 99853/100000.
+   - (9b) c.L.split('/') ignores extra components, and LN <= 0 is not rejected. Repair: require
+     exactly p/q with p, q > 0.
+   - (9c) 'complete' may be true on a REFUSED run whose last row fails. Only the PASS status is
+     load-bearing.
+   - (9d) The scanner does not check 17*c.minimum_units > M or c.bound = L/A. Both are checked
+     externally: by indep load_cert l.99-100 and by audit_checks.py.
+   Interface probe (informative only):
+   - With the old certificate, the new scanner reproduces the audited scanner on row 1948
+     (1002030209) and row 6237 (1000020517).
+   - With the new certificate it gives 1000287556 and 1000020517, equal to the frozen outputs.
+
+10. Independent kernel accepts the NEW L and D: SOUND.
+    Code citations (indep_sweep.py, sha 46da3547, the same as the master and replay inputs):
+    - load_cert reads D (l.66), L = Fr(c['L']) (l.67) and A = Fr(c['A']) (l.68).
+    - load_cert requires N = L*D to be an integer (l.70-72).
+    - The D4 orbit and triple-orbit invariance are built about N (l.77, 92-94).
+    - load_cert checks 17*Gamma > M (l.99) and bound = L/A (l.100).
+    - row_params computes r = A*min(f(a), f(b))/2 and H = L/2 - r (l.105-113).
+    - check_row passes (row, L, A) (l.210), centres sites with X2 = 2x - N (l.236) and sets the
+      domain as G = H*M*R (l.219).
+    - direct_charge uses N and D (l.472-473).
+    - grep finds no hard-coded 4613, 461300, 10^8 or 99853.
+    Evidence the new domain is used: row 1948 on the new certificate gives 1000287556 versus
+    1002030209 on the old domain, with the argmin on the new domain edge.
+    Caveats for reconcile46198:
+    - check_row does NOT compare min_units with Gamma. The reconciliation must require each row
+      >= 999907492, or equality with the primary minima.
+    - --out is resumable, so fresh files are needed. run_replay.sh deletes them first.
+
+REPLAY (exact; one process)
+  P=teams/team-a/runs/20260925-08/audit46198
+  /opt/homebrew/bin/python3 $P/audit_checks.py <scratchpad>/ext461/repo/global-certificate.json
+      -> AUDIT_CHECKS_PASS (writes audit_checks.out.json)
+  /opt/homebrew/bin/python3 $P/monotone_check.py <dir containing gg/range-0-3926.json,
+      gg/range-3926-7853.json, ext461-fullA.jsonl.gz, ext461-fullB.jsonl.gz>
+      (these inputs come from git show a0672b0:...) -> MONOTONE_PASS (see monotone_check.out.txt)
+CPU:
+- Python checks: under 2 s.
+- Node probes: 7 single-row runs of about 0.7 s each.
+- Total: well under 1 CPU minute.
+
+REMAINING GAP
+- The full independent replay (replay46198) and its reconciliation (reconcile46198) are still
+  pending. I computed no row minimum as evidence.
+- I did not re-audit the geometric scanner body (b145b1eb lines 11-34); it is inherited from the
+  admitted EXT461 audit.
+- The frozen outputs name the scanner by path but carry no hash of it. The independent full replay
+  removes that reliance.
+
+RELEVANCE
+- Validity stage: EXT46198 is master-proof-audit-pending. This non-author analytic audit finds no
+  blocking defect.
+  - Items 1-8 and 10: SOUND.
+  - Item 9: REPAIRABLE (interface hardening; the load-bearing instance is verified).
+  - One documentation gap (item 6).
+- Exact gain against ACCEPTED scopes: if admitted, the lower bound moves from 461300/99853 (EXT461,
+  accepted-master-audited) to 23099/5000. The gain is 4447/499265000 (about 8.9e-6). Before
+  admission the gain is zero.
+- Remaining gap: (23099/5000, U], about 0.0557. This has no bearing on conjecture G.
+- Proposed decision: admit EXT46198 only after all of the following:
+  - replay46198 completes all 7853 rows within its caps;
+  - reconcile46198 confirms every row is >= 999907492 and matches the primary minima;
+  - the 9a assertion is added, or this manual parent_side verification is recorded;
+  - the USC and concavity lemmas are added to the TeX.
+- Category: conditional Schrankenfortschritt (small); not a breakthrough.

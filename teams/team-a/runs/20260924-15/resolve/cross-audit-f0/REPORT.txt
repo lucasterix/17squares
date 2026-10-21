@@ -1,0 +1,208 @@
+cross-audit-f0: resolution of cross-audit finding W3 (sac-decision identity, third bullet: "ATC implies the row")
+Team A run 20260924-15, resolver for the cross-audit (A-20260924-015 rev 2). The harness refused a REPORT.md write, so
+this file is REPORT.txt. Plain-text mathematics; no TeX engine, no Lean. I am not an author of the sac-decision
+lemmas, of Lemma ATC, of SHARED-ANGLE or of the cross-audit.
+
+RESOLUTION: repair. The unsided reading is false (exact counterexamples, one of them inside the actual packing E1V).
+The added side condition <n0,z-a> >= 0 is proved sufficient. It is also necessary, so the repaired bullet is sharp.
+Every downstream use satisfies the condition. Severity: statement. No dependent result changes.
+
+======================================================================
+0. PINS, STATUS, INDEPENDENCE, CONVENTIONS
+======================================================================
+Status source: control/claims.json at b90787a only.
+- ATC: accepted-master-audited (scope of ATC_ADMISSION.md, with the N1 horizontal sign). Used in the ATC-route
+  proof of R3 below. The direct proof uses only z not in int A.
+- SHARED-ANGLE: master-proof-audit-pending. Context only; it supplies the moving-owned row notation, and
+  VS3/VS3-R live in its framework. R does not depend on it.
+- ATC-CROSS: master-proof-audit-pending. Not used.
+- E1: inherited-exact (control). EXT461: accepted-master-audited (bound context). G, OPT: unresolved.
+- Object: TEAM-A-R14-SADEC (sac-decision, run 14). A Team A candidate, NOT in the registry at b90787a.
+Documents:
+- Producer: sac-decision REPORT.txt at 179d77b1 (sha256 75f7498a...dfb0c).
+  - Section 1.2 "Identity", third bullet.
+  - Uses of the bullet: section 1.3 E-C (the line "By the identity, signed ATC at a known centre also excludes
+    VS3"), section 1.4, and section 2 (P-c).
+- Finding: cross-audit REPORT.txt in teams/team-a/runs/20260924-15/cross-audit/. It is uncommitted working tree,
+  sha256 76f2e716...5d09e. Relevant parts: section 2 (Identity, third bullet) and section 4, W3.
+Independence:
+- I read both reports.
+- I read parts of the producer's sd_check.py (the VS3 construction) and the four counterexample lines of the
+  auditor's ca_sacdec.py.
+- Neither is imported or run. All checks are my own f0_check.py.
+Conventions:
+- closed unit squares, disjoint interiors, boundary contact allowed;
+- chords are OPEN intervals l cap int Q;
+- J(x,y)=(-y,x), R_tau=cos(tau) I+sin(tau) J (as in SHARED_ANGLE.tex);
+- A=a+R_tau[-1/2,1/2]^2, with the signed-angle representative |tau|<=eps=1/64 (mod quarter turns);
+- s=3937/4000; n0 in {+-e_x,+-e_y};
+- row(n0): <n0,z-a>cos(tau)+<Jn0,z-a>sin(tau) >= 1/2;
+- a "core line" through z for (A,n0) means |<Jn0,z-a>| < s/2 (strict).
+
+======================================================================
+1. THE OBJECTION IS CORRECT: THE UNSIDED READING IS FALSE
+======================================================================
+Unsided reading U (quantified). Consider:
+- every A as above;
+- every n0;
+- every z on a core line;
+- every closed unit square T with int T cap int A empty.
+Let l = z+R n0. U claims: if z lies in cl(l cap int T), then row(n0) holds.
+
+Counterexample C1 (the auditor's; verified exactly):
+- A is the axis unit square at 0 (tau=0). T is the axis unit square centred (-11/10,0).
+- The SAT gap is exactly 1/10. After the shift (2,1) both squares lie in [0,V]^2, so this is an actual packing.
+- On y=0, T's open chord is (-8/5,-3/5) and A's is (-1/2,1/2). These are disjoint, so every ATC conclusion holds.
+- z=(-3/5,0) lies in the closure of T's chord, and |<Jn0,z-a>| = 0 < s/2.
+- row(+e_x) has value -3/5 < 1/2, so it FAILS. row(-e_x) holds (3/5 >= 1/2).
+- 28 variants fail as well: tau=2atan(m) with m in {0, +-1/400, +-1/200, +-1/128}, times all four quarter-turn
+  images (all four n0).
+Counterexample inside the actual 17-square packing E1V (L=V, exact rationals; my own SAT gives all 136 pairs
+disjoint, minimum margin about 1.495e-5, and containment holds):
+- A = square 2 (axis) and T = square 6, with n0=-e_y.
+- z=(15456117/400000000, 100002243/100000000) is the lower endpoint of the closure of T's chord on the vertical line
+  x=z_x. This is a core line, since |<Jn0,z-a>| is about 0.4614 < s/2.
+- <n0,z-a> = -10000299/20000000, and row(-e_y) minus 1/2 = -20000299/20000000 < 0.
+Used as a constraint, U would therefore exclude the actual packing E1V at L=V > U. U fails at 4147 of the 8294
+exact E1V instances, and on E1 (60-digit decimals read as rationals) at 2469 of 4938. In each case this is exactly
+the points on the -n0 side.
+
+======================================================================
+2. REPAIR: LEMMA R (PROVED)
+======================================================================
+Statement.
+- Hypotheses:
+  - A is a closed unit square with centre a and signed angle |tau| <= 1/64;
+  - n0 is in {+-e_x,+-e_y};
+  - z is a point with y := <Jn0,z-a> satisfying |y| < s/2, and r := <n0,z-a>.
+- Conclusions: if z is not in int A, then
+  (R1) exactly one of row(n0), row(-n0) holds;
+  (R2) row(n0) <=> r >= 0 <=> r > 0, and row(-n0) <=> r < 0;
+  (R3) [the repaired third bullet] if z lies in the closure of an obstacle's open chord on that line (obstacle =
+       any closed unit square T with int T cap int A empty), and <n0,z-a> >= 0, then row(n0) holds. Here
+       tau = alpha is the common signed angle.
+- Sharpness: under the same hypotheses with <n0,z-a> < 0, row(n0) fails. So the side condition is necessary and
+  sufficient, and no information is lost.
+No hypothesis on the number of squares, L, the obstacle's angle, walls or contacts is needed.
+
+Proof.
+Step 0 (coordinates).
+- Put c=cos tau > 0 and sig=sin tau.
+- R commutes with J, and {n0,Jn0} are axis unit vectors. So R n0 and R Jn0 = c Jn0 - sig n0 are, up to sign, the
+  two edge normals of A, and int A = {p : |<R n0,p-a>| < 1/2, |<R Jn0,p-a>| < 1/2}.
+- On the line p(r') = a + r' n0 + y Jn0, write
+    f1(r') = <R n0,p-a> = r' c + y sig,
+    f2(r') = <R Jn0,p-a> = y c - r' sig.
+- Also z = p(r). row(n0) <=> f1(r) >= 1/2. Since R(-n0) = -R n0, row(-n0) <=> f1(r) <= -1/2.
+Step 1 (constants).
+- |tau| <= eps gives c >= cos eps >= 1 - eps^2/2 and |sig| <= sin eps <= eps.
+- Hence c - |sig| >= 1 - eps - eps^2/2 = 8063/8192 = s + 3/1024000 > s. (This is the same margin as ATC_ADMISSION.)
+Step 2 (the n0-slab binds).
+- Let r_{+-} = (+-1/2 - y sig)/c. Then f1(r_{+-}) = +-1/2 and f2(r_{+-}) = (y -+ sig/2)/c.
+- So |f2(r_{+-})| <= (|y| + |sig|/2)/c < (s + |sig|)/(2c) < 1/2, using Step 1.
+- f2 is affine, so |f2| < 1/2 on all of [r_-, r_+]. Hence l cap int A = {p(r') : r_- < r' < r_+} exactly. This is
+  ATC's endpoint formula in the n0-parameter: vertical lines give slope tan tau, and horizontal lines give N1's
+  -tan tau.
+- |y sig| <= (s/2)eps < 1/2 gives r_- < 0 < r_+.
+Step 3 (R1).
+- z not in int A <=> r not in (r_-, r_+) <=> f1(r) >= 1/2 or f1(r) <= -1/2 (f1 is increasing, because c > 0).
+- The two cases are exclusive because r_- < r_+.
+Step 4 (R2).
+- If r >= 0 > r_-, then r >= r_+, so row(n0) holds. If row(n0) holds, then r >= r_+ > 0.
+- If r < 0 < r_+, then row(n0) fails, so row(-n0) holds by R1.
+- r = 0 is impossible, since 0 lies in (r_-, r_+).
+Step 5 (R3).
+- Direct route: T = cl(int T). A point of T in the open set int A would put points of int T into int A, so
+  T cap int A is empty. Also cl(l cap int T) is contained in T, so z is not in int A. Apply R2.
+- ATC route (accepted): A's open chord l cap int A is disjoint from T's open chord. Since it is open in l, it also
+  misses the closure of T's chord, so z is not in int A. Apply R2.
+- Sharpness is R2 with r < 0.
+Boundary cases.
+- Contact z on the boundary of A (r = r_+): the row holds with equality. Weak inequality is correct under
+  boundary contact.
+- tau = 0 and tau = +-eps are included.
+- Lines through the core edges (|y| = s/2) are excluded, matching ATC's strict strips.
+- Walls: any z outside [0,L]^2 is not in int A, so R applies.
+- Axis-parallel obstacles need no special case.
+- Robust form: if a is known within rho per coordinate of a0 and z within delta of z0, then
+  <n0,z0-a0> >= rho + delta implies the side condition.
+
+======================================================================
+3. THE DOWNSTREAM USES SATISFY THE SIDE CONDITION
+======================================================================
+(U1) E-C / VS3 at a fixed pose (report line 171). The poke data, checked exactly:
+- T0: z0 = (-1/2+1/1000, 1/4) and n0 = -e_x, with <n0,z0-a> = 499/1000 > 0 and |<Jn0,z0-a>| = 1/4 < s/2. z0 is an
+  endpoint of the closure of T0's open chord on y = 1/4.
+- T1: z1 = (-1/4, 1/2-1/1000) and n0 = +e_y, with 499/1000 > 0 and |1/4| < s/2. z1 is an endpoint of the closure
+  of T1's open chord on x = -1/4.
+The argument:
+- For every angle of A with |alpha| <= eps and A interior-disjoint from T0 and T1, R3 gives row(-e_x) at z0:
+  (499/1000)c - sig/4 >= 1/2, hence sig <= -1/250.
+- R3 also gives row(+e_y) at z1: (499/1000)c + sig/4 >= 1/2, hence sig >= 1/250.
+- These contradict each other, so the sentence holds with the repaired bullet.
+- Spot check: for 257 exact frames 2atan(k/16384), |k| <= 128, no frame satisfies both rows.
+- Consistency: the audited pair realizations (A at -phi, T0) and (A at +phi, T1), both with margin exactly
+  59001/40001000, satisfy the row that R demands.
+(U1') VS3-R, uniform (rho = 1/100000, genuine unit frames).
+- Each vertex moves at most 2 rho per coordinate: rho from the centre, plus |a du_x - b du_y|/2 <= rho from the
+  frame. So z - a moves at most 3 rho per coordinate.
+- Hence X is in [499/1000 - 3rho, 499/1000 + 3rho], a subset of (0, 1/2), and |Y| is in [1/4 - 3rho, 1/4 + 3rho],
+  a subset of (0, s/2). The sign of Y is fixed.
+- R3 applies to both pokes. With c <= 1 it gives Y sig >= 1/2 - X_hi = 97/100000 > 0.
+- So T0 forces sig < 0 and T1 forces sig > 0, uniformly.
+- Sampled control, not proof: 233 genuine rational poses stay within the 3 rho bound.
+- Remark (PROVED, new): on core lines at a known or rho-boxed centre, this route needs neither (F-O)/(F-M) nor
+  Lemma inner. VS-R keeps them for points off core lines, where the exit edge is not forced.
+(U2) Section 1.4 ("coincide on core lines"). By R2, if any moving-owned row(n0) holds at an obstacle point z on a
+core line, then 0 < <n0,z-a>. So every VS demand there (X < 1/2) automatically satisfies the side condition.
+Conversely, every obstacle point on a core line with 0 <= X < 1/2 gives that demand from ATC alone (R3). The
+coincidence statement is therefore exact once it is sided.
+(U3) Section 2 (P-c). This uses only the equivalence of claim item (5), which the cross-audit found SOUND. My C2
+checks confirm the chord formula and row(n0) <=> r >= r_+ exactly. By (U2), the forced vertex demands are exactly
+the sided ones. No change.
+Not affected: BS, VS, VS-R, signed TS2 (its ordering hypothesis is the TS2 analogue of the side condition),
+E-A, MP-SI12.
+
+======================================================================
+4. CHECKS AND REPLAY (exact Fractions; stdlib; one process; never -O)
+======================================================================
+Replay:
+  cd teams/team-a/runs/20260924-15/resolve/cross-audit-f0 && PYTHONDONTWRITEBYTECODE=1 /opt/homebrew/bin/python3 f0_check.py
+  -> last line: F0 EXACT CHECKS PASS 673660 (about 17 s)
+Outputs: log f0_check.log, results f0_results.json. Hashes are in SHA256SUMS.txt. The inputs were copied with git
+show and their sha256 values are pinned in the checker:
+- inputs/e1v.json = b90787a shared-angle inputs, byte-identical to Team B 49d4f23 e1_rational_at_V.json;
+- inputs/e1_candidate_data.json = b90787a archive/legacy_workspace/candidate_data.json.
+Sections:
+- C1: the counterexamples.
+- C2: R on 48000 exact points and on 22482 obstacle closure/vertex points.
+  - Tested A angles: tau = 0, +-2atan(1/128), and random angles.
+  - Tested points include r = r_+-, r_+- +-1e-12, and y = +-(s/2 - 1e-9).
+  - The unsided reading fails at 10048 of the obstacle points.
+- C3: the uses.
+- C4: E1V exact admissibility, plus R on E1V (8294 instances) and on E1 (4938 instances; 0 skipped).
+Labels:
+- Lemma R and the U1/U1' derivations: PROVED.
+- C1, C3 and the C4 instances: COMPUTED_RIGOROUS (exact).
+- C2: COMPUTED (exact instances of a proved lemma; not the proof).
+- The pose sampling: COMPUTED (control only).
+
+======================================================================
+5. RELEVANCE
+======================================================================
+Validity stage:
+- TEAM-A-R14-SADEC: an independently audited Team A candidate, not in the registry at b90787a.
+- W3 is now resolved by repair. The third bullet should read as R3, with sharpness R2.
+- Nothing is master-accepted by this report.
+Exact gain against ACCEPTED scopes: none. The bounds are unchanged: 461300/99853 < s_17 <= U. No residual, box,
+class or bound is closed. E1 and E1V satisfy R, since R is a theorem about all points outside int A. Only the
+false unsided reading would exclude them.
+Remaining gap:
+- master admission of TEAM-A-R14-SADEC with the repairs W1-W4, of SHARED-ANGLE and of ATC-CROSS;
+- a consumer with token centres (MP-SI12 P-a/P-b);
+- universal coverage and the k>=4 complement.
+Proposed decision:
+- close W3 as "repair";
+- replace the bullet by R3 and state R2 as its sharp form;
+- keep claim item (5) and E-C unchanged, adding the remark from U1';
+- no new computation.

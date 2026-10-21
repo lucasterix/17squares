@@ -1,0 +1,75 @@
+{
+  "summary": "Non-author audit of c13-t14 (TEAM-A-R05-C13-T14RC) is COMPLETE. All four statements are SOUND. No counterexample was found and no gap is load-bearing. Three minor objections were raised; each is resolved by a repair or by the independent replay.\n\nEvidence:\n- **Independent certifier.** The earlier non-author auditor's xc_cert.py was reused. Its bytes match 642e0dc and its scope above 12 deg was re-checked by analysis and by self-tests at 13.5 deg. It closed all 8 roots of [9/10,27/2]^4 with 0 leaves in 1,466,316 nodes (minexp 9, tmin 1/16000). This includes roots 0, 1 and 2, which the producer had only reused and spot-checked. XC_LEDGER PASS and XA_TAU PASS; the root tilt intervals and e-boxes were checked with my own exact pi and trig bounds.\n- **Own ledger.** xa_ledger.py imports no producer code. It re-checks the producer's shard trees (6,154,377 recorded nodes in 256 files for T(27/2); T13 as 34 own roots plus 14 reused). It checks more than the worker's ledger does, including that the base shard files are identical to the committed copies at 642e0dc. It passes. Its negative controls (no reuse, a tampered file, theta 14) fail as required.\n- **Proofs re-derived:** RANK-NORM (PIN' bijection, t4 > 9/10, equivariance of the dihedral normalisation, initial e-boxes) and ROOT-REUSE (argued at the packing level; I recomputed the list of 18 pattern-matching ranked roots myself).\n- **Facts and controls.** The numerical facts at 27/2, 14 and 17 deg were checked with my own code (XA_FACTS PASS). E1 and Team B's packing at V each have 7 tilts > 1/64 rad, so they are not R-C and are not excluded.\n- **Mutation control.** With the budget raised to 4, the mutant did not close [13.4,13.5]^4 root 6 after 90,569 nodes (1,500 s). The unmutated certifier closes it in 16,417 nodes.\n\nFull report: see REPORT.txt in xaudit-c13-t14. The harness refused REPORT.md, so REPORT.txt takes its place. It covers: header and dependencies; proof audit A-D; independent replay 1-5; objections X1-X3; verdicts; coverage and remaining gap; replay commands.\n\nObjections:\n- **X1:** t14_ledger.py accepts any status starting with 'PASS'. It does not check n_roots_total, tw, mode/descend, empty leaf lists, or the git provenance of the base files. It also mislabels the symmetric reuse as ranked. Repair: the stricter checks in xa_ledger.py, which pass on the same files.\n- **X2:** A shard file records a search outcome, not a proof object. Resolved by the independent full replay.\n- **X3:** The mutant witness shows computational non-vacuity, not an exact budget-4 witness. Wording only.\n\nCoverage confirmed, subject to master review: R-C at L <= V with all four tilts <= 27/2 deg is empty. This is new coverage over T12-RC for 12 < t1 <= 13.5, and outside CM9 for 9 < t1 <= 13.5.\n\nRemaining open: R-C with 13.5 < t1 <= 17.45 and with t1 > 17.45, the HOME class, the other count regimes, G, and Lean.\n\nDependencies: the core lemma and the base lemmas at 642e0dc. The base lemmas are Team-A-audited SOUND but not master-accepted. T13-RC's second decomposition also uses the T12-RC certificate (a candidate); the T13 statement itself follows from T(27/2)-RC.",
+  "verdicts": [
+    {
+      "statement_label": "T(27/2)-RC",
+      "verdict": "SOUND",
+      "detail": "The chain was re-derived: R2M-SOUND, then P3, then PIN' (valid to 17.45 deg), then RANK-NORM in symmetric form, giving 8 roots of [9/10,27/2]^4. The numerical facts F0-F8 were re-checked exactly at 27/2, 14 and 17 deg. The certifier code was reviewed: p3fold_ck.py differs from p3fold.py only by checkpointing; the sites -1..3 are container-filtered with w0; the canonical keys are only {0,1}; LB-REACH holds; tilts are asserted <= 17. The earlier non-author auditor's independent certifier xc_cert.py (bytes verified at 642e0dc, scope verified to 13.5/17 deg, XC_SELFTEST2 and XC_POSTEST PASS at 13.5 deg) closed all 8 roots with 0 leaves in 1,466,316 nodes. XC_LEDGER PASS; XA_TAU PASS (root tau interval encloses [9/10,27/2] and e-box >= r w). My own ledger re-verified the producer's 256-file tree (6,154,377 nodes) with stricter checks and git provenance of the base files. E1 and Team B's packing at V have 7 tilts > 1/64 rad and are outside the domain. Dependencies: the core lemma and the base lemmas, which are Team-A-audited but not master-accepted. Objections X1-X3 are minor and resolved.",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/REPORT.txt",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/T135",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xc_ledger_T135.out",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_ledger_T135.out",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_tau.out",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_facts.out",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_controls.out",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/selftest2_s41_135.log",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/postest_s42_135.log"
+      ],
+      "repair_or_counterexample": "No counterexample. X1 repair: use the stricter ledger checks of xa_ledger.py (exact status strings, an empty checkpoint list on PASS, n_roots_total, tw, mode/path/descend consistency, empty leaf lists, git provenance of the base files). X2 is resolved by the independent full replay, which needs no reuse."
+    },
+    {
+      "statement_label": "T13-RC (second decomposition)",
+      "verdict": "SOUND",
+      "detail": "The statement is the special case theta = 13 of T(27/2)-RC, which was independently replayed. The second decomposition itself was verified by my own ledger (XA_LEDGER PASS). Its T12 box uses 72 base files identical to 642e0dc (488,914 nodes). The ranked slab [12,13]x[9/10,13]^3 has 48 roots: 34 closed by the producer's own shards (234 files, 4,984,229 nodes) and 14 by ROOT-REUSE [2,8,10,16,20,24,26,28,32,33,36,40,42,44]. The cover of S(13) is a case split on t1. The NOREUSE control fails on exactly those 14 roots. The 34 own ranked roots were not re-run by an independent certifier; this is not needed for the statement. The decomposition depends on the T12-RC certificate (candidate, Team-A-audited SOUND).",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_ledger_T13.out",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_ledger_other.out",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/xa_ledger.py"
+      ],
+      "repair_or_counterexample": "None needed. For the statement's evidence level, cite it as a consequence of T(27/2)-RC."
+    },
+    {
+      "statement_label": "RANK-NORM",
+      "verdict": "SOUND",
+      "detail": "(a) PIN' gives kappa_j in Free_{T_j}, so the free set is nonempty. FREE then gives r(t_j) >= 0, i.e. s w(t_j) >= 1 > s w(9/10 deg) = 0.999589..., hence t4 > 9/10. (b) The 8 isometries of [0,V]^2 map an R-C packing to an R-C packing and are equivariant on the lattice phases (a -> d+s-a). They act transitively on {d,s}^2; the stabiliser of (d,d) is {id, swap}, and reflections reverse signs. No constraint-level symmetry is needed. (c) |e|_inf <= r(t) w(t) <= r w at the outward upper tau. Sites lie in -1..3 because R < s/2, and the container conditions with w0 are necessary conditions. All checked exactly (xa_facts, xa_tau).",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/REPORT.txt",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/xa_facts.py",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/xa_tau.py"
+      ]
+    },
+    {
+      "statement_label": "ROOT-REUSE",
+      "verdict": "SOUND",
+      "detail": "The argument works at the level of normalised packings. A packing in ranked root ri of a box B inside [a,b]^4 has its rank-1 square at (d,d) with sign +1, all tilts in [a,b] and |e| <= R_b. So it lies in the symmetric root of [a,b]^4 with the same corner-sign pattern, and a closed root contains no such packing. The symmetric sub-box case is analogous. I derived the pattern map independently from p3fold_ck.roots; it gives exactly the 18 indices 0,1,2,8,9,10,16,17,20,24,26,28,32,33,36,40,42,44. The degree containment checks in both ledgers are correct. Reuse is not needed for the independent replay of T(27/2).",
+      "evidence_paths": [
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/xa_ledger.py",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_ledger_T13.out",
+        "teams/team-a/runs/20260924-06/xaudit-c13-t14/REPORT.txt"
+      ]
+    }
+  ],
+  "files_written": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/REPORT.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/xa_ledger.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/xa_facts.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/xa_tau.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/xa_controls.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/SHA256SUMS.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/xc/ (hash-identical copies of xc_cert.py, xc_trig.py, xc_drive.py, xc_ledger.py, xc_facts.py, xc_selftest2.py, xc_postest.py, mut/xc_cert_mut.py, mut/xc_trig.py)",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/T135/ (8 xc_cert root files, all CLOSED)",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/T135_r6.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/T135_rest.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xc_ledger_T135.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_ledger_T135.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_ledger_T13.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_ledger_other.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_facts.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_controls.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/xa_tau.out",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/selftest2_s41_135.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/postest_s42_135.log",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-06/xaudit-c13-t14/runs/mut/"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+ "summary": "# ext461-analytic: independent derivation of the EXT461 proof chain (A-20260924-010)\n(REPORT.txt: the harness refused a REPORT.md write in this directory.)\n\n## Claim or experiment\n- Claim ID / family: EXT461 (external), weighted threshold covering with strict cores.\n- Producer: Kleddamag (direction) with OpenAI Codex (research, code, certificate);\n  lineage credited by them: Mira-acc/17squares ac464dd, Guzhou0806/N17 R038\n  32edfd3, Joshua Levy jlevy/squares. Pinned: github.com/Kleddamag/\n  17-squares-certified-bound, tag v1.0.0, commit a499e2c739ce7853fa04c8bcdc85caf1c2b01b37\n  (MIT); global-certificate.json sha256 0288aaac680131aa675adb63ea6a67e3d363fcca6061d4c788301da7c5d69cec.\n  Team A base: codex/team-a worktree, queue revision 7 (c5e9ba0).\n- Status of this audit: analytic chain SOUND with two textual repairs (O-1, O-2);\n  the full-row computational premise CP stays CONDITIONAL (other workers).\n- Exact statement audited: every admissible packing of 17 closed unit squares\n  (arbitrary rotations, pairwise disjoint interiors, boundary contact allowed) in\n  [0,s]^2 has s > 461300/99853 = 4.61979109...; same s_17 as PROBLEM.tex.\n- Dependencies: none on our registry (not WP147, CM9, F15/I-X, RC1, nor any\n  candidate C14-TOK, C14X, C13-TOK, RD-EXT, H16-R3, S1/S2/W+). Only premise not\n  re-proved here: CP = \"for all 7853 rows the minimum over open cells meeting\n  the open centre domain is >= Gamma = 1000020517 units\".\n\n## Reading depth (SOURCE_POLICY)\nFull, line by line: PROOF.md, README.md, VERIFICATION.md, ATTRIBUTION.md,\nAUTHORS.md, exact_mixed.py, integer_sweep.py, verify.py, prepare_secondary.py,\nupstream exact_parent_side_scan.js, and the adapted secondary checker (we rebuilt\nit ourselves from the pinned bytes + secondary-adaptation.json into the scratch\nruns dir; sha256 b145b1eb... matches; read, NOT executed). Partial:\nindependent_controls.py (l.1-120), audits/audit_candidate_schema.py. Certificate:\nstructure read, fully parsed by our own code (not copied into the repo). Evidence:\nRESULT.json, structure.json, FINAL-VERIFICATION.json, release-environment.json,\nbounds.json; per-row records of evidence/release-replay/python.json were read\nprogrammatically for comparison only (information, not evidence). Master triage\ned0775d: REPORT.md, METHODS.md, EXTERNAL_TRIAGE.json, TEAM_A_NEXT.md,\ntriage_external.py (read; not used as a verifier). Not read: NOTICES/*, the jlevy\nreview (not acquired; no network). No producer code was executed by this worker.\n\n## Proof (own derivation; full text in DERIVATION.txt)\nLemma 1 capacity: disjoint sets receive each point / 2-of-3 feature at most once;\nw >= 0; so sum C(X_i) <= M. Lemma 2: concentric K in int P iff\nB(|cos d|+|sin d|) < A (vertex criterion); Cor. 2': strict cores of\ninterior-disjoint parents are disjoint closed sets even if parents touch.\nLemma 3: with alpha = 1+ut, beta = u-t, containment for ALL u in [a,b] is a\nsign-split pair of rational quadratics, checked exactly. Lemma 4: G-invariant\nweights (all 8 maps verified), orientation mod pi/2, fold by the diagonal\nreflection per parent; rows contiguous from 0 to 207107/500000 > sqrt2-1.\nLemma 5: legal centres [h, L-h]^2, h = (A/2) f(u); f >= min(f(a),f(b)) on\n[a,b] by concavity of q(u) = (1+2u-u^2) - m(1+u^2); the union is exactly\n[r, L-r]^2 and both checkers sweep exactly that set, querying exactly the open\ncells meeting the open domain. Lemma 6: charge = signed sum of closed rectangle\nindicators at every centre; new exact lemma: every triple has diameter < 0.39913\n< B_min 0.99836, so no pair/triple rectangle is ever empty or degenerate (the\n\"omitted degenerate rectangles\" clause is vacuous); USC of the logical charge\nextends the open-cell bound to event lines, corners, tangencies and the domain\nboundary. Assembly: 17 Gamma <= sum C(K_i) <= M contradicts surplus 1921433 > 0.\nLemma 7: the feasible-side set is closed (compact poses; containment and\ninterior-disjointness closed), non-empty (E1), up-closed, and misses (0, L/A];\nhence s_17 = min exists and s_17 > 461300/99853.\n\n## Verdicts on BRIEF items\n1 strict core containment: SOUND.  2 disjointness incl. boundary points: SOUND.\n3 capacities, budget, surplus: SOUND; the universal Gamma bound is CP\n  (CONDITIONAL; 76-row own-code spot check agrees exactly).\n4 symmetries, wraparound, endpoints: SOUND after O-1 (textual).\n5 legal centre domain: SOUND; exactly the union (neither subset nor lossy superset).\n6 closed event cells, degeneracies: SOUND (USC; degeneracy vacuous; no row has t=0).\n7 rescaling, strict inequality by attainment: SOUND after O-2 (textual).\nObjections: O-1 PROOF.md l.60 claims angles checked \"throughout each interval\"\nwhile exact_mixed.py l.92 checks endpoints; repaired by monotonicity of\ndelta(u) (and confirmed by our whole-interval check). O-2 PROOF.md l.110 uses\nmonotonicity in the side length implicitly; repaired by one sentence.\nNo load-bearing objection; no counterexample. Full ledger: LEDGER.txt, ledger.json.\n\n## Reproduction (own code, stdlib, exact; python 3.14.6 /opt/homebrew/bin/python3)\nCERT=/private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/repo/global-certificate.json\ncd teams/team-a/runs/20260924-03/ext461-analytic\n1) python3 premise_check.py $CERT  -> PASS_EXT461_NONSWEEP_PREMISES_ANALYTIC_OWN_CODE;\n   M 16998427356, surplus 1921433, endpoint margin 1/1000000000000 (premise_check.out.json). ~5 s.\n2) python3 degeneracy_check.py $CERT -> PASS_NO_DEGENERATE_THRESHOLD_RECTANGLES. ~1 s.\n3) git show 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json > E1 (sha256 80517f41...);\n   python3 e1_control.py $CERT E1 -> PASS, sum 11593844126 <= M (e1_control.out.json). ~2 s.\n4) python3 sweep_spot.py $CERT $(cat sweep_spot.rows.txt) -> PASS_SPOT_ROWS 36 (~4 min);\n   same with sweep_tight.rows1.txt / rows2.txt -> 20 + 20 rows; with --negate-theta 6237 2474 7852\n   -> identical minima. Summary: sweep_spot.summary.json.\nScript sha256: premise_check 4d511216..., e1_control f45c1f4d..., sweep_spot 11aed05c...,\ndegeneracy_check 7a5606d0.... Scope: 1-3 are complete exact checks of their\npremises; 4 is a bounded sample (76 of 7853 rows), same method class as the\nproducer (arrangement + slab sweep + range minimum), not a different algorithm.\n\n## Adversarial checks\n- Non-author derivation of every step; producer checkers not imported or run.\n- Negative control E1: exact rational E1 at V re-verified admissible (exact SAT);\n  scaled by L/V and shrunk, its 17 disjoint closed squares carry total charge\n  11593844126 <= M; only 6 of 17 reach Gamma (side 0.9866 < A: out of scope).\n  EXT461 excludes only s <= 4.6198 < U, so E1 is not excluded. Team A relaxation\n  witnesses (PAIR-WITNESS, N1, s', NCORE_r1) are fifteen-core relaxation\n  witnesses at scale V, not packings; they cannot bear on an exclusion at L/A < V.\n- At all 79 argmin cells: direct logical charge (closed-square membership in\n  container coordinates) equals the sweep value; all 4 corners >= it (USC).\n- Sign convention test (theta -> -theta) on 3 rows: identical minima.\n- Producer's slab/cell counts reproduced exactly on 76 rows.\n\n## Coverage gained and exact remaining gap\nNo new coverage of our own; this is an audit. If CP is confirmed by the fresh\ncomplete replay (ext461-replay) and the code inspection (ext461-code) finds no\nimplementation defect, the analytic chain here supports ACCEPT of\ns_17 > 461300/99853 (superseding 147/32 as the recorded lower bound; still far\nfrom U). Until then EXT461 stays pending on CP only. Remaining gap to G is\nunchanged: 461300/99853 < U. A full own-code replay with sweep_spot.py is\nfeasible (about 3.2 CPU-s per row, about 7 CPU-hours for 7853 rows, checkpointable\nper row) and would be a non-author implementation of the same method class.",
+ "verdicts": [
+  {
+   "item": "1 strict core containment",
+   "verdict": "SOUND",
+   "detail": "Lemma 2: a concentric core K lies in int P iff B(|cos d|+|sin d|) < A, by the vertex criterion. Lemma 3: in half-angle form (alpha=1+ut, beta=u-t), containment for every u in [a,b] reduces to sign-split rational quadratics. Own exact minimisation passes on all 7853 rows: min P > 0, and the endpoint margin minimum is exactly 1/10^12.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/DERIVATION.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/premise_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/premise_check.out.json"
+   ],
+   "repair_or_gap": "none"
+  },
+  {
+   "item": "2 disjointness including boundary points",
+   "verdict": "SOUND",
+   "detail": "Corollary 2': K_i is contained in int P_i, and the open parents are pairwise disjoint, so the closed cores are pairwise disjoint including boundary points, whatever contacts the parents have. The counting lemma needs only disjoint sets.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/DERIVATION.txt"
+   ],
+   "repair_or_gap": "none"
+  },
+  {
+   "item": "3 threshold capacities, budget, surplus; charge >= Gamma in every legal core",
+   "verdict": "SOUND",
+   "detail": "Capacity is 1 for points and 1 for 2-of-3 triples (two disjoint 2-subsets would need 4 elements), with w >= 0. Exact budgets: M=16998427356, 17*Gamma-M=1921433, |accumulator| <= 26431672460 < 2^50. The universal bound C >= Gamma reduces soundly (Lemma 6) to the finite computational premise CP, which is not re-proved here.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/premise_check.out.json",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_spot.summary.json"
+   ],
+   "repair_or_gap": "CP (all 7853 row minima >= 1000020517) is CONDITIONAL on ext461-replay and ext461-code. Own-code spot check: 76 rows agree exactly, including the global-min row 6237."
+  },
+  {
+   "item": "4 angle symmetries, orientation wraparound, interval endpoints",
+   "verdict": "SOUND",
+   "detail": "Site and triple weights are invariant under all 8 container symmetries (verified exactly). Orientation matters only mod pi/2; each parent is folded individually by the diagonal reflection. Rows are contiguous closed intervals from 0 to 207107/500000 > sqrt2-1, and pi/4 is interior to the last row. The theta sign convention is not load-bearing: theta-negated minima are identical on 3 rows.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/LEDGER.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_negate.out.jsonl"
+   ],
+   "repair_or_gap": "O-1 (textual): PROOF.md l.60 says angles are checked throughout each interval, but code l.92 checks only endpoints. Repair: delta(u) is continuous and strictly increasing, so its interval image lies in [-pi/4,pi/4]. Also confirmed by the own whole-interval check."
+  },
+  {
+   "item": "5 legal centre domains",
+   "verdict": "SOUND",
+   "detail": "The union of legal centre squares over u in [a,b] equals [r,L-r]^2 exactly, with r=(A/2)min(f(a),f(b)), by concavity of q(u). Both the Python and JS checkers sweep this set. Their per-slab queries select exactly the open cells meeting the open domain, so the domain is neither a subset nor a lossy superset. Producer per-row slab and cell counts are reproduced exactly on 76 rows.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/DERIVATION.txt",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_spot.summary.json"
+   ],
+   "repair_or_gap": "Faithfulness of the implementation is left to ext461-code."
+  },
+  {
+   "item": "6 closed event cells and degeneracies",
+   "verdict": "SOUND",
+   "detail": "The logical charge is USC (a nonnegative combination of indicators of closed sets), which covers event lines, corners, tangencies and the domain boundary. New exact lemma: triple diameter < 0.39913 < B_min 0.99836, so no pair or triple rectangle is ever empty or degenerate, and the omission clause is vacuous. No row has t=0. At 79 argmin cells the logical charge equals the sweep value, and all corners are >= it.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/degeneracy_check.py",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/degeneracy_check.out.json"
+   ],
+   "repair_or_gap": "none"
+  },
+  {
+   "item": "7 rescaling and strict optimum inequality via attainment",
+   "verdict": "SOUND",
+   "detail": "Scaling by 1/A maps side-A parents in [0,L]^2 to unit squares in [0,L/A]^2. The feasible-side set is closed: poses lie in a compact space, and containment and interior-disjointness are closed conditions. It is also non-empty (E1) and up-closed, and it misses (0,L/A]. Hence s_17 > 461300/99853.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/DERIVATION.txt"
+   ],
+   "repair_or_gap": "O-2 (textual): PROOF.md l.110 uses monotonicity in the side length implicitly. Repair: a packing in [0,s]^2 with s<L/A is a packing in [0,L/A]^2."
+  },
+  {
+   "item": "CP computational premise (full 7853-row sweep minimum >= Gamma)",
+   "verdict": "UNVERIFIED",
+   "detail": "This worker did not replay CP in full. Own non-author code, same method class, covers 76 rows (36 sampled plus the 40 tightest) with exact agreement in minimum, slabs and cells; minimum 1000020517 at row 6237.",
+   "evidence_paths": [
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_spot.out.jsonl",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_tight.out1.jsonl",
+    "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_tight.out2.jsonl"
+   ],
+   "repair_or_gap": "Needs the fresh full replay (ext461-replay) and code inspection (ext461-code). Optional: an own-code full replay with sweep_spot.py, about 7 CPU-hours, checkpointable per row."
+  }
+ ],
+ "overall": "ANALYTIC_CHAIN_SOUND_WITH_TWO_TEXTUAL_REPAIRS; EXT461 (s_17 > 461300/99853) remains CONDITIONAL only on the full-row computational premise CP. Recommend ACCEPT once the fresh complete replay and the code inspection pass; otherwise STILL_PENDING. No load-bearing objection and no counterexample were found. The E1 negative control is consistent.",
+ "files_written": [
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/REPORT.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/DERIVATION.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/LEDGER.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/ledger.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/premise_check.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/premise_check.out.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/degeneracy_check.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/degeneracy_check.out.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/e1_control.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/e1_control.out.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_spot.py",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_spot.rows.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_spot.out.jsonl",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_spot.summary.json",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_tight.rows1.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_tight.rows2.txt",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_tight.out1.jsonl",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_tight.out2.jsonl",
+  "/Users/lucas/Documents/ChatGPT/maths/17squares-team-a/teams/team-a/runs/20260924-03/ext461-analytic/sweep_negate.out.jsonl",
+  "/private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/runs/ext461-analytic/e1_rational_at_V.json",
+  "/private/tmp/claude-501/-Users-lucas-Documents-famora-QPR/28ca2c11-db8f-41e0-b991-e817e3eb68f8/scratchpad/ext461/runs/ext461-analytic/secondary_reconstructed_by_analytic.js"
+ ],
+ "adversary_should_attack": "(a) The Lemma 5 claim that both checkers query exactly the open cells meeting the open domain. Check the Python floor/ceil bisect and the JS clamped extrema against an exact polygon-cell intersection on rows that are nearly axis-aligned (small t) and on rows near pi/4. (b) Implementation-level segment-tree and event-order soundness, including the int64 and float64 bounds; this is ext461-code's task. (c) Whether the D4 fold interacts badly with the extra coverage beyond pi/4 in the last row (the analysis says no). (d) Run sweep_spot.py over a large slice of rows as a non-author replay. (e) Try to construct 17 legal side-A parents whose selected cores are disjoint and each have charge >= Gamma. Any such configuration would contradict CP.",
+ "excluded_domains_if_sound": "Conditional on CP: every admissible packing of 17 unit squares in [0,s]^2 with s <= 461300/99853 is excluded, with no restriction on angles, contacts or symmetry. Hence s_17 > 461300/99853 = 4.61979..., which exceeds the recorded WP147 bound 147/32 and lies below U (E1 is not excluded)."
+}

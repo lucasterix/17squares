@@ -1,0 +1,314 @@
+xaudit-order-research: non-author adversarial audit of order-research (A-022), run 20260925-06
+(REPORT.txt: the .md write was refused by the harness)
+
+Auditor: Team A non-author adversary, queue revision 32, origin/main 7250a76.
+Cap: 30 min wall / 3 CPU min. Used: about 25 min wall, under 1 CPU second, 1 process.
+No tree, LP, census or campaign.
+Object of audit (read-only): order-research/REPORT.txt, claim.json, order_check.py,
+order_check_output.json.txt. I read the author's checker but did not import or run it
+as evidence. All numbers below come from my own code, xcheck.py.
+
+DEPENDENCIES (status from control/claims.json at 7250a76, each checked)
+  ATC               accepted-master-audited       only the near-axis corollary of CROSS-STACK
+  ATC-CROSS         accepted-master-audited       BAND comparison; SAC17 poses
+  COREBAR-CEILING   accepted-master-audited       BAND comparison; witness table
+  SHARED-ANGLE      accepted-master-audited       eq. (sat), for the sign convention
+  CORE-BUDGET-SCOPE master-proof-audit-pending    mentioned only; not used
+The author's dependency statuses agree with the registry.
+
+VERDICT SUMMARY
+  SLICE-ORDER       SOUND
+  SEP-CONE          SOUND
+  ORDER-TRANSFER    GAP, wording only. The exact repair is in section 3; the
+                    mathematics is sound.
+  CROSS-STACK       SOUND. There is a precision note on control C2 (section 4).
+  BAND-OBSTRUCTION  SOUND within its model-piece scope, recomputed exactly for
+                    both witnesses.
+  E1-CONTROL        SOUND. COMPUTED_RIGOROUS; independently recomputed and
+                    strengthened.
+  JOINT refutation  SOUND. E1 has 21 pairs overlapping on both axes and ten
+                    2-cycles; C4 is exact.
+  "Fixed-angle joint LP implies the cycle rule"
+                    SOUND in the fixed-angle sense (section 6).
+
+1. SLICE-ORDER: SOUND
+
+I re-derived each step from the definitions.
+
+Fact O.
+- a_K(x) = min{y : (x,y) in K} is convex and finite on pi(K). It is therefore
+  continuous on the open interval P_K. The same holds for b_K, which is concave.
+- U_K is open: it is a preimage of an open set under maps that are continuous on
+  P_K x R.
+- U_K is contained in K, because the slice of a compact convex K at x is exactly
+  [a_K(x), b_K(x)].
+- An open subset of K lies in int K.
+
+The author asserts a_K < b_K on P_K without proof. Supplied proof:
+- Take a ball B(c, e) inside int K and a point q in K with q_x = l_K.
+- conv(q, B) is contained in K. It has a vertical chord of positive length at every
+  x in (l_K, c_x].
+- For x >= c_x the argument is symmetric, using r_K.
+
+Step (a).
+- If the open slices met at y, then (x, y) would lie in U_i and in U_j, hence in
+  int K_i and int K_j. This is a contradiction.
+- Both inequalities at once would give b_i <= a_j < b_j <= a_i < b_i. This uses
+  a_j < b_j, supplied above.
+- S and T are relatively closed (by continuity), disjoint, and cover I_ij.
+- I_ij is a nonempty open interval, so it is connected.
+
+Step (b). Correct. The strict transitivity is b_i <= a_j < b_j <= a_k.
+
+Step (c) (priority target). Correct.
+- A minimal directed closed walk is a cycle with distinct vertices.
+- Let m be the vertex with minimal r_m, with p -> m -> n.
+- Then l_p, l_m and l_n are all < r_m, from the open overlaps, and r_m <= r_p, r_n.
+- So (max(l_p, l_m, l_n), r_m) is a nonempty interval inside P_p, P_m and P_n.
+- By (b), p is below m and m below n there. So the pair (p, n) is oriented and p < n.
+- For k = 3, the cycle arc n -> p contradicts (a). For k >= 4, the shortcut gives a
+  shorter cycle.
+
+Choosing the minimal right endpoint is exactly what guarantees the common active
+line. Choosing the minimal left endpoint also works, by symmetry.
+
+Step (d). A topological order exists by (c). It restricts correctly because < is
+total on A(x) and agrees with the slice order there.
+
+Boundary conventions.
+- C1 (checked exactly): the open x-projections (0,1) and (1,2) are disjoint, and both
+  slices at x = 1 equal [0,1]. So the closed-projection version has no order at x = 1.
+- Remark (f): the author restricts endpoint continuity on pi(K) to polygons. It in
+  fact holds for every compact convex K: lower semicontinuity follows from
+  closedness and upper semicontinuity from convexity. This is harmless.
+
+Adversarial attempt on the hypotheses.
+- The hypothesis "nonempty interiors" is necessary. Take K1 = [0,1]^2 and
+  K2 = [-1,2] x {1/2}.
+- Their interiors are disjoint, since int K2 is empty. Yet for every x in (0,1) the
+  slice of K2 lies strictly inside that of K1, so there is no strict vertical order.
+- This is not a refutation: the theorem's hypotheses exclude K2.
+
+Transposed statement. Follows from the reflection (x,y) -> (y,x). SOUND.
+
+2. SEP-CONE: SOUND
+
+Sign convention, checked against SHARED-ANGLE eq. (sat) at 7250a76.
+- The equation is <n, q - p> >= h_{u,l}(n) + h_{v,k}(n), with centred supports.
+- This is equivalent to h_{K_p}(n) + h_{K_q}(-n) <= 0, that is, n in C_pq.
+- So each valid branch lies in C_ij, with i the square at p, and points from i to j.
+- The "shared-angle" label refers only to that equation. The eight normals come from
+  two independent frames, and no common angle is assumed.
+
+The cone.
+- It is a closed convex cone: a sublevel set of the sublinear h_{K_i - K_j}.
+- It is nonzero: int K_i and K_j are disjoint (an interior point of K_i lying in K_j
+  would force int K_j to meet int K_i). Separation then gives a nonzero normal.
+- It is pointed: if both u and -u were in the cone, all four max/min values would be
+  equal, so K_i and K_j would lie on a line. That contradicts their nonempty
+  interiors.
+
+The open half-circle.
+- e_x in C_ij means r_i <= l_j, which contradicts the open overlap. The same holds
+  for -e_x.
+- The directions form a connected arc, so the arc lies in one open half-circle.
+- With a y-overlap the arc also avoids +-e_y, so it lies in one open quadrant.
+
+The order bit.
+- If u is in C_ij with u_y > 0, then u.(x, b_i(x)) <= u.(x, a_j(x)), which gives
+  b_i <= a_j on I_ij.
+
+Exact check. For every oriented pair of E1, on both axes, every valid SAT normal has
+the same nonzero sign of n_y (section 7).
+
+3. ORDER-TRANSFER: GAP, wording only; exact repair
+
+The mathematics is sound.
+- A < B and B < C by (a).
+- If P_A cap P_C is nonempty, then C < A would create a 3-cycle, which (c) excludes.
+  Hence A < C.
+- |x_A - x_C| >= (w_A + w_C)/2 >= 1 is exact for unit squares, since the half-width of
+  the x-projection is (|cos| + |sin|)/2 >= 1/2.
+
+Defect 1.
+- REPORT.txt says "exactly one of (i), (ii)". But (ii), "b_A <= a_C on P_A cap P_C", is
+  vacuously true whenever (i) holds.
+- Repair: (ii) := "P_A cap P_C is nonempty and b_A(x) <= a_C(x) on it".
+
+Defect 2.
+- The sentence "if C is below A on any line, then (i) holds" is vacuous: C below A on a
+  line x in P_A cap P_C already contradicts (i).
+- Repair: "if C is below A on some line in P_A cap P_C, the hypotheses are
+  inconsistent; no admissible packing realises them."
+
+Defect 3 (scope).
+- Applied to model pieces (BAND), the width in (i) is the piece width. For the core
+  bars it is (s_A + s_C)/2, with s = 3937/4000, not a quantity >= 1.
+
+None of these changes a proved conclusion, and none is used elsewhere with the wrong
+reading.
+
+4. CROSS-STACK: SOUND, with a precision note
+
+The inequality.
+- The Bset slices at x1 lie in [0, a_M(x1)], have pairwise disjoint relative
+  interiors, and lie below M at x1 (since B < M and x1 is in P_B cap P_M).
+- The Cset slices at x2 lie in [b_M(x2), L].
+- Adding the two bounds gives CROSS-STACK. Correct.
+
+ATC corollary.
+- ATC is accepted. On the open core projection both endpoints are linear with slope
+  tan(tau), and b - a = sec(tau).
+- Hence b_M(x2) - a_M(x1) = sec(tau) + tan(tau)(x2 - x1)
+  >= 1 - |x2 - x1| tan(1/64).
+- Exact bound: tan(1/64) <= (1/64)/(1 - (1/64)^2/2) = 128/8191 < 1/63. This uses
+  sin t <= t and cos t >= 1 - t^2/2.
+
+General bound b_M(x2) - a_M(x1) >= -1 (priority target): SOUND.
+- For theta in (0, pi/2), b is concave with endpoint values y_left and y_right, so
+  b >= min(y_left, y_right).
+- a is convex, so a <= max(y_left, y_right).
+- The difference is therefore >= -|y_left - y_right| = -|cos - sin| >= -1.
+- At theta = 0 the difference equals 1.
+- The bound is valid but weak.
+
+Binding instance: B1, B2 < M < C1, C2, all on their cores.
+- It needs 5 - |x2 - x1|/63 <= L.
+- Since |x2 - x1| < L < 63(5 - V) (approximately 20.4), this fails for every L <= V.
+- So there is no such near-axis staircase at L <= V. This is correct.
+- It is consistent with E1. My exact CROSS-STACK evaluation on E1 covers 20
+  instances: every near-axis M, with x1 and x2 at the two ends of its open core
+  projection, using exact slices. All hold; the minimum slack is about 0.0326 (float
+  for information only; the comparisons are exact).
+
+Precision note on control C2.
+- "5 > V" arises only after M's listed positioned chords ([2,3] at x1, [0,1] at x2) are
+  replaced by the tau = 0 pose bound b_M(x2) - a_M(x1) >= 1.
+- On the listed positioned chords themselves, the CROSS-STACK left side is
+  1 + 1 + (1 - 2) + 1 + 1 = 3 <= V.
+- So C2 separates CROSS-STACK plus the pose link from LENGTH-ONLY data, exactly as the
+  claim states. It does not separate it from positioned per-line data; the author
+  concedes that positioned data imply CROSS-STACK.
+- The data are not realisable even by overlapping poses: M's chord would move 2
+  vertically over 1/2 horizontally, which no unit square allows. The accurate phrase
+  is "realisable only as length-only data".
+
+5. BAND-OBSTRUCTION: SOUND within scope (priority target)
+
+SLICE-ORDER and CROSS-STACK need only a finite interior-disjoint family of convex
+bodies in the box. So everything reduces to the disjointness of the pieces.
+
+ATC-CROSS/SAC17.
+- CROSS_COMPARISON.md at 7250a76: V_i and H_i are interior-disjoint from every other
+  FULL Q_j (320 margins, minimum 299/20000000). The tilted squares are pairwise
+  disjoint (item 4).
+- V_k is contained in Q_k, so V_i cap V_k is contained in V_i cap Q_k.
+- The core-line chords lie in V_i or H_i.
+
+COREBAR-CEILING.
+- Conditions 2 and 3 of CORELINE_CEILING.tex are the same facts.
+- The A-frames are axis frames, so V_i and H_i are contained in Q_i.
+
+Independent exact recomputation (xcheck.py).
+- I built {V_i : near} cup {Q_j : tilted} and {H_i : near} cup {Q_j : tilted}.
+- Poses: the SAC17 reference poses with the near squares at angle 0 (as in ATC-CROSS),
+  and the COREBAR table transcribed from the .tex.
+- All 136 pairs were checked by exact SAT.
+- In all four families the pieces are pairwise interior-disjoint, the x- and y-orders
+  are acyclic, and all SEP-CONE signs are consistent.
+- Full-square overlaps: 2 (SAC17) and 10 (COREBAR), as those claims state.
+- I checked only the reference points. The rho = 1e-8 neighbourhoods follow from the
+  accepted margins.
+
+Scope limit (not a defect).
+- BAND concerns the model data only.
+- A full-square instance of ORDER-TRANSFER (ii) for a near square would use chords
+  outside its core. That is the corner information the full-square test already uses.
+- BAND claims no more than this.
+
+6. "The fixed-angle joint LP implies the cycle rule": SOUND as stated
+
+The setup.
+- With all angles fixed and one eq. (sat) branch per pair, the constraints are
+  linear in the centres.
+- Every feasible point is an actual packing, by SAT sufficiency (contacts included).
+
+The argument.
+- Suppose the order bits (sign of n_y) form a cycle on pairs with overlapping OPEN
+  x-projections.
+- Add the strict linear inequalities |x_i - x_j| < (w_i + w_j)/2, with w fixed.
+- Then any feasible point is a packing with those overlaps, and by SEP-CONE its
+  orientation equals the bits.
+- SLICE-ORDER forbids this, so every such LP is infeasible.
+
+Caveats.
+- The implication is semantic, and it requires exact handling of strict inequalities.
+- It is not exact with angle intervals.
+- Using order bits alone requires 4 branch selections per pair, i.e. a census.
+- "Cheap pre-filter only" is therefore accurate.
+
+7. E1-CONTROL and JOINT: SOUND, independently recomputed
+
+Input.
+- git show 49d4f23:teams/team-b/runs/20260922-01/lp-branch/e1_rational_at_V.json
+- sha256 80517f416215e07ae4202a28d53c9fdbb0f3e6d27ebf00de9d059d82ddbddc70, which
+  matches the author's.
+
+Admissibility.
+- Unit frames, containment in [0,V]^2 and SAT on all 136 pairs hold exactly.
+
+Orders.
+- There are 56 oriented pairs in x and 51 in y.
+- For every pair, all valid normals have the same nonzero sign of n_y (resp. n_x). This
+  PROVES constancy on the whole overlap via SEP-CONE. It is stronger than the author's
+  9 samples per pair.
+- Polygon slices at the 1/4, 1/2 and 3/4 points agree.
+- Both digraphs are acyclic. The author's sigma 2,6,9,11,12,13,3,15,16,4,5,8,0,7,1,10,14
+  is a valid topological order of MY 56 x-arcs (checked).
+
+JOINT refutation.
+- 21 pairs overlap on both axes.
+- The union relation has exactly ten 2-cycles: (0,5) (0,10) (1,7) (3,7) (3,13)
+  (3,15) (4,8) (4,16) (7,8) (12,13).
+- C4: the only valid normal is (4/5, -3/5). So square 0 is left of square 1, and
+  square 1 is below square 0: an exact 2-cycle.
+
+E1 is never excluded. All audited statements are necessary conditions, and E1 passes
+them exactly.
+
+8. REPLAY
+
+Command, from the worktree root:
+  /opt/homebrew/bin/python3 teams/team-a/runs/20260925-06/xaudit-order-research/xcheck.py
+Expected last line: XAUDIT_EXPECTED. The output is saved in xcheck_output.json.txt.
+It uses Fraction and the standard library only, imports nothing from the author, and
+runs in about 0.4 CPU seconds.
+
+9. RELEVANCE
+
+Validity stage.
+- TEAM-A-R06-SLICE-ORDER is an author-proved candidate, now independently audited by
+  a non-author on Team A. It is not master accepted.
+- SOUND: SLICE-ORDER, its transposed statement, SEP-CONE, CROSS-STACK, BAND,
+  E1-CONTROL, and the JOINT refutation.
+- GAP (wording only, exact repair in section 3): ORDER-TRANSFER.
+
+Exact gain against ACCEPTED scopes.
+- There is no gain as an exclusion. The bounds 461300/99853 < s_17 <= U are unchanged.
+- The pairwise order is a proved coarsening of the SHARED-ANGLE (sat) branches: the
+  sign of n_y keeps 4 of the 8 normals.
+- BAND is a verified method obstruction. The order, order-transfer and cross-stack
+  constraints are automatically satisfied on the model pieces of the ATC-CROSS/SAC17
+  and COREBAR-CEILING witnesses, so they cannot separate either witness.
+
+Remaining gap.
+- There is no census-free consumer that uses order bits with angle intervals.
+- The global order is proved; it is not an open input.
+
+Proposed decision.
+- Admit SLICE-ORDER, SEP-CONE, CROSS-STACK and BAND as proof_ingredient plus
+  method_obstruction.
+- Do so after the author applies the ORDER-TRANSFER wording repair and records the C2
+  precision note.
+- Concur with STOP for the slice-order family as an exclusion mechanism, and open no
+  order census.
